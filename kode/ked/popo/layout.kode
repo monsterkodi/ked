@@ -47,9 +47,6 @@ use ../edit/tool ◆ sue
 
         node
 
-    #  the height of scaled text is a whole number of logical lines
-    #  an explicit height holds at least one line, if it fits
-
     @linesHeight: node h room ->
 
         scale = @scaleOf node
@@ -59,13 +56,6 @@ use ../edit/tool ◆ sue
         h = max scale h if node.h?
         h = min h room
         h - h % scale
-
-    #  the height field of a node joins height and scale:
-    #
-    #      12     height 12, unscaled
-    #      3x2    3 lines of scale 2, height 6
-    #      x3     1 line of scale 3, height 3
-    #      50%x2  half of the parent, in lines of scale 2
 
     @parseHeight: text ->
 
@@ -97,8 +87,6 @@ use ../edit/tool ◆ sue
 
     @offset: extent value -> @edge @exact(extent value)
 
-    #  the unrounded cell of a value, percentages are fractions of extent
-
     @exact: extent value ->
 
         ⮐ 0 if not valid value
@@ -110,10 +98,6 @@ use ../edit/tool ◆ sue
         value
 
     @edge: v -> Math.floor v + 1e-9
-
-    #  both edges of a node are rounded down from their exact places, the
-    #  extent is their distance. a node that starts where another one ends
-    #  shares the edge with it, without a gap or an overlap
 
     @extent: total start w r ->
 
@@ -272,9 +256,6 @@ use ../edit/tool ◆ sue
 
         noon.stringify @dataNode(rectree)
 
-    #  a copy of the tree without the runtime properties, for undo snapshots:
-    #  text nodes keep the s and the name of their state
-
     @plainNode: node ->
 
         out = {}
@@ -292,8 +273,6 @@ use ../edit/tool ◆ sue
 
         out
 
-    #  a copy of the tree as it is saved or copied: text nodes have their lines
-
     @dataNode: node ->
 
         out = {}
@@ -307,8 +286,6 @@ use ../edit/tool ◆ sue
             out.lines = projector.linesOf(node) if key == 'text'
 
         out
-
-    #  a mutable tree from an undo snapshot, the states are created from the s on attach
 
     @liveNode: plain ->
 
@@ -440,9 +417,6 @@ use ../edit/tool ◆ sue
             ⮐
 
         node
-
-    #  the logical width of scaled text steps along multiples of the scale
-    #  it may grow one step past the room, the visible rect is cropped there
 
     @stepWidth: node old dir step room ->
 
@@ -591,8 +565,6 @@ use ../edit/tool ◆ sue
                 ⮐ found
         null
 
-    #  a new text node at pos, one cell wider than the first line of its text
-
     @addTextNode: cells rectree pos text ->
 
         ⮐ if not rectree?
@@ -638,10 +610,6 @@ use ../edit/tool ◆ sue
 
         sue.ensue data.text data.sue
 
-    #  the text and sue areas of the painted sheet. the root keeps its grid and rows:
-    #  with dirty rows given, and the layout painted at this size before, only those
-    #  rows are painted again. the caller knows that no rect changed since
-
     @sheetData: cells rectree dirty ->
 
         root = @regionize cells rectree
@@ -671,9 +639,6 @@ use ../edit/tool ◆ sue
         classes = root.rows.map((row) -> row.classes)
 
         {text:text sue:areas classes:classes}
-
-    #  paints the rows of the grid again, widened to whole bands of the scaled text
-    #  they touch, because a block is never cut
 
     @repaintRows: root dirty ->
 
@@ -807,9 +772,6 @@ use ../edit/tool ◆ sue
 
         grid
 
-    #  rows: the set of grid rows to paint, all if not given.
-    #  erase nodes only mask their parent, text nodes with erase paint their text too
-
     @paintTree: node grid rows ->
 
         ⮐ if not node?
@@ -863,9 +825,6 @@ use ../edit/tool ◆ sue
 
         @paintScaled node grid masked rows if @scaleOf(node) > 1
 
-    #  the rows of the regions of an unscaled text node, with the glyphs of its state,
-    #  and the syntax classes of the glyphs per row
-
     @textRows: node ->
 
         chars   = {}
@@ -888,10 +847,6 @@ use ../edit/tool ◆ sue
             row
 
         [rows clss]
-
-    #  every glyph of scaled text is a block of scale×scale cells
-    #  the glyph lives in the top left cell, the other cells are reserved
-    #  a block is never cut: whatever is painted later replaces it as a whole
 
     @paintScaled: node grid masked rows ->
 

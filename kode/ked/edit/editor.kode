@@ -173,14 +173,6 @@ use                ◆ state draw complete mode susan keys
         @state.clearScales()
 
         @redraw()
-
-    wrapLines: action =>
-
-        @state[action]()
-
-        @redraw()
-
-        true
  
     deleteSheetNode: node =>
 
@@ -247,9 +239,6 @@ use                ◆ state draw complete mode susan keys
                 'shift+alt+='                ➜ ⮐ @scaleLine 1
                 'shift+alt+-'                ➜ ⮐ @scaleLine -1
                 'shift+alt+0'                ➜ ⮐ @unscaleLine()
-                'ctrl+w'                     ➜ ⮐ @wrapLines 'toggleWrap'
-                'alt+w'                      ➜ ⮐ @wrapLines 'toggleWrapAll'
-                'ctrl+alt+w'                 ➜ ⮐ @wrapLines 'toggleWrapWord'
 
         if @state.rectree?
             dir = switch key

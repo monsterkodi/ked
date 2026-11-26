@@ -471,7 +471,7 @@ use ../../util   ◆ prof
                 'left'  
                 'right'
                     nc = @numCharsFromPosToWordOrPunctInDirection(lines pos dir opt)
-                    nc = opt.rowDelta(pos nc) if opt?.rowDelta
+                    # nc = opt.rowDelta(pos nc) if opt?.rowDelta
                     pos[0] += nc
                 'up'        ➜ pos[1] -= 1
                 'down'      ➜ pos[1] += 1

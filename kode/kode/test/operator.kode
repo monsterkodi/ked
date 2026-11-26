@@ -3,7 +3,7 @@ use ./utils ▪ kc ke
 
 ▸ operator
 
-    ▸ clamp
+  ▸ clamp
     
         ke  "clamp 1 10 12"         ▸ 10
         ke  "clamp 1 10 -1"         ▸ 1

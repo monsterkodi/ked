@@ -36,8 +36,6 @@ import suact from './act/sue.js'
         @scales     = h1:3 h2:2
         @scaledExts = ['md' 'markdown' 'kode']
 
-        @wrap = all:false word:true
-
         @rowCache       = null
         @rowCacheExt    = null
         @maxWidthCache  = 0
@@ -106,8 +104,6 @@ import suact from './act/sue.js'
 
         if main is arr ➜ main = belt.indexOfPosInPositions main cursors
         if main is num and main < 0 ➜ main = cursors.length+main
-
-        cursors = @clampToWrap cursors
 
         if main?
             mainCursor = copy cursors[clamp 0 cursors.length-1 main]
@@ -296,11 +292,7 @@ import suact from './act/sue.js'
             ⮐ @syntax.scaleOfLine @scales @scaling li
         1
 
-    lineHeight: li =>
-
-        ⮐ @lineScale li if not @isWrapped li
-
-        @lineScale(li) * @wrapStarts(li).length
+    lineHeight: li => ⮐ @lineScale li 
 
     rowPrefix: =>
 
@@ -325,9 +317,8 @@ import suact from './act/sue.js'
                 width = kseg.width line
                 @lineWidths.set line width if line is arr
 
-            if not @isWrapped li
-                width = width * @lineScale(li)
-                maxWidth = width if width > maxWidth
+            width = width * @lineScale(li)
+            maxWidth = width if width > maxWidth
 
             rows.push rows[li] + height
 
@@ -401,11 +392,7 @@ import suact from './act/sue.js'
 
     maxTopRow: =>
 
-        li = @maxViewLine()
-
-        ⮐ max 0 @totalRows()-@cells.rows if li > 0 and @isWrapped(li-1) # a wrapped line may be cut by the top edge
-
-        @rowsBeforeLine li
+        @rowsBeforeLine @maxViewLine()
 
     marginValue: val fallback =>
 
@@ -433,12 +420,7 @@ import suact from './act/sue.js'
         li    = @lineAtRow row
         scale = @lineScale li
 
-        ⮐ [int((x+@s.view[0]) / scale) li] if not @isWrapped li
-
-        k = int((@viewTopRow() + row - @rowsBeforeLine(li)) / scale)
-        k = clamp 0 @wrapStarts(li).length-1 k
-
-        [@posInRow(li k int(x / scale)) li]
+        [int((x+@s.view[0]) / scale) li] 
 
     clearLines: =>
 
@@ -562,7 +544,6 @@ import suact from './act/sue.js'
         cursor      = @mainCursor()
         cursorScale = @lineScale cursor[1]
         cursorRight = cursor[0]*cursorScale + cursorScale
-        cursorRight = 0 if @isWrapped cursor[1]
 
         maxOffsetX = max 0 @maxWidthCache-@cells.cols+2
         maxOffsetX = max maxOffsetX cursorRight-@cells.cols+2
@@ -599,12 +580,6 @@ import suact from './act/sue.js'
         height   = @lineHeight y
         topRow   = @viewTopRow()
         blockTop = @rowsBeforeLine y
-
-        if @isWrapped y # the row of the cursor is kept in view, not the whole line
-            dr        = @lineCell(x y)[1]
-            row      += dr
-            blockTop += dr
-            height    = @lineScale y
 
         if opt.adjust == 'topDelta'
 
@@ -658,11 +633,8 @@ import suact from './act/sue.js'
         scrollOffset = topRow - @rowsBeforeLine(view[1])
 
         if not @skipAdjustViewForMainCursor
-            if @isWrapped y
-                view[0] = 0
-            else
-                scale = @lineScale y
-                view[0] = max 0 x*scale + scale + 1 - @cells.cols
+            scale = @lineScale y
+            view[0] = max 0 x*scale + scale + 1 - @cells.cols
         
         ⮐ if view eql @s.view and scrollOffset == @s.scrollOffset
         

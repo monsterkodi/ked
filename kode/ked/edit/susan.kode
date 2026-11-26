@@ -35,9 +35,8 @@ use ./tool  ◆ sue
             row   = @state.rowOfLine y
             scale = @state.lineScale y
 
-            if not @isBoxWrapped box
-                continue if row < 0
-                continue if row + @state.lineHeight(y) > @editor.cells.rows
+            continue if row < 0
+            continue if row + @state.lineHeight(y) > @editor.cells.rows
 
             code = area.value[0]
 
@@ -64,10 +63,6 @@ use ./tool  ◆ sue
 
             style = {y:y fg:fg bg:bg attr:attr ul:ul seen:{}}
 
-            if @isBoxWrapped box
-                @drawWrappedBox box style
-                continue
-
             runs = @editor.runsForLine y
             cpos = sue.cellPositionsForLine(lines y runs)
             lastIndex = cpos.length-1
@@ -79,34 +74,6 @@ use ./tool  ◆ sue
             for r in row...min(@editor.cells.rows row + box.h*scale)
                 for x in x1...x2
                     @styleCell x r style
-
-    isBoxWrapped: box ->
-
-        for li in box.y...box.y+box.h
-            ⮐ true if @state.isWrapped li
-        false
-
-    #  the box of a wrapped line follows the graphemes, line by line
-
-    drawWrappedBox: (box style) ->
-
-        lines = @state.s.lines
-        cols  = @editor.cells.cols
-
-        for li in box.y...min(box.y+box.h lines.length)
-
-            continue if not @editor.lineFits li
-
-            scale = @state.lineScale li
-            cells = @editor.cellsForLine li
-            style.y = li
-
-            for gx in box.x...min(box.x+box.w lines[li].length)
-                [cx cr] = @editor.posCell gx li cells
-                continue if not @editor.rowFits cr scale
-                for r in cr...cr+scale
-                    for x in max(0 cx)...min(cols cx+scale)
-                        @styleCell x r style
 
     styleCell: (x r style) ->
 

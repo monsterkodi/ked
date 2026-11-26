@@ -37,15 +37,14 @@ use              ◆ mode
         while y < lines.length and row < @cells.rows
             
             height  = @state.lineHeight y
-            wrapped = @state.isWrapped y # the visible rows of a wrapped line are drawn
 
             if row < 0 # a line cut by the top edge is left out, but its rows stay
                 blankRows = min @cells.rows (row+height)
                 for r in 0...blankRows
                     @cells.bg_fill 0 r -1 r @color.empty
 
-            if row >= 0 or wrapped
-                break if row + height > @cells.rows and not wrapped # a tall line that does not fit is left out
+            if row >= 0
+                break if row + height > @cells.rows
                 @drawLine lines[y] y row @state.lineScale(y)
 
             row += height
@@ -78,7 +77,7 @@ use              ◆ mode
     runsForLine: y =>
 
         ⮐ [] if not @cells.screen.t.textSizing
-        ⮐ [] if @state.lineScale(y) != 1 or @state.isWrapped(y)
+        ⮐ [] if @state.lineScale(y) != 1 
 
         @state.scaleRunsForLine y
 
@@ -134,20 +133,10 @@ use              ◆ mode
     
         classes ?= syntax.getClasses y # one scan per line, not per column
 
-        #  partially scaled runs are only laid out on unscaled lines
-        #  a run is emitted at the row it ends on minus its own height, so it
-        #  grows upwards and sits on the baseline of its line
-
-        #  without text sizing a run would land on the wrong row, so it is
-        #  drawn like normal text instead
-
-        wrapped = @state.isWrapped y
-        starts  = @state.wrapStarts y
         vx      = @state.viewX y
-        indent  = @state.wrapIndent y 1 # the rows after the first start here
 
         runs = []
-        runs = @state.scaleRunsForLine y if scale == 1 and not wrapped and @cells.screen.t.textSizing
+        runs = @state.scaleRunsForLine y if scale == 1 and @cells.screen.t.textSizing
 
         linel = kseg.width(line)*scale - vx
 
@@ -158,16 +147,9 @@ use              ◆ mode
         si = 0
         sw = 0
         ri = 0
-        wk = 0  # the row of a wrapped line
-        ws = 0  # the cell that row starts at
         widths = []
 
         while si < line.length
-
-            if wk+1 < starts.length and si == starts[wk+1]
-                widths.push sw - ws
-                wk += 1
-                ws  = sw - indent
 
             if ri < runs.length and si >= runs[ri][0]
 
@@ -202,13 +184,11 @@ use              ◆ mode
 
             cw = kseg.segWidth line[si]
             cw = max 1 cw # todo: this is to prevent endless loop with zero width characters, should be fixed eventually
+            px = sw * scale - vx
 
-            px = (sw-ws)*scale - vx
-            pr = row + wk*scale
+            break if px >= @cells.cols
 
-            break if px >= @cells.cols and not wrapped
-
-            if px >= 0 and px+cw*scale <= @cells.cols and @rowFits(pr scale)
+            if px >= 0 and px+cw*scale <= @cells.cols and @rowFits(row scale)
 
                 ci = si
                 clss = classes[ci]
@@ -226,7 +206,7 @@ use              ◆ mode
                 else if ch in '0█'
                     if clss.endsWith('header') ➜ headerClass = clss
 
-                @cells.add_scaled px pr ch fg bg scale y
+                @cells.add_scaled px row ch fg bg scale y
 
                 if clss == 'invert_bg'
                     bg = @color.bg
@@ -234,16 +214,9 @@ use              ◆ mode
             sw += cw
             si += 1
 
-        if wrapped
-            widths.push sw - ws
-            for width,k in widths
-                @drawRowBackground y row+k*scale width*scale scale if @rowFits(row+k*scale scale)
-            @drawColorBackgrounds y row bgSpans scale
-            ⮐
-
         @drawRowBackground y row linel scale
                 
-        @drawColorPills  line row linel scale       if checkColor
+        @drawColorPills  line row linel scale         if checkColor
         @drawAsciiHeader line row headerClass y scale if headerClass
         @drawColorBackgrounds y row bgSpans scale
 
@@ -252,15 +225,6 @@ use              ◆ mode
         view  = @state.s.view
         cells = @cellsForLine y
         lastIndex = cells.length-1
-
-        if @state.isWrapped y
-            for span in spans
-                for x in span[0]...min(span[1] lastIndex)
-                    [cx cr] = @posCell x y cells
-                    continue if cx+scale > @cells.cols or not @rowFits(cr scale)
-                    for r in cr...cr+scale
-                        @cells.bg_rect cx r cx+scale-1 r span[2]
-            ⮐
 
         for span in spans
 
@@ -281,15 +245,10 @@ use              ◆ mode
             
     rowFits: (row scale) -> row >= 0 and row + scale <= @cells.rows
 
-    #  lines cut by the edges are left out, except for the rows of wrapped lines
-
     lineFits: li ->
 
         row = @state.rowOfLine li
         height = @state.lineHeight li
-
-        ⮐ row < @cells.rows and row + height > 0 if @state.isWrapped li
-
         row >= 0 and row + height <= @cells.rows
 
     drawTrailingRows: row=0 -> # fill empty rows below last line
@@ -423,12 +382,7 @@ use              ◆ mode
 
                 @cells.set_mark cx cr mark if mark
 
-    #  the graphemes of xs...xe in line y that can be visible
-    #  wrapped lines are always visible in full
-
     clipToView: (y xs xe) ->
-
-        ⮐ [xs xe] if @state.isWrapped y
 
         vx    = @state.s.view[0]
         scale = @state.lineScale y
@@ -462,22 +416,17 @@ use              ◆ mode
         else
             [row linescale]
 
-    #  the screen column and row of grapheme x in line y,
-    #  mapped through wide graphemes, runs and wrapped rows
-    #  past the end of the line every further grapheme takes one more cell
-
     posCell: (x y cells) ->
 
         cells ?= @cellsForLine y
         [cx dr] = @state.lineCell x y cells
         [cx - @state.viewX(y) @state.rowOfLine(y) + dr]
+        
     drawCursors: ->
         
         s = @state.s
         mainCursor = @state.mainCursor()
         
-        #  hide the previous frame's cursor images before placing the new ones
-        #  so the stream never has two cursors alive at the same time
         @cells.screen.t.hideStaleImgs 666
         
         fg = @color.cursor.fg
@@ -519,8 +468,6 @@ use              ◆ mode
                  
             @cursorIds[s.main] = @cells.draw_rounded_cursor(x y bg scale)
             
-        # dbg @cursorIds
-    
     showCursorsOutsideRects: rects =>
         
         rects = rects.map (rect) => @cells.rectForScreen rect

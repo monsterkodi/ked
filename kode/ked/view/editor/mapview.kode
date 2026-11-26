@@ -167,9 +167,7 @@ use ../base         ◆ view
         key = @imageKey line h
         img = @imageCache.get key
         
-        sig = @wrapSig y
-
-        if img and img.h == h and img.w == w and img.sig == sig
+        if img and img.h == h and img.w == w
             img.y = y
             ⮐ img.id
         
@@ -186,7 +184,7 @@ use ../base         ◆ view
         
         t.sendImageData data id w h
         
-        @imageCache.set key {id: id h: h w: w y: y sig: sig}
+        @imageCache.set key {id: id h: h w: w y: y}
         
         id
         
@@ -240,27 +238,13 @@ use ../base         ◆ view
 
         rows[li]
 
-    #  the scale of the text of line y, the rows of a wrapped line are this high
-
     lineScale: y => @lineRows y
-
-    #  wrapping is shown in the map of the editor only, see mapscr
-
-    isWrappedLine: y => false
-    wrapSig:       y => ''
-    wrapPos:       y => null
 
     textLine: y -> @lineScale(y) >= @textScale and glyphs.hasScale(@lineScale(y))
 
-    #  wrapped lines and lines drawn with glyphs get an image of their full height,
-    #  the image of every other line is one pixel row, placed once per pixel row
-
-    imageHeight: y -> (@textLine(y) or @isWrappedLine(y)) ? @lineRows(y)*@pixelsPerRow : 1
+    imageHeight: y -> @textLine(y) ? @lineRows(y)*@pixelsPerRow : 1
 
     lineOffsetPixels: y -> @rowOfLine(y)*@pixelsPerRow
-
-    #  the graphemes of a wrapped line are drawn at the cells wrapPos gives them,
-    #  each row of the line in its own band of the image
 
     imageForLine: data line y h ->
 
@@ -268,9 +252,8 @@ use ../base         ◆ view
         stride  = @pixelsPerCol * scale
         hgt     = h ? @imageHeight(y)
         w       = int(data.length/(3*hgt))
-        wpos    = @wrapPos y
-        gh      = wpos ? scale*@pixelsPerRow : hgt
-        maxX    = wpos ? line.length : int(w/stride)
+        gh      = hgt
+        maxX    = int(w/stride)
         syntax  = @getSyntax()
         classes = syntax.getClasses y
 
@@ -299,14 +282,8 @@ use ../base         ◆ view
 
         for x in 0...maxX
 
-            if wpos
-                [cx cy] = wpos x
-                ox = cx*@pixelsPerCol
-                oy = cy*@pixelsPerRow
-                continue if ox+stride > w or oy+gh > hgt
-            else
-                ox = x*stride
-                oy = 0
+            ox = x*stride
+            oy = 0
 
             ch = line[x]
             bg = customColor bgSpans x base

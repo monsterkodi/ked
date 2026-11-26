@@ -58,7 +58,7 @@ export
 
         ⮐ @feedKey(key event) if key in (@sheetMulti ? historyKeys : pageKeys)
 
-        highlighted = valid @sheetActive()?.state.s.highlights
+        highlighted = valid @sheetActive()?.state?.s.highlights
 
         if done = @inSheetNode((st) -> st.feedKey key event)
             @recordMacroKey key event
@@ -383,7 +383,7 @@ export
             pos = home.pos ? home.node.state.mainCursor()
             ⮐ i:nodes.indexOf(home.node) node:home.node x:pos[0] y:pos[1]
 
-        cell   = @sheetCellForPos @mainCursor()
+        cell   = @mainCursor()
         before = 0
 
         for node in nodes
@@ -607,36 +607,33 @@ export
             if m.cursors == @s.cursors and layout.pathOf(@rectree m.node)?
                 ⮐ node:m.node
 
-        @sheetNodeAt @sheetCellForPos(@mainCursor())
+        @sheetNodeAt @mainCursor()
 
     #  the text node at a page cell and the position in its state
 
     sheetNodeAt: cell ->
-
+        dbg cell
         cells = @sheetSize()
+        dbg cells
         node  = layout.nodeForPos cells @rectree cell
 
         if node?.text?
             ⮐ node:node pos:(projector.posAt(node cell) ? projector.endOf(node))
 
         left = layout.nodeForPos cells @rectree [cell[0]-1 cell[1]]
-
-        if left?.text?
+        if left?.text? and left.state?.s?
+            dbg left
             pos = projector.posAt left [cell[0]-1 cell[1]]
-            if pos? and pos[0]+1 == left.state.s.lines[pos[1]].length
+            if pos? pos[0]+1 == left.state.s.lines[pos[1]].length
                 ⮐ node:left pos:[pos[0]+1 pos[1]]
 
         null
-
-    #  mouse events at page position pos. true if they were handled.
-    #  a click clears the extra cursors, selections and highlights of all nodes,
-    #  a drag selects in the text node it started in
 
     sheetMouse: (type pos event) ->
 
         ⮐ false if event.cmd or event.ctrl
 
-        hit = @sheetNodeAt @sheetCellForPos(pos)
+        hit = @sheetNodeAt pos
 
         switch type
 
@@ -652,7 +649,7 @@ export
 
                 @sheetClear()
 
-                if not hit?
+                if not hit?.node?.s
                     @setMainCursor pos[0] pos[1]
                     @compositeSheet null
                     ⮐ true
@@ -671,7 +668,7 @@ export
             'drag'
 
                 if d = @sheetDrag
-                    if to = projector.posAt(d.node @sheetCellForPos(pos))
+                    if to = projector.posAt(d.node pos)
                         @inTextNode d.node (st) -> st.select d.pos to
 
             'release'
@@ -692,8 +689,6 @@ export
                 st.clearCursors()
                 st.clearHighlights()
                 st.deselect()
-
-    #  alt+click adds a cursor to a text node, the node takes the main cursor
 
     sheetAddCursor: hit ->
 
@@ -725,17 +720,13 @@ export
 
         true
 
-    #  runs fn with the state of one text node and shows what it changed
-
     inTextNode: (node fn) ->
-
+        ⮐ if not node?.state?.s?
+        dbg node
         before = node.state.s
         @syncSheetModes node.state
         fn node.state
         @commitSheetNodes node [node] [before]
-
-    #  the node states take the page's allowed modes and run the page's active
-    #  brckts and unype. modes of node states that are gone are dropped
 
     syncSheetModes: st ->
 
@@ -755,8 +746,6 @@ export
 
         for key in Object.keys(mode.active)
             delete mode.active[key] if key.startsWith('popo_node') and not live.has(key)
-
-    #  scrolls the views of nodes back to their first row. true if one was scrolled
 
     sheetResetViews: nodes ->
 
@@ -810,13 +799,6 @@ export
 
         result:result
 
-    #  shows what changed in the states of nodes. the active node keeps its main
-    #  cursor in view. a second cursor in the active node starts multi mode, a
-    #  single cursor in a single node ends it
-
-    #  only text changes and scrolled node views paint the sheet again, cursors,
-    #  selections and highlights are composited into the page as they are
-
     commitSheetNodes: (active nodes befores) ->
 
         changed = false
@@ -837,11 +819,6 @@ export
         if changed
             layout.regionize cells @rectree
             projector.attach @rectree
-
-        projector.scrollToCursor active
-
-        #  the rows of the nodes whose glyphs changed are painted again,
-        #  all of them if a node changed its size
 
         dirty = []
 
@@ -980,7 +957,7 @@ export
         ⮐ true if @inSheetNode((st) -> st.insert text)
 
         cells = @sheetSize()
-        cell  = @sheetCellForPos @mainCursor()
+        cell  = @mainCursor()
         node  = layout.addTextNode cells @rectree cell text
 
         ⮐ false if not node?
@@ -996,20 +973,9 @@ export
 
     sheetCellsForLine: y -> sue.cellPositionsForLine(@s.lines y @scaleRunsForLine(y))
 
-    sheetCellForPos: pos ->
-
-        [x y] = pos
-
-        cells = @sheetCellsForLine y
-        lastIndex  = cells.length-1
-
-        if x <= lastIndex ➜ ⮐ [cells[x] y]
-
-        [cells[lastIndex] + x - lastIndex y]
-
     sheetPosInDirection: (pos dir count=1) ->
 
-        [cx cy] = @sheetCellForPos pos
+        [cx cy] = pos
 
         for i in 0...count
 
@@ -1017,12 +983,12 @@ export
 
                 'left'
 
-                    [cx cy] = @sheetCellForPos @sheetPosForCell([max(0 cx-1) cy])
+                    [cx cy] = @sheetPosForCell([max(0 cx-1) cy])
 
                 'right'
 
                     [x y]   = @sheetPosForCell [cx cy]
-                    [nx ny] = @sheetCellForPos [x+1 y]
+                    [nx ny] = [x+1 y]
 
                     if @sheetSnapCell([nx ny])[0] <= cx # stuck in the fraction of scaled text
                         node = layout.nodeForPos @sheetSize() @rectree [cx ny]
@@ -1101,7 +1067,7 @@ export
 
         ⮐ if not @rectree?
 
-        layout.nodeForPos @sheetSize() @rectree @sheetCellForPos(@mainCursor())
+        layout.nodeForPos @sheetSize() @rectree @mainCursor()
 
     scaleSheetNode: delta ->
 
@@ -1110,7 +1076,7 @@ export
         cells = @sheetSize()
         layout.absolutize cells @rectree
 
-        cell = @sheetCellForPos @mainCursor()
+        cell = @mainCursor()
         node = layout.topmostIn @rectree cell
 
         ⮐ if not node?.text?
@@ -1156,7 +1122,7 @@ export
         ⮐ if not @rectree?
 
         cells = @sheetSize()
-        cell  = @sheetCellForPos @mainCursor()
+        cell  = @mainCursor()
         node ?= layout.nodeForPos cells @rectree cell
 
         ⮐ if not layout.removeNode(@rectree node)?
@@ -1179,7 +1145,7 @@ export
 
         layout.regionize cells @rectree
 
-        @renderSheet @rectree cells @sheetCellForPos(@mainCursor())
+        @renderSheet @rectree cells @mainCursor()
 
         node
 
@@ -1192,7 +1158,7 @@ export
         layout.appendChild (parent ? @rectree) node
         layout.regionize cells @rectree
 
-        @renderSheet @rectree cells @sheetCellForPos(@mainCursor())
+        @renderSheet @rectree cells @mainCursor()
 
         node
 
@@ -1232,7 +1198,7 @@ export
 
         ⮐ @clearSheet() if not @s.rectree?
 
-        cell = @sheetCellForPos @mainCursor()
+        cell = @mainCursor()
 
         @rectree = layout.liveNode @s.rectree
 
@@ -1247,13 +1213,13 @@ export
         ⮐ if @cells.cols < 1 or @cells.rows < 1
         ⮐ if @rectree.rendered eql @sheetSize()
 
-        @renderSheet @rectree @sheetSize() @sheetCellForPos(@mainCursor()) history:false silent:true
+        @renderSheet @rectree @sheetSize() @mainCursor() history:false silent:true
 
     commitSheet: ->
 
         ⮐ if not @rectree?
 
-        @renderSheet @rectree @sheetSize() @sheetCellForPos(@mainCursor()) silent:true
+        @renderSheet @rectree @sheetSize() @mainCursor() silent:true
 
     renderSheet: (rectree cells mc opt) ->
 
@@ -1322,7 +1288,7 @@ export
         cells = @sheetSize()
         layout.absolutize cells @rectree
 
-        cursor = @sheetCellForPos @mainCursor()
+        cursor = @mainCursor()
         node   = layout.topmostIn @rectree cursor
 
         ⮐ if not node?
@@ -1351,7 +1317,7 @@ export
         cells = @sheetSize()
         layout.absolutize cells @rectree
 
-        cursor = @sheetCellForPos @mainCursor()
+        cursor = @mainCursor()
         node   = layout.topmostIn @rectree cursor
 
         ⮐ if not node?

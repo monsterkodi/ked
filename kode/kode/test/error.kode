@@ -9,11 +9,15 @@ plain = c ->
    
 ▸ error
             
-    ▸ names the file
+  ▸ names the file
 
         codemsg 'x = (1\n'          'err.kode' 
+        
+  ▸ and and
+  
+        # codemsg 'x = a and and b'   'TODO' TODO
 
-    ▸ missing closing brackets
+  ▸ missing closing brackets
 
         codemsg '('                 'parens is missing closing )'
         codemsg 'x = (1 + 2\n'      'parens is missing closing )'
@@ -37,7 +41,7 @@ plain = c ->
         codemsg 'a.b('              'explicit call is missing closing bracket )'
         codemsg 'a?.b('             'explicit call is missing closing bracket )'
 
-    ▸ unmatched closing bracket
+  ▸ unmatched closing bracket
 
         codemsg ')'                 'unmatched closing bracket' 
         codemsg '))))'              'unmatched closing bracket' 
@@ -53,12 +57,12 @@ plain = c ->
         codemsg ']'                 'unmatched closing bracket' 
         codemsg '{in: 1}'           'unmatched closing bracket'
 
-    ▸ assignment without operand
+  ▸ assignment without operand
 
         codemsg 'a ='               'assignment without operand' 
         codemsg 'a.b ='             'assignment without operand' 
 
-    ▸ is not a kode operator
+  ▸ is not a kode operator
 
         codemsg '==='               'is not a kode operator'
         codemsg '!=='               'is not a kode operator'
@@ -78,7 +82,7 @@ plain = c ->
         codemsg '[0] ==='           'is not a kode operator'
         codemsg '=== -'             'is not a kode operator'
 
-    ▸ is missing an operand
+  ▸ is missing an operand
 
         codemsg '&^'                'is not a javascript operator'
         codemsg '+++'               '++ is missing a right operand'
@@ -97,11 +101,11 @@ plain = c ->
         codemsg 'y and /'           '/ is missing an operand'
         codemsg '>\n%\n*'           '* is missing an operand'
 
-    ▸ dots with nothing to slice
+  ▸ dots with nothing to slice
 
         codemsg '..'                '.. is missing an operand'
 
-    ▸ a prefix operator with nothing to its right
+  ▸ a prefix operator with nothing to its right
 
         codemsg '+'                 '+ is missing a right operand'
         codemsg '-'                 '- is missing a right operand'
@@ -121,7 +125,7 @@ plain = c ->
         kc  'a & ~0xffff'           ▸ 'a & ~\n0xffff'
         kc  '~~x'                   ▸ '~ ~ x'
 
-    ▸ an operator with a closing bracket for a right operand
+  ▸ an operator with a closing bracket for a right operand
 
         codemsg 'a % )'             'unmatched closing bracket'
         codemsg 'e % }'             'unmatched closing bracket'
@@ -132,7 +136,7 @@ plain = c ->
 
         kc  'f(a + b)'              ▸ 'f(a + b)'
 
-    ▸ malformed object value
+  ▸ malformed object value
 
         codemsg 'x = {k: f (a)}\n'                  'malformed object value'
         
@@ -149,7 +153,7 @@ plain = c ->
         
         kc  'r =\n    k: f(a)\n    j: 2\n'          ▸ 'r = {k:f(a),j:2}'
 
-    ▸ property access is missing
+  ▸ property access is missing
 
         codemsg 'a.'                'property access is missing property name' 
         codemsg 'a.b.'              'property access is missing property name' 
@@ -168,7 +172,7 @@ plain = c ->
 
         codemsg '1.2.3'             'property access is missing property name'
 
-    ▸ keywords missing operands
+  ▸ keywords missing operands
 
         codemsg 'if'                'if is missing a condition'             
         codemsg 'class'             'class is missing a name'               
@@ -186,7 +190,7 @@ plain = c ->
         codemsg 'a while'           'while is missing a condition'
         codemsg 'a delete'          'delete is missing a right operand'
 
-    ▸ a javascript reserved word used as a name
+  ▸ a javascript reserved word used as a name
 
         codemsg 'var'               'var is a javascript reserved word'
         codemsg 'var.a'             'var is a javascript reserved word'
@@ -250,7 +254,7 @@ plain = c ->
         codemsg 'log in'            'in is missing a right operand'
         codemsg 'a in'              'in is missing a right operand'
 
-    ▸ a reserved word is still a kode keyword
+  ▸ a reserved word is still a kode keyword
 
         codemsg 'class\n'           'class is missing a name'
         codemsg 'class \n'          'class is missing a name'
@@ -258,7 +262,7 @@ plain = c ->
 
         codemsg 'while'             'while is missing a condition'
 
-    ▸ a keyword with no operand
+  ▸ a keyword with no operand
 
         codemsg 'await'             'await is missing an operand'
         codemsg 'catch'             'catch is missing an operand'
@@ -291,16 +295,16 @@ plain = c ->
 
         codemsg 'x = in'            'in is missing an operand'
 
-    ▸ switch needs a block
+  ▸ switch needs a block
 
         codemsg 'switch x'          'block expected!'
         codemsg 'a switch'          'block expected!'
 
-    ▸ switch with an empty when
+  ▸ switch with an empty when
 
         codemsg 'switch x\n    when'    'when is missing an operand'
 
-    ▸ try needs a catch or a finally
+  ▸ try needs a catch or a finally
 
         codemsg 'try'               'try is missing catch or finally'
         codemsg 'try a'             'try is missing catch or finally'
@@ -310,14 +314,14 @@ plain = c ->
         codemsg '-> try'            'try is missing catch or finally'
         codemsg 'a try'             'try is missing catch or finally'
 
-    ▸ assert has nothing to assert
+  ▸ assert has nothing to assert
 
         codemsg '▴'                 'assert is missing what to assert'
         codemsg 'a ▴'               'assert is missing what to assert'
         codemsg "'s' ▴"             'assert is missing what to assert'
         codemsg '"str" ▴'           'assert is missing what to assert'
 
-    ▸ a javascript operator that is not a kode operator
+  ▸ a javascript operator that is not a kode operator
 
         codemsg 'a === b'           '=== is not a kode operator - == is'
         codemsg 'a !== b'           '!== is not a kode operator - != is'
@@ -348,7 +352,7 @@ plain = c ->
         kc  'a >= b'                ▸ 'a >= b'
         kc  'a += 1'                ▸ 'a += 1'
 
-    ▸ a glyph on its own
+  ▸ a glyph on its own
 
         codemsg '▪'                 '▪ is missing what it goes with'
         codemsg '▸'                 '▸ is missing what it goes with'
@@ -364,23 +368,23 @@ plain = c ->
         codemsg '◯'                 'await is missing an operand'
         codemsg 'a ◯'               'await is missing an operand'
 
-    ▸ a block where an expression belongs
+  ▸ a block where an expression belongs
 
         codemsg 'await\n    a'      'unexpected block token in exp!'
 
-    ▸ for is missing
+  ▸ for is missing
 
         codemsg 'for'               'for is missing the variable to iterate' 
         codemsg 'for x in'          'for is missing the list to iterate'     
         codemsg 'a for'             'for is missing the variable to iterate'
 
-    ▸ stray character
+  ▸ stray character
 
         codemsg 'a = "'             'stray character' 
         codemsg "a = '"             'stray character' 
         codemsg '✘'                 'stray character'
 
-    ▸ postfix needs something assignable
+  ▸ postfix needs something assignable
 
         codemsg '1++'               '++ is missing a variable to increment'
         codemsg '1--'               '-- is missing a variable to increment'
@@ -398,7 +402,7 @@ plain = c ->
         codemsg 'a++ ++'            '++ is missing a variable to increment'
         codemsg 'a-- --'            '-- is missing a variable to increment'
 
-    ▸ the ? needs something on both sides
+  ▸ the ? needs something on both sides
 
         codemsg '?'                 '? is missing a left operand'
         codemsg '?[0]'              '? is missing a left operand'
@@ -446,11 +450,11 @@ plain = c ->
         codemsg 'g  use\n'          'use is missing what to use'
         codemsg 'm\n use\n'         'use is missing what to use'
 
-    ▸ unreachable code
+  ▸ unreachable code
 
         codemsg 'return 1 2'        'unreachable code after return statement?' 
 
-    ▸ misc fails
+  ▸ misc fails
 
         codemsg 'log "▪▪#{id"'      'unterminated string interpolation'
         codemsg 'a,'                "missing expression after ','"
@@ -464,7 +468,7 @@ plain = c ->
         codemsg 'a+-+'              '- is missing a right operand'
         codemsg 'a/-^'              '- is missing a right operand'
  
-    ▸ the report shows where
+  ▸ the report shows where
 
         m = plain 'a = 1\nb = foo('
 
@@ -475,20 +479,20 @@ plain = c ->
 
         '\n    ^' in m
 
-    ▸ the marker follows the column
+  ▸ the marker follows the column
 
         '\n   ^' in plain 'log "x'
 
-    ▸ a tab ahead of the column counts for what it prints as
+  ▸ a tab ahead of the column counts for what it prints as
 
         plain('a\t= [1').split('\n')[2]  ▸ (' '.repeat(12)) + '^'
 
-    ▸ every report carries a location
+  ▸ every report carries a location
 
         m = plain 'a = 1\nb = (1 + 2'
         m.startsWith slash.tilde(slash.path(process.cwd(), 'err.kode')) + ':2' ▸ true
 
-    ▸ a space before (
+  ▸ a space before (
 
         codemsg 'f a (b)'             'did you mean a(b)?'
         codemsg 'f a (g b)'           'did you mean a(g b)?'
@@ -500,14 +504,14 @@ plain = c ->
         codemsg 'f x.y (@z)'          'did you mean x.y(@z)?'
         codemsg '[l[0] (k "b")]'      'did you mean l[0](k "b")?'
 
-    ▸ a list in ( )
+  ▸ a list in ( )
 
         codemsg 'x = (g b)'           'did you mean [g b]?'
         codemsg '[(g b) c]'           'did you mean [g b]?'
         codemsg 'f a, (g b)'          'did you mean [g b]?'
         codemsg '(g b) + 1'           'did you mean [g b]?'
 
-    ▸ first and last are operators
+  ▸ first and last are operators
 
         codemsg 'for i in 0...last\n    log i'  "'last' is an operator"
         codemsg 'x = last?'                     "'last' is an operator"
@@ -523,7 +527,7 @@ plain = c ->
         codemsg '[a first] = f()'               "'first' is an operator"
         codemsg 'use ./x ▪ last'                "'last' is an operator"
 
-    ▸ destructuring target
+  ▸ destructuring target
 
         codemsg '[a?.b c] = f()'    'invalid destructuring target'
         codemsg '[f() c] = g()'     'invalid destructuring target'
@@ -533,16 +537,16 @@ plain = c ->
         codemsg 'f()[-1] = 1'       'negative index assignment needs a plain receiver'
         codemsg 'a[f()][-1] = 1'    'negative index assignment needs a plain receiver'
 
-    ▸ is needs a type
+  ▸ is needs a type
 
         codemsg 'v = a is new B'    "'is' expects a type on its right side"
 
-    ▸ range step
+  ▸ range step
 
         codemsg 'for i in 0..3 by 0 ➜ log i'    "'by' step can't be 0"
         codemsg 'for i in 0..3 by'              "'by' is missing the step"
 
-    ▸ object destructuring
+  ▸ object destructuring
 
         codemsg '{a = 1} = o'       'only names and renames can be destructured'
         codemsg '{a {b}} = o'       'only names and renames can be destructured'
@@ -554,7 +558,7 @@ plain = c ->
         codemsg '{last} = o'        "'last' is an operator"
         codemsg '{a b} ='           'missing expression on the right'
 
-    ▸ spread
+  ▸ spread
 
         codemsg 'f 1…'              '… spreads arrays'
         codemsg 'f true…'           '… spreads arrays'
@@ -571,6 +575,6 @@ plain = c ->
         codemsg 'f = (a… b) -> 1'   'rest parameters are written (a b…) -> and go last'
         codemsg 'f = (a ...b) -> 1' 'rest parameters are written (a b…) -> and go last'
 
-    ▸ the message is the last line
+  ▸ the message is the last line
 
         plain('a = [1, 2').split('\n')[-1]  ▸ 'array is missing closing ]'

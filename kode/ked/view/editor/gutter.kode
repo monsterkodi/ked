@@ -384,14 +384,13 @@ use ../base        ◆ view
 
             height  = @state.lineHeight li
             scale   = @state.lineScale li
-            wrapped = @state.isWrapped li
 
-            if row < 0 and not wrapped # the visible rows of a wrapped line cut by the top get their marks
+            if row < 0
                 row += height
                 li  += 1
                 continue
 
-            break if row + height > @cells.rows and not wrapped # a tall line that does not fit is left out
+            break if row + height > @cells.rows
 
             y = li
             lineno = @lineno y
@@ -403,17 +402,12 @@ use ../base        ◆ view
             
             mark = @lineMarks[y]
 
-            wrapmark = ' '.repeat(max(0 lineno.length-2)) + '⮐ '
-
             for r in 0...height
 
                 sr = row + r
                 continue if sr < 0 or sr >= @cells.rows
 
-                text = if
-                    r == 0                    ➜ lineno
-                    wrapped and r % scale == 0 ➜ wrapmark
-                                               ➜ ' '.repeat(lineno.length)
+                text = r == 0 ? lineno : ' '.repeat(lineno.length)
 
                 @drawLineno text sr y r>0 mainCursor hasCursor selected highlighted spansel mark
 
@@ -422,10 +416,8 @@ use ../base        ◆ view
 
         @drawGitScroll()
 
-    #  the line number or the wrap mark of line y at screen row
-    #  sub rows of a line are drawn dimmer
-
     drawLineno: (text row y sub mainCursor hasCursor selected highlighted spansel mark) ->
+        
         for c,i in text
 
             break if i >= @cells.cols

@@ -107,7 +107,7 @@ use ../menu         ◆ filterchoice
 
         ⮐ if not @editor.state.rectree?
 
-        cell = @editor.state.sheetCellForPos @editor.state.mainCursor()
+        cell = @editor.state.mainCursor()
         if item = layout.nodeForPos(@editor.state.sheetSize() @editor.state.rectree cell)
             if item.index? and 0 <= item.index < @fuzzied.length
                 @highlight item.index
@@ -119,8 +119,8 @@ use ../menu         ◆ filterchoice
         state = @editor.state
         rect  = choice.rect.abs
 
-        if not layout.holds choice, state.sheetCellForPos(state.mainCursor())
-            pos = state.sheetPosForCell [rect.x rect.y+layout.scaleOf(choice)-1]
+        if not layout.holds choice, state.mainCursor()
+            pos = [rect.x rect.y+layout.scaleOf(choice)-1]
             @jumping = true
             post.emit 'goto.line' pos[1] pos[0]
             @jumping = false
