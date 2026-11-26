@@ -15,100 +15,17 @@ there is no open marker: the run a󠀡󠀰󠀰󠀲󠀹󠁛󠀳󠀳󠀬󠀲󠀱�
 U+E0001 would be the natural opene󠀡󠀰󠀰󠀲󠀹󠁛󠀳󠀳󠀬󠀲󠀱󠀬󠀱󠀬󠀢󠀣󠁦󠁦󠀰󠀰󠀰󠀰󠀢󠀬󠀢󠀣󠀰󠀰󠀰󠁥󠁣󠁣󠀢󠁝r but it 󠀡󠀰󠀰󠀲󠀸󠁛󠀳󠀳󠀬󠀴󠀬󠀱󠀬󠀢󠀣󠀰󠀰󠀸󠀰󠀱󠀵󠀢󠀬󠀢󠀣󠀴󠀳󠀲󠀹󠀶󠀶󠀢󠁝is out of range here.
 
 ============================================================
-
-SECTION A  one tag per line, between bars, the width check
-
-U+E0020  TAG SPACE    |󠀠|
-U+E0021  TAG '!'      ||
-U+E0030  TAG '0'      ||
-U+E0041  TAG 'A'      ||
-U+E005A  TAG 'Z'      ||
-U+E0061  TAG 'a'      ||
-U+E0076  TAG 'v'      ||
-U+E007E  TAG '~'      ||
-U+E007F  CANCEL TAG   |󠁿|
-
-the same attached to a base character
-
-U+E0020  attached     |a󠀠|  |x󠀠|  |1󠀠|
-U+E0041  attached     |a|  |x|  |1|
-U+E0061  attached     |a|  |x|  |1|
-U+E007F  attached     |a󠁿|  |x󠁿|  |1󠁿|
+󠀡󠀰󠀰󠀰󠀹󠁛󠀴󠀲󠀬󠀭󠀱󠀬󠀱󠁝
+SECTION A  one tag per line, between bars, the width checkU+E0020  TAG SPACE    |󠀠|U+E0021  TAG '!'      ||U+E0030  TAG '0'      ||U+E0041  TAG 'A'      ||U+E005A  TAG 'Z'      ||U+E0061  TAG 'a'      ||U+E0076  TAG 'v'      ||U+E007E  TAG '~'      ||U+E007F  CANCEL TAG   |󠁿|the same attached to a base characterU+E0020  attached     |a󠀠|  |x󠀠|  |1󠀠|U+E0041  attached     |a|  |x|  |1|U+E0061  attached     |a|  |x|  |1|U+E007F  attached     |a󠁿|  |x󠁿|  |1󠁿|============================================================SECTION B  runs of tag characters, all in a rowa run of n tag letters after a word, then a bar. the bar should stay put.run   1  word|  <- bar at column 14run   2  word|  <- bar at column 14run   3  word|  <- bar at column 14run   4  word|  <- bar at column 14run   8  word|  <- bar at column 14run  16  word|  <- bar at column 14run  32  word|  <- bar at column 14run  64  word|  <- bar at column 14run  96  word|  <- bar at column 14the same runs before the wordpre   1  |word  <- word starts after the barpre   2  |word  <- word starts after the barpre   4  |word  <- word starts after the barpre  16  |word  <- word starts after the barpre  96  |word  <- word starts after the bara run in the middle of a sentencethis sentence has seven invisible characters after the word has.this one has forty, and the words after it still wrap normally.
+󠀡󠀰󠀰󠀰󠀹󠁛󠀴󠀲󠀬󠀭󠀱󠀬󠀱󠁝
+󠀡󠀰󠀰󠀰󠀹󠁛󠀴󠀲󠀬󠀭󠀱󠀬󠀱󠁝============================================================
+󠀡󠀰󠀰󠀰󠀹󠁛󠀴󠀲󠀬󠀭󠀱󠀬󠀱󠁝
+SECTION C  lines that contain nothing visible at alleach label line is followed by a line made only of tag characters. an editor that drops them shows the next line as blank. an editor that counts them shows it as indented. an editor that draws them shows junk.next line: 1 444 5555 tag letters and nothing elsenext line: 2 tag letters and nothing elsenext line: 4 tag letters and nothing elsenext line: 16 444 5555 tag letters and nothing elsenext line: 96 tag letters and nothing elsenext line: one tag space and nothing else󠀠next line: 40 444 5555 tag spaces and nothing else󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠next line:  20 cancel tags and nothing else󠁿󠁿󠁿󠁿󠁿󠁿󠁿󠁿󠁿󠁿󠁿󠁿󠁿󠁿󠁿󠁿󠁿󠁿󠁿󠁿next line: one payload, no visible text to attach it to󠁯󠁲󠁰󠁨󠁡󠁮󠁿end of section asdasdasdadasdas asdasdasdasdasda  California 
+󠀡󠀰󠀰󠀰󠀹󠁛󠀴󠀲󠀬󠀭󠀱󠀬󠀱󠁝============================================================
+󠀡󠀰󠀰󠀰󠀹󠁛󠀴󠀲󠀬󠀭󠀱󠀬󠀱󠁝
+󠀡󠀰󠀰󠀰󠀹󠁛󠀴󠀲󠀬󠀭󠀱󠀬󠀱󠁝SECTION D  payloads attached after a runword󠁬󠁥󠁮󠀽󠀴󠁿red words󠁬󠁥󠁮󠀽󠀹󠀻󠁦󠁧󠀽󠁦󠁦󠀲󠀲󠀰󠀰󠁿a long run of ordinary text󠁬󠁥󠁮󠀽󠀲󠀴󠀻󠁢󠁧󠀽󠀰󠀰󠀳󠀳󠀶󠀶󠀻󠁦󠁧󠀽󠁦󠁦󠁦󠁦󠁦󠁦󠀻󠁳󠀽󠀲󠁿two payloads back to back󠁡󠀽󠀱󠁿󠁢󠀽󠀲󠁿a payload with a space in it󠁮󠁯󠁴󠁥󠀽󠁨󠁥󠁬󠁬󠁯󠀠󠁷󠁯󠁲󠁬󠁤󠁿a payload with a literal 0x7f in it󠁣󠁵󠁴󠁿󠁿󠁨󠁥󠁲󠁥󠁿a payload with two literals󠁿󠁿󠁿󠁿󠁿a payload with a tag space at the start󠀠󠁸󠁿a payload with a tag space at the end󠁸󠀠󠁿word󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁿 <- 200 byte body
 
 ============================================================
 
-SECTION B  runs of tag characters, all in a row
-
-a run of n tag letters after a word, then a bar. the bar should stay put.
-
-run   1  word|  <- bar at column 14
-run   2  word|  <- bar at column 14
-run   3  word|  <- bar at column 14
-run   4  word|  <- bar at column 14
-run   8  word|  <- bar at column 14
-run  16  word|  <- bar at column 14
-run  32  word|  <- bar at column 14
-run  64  word|  <- bar at column 14
-run  96  word|  <- bar at column 14
-
-the same runs before the word
-
-pre   1  |word  <- word starts after the bar
-pre   2  |word  <- word starts after the bar
-pre   4  |word  <- word starts after the bar
-pre  16  |word  <- word starts after the bar
-pre  96  |word  <- word starts after the bar
-
-a run in the middle of a sentence
-
-this sentence has seven invisible characters after the word has.
-this one has forty, and the words after it still wrap normally.
-
-============================================================
-
-SECTION C  lines that contain nothing visible at all
-
-each label line is followed by a line made only of tag characters. an editor that drops them shows the next line as blank. an editor that counts them shows it as indented. an editor that draws them shows junk.
-
-next line: 1 tag letters and nothing elsenext line: 
-2 tag letters and nothing elsenext line: 4 tag letters and nothing elsenext line: 16 tag letters and nothing elsenext line: 96 tag letters and nothing elsenext line: one tag space and nothing else󠀠next line: 40 tag spaces and nothing else󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠󠀠next line: 20 cancel tags and nothing else󠁿󠁿󠁿󠁿󠁿󠁿󠁿󠁿󠁿󠁿󠁿󠁿󠁿󠁿󠁿󠁿󠁿󠁿󠁿󠁿
-
-next line: one payload, no visible text to attach it to
-󠁯󠁲󠁰󠁨󠁡󠁮󠁿
-end of section C
-
-============================================================
-
-SECTION D  payloads attached after a run
-
-word󠁬󠁥󠁮󠀽󠀴󠁿red words󠁬󠁥󠁮󠀽󠀹󠀻󠁦󠁧󠀽󠁦󠁦󠀲󠀲󠀰󠀰󠁿a long run of ordinary text󠁬󠁥󠁮󠀽󠀲󠀴󠀻󠁢󠁧󠀽󠀰󠀰󠀳󠀳󠀶󠀶󠀻󠁦󠁧󠀽󠁦󠁦󠁦󠁦󠁦󠁦󠀻󠁳󠀽󠀲󠁿two payloads back to back󠁡󠀽󠀱󠁿󠁢󠀽󠀲󠁿a payload with a space in it󠁮󠁯󠁴󠁥󠀽󠁨󠁥󠁬󠁬󠁯󠀠󠁷󠁯󠁲󠁬󠁤󠁿a payload with a literal 0x7f in it󠁣󠁵󠁴󠁿󠁿󠁨󠁥󠁲󠁥󠁿a payload with two literals󠁿󠁿󠁿󠁿󠁿a payload with a tag space at the start󠀠󠁸󠁿a payload with a tag space at the end󠁸󠀠󠁿word󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁸󠁿 <- 200 byte body
-
-============================================================
-
-SECTION E  payloads at the edges
-
-󠁡󠁴󠀽󠁬󠁩󠁮󠁥󠀭󠁳󠁴󠁡󠁲󠁴󠁿a payload before any visible text on this line
-a payload after the last visible text󠁡󠁴󠀽󠁬󠁩󠁮󠁥󠀭󠁥󠁮󠁤󠁿
-󠁡󠀽󠀱󠁿󠁢󠀽󠀲󠁿󠁣󠀽󠀳󠁿three payloads before the text
-after the text󠁡󠀽󠀱󠁿󠁢󠀽󠀲󠁿󠁣󠀽󠀳󠁿
-
-============================================================
-
-SECTION F  crowded
-
-a tag after every character:crowdeda payload after every character:d󠁣󠀽󠀶󠀴󠁿e󠁣󠀽󠀶󠀵󠁿n󠁣󠀽󠀶󠁥󠁿s󠁣󠀽󠀷󠀳󠁿e󠁣󠀽󠀶󠀵󠁿alternating tag and space:󠁡󠀠󠁡󠀠󠁡󠀠󠁡󠀠󠁡󠀠󠁡󠀠󠁡󠀠󠁡󠀠󠁡󠀠one long line, 300 interleaved tags:abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij| <- bar at column 301
-
-============================================================
-
-SECTION G  neighbours
-
-after non-ascii: café 漢字 🐈 éclair
-before punctuation: word, word. (word) [word]
-inside a word: invisible
-at a tab:   after a tab
-around quotes: "quoted"
-
-============================================================
-
-plain control line, no invisibles anywhere
-plain control line
+SECTION E  payloads at the edges󠁡󠁴󠀽󠁬󠁩󠁮󠁥󠀭󠁳󠁴󠁡󠁲󠁴󠁿a payload before any visible text on this linea payload after the last visible text󠁡󠁴󠀽󠁬󠁩󠁮󠁥󠀭󠁥󠁮󠁤󠁿󠁡󠀽󠀱󠁿󠁢󠀽󠀲󠁿󠁣󠀽󠀳󠁿three payloads before the textafter the text󠁡󠀽󠀱󠁿󠁢󠀽󠀲󠁿󠁣󠀽󠀳󠁿============================================================SECTION F  crowdeda tag after every character:crowdeda payload after every character:d󠁣󠀽󠀶󠀴󠁿e󠁣󠀽󠀶󠀵󠁿n󠁣󠀽󠀶󠁥󠁿s󠁣󠀽󠀷󠀳󠁿e󠁣󠀽󠀶󠀵󠁿alternating tag and space:󠁡󠀠󠁡󠀠󠁡󠀠󠁡󠀠󠁡󠀠󠁡󠀠󠁡󠀠󠁡󠀠󠁡󠀠one long line, 300 interleaved tags:abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdef
+ghij| <- bar at column 301============================================================SECTION G  neighboursafter non-ascii: café 漢字 🐈 éclairbefore punctuation: word, word. (word) [word]inside a word: invisibleat a tab:   after a tabaround quotes: "quoted"============================================================plain control line, no invisibles anywhereplain control line
