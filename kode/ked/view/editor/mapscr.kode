@@ -40,7 +40,7 @@ use                 ◆ mapview
             @hide() if name in ['differ' 'searcher' 'replacer']
             @showIfEnabled() if name in ['finder']
         
-        post.on 'config.loaded' (data) => @syncEnabled()
+        post.on 'config.loaded' @onConfigLoaded
         
         @editor.state.on 'lines.changed'  @onLinesChanged
         @editor.state.on 'colors.changed' @onColorsChanged
@@ -50,7 +50,8 @@ use                 ◆ mapview
     
     enabled: => config.data?.mapScroll?.enable
     
-    syncEnabled: =>
+    onConfigLoaded: =>
+        
         if @enabled() ➜ @show()
         else          ➜ @hide()
     

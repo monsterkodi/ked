@@ -517,10 +517,11 @@ use child_process ▪ spawn exec
         @editor.state.clearSheet()
 
         if slash.ext(@currentFile) == 'sheet'
-            rectree = layout.pageOf noon.parse(text)
-            if valid rectree
-                @editor.state.setSheetTree rectree
+            if rectree = layout.pageOf noon.parse(text)
+                @editor.setRectree rectree                
                 text = @editor.state.sheetText()
+        else
+            @editor.delRectree()
 
         sueData = sue.desue text
         text    = sueData.text

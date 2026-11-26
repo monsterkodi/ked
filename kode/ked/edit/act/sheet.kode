@@ -4,40 +4,18 @@ use ../../popo   ◆ layout projector
 use ../tool      ◆ sue belt
 use ..           ◆ mode
 
-#  keys that stay with the page while a sheet is loaded: the cursor moves across
-#  the sheet and the history is the page's. all other keys go to the text node
-#  at the cursor, if there is one
-
-historyKeys = ['cmd+z' 'ctrl+z' 'shift+cmd+z' 'cmd+y' 'ctrl+y']
-
-pageKeys = historyKeys.concat [
-    'up' 'down' 'left' 'right' 'alt+left' 'alt+right'
-    'pageup' 'pagedown' 'home' 'end' 'ctrl+h' 'ctrl+j'
-    ]
-
-#  the highlights of these keys spread to all text nodes
-
+historyKeys   = ['cmd+z' 'ctrl+z' 'shift+cmd+z' 'cmd+y' 'ctrl+y']
+pageKeys      = historyKeys.concat ['up' 'down' 'left' 'right' 'alt+left' 'alt+right' 'pageup' 'pagedown' 'home' 'end' 'ctrl+h' 'ctrl+j']
 highlightKeys = ['alt+cmd+d' 'alt+ctrl+d']
-
-#  novim: the key combos it handles, the keys that move the page cursor while
-#  nothing is pending, its pending parts, and the commands that run on the page
-
-novimCombos  = ['ctrl+v' 'ctrl+o' 'ctrl+i']
-novimMotions = ['h' 'j' 'k' 'l' 'left' 'right' 'up' 'down']
-novimParts   = ['count' 'operator' 'area' 'prefix' 'register' 'registerPending' 'macroPending' 'find' 'replace']
-novimOnPage  = ['move' 'undo' 'matchBracket' 'searchNext' 'searchPrev']
-
-#  the keys that toggle novim go to the page once, not to every text node
+novimCombos   = ['ctrl+v' 'ctrl+o' 'ctrl+i']
+novimMotions  = ['h' 'j' 'k' 'l' 'left' 'right' 'up' 'down']
+novimParts    = ['count' 'operator' 'area' 'prefix' 'register' 'registerPending' 'macroPending' 'find' 'replace']
+novimOnPage   = ['move' 'undo' 'matchBracket' 'searchNext' 'searchPrev']
 
 novimToggleKeys = ['alt+n' 'alt+z']
 
 #!sheet
 export
-
-    #  multi mode: more than one cursor, in one or several text nodes. all keys but
-    #  undo and redo run in each of those nodes then, the cursor motions too.
-    #  esc goes back to the main cursor of the active node, and so does any change
-    #  of the page cursors that didn't come from the nodes
 
     feedSheetKey: (key event) ->
 
@@ -67,15 +45,7 @@ export
 
         @feedKey key event
 
-    #  the node the main cursor is in: the active node of multi mode, or the node
-    #  the last change happened in, or the node at the cursor
-
     sheetActive: -> @sheetMulti?.active ? @sheetHome()?.node
-
-    #  the page runs the only novim. its keys go to the text nodes at the cursors,
-    #  the mode works on their states then. without a text node, and for plain
-    #  motions of a single cursor, the keys go to the page. jumps the nodes ask
-    #  for are made after the nodes are committed
 
     feedSheetNovim: (nv key event) ->
 
@@ -119,10 +89,6 @@ export
 
         handled ? 'handled' : 'unhandled'
 
-    #  runs fn with the novim mode working on the active text node, or on node, for
-    #  the ex commands and the search that the command line sends to the mode.
-    #  without a text node, quiet calls do nothing and the others report it
-
     novimInNode: (nv fn quiet node) ->
 
         active = node ? @sheetActive()
@@ -151,9 +117,6 @@ export
 
         result
 
-    #  runs fn with the novim mode working on each text node in reading order, for
-    #  what only changes highlights: the page shows them without a commit
-
     novimOverNodes: (nv fn) ->
 
         prev = nv.state
@@ -166,9 +129,6 @@ export
             nv.state = prev
 
         @compositeSheet @sheetActive()
-
-    #  the keys of a :%s///c session go to the node whose matches are confirmed.
-    #  a node without matches left hands the session to the next node
 
     feedSheetConfirm: (nv key event) ->
 
@@ -213,11 +173,6 @@ export
                     nv.acceptAllSubstitutions() if c.all and nv.exConfirms
                 finally
                     nv.state = prev
-
-    #  runs fn with the novim mode working on every text node in reading order, for
-    #  the ex commands with %, from the background too. all changes are one undo
-    #  step and one jump. nodes that end with selections, like after :%s without a
-    #  replacement, start multi mode
 
     novimInNodes: (nv fn) ->
 
@@ -272,9 +227,6 @@ export
         delete @novimAfter
         job() for job in jobs
 
-    #  jumps and macro replays that nodes ask for wait until the nodes are committed.
-    #  true if fn was queued
-
     novimLater: fn ->
 
         ⮐ false if not @novimFeeding
@@ -291,9 +243,6 @@ export
             ⮐ true if nv[k]
         false
 
-    #  a node state starts, stops or toggles novim: the page's mode does it.
-    #  an insert that began on the page ends with it
-
     novimFromNode: action ->
 
         @finishNovimInsert() if action != 'stop'
@@ -302,9 +251,6 @@ export
             'start'  ➜ @startMode 'novim'
             'stop'   ➜ @stopMode  'novim'
             'toggle' ➜ @toggleMode 'novim'
-
-    #  the main cursor goes to position x y of the text node with the state name,
-    #  or of the page without a name. false if that node is gone
 
     sheetJump: (x y name) ->
 
@@ -326,8 +272,6 @@ export
 
         true
 
-    #  jump and change entries of text nodes that are gone are dropped
-
     pruneSheetJumps: ->
 
         live = new Set @sheetTextNodes().map((node) -> node.state.name)
@@ -335,17 +279,12 @@ export
         @novim.jumps.retain   (e) -> not e.node? or live.has(e.node)
         @novim.changes.retain (e) -> not e[2]? or live.has(e[2])
 
-    #  the text nodes in reading order: by the top, then the left of their rects.
-    #  the tree order is the stacking order
-
     sheetReadingNodes: ->
 
         @sheetTextNodes().sort (a b) ->
             ra = a.rect.abs
             rb = b.rect.abs
             (ra.y - rb.y) or (ra.x - rb.x)
-
-    #  the search highlights the text in all text nodes, or clears them without text
 
     sheetSearchHighlight: text ->
 
@@ -362,8 +301,6 @@ export
 
         @compositeSheet @sheetActive()
 
-    #  the search matches of all text nodes, as one list in reading order
-
     sheetSearchMatches: nodes ->
 
         matches = []
@@ -373,9 +310,6 @@ export
                 matches.push i:i node:node x:span[0] y:span[1]
 
         matches
-
-    #  where the search starts: the main cursor of the home node, or on the
-    #  background a place between the nodes that start before and after the cursor
 
     sheetSearchSpot: nodes ->
 
@@ -396,8 +330,6 @@ export
 
         match.node == spot.node and match.x == spot.x and match.y == spot.y
 
-    #  the first match after spot, or the last before it
-
     sheetSearchStep: (matches spot forward) ->
 
         target = null
@@ -409,9 +341,6 @@ export
             target = m if not forward and c < 0
 
         target
-
-    #  n N: from the home node's cursor or from the background through the matches
-    #  of all text nodes. they stop at the ends, or wrap with novim.searchWrap
 
     sheetSearchNext: (count text forward) ->
 
@@ -442,8 +371,6 @@ export
 
         target
 
-    #  * #: the word at the cursor of node state st, in all text nodes
-
     sheetSearchWord: (st text count forward) ->
 
         ⮐ if @novimLater => @sheetSearchWord st text count forward
@@ -464,9 +391,6 @@ export
 
         @sheetSearchGo @sheetSearchCount(@sheetSearchMatches(nodes) spot count forward) spot
 
-    #  enter in the search input: the match at the cursor, or the next one, or the
-    #  first one when none is left
-
     sheetSearchCommit: forward ->
 
         nodes   = @sheetReadingNodes()
@@ -482,8 +406,6 @@ export
 
         @sheetSearchGo target spot
 
-    #  the main cursor goes to the match, the place it left is a jump
-
     sheetSearchGo: (target spot) ->
 
         ⮐ if not target?
@@ -495,8 +417,6 @@ export
         if spot.node? ➜ spot.node.state.pushJump origin else @pushJump()
 
         @inTextNode target.node (st) -> st.setCursors [[target.x target.y]]
-
-    #  the index of the match at the cursor and the number of matches of all nodes
 
     sheetSearchPosition: ->
 
@@ -511,8 +431,6 @@ export
             ⮐ [k+1 matches.length] if @sheetSearchAt m spot
 
         [0 matches.length]
-
-    #  node states use the page's register, jumps, changes and macros
 
     shareSheetNovim: st ->
 
@@ -531,10 +449,6 @@ export
             set: (v) -> src[k] = v
             configurable: true
             enumerable:   true
-
-    #  novim commands on the page: motions and undo run, o and O start an
-    #  insert in the row below or above, the rest doesn't change the page lines.
-    #  true if the command was taken
 
     sheetNovim: cmd ->
 
@@ -562,9 +476,6 @@ export
         @commitSheetNodes active [active] [active.state.s]
 
         'handled'
-
-    #  the first highlight key highlights the word of the active node in all text
-    #  nodes, the next one selects all of them
 
     spreadHighlights: highlighted ->
 
@@ -596,11 +507,6 @@ export
 
         @commitSheetNodes active nodes nodes.map((n) -> n.state.s)
 
-    #  the text node at the main cursor and the position in its state the cursor
-    #  is at. the position is left out while the page cursors are still the ones
-    #  the last change of the node set, the node keeps its own cursors then.
-    #  the cell behind the end of a line belongs to the text node of that line
-
     sheetHome: ->
 
         if m = @sheetMirror
@@ -608,8 +514,6 @@ export
                 ⮐ node:m.node
 
         @sheetNodeAt @mainCursor()
-
-    #  the text node at a page cell and the position in its state
 
     sheetNodeAt: cell ->
         dbg cell
@@ -676,8 +580,6 @@ export
                 delete @sheetDrag
 
         true
-
-    #  all text nodes drop their extra cursors, selections and highlights
 
     sheetClear: ->
 
@@ -760,9 +662,6 @@ export
 
         reset
 
-    #  the page cursors were set from outside the nodes: a cursor that left the text
-    #  nodes scrolls all node views back
-
     sheetCursorsSet: ->
 
         ⮐ if @sheetHome()?
@@ -770,19 +669,16 @@ export
 
         @renderSheet @rectree @sheetSize() null history:false silent:true
 
-    #  runs fn with the state of the text node at the main cursor and shows what it
-    #  changed. null if there is no text node at the cursor
-
     inSheetNode: fn ->
 
-        ⮐ null if not @rectree?
+        ⮐ if not @rectree?
 
         if @sheetMulti
             active = @sheetMulti.active
             nodes  = @sheetMulti.nodes
         else
             home = @sheetHome()
-            ⮐ null if not home?
+            ⮐ if not home?.node?.state?
             active = home.node
             nodes  = [active]
             active.state.setCursors [home.pos] if home.pos?
@@ -839,8 +735,6 @@ export
         @sheetMirror = node:active cursors:@s.cursors
         @sheetMulti.cursors = @s.cursors if @sheetMulti
 
-    #  the cursors, selections and highlights of the nodes on the unchanged page
-
     compositeSheet: active ->
 
         if @sheetMulti
@@ -864,8 +758,6 @@ export
         mode.cursorsSet @
         @emit 'cursorsSet'
 
-    #  a node whose width was made for its single line of text grows and shrinks with it
-
     fitTextNode: (node before) ->
 
         st = node.state
@@ -882,8 +774,6 @@ export
                 ⮐ true
 
         false
-
-    #  page line ranges [x1 y x2 y] for the pieces [x1 li x2] of a node's lines
 
     sheetRangesOf: (node pieces) ->
 
@@ -912,8 +802,6 @@ export
         walk @rectree if @rectree?
         out
 
-    #  the selections and highlights of all text nodes, as ranges and spans of the page
-
     sheetSelections: ->
 
         out = []
@@ -932,8 +820,6 @@ export
             for rng in @sheetRangesOf(node node.state.s.highlights)
                 out.push [rng[0] rng[1] rng[2]]
         out
-
-    #  the cursors of the nodes in multi mode and the page position of the main cursor
 
     sheetCursors: ->
 
@@ -1020,9 +906,6 @@ export
         rect = node.rect.abs
 
         [rect.y + floor((cy - rect.y) / scale) * scale, scale]
-
-    #  inside scaled text a cell snaps to the bottom left of its block,
-    #  the fraction at the right edge of the rect snaps to the end of the last block
 
     sheetSnapCell: cell ->
 
@@ -1172,9 +1055,6 @@ export
         @s = @s.set 'rectree' layout.plainNode(@rectree)
         @
 
-    #  the text with sue of the loaded sheet, for loading it into the page. the syntax
-    #  classes of its text nodes are kept, they go to the page's syntax with the lines
-
     sheetText: ->
 
         data = layout.sheetData @sheetSize() @rectree
@@ -1190,9 +1070,6 @@ export
 
         @s = @s.set 'rectree' null
         @
-
-    #  undo and redo: the live tree is rebuilt from the snapshot, its text nodes get
-    #  states with the snapshot's s
 
     restoreSheet: ->
 
@@ -1223,14 +1100,10 @@ export
 
     renderSheet: (rectree cells mc opt) ->
 
-        # render a sheet rectree and commit it in one undoable step
-
         opt ?= {}
 
         data = layout.sheetData {cols:cells.cols rows:cells.rows} rectree opt.dirty
         old  = @s.lines
-
-        # unchanged rows keep their line, so the syntax and the line diff skip them
 
         @segls = data.text.split('\n').map (text,i) ->
             (old[i]? and kseg.str(old[i]) == text) ? old[i] : kseg(text)

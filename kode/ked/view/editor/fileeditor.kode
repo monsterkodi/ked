@@ -15,7 +15,7 @@ use                 ◆ mapscr
         features = [
             'scroll'  # subviews
             'gutter' 
-            'mapscr' 
+            'mapscr'
             'complete'
              
             'susan'   # font scaling
@@ -33,7 +33,7 @@ use                 ◆ mapscr
         
         if @feats.mapscr
             @mapscr = new mapscr @
-            @mapscr.syncEnabled()
+            # @mapscr.onConfigLoaded()
         
         post.on 'editor.highlight' @state.highlightText
         post.on 'goto.line'        @onGotoLine

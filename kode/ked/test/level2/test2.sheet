@@ -54,7 +54,7 @@ children
                         lines
                             |HELLO world! isn't this a really super nice sun-shine happy day?     |
                         x       1%
-                        y       1
+                        y       2
                         h       18
                         scale   4
                         bg      |#000000|
@@ -64,7 +64,7 @@ children
                         text    md
                         lines
                             |HELLO world! isn't this a really sun-shine happy day?     |
-                        x       1%
+                        x       18%
                         y       0
                         w       18
                         h       4

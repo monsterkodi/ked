@@ -39,6 +39,15 @@ use                ◆ state draw complete mode susan keys
         post.on 'modes.loaded' @onModesLoaded
         @onModesLoaded()
         
+    setRectree: rectree =>
+        
+        @mapscr?.hide()
+        @state.setSheetTree rectree
+            
+    delRectree: =>
+        
+        @mapscr?.showIfEnabled()
+        
     onModesLoaded: =>
                         
         for m in mode.names()
@@ -64,6 +73,7 @@ use                ◆ state draw complete mode susan keys
             @gutter.layout    x+sl    y   g   h
             
         if @mapscr
+            
             if @name == 'editor'
                 mw = min(12 int(floor(w/10)))
             else
