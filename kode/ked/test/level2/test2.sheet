@@ -21,13 +21,13 @@ children
                         lines
                             HELLO world! is it night or day?
                             |isn't this a really sun-shine happy day?     |
-                        x       10%
+                        x       9%
                         y       3
                         h       18
                         scale   6
                         bg      |#332405|
                         fg      |#6d7318|
-                        r       10%
+                        r       15
         x           0
         y           0
         r           0

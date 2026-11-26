@@ -58,12 +58,11 @@ use ../menu         ◆ filterchoice
 
     reloadTree: => 
         
+        @hideRect()
         if @editor.state.rectree?
             layout.titlify @editor.state.sheetSize() @editor.state.rectree
             items = @itemsForTree @editor.state.rectree
             @set items 'title'
-        else
-            @hideRect()
 
     itemsForTree: node =>
 
