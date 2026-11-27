@@ -214,11 +214,13 @@ use                ◆ state draw complete mode susan keys
         
     hasFocus: => @state.hasFocus or @focusedChild()?
 
-    focusedChild: =>
+    focusedNode: =>
 
         ⮐ if not @state.rectree?
         for node in @state.popoEditors()
-            ⮐ node.editor if node.editor.state.hasFocus
+            ⮐ node if node.editor.state.hasFocus
+
+    focusedChild: => @focusedNode()?.editor
         
     onFocus: name =>
         

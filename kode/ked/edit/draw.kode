@@ -422,8 +422,14 @@ use              ◆ mode
         [cx dr] = @state.lineCell x y cells
         [cx - @state.viewX(y) @state.rowOfLine(y) + dr]
         
+    mainCursorColor: ->
+
+        base = @color.cursor.main
+        base = @color.cursor.sheet if @state.rectree? and @hasFocus()
+        mode.themeColor @state 'cursor.main' base
+
     drawCursors: ->
-        
+
         if (@feats.focusCursor and not @hasFocus()) or @focusedChild?()?
             @cursorIds = {}
             ⮐
@@ -455,9 +461,7 @@ use              ◆ mode
              
             fg  = @color.cursor.fg
             
-            mainBg = @color.cursor.main
-            mainBg = @color.cursor.sheet if @state.rectree? and @hasFocus()
-            bg = mode.themeColor @state 'cursor.main' mainBg
+            bg = @mainCursorColor()
 
             if not @hasFocus() ➜ bg = color.darken bg 
              

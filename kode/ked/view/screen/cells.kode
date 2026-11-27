@@ -240,16 +240,16 @@ use ../../util/img  ◆ rounded
         
         @cellRectImageIds
         
-    draw_cell_rect: rect ->
-    
+    draw_cell_rect: rect fg ->
+
         t = @screen.t
         csz = t.cellsz
 
         @cellRect = rect
 
         ⮐ [] if empty csz
-        
-        ids = @cellRectImageIdsFor rect csz theme.editor.cellrect
+
+        ids = @cellRectImageIdsFor rect csz (fg ? theme.editor.cellrect)
         
         x1 = @wx rect.x
         y1 = @wy rect.y

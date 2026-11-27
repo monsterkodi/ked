@@ -32,6 +32,10 @@ use ../menu         ◆ filterchoice
         
     onSheetFocus: node =>
 
+        if node? and @fuzzied? and 0 <= node.index < @fuzzied.length
+            @highlight node.index
+            @emit 'tree.node' @current()
+
         if node?.rect?.abs
             post.emit 'cells.rect' node.rect.abs
         else if @hidden()
@@ -40,7 +44,11 @@ use ../menu         ◆ filterchoice
             @showRect()
 
     hideRect: => post.emit 'cells.rect'
-    showRect: => if @editor.state.rectree and @current() ➜ post.emit 'cells.rect' @current().rect.abs
+    showRect: =>
+
+        ⮐ if not @editor.state.rectree
+        node = @editor.focusedNode() ? @current()
+        post.emit 'cells.rect' node.rect.abs if node?.rect?.abs
         
     grabFocus: =>
     

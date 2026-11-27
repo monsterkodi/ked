@@ -62,20 +62,27 @@ use                 ◆ mapscr
         
         @state.popoDraw @color.bg
 
-    grabFocus: =>        
-    
+        if @cellRectId? and not (@cellRectColor() eql @cellRectFg)
+            @onCellsRect @cellRectRect
+
+    grabFocus: =>
+
         super()
         @onCellsRect() if not @state.rectree?
-        
+
+    cellRectColor: => (@focusedChild() ? @).mainCursorColor()
+
     onCellsRect: rect =>
-    
+
         @cells.del_cell_rect @cellRectId
         delete @cellRectId
-        
+        @cellRectRect = rect
+
         ⮐ if not rect?
         ⮐ if rect.w < 1 or rect.h < 1
-                
-        @cellRectId = @cells.draw_cell_rect rect
+
+        @cellRectFg = @cellRectColor()
+        @cellRectId = @cells.draw_cell_rect rect @cellRectFg
         
     onScreenErased: rect =>
         
