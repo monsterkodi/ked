@@ -4,34 +4,28 @@ use ..            ◆ state
 
 export
     
-    attachEditors: node = @rectree ->
+    attachEditors: node=@rectree ->
 
         ⮐ if not node?
-
-        if node.text?
-            if node.regions? 
-                layout.renderRegions node
-            else
-                @stateOf node
+        if node.text
+            @attachStateToNode node
 
         for child in node.children ? []
             @attachEditors child
 
         node
+        
+    extOfNode: node -> node.text ? 'md'
 
-    stateOf: node ->
+    attachStateToNode: node ->
 
         if not node.state?
-
-            if node.stateName?
-                name = node.stateName[0...-6]
-            else
-                @count = (@count ? 0) + 1
-                name = "popo_node_#{@count}"
-
+            @nodeCount++
+            name = "node_#{@nodeCount}"
             st = new state {cols:0 rows:0} name
+            log "popo.attachStateToNode #{st.name} [new]"
             st.scaling = false
-            st.syntax.setExt @extOf(node)
+            st.syntax.setExt @extOfNode(node)
 
             if node.s?
                 st.s = node.s
@@ -42,16 +36,14 @@ export
                 st.loadLines node.lines ? ['']
 
             delete node.s
-            delete node.stateName
             delete node.lines
 
             node.state = st
+        else
+            log "popo.attachStateToNode #{node.state.name}"
 
-        st = node.state
+        if node.state.syntax.ext != @extOfNode node
+            node.state.syntax.setExt @extOfNode(node)
+            node.state.syntax.setSegls node.state.s.lines
 
-        if st.syntax.ext != @extOf(node)
-            st.syntax.setExt @extOf(node)
-            st.syntax.setSegls st.s.lines
-
-        st
-
+        node.state

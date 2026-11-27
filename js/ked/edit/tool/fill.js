@@ -8,11 +8,11 @@ fill = (function ()
     function fill ()
     {}
 
-    fill["pattern"] = function (conf, region)
+    fill["pattern"] = function (node, region)
     {
         var cells, i, n, out, rng, row, width, _5_40_
 
-        cells = Array.from(((_5_40_=conf.pattern) != null ? _5_40_ : ''))
+        cells = Array.from(((_5_40_=node.pattern) != null ? _5_40_ : ''))
         if (_k_.empty(cells))
         {
             return fill.blanks(region)
@@ -68,11 +68,11 @@ fill = (function ()
         })
     }
 
-    fill["bands"] = function (conf, region, rect)
+    fill["bands"] = function (node, region, rect)
     {
         var b, k, out, rng, rows, scale, spans, x1, x2, y, _41_37_, _53_28_, _56_56_
 
-        scale = _k_.max(1,parseInt(((_41_37_=conf.scale) != null ? _41_37_ : 1)))
+        scale = _k_.max(1,parseInt(((_41_37_=node.scale) != null ? _41_37_ : 1)))
         rows = {}
         var list = _k_.list(region)
         for (var _a_ = 0; _a_ < list.length; _a_++)

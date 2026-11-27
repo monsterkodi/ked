@@ -27,7 +27,7 @@ use                 ◆ finder searcherfile
 
     search: text files focus=true ◯=>
     
-        @choices.state.gutterWidthOverride = null
+        @choices.state.gutterWidth = null
         @gutterMaxLine = 0
         
         # log "searcher show |#{text}|"
@@ -224,7 +224,7 @@ use                 ◆ finder searcherfile
             if item.row is num
                 @gutterMaxLine = max @gutterMaxLine item.row+1
                 
-        @choices.state.gutterWidthOverride = max 4 2 + ceil(Math.log10(@gutterMaxLine+1))
+        @choices.state.gutterWidth = max 4 2 + ceil(Math.log10(@gutterMaxLine+1))
         
     fileHeaderIndex: dir ->
     

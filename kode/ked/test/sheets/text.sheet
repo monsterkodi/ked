@@ -1,0 +1,17 @@
+children
+    .
+        bg          |#4f1010|
+        children
+            .
+                x       2
+                r       2
+                y       1
+                b       1
+                erase   bg
+            .
+                text    kode
+                lines
+                x       2
+                r       2
+                y       1
+                b       1

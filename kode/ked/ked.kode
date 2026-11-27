@@ -518,7 +518,7 @@ use child_process ▪ spawn exec
         if slash.ext(@currentFile) == 'sheet'
             if rectree = layout.pageOf noon.parse(text)
                 @editor.setRectree rectree                
-                text = @editor.state.sheetText()
+                text = ''
         else
             @editor.delRectree()
 
@@ -893,7 +893,7 @@ use child_process ▪ spawn exec
         
         @t.syncStart()
         
-        @title.gutter = @editor.state.gutterWidth()
+        @title.gutter = @editor.state.gutterCols()
         
         @screen.init()
         

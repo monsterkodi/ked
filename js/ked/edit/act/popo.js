@@ -10,24 +10,17 @@ import state from "../state.js"
 export default {
     attachEditors:function (node = this.rectree)
     {
-        var child, _11_20_, _12_27_, _17_35_
+        var child, _13_35_
     
         if (!(node != null))
         {
             return
         }
-        if ((node.text != null))
+        if (node.text)
         {
-            if ((node.regions != null))
-            {
-                layout.renderRegions(node)
-            }
-            else
-            {
-                this.stateOf(node)
-            }
+            this.attachStateToNode(node)
         }
-        var list = ((_17_35_=node.children) != null ? _17_35_ : [])
+        var list = ((_13_35_=node.children) != null ? _13_35_ : [])
         for (var _a_ = 0; _a_ < list.length; _a_++)
         {
             child = list[_a_]
@@ -35,24 +28,24 @@ export default {
         }
         return node
     },
-    stateOf:function (node)
+    extOfNode:function (node)
     {
-        var name, st, _24_25_, _26_29_, _29_33_, _36_21_, _42_40_
+        var _18_33_
+    
+        return ((_18_33_=node.text) != null ? _18_33_ : 'md')
+    },
+    attachStateToNode:function (node)
+    {
+        var name, st, _22_25_, _30_21_, _36_40_
     
         if (!(node.state != null))
         {
-            if ((node.stateName != null))
-            {
-                name = node.stateName.slice(0, -6)
-            }
-            else
-            {
-                this.count = (((_29_33_=this.count) != null ? _29_33_ : 0)) + 1
-                name = `popo_node_${this.count}`
-            }
+            this.nodeCount++
+            name = `node_${this.nodeCount}`
             st = new state({cols:0,rows:0},name)
+            console.log(`popo.attachStateToNode ${st.name} [new]`)
             st.scaling = false
-            st.syntax.setExt(this.extOf(node))
+            st.syntax.setExt(this.extOfNode(node))
             if ((node.s != null))
             {
                 st.s = node.s
@@ -62,22 +55,24 @@ export default {
             }
             else
             {
-                st.loadLines(((_42_40_=node.lines) != null ? _42_40_ : ['']))
+                st.loadLines(((_36_40_=node.lines) != null ? _36_40_ : ['']))
             }
             delete node.s
-            delete node.stateName
             delete node.lines
             node.state = st
         }
-        st = node.state
-        if (st.syntax.ext !== this.extOf(node))
+        else
         {
-            st.syntax.setExt(this.extOf(node))
-            st.syntax.setSegls(st.s.lines)
+            console.log(`popo.attachStateToNode ${node.state.name}`)
         }
-        return st
+        if (node.state.syntax.ext !== this.extOfNode(node))
+        {
+            node.state.syntax.setExt(this.extOfNode(node))
+            node.state.syntax.setSegls(node.state.s.lines)
+        }
+        return node.state
     }
 }
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoicG9wby5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4va29kZS9rZWQvZWRpdC9hY3QvcG9wby5rb2RlIl0sIm1hcHBpbmdzIjoiT0FBYSxVQUFBO0lBQU87O09BQ0EsV0FBYjtPQUFrQixVQUFsQjtPQUFzQixhQUF0Qjs7T0FDYSxZQUFBOzs7SUFJaEIsd0JBQWUsT0FBTyxLQUFDOzs7O2NBRVY7Ozs7YUFFTixLQUFLOztpQkFDRCxLQUFLOztnQkFDSixPQUFPLGNBQWM7Ozs7Z0JBRXJCLEtBQUMsUUFBUTs7OzZCQUVKLEtBQUs7OztZQUFkO1lBQ0EsS0FBQyxjQUFjOztlQUVuQjs7SUFFSixrQkFBUzs7OztjQUVFLEtBQUs7O2lCQUVMLEtBQUs7O2dCQUNKLE9BQU8sS0FBSyxnQkFBVTs7OztnQkFFdEIsS0FBQyxtQkFBUyxLQUFDLDJCQUFRLE1BQUs7Z0JBQ3hCLG9CQUFvQixLQUFDOztZQUV6QixTQUFTLE9BQU8sS0FBSyxFQUFFLEtBQUssR0FBRztZQUMvQixHQUFHLFVBQVU7WUFDYixHQUFHLE9BQU8sT0FBTyxLQUFDLE1BQU07aUJBRXJCLEtBQUs7O2dCQUNKLEdBQUcsSUFBSSxLQUFLO2dCQUNaLEdBQUcsUUFBUSxLQUFLLEVBQUUsTUFBTTtnQkFDeEIsR0FBRyxPQUFPLFNBQVMsS0FBSyxFQUFFO2dCQUMxQixHQUFHOzs7O2dCQUVILEdBQUcsb0JBQVUsS0FBSyw0QkFBUzs7bUJBRXhCLEtBQUs7bUJBQ0wsS0FBSzttQkFDTCxLQUFLO1lBRVosS0FBSyxRQUFROztRQUVqQixLQUFLLEtBQUs7WUFFUCxHQUFHLE9BQU8sUUFBTyxLQUFDLE1BQU07O1lBQ3ZCLEdBQUcsT0FBTyxPQUFPLEtBQUMsTUFBTTtZQUN4QixHQUFHLE9BQU8sU0FBUyxHQUFHLEVBQUU7O2VBRTVCIn0=
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoicG9wby5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4va29kZS9rZWQvZWRpdC9hY3QvcG9wby5rb2RlIl0sIm1hcHBpbmdzIjoiT0FBYSxVQUFBO0lBQU87O09BQ0EsV0FBYjtPQUFrQixVQUFsQjtPQUFzQixhQUF0Qjs7T0FDYSxZQUFBOzs7SUFJaEIsd0JBQWUsT0FBSyxLQUFDOzs7O2NBRVI7Ozs7WUFDTixLQUFLOztZQUNKLEtBQUMsa0JBQWtCOzs2QkFFVixLQUFLOzs7WUFBZDtZQUNBLEtBQUMsY0FBYzs7ZUFFbkI7O0lBRUosb0JBQVc7Ozs7eUJBQVEsS0FBSywwQkFBTzs7SUFFL0IsNEJBQW1COzs7O2NBRVIsS0FBSzs7WUFDUixLQUFDO1lBQ0QsZUFBZSxLQUFDO1lBQ2hCLFNBQVMsT0FBTyxLQUFLLEVBQUUsS0FBSyxHQUFHO1lBQy9CLHNDQUE4QixHQUFHO1lBQ2pDLEdBQUcsVUFBVTtZQUNiLEdBQUcsT0FBTyxPQUFPLEtBQUMsVUFBVTtpQkFFekIsS0FBSzs7Z0JBQ0osR0FBRyxJQUFJLEtBQUs7Z0JBQ1osR0FBRyxRQUFRLEtBQUssRUFBRSxNQUFNO2dCQUN4QixHQUFHLE9BQU8sU0FBUyxLQUFLLEVBQUU7Z0JBQzFCLEdBQUc7Ozs7Z0JBRUgsR0FBRyxvQkFBVSxLQUFLLDRCQUFTOzttQkFFeEIsS0FBSzttQkFDTCxLQUFLO1lBRVosS0FBSyxRQUFROzs7O1lBRWIsc0NBQThCLEtBQUssTUFBTTs7WUFFMUMsS0FBSyxNQUFNLE9BQU8sUUFBTyxLQUFDLFVBQVU7O1lBQ25DLEtBQUssTUFBTSxPQUFPLE9BQU8sS0FBQyxVQUFVO1lBQ3BDLEtBQUssTUFBTSxPQUFPLFNBQVMsS0FBSyxNQUFNLEVBQUU7O2VBRTVDLEtBQUsifQ==
 //# sourceURL=../../../../kode/ked/edit/act/popo.kode

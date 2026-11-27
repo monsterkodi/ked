@@ -17,31 +17,31 @@ use ..           ◆ mode
         'g~': 'toggleCaseMotion'
 
     @commands: {
-        'C':      -> { operator: 'change'                    motion: { kind: 'eol'      } }
-        'D':      -> { operator: 'delete'                    motion: { kind: 'eol'      } }
-        's':    n -> { operator: 'change'       count: n     motion: { kind: 'char'     } }
-        'S':    n -> { operator: 'change'       count: n     motion: { kind: 'line'     } }
-        'x':    n -> { operator: 'delete'       count: n     motion: { kind: 'char'     } }
-        'X':    n -> { operator: 'delete'       count: n     motion: { kind: 'charBack' } }
-        'h':    n -> { operator: 'move'         count: n     motion: { kind: 'left'     } }
-        'j':    n -> { operator: 'move'         count: n     motion: { kind: 'down'     } }
-        'k':    n -> { operator: 'move'         count: n     motion: { kind: 'up'       } }
-        'l':    n -> { operator: 'move'         count: n     motion: { kind: 'right'    } }
-        '(':    n -> { operator: 'move'         count: n     motion: { kind: 'sentenceBack' } }
-        ')':    n -> { operator: 'move'         count: n     motion: { kind: 'sentence' } }
-        '{':    n -> { operator: 'move'         count: n     motion: { kind: 'paragraphBack' } }
-        '}':    n -> { operator: 'move'         count: n     motion: { kind: 'paragraph' } }
-        '+':    n -> { operator: 'move'         count: n     motion: { kind: 'lineFirstDown' } }
-        '-':    n -> { operator: 'move'         count: n     motion: { kind: 'lineFirstUp' } }
-        '_':    n -> { operator: 'move'         count: n     motion: { kind: 'lineFirst' } }
-        'w':    n -> { operator: 'move'         count: n     motion: { kind: 'word'     } }
-        'b':    n -> { operator: 'move'         count: n     motion: { kind: 'drow'     } }
-        'e':    n -> { operator: 'move'         count: n     motion: { kind: 'wend'     } }
-        'W':    n -> { operator: 'move'         count: n     motion: { kind: 'WORD'     } }
-        'B':    n -> { operator: 'move'         count: n     motion: { kind: 'DROW'     } }
-        'E':    n -> { operator: 'move'         count: n     motion: { kind: 'WEND'     } }
-        '$':    n -> { operator: 'move'         count: n     motion: { kind: 'eol'      } }
-        'G':    n -> { operator: 'move'         count: n     motion: { kind: 'eof'      } }
+        'C':      -> { operator: 'change'                    motion: { kind: 'eol'              } }
+        'D':      -> { operator: 'delete'                    motion: { kind: 'eol'              } }
+        's':    n -> { operator: 'change'       count: n     motion: { kind: 'char'             } }
+        'S':    n -> { operator: 'change'       count: n     motion: { kind: 'line'             } }
+        'x':    n -> { operator: 'delete'       count: n     motion: { kind: 'char'             } }
+        'X':    n -> { operator: 'delete'       count: n     motion: { kind: 'charBack'         } }
+        'h':    n -> { operator: 'move'         count: n     motion: { kind: 'left'             } }
+        'j':    n -> { operator: 'move'         count: n     motion: { kind: 'down'             } }
+        'k':    n -> { operator: 'move'         count: n     motion: { kind: 'up'               } }
+        'l':    n -> { operator: 'move'         count: n     motion: { kind: 'right'            } }
+        '(':    n -> { operator: 'move'         count: n     motion: { kind: 'sentenceBack'     } }
+        ')':    n -> { operator: 'move'         count: n     motion: { kind: 'sentence'         } }
+        '{':    n -> { operator: 'move'         count: n     motion: { kind: 'paragraphBack'    } }
+        '}':    n -> { operator: 'move'         count: n     motion: { kind: 'paragraph'        } }
+        '+':    n -> { operator: 'move'         count: n     motion: { kind: 'lineFirstDown'    } }
+        '-':    n -> { operator: 'move'         count: n     motion: { kind: 'lineFirstUp'      } }
+        '_':    n -> { operator: 'move'         count: n     motion: { kind: 'lineFirst'        } }
+        'w':    n -> { operator: 'move'         count: n     motion: { kind: 'word'             } }
+        'b':    n -> { operator: 'move'         count: n     motion: { kind: 'drow'             } }
+        'e':    n -> { operator: 'move'         count: n     motion: { kind: 'wend'             } }
+        'W':    n -> { operator: 'move'         count: n     motion: { kind: 'WORD'             } }
+        'B':    n -> { operator: 'move'         count: n     motion: { kind: 'DROW'             } }
+        'E':    n -> { operator: 'move'         count: n     motion: { kind: 'WEND'             } }
+        '$':    n -> { operator: 'move'         count: n     motion: { kind: 'eol'              } }
+        'G':    n -> { operator: 'move'         count: n     motion: { kind: 'eof'              } }
         'n':    n -> { operator: 'searchNext'   count: n     text:  novim.lastVind   forward: novim.lastVind ? novim.lastVindForward     : true  }
         'N':    n -> { operator: 'searchPrev'   count: n     text:  novim.lastVind   forward: novim.lastVind ? not novim.lastVindForward : false }
         'p':    n -> { operator: 'put'          count: n     after: true  }
@@ -300,11 +300,11 @@ use ..           ◆ mode
     #  in a sheet the mode works on the page's state. ex commands that change text,
     #  the search and the ex highlights run in the active text node instead
 
-    inSheetText: (fn quiet=true) ->
+#     inSheetText: (fn quiet=true) ->
+# 
+#         ⮐ fn() if not @state.rectree?
 
-        ⮐ fn() if not @state.rectree?
-
-        @state.novimInNode @ fn quiet
+        # @state.novimInNode @ fn quiet
 
     fileEx: line ->
 
@@ -332,59 +332,59 @@ use ..           ◆ mode
 
     #  :%s///c in a sheet starts in the first node in reading order with a match
 
-    runConfirmInNodes: line record ->
-
-        line = belt.exTrimLeft line
-
-        @exHistory.add line if record
-        @state.novim.register.set ':', { lines: [line], linewise: false } if record
-
-        parsed = belt.parseEx line
-        spec   = belt.parseSubstitute parsed.args.trim()
-
-        if spec.error
-            post.emit 'novim.error' spec.error
-            ⮐ false
-
-        nodes = @state.sheetReadingNodes()
-        index = nodes.findIndex (node) -> valid node.state.collectSubstitutions(0 node.state.s.lines.length-1 spec)
-
-        if index < 0
-            post.emit 'novim.error' "pattern not found: #{spec.pattern}"
-            ⮐ false
-
-        @exConfirmNodes = nodes:nodes index:index
-
-        try
-            @state.novimInNode @ (=> @runEx line false) false nodes[index]
-        finally
-            delete @exConfirmNodes
+#     runConfirmInNodes: line record ->
+# 
+#         line = belt.exTrimLeft line
+# 
+#         @exHistory.add line if record
+#         @state.novim.register.set ':', { lines: [line], linewise: false } if record
+# 
+#         parsed = belt.parseEx line
+#         spec   = belt.parseSubstitute parsed.args.trim()
+# 
+#         if spec.error
+#             post.emit 'novim.error' spec.error
+#             ⮐ false
+# 
+#         nodes = @state.sheetReadingNodes()
+#         index = nodes.findIndex (node) -> valid node.state.collectSubstitutions(0 node.state.s.lines.length-1 spec)
+# 
+#         if index < 0
+#             post.emit 'novim.error' "pattern not found: #{spec.pattern}"
+#             ⮐ false
+# 
+#         @exConfirmNodes = nodes:nodes index:index
+# 
+#         try
+#             @state.novimInNode @ (=> @runEx line false) false nodes[index]
+#         finally
+#             delete @exConfirmNodes
 
     #  the errors of the nodes are reported once each after all nodes ran,
     #  pattern not found only if no node matched
 
-    runExInNodes: line record ->
-
-        line = belt.exTrimLeft line
-
-        @exHistory.add line if record
-        @state.novim.register.set ':', { lines: [line], linewise: false } if record
-
-        @exSheet = errors:[] found:false
-
-        try
-            result = @state.novimInNodes @ (=> @runEx line false)
-        finally
-            sheet = @exSheet
-            delete @exSheet
-
-        errors = sheet.errors
-        errors = errors.filter((err) -> not err.startsWith('pattern not found')) if sheet.found
-        errors = Array.from new Set(errors)
-
-        post.emit 'novim.error' err for err in errors
-
-        result and empty errors
+#     runExInNodes: line record ->
+# 
+#         line = belt.exTrimLeft line
+# 
+#         @exHistory.add line if record
+#         @state.novim.register.set ':', { lines: [line], linewise: false } if record
+# 
+#         @exSheet = errors:[] found:false
+# 
+#         try
+#             result = @state.novimInNodes @ (=> @runEx line false)
+#         finally
+#             sheet = @exSheet
+#             delete @exSheet
+# 
+#         errors = sheet.errors
+#         errors = errors.filter((err) -> not err.startsWith('pattern not found')) if sheet.found
+#         errors = Array.from new Set(errors)
+# 
+#         post.emit 'novim.error' err for err in errors
+# 
+#         result and empty errors
 
     exError: msg ->
 
@@ -397,10 +397,11 @@ use ..           ◆ mode
 
         if @state.rectree? and not @fileEx(line)
             @exHighlight true
-            all = @sheetExAll line
-            ⮐ @runConfirmInNodes(line record) if all == 'confirm'
-            ⮐ @runExInNodes(line record) if all
-            ⮐ @inSheetText((=> @runEx line record) false)
+            # all = @sheetExAll line
+            # ⮐ @runConfirmInNodes(line record) if all == 'confirm'
+            # ⮐ @runExInNodes(line record) if all
+            # ⮐ @inSheetText((=> @runEx line record) false)
+            ⮐ 
 
         @clearExHighlight()
 
@@ -835,7 +836,7 @@ use ..           ◆ mode
         #  a sheet ends the group after the last replacement is committed
 
         host = @state.sheetPage ? @state
-        host.end() if not host.novimLater(=> host.end())
+        host.end() #if not host.novimLater(=> host.end())
 
         post.emit 'novim.execute' {operator:'substitute', count:c.total}
 
@@ -844,21 +845,21 @@ use ..           ◆ mode
     #  in a sheet the search goes through all text nodes, from the background too.
     #  only in multi mode it stays in the active node
 
-    sheetSearchOff: -> @state.rectree? and not @state.sheetSearchPage()
+    # sheetSearchOff: -> @state.rectree? and not @state.sheetSearchPage()
 
     searchHighlight: text ->
 
-        if page = @state.sheetSearchPage()
-            page.sheetSearchHighlight text
-        else if empty text
+        # if page = @state.sheetSearchPage()
+        #     page.sheetSearchHighlight text
+        if empty text
             @state.setHighlights []
         else
             @state.highlightText text
 
     startSearch: forward=true ->
 
-        if @state.rectree? and (@sheetSearchOff() or @state.sheetActive()?)
-            ⮐ @inSheetText(=> @startSearch forward)
+        # if @state.rectree? and (@sheetSearchOff() or @state.sheetActive()?)
+        #     ⮐ @inSheetText(=> @startSearch forward)
 
         @searchForward = forward
         novim.lastVindForward = forward
@@ -888,7 +889,7 @@ use ..           ◆ mode
 
     searchChanged: text ->
 
-        ⮐ @inSheetText(=> @searchChanged text) if @sheetSearchOff()
+        # ⮐ @inSheetText(=> @searchChanged text) if @sheetSearchOff()
 
         @searchText = text
         novim.lastVind = text
@@ -900,7 +901,7 @@ use ..           ◆ mode
 
     cancelSearch: ->
 
-        ⮐ @inSheetText(=> @cancelSearch()) if @sheetSearchOff()
+        # ⮐ @inSheetText(=> @cancelSearch()) if @sheetSearchOff()
 
         @searchHighlight ''
 
@@ -910,7 +911,7 @@ use ..           ◆ mode
 
     emitSearchPosition: ->
 
-        ⮐ true if @state.sheetSearchPage()?.novimLater => @emitSearchPosition()
+        # ⮐ true if @state.sheetSearchPage()?.novimLater => @emitSearchPosition()
 
         position = @state.searchPosition()
 
@@ -922,14 +923,14 @@ use ..           ◆ mode
 
     commitSearch: ->
 
-        ⮐ @inSheetText(=> @commitSearch()) if @sheetSearchOff()
+        # ⮐ @inSheetText(=> @commitSearch()) if @sheetSearchOff()
 
         @searchHistory.add @searchText
 
-        if page = @state.sheetSearchPage()
-            page.sheetSearchCommit @searchForward
-            @emitSearchPosition()
-            ⮐ true
+        # if page = @state.sheetSearchPage()
+        #     page.sheetSearchCommit @searchForward
+        #     @emitSearchPosition()
+        #     ⮐ true
 
         spans = @state.s.highlights
 
@@ -993,27 +994,26 @@ use ..           ◆ mode
 
         true
 
-    #  in a sheet the ex highlights of % go to all text nodes, the others to the
-    #  active node. the other nodes drop theirs
-
     exHighlight: clear=false ->
 
-        ⮐ (clear ? @clearExHighlight() : @updateExHighlight()) if not @state.rectree?
-
-        active = @state.sheetActive()
-        all    = not clear and @sheetExAll(@ex)
-        was    = @exHighlighting
-        any    = false
-
-        @state.novimOverNodes @ (node) =>
-            @exHighlighting = was
-            if all or (not clear and node == active)
-                @updateExHighlight()
-            else
-                @clearExHighlight()
-            any = true if @exHighlighting
-
-        @exHighlighting = any
+        if clear
+            @clearExHighlight()
+        else
+            @updateExHighlight()
+#         active = @state.sheetActive()
+#         all    = not clear and @sheetExAll(@ex)
+#         was    = @exHighlighting
+#         any    = false
+# 
+#         @state.novimOverNodes @ (node) =>
+#             @exHighlighting = was
+#             if all or (not clear and node == active)
+#                 @updateExHighlight()
+#             else
+#                 @clearExHighlight()
+#             any = true if @exHighlighting
+# 
+#         @exHighlighting = any
 
     updateExHighlight: ->
 
@@ -1136,7 +1136,7 @@ use ..           ◆ mode
 
         if not @find and char not in ',;nN0123456789@q' and key not in keyinfo.modifierNames
             @state.setHighlights []
-            @state.sheetSearchPage()?.sheetSearchHighlight ''
+            # @state.sheetSearchPage()?.sheetSearchHighlight ''
 
         if @find
             # log "novim.find #{char} -- #{event.char} #{combo} #{key}" 

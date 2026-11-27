@@ -90,8 +90,8 @@ export
 
     replayMacroKeys: events ->
 
-        ⮐ @sheetPage.replayMacroKeys(events) if @sheetPage?
-        ⮐ true if @rectree? and @novimLater(=> @replayMacroKeys events)
+        # ⮐ @sheetPage.replayMacroKeys(events) if @sheetPage?
+        # ⮐ true if @rectree? and @novimLater(=> @replayMacroKeys events)
 
         if @novim.macroReplaying >= 100
             ⮐ @macroError('macro recursion too deep')
@@ -100,10 +100,10 @@ export
 
         try
             for event in events
-                if @rectree?
-                    @feedSheetKey event.key event
-                else
-                    @feedKey event.key event
+                # if @rectree?
+                #     @feedSheetKey event.key event
+                # else
+                @feedKey event.key event
         catch err
             @macroError "macro failed: #{err.message}"
         finally

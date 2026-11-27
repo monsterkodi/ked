@@ -1,4 +1,4 @@
-use ../../../kxk  ▪ noon
+use ../../../kxk  ▪ noon kseg
 use               ◆ belt sue 
 
 ■layout
@@ -268,7 +268,6 @@ use               ◆ belt sue
 
         if node.state?
             out.s = node.state.s
-            out.stateName = node.state.name
 
         out
 
@@ -277,7 +276,7 @@ use               ◆ belt sue
         out = {}
 
         for key,value of node
-            continue if key in ['rect' 'title' 'index' 'regions' 'rendered' 'grid' 'rows' 'state' 's' 'stateName' 'lines']
+            continue if key in ['rect' 'title' 'index' 'regions' 'rendered' 'grid' 'rows' 'state' 's' 'lines']
             if key == 'children'
                 out.children = value.map (child) => @dataNode child
             else
@@ -285,8 +284,6 @@ use               ◆ belt sue
             out.lines = @linesOf(node) if key == 'text'
 
         out
-
-    @extOf: node -> (valid(node.text) and node.text is str) ? node.text : 'md'
 
     @linesOf: node -> 
         
@@ -822,7 +819,7 @@ use               ◆ belt sue
 
         [rows clss]
         
-    @renderRegions: node ->
+    @bandsForNode: node ->
         
         # log 'renderRegions' node.regions
         belt.bands node node.regions node.rect.abs
@@ -871,13 +868,12 @@ use               ◆ belt sue
     @paintScaled: node grid masked rows ->
 
         scale = @scaleOf node
-        rect  = node.rect.abs
         chars = {}
 
         for [x y char clss] in layout.glyphs(node)
             chars["#{x},#{y}"] = [char clss]
 
-        for [y x1 x2] in belt.bands(node node.regions rect)
+        for [y x1 x2] in @bandsForNode(node)
 
             continue if rows? and not rows.has y
 

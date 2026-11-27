@@ -10,9 +10,8 @@ use                ◆ state draw complete mode susan keys
 ■editor□draw
 ###
     configurable text editor
-    used by fileeditor, input and choices
     basic editing is handled in state
-    complex editing is delegated to mode(s)
+    rendering is handled in draw
 ###
 
     @: @screen @name features ->
@@ -42,10 +41,12 @@ use                ◆ state draw complete mode susan keys
     setRectree: rectree =>
         
         @mapscr?.hide()
+        @state.nodeCount = 0
         @state.setSheetTree rectree
             
     delRectree: =>
         
+        delete @state.nodeCount
         @mapscr?.showIfEnabled()
         
     onModesLoaded: =>
@@ -69,7 +70,7 @@ use                ◆ state draw complete mode susan keys
             
         if @gutter and @gutter.visible()
 
-            g = @state.gutterWidth()
+            g = @state.gutterCols()
             @gutter.layout    x+sl    y   g   h
             
         if @mapscr
@@ -271,7 +272,8 @@ use                ◆ state draw complete mode susan keys
                 @state.resizeSheetNode dir
                 ⮐ true
 
-        result = @state.rectree? ? @state.feedSheetKey(key event) : @state.feedKey(key event)
+        # result = @state.rectree? ? @state.feedSheetKey(key event) : @state.feedKey(key event)
+        result = @state.feedKey(key event)
 
         if result == 'handled'
             @complete?.hide()

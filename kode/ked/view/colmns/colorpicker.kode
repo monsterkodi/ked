@@ -234,8 +234,6 @@ use ../base         ◆ view colorslider rgbinput radio palette
 
     updateSheet: =>
 
-        # write the picked colors into the sheet node and render it in the editor
-
         ⮐ if not @sheetNode?
 
         if not @sheetEdit
@@ -248,14 +246,8 @@ use ../base         ◆ view colorslider rgbinput radio palette
             else if hex = @colorHex idx
                 @sheetNode[channel] = hex
 
-        @renderSheet()
-
-    renderSheet: =>
-
-        state = @editor.state
-        ⮐ if not state.rectree?
-
-        state.commitSheet()
+        if @editor.state.rectree?
+            @editor.state.commitSheet()
 
     show: hexl opt={focus:true} =>
 
@@ -331,7 +323,7 @@ use ../base         ◆ view colorslider rgbinput radio palette
         state = @editor.state
 
         if state.rectree? and empty state.s.selections
-            if node = state.sheetNodeAtCursor()
+            if node = state.mcNode()
                 ⮐ {node:node colors:[node.fg node.bg]}
 
         mc    = state.mainCursor()

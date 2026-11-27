@@ -1,8 +1,8 @@
 ■fill
 
-    @pattern: conf region ->
+    @pattern: node region ->
 
-        cells = Array.from(conf.pattern ? '')
+        cells = Array.from node.pattern ? ''
         ⮐ fill.blanks(region) if empty cells
 
         n = cells.length
@@ -36,9 +36,9 @@
 
         out.sort (p q) -> p[0] - q[0]
 
-    @bands: conf region rect ->
+    @bands: node region rect ->
         
-        scale = max 1 int(conf.scale ? 1)
+        scale = max 1 int(node.scale ? 1)
         rows  = {}
 
         for rng in region

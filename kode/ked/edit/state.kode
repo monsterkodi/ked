@@ -1,9 +1,8 @@
 
-use ../../kxk ▪ immutable kstr kseg events absMin post
-use ../../kxk ◆ clip
+use ../../kxk ▪ immutable clip absMin kseg kstr events post
 use ../util   ◆ syntax config
 use ./act     ◆ del insert select join indent multi main novim sort count range macro jump sheet popo
-use ./tool    ◆ belt colorspans jumplist changelist motion sue register
+use ./tool    ◆ belt colorspans sue
 use           ◆ mode keys
 
 import suact from './act/sue.js'
@@ -27,24 +26,22 @@ import suact from './act/sue.js'
             for k,v of act
                 @[k] = v.bind @
                 
-        @handleKey = keys
-        @hasFocus  = false
-
-        @syntax    = new syntax @name + '.syntax'
-
-        @scaling    = true
-        @scales     = h1:3 h2:2
-        @scaledExts = ['md' 'markdown' 'kode']
+        @handleKey      = keys
+        @hasFocus       = false
+                        
+        @syntax         = new syntax @name + '.syntax'
+                        
+        @scaling        = true
+        @scales         = h1:3 h2:2
+        @scaledExts     = ['md' 'markdown' 'kode']
 
         @rowCache       = null
         @rowCacheExt    = null
+        @gutterWidth    = null
         @maxWidthCache  = 0
-        @gutterWidthOverride = null
+        @nodeCount      = 0
 
         @clearSingle()
-
-    #  the states of sheet text nodes never run novim, the page's novim is used instead.
-    #  starting novim ends an insert
 
     toggleMode: name =>
         ⮐ @sheetPage.novimFromNode('toggle') if @sheetPage? and name == 'novim'
@@ -487,8 +484,8 @@ import suact from './act/sue.js'
     isDirty: => @h.length > 1
     hasRedo: => @r.length > 0
 
-    gutterWidth: => 
-        ⮐ @gutterWidthOverride if @gutterWidthOverride?
+    gutterCols: => 
+        ⮐ @gutterWidth if @gutterWidth?
         max 4 2 + ceil(Math.log10(@s.lines.length+1))
 
 #!cut

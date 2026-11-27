@@ -1,5 +1,5 @@
 
-use ../../kxk    ▪ kseg sds
+use ../../kxk      ▪ kseg sds
 use ../util        ◆ harness
 use ../edit        ◆ state editor
 use ../edit/tool   ◆ belt colorspans
@@ -15,21 +15,6 @@ pickr = ->
     p.layout 0 0 30 9
     p.show()
     p
-
-sheetPickr = (colors=true) ->
-    h = new harness cols:16 rows:9
-    e = new editor h.screen 'test_editor_colorpicker_sheet' ['susan']
-    e.layout 0 0 16 4
-    e.state.loadLines ['                ' '                ' '                ' '                ']
-    tree = {children:[{ text:'hi' x:1 y:1 w:2 h:1 bg:'#0000ff' }]}
-    tree.children[0].fg = '#ff0000' if colors
-    e.state.setSheetTree tree 16 4
-    e.state.renderSheet tree {cols:16 rows:4} [1 1] history:false silent:true
-    e.state.clearHistory()
-    p = new colorpicker h.screen e 'test_colorpicker_sheet'
-    p.layout 0 0 16 9
-    p.show()
-    [h e p]
 
 pal = (cols colors) ->
     h = new harness cols:cols rows:2

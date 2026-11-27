@@ -18,7 +18,7 @@ export
 
         # log 'novim command ▸' cmd
 
-        ⮐ if @rectree? and @sheetNovim(cmd)
+        # ⮐ if @rectree? and @sheetNovim(cmd)
 
         if cmd.motion
             cmd.motion.count ?= cmd.count
@@ -61,21 +61,18 @@ export
             'repeat'                ➜ @repeatChange         cmd.count
                                     ➜ log 'novim unknown operator ▸' cmd.operator
 
-    #  the page of a sheet, its search goes through all text nodes. null outside of
-    #  sheets and in multi mode, where every node searches its own text
-
-    sheetSearchPage: ->
-
-        page = @sheetPage ? @
-
-        ⮐ null if not page.rectree? or page.sheetMulti
-
-        page
+#     sheetSearchPage: ->
+# 
+#         page = @sheetPage ? @
+# 
+#         ⮐ null if not page.rectree? or page.sheetMulti
+# 
+#         page
 
     searchPosition: ->
 
-        if page = @sheetSearchPage()
-            ⮐ page.sheetSearchPosition()
+        # if page = @sheetSearchPage()
+        #     ⮐ page.sheetSearchPosition()
 
         spans = @s.highlights
 
@@ -91,8 +88,8 @@ export
 
     jumpByHighlight: count text forward ->
 
-        if page = @sheetSearchPage()
-            ⮐ page.sheetSearchNext count text forward
+        # if page = @sheetSearchPage()
+        #     ⮐ page.sheetSearchNext count text forward
 
         if empty @s.highlights
             if valid text
@@ -165,8 +162,8 @@ export
         novim.lastVind = text
         novim.lastVindForward = forward
 
-        if page = @sheetSearchPage()
-            ⮐ page.sheetSearchWord @ text count forward
+        # if page = @sheetSearchPage()
+        #     ⮐ page.sheetSearchWord @ text count forward
 
         spans = @wordSpansForText text
 
@@ -1781,7 +1778,7 @@ export
     undoCommand: count ->
 
         ⮐ @sheetPage.undoCommand(count) if @sheetPage?
-        ⮐ if @rectree? and @novimLater(=> @undoCommand count)
+        # ⮐ if @rectree? and @novimLater(=> @undoCommand count)
 
         n = max 1 (count ? 1)
 

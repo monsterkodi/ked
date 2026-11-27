@@ -11,6 +11,7 @@ use ../../util/img  ◆ rounded
     @: @screen -> @x = @y = @cols = @rows = 0
     
     rect: -> [@x @y @x+@cols-1 @y+@rows-1]
+    size: -> x:@cols y:@rows
     
     layout: @x @y @cols @rows =>
         

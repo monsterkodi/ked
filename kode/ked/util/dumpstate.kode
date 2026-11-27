@@ -59,7 +59,7 @@ use ../edit/tool ◆ sue layout
 
         if state.rectree?
             selected = @nodeText state.rectree info.selected
-            atCursor = @nodeText state.rectree state.sheetNodeAtCursor()
+            atCursor = @nodeText state.rectree state.mcNode()
             line = "    node #{selected}"
             line += " · at cursor #{atCursor}" if atCursor != selected
             out.push line
@@ -83,9 +83,9 @@ use ../edit/tool ◆ sue layout
 
         ⮐ if not state.rectree?
 
-        node = state.sheetActive()
-
-        ⮐ if not node?.state?
+#         node = state.sheetActive()
+# 
+#         ⮐ if not node?.state?
 
         path    = layout.pathOf(state.rectree node) ? []
         cursors = node.state.s.cursors

@@ -3,533 +3,527 @@ use ../../../kxk ▪ kseg post
 use ../tool      ◆ belt sue layout
 use ..           ◆ mode
 
-historyKeys   = ['cmd+z' 'ctrl+z' 'shift+cmd+z' 'cmd+y' 'ctrl+y']
-pageKeys      = historyKeys.concat ['up' 'down' 'left' 'right' 'alt+left' 'alt+right' 'pageup' 'pagedown' 'home' 'end' 'ctrl+h' 'ctrl+j']
-highlightKeys = ['alt+cmd+d' 'alt+ctrl+d']
-novimCombos   = ['ctrl+v' 'ctrl+o' 'ctrl+i']
-novimMotions  = ['h' 'j' 'k' 'l' 'left' 'right' 'up' 'down']
-novimParts    = ['count' 'operator' 'area' 'prefix' 'register' 'registerPending' 'macroPending' 'find' 'replace']
-novimOnPage   = ['move' 'undo' 'matchBracket' 'searchNext' 'searchPrev']
-
-novimToggleKeys = ['alt+n' 'alt+z']
+# historyKeys     = ['cmd+z' 'ctrl+z' 'shift+cmd+z' 'cmd+y' 'ctrl+y']
+# pageKeys        = historyKeys.concat ['up' 'down' 'left' 'right' 'alt+left' 'alt+right' 'pageup' 'pagedown' 'home' 'end' 'ctrl+h' 'ctrl+j']
+# highlightKeys   = ['alt+cmd+d' 'alt+ctrl+d']
+# novimCombos     = ['ctrl+v' 'ctrl+o' 'ctrl+i']
+# novimMotions    = ['h' 'j' 'k' 'l' 'left' 'right' 'up' 'down']
+# novimParts      = ['count' 'operator' 'area' 'prefix' 'register' 'registerPending' 'macroPending' 'find' 'replace']
+# novimOnPage     = ['move' 'undo' 'matchBracket' 'searchNext' 'searchPrev']
+# novimToggleKeys = ['alt+n' 'alt+z']
 
 #!sheet
 export
 
-    feedSheetKey: (key event) ->
-
-        delete @sheetMulti if @sheetMulti? and @sheetMulti.cursors != @s.cursors
-
-        if key == 'esc' and @sheetMulti
-            @recordMacroKey key event
-            node.state.finishNovimInsert() for node in @sheetMulti.nodes
-            ⮐ @leaveSheetMulti()
-
-        if (event?.combo ? key) in novimToggleKeys
-            node.state.finishNovimInsert() for node in @sheetTextNodes()
-            ⮐ @feedKey key event
-
-        if nv = mode.get(@ 'novim')
-            result = @feedSheetNovim nv key event
-            ⮐ result if result != 'unhandled'
-
-        ⮐ @feedKey(key event) if key in (@sheetMulti ? historyKeys : pageKeys)
-
-        highlighted = valid @sheetActive()?.state?.s.highlights
-
-        if done = @inSheetNode((st) -> st.feedKey key event)
-            @recordMacroKey key event
-            @spreadHighlights highlighted if key in highlightKeys
-            ⮐ done.result
-
-        @feedKey key event
-
-    sheetActive: -> @sheetMulti?.active ? @sheetHome()?.node
-
-    feedSheetNovim: (nv key event) ->
-
-        ⮐ @feedSheetConfirm(nv key event) if nv.exConfirms?.nodes
-
-        combo = event?.combo ? key
-
-        if combo not in novimCombos
-            ⮐ 'unhandled' if combo.includes('alt+') or combo.includes('ctrl+') or combo.includes('cmd+')
-
-        if not @sheetMulti
-            home = @sheetHome()
-            if not home? or (combo in novimMotions and not @novimPending(nv home.node.state))
-                ⮐ @feedKey key event
-
-        parts = {}
-        parts[k] = nv[k] for k in novimParts
-
-        prev    = nv.state
-        feeding = @novimFeeding
-        @novimFeeding = true
-        result  = 'unhandled'
-
-        try
-            done = @inSheetNode (st) =>
-                nv[k] = parts[k] for k in novimParts
-                nv.state = st
-                try
-                    r = nv.handleKey key event
-                    result = r if r != 'unhandled'
-                finally
-                    nv.state = prev
-        finally
-            @novimFeeding = feeding
-
-        handled = done? and result != 'unhandled'
-
-        @recordMacroKey key event if handled
-
-        @runNovimLater()
-
-        handled ? 'handled' : 'unhandled'
-
-    novimInNode: (nv fn quiet node) ->
-
-        active = node ? @sheetActive()
-
-        if not active?
-            ⮐ true if quiet
-            post.emit 'novim.error' 'not in a text node'
-            ⮐ false
-
-        prev    = nv.state
-        feeding = @novimFeeding
-        @novimFeeding = true
-        result  = null
-
-        try
-            @inTextNode active (st) =>
-                nv.state = st
-                try
-                    result = fn()
-                finally
-                    nv.state = prev
-        finally
-            @novimFeeding = feeding
-
-        @runNovimLater()
-
-        result
-
-    novimOverNodes: (nv fn) ->
-
-        prev = nv.state
-
-        try
-            for node in @sheetReadingNodes()
-                nv.state = node.state
-                fn node
-        finally
-            nv.state = prev
-
-        @compositeSheet @sheetActive()
-
-    feedSheetConfirm: (nv key event) ->
-
-        prev    = nv.state
-        feeding = @novimFeeding
-        @novimFeeding = true
-
-        try
-            @inTextNode nv.exConfirms.node (st) =>
-                nv.state = st
-                try
-                    nv.handleKey key event
-                finally
-                    nv.state = prev
-            @sheetConfirmNext nv prev
-        finally
-            @novimFeeding = feeding
-
-        @recordMacroKey key event
-
-        @runNovimLater()
-
-        'handled'
-
-    sheetConfirmNext: (nv prev) ->
-
-        while (c = nv.exConfirms) and c.nextNode
-
-            delete c.nextNode
-
-            c.index += 1
-            c.node   = c.nodes[c.index]
-            c.y1     = 0
-            c.y2     = c.node.state.s.lines.length-1
-            c.y      = 0
-            c.fromX  = 0
-
-            @inTextNode c.node (st) =>
-                nv.state = st
-                try
-                    nv.advanceSubstituteConfirm()
-                    nv.acceptAllSubstitutions() if c.all and nv.exConfirms
-                finally
-                    nv.state = prev
-
-    novimInNodes: (nv fn) ->
-
-        nodes = @sheetReadingNodes()
-
-        if empty nodes
-            post.emit 'novim.error' 'not in a text node'
-            ⮐ false
-
-        active  = @sheetActive()
-        befores = nodes.map (node) -> node.state.s
-        prev    = nv.state
-        feeding = @novimFeeding
-
-        if active? ➜ active.state.pushJump() else @pushJump()
-
-        @novimFeeding = true
-        @novim.jumps.keep += 1
-        @begin()
-
-        try
-            for node in nodes
-                @syncSheetModes node.state
-                nv.state = node.state
-                fn()
-        finally
-            nv.state = prev
-            @novimFeeding = feeding
-            @novim.jumps.keep -= 1
-
-        selected = nodes.filter (node) -> valid node.state.s.selections
-
-        if valid selected
-            active = selected[0]
-            if selected.length > 1 or active.state.s.cursors.length > 1
-                @sheetMulti = active:active nodes:selected
-
-        active ?= nodes[0]
-
-        @commitSheetNodes active nodes befores
-        @end()
-
-        @runNovimLater()
-
-        true
-
-    runNovimLater: ->
-
-        ⮐ if @novimFeeding or not @novimAfter?
-
-        jobs = @novimAfter
-        delete @novimAfter
-        job() for job in jobs
-
-    novimLater: fn ->
-
-        ⮐ false if not @novimFeeding
-
-        @novimAfter ?= []
-        @novimAfter.push fn
-        true
-
-    novimPending: (nv st) ->
-
-        ⮐ true if st.novim.visual
-        for k in novimParts
-            continue if k == 'count'
-            ⮐ true if nv[k]
-        false
-
-    novimFromNode: action ->
-
-        @finishNovimInsert() if action != 'stop'
-
-        switch action
-            'start'  ➜ @startMode 'novim'
-            'stop'   ➜ @stopMode  'novim'
-            'toggle' ➜ @toggleMode 'novim'
-
-    sheetJump: (x y name) ->
-
-        node = null
-
-        if name?
-            node = @sheetTextNodes().find (n) -> n.state.name == name
-            ⮐ false if not node?
-
-        ⮐ true if @novimLater => @sheetJump x y name
-
-        @sheetClear()
-
-        if node?
-            @inTextNode node (st) -> st.setCursors [[x y]]
-        else
-            @setMainCursor x y
-            @compositeSheet null
-
-        true
-
-    pruneSheetJumps: ->
-
-        live = new Set @sheetTextNodes().map((node) -> node.state.name)
-
-        @novim.jumps.retain   (e) -> not e.node? or live.has(e.node)
-        @novim.changes.retain (e) -> not e[2]? or live.has(e[2])
-
-    sheetReadingNodes: ->
-
-        @sheetTextNodes().sort (a b) ->
-            ra = a.rect.abs
-            rb = b.rect.abs
-            (ra.y - rb.y) or (ra.x - rb.x)
-
-    sheetSearchHighlight: text ->
-
-        ⮐ if @novimLater => @sheetSearchHighlight text
-
-        nodes = @sheetTextNodes()
-
-        if empty text
-            nodes = nodes.filter (node) -> valid node.state.s.highlights
-            ⮐ if empty nodes
-
-        for node in nodes
-            if empty text ➜ node.state.clearHighlights() else node.state.highlightText text
-
-        @compositeSheet @sheetActive()
-
-    sheetSearchMatches: nodes ->
-
-        matches = []
-
-        for node,i in nodes
-            for span in node.state.s.highlights
-                matches.push i:i node:node x:span[0] y:span[1]
-
-        matches
-
-    sheetSearchSpot: nodes ->
-
-        if home = @sheetHome()
-            pos = home.pos ? home.node.state.mainCursor()
-            ⮐ i:nodes.indexOf(home.node) node:home.node x:pos[0] y:pos[1]
-
-        cell   = @mainCursor()
-        before = 0
-
-        for node in nodes
-            r = node.rect.abs
-            before += 1 if r.y < cell[1] or (r.y == cell[1] and r.x <= cell[0])
-
-        i:before-0.5 x:0 y:0
-
-    sheetSearchAt: (match spot) ->
-
-        match.node == spot.node and match.x == spot.x and match.y == spot.y
-
-    sheetSearchStep: (matches spot forward) ->
-
-        target = null
-
-        for m in matches
-            c = (m.i - spot.i) or (m.y - spot.y) or (m.x - spot.x)
-            if forward and c > 0
-                ⮐ m
-            target = m if not forward and c < 0
-
-        target
-
-    sheetSearchNext: (count text forward) ->
-
-        ⮐ if @novimLater => @sheetSearchNext count text forward
-
-        nodes   = @sheetReadingNodes()
-        matches = @sheetSearchMatches nodes
-
-        if empty(matches) and valid(text)
-            @sheetSearchHighlight text
-            matches = @sheetSearchMatches nodes
-
-        ⮐ if empty matches
-
-        spot = @sheetSearchSpot nodes
-
-        @sheetSearchGo @sheetSearchCount(matches spot count forward) spot
-
-    sheetSearchCount: (matches spot count forward) ->
-
-        target = null
-        from   = spot
-
-        for i in 0...max(1 count ? 1)
-            t = @sheetSearchStep(matches from forward) ? @searchWrapTarget(matches forward)
-            break if not t
-            target = from = t
-
-        target
-
-    sheetSearchWord: (st text count forward) ->
-
-        ⮐ if @novimLater => @sheetSearchWord st text count forward
-
-        nodes = @sheetReadingNodes()
-
-        for node in nodes
-            node.state.setHighlights node.state.wordSpansForText(text)
-
-        @compositeSheet @sheetActive()
-
-        node = nodes.find (n) -> n.state == st
-        rng  = belt.rangeOfClosestWordToPos st.s.lines st.mainCursor()
-
-        ⮐ if not node? or not rng
-
-        spot = i:nodes.indexOf(node) node:node x:rng[0] y:rng[1] origin:st.mainCursor()
-
-        @sheetSearchGo @sheetSearchCount(@sheetSearchMatches(nodes) spot count forward) spot
-
-    sheetSearchCommit: forward ->
-
-        nodes   = @sheetReadingNodes()
-        matches = @sheetSearchMatches nodes
-
-        ⮐ if empty matches
-
-        spot = @sheetSearchSpot nodes
-
-        ⮐ if matches.find (m) => @sheetSearchAt m spot
-
-        target = @sheetSearchStep(matches spot forward) ? (forward ? matches[0] : matches[-1])
-
-        @sheetSearchGo target spot
-
-    sheetSearchGo: (target spot) ->
-
-        ⮐ if not target?
-
-        origin = spot.origin ? [spot.x spot.y]
-
-        ⮐ if target.node == spot.node and target.x == origin[0] and target.y == origin[1]
-
-        if spot.node? ➜ spot.node.state.pushJump origin else @pushJump()
-
-        @inTextNode target.node (st) -> st.setCursors [[target.x target.y]]
-
-    sheetSearchPosition: ->
-
-        nodes   = @sheetReadingNodes()
-        matches = @sheetSearchMatches nodes
-
-        ⮐ if empty matches
-
-        spot = @sheetSearchSpot nodes
-
-        for m,k in matches
-            ⮐ [k+1 matches.length] if @sheetSearchAt m spot
-
-        [0 matches.length]
-
-    shareSheetNovim: st ->
-
-        ⮐ if st.novim.page == @
-
-        for k in ['register' 'jumps' 'changes' 'macroReplaying' 'macroLastRegister' 'macroSkipKey']
-            @sharePart st.novim @novim k
-
-        Object.defineProperty st.novim 'page' value:@ configurable:true
-        Object.defineProperty st 'macroRecording' get:(=> @macroRecording) configurable:true
-
-    sharePart: (obj src k) ->
-
-        Object.defineProperty obj k,
-            get: -> src[k]
-            set: (v) -> src[k] = v
-            configurable: true
-            enumerable:   true
-
-    sheetNovim: cmd ->
-
-        ⮐ false if cmd.operator in novimOnPage
-
-        switch cmd.operator
-            'openLine'
-                pos = @sheetPosInDirection @mainCursor() (cmd.after ? 'down' : 'up')
-                @setMainCursor pos[0] pos[1]
-                @startNovimInsert kind:'insert'
-            'insertAtIndent'
-                @startNovimInsert kind:'insert'
-
-        true
-
-    leaveSheetMulti: ->
-
-        active = @sheetMulti.active
-
-        for node in @sheetMulti.nodes
-            node.state.clearCursorsHighlightsAndSelections() if node.state.hasCursorsHighlightsOrSelections()
-
-        delete @sheetMulti
-
-        @commitSheetNodes active [active] [active.state.s]
-
-        'handled'
-
-    spreadHighlights: highlighted ->
-
-        active = @sheetActive()
-
-        ⮐ if not active?
-
-        ast  = active.state
-        span = ast.s.highlights[0]
-        text = span? ? kseg.str(ast.s.lines[span[1]].slice(span[0] span[2])) : null
-        all  = highlighted and valid ast.s.selections
-        nodes = [active]
-
-        walk = (node) =>
-            if node.state? and node != active
-                st = node.state
-                if text? ➜ st.highlightText text else st.clearHighlights()
-                if all and valid st.s.highlights
-                    st.setCursors [belt.endOfSpan(st.s.highlights[0])]
-                    st.selectAllHighlights()
-                    nodes.push node
-            for child in node.children ? []
-                walk child
-
-        walk @rectree
-
-        if all
-            @sheetMulti = active:active nodes:nodes
-
-        @commitSheetNodes active nodes nodes.map((n) -> n.state.s)
-
-    sheetHome: ->
-
-        if m = @sheetMirror
-            if m.cursors == @s.cursors and layout.pathOf(@rectree m.node)?
-                ⮐ node:m.node
+    # feedSheetKey: (key event) ->
+
+        # delete @sheetMulti if @sheetMulti? and @sheetMulti.cursors != @s.cursors
+
+        # if key == 'esc' and @sheetMulti
+        #     @recordMacroKey key event
+        #     node.state.finishNovimInsert() for node in @sheetMulti.nodes
+        #     ⮐ @leaveSheetMulti()
+
+        # if (event?.combo ? key) in novimToggleKeys
+        #     node.state.finishNovimInsert() for node in @sheetTextNodes()
+        #     ⮐ @feedKey key event
+
+        # if nv = mode.get(@ 'novim')
+        #     result = @feedSheetNovim nv key event
+        #     ⮐ result if result != 'unhandled'
+
+        # ⮐ @feedKey(key event) if key in (@sheetMulti ? historyKeys : pageKeys)
+
+        # highlighted = valid @sheetActive()?.state?.s.highlights
+
+        # if done = @inSheetNode((st) -> st.feedKey key event)
+        #     @recordMacroKey key event
+        #     @spreadHighlights highlighted if key in highlightKeys
+        #     ⮐ done.result
+
+        # @feedKey key event
+
+    # sheetActive: -> @sheetMulti?.active ? @mcNode()
+
+#     feedSheetNovim: (nv key event) ->
+# 
+#         ⮐ @feedSheetConfirm(nv key event) if nv.exConfirms?.nodes
+# 
+#         combo = event?.combo ? key
+# 
+#         if combo not in novimCombos
+#             ⮐ 'unhandled' if combo.includes('alt+') or combo.includes('ctrl+') or combo.includes('cmd+')
+# 
+#         if not @sheetMulti
+#             home = @mcNode()
+#             if not home? or (combo in novimMotions and not @novimPending(nv home.node.state))
+#                 ⮐ @feedKey key event
+# 
+#         parts = {}
+#         parts[k] = nv[k] for k in novimParts
+# 
+#         prev    = nv.state
+#         feeding = @novimFeeding
+#         @novimFeeding = true
+#         result  = 'unhandled'
+# 
+#         try
+#             done = @inSheetNode (st) =>
+#                 nv[k] = parts[k] for k in novimParts
+#                 nv.state = st
+#                 try
+#                     r = nv.handleKey key event
+#                     result = r if r != 'unhandled'
+#                 finally
+#                     nv.state = prev
+#         finally
+#             @novimFeeding = feeding
+# 
+#         handled = done? and result != 'unhandled'
+# 
+#         @recordMacroKey key event if handled
+# 
+#         @runNovimLater()
+# 
+#         handled ? 'handled' : 'unhandled'
+# 
+#     novimInNode: (nv fn quiet node) ->
+# 
+#         active = node ? @sheetActive()
+# 
+#         if not active?
+#             ⮐ true if quiet
+#             post.emit 'novim.error' 'not in a text node'
+#             ⮐ false
+# 
+#         prev    = nv.state
+#         feeding = @novimFeeding
+#         @novimFeeding = true
+#         result  = null
+# 
+#         try
+#             @inTextNode active (st) =>
+#                 nv.state = st
+#                 try
+#                     result = fn()
+#                 finally
+#                     nv.state = prev
+#         finally
+#             @novimFeeding = feeding
+# 
+#         @runNovimLater()
+# 
+#         result
+
+#     novimOverNodes: (nv fn) ->
+# 
+#         prev = nv.state
+# 
+#         try
+#             for node in @sheetReadingNodes()
+#                 nv.state = node.state
+#                 fn node
+#         finally
+#             nv.state = prev
+# 
+#         @compositeSheet @sheetActive()
+
+#     feedSheetConfirm: (nv key event) ->
+# 
+#         prev    = nv.state
+#         feeding = @novimFeeding
+#         @novimFeeding = true
+# 
+#         try
+#             @inTextNode nv.exConfirms.node (st) =>
+#                 nv.state = st
+#                 try
+#                     nv.handleKey key event
+#                 finally
+#                     nv.state = prev
+#             @sheetConfirmNext nv prev
+#         finally
+#             @novimFeeding = feeding
+# 
+#         @recordMacroKey key event
+# 
+#         @runNovimLater()
+# 
+#         'handled'
+
+#     sheetConfirmNext: (nv prev) ->
+# 
+#         while (c = nv.exConfirms) and c.nextNode
+# 
+#             delete c.nextNode
+# 
+#             c.index += 1
+#             c.node   = c.nodes[c.index]
+#             c.y1     = 0
+#             c.y2     = c.node.state.s.lines.length-1
+#             c.y      = 0
+#             c.fromX  = 0
+# 
+#             @inTextNode c.node (st) =>
+#                 nv.state = st
+#                 try
+#                     nv.advanceSubstituteConfirm()
+#                     nv.acceptAllSubstitutions() if c.all and nv.exConfirms
+#                 finally
+#                     nv.state = prev
+
+#     novimInNodes: (nv fn) ->
+# 
+#         nodes = @sheetReadingNodes()
+# 
+#         if empty nodes
+#             post.emit 'novim.error' 'not in a text node'
+#             ⮐ false
+# 
+#         active  = @sheetActive()
+#         befores = nodes.map (node) -> node.state.s
+#         prev    = nv.state
+#         feeding = @novimFeeding
+# 
+#         if active? ➜ active.state.pushJump() else @pushJump()
+# 
+#         @novimFeeding = true
+#         @novim.jumps.keep += 1
+#         @begin()
+# 
+#         try
+#             for node in nodes
+#                 @syncSheetModes node.state
+#                 nv.state = node.state
+#                 fn()
+#         finally
+#             nv.state = prev
+#             @novimFeeding = feeding
+#             @novim.jumps.keep -= 1
+# 
+#         selected = nodes.filter (node) -> valid node.state.s.selections
+# 
+#         if valid selected
+#             active = selected[0]
+#             if selected.length > 1 or active.state.s.cursors.length > 1
+#                 @sheetMulti = active:active nodes:selected
+# 
+#         active ?= nodes[0]
+# 
+#         @commitSheetNodes active nodes befores
+#         @end()
+# 
+#         @runNovimLater()
+# 
+#         true
+
+#     runNovimLater: ->
+# 
+#         ⮐ if @novimFeeding or not @novimAfter?
+# 
+#         jobs = @novimAfter
+#         delete @novimAfter
+#         job() for job in jobs
+# 
+#     novimLater: fn ->
+# 
+#         ⮐ false if not @novimFeeding
+# 
+#         @novimAfter ?= []
+#         @novimAfter.push fn
+#         true
+# 
+#     novimPending: (nv st) ->
+# 
+#         ⮐ true if st.novim.visual
+#         for k in novimParts
+#             continue if k == 'count'
+#             ⮐ true if nv[k]
+#         false
+# 
+#     novimFromNode: action ->
+# 
+#         @finishNovimInsert() if action != 'stop'
+# 
+#         switch action
+#             'start'  ➜ @startMode 'novim'
+#             'stop'   ➜ @stopMode  'novim'
+#             'toggle' ➜ @toggleMode 'novim'
+
+#     sheetJump: (x y name) ->
+# 
+#         node = null
+# 
+#         if name?
+#             node = @sheetTextNodes().find (n) -> n.state.name == name
+#             ⮐ false if not node?
+# 
+#         ⮐ true if @novimLater => @sheetJump x y name
+# 
+#         @sheetClear()
+# 
+#         if node?
+#             @inTextNode node (st) -> st.setCursors [[x y]]
+#         else
+#             @setMainCursor x y
+#             @compositeSheet null
+# 
+#         true
+
+#     pruneSheetJumps: ->
+# 
+#         live = new Set @sheetTextNodes().map((node) -> node.state.name)
+# 
+#         @novim.jumps.retain   (e) -> not e.node? or live.has(e.node)
+#         @novim.changes.retain (e) -> not e[2]? or live.has(e[2])
+# 
+#     sheetReadingNodes: ->
+# 
+#         @sheetTextNodes().sort (a b) ->
+#             ra = a.rect.abs
+#             rb = b.rect.abs
+#             (ra.y - rb.y) or (ra.x - rb.x)
+# 
+#     sheetSearchHighlight: text ->
+# 
+#         ⮐ if @novimLater => @sheetSearchHighlight text
+# 
+#         nodes = @sheetTextNodes()
+# 
+#         if empty text
+#             nodes = nodes.filter (node) -> valid node.state.s.highlights
+#             ⮐ if empty nodes
+# 
+#         for node in nodes
+#             if empty text ➜ node.state.clearHighlights() else node.state.highlightText text
+# 
+#         @compositeSheet @sheetActive()
+# 
+#     sheetSearchMatches: nodes ->
+# 
+#         matches = []
+# 
+#         for node,i in nodes
+#             for span in node.state.s.highlights
+#                 matches.push i:i node:node x:span[0] y:span[1]
+# 
+#         matches
+# 
+#     sheetSearchSpot: nodes ->
+# 
+#         if home = @mcNode()
+#             pos = home.pos ? home.node.state.mainCursor()
+#             ⮐ i:nodes.indexOf(home.node) node:home.node x:pos[0] y:pos[1]
+# 
+#         cell   = @mainCursor()
+#         before = 0
+# 
+#         for node in nodes
+#             r = node.rect.abs
+#             before += 1 if r.y < cell[1] or (r.y == cell[1] and r.x <= cell[0])
+# 
+#         i:before-0.5 x:0 y:0
+# 
+#     sheetSearchAt: (match spot) ->
+# 
+#         match.node == spot.node and match.x == spot.x and match.y == spot.y
+# 
+#     sheetSearchStep: (matches spot forward) ->
+# 
+#         target = null
+# 
+#         for m in matches
+#             c = (m.i - spot.i) or (m.y - spot.y) or (m.x - spot.x)
+#             if forward and c > 0
+#                 ⮐ m
+#             target = m if not forward and c < 0
+# 
+#         target
+# 
+#     sheetSearchNext: (count text forward) ->
+# 
+#         ⮐ if @novimLater => @sheetSearchNext count text forward
+# 
+#         nodes   = @sheetReadingNodes()
+#         matches = @sheetSearchMatches nodes
+# 
+#         if empty(matches) and valid(text)
+#             @sheetSearchHighlight text
+#             matches = @sheetSearchMatches nodes
+# 
+#         ⮐ if empty matches
+# 
+#         spot = @sheetSearchSpot nodes
+# 
+#         @sheetSearchGo @sheetSearchCount(matches spot count forward) spot
+# 
+#     sheetSearchCount: (matches spot count forward) ->
+# 
+#         target = null
+#         from   = spot
+# 
+#         for i in 0...max(1 count ? 1)
+#             t = @sheetSearchStep(matches from forward) ? @searchWrapTarget(matches forward)
+#             break if not t
+#             target = from = t
+# 
+#         target
+
+#     sheetSearchWord: (st text count forward) ->
+# 
+#         ⮐ if @novimLater => @sheetSearchWord st text count forward
+# 
+#         nodes = @sheetReadingNodes()
+# 
+#         for node in nodes
+#             node.state.setHighlights node.state.wordSpansForText(text)
+# 
+#         @compositeSheet @sheetActive()
+# 
+#         node = nodes.find (n) -> n.state == st
+#         rng  = belt.rangeOfClosestWordToPos st.s.lines st.mainCursor()
+# 
+#         ⮐ if not node? or not rng
+# 
+#         spot = i:nodes.indexOf(node) node:node x:rng[0] y:rng[1] origin:st.mainCursor()
+# 
+#         @sheetSearchGo @sheetSearchCount(@sheetSearchMatches(nodes) spot count forward) spot
+# 
+#     sheetSearchCommit: forward ->
+# 
+#         nodes   = @sheetReadingNodes()
+#         matches = @sheetSearchMatches nodes
+# 
+#         ⮐ if empty matches
+# 
+#         spot = @sheetSearchSpot nodes
+# 
+#         ⮐ if matches.find (m) => @sheetSearchAt m spot
+# 
+#         target = @sheetSearchStep(matches spot forward) ? (forward ? matches[0] : matches[-1])
+# 
+#         @sheetSearchGo target spot
+# 
+#     sheetSearchGo: (target spot) ->
+# 
+#         ⮐ if not target?
+# 
+#         origin = spot.origin ? [spot.x spot.y]
+# 
+#         ⮐ if target.node == spot.node and target.x == origin[0] and target.y == origin[1]
+# 
+#         if spot.node? ➜ spot.node.state.pushJump origin else @pushJump()
+# 
+#         @inTextNode target.node (st) -> st.setCursors [[target.x target.y]]
+# 
+#     sheetSearchPosition: ->
+# 
+#         nodes   = @sheetReadingNodes()
+#         matches = @sheetSearchMatches nodes
+# 
+#         ⮐ if empty matches
+# 
+#         spot = @sheetSearchSpot nodes
+# 
+#         for m,k in matches
+#             ⮐ [k+1 matches.length] if @sheetSearchAt m spot
+# 
+#         [0 matches.length]
+# 
+#     shareSheetNovim: st ->
+# 
+#         ⮐ if st.novim.page == @
+# 
+#         for k in ['register' 'jumps' 'changes' 'macroReplaying' 'macroLastRegister' 'macroSkipKey']
+#             @sharePart st.novim @novim k
+# 
+#         Object.defineProperty st.novim 'page' value:@ configurable:true
+#         Object.defineProperty st 'macroRecording' get:(=> @macroRecording) configurable:true
+# 
+#     sharePart: (obj src k) ->
+# 
+#         Object.defineProperty obj k,
+#             get: -> src[k]
+#             set: (v) -> src[k] = v
+#             configurable: true
+#             enumerable:   true
+
+#     sheetNovim: cmd ->
+# 
+#         ⮐ false if cmd.operator in novimOnPage
+# 
+#         switch cmd.operator
+#             'openLine'
+#                 pos = @sheetPosInDirection @mainCursor() (cmd.after ? 'down' : 'up')
+#                 @setMainCursor pos[0] pos[1]
+#                 @startNovimInsert kind:'insert'
+#             'insertAtIndent'
+#                 @startNovimInsert kind:'insert'
+# 
+#         true
+
+#     leaveSheetMulti: ->
+# 
+#         active = @sheetMulti.active
+# 
+#         for node in @sheetMulti.nodes
+#             node.state.clearCursorsHighlightsAndSelections() if node.state.hasCursorsHighlightsOrSelections()
+# 
+#         delete @sheetMulti
+# 
+#         @commitSheetNodes active [active] [active.state.s]
+# 
+#         'handled'
+
+#     spreadHighlights: highlighted ->
+# 
+#         active = @sheetActive()
+# 
+#         ⮐ if not active?
+# 
+#         ast  = active.state
+#         span = ast.s.highlights[0]
+#         text = span? ? kseg.str(ast.s.lines[span[1]].slice(span[0] span[2])) : null
+#         all  = highlighted and valid ast.s.selections
+#         nodes = [active]
+# 
+#         walk = (node) =>
+#             if node.state? and node != active
+#                 st = node.state
+#                 if text? ➜ st.highlightText text else st.clearHighlights()
+#                 if all and valid st.s.highlights
+#                     st.setCursors [belt.endOfSpan(st.s.highlights[0])]
+#                     st.selectAllHighlights()
+#                     nodes.push node
+#             for child in node.children ? []
+#                 walk child
+# 
+#         walk @rectree
+# 
+#         if all
+#             @sheetMulti = active:active nodes:nodes
+# 
+#         @commitSheetNodes active nodes nodes.map((n) -> n.state.s)
+
+    mcNode: ->
+
+        # if m = @sheetMirror
+        #     if m.cursors == @s.cursors and layout.pathOf(@rectree m.node)?
+        #         ⮐ node:m.node
 
         @sheetNodeAt @mainCursor()
 
     sheetNodeAt: pos ->
 
-        cells = @sheetSize()
-
-        node  = layout.nodeForPos cells @rectree pos
+        node = layout.nodeForPos @cells @rectree pos
 
         if node?.text?
-            ⮐ node:node pos:pos
+            ⮐ node
 
-        left = layout.nodeForPos cells @rectree [pos[0]-1 pos[1]]
+        left = layout.nodeForPos @cells @rectree [pos[0]-1 pos[1]]
         if left?.text? and left.state?.s?
-
-            if pos[0] == left.state.s.lines[pos[1]].length
-                ⮐ node:left pos:[pos[0] pos[1]]
-
-        null
+            if pos[0] == left.state.s.lines[pos[1]]?.length
+                ⮐ left
 
     sheetMouse: (type pos event) ->
 
@@ -545,15 +539,15 @@ export
 
                 ⮐ @sheetAddCursor(hit) if count == 1 and event.alt and hit?
 
-                if count == 1 and event.shift and hit? and hit.node == @sheetHome()?.node and not @sheetMulti
-                    @inSheetNode (st) -> st.setMainCursorAndSelect hit.pos[0] hit.pos[1]
+                if count == 1 and event.shift and hit? and hit == @mcNode() #and not @sheetMulti
+                    # @inSheetNode (st) -> st.setMainCursorAndSelect pos[0] pos[1]
                     ⮐ true
 
                 @sheetClear()
 
                 if not hit?.node?.s
-                    @setMainCursor pos[0] pos[1]
-                    @compositeSheet null
+                    @setMainCursor pos
+                    # @compositeSheet null
                     ⮐ true
 
                 @inTextNode hit.node (st) ->
@@ -591,60 +585,60 @@ export
 
     sheetAddCursor: hit ->
 
-        active = @sheetActive()
-
-        if @sheetMulti
-            nodes = @sheetMulti.nodes.slice()
-        else if active?
-            home = @sheetHome()
-            active.state.setCursors [home.pos] if home?.pos?
-            nodes = [active]
-        else
-            nodes = []
-
-        joins = hit.node not in nodes
-
-        nodes.push hit.node if joins
-
-        befores = nodes.map (node) -> node.state.s
-
-        if joins
-            hit.node.state.setCursors [hit.pos]
-        else
-            hit.node.state.addCursor hit.pos[0] hit.pos[1]
-
-        @sheetMulti = {active:hit.node nodes:nodes} if active?
-
-        @commitSheetNodes hit.node nodes befores
+#         active = @sheetActive()
+# 
+#         if @sheetMulti
+#             nodes = @sheetMulti.nodes.slice()
+#         else if active?
+#             home = @mcNode()
+#             active.state.setCursors [home.pos] if home?.pos?
+#             nodes = [active]
+#         else
+#             nodes = []
+# 
+#         joins = hit.node not in nodes
+# 
+#         nodes.push hit.node if joins
+# 
+#         befores = nodes.map (node) -> node.state.s
+# 
+#         if joins
+#             hit.node.state.setCursors [hit.pos]
+#         else
+#             hit.node.state.addCursor hit.pos[0] hit.pos[1]
+# 
+#         @sheetMulti = {active:hit.node nodes:nodes} if active?
+# 
+#         @commitSheetNodes hit.node nodes befores
 
         true
 
-    inTextNode: (node fn) ->
-        ⮐ if not node?.state?.s?
-        dbg node
-        before = node.state.s
-        @syncSheetModes node.state
-        fn node.state
-        @commitSheetNodes node [node] [before]
+    # inTextNode: (node fn) ->
+    #     ⮐ if not node?.state?.s?
+    #     dbg node
+    #     before = node.state.s
+    #     @syncSheetModes node.state
+    #     fn node.state
+    #     @commitSheetNodes node [node] [before]
 
-    syncSheetModes: st ->
-
-        st.sheetPage    = @
-        st.allowedModes = @allowedModes
-
-        @shareSheetNovim st
-
-        for name in ['brckts' 'unype']
-            continue if not mode.modes[name]?
-            if mode.isActive(@ name) and not mode.isActive(st name)
-                mode.start st name
-            else if mode.isActive(st name) and not mode.isActive(@ name)
-                mode.stop st name
-
-        live = new Set @sheetTextNodes().map((node) -> node.state.name)
-
-        for key in Object.keys(mode.active)
-            delete mode.active[key] if key.startsWith('popo_node') and not live.has(key)
+#     syncSheetModes: st ->
+# 
+#         st.sheetPage    = @
+#         st.allowedModes = @allowedModes
+# 
+#         @shareSheetNovim st
+# 
+#         for name in ['brckts' 'unype']
+#             continue if not mode.modes[name]?
+#             if mode.isActive(@ name) and not mode.isActive(st name)
+#                 mode.start st name
+#             else if mode.isActive(st name) and not mode.isActive(@ name)
+#                 mode.stop st name
+# 
+#         live = new Set @sheetTextNodes().map((node) -> node.state.name)
+# 
+#         for key in Object.keys(mode.active)
+#             delete mode.active[key] if key.startsWith('popo_node') and not live.has(key)
 
     sheetResetViews: nodes ->
 
@@ -661,99 +655,97 @@ export
 
     sheetCursorsSet: ->
 
-        ⮐ if @sheetHome()?
+        ⮐ if @mcNode()
         ⮐ if not @sheetResetViews()
 
-        @renderSheet @rectree @sheetSize() null history:false silent:true
+        @renderSheet history:false silent:true
 
     inSheetNode: fn ->
 
-        ⮐ if not @rectree?
+#         ⮐ if not @rectree?
+# 
+#         if @sheetMulti
+#             active = @sheetMulti.active
+#             nodes  = @sheetMulti.nodes
+#         else
+#             home = @mcNode()
+#             ⮐ if not home?.node?.state?
+#             active = home.node
+#             nodes  = [active]
+#             active.state.setCursors [home.pos] if home.pos?
+# 
+#         befores = nodes.map (node) -> node.state.s
+#         result  = null
+# 
+#         for node in nodes
+#             @syncSheetModes node.state
+#             r = fn node.state
+#             result = r if node == active
+# 
+#         # @commitSheetNodes active nodes befores
+# 
+#         result:result
 
-        if @sheetMulti
-            active = @sheetMulti.active
-            nodes  = @sheetMulti.nodes
-        else
-            home = @sheetHome()
-            ⮐ if not home?.node?.state?
-            active = home.node
-            nodes  = [active]
-            active.state.setCursors [home.pos] if home.pos?
-
-        befores = nodes.map (node) -> node.state.s
-        result  = null
-
-        for node in nodes
-            @syncSheetModes node.state
-            r = fn node.state
-            result = r if node == active
-
-        @commitSheetNodes active nodes befores
-
-        result:result
-
-    commitSheetNodes: (active nodes befores) ->
-
-        changed = false
-        resized = false
-
-        for node,i in nodes
-            if node.state.s.lines != befores[i].lines
-                changed = true
-                resized = true if @fitTextNode node befores[i]
-
-        if @sheetMulti
-            delete @sheetMulti if nodes.length == 1 and active.state.s.cursors.length == 1
-        else if active.state.s.cursors.length > 1
-            @sheetMulti = active:active nodes:[active]
-
-        cells = @sheetSize()
-
-        if changed
-            layout.regionize cells @rectree
-            @attachEditors()
-
-        dirty = []
-
-        for node,i in nodes
-            st = node.state
-            b  = befores[i]
-            if st.s.lines != b.lines or st.s.view != b.view or st.s.scrollOffset != b.scrollOffset
-                rect = node.rect.abs
-                for y in rect.y...rect.y+rect.h
-                    dirty.push y
-
-        if valid dirty
-            mc = layout.posForNodeAt(active active.state.mainCursor())
-            @renderSheet @rectree cells mc history:changed dirty:(resized ? null : dirty)
-        else
-            @compositeSheet active
-
-        @sheetMirror = node:active cursors:@s.cursors
-        @sheetMulti.cursors = @s.cursors if @sheetMulti
-
-    compositeSheet: active ->
-
-        if @sheetMulti
-            [cursors main] = @sheetCursors()
-            main = max 0 belt.indexOfPosInPositions(main cursors)
-        else if active? and cell = layout.posForNodeAt(active active.state.mainCursor())
-            cursors = [@sheetPosForCell(cell)]
-            main    = 0
-
-        if valid cursors
-            @s = @s.set 'cursors' cursors
-            @s = @s.set 'main' main
-
-        @s = @s.set 'selections' @sheetSelections()
-        @s = @s.set 'highlights' @sheetHighlights()
-        @s = @s.set 'rectree' layout.plainNode(@rectree)
-
-        @swapState()
-        @adjustViewForMainCursor()
-
-        mode.cursorsSet @
-        @emit 'cursorsSet'
+#     commitSheetNodes: (active nodes befores) ->
+# 
+#         changed = false
+#         resized = false
+# 
+#         for node,i in nodes
+#             if node.state.s.lines != befores[i].lines
+#                 changed = true
+#                 resized = true if @fitTextNode node befores[i]
+# 
+#         if @sheetMulti
+#             delete @sheetMulti if nodes.length == 1 and active.state.s.cursors.length == 1
+#         else if active.state.s.cursors.length > 1
+#             @sheetMulti = active:active nodes:[active]
+# 
+#         if changed
+#             layout.regionize @cells @rectree
+#             log 'sheet.commitSheetNodes changed -> attachEditors'
+#             @attachEditors()
+# 
+#         dirty = []
+# 
+#         for node,i in nodes
+#             st = node.state
+#             b  = befores[i]
+#             if st.s.lines != b.lines or st.s.view != b.view or st.s.scrollOffset != b.scrollOffset
+#                 rect = node.rect.abs
+#                 for y in rect.y...rect.y+rect.h
+#                     dirty.push y
+# 
+#         if valid dirty
+#             @renderSheet history:changed dirty:(resized ? null : dirty)
+#         else
+#             @compositeSheet active
+# 
+#         @sheetMirror = node:active cursors:@s.cursors
+#         @sheetMulti.cursors = @s.cursors if @sheetMulti
+# 
+#     compositeSheet: active ->
+# 
+#         if @sheetMulti
+#             [cursors main] = @sheetCursors()
+#             main = max 0 belt.indexOfPosInPositions(main cursors)
+#         else if active? and cell = layout.posForNodeAt(active active.state.mainCursor())
+#             cursors = [@sheetPosForCell(cell)]
+#             main    = 0
+# 
+#         if valid cursors
+#             @s = @s.set 'cursors' cursors
+#             @s = @s.set 'main' main
+# 
+#         @s = @s.set 'selections' @sheetSelections()
+#         @s = @s.set 'highlights' @sheetHighlights()
+#         @s = @s.set 'rectree' layout.plainNode(@rectree)
+# 
+#         @swapState()
+#         @adjustViewForMainCursor()
+# 
+#         mode.cursorsSet @
+#         @emit 'cursorsSet'
 
     fitTextNode: (node before) ->
 
@@ -844,9 +836,9 @@ export
         ⮐ false if not node?
 
         layout.regionize cells @rectree
+        log 'sheet.insertIntoSheet -> attachEditors'
         @attachEditors()
-
-        @renderSheet @rectree cells cell
+        @renderSheet()
 
         true
 
@@ -872,10 +864,10 @@ export
                     [nx ny] = [x+1 y]
 
                     if @sheetSnapCell([nx ny])[0] <= cx # stuck in the fraction of scaled text
-                        node = layout.nodeForPos @sheetSize() @rectree [cx ny]
+                        node = layout.nodeForPos @cells @rectree [cx ny]
                         nx = node.rect.abs.x + node.rect.abs.w if layout.scaleOf(node ? {}) > 1
 
-                    cx = min nx @sheetSize().cols
+                    cx = min nx @cells.cols
                     cy = ny
 
                 'up' 'down'
@@ -941,11 +933,11 @@ export
 
         [lastIndex y]
 
-    sheetNodeAtCursor: ->
-
-        ⮐ if not @rectree?
-
-        layout.nodeForPos @sheetSize() @rectree @mainCursor()
+#     sheetNodeAtCursor: ->
+# 
+#         ⮐ if not @rectree?
+# 
+#         layout.nodeForPos @sheetSize() @rectree @mainCursor()
 
     scaleSheetNode: delta ->
 
@@ -973,6 +965,8 @@ export
         if @sheetCellsValue node.h ➜ node.h = max(1 floor(int(node.h) / old)) * scale
 
         layout.regionize cells @rectree
+        
+        log 'sheet.scaleSheetNode -> attachEditors'
         @attachEditors()
 
         @sheetResetViews [node]
@@ -980,8 +974,9 @@ export
         rect = node.rect.abs
         mc   = layout.posForNodeAt(node pos)
         mc  ?= [clamp(rect.x max(rect.x rect.x+rect.w-1) pos[0]) clamp(rect.y max(rect.y rect.y+rect.h-1) pos[1])]
-
-        @renderSheet @rectree cells mc
+        
+        @setMainCursor mc
+        @renderSheet()
 
         node
 
@@ -997,15 +992,13 @@ export
 
         ⮐ if not @rectree?
 
-        cells = @sheetSize()
-        cell  = @mainCursor()
-        node ?= layout.nodeForPos cells @rectree cell
+        node ?= layout.nodeForPos @cells @rectree @mainCursor()
 
         ⮐ if not layout.removeNode(@rectree node)?
 
-        layout.regionize cells @rectree
+        layout.regionize @cells @rectree
 
-        @renderSheet @rectree cells cell
+        @renderSheet()
 
         node
 
@@ -1013,15 +1006,13 @@ export
 
         ⮐ if not @rectree?
 
-        cells = @sheetSize()
-
-        layout.absolutize cells @rectree
+        layout.absolutize @cells @rectree
 
         ⮐ if not layout.shiftNode @rectree node dir
 
-        layout.regionize cells @rectree
+        layout.regionize @cells @rectree
 
-        @renderSheet @rectree cells @mainCursor()
+        @renderSheet()
 
         node
 
@@ -1029,12 +1020,10 @@ export
 
         ⮐ if not @rectree?
 
-        cells = @sheetSize()
-
         layout.appendChild (parent ? @rectree) node
-        layout.regionize cells @rectree
+        layout.regionize @cells @rectree
 
-        @renderSheet @rectree cells @mainCursor()
+        @renderSheet()
 
         node
 
@@ -1050,7 +1039,8 @@ export
 
     sheetText: ->
 
-        data = @sheetData @sheetSize() @rectree
+        log 'sheet.sheetText -> sheetData'
+        data = @sheetData()
         @sheetClasses = data.classes
         sue.ensue data.text data.sue
 
@@ -1075,28 +1065,29 @@ export
         delete @sheetMirror
         delete @sheetMulti
 
-        @renderSheet @rectree @sheetSize() cell history:false silent:true
+        @renderSheet history:false silent:true
 
     fitSheet: ->
 
         ⮐ if not @rectree?
         ⮐ if @cells.cols < 1 or @cells.rows < 1
-        ⮐ if @rectree.rendered eql @sheetSize()
+        ⮐ if @rectree.rendered eql @cells.size()
 
-        @renderSheet @rectree @sheetSize() @mainCursor() history:false silent:true
+        @renderSheet history:false silent:true
 
     commitSheet: ->
 
+        @renderSheet silent:true
+
+    renderSheet: opt ->
+        
         ⮐ if not @rectree?
 
-        @renderSheet @rectree @sheetSize() @mainCursor() silent:true
-
-    renderSheet: rectree cells mc opt ->
-
-        opt ?= {}
-
-        data = @sheetData {cols:cells.cols rows:cells.rows} rectree opt.dirty
-        old  = @s.lines
+        mc    = @mainCursor()
+        opt  ?= {}
+        log 'sheet.renderSheet -> sheetData'
+        data  = @sheetData opt
+        old   = @s.lines
 
         @segls = data.text.split('\n').map (text,i) ->
             (old[i]? and kseg.str(old[i]) == text) ? old[i] : kseg(text)
@@ -1107,10 +1098,8 @@ export
         @syntax.setSegls @s.lines
         @syntax.setOverlay @sheetClasses
 
-        @rectree = rectree
-
         @s = @s.set 'sue' data.sue
-        @s = @s.set 'rectree' layout.plainNode(rectree)
+        @s = @s.set 'rectree' layout.plainNode(@rectree)
 
         if mc?
             pos = @sheetPosForCell mc
@@ -1147,25 +1136,24 @@ export
 
         @
         
-    sheetData: cells rectree dirty ->
+    sheetData: opt ->
 
-        root = layout.regionize cells rectree
+        opt ?= {}
+        root = layout.regionize @cells @rectree
 
         ⮐ {text:'' sue:[]} if not root?
 
+        log 'sheet.sheetData -> attachEditors'
         @attachEditors root
-
-        size = {cols:cells.cols rows:cells.rows}
-
-        if dirty? and root.grid? and root.rendered eql size
-            layout.repaintRows root dirty
+        if opt.dirty and root.grid? and root.rendered eql @cells.size()
+            layout.repaintRows root opt.dirty
         else
             root.grid = layout.gridOf root
             root.rows = []
             for y in 0...root.grid.length
                 root.rows.push layout.lineOfRow(root.grid y)
 
-        root.rendered = size
+        root.rendered = @cells.size()
 
         areas = []
         for row in root.rows
@@ -1175,8 +1163,9 @@ export
         text    = root.rows.map((row) -> row.line).join('\n')
         classes = root.rows.map((row) -> row.classes)
 
-        {text:text sue:areas classes:classes}
-        
+        text:    text 
+        sue:     areas 
+        classes: classes
 
     moveSheetNode: (dir) ->
 
@@ -1203,7 +1192,9 @@ export
         x = clamp rect.x maxX (rect.x + cursor[0] - oldRect.x)
         y = clamp rect.y maxY (rect.y + cursor[1] - oldRect.y)
 
-        @renderSheet @rectree cells [x y]
+        @setMainCursor x y
+
+        @renderSheet()
 
         moved
 
@@ -1232,8 +1223,10 @@ export
         x = clamp rect.x maxX (rect.x + cursor[0] - oldRect.x)
         y = clamp rect.y maxY (rect.y + cursor[1] - oldRect.y)
 
+        @setMainCursor x y
+
         @sheetResetViews [moved]
 
-        @renderSheet @rectree cells [x y]
+        @renderSheet()
 
         moved
