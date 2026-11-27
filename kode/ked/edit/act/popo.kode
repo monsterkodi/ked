@@ -33,6 +33,7 @@ export
                 ed.setColor 'bg'    bg
                 ed.setColor 'empty' bg
                 ed.textFg = fg? ? color.values(fg) : null
+                ed.cells.erase_blocks 0 0 -1 -1
                 ed.draw()
 
         for child in node.children ? []

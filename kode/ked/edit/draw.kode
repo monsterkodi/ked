@@ -425,7 +425,7 @@ use              ◆ mode
     mainCursorColor: ->
 
         base = @color.cursor.main
-        base = @color.cursor.sheet if @state.rectree? and @hasFocus()
+        base = @color.cursor.sheet if @state.rectree?
         mode.themeColor @state 'cursor.main' base
 
     drawCursors: ->

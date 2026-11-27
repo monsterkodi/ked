@@ -544,6 +544,43 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         scr.isBlock(5 2) ▸ false
         scr.get_char(3 0) ▸ ' '
 
+  ▸ erased blocks are forgotten unless asked to keep them
+
+        t = new ttio headless:true input:false textSizing:true cols:40 rows:10
+        scr = new screen t
+
+        scr.init()
+        scr.add_scaled 3 0 'B' null null 3
+        scr.add_scaled 12 0 'C' null null 3
+
+        scr.erase_blocks 5 2 5 2 false
+
+        scr.isBlock(3 0) ▸ false
+        scr.frameBlocks.length ▸ 2
+
+        scr.erase_blocks 5 2 5 2
+
+        scr.frameBlocks.length ▸ 1
+        scr.isBlock(12 0) ▸ true
+
+  ▸ blocks drawn later cover blocks drawn before
+
+        t = new ttio headless:true input:false textSizing:true cols:40 rows:10
+        scr = new screen t
+
+        scr.init()
+        scr.add_scaled 3 0 'A' null null 3
+        scr.add_scaled 6 0 'B' null null 3
+
+        scr.erase_blocks 5 1 7 1
+        scr.add_scaled 5 1 'X' null null 3
+
+        scr.get_char(3 0) ▸ ' '
+        scr.get_char(6 0) ▸ ' '
+        scr.isBlock(5 1) ▸ true
+        scr.isBlock(3 0) ▸ false
+        scr.isBlock(6 0) ▸ false
+
   ▸ the view scrolls so a tall line fits above the bottom
 
         [h e] = hed 20 6

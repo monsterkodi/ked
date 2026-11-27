@@ -79,10 +79,6 @@ use ../../edit/tool ◆ belt
 
         scale*w
 
-    #  every cell of a scaled block belongs to the block: the glyph itself
-    #  only lives in the top left cell, the rest is filled to reserve its area
-    #  the block remembers its line, so a decoration of that line may paint it
-
     markBlock: x y scale w line =>
 
         block = [x y scale w line]
@@ -125,14 +121,29 @@ use ../../edit/tool ◆ belt
                 @c[y][x].bg   = bg if bg?
                 @c[y][x].block = null
 
-        for [bx by scale w] in @frameBlocks ? []
-            continue if bx > x2 or bx + scale*w - 1 < x1
-            continue if by > y2 or by + scale   - 1 < y1
-            for yy in by..min(@rows-1 by+scale-1)
-                for xx in bx..min(@cols-1 bx+scale*w-1)
-                    @c[yy][xx].char = ' '
-                    @c[yy][xx].block = null
-    
+        @erase_blocks x1 y1 x2 y2 false
+
+    erase_blocks: x1 y1 x2 y2 drop=true =>
+
+        kept = []
+
+        for block in @frameBlocks ? []
+
+            [bx by scale w] = block
+
+            if bx <= x2 and bx + scale*w - 1 >= x1 and by <= y2 and by + scale - 1 >= y1
+
+                for yy in by..min(@rows-1 by+scale-1)
+                    for xx in bx..min(@cols-1 bx+scale*w-1)
+                        @c[yy][xx].char = ' '
+                        @c[yy][xx].block = null
+
+                continue if drop
+
+            kept.push block
+
+        @frameBlocks = kept
+
     set: x y char fg bg =>
         
         if 0 <= x < @cols and 0 <= y < @rows
@@ -185,8 +196,6 @@ use ../../edit/tool ◆ belt
 
         [null null]
             
-    #  fill the background of every cell of the screen
-    
     fill_bg: bg =>
         
         for row in @c
@@ -237,9 +246,7 @@ use ../../edit/tool ◆ belt
 
         valid(cell.char) ? cell.char : ' '
 
-    #  the buffer as uncolored text, with the cursors, selections and highlights marked
-    
-    textMarked: =>
+    textMarked: => #  the buffer as uncolored text, with the cursors, selections and highlights marked
         
         lines = []
         
@@ -265,9 +272,7 @@ use ../../edit/tool ◆ belt
         
         lines
     
-    #  the buffer as colored text, with the cursors, selections and highlights marked
-    
-    textColored: =>
+    textColored: => #  the buffer as colored text, with the cursors, selections and highlights marked
         
         lines = []
         
@@ -327,9 +332,7 @@ use ../../edit/tool ◆ belt
         
         @t.write @renderString()
 
-    #  the frame as it is written to the terminal
-    
-    renderString: =>
+    renderString: => #  the frame as it is written to the terminal
 
         s = ''
         pbg = ''
@@ -384,20 +387,15 @@ use ../../edit/tool ◆ belt
 
         s
         
-###
-    the escape codes for the attributes of a cell
-    attr is a string of flags: b bold, i italic, u underline, s strikethrough
-###
-
-attrCodes = (attr ul) ->
+attrCodes = (attr ul) -> # escape codes for the attributes of a cell
 
     codes = ''
 
     if valid attr and not empty attr
-        codes += '\x1b[1m' if attr.includes 'b'
-        codes += '\x1b[3m' if attr.includes 'i'
-        codes += '\x1b[4m' if attr.includes 'u'
-        codes += '\x1b[9m' if attr.includes 's'
+        codes += '\x1b[1m' if attr.includes 'b' # bold
+        codes += '\x1b[3m' if attr.includes 'i' # italic
+        codes += '\x1b[4m' if attr.includes 'u' # underline
+        codes += '\x1b[9m' if attr.includes 's' # strikethrough
 
     if valid ul
         codes += "\x1b[58:2::#{ul[0]}:#{ul[1]}:#{ul[2]}m"
