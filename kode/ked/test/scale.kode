@@ -331,7 +331,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         e.state.setMainCursor 10 0
         e.state.adjustViewForMainCursor()
 
-        e.state.s.view[0] ▸ 14
+        e.state.s.view[0] ▸ 13
 
   ▸ the block rectangle of the previous frame is erased
 
@@ -597,7 +597,67 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
 
         e.state.setMainCursor 20 0
 
-        e.state.s.view[0] ▸ 44
+        e.state.s.view[0] ▸ 43
+
+  ▸ the view travels behind the last visible character before it scrolls
+
+        [h e] = hed 10 4
+        e.state.loadLines ['abcdefghijkl']
+
+        e.state.setMainCursor 9 0
+        e.state.s.view[0] ▸ 0
+        e.state.setMainCursor 10 0
+        e.state.s.view[0] ▸ 1
+        e.state.setMainCursor 11 0
+        e.state.s.view[0] ▸ 2
+
+        e.state.setMainCursor 8 0
+        e.state.s.view[0] ▸ 2
+        e.state.setMainCursor 3 0
+        e.state.s.view[0] ▸ 2
+        e.state.setMainCursor 1 0
+        e.state.s.view[0] ▸ 0
+
+  ▸ a scaled cursor needs its whole block inside the view
+
+        [h e] = hed 12 4
+        e.state.loadLines ['# abcdef']
+
+        e.state.setMainCursor 3 0
+        e.state.s.view[0] ▸ 0
+        e.state.setMainCursor 4 0
+        e.state.s.view[0] ▸ 3
+
+  ▸ the horizontal offsets keep a margin around the cursor
+
+        saved = config.data
+        config.data = cursor:{rightOffset:2 leftOffset:3}
+
+        [h e] = hed 10 4
+        e.state.loadLines ['abcdefghijklmnopqrstuv']
+
+        e.state.setMainCursor 7 0
+        e.state.s.view[0] ▸ 0
+        e.state.setMainCursor 8 0
+        e.state.s.view[0] ▸ 1
+        e.state.setMainCursor 12 0
+        e.state.s.view[0] ▸ 5
+
+        e.state.setMainCursor 9 0
+        e.state.s.view[0] ▸ 5
+        e.state.setMainCursor 8 0
+        e.state.s.view[0] ▸ 5
+        e.state.setMainCursor 7 0
+        e.state.s.view[0] ▸ 0
+
+        e.state.setMainCursor 15 0
+        e.state.s.view[0] ▸ 8
+        e.state.setMainCursor 11 0
+        e.state.s.view[0] ▸ 8
+        e.state.setMainCursor 10 0
+        e.state.s.view[0] ▸ 7
+
+        config.data = saved
 
   ▸ a short file with a tall line can scroll to its last line
 

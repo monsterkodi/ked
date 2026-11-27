@@ -1,5 +1,7 @@
-bg          |#1a1a1a|
 children
+    .
+        bg          |#1a1a1a|
+        children
             .
                 erase   bg
                 x       10%
@@ -16,7 +18,7 @@ children
             .
                 text    md
                 lines
-                    |heading|
+                    heading
                 x       4
                 y       0
                 w       22
@@ -35,7 +37,7 @@ children
             .
                 text    md
                 lines
-                    |som!|
+                    som!
                 x       40%
                 y       7
                 w       12
@@ -45,7 +47,7 @@ children
             .
                 text    md
                 lines
-                    |longer text that flows and flows and flows and flows into the sea.|
+                    longer text that flows and flows and flows and flows into the sea.
                 x       4
                 y       13
                 r       120
@@ -55,7 +57,7 @@ children
             .
                 text    md
                 lines
-                    |somx|
+                    somx
                 x       4
                 y       14
                 w       12
