@@ -159,7 +159,7 @@ import suact from './act/sue.js'
         @changeLinesSegls()
 
         @syntax.setSegls @s.lines
-        @syntax.setOverlay @sheetClasses if @rectree? and @sheetClasses?
+        # @syntax.setOverlay @sheetClasses if @rectree? and @sheetClasses?
 
         @r = []
         
@@ -204,6 +204,7 @@ import suact from './act/sue.js'
         @syntax.clear()
 
         @rowCache = null
+        delete @fitSize
         
         @h = []
         @r = []

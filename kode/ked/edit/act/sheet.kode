@@ -20,7 +20,7 @@ export
             if pos[0] == left.state.s.lines[pos[1]]?.length
                 ⮐ left
 
-    sheetMouse: (type pos event) ->
+    sheetMouse: type pos event ->
 
         ⮐ false if event.cmd or event.ctrl
 
@@ -39,7 +39,6 @@ export
 
                 if not hit?.node?.s
                     @setMainCursor pos
-                    # @compositeSheet null
                     ⮐ true
 
                 @inTextNode hit.node (st) ->
@@ -95,7 +94,7 @@ export
 
         @renderSheet history:false silent:true
 
-    fitTextNode: (node before) ->
+    fitTextNode: node before ->
 
         st = node.state
 
@@ -112,7 +111,7 @@ export
 
         false
 
-    sheetRangesOf: (node pieces) ->
+    sheetRangesOf: node pieces ->
 
         out   = []
         lines = node.state.s.lines
@@ -138,40 +137,6 @@ export
                 walk child
         walk @rectree if @rectree?
         out
-
-    sheetSelections: ->
-
-        out = []
-        for node in @sheetTextNodes()
-            st = node.state
-            continue if empty st.s.selections
-            pieces = belt.splitLineRanges(st.s.lines st.s.selections false).map (r) -> [r[0] r[1] r[2]]
-            out = out.concat @sheetRangesOf(node pieces)
-        out
-
-    sheetHighlights: ->
-
-        out = []
-        for node in @sheetTextNodes()
-            continue if empty node.state.s.highlights
-            for rng in @sheetRangesOf(node node.state.s.highlights)
-                out.push [rng[0] rng[1] rng[2]]
-        out
-
-    sheetCursors: ->
-
-        cursors = []
-        main    = null
-
-        for node in @sheetMulti.nodes
-            st = node.state
-            for c,i in st.s.cursors
-                continue if not cell = layout.posForNodeAt(node c)
-                pos = @sheetPosForCell cell
-                cursors.push pos
-                main = pos if node == @sheetMulti.active and i == st.s.main
-
-        [belt.normalizePositions(cursors @s.lines.length-1) main]
 
     insertIntoSheet: text -> # typing outside a text node creates one
 
@@ -268,7 +233,7 @@ export
 
         @sheetPosOnLine cx cy @sheetCellsForLine(cy)
 
-    sheetPosOnLine: (cx y cells) ->
+    sheetPosOnLine: cx y cells ->
 
         lastIndex = cells.length-1
 
@@ -342,7 +307,7 @@ export
 
         node
 
-    shiftSheetNode: (node dir) ->
+    shiftSheetNode: node dir ->
 
         ⮐ if not @rectree?
 
@@ -356,7 +321,7 @@ export
 
         node
 
-    insertSheetNode: (node parent) ->
+    insertSheetNode: node parent ->
 
         ⮐ if not @rectree?
 
@@ -370,6 +335,7 @@ export
     setSheetTree: rectree ->
 
         @rectree = layout.pageOf rectree
+        delete @fitSize
 
         @s = @s.set 'rectree' layout.plainNode(@rectree)
         @
@@ -378,13 +344,12 @@ export
 
         log 'sheet.sheetText -> sheetData'
         data = @sheetData()
-        @sheetClasses = data.classes
         sue.ensue data.text data.sue
 
     clearSheet: ->
 
         delete @rectree
-        delete @sheetClasses
+        delete @fitSize
 
         @s = @s.set 'rectree' null
         @
@@ -403,7 +368,10 @@ export
 
         ⮐ if not @rectree?
         ⮐ if @cells.cols < 1 or @cells.rows < 1
-        ⮐ if @rectree.rendered eql @cells.size()
+
+        size = [@cells.cols @cells.rows]
+        ⮐ if @fitSize? and @fitSize eql size
+        @fitSize = size
 
         @renderSheet history:false silent:true
 
@@ -426,9 +394,7 @@ export
 
         @changeLinesSegls()
 
-        @sheetClasses = data.classes
         @syntax.setSegls @s.lines
-        @syntax.setOverlay @sheetClasses
 
         @s = @s.set 'sue' data.sue
         @s = @s.set 'rectree' layout.plainNode(@rectree)
@@ -437,15 +403,6 @@ export
             pos = @sheetPosForCell mc
             @s = @s.set 'cursors' [pos]
             @s = @s.set 'main' 0
-
-        if @sheetMulti
-            [cursors main] = @sheetCursors()
-            if valid cursors
-                @s = @s.set 'cursors' cursors
-                @s = @s.set 'main' max(0 belt.indexOfPosInPositions(main cursors))
-
-        @s = @s.set 'selections' @sheetSelections()
-        @s = @s.set 'highlights' @sheetHighlights()
 
         @segls = @s.lines.slice()
         @rowCache = null
@@ -464,7 +421,7 @@ export
                 mode.cursorsSet @
                 @emit 'cursorsSet'
 
-        post.emit 'sheet.edited'
+        # post.emit 'sheet.edited'
 
         @
         
@@ -477,29 +434,21 @@ export
 
         log 'sheet.sheetData -> attachEditors'
         @attachEditors root
-        if opt.dirty and root.grid? and root.rendered eql @cells.size()
-            layout.repaintRows root opt.dirty
-        else
-            root.grid = layout.gridOf root
-            root.rows = []
-            for y in 0...root.grid.length
-                root.rows.push layout.lineOfRow(root.grid y)
 
-        root.rendered = @cells.size()
+        root.grid = layout.gridOf root
+        root.rows = []
+        for y in 0...root.grid.length
+            root.rows.push layout.lineOfRow(root.grid y)
 
         areas = []
         for row in root.rows
             for area in row.areas
                 areas.push area
 
-        text    = root.rows.map((row) -> row.line).join('\n')
-        classes = root.rows.map((row) -> row.classes)
+        text: root.rows.map((row) -> row.line).join('\n')
+        sue:  areas 
 
-        text:    text 
-        sue:     areas 
-        classes: classes
-
-    moveSheetNode: (dir) ->
+    moveSheetNode: dir ->
 
         ⮐ if not @rectree?
 
@@ -530,7 +479,7 @@ export
 
         moved
 
-    resizeSheetNode: (dir) ->
+    resizeSheetNode: dir ->
 
         ⮐ if not @rectree?
 
