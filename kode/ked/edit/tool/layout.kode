@@ -17,11 +17,21 @@ use               ◆ belt sue
     #      rect.abs   absolute rect in cell coordinates
     #      rect.rel   rect relative to the parent node
 
-    @absolutize: cells rectree ->
+    @absolutize: state ->
 
-        @inBox {x:0 y:0 w:cells.cols h:cells.rows} rectree
+        @inBox state.cells.zwh() state.rectree
 
-        rectree
+        state.rectree
+        
+    @regionize: state ->
+
+        ⮐ if not state.rectree?
+
+        @absolutize state
+
+        @addRegions state.rectree (@blockersIn(state.rectree)) []
+        
+        state.rectree
 
     @inBox: box node ->
 
@@ -107,16 +117,6 @@ use               ◆ belt sue
         ⮐ @edge(total - @exact(total r)) - @edge(left) if valid r
 
         total - @edge(left)
-
-    @regionize: cells rectree ->
-
-        ⮐ if not rectree?
-
-        @absolutize cells rectree
-
-        @addRegions rectree (@blockersIn(rectree)) []
-        
-        rectree
 
     @blockersIn: node ->
 
@@ -214,16 +214,16 @@ use               ◆ belt sue
 
         tree
 
-    @titlify: cells page ->
+    @titlify: state ->
 
-        @absolutize cells page
+        @absolutize state
 
-        delete page.title
+        delete state.rectree.title
 
-        for child in page.children ? []
+        for child in state.rectree.children ? []
             @titleIn child 0
 
-        page
+        state.rectree
 
     @titleIn: node depth ->
 
@@ -288,7 +288,6 @@ use               ◆ belt sue
     @linesOf: node -> 
         
         if node?.editor?
-            log 'state lines'
             ⮐ node.editor.state.s.lines.map (l) -> kseg.str l
         []
 
@@ -310,14 +309,14 @@ use               ◆ belt sue
 
         out
 
-    @nodeForPos: cells rectree pos ->
+    @nodeAtPos: state pos -> 
+    
+        @absolutize state
+        @topmostIn state.rectree pos
+    
+    @moveNode: state node dir ->
 
-        @absolutize cells rectree
-        @topmostIn rectree pos
-
-    @moveNode: cells rectree node dir ->
-
-        box  = @parentOf(rectree node)?.rect.abs ? {x:0 y:0 w:cells.cols h:cells.rows}
+        box  = @parentOf(state.rectree node)?.rect.abs ? state.cells.zwh()
         rect = node.rect.abs
 
         switch dir
@@ -376,12 +375,12 @@ use               ◆ belt sue
 
         if valid value
 
-            @absolutize cells rectree
+            @absolutize state
             ⮐ node
 
-    @resizeNode: cells rectree node dir ->
+    @resizeNode: state node dir ->
 
-        box  = @parentOf(rectree node)?.rect.abs ? {x:0 y:0 w:cells.cols h:cells.rows}
+        box  = @parentOf(state.rectree node)?.rect.abs ? state.cells.zwh()
         rect = node.rect.abs
         step = @scaleOf node
         roomW = box.w - (rect.x - box.x)
@@ -415,14 +414,14 @@ use               ◆ belt sue
 
         ⮐ if not valid value
 
-        @absolutize cells rectree
+        @absolutize state
 
         if node.rect.abs.w < step or node.rect.abs.h < step
 
             for key,val of before
                 if val? ➜ node[key] = val else delete node[key]
 
-            @absolutize cells rectree
+            @absolutize state
             ⮐
 
         node
@@ -574,11 +573,11 @@ use               ◆ belt sue
                 ⮐ found
         null
 
-    @addTextNode: cells rectree pos text ->
+    @addTextNode: state pos text ->
 
-        ⮐ if not rectree?
+        ⮐ if not state.rectree?
 
-        node  = @nodeForPos(cells rectree pos) ? rectree
+        node  = @nodeAtPos(state pos) ? state.rectree
         lines = text.split '\n'
         rect  = node.rect.abs
         child = {text:'md' lines:lines x:pos[0]-rect.x y:pos[1]-rect.y w:Array.from(lines[0]).length+1 h:1}
@@ -610,41 +609,6 @@ use               ◆ belt sue
         y    = pos[1]
 
         ⮐ x >= rect.x and x < rect.x+rect.w and y >= rect.y and y < rect.y+rect.h
-
-#     @repaintRows: root dirty ->
-# 
-#         grid = root.grid
-#         rows = new Set dirty.filter((y) -> 0 <= y < grid.length)
-# 
-#         widen = (node) =>
-#             if @scaleOf(node) > 1 and node.regions?.some((rng) -> rows.has rng[1])
-#                 rect = node.rect.abs
-#                 for y in rect.y...min(grid.length rect.y+rect.h)
-#                     if not rows.has y
-#                         rows.add y
-#                         grown = true
-#             for child in node.children ? []
-#                 widen child
-# 
-#         grown = true
-#         while grown
-#             grown = false
-#             widen root
-# 
-#         ys = Array.from rows
-# 
-#         for y in ys
-#             for cell in grid[y]
-#                 cell.char  = ' '
-#                 cell.fg    = null
-#                 cell.bg    = null
-#                 cell.block = null
-#                 cell.clss  = null
-# 
-#         @paintTree root grid rows
-# 
-#         for y in ys
-#             root.rows[y] = @lineOfRow grid y
 
     @lineOfRow: (grid y) ->
 

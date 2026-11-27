@@ -212,24 +212,17 @@ use                ◆ state draw complete mode susan keys
         post.emit 'focus' @name
         @redraw()
         
-    hasFocus: => @state.hasFocus or @focusedChild()?
+    hasAnyFocus: => @hasFocus() or @state.popoEditorWithFocus()?
+    hasFocus: => @state.hasFocus
 
-    focusedNode: =>
-
-        ⮐ if not @state.rectree?
-        for node in @state.popoEditors()
-            ⮐ node if node.editor.state.hasFocus
-
-    focusedChild: => @focusedNode()?.editor
-        
     onFocus: name =>
         
         @state.hasFocus = (name == @name)
                             
     onKey: key event =>
         
-        if child = @focusedChild()
-            ⮐ child.onKey key event
+        if popoEditor = @state.popoEditorWithFocus()
+            ⮐ popoEditor.onKey key event
         
         ⮐ if not @hasFocus()
         
@@ -242,22 +235,25 @@ use                ◆ state draw complete mode susan keys
             ⮐ true if @complete.handleKey(key event) != 'unhandled'
 
         if @state.rectree?
+
             switch key
-                'ctrl+alt+delete' 'ctrl+alt+entf' ➜ ⮐ @deleteSheetNode()
-                'shift+alt+='                ➜ ⮐ @scaleSheetNode 1
-                'shift+alt+-'                ➜ ⮐ @scaleSheetNode -1
-                'shift+alt+0'                ➜ ⮐ @scaleSheetNode 0
+                'ctrl+alt+delete' 
+                'ctrl+alt+entf'     ➜ ⮐ @deleteSheetNode()
+                'return' 'enter'    ➜ ⮐ @state.focusPopoEditorAtCursor()
+                'shift+alt+='       ➜ ⮐ @scaleSheetNode 1
+                'shift+alt+-'       ➜ ⮐ @scaleSheetNode -1
+                'shift+alt+0'       ➜ ⮐ @scaleSheetNode 0
 
         if @feats['susan']            
             switch key
-                'shift+alt+c'                ➜ ⮐ @clearDecoration()
-                'shift+alt+u'                ➜ ⮐ @toggleStyle 'u'
-                'shift+alt+s'                ➜ ⮐ @toggleStyle 's'
-                'shift+alt+b'                ➜ ⮐ @toggleStyle 'b'
-                'shift+alt+i'                ➜ ⮐ @toggleStyle 'i'
-                'shift+alt+='                ➜ ⮐ @scaleLine 1
-                'shift+alt+-'                ➜ ⮐ @scaleLine -1
-                'shift+alt+0'                ➜ ⮐ @unscaleLine()
+                'shift+alt+c'       ➜ ⮐ @clearDecoration()
+                'shift+alt+u'       ➜ ⮐ @toggleStyle 'u'
+                'shift+alt+s'       ➜ ⮐ @toggleStyle 's'
+                'shift+alt+b'       ➜ ⮐ @toggleStyle 'b'
+                'shift+alt+i'       ➜ ⮐ @toggleStyle 'i'
+                'shift+alt+='       ➜ ⮐ @scaleLine 1
+                'shift+alt+-'       ➜ ⮐ @scaleLine -1
+                'shift+alt+0'       ➜ ⮐ @unscaleLine()
 
         if @state.rectree?
             dir = switch key

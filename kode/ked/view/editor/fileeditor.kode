@@ -69,7 +69,7 @@ use                 ◆ mapscr
         super()
         @onCellsRect() if not @state.rectree?
 
-    cellRectColor: => (@focusedChild() ? @).mainCursorColor()
+    cellRectColor: => (@state.popoEditorWithFocus() ? @).mainCursorColor()
 
     popupVisible: => view.currentPopup?.visible()
 
@@ -368,7 +368,7 @@ use                 ◆ mapscr
             'press'
 
                 ⮐ false if event.cmd or event.ctrl
-                node = @state.popoNodeAt event
+                node = @state.popoEditorNodeForEvent event
                 ⮐ false if not node?
                 child = node.editor
 
@@ -410,7 +410,7 @@ use                 ◆ mapscr
 
     onMouseEnter: event =>
 
-        ⮐ @redraw() if @focusedChild()?
+        ⮐ @redraw() if @state.popoEditorWithFocus()
         super event
 
     onWheel: event =>

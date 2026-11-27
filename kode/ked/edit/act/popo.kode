@@ -1,17 +1,9 @@
-use ../../../kxk  ▪ kseg
+use ../../../kxk  ▪ kseg post
 use ../tool       ◆ belt sue layout
 use ../../theme   ◆ color
 use ..            ◆ editor
 
 export
-
-    popoEditors: node=@rectree out=[] ->
-
-        ⮐ out if not node?
-        out.push node if node.editor?
-        for child in node.children ? []
-            @popoEditors child out
-        out
 
     popoLayout: x y w h ->
 
@@ -68,17 +60,42 @@ export
             @cellRectFg = color
             @cellRectId = @cells.draw_cell_rect @cells.cellRect color
 
-    popoEditorAt: event -> @popoNodeAt(event)?.editor
+    popoEditors: node=@rectree out=[] ->
+
+        ⮐ out if not node?
+        out.push node if node.editor?
+        for child in node.children ? []
+            @popoEditors child out
+        out
+
+    popoEditorForEvent: event -> @popoEditorNodeForEvent(event)?.editor
     
-    popoNodeAt: event ->
+    popoEditorNodeForEvent: event ->
 
         for node in @popoEditors().reverse()
             ⮐ node if node.editor.cells.isInsideEvent event
+            
+    popoEditorNodeAtPos: pos ->
+
+        for node in @popoEditors().reverse()
+            ⮐ node if node.rect?.abs and layout.holds node pos
 
     popoEditorNodeWithFocus: -> 
         
         for node in @popoEditors()
             ⮐ node if node.editor.hasFocus()
+            
+    popoEditorWithFocus: ->
+    
+        if node = @popoEditorNodeWithFocus()
+            ⮐ node.editor
+            
+    focusPopoEditorAtCursor: ->
+
+        if node = @popoEditorNodeAtPos @mainCursor()
+            node.editor.grabFocus()
+            post.emit 'sheet.focus' node
+        true
 
     extOfNode: node -> node.text ? 'md'
 

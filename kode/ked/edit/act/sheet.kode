@@ -10,12 +10,12 @@ export
 
     sheetNodeAt: pos ->
 
-        node = layout.nodeForPos @cells @rectree pos
+        node = layout.nodeAtPos @ pos
 
         if node?.text?
             ⮐ node
 
-        left = layout.nodeForPos @cells @rectree [pos[0]-1 pos[1]]
+        left = layout.nodeAtPos @ [pos[0]-1 pos[1]]
         if left?.text? and left.editor?
             if pos[0] == left.editor.state.s.lines[pos[1]]?.length
                 ⮐ left
@@ -81,11 +81,11 @@ export
 
     insertIntoSheet: text -> # typing outside a text node creates one
 
-        node  = layout.addTextNode @cells @rectree @mainCursor() text
+        node  = layout.addTextNode @ @mainCursor() text
 
         ⮐ false if not node?
 
-        layout.regionize @cells @rectree
+        layout.regionize @
         log 'sheet.insertIntoSheet -> attachEditors'
         @attachEditors()
         @renderSheet()
@@ -112,7 +112,7 @@ export
                     [nx ny] = [x+1 y]
 
                     if @sheetSnapCell([nx ny])[0] <= cx # stuck in the fraction of scaled text
-                        node = layout.nodeForPos @cells @rectree [cx ny]
+                        node = layout.nodeAtPos @ [cx ny]
                         nx = node.rect.abs.x + node.rect.abs.w if layout.scaleOf(node ? {}) > 1
 
                     cx = min nx @cells.cols
@@ -133,7 +133,7 @@ export
 
     sheetBandAt: (cx cy) ->
 
-        node  = layout.nodeForPos @cells @rectree [cx cy]
+        node  = layout.nodeAtPos @ [cx cy]
         scale = layout.scaleOf node ? {}
 
         if scale <= 1 ➜ ⮐ [cy 1]
@@ -146,7 +146,7 @@ export
 
         [cx cy] = cell
 
-        node  = layout.nodeForPos @cells @rectree [cx cy]
+        node  = layout.nodeAtPos @ [cx cy]
         scale = layout.scaleOf node ? {}
 
         ⮐ cell if scale <= 1
@@ -185,7 +185,7 @@ export
 
         ⮐ if not @rectree?
 
-        layout.absolutize @cells @rectree
+        layout.absolutize @
 
         pos = @mainCursor()
         node = layout.topmostIn @rectree pos
@@ -205,7 +205,7 @@ export
         if @sheetCellsValue node.w ➜ node.w = max(1 floor(int(node.w) / old)) * scale
         if @sheetCellsValue node.h ➜ node.h = max(1 floor(int(node.h) / old)) * scale
 
-        layout.regionize @cells @rectree
+        layout.regionize @
         
         log 'sheet.scaleSheetNode -> attachEditors'
         @attachEditors()
@@ -232,11 +232,11 @@ export
 
         ⮐ if not @rectree?
 
-        node ?= layout.nodeForPos @cells @rectree @mainCursor()
+        node ?= layout.nodeAtPos @ @mainCursor()
 
         ⮐ if not layout.removeNode(@rectree node)?
 
-        layout.regionize @cells @rectree
+        layout.regionize @
 
         @renderSheet()
 
@@ -246,11 +246,11 @@ export
 
         ⮐ if not @rectree?
 
-        layout.absolutize @cells @rectree
+        layout.absolutize @
 
         ⮐ if not layout.shiftNode @rectree node dir
 
-        layout.regionize @cells @rectree
+        layout.regionize @
 
         @renderSheet()
 
@@ -261,7 +261,7 @@ export
         ⮐ if not @rectree?
 
         layout.appendChild (parent ? @rectree) node
-        layout.regionize @cells @rectree
+        layout.regionize @
 
         @renderSheet()
 
@@ -363,7 +363,7 @@ export
     sheetData: opt ->
 
         opt ?= {}
-        root = layout.regionize @cells @rectree
+        root = layout.regionize @
 
         ⮐ {text:'' sue:[]} if not root?
 
@@ -387,7 +387,7 @@ export
 
         ⮐ if not @rectree?
 
-        layout.absolutize @cells @rectree
+        layout.absolutize @
 
         cursor = @mainCursor()
         node   = layout.topmostIn @rectree cursor
@@ -395,7 +395,7 @@ export
         ⮐ if not node?
 
         oldRect = clone node.rect.abs
-        moved   = layout.moveNode @cells @rectree node dir
+        moved   = layout.moveNode @ node dir
 
         ⮐ if not moved?
 
@@ -417,7 +417,7 @@ export
 
         ⮐ if not @rectree?
 
-        layout.absolutize @cells @rectree
+        layout.absolutize @
 
         cursor = @mainCursor()
         node   = layout.topmostIn @rectree cursor
@@ -425,7 +425,7 @@ export
         ⮐ if not node?
 
         oldRect = clone node.rect.abs
-        moved   = layout.resizeNode @cells @rectree node dir
+        moved   = layout.resizeNode @ node dir
 
         ⮐ if not moved?
 

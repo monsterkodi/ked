@@ -12,6 +12,8 @@ use ../../util/img  ◆ rounded
     
     rect: -> [@x @y @x+@cols-1 @y+@rows-1]
     size: -> x:@cols y:@rows
+    xywh: -> x:@x y:@y w:@cols h:@rows
+    zwh:  -> x:0 y:0 w:@cols h:@rows
     
     layout: @x @y @cols @rows =>
         
