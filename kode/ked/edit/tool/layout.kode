@@ -747,14 +747,14 @@ use               ◆ belt sue
 
         ⮐ if not node?
 
-        @paintNode(node grid rows) if not node.erase? or node.text?
+        @paintNode(node grid rows) if not node.erase?
 
         for child in node.children ? []
             @paintTree child grid rows
 
     @paintNode: node grid rows ->
 
-        ⮐ if not node.regions?
+        ⮐ if not node.regions? or node.text?
 
         masked = @channelMaskOf node
 

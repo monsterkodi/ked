@@ -28,13 +28,20 @@ export
             if cx < 0 or cy < 0 ➜ cw = ch = 0
             node.editor.layout @cells.x+cx @cells.y+cy cw ch
 
-    popoDraw: ->
+    popoDraw: bg node=@rectree ->
 
-        ⮐ if not @rectree?
+        ⮐ if not node?
 
-        for node in @popoEditors()
-            continue if node.editor.cells.cols < 1 or node.editor.cells.rows < 1
-            node.editor.draw()
+        bg = node.bg if valid node.bg
+
+        if ed = node.editor
+            if ed.cells.cols > 0 and ed.cells.rows > 0
+                ed.setColor 'bg'    bg
+                ed.setColor 'empty' bg
+                ed.draw()
+
+        for child in node.children ? []
+            @popoDraw bg child
 
     extOfNode: node -> node.text ? 'md'
 
