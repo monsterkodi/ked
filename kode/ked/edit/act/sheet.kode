@@ -447,7 +447,7 @@ export
 
         ⮐ if not @rectree?
 
-        layout.absolutize cells @rectree
+        layout.absolutize @cells @rectree
 
         cursor = @mainCursor()
         node   = layout.topmostIn @rectree cursor
@@ -455,7 +455,7 @@ export
         ⮐ if not node?
 
         oldRect = clone node.rect.abs
-        moved   = layout.moveNode cells @rectree node dir
+        moved   = layout.moveNode @cells @rectree node dir
 
         ⮐ if not moved?
 
@@ -477,7 +477,7 @@ export
 
         ⮐ if not @rectree?
 
-        layout.absolutize cells @rectree
+        layout.absolutize @cells @rectree
 
         cursor = @mainCursor()
         node   = layout.topmostIn @rectree cursor
@@ -485,7 +485,7 @@ export
         ⮐ if not node?
 
         oldRect = clone node.rect.abs
-        moved   = layout.resizeNode cells @rectree node dir
+        moved   = layout.resizeNode @cells @rectree node dir
 
         ⮐ if not moved?
 

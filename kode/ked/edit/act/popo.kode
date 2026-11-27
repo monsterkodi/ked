@@ -43,6 +43,11 @@ export
         for child in node.children ? []
             @popoDraw bg child
 
+    popoEditorAt: event ->
+
+        for node in @popoEditors().reverse()
+            ⮐ node.editor if node.editor.cells.isInsideEvent event
+
     extOfNode: node -> node.text ? 'md'
 
     attachEditors: node=@rectree ->
@@ -60,7 +65,7 @@ export
 
         if not node.editor?
             @nodeCount++
-            ed = new editor @cells.screen "node_#{@nodeCount}" []
+            ed = new editor @cells.screen "node_#{@nodeCount}" ['focusCursor']
             st = ed.state
             st.scaling = false
             st.syntax.setExt @extOfNode(node)

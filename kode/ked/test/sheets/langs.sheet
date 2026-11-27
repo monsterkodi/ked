@@ -7,7 +7,7 @@ children
             .
                 text    kode
                 lines
-                    |# kode: a tiny counter|
+                    |# kode|
                     ||
                     use ../kxk ▪ post
                     ||
@@ -43,7 +43,7 @@ children
             .
                 text    js
                 lines
-                    // javascript: debounce
+                    // javascript
                     ||
                     export function debounce(fn, ms = 200) {
                     |    let timer = null;|
@@ -78,7 +78,7 @@ children
             .
                 text    ts
                 lines
-                    // typescript: a typed store
+                    // typescript
                     ||
                     interface Item {
                     |    id: number;|
@@ -114,7 +114,7 @@ children
             .
                 text    swift
                 lines
-                    // swift: shapes
+                    // swift
                     ||
                     import Foundation
                     ||
@@ -151,10 +151,9 @@ children
             .
                 text    json
                 lines
-                    {
-                    |    "name": "ked",|
-                    |    "version": "0.9.3",|
-                    |    "private": true,|
+                    |{   "#": "json",|
+                    |    |
+                    |    "version": "0.0",|
                     |    "type": "module",|
                     |    "bin": {|
                     |        "ked": "bin/ked"|
@@ -185,7 +184,7 @@ children
             .
                 text    cpp
                 lines
-                    // c++: word count
+                    // c++
                     ||
                     |#include <iostream>|
                     |#include <map>|
@@ -223,7 +222,7 @@ children
                 text    html
                 lines
                     <!DOCTYPE html>
-                    <!-- html: a small page -->
+                    ||
                     <html lang="en">
                     |  <head>|
                     |    <meta charset="utf-8">|
@@ -257,7 +256,7 @@ children
             .
                 text    css
                 lines
-                    /* css: layout */
+                    /* css
                     ||
                     :root {
                     |    --accent: #f80;|
@@ -293,7 +292,7 @@ children
             .
                 text    py
                 lines
-                    |# python: a sheet of cells|
+                    |# python|
                     ||
                     from dataclasses import dataclass, field
                     ||
@@ -328,8 +327,7 @@ children
             .
                 text    sh
                 lines
-                    |#!/usr/bin/env bash|
-                    |# shell: build and test|
+                    |#!bash|
                     ||
                     set -euo pipefail
                     ||
@@ -364,7 +362,7 @@ children
             .
                 text    zig
                 lines
-                    // zig: fibonacci
+                    // zig
                     ||
                     const std = @import("std");
                     ||
@@ -399,7 +397,7 @@ children
             .
                 text    lua
                 lines
-                    -- lua: a queue
+                    -- lua
                     ||
                     local Queue = {}
                     Queue.__index = Queue
@@ -436,7 +434,8 @@ children
             .
                 text    pug
                 lines
-                    //- pug: the same page
+                    // pug
+                    ||
                     doctype html
                     html(lang="en")
                     |  head|
@@ -469,7 +468,7 @@ children
             .
                 text    styl
                 lines
-                    // styl: the same layout
+                    // stylus
                     ||
                     accent = #f80
                     gap = 12px

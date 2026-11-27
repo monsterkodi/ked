@@ -270,6 +270,8 @@ use                 ◆ mapscr
         [col row] = @eventPos event
 
         if @state.rectree? and event.type in ['press' 'drag' 'release']
+            if @onChildMouse event
+                ⮐ redraw:true
             if @state.sheetMouse event.type @state.posForCell(col row) event
                 @grabFocus() if event.type == 'press'
                 ⮐ redraw:true
@@ -359,6 +361,56 @@ use                 ◆ mapscr
                     post.emit 'pointer' 'vertical-text'
         @hover
         
+    onChildMouse: event =>
+
+        switch event.type
+
+            'press'
+
+                ⮐ false if event.cmd or event.ctrl
+                child = @state.popoEditorAt event
+                ⮐ false if not child?
+
+                pos   = child.eventPos event
+                [x y] = child.state.posForCell pos[0] pos[1]
+                count = event.count ? 1
+
+                child.grabFocus()
+                child.state.deselect()
+                child.state.clearHighlights()
+
+                if count == 2
+                    child.state.selectWord x y
+                    child.state.highlightSelection()
+                else if count > 2
+                    child.state.selectLine y
+                else
+                    child.state.setCursors [[x y]]
+                    @childDrag = child:child start:[x y]
+
+                ⮐ true
+
+            'drag'
+
+                ⮐ false if not @childDrag?
+                child = @childDrag.child
+                pos   = child.eventPos event
+                child.state.select @childDrag.start child.state.posForCell(pos[0] pos[1])
+                ⮐ true
+
+            'release'
+
+                ⮐ false if not @childDrag?
+                delete @childDrag
+                ⮐ true
+
+        false
+
+    onMouseEnter: event =>
+
+        ⮐ @redraw() if @focusedChild()?
+        super event
+
     onWheel: event =>
         
         ⮐ if event.cell[1] >= @cells.y + @cells.rows

@@ -424,6 +424,10 @@ use              ◆ mode
         
     drawCursors: ->
         
+        if (@feats.focusCursor and not @hasFocus()) or @focusedChild?()?
+            @cursorIds = {}
+            ⮐
+        
         s = @state.s
         mainCursor = @state.mainCursor()
         
