@@ -86,87 +86,31 @@ export
         ⮐ false if not node?
 
         layout.regionize @
-        log 'sheet.insertIntoSheet -> attachEditors'
+
         @attachEditors()
         @renderSheet()
 
         true
 
-    sheetCellsForLine: y -> sue.cellPositionsForLine(@s.lines y @scaleRunsForLine(y))
+    sheetCellsForLine: y -> sue.cellPositionsForLine @s.lines y []
 
     sheetPosInDirection: (pos dir count=1) ->
 
         [cx cy] = pos
 
-        for i in 0...count
-
-            switch dir
-
-                'left'
-
-                    [cx cy] = @sheetPosForCell([max(0 cx-1) cy])
-
-                'right'
-
-                    [x y]   = @sheetPosForCell [cx cy]
-                    [nx ny] = [x+1 y]
-
-                    if @sheetSnapCell([nx ny])[0] <= cx # stuck in the fraction of scaled text
-                        node = layout.nodeAtPos @ [cx ny]
-                        nx = node.rect.abs.x + node.rect.abs.w if layout.scaleOf(node ? {}) > 1
-
-                    cx = min nx @cells.cols
-                    cy = ny
-
-                'up' 'down'
-
-                    [top s] = @sheetBandAt cx cy
-
-                    row = dir == 'up' ? top-1 : top+s
-                    row = clamp 0 @s.lines.length-1 row
-
-                    [top s] = @sheetBandAt cx row
-
-                    cy = top + s-1
+        switch dir
+            'left'  ➜ cx = max 0 cx-count
+            'right' ➜ cx = min cx+count @cells.cols
+            'up'    ➜ cy = max 0 cy-count
+            'down'  ➜ cy = min @s.lines.length-1 cy+count
 
         @sheetPosForCell [cx cy]
 
-    sheetBandAt: (cx cy) ->
-
-        node  = layout.nodeAtPos @ [cx cy]
-        scale = layout.scaleOf node ? {}
-
-        if scale <= 1 ➜ ⮐ [cy 1]
-
-        rect = node.rect.abs
-
-        [rect.y + floor((cy - rect.y) / scale) * scale, scale]
-
-    sheetSnapCell: cell ->
+    sheetPosForCell: cell ->
 
         [cx cy] = cell
 
-        node  = layout.nodeAtPos @ [cx cy]
-        scale = layout.scaleOf node ? {}
-
-        ⮐ cell if scale <= 1
-
-        rect = node.rect.abs
-
-        [rect.x + floor((cx - rect.x) / scale) * scale, rect.y + floor((cy - rect.y) / scale) * scale + scale-1]
-
-    sheetPosForCell: cell ->
-
-        [cx cy] = @sheetSnapCell cell
-
-        below = min @s.lines.length cy+7
-
-        for y in cy+1...below
-            for run in @scaleRunsForLine y
-                continue if y - cy >= run[2]
-                cells = @sheetCellsForLine y
-                if cells[run[0]] <= cx < cells[run[1]]
-                    ⮐ @sheetPosOnLine cx y cells
+        cy = clamp 0 @s.lines.length-1 cy
 
         @sheetPosOnLine cx cy @sheetCellsForLine(cy)
 
@@ -207,7 +151,6 @@ export
 
         layout.regionize @
         
-        log 'sheet.scaleSheetNode -> attachEditors'
         @attachEditors()
 
         @sheetResetViews [node]
@@ -320,7 +263,6 @@ export
 
         mc    = @mainCursor()
         opt  ?= {}
-        log 'sheet.renderSheet -> sheetData'
         data  = @sheetData opt
         old   = @s.lines
 
@@ -357,7 +299,6 @@ export
                 @emit 'cursorsSet'
 
         # post.emit 'sheet.edited'
-
         @
         
     sheetData: opt ->
@@ -367,7 +308,6 @@ export
 
         ⮐ {text:'' sue:[]} if not root?
 
-        log 'sheet.sheetData -> attachEditors'
         @attachEditors root
 
         root.grid = layout.gridOf root
