@@ -455,7 +455,9 @@ use              ◆ mode
              
             fg  = @color.cursor.fg
             
-            bg = mode.themeColor @state 'cursor.main' @color.cursor.main
+            mainBg = @color.cursor.main
+            mainBg = @color.cursor.sheet if @state.rectree? and @hasFocus()
+            bg = mode.themeColor @state 'cursor.main' mainBg
 
             if not @hasFocus() ➜ bg = color.darken bg 
              

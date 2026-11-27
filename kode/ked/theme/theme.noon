@@ -13,6 +13,7 @@ cursor
     multi                                   #f00   
     blur                                    #666   
     main                                    #ff0   
+    sheet                                   #faa   
     fg                                      #000   
 
 selection    
@@ -223,12 +224,12 @@ syntax
     punct keyword                           #44c   
     punct function class                    #220   
     punct keyword extends                   #220   
-    url domain                              #d00
-    url subdomain                           #a00
-    url tld                                 #900
-    url protocol                            #700
-    punct url tld                           #400
-    punct url                               #400
+    url domain                              #d00   
+    url subdomain                           #a00   
+    url tld                                 #900   
+    url protocol                            #700   
+    punct url tld                           #400   
+    punct url                               #400   
     punct regexp start                      #c00   
     punct regexp end                        #c00   
     text unicode regexp                     #f85   
@@ -285,18 +286,18 @@ syntax
 
     text bold                               #ff8   
     text code                               #fa8   
-    text bold code                          #ff0
-    text unicode bold                       #ff8
-    text unicode bold code                  #854
-    text unicode code                       #854
-    text italic                             #ccf
-    punct italic                            #448
-    text unicode italic                     #448
-    text unicode h1                         #050
-    text unicode h2                         #040
-    text unicode h3                         #030
-    text unicode h4                         #336
-    text unicode h5                         #224
+    text bold code                          #ff0   
+    text unicode bold                       #ff8   
+    text unicode bold code                  #854   
+    text unicode code                       #854   
+    text italic                             #ccf   
+    punct italic                            #448   
+    text unicode italic                     #448   
+    text unicode h1                         #050   
+    text unicode h2                         #040   
+    text unicode h3                         #030   
+    text unicode h4                         #336   
+    text unicode h5                         #224   
 
     text h1                                 #0c0   
     text h2                                 #0a0   
@@ -308,24 +309,24 @@ syntax
     punct h2                                #040   
     punct h3                                #030   
     punct h4                                #336   
-    punct h5                                #224
-
-    punct minor h1                          #050
-    punct minor h2                          #040
-    punct minor h3                          #030
-    punct minor h4                          #336
-    punct minor h5                          #224
-
-    text h1 code                            #fa8
-    text h2 code                            #fa8
-    text h3 code                            #fa8
-    text h4 code                            #fa8
-    text h5 code                            #fa8
-    punct h1 code                           #854
-    punct h2 code                           #854
-    punct h3 code                           #854
-    punct h4 code                           #854
-    punct h5 code                           #854
+    punct h5                                #224   
+                                                   
+    punct minor h1                          #050   
+    punct minor h2                          #040   
+    punct minor h3                          #030   
+    punct minor h4                          #336   
+    punct minor h5                          #224   
+                                                   
+    text h1 code                            #fa8   
+    text h2 code                            #fa8   
+    text h3 code                            #fa8   
+    text h4 code                            #fa8   
+    text h5 code                            #fa8   
+    punct h1 code                           #854   
+    punct h2 code                           #854   
+    punct h3 code                           #854   
+    punct h4 code                           #854   
+    punct h5 code                           #854   
                                                         
     punct bold                              #440   
     punct minor bold                        #553   
