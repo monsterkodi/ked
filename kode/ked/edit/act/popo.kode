@@ -1,5 +1,6 @@
 use ../../../kxk  ▪ kseg
 use ../tool       ◆ belt sue layout
+use ../../theme   ◆ color
 use ..            ◆ editor
 
 export
@@ -28,20 +29,22 @@ export
             if cx < 0 or cy < 0 ➜ cw = ch = 0
             node.editor.layout @cells.x+cx @cells.y+cy cw ch
 
-    popoDraw: bg node=@rectree ->
+    popoDraw: bg fg node=@rectree ->
 
         ⮐ if not node?
 
         bg = node.bg if valid node.bg
+        fg = node.fg if valid node.fg
 
         if ed = node.editor
             if ed.cells.cols > 0 and ed.cells.rows > 0
                 ed.setColor 'bg'    bg
                 ed.setColor 'empty' bg
+                ed.textFg = fg? ? color.values(fg) : null
                 ed.draw()
 
         for child in node.children ? []
-            @popoDraw bg child
+            @popoDraw bg fg child
 
     cellRectShowable: popup ->
 
@@ -116,5 +119,10 @@ export
         if st.syntax.ext != @extOfNode node
             st.syntax.setExt @extOfNode(node)
             st.syntax.setSegls st.s.lines
+
+        scale = layout.scaleOf node
+        if st.nodeScale != scale
+            st.nodeScale = scale
+            st.rowCache  = null
 
         node.editor

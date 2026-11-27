@@ -168,7 +168,7 @@ use              ◆ mode
                     if top >= 0 and px >= 0 and px < @cells.cols
                         clss = classes[gi]
                         clss ?= 'text'
-                        fg = syntax.getColor gi y clss
+                        fg = @textFg ? syntax.getColor(gi y clss)
                         for span in fgSpans
                             if span[0] <= gi < span[1]
                                 fg = span[2]
@@ -194,7 +194,7 @@ use              ◆ mode
                 clss = classes[ci]
                 clss ?= 'text'
 
-                fg = syntax.getColor ci y clss
+                fg = @textFg ? syntax.getColor(ci y clss)
 
                 for span in fgSpans
                     if span[0] <= ci < span[1]

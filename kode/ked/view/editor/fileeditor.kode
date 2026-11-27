@@ -60,7 +60,7 @@ use                 ◆ mapscr
         
         super()
         
-        @state.popoDraw @color.bg
+        @state.popoDraw @color.bg null
 
         @state.syncCellRect @popupVisible() @cellRectColor()
 

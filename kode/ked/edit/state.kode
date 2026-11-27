@@ -282,6 +282,8 @@ import suact from './act/sue.js'
 
     lineScale: li =>
 
+        ⮐ @nodeScale if @nodeScale > 1
+
         for area in (@s.sue ? [])
             if area.y == li and area.value[0] == sue.LINE_SCALE
                 ⮐ clamp 1 7 int(area.value[3] ? 1)
