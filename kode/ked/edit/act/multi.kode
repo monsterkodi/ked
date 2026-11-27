@@ -18,8 +18,6 @@ export
     
     expandCursors: dir ->
 
-        ⮐ @inSheetNode((st) -> st.expandCursors dir) if @rectree?
-
         cursors = @allCursors()
 
         dy = dir == 'up' ? -1 : 1
@@ -186,8 +184,6 @@ export
     chunksBeforeCursors: -> @s.cursors.map (c) => belt.chunkBeforePos(@s.lines c)
             
     moveCursorsAndSelect: dir opt ->
-
-        ⮐ @inSheetNode((st) -> st.moveCursorsAndSelect dir opt) if @rectree?
 
         if empty @anchors
             @anchors = @allCursors()

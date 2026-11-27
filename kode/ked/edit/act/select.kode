@@ -293,8 +293,6 @@ export
         
     selectAllLines: ->
 
-        ⮐ @inSheetNode((st) -> st.selectAllLines()) if @rectree?
-
         allsel = [[0 0 kseg.width(@s.lines[@s.lines.length-1]) @s.lines.length-1]]
         
         if allsel eql @s.selections
@@ -410,4 +408,68 @@ export
         @clearCursors()
         @clearHighlights()
         @deselect()
+        
+    countSelectionsOrCursorLines: start=0 step=1 ->
+
+        ranges = @selectionsOrCursorLineRanges()
+         
+        len = "#{start + (ranges.length-1) * step}".length
+        nums = []
+        for i in 0...ranges.length
+            nums.push lpad(len "#{start + i * step}" '0')
+        
+        text = nums.join('\n')
+        
+        [lines cursors] = belt.insertTextAtPositions @s.lines text @s.cursors
+        
+        @setLines lines
+        @setSelections []
+        @setCursors cursors
+        
+    sortSelectionsOrCursorLines: ->
+        
+        ranges = @s.selections
+        
+        if empty ranges
+            ranges = belt.lineRangesForPositions @s.lines @s.cursors
+        
+        ranges = belt.splitLineRanges @s.lines ranges
+        
+        texts = ranges.map (rng) => belt.textForLineRange @s.lines rng
+        
+        sorted = texts.map (text) -> text
+        
+        sorted.sort (a b) -> a.localeCompare b
+        
+        sorted.reverse() if sorted eql texts
+        
+        [lines selections] = belt.replaceTextsInLineRanges @s.lines ranges sorted
+        
+        cursors = belt.endPositionsOfRanges(selections)
+        
+        @setLines lines
+        @setSelections selections
+        @setCursors cursors
+        
+    indentSelectedLines: ->
+        
+        ⮐ if empty @s.selections
+        
+        indices = belt.lineIndicesForRangesOrPositions @s.selections @s.cursors
+        
+        [lines selections cursors] = belt.indentLineRangesAndPositionsAtIndices @s.lines @s.selections @s.cursors indices
+        
+        @setLines lines
+        @setSelections selections
+        @setCursors cursors
+        
+    deindentSelectedOrCursorLines: ->
+        
+        indices = belt.lineIndicesForRangesOrPositions @s.selections @s.cursors
+        
+        [lines selections cursors] = belt.deindentLineRangesAndPositionsAtIndices @s.lines @s.selections @s.cursors indices
+        
+        @setLines lines
+        @setSelections selections
+        @setCursors cursors
             

@@ -1,7 +1,7 @@
 
 use ../../kxk ▪ immutable clip absMin kseg kstr events post
 use ../util   ◆ syntax config
-use ./act     ◆ del insert select join indent multi main novim sort count range macro jump sheet popo
+use ./act     ◆ del insert select join multi main novim macro jump sheet popo
 use ./tool    ◆ belt colorspans sue
 use           ◆ mode keys
 
@@ -22,7 +22,7 @@ import suact from './act/sue.js'
 
         @allowedModes   = {}
 
-        for act in [del insert select join indent multi main jump novim sort count range macro sheet suact popo]
+        for act in [del insert select join multi main jump novim macro sheet suact popo]
             for k,v of act
                 @[k] = v.bind @
                 
@@ -494,8 +494,6 @@ import suact from './act/sue.js'
 
         opt ?= {}
 
-        ⮐ @inSheetNode((st) -> st.cut opt) if @rectree?
-
         @copy deselect:false
 
         if empty @s.selections
@@ -505,8 +503,6 @@ import suact from './act/sue.js'
     copy: opt =>
 
         opt ?= {}
-
-        ⮐ @inSheetNode((st) -> st.copy opt) if @rectree?
 
         clip.copy @textOfSelectionOrCursorLines()
 

@@ -7,8 +7,6 @@ export
     
     delete: type jump ->
 
-        ⮐ @inSheetNode((st) -> st.delete type jump) if @rectree?
-
         ⮐ @deleteSelection() if type in ['back' 'next'] and valid @s.selections
 
         @recordNovimBackspace() if type == 'back' and not jump

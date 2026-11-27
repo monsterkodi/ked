@@ -191,16 +191,12 @@ use ..           ◆ mode
 
         if kind == 'search'
             @searchChanged value
-            post.emit 'novim.search.text' state:@hostName() text:value
+            post.emit 'novim.search.text' state:@state.name text:value
         else
             @exChanged value
-            post.emit 'novim.ex.text' state:@hostName() text:value
+            post.emit 'novim.ex.text' state:@state.name text:value
 
         true
-
-    #  the name of the state the views know: in a sheet the page's
-
-    hostName: -> (@state.sheetPage ? @state).name
 
     logPending: ->
 
@@ -297,23 +293,11 @@ use ..           ◆ mode
         @emitSearchPosition() if cmd.operator in ['searchNext' 'searchPrev' 'searchWord']
         true
 
-    #  in a sheet the mode works on the page's state. ex commands that change text,
-    #  the search and the ex highlights run in the active text node instead
-
-#     inSheetText: (fn quiet=true) ->
-# 
-#         ⮐ fn() if not @state.rectree?
-
-        # @state.novimInNode @ fn quiet
-
     fileEx: line ->
 
         parsed = belt.parseEx belt.exTrimLeft(line)
 
         parsed.error or empty(parsed.name) and not parsed.range or parsed.name in ['q' 'w' 'wq' 'x' 'e' 'edit']
-
-    #  in a sheet, % and :g :v without a range go through all text nodes.
-    #  'confirm' for :%s with c, its session walks through the nodes
 
     sheetExAll: line ->
 
@@ -330,62 +314,6 @@ use ..           ◆ mode
 
         true
 
-    #  :%s///c in a sheet starts in the first node in reading order with a match
-
-#     runConfirmInNodes: line record ->
-# 
-#         line = belt.exTrimLeft line
-# 
-#         @exHistory.add line if record
-#         @state.novim.register.set ':', { lines: [line], linewise: false } if record
-# 
-#         parsed = belt.parseEx line
-#         spec   = belt.parseSubstitute parsed.args.trim()
-# 
-#         if spec.error
-#             post.emit 'novim.error' spec.error
-#             ⮐ false
-# 
-#         nodes = @state.sheetReadingNodes()
-#         index = nodes.findIndex (node) -> valid node.state.collectSubstitutions(0 node.state.s.lines.length-1 spec)
-# 
-#         if index < 0
-#             post.emit 'novim.error' "pattern not found: #{spec.pattern}"
-#             ⮐ false
-# 
-#         @exConfirmNodes = nodes:nodes index:index
-# 
-#         try
-#             @state.novimInNode @ (=> @runEx line false) false nodes[index]
-#         finally
-#             delete @exConfirmNodes
-
-    #  the errors of the nodes are reported once each after all nodes ran,
-    #  pattern not found only if no node matched
-
-#     runExInNodes: line record ->
-# 
-#         line = belt.exTrimLeft line
-# 
-#         @exHistory.add line if record
-#         @state.novim.register.set ':', { lines: [line], linewise: false } if record
-# 
-#         @exSheet = errors:[] found:false
-# 
-#         try
-#             result = @state.novimInNodes @ (=> @runEx line false)
-#         finally
-#             sheet = @exSheet
-#             delete @exSheet
-# 
-#         errors = sheet.errors
-#         errors = errors.filter((err) -> not err.startsWith('pattern not found')) if sheet.found
-#         errors = Array.from new Set(errors)
-# 
-#         post.emit 'novim.error' err for err in errors
-# 
-#         result and empty errors
-
     exError: msg ->
 
         if @exSheet
@@ -397,10 +325,6 @@ use ..           ◆ mode
 
         if @state.rectree? and not @fileEx(line)
             @exHighlight true
-            # all = @sheetExAll line
-            # ⮐ @runConfirmInNodes(line record) if all == 'confirm'
-            # ⮐ @runExInNodes(line record) if all
-            # ⮐ @inSheetText((=> @runEx line record) false)
             ⮐ 
 
         @clearExHighlight()
@@ -842,24 +766,14 @@ use ..           ◆ mode
 
         true
 
-    #  in a sheet the search goes through all text nodes, from the background too.
-    #  only in multi mode it stays in the active node
-
-    # sheetSearchOff: -> @state.rectree? and not @state.sheetSearchPage()
-
     searchHighlight: text ->
 
-        # if page = @state.sheetSearchPage()
-        #     page.sheetSearchHighlight text
         if empty text
             @state.setHighlights []
         else
             @state.highlightText text
 
     startSearch: forward=true ->
-
-        # if @state.rectree? and (@sheetSearchOff() or @state.sheetActive()?)
-        #     ⮐ @inSheetText(=> @startSearch forward)
 
         @searchForward = forward
         novim.lastVindForward = forward
@@ -883,13 +797,11 @@ use ..           ◆ mode
 
         @searchHighlight text
 
-        post.emit 'novim.search.start' state:@hostName() text:text
+        post.emit 'novim.search.start' state:@state.name text:text
 
         true
 
     searchChanged: text ->
-
-        # ⮐ @inSheetText(=> @searchChanged text) if @sheetSearchOff()
 
         @searchText = text
         novim.lastVind = text
@@ -901,8 +813,6 @@ use ..           ◆ mode
 
     cancelSearch: ->
 
-        # ⮐ @inSheetText(=> @cancelSearch()) if @sheetSearchOff()
-
         @searchHighlight ''
 
         @searchHistory.reset()
@@ -911,26 +821,17 @@ use ..           ◆ mode
 
     emitSearchPosition: ->
 
-        # ⮐ true if @state.sheetSearchPage()?.novimLater => @emitSearchPosition()
-
         position = @state.searchPosition()
 
         ⮐ false if not position or position[1] == 0
 
-        post.emit 'novim.search.position' state:@hostName() current:position[0] total:position[1]
+        post.emit 'novim.search.position' state:@state.name current:position[0] total:position[1]
 
         true
 
     commitSearch: ->
 
-        # ⮐ @inSheetText(=> @commitSearch()) if @sheetSearchOff()
-
         @searchHistory.add @searchText
-
-        # if page = @state.sheetSearchPage()
-        #     page.sheetSearchCommit @searchForward
-        #     @emitSearchPosition()
-        #     ⮐ true
 
         spans = @state.s.highlights
 
@@ -977,7 +878,7 @@ use ..           ◆ mode
 
         @ex = text
 
-        post.emit 'novim.ex.start', state:@hostName() text:text
+        post.emit 'novim.ex.start', state:@state.name text:text
 
         true
 
@@ -1000,20 +901,6 @@ use ..           ◆ mode
             @clearExHighlight()
         else
             @updateExHighlight()
-#         active = @state.sheetActive()
-#         all    = not clear and @sheetExAll(@ex)
-#         was    = @exHighlighting
-#         any    = false
-# 
-#         @state.novimOverNodes @ (node) =>
-#             @exHighlighting = was
-#             if all or (not clear and node == active)
-#                 @updateExHighlight()
-#             else
-#                 @clearExHighlight()
-#             any = true if @exHighlighting
-# 
-#         @exHighlighting = any
 
     updateExHighlight: ->
 
@@ -1027,8 +914,6 @@ use ..           ◆ mode
         if head and not empty head.pattern
 
             if not head.open
-                # the pattern is complete: keep its highlights while the
-                # replacement is typed, but do not update them
                 ⮐ false
 
             spans = belt.patternSpans @state.s.lines head.pattern
@@ -1136,10 +1021,8 @@ use ..           ◆ mode
 
         if not @find and char not in ',;nN0123456789@q' and key not in keyinfo.modifierNames
             @state.setHighlights []
-            # @state.sheetSearchPage()?.sheetSearchHighlight ''
 
         if @find
-            # log "novim.find #{char} -- #{event.char} #{combo} #{key}" 
             if char.length == 1
                 @completeFind char
             else if key != 'shift'

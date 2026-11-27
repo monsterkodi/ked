@@ -20,13 +20,13 @@ children
                         text    md
                         lines
                             ||
-                        x       4%
+                        x       10%
                         y       3
                         h       18
                         scale   6
                         bg      |#332405|
                         fg      |#6d7318|
-                        r       21
+                        r       13
         x           0
         y           0
         r           0
