@@ -92,7 +92,15 @@ export
             
     focusPopoEditorAtCursor: ->
 
-        if node = @popoEditorNodeAtPos @mainCursor()
+        mc = @mainCursor()
+
+        if node = @popoEditorNodeAtPos mc
+            rect  = node.rect.abs
+            st    = node.editor.state
+            [x y] = st.posForCell mc[0]-rect.x mc[1]-rect.y
+            y     = clamp 0 st.s.lines.length-1 y
+            x     = clamp 0 st.s.lines[y].length x
+            st.setCursors [[x y]]
             node.editor.grabFocus()
             post.emit 'sheet.focus' node
         true
