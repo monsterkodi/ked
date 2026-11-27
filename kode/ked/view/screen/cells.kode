@@ -273,9 +273,12 @@ use ../../util/img  ◆ rounded
     del_cell_rect: rectid ->
 
         delete @cellRect
+        @hide_cell_rect rectid
+
+    hide_cell_rect: rectid ->
 
         ⮐ if empty rectid
-        
+
         for [imgId pid] in rectid
             @screen.t.hideOverlay imgId pid
 

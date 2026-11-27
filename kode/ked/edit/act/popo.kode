@@ -43,12 +43,39 @@ export
         for child in node.children ? []
             @popoDraw bg child
 
+    cellRectShowable: popup ->
+
+        rect = @cells.cellRect
+        rect? and rect.w > 0 and rect.h > 0 and not popup
+
+    setCellRect: rect popup color ->
+
+        @cells.del_cell_rect @cellRectId
+        delete @cellRectId
+        @cells.cellRect = rect if rect?
+        @syncCellRect popup color
+
+    syncCellRect: popup color ->
+
+        if not @cellRectShowable popup
+            @cells.hide_cell_rect @cellRectId
+            delete @cellRectId
+        else if not @cellRectId? or not (color eql @cellRectFg)
+            @cells.hide_cell_rect @cellRectId
+            @cellRectFg = color
+            @cellRectId = @cells.draw_cell_rect @cells.cellRect color
+
+    popoEditorAt: event -> @popoNodeAt(event)?.editor
+    
     popoNodeAt: event ->
 
         for node in @popoEditors().reverse()
             ⮐ node if node.editor.cells.isInsideEvent event
 
-    popoEditorAt: event -> @popoNodeAt(event)?.editor
+    popoEditorNodeWithFocus: -> 
+        
+        for node in @popoEditors()
+            ⮐ node if node.editor.hasFocus()
 
     extOfNode: node -> node.text ? 'md'
 

@@ -2,7 +2,7 @@
 use ../edit ◆ mode
 use ../edit/tool ◆ sue layout
 ■dumpstate
-    @tags: (state file focus) ->
+    @tags: state file focus ->
 
         tags = []
 
@@ -83,9 +83,9 @@ use ../edit/tool ◆ sue layout
 
         ⮐ if not state.rectree?
 
-#         node = state.sheetActive()
-# 
-#         ⮐ if not node?.editor?
+        node = state.popoEditorNodeWithFocus()
+
+        ⮐ if not node
 
         path    = layout.pathOf(state.rectree node) ? []
         cursors = node.editor.state.s.cursors

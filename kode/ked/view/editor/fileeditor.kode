@@ -62,8 +62,7 @@ use                 ◆ mapscr
         
         @state.popoDraw @color.bg
 
-        if @cellRectId? and not (@cellRectColor() eql @cellRectFg)
-            @onCellsRect @cellRectRect
+        @state.syncCellRect @popupVisible() @cellRectColor()
 
     grabFocus: =>
 
@@ -72,18 +71,10 @@ use                 ◆ mapscr
 
     cellRectColor: => (@focusedChild() ? @).mainCursorColor()
 
-    onCellsRect: rect =>
+    popupVisible: => view.currentPopup?.visible()
 
-        @cells.del_cell_rect @cellRectId
-        delete @cellRectId
-        @cellRectRect = rect
+    onCellsRect: rect => @state.setCellRect rect @popupVisible() @cellRectColor()
 
-        ⮐ if not rect?
-        ⮐ if rect.w < 1 or rect.h < 1
-
-        @cellRectFg = @cellRectColor()
-        @cellRectId = @cells.draw_cell_rect rect @cellRectFg
-        
     onScreenErased: rect =>
         
         ⮐ if empty @cursorIds 
