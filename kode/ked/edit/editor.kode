@@ -225,6 +225,7 @@ use                ◆ state draw complete mode susan keys
         
         if popoEditor = @state.popoEditorWithFocus()
             if key == 'ctrl+alt+esc'
+                @state.mainCursorFromPopoEditor()
                 @grabFocus()
                 post.emit 'sheet.focus'
                 ⮐ true

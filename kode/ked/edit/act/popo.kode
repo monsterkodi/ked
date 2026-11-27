@@ -90,20 +90,33 @@ export
         if node = @popoEditorNodeWithFocus()
             ⮐ node.editor
             
+    popoEditorPosForPos: node pos ->
+
+        rect  = node.rect.abs
+        st    = node.editor.state
+        [x y] = st.posForCell pos[0]-rect.x pos[1]-rect.y
+        y     = clamp 0 st.s.lines.length-1 y
+        [clamp(0 st.s.lines[y].length x) y]
+
+    posForPopoEditorPos: node pos ->
+
+        rect     = node.rect.abs
+        [cx row] = node.editor.posCell pos[0] pos[1]
+        scale    = node.editor.state.lineScale pos[1]
+        [rect.x+cx rect.y+row+scale-1]
+
     focusPopoEditorAtCursor: ->
 
-        mc = @mainCursor()
-
-        if node = @popoEditorNodeAtPos mc
-            rect  = node.rect.abs
-            st    = node.editor.state
-            [x y] = st.posForCell mc[0]-rect.x mc[1]-rect.y
-            y     = clamp 0 st.s.lines.length-1 y
-            x     = clamp 0 st.s.lines[y].length x
-            st.setCursors [[x y]]
+        if node = @popoEditorNodeAtPos @mainCursor()
+            node.editor.state.setCursors [@popoEditorPosForPos(node @mainCursor())]
             node.editor.grabFocus()
             post.emit 'sheet.focus' node
         true
+
+    mainCursorFromPopoEditor: ->
+
+        if node = @popoEditorNodeWithFocus()
+            @setMainCursor @posForPopoEditorPos(node node.editor.state.mainCursor())
 
     extOfNode: node -> node.text ? 'md'
 
