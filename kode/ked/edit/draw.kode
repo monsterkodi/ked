@@ -470,7 +470,7 @@ use              ◆ mode
              
             if s.cursors.length <= 1
                 if @isCursorInEmpty()
-                    bg = color.darken bg 0.5
+                    bg = color.darken bg 0.8
                 else if ' ' == @cells.get_char(x y)
                     bg = color.darken bg 0.8
                      

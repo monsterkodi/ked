@@ -676,7 +676,7 @@ draw = (function ()
             {
                 if (this.isCursorInEmpty())
                 {
-                    bg = color.darken(bg,0.5)
+                    bg = color.darken(bg,0.8)
                 }
                 else if (' ' === this.cells.get_char(x,y))
                 {
