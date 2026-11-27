@@ -85,10 +85,10 @@ use ../edit/tool ◆ sue layout
 
 #         node = state.sheetActive()
 # 
-#         ⮐ if not node?.state?
+#         ⮐ if not node?.editor?
 
         path    = layout.pathOf(state.rectree node) ? []
-        cursors = node.state.s.cursors
+        cursors = node.editor.state.s.cursors
         count   = cursors.length == 1 ? '1 cursor' : "#{cursors.length} cursors"
 
         poss = cursors.map((c) -> c[0] + ':' + c[1]).join ' '

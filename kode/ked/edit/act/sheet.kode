@@ -16,8 +16,8 @@ export
             ⮐ node
 
         left = layout.nodeForPos @cells @rectree [pos[0]-1 pos[1]]
-        if left?.text? and left.state?.s?
-            if pos[0] == left.state.s.lines[pos[1]]?.length
+        if left?.text? and left.editor?
+            if pos[0] == left.editor.state.s.lines[pos[1]]?.length
                 ⮐ left
 
     sheetMouse: type pos event ->
@@ -68,7 +68,7 @@ export
         delete @sheetMulti
 
         for node in @sheetTextNodes()
-            st = node.state
+            st = node.editor?.state
             if st.hasCursorsHighlightsOrSelections()
                 st.clearCursors()
                 st.clearHighlights()
@@ -79,7 +79,7 @@ export
         reset = false
 
         for node in nodes ? @sheetTextNodes()
-            st = node.state
+            st = node.editor?.state
             continue if not st?
             if st.s.view[1] != 0 or st.s.scrollOffset != 0
                 st.setView [0 0] 0
@@ -96,7 +96,7 @@ export
 
     fitTextNode: node before ->
 
-        st = node.state
+        st = node.editor?.state
 
         ⮐ false if before.lines.length != 1 or st.s.lines.length != 1
 
@@ -114,7 +114,7 @@ export
     sheetRangesOf: node pieces ->
 
         out   = []
-        lines = node.state.s.lines
+        lines = node.editor.state.s.lines
 
         for [x1 li x2] in pieces
             for x in x1...min(x2 lines[li].length)
@@ -132,7 +132,7 @@ export
 
         out  = []
         walk = (node) ->
-            out.push node if node.state?
+            out.push node if node.editor?
             for child in node.children ? []
                 walk child
         walk @rectree if @rectree?

@@ -260,14 +260,14 @@ use               ◆ belt sue
         out = {}
 
         for key,value of node
-            continue if key in ['rect' 'title' 'index' 'regions' 'rendered' 'grid' 'rows' 'state']
+            continue if key in ['rect' 'title' 'index' 'regions' 'rendered' 'grid' 'rows' 'editor']
             if key == 'children'
                 out.children = value.map (child) => @plainNode child
             else
                 out[key] = value
 
-        if node.state?
-            out.s = node.state.s
+        if node.editor?
+            out.s = node.editor.state.s
 
         out
 
@@ -276,7 +276,7 @@ use               ◆ belt sue
         out = {}
 
         for key,value of node
-            continue if key in ['rect' 'title' 'index' 'regions' 'rendered' 'grid' 'rows' 'state' 's' 'lines']
+            continue if key in ['rect' 'title' 'index' 'regions' 'rendered' 'grid' 'rows' 'editor' 's' 'lines']
             if key == 'children'
                 out.children = value.map (child) => @dataNode child
             else
@@ -287,9 +287,9 @@ use               ◆ belt sue
 
     @linesOf: node -> 
         
-        if node?.state?
+        if node?.editor?
             log 'state lines'
-            ⮐ node.state.s.lines.map (l) -> kseg.str l
+            ⮐ node.editor.state.s.lines.map (l) -> kseg.str l
         []
 
     @textOf: node -> @linesOf(node).join '\n'
@@ -829,18 +829,18 @@ use               ◆ belt sue
         log 'glyphs'
         spans = @renderRegions node
         ⮐ [] if empty spans
-        ⮐ if empty node.state?.s?.lines
+        ⮐ if empty node.editor?.state.s.lines
         
         scale = @scaleOf node
         out   = []
 
-        lines = node.state.s.lines
+        lines = node.editor.state.s.lines
 
         for li in 0...lines.length
 
             line    = lines[li]
             cells   = sue.cellPositionsForLine lines li []
-            classes = node.state.syntax.getClasses li
+            classes = node.editor.state.syntax.getClasses li
 
             [y x1 x2] = spans[li]
 
@@ -856,7 +856,7 @@ use               ◆ belt sue
         scale = @scaleOf       node
 
         [x li]  = pos
-        [col k] = node.state.lineCell x li
+        [col k] = node.editor.state.lineCell x li
         si      = li
 
         ⮐ if si < 0 or si >= spans.length

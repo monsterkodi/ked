@@ -1,39 +1,60 @@
 use ../../../kxk  ▪ kseg
 use ../tool       ◆ belt sue layout
-use ..            ◆ state
+use ..            ◆ editor
 
 export
-    
+
+    popoEditors: node=@rectree out=[] ->
+
+        ⮐ out if not node?
+        out.push node if node.editor?
+        for child in node.children ? []
+            @popoEditors child out
+        out
+
     popoLayout: x y w h ->
-    
-        ⮐ if not @rectree
-        log "popoLayout #{@name} #{x} #{y} #{w} #{h}"
-        
+
+        ⮐ if not @rectree?
+
+        for node in @popoEditors()
+            rect = node.rect?.abs
+            if not rect?
+                node.editor.layout 0 0 0 0
+                continue
+            cx = rect.x - @s.view[0]
+            cy = rect.y - @s.view[1]
+            cw = max 0 min(rect.w @cells.cols-cx)
+            ch = max 0 min(rect.h @cells.rows-cy)
+            if cx < 0 or cy < 0 ➜ cw = ch = 0
+            node.editor.layout @cells.x+cx @cells.y+cy cw ch
+
     popoDraw: ->
-    
-        ⮐ if not @rectree
-        log "popoDraw #{@name}"
-    
+
+        ⮐ if not @rectree?
+
+        for node in @popoEditors()
+            continue if node.editor.cells.cols < 1 or node.editor.cells.rows < 1
+            node.editor.draw()
+
     extOfNode: node -> node.text ? 'md'
-    
+
     attachEditors: node=@rectree ->
 
         ⮐ if not node?
         if node.text
-            @attachStateToNode node
+            @attachEditorToNode node
 
         for child in node.children ? []
             @attachEditors child
 
         node
 
-    attachStateToNode: node ->
+    attachEditorToNode: node ->
 
-        if not node.state?
+        if not node.editor?
             @nodeCount++
-            name = "node_#{@nodeCount}"
-            st = new state {cols:0 rows:0} name
-            log "popo.attachStateToNode #{st.name} [new]"
+            ed = new editor @cells.screen "node_#{@nodeCount}" []
+            st = ed.state
             st.scaling = false
             st.syntax.setExt @extOfNode(node)
 
@@ -48,12 +69,11 @@ export
             delete node.s
             delete node.lines
 
-            node.state = st
-        else
-            log "popo.attachStateToNode #{node.state.name}"
+            node.editor = ed
 
-        if node.state.syntax.ext != @extOfNode node
-            node.state.syntax.setExt @extOfNode(node)
-            node.state.syntax.setSegls node.state.s.lines
+        st = node.editor.state
+        if st.syntax.ext != @extOfNode node
+            st.syntax.setExt @extOfNode(node)
+            st.syntax.setSegls st.s.lines
 
-        node.state
+        node.editor
