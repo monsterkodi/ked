@@ -55,7 +55,13 @@ use                 ◆ mapview
     
     enabled: => config.data?.mapScroll?.enable
     showIfEnabled: => @show() if @enabled()
-        
+
+    show: =>
+
+        ⮐ if @editor.state.rectree?
+
+        super()
+
     onLinesChanged: diff =>
         
         ⮐ if @suspended
