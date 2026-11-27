@@ -30,9 +30,9 @@ use               ◆ inputchoice
 
         super @screen @name ['scroll']
 
-        @setColor 'bg'       theme.finder.bg
-        @setColor 'frame'    theme.finder.frame
-        @setColor 'divider'  theme.finder.frame
+        @setColor 'bg'       theme.clippo.bg
+        @setColor 'frame'    theme.clippo.frame
+        @setColor 'divider'  theme.clippo.divider
         @setColor 'selected' theme.selection.span
         @setColor 'marker'   theme.cursor.main
 

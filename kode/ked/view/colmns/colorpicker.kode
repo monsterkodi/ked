@@ -17,7 +17,6 @@ use ../base         ◆ view colorslider rgbinput radio palette
         @colorReplace  = null
         @colorDecorate = null
         @sheetNode     = null
-        @sheetEdit     = false
         @bgChanged     = false
         @voided        = [false false]
         @colorStates   = []
@@ -79,8 +78,7 @@ use ../base         ◆ view colorslider rgbinput radio palette
 
         @syncRadio()
         @updateSheet()
-
-        post.emit 'redraw'
+        @redraw()
 
     paletteFocused: => @paletteView.hasFocus()
 
@@ -108,9 +106,7 @@ use ../base         ◆ view colorslider rgbinput radio palette
 
         @syncPalette()
 
-        post.emit 'redraw'
-
-        true
+        @redraw()
 
     removePaletteColor: =>
 
@@ -125,9 +121,7 @@ use ../base         ◆ view colorslider rgbinput radio palette
 
         @blue.grabFocus() if empty @palette
 
-        post.emit 'redraw'
-
-        true
+        @redraw()
 
     applyPaletteColor: =>
 
@@ -140,9 +134,7 @@ use ../base         ◆ view colorslider rgbinput radio palette
         @updateSheet()
 
         post.emit 'colorpicker.change' @hex()
-        post.emit 'redraw'
-
-        true
+        @redraw()
 
     rgb: => @colorStates[@selectedIndex()]
     hex: => color.hex @rgb()
@@ -230,15 +222,11 @@ use ../base         ◆ view colorslider rgbinput radio palette
         @updateSheet()
 
         post.emit 'colorpicker.change' @hex()
-        post.emit 'redraw'
+        @redraw()
 
     updateSheet: =>
 
         ⮐ if not @sheetNode?
-
-        if not @sheetEdit
-            @editor.state.begin()
-            @sheetEdit = true
 
         for [idx channel] in [[0 'fg'] [1 'bg']]
             if @colorVoided idx
@@ -283,7 +271,6 @@ use ../base         ◆ view colorslider rgbinput radio palette
                 
             else if syntax = @editor.syntaxColorAtMainCursor()
                 @setHex syntax
-                # log @editor.syntaxClassAtMainCursor()
             else
                 @setHex "#ffffff"
 
@@ -295,8 +282,6 @@ use ../base         ◆ view colorslider rgbinput radio palette
         if opt.focus ➜ @hue.grabFocus()
 
     setSheetColors: hexl =>
-
-        # a missing sheet channel is voided, but seeded so the sliders stay usable
 
         for hex,idx in hexl
             if empty hex
@@ -359,17 +344,13 @@ use ../base         ◆ view colorslider rgbinput radio palette
 
         ⮐ if @hidden()
 
-        if @sheetEdit
-            @editor.state.end()
-            @sheetEdit = false
-
         super()
 
         for input in @inputs
             input.state.deselect()
 
         post.emit 'focus' 'editor'
-        post.emit 'redraw'
+        @redraw()
 
     submit: =>
 
@@ -457,11 +438,9 @@ use ../base         ◆ view colorslider rgbinput radio palette
 
     onEsc: =>
 
-        #  while a sheet is displayed the picker stays open, esc only moves the focus
-
         if @editor.state.rectree?
             post.emit 'focus' 'editor'
-            post.emit 'redraw'
+            @redraw()
             ⮐ true
 
         @cancel()

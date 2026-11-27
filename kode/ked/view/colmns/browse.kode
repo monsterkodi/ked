@@ -148,7 +148,7 @@ import rgxs from './quicky.json' with { type: "json" }
                 @choices.hoverForSubmenu = false
                 
         @arrange()    
-        post.emit 'redraw'
+        @redraw()
             
     onWheel: event =>
         

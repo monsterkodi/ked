@@ -59,7 +59,7 @@ use ../menu         ◆ filterchoice
         
         @hideRect()
         if @editor.state.rectree?
-            layout.titlify @editor.state.sheetSize() @editor.state.rectree
+            layout.titlify @editor.state.cells @editor.state.rectree
             items = @itemsForTree @editor.state.rectree
             @set items 'title'
 
@@ -107,7 +107,7 @@ use ../menu         ◆ filterchoice
         ⮐ if not @editor.state.rectree?
 
         cell = @editor.state.mainCursor()
-        if item = layout.nodeForPos(@editor.state.sheetSize() @editor.state.rectree cell)
+        if item = layout.nodeForPos(@editor.state.cells @editor.state.rectree cell)
             if item.index? and 0 <= item.index < @fuzzied.length
                 @highlight item.index
                 @showRect()

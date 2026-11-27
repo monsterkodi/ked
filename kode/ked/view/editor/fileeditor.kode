@@ -48,6 +48,20 @@ use                 ◆ mapscr
         post.on 'screen.erased'    @onScreenErased
         post.on 'cells.rect'       @onCellsRect
 
+    layout: x y w h =>
+        
+        super x y w h
+        
+        @state.popoLayout x y w h
+        
+    draw: =>
+    
+        ⮐ if not @visible()
+        
+        super()
+        
+        @state.popoDraw()
+
     grabFocus: =>        
     
         super()

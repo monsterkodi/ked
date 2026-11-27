@@ -75,7 +75,7 @@ use ../../kxk           ◆ salter
         
         ◯ nfs.write file """
             
-            function #{name}
+            ■#{name}
             
                 @: ->
                 

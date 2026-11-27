@@ -187,23 +187,23 @@ use               ◆ belt sue
 
         out
 
-    @dumpRegions: rectree ->
-
-        grid = @gridOf rectree
-
-        ⮐ '' if not grid?
-
-        lines = []
-        for row in grid
-            chars = []
-            for cell in row
-                if cell.char == ''
-                    chars.push ' '
-                else
-                    chars.push cell.char
-            lines.push(chars.join(''))
-
-        lines.join '\n'
+#     @dumpRegions: rectree ->
+# 
+#         grid = @gridOf rectree
+# 
+#         ⮐ '' if not grid?
+# 
+#         lines = []
+#         for row in grid
+#             chars = []
+#             for cell in row
+#                 if cell.char == ''
+#                     chars.push ' '
+#                 else
+#                     chars.push cell.char
+#             lines.push(chars.join(''))
+# 
+#         lines.join '\n'
 
     @pageOf: tree ->
 
@@ -611,40 +611,40 @@ use               ◆ belt sue
 
         ⮐ x >= rect.x and x < rect.x+rect.w and y >= rect.y and y < rect.y+rect.h
 
-    @repaintRows: root dirty ->
-
-        grid = root.grid
-        rows = new Set dirty.filter((y) -> 0 <= y < grid.length)
-
-        widen = (node) =>
-            if @scaleOf(node) > 1 and node.regions?.some((rng) -> rows.has rng[1])
-                rect = node.rect.abs
-                for y in rect.y...min(grid.length rect.y+rect.h)
-                    if not rows.has y
-                        rows.add y
-                        grown = true
-            for child in node.children ? []
-                widen child
-
-        grown = true
-        while grown
-            grown = false
-            widen root
-
-        ys = Array.from rows
-
-        for y in ys
-            for cell in grid[y]
-                cell.char  = ' '
-                cell.fg    = null
-                cell.bg    = null
-                cell.block = null
-                cell.clss  = null
-
-        @paintTree root grid rows
-
-        for y in ys
-            root.rows[y] = @lineOfRow grid y
+#     @repaintRows: root dirty ->
+# 
+#         grid = root.grid
+#         rows = new Set dirty.filter((y) -> 0 <= y < grid.length)
+# 
+#         widen = (node) =>
+#             if @scaleOf(node) > 1 and node.regions?.some((rng) -> rows.has rng[1])
+#                 rect = node.rect.abs
+#                 for y in rect.y...min(grid.length rect.y+rect.h)
+#                     if not rows.has y
+#                         rows.add y
+#                         grown = true
+#             for child in node.children ? []
+#                 widen child
+# 
+#         grown = true
+#         while grown
+#             grown = false
+#             widen root
+# 
+#         ys = Array.from rows
+# 
+#         for y in ys
+#             for cell in grid[y]
+#                 cell.char  = ' '
+#                 cell.fg    = null
+#                 cell.bg    = null
+#                 cell.block = null
+#                 cell.clss  = null
+# 
+#         @paintTree root grid rows
+# 
+#         for y in ys
+#             root.rows[y] = @lineOfRow grid y
 
     @lineOfRow: (grid y) ->
 

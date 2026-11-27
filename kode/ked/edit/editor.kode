@@ -208,7 +208,7 @@ use                ◆ state draw complete mode susan keys
     grabFocus: =>
     
         @show() if @hidden()
-        # log "#{@name} grabFocus"
+
         post.emit 'focus' @name
         @redraw()
         
@@ -217,10 +217,7 @@ use                ◆ state draw complete mode susan keys
     onFocus: name =>
         
         @state.hasFocus = (name == @name)
-        # log "#{@name} hasFocus #{@hasFocus()}"
-        
-    redraw: => post.emit 'redraw'
-                    
+                            
     onKey: key event =>
         
         ⮐ if not @hasFocus()

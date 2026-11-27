@@ -103,8 +103,20 @@ scroll
     dot                                     #88f   
                                               
 finder
-    bg                                      #111   
+    bg                                      #202020
+    focus                                   #226   
+    frame                                   #202020
+
+clippo
+    bg                                      #1f1f1f
     frame                                   #222   
+    divider                                 #333   
+
+searcher    
+    bg                                      #1f1f1f
+    frame                                   #222   
+    focus                                   #333   
+    divider                                 #333   
 
 replacer
     included                                #0c0   

@@ -77,7 +77,7 @@ import rgxs from './quicky.json' with { type: "json" }
                 
         if redraw
             @set @items @currentIndex()        
-            post.emit 'redraw' 
+            @redraw() 
 
     applyGitStatusCache: =>
 

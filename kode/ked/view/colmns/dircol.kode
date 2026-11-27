@@ -218,7 +218,7 @@ use                 ◆ dirtree
         ked_session.set 'dircol▸active' @active
         cols = max 16 int(@cells.screen.cols / 6)
         post.emit 'view.size' @name 'right' (@hidden() ? -@cells.cols : cols-@cells.cols )
-        if @hidden() ➜ post.emit 'focus' 'editor'; post.emit 'redraw'
+        if @hidden() ➜ post.emit 'focus' 'editor' #; @redraw()
                      ➜ @focusTree()
         
     onShow: =>

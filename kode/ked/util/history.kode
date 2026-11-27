@@ -1,0 +1,43 @@
+
+■history
+
+    @index: {}
+    
+    @add: name entry ->
+
+        ⮐ if empty entry
+        ⮐ if empty name
+        
+        entries = global.ked_session.get name []
+
+        old = entries.indexOf(entry)
+        entries.splice old 1 if old >= 0
+        entries.push entry
+
+        limit = 10
+        entries.splice 0 entries.length-limit if entries.length > limit
+
+        global.ked_session.set name entries
+        # log "history #{name} add #{entry}" entries
+        
+        delete @index[name]
+        
+        true
+        
+    @prev: name entry ->
+            
+        entries = global.ked_session.get name []
+        
+        ⮐ if empty entries
+
+        index = @index[name] ? 0
+        index = (index+1) % entries.length
+        
+        if entries[entries.length-index] == entry
+            index = (index+1) % entries.length
+        
+        @index[name] = index
+        log "history.prev #{name} #{index} #{entries[entries.length-index]}"
+        entries[entries.length-index] if index != 0
+    
+export history

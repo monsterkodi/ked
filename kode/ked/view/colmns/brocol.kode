@@ -41,7 +41,7 @@ import rgxs from './quicky.json' with { type: "json" }
             items =◯ nfs.list dir recursive:false
         catch err
             @clear()
-            post.emit 'redraw'
+            @redraw()
             ⮐ 
 
         for item in items
@@ -65,6 +65,6 @@ import rgxs from './quicky.json' with { type: "json" }
         @set items 'tilde'
         @state.setView [0 0]
         
-        post.emit 'redraw'
+        @redraw()
         
 export brocol

@@ -8,9 +8,31 @@ import layout from "../tool/layout.js"
 import state from "../state.js"
 
 export default {
+    popoLayout:function (x, y, w, h)
+    {
+        if (!this.rectree)
+        {
+            return
+        }
+        console.log(`popoLayout ${this.name} ${x} ${y} ${w} ${h}`)
+    },
+    popoDraw:function ()
+    {
+        if (!this.rectree)
+        {
+            return
+        }
+        console.log(`popoDraw ${this.name}`)
+    },
+    extOfNode:function (node)
+    {
+        var _17_33_
+    
+        return ((_17_33_=node.text) != null ? _17_33_ : 'md')
+    },
     attachEditors:function (node = this.rectree)
     {
-        var child, _13_35_
+        var child, _25_35_
     
         if (!(node != null))
         {
@@ -20,7 +42,7 @@ export default {
         {
             this.attachStateToNode(node)
         }
-        var list = ((_13_35_=node.children) != null ? _13_35_ : [])
+        var list = ((_25_35_=node.children) != null ? _25_35_ : [])
         for (var _a_ = 0; _a_ < list.length; _a_++)
         {
             child = list[_a_]
@@ -28,15 +50,9 @@ export default {
         }
         return node
     },
-    extOfNode:function (node)
-    {
-        var _18_33_
-    
-        return ((_18_33_=node.text) != null ? _18_33_ : 'md')
-    },
     attachStateToNode:function (node)
     {
-        var name, st, _22_25_, _30_21_, _36_40_
+        var name, st, _32_25_, _40_21_, _46_40_
     
         if (!(node.state != null))
         {
@@ -55,7 +71,7 @@ export default {
             }
             else
             {
-                st.loadLines(((_36_40_=node.lines) != null ? _36_40_ : ['']))
+                st.loadLines(((_46_40_=node.lines) != null ? _46_40_ : ['']))
             }
             delete node.s
             delete node.lines
@@ -74,5 +90,5 @@ export default {
     }
 }
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoicG9wby5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4va29kZS9rZWQvZWRpdC9hY3QvcG9wby5rb2RlIl0sIm1hcHBpbmdzIjoiT0FBYSxVQUFBO0lBQU87O09BQ0EsV0FBYjtPQUFrQixVQUFsQjtPQUFzQixhQUF0Qjs7T0FDYSxZQUFBOzs7SUFJaEIsd0JBQWUsT0FBSyxLQUFDOzs7O2NBRVI7Ozs7WUFDTixLQUFLOztZQUNKLEtBQUMsa0JBQWtCOzs2QkFFVixLQUFLOzs7WUFBZDtZQUNBLEtBQUMsY0FBYzs7ZUFFbkI7O0lBRUosb0JBQVc7Ozs7eUJBQVEsS0FBSywwQkFBTzs7SUFFL0IsNEJBQW1COzs7O2NBRVIsS0FBSzs7WUFDUixLQUFDO1lBQ0QsZUFBZSxLQUFDO1lBQ2hCLFNBQVMsT0FBTyxLQUFLLEVBQUUsS0FBSyxHQUFHO1lBQy9CLHNDQUE4QixHQUFHO1lBQ2pDLEdBQUcsVUFBVTtZQUNiLEdBQUcsT0FBTyxPQUFPLEtBQUMsVUFBVTtpQkFFekIsS0FBSzs7Z0JBQ0osR0FBRyxJQUFJLEtBQUs7Z0JBQ1osR0FBRyxRQUFRLEtBQUssRUFBRSxNQUFNO2dCQUN4QixHQUFHLE9BQU8sU0FBUyxLQUFLLEVBQUU7Z0JBQzFCLEdBQUc7Ozs7Z0JBRUgsR0FBRyxvQkFBVSxLQUFLLDRCQUFTOzttQkFFeEIsS0FBSzttQkFDTCxLQUFLO1lBRVosS0FBSyxRQUFROzs7O1lBRWIsc0NBQThCLEtBQUssTUFBTTs7WUFFMUMsS0FBSyxNQUFNLE9BQU8sUUFBTyxLQUFDLFVBQVU7O1lBQ25DLEtBQUssTUFBTSxPQUFPLE9BQU8sS0FBQyxVQUFVO1lBQ3BDLEtBQUssTUFBTSxPQUFPLFNBQVMsS0FBSyxNQUFNLEVBQUU7O2VBRTVDLEtBQUsifQ==
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoicG9wby5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4va29kZS9rZWQvZWRpdC9hY3QvcG9wby5rb2RlIl0sIm1hcHBpbmdzIjoiT0FBYSxVQUFBO0lBQU87O09BQ0EsV0FBYjtPQUFrQixVQUFsQjtPQUFzQixhQUF0Qjs7T0FDYSxZQUFBOzs7SUFJaEIscUJBQVksR0FBRSxHQUFFLEdBQUU7O2FBRUwsS0FBQzs7OztRQUNWLDBCQUFrQixLQUFDLFFBQVEsS0FBSyxLQUFLLEtBQUs7O0lBRTlDOzthQUVhLEtBQUM7Ozs7UUFDVix3QkFBZ0IsS0FBQzs7SUFFckIsb0JBQVc7Ozs7eUJBQVEsS0FBSywwQkFBTzs7SUFFL0Isd0JBQWUsT0FBSyxLQUFDOzs7O2NBRVI7Ozs7WUFDTixLQUFLOztZQUNKLEtBQUMsa0JBQWtCOzs2QkFFVixLQUFLOzs7WUFBZDtZQUNBLEtBQUMsY0FBYzs7ZUFFbkI7O0lBRUosNEJBQW1COzs7O2NBRVIsS0FBSzs7WUFDUixLQUFDO1lBQ0QsZUFBZSxLQUFDO1lBQ2hCLFNBQVMsT0FBTyxLQUFLLEVBQUUsS0FBSyxHQUFHO1lBQy9CLHNDQUE4QixHQUFHO1lBQ2pDLEdBQUcsVUFBVTtZQUNiLEdBQUcsT0FBTyxPQUFPLEtBQUMsVUFBVTtpQkFFekIsS0FBSzs7Z0JBQ0osR0FBRyxJQUFJLEtBQUs7Z0JBQ1osR0FBRyxRQUFRLEtBQUssRUFBRSxNQUFNO2dCQUN4QixHQUFHLE9BQU8sU0FBUyxLQUFLLEVBQUU7Z0JBQzFCLEdBQUc7Ozs7Z0JBRUgsR0FBRyxvQkFBVSxLQUFLLDRCQUFTOzttQkFFeEIsS0FBSzttQkFDTCxLQUFLO1lBRVosS0FBSyxRQUFROzs7O1lBRWIsc0NBQThCLEtBQUssTUFBTTs7WUFFMUMsS0FBSyxNQUFNLE9BQU8sUUFBTyxLQUFDLFVBQVU7O1lBQ25DLEtBQUssTUFBTSxPQUFPLE9BQU8sS0FBQyxVQUFVO1lBQ3BDLEtBQUssTUFBTSxPQUFPLFNBQVMsS0FBSyxNQUFNLEVBQUU7O2VBRTVDLEtBQUsifQ==
 //# sourceURL=../../../../kode/ked/edit/act/popo.kode

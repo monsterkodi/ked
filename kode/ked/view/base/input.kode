@@ -2,6 +2,7 @@
 use ../../../kxk ▪ kseg
 use ../../theme  ◆ theme
 use ../../edit   ◆ editor
+use ../../util   ◆ history
 ■input□editor
 ###
     simple text and number input field
@@ -120,16 +121,26 @@ use ../../edit   ◆ editor
 
         redraw:true
 
+    
     onKey: key event ->
         
         ⮐ false if not @hasFocus()
-        
+
         switch event.combo
+            
+            @opt.history
+                if prev = history.prev @name @current()
+                    @set prev
+                    @selectAll()
+                    @emit 'action' 'change' @current() 
+                else
+                    @set ''
+                ⮐ 
             
             'return'    
                 
                 @emit 'action' 'submit' @current()
-                ⮐ true
+                ⮐ history.add @name @current()
                 
             'up' 'down'
                 

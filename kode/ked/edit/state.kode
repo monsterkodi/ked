@@ -204,7 +204,7 @@ import suact from './act/sue.js'
         @syntax.clear()
 
         @rowCache = null
-        delete @fitSize
+        delete @sheetSize
         
         @h = []
         @r = []

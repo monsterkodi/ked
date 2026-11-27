@@ -4,6 +4,18 @@ use ..            ◆ state
 
 export
     
+    popoLayout: x y w h ->
+    
+        ⮐ if not @rectree
+        log "popoLayout #{@name} #{x} #{y} #{w} #{h}"
+        
+    popoDraw: ->
+    
+        ⮐ if not @rectree
+        log "popoDraw #{@name}"
+    
+    extOfNode: node -> node.text ? 'md'
+    
     attachEditors: node=@rectree ->
 
         ⮐ if not node?
@@ -14,8 +26,6 @@ export
             @attachEditors child
 
         node
-        
-    extOfNode: node -> node.text ? 'md'
 
     attachStateToNode: node ->
 

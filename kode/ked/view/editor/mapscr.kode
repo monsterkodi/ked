@@ -16,7 +16,7 @@ use                 ◆ mapview
         
         @pointerType = 'pointer'
         
-        @knobId = @imgId+0xeeee
+        @knobId     = @imgId+0xeeee
         
         @topLine    = 0 # index of first visible line
         @botLine    = 0 # index of last visible line
@@ -48,13 +48,12 @@ use                 ◆ mapview
         
         @calcView()
     
-    enabled: => config.data?.mapScroll?.enable
-    
     onConfigLoaded: =>
         
         if @enabled() ➜ @show()
         else          ➜ @hide()
     
+    enabled: => config.data?.mapScroll?.enable
     showIfEnabled: => @show() if @enabled()
         
     onLinesChanged: diff =>

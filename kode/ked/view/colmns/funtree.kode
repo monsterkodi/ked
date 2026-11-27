@@ -198,7 +198,7 @@ SYMBOL =
         @set items 'name'
         post.emit 'funtree.loaded'
         @onCursorsSet()
-        post.emit 'redraw'
+        @redraw()
         
     itemsForBaseClass: supr =>
         
@@ -272,7 +272,7 @@ SYMBOL =
         
         @set items 'name'
         @select items.indexOf(@dividerItem)
-        post.emit 'redraw'
+        @redraw()
         
     jumpTo: choice =>
         

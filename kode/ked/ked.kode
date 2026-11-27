@@ -874,16 +874,18 @@ use child_process ▪ spawn exec
                     @input.cb @input.orig
                 @input.hide()
     
+    
     redraw: =>    
         
         ⮐ if @quitting
-
-        clearImmediate @redrawId
-        @redrawId = setImmediate @draw
+        
+        clearTimeout @redrawId
+        @redrawId = setTimeout @draw 8
 
     draw: =>
-            
+        
         ⮐ if @quitting
+        # log "draw #{Date.now()}"    
         
         # ● sum
         

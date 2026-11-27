@@ -140,20 +140,16 @@ export
 
     insertIntoSheet: text -> # typing outside a text node creates one
 
-        cells = @sheetSize()
-        cell  = @mainCursor()
-        node  = layout.addTextNode cells @rectree cell text
+        node  = layout.addTextNode @cells @rectree @mainCursor() text
 
         ⮐ false if not node?
 
-        layout.regionize cells @rectree
+        layout.regionize @cells @rectree
         log 'sheet.insertIntoSheet -> attachEditors'
         @attachEditors()
         @renderSheet()
 
         true
-
-    sheetSize: -> {cols:@cells.cols rows:@cells.rows}
 
     sheetCellsForLine: y -> sue.cellPositionsForLine(@s.lines y @scaleRunsForLine(y))
 
@@ -196,7 +192,7 @@ export
 
     sheetBandAt: (cx cy) ->
 
-        node  = layout.nodeForPos @sheetSize() @rectree [cx cy]
+        node  = layout.nodeForPos @cells @rectree [cx cy]
         scale = layout.scaleOf node ? {}
 
         if scale <= 1 ➜ ⮐ [cy 1]
@@ -209,7 +205,7 @@ export
 
         [cx cy] = cell
 
-        node  = layout.nodeForPos @sheetSize() @rectree [cx cy]
+        node  = layout.nodeForPos @cells @rectree [cx cy]
         scale = layout.scaleOf node ? {}
 
         ⮐ cell if scale <= 1
@@ -248,7 +244,6 @@ export
 
         ⮐ if not @rectree?
 
-        cells = @sheetSize()
         layout.absolutize cells @rectree
 
         pos = @mainCursor()
@@ -335,7 +330,7 @@ export
     setSheetTree: rectree ->
 
         @rectree = layout.pageOf rectree
-        delete @fitSize
+        delete @sheetSize
 
         @s = @s.set 'rectree' layout.plainNode(@rectree)
         @
@@ -349,7 +344,7 @@ export
     clearSheet: ->
 
         delete @rectree
-        delete @fitSize
+        delete @sheetSize
 
         @s = @s.set 'rectree' null
         @
@@ -369,9 +364,9 @@ export
         ⮐ if not @rectree?
         ⮐ if @cells.cols < 1 or @cells.rows < 1
 
-        size = [@cells.cols @cells.rows]
-        ⮐ if @fitSize? and @fitSize eql size
-        @fitSize = size
+        size = @cells.size()
+        ⮐ if @sheetSize? and @sheetSize eql size
+        @sheetSize = size
 
         @renderSheet history:false silent:true
 
@@ -452,7 +447,6 @@ export
 
         ⮐ if not @rectree?
 
-        cells = @sheetSize()
         layout.absolutize cells @rectree
 
         cursor = @mainCursor()
@@ -483,7 +477,6 @@ export
 
         ⮐ if not @rectree?
 
-        cells = @sheetSize()
         layout.absolutize cells @rectree
 
         cursor = @mainCursor()

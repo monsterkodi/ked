@@ -107,14 +107,14 @@ use ../screen    ◆ cells
             if item.hasFocus() 
                 ⮐ item.onWheel event
     
-    onMouseLeave: event => post.emit 'redraw'
+    onMouseLeave: event => @redraw()
     onMouseEnter: event => 
         if @focusable
             @grabFocus()
         
         if @pointerType 
             post.emit 'pointer' @pointerType
-            post.emit 'redraw'
+            @redraw()
         
     handleHover: event =>
         
@@ -175,7 +175,10 @@ use ../screen    ◆ cells
             ⮐ @focusRing[0].grabFocus()            
 
         post.emit 'focus' @name
-        post.emit 'redraw'
+        @redraw()
+        
+    # redraw: => log "redraw #{@name}" ; post.emit 'redraw' ; true
+    redraw: => post.emit 'redraw' ; true
         
     onKey: key event =>
 

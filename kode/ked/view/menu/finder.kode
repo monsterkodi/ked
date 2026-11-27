@@ -17,6 +17,9 @@ use                 ◆ inputchoice
         
         @setColor 'bg'    theme.finder.bg
         @setColor 'frame' theme.finder.frame
+        @setColor 'focus' theme.finder.focus
+        
+        @input.opt.history = 'up'
         
         @choices.state.skipAdjustViewForMainCursor = true
         @choices.state.syntax.setExt 'kode'

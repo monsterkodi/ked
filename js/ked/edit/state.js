@@ -372,7 +372,7 @@ state = (function ()
         this.s = immutable({lines:this.segls,selections:[],highlights:[],cursors:[[0,0]],main:0,view:[0,0],scrollOffset:0,colors:{fg:[],bg:[]},sue:[],rectree:null})
         this.syntax.clear()
         this.rowCache = null
-        delete this.fitSize
+        delete this.sheetSize
         this.h = []
         this.r = []
         if (!(this.sheetPage != null))

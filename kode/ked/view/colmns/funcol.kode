@@ -74,7 +74,7 @@ use                 ◆ funtree sheeditor colorpicker uniko
         @colorpicker.show hexl opt
 
         ked_session.set 'funcol▸active' @active
-        post.emit 'redraw'
+        @redraw()
 
     showUniko: =>
 
@@ -84,7 +84,7 @@ use                 ◆ funtree sheeditor colorpicker uniko
         @uniko.show()
 
         ked_session.set 'funcol▸active' @active
-        post.emit 'redraw'
+        @redraw()
 
     colorpickerVisible: => @visible() and @active and @colorpicker.visible()
 

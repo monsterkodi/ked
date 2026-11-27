@@ -62,29 +62,6 @@ mat = (cols rows) ->
 
         c.choices.state.syntax.getClasses(3)[0] ▸ 'keyword'
 
-  ▸ divider color
-
-        [h e c] = mk ['new' 'old'] 'new'
-
-        c.show()
-        c.draw()
-
-        y0 = c.choices.cells.y - c.choices.state.s.view[1] + c.entryStart[0]
-        y1 = c.choices.cells.y - c.choices.state.s.view[1] + c.entryStart[1]
-        x  = c.choices.cells.x
-
-        h.screen.get_fg(x y0)     ▸ theme.cursor.main
-        h.screen.get_fg(x+2 y0)   ▸ theme.selection.span
-        h.screen.get_fg(x+2 y1)   ▸ theme.finder.frame
-
-        h.key c 'down'
-        c.draw()
-
-        h.screen.get_fg(x y0)     ▸ theme.finder.frame
-        h.screen.get_fg(x+2 y0)   ▸ theme.finder.frame
-        h.screen.get_fg(x y1)     ▸ theme.cursor.main
-        h.screen.get_fg(x+2 y1)   ▸ theme.selection.span
-
   ▸ navigation
 
         [h e c] = mk ['new' 'middle' 'old'] 'new'

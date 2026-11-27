@@ -16,10 +16,6 @@ export
     
     executeNovim: cmd ->
 
-        # log 'novim command ▸' cmd
-
-        # ⮐ if @rectree? and @sheetNovim(cmd)
-
         if cmd.motion
             cmd.motion.count ?= cmd.count
 
@@ -61,18 +57,7 @@ export
             'repeat'                ➜ @repeatChange         cmd.count
                                     ➜ log 'novim unknown operator ▸' cmd.operator
 
-#     sheetSearchPage: ->
-# 
-#         page = @sheetPage ? @
-# 
-#         ⮐ null if not page.rectree? or page.sheetMulti
-# 
-#         page
-
     searchPosition: ->
-
-        # if page = @sheetSearchPage()
-        #     ⮐ page.sheetSearchPosition()
 
         spans = @s.highlights
 
@@ -87,9 +72,6 @@ export
         [0 spans.length]
 
     jumpByHighlight: count text forward ->
-
-        # if page = @sheetSearchPage()
-        #     ⮐ page.sheetSearchNext count text forward
 
         if empty @s.highlights
             if valid text
@@ -127,8 +109,6 @@ export
         @pushJump(origin) if not (origin eql pos)
         @setMainCursor pos
 
-    #  n N * # wrap around at the last and first match if novim.searchWrap is set
-
     searchWrapTarget: spans forward ->
 
         ⮐ null if not config.data?.novim?.searchWrap or empty spans
@@ -161,9 +141,6 @@ export
 
         novim.lastVind = text
         novim.lastVindForward = forward
-
-        # if page = @sheetSearchPage()
-        #     ⮐ page.sheetSearchWord @ text count forward
 
         spans = @wordSpansForText text
 
@@ -716,9 +693,6 @@ export
 
         @lastChange = cmd
         @deleteByMotion cmd.motion cmd.register
-
-    #  an insert session is one undo step: it opens a group in the history of the
-    #  page or of the state, the end of the insert closes it
 
     beginNovimInsert: ->
 
@@ -1773,12 +1747,9 @@ export
         if changed
             @setCursors cursors main:@s.main
 
-    #  sheets undo on the page, after the nodes that asked for it are committed
-
     undoCommand: count ->
 
         ⮐ @sheetPage.undoCommand(count) if @sheetPage?
-        # ⮐ if @rectree? and @novimLater(=> @undoCommand count)
 
         n = max 1 (count ? 1)
 

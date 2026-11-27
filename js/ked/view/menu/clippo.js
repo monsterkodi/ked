@@ -69,9 +69,9 @@ clippo = (function ()
         this.watchTimer = null
         this.watchBuffer = ''
         clippo.__super__.constructor.call(this,this.screen,this.name,['scroll'])
-        this.setColor('bg',theme.finder.bg)
-        this.setColor('frame',theme.finder.frame)
-        this.setColor('divider',theme.finder.frame)
+        this.setColor('bg',theme.clippo.bg)
+        this.setColor('frame',theme.clippo.frame)
+        this.setColor('divider',theme.clippo.divider)
         this.setColor('selected',theme.selection.span)
         this.setColor('marker',theme.cursor.main)
         this.choices.drawSelections = function ()
