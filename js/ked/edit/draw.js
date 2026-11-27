@@ -632,7 +632,7 @@ draw = (function ()
     {
         var bg, cursor, cx, fg, idx, mainCursor, row, s, scale, x, y
 
-        if (this.feats.focusCursor && !this.hasAnyFocus())
+        if (this.feats.focusCursor && !this.hasFocus())
         {
             this.cursorIds = {}
             return

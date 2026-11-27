@@ -430,7 +430,7 @@ use              ◆ mode
 
     drawCursors: ->
 
-        if @feats.focusCursor and not @hasAnyFocus()
+        if @feats.focusCursor and not @hasFocus()
             @cursorIds = {}
             ⮐
         
