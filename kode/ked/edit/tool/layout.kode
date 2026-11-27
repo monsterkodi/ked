@@ -288,7 +288,12 @@ use               ◆ belt sue
 
     @extOf: node -> (valid(node.text) and node.text is str) ? node.text : 'md'
 
-    @linesOf: node -> @stateOf(node).s.lines.map (l) -> kseg.str l
+    @linesOf: node -> 
+        
+        if node?.state?
+            log 'state lines'
+            ⮐ node.state.s.lines.map (l) -> kseg.str l
+        []
 
     @textOf: node -> @linesOf(node).join '\n'
 
@@ -820,10 +825,10 @@ use               ◆ belt sue
     @renderRegions: node ->
         
         # log 'renderRegions' node.regions
-        log 'renderRegions' belt.bands
         belt.bands node node.regions node.rect.abs
 
     @glyphs: node ->
+        ⮐ []
         log 'glyphs'
         spans = @renderRegions node
         ⮐ [] if empty spans
