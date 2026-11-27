@@ -19,6 +19,7 @@ use ../menu         ◆ filterchoice
         post.on 'sheet.edited'    @onSheetEdited
         post.on 'popup.show'      @hideRect
         post.on 'popup.hide'      @showRect
+        post.on 'sheet.focus'     @onSheetFocus
                 
     hide: => 
         post.emit 'cells.rect'
@@ -29,6 +30,15 @@ use ../menu         ◆ filterchoice
         super row
         @showRect()
         
+    onSheetFocus: node =>
+
+        if node?.rect?.abs
+            post.emit 'cells.rect' node.rect.abs
+        else if @hidden()
+            @hideRect()
+        else
+            @showRect()
+
     hideRect: => post.emit 'cells.rect'
     showRect: => if @editor.state.rectree and @current() ➜ post.emit 'cells.rect' @current().rect.abs
         

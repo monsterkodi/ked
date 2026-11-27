@@ -273,7 +273,9 @@ use                 ◆ mapscr
             if @onChildMouse event
                 ⮐ redraw:true
             if @state.sheetMouse event.type @state.posForCell(col row) event
-                @grabFocus() if event.type == 'press'
+                if event.type == 'press'
+                    @grabFocus()
+                    post.emit 'sheet.focus'
                 ⮐ redraw:true
 
         switch event.type
@@ -368,14 +370,16 @@ use                 ◆ mapscr
             'press'
 
                 ⮐ false if event.cmd or event.ctrl
-                child = @state.popoEditorAt event
-                ⮐ false if not child?
+                node = @state.popoNodeAt event
+                ⮐ false if not node?
+                child = node.editor
 
                 pos   = child.eventPos event
                 [x y] = child.state.posForCell pos[0] pos[1]
                 count = event.count ? 1
 
                 child.grabFocus()
+                post.emit 'sheet.focus' node
                 child.state.deselect()
                 child.state.clearHighlights()
 

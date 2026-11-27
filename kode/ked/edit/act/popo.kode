@@ -43,10 +43,12 @@ export
         for child in node.children ? []
             @popoDraw bg child
 
-    popoEditorAt: event ->
+    popoNodeAt: event ->
 
         for node in @popoEditors().reverse()
-            ⮐ node.editor if node.editor.cells.isInsideEvent event
+            ⮐ node if node.editor.cells.isInsideEvent event
+
+    popoEditorAt: event -> @popoNodeAt(event)?.editor
 
     extOfNode: node -> node.text ? 'md'
 
