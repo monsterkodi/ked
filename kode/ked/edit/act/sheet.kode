@@ -30,36 +30,11 @@ export
 
             'press'
 
-                count = event.count ? 1
-
-                if count == 1 and event.shift and hit? and hit == @mcNode()
+                if (event.count ? 1) == 1 and event.shift and hit? and hit == @mcNode()
                     ⮐ true
 
                 @sheetClear()
-
-                if not hit?.node?.s
-                    @setMainCursor pos
-                    ⮐ true
-
-                @inTextNode hit.node (st) ->
-                    st.setCursors [hit.pos]
-                    if count == 2
-                        st.selectWord hit.pos[0] hit.pos[1]
-                        st.highlightSelection()
-                    else if count > 2
-                        st.selectLine hit.pos[1]
-
-                if count == 1
-                    @sheetDrag = {node:hit.node pos:hit.pos}
-
-            'drag'
-
-                if d = @sheetDrag
-                    @inTextNode d.node (st) -> st.select d.pos pos
-
-            'release'
-
-                delete @sheetDrag
+                @setMainCursor pos
 
         true
 
@@ -93,40 +68,6 @@ export
         ⮐ if not @sheetResetViews()
 
         @renderSheet history:false silent:true
-
-    fitTextNode: node before ->
-
-        st = node.editor?.state
-
-        ⮐ false if before.lines.length != 1 or st.s.lines.length != 1
-
-        scale = layout.scaleOf node
-
-        if node.w is num and int(node.h) == scale and not node.r? and not node.b?
-            if node.w == (kseg.width(before.lines[0])+1)*scale
-                w = (kseg.width(st.s.lines[0])+1)*scale
-                ⮐ false if w == node.w
-                node.w = w
-                ⮐ true
-
-        false
-
-    sheetRangesOf: node pieces ->
-
-        out   = []
-        lines = node.editor.state.s.lines
-
-        for [x1 li x2] in pieces
-            for x in x1...min(x2 lines[li].length)
-                continue if not cell = layout.posForNodeAt(node [x li])
-                [px py] = @sheetPosForCell cell
-                prev = out[-1]
-                if prev? and prev[1] == py and prev[2] == px
-                    prev[2] = px+1
-                else
-                    out.push [px py px+1 py]
-
-        out
 
     sheetTextNodes: ->
 
@@ -244,7 +185,7 @@ export
 
         ⮐ if not @rectree?
 
-        layout.absolutize cells @rectree
+        layout.absolutize @cells @rectree
 
         pos = @mainCursor()
         node = layout.topmostIn @rectree pos
@@ -264,7 +205,7 @@ export
         if @sheetCellsValue node.w ➜ node.w = max(1 floor(int(node.w) / old)) * scale
         if @sheetCellsValue node.h ➜ node.h = max(1 floor(int(node.h) / old)) * scale
 
-        layout.regionize cells @rectree
+        layout.regionize @cells @rectree
         
         log 'sheet.scaleSheetNode -> attachEditors'
         @attachEditors()
@@ -272,9 +213,8 @@ export
         @sheetResetViews [node]
 
         rect = node.rect.abs
-        mc   = layout.posForNodeAt(node pos)
-        mc  ?= [clamp(rect.x max(rect.x rect.x+rect.w-1) pos[0]) clamp(rect.y max(rect.y rect.y+rect.h-1) pos[1])]
-        
+        mc   = [clamp(rect.x max(rect.x rect.x+rect.w-1) pos[0]) clamp(rect.y max(rect.y rect.y+rect.h-1) pos[1])]
+
         @setMainCursor mc
         @renderSheet()
 

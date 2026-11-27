@@ -648,45 +648,11 @@ use               ◆ belt sue
 
     @lineOfRow: (grid y) ->
 
-        row    = grid[y]
-        glyphs = []
-        x      = 0
+        cells = grid[y]
 
-        while x < row.length
+        {line:cells.map((cell) -> cell.char).join('') areas:@areasOfCells(cells y) classes:cells.map((cell) -> null)}
 
-            cell  = row[x]
-            block = cell.block
-
-            if valid block
-
-                bottom = block.y + block.scale - 1
-
-                if bottom == y
-
-                    if block.x == x
-                        glyphs.push {char:block.char fg:cell.fg bg:cell.bg scale:block.scale node:block.node clss:block.clss}
-                        x += block.scale
-                    else
-                        x += 1
-
-                    continue
-
-                glyphs.push {char:' ' fg:cell.fg bg:cell.bg scale:1}
-                x += 1
-                continue
-
-            glyphs.push {char:cell.char fg:cell.fg bg:cell.bg scale:1 clss:cell.clss}
-            x += 1
-
-        line    = []
-        classes = []
-        for glyph in glyphs
-            line.push glyph.char
-            classes.push glyph.clss ? null
-
-        {line:line.join('') areas:@areasOfGlyphs(glyphs y) classes:classes}
-
-    @areasOfGlyphs: (glyphs y) ->
+    @areasOfCells: (glyphs y) ->
 
         areas = []
 
@@ -706,25 +672,6 @@ use               ◆ belt sue
 
                 i += width
 
-        i = 0
-
-        while i < glyphs.length
-
-            scale = glyphs[i].scale
-
-            if scale <= 1
-                i += 1
-                continue
-
-            j = i+1
-            while j < glyphs.length and glyphs[j].scale == scale and glyphs[j].node == glyphs[i].node
-                j += 1
-
-            areas.push {x:i y:y value:[sue.SCALE -1 1 scale]}
-            areas.push {x:j y:y value:[sue.CLOSE -1 1 sue.SCALE]}
-
-            i = j
-
         areas
 
     @gridOf: rectree ->
@@ -737,7 +684,7 @@ use               ◆ belt sue
         for y in 0...rect.h
             row = []
             for x in 0...rect.w
-                row.push {char:' ' fg:null bg:null block:null clss:null}
+                row.push {char:' ' fg:null bg:null}
             grid.push row
         @paintTree rectree grid
 
@@ -759,14 +706,9 @@ use               ◆ belt sue
         masked = @channelMaskOf node
 
         strings = null
-        classes = null
 
         if valid node.pattern
             strings = belt.pattern(node node.regions)
-        else if node.text? and @scaleOf(node) == 1
-            [strings classes] = @textRows node
-        else if node.text?
-            strings = node.regions.map (rng) -> belt.fillBlank(rng[2] - rng[0])
 
         for i in 0...node.regions.length
 
@@ -786,140 +728,10 @@ use               ◆ belt sue
                 cell = grid[y][x]
                 gone = masked["#{x},#{y}"] ? {}
 
-                if valid strings and not gone.char
-                    @unblock grid cell.block if cell.block?
-                    cell.char = chars[j] ? ' '
-                    cell.clss = classes?[i]?[j] ? null
+                cell.char = chars[j] ? ' ' if valid strings and not gone.char
 
                 cell.fg = node.fg if valid node.fg and not gone.fg
                 cell.bg = node.bg if valid node.bg and not gone.bg
-
-        @paintScaled node grid masked rows if @scaleOf(node) > 1
-
-    @textRows: node ->
-
-        chars   = {}
-        classes = {}
-
-        for [x y ch clss] in @glyphs(node)
-            chars["#{x},#{y}"]   = ch
-            classes["#{x},#{y}"] = clss
-
-        rows = node.regions.map (rng) ->
-            row = ''
-            for x in rng[0]...rng[2]
-                row += chars["#{x},#{rng[1]}"] ? ' '
-            row
-
-        clss = node.regions.map (rng) ->
-            row = []
-            for x in rng[0]...rng[2]
-                row.push classes["#{x},#{rng[1]}"] ? null
-            row
-
-        [rows clss]
-        
-    @bandsForNode: node ->
-        
-        # log 'renderRegions' node.regions
-        belt.bands node node.regions node.rect.abs
-
-    @glyphs: node ->
-        ⮐ []
-        log 'glyphs'
-        spans = @renderRegions node
-        ⮐ [] if empty spans
-        ⮐ if empty node.editor?.state.s.lines
-        
-        scale = @scaleOf node
-        out   = []
-
-        lines = node.editor.state.s.lines
-
-        for li in 0...lines.length
-
-            line    = lines[li]
-            cells   = sue.cellPositionsForLine lines li []
-            classes = node.editor.state.syntax.getClasses li
-
-            [y x1 x2] = spans[li]
-
-            for gi in 0...line.length
-                x = x1 + cells[gi] * scale
-                out.push [x y line[gi] (classes[gi] ? 'text')] if x + scale <= x2
-
-        out
-
-    @posForNodeAt: node pos ->
-
-        spans = @renderRegions node
-        scale = @scaleOf       node
-
-        [x li]  = pos
-        [col k] = node.editor.state.lineCell x li
-        si      = li
-
-        ⮐ if si < 0 or si >= spans.length
-
-        [y x1] = spans[si]
-
-        [x1 + col*scale, y + scale-1]
-
-    @paintScaled: node grid masked rows ->
-
-        scale = @scaleOf node
-        chars = {}
-
-        for [x y char clss] in layout.glyphs(node)
-            chars["#{x},#{y}"] = [char clss]
-
-        for [y x1 x2] in @bandsForNode(node)
-
-            continue if rows? and not rows.has y
-
-            x = x1
-
-            while x + scale <= x2
-
-                if not @charMaskedIn masked x y scale
-                    [char clss] = chars["#{x},#{y}"] ? [' ' null]
-                    @markBlock grid x y scale char node clss
-
-                x += scale
-
-    @charMaskedIn: masked x y scale ->
-
-        for r in y...y+scale
-            for c in x...x+scale
-                ⮐ true if masked["#{c},#{r}"]?.char
-
-        false
-
-    @markBlock: (grid x y scale char node clss) ->
-
-        block = {x:x y:y scale:scale char:char node:node clss:clss}
-
-        for r in y...min(grid.length y+scale)
-            for c in x...min(grid[r].length x+scale)
-
-                cell = grid[r][c]
-
-                @unblock grid cell.block if cell.block?
-
-                cell.block = block
-                cell.char  = (c == x and r == y) ? char : ''
-
-    @unblock: grid block ->
-
-        for r in block.y...min(grid.length block.y+block.scale)
-            for c in block.x...min(grid[r].length block.x+block.scale)
-
-                cell = grid[r][c]
-
-                if cell.block == block
-                    cell.block = null
-                    cell.char  = ' '
-                    cell.clss  = null
 
     @channelMaskOf: node ->
 
