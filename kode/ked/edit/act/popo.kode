@@ -1,0 +1,57 @@
+use ../../../kxk  ▪ kseg
+use ../tool       ◆ belt sue layout
+use ..            ◆ state
+
+export
+    
+    attachEditors: node = @rectree ->
+
+        ⮐ if not node?
+
+        if node.text?
+            if node.regions? 
+                layout.renderRegions node
+            else
+                @stateOf node
+
+        for child in node.children ? []
+            @attachEditors child
+
+        node
+
+    stateOf: node ->
+
+        if not node.state?
+
+            if node.stateName?
+                name = node.stateName[0...-6]
+            else
+                @count = (@count ? 0) + 1
+                name = "popo_node_#{@count}"
+
+            st = new state {cols:0 rows:0} name
+            st.scaling = false
+            st.syntax.setExt @extOf(node)
+
+            if node.s?
+                st.s = node.s
+                st.segls = node.s.lines.slice()
+                st.syntax.setSegls node.s.lines
+                st.clearHistory()
+            else
+                st.loadLines node.lines ? ['']
+
+            delete node.s
+            delete node.stateName
+            delete node.lines
+
+            node.state = st
+
+        st = node.state
+
+        if st.syntax.ext != @extOf(node)
+            st.syntax.setExt @extOf(node)
+            st.syntax.setSegls st.s.lines
+
+        st
+

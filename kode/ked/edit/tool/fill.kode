@@ -3,7 +3,7 @@
     @pattern: conf region ->
 
         cells = Array.from(conf.pattern ? '')
-        ⮐ @blanks(region) if empty cells
+        ⮐ fill.blanks(region) if empty cells
 
         n = cells.length
         out = []
@@ -24,10 +24,20 @@
 
         out
 
-    #  [y x1 x2] of every span a block of conf.scale rows fits into, in flow order
+    @intersect: a b ->
+
+        out = []
+
+        for [a1 a2] in a
+            for [b1 b2] in b
+                x1 = max a1 b1
+                x2 = min a2 b2
+                out.push [x1 x2] if x1 < x2
+
+        out.sort (p q) -> p[0] - q[0]
 
     @bands: conf region rect ->
-
+        
         scale = max 1 int(conf.scale ? 1)
         rows  = {}
 
@@ -43,34 +53,21 @@
             spans = rows[y] ? []
 
             for k in 1...scale
-                spans = @intersect spans (rows[y+k] ? [])
+                spans = fill.intersect spans (rows[y+k] ? [])
 
             for [x1 x2] in spans
                 out.push [y x1 x2] if x2 - x1 >= scale
 
         out
 
-
-    @intersect: a b ->
-
-        out = []
-
-        for [a1 a2] in a
-            for [b1 b2] in b
-                x1 = max a1 b1
-                x2 = min a2 b2
-                out.push [x1 x2] if x1 < x2
-
-        out.sort (p q) -> p[0] - q[0]
-
-    @blank: width ->
+    @fillBlank: width ->
 
         row = []
         while row.length < width
             row.push ' '
         row.join('')
 
-    @blanks: region ->
+    @fillBlanks: region ->
 
         out = []
         for rng in region

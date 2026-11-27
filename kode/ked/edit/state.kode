@@ -2,7 +2,7 @@
 use ../../kxk ▪ immutable kstr kseg events absMin post
 use ../../kxk ◆ clip
 use ../util   ◆ syntax config
-use ./act     ◆ del insert select join indent multi main novim sort count range macro jump sheet
+use ./act     ◆ del insert select join indent multi main novim sort count range macro jump sheet popo
 use ./tool    ◆ belt colorspans jumplist changelist motion sue register
 use           ◆ mode keys
 
@@ -23,7 +23,7 @@ import suact from './act/sue.js'
 
         @allowedModes   = {}
 
-        for act in [del insert select join indent multi main jump novim sort count range macro sheet suact]
+        for act in [del insert select join indent multi main jump novim sort count range macro sheet suact popo]
             for k,v of act
                 @[k] = v.bind @
                 

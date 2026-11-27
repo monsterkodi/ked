@@ -1,7 +1,7 @@
-use ../../kxk ▪ post
-use ../edit    ◆ editor
-use ../util    ◆ harness
-use ../popo    ◆ layout
+use ../../kxk      ▪ post
+use ../edit/tool   ◆ layout
+use ../edit        ◆ editor
+use ../util        ◆ harness
 use ../view/colmns ◆ sheenode
 
 ked_sess = ->

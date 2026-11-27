@@ -15,7 +15,7 @@ fill = (function ()
         cells = Array.from(((_5_40_=conf.pattern) != null ? _5_40_ : ''))
         if (_k_.empty(cells))
         {
-            return this.blanks(region)
+            return fill.blanks(region)
         }
         n = cells.length
         out = []
@@ -35,45 +35,6 @@ fill = (function ()
                 row += cells[((rng[0] + i) % n + n) % n]
             }
             out.push(row)
-        }
-        return out
-    }
-
-    fill["bands"] = function (conf, region, rect)
-    {
-        var b, k, out, rng, rows, scale, spans, x1, x2, y, _31_37_, _43_28_, _46_52_
-
-        scale = _k_.max(1,parseInt(((_31_37_=conf.scale) != null ? _31_37_ : 1)))
-        rows = {}
-        var list = _k_.list(region)
-        for (var _a_ = 0; _a_ < list.length; _a_++)
-        {
-            rng = list[_a_]
-            if (!(rows[rng[1]] != null))
-            {
-                rows[rng[1]] = []
-            }
-            rows[rng[1]].push([rng[0],rng[2]])
-        }
-        out = []
-        for (b = 0; b < Math.floor(rect.h / scale); b++)
-        {
-            y = rect.y + b * scale
-            spans = ((_43_28_=rows[y]) != null ? _43_28_ : [])
-            for (k = 1; k < scale; k++)
-            {
-                spans = this.intersect(spans,(((_46_52_=rows[y + k]) != null ? _46_52_ : [])))
-            }
-            var list1 = _k_.list(spans)
-            for (var _b_ = 0; _b_ < list1.length; _b_++)
-            {
-                x1 = list1[_b_][0]
-                x2 = list1[_b_][1]
-                if (x2 - x1 >= scale)
-                {
-                    out.push([y,x1,x2])
-                }
-            }
         }
         return out
     }
@@ -107,7 +68,46 @@ fill = (function ()
         })
     }
 
-    fill["blank"] = function (width)
+    fill["bands"] = function (conf, region, rect)
+    {
+        var b, k, out, rng, rows, scale, spans, x1, x2, y, _41_37_, _53_28_, _56_56_
+
+        scale = _k_.max(1,parseInt(((_41_37_=conf.scale) != null ? _41_37_ : 1)))
+        rows = {}
+        var list = _k_.list(region)
+        for (var _a_ = 0; _a_ < list.length; _a_++)
+        {
+            rng = list[_a_]
+            if (!(rows[rng[1]] != null))
+            {
+                rows[rng[1]] = []
+            }
+            rows[rng[1]].push([rng[0],rng[2]])
+        }
+        out = []
+        for (b = 0; b < Math.floor(rect.h / scale); b++)
+        {
+            y = rect.y + b * scale
+            spans = ((_53_28_=rows[y]) != null ? _53_28_ : [])
+            for (k = 1; k < scale; k++)
+            {
+                spans = fill.intersect(spans,(((_56_56_=rows[y + k]) != null ? _56_56_ : [])))
+            }
+            var list1 = _k_.list(spans)
+            for (var _b_ = 0; _b_ < list1.length; _b_++)
+            {
+                x1 = list1[_b_][0]
+                x2 = list1[_b_][1]
+                if (x2 - x1 >= scale)
+                {
+                    out.push([y,x1,x2])
+                }
+            }
+        }
+        return out
+    }
+
+    fill["fillBlank"] = function (width)
     {
         var row
 
@@ -119,7 +119,7 @@ fill = (function ()
         return row.join('')
     }
 
-    fill["blanks"] = function (region)
+    fill["fillBlanks"] = function (region)
     {
         var out, rng
 
@@ -138,5 +138,5 @@ fill = (function ()
 
 export default fill;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZmlsbC5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4va29kZS9rZWQvcG9wby9maWxsLmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7O0FBQUMsUUFBRDs7Ozs7SUFFSSxNQUFDLHNCQUFTLE1BQUs7Ozs7UUFFWCxRQUFRLE1BQU0sY0FBSyxLQUFLLDRCQUFVO3NCQUNQOzttQkFBekIsS0FBQyxPQUFPOztRQUVWLElBQUksTUFBTTtRQUNWOzRCQUVXOzs7WUFBUDtZQUVBLFFBQVEsSUFBSSxLQUFLLElBQUk7Z0JBRWxCLFNBQVM7O2dCQUNSLElBQUksS0FBSztnQkFDVDs7WUFFSixNQUFNO2lCQUNGLElBQUssT0FBSTs7Z0JBQ1QsT0FBTyxRQUFRLElBQUksS0FBSyxLQUFLLElBQUksS0FBSzs7WUFFMUMsSUFBSSxLQUFLOztlQUViOzs7SUFJSixNQUFDLG9CQUFPLE1BQUssUUFBTzs7OztRQUVoQixnQkFBWSxxQkFBTSxLQUFLLDJCQUFRO1FBQy9COzRCQUVXOzs7WUFBUDtrQkFDeUIsS0FBSyxJQUFJOztnQkFBbEMsS0FBSyxJQUFJOztZQUNULEtBQUssSUFBSSxJQUFJLE1BQU0sSUFBSSxHQUFHLElBQUk7O1FBRWxDO2FBRUksSUFBSyxrQkFBVSxLQUFLLElBQUk7O1lBRXhCLElBQVEsS0FBSyxJQUFJLElBQUU7WUFDbkIsa0JBQVEsS0FBSztpQkFFVCxJQUFLLE9BQUk7O2dCQUNULFFBQVEsS0FBQyxVQUFVLGlCQUFPLEtBQUssSUFBRTs7aUNBRXRCOzs7Z0JBQVY7Z0JBQUc7b0JBQ2tCLEtBQUssTUFBTTs7b0JBQWpDLElBQUksTUFBTSxFQUFFLEdBQUc7Ozs7ZUFFdkI7OztJQUdKLE1BQUMsd0JBQVcsR0FBRTs7OztRQUVWOzRCQUVlOzs7WUFBVjtZQUFHO2lDQUNXOzs7Z0JBQVY7Z0JBQUc7Z0JBQ0osYUFBUyxHQUFHO2dCQUNaLGFBQVMsR0FBRztvQkFDUSxLQUFLOztvQkFBekIsSUFBSSxNQUFNLEdBQUc7Ozs7ZUFFckIsSUFBSSxlQUFNLEdBQUU7O21CQUFNLEVBQUUsS0FBSyxFQUFFOzs7O0lBRS9CLE1BQUMsb0JBQU87Ozs7UUFFSjtlQUNNLElBQUksU0FBUzs7WUFDZixJQUFJLEtBQUs7O2VBQ2IsSUFBSSxLQUFLOzs7SUFFYixNQUFDLHFCQUFROzs7O1FBRUw7NEJBQ1c7OztZQUFQO1lBQ0EsSUFBSSxLQUFLOztlQUNiOzs7V0E3RVA7OztlQStFTSJ9
-//# sourceURL=../../../kode/ked/popo/fill.kode
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZmlsbC5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4va29kZS9rZWQvZWRpdC90b29sL2ZpbGwua29kZSJdLCJtYXBwaW5ncyI6Ijs7Ozs7QUFBQyxRQUFEOzs7OztJQUVJLE1BQUMsc0JBQVMsTUFBSzs7OztRQUVYLFFBQVEsTUFBTSxjQUFLLEtBQUssNEJBQVU7c0JBQ0g7O21CQUE3QixLQUFLLE9BQU87O1FBRWQsSUFBSSxNQUFNO1FBQ1Y7NEJBRVc7OztZQUFQO1lBRUEsUUFBUSxJQUFJLEtBQUssSUFBSTtnQkFFbEIsU0FBUzs7Z0JBQ1IsSUFBSSxLQUFLO2dCQUNUOztZQUVKLE1BQU07aUJBQ0YsSUFBSyxPQUFJOztnQkFDVCxPQUFPLFFBQVEsSUFBSSxLQUFLLEtBQUssSUFBSSxLQUFLOztZQUUxQyxJQUFJLEtBQUs7O2VBRWI7OztJQUVKLE1BQUMsd0JBQVcsR0FBRTs7OztRQUVWOzRCQUVlOzs7WUFBVjtZQUFHO2lDQUNXOzs7Z0JBQVY7Z0JBQUc7Z0JBQ0osYUFBUyxHQUFHO2dCQUNaLGFBQVMsR0FBRztvQkFDUSxLQUFLOztvQkFBekIsSUFBSSxNQUFNLEdBQUc7Ozs7ZUFFckIsSUFBSSxlQUFNLEdBQUU7O21CQUFNLEVBQUUsS0FBSyxFQUFFOzs7O0lBRS9CLE1BQUMsb0JBQU8sTUFBSyxRQUFPOzs7O1FBRWhCLGdCQUFZLHFCQUFNLEtBQUssMkJBQVE7UUFDL0I7NEJBRVc7OztZQUFQO2tCQUN5QixLQUFLLElBQUk7O2dCQUFsQyxLQUFLLElBQUk7O1lBQ1QsS0FBSyxJQUFJLElBQUksTUFBTSxJQUFJLEdBQUcsSUFBSTs7UUFFbEM7YUFFSSxJQUFLLGtCQUFVLEtBQUssSUFBSTs7WUFFeEIsSUFBUSxLQUFLLElBQUksSUFBRTtZQUNuQixrQkFBUSxLQUFLO2lCQUVULElBQUssT0FBSTs7Z0JBQ1QsUUFBUSxLQUFLLFVBQVUsaUJBQU8sS0FBSyxJQUFFOztpQ0FFMUI7OztnQkFBVjtnQkFBRztvQkFDa0IsS0FBSyxNQUFNOztvQkFBakMsSUFBSSxNQUFNLEVBQUUsR0FBRzs7OztlQUV2Qjs7O0lBRUosTUFBQyx3QkFBVzs7OztRQUVSO2VBQ00sSUFBSSxTQUFTOztZQUNmLElBQUksS0FBSzs7ZUFDYixJQUFJLEtBQUs7OztJQUViLE1BQUMseUJBQVk7Ozs7UUFFVDs0QkFDVzs7O1lBQVA7WUFDQSxJQUFJLEtBQUs7O2VBQ2I7OztXQTFFUDs7O2VBNEVNIn0=
+//# sourceURL=../../../../kode/ked/edit/tool/fill.kode

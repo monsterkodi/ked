@@ -1,7 +1,6 @@
 
 use ../edit ◆ mode
-use ../edit/tool ◆ sue
-use ../popo ◆ layout
+use ../edit/tool ◆ sue layout
 ■dumpstate
     @tags: (state file focus) ->
 

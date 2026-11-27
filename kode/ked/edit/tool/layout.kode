@@ -1,6 +1,5 @@
-use ◆ fill projector
-use ../../kxk ▪ noon
-use ../edit/tool ◆ sue
+use ../../../kxk  ▪ noon
+use               ◆ belt sue 
 
 ■layout
 
@@ -283,9 +282,17 @@ use ../edit/tool ◆ sue
                 out.children = value.map (child) => @dataNode child
             else
                 out[key] = value
-            out.lines = projector.linesOf(node) if key == 'text'
+            out.lines = @linesOf(node) if key == 'text'
 
         out
+
+    @extOf: node -> (valid(node.text) and node.text is str) ? node.text : 'md'
+
+    @linesOf: node -> @stateOf(node).s.lines.map (l) -> kseg.str l
+
+    @textOf: node -> @linesOf(node).join '\n'
+
+    @scaleOf: node -> max 1 int(node.scale ? 1)
 
     @liveNode: plain ->
 
@@ -602,44 +609,6 @@ use ../edit/tool ◆ sue
 
         ⮐ x >= rect.x and x < rect.x+rect.w and y >= rect.y and y < rect.y+rect.h
 
-    @sueify: cells rectree ->
-
-        ⮐ '' if not rectree?
-
-        data = @sheetData cells rectree
-
-        sue.ensue data.text data.sue
-
-    @sheetData: cells rectree dirty ->
-
-        root = @regionize cells rectree
-
-        ⮐ {text:'' sue:[]} if not root?
-
-        projector.attach root
-
-        size = {cols:cells.cols rows:cells.rows}
-
-        if dirty? and root.grid? and root.rendered eql size
-            @repaintRows root dirty
-        else
-            root.grid = @gridOf root
-            root.rows = []
-            for y in 0...root.grid.length
-                root.rows.push @lineOfRow(root.grid y)
-
-        root.rendered = size
-
-        areas = []
-        for row in root.rows
-            for area in row.areas
-                areas.push area
-
-        text    = root.rows.map((row) -> row.line).join('\n')
-        classes = root.rows.map((row) -> row.classes)
-
-        {text:text sue:areas classes:classes}
-
     @repaintRows: root dirty ->
 
         grid = root.grid
@@ -791,11 +760,11 @@ use ../edit/tool ◆ sue
         classes = null
 
         if valid node.pattern
-            strings = fill.pattern(node node.regions)
+            strings = belt.pattern(node node.regions)
         else if node.text? and @scaleOf(node) == 1
             [strings classes] = @textRows node
         else if node.text?
-            strings = node.regions.map (rng) -> fill.blank(rng[2] - rng[0])
+            strings = node.regions.map (rng) -> belt.fillBlank(rng[2] - rng[0])
 
         for i in 0...node.regions.length
 
@@ -830,7 +799,7 @@ use ../edit/tool ◆ sue
         chars   = {}
         classes = {}
 
-        for [x y ch clss] in projector.glyphs(node)
+        for [x y ch clss] in @glyphs(node)
             chars["#{x},#{y}"]   = ch
             classes["#{x},#{y}"] = clss
 
@@ -847,6 +816,52 @@ use ../edit/tool ◆ sue
             row
 
         [rows clss]
+        
+    @renderRegions: node ->
+        
+        # log 'renderRegions' node.regions
+        log 'renderRegions' belt.bands
+        belt.bands node node.regions node.rect.abs
+
+    @glyphs: node ->
+        log 'glyphs'
+        spans = @renderRegions node
+        ⮐ [] if empty spans
+        ⮐ if empty node.state?.s?.lines
+        
+        scale = @scaleOf node
+        out   = []
+
+        lines = node.state.s.lines
+
+        for li in 0...lines.length
+
+            line    = lines[li]
+            cells   = sue.cellPositionsForLine lines li []
+            classes = node.state.syntax.getClasses li
+
+            [y x1 x2] = spans[li]
+
+            for gi in 0...line.length
+                x = x1 + cells[gi] * scale
+                out.push [x y line[gi] (classes[gi] ? 'text')] if x + scale <= x2
+
+        out
+
+    @posForNodeAt: node pos ->
+
+        spans = @renderRegions node
+        scale = @scaleOf       node
+
+        [x li]  = pos
+        [col k] = node.state.lineCell x li
+        si      = li
+
+        ⮐ if si < 0 or si >= spans.length
+
+        [y x1] = spans[si]
+
+        [x1 + col*scale, y + scale-1]
 
     @paintScaled: node grid masked rows ->
 
@@ -854,10 +869,10 @@ use ../edit/tool ◆ sue
         rect  = node.rect.abs
         chars = {}
 
-        for [x y char clss] in projector.glyphs(node)
+        for [x y char clss] in layout.glyphs(node)
             chars["#{x},#{y}"] = [char clss]
 
-        for [y x1 x2] in fill.bands(node node.regions rect)
+        for [y x1 x2] in belt.bands(node node.regions rect)
 
             continue if rows? and not rows.has y
 

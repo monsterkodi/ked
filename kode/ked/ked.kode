@@ -5,7 +5,7 @@ use ./util        ◆ logfile session help frecent git config dumpstate leak fil
 use ./util/img    ◆ rounded squares sircels
 use ./edit/tool   ◆ belt
 use ./edit        ◆ mode susan
-use ./edit/tool   ◆ sue
+use ./edit/tool   ◆ sue layout
 use ./edit/mode   ◆ filepos
 use ./view/base   ◆ view input
 use ./view/title  ◆ title 
@@ -13,7 +13,6 @@ use ./view/editor ◆ fileeditor
 use ./view/screen ◆ screen ttio vterm
 use ./view/menu   ◆ context menu macro finder searcher replacer clippo differ
 use ./view/colmns ◆ browse dircol funcol quicky droop saveas
-use ./popo        ◆ layout
 use child_process ▪ spawn exec
 
 ■KED

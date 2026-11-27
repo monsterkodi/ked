@@ -1,8 +1,8 @@
 
-use ../../../kxk ◆ post
-use ../../theme  ◆ theme
-use ../base      ◆ view input tripleinput
-use ../../popo   ◆ layout
+use ../../../kxk    ◆ post
+use ../../theme     ◆ theme
+use ../base         ◆ view input tripleinput
+use ../../edit/tool ◆ layout
 
 ■sheenode□view
     # editor for a single sheetree node

@@ -1,7 +1,6 @@
 
 use ../../../kxk ▪ kseg post
-use ../../popo   ◆ layout projector
-use ../tool      ◆ sue belt
+use ../tool      ◆ belt sue layout
 use ..           ◆ mode
 
 historyKeys   = ['cmd+z' 'ctrl+z' 'shift+cmd+z' 'cmd+y' 'ctrl+y']
@@ -515,21 +514,20 @@ export
 
         @sheetNodeAt @mainCursor()
 
-    sheetNodeAt: cell ->
-        dbg cell
+    sheetNodeAt: pos ->
+
         cells = @sheetSize()
-        dbg cells
-        node  = layout.nodeForPos cells @rectree cell
+
+        node  = layout.nodeForPos cells @rectree pos
 
         if node?.text?
-            ⮐ node:node pos:(projector.posAt(node cell) ? projector.endOf(node))
+            ⮐ node:node pos:pos
 
-        left = layout.nodeForPos cells @rectree [cell[0]-1 cell[1]]
+        left = layout.nodeForPos cells @rectree [pos[0]-1 pos[1]]
         if left?.text? and left.state?.s?
-            dbg left
-            pos = projector.posAt left [cell[0]-1 cell[1]]
-            if pos? pos[0]+1 == left.state.s.lines[pos[1]].length
-                ⮐ node:left pos:[pos[0]+1 pos[1]]
+
+            if pos[0] == left.state.s.lines[pos[1]].length
+                ⮐ node:left pos:[pos[0] pos[1]]
 
         null
 
@@ -572,8 +570,7 @@ export
             'drag'
 
                 if d = @sheetDrag
-                    if to = projector.posAt(d.node pos)
-                        @inTextNode d.node (st) -> st.select d.pos to
+                    @inTextNode d.node (st) -> st.select d.pos pos
 
             'release'
 
@@ -714,7 +711,7 @@ export
 
         if changed
             layout.regionize cells @rectree
-            projector.attach @rectree
+            @attachEditors()
 
         dirty = []
 
@@ -727,7 +724,7 @@ export
                     dirty.push y
 
         if valid dirty
-            mc = projector.cellOf(active active.state.mainCursor())
+            mc = layout.posForNodeAt(active active.state.mainCursor())
             @renderSheet @rectree cells mc history:changed dirty:(resized ? null : dirty)
         else
             @compositeSheet active
@@ -740,7 +737,7 @@ export
         if @sheetMulti
             [cursors main] = @sheetCursors()
             main = max 0 belt.indexOfPosInPositions(main cursors)
-        else if active? and cell = projector.cellOf(active active.state.mainCursor())
+        else if active? and cell = layout.posForNodeAt(active active.state.mainCursor())
             cursors = [@sheetPosForCell(cell)]
             main    = 0
 
@@ -764,7 +761,7 @@ export
 
         ⮐ false if before.lines.length != 1 or st.s.lines.length != 1
 
-        scale = projector.scaleOf node
+        scale = layout.scaleOf node
 
         if node.w is num and int(node.h) == scale and not node.r? and not node.b?
             if node.w == (kseg.width(before.lines[0])+1)*scale
@@ -782,7 +779,7 @@ export
 
         for [x1 li x2] in pieces
             for x in x1...min(x2 lines[li].length)
-                continue if not cell = projector.cellOf(node [x li])
+                continue if not cell = layout.posForNodeAt(node [x li])
                 [px py] = @sheetPosForCell cell
                 prev = out[-1]
                 if prev? and prev[1] == py and prev[2] == px
@@ -829,16 +826,14 @@ export
         for node in @sheetMulti.nodes
             st = node.state
             for c,i in st.s.cursors
-                continue if not cell = projector.cellOf(node c)
+                continue if not cell = layout.posForNodeAt(node c)
                 pos = @sheetPosForCell cell
                 cursors.push pos
                 main = pos if node == @sheetMulti.active and i == st.s.main
 
         [belt.normalizePositions(cursors @s.lines.length-1) main]
 
-    #  typing where no text node is creates one
-
-    insertIntoSheet: text ->
+    insertIntoSheet: text -> # typing outside a text node creates one
 
         ⮐ true if @inSheetNode((st) -> st.insert text)
 
@@ -849,9 +844,9 @@ export
         ⮐ false if not node?
 
         layout.regionize cells @rectree
-        projector.attach @rectree
+        @attachEditors()
 
-        @renderSheet @rectree cells (projector.cellOf(node projector.endOf(node)) ? cell)
+        @renderSheet @rectree cells cell
 
         true
 
@@ -959,8 +954,8 @@ export
         cells = @sheetSize()
         layout.absolutize cells @rectree
 
-        cell = @mainCursor()
-        node = layout.topmostIn @rectree cell
+        pos = @mainCursor()
+        node = layout.topmostIn @rectree pos
 
         ⮐ if not node?.text?
 
@@ -968,8 +963,6 @@ export
         scale = delta == 0 ? 1 : clamp(1 7 old+delta)
 
         ⮐ if scale == old
-
-        pos = projector.posAt(node cell) ? projector.endOf(node)
 
         if scale > 1
             node.scale = scale
@@ -980,13 +973,13 @@ export
         if @sheetCellsValue node.h ➜ node.h = max(1 floor(int(node.h) / old)) * scale
 
         layout.regionize cells @rectree
-        projector.attach @rectree
+        @attachEditors()
 
         @sheetResetViews [node]
 
         rect = node.rect.abs
-        mc   = projector.cellOf(node pos)
-        mc  ?= [clamp(rect.x max(rect.x rect.x+rect.w-1) cell[0]) clamp(rect.y max(rect.y rect.y+rect.h-1) cell[1])]
+        mc   = layout.posForNodeAt(node pos)
+        mc  ?= [clamp(rect.x max(rect.x rect.x+rect.w-1) pos[0]) clamp(rect.y max(rect.y rect.y+rect.h-1) pos[1])]
 
         @renderSheet @rectree cells mc
 
@@ -1057,7 +1050,7 @@ export
 
     sheetText: ->
 
-        data = layout.sheetData @sheetSize() @rectree
+        data = @sheetData @sheetSize() @rectree
         @sheetClasses = data.classes
         sue.ensue data.text data.sue
 
@@ -1098,11 +1091,11 @@ export
 
         @renderSheet @rectree @sheetSize() @mainCursor() silent:true
 
-    renderSheet: (rectree cells mc opt) ->
+    renderSheet: rectree cells mc opt ->
 
         opt ?= {}
 
-        data = layout.sheetData {cols:cells.cols rows:cells.rows} rectree opt.dirty
+        data = @sheetData {cols:cells.cols rows:cells.rows} rectree opt.dirty
         old  = @s.lines
 
         @segls = data.text.split('\n').map (text,i) ->
@@ -1153,6 +1146,37 @@ export
         post.emit 'sheet.edited'
 
         @
+        
+    sheetData: cells rectree dirty ->
+
+        root = layout.regionize cells rectree
+
+        ⮐ {text:'' sue:[]} if not root?
+
+        @attachEditors root
+
+        size = {cols:cells.cols rows:cells.rows}
+
+        if dirty? and root.grid? and root.rendered eql size
+            layout.repaintRows root dirty
+        else
+            root.grid = layout.gridOf root
+            root.rows = []
+            for y in 0...root.grid.length
+                root.rows.push layout.lineOfRow(root.grid y)
+
+        root.rendered = size
+
+        areas = []
+        for row in root.rows
+            for area in row.areas
+                areas.push area
+
+        text    = root.rows.map((row) -> row.line).join('\n')
+        classes = root.rows.map((row) -> row.classes)
+
+        {text:text sue:areas classes:classes}
+        
 
     moveSheetNode: (dir) ->
 

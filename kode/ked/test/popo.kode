@@ -1,75 +1,9 @@
-use ../../kxk    ◆ sds noon clip
-use ../../kxk    ▪ kseg post
-use ../edit/tool ◆ sue
-use ../popo      ◆ layout fill projector
-use ../edit      ◆ editor mode
-use ../edit/mode ◆ brckts novim
-use ../view/editor ◆ fileeditor
-use ../view/colmns ◆ sheeditor
-use ../util      ◆ harness dumpstate config
+use ../../kxk      ◆ sds
+use ../edit/tool   ◆ belt layout
 
 absol   = cells tree -> layout.absolutize cells tree
 absrect = cells tree -> absol(cells tree).rect
 rgns    = cells tree path -> sds.get layout.regionize(cells tree) path
-dmp     = cells tree -> layout.dumpRegions layout.regionize(cells lined(tree))
-desue   = cells tree -> sue.desue layout.sueify(cells lined(tree))
-areas   = data type -> data.sue.filter((area) -> area.value[0] == type)
-textnode = cells node -> projector.attach(layout.regionize(cells {children:[lined(node)]})).children[0]
-strs    = node -> node.state.s.lines.map (l) -> kseg.str l
-content = node -> projector.textOf node
-txt     = path -> content rt(path)
-
-lined = node ->
-    ⮐ node if not node? or typeof(node) != 'object'
-    out = {}
-    for k,v of node
-        if k == 'children'
-            out.children = v.map lined
-        else if k == 'text' and v is str and not node.lines?
-            out.text  = 'md'
-            out.lines = v.split '\n'
-        else
-            out[k] = v
-    out
-
-h = e = null
-
-sheet = name features=[] rows=4 cls=editor ->
-    global.ked_session ?= get:(-> null) set:(->)
-    h = new harness cols:32 rows:rows
-    e = new cls h.screen name features
-    e.layout 0 0 16 rows
-    e.layout 0 0 32-e.cells.cols rows
-    e.state.loadLines Array(rows).fill(' '.repeat(16))
-
-rt  = path -> sds.get e.state.rectree path
-mc  = -> e.state.mainCursor()
-key = combo -> h.key e combo
-
-click = x y -> e.onMouse type:'press' cell:[x+e.cells.x y+e.cells.y] button:'left' count:1
-altclick = x y -> e.onMouse type:'press' cell:[x+e.cells.x y+e.cells.y] button:'left' count:1 alt:true
-type = text -> h.type e text
-nvon = -> mode.isActive e.state 'novim'
-
-novimOn = ->
-    mode.modes.novim = novim
-    e.state.allowedModes.novim = true
-    e.state.startMode 'novim'
-
-novimTree = -> {children:[{ text:'foo bar\nbaz' x:1 y:1 w:8 h:3 } { text:'qux' x:1 y:5 w:4 h:1 }]}
-searchTree = -> {children:[{ text:'ab a' x:1 y:5 w:6 h:1 } { text:'a b' x:1 y:1 w:6 h:2 } { text:'b a' x:9 y:1 w:6 h:2 }]}
-
-loadSheet = tree cursor=[0 0] ->
-    e.state.setSheetTree lined(tree)
-    e.state.renderSheet e.state.rectree e.state.sheetSize() cursor history:false silent:true
-    e.state.clearHistory()
-
-bands = -> {children:[{ text:'abcdef' x:2 y:1 w:8 h:4 scale:2 } { text:'xy' x:2 y:6 w:4 h:1 }]}
-
-showSue = data ->
-    e.state.loadLines data.text.split('\n')
-    e.state.loadSue data.sue
-    e.draw()
 
 ▸ popo
   
@@ -413,17 +347,12 @@ showSue = data ->
 
     ▸ pattern
     
-            fill.pattern {pattern:'0123456789' type:'repeat'} [[10 2 20]] ▸ ['0123456789']
-            fill.pattern {pattern:'0123456789' type:'repeat'} [[5 2 20] [5 3 15] [0 4 15]] ▸ ['567890123456789' '5678901234' '012345678901234']
-            fill.pattern {pattern:'ab' type:'repeat'} [[0 0 3] [1 0 2]] ▸ ['aba' 'b']
-            fill.pattern {pattern:'ab' type:'repeat'} [] ▸ []
-            fill.pattern {pattern:'ab' type:'repeat'} [[5 0 5]] ▸ ['']
+            belt.pattern {pattern:'0123456789' type:'repeat'} [[10 2 20]] ▸ ['0123456789']
+            belt.pattern {pattern:'0123456789' type:'repeat'} [[5 2 20] [5 3 15] [0 4 15]] ▸ ['567890123456789' '5678901234' '012345678901234']
+            belt.pattern {pattern:'ab' type:'repeat'} [[0 0 3] [1 0 2]] ▸ ['aba' 'b']
+            belt.pattern {pattern:'ab' type:'repeat'} [] ▸ []
+            belt.pattern {pattern:'ab' type:'repeat'} [[5 0 5]] ▸ ['']
             
-    ▸ bands
-
-            fill.bands {scale:2} [[0 0 6] [0 1 2] [4 1 6]] {x:0 y:0 w:6 h:2} ▸ [[0 0 2] [0 4 6]]
-            fill.bands {scale:2} [[0 0 4] [0 1 4] [0 2 4]] {x:0 y:0 w:4 h:3} ▸ [[0 0 4]]
-
   ▸ regionize
     
     ▸ blocks
@@ -447,38 +376,3 @@ showSue = data ->
         absrect({cols:10 rows:10} { text:'a' y:1 b:1 scale:3 }).abs.h ▸ 6
         absrect({cols:10 rows:2}  { text:'a' h:3 scale:3 }).abs.h ▸ 0
         absrect({cols:10 rows:10} { pattern:'a' h:2 scale:3 }).abs.h ▸ 2
-
-  ▸ sheet text undo
-
-        sheet 'popo_sheet_text_undo'
-        e.grabFocus()
-        loadSheet {bg:'#000'} [2 1]
-        e.state.setCursors [[2 1]]
-
-        e.state.insert 'a' ; txt('children.0.children.0') ▸ 'a'
-        e.state.undo()     ; rt('children.0.children')? ▸ false
-        e.state.redo()     ; txt('children.0.children.0') ▸ 'a'
-
-  ▸ sheet resize
-
-        sheet 'popo_sheet_resize'
-        loadSheet {children:[{ pattern:'x' x:'50%' y:0 w:'50%' h:2 }]} [9 0]
-
-        rt('children.0.rect.abs') ▸ {x:8 y:0 w:8 h:2}
-
-        before = e.state.h.length
-        e.layout 0 0 10 4
-        rt('children.0.rect.abs') ▸ {x:5 y:0 w:5 h:2}
-        kseg.str(e.state.s.lines[0]) ▸ '     xxxxx'
-        e.state.h.length ▸ before
-
-        e.state.setCursors [[6 0]] ; e.state.insert 'a'
-        rt('children.0.children.0.rect.abs') ▸ {x:6 y:0 w:2 h:1}
-
-        e.layout 0 0 16 4
-        rt('children.0.children.0.rect.abs') ▸ {x:9 y:0 w:2 h:1}
-
-        e.state.undo() ; rt('children.0.children')? ▸ false ; kseg.str(e.state.s.lines[0]) ▸ '        xxxxxxxx'
-
-        e.layout 0 0 12 4
-        e.state.redo() ; txt('children.0.children.0') ▸ 'a' ; e.state.s.lines[0].length ▸ 12
