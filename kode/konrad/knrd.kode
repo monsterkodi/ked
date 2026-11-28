@@ -405,7 +405,7 @@ indexSection = file ◯->
         entries[clss.line+1] = clss.base ? "■#{clss.name} < #{clss.base}" : "■#{clss.name}"
     for func in parsed.funcs
         continue if func.test
-        entries[func.line+1] = func.post ? "post #{func.name}" : func.method ? ".#{func.name}" : func.name
+        entries[func.line+1] = func.post ? "post #{func.name}" : func.name
 
     ⮐ name:name text:lines.join('\n') noon:entries
 

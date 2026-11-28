@@ -1,20 +1,20 @@
 fontmap
  6  ■fontmap
- 21  .@tmp
- 23  .@exec
- 34  .@render
- 44  .@grayscale
- 51  .@buildMap
- 72  .@rowsFor
- 85  .@noonFor
- 100  .@savePNG
- 108  .@preview
- 137  .@generate
+ 21  @tmp
+ 23  @exec
+ 34  @render
+ 44  @grayscale
+ 51  @buildMap
+ 72  @rowsFor
+ 85  @noonFor
+ 100  @savePNG
+ 108  @preview
+ 137  @generate
 glyphs
  12  ■glyphs
- 16  .@forScale
- 19  .@forSize
- 44  .@hasScale
+ 16  @forScale
+ 19  @forSize
+ 44  @hasScale
 png
  9  getBPP
  14  filterZero
@@ -56,38 +56,38 @@ png
  1041  concatRGBA
 rounded
  3  ■rounded
- 9  .@img
- 19  .@encode
- 26  .@set
- 37  .@circle
- 45  .@fill
- 51  .@rect
- 61  .@topLeft
- 71  .@borderTopLeft
- 81  .@borderTopRight
- 91  .@borderBottomLeft
- 101  .@borderBottomRight
- 114  .@borderBottomRightNoShadow
- 125  .@borderBottom
- 134  .@borderLeftBottom
- 143  .@borderTop
- 151  .@borderLeft
- 159  .@borderRight
- 168  .@borderRightTop
- 179  .@vertical
- 188  .@horizontal
- 197  .@cellRect
- 213  .@cursor
- 223  .@multi
- 231  .@place
+ 9  @img
+ 19  @encode
+ 26  @set
+ 37  @circle
+ 45  @fill
+ 51  @rect
+ 61  @topLeft
+ 71  @borderTopLeft
+ 81  @borderTopRight
+ 91  @borderBottomLeft
+ 101  @borderBottomRight
+ 114  @borderBottomRightNoShadow
+ 125  @borderBottom
+ 134  @borderLeftBottom
+ 143  @borderTop
+ 151  @borderLeft
+ 159  @borderRight
+ 168  @borderRightTop
+ 179  @vertical
+ 188  @horizontal
+ 197  @cellRect
+ 213  @cursor
+ 223  @multi
+ 231  @place
 sircels
  3  ■sircels
- 10  .@sircImg
- 31  .@place
- 50  .@onResize
+ 10  @sircImg
+ 31  @place
+ 50  @onResize
 squares
  3  ■squares
- 9  .@tilesInRect
- 39  .@tileImg
- 53  .@place
- 68  .@onResize
+ 9  @tilesInRect
+ 39  @tileImg
+ 53  @place
+ 68  @onResize

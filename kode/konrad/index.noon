@@ -1,9 +1,9 @@
 kk
  28  ■kk
- 32  .@run
- 52  .@watch
- 72  .@test
- 114  .@bundleDir
+ 32  @run
+ 52  @watch
+ 72  @test
+ 114  @bundleDir
 knrd
  36  srcForFile
  43  tgtForSrc
