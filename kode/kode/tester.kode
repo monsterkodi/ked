@@ -19,8 +19,6 @@ columns  = 60
         @plain  = false
         @filter = []
 
-    #  filter terms match the section names level by level: ['popo' 'sheet cursor']
-
     setFilter: text =>
 
         @filter = text.toLowerCase().split('/').filter (t) -> t.length
@@ -29,8 +27,6 @@ columns  = 60
 
         term = @filter[depth-1]
         term? and not name.toLowerCase().includes term
-
-    #  the first stack frame outside the tester, mapped to the kode source
 
     location: err =>
 
@@ -180,8 +176,6 @@ columns  = 60
             s += ' ' + b5(time.name) + ' ' + b2(time.ms) + '  '
         s
     
-    #  one line per value: strings quoted with escapes, everything else as json
-
     oneLine: v ->
 
         ⮐ '<predicate>' if typeof v == 'function'
