@@ -1,4 +1,4 @@
-# index
+# theme
 
 ## color 356
 - ■color :5

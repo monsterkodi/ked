@@ -1,4 +1,4 @@
-# index
+# test
 
 ## belt 988
 
@@ -14,7 +14,7 @@
 ## gutter 400
 - funcs setup:5 diffed:12 press:21 move:30 key:37 text:48
 
-## index 294
+## index 306
 - funcs parsed:7 indexed:11
 
 ## novim 3839

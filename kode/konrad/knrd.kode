@@ -322,9 +322,13 @@ indexSplit = text ->
 indexWrite = dir sections ◯->
 
     sections.sort (a b) -> a.name.localeCompare b.name
-    out = '# ' + slash.name(dir) + '\n\n' +sections.map((s) -> s.text).join('\n\n') + '\n'
-    ◯ nfs.write slash.path(dir 'index.md') out
-    log b5('📇') w3(slash.path(dir 'index.md'))
+    out = '# ' + slash.name(dir) + '\n\n' + sections.map((s) -> s.text).join('\n\n') + '\n'
+    mdFile = slash.path dir 'index.md'
+    old = ''
+    old =◯ nfs.read mdFile if ◯ nfs.exists mdFile
+    ⮐ if old == out
+    ◯ nfs.write mdFile out
+    log b5('📇') w3(slash.tilde(dir))
 
 indexSection = file ◯->
 

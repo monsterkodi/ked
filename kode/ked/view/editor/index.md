@@ -1,4 +1,4 @@
-# index
+# editor
 
 ## fileeditor 450
 - ■fileeditor < editor :11

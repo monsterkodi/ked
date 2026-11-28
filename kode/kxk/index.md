@@ -1,4 +1,4 @@
-# index
+# kxk
 
 ## ansi 319
 - ■Ansi :67
@@ -20,10 +20,10 @@
 - funcs isObject:7 isFileObject:8 isBlobObject:9 isPromise:10 isError:11 instantiateEmptyObject:13 addPropertyTo:20 banProperty:28 addImmutabilityTag:35 isImmutable:37 isEqual:46 isMergableObject:48 ImmutableError:55 makeImmutable:64 makeImmutableObject:75 makeImmutableArray:89 Immutable:119 makeMethodReturnImmutable:154 arraySet:160 arraySetIn:177 flatMap:212 without:235 asMutableArray:260 asObject:275 asDeepMutable:294 quickCopy:300 merge:318 addToResult:335 clearDroppedKeys:358 objectReplace:387 objectSetIn:401 objectSet:426 update:440 getInPath:445 updateIn:453 getIn:459 asMutableObject:468 toStatic:479 staticWrapper:481 toStaticObjectOrArray:491 staticWrapper:493
 
 ## karg 271
-- funcs expand:6 error:16 parse:34 cfg:51 long2key:126 short2key:127 addParam:204 addIgnored:210 addParamOrIgnore:214
+- funcs expand:6 error:16 parse:34 addParam:204 addIgnored:210 addParamOrIgnore:214
 
 ## kermit 259
-- funcs wrapIndex:5 hasStrongMatch:7 splitWords:9 lineMatch:21 addMatch:99 traverse:162 collect:170 ctx.result:224 pattern:227 parseGonzo:231 kermit:247 lines:250
+- funcs wrapIndex:5 hasStrongMatch:7 splitWords:9 lineMatch:21 addMatch:99 traverse:162 collect:170 pattern:227 parseGonzo:231 kermit:247
 
 ## keyinfo 116
 - ■Keyinfo :2
@@ -42,29 +42,29 @@
   @:7 match:19 sort:45 calcWeight:47 filter:61
 
 ## kseg 588
-- funcs kseg:11 kseg.lines:25 segls:29 kseg.segl:45 kseg.segls:70 kseg.str:89 kseg.join:104 kseg.detab:115 kseg.chunks:138 kseg.words:151 kseg.infos:169 kseg.startsWith:204 kseg.endsWith:219 kseg.headCount:237 kseg.tailCount:243 kseg.headCountWord:249 kseg.tailCountWord:255 kseg.headCountTurd:261 kseg.tailCountTurd:267 kseg.headCountChunk:273 kseg.tailCountChunk:279 kseg.collectGraphemes:285 kseg.spanForClosestWordAtColumn:297 kseg.numIndent:325 kseg.splitAtIndent:327 kseg.repeat:332 kseg.trim:341 kseg.segiAtWidth:354 kseg.widthAtSegi:367 kseg.width:374 kseg.segWidth:386 kseg.indexAtWidth:393 kseg.hash:401 intable:543 wcwidth:561 dumptable:573
+- funcs kseg:11 kseg.lines:25 kseg.segl:45 kseg.segls:70 kseg.str:89 kseg.join:104 kseg.detab:115 kseg.chunks:138 kseg.words:151 kseg.infos:169 kseg.startsWith:204 kseg.endsWith:219 kseg.headCount:237 kseg.tailCount:243 kseg.headCountWord:249 kseg.tailCountWord:255 kseg.headCountTurd:261 kseg.tailCountTurd:267 kseg.headCountChunk:273 kseg.tailCountChunk:279 kseg.collectGraphemes:285 kseg.spanForClosestWordAtColumn:297 kseg.numIndent:325 kseg.splitAtIndent:327 kseg.repeat:332 kseg.trim:341 kseg.segiAtWidth:354 kseg.widthAtSegi:367 kseg.width:374 kseg.segWidth:386 kseg.indexAtWidth:393 kseg.hash:401 intable:543 wcwidth:561 dumptable:573
 
 ## kstr 565
-- funcs str:10 str.stripTags:24 str.lines:30 str.graphemes:32 str.segments:37 str.fillet:54 str.unfillet:81 str.blockFillets:89 str.unfilletBlock:131 str.unfilletBlocks:139 str.indexOfClosestNonWhitespace:146 str.indexOfPreviousWhitespace:169 str.indexOfNextWhitespace:179 str.isAlphaNumeric:189 str.indexOfClosestAlphaNumeric:195 str.indexOfPreviousNonAlphaNumeric:218 str.indexOfNextNonAlphaNumeric:228 str.rangeOfClosestWord:238 str.rangeOfClosestChunk:252 str.splice:268 str.clean:270 str.encode:272 str.escapeRegexp:284 str.escapeRegExp:285 str.hex:289 str.scaleColor:294 str.hexColor:299 str.rgbaToHexColor:324 str.hash:339 str.colorRanges:346 rngs:360 str.rstrip:363 str.lstrip:369 str.strip:375 str.lcnt:381 str.rcnt:390 str.cnt:399 str.lpad:403 str.rpad:408 str.crop:419 str.detab:429 str.time:438 str.now:474 str.stripAnsi:479 str.ansi2html:480 str.levensthein:483 _min:516 str.weight:553
+- funcs str:10 str.stripTags:24 str.lines:30 str.graphemes:32 str.segments:37 str.fillet:54 str.unfillet:81 str.blockFillets:89 str.unfilletBlock:131 str.unfilletBlocks:139 str.indexOfClosestNonWhitespace:146 str.indexOfPreviousWhitespace:169 str.indexOfNextWhitespace:179 str.isAlphaNumeric:189 str.indexOfClosestAlphaNumeric:195 str.indexOfPreviousNonAlphaNumeric:218 str.indexOfNextNonAlphaNumeric:228 str.rangeOfClosestWord:238 str.rangeOfClosestChunk:252 str.splice:268 str.clean:270 str.encode:272 str.escapeRegexp:284 str.escapeRegExp:285 str.hex:289 str.scaleColor:294 str.hexColor:299 str.rgbaToHexColor:324 str.hash:339 str.colorRanges:346 str.rstrip:363 str.lstrip:369 str.strip:375 str.lcnt:381 str.rcnt:390 str.cnt:399 str.lpad:403 str.rpad:408 str.crop:419 str.detab:429 str.time:438 str.now:474 str.stripAnsi:479 str.ansi2html:480 str.levensthein:483 _min:516 str.weight:553
 
 ## linediff 50
 - funcs lineDiff:5 lineDiff.isBoring:40
 
 ## matchr 248
-- funcs config:4 sortRanges:6 ranges:32 dissect:112 d:162 merge:180
+- funcs config:4 sortRanges:6 ranges:32 dissect:112 merge:180
 
 ## nfs 388
 - ■NFS :9
   @listdir:10 @resolveSymlink:67 @read:84 @mode:91 @write:103 @info:123 @mkdir:130 @exists:139 @type:149 @fileExists:154 @isFile:159 @dirExists:161 @isDir:166 @remove:168 @copy:170 @move:177 @duplicate:185 @copyPath:200 @git:244 @pkg:254 @prj:264 @readText:281 @hfsPath:289 @trashImmediate:297 @trash:313 @exec:359 @isWritable:371 @isReadable:379
 
 ## noon 490
-- funcs parse:8 isArray:18 undense:20 lines:68 makeObject:83 key:99 value:112 insert:122 indent:136 addLine:158 inspect:181 pad:331 stringify:337 def:339 escape:357 pretty:371 toStr:423 parseStr:459 load:467 save:478
+- funcs parse:8 isArray:18 undense:20 makeObject:83 key:99 value:112 insert:122 indent:136 addLine:158 inspect:181 pad:331 stringify:337 def:339 escape:357 pretty:371 toStr:423 parseStr:459 load:467 save:478
 
 ## os 28
 - ■OS :2
 
 ## pepe 151
-- funcs pepe:31 starts:40 ends:41 isGreedy:49 contentPush:50 advance:51 pepe.depepe:107 pepe.flatten:133 pepe.pairs:144 pepe.pairsAtCol:146
+- funcs pepe:31 isGreedy:49 contentPush:50 advance:51 pepe.depepe:107 pepe.flatten:133 pepe.pairs:144 pepe.pairsAtCol:146
 
 ## post 45
 - ■Poster < EventTarget :7
@@ -79,7 +79,7 @@
   @start:6 @end:10
 
 ## salter 511
-- funcs salter:5 rs:34 salter.hasChar:439 salter.desalt:441 rows:454
+- funcs salter:5 salter.hasChar:439 salter.desalt:441
 
 ## scooter 123
 - funcs noTrailingZeros:12 precise:18 descience:28 pow:38 deg:46 build:63 scooter:75 scooter.near:120

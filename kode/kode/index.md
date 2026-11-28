@@ -1,4 +1,4 @@
-# index
+# kode
 
 ## kode 236
 - ■Kode :6

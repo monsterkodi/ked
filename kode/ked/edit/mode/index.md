@@ -1,4 +1,4 @@
-# index
+# mode
 
 ## brckts 177
 - ■brckts :5
