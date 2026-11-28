@@ -115,6 +115,7 @@ use inspector
         rows = profile.summary data
         sum  = 0
         for row in rows ➜ sum += row.ms
+        rows.sort (a b) -> (b.total - a.total) or (b.ms - a.ms)
 
         lines = [{self:profile.msText(sum) total:profile.msText(sum) name:'(total)' where:'' caller:''}]
         for row in rows[0...top]
@@ -127,9 +128,9 @@ use inspector
             nameW  = l.name.length  if l.name.length  > nameW
             whereW = l.where.length if l.where.length > whereW
 
-        log "#{'self'.padStart 5}  #{'total'.padStart 5}  #{'function'.padEnd nameW}  #{'location'.padEnd whereW}  caller"
+        log "#{'total'.padStart 5}  #{'self'.padStart 5}  #{'function'.padEnd nameW}  #{'location'.padEnd whereW}  caller"
         for l in lines
-            log "#{l.self}  #{l.total}  #{l.name.padEnd nameW}  #{l.where.padEnd whereW}  #{l.caller}".trimEnd()
+            log "#{l.total}  #{l.self}  #{l.name.padEnd nameW}  #{l.where.padEnd whereW}  #{l.caller}".trimEnd()
 
     @msText: ms ->
 
