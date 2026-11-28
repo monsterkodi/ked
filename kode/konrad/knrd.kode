@@ -367,7 +367,6 @@ indexSection = file ◯->
         entries[func.line+1] = func.post ? "post #{func.name}" : label
 
     for mixin in parsed.mixins
-        entries[mixin.line+1] = mixin.mods.map (m) -> "⊕ #{m}"
         for clss in parsed.classes
             if clss.name == mixin.target
                 entries[clss.line+1] += ' ⊕ ' + mixin.mods.join(' ')

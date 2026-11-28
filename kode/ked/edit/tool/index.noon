@@ -67,16 +67,6 @@ belt
  321  @lineIndicesForRanges rngs
  332  @blockRangesForRangesAndPositions lines rngs posl
  353  @mergeLineRanges lines rngs keepEmpty
- 375
-  ⊕ text
-  ⊕ cell
-  ⊕ edit
-  ⊕ misc
-  ⊕ pair
-  ⊕ salt
-  ⊕ ex
-  ⊕ fill
-  ⊕ sue
 cell
  2  ■cell
  4  @cells cols rows
