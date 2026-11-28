@@ -20,6 +20,7 @@ args = karg """
         silent     tests: hide module names too   = false -S
         plain      tests: only failures           = false -P
         all        tests: include slow tests      = false -A
+        time       tests: time of each section    = false -T
         
         quiet      log nothing                    = false
         debug      log debug                      = false -D
@@ -84,6 +85,7 @@ args = karg """
                 cmd += ' --silent' if opt?.silent or args.silent
                 cmd += ' --plain'  if args.plain
                 cmd += ' --all'    if args.all
+                cmd += ' --time'   if args.time
                 cmd += ' ' + files.join(' ') if valid files
                 opt = shell:true cwd:kk.bundleDir()
                 
@@ -101,7 +103,8 @@ args = karg """
                 if opt?.silent or args.silent
                     tester.logSections = false
                     tester.logModules  = false
-                tester.all = true if args.all
+                tester.all  = true if args.all
+                tester.time = true if args.time
 
                 files =◯ nfs.list slash.path(process.cwd() 'js' 'test')
                 

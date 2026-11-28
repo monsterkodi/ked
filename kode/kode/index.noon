@@ -266,20 +266,26 @@ stripol
  75  dissect s line col org
  163  verb args
 tester
- 16  ■Tester
- 18  @
- 24  setFilter text
- 28  skips depth name
- 33  location err
- 43  ◯section t f slow
- 68  sameObjects a b keystack
- 106  compare a b
- 130  ◯test testModule
- 175  showSpace s
- 181  timesText times
- 188  oneLine v
- 197  summarize times
- 235  short s
+ 17  show e
+ 19  emit e
+ 21  flush
+ 26  ■Tester
+ 28  @
+ 35  timeText ms
+ 40  sectionLine depth t ms slow
+ 52  moduleLine k ms slow
+ 62  setFilter text
+ 66  skips depth name
+ 71  location err
+ 81  ◯section t f slow
+ 110  sameObjects a b keystack
+ 148  compare a b
+ 172  ◯test testModule
+ 225  showSpace s
+ 231  timesText times
+ 238  oneLine v
+ 247  summarize times
+ 285  short s
 utils
  3  walkLast out e
  22  lastLineCol e

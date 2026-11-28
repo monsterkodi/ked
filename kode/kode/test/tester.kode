@@ -1,0 +1,63 @@
+use ..         ◆ tester
+use ../../kxk  ◆ klor
+
+▸ tester
+
+    ▸ time text
+
+        tester.timeText(0.4)  ▸ ''
+        tester.timeText(0.6)  ▸ '1'
+        tester.timeText(12.4) ▸ '12'
+        tester.timeText(1234) ▸ '1234'
+
+    ▸ section line
+
+        plain = klor.strip tester.sectionLine(2 'abc')
+        timed = klor.strip tester.sectionLine(2 'abc' 45)
+
+        timed.length          ▸ plain.length
+        timed.endsWith('45 ') ▸ true
+        timed.includes('abc') ▸ true
+        plain.endsWith(' ')   ▸ true
+
+    ▸ section line below a millisecond
+
+        klor.strip(tester.sectionLine(2 'abc' 0.3)) ▸ klor.strip(tester.sectionLine(2 'abc'))
+
+    ▸ section line of a long name
+
+        long  = 'x'.repeat 100
+        plain = klor.strip tester.sectionLine(3 long)
+        timed = klor.strip tester.sectionLine(3 long 1500)
+
+        timed.length ▸ plain.length
+        timed.endsWith('1500 ') ▸ true
+
+    ▸ slow section line
+
+        slow  = klor.strip tester.sectionLine(2 'abc' 45 true)
+        plain = klor.strip tester.sectionLine(2 'abc' 45)
+
+        slow.includes('⏱ abc') ▸ true
+        plain.includes('⏱')    ▸ false
+        slow.length ▸ plain.length
+        slow.endsWith('45 ') ▸ true
+
+    ▸ slow lines are full yellow
+
+        tester.sectionLine(2 'abc' 45 true).includes('\x1b[38;5;226m') ▸ true
+        tester.sectionLine(2 'abc' 45).includes('\x1b[38;5;226m')      ▸ false
+        tester.moduleLine('abc' 7 true).includes('\x1b[38;5;226m')     ▸ true
+        tester.moduleLine('abc' 7).includes('\x1b[38;5;226m')          ▸ false
+
+    ▸ module line
+
+        plain = klor.strip tester.moduleLine('abc')
+        timed = klor.strip tester.moduleLine('abc' 7)
+        slow  = klor.strip tester.moduleLine('abc' 7 true)
+
+        timed.length          ▸ plain.length
+        timed.endsWith('7 ')  ▸ true
+        slow.includes('⏱ abc') ▸ true
+        slow.length           ▸ plain.length
+        plain.includes('⏱')   ▸ false

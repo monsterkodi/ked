@@ -1,12 +1,12 @@
-var _k_ = {list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, k: { f:(r,g,b)=>'\x1b[38;5;'+(16+36*r+6*g+b)+'m', F:(r,g,b)=>'\x1b[48;5;'+(16+36*r+6*g+b)+'m', r:(i)=>(i<6)&&_k_.k.f(i,0,0)||_k_.k.f(5,i-5,i-5), R:(i)=>(i<6)&&_k_.k.F(i,0,0)||_k_.k.F(5,i-5,i-5), g:(i)=>(i<6)&&_k_.k.f(0,i,0)||_k_.k.f(i-5,5,i-5), G:(i)=>(i<6)&&_k_.k.F(0,i,0)||_k_.k.F(i-5,5,i-5), b:(i)=>(i<6)&&_k_.k.f(0,0,i)||_k_.k.f(i-5,i-5,5), B:(i)=>(i<6)&&_k_.k.F(0,0,i)||_k_.k.F(i-5,i-5,5), y:(i)=>(i<6)&&_k_.k.f(i,i,0)||_k_.k.f(5,5,i-5), Y:(i)=>(i<6)&&_k_.k.F(i,i,0)||_k_.k.F(5,5,i-5), m:(i)=>(i<6)&&_k_.k.f(i,0,i)||_k_.k.f(5,i-5,5), M:(i)=>(i<6)&&_k_.k.F(i,0,i)||_k_.k.F(5,i-5,5), c:(i)=>(i<6)&&_k_.k.f(0,i,i)||_k_.k.f(i-5,5,5), C:(i)=>(i<6)&&_k_.k.F(0,i,i)||_k_.k.F(i-5,5,5), w:(i)=>'\x1b[38;5;'+(232+(i-1)*3)+'m', W:(i)=>'\x1b[48;5;'+(232+(i-1)*3+2)+'m', wrap:(open,close,reg)=>(s)=>open+(~(s+='').indexOf(close,4)&&s.replace(reg,open)||s)+close, F256:(open)=>_k_.k.wrap(open,'\x1b[39m',new RegExp('\\x1b\\[39m','g')), B256:(open)=>_k_.k.wrap(open,'\x1b[49m',new RegExp('\\x1b\\[49m','g'))}, lpad: function (l,s='',c=' ') {s=String(s); while(s.length<l){s=c+s} return s}, max: function () { var m = -Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.max.apply(_k_.max,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n > m ? n : m}}}; return m }, isArr: function (o) {return Array.isArray(o)}, isStr: function (o) {return typeof o === 'string' || o instanceof String}, isObj: function (o) {return !(o == null || typeof o != 'object' || o.constructor.name !== 'Object')}, empty: function (l) {return l==='' || l===null || l===undefined || l!==l || typeof(l) === 'object' && Object.keys(l).length === 0}, noon: function (obj) { 
+var _k_ = {list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, k: { f:(r,g,b)=>'\x1b[38;5;'+(16+36*r+6*g+b)+'m', F:(r,g,b)=>'\x1b[48;5;'+(16+36*r+6*g+b)+'m', r:(i)=>(i<6)&&_k_.k.f(i,0,0)||_k_.k.f(5,i-5,i-5), R:(i)=>(i<6)&&_k_.k.F(i,0,0)||_k_.k.F(5,i-5,i-5), g:(i)=>(i<6)&&_k_.k.f(0,i,0)||_k_.k.f(i-5,5,i-5), G:(i)=>(i<6)&&_k_.k.F(0,i,0)||_k_.k.F(i-5,5,i-5), b:(i)=>(i<6)&&_k_.k.f(0,0,i)||_k_.k.f(i-5,i-5,5), B:(i)=>(i<6)&&_k_.k.F(0,0,i)||_k_.k.F(i-5,i-5,5), y:(i)=>(i<6)&&_k_.k.f(i,i,0)||_k_.k.f(5,5,i-5), Y:(i)=>(i<6)&&_k_.k.F(i,i,0)||_k_.k.F(5,5,i-5), m:(i)=>(i<6)&&_k_.k.f(i,0,i)||_k_.k.f(5,i-5,5), M:(i)=>(i<6)&&_k_.k.F(i,0,i)||_k_.k.F(5,i-5,5), c:(i)=>(i<6)&&_k_.k.f(0,i,i)||_k_.k.f(i-5,5,5), C:(i)=>(i<6)&&_k_.k.F(0,i,i)||_k_.k.F(i-5,5,5), w:(i)=>'\x1b[38;5;'+(232+(i-1)*3)+'m', W:(i)=>'\x1b[48;5;'+(232+(i-1)*3+2)+'m', wrap:(open,close,reg)=>(s)=>open+(~(s+='').indexOf(close,4)&&s.replace(reg,open)||s)+close, F256:(open)=>_k_.k.wrap(open,'\x1b[39m',new RegExp('\\x1b\\[39m','g')), B256:(open)=>_k_.k.wrap(open,'\x1b[49m',new RegExp('\\x1b\\[49m','g'))}, max: function () { var m = -Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.max.apply(_k_.max,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n > m ? n : m}}}; return m }, lpad: function (l,s='',c=' ') {s=String(s); while(s.length<l){s=c+s} return s}, isArr: function (o) {return Array.isArray(o)}, isStr: function (o) {return typeof o === 'string' || o instanceof String}, isObj: function (o) {return !(o == null || typeof o != 'object' || o.constructor.name !== 'Object')}, empty: function (l) {return l==='' || l===null || l===undefined || l!==l || typeof(l) === 'object' && Object.keys(l).length === 0}, noon: function (obj) { 
     var pad = function (s, l) { while (s.length < l) { s += ' ' }; return s }; 
     var esc = function (k, arry) { var es, sp; if (0 <= k.indexOf('\n')) { sp = k.split('\n'); es = sp.map(function (s) { return esc(s,arry) }); es.unshift('...'); es.push('...'); return es.join('\n') } if (k === '' || k === '...' || _k_.in(k[0],[' ','#','|']) || _k_.in(k[k.length - 1],[' ','#','|'])) { k = '|' + k + '|' } else if (arry && /  /.test(k)) { k = '|' + k + '|' }; return k }; 
     var pretty = function (o, ind, seen) { var k, kl, l, v, mk = 4; if (Object.keys(o).length > 1) { for (k in o) { if (Object.hasOwn(o,k)) { kl = parseInt(Math.ceil((k.length + 2) / 4) * 4); mk = Math.max(mk,kl); if (mk > 32) { mk = 32; break } } } }; l = []; var keyValue = function (k, v) { var i, ks, s, vs; s = ind; k = esc(k,true); if (k.indexOf('  ') > 0 && k[0] !== '|') { k = '|'+k+'|' } else if (k[0] !== '|' && k[k.length - 1] === '|') { k = '|' + k } else if (k[0] === '|' && k[k.length - 1] !== '|') { k += '|' }; ks = pad(k,Math.max(mk,k.length + 2)); i = pad(ind + '    ',mk); s += ks; vs = toStr(v,i,false,seen); if (vs[0] === '\n') { while (s[s.length - 1] === ' ') { s = s.substr(0,s.length - 1) } }; s += vs; while (s[s.length - 1] === ' ') { s = s.substr(0,s.length - 1) }; return s }; for (k in o) { if (Object.hasOwn(o,k)) { l.push(keyValue(k,o[k])) } }; return l.join('\n') }; 
     var toStr = function (o, ind = '', arry = false, seen = []) { var s, t, v; if (!(o != null)) { if (o === null) { return 'null' }; if (o === undefined) { return 'undefined' }; return '<?>' }; switch (t = typeof(o)) { case 'string': {return esc(o,arry)}; case 'object': { if (_k_.in(o,seen)) { return '<v>' }; seen.push(o); if ((o.constructor != null ? o.constructor.name : undefined) === 'Array') { s = ind !== '' && arry && '.' || ''; if (o.length && ind !== '') { s += '\n' }; s += (function () { var result = []; var list = _k_.list(o); for (var li = 0; li < list.length; li++)  { v = list[li];result.push(ind + toStr(v,ind + '    ',true,seen))  } return result }).bind(this)().join('\n') } else if ((o.constructor != null ? o.constructor.name : undefined) === 'RegExp') { return o.source } else { s = (arry && '.\n') || ((ind !== '') && '\n' || ''); s += pretty(o,ind,seen) }; return s } default: return String(o) }; return '<???>' }; 
     return toStr(obj);
-}, each_r: function (o) {return Array.isArray(o) ? [] : typeof o == 'string' ? o.split('') : {}}, dir: function () { let url = import.meta.url.substring(7); let si = url.lastIndexOf('/'); return url.substring(0, si); }, in: function (a,l) {return (typeof l === 'string' && typeof a === 'string' && a.length ? '' : []).indexOf.call(l,a) >= 0}};_k_.R1=_k_.k.B256(_k_.k.R(1));_k_.R2=_k_.k.B256(_k_.k.R(2));_k_.r3=_k_.k.F256(_k_.k.r(3));_k_.r4=_k_.k.F256(_k_.k.r(4));_k_.r5=_k_.k.F256(_k_.k.r(5));_k_.g1=_k_.k.F256(_k_.k.g(1));_k_.G1=_k_.k.B256(_k_.k.G(1));_k_.g3=_k_.k.F256(_k_.k.g(3));_k_.b2=_k_.k.F256(_k_.k.b(2));_k_.b5=_k_.k.F256(_k_.k.b(5));_k_.y2=_k_.k.F256(_k_.k.y(2));_k_.y3=_k_.k.F256(_k_.k.y(3));_k_.y5=_k_.k.F256(_k_.k.y(5));_k_.y6=_k_.k.F256(_k_.k.y(6));_k_.y8=_k_.k.F256(_k_.k.y(8));_k_.W1=_k_.k.B256(_k_.k.W(1));_k_.w2=_k_.k.F256(_k_.k.w(2));_k_.w3=_k_.k.F256(_k_.k.w(3))
+}, each_r: function (o) {return Array.isArray(o) ? [] : typeof o == 'string' ? o.split('') : {}}, dir: function () { let url = import.meta.url.substring(7); let si = url.lastIndexOf('/'); return url.substring(0, si); }, in: function (a,l) {return (typeof l === 'string' && typeof a === 'string' && a.length ? '' : []).indexOf.call(l,a) >= 0}};_k_.R1=_k_.k.B256(_k_.k.R(1));_k_.R2=_k_.k.B256(_k_.k.R(2));_k_.r3=_k_.k.F256(_k_.k.r(3));_k_.r4=_k_.k.F256(_k_.k.r(4));_k_.r5=_k_.k.F256(_k_.k.r(5));_k_.g1=_k_.k.F256(_k_.k.g(1));_k_.G1=_k_.k.B256(_k_.k.G(1));_k_.g3=_k_.k.F256(_k_.k.g(3));_k_.b2=_k_.k.F256(_k_.k.b(2));_k_.b5=_k_.k.F256(_k_.k.b(5));_k_.y2=_k_.k.F256(_k_.k.y(2));_k_.y3=_k_.k.F256(_k_.k.y(3));_k_.y4=_k_.k.F256(_k_.k.y(4));_k_.y5=_k_.k.F256(_k_.k.y(5));_k_.y6=_k_.k.F256(_k_.k.y(6));_k_.W1=_k_.k.B256(_k_.k.W(1));_k_.w2=_k_.k.F256(_k_.k.w(2));_k_.w3=_k_.k.F256(_k_.k.w(3))
 
-var allfails, allsuccs, columns, comps, fail, fails, file, files, ok, slowRan, stack, succs, test, tester, Tester
+var allfails, allsuccs, buffer, columns, comps, emit, fail, fails, file, files, flush, ok, show, slowRan, stack, succs, test, tester, Tester
 
 import klor from "../kxk/klor.js"
 import kstr from "../kxk/kstr.js"
@@ -24,6 +24,40 @@ allfails = []
 allsuccs = 0
 columns = 60
 slowRan = 0
+buffer = null
+
+show = function (e)
+{
+    return (typeof(e) === 'string' ? e : e.line(e.ms))
+}
+
+emit = function (e)
+{
+    if (buffer)
+    {
+        return buffer.push(e)
+    }
+    else
+    {
+        console.log(show(e))
+    }
+}
+
+flush = function ()
+{
+    var e
+
+    if (buffer)
+    {
+        var list = _k_.list(buffer)
+        for (var _a_ = 0; _a_ < list.length; _a_++)
+        {
+            e = list[_a_]
+            console.log(show(e))
+        }
+        return buffer = []
+    }
+}
 
 Tester = (function ()
 {
@@ -37,7 +71,58 @@ Tester = (function ()
         this["setFilter"] = this["setFilter"].bind(this)
         this.plain = false
         this.all = false
+        this.time = false
         this.filter = []
+    }
+
+    Tester.prototype["timeText"] = function (ms)
+    {
+        var n
+
+        n = Math.round(ms)
+        return (n > 0 ? `${n}` : '')
+    }
+
+    Tester.prototype["sectionLine"] = function (depth, t, ms, slow)
+    {
+        var fg, inner, tx, w
+
+        if (slow)
+        {
+            t = '⏱ ' + t
+        }
+        w = columns + 1 - depth * 3
+        tx = ((ms != null) ? this.timeText(ms) : '')
+        if (tx.length)
+        {
+            inner = kstr.crop(t,w - tx.length - 1) + ' ' + _k_.w3(tx)
+        }
+        else
+        {
+            inner = kstr.crop(t,w)
+        }
+        fg = (slow ? global.y5 : global[`g${_k_.max(1,8 - 2 * depth)}`])
+        return _k_.W1(_k_.lpad(depth * 3 - 1) + ' ' + fg(inner + ' '))
+    }
+
+    Tester.prototype["moduleLine"] = function (k, ms, slow)
+    {
+        var fg, tx
+
+        if (slow)
+        {
+            k = '⏱ ' + k
+        }
+        fg = (slow ? global.y5 : global.y8)
+        tx = ((ms != null) ? this.timeText(ms) : '')
+        if (tx.length)
+        {
+            return _k_.G1(fg(' ' + kstr.crop(k,columns - tx.length - 1) + ' ' + _k_.y4(tx) + ' '))
+        }
+        else
+        {
+            return _k_.G1(fg(' ' + kstr.crop(k,columns) + ' '))
+        }
     }
 
     Tester.prototype["setFilter"] = function (text)
@@ -58,9 +143,9 @@ Tester = (function ()
 
     Tester.prototype["location"] = function (err)
     {
-        var file, line, m, _35_32_
+        var file, line, m, _73_32_
 
-        var list = _k_.list((((_35_32_=(err != null ? err.stack : undefined)) != null ? _35_32_ : new Error().stack)).split('\n').slice(1))
+        var list = _k_.list((((_73_32_=(err != null ? err.stack : undefined)) != null ? _73_32_ : new Error().stack)).split('\n').slice(1))
         for (var _a_ = 0; _a_ < list.length; _a_++)
         {
             line = list[_a_]
@@ -83,7 +168,7 @@ Tester = (function ()
 
     Tester.prototype["section"] = async function (t, f, slow)
     {
-        var depth
+        var depth, entry, start
 
         if (this.skips(stack.length + 1,t))
         {
@@ -100,10 +185,16 @@ Tester = (function ()
         stack.push(t)
         comps = 0
         depth = stack.length
+        entry = null
         if (this.logSections !== false)
         {
-            console.log(_k_.W1(_k_.lpad(depth * 3 - 1) + ' ' + global[`g${_k_.max(1,8 - 2 * depth)}`](kstr.crop(t,columns + 1 - depth * 3) + ' ')))
+            entry = {line:(function (ms)
+            {
+                return this.sectionLine(depth,t,ms,slow)
+            }).bind(this)}
+            emit(entry)
         }
+        start = performance.now()
         try
         {
             await f()
@@ -111,6 +202,10 @@ Tester = (function ()
         catch (err)
         {
             fails.push({stack:stack.concat([comps]),comps:comps,lhs:`${err}`,rhs:'',where:this.location(err)})
+        }
+        if (entry && this.time)
+        {
+            entry.ms = performance.now() - start
         }
         return stack.pop()
     }
@@ -148,8 +243,8 @@ Tester = (function ()
             {
                 if (!this.plain)
                 {
-                    console.log(_k_.r5(this.showSpace(a)))
-                    console.log(_k_.g3(this.showSpace(b)))
+                    emit(_k_.r5(this.showSpace(a)))
+                    emit(_k_.g3(this.showSpace(b)))
                 }
                 return false
             }
@@ -185,14 +280,14 @@ Tester = (function ()
         if (!this.plain)
         {
             ind = _k_.lpad((stack.length + 1) * 3)
-            console.log(_k_.R1(black(ind + comps + ' ')) + ' ' + _k_.r5(this.short(a)) + ' ' + _k_.R1(_k_.r4(' ▸ ')) + ' ' + _k_.g1(this.short(b)))
+            emit(_k_.R1(black(ind + comps + ' ')) + ' ' + _k_.r5(this.short(a)) + ' ' + _k_.R1(_k_.r4(' ▸ ')) + ' ' + _k_.g1(this.short(b)))
         }
         return fails.push({stack:stack.concat([comps]),comps:comps,lhs:a,rhs:b,where:this.location()})
     }
 
     Tester.prototype["test"] = async function (testModule)
     {
-        var k, keys, logModules, v
+        var entry, k, keys, logModules, start, v
 
         if ((testModule != null ? testModule._test_ : undefined) !== true)
         {
@@ -205,6 +300,10 @@ Tester = (function ()
         global.compare = this.compare
         global.section = this.section
         logModules = this.logModules
+        if (this.time)
+        {
+            buffer = []
+        }
         keys = Object.keys(testModule)
         var list = _k_.list(keys)
         for (var _a_ = 0; _a_ < list.length; _a_++)
@@ -226,10 +325,16 @@ Tester = (function ()
                     slowRan++
                 }
                 stack.push(k)
+                entry = null
                 if (logModules !== false)
                 {
-                    console.log(_k_.G1(_k_.y8(' ' + kstr.crop(k,columns) + ' ')))
+                    entry = {line:(function (ms)
+                    {
+                        return this.moduleLine(k,ms,v._slow_)
+                    }).bind(this)}
+                    emit(entry)
                 }
+                start = performance.now()
                 try
                 {
                     await v()
@@ -238,9 +343,16 @@ Tester = (function ()
                 {
                     fails.push({stack:stack.concat([comps]),comps:comps,lhs:`${err}`,rhs:'',where:this.location(err)})
                 }
+                if (entry && this.time)
+                {
+                    entry.ms = performance.now() - start
+                }
                 stack.pop()
+                flush()
             }
         }
+        flush()
+        buffer = null
         allsuccs += succs
         allfails = allfails.concat(fails)
         return _k_.empty(fails)
@@ -274,7 +386,7 @@ Tester = (function ()
 
     Tester.prototype["oneLine"] = function (v)
     {
-        var _193_30_
+        var _243_30_
 
         if (typeof(v) === 'function')
         {
@@ -286,7 +398,7 @@ Tester = (function ()
         }
         try
         {
-            return ((_193_30_=JSON.stringify(v)) != null ? _193_30_ : String(v))
+            return ((_243_30_=JSON.stringify(v)) != null ? _243_30_ : String(v))
         }
         catch (err)
         {
@@ -296,7 +408,7 @@ Tester = (function ()
 
     Tester.prototype["summarize"] = function (times)
     {
-        var fail, slow, summary, _203_62_, _216_120_
+        var fail, slow, summary, _253_62_, _266_120_
 
         slow = (slowRan ? `, ⏱ ${slowRan}` : '')
         if (this.plain)
@@ -305,7 +417,7 @@ Tester = (function ()
             for (var _a_ = 0; _a_ < list.length; _a_++)
             {
                 fail = list[_a_]
-                console.log(`✘ ${fail.stack.join(' ▸ ')}  ${((_203_62_=fail.where) != null ? _203_62_ : '')}`)
+                console.log(`✘ ${fail.stack.join(' ▸ ')}  ${((_253_62_=fail.where) != null ? _253_62_ : '')}`)
                 console.log(`  actual:   ${this.oneLine(fail.lhs)}`)
                 if (fail.rhs !== '')
                 {
@@ -329,7 +441,7 @@ Tester = (function ()
         for (var _b_ = 0; _b_ < list1.length; _b_++)
         {
             fail = list1[_b_]
-            console.log(_k_.R2(_k_.y5(' ' + fail.stack[0] + ' ')) + _k_.R1(_k_.y5(' ')) + fail.stack.slice(1).join(_k_.r3(' ▸ ')) + ' ' + _k_.w3(((_216_120_=fail.where) != null ? _216_120_ : '')))
+            console.log(_k_.R2(_k_.y5(' ' + fail.stack[0] + ' ')) + _k_.R1(_k_.y5(' ')) + fail.stack.slice(1).join(_k_.r3(' ▸ ')) + ' ' + _k_.w3(((_266_120_=fail.where) != null ? _266_120_ : '')))
             console.log(_k_.r5(this.showSpace(fail.lhs)))
             console.log(_k_.R1(_k_.r3(' ▸ ')))
             console.log(_k_.g3(this.showSpace(fail.rhs)))
@@ -405,9 +517,9 @@ if (((globalThis.process != null ? globalThis.process.argv : undefined) != null)
     files = await nfs.list(slash.path(_k_.dir(),'test'))
     fail = false
     var list = _k_.list(files)
-for (var _a_ = 0; _a_ < list.length; _a_++)
+for (var _b_ = 0; _b_ < list.length; _b_++)
 {
-    file = list[_a_]
+    file = list[_b_]
     if (slash.name(file.path) === 'utils')
     {
         continue
@@ -429,5 +541,5 @@ for (var _a_ = 0; _a_ < list.length; _a_++)
 }
 }
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoidGVzdGVyLmpzIiwic291cmNlcyI6WyIuLi8uLi9rb2RlL2tvZGUvdGVzdGVyLmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7Ozs7Ozs7T0FDYSxXQUFOO09BQVcsV0FBWDtPQUFnQixZQUFoQjtPQUFzQixVQUF0Qjs7T0FDRCxZQUFBOztBQUVOLEtBQUs7QUFFTCxRQUFXO0FBQ1gsUUFBVztBQUNYO0FBQ0E7QUFDQTtBQUNBLFdBQVc7QUFDWCxVQUFXO0FBQ1gsVUFBVzs7QUFFVixVQUFEOzthQUVJOzs7Ozs7OztRQUVJLEtBQUMsUUFBUztRQUNWLEtBQUMsTUFBUztRQUNWLEtBQUM7OztzQkFFTCx3QkFBVzs7ZUFFUCxLQUFDLFNBQVMsS0FBSyxjQUFjLE1BQU0sS0FBSyxpQkFBUTs7bUJBQU0sRUFBRTs7OztzQkFFNUQsb0JBQU8sT0FBTTs7OztRQUVULE9BQU8sS0FBQyxPQUFPLFFBQU07Z0JBQ3JCLGtCQUFjLEtBQUssY0FBYyxTQUFTOzs7c0JBRTlDLHVCQUFVOzs7O3dDQUVPLGNBQUEsSUFBSyw0Q0FBWSxRQUFRLFFBQU8sTUFBTSxZQUFNOzs7WUFBckQ7Z0JBQ1ksb0JBQW9CLEtBQUs7O2dCQUFyQzs7Z0JBQ1ksS0FBSyxTQUFTOztnQkFBMUI7O2dCQUNHLElBQUksNkJBQTZCLEtBQUs7O2dCQUNyQyxPQUFPLEVBQUUsR0FBRyxRQUFRLFVBQVU7MEJBQ3pCLE1BQU0sU0FBUyxLQUFLLFFBQVEsVUFBVSxFQUFFOzs7ZUFDckQ7OztzQkFFSiw0QkFBUyxHQUFFLEdBQUU7Ozs7WUFFSixLQUFDLE1BQU0sTUFBTSxTQUFPLEVBQUU7Ozs7WUFFeEI7O2lCQUNVLEtBQUM7Ozs7WUFDVjs7UUFFSixNQUFNLEtBQUs7UUFDWCxRQUFRO1FBQ1IsUUFBUSxNQUFNO1lBQ1gsS0FBQyxnQkFBZTs7WUFDZixZQUFJLGdCQUFRLFFBQU0sSUFBRSxLQUFLLE1BQU0sbUJBQWUsRUFBRyxJQUFFLElBQUUsVUFBVSxLQUFLLEtBQUssRUFBRyxVQUFRLElBQUUsUUFBTSxLQUFLOzs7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
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoidGVzdGVyLmpzIiwic291cmNlcyI6WyIuLi8uLi9rb2RlL2tvZGUvdGVzdGVyLmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7Ozs7Ozs7T0FDYSxXQUFOO09BQVcsV0FBWDtPQUFnQixZQUFoQjtPQUFzQixVQUF0Qjs7T0FDRCxZQUFBOztBQUVOLEtBQUs7QUFFTCxRQUFXO0FBQ1gsUUFBVztBQUNYO0FBQ0E7QUFDQTtBQUNBLFdBQVc7QUFDWCxVQUFXO0FBQ1gsVUFBVztBQUNYLFNBQVc7O0FBRVgsaUJBQU87O1lBQUssT0FBTyxPQUFLLFdBQVcsSUFBSSxFQUFFLEtBQUssRUFBRTs7O0FBRWhELGlCQUFPOztRQUFROztlQUFTLE9BQU8sS0FBSzs7OztRQUFPLFlBQUksS0FBSzs7OztBQUVwRDs7OztRQUNPOzs0QkFDVTs7O1lBQUw7WUFBYyxZQUFJLEtBQUs7O2VBQzNCOzs7O0FBRVAsVUFBRDs7YUFFSTs7Ozs7Ozs7UUFFSSxLQUFDLFFBQVM7UUFDVixLQUFDLE1BQVM7UUFDVixLQUFDLE9BQVM7UUFDVixLQUFDOzs7c0JBRUwsdUJBQVU7Ozs7UUFFTixJQUFJLEtBQUssTUFBTTtnQkFDZixJQUFJLE9BQU8sTUFBTTs7O3NCQUVyQiwwQkFBYSxPQUFNLEdBQUUsSUFBRzs7OztZQUVIOztZQUFqQixJQUFLLE9BQU87O1FBQ1osSUFBSyxVQUFRLElBQUUsUUFBTTtRQUNyQixPQUFLLGNBQU0sS0FBQyxTQUFTLE1BQU07WUFDeEIsR0FBRzs7WUFDRixRQUFRLEtBQUssS0FBSyxFQUFHLElBQUUsR0FBRyxTQUFPLEtBQUssTUFBTSxPQUFHOzs7O1lBRS9DLFFBQVEsS0FBSyxLQUFLLEVBQUU7O1FBQ3hCLE1BQUssT0FBTyxPQUFPLEtBQUssbUJBQWUsRUFBRyxJQUFFLElBQUU7ZUFDOUMsZ0JBQVEsUUFBTSxJQUFFLEtBQUssTUFBTSxHQUFHLFFBQVE7OztzQkFFMUMseUJBQVksR0FBRSxJQUFHOzs7O1lBRUk7O1lBQWpCLElBQUssT0FBTzs7UUFDWixNQUFLLE9BQU8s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
 //# sourceURL=../../kode/kode/tester.kode

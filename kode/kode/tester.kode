@@ -12,6 +12,16 @@ allfails = []
 allsuccs = 0
 columns  = 60
 slowRan  = 0
+buffer   = null
+
+show = e -> typeof e == 'string' ? e : e.line(e.ms)
+
+emit = e -> if buffer ➜ buffer.push e else log show(e)
+
+flush = ->
+    if buffer
+        for e in buffer ➜ log show(e)
+        buffer = []
 
 ■Tester
 
@@ -19,7 +29,35 @@ slowRan  = 0
 
         @plain  = false
         @all    = false
+        @time   = false
         @filter = []
+
+    timeText: ms ->
+
+        n = Math.round ms
+        n > 0 ? "#{n}" : ''
+
+    sectionLine: depth t ms slow ->
+
+        t  = '⏱ ' + t if slow
+        w  = columns+1-depth*3
+        tx = ms? ? @timeText(ms) : ''
+        if tx.length
+            inner = kstr.crop(t, w-tx.length-1) + ' ' + w3(tx)
+        else
+            inner = kstr.crop t w
+        fg = slow ? global.y5 : global["g#{max(1, 8-2*depth)}"]
+        W1(lpad(depth*3-1) + ' ' + fg(inner + ' '))
+
+    moduleLine: k ms slow ->
+
+        k  = '⏱ ' + k if slow
+        fg = slow ? global.y5 : global.y8
+        tx = ms? ? @timeText(ms) : ''
+        if tx.length
+            G1(fg(' ' + kstr.crop(k, columns-tx.length-1) + ' ' + y4(tx) + ' '))
+        else
+            G1(fg(' ' + kstr.crop(k, columns) + ' '))
 
     setFilter: text =>
 
@@ -51,8 +89,11 @@ slowRan  = 0
         stack.push t
         comps = 0
         depth = stack.length
+        entry = null
         if @logSections != false
-            log W1(lpad(depth*3-1) + ' ' + global["g#{max(1, 8-2*depth)}"](kstr.crop(t, columns+1-depth*3) + ' '))
+            entry = line: (ms) => @sectionLine depth t ms slow
+            emit entry
+        start = performance.now()
         try
             ◯ f()
         catch err
@@ -63,6 +104,7 @@ slowRan  = 0
                 rhs:   ''
                 where: @location(err)
 
+        entry.ms = performance.now() - start if entry and @time
         stack.pop()
         
     sameObjects: a b keystack ->
@@ -89,8 +131,8 @@ slowRan  = 0
 
                 if a != b
                     if not @plain
-                        log r5(@showSpace(a))
-                        log g3(@showSpace(b))
+                        emit r5(@showSpace(a))
+                        emit g3(@showSpace(b))
                     ⮐ false
                 ⮐ true
             
@@ -118,7 +160,7 @@ slowRan  = 0
 
         if not @plain
             ind = lpad (stack.length+1)*3
-            log R1(black(ind + comps + ' ')) + ' ' + r5(@short(a)) + ' ' + R1(r4(' ▸ ')) + ' ' + g1(@short(b))
+            emit R1(black(ind + comps + ' ')) + ' ' + r5(@short(a)) + ' ' + R1(r4(' ▸ ')) + ' ' + g1(@short(b))
 
         fails.push
             stack: stack.concat([comps])
@@ -141,7 +183,8 @@ slowRan  = 0
         global.section = @section
         
         logModules = @logModules
-            
+        buffer = [] if @time
+
         keys = Object.keys testModule
         
         for k in keys
@@ -154,8 +197,11 @@ slowRan  = 0
                     continue if not @all
                     slowRan++
                 stack.push k
+                entry = null
                 if logModules != false
-                    log G1(y8(' ' + kstr.crop(k, columns) + ' '))
+                    entry = line: (ms) => @moduleLine k ms v._slow_
+                    emit entry
+                start = performance.now()
                 try
                     ◯ v()
                 catch err
@@ -165,8 +211,12 @@ slowRan  = 0
                         lhs:   "#{err}"
                         rhs:   ''
                         where: @location(err)
+                entry.ms = performance.now() - start if entry and @time
                 stack.pop()
-                                        
+                flush()
+
+        flush()
+        buffer = null
         allsuccs += succs
         allfails = allfails.concat fails
         

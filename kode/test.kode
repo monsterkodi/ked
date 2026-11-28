@@ -15,9 +15,11 @@ args = karg """
         silent  hide the section and module names  = false -S
         plain   only failures, no colors           = false -P
         all     include the slow tests             = false -A
+        time    show the time of each section      = false -T
     """
 
-tester.all = true if args.all
+tester.all  = true if args.all
+tester.time = true if args.time
 
 tester.logSections = false if args.brief or args.silent or args.plain
 tester.logModules  = false if args.silent or args.plain
