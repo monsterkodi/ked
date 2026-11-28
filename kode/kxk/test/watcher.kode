@@ -12,13 +12,20 @@ scratch = name ->
     fs.mkdirSync root recursive:true
     root
 
+quiet = -> sleep 30
+
+settle = n ◯->
+    limit = Date.now() + 2000
+    while events.length < n and Date.now() < limit
+        ◯ sleep 1
+    ◯ quiet()
+
 watching = target opt ◯->
     watcher.close()
     watcher.debounce = 10
     watcher.maxDelay = 40
     events = []
     ◯ watcher.watch target opt
-    ◯ sleep 20
 
 ▸ ignore
 
@@ -54,6 +61,7 @@ watching = target opt ◯->
 
         try
             ◯ watching root
+            ◯ quiet()
         catch err
             thrown = err
 
@@ -80,7 +88,7 @@ watching = target opt ◯->
         ◯ watching root
 
         fs.writeFileSync slash.path(root 'a.txt') 'hello'
-        ◯ sleep 80
+        ◯ settle 1
 
         events.length ▸ 1
         events[0].change ▸ 'create'
@@ -95,7 +103,7 @@ watching = target opt ◯->
         ◯ watching root
 
         fs.writeFileSync file 'hello world'
-        ◯ sleep 80
+        ◯ settle 1
 
         events.length ▸ 1
         events[0].change ▸ 'modify'
@@ -110,7 +118,7 @@ watching = target opt ◯->
         ◯ watching root
 
         fs.rmSync file
-        ◯ sleep 80
+        ◯ settle 1
 
         events.length ▸ 1
         events[0].change ▸ 'delete'
@@ -126,7 +134,7 @@ watching = target opt ◯->
         ◯ watching root
 
         fs.renameSync oldFile newFile
-        ◯ sleep 80
+        ◯ settle 1
 
         events.length ▸ 1
         events[0].change ▸ 'rename'
@@ -143,7 +151,7 @@ watching = target opt ◯->
         ◯ watching root
 
         fs.copyFileSync oldFile newFile
-        ◯ sleep 80
+        ◯ settle 1
 
         events.length ▸ 1
         events[0].change ▸ 'create'
@@ -160,7 +168,7 @@ watching = target opt ◯->
 
         fs.writeFileSync tmp 'new'
         fs.renameSync tmp file
-        ◯ sleep 80
+        ◯ settle 1
 
         events.length ▸ 1
         events[0].change ▸ 'modify'
@@ -175,7 +183,7 @@ watching = target opt ◯->
         ◯ watching root
 
         ◯ nfs.write file 'new'
-        ◯ sleep 80
+        ◯ settle 1
 
         events.length ▸ 1
         events[0].change ▸ 'modify'
@@ -190,7 +198,7 @@ watching = target opt ◯->
 
         fs.mkdirSync dir
         fs.writeFileSync slash.path(dir 'inside.txt') 'hello'
-        ◯ sleep 80
+        ◯ settle 1
 
         created = events.length
         createdChange = events[0]?.change
@@ -198,7 +206,7 @@ watching = target opt ◯->
 
         events = []
         fs.rmSync dir recursive:true force:true
-        ◯ sleep 80
+        ◯ settle 1
 
         deleted = events.length
         deletedChange = events[0]?.change
@@ -222,7 +230,7 @@ watching = target opt ◯->
         ◯ watching root
 
         fs.renameSync oldDir newDir
-        ◯ sleep 80
+        ◯ settle 1
 
         events.length ▸ 1
         events[0].change ▸ 'rename'
@@ -237,11 +245,11 @@ watching = target opt ◯->
 
         dir = slash.path root 'folder'
         fs.mkdirSync dir
-        ◯ sleep 80
+        ◯ settle 1
 
         events = []
         fs.writeFileSync slash.path(dir 'inside.txt') 'hello'
-        ◯ sleep 80
+        ◯ settle 1
 
         events.length ▸ 1
         events[0].change ▸ 'create'
@@ -256,7 +264,7 @@ watching = target opt ◯->
         dir = slash.path root 'node_modules'
         fs.mkdirSync dir
         fs.writeFileSync slash.path(dir 'inside.txt') 'hello'
-        ◯ sleep 80
+        ◯ quiet()
 
         events.length ▸ 0
 
@@ -272,15 +280,14 @@ watching = target opt ◯->
         ◯ watching slash.path(root 'a.txt') recursive:false
 
         fs.writeFileSync nested 'changed'
-        ◯ sleep 80
+        ◯ quiet()
 
         beforeUpgrade = events.length
 
         ◯ watcher.watch nested
-        ◯ sleep 20
 
         fs.writeFileSync nested 'changed again'
-        ◯ sleep 80
+        ◯ settle 1
 
         beforeUpgrade ▸ 0
         events.length ▸ 1
@@ -298,12 +305,12 @@ watching = target opt ◯->
         ◯ watching file
 
         fs.writeFileSync sibling 'changed'
-        ◯ sleep 80
+        ◯ settle 1
 
         siblingEvents = events.length
 
         fs.writeFileSync file 'changed'
-        ◯ sleep 80
+        ◯ settle 2
 
         siblingEvents ▸ 1
         events.length ▸ 2
