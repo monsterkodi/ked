@@ -368,6 +368,9 @@ indexSection = file ◯->
 
     for mixin in parsed.mixins
         entries[mixin.line+1] = mixin.mods.map (m) -> "⊕ #{m}"
+        for clss in parsed.classes
+            if clss.name == mixin.target
+                entries[clss.line+1] += ' ⊕ ' + mixin.mods.join(' ')
 
     ⮐ name:name entries:entries
 

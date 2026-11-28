@@ -36,4 +36,4 @@ knrd
  328  indexRemove file opt
  340  indexWrite dir sections opt
  354  indexSection file
- 376  knrd files opt
+ 379  knrd files opt

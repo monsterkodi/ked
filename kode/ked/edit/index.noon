@@ -94,7 +94,7 @@ mode
 specs
  1  ■specs
 state
- 10  ■state□events
+ 10  ■state□events ⊕ del insert select join multi main jump novim macro sheet suact popo
  17  @ @cells name
  25
   ⊕ del
