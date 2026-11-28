@@ -322,7 +322,7 @@ indexSplit = text ->
 indexWrite = dir sections ◯->
 
     sections.sort (a b) -> a.name.localeCompare b.name
-    out = '# index\n\n' + sections.map((s) -> s.text).join('\n\n') + '\n'
+    out = '# ' + slash.name(dir) + '\n\n' +sections.map((s) -> s.text).join('\n\n') + '\n'
     ◯ nfs.write slash.path(dir 'index.md') out
     log b5('📇') w3(slash.path(dir 'index.md'))
 

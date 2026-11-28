@@ -94,6 +94,18 @@ indexed = (name content ext='kode') ◯->
         result.funcs.length ▸ 1
         result.funcs[0].name ▸ '▸ bad'
 
+  ▸ kode callbacks
+
+        result = parsed index_kode """
+            sorted = o -> o
+            run = ->
+                files = list.map (item) -> item.path
+                out = 'x' + parts.map((s) -> s.text).join('')
+                sorted = o -> o
+            """
+
+        result.funcs.map((f) -> f.name).join(' ') ▸ 'sorted sorted run'
+
   ▸ noon
 
         result = parsed index_noon """

@@ -33,7 +33,10 @@ use ../../kxk ▪ matchr
             rgs = matchr.ranges @funcRegExp, line
             if rgs[0].start > 7
                 ⮐ null
-            
+            rest = line.slice line.indexOf(m[1]) + m[1].length
+            if /\w\s*\(/.test rest.split(/[=-]>/)[0]
+                ⮐ null
+
         m?[1]
 
     @postNameInLine: line ->
