@@ -365,7 +365,7 @@ watcher.maxDelay = 40
         events[0].change ▸ 'modify'
         events[0].path ▸ nested
 
-  ▸ watching a file filters out sibling changes
+  ▸ watching a file also reports its siblings
 
         root = testdir 'ked-watcher-file'
         fs.rmSync root recursive:true force:true
@@ -390,10 +390,12 @@ watcher.maxDelay = 40
         watcher.close()
         fs.rmSync root recursive:true force:true
 
-        siblingEvents ▸ 0
-        events.length ▸ 1
+        siblingEvents ▸ 1
+        events.length ▸ 2
         events[0].change ▸ 'modify'
-        events[0].path ▸ file
+        events[0].path ▸ sibling
+        events[1].change ▸ 'modify'
+        events[1].path ▸ file
 
         watcher.debounce = 75
         watcher.maxDelay = 250
