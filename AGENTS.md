@@ -80,7 +80,7 @@ for x in xs ➜ body           # ➜ also inlines blocks
 ⮐ value                      # explicit return
 ```
 
-see `kode.md` for more details and kode examples
+see `~/s/ked/kode/kode.md` for more details and kode examples
 
 ### checking snippets
 
