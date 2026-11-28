@@ -117,6 +117,7 @@ reconcile = dirs opt={} ◯->
 
             ◯ nfs.remove file
             removed.push file
+            ◯ indexRemove from opt if slash.ext(from) == 'kode'
 
             log r4('🗑 ') w3(slash.tilde(file)) if not opt.quiet
 
@@ -263,26 +264,26 @@ saveCache = (path, kache, fp, srcmap, srcs, tgts, whole=no) ◯->
 
 #!index
 
-index = paths ◯->
+index = paths opt ◯->
 
     paths = [process.cwd()] if empty paths
 
     for p in paths
         p = slash.absolute p process.cwd()
         if ◯ nfs.isDir p
-            ◯ indexDir p
+            ◯ indexDir p opt
         else if slash.ext(p) == 'kode'
-            ◯ indexFile p
+            ◯ indexFile p opt
         else
             log 'not a kode file or directory' p
 
-indexDir = dir ◯->
+indexDir = dir opt ◯->
 
     entries =◯ nfs.list dir recursive:false
     files = entries.filter (e) -> e.type == 'file' and slash.ext(e.path) == 'kode'
 
     for e in entries
-        ◯ indexDir e.path if e.type == 'dir' and e.file != 'js'
+        ◯ indexDir e.path opt if e.type == 'dir' and e.file not in ['js' 'test']
 
     ⮐ if empty files
 
@@ -291,22 +292,44 @@ indexDir = dir ◯->
         section =◯ indexSection f.path
         sections.push section
 
-    ◯ indexWrite dir sections
+    ◯ indexWrite dir sections opt
 
-indexFile = file ◯->
+indexFile = file opt ◯-> ◯ indexFiles [file] opt
 
-    section =◯ indexSection file
-    dir     = slash.dir file
-    sections = []
+indexSections = dir ◯->
 
-    if ◯ nfs.exists slash.path(dir 'index.md')
-        text =◯ nfs.read slash.path(dir 'index.md')
-        sections = indexSplit text
+    mdFile = slash.path dir 'index.md'
+    ⮐ [] if not ◯ nfs.exists mdFile
+    text =◯ nfs.read mdFile
+    indexSplit text
 
-    sections = sections.filter (s) -> s.name != section.name
-    sections.push section
+indexFiles = files opt ◯->
 
-    ◯ indexWrite dir sections
+    byDir = {}
+    for file in files
+        dir = slash.dir file
+        byDir[dir] ?= []
+        byDir[dir].push file
+
+    for dir,dirFiles of byDir
+        sections =◯ indexSections dir
+        for file in dirFiles
+            section =◯ indexSection file
+            sections = sections.filter (s) -> s.name != section.name
+            sections.push section
+        ◯ indexWrite dir sections opt
+
+indexRemove = file opt ◯->
+
+    dir  = slash.dir file
+    name = slash.name file
+    sections =◯ indexSections dir
+    kept = sections.filter (s) -> s.name != name
+    ⮐ if kept.length == sections.length
+    if empty kept
+        ◯ nfs.remove slash.path(dir 'index.md')
+    else
+        ◯ indexWrite dir kept opt
 
 indexSplit = text ->
 
@@ -319,7 +342,7 @@ indexSplit = text ->
         sections.push name:name text:'## ' + chunk.trimEnd()
     sections
 
-indexWrite = dir sections ◯->
+indexWrite = dir sections opt ◯->
 
     sections.sort (a b) -> a.name.localeCompare b.name
     out = '# ' + slash.name(dir) + '\n\n' + sections.map((s) -> s.text).join('\n\n') + '\n'
@@ -328,7 +351,7 @@ indexWrite = dir sections ◯->
     old =◯ nfs.read mdFile if ◯ nfs.exists mdFile
     ⮐ if old == out
     ◯ nfs.write mdFile out
-    log b5('📇') w3(slash.tilde(dir))
+    log b5('📇') w3(slash.tilde(dir)) if not opt?.quiet
 
 indexSection = file ◯->
 
@@ -404,6 +427,7 @@ knrd = files=[] opt={} ◯->
     dirs      = []
     srcs      = {}
     tgts      = {}
+    indexing  = []
         
     for file in files
         
@@ -448,6 +472,8 @@ knrd = files=[] opt={} ◯->
                     ◯ nfs.write tgtFile, compText if not opt.dryrun
                     log b5('✔ ') g5(slash.tilde(tgtFile))
                 
+                if slash.ext(srcFile) == 'kode' and not slash.contains(rel(srcFile) 'test')
+                    indexing.push srcFile
                 srcs[rel srcFile] = hash srcText
                 tgts[rel tgtFile] = hash compText
                     
@@ -457,7 +483,10 @@ knrd = files=[] opt={} ◯->
     opt.reconcile ?= true
     if opt.reconcile and not opt.dryrun
         ◯ reconcile dirs, opt
-    
+
+    if valid indexing and not opt.dryrun
+        ◯ indexFiles indexing opt
+
     transpiled
         
 knrd.index               = index
