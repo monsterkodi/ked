@@ -1,6 +1,7 @@
 cursor
                         topOffset       8
                         bottomOffset    33%
+                        leftOffset      100%
                         scaleAdjustCol  true
 mouse
                         wheelSteps      4

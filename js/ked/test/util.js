@@ -294,7 +294,7 @@ toExport["syntax"] = async function ()
         hole = (hole != null ? hole : 'text')
         compare(hole,'text')
     })
-    await section("wide characters                        # kulur counts columns, ked indexes graphemes", async function ()
+    await section("wide characters", async function ()
     {
         s = new syntax('test')
         s.setExt('md')

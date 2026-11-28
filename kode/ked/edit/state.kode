@@ -413,18 +413,10 @@ import suact from './act/sue.js'
 
         @marginValue conf[name] fallback size
 
-    #  the display columns the main cursor covers
-
-    cursorSpan: =>
+    cursorCol: =>
 
         [x y] = @mainCursor()
-
-        char  = @s.lines[y]?[x]
-        left  = @lineCell(x y)[0]
-        width = 1
-        width = max 1 kseg.segWidth(char) if char?
-
-        [left left + @lineScale(y)*width]
+        @lineCell(x y)[0]
 
     posForCell: x row =>
 
@@ -554,7 +546,7 @@ import suact from './act/sue.js'
         rightMargin = clamp 0 cols @viewMargin('rightOffset' 0 cols)
 
         maxOffsetX = max 0 @maxWidthCache+rightMargin-cols
-        maxOffsetX = max maxOffsetX @cursorSpan()[1]+rightMargin-cols
+        maxOffsetX = max maxOffsetX @cursorCol()+rightMargin-cols
         view[0] = clamp 0 maxOffsetX view[0]
         
         ⮐ if view eql @s.view and scrollOffset == @s.scrollOffset
@@ -568,8 +560,9 @@ import suact from './act/sue.js'
         opt ?= {}
         
         ⮐ if @cells.cols <= 0 or @cells.rows <= 0
-        
+
         ⮐ if opt.adjust == false
+        ⮐ if @rectree?
 
         [x y] = @mainCursor()
 
@@ -641,18 +634,16 @@ import suact from './act/sue.js'
         scrollOffset = topRow - @rowsBeforeLine(view[1])
 
         if not @skipAdjustViewForMainCursor
-            [left right] = @cursorSpan()
-            cols         = @cells.cols
-            leftMargin   = clamp 0 cols @viewMargin('leftOffset' 0 cols)
-            rightMargin  = clamp 0 cols @viewMargin('rightOffset' 0 cols)
+            col         = @cursorCol()
+            cols        = @cells.cols
+            leftMargin  = clamp 0 cols @viewMargin('leftOffset' cols cols)
+            rightMargin = clamp 0 cols @viewMargin('rightOffset' 0 cols)
 
-            if right + rightMargin > view[0] + cols
-                view[0] = right + rightMargin - cols
-            else if left - leftMargin < view[0]
-                if right + rightMargin <= cols
-                    view[0] = 0
-                else
-                    view[0] = left - leftMargin
+            if col + rightMargin > view[0] + cols
+                view[0] = col + rightMargin - cols
+            else if col - leftMargin < view[0]
+                view[0] = max 0 col-leftMargin
+                view[0] = 0 if col + rightMargin <= cols
 
         ⮐ if view eql @s.view and scrollOffset == @s.scrollOffset
         

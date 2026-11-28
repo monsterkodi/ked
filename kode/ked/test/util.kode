@@ -336,7 +336,7 @@ sample = (opt) ->
         hole ?= 'text'
         hole ▸ 'text'
 
-  ▸ wide characters                        # kulur counts columns, ked indexes graphemes
+  ▸ wide characters
 
         s = new syntax 'test'
         s.setExt 'md'

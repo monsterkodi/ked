@@ -30,6 +30,8 @@ hed = cols rows ext='md' feats=[]->
         e.state.applyScales {enable:true md:{h1:3 h2:2}}
         [h e]
 
+vx = e x -> e.state.setMainCursor x 0 ; e.state.s.view[0]
+
 #  a headless editor with text sizing for the scaled run tests
 
 runName = 'test_run'
@@ -331,7 +333,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         e.state.setMainCursor 10 0
         e.state.adjustViewForMainCursor()
 
-        e.state.s.view[0] ▸ 13
+        e.state.s.view[0] ▸ 10
 
   ▸ the block rectangle of the previous frame is erased
 
@@ -597,36 +599,43 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
 
         e.state.setMainCursor 20 0
 
-        e.state.s.view[0] ▸ 43
+        e.state.s.view[0] ▸ 40
 
   ▸ the view travels behind the last visible character before it scrolls
 
         [h e] = hed 10 4
         e.state.loadLines ['abcdefghijkl']
 
-        e.state.setMainCursor 9 0
-        e.state.s.view[0] ▸ 0
-        e.state.setMainCursor 10 0
-        e.state.s.view[0] ▸ 1
-        e.state.setMainCursor 11 0
-        e.state.s.view[0] ▸ 2
+        vx(e 9)  ▸ 0
+        vx(e 10) ▸ 0
+        vx(e 11) ▸ 1
+        vx(e 12) ▸ 2
+        vx(e 8)  ▸ 0
+        vx(e 1)  ▸ 0
 
-        e.state.setMainCursor 8 0
-        e.state.s.view[0] ▸ 2
-        e.state.setMainCursor 3 0
-        e.state.s.view[0] ▸ 2
-        e.state.setMainCursor 1 0
-        e.state.s.view[0] ▸ 0
-
-  ▸ a scaled cursor needs its whole block inside the view
+  ▸ a scaled cursor travels behind the last visible cell too
 
         [h e] = hed 12 4
         e.state.loadLines ['# abcdef']
 
-        e.state.setMainCursor 3 0
-        e.state.s.view[0] ▸ 0
-        e.state.setMainCursor 4 0
-        e.state.s.view[0] ▸ 3
+        vx(e 4) ▸ 0
+        vx(e 5) ▸ 3
+        vx(e 1) ▸ 0
+
+  ▸ without a left offset the view stays until the cursor leaves it
+
+        saved = config.data
+        config.data = cursor:{leftOffset:0}
+
+        [h e] = hed 10 4
+        e.state.loadLines ['abcdefghijkl']
+
+        vx(e 12) ▸ 2
+        vx(e 8)  ▸ 2
+        vx(e 2)  ▸ 2
+        vx(e 1)  ▸ 0
+
+        config.data = saved
 
   ▸ the horizontal offsets keep a margin around the cursor
 
@@ -636,28 +645,23 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         [h e] = hed 10 4
         e.state.loadLines ['abcdefghijklmnopqrstuv']
 
-        e.state.setMainCursor 7 0
-        e.state.s.view[0] ▸ 0
-        e.state.setMainCursor 8 0
-        e.state.s.view[0] ▸ 1
-        e.state.setMainCursor 12 0
-        e.state.s.view[0] ▸ 5
-
-        e.state.setMainCursor 9 0
-        e.state.s.view[0] ▸ 5
-        e.state.setMainCursor 8 0
-        e.state.s.view[0] ▸ 5
-        e.state.setMainCursor 7 0
-        e.state.s.view[0] ▸ 0
-
-        e.state.setMainCursor 15 0
-        e.state.s.view[0] ▸ 8
-        e.state.setMainCursor 11 0
-        e.state.s.view[0] ▸ 8
-        e.state.setMainCursor 10 0
-        e.state.s.view[0] ▸ 7
+        vx(e 8)  ▸ 0
+        vx(e 9)  ▸ 1
+        vx(e 12) ▸ 4
+        vx(e 7)  ▸ 4
+        vx(e 6)  ▸ 0
+        vx(e 15) ▸ 7
+        vx(e 10) ▸ 7
+        vx(e 9)  ▸ 6
 
         config.data = saved
+
+  ▸ a sheet is never scrolled by its cursor
+
+        [h e] = hed 10 4
+        e.state.setSheetTree {children:[{text:'md' lines:['a'] x:0 y:0 w:3 h:1}]}
+
+        vx(e 12) ▸ 0
 
   ▸ a short file with a tall line can scroll to its last line
 
