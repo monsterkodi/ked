@@ -1,0 +1,31 @@
+{
+  "color": {
+    "5": "■color",
+    "56": ".@hex",
+    "57": ".@values",
+    "59": ".@darken",
+    "64": ".@brighten",
+    "69": ".@subtle",
+    "82": ".@vibrant",
+    "93": ".@saturate",
+    "100": ".@rgbToHsl",
+    "129": ".@hslToRgb",
+    "161": ".@rgbToHsv",
+    "188": ".@hsvToRgb",
+    "213": ".@bg_rgb",
+    "218": ".@fg_rgb",
+    "223": ".@ul_rgb",
+    "228": ".@randomBackgroundColors",
+    "244": ".@linesForCells",
+    "258": ".@glowEffect",
+    "279": ".@variateCellsColor",
+    "287": ".@dimCellsColor",
+    "296": ".@luminance",
+    "312": ".@adjustForBackground",
+    "321": ".@ensureReadability"
+  },
+  "theme": {
+    "7": "convert",
+    "24": "setVibrant"
+  }
+}

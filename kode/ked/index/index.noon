@@ -1,0 +1,101 @@
+index_hpp
+ 2  ■index_hpp
+ 4  .@
+ 21  .parseLine
+ 182  .parse
+index_js
+ 2  ■index_js
+ 4  .@
+ 27  .splitWords
+ 39  .tokenize
+ 49  .matchTokens
+ 111  .validFuncName
+ 112  .validFuncArgs
+ 113  .validFuncMatch
+ 115  .funcClassPatterns
+ 131  .parseLine
+ 199  .parse
+index_json
+ 4  ■index_json
+ 6  .parseLine
+ 47  .parse
+index_kim
+ 5  ■index_kim
+ 7  .@
+ 9  .parseLine
+ 67  .parse
+index_kode
+ 7  maskStrings
+ 12  ■index_kode
+ 14  .@
+ 16  .parse
+ 129  .base
+index_kua
+ 5  ■index_kua
+ 7  .@
+ 9  .parseLine
+ 67  .parse
+index_lua
+ 4  ■index_lua
+ 6  .@
+ 8  .parseLine
+ 64  .parse
+index_md
+ 3  ■index_md
+ 4  .parseLine
+ 13  .parse
+index_mm
+ 4  ■index_mm
+ 6  .parseLine
+ 30  .parse
+index_nim
+ 5  ■index_nim
+ 7  .@
+ 9  .parseLine
+ 48  .parse
+index_noon
+ 4  ■index_noon
+ 6  .parseLine
+ 18  .parse
+index_styl
+ 4  ■index_styl
+ 6  .parseLine
+ 14  .parse
+index_utils
+ 4  ■index_utils
+ 16  .@classNameInLine
+ 21  .@methodNameInLine
+ 30  .@funcNameInLine
+ 42  .@postNameInLine
+ 49  .@testWord
+indexer
+ 6  ■indexer
+ 8  .@
+ 22  .onFileChange
+ 36  .@file
+ 38  .classInfo
+ 40  .methodsOfClass
+ 49  .baseClassesOf
+ 63  .addFuncInfo
+ 80  .addMethod
+ 94  .removeFile
+ 110  .removePath
+ 122  .renamePath
+ 142  .applyIndexer
+ 188  .onProjectIndexed
+ 194  .index
+kacher
+ 4  ■kacher
+ 8  .@getText
+ 18  .@invalidate
+ 22  .@invalidatePath
+ 32  .@clear
+prjcts
+ 5  ■prjcts
+ 12  .@files
+ 14  .@dir
+ 30  .@addFile
+ 48  .@removeFile
+ 59  .@removePath
+ 71  .@renamePath
+ 89  .@index

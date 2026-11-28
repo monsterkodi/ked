@@ -12,7 +12,8 @@ args = karg """
         knrd       transpile kode and noon        = false
         build      bootstrap the compiler         = false
         watch      watch for file changes         = false
-        index      write index.md files           = false -I
+        index      write index files              = false -I
+        format     index format: noon or md       = noon
         test       run tests                      = false
         run        execute kode file              = false
         
@@ -39,7 +40,7 @@ args = karg """
             ok = ◯ kk.test files
             if not ok
                 process.exitCode = 1
-        if args.index   ➜ ◯ knrd.index files
+        if args.index   ➜ ◯ knrd.index files args
         if args.watch   ➜ ◯ kk.watch()                            
         if args.run     ➜ ◯ kode.run files:files run:true
         

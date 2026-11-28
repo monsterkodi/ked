@@ -296,12 +296,21 @@ indexDir = dir opt ◯->
 
 indexFile = file opt ◯-> ◯ indexFiles [file] opt
 
-indexSections = dir ◯->
+indexExt = opt -> opt?.format == 'md' ? 'md' : 'noon'
 
-    mdFile = slash.path dir 'index.md'
-    ⮐ [] if not ◯ nfs.exists mdFile
-    text =◯ nfs.read mdFile
-    indexSplit text
+indexPath = dir opt -> slash.path dir "index.#{indexExt opt}"
+
+indexSections = dir opt ◯->
+
+    file = indexPath dir opt
+    ⮐ [] if not ◯ nfs.exists file
+    text =◯ nfs.read file
+    if indexExt(opt) == 'md'
+        ⮐ indexSplit text
+    sections = []
+    for name,entries of noon.parse(text)
+        sections.push name:name noon:entries
+    sections
 
 indexFiles = files opt ◯->
 
@@ -312,7 +321,7 @@ indexFiles = files opt ◯->
         byDir[dir].push file
 
     for dir,dirFiles of byDir
-        sections =◯ indexSections dir
+        sections =◯ indexSections dir opt
         for file in dirFiles
             section =◯ indexSection file
             sections = sections.filter (s) -> s.name != section.name
@@ -323,11 +332,11 @@ indexRemove = file opt ◯->
 
     dir  = slash.dir file
     name = slash.name file
-    sections =◯ indexSections dir
+    sections =◯ indexSections dir opt
     kept = sections.filter (s) -> s.name != name
     ⮐ if kept.length == sections.length
     if empty kept
-        ◯ nfs.remove slash.path(dir 'index.md')
+        ◯ nfs.remove indexPath(dir opt)
     else
         ◯ indexWrite dir kept opt
 
@@ -345,12 +354,18 @@ indexSplit = text ->
 indexWrite = dir sections opt ◯->
 
     sections.sort (a b) -> a.name.localeCompare b.name
-    out = '# ' + slash.name(dir) + '\n\n' + sections.map((s) -> s.text).join('\n\n') + '\n'
-    mdFile = slash.path dir 'index.md'
+    if indexExt(opt) == 'md'
+        out = '# ' + slash.name(dir) + '\n\n' + sections.map((s) -> s.text).join('\n\n') + '\n'
+    else
+        obj = {}
+        for s in sections
+            obj[s.name] = s.noon if valid s.noon
+        out = noon.stringify obj indent:1 align:false
+    file = indexPath dir opt
     old = ''
-    old =◯ nfs.read mdFile if ◯ nfs.exists mdFile
+    old =◯ nfs.read file if ◯ nfs.exists file
     ⮐ if old == out
-    ◯ nfs.write mdFile out
+    ◯ nfs.write file out
     log b5('📇') w3(slash.tilde(dir)) if not opt?.quiet
 
 indexSection = file ◯->
@@ -385,7 +400,14 @@ indexSection = file ◯->
     if valid posts
         lines.push '- post ' + posts.map((f) -> "#{f.name}:#{f.line+1}").join(' ')
 
-    ⮐ name:name text:lines.join('\n')
+    entries = {}
+    for clss in parsed.classes
+        entries[clss.line+1] = clss.base ? "■#{clss.name} < #{clss.base}" : "■#{clss.name}"
+    for func in parsed.funcs
+        continue if func.test
+        entries[func.line+1] = func.post ? "post #{func.name}" : func.method ? ".#{func.name}" : func.name
+
+    ⮐ name:name text:lines.join('\n') noon:entries
 
 #!knrd
 
