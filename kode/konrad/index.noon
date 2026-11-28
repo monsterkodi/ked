@@ -1,9 +1,9 @@
 kk
- 31  ■kk
- 35  ◯@run
- 52  ◯@watch
- 72  ◯@test files opt
- 122  @bundleDir
+ 32  ■kk
+ 36  ◯@run
+ 53  ◯@watch
+ 73  ◯@test files opt
+ 125  @bundleDir
 knrd
  37  srcForFile file
  44  tgtForSrc srcFile rule

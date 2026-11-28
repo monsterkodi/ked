@@ -1,5 +1,5 @@
 
-use ../kxk ◆ klor kstr slash nfs
+use ../kxk ◆ klor kstr slash nfs profile
 use ./print
 
 klor.globalize()
@@ -30,6 +30,7 @@ flush = ->
         @plain  = false
         @all    = false
         @time   = false
+        @prof   = false
         @filter = []
 
     timeText: ms ->
@@ -201,6 +202,7 @@ flush = ->
                 if logModules != false
                     entry = line: (ms) => @moduleLine k ms v._slow_
                     emit entry
+                ◯ profile.cpuStart() if @prof
                 start = performance.now()
                 try
                     ◯ v()
@@ -212,8 +214,11 @@ flush = ->
                         rhs:   ''
                         where: @location(err)
                 entry.ms = performance.now() - start if entry and @time
+                if @prof
+                    data = ◯ profile.cpuStop()
                 stack.pop()
                 flush()
+                profile.report data if @prof
 
         flush()
         buffer = null

@@ -162,6 +162,7 @@ use                 ◆ mapscr
             switch choice
                 'status' ➜ post.emit 'differ.status'
                 
+    
     jumpToWord: word ◯=>
     
         # log "fileeditor.jumpToWord '#{word}'"
@@ -192,7 +193,7 @@ use                 ◆ mapscr
                 if func is arr
                     func = func[0]
 
-            if valid func.file
+            if valid func?.file
                 if slash.ext(func.file) == 'js'
                     map = new srcmap()
                     src =◯ map.sourcePosition func.file func.line Infinity

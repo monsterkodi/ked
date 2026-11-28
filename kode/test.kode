@@ -11,15 +11,17 @@ args = karg """
     test
         files   a module (#{mods.join(' ')}), a js|kode file, or section terms  **
 
-        brief   hide the section names             = false -B
-        silent  hide the section and module names  = false -S
-        plain   only failures, no colors           = false -P
-        all     include the slow tests             = false -A
-        time    show the time of each section      = false -T
+        brief   hide the section names              = false -B
+        silent  hide the section and module names   = false -S
+        plain   only failures, no colors            = false -P
+        all     include the slow tests              = false -A
+        time    show the time of each section       = false -T
+        prof    cpu profile of top-level sections   = false
     """
 
 tester.all  = true if args.all
 tester.time = true if args.time
+tester.prof = true if args.prof
 
 tester.logSections = false if args.brief or args.silent or args.plain
 tester.logModules  = false if args.silent or args.plain

@@ -51,22 +51,24 @@ logged = f ->
         rows[0].name ▸ 'work'
         rows[0].ms   ▸ 6
 
-    ▸ cpu logs the ranked list
+    ▸ report logs the ranked rows of a profile
 
-        lines = logged(-> profile.cpu cpuprofile())
-        out   = lines.join '\n'
+        lines = logged(-> profile.report cpuprofile())
 
-        out.includes('work')        ▸ true
-        out.includes('b.js:5')      ▸ true
-        out.includes('(anonymous)') ▸ true
-        (out.indexOf('work') < out.indexOf('(anonymous)')) ▸ true
+        lines.length ▸ 2
+        lines[0].includes('work')        ▸ true
+        lines[0].includes('6.0')         ▸ true
+        lines[0].includes('75%')         ▸ true
+        lines[0].includes('b.js:5')      ▸ true
+        lines[1].includes('(anonymous)') ▸ true
+        lines[1].includes('25%')         ▸ true
 
-    ▸ cpu logs only the top rows
+    ▸ report logs only the top rows
 
-        data = cpuprofile()
-        lines = logged(-> profile.cpu data 1)
+        lines = logged(-> profile.report cpuprofile() 1)
 
-        lines.join('\n').includes('(anonymous)') ▸ false
+        lines.length ▸ 1
+        lines[0].includes('work') ▸ true
 
     ▸ the profiler runs inside the process
 

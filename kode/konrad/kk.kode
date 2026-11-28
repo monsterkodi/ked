@@ -21,6 +21,7 @@ args = karg """
         plain      tests: only failures           = false -P
         all        tests: include slow tests      = false -A
         time       tests: time of each section    = false -T
+        prof       tests: cpu profile sections    = false
         
         quiet      log nothing                    = false
         debug      log debug                      = false -D
@@ -86,6 +87,7 @@ args = karg """
                 cmd += ' --plain'  if args.plain
                 cmd += ' --all'    if args.all
                 cmd += ' --time'   if args.time
+                cmd += ' --prof'   if args.prof
                 cmd += ' ' + files.join(' ') if valid files
                 opt = shell:true cwd:kk.bundleDir()
                 
@@ -105,6 +107,7 @@ args = karg """
                     tester.logModules  = false
                 tester.all  = true if args.all
                 tester.time = true if args.time
+                tester.prof = true if args.prof
 
                 files =◯ nfs.list slash.path(process.cwd() 'js' 'test')
                 

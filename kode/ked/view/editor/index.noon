@@ -19,13 +19,13 @@ fileeditor
  140  onGotoFunc func
  145  onContext event
  155  onContextChoice choice
- 165  ◯jumpToWord word
- 211  singleCursorAtLine li
- 219  ◯jumpToCounterpart
- 261  onMouse event
- 364  onChildMouse event
- 411  onMouseEnter event
- 416  onWheel event
+ 166  ◯jumpToWord word
+ 212  singleCursorAtLine li
+ 220  ◯jumpToCounterpart
+ 262  onMouse event
+ 365  onChildMouse event
+ 412  onMouseEnter event
+ 417  onWheel event
 gutter
  9  ■gutter□view
  20  @ @editor

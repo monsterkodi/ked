@@ -71,10 +71,9 @@ use inspector
             row.pct = total > 0 ? Math.round(row.ms/total*100) : 0
         list
 
-    @cpu: data top=15 ->
+    @report: data top=15 ->
 
-        rows = profile.summary data
-        for row in rows[0...top]
+        for row in profile.summary(data)[0...top]
             ms    = row.ms.toFixed(1).padStart 8
             pct   = ("#{row.pct}%").padStart 4
             where = row.file ? "#{row.file}:#{row.line}" : ''
