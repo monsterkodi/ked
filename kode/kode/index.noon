@@ -268,18 +268,18 @@ stripol
 tester
  15  ■Tester
  17  @
- 24  setFilter text
- 28  skips depth name
- 35  location err
- 45  ◯section t f
- 66  sameObjects a b keystack
- 104  compare a b
- 128  ◯test testModule
- 170  showSpace s
- 176  timesText times
- 185  oneLine v
- 194  summarize times
- 227  short s
+ 22  setFilter text
+ 26  skips depth name
+ 31  location err
+ 41  ◯section t f
+ 62  sameObjects a b keystack
+ 100  compare a b
+ 124  ◯test testModule
+ 166  showSpace s
+ 172  timesText times
+ 179  oneLine v
+ 188  summarize times
+ 221  short s
 utils
  3  walkLast out e
  22  lastLineCol e

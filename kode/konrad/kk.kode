@@ -35,10 +35,7 @@ args = karg """
         if args.info    ➜ ◯ knrd [] util.defaults(args dryrun:true)
         if args.knrd    ➜ ◯ knrd files args 
         if args.build   ➜ ◯ child_process.exec "pnpm build" {shell:true} (err stdout stderr) -> log stdout
-        if args.test
-            ok = ◯ kk.test files
-            if not ok
-                process.exitCode = 1
+        if args.test    ➜ ◯ kk.test files
         if args.index   ➜ ◯ knrd.index files args
         if args.watch   ➜ ◯ kk.watch()                            
         if args.run     ➜ ◯ kode.run files:files run:true
@@ -108,6 +105,8 @@ args = karg """
                     ok = ok and (result ? true)
             
                 tester.summarize()
+
+        process.exitCode = 1 if not ok
         ok
 
     @bundleDir: -> process.cwd()    
