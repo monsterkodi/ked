@@ -115,15 +115,27 @@ use inspector
         rows = profile.summary data
         sum  = 0
         for row in rows ➜ sum += row.ms
-        all  = sum.toFixed(1).padStart 8
-        log "#{all}  #{all}  (total)"
 
+        lines = [{self:profile.msText(sum) total:profile.msText(sum) name:'(total)' where:'' caller:''}]
         for row in rows[0...top]
-            ms    = row.ms.toFixed(1).padStart 8
-            incl  = row.total.toFixed(1).padStart 8
             where = row.file ? "#{row.file}:#{row.line}" : ''
-            from  = row.caller ? "  ← #{row.caller}" : ''
-            log "#{ms}  #{incl}  #{row.name}  #{where}#{from}"
+            lines.push self:profile.msText(row.ms) total:profile.msText(row.total) name:row.name where:where caller:row.caller
+
+        nameW  = 'function'.length
+        whereW = 'location'.length
+        for l in lines
+            nameW  = l.name.length  if l.name.length  > nameW
+            whereW = l.where.length if l.where.length > whereW
+
+        log "#{'self'.padStart 5}  #{'total'.padStart 5}  #{'function'.padEnd nameW}  #{'location'.padEnd whereW}  caller"
+        for l in lines
+            log "#{l.self}  #{l.total}  #{l.name.padEnd nameW}  #{l.where.padEnd whereW}  #{l.caller}".trimEnd()
+
+    @msText: ms ->
+
+        text = ms.toFixed 1
+        text = "#{Math.round ms}" if ms >= 100
+        text.padStart 5
 
     @start: id ◯-> 
         
