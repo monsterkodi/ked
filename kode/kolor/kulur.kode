@@ -755,12 +755,61 @@ noonPunct = ->
 
     noonProp()
 
+noonIndexClass = false
+
 noonWord = ->
 
     if chunk.start == 0
+        noonIndexClass = false
         ⮐ noonKey()
 
     noonProp()
+
+noonIndex = -> # index.noon entry: 'line  name args', 'line  ■Class□Base ⊕ mixins'
+
+    ⮐ if chunkIndex != 0 or chunk.start == 0 or not NUMBER.test chunk.match
+
+    chunks = line.chunks
+
+    ⮐ if chunks.length < 2
+    ⮐ if chunks[1].start - (chunk.start + chunk.length) < 2
+
+    chunk.clss = 'number'
+
+    i = 1
+    if chunks[i].match == '■'
+        noonIndexClass = true
+        chunks[i].clss = 'punct function class'
+        mode = 'class'
+        i++
+        while i < chunks.length
+            c = chunks[i]
+            if c.match == '□'
+                c.clss = 'punct keyword extends'
+                mode = 'class'
+            else if c.match == '⊕'
+                c.clss = 'punct mixin'
+                mode = 'mixin'
+            else if c.clss == 'text'
+                c.clss = mode
+            i++
+    else
+        if chunks[i].match == '◯'
+            chunks[i].clss = 'punct function async'
+            i++
+        if chunks[i]?.match == '@'
+            chunks[i].clss = 'punct method class'
+            chunks[i+1]?.clss = 'method class'
+            i += 2
+        else if chunks[i]
+            chunks[i].clss = noonIndexClass ? 'method' : 'function'
+            i++
+        while i < chunks.length
+            c = chunks[i]
+            c.clss = 'function argument' if c.clss == 'text'
+            i++
+
+    ⮐ chunks.length
 
 ##url
 MDSPAN = /(code|bold|italic)$/ # md inline styles that may contain file paths
@@ -1473,7 +1522,7 @@ handlers =
     nim:    punct:[ nimComment   hashComment simpleString funcArgs dashArrow                ] word:[ keyword number property        ]
     lua:    punct:[ luaComment   simpleString luaString funcArgs dashArrow                  ] word:[ keyword number property        ]
     conf:   punct:[ noonComment  noonPunct urlPunct                                         ] word:[ noonWord urlWord number        ]
-    noon:   punct:[ noonComment  noonPunct urlPunct                                         ] word:[ noonWord urlWord number        ]
+    noon:   punct:[ noonComment  noonPunct urlPunct                                         ] word:[ noonIndex noonWord urlWord number ]
     js:     punct:[ starComment  slashComment jsPunct simpleString dashArrow regexp dict    ] word:[ keyword jsWord number property ]
     ts:     punct:[ starComment  slashComment jsPunct simpleString dashArrow regexp dict    ] word:[ keyword jsWord number property ]
     iss:    punct:[ starComment  slashComment simpleString                                  ] word:[ keyword number                 ]

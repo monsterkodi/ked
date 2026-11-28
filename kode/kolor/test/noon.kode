@@ -1,5 +1,5 @@
 
-use ./util ▪ inc ranges lang
+use ./util ▪ inc ranges lang dissect
 
 lang 'noon'
 
@@ -129,4 +129,37 @@ lang 'noon'
         inc rgs, 3 "#"      ▸ 'punct comment'
         inc rgs, 5 "bla"    ▸ 'comment'
         inc rgs, 9 "blub"   ▸ 'comment'
+
+    ▸ index
+
+        dss = dissect "knrd\n 36  srcForFile file opt\n 52  ◯gatherFiles\n 63  ◯@run a\n 10  ■state□events ⊕ del insert\n 12  go x\n 20  @stat y\nother\n 5  func z"
+
+        inc dss[0], 0 'knrd'        ▸ 'obj'
+
+        inc dss[1], 1 '36'          ▸ 'number'
+        inc dss[1], 5 'srcForFile'  ▸ 'function'
+        inc dss[1], 16 'file'       ▸ 'function argument'
+        inc dss[1], 21 'opt'        ▸ 'function argument'
+
+        inc dss[2], 5 '◯'           ▸ 'punct function async'
+        inc dss[2], 6 'gatherFiles' ▸ 'function'
+
+        inc dss[3], 5 '◯'           ▸ 'punct function async'
+        inc dss[3], 6 '@'           ▸ 'punct method class'
+        inc dss[3], 7 'run'         ▸ 'method class'
+        inc dss[3], 11 'a'          ▸ 'function argument'
+
+        inc dss[4], 5 '■'           ▸ 'punct function class'
+        inc dss[4], 6 'state'       ▸ 'class'
+        inc dss[4], 11 '□'          ▸ 'punct keyword extends'
+        inc dss[4], 12 'events'     ▸ 'class'
+        inc dss[4], 19 '⊕'          ▸ 'punct mixin'
+        inc dss[4], 21 'del'        ▸ 'mixin'
+        inc dss[4], 25 'insert'     ▸ 'mixin'
+
+        inc dss[5], 5 'go'          ▸ 'method'
+        inc dss[5], 8 'x'           ▸ 'function argument'
+        inc dss[6], 6 'stat'        ▸ 'method class'
+
+        inc dss[8], 4 'func'        ▸ 'function'
         

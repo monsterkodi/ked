@@ -34,57 +34,58 @@ kulur
  722  noonKey
  730  noonProp
  754  noonPunct
- 758  noonWord
- 769  urlPunct
- 816  urlWord
- 831  jsPunct
- 841  jsWord
- 848  dict
- 866  jsonPunct
- 882  jsonWord
- 899  escape
- 916  regexp
- 944  tripleRegexp
- 960  simpleString
- 1003  afterWord
- 1013  tripleString
- 1036  luaString
- 1062  number
- 1104  float
- 1120  cssWord
- 1158  mdString
- 1163  word c
- 1164  touches a b
- 1182  mdPunct
- 1209  stuck prev and prev chunk and prev in like the end of
- 1270  interpolation
- 1287  spaced
- 1293  keyword
- 1305  mdTag
- 1308  adjacent k
- 1330  xmlPunct
- 1344  cppMacro
- 1351  mmMacro
- 1358  mmString
- 1370  shPunct
- 1392  stacked
- 1402  pushExt mtch
- 1406  actExt
- 1412  popExt
- 1422  pushStack o
- 1428  popStack
- 1434  getChunk d
- 1435  setValue d value
- 1439  getValue d
- 1440  getmatch d
- 1442  addValue d value
- 1447  addValues n value
- 1452  addAndJoinValues n value
- 1542  commentStyle ext
- 1547  blocked lines
- 1644  parse segls ext
- 1646  kolorize chunk
- 1674  kolorizeChunks chunks
- 1686  syntax arg
- 1703  dissect segls ext
- 1710  ranges str ext
+ 760  noonWord
+ 768  noonIndex
+ 818  urlPunct
+ 865  urlWord
+ 880  jsPunct
+ 890  jsWord
+ 897  dict
+ 915  jsonPunct
+ 931  jsonWord
+ 948  escape
+ 965  regexp
+ 993  tripleRegexp
+ 1009  simpleString
+ 1052  afterWord
+ 1062  tripleString
+ 1085  luaString
+ 1111  number
+ 1153  float
+ 1169  cssWord
+ 1207  mdString
+ 1212  word c
+ 1213  touches a b
+ 1231  mdPunct
+ 1258  stuck prev and prev chunk and prev in like the end of
+ 1319  interpolation
+ 1336  spaced
+ 1342  keyword
+ 1354  mdTag
+ 1357  adjacent k
+ 1379  xmlPunct
+ 1393  cppMacro
+ 1400  mmMacro
+ 1407  mmString
+ 1419  shPunct
+ 1441  stacked
+ 1451  pushExt mtch
+ 1455  actExt
+ 1461  popExt
+ 1471  pushStack o
+ 1477  popStack
+ 1483  getChunk d
+ 1484  setValue d value
+ 1488  getValue d
+ 1489  getmatch d
+ 1491  addValue d value
+ 1496  addValues n value
+ 1501  addAndJoinValues n value
+ 1591  commentStyle ext
+ 1596  blocked lines
+ 1693  parse segls ext
+ 1695  kolorize chunk
+ 1723  kolorizeChunks chunks
+ 1735  syntax arg
+ 1752  dissect segls ext
+ 1759  ranges str ext
