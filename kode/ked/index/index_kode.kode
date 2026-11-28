@@ -21,7 +21,8 @@ maskStrings = (text) ->
         bound = {}
         result = 
             classes: [] 
-            funcs:   [] 
+            funcs:   []
+            mixins:  []
             words:   new Set()
             lines:   lines.length
             
@@ -59,6 +60,15 @@ maskStrings = (text) ->
 
             if indent == 0 and not wasBlock and not inBlock and not trimmed.startsWith('#')
                 currentClass = null
+
+            if m = code.match(/^\s*for\s+(\w+)\s+in\s+\[([\w\s]+)\]\s*$/)
+                ahead = codeLines.slice(li+1 li+4).join '\n'
+                mixinRegExp = new RegExp "for\\s+\\w+\\s*,\\s*\\w+\\s+of\\s+#{m[1]}\\b[\\s\\S]*?(@|[\\w\\.]+)\\[\\w+\\]\\s*="
+                if mm = ahead.match mixinRegExp
+                    target = mm[1]
+                    target = currentClass if target == '@'
+                    if target
+                        result.mixins.push line:li target:target mods:m[2].trim().split(/\s+/)
 
             if currentClass?
 

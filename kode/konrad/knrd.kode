@@ -366,6 +366,9 @@ indexSection = file ◯->
         label += ' ' + func.args.join(' ') if valid func.args
         entries[func.line+1] = func.post ? "post #{func.name}" : label
 
+    for mixin in parsed.mixins
+        entries[mixin.line+1] = "⊕#{mixin.target} #{mixin.mods.join(' ')}"
+
     ⮐ name:name entries:entries
 
 #!knrd

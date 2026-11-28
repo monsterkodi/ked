@@ -145,6 +145,28 @@ indexed = (name content ext='kode') ◯->
 
         result.funcs.map((f) -> f.name + ':' + (f.class ? '-')).join(' ') ▸ 'method:Foo other:Foo third:Foo get:- last:Bar set:-'
 
+  ▸ kode mixins
+
+        result = parsed index_kode """
+            ■Foo
+                @: ->
+                    for act in [del insert select]
+                        for k,v of act
+                            @[k] = v.bind @
+            for mod in [text cell]
+                for key,val of mod
+                    belt[key] = val
+            for x in [a b]
+                log x
+            """
+
+        result.mixins.length ▸ 2
+        result.mixins[0].target ▸ 'Foo'
+        result.mixins[0].mods ▸ ['del' 'insert' 'select']
+        result.mixins[0].line ▸ 2
+        result.mixins[1].target ▸ 'belt'
+        result.mixins[1].mods ▸ ['text' 'cell']
+
   ▸ noon
 
         result = parsed index_noon """
