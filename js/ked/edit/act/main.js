@@ -6,30 +6,28 @@ let post = kxk.post
 
 import belt from "../tool/belt.js"
 
-export default {
-    setMain:function (m)
+export default function ()
+{
+    return {setMain:(function (m)
     {
         var mc
-    
+
         mc = this.mainCursor()
         this.s = this.s.set('main',_k_.clamp(0,this.s.cursors.length - 1,m))
         return this.adjustViewForMainCursor({adjust:'topBotDeltaGrow',mc:mc})
-    },
-    mainCursor:function ()
+    }).bind(this),mainCursor:(function ()
     {
         return this.s.cursors[this.s.main].asMutable()
-    },
-    setMainCursor:function (x, y)
+    }).bind(this),setMainCursor:(function (x, y)
     {
         ;[x,y] = belt.pos(x,y)
         y = _k_.clamp(0,this.s.lines.length - 1,y)
         x = _k_.max(0,x)
         return this.setCursors([[x,y]])
-    },
-    moveMainCursorInDirection:function (dir, opt = {})
+    }).bind(this),moveMainCursorInDirection:(function (dir, opt = {})
     {
         var mc
-    
+
         mc = belt.positionInDirection(this.mainCursor(),dir)
         if (opt.keep)
         {
@@ -39,11 +37,10 @@ export default {
         {
             return this.moveMainCursor(mc)
         }
-    },
-    moveMainCursor:function (x, y)
+    }).bind(this),moveMainCursor:(function (x, y)
     {
         var cursors, main, mainCursor
-    
+
         ;[x,y] = belt.pos(x,y)
         y = _k_.clamp(0,this.s.lines.length - 1,y)
         x = _k_.max(0,x)
@@ -61,20 +58,18 @@ export default {
             main = cursors.length - 1
         }
         return this.setCursors(cursors,{main:main})
-    },
-    singleCursorAtEndOfLine:function ()
+    }).bind(this),singleCursorAtEndOfLine:(function ()
     {
         var mc, rng
-    
+
         rng = belt.lineRangeAtPos(this.s.lines,this.mainCursor())
         mc = belt.endOfRange(rng)
         this.deselect()
         return this.setCursors([mc])
-    },
-    singleCursorAtIndentOrStartOfLine:function ()
+    }).bind(this),singleCursorAtIndentOrStartOfLine:(function ()
     {
         var ind, lines, mc, rng
-    
+
         lines = this.s.lines
         mc = this.mainCursor()
         rng = belt.lineRangeAtPos(lines,mc)
@@ -89,11 +84,10 @@ export default {
         }
         this.deselect()
         return this.setCursors([mc])
-    },
-    singleCursorPage:function (dir)
+    }).bind(this),singleCursorPage:(function (dir)
     {
         var mc
-    
+
         mc = this.mainCursor()
         switch (dir)
         {
@@ -104,37 +98,32 @@ export default {
                 mc[1] += this.cells.rows
                 break
         }
-    
+
         this.deselect()
         return this.setCursors([mc])
-    },
-    jumpToWordAtCursor:function ()
+    }).bind(this),jumpToWordAtCursor:(function ()
     {
         var word
-    
+
         if (word = this.wordAtCursor())
         {
             return post.emit('jumpToWord',word)
         }
-    },
-    wordAtCursor:function ()
+    }).bind(this),wordAtCursor:(function ()
     {
         return belt.wordAtPos(this.s.lines,this.mainCursor())
-    },
-    chunkBeforeCursor:function ()
+    }).bind(this),chunkBeforeCursor:(function ()
     {
         return belt.chunkBeforePos(this.s.lines,this.mainCursor())
-    },
-    chunkAfterCursor:function ()
+    }).bind(this),chunkAfterCursor:(function ()
     {
         return belt.chunkAfterPos(this.s.lines,this.mainCursor())
-    },
-    setMainCursorAndSelect:function (x, y)
+    }).bind(this),setMainCursorAndSelect:(function (x, y)
     {
         this.setSelections(belt.extendLineRangesFromPositionToPosition(this.s.lines,this.allSelections(),this.mainCursor(),[x,y]))
         return this.setCursors([[x,y]],{adjust:'topBotDelta'})
-    }
-}
+    }).bind(this)}
+};
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoibWFpbi5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4va29kZS9rZWQvZWRpdC9hY3QvbWFpbi5rb2RlIl0sIm1hcHBpbmdzIjoiOztPQUNhLFVBQUE7SUFBTTtJQUFLOztPQUNMLFdBQVo7OztJQUlILGtCQUFTOzs7O1FBQ0wsS0FBSyxLQUFDO1FBQ04sS0FBQyxJQUFJLEtBQUMsRUFBRSxJQUFJLGlCQUFhLEVBQUUsS0FBQyxFQUFFLFFBQVEsU0FBTyxFQUFFO2VBQy9DLEtBQUMseUJBQXdCLE9BQU8sa0JBQWtCLEdBQUc7O0lBRXpEOztlQUFlLEtBQUMsRUFBRSxRQUFRLEtBQUMsRUFBRSxNQUFNOztJQUVuQyx3QkFBZSxHQUFFOztVQUVaLEVBQUUsS0FBSyxLQUFLLElBQUksRUFBRTtRQUVuQixjQUFVLEVBQUUsS0FBQyxFQUFFLE1BQU0sU0FBTyxFQUFFO1FBQzlCLFlBQVEsRUFBRTtlQUVWLEtBQUMsYUFBYSxFQUFFOztJQUVwQixvQ0FBMkIsS0FBSTs7OztRQUUzQixLQUFLLEtBQUssb0JBQW9CLEtBQUMsYUFBYTtZQUV6QyxJQUFJOzttQkFDSCxLQUFDLFVBQVU7Ozs7bUJBRVgsS0FBQyxlQUFlOzs7SUFFeEIseUJBQWdCLEdBQUU7Ozs7VUFFYixFQUFFLEtBQUssS0FBSyxJQUFJLEVBQUU7UUFFbkIsY0FBVSxFQUFFLEtBQUMsRUFBRSxNQUFNLFNBQU8sRUFBRTtRQUM5QixZQUFRLEVBQUU7UUFFVixhQUFhLEtBQUM7b0JBRVQsYUFBZ0IsRUFBRTs7OztRQUV2QixVQUFVLEtBQUM7UUFFWCxRQUFRLE9BQU8sS0FBSyxzQkFBc0IsV0FBVyxTQUFTO1FBRTlELE9BQU8sS0FBSyx1QkFBdUIsRUFBRSxHQUFHO1lBQ3JDLE9BQU87O1lBQ04sUUFBUSxNQUFNLEVBQUU7WUFDaEIsT0FBTyxRQUFRLFNBQU87O2VBRTFCLEtBQUMsV0FBVyxTQUFRLEtBQUs7O0lBRTdCOzs7O1FBRUksTUFBTSxLQUFLLGVBQWUsS0FBQyxFQUFFLE1BQU0sS0FBQztRQUNwQyxLQUFNLEtBQUssV0FBVztRQUV0QixLQUFDO2VBQ0QsS0FBQyxZQUFZOztJQUVqQjs7OztRQUVJLFFBQVEsS0FBQyxFQUFFO1FBQ1gsS0FBUSxLQUFDO1FBRVQsTUFBUSxLQUFLLGVBQWdCLE1BQU07UUFDbkMsTUFBUSxLQUFLLGdCQUFnQixNQUFNO1lBRWhDLE1BQU0sR0FBRzs7WUFDUixHQUFHLEtBQUs7Ozs7WUFFUixLQUFNLEtBQUssYUFBYTs7UUFFNUIsS0FBQztlQUNELEtBQUMsWUFBWTs7SUFFakIsMkJBQWtCOzs7O1FBRWQsS0FBSyxLQUFDO2dCQUVDOztpQkFDSDtnQkFBVSxHQUFHLE1BQU0sS0FBQyxNQUFNOztpQkFDMUI7Z0JBQVUsR0FBRyxNQUFNLEtBQUMsTUFBTTs7OztRQUU5QixLQUFDO2VBQ0QsS0FBQyxZQUFZOztJQUVqQjs7OztZQUVPLE9BQU8sS0FBQzs7bUJBQ1AsS0FBSyxLQUFLLGFBQWE7OztJQUUvQjs7ZUFBc0IsS0FBSyxVQUFlLEtBQUMsRUFBRSxNQUFNLEtBQUM7O0lBQ3BEOztlQUFzQixLQUFLLGVBQWUsS0FBQyxFQUFFLE1BQU0sS0FBQzs7SUFDcEQ7O2VBQXNCLEtBQUssY0FBZSxLQUFDLEVBQUUsTUFBTSxLQUFDOztJQUVwRCxpQ0FBd0IsR0FBRTs7UUFFdEIsS0FBQyxjQUFjLEtBQUssdUNBQXVDLEtBQUMsRUFBRSxNQUFNLEtBQUMsZ0JBQWdCLEtBQUMsY0FBYyxFQUFFO2VBQ3RHLEtBQUMsYUFBYSxFQUFFLEtBQUksT0FBTyJ9
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoibWFpbi5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4va29kZS9rZWQvZWRpdC9hY3QvbWFpbi5rb2RlIl0sIm1hcHBpbmdzIjoiOztPQUNhLFVBQUE7SUFBTTtJQUFLOztPQUNMLFdBQVo7Ozs7WUFJSCxtQkFBUzs7OztRQUNMLEtBQUssS0FBQztRQUNOLEtBQUMsSUFBSSxLQUFDLEVBQUUsSUFBSSxpQkFBYSxFQUFFLEtBQUMsRUFBRSxRQUFRLFNBQU8sRUFBRTtlQUMvQyxLQUFDLHlCQUF3QixPQUFPLGtCQUFrQixHQUFHO2tCQUV6RDs7ZUFBZSxLQUFDLEVBQUUsUUFBUSxLQUFDLEVBQUUsTUFBTTtrQkFFbkMseUJBQWUsR0FBRTs7VUFFWixFQUFFLEtBQUssS0FBSyxJQUFJLEVBQUU7UUFFbkIsY0FBVSxFQUFFLEtBQUMsRUFBRSxNQUFNLFNBQU8sRUFBRTtRQUM5QixZQUFRLEVBQUU7ZUFFVixLQUFDLGFBQWEsRUFBRTtrQkFFcEIscUNBQTJCLEtBQUk7Ozs7UUFFM0IsS0FBSyxLQUFLLG9CQUFvQixLQUFDLGFBQWE7WUFFekMsSUFBSTs7bUJBQ0gsS0FBQyxVQUFVOzs7O21CQUVYLEtBQUMsZUFBZTs7a0JBRXhCLDBCQUFnQixHQUFFOzs7O1VBRWIsRUFBRSxLQUFLLEtBQUssSUFBSSxFQUFFO1FBRW5CLGNBQVUsRUFBRSxLQUFDLEVBQUUsTUFBTSxTQUFPLEVBQUU7UUFDOUIsWUFBUSxFQUFFO1FBRVYsYUFBYSxLQUFDO29CQUVULGFBQWdCLEVBQUU7Ozs7UUFFdkIsVUFBVSxLQUFDO1FBRVgsUUFBUSxPQUFPLEtBQUssc0JBQXNCLFdBQVcsU0FBUztRQUU5RCxPQUFPLEtBQUssdUJBQXVCLEVBQUUsR0FBRztZQUNyQyxPQUFPOztZQUNOLFFBQVEsTUFBTSxFQUFFO1lBQ2hCLE9BQU8sUUFBUSxTQUFPOztlQUUxQixLQUFDLFdBQVcsU0FBUSxLQUFLO2tCQUU3Qjs7OztRQUVJLE1BQU0sS0FBSyxlQUFlLEtBQUMsRUFBRSxNQUFNLEtBQUM7UUFDcEMsS0FBTSxLQUFLLFdBQVc7UUFFdEIsS0FBQztlQUNELEtBQUMsWUFBWTtrQkFFakI7Ozs7UUFFSSxRQUFRLEtBQUMsRUFBRTtRQUNYLEtBQVEsS0FBQztRQUVULE1BQVEsS0FBSyxlQUFnQixNQUFNO1FBQ25DLE1BQVEsS0FBSyxnQkFBZ0IsTUFBTTtZQUVoQyxNQUFNLEdBQUc7O1lBQ1IsR0FBRyxLQUFLOzs7O1lBRVIsS0FBTSxLQUFLLGFBQWE7O1FBRTVCLEtBQUM7ZUFDRCxLQUFDLFlBQVk7a0JBRWpCLDRCQUFrQjs7OztRQUVkLEtBQUssS0FBQztnQkFFQzs7aUJBQ0g7Z0JBQVUsR0FBRyxNQUFNLEtBQUMsTUFBTTs7aUJBQzFCO2dCQUFVLEdBQUcsTUFBTSxLQUFDLE1BQU07Ozs7UUFFOUIsS0FBQztlQUNELEtBQUMsWUFBWTtrQkFFakI7Ozs7WUFFTyxPQUFPLEtBQUM7O21CQUNQLEtBQUssS0FBSyxhQUFhOztrQkFFL0I7O2VBQXNCLEtBQUssVUFBZSxLQUFDLEVBQUUsTUFBTSxLQUFDO2tCQUNwRDs7ZUFBc0IsS0FBSyxlQUFlLEtBQUMsRUFBRSxNQUFNLEtBQUM7a0JBQ3BEOztlQUFzQixLQUFLLGNBQWUsS0FBQyxFQUFFLE1BQU0sS0FBQztrQkFFcEQsa0NBQXdCLEdBQUU7O1FBRXRCLEtBQUMsY0FBYyxLQUFLLHVDQUF1QyxLQUFDLEVBQUUsTUFBTSxLQUFDLGdCQUFnQixLQUFDLGNBQWMsRUFBRTtlQUN0RyxLQUFDLGFBQWEsRUFBRSxLQUFJLE9BQU8ifQ==
 //# sourceURL=../../../../kode/ked/edit/act/main.kode

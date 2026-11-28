@@ -2,16 +2,16 @@
 use ../../../kxk ▪ kseg post
 use ../tool      ◆ belt
 #!main
-export
+export ->
     
-    setMain: m -> 
+    setMain: m => 
         mc = @mainCursor()
         @s = @s.set 'main' clamp(0 @s.cursors.length-1 m)
         @adjustViewForMainCursor adjust:'topBotDeltaGrow' mc:mc
         
-    mainCursor: -> @s.cursors[@s.main].asMutable()
+    mainCursor: => @s.cursors[@s.main].asMutable()
     
-    setMainCursor: x y ->
+    setMainCursor: x y =>
         
         [x y] = belt.pos x y
         
@@ -20,7 +20,7 @@ export
                         
         @setCursors [[x y]]
         
-    moveMainCursorInDirection: dir opt={} ->
+    moveMainCursorInDirection: dir opt={} =>
         
         mc = belt.positionInDirection @mainCursor() dir
         
@@ -29,7 +29,7 @@ export
         else
             @moveMainCursor mc
                         
-    moveMainCursor: x y ->
+    moveMainCursor: x y =>
                 
         [x y] = belt.pos x y
         
@@ -51,7 +51,7 @@ export
         
         @setCursors cursors main:main
                 
-    singleCursorAtEndOfLine: ->
+    singleCursorAtEndOfLine: =>
         
         rng = belt.lineRangeAtPos @s.lines @mainCursor()
         mc  = belt.endOfRange rng
@@ -59,7 +59,7 @@ export
         @deselect()
         @setCursors [mc]
         
-    singleCursorAtIndentOrStartOfLine: ->
+    singleCursorAtIndentOrStartOfLine: =>
         
         lines = @s.lines
         mc    = @mainCursor()
@@ -75,7 +75,7 @@ export
         @deselect()
         @setCursors [mc]
 
-    singleCursorPage: dir ->
+    singleCursorPage: dir =>
 
         mc = @mainCursor()
         
@@ -86,16 +86,16 @@ export
         @deselect()
         @setCursors [mc]
                    
-    jumpToWordAtCursor: ->
+    jumpToWordAtCursor: =>
     
         if word = @wordAtCursor()
             post.emit 'jumpToWord' word
                                     
-    wordAtCursor:      -> belt.wordAtPos      @s.lines @mainCursor()
-    chunkBeforeCursor: -> belt.chunkBeforePos @s.lines @mainCursor()
-    chunkAfterCursor:  -> belt.chunkAfterPos  @s.lines @mainCursor()
+    wordAtCursor:      => belt.wordAtPos      @s.lines @mainCursor()
+    chunkBeforeCursor: => belt.chunkBeforePos @s.lines @mainCursor()
+    chunkAfterCursor:  => belt.chunkAfterPos  @s.lines @mainCursor()
         
-    setMainCursorAndSelect: x y ->
+    setMainCursorAndSelect: x y =>
         
         @setSelections belt.extendLineRangesFromPositionToPosition(@s.lines @allSelections() @mainCursor() [x y])
         @setCursors [[x y]] adjust:'topBotDelta'

@@ -4,11 +4,11 @@ use ../tool      ◆ belt sue layout
 use ..           ◆ mode
 
 #!sheet
-export
+export ->
 
-    mcNode: -> @sheetNodeAt @mainCursor()
+    mcNode: => @sheetNodeAt @mainCursor()
 
-    sheetNodeAt: pos ->
+    sheetNodeAt: pos =>
 
         node = layout.nodeAtPos @ pos
 
@@ -20,7 +20,7 @@ export
             if pos[0] == left.editor.state.s.lines[pos[1]]?.length
                 ⮐ left
 
-    sheetMouse: type pos event ->
+    sheetMouse: type pos event =>
 
         ⮐ false if event.cmd or event.ctrl
 
@@ -38,7 +38,7 @@ export
 
         true
 
-    sheetClear: ->
+    sheetClear: =>
 
         delete @sheetMulti
 
@@ -49,7 +49,7 @@ export
                 st.clearHighlights()
                 st.deselect()
 
-    sheetResetViews: nodes ->
+    sheetResetViews: nodes =>
 
         reset = false
 
@@ -62,14 +62,14 @@ export
 
         reset
 
-    sheetCursorsSet: ->
+    sheetCursorsSet: =>
 
         ⮐ if @mcNode()
         ⮐ if not @sheetResetViews()
 
         @renderSheet history:false silent:true
 
-    sheetTextNodes: ->
+    sheetTextNodes: =>
 
         out  = []
         walk = (node) ->
@@ -79,7 +79,7 @@ export
         walk @rectree if @rectree?
         out
 
-    insertIntoSheet: text -> # typing outside a text node creates one
+    insertIntoSheet: text => # typing outside a text node creates one
 
         node  = layout.addTextNode @ @mainCursor() text
 
@@ -92,9 +92,9 @@ export
 
         true
 
-    sheetCellsForLine: y -> sue.cellPositionsForLine @s.lines y []
+    sheetCellsForLine: y => sue.cellPositionsForLine @s.lines y []
 
-    sheetPosInDirection: (pos dir count=1) ->
+    sheetPosInDirection: (pos dir count=1) =>
 
         [cx cy] = pos
 
@@ -106,7 +106,7 @@ export
 
         @sheetPosForCell [cx cy]
 
-    sheetPosForCell: cell ->
+    sheetPosForCell: cell =>
 
         [cx cy] = cell
 
@@ -114,7 +114,7 @@ export
 
         @sheetPosOnLine cx cy @sheetCellsForLine(cy)
 
-    sheetPosOnLine: cx y cells ->
+    sheetPosOnLine: cx y cells =>
 
         lastIndex = cells.length-1
 
@@ -125,7 +125,7 @@ export
 
         [lastIndex y]
 
-    scaleSheetNode: delta ->
+    scaleSheetNode: delta =>
 
         ⮐ if not @rectree?
 
@@ -163,7 +163,7 @@ export
 
         node
 
-    sheetCellsValue: value ->
+    sheetCellsValue: value =>
 
         ⮐ false if not value?
 
@@ -171,7 +171,7 @@ export
 
         not pct
 
-    deleteSheetNode: node ->
+    deleteSheetNode: node =>
 
         ⮐ if not @rectree?
 
@@ -185,7 +185,7 @@ export
 
         node
 
-    shiftSheetNode: node dir ->
+    shiftSheetNode: node dir =>
 
         ⮐ if not @rectree?
 
@@ -199,7 +199,7 @@ export
 
         node
 
-    insertSheetNode: node parent ->
+    insertSheetNode: node parent =>
 
         ⮐ if not @rectree?
 
@@ -210,7 +210,7 @@ export
 
         node
 
-    setSheetTree: rectree ->
+    setSheetTree: rectree =>
 
         @rectree = layout.pageOf rectree
         delete @sheetSize
@@ -218,13 +218,13 @@ export
         @s = @s.set 'rectree' layout.plainNode(@rectree)
         @
 
-    sheetText: ->
+    sheetText: =>
 
         log 'sheet.sheetText -> sheetData'
         data = @sheetData()
         sue.ensue data.text data.sue
 
-    clearSheet: ->
+    clearSheet: =>
 
         delete @rectree
         delete @sheetSize
@@ -232,7 +232,7 @@ export
         @s = @s.set 'rectree' null
         @
 
-    restoreSheet: ->
+    restoreSheet: =>
 
         ⮐ @clearSheet() if not @s.rectree?
 
@@ -242,7 +242,7 @@ export
 
         @renderSheet history:false silent:true
 
-    fitSheet: ->
+    fitSheet: =>
 
         ⮐ if not @rectree?
         ⮐ if @cells.cols < 1 or @cells.rows < 1
@@ -253,11 +253,11 @@ export
 
         @renderSheet history:false silent:true
 
-    commitSheet: ->
+    commitSheet: =>
 
         @renderSheet silent:true
 
-    renderSheet: opt ->
+    renderSheet: opt =>
         
         ⮐ if not @rectree?
 
@@ -301,7 +301,7 @@ export
         # post.emit 'sheet.edited'
         @
         
-    sheetData: opt ->
+    sheetData: opt =>
 
         opt ?= {}
         root = layout.regionize @
@@ -323,7 +323,7 @@ export
         text: root.rows.map((row) -> row.line).join('\n')
         sue:  areas 
 
-    moveSheetNode: dir ->
+    moveSheetNode: dir =>
 
         ⮐ if not @rectree?
 
@@ -353,7 +353,7 @@ export
 
         moved
 
-    resizeSheetNode: dir ->
+    resizeSheetNode: dir =>
 
         ⮐ if not @rectree?
 

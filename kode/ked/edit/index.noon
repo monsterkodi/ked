@@ -94,70 +94,70 @@ mode
 specs
  1  ■specs
 state
- 10  ■state□events ⊕ del insert select join multi main jump novim macro sheet suact popo
+ 10  ■state□events
  17  @ @cells name
- 46  toggleMode name
- 51  startMode name
- 56  stopMode name
- 60  owner
- 67  clearHistory
- 74  set item arg
- 80  setSelections selections keepEmpty
- 81  setHighlights highlights
- 83  colorAtPos pos layer
- 92  setCursors cursors opt
- 136  textOfSelectionOrWordAtCursor
- 145  setText text
- 149  setLines lines
- 155  setSegls @segls
- 168  loadLines lines
- 174  loadSegls segls
- 179  clearSingle
- 180  clearEmpty
- 181  clearSegls @segls
- 218  addLine line ext
- 227  appendLines lines ext
- 238  changeLinesSegls
- 275  linesInView
- 277  applyScales conf
- 283  lineScale li
- 295  lineHeight li
- 297  rowPrefix
- 330  totalRows
- 334  rowsBeforeLine li
- 341  lineAtAbsoluteRow row
- 361  viewTopRow
- 363  rowOfLine li
- 365  lineAtRow row
- 369  startForRow li target
- 382  maxViewLine
- 393  maxTopRow
- 397  marginValue val fallback size
- 409  viewMargin name fallback size
- 416  cursorCol
- 421  posForCell x row
- 430  clearLines
- 435  isValidLineIndex li
- 436  isInvalidLineIndex li
- 438  currentFile
- 448  undo
- 459  redo
- 470  begin
- 475  end
- 489  pushState
- 490  swapState
- 492  isDirty
- 493  hasRedo
- 495  gutterCols
- 501  cut opt
- 511  copy opt
- 519  paste opt
- 525  scrollView dir steps
- 558  adjustViewForMainCursor opt
- 652  initView
- 662  setView view scrollOffset
- 674  setScrollTop row
- 683  rangeForVisibleLines
+ 45  toggleMode name
+ 50  startMode name
+ 55  stopMode name
+ 59  owner
+ 66  clearHistory
+ 73  set item arg
+ 79  setSelections selections keepEmpty
+ 80  setHighlights highlights
+ 82  colorAtPos pos layer
+ 91  setCursors cursors opt
+ 135  textOfSelectionOrWordAtCursor
+ 144  setText text
+ 148  setLines lines
+ 154  setSegls @segls
+ 167  loadLines lines
+ 173  loadSegls segls
+ 178  clearSingle
+ 179  clearEmpty
+ 180  clearSegls @segls
+ 217  addLine line ext
+ 226  appendLines lines ext
+ 237  changeLinesSegls
+ 274  linesInView
+ 276  applyScales conf
+ 282  lineScale li
+ 294  lineHeight li
+ 296  rowPrefix
+ 329  totalRows
+ 333  rowsBeforeLine li
+ 340  lineAtAbsoluteRow row
+ 360  viewTopRow
+ 362  rowOfLine li
+ 364  lineAtRow row
+ 368  startForRow li target
+ 381  maxViewLine
+ 392  maxTopRow
+ 396  marginValue val fallback size
+ 408  viewMargin name fallback size
+ 415  cursorCol
+ 420  posForCell x row
+ 429  clearLines
+ 434  isValidLineIndex li
+ 435  isInvalidLineIndex li
+ 437  currentFile
+ 447  undo
+ 458  redo
+ 469  begin
+ 474  end
+ 488  pushState
+ 489  swapState
+ 491  isDirty
+ 492  hasRedo
+ 494  gutterCols
+ 500  cut opt
+ 510  copy opt
+ 518  paste opt
+ 524  scrollView dir steps
+ 557  adjustViewForMainCursor opt
+ 651  initView
+ 661  setView view scrollOffset
+ 673  setScrollTop row
+ 682  rangeForVisibleLines
 susan
  19  draw
  78  styleCell x r style

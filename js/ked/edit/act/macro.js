@@ -3,23 +3,22 @@ var _k_ = {in: function (a,l) {return (typeof l === 'string' && typeof a === 'st
 import kxk from "../../../kxk.js"
 let post = kxk.post
 
-export default {
-    macroEvent:function (key, event)
+export default function ()
+{
+    return {macroEvent:(function (key, event)
     {
         var char, combo, _7_29_
-    
+
         combo = ((_7_29_=(event != null ? event.combo : undefined)) != null ? _7_29_ : key)
         char = (event != null ? event.char : undefined)
         return {key:key,combo:combo,char:char}
-    },
-    markMacroControlKey:function ()
+    }).bind(this),markMacroControlKey:(function ()
     {
         return this.novim.macroSkipKey = true
-    },
-    startMacroRecording:function (register, append)
+    }).bind(this),startMacroRecording:(function (register, append)
     {
         var name, _18_71_
-    
+
         if ((this.sheetPage != null))
         {
             return this.sheetPage.startMacroRecording(register,append)
@@ -40,11 +39,10 @@ export default {
         this.macroRecording = {register:name,append:append,keys:[]}
         post.emit('novim.macro.start',{state:this.name,register:name,append:append})
         return true
-    },
-    stopMacroRecording:function ()
+    }).bind(this),stopMacroRecording:(function ()
     {
         var name, recording, _37_55_
-    
+
         if ((this.sheetPage != null))
         {
             return this.sheetPage.stopMacroRecording()
@@ -63,24 +61,21 @@ export default {
         this.novim.register.setMacro(name,recording.keys)
         post.emit('novim.macro.stop',{state:this.name,register:recording.register})
         return true
-    },
-    macroError:function (text)
+    }).bind(this),macroError:(function (text)
     {
         post.emit('novim.error',text)
         return false
-    },
-    playLastMacro:function (count)
+    }).bind(this),playLastMacro:(function (count)
     {
         if (!this.novim.macroLastRegister)
         {
             return this.macroError('no previous macro')
         }
         return this.playMacro(this.novim.macroLastRegister,count)
-    },
-    playMacro:function (register, count)
+    }).bind(this),playMacro:(function (register, count)
     {
         var i, keys, n, value
-    
+
         if (!register)
         {
             return this.macroError('invalid register')
@@ -103,11 +98,10 @@ export default {
             this.replayMacroKeys(keys)
         }
         return true
-    },
-    replayMacroKeys:function (events)
+    }).bind(this),replayMacroKeys:(function (events)
     {
         var event
-    
+
         if (this.novim.macroReplaying >= 100)
         {
             return this.macroError('macro recursion too deep')
@@ -131,11 +125,10 @@ export default {
             this.novim.macroReplaying -= 1
         }
         return true
-    },
-    recordMacroKey:function (key, event)
+    }).bind(this),recordMacroKey:(function (key, event)
     {
         var _116_29_
-    
+
         if ((this.sheetPage != null))
         {
             return false
@@ -155,11 +148,10 @@ export default {
         }
         this.macroRecording.keys.push(this.macroEvent(key,event))
         return true
-    },
-    feedKey:function (key, event)
+    }).bind(this),feedKey:(function (key, event)
     {
         var char, combo, result, _139_28_
-    
+
         result = this.handleKey(key,event)
         this.recordMacroKey(key,event)
         if (result !== 'unhandled')
@@ -178,8 +170,8 @@ export default {
             return 'inserted'
         }
         return 'unhandled'
-    }
-}
+    }).bind(this)}
+};
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoibWFjcm8uanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL2VkaXQvYWN0L21hY3JvLmtvZGUiXSwibWFwcGluZ3MiOiI7O09BQWEsVUFBQTtJQUFNOzs7SUFJZixxQkFBYSxLQUFJOzs7O1FBRWIsa0JBQVEsZ0JBQUEsTUFBTyx1Q0FBUTtRQUN2QixRQUFRLGdCQUFBLE1BQU87Z0JBRWIsSUFBSyxJQUFLLE1BQU8sTUFBTyxLQUFNOztJQUVwQzs7ZUFBd0IsS0FBQyxNQUFNLGVBQWU7O0lBSTlDLDhCQUFxQixVQUFTOzs7O2FBRTJCLEtBQUM7O21CQUFwRCxLQUFDLFVBQVUsb0JBQW9CLFNBQVM7O2FBQzNCOzttQkFBYjs7UUFFRixPQUFPLFNBQVM7WUFFTCxLQUFLLFdBQVU7O21CQUF4Qjs7cUJBQ1MsS0FBWTs7bUJBQXJCOztRQUVGLEtBQUMsa0JBQ0csU0FBVSxLQUNWLE9BQVUsT0FDVjtRQUVKLEtBQUssS0FBSyxxQkFBb0IsTUFBTSxLQUFDLEtBQUssU0FBUyxLQUFLLE9BQU87ZUFFL0Q7O0lBRUo7Ozs7YUFFeUMsS0FBQzs7bUJBQXBDLEtBQUMsVUFBVTs7UUFFYixZQUFZLEtBQUM7YUFFRTs7bUJBQWI7O2VBRUssS0FBQztRQUVSLE9BQU8sVUFBVTtZQUNZLFVBQVU7O1lBQXZDLE9BQU8sS0FBSzs7UUFFWixLQUFDLE1BQU0sU0FBUyxTQUFTLEtBQUssVUFBVTtRQUV4QyxLQUFLLEtBQUssb0JBQW1CLE1BQU0sS0FBQyxLQUFLLFNBQVMsVUFBVTtlQUU1RDs7SUFFSixxQkFBWTs7UUFFUixLQUFLLEtBQUssY0FBYztlQUV4Qjs7SUFFSix3QkFBZTs7YUFFK0IsS0FBQyxNQUFNOzttQkFBL0MsS0FBQyxXQUFXOztlQUVkLEtBQUMsVUFBVSxLQUFDLE1BQU0sa0JBQWtCOztJQUV4QyxvQkFBVyxVQUFTOzs7O2FBRXlCOzttQkFBdkMsS0FBQyxXQUFXOztRQUVkLFFBQVEsS0FBQyxNQUFNLFNBQVMsS0FBSzthQUV5Qjs7bUJBQXBELEtBQUMsdUJBQXVCOztRQUUxQixPQUFPLE1BQU07UUFFYixRQUFBLGVBQUEsT0FBUSxLQUFDLE1BQU0sU0FBUyxZQUFZLEtBQUMsTUFBTSxTQUFTLGFBQWE7c0JBRVQ7O21CQUF0RCxLQUFDLHVCQUF1Qjs7UUFFMUIsS0FBQyxNQUFNLG9CQUFvQjtRQUUzQixZQUFRLElBQUcsZ0JBQUEsUUFBUTthQUVmLElBQUssT0FBSTs7WUFDVCxLQUFDLGdCQUFnQjs7ZUFFckI7O0lBSUosMEJBQWlCOzs7O1lBS1YsS0FBQyxNQUFNLGtCQUFrQjs7bUJBQ3RCLEtBQUMsV0FBVzs7UUFFbEIsS0FBQyxNQUFNLGtCQUFrQjs7O2dDQUdSOzs7Z0JBQVQ7Z0JBSUEsS0FBQyxRQUFRLE1BQU0sSUFBSTs7O2VBQ3JCOztZQUNGLEtBQUMsNEJBQTRCLElBQUk7Ozs7WUFFakMsS0FBQyxNQUFNLGtCQUFrQjs7ZUFFN0I7O0lBRUoseUJBQWlCLEtBQUk7Ozs7YUFFTixLQUFDOzttQkFBVjs7WUFFQyxLQUFDLE1BQU07O1lBQ04sS0FBQyxNQUFNLGVBQWU7bUJBQ3BCOztZQUVLLEtBQUMsTUFBTSxpQkFBaUI7O21CQUFqQzs7YUFDYSxLQUFDOzttQkFBZDs7UUFFRixLQUFDLGVBQWUsS0FBSyxLQUFLLEtBQUMsV0FBVyxJQUFJO2VBRTFDOztJQUVKLGtCQUFVLEtBQUk7Ozs7UUFFVixTQUFTLEtBQUMsVUFBVSxJQUFJO1FBRXhCLEtBQUMsZUFBZSxJQUFJO1lBRUwsV0FBVTs7bUJBQXZCOzthQUNtQjs7bUJBQW5COztRQUVGLE9BQVEsTUFBTTtRQUNkLG1CQUFRLE1BQU0sNEJBQVE7dUJBRWIsVUFDQSxTQUFRLGdCQUNULE9BQVUsUUFBUSxjQUFjLFNBQVMsV0FDekMsWUFBTSxXQUFVOztZQUNwQixLQUFDLE9BQU87bUJBQ047O2VBRU4ifQ==
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoibWFjcm8uanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL2VkaXQvYWN0L21hY3JvLmtvZGUiXSwibWFwcGluZ3MiOiI7O09BQWEsVUFBQTtJQUFNOzs7O1lBSWYsc0JBQWEsS0FBSTs7OztRQUViLGtCQUFRLGdCQUFBLE1BQU8sdUNBQVE7UUFDdkIsUUFBUSxnQkFBQSxNQUFPO2dCQUViLElBQUssSUFBSyxNQUFPLE1BQU8sS0FBTTtrQkFFcEM7O2VBQXdCLEtBQUMsTUFBTSxlQUFlO2tCQUk5QywrQkFBcUIsVUFBUzs7OzthQUUyQixLQUFDOzttQkFBcEQsS0FBQyxVQUFVLG9CQUFvQixTQUFTOzthQUMzQjs7bUJBQWI7O1FBRUYsT0FBTyxTQUFTO1lBRUwsS0FBSyxXQUFVOzttQkFBeEI7O3FCQUNTLEtBQVk7O21CQUFyQjs7UUFFRixLQUFDLGtCQUNHLFNBQVUsS0FDVixPQUFVLE9BQ1Y7UUFFSixLQUFLLEtBQUsscUJBQW9CLE1BQU0sS0FBQyxLQUFLLFNBQVMsS0FBSyxPQUFPO2VBRS9EO2tCQUVKOzs7O2FBRXlDLEtBQUM7O21CQUFwQyxLQUFDLFVBQVU7O1FBRWIsWUFBWSxLQUFDO2FBRUU7O21CQUFiOztlQUVLLEtBQUM7UUFFUixPQUFPLFVBQVU7WUFDWSxVQUFVOztZQUF2QyxPQUFPLEtBQUs7O1FBRVosS0FBQyxNQUFNLFNBQVMsU0FBUyxLQUFLLFVBQVU7UUFFeEMsS0FBSyxLQUFLLG9CQUFtQixNQUFNLEtBQUMsS0FBSyxTQUFTLFVBQVU7ZUFFNUQ7a0JBRUosc0JBQVk7O1FBRVIsS0FBSyxLQUFLLGNBQWM7ZUFFeEI7a0JBRUoseUJBQWU7O2FBRStCLEtBQUMsTUFBTTs7bUJBQS9DLEtBQUMsV0FBVzs7ZUFFZCxLQUFDLFVBQVUsS0FBQyxNQUFNLGtCQUFrQjtrQkFFeEMscUJBQVcsVUFBUzs7OzthQUV5Qjs7bUJBQXZDLEtBQUMsV0FBVzs7UUFFZCxRQUFRLEtBQUMsTUFBTSxTQUFTLEtBQUs7YUFFeUI7O21CQUFwRCxLQUFDLHVCQUF1Qjs7UUFFMUIsT0FBTyxNQUFNO1FBRWIsUUFBQSxlQUFBLE9BQVEsS0FBQyxNQUFNLFNBQVMsWUFBWSxLQUFDLE1BQU0sU0FBUyxhQUFhO3NCQUVUOzttQkFBdEQsS0FBQyx1QkFBdUI7O1FBRTFCLEtBQUMsTUFBTSxvQkFBb0I7UUFFM0IsWUFBUSxJQUFHLGdCQUFBLFFBQVE7YUFFZixJQUFLLE9BQUk7O1lBQ1QsS0FBQyxnQkFBZ0I7O2VBRXJCO2tCQUlKLDJCQUFpQjs7OztZQUtWLEtBQUMsTUFBTSxrQkFBa0I7O21CQUN0QixLQUFDLFdBQVc7O1FBRWxCLEtBQUMsTUFBTSxrQkFBa0I7OztnQ0FHUjs7O2dCQUFUO2dCQUlBLEtBQUMsUUFBUSxNQUFNLElBQUk7OztlQUNyQjs7WUFDRixLQUFDLDRCQUE0QixJQUFJOzs7O1lBRWpDLEtBQUMsTUFBTSxrQkFBa0I7O2VBRTdCO2tCQUVKLDBCQUFpQixLQUFJOzs7O2FBRU4sS0FBQzs7bUJBQVY7O1lBRUMsS0FBQyxNQUFNOztZQUNOLEtBQUMsTUFBTSxlQUFlO21CQUNwQjs7WUFFSyxLQUFDLE1BQU0saUJBQWlCOzttQkFBakM7O2FBQ2EsS0FBQzs7bUJBQWQ7O1FBRUYsS0FBQyxlQUFlLEtBQUssS0FBSyxLQUFDLFdBQVcsSUFBSTtlQUUxQztrQkFFSixtQkFBVSxLQUFJOzs7O1FBRVYsU0FBUyxLQUFDLFVBQVUsSUFBSTtRQUV4QixLQUFDLGVBQWUsSUFBSTtZQUVMLFdBQVU7O21CQUF2Qjs7YUFDbUI7O21CQUFuQjs7UUFFRixPQUFRLE1BQU07UUFDZCxtQkFBUSxNQUFNLDRCQUFRO3VCQUViLFVBQ0EsU0FBUSxnQkFDVCxPQUFVLFFBQVEsY0FBYyxTQUFTLFdBQ3pDLFlBQU0sV0FBVTs7WUFDcEIsS0FBQyxPQUFPO21CQUNOOztlQUVOIn0=
 //# sourceURL=../../../../kode/ked/edit/act/macro.kode

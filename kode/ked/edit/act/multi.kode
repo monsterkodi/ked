@@ -3,11 +3,11 @@ use ../../../kxk ▪ kseg
 use ../tool      ◆ belt motion
 use ../../util   ◆ config
 #!multi
-export
+export ->
 
-    allCursors: -> @s.cursors.asMutable()
+    allCursors: => @s.cursors.asMutable()
     
-    scaleAdjustedColumn: pos dir -> 
+    scaleAdjustedColumn: pos dir => 
         
         if config.get 'cursor.scaleAdjustCol'
             oline = pos[1] - dir
@@ -16,7 +16,7 @@ export
                 ⮐ int(ocol / @lineScale(pos[1]))
         pos[0]
     
-    expandCursors: dir ->
+    expandCursors: dir =>
 
         cursors = @allCursors()
 
@@ -31,7 +31,7 @@ export
         mc = belt.traversePositionsInDirection newCursors @mainCursor() dir
         @setCursors newCursors main:mc adjust:'topBotDelta'
         
-    contractCursors: dir ->
+    contractCursors: dir =>
         
         cursors = @allCursors()
 
@@ -48,24 +48,24 @@ export
 
         @setCursors newCursors
         
-    addCursor: x y ->
+    addCursor: x y =>
         
         pos = belt.pos x y
         cursors = @allCursors()
         cursors.push pos
         @setCursors cursors main:-1
         
-    addCursors: cursors ->
+    addCursors: cursors =>
         
         @setCursors @allCursors().concat(cursors)
         
-    delCursorsInRange: rng ->
+    delCursorsInRange: rng =>
         
         outside = belt.positionsOutsideRange @allCursors() rng
         outside.push belt.endOfRange(rng)
         @setCursors outside main:-1
                 
-    moveCursors: dir opt ->
+    moveCursors: dir opt =>
 
         if dir is arr
 
@@ -141,7 +141,7 @@ export
 
         true
 
-    moveCursorsToStartOfSelections: ->
+    moveCursorsToStartOfSelections: =>
         
         selections = @allSelections()
         
@@ -153,7 +153,7 @@ export
         
         true
         
-    moveCursorsToEndOfSelections: ->
+    moveCursorsToEndOfSelections: =>
         
         selections = @allSelections()
          
@@ -165,7 +165,7 @@ export
         
         true
         
-    moveCursorsToEndOfLines: ->
+    moveCursorsToEndOfLines: =>
         
         cursors = @allCursors()
         
@@ -176,14 +176,14 @@ export
         
         true
                 
-    isAnyCursorInLine: y ->
+    isAnyCursorInLine: y =>
         
         for c in @allCursors()
             ⮐ true if c[1] == y
             
-    chunksBeforeCursors: -> @s.cursors.map (c) => belt.chunkBeforePos(@s.lines c)
+    chunksBeforeCursors: => @s.cursors.map (c) => belt.chunkBeforePos(@s.lines c)
             
-    moveCursorsAndSelect: dir opt ->
+    moveCursorsAndSelect: dir opt =>
 
         if empty @anchors
             @anchors = @allCursors()

@@ -51,9 +51,10 @@ Tests (`*/test/`) are not indexed.
 
 ### ked editor conventions
 
-- `edit/act/*.kode` are plain `export` objects of `->` methods, not classes. `@` inside them is the `state` instance:
-  the `state` constructor copies every act method onto itself with `.bind @` (the `⊕` list on the `■state` line).
-  So call them through state (`@deleteSelection()`), never as `del.delete()`, and never write `=>` in an act file.
+- `edit/act/*.kode` are not classes: each one is `export ->` returning an object of `=>` methods.
+  The `state` constructor calls every act with itself as `this` (`Object.assign @ act.call(@)`, the `⊕` list on the `■state` line),
+  so `@` inside them is the `state` instance and the methods stay bound when passed as callbacks.
+  Call them through state (`@deleteSelection()`), never on the act module.
 - `state` itself uses `=>` for methods: they are bound in the constructor, so they survive being passed as callbacks.
 - `edit/tool/*.kode` (`belt`, `text`, `cell`, ...) are classes of static `@name:` functions without state. They are called as `belt.fn`, and `belt` mixes in the statics of its sibling modules (`⊕` on `■belt`).
 - A method listed in the index but not found in its class's file lives in one of the mixed-in modules: grep the module names after `⊕`.

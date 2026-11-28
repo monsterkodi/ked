@@ -6,11 +6,12 @@ let kseg = kxk.kseg
 
 import belt from "../tool/belt.js"
 
-export default {
-    select:function (from, to)
+export default function ()
+{
+    return {select:(function (from, to)
     {
         var selections
-    
+
         selections = []
         this.setMainCursor(to[0],to[1])
         if (from[1] > to[1] || from[1] === to[1] && from[0] > to[0])
@@ -23,19 +24,16 @@ export default {
         from[0] = _k_.clamp(0,this.s.lines[from[1]].length,from[0])
         selections.push([from[0],from[1],to[0],to[1]])
         return this.setSelections(selections)
-    },
-    allSelections:function ()
+    }).bind(this),allSelections:(function ()
     {
         return this.s.selections.asMutable()
-    },
-    allHighlights:function ()
+    }).bind(this),allHighlights:(function ()
     {
         return this.s.highlights.asMutable()
-    },
-    selectWordAtCursor_highlightSelection_selectAllHighlights:function ()
+    }).bind(this),selectWordAtCursor_highlightSelection_selectAllHighlights:(function ()
     {
         var pos
-    
+
         if (!_k_.empty(this.s.highlights))
         {
             pos = this.mainCursor()
@@ -51,8 +49,7 @@ export default {
         }
         this.selectWordAtCursor_highlightSelection()
         return this.selectAllHighlights()
-    },
-    highlightWordAtCursor_deselectCursorHighlight_moveCursorToNextHighlight:function ()
+    }).bind(this),highlightWordAtCursor_deselectCursorHighlight_moveCursorToNextHighlight:(function ()
     {
         if (!_k_.empty(this.s.highlights))
         {
@@ -64,11 +61,10 @@ export default {
         }
         this.selectWordAtCursor_highlightSelection()
         return this.deselectCursorHighlight()
-    },
-    selectWordAtCursor_highlightSelection_addNextHighlightToSelection:function ()
+    }).bind(this),selectWordAtCursor_highlightSelection_addNextHighlightToSelection:(function ()
     {
         var lines, text
-    
+
         if (!_k_.empty(this.s.highlights))
         {
             text = belt.textForSpans(this.s.lines,this.s.highlights)
@@ -83,8 +79,7 @@ export default {
             }
         }
         return this.selectWordAtCursor_highlightSelection()
-    },
-    selectWordAtCursor_highlightSelection_selectNextHighlight:function ()
+    }).bind(this),selectWordAtCursor_highlightSelection_selectNextHighlight:(function ()
     {
         if (!_k_.empty(this.s.highlights))
         {
@@ -92,8 +87,7 @@ export default {
             this.selectNextHighlight()
         }
         return this.selectWordAtCursor_highlightSelection()
-    },
-    highlightWordAtCursor_deselectCursorHighlight_moveCursorToPrevHighlight:function ()
+    }).bind(this),highlightWordAtCursor_deselectCursorHighlight_moveCursorToPrevHighlight:(function ()
     {
         if (!_k_.empty(this.s.highlights))
         {
@@ -105,16 +99,14 @@ export default {
         }
         this.selectWordAtCursor_highlightSelection()
         return this.deselectCursorHighlight()
-    },
-    selectWordAtCursor_highlightSelection_addPrevHighlightToSelection:function ()
+    }).bind(this),selectWordAtCursor_highlightSelection_addPrevHighlightToSelection:(function ()
     {
         if (!_k_.empty(this.s.highlights))
         {
             return this.addCurrentOrPrevHighlightToSelection()
         }
         return this.selectWordAtCursor_highlightSelection()
-    },
-    selectWordAtCursor_highlightSelection_selectPrevHighlight:function ()
+    }).bind(this),selectWordAtCursor_highlightSelection_selectPrevHighlight:(function ()
     {
         if (!_k_.empty(this.s.highlights))
         {
@@ -122,19 +114,17 @@ export default {
             this.selectPrevHighlight()
         }
         return this.selectWordAtCursor_highlightSelection()
-    },
-    selectWordAtCursor_highlightSelection:function ()
+    }).bind(this),selectWordAtCursor_highlightSelection:(function ()
     {
         if (_k_.empty(this.s.selections))
         {
             this.selectWord(this.mainCursor())
         }
         return this.highlightSelection()
-    },
-    highlightSelection:function ()
+    }).bind(this),highlightSelection:(function ()
     {
         var rng, spans, text
-    
+
         if (_k_.empty(this.s.selections))
         {
             return
@@ -152,19 +142,17 @@ export default {
             spans = spans.concat(belt.lineSpansForText(this.s.lines,text))
         }
         return this.setHighlights(spans)
-    },
-    highlightText:function (text)
+    }).bind(this),highlightText:(function (text)
     {
         if (_k_.empty(text))
         {
             return
         }
         return this.setHighlights(belt.lineSpansForText(this.s.lines,text))
-    },
-    deselectCursorHighlight:function ()
+    }).bind(this),deselectCursorHighlight:(function ()
     {
         var prev
-    
+
         if (_k_.empty(this.s.highlights))
         {
             return
@@ -177,11 +165,10 @@ export default {
         {
             return this.deselectSpan(prev)
         }
-    },
-    selectAllHighlights:function ()
+    }).bind(this),selectAllHighlights:(function ()
     {
         var cursors, selections, span
-    
+
         if (_k_.empty(this.s.highlights))
         {
             return
@@ -197,11 +184,10 @@ export default {
         }
         this.addCursors(cursors)
         return this.setSelections(selections)
-    },
-    selectNextHighlight:function ()
+    }).bind(this),selectNextHighlight:(function ()
     {
         var next
-    
+
         if (_k_.empty(this.s.highlights))
         {
             return
@@ -211,11 +197,10 @@ export default {
             this.selectSpan(next)
             return this.setMainCursor(belt.endOfSpan(next))
         }
-    },
-    selectPrevHighlight:function ()
+    }).bind(this),selectPrevHighlight:(function ()
     {
         var pos, prev
-    
+
         if (_k_.empty(this.s.highlights))
         {
             return
@@ -233,11 +218,10 @@ export default {
                 return this.setMainCursor(belt.endOfSpan(prev))
             }
         }
-    },
-    addCurrentOrNextHighlightToSelection:function ()
+    }).bind(this),addCurrentOrNextHighlightToSelection:(function ()
     {
         var prev
-    
+
         if (prev = belt.prevSpanBeforePos(this.s.highlights,this.mainCursor()))
         {
             if (!belt.rangesContainSpan(this.s.selections,prev))
@@ -248,11 +232,10 @@ export default {
             }
         }
         return this.addNextHighlightToSelection()
-    },
-    addCurrentOrPrevHighlightToSelection:function ()
+    }).bind(this),addCurrentOrPrevHighlightToSelection:(function ()
     {
         var prev
-    
+
         if (prev = belt.prevSpanBeforePos(this.s.highlights,this.mainCursor()))
         {
             if (!belt.rangesContainSpan(this.s.selections,prev))
@@ -263,11 +246,10 @@ export default {
             }
         }
         return this.addPrevHighlightToSelection()
-    },
-    addNextHighlightToSelection:function ()
+    }).bind(this),addNextHighlightToSelection:(function ()
     {
         var next
-    
+
         if (_k_.empty(this.s.highlights))
         {
             return
@@ -277,11 +259,10 @@ export default {
             this.addSpanToSelection(next)
             return this.addCursor(belt.endOfSpan(next))
         }
-    },
-    addPrevHighlightToSelection:function ()
+    }).bind(this),addPrevHighlightToSelection:(function ()
     {
         var pos, prev
-    
+
         if (_k_.empty(this.s.highlights))
         {
             return
@@ -299,11 +280,10 @@ export default {
                 return this.addCursor(belt.endOfSpan(prev))
             }
         }
-    },
-    moveCursorToNextHighlight:function (pos)
+    }).bind(this),moveCursorToNextHighlight:(function (pos)
     {
         var next
-    
+
         if (_k_.empty(this.s.highlights))
         {
             return
@@ -313,11 +293,10 @@ export default {
         {
             return this.moveMainCursor(belt.endOfSpan(next))
         }
-    },
-    moveCursorToPrevHighlight:function (pos)
+    }).bind(this),moveCursorToPrevHighlight:(function (pos)
     {
         var prev
-    
+
         if (_k_.empty(this.s.highlights))
         {
             return
@@ -334,15 +313,13 @@ export default {
                 return this.moveMainCursor(belt.endOfSpan(prev))
             }
         }
-    },
-    selectSpan:function (span)
+    }).bind(this),selectSpan:(function (span)
     {
         return this.setSelections([belt.rangeForSpan(span)])
-    },
-    deselectSpan:function (span)
+    }).bind(this),deselectSpan:(function (span)
     {
         var index, rng, selection, selections
-    
+
         rng = belt.rangeForSpan(span)
         selections = this.allSelections()
         var list = _k_.list(selections)
@@ -357,45 +334,39 @@ export default {
             }
         }
         return false
-    },
-    addRangeToSelectionWithMainCursorAtEnd:function (rng)
+    }).bind(this),addRangeToSelectionWithMainCursorAtEnd:(function (rng)
     {
         this.addRangeToSelection(rng)
         return this.delCursorsInRange(rng)
-    },
-    addRangeToSelection:function (rng)
+    }).bind(this),addRangeToSelection:(function (rng)
     {
         var selections
-    
+
         selections = this.allSelections()
         selections.push(rng)
         return this.setSelections(selections)
-    },
-    addSpanToSelection:function (span)
+    }).bind(this),addSpanToSelection:(function (span)
     {
         return this.addRangeToSelection(belt.rangeForSpan(span))
-    },
-    selectChunk:function (x, y)
+    }).bind(this),selectChunk:(function (x, y)
     {
         var rng
-    
+
         if (rng = belt.rangeOfClosestChunkToPos(this.s.lines,belt.pos(x,y)))
         {
             this.addRangeToSelectionWithMainCursorAtEnd(rng)
         }
         return this
-    },
-    selectWord:function (x, y)
+    }).bind(this),selectWord:(function (x, y)
     {
         var range
-    
+
         if (range = belt.rangeOfClosestWordToPos(this.s.lines,belt.pos(x,y)))
         {
             this.addRangeToSelectionWithMainCursorAtEnd(range)
         }
         return this
-    },
-    selectLine:function (y)
+    }).bind(this),selectLine:(function (y)
     {
         y = (y != null ? y : this.mainCursor()[1])
         if ((0 <= y && y < this.s.lines.length))
@@ -403,29 +374,25 @@ export default {
             this.select([0,y],[this.s.lines[y].length,y])
         }
         return this
-    },
-    selectPrevLine:function (y)
+    }).bind(this),selectPrevLine:(function (y)
     {
         y = (y != null ? y : this.mainCursor()[1])
         return this.selectLine(y - 1)
-    },
-    selectNextLine:function (y)
+    }).bind(this),selectNextLine:(function (y)
     {
         y = (y != null ? y : this.mainCursor()[1])
         return this.selectLine(y + 1)
-    },
-    selectCursorLines:function ()
+    }).bind(this),selectCursorLines:(function ()
     {
         var selections
-    
+
         selections = belt.lineRangesForPositions(this.s.lines,this.s.cursors)
         _k_.assert("kode/ked/edit/act/select.kode", 290, 8, "assert failed!" + " selections.length === this.s.cursors.length", selections.length === this.s.cursors.length)
         return this.setSelections(selections,true)
-    },
-    selectAllLines:function ()
+    }).bind(this),selectAllLines:(function ()
     {
         var allsel
-    
+
         allsel = [[0,0,kseg.width(this.s.lines[this.s.lines.length - 1]),this.s.lines.length - 1]]
         if (_k_.eql(allsel, this.s.selections))
         {
@@ -435,51 +402,44 @@ export default {
         {
             return this.setSelections(allsel)
         }
-    },
-    selectMoreLines:function ()
+    }).bind(this),selectMoreLines:(function ()
     {
         var cursors, selections
-    
+
         ;[cursors,selections] = belt.addLinesBelowPositionsToRanges(this.s.lines,this.s.cursors,this.s.selections)
         this.setSelections(selections)
         return this.setCursors(cursors,{main:-1})
-    },
-    selectLessLines:function ()
+    }).bind(this),selectLessLines:(function ()
     {
         var cursors, selections
-    
+
         ;[cursors,selections] = belt.removeLinesAtPositionsFromRanges(this.s.lines,this.s.cursors,this.s.selections)
         this.setSelections(selections)
         return this.setCursors(cursors,{main:-1})
-    },
-    textOfSelection:function ()
+    }).bind(this),textOfSelection:(function ()
     {
         return belt.textForLineRanges(this.s.lines,this.s.selections)
-    },
-    selectedText:function ()
+    }).bind(this),selectedText:(function ()
     {
         return belt.textForLineRanges(this.s.lines,this.s.selections)
-    },
-    selectionsOrCursorLineRanges:function ()
+    }).bind(this),selectionsOrCursorLineRanges:(function ()
     {
         if (!_k_.empty(this.s.selections))
         {
             return this.s.selections
         }
         return belt.lineRangesForPositions(this.s.lines,this.s.cursors,true)
-    },
-    selectionsOrCursorWordRanges:function ()
+    }).bind(this),selectionsOrCursorWordRanges:(function ()
     {
         if (!_k_.empty(this.s.selections))
         {
             return this.s.selections
         }
         return this.cursorWordRanges()
-    },
-    cursorWordRanges:function ()
+    }).bind(this),cursorWordRanges:(function ()
     {
         var pos, ranges, rng
-    
+
         ranges = []
         var list = _k_.list(this.s.cursors)
         for (var _d_ = 0; _d_ < list.length; _d_++)
@@ -491,19 +451,16 @@ export default {
             }
         }
         return ranges
-    },
-    textOfSelectionOrCursorLines:function ()
+    }).bind(this),textOfSelectionOrCursorLines:(function ()
     {
         return belt.textForLineRanges(this.s.lines,this.selectionsOrCursorLineRanges())
-    },
-    isSingleLineSelected:function ()
+    }).bind(this),isSingleLineSelected:(function ()
     {
         return this.s.selections.length === 1 && this.s.selections[0][1] === this.s.selections[0][3]
-    },
-    isSelectedLine:function (y)
+    }).bind(this),isSelectedLine:(function (y)
     {
         var selection
-    
+
         var list = _k_.list(this.s.selections)
         for (var _e_ = 0; _e_ < list.length; _e_++)
         {
@@ -518,11 +475,10 @@ export default {
             }
         }
         return false
-    },
-    isFullySelectedLine:function (y)
+    }).bind(this),isFullySelectedLine:(function (y)
     {
         var selection
-    
+
         var list = _k_.list(this.s.selections)
         for (var _f_ = 0; _f_ < list.length; _f_++)
         {
@@ -533,11 +489,10 @@ export default {
             }
         }
         return false
-    },
-    isPartiallySelectedLine:function (y)
+    }).bind(this),isPartiallySelectedLine:(function (y)
     {
         var selection
-    
+
         var list = _k_.list(this.s.selections)
         for (var _10_ = 0; _10_ < list.length; _10_++)
         {
@@ -548,11 +503,10 @@ export default {
             }
         }
         return false
-    },
-    isSpanSelectedLine:function (y)
+    }).bind(this),isSpanSelectedLine:(function (y)
     {
         var selection, span
-    
+
         var list = _k_.list(this.s.selections)
         for (var _11_ = 0; _11_ < list.length; _11_++)
         {
@@ -571,11 +525,10 @@ export default {
             }
         }
         return false
-    },
-    isHighlightedLine:function (y)
+    }).bind(this),isHighlightedLine:(function (y)
     {
         var highlight
-    
+
         var list = _k_.list(this.s.highlights)
         for (var _12_ = 0; _12_ < list.length; _12_++)
         {
@@ -586,33 +539,28 @@ export default {
             }
         }
         return false
-    },
-    deselect:function ()
+    }).bind(this),deselect:(function ()
     {
         if (!_k_.empty(this.s.selections))
         {
             return this.setSelections([])
         }
-    },
-    clearHighlights:function ()
+    }).bind(this),clearHighlights:(function ()
     {
         if (!_k_.empty(this.s.highlights))
         {
             return this.setHighlights([])
         }
-    },
-    clearCursors:function ()
+    }).bind(this),clearCursors:(function ()
     {
         if (this.s.cursors.length > 1)
         {
             return this.setCursors([this.mainCursor()])
         }
-    },
-    hasCursorsHighlightsOrSelections:function ()
+    }).bind(this),hasCursorsHighlightsOrSelections:(function ()
     {
         return !_k_.empty(this.s.selections) || !_k_.empty(this.s.highlights) || this.s.cursors.length > 1
-    },
-    clearCursorsHighlightsAndSelections:function ()
+    }).bind(this),clearCursorsHighlightsAndSelections:(function ()
     {
         if (this.s.cursors.length > 1 || !_k_.empty(this.s.selections))
         {
@@ -621,11 +569,10 @@ export default {
         this.clearCursors()
         this.clearHighlights()
         return this.deselect()
-    },
-    countSelectionsOrCursorLines:function (start = 0, step = 1)
+    }).bind(this),countSelectionsOrCursorLines:(function (start = 0, step = 1)
     {
         var cursors, i, len, lines, nums, ranges, text
-    
+
         ranges = this.selectionsOrCursorLineRanges()
         len = `${start + (ranges.length - 1) * step}`.length
         nums = []
@@ -638,11 +585,10 @@ export default {
         this.setLines(lines)
         this.setSelections([])
         return this.setCursors(cursors)
-    },
-    sortSelectionsOrCursorLines:function ()
+    }).bind(this),sortSelectionsOrCursorLines:(function ()
     {
         var cursors, lines, ranges, selections, sorted, texts
-    
+
         ranges = this.s.selections
         if (_k_.empty(ranges))
         {
@@ -670,11 +616,10 @@ export default {
         this.setLines(lines)
         this.setSelections(selections)
         return this.setCursors(cursors)
-    },
-    indentSelectedLines:function ()
+    }).bind(this),indentSelectedLines:(function ()
     {
         var cursors, indices, lines, selections
-    
+
         if (_k_.empty(this.s.selections))
         {
             return
@@ -684,18 +629,17 @@ export default {
         this.setLines(lines)
         this.setSelections(selections)
         return this.setCursors(cursors)
-    },
-    deindentSelectedOrCursorLines:function ()
+    }).bind(this),deindentSelectedOrCursorLines:(function ()
     {
         var cursors, indices, lines, selections
-    
+
         indices = belt.lineIndicesForRangesOrPositions(this.s.selections,this.s.cursors)
         ;[lines,selections,cursors] = belt.deindentLineRangesAndPositionsAtIndices(this.s.lines,this.s.selections,this.s.cursors,indices)
         this.setLines(lines)
         this.setSelections(selections)
         return this.setCursors(cursors)
-    }
-}
+    }).bind(this)}
+};
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoic2VsZWN0LmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi8uLi9rb2RlL2tlZC9lZGl0L2FjdC9zZWxlY3Qua29kZSJdLCJtYXBwaW5ncyI6Ijs7T0FDYSxVQUFBO0lBQU07SUFBSzs7T0FDTCxXQUFaOzs7SUFJSCxpQkFBUSxNQUFLOzs7O1FBRVQ7UUFFQSxLQUFDLGNBQWMsR0FBRyxHQUFHLEdBQUc7WUFFckIsS0FBSyxLQUFLLEdBQUcsTUFBTSxLQUFLLE9BQU0sR0FBRyxNQUFPLEtBQUssS0FBSyxHQUFHOztjQUNuRCxLQUFLLE9BQU8sR0FBRzs7UUFFcEIsR0FBRyxlQUFhLEVBQUUsS0FBQyxFQUFFLE1BQU0sU0FBTyxFQUFFLEdBQUc7UUFDdkMsS0FBSyxlQUFXLEVBQUUsS0FBQyxFQUFFLE1BQU0sU0FBTyxFQUFFLEtBQUs7UUFFekMsR0FBRyxlQUFhLEVBQUUsS0FBQyxFQUFFLE1BQU0sR0FBRyxJQUFJLE9BQU8sR0FBRztRQUM1QyxLQUFLLGVBQVcsRUFBRSxLQUFDLEVBQUUsTUFBTSxLQUFLLElBQUksT0FBTyxLQUFLO1FBRWhELFdBQVcsTUFBTSxLQUFLLEdBQUcsS0FBSyxHQUFHLEdBQUcsR0FBRyxHQUFHO2VBRTFDLEtBQUMsY0FBYzs7SUFFbkI7O2VBQWtCLEtBQUMsRUFBRSxXQUFXOztJQUNoQzs7ZUFBa0IsS0FBQyxFQUFFLFdBQVc7O0lBRWhDOzs7O3VCQUVhLEtBQUMsRUFBRTs7WUFDUixNQUFNLEtBQUM7Z0JBQ0osS0FBQyxFQUFFLFdBQVcsU0FBUyxLQUFDLEVBQUUsV0FBVzs7Z0JBQ3BDLEtBQUM7Ozs7Z0JBRUQsS0FBQzs7OztRQUdULEtBQUM7ZUFDRCxLQUFDOztJQUVMOzt1QkFFYSxLQUFDLEVBQUU7O2lCQUNELEtBQUM7O2dCQUNKLEtBQUM7Ozs7UUFHVCxLQUFDO2VBQ0QsS0FBQzs7SUFFTDs7Ozt1QkFFYSxLQUFDLEVBQUU7O1lBRVIsT0FBUSxLQUFLLGFBQWEsS0FBQyxFQUFFLE1BQU0sS0FBQyxFQUFFO1lBQ3RDLFFBQVEsS0FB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
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoic2VsZWN0LmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi8uLi9rb2RlL2tlZC9lZGl0L2FjdC9zZWxlY3Qua29kZSJdLCJtYXBwaW5ncyI6Ijs7T0FDYSxVQUFBO0lBQU07SUFBSzs7T0FDTCxXQUFaOzs7O1lBSUgsa0JBQVEsTUFBSzs7OztRQUVUO1FBRUEsS0FBQyxjQUFjLEdBQUcsR0FBRyxHQUFHO1lBRXJCLEtBQUssS0FBSyxHQUFHLE1BQU0sS0FBSyxPQUFNLEdBQUcsTUFBTyxLQUFLLEtBQUssR0FBRzs7Y0FDbkQsS0FBSyxPQUFPLEdBQUc7O1FBRXBCLEdBQUcsZUFBYSxFQUFFLEtBQUMsRUFBRSxNQUFNLFNBQU8sRUFBRSxHQUFHO1FBQ3ZDLEtBQUssZUFBVyxFQUFFLEtBQUMsRUFBRSxNQUFNLFNBQU8sRUFBRSxLQUFLO1FBRXpDLEdBQUcsZUFBYSxFQUFFLEtBQUMsRUFBRSxNQUFNLEdBQUcsSUFBSSxPQUFPLEdBQUc7UUFDNUMsS0FBSyxlQUFXLEVBQUUsS0FBQyxFQUFFLE1BQU0sS0FBSyxJQUFJLE9BQU8sS0FBSztRQUVoRCxXQUFXLE1BQU0sS0FBSyxHQUFHLEtBQUssR0FBRyxHQUFHLEdBQUcsR0FBRztlQUUxQyxLQUFDLGNBQWM7a0JBRW5COztlQUFrQixLQUFDLEVBQUUsV0FBVztrQkFDaEM7O2VBQWtCLEtBQUMsRUFBRSxXQUFXO2tCQUVoQzs7Ozt1QkFFYSxLQUFDLEVBQUU7O1lBQ1IsTUFBTSxLQUFDO2dCQUNKLEtBQUMsRUFBRSxXQUFXLFNBQVMsS0FBQyxFQUFFLFdBQVc7O2dCQUNwQyxLQUFDOzs7O2dCQUVELEtBQUM7Ozs7UUFHVCxLQUFDO2VBQ0QsS0FBQztrQkFFTDs7dUJBRWEsS0FBQyxFQUFFOztpQkFDRCxLQUFDOztnQkFDSixLQUFDOzs7O1FBR1QsS0FBQztlQUNELEtBQUM7a0JBRUw7Ozs7dUJBRWEsS0FBQyxFQUFFOztZQUVSLE9BQVEsS0FBSyxhQUFhLEtBQUMsRUFBRSxNQUFNLEtBQUMsRUFBRTtZQUN0QyxRQUFRLEtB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
 //# sourceURL=../../../../kode/ked/edit/act/select.kode

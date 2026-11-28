@@ -4,9 +4,9 @@ use ../mode      ◆ novim
 use ../tool      ◆ belt motion register jumplist changelist
 use ../../util   ◆ config
 #!act novim
-export
+export ->
     
-    novimState: ->
+    novimState: =>
     
         register:           new register
         jumps:              new jumplist
@@ -14,7 +14,7 @@ export
         macroReplaying:     0
         macroLastRegister:  null
     
-    executeNovim: cmd ->
+    executeNovim: cmd =>
 
         if cmd.motion
             cmd.motion.count ?= cmd.count
@@ -57,7 +57,7 @@ export
             'repeat'                ➜ @repeatChange         cmd.count
                                     ➜ log 'novim unknown operator ▸' cmd.operator
 
-    searchPosition: ->
+    searchPosition: =>
 
         spans = @s.highlights
 
@@ -71,7 +71,7 @@ export
 
         [0 spans.length]
 
-    jumpByHighlight: count text forward ->
+    jumpByHighlight: count text forward =>
 
         if empty @s.highlights
             if valid text
@@ -109,13 +109,13 @@ export
         @pushJump(origin) if not (origin eql pos)
         @setMainCursor pos
 
-    searchWrapTarget: spans forward ->
+    searchWrapTarget: spans forward =>
 
         ⮐ null if not config.data?.novim?.searchWrap or empty spans
 
         forward ? spans[0] : spans[-1]
 
-    wordSpansForText: text ->
+    wordSpansForText: text =>
 
         spans = []
 
@@ -133,7 +133,7 @@ export
 
         spans
 
-    searchWord: count forward ->
+    searchWord: count forward =>
 
         text = @wordAtCursor()
 
@@ -184,7 +184,7 @@ export
             @pushJump origin
             @setMainCursor pos[0] pos[1]
 
-    matchBracket: ->
+    matchBracket: =>
 
         lines      = @s.lines
         cursors    = @allCursors()
@@ -235,7 +235,7 @@ export
             
         @updateVisual() if @novim.visual
 
-    startVisual: kind ->
+    startVisual: kind =>
 
         ⮐ if @rectree?
 
@@ -249,7 +249,7 @@ export
 
         @updateVisual()
 
-    stopVisual: (keepSelections=false remember=true) ->
+    stopVisual: (keepSelections=false remember=true) =>
 
         @rememberVisual() if remember
 
@@ -259,7 +259,7 @@ export
         if not keepSelections
             @setSelections []
 
-    rememberVisual: ->
+    rememberVisual: =>
 
         ⮐ false if not @novim.visual
 
@@ -277,7 +277,7 @@ export
 
         true
 
-    startLastVisual: ->
+    startLastVisual: =>
 
         lv = @novim.lastVisual
 
@@ -303,7 +303,7 @@ export
 
         true
 
-    visualPairs: ->
+    visualPairs: =>
 
         cursors = @allCursors()
         anchors = @novim.visualAnchors
@@ -329,7 +329,7 @@ export
 
         unique
 
-    visualRangeForPair: anchor cursor ->
+    visualRangeForPair: anchor cursor =>
 
         if @novim.visual == 'line'
 
@@ -346,7 +346,7 @@ export
 
         [a[0] a[1] b[0] b[1]]
 
-    visualBlockRanges: anchor cursor ->
+    visualBlockRanges: anchor cursor =>
 
         y1 = min anchor[1] cursor[1]
         y2 = max anchor[1] cursor[1]
@@ -357,7 +357,7 @@ export
         
         @blockRangesForRect @s.lines x1 y1 x2 y2
         
-    blockRangesForShape: shape cursor ->
+    blockRangesForShape: shape cursor =>
 
         ⮐ [] if empty @s.lines
 
@@ -368,7 +368,7 @@ export
         
         @blockRangesForRect @s.lines x1 y1 x2 y2
 
-    blockRangesForRect: lines x1 y1 x2 y2 ->
+    blockRangesForRect: lines x1 y1 x2 y2 =>
     
         rngs = []
         for y in y1..y2
@@ -387,7 +387,7 @@ export
 
         rngs
 
-    updateVisual: ->
+    updateVisual: =>
 
         ⮐ if not @novim.visual
 
@@ -415,7 +415,7 @@ export
 
         @setSelections rngs
 
-    visualDelete: register ->
+    visualDelete: register =>
 
         rngs = @s.selections.asMutable()
 
@@ -444,7 +444,7 @@ export
 
         @stopVisual false false
 
-    visualYank: register ->
+    visualYank: register =>
 
         rngs = @s.selections.asMutable()
 
@@ -467,7 +467,7 @@ export
 
         @stopVisual false false
 
-    visualChange: ->
+    visualChange: =>
 
         rngs = @s.selections.asMutable()
 
@@ -482,7 +482,7 @@ export
         @novim.visual        = null
         @novim.visualAnchors = []
 
-    visualReplace: text ->
+    visualReplace: text =>
 
         rngs = @s.selections.asMutable()
 
@@ -513,7 +513,7 @@ export
 
         @lastChange = { operator: 'visualReplace', char: text, shapes: shapes }
 
-    visualBlockInsert: after ->
+    visualBlockInsert: after =>
 
         rngs = @s.selections
 
@@ -529,7 +529,7 @@ export
 
         @setCursors cursors main:@s.main
 
-    visualRepeatShapes: ->
+    visualRepeatShapes: =>
 
         shapes = []
 
@@ -568,7 +568,7 @@ export
 
         shapes
 
-    visualSwap: ->
+    visualSwap: =>
 
         ⮐ if not @novim.visual
 
@@ -589,7 +589,7 @@ export
 
         @updateVisual()
 
-    visualTextObject: spec ->
+    visualTextObject: spec =>
 
         ⮐ if not @novim.visual
 
@@ -614,7 +614,7 @@ export
 
         @updateVisual()
 
-    indentByMotion: spec deindent=false ->
+    indentByMotion: spec deindent=false =>
 
         indices = []
 
@@ -632,7 +632,7 @@ export
 
         @lastChange = { operator: deindent ? 'deindent' : 'indent', motion: copy(spec) }
 
-    indentVisual: count deindent=false ->
+    indentVisual: count deindent=false =>
 
         indices = belt.lineIndicesForRanges @s.selections
 
@@ -664,7 +664,7 @@ export
 
         @updateVisual()
 
-    indentAtIndices: indices deindent=false times=1 ->
+    indentAtIndices: indices deindent=false times=1 =>
 
         indices = Array.from new Set(indices)
 
@@ -689,12 +689,12 @@ export
 
         @end()
 
-    applyChange: cmd ->
+    applyChange: cmd =>
 
         @lastChange = cmd
         @deleteByMotion cmd.motion cmd.register
 
-    beginNovimInsert: ->
+    beginNovimInsert: =>
 
         host = @sheetPage ? @
 
@@ -703,7 +703,7 @@ export
         host.novimInsertGroup = true
         host.begin()
 
-    endNovimInsert: ->
+    endNovimInsert: =>
 
         host = @sheetPage ? @
 
@@ -712,7 +712,7 @@ export
         host.novimInsertGroup = false
         host.end()
 
-    startNovimInsert: spec ->
+    startNovimInsert: spec =>
 
         @beginNovimInsert()
 
@@ -728,7 +728,7 @@ export
         @stopMode 'novim'
         @novim.insert
 
-    startNovimReplace: count ->
+    startNovimReplace: count =>
 
         ⮐ if @rectree?
 
@@ -743,7 +743,7 @@ export
 
         @novim.insert
 
-    replaceNovimChar: text ->
+    replaceNovimChar: text =>
 
         ni = @novim.insert
 
@@ -786,7 +786,7 @@ export
 
         true
 
-    replaceNovimBackspace: ->
+    replaceNovimBackspace: =>
 
         ni = @novim.insert
 
@@ -831,7 +831,7 @@ export
 
         true
 
-    recordNovimInsert: text ->
+    recordNovimInsert: text =>
 
         ⮐ if not @novim.insert or @novimReplaying
 
@@ -840,7 +840,7 @@ export
 
         @novim.insert.text += text
 
-    recordNovimBackspace: ->
+    recordNovimBackspace: =>
 
         ⮐ if not @novim.insert or @novimReplaying
 
@@ -848,7 +848,7 @@ export
 
         @novim.insert.text = text[0...-1] if text.length
 
-    finishNovimInsert: ->
+    finishNovimInsert: =>
 
         if not @novim.insert
             @endNovimInsert()
@@ -871,7 +871,7 @@ export
 
         @endNovimInsert()
 
-    repeatChange: count ->
+    repeatChange: count =>
 
         ⮐ if not @lastChange
 
@@ -895,7 +895,7 @@ export
 
                 @deleteByMotion spec @lastChange.register
 
-    repeatIndent: count deindent ->
+    repeatIndent: count deindent =>
 
         spec = copy (@lastChange.motion ? { kind: 'line', count: 1 })
 
@@ -903,7 +903,7 @@ export
 
         @indentByMotion spec deindent
 
-    repeatCase: count ->
+    repeatCase: count =>
 
         spec = copy @lastChange.motion
 
@@ -911,7 +911,7 @@ export
 
         @caseByMotion spec @lastChange.kind
 
-    repeatReplaceMode: count ->
+    repeatReplaceMode: count =>
 
         text = @lastChange.text
 
@@ -922,7 +922,7 @@ export
 
         @replaceTextAtCursors text n
 
-    replaceTextAtCursors: text times ->
+    replaceTextAtCursors: text times =>
 
         graphemes = kseg text
 
@@ -956,13 +956,13 @@ export
 
         true
 
-    repeatPut: count ->
+    repeatPut: count =>
 
         n = max 1 (count > 1 ? count : @lastChange.count)
 
         @putRegLines @lastChange.reg n @lastChange.after
 
-    repeatInsert: count ->
+    repeatInsert: count =>
 
         insert = @lastChange.insert
 
@@ -971,7 +971,7 @@ export
         for i in 0...n
             @replayInsert insert
 
-    replayInsert: insert ->
+    replayInsert: insert =>
 
         switch insert.kind
             'insert'         ➜ @insertForRepeat insert.text
@@ -986,7 +986,7 @@ export
             'visual'         ➜ @replayVisual insert 'change'
             else             ➜ log 'novim unknown insert ▸' insert.kind
 
-    replayChange: insert ->
+    replayChange: insert =>
 
         spec = copy insert.motion
 
@@ -1002,7 +1002,7 @@ export
 
         @insertForRepeat insert.text
 
-    putOpenLines: insert after ->
+    putOpenLines: insert after =>
 
         n = max 1 (insert.count ? 1)
 
@@ -1013,7 +1013,7 @@ export
 
         @end()
 
-    replayBlockInsert: insert after ->
+    replayBlockInsert: insert after =>
 
         shape = insert.shapes[0]
 
@@ -1029,7 +1029,7 @@ export
 
         @insertForRepeat insert.text
 
-    insertForRepeat: text ->
+    insertForRepeat: text =>
 
         @novimReplaying = true
 
@@ -1037,14 +1037,14 @@ export
 
         @novimReplaying = false
 
-    repeatVisual: count action ->
+    repeatVisual: count action =>
 
         n = max 1 (count ? 1)
 
         for i in 0...n
             @replayVisual @lastChange action
 
-    replayVisual: change action ->
+    replayVisual: change action =>
 
         rngs = []
 
@@ -1138,7 +1138,7 @@ export
 
             @insertForRepeat change.text
 
-    rangeForVisualShape: shape cursor ->
+    rangeForVisualShape: shape cursor =>
 
         lines = @s.lines
 
@@ -1159,7 +1159,7 @@ export
 
         [x1 y1 x2 y2]
 
-    usesClipboard: register ->
+    usesClipboard: register =>
 
         register = '+' if register == 'clipboard'
 
@@ -1168,15 +1168,15 @@ export
 
         novim.clipboardEnabled()
 
-    copyRegisterToClipboard: reg ->
+    copyRegisterToClipboard: reg =>
 
         @novim.register.writeClipboard reg
 
-    registerFromClipboard: ->
+    registerFromClipboard: =>
 
         @novim.register.readClipboard()
 
-    selectByMotion: spec ->
+    selectByMotion: spec =>
 
         rngs  = []
 
@@ -1197,7 +1197,7 @@ export
 
         rngs
 
-    setNovimRegister: rngs linewise register operation='yank' ->
+    setNovimRegister: rngs linewise register operation='yank' =>
 
         texts = []
 
@@ -1210,7 +1210,7 @@ export
 
         @copyRegisterToClipboard value if @usesClipboard(register) and not register
 
-    deleteByMotion: spec register ->
+    deleteByMotion: spec register =>
 
         rngs = @selectByMotion spec
 
@@ -1226,7 +1226,7 @@ export
 
         @end()
 
-    changeByMotion: spec register ->
+    changeByMotion: spec register =>
 
         rngs = @selectByMotion spec
 
@@ -1240,7 +1240,7 @@ export
 
         @startNovimInsert { kind: 'change', motion: copy(spec), register: register }
 
-    yankByMotion: spec register ->
+    yankByMotion: spec register =>
 
         linewise = motion.isLinewise spec
         cursors  = @allCursors()
@@ -1262,7 +1262,7 @@ export
             @setCursors cursors main:@s.main
             @clampCursorsToLines()
 
-    flashYank: rngs ->
+    flashYank: rngs =>
 
         ⮐ if empty rngs
 
@@ -1272,7 +1272,7 @@ export
         @novim.yankFlash      = rngs
         @novim.yankFlashTimer = setTimeout (=> @clearYankFlash()) flashMs
 
-    clearYankFlash: ->
+    clearYankFlash: =>
 
         clearTimeout @novim.yankFlashTimer if @novim.yankFlashTimer
 
@@ -1284,14 +1284,14 @@ export
 
         post.emit 'redraw'
 
-    registerForPut: register ->
+    registerForPut: register =>
 
         ⮐ @novim.register.read('+') if @usesClipboard(register)
         ⮐ @novim.register.read(register) if register
 
         @novim.register.value
 
-    putRegister: count after register ->
+    putRegister: count after register =>
 
         reg = @registerForPut register
 
@@ -1303,7 +1303,7 @@ export
 
         @lastChange = { operator: 'put', after: after, count: n, register: register, reg: { lines: copy(reg.lines), linewise: reg.linewise } }
 
-    putRegLines: reg count after ->
+    putRegLines: reg count after =>
 
         @begin()
 
@@ -1315,7 +1315,7 @@ export
 
         @end()
 
-    putLines: insertLines after ->
+    putLines: insertLines after =>
 
         segls   = kseg.segls insertLines
         lines   = @s.lines.map (l) -> l
@@ -1350,7 +1350,7 @@ export
         @setLines lines
         @setCursors newCursors
 
-    putText: text after ->
+    putText: text after =>
 
         lines   = @s.lines
         cursors = @allCursors()
@@ -1367,7 +1367,7 @@ export
         @setLines newLines
         @setCursors newPosl
 
-    openLine: count after ->
+    openLine: count after =>
 
         @beginNovimInsert()
 
@@ -1375,11 +1375,11 @@ export
 
         @startNovimInsert { kind: after ? 'openLineAfter' : 'openLineBefore', count:count }
 
-    insertAtIndent: ->
+    insertAtIndent: =>
 
         @startNovimInsert kind: 'insertAtIndent'
 
-    replaceRanges: rngs text ->
+    replaceRanges: rngs text =>
 
         lines   = @s.lines.map (l) -> l
         changed = false
@@ -1421,7 +1421,7 @@ export
 
         true
 
-    replaceChars: text count ->
+    replaceChars: text count =>
 
         n       = max 1 (count ? 1)
         lines   = @s.lines.map (l) -> l
@@ -1456,7 +1456,7 @@ export
 
         @lastChange = { operator: 'replace', char: text, count: n }
 
-    changeCaseInRanges: rngs kind ->
+    changeCaseInRanges: rngs kind =>
 
         lines   = @s.lines.map (l) -> l
         changed = false
@@ -1510,7 +1510,7 @@ export
 
         true
 
-    caseByMotion: spec kind ->
+    caseByMotion: spec kind =>
 
         rngs = []
 
@@ -1537,7 +1537,7 @@ export
 
         @lastChange = { operator: 'case', kind: kind, motion: copy(spec) }
 
-    visualCase: kind ->
+    visualCase: kind =>
 
         rngs = @s.selections.asMutable()
 
@@ -1567,7 +1567,7 @@ export
 
         @lastChange = { operator: 'visualCase', kind: kind, shapes: shapes }
 
-    toggleCase: count ->
+    toggleCase: count =>
 
         n       = max 1 (count ? 1)
         lines   = @s.lines.map (l) -> l
@@ -1605,7 +1605,7 @@ export
 
         @lastChange = { operator: 'toggleCase', count: n }
 
-    joinLinesVim: count ->
+    joinLinesVim: count =>
 
         n       = max 2 (count ? 1)
         lines   = @s.lines.map (l) -> l
@@ -1674,7 +1674,7 @@ export
 
         @lastChange = { operator: 'joinLinesVim', count: n }
 
-    moveByMotion: spec count=1->
+    moveByMotion: spec count=1=>
     
         n = spec.count ? count
 
@@ -1696,7 +1696,7 @@ export
 
         @pushJump(origin) if jump and not (origin eql @mainCursor())
 
-    moveByCharFind: spec n ->
+    moveByCharFind: spec n =>
 
         lines   = @s.lines
         cursors = @allCursors()
@@ -1716,7 +1716,7 @@ export
 
         @highlightCharFind spec
 
-    highlightCharFind: spec ->
+    highlightCharFind: spec =>
 
         spans   = []
         forward = spec.forward != false
@@ -1730,7 +1730,7 @@ export
 
         @setHighlights spans
 
-    clampCursorsToLines: ->
+    clampCursorsToLines: =>
 
         cursors = @allCursors()
         changed = false
@@ -1747,7 +1747,7 @@ export
         if changed
             @setCursors cursors main:@s.main
 
-    undoCommand: count ->
+    undoCommand: count =>
 
         ⮐ @sheetPage.undoCommand(count) if @sheetPage?
 
@@ -1756,7 +1756,7 @@ export
         for i in 0...n
             @undo()
 
-    collectSubstitutions: y1 y2 spec ->
+    collectSubstitutions: y1 y2 spec =>
 
         entries = []
 
@@ -1773,7 +1773,7 @@ export
 
         entries
 
-    selectSubstitutions: entries ->
+    selectSubstitutions: entries =>
 
         rngs    = []
         cursors = []
@@ -1790,7 +1790,7 @@ export
 
         true
 
-    applySubstitutions: entries spec ->
+    applySubstitutions: entries spec =>
 
         lines = @s.lines.map (l) -> kseg.str l
         total = 0
@@ -1813,7 +1813,7 @@ export
 
         total
 
-    applySubstitutionAt: y match spec ->
+    applySubstitutionAt: y match spec =>
 
         ⮐ false if y < 0 or y >= @s.lines.length
 
@@ -1824,7 +1824,7 @@ export
 
         true
 
-    windowLine: kind count=1 ->
+    windowLine: kind count=1 =>
 
         rows   = max 1 @cells.rows
         top    = @lineAtRow 0
@@ -1836,7 +1836,7 @@ export
             'windowBottom' ➜ clamp top bottom (bottom-n+1)
             ➜ @lineAtRow int((rows-1)/2)
 
-    moveCursorsToWindowLine: kind count=1 ->
+    moveCursorsToWindowLine: kind count=1 =>
 
         line = @windowLine kind count
         x    = belt.lineIndentAtPos @s.lines [0 line]
@@ -1848,7 +1848,7 @@ export
 
         @setCursors cursors main:@s.main
 
-    windowMotionRange: cursor spec ->
+    windowMotionRange: cursor spec =>
 
         line = @windowLine spec.kind (spec.count ? 1)
         y1   = min cursor[1] line
@@ -1856,7 +1856,7 @@ export
 
         [0 y1 kseg.width(@s.lines[y2]) y2]
 
-    rangeForMotion: cursor spec ->
+    rangeForMotion: cursor spec =>
 
         if spec.kind in ['windowTop' 'windowMiddle' 'windowBottom']
             ⮐ @windowMotionRange cursor spec

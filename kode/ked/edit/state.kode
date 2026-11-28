@@ -18,14 +18,13 @@ import suact from './act/sue.js'
 
         @name = name + '.state'
         
-        @novim = novim.novimState()
-
         @allowedModes   = {}
 
         for act in [del insert select join multi main jump novim macro sheet suact popo]
-            for k,v of act
-                @[k] = v.bind @
-                
+            Object.assign @ act.call(@)
+
+        @novim = @novimState()
+
         @handleKey      = keys
         @hasFocus       = false
                         

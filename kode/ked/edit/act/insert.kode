@@ -3,9 +3,9 @@ use ../../../kxk ▪ kseg
 use ../tool      ◆ belt
 use ..           ◆ mode
 #!insert
-export
+export ->
     
-    insert: text ->
+    insert: text =>
 
         text = mode.insert @ text
 
@@ -25,7 +25,7 @@ export
         
         mode.postInsert @
 
-    insertAsciiHeaderForSelectionOrWordAtCursor: ->
+    insertAsciiHeaderForSelectionOrWordAtCursor: =>
 
         [lines cursors selections] = belt.insertAsciiHeaderForPositionsAndRanges @s.lines @s.cursors @s.selections
         
@@ -34,7 +34,7 @@ export
         @setSelections selections
         @setCursors    cursors
         
-    surroundSelection: trigger pair ->
+    surroundSelection: trigger pair =>
         
         [lines posl] = belt.insertSurroundAtRanges @s.lines @s.selections trigger pair
 
@@ -42,7 +42,7 @@ export
         @setSelections []
         @setCursors    posl
 
-    replaceLineRanges: edits ->
+    replaceLineRanges: edits =>
 
         ⮐ @ if empty edits
 

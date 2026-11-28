@@ -3,9 +3,9 @@ use ../tool       ◆ belt sue layout
 use ../../theme   ◆ color
 use ..            ◆ editor
 
-export
+export ->
 
-    popoLayout: x y w h ->
+    popoLayout: x y w h =>
 
         ⮐ if not @rectree?
 
@@ -21,7 +21,7 @@ export
             if cx < 0 or cy < 0 ➜ cw = ch = 0
             node.editor.layout @cells.x+cx @cells.y+cy cw ch
 
-    popoDraw: bg fg node=@rectree ->
+    popoDraw: bg fg node=@rectree =>
 
         ⮐ if not node?
 
@@ -39,19 +39,19 @@ export
         for child in node.children ? []
             @popoDraw bg fg child
 
-    cellRectShowable: popup ->
+    cellRectShowable: popup =>
 
         rect = @cells.cellRect
         rect? and rect.w > 0 and rect.h > 0 and not popup
 
-    setCellRect: rect popup color ->
+    setCellRect: rect popup color =>
 
         @cells.del_cell_rect @cellRectId
         delete @cellRectId
         @cells.cellRect = rect if rect?
         @syncCellRect popup color
 
-    syncCellRect: popup color ->
+    syncCellRect: popup color =>
 
         if not @cellRectShowable popup
             @cells.hide_cell_rect @cellRectId
@@ -61,7 +61,7 @@ export
             @cellRectFg = color
             @cellRectId = @cells.draw_cell_rect @cells.cellRect color
 
-    popoEditors: node=@rectree out=[] ->
+    popoEditors: node=@rectree out=[] =>
 
         ⮐ out if not node?
         out.push node if node.editor?
@@ -69,29 +69,29 @@ export
             @popoEditors child out
         out
 
-    popoEditorForEvent: event -> @popoEditorNodeForEvent(event)?.editor
+    popoEditorForEvent: event => @popoEditorNodeForEvent(event)?.editor
     
-    popoEditorNodeForEvent: event ->
+    popoEditorNodeForEvent: event =>
 
         for node in @popoEditors().reverse()
             ⮐ node if node.editor.cells.isInsideEvent event
             
-    popoEditorNodeAtPos: pos ->
+    popoEditorNodeAtPos: pos =>
 
         for node in @popoEditors().reverse()
             ⮐ node if node.rect?.abs and layout.holds node pos
 
-    popoEditorNodeWithFocus: -> 
+    popoEditorNodeWithFocus: => 
         
         for node in @popoEditors()
             ⮐ node if node.editor.hasFocus()
             
-    popoEditorWithFocus: ->
+    popoEditorWithFocus: =>
     
         if node = @popoEditorNodeWithFocus()
             ⮐ node.editor
             
-    popoEditorPosForPos: node pos ->
+    popoEditorPosForPos: node pos =>
 
         rect  = node.rect.abs
         st    = node.editor.state
@@ -99,14 +99,14 @@ export
         y     = clamp 0 st.s.lines.length-1 y
         [clamp(0 st.s.lines[y].length x) y]
 
-    posForPopoEditorPos: node pos ->
+    posForPopoEditorPos: node pos =>
 
         rect     = node.rect.abs
         [cx row] = node.editor.posCell pos[0] pos[1]
         scale    = node.editor.state.lineScale pos[1]
         [rect.x+cx rect.y+row+scale-1]
 
-    focusPopoEditorAtCursor: ->
+    focusPopoEditorAtCursor: =>
 
         if node = @popoEditorNodeAtPos @mainCursor()
             node.editor.state.setCursors [@popoEditorPosForPos(node @mainCursor())]
@@ -114,14 +114,14 @@ export
             post.emit 'sheet.focus' node
         true
 
-    mainCursorFromPopoEditor: ->
+    mainCursorFromPopoEditor: =>
 
         if node = @popoEditorNodeWithFocus()
             @setMainCursor @posForPopoEditorPos(node node.editor.state.mainCursor())
 
-    extOfNode: node -> node.text ? 'md'
+    extOfNode: node => node.text ? 'md'
 
-    attachEditors: node=@rectree ->
+    attachEditors: node=@rectree =>
 
         ⮐ if not node?
         if node.text
@@ -132,7 +132,7 @@ export
 
         node
 
-    attachEditorToNode: node ->
+    attachEditorToNode: node =>
 
         if not node.editor?
             @nodeCount++

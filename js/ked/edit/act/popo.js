@@ -12,11 +12,12 @@ import color from "../../theme/color.js"
 
 import editor from "../editor.js"
 
-export default {
-    popoLayout:function (x, y, w, h)
+export default function ()
+{
+    return {popoLayout:(function (x, y, w, h)
     {
         var ch, cw, cx, cy, node, rect, _10_25_, _13_28_
-    
+
         if (!(this.rectree != null))
         {
             return
@@ -41,11 +42,10 @@ export default {
             }
             node.editor.layout(this.cells.x + cx,this.cells.y + cy,cw,ch)
         }
-    },
-    popoDraw:function (bg, fg, node = this.rectree)
+    }).bind(this),popoDraw:(function (bg, fg, node = this.rectree)
     {
         var child, ed, _39_35_
-    
+
         if (!(node != null))
         {
             return
@@ -75,15 +75,13 @@ export default {
             child = list[_b_]
             this.popoDraw(bg,fg,child)
         }
-    },
-    cellRectShowable:function (popup)
+    }).bind(this),cellRectShowable:(function (popup)
     {
         var rect
-    
+
         rect = this.cells.cellRect
         return (rect != null) && rect.w > 0 && rect.h > 0 && !popup
-    },
-    setCellRect:function (rect, popup, color)
+    }).bind(this),setCellRect:(function (rect, popup, color)
     {
         this.cells.del_cell_rect(this.cellRectId)
         delete this.cellRectId
@@ -92,11 +90,10 @@ export default {
             this.cells.cellRect = rect
         }
         return this.syncCellRect(popup,color)
-    },
-    syncCellRect:function (popup, color)
+    }).bind(this),syncCellRect:(function (popup, color)
     {
         var _59_31_
-    
+
         if (!this.cellRectShowable(popup))
         {
             this.cells.hide_cell_rect(this.cellRectId)
@@ -108,11 +105,10 @@ export default {
             this.cellRectFg = color
             return this.cellRectId = this.cells.draw_cell_rect(this.cells.cellRect,color)
         }
-    },
-    popoEditors:function (node = this.rectree, out = [])
+    }).bind(this),popoEditors:(function (node = this.rectree, out = [])
     {
         var child, _67_36_, _68_35_
-    
+
         if (!(node != null))
         {
             return out
@@ -128,17 +124,15 @@ export default {
             this.popoEditors(child,out)
         }
         return out
-    },
-    popoEditorForEvent:function (event)
+    }).bind(this),popoEditorForEvent:(function (event)
     {
         var _72_63_
-    
+
         return (this.popoEditorNodeForEvent(event) != null ? this.popoEditorNodeForEvent(event).editor : undefined)
-    },
-    popoEditorNodeForEvent:function (event)
+    }).bind(this),popoEditorNodeForEvent:(function (event)
     {
         var node
-    
+
         var list = _k_.list(this.popoEditors().reverse())
         for (var _d_ = 0; _d_ < list.length; _d_++)
         {
@@ -148,11 +142,10 @@ export default {
                 return node
             }
         }
-    },
-    popoEditorNodeAtPos:function (pos)
+    }).bind(this),popoEditorNodeAtPos:(function (pos)
     {
         var node, _82_31_
-    
+
         var list = _k_.list(this.popoEditors().reverse())
         for (var _e_ = 0; _e_ < list.length; _e_++)
         {
@@ -162,11 +155,10 @@ export default {
                 return node
             }
         }
-    },
-    popoEditorNodeWithFocus:function ()
+    }).bind(this),popoEditorNodeWithFocus:(function ()
     {
         var node
-    
+
         var list = _k_.list(this.popoEditors())
         for (var _f_ = 0; _f_ < list.length; _f_++)
         {
@@ -176,39 +168,35 @@ export default {
                 return node
             }
         }
-    },
-    popoEditorWithFocus:function ()
+    }).bind(this),popoEditorWithFocus:(function ()
     {
         var node
-    
+
         if (node = this.popoEditorNodeWithFocus())
         {
             return node.editor
         }
-    },
-    popoEditorPosForPos:function (node, pos)
+    }).bind(this),popoEditorPosForPos:(function (node, pos)
     {
         var rect, st, x, y
-    
+
         rect = node.rect.abs
         st = node.editor.state
         ;[x,y] = st.posForCell(pos[0] - rect.x,pos[1] - rect.y)
         y = _k_.clamp(0,st.s.lines.length - 1,y)
         return [_k_.clamp(0,st.s.lines[y].length,x),y]
-    },
-    posForPopoEditorPos:function (node, pos)
+    }).bind(this),posForPopoEditorPos:(function (node, pos)
     {
         var cx, rect, row, scale
-    
+
         rect = node.rect.abs
         ;[cx,row] = node.editor.posCell(pos[0],pos[1])
         scale = node.editor.state.lineScale(pos[1])
         return [rect.x + cx,rect.y + row + scale - 1]
-    },
-    focusPopoEditorAtCursor:function ()
+    }).bind(this),focusPopoEditorAtCursor:(function ()
     {
         var node
-    
+
         if (node = this.popoEditorNodeAtPos(this.mainCursor()))
         {
             node.editor.state.setCursors([this.popoEditorPosForPos(node,this.mainCursor())])
@@ -216,26 +204,23 @@ export default {
             post.emit('sheet.focus',node)
         }
         return true
-    },
-    mainCursorFromPopoEditor:function ()
+    }).bind(this),mainCursorFromPopoEditor:(function ()
     {
         var node
-    
+
         if (node = this.popoEditorNodeWithFocus())
         {
             return this.setMainCursor(this.posForPopoEditorPos(node,node.editor.state.mainCursor()))
         }
-    },
-    extOfNode:function (node)
+    }).bind(this),extOfNode:(function (node)
     {
         var _122_33_
-    
+
         return ((_122_33_=node.text) != null ? _122_33_ : 'md')
-    },
-    attachEditors:function (node = this.rectree)
+    }).bind(this),attachEditors:(function (node = this.rectree)
     {
         var child, _130_35_
-    
+
         if (!(node != null))
         {
             return
@@ -251,11 +236,10 @@ export default {
             this.attachEditors(child)
         }
         return node
-    },
-    attachEditorToNode:function (node)
+    }).bind(this),attachEditorToNode:(function (node)
     {
         var ed, scale, st, _137_26_, _144_21_, _150_40_
-    
+
         if (!(node.editor != null))
         {
             this.nodeCount++
@@ -291,8 +275,8 @@ export default {
             st.rowCache = null
         }
         return node.editor
-    }
-}
+    }).bind(this)}
+};
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoicG9wby5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4va29kZS9rZWQvZWRpdC9hY3QvcG9wby5rb2RlIl0sIm1hcHBpbmdzIjoiOztPQUFhLFVBQUE7SUFBTztJQUFLOztPQUNMLFdBQWI7T0FBa0IsVUFBbEI7T0FBc0IsYUFBdEI7O09BQ2EsWUFBVjs7T0FDVSxhQUFBOzs7SUFJaEIscUJBQVksR0FBRSxHQUFFLEdBQUU7Ozs7Y0FFTCxLQUFDOzs7OzRCQUVFLEtBQUM7OztZQUFUO1lBQ0EsUUFBTyxLQUFLLGVBQUwsS0FBSyxLQUFNO2tCQUNYOztnQkFDSCxLQUFLLE9BQU8sT0FBTyxFQUFFLEVBQUUsRUFBRTtnQkFDekI7O1lBQ0osS0FBSyxLQUFLLElBQUksS0FBQyxFQUFFLEtBQUs7WUFDdEIsS0FBSyxLQUFLLElBQUksS0FBQyxFQUFFLEtBQUs7WUFDdEIsYUFBUyxVQUFNLEtBQUssRUFBRSxLQUFDLE1BQU0sT0FBSztZQUNsQyxhQUFTLFVBQU0sS0FBSyxFQUFFLEtBQUMsTUFBTSxPQUFLO2dCQUMvQixLQUFLLEtBQUssS0FBSzs7Z0JBQUksS0FBSyxLQUFLOztZQUNoQyxLQUFLLE9BQU8sT0FBTyxLQUFDLE1BQU0sSUFBRSxHQUFHLEtBQUMsTUFBTSxJQUFFLEdBQUcsR0FBRzs7O0lBRXRELG1CQUFVLElBQUcsSUFBRyxPQUFLLEtBQUM7Ozs7Y0FFVDs7Ozt1QkFFYSxLQUFLOztZQUEzQixLQUFLLEtBQUs7O3VCQUNZLEtBQUs7O1lBQTNCLEtBQUssS0FBSzs7WUFFUCxLQUFLLEtBQUs7O2dCQUNOLEdBQUcsTUFBTSxPQUFPLEtBQU0sR0FBRyxNQUFNLE9BQU87O2dCQUNyQyxHQUFHLFNBQVMsS0FBUTtnQkFDcEIsR0FBRyxTQUFTLFFBQVE7Z0JBQ3BCLEdBQUcsV0FBUyxjQUFNLE1BQU0sT0FBTyxNQUFNO2dCQUNyQyxHQUFHLE1BQU0sYUFBYSxFQUFFLEVBQUUsR0FBRztnQkFDN0IsR0FBRzs7OzZCQUVFLEtBQUs7OztZQUFkO1lBQ0EsS0FBQyxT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
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoicG9wby5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4va29kZS9rZWQvZWRpdC9hY3QvcG9wby5rb2RlIl0sIm1hcHBpbmdzIjoiOztPQUFhLFVBQUE7SUFBTztJQUFLOztPQUNMLFdBQWI7T0FBa0IsVUFBbEI7T0FBc0IsYUFBdEI7O09BQ2EsWUFBVjs7T0FDVSxhQUFBOzs7O1lBSWhCLHNCQUFZLEdBQUUsR0FBRSxHQUFFOzs7O2NBRUwsS0FBQzs7Ozs0QkFFRSxLQUFDOzs7WUFBVDtZQUNBLFFBQU8sS0FBSyxlQUFMLEtBQUssS0FBTTtrQkFDWDs7Z0JBQ0gsS0FBSyxPQUFPLE9BQU8sRUFBRSxFQUFFLEVBQUU7Z0JBQ3pCOztZQUNKLEtBQUssS0FBSyxJQUFJLEtBQUMsRUFBRSxLQUFLO1lBQ3RCLEtBQUssS0FBSyxJQUFJLEtBQUMsRUFBRSxLQUFLO1lBQ3RCLGFBQVMsVUFBTSxLQUFLLEVBQUUsS0FBQyxNQUFNLE9BQUs7WUFDbEMsYUFBUyxVQUFNLEtBQUssRUFBRSxLQUFDLE1BQU0sT0FBSztnQkFDL0IsS0FBSyxLQUFLLEtBQUs7O2dCQUFJLEtBQUssS0FBSzs7WUFDaEMsS0FBSyxPQUFPLE9BQU8sS0FBQyxNQUFNLElBQUUsR0FBRyxLQUFDLE1BQU0sSUFBRSxHQUFHLEdBQUc7O2tCQUV0RCxvQkFBVSxJQUFHLElBQUcsT0FBSyxLQUFDOzs7O2NBRVQ7Ozs7dUJBRWEsS0FBSzs7WUFBM0IsS0FBSyxLQUFLOzt1QkFDWSxLQUFLOztZQUEzQixLQUFLLEtBQUs7O1lBRVAsS0FBSyxLQUFLOztnQkFDTixHQUFHLE1BQU0sT0FBTyxLQUFNLEdBQUcsTUFBTSxPQUFPOztnQkFDckMsR0FBRyxTQUFTLEtBQVE7Z0JBQ3BCLEdBQUcsU0FBUyxRQUFRO2dCQUNwQixHQUFHLFdBQVMsY0FBTSxNQUFNLE9BQU8sTUFBTTtnQkFDckMsR0FBRyxNQUFNLGFBQWEsRUFBRSxFQUFFLEdBQUc7Z0JBQzdCLEdBQUc7Ozs2QkFFRSxLQUFLOzs7WUFBZDtZQUNBLEtBQUMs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
 //# sourceURL=../../../../kode/ked/edit/act/popo.kode

@@ -1,9 +1,9 @@
 
 use ../tool ◆ belt
 #!join    
-export
+export ->
     
-    joinLines: ->
+    joinLines: =>
         
         @moveCursorsToEndOfLines()
         
@@ -12,7 +12,7 @@ export
 
         @deleteRanges rngs @allCursors()
         
-    moveSelectionOrCursorLines: dir ->
+    moveSelectionOrCursorLines: dir =>
         
         indices = belt.lineIndicesForRangesOrPositions @s.selections @s.cursors
         
@@ -22,7 +22,7 @@ export
         @setSelections selections
         @setCursors cursors
         
-    cloneSelectionAndCursorLines: dir ->
+    cloneSelectionAndCursorLines: dir =>
         
         blocks = belt.blockRangesForRangesAndPositions @s.lines @s.selections @s.cursors
         
@@ -32,7 +32,7 @@ export
         @setSelections selections
         @setCursors cursors
         
-    toggleCommentAtSelectionOrCursorLines: ->
+    toggleCommentAtSelectionOrCursorLines: =>
 
         indices = belt.lineIndicesForRangesOrPositions @s.selections @s.cursors
 
@@ -42,7 +42,7 @@ export
         @setSelections selections
         @setCursors cursors
 
-    toggleCommentTypeAtSelectionOrCursorLines: ->
+    toggleCommentTypeAtSelectionOrCursorLines: =>
 
         indices = belt.lineIndicesForRangesOrPositions @s.selections @s.cursors
 

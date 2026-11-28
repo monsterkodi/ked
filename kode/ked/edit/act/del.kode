@@ -3,9 +3,9 @@ use ../../../kxk ▪ kstr kseg immutable
 use ../tool      ◆ belt
 use ..           ◆ mode
 #!delete
-export
-    
-    delete: type jump ->
+export ->
+
+    delete: type jump =>
 
         ⮐ @deleteSelection() if type in ['back' 'next'] and valid @s.selections
 
@@ -94,13 +94,13 @@ export
         @setLines   lines
         @setCursors cursors
             
-    deleteSelection: -> 
+    deleteSelection: =>
         
         ⮐ if mode.deleteSelection @
     
         @deleteRanges @allSelections() @allCursors()
         
-    deleteRanges: rngs posl linewise=true ->
+    deleteRanges: rngs posl linewise=true =>
         
         ⮐ if empty rngs
         

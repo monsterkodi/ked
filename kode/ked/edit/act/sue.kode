@@ -1,9 +1,9 @@
 
 use ../tool ◆ belt sue
 #!sue
-export
+export ->
 
-    sueAt: pos ->
+    sueAt: pos =>
 
         areas = @s.sue ? []
         ⮐ if empty areas
@@ -15,12 +15,12 @@ export
             if area.y == y and area.x <= x
                 ⮐ area
 
-    setSue: (x y value) ->
+    setSue: (x y value) =>
 
         areas = @s.sue ? []
         @changeSue areas.concat([{x: x y: y value: value}])
 
-    changeSue: areas ->
+    changeSue: areas =>
 
         @s = @s.set 'sue' areas
         @rowCache = null
@@ -28,21 +28,21 @@ export
         @pushState()
         @emit 'sue.changed'
 
-    loadSue: areas ->
+    loadSue: areas =>
 
         @s = @s.set 'sue' (areas ? [])
         @rowCache = null
         @clearHistory()
         @emit 'sue.changed'
 
-    applySueAreas: next ->
+    applySueAreas: next =>
 
         areas = @s.sue ? []
         ⮐ if next eql areas
 
         @changeSue next
 
-    clearSueForRanges: ranges ->
+    clearSueForRanges: ranges =>
 
         ⮐ if @rectree?
 
@@ -57,7 +57,7 @@ export
 
         @changeSue cut
 
-    toggleSueFlag: flag ->
+    toggleSueFlag: flag =>
 
         ⮐ if @rectree?
 
@@ -72,7 +72,7 @@ export
 
         @changeSue next
 ##scale
-    stepScales: delta ->
+    stepScales: delta =>
 
         ⮐ if @rectree?
 
@@ -97,7 +97,7 @@ export
 
         @applySueAreas next
 
-    clearScales: ->
+    clearScales: =>
 
         ⮐ if @rectree?
 
@@ -116,13 +116,13 @@ export
         @applySueAreas next
 
 ##wrap
-    lineCell: (x li cells) ->
+    lineCell: (x li cells) =>
 
         scale   = @lineScale li
         [k cx]  = @rowCol x li cells
         [cx*scale k*scale]
 
-    rowCol: (x li cells) ->
+    rowCol: (x li cells) =>
 
         cells ?= sue.cellPositionsForLine @s.lines li []
         lastIndex = cells.length-1
@@ -131,7 +131,7 @@ export
 
         [0 cx]
 
-    posInRow: (li k col) ->
+    posInRow: (li k col) =>
 
         cells  = sue.cellPositionsForLine @s.lines li []
         end    = @s.lines[li].length
@@ -146,23 +146,23 @@ export
 
         gi
 
-    viewX: li -> @s.view[0]
+    viewX: li => @s.view[0]
 
-    rowDelta: (pos delta) -> delta
+    rowDelta: (pos delta) => delta
 
-    scaleRunsForLine: y ->
+    scaleRunsForLine: y =>
 
         areas = @s.sue ? []
         ⮐ [] if empty areas
 
         sue.runsForLine(areas @s.lines y)
 
-    clearSueAtCursorOrSelection: ->
+    clearSueAtCursorOrSelection: =>
 
         if ranges = @selectionsOrCursorWordRanges()
             @clearSueForRanges ranges
 
-    sueColorAtSelection: layer ->
+    sueColorAtSelection: layer =>
 
         fg = layer == 'fg'
 

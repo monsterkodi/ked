@@ -1,19 +1,19 @@
 use ../../../kxk ▪ post
 #!macro
-export
+export ->
 
-    macroEvent: (key event) ->
+    macroEvent: (key event) =>
 
         combo = event?.combo ? key
         char  = event?.char
 
         { key: key  combo: combo  char: char }
 
-    markMacroControlKey: -> @novim.macroSkipKey = true
+    markMacroControlKey: => @novim.macroSkipKey = true
 
     #  the states of sheet text nodes leave recording and replay to the page
 
-    startMacroRecording: register append ->
+    startMacroRecording: register append =>
 
         ⮐ @sheetPage.startMacroRecording(register append) if @sheetPage?
         ⮐ false if not register
@@ -32,7 +32,7 @@ export
 
         true
 
-    stopMacroRecording: ->
+    stopMacroRecording: =>
 
         ⮐ @sheetPage.stopMacroRecording() if @sheetPage?
 
@@ -51,19 +51,19 @@ export
 
         true
 
-    macroError: text ->
+    macroError: text =>
 
         post.emit 'novim.error' text
 
         false
 
-    playLastMacro: count ->
+    playLastMacro: count =>
 
         ⮐ @macroError('no previous macro') if not @novim.macroLastRegister
 
         @playMacro @novim.macroLastRegister count
 
-    playMacro: register count ->
+    playMacro: register count =>
 
         ⮐ @macroError('invalid register') if not register
 
@@ -88,7 +88,7 @@ export
 
     #  a sheet replays the keys like typed ones, through its text nodes
 
-    replayMacroKeys: events ->
+    replayMacroKeys: events =>
 
         # ⮐ @sheetPage.replayMacroKeys(events) if @sheetPage?
         # ⮐ true if @rectree? and @novimLater(=> @replayMacroKeys events)
@@ -111,7 +111,7 @@ export
 
         true
 
-    recordMacroKey: (key event) ->
+    recordMacroKey: (key event) =>
 
         ⮐ false if @sheetPage?
 
@@ -126,7 +126,7 @@ export
 
         true
 
-    feedKey: (key event) ->
+    feedKey: (key event) =>
 
         result = @handleKey key event
 
