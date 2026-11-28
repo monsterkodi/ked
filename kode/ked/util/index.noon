@@ -1,12 +1,12 @@
 config
  3  ■config
- 10  @load ◯
+ 10  ◯@load
  23  @onConfigToggle path
  25  @get path value
  26  @set path value
- 28  @read ◯
+ 28  ◯@read
  33  @onFileChange event
- 41  @reload ◯
+ 41  ◯@reload
 detector
  4  ■detector
  270  @signalRegex pattern
@@ -25,12 +25,12 @@ dumpstate
 fileutil
  5  ■fileutil
  34  @swapLastDir path from to
- 42  @existingFiles paths cwd ◯
- 66  @trash path ◯
- 70  @class name ◯
- 88  @newFolder parent ◯
- 95  @rename oldPath newPath ◯
- 103  @duplicate path ◯
+ 42  ◯@existingFiles paths cwd
+ 66  ◯@trash path
+ 70  ◯@class name
+ 88  ◯@newFolder parent
+ 95  ◯@rename oldPath newPath
+ 103  ◯@duplicate path
 frecent
  4  ■frecent
  8  @now
@@ -43,16 +43,16 @@ frecent
 git
  5  ■git
  13  @
- 20  onProjectIndexed prjPath ◯
+ 20  ◯onProjectIndexed prjPath
  29  onFileChange info
  39  @scheduleStatus root
- 45  @runStatus root ◯
- 51  @dir path ◯
- 53  @exec args opt ◯
- 84  @status path ◯
- 149  @diff file ◯
- 214  @patch rev ◯
- 244  @history path ◯
+ 45  ◯@runStatus root
+ 51  ◯@dir path
+ 53  ◯@exec args opt
+ 84  ◯@status path
+ 149  ◯@diff file
+ 214  ◯@patch rev
+ 244  ◯@history path
 gitblock
  1  ■gitblock
  12  @fromDiff diff
@@ -145,12 +145,12 @@ session
  73  clear
  79  recentFiles
  81  reload
- 83  load ◯
- 91  save ◯
- 111  loadAndMerge ◯
- 129  newestSessionFile ◯
- 134  listSessions ◯
- 139  cleanSessions ◯
+ 83  ◯load
+ 91  ◯save
+ 111  ◯loadAndMerge
+ 129  ◯newestSessionFile
+ 134  ◯listSessions
+ 139  ◯cleanSessions
 syntax
  8  toIndices segl dss
  24  ■syntax
@@ -177,6 +177,6 @@ syntax
 walker
  5  ■walker
  7  @ @cfg
- 18  start ◯
+ 18  ◯start
  75  stop
  80  ignore p

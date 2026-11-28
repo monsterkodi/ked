@@ -362,9 +362,8 @@ indexSection = file ◯->
         entries[clss.line+1] = clss.base ? "■#{clss.name}□#{clss.base}" : "■#{clss.name}"
     for func in parsed.funcs
         continue if func.test
-        label = func.name
+        label = func.async ? '◯' + func.name : func.name
         label += ' ' + func.args.join(' ') if valid func.args
-        label += ' ◯' if func.async
         entries[func.line+1] = func.post ? "post #{func.name}" : label
 
     for mixin in parsed.mixins

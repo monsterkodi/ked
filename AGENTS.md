@@ -43,11 +43,20 @@ Grep it before opening source files. Per file it lists, by line number: classes,
 
 ```
 delete type jump         # a function or method: name, parameters
-indexFiles files opt ◯   # ◯ marks async
+◯indexFiles files opt    # ◯ prefix marks async, @ prefix marks static
 ■state□events ⊕ del ...  # class, □ base class, ⊕ modules mixed into it
 ```
 
 Tests (`*/test/`) are not indexed.
+
+### ked editor conventions
+
+- `edit/act/*.kode` are plain `export` objects of `->` methods, not classes. `@` inside them is the `state` instance:
+  the `state` constructor copies every act method onto itself with `.bind @` (the `⊕` list on the `■state` line).
+  So call them through state (`@deleteSelection()`), never as `del.delete()`, and never write `=>` in an act file.
+- `state` itself uses `=>` for methods: they are bound in the constructor, so they survive being passed as callbacks.
+- `edit/tool/*.kode` (`belt`, `text`, `cell`, ...) are classes of static `@name:` functions without state. They are called as `belt.fn`, and `belt` mixes in the statics of its sibling modules (`⊕` on `■belt`).
+- A method listed in the index but not found in its class's file lives in one of the mixed-in modules: grep the module names after `⊕`.
 
 ## files outside the transpiler
 

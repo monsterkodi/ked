@@ -272,34 +272,34 @@ matchr
  180  merge dssA dssB
 nfs
  9  ■NFS
- 10  @listdir dir opt ◯
- 67  @resolveSymlink p ◯
- 84  @read p ◯
- 91  @mode p ◯
- 103  @write p text ◯
- 123  @info p ◯
- 130  @mkdir p ◯
- 139  @exists p ◯
- 149  @type p ◯
- 154  @fileExists p ◯
- 159  @isFile p ◯
- 161  @dirExists p ◯
- 166  @isDir p ◯
- 168  @remove p ◯
- 170  @copy from to ◯
- 177  @move from to ◯
- 185  @duplicate p ◯
- 200  @copyPath p ◯
- 244  @git p ◯
- 254  @pkg p ◯
- 264  @prj p ◯
- 281  @readText p ◯
- 289  @hfsPath p ◯
+ 10  ◯@listdir dir opt
+ 67  ◯@resolveSymlink p
+ 84  ◯@read p
+ 91  ◯@mode p
+ 103  ◯@write p text
+ 123  ◯@info p
+ 130  ◯@mkdir p
+ 139  ◯@exists p
+ 149  ◯@type p
+ 154  ◯@fileExists p
+ 159  ◯@isFile p
+ 161  ◯@dirExists p
+ 166  ◯@isDir p
+ 168  ◯@remove p
+ 170  ◯@copy from to
+ 177  ◯@move from to
+ 185  ◯@duplicate p
+ 200  ◯@copyPath p
+ 244  ◯@git p
+ 254  ◯@pkg p
+ 264  ◯@prj p
+ 281  ◯@readText p
+ 289  ◯@hfsPath p
  297  @trashImmediate p
- 313  @trash p ◯
- 359  @exec cmd ◯
- 371  @isWritable p ◯
- 379  @isReadable p ◯
+ 313  ◯@trash p
+ 359  ◯@exec cmd
+ 371  ◯@isWritable p
+ 379  ◯@isReadable p
 noon
  8  parse s
  18  isArray a
@@ -318,8 +318,8 @@ noon
  371  pretty o ind visited
  423  toStr o ind arry visited
  459  parseStr str p ext
- 467  load p ext ◯
- 478  save p data strOpt ◯
+ 467  ◯load p ext
+ 478  ◯save p data strOpt
 os
  2  ■OS
 pepe
@@ -355,8 +355,8 @@ pretty
  116  @ranges rgs
 profile
  2  ■profile
- 6  @start id ◯
- 10  @end id threshold ◯
+ 6  ◯@start id
+ 10  ◯@end id threshold
 salter
  5  salter text opt
  439  salter.hasChar c
@@ -443,7 +443,7 @@ stash
  45  del key
  47  isEmpty
  49  clear
- 56  load file ◯
+ 56  ◯load file
  69  save
 testdir
  21  testdir name base
@@ -473,7 +473,7 @@ util
  166  deleteBy obj pred
  173  toPairs obj
  184  fromPairs pairs
- 191  sleep ms ◯
+ 191  ◯sleep ms
  193  uuid
  195  sessionId
  205  rad2deg r
@@ -488,11 +488,11 @@ walkdir
  3  ■walkdir
  5  @ @cfg
  16  ignore p
- 18  start ◯
+ 18  ◯start
 watcher
  5  ■watcher
- 24  @watch path opt ◯
- 49  @snapshot file ◯
+ 24  ◯@watch path opt
+ 49  ◯@snapshot file
  56  @onRaw dir change name
  69  @close
  85  @openWatch path

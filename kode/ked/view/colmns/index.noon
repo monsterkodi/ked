@@ -4,15 +4,15 @@ brocol
  18  isCursorVisible
  20  show dir
  25  onMouse event
- 38  listDir dir ◯
+ 38  ◯listDir dir
 browse
  10  ■browse□quicky
  12  @ @screen @name
  33  arrange
  62  draw
- 93  gotoDir dir select ◯
- 111  gotoDirOrOpenFile path ◯
- 122  preview item ◯
+ 93  ◯gotoDir dir select
+ 111  ◯gotoDirOrOpenFile path
+ 122  ◯preview item
  153  onWheel event
  159  applyChoice choice
  178  choicesFiltered
@@ -82,8 +82,8 @@ dircol
  136  layout x y w h
  144  draw
  157  onContext event
- 171  onContextChoice choice ◯
- 194  onReveal p ◯
+ 171  ◯onContextChoice choice
+ 194  ◯onReveal p
  198  rename
  211  focusTree
  213  onResize
@@ -96,7 +96,7 @@ diritem
  11  @symbolName item
 dirlist
  6  ■dirlist
- 8  @items dir ◯
+ 8  ◯@items dir
  27  @weight item
 dirtree
  11  ■dirtree□filterchoice
@@ -106,16 +106,16 @@ dirtree
  87  onFileChange info
  96  onMouseLeave event
  98  selectEditorFile
- 105  revealEditorFile ◯
- 110  onReveal p focus ◯
- 117  queuedReveal prev p focus ◯
- 127  reveal p focus ◯
- 147  openRelPath rel ◯
- 156  setRoot path opt ◯
- 189  dirItems dir info ◯
- 198  openDir dirItem opt ◯
- 215  openDirItems dirItem opt ◯
- 260  restoreSessionState opt ◯
+ 105  ◯revealEditorFile
+ 110  ◯onReveal p focus
+ 117  ◯queuedReveal prev p focus
+ 127  ◯reveal p focus
+ 147  ◯openRelPath rel
+ 156  ◯setRoot path opt
+ 189  ◯dirItems dir info
+ 198  ◯openDir dirItem opt
+ 215  ◯openDirItems dirItem opt
+ 260  ◯restoreSessionState opt
  274  onSessionMerge recent
  276  refresh
  281  setState state
@@ -138,7 +138,7 @@ droop
  9  @ @screen @editor
  21  onHide
  23  onShow d
- 41  preview item ◯
+ 41  ◯preview item
  43  drawFrame
  59  onChoicesAction action choice
  63  arrange
@@ -200,8 +200,8 @@ quicky
  166  openFileInEditor file
  173  moveSelection dir
  183  choicesFiltered
- 187  preview item ◯
- 204  browseDir dir select ◯
+ 187  ◯preview item
+ 204  ◯browseDir dir select
  210  hideMap
  214  applyChoice choice
  231  onCrumbsAction action path
@@ -215,7 +215,7 @@ saveas
  15  onInputAction action text
  21  onInputChange text
  23  moveFocus
- 30  showDialog dir file ◯
+ 30  ◯showDialog dir file
  35  setFile file
  44  doSaveAs
  51  closeDialog

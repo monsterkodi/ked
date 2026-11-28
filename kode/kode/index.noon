@@ -10,9 +10,9 @@ kode
  133  astr text scopes
  137  @commonDir files
  162  @outPath file outdir root
- 171  @run args ◯
+ 171  ◯@run args
 lexer
- 17  func use ◯
+ 17  ◯func use
  106  ■Lexer
  108  @ @kode
  127  onError msg info
@@ -245,7 +245,7 @@ srcmap
  126  generate
  168  jscode v3Map
  176  decodejs encoded
- 180  sourcePosition file line col ◯
+ 180  ◯sourcePosition file line col
  212  encodeVlq value
  230  base64decode src
  232  base64encode src
@@ -271,10 +271,10 @@ tester
  24  setFilter text
  28  skips depth name
  35  location err
- 45  section t f ◯
+ 45  ◯section t f
  66  sameObjects a b keystack
  104  compare a b
- 128  test testModule ◯
+ 128  ◯test testModule
  170  showSpace s
  176  timesText times
  185  oneLine v
