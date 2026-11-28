@@ -1,7 +1,13 @@
 
+use ◆ noon
+
 ■profile
 
     @hrtime: {}
+
+    @cpu: data ->
+
+        log noon.stringify(data)
 
     @start: id ◯-> 
         

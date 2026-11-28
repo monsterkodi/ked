@@ -354,9 +354,10 @@ pretty
  108  @filePath p c d e
  116  @ranges rgs
 profile
- 2  ■profile
- 6  ◯@start id
- 10  ◯@end id threshold
+ 4  ■profile
+ 8  @cpu data
+ 12  ◯@start id
+ 16  ◯@end id threshold
 salter
  5  salter text opt
  439  salter.hasChar c
