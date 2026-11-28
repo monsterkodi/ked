@@ -2,6 +2,7 @@
 use ../kxk  ▪ sleep karg watcher post nfs util slash os
 use ../kode ◆ tester kode
 use         ◆ knrd
+use ../ked/index ◆ index_kode
 use           child_process
 
 args = karg """
@@ -113,17 +114,102 @@ args = karg """
 #!index
     
     @index: paths opt ◯->
-    ###
-    A cheat sheet would have replaced most of those lookups. 
-    It would also have caught some wrong guesses of mine, like calling something that didn't exist or putting it in the wrong place.
-    
-    What I'd want in it:
-    - One line per class or act object, with its method names and file:line. Add parameter names for methods with 3 or more arguments.
-    - The mixin map: which acts and modules get bound into which classes, and which class extends which.
-    - Per-module files, such as edit, view and util, instead of one huge file. I'd read only the module I'm working in. A single index for all 200+ files would take up too much context.
-    - A short conventions block: -> in act objects, => in classes, @ rules.
-    ###
-                    
+
+        paths = [process.cwd()] if empty paths
+
+        for p in paths
+            p = slash.absolute p
+            if ◯ nfs.isDir p
+                ◯ kk.indexDir p
+            else if slash.ext(p) == 'kode'
+                ◯ kk.indexFile p
+            else
+                log 'not a kode file or directory' p
+
+    @indexDir: dir ◯->
+
+        entries =◯ nfs.list dir recursive:false
+        files = entries.filter (e) -> e.type == 'file' and slash.ext(e.path) == 'kode'
+
+        for e in entries
+            ◯ kk.indexDir e.path if e.type == 'dir' and e.file != 'js'
+
+        ⮐ if empty files
+
+        sections = []
+        for f in files
+            section =◯ kk.indexSection f.path
+            sections.push section
+
+        ◯ kk.indexWrite dir sections
+
+    @indexFile: file ◯->
+
+        section =◯ kk.indexSection file
+        dir     = slash.dir file
+        sections = []
+
+        if ◯ nfs.exists slash.path(dir 'index.md')
+            text =◯ nfs.read slash.path(dir 'index.md')
+            sections = kk.indexSplit text
+
+        sections = sections.filter (s) -> s.name != section.name
+        sections.push section
+
+        ◯ kk.indexWrite dir sections
+
+    @indexSplit: text ->
+
+        sections = []
+        chunks = ('\n' + text).split '\n## '
+        chunks.shift()
+        for chunk in chunks
+            continue if empty trim chunk
+            name = chunk.split('\n')[0].split(' ')[0]
+            sections.push name:name text:'## ' + chunk.trimEnd()
+        sections
+
+    @indexWrite: dir sections ◯->
+
+        sections.sort (a b) -> a.name.localeCompare b.name
+        out = '# index\n\n' + sections.map((s) -> s.text).join('\n\n') + '\n'
+        ◯ nfs.write slash.path(dir 'index.md') out
+        log b5('📇') w3(slash.path(dir 'index.md'))
+
+    @indexSection: file ◯->
+
+        text =◯ nfs.read file
+        parsed = new index_kode().parse text
+        name = slash.file file
+
+        lines = ["## #{name} (#{parsed.lines})"]
+
+        byClass = {}
+        for func in parsed.funcs
+            if func.method and func.class
+                byClass[func.class] ?= []
+                byClass[func.class].push func
+
+        for clss in parsed.classes
+            head = "- ■#{clss.name}"
+            head += " < #{clss.base}" if clss.base
+            lines.push "#{head} :#{clss.line+1}"
+            methods = byClass[clss.name] ? []
+            methods.sort (a b) -> a.line - b.line
+            if valid methods
+                lines.push '  ' + methods.map((m) -> "#{m.name}:#{m.line+1}").join(' ')
+
+        funcs = parsed.funcs.filter (f) -> not f.method and not f.test and not f.post
+        funcs.sort (a b) -> a.line - b.line
+        if valid funcs
+            lines.push '- funcs ' + funcs.map((f) -> "#{f.name}:#{f.line+1}").join(' ')
+
+        posts = parsed.funcs.filter (f) -> f.post
+        if valid posts
+            lines.push '- post ' + posts.map((f) -> "#{f.name}:#{f.line+1}").join(' ')
+
+        ⮐ name:name text:lines.join('\n')
+
     @bundleDir: -> process.cwd()    
         
 global['kk'] = kk
