@@ -8,7 +8,7 @@ use ../view/base  ◆ crumbs
 
 ▸ title
 
-  ▸ the crumbs keep their colors                 # each segment darker and its text dimmer, the last one brighter
+  ▸ the crumbs keep their colors
 
         dump = (setup) ->
             h = new harness cols:40 rows:2

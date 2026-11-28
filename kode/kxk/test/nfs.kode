@@ -29,7 +29,7 @@ use .. ◆ nfs slash testdir
         lines.length ▸ 0
         items.length ▸ 0
 
-    ▸ duplicating a file inserts a copy suffix before the extension
+    ▸ duplicating adds a copy suffix before the extension
 
         root = testdir 'kxk-nfs-duplicate'
         fs.rmSync root recursive:true force:true
@@ -46,7 +46,7 @@ use .. ◆ nfs slash testdir
         slash.file(dupe) ▸ 'test-copy.txt'
         text ▸ 'hello'
 
-    ▸ duplicating again continues the copy number and ignores gaps
+    ▸ duplicating again continues the number, past gaps
 
         root = testdir 'kxk-nfs-duplicate'
         fs.rmSync root recursive:true force:true
@@ -79,7 +79,7 @@ use .. ◆ nfs slash testdir
 
         slash.file(dupe) ▸ 'test-copy667.txt'
 
-    ▸ duplicating a copy continues the chain of the original
+    ▸ duplicating a copy continues the original's chain
 
         root = testdir 'kxk-nfs-duplicate-copy'
         fs.rmSync root recursive:true force:true
@@ -114,7 +114,7 @@ use .. ◆ nfs slash testdir
         slash.file(dupe) ▸ 'folder-copy'
         text ▸ 'inside'
 
-    ▸ duplicating a file without an extension appends a copy suffix
+    ▸ duplicating without an extension appends the suffix
 
         root = testdir 'kxk-nfs-duplicate-noext'
         fs.rmSync root recursive:true force:true
@@ -209,7 +209,7 @@ use .. ◆ nfs slash testdir
         (res?) ▸ true
         (/^\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}-[0-9a-f]{8}$/.test(folder)) ▸ true
 
-    ▸ trashing a file with a name already in the trash keeps both
+    ▸ trashing a file with a taken name keeps both
 
         trashRoot = slash.path slash.home() '.local/share/Trash/files'
         name      = "#{testdir.id()}-nfs-trash-collision.txt"
@@ -242,7 +242,7 @@ use .. ◆ nfs slash testdir
         oldText ▸ 'old'
         newText ▸ 'new'
 
-    ▸ trashing a folder with a name already in the trash keeps both
+    ▸ trashing a folder with a taken name keeps both
 
         trashRoot = slash.path slash.home() '.local/share/Trash/files'
         name      = "#{testdir.id()}-nfs-trash-collision-dir"

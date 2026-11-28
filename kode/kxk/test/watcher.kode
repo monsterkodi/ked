@@ -180,7 +180,7 @@ watcher.maxDelay = 40
         events[0].change ▸ 'create'
         events[0].path ▸ newFile
 
-  ▸ atomic saves emit one modify event and no temp events
+  ▸ atomic saves emit one modify and no temp events
 
         root = testdir 'ked-watcher-atomic'
         fs.rmSync root recursive:true force:true

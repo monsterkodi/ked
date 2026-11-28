@@ -21,7 +21,7 @@ import crumbs from "../view/base/crumbs.js"
 
 toExport["title"] = async function ()
 {
-    await section("the crumbs keep their colors                 # each segment darker and its text dimmer, the last one brighter", async function ()
+    await section("the crumbs keep their colors", async function ()
     {
         dump = function (setup)
         {

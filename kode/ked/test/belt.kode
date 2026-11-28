@@ -39,7 +39,7 @@ use ../edit/tool ◆ belt
         belt.extendLineRangesFromPositionToPosition lines immutable([]) [0 0] [0 2] ▸ [[0 0 0 2]]
         belt.extendLineRangesFromPositionToPosition lines immutable([[0 0 1 0] [2 0 3 0]]) [1 1] [0 2] ▸ [[0 0 1 0] [2 0 3 0] [1 1 0 2]]
 
-  ▸ ascii header at a position without a word changes nothing
+  ▸ ascii header without a word does nothing
 
         lines = ['x = y']
 

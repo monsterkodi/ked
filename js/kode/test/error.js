@@ -129,7 +129,7 @@ toExport["error"] = async function ()
         compare(kc('a & ~0xffff'),'a & ~\n0xffff')
         compare(kc('~~x'),'~ ~ x')
     })
-    await section("an operator with a closing bracket for a right operand", async function ()
+    await section("an operator with a closing bracket as operand", async function ()
     {
         codemsg('a % )','unmatched closing bracket')
         codemsg('e % }','unmatched closing bracket')
@@ -448,7 +448,7 @@ toExport["error"] = async function ()
     {
         _k_.in('\n   ^',plain('log "x'))
     })
-    await section("a tab ahead of the column counts for what it prints as", async function ()
+    await section("a tab ahead of the column counts as printed", async function ()
     {
         compare(plain('a\t= [1').split('\n')[2],(' '.repeat(12)) + '^')
     })

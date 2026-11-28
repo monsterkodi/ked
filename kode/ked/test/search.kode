@@ -61,7 +61,7 @@ tmp = testdir()
         delete global.ked_session
         fs.rmSync root recursive:true force:true
 
-  ▸ results are appended as soon as the visible rows are filled
+  ▸ results append until the visible rows are filled
 
         root = slash.path(tmp 'ked-searcher-threshold')
         files = []
@@ -169,7 +169,7 @@ tmp = testdir()
         delete global.ked_session
         fs.rmSync root recursive:true force:true
 
-  ▸ next and previous file headers jump and scroll to the top
+  ▸ next and previous file headers jump to the top
 
         root = slash.path(tmp 'ked-searcher-headers')
         files = []
@@ -282,7 +282,7 @@ tmp = testdir()
 
 ▸ replacer
 
-  ▸ the input is split into search and replacement fields
+  ▸ the input is split into search and replacement
 
         root = slash.path(tmp 'ked-replacer-split')
         main = slash.path root 'main.kode'
@@ -328,7 +328,7 @@ tmp = testdir()
         delete global.ked_session
         fs.rmSync root recursive:true force:true
 
-  ▸ starting with a search text focuses the replacement field
+  ▸ starting with a search text focuses the replacer
 
         root = slash.path(tmp 'ked-replacer-focus')
         main = slash.path root 'main.kode'
@@ -367,7 +367,7 @@ tmp = testdir()
         delete global.ked_session
         fs.rmSync root recursive:true force:true
 
-  ▸ starting without a search text focuses the search field
+  ▸ starting without a search text focuses the search
 
         h = new harness cols:80 rows:30
         e = new editor h.screen 'test_editor' ['gutter']
@@ -379,7 +379,7 @@ tmp = testdir()
         r.input.hasFocus()        ▸ true
         r.replaceInput.hasFocus() ▸ false
 
-  ▸ tab switches between the search and replacement fields
+  ▸ tab switches between search and replacement
 
         root = slash.path(tmp 'ked-replacer-tab')
         main = slash.path root 'main.kode'
@@ -474,7 +474,7 @@ tmp = testdir()
         delete global.ked_session
         fs.rmSync root recursive:true force:true
 
-  ▸ file separators are laid out and drawn with the results
+  ▸ file separators are laid out and drawn
 
         root = slash.path(tmp 'ked-replacer-separators')
         main = slash.path root 'main.kode'
@@ -523,7 +523,7 @@ tmp = testdir()
         delete global.ked_session
         fs.rmSync root recursive:true force:true
 
-  ▸ file headers show checkmarks and space toggles exclusion
+  ▸ file headers show checkmarks, space toggles them
 
         root = slash.path(tmp 'ked-replacer-exclude')
         main = slash.path root 'main.kode'
@@ -592,7 +592,7 @@ tmp = testdir()
         delete global.ked_session
         fs.rmSync root recursive:true force:true
 
-  ▸ replacing changes included lines and skips excluded files and lines
+  ▸ replacing skips excluded files and lines
 
         root  = slash.path(tmp 'ked-replacer-submit')
         main  = slash.path root 'main.kode'
@@ -667,7 +667,7 @@ tmp = testdir()
         delete global.ked_session
         fs.rmSync root recursive:true force:true
 
-  ▸ showing the replacer again resets previous exclusions
+  ▸ showing the replacer again resets exclusions
 
         root = slash.path(tmp 'ked-replacer-reset')
         main = slash.path root 'main.kode'
@@ -777,7 +777,7 @@ tmp = testdir()
         delete global.ked_session
         fs.rmSync root recursive:true force:true
 
-  ▸ space on a result line excludes it from the replacement
+  ▸ space on a result line excludes it
 
         root = slash.path(tmp 'ked-replacer-line-exclude')
         main = slash.path root 'main.kode'
@@ -1027,7 +1027,7 @@ tmp = testdir()
         delete global.ked_session
         fs.rmSync root recursive:true force:true
 
-  ▸ clicking toggles exclusion and keeps the replacer open
+  ▸ clicking toggles exclusion and keeps the replacer
 
         root = slash.path(tmp 'ked-replacer-click')
         main = slash.path root 'main.kode'
@@ -1224,7 +1224,7 @@ tmp = testdir()
 
         text ▸ 'beta'
 
-  ▸ folder renames invalidate cached paths below the folder
+  ▸ folder renames invalidate cached paths below it
 
         root = slash.path(tmp 'ked-kacher-folder-rename')
         oldDir = slash.path root 'old'

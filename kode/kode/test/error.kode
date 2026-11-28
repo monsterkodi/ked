@@ -125,7 +125,7 @@ plain = c ->
         kc  'a & ~0xffff'           ▸ 'a & ~\n0xffff'
         kc  '~~x'                   ▸ '~ ~ x'
 
-  ▸ an operator with a closing bracket for a right operand
+  ▸ an operator with a closing bracket as operand
 
         codemsg 'a % )'             'unmatched closing bracket'
         codemsg 'e % }'             'unmatched closing bracket'
@@ -483,7 +483,7 @@ plain = c ->
 
         '\n   ^' in plain 'log "x'
 
-  ▸ a tab ahead of the column counts for what it prints as
+  ▸ a tab ahead of the column counts as printed
 
         plain('a\t= [1').split('\n')[2]  ▸ (' '.repeat(12)) + '^'
 

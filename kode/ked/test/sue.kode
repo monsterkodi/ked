@@ -4,7 +4,7 @@ sym = (ascii) -> Array.from(ascii).map((c) -> String.fromCodePoint(0xE0000 + c.c
 
 ▸ sue
 
-  ▸ a payload is magic, four decimal length digits and a json body
+  ▸ a payload is magic, four length digits and json
 
         sue.sueAscii(sue.sueEncode({a: 1})) ▸ '!0007{"a":1}'
 
@@ -65,7 +65,7 @@ sym = (ascii) -> Array.from(ascii).map((c) -> String.fromCodePoint(0xE0000 + c.c
         back.text ▸ 'hello world'
         back.sue  ▸ []
 
-  ▸ a payload is stripped and anchored where the text follows
+  ▸ a payload is stripped and anchored at the text
 
         text = 'ab' + sue.sueEncode({s: 2}) + 'cd'
 
@@ -86,7 +86,7 @@ sym = (ascii) -> Array.from(ascii).map((c) -> String.fromCodePoint(0xE0000 + c.c
         back.text ▸ 'abc'
         back.sue[0].x ▸ 0
 
-  ▸ a payload at the end of a line anchors at the line length
+  ▸ a payload at the line end anchors at its length
 
         text = 'abc' + sue.sueEncode(1)
 
@@ -108,7 +108,7 @@ sym = (ascii) -> Array.from(ascii).map((c) -> String.fromCodePoint(0xE0000 + c.c
         back.sue[1].y ▸ 1
         back.sue[1].x ▸ 1
 
-  ▸ adjacent payloads keep their order and share an anchor
+  ▸ adjacent payloads keep their order and anchor
 
         text = 'a' + sue.sueEncode(1) + sue.sueEncode(2) + 'b'
 
@@ -130,7 +130,7 @@ sym = (ascii) -> Array.from(ascii).map((c) -> String.fromCodePoint(0xE0000 + c.c
         back.text ▸ 'café漢字'
         back.sue[0].x ▸ 4
 
-  ▸ a broken payload is dropped and its symbols are removed
+  ▸ a broken payload is dropped with its symbols
 
         text = 'a' + sym('!0001x') + 'b'
 
@@ -306,12 +306,12 @@ sym = (ascii) -> Array.from(ascii).map((c) -> String.fromCodePoint(0xE0000 + c.c
 
         sue.cellPositionsForLine(lines 0 []) ▸ [0 2 3 4]
 
-  ▸ style values keep the flags and the underline colour apart
+  ▸ style values keep flags and underline colour apart
 
         sue.styleOfValues(['u'])         ▸ ['u' null]
         sue.styleOfValues(['#ff0' 'u'])  ▸ ['u' '#ff0']
 
-  ▸ stacked style areas join their flags and keep the underline colour
+  ▸ stacked styles join flags, keep underline colour
 
         lines = [['a' 'b' 'c' 'd']]
 

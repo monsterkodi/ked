@@ -563,12 +563,12 @@ toExport["srcmap"] = async function ()
         pos = await smap.sourcePosition(JS_FILE,1,0)
         compare(pos,undefined)
     })
-    await section("sourcePosition says nothing for a file that is not there", async function ()
+    await section("sourcePosition says nothing for a missing file", async function ()
     {
         pos = await smap.sourcePosition(slash.path('/tmp','gone.js'),1,0)
         compare(pos,undefined)
     })
-    await section("sourcePosition reads the map at the foot and not the marker in the code", async function ()
+    await section("sourcePosition reads the map at the foot", async function ()
     {
         c = 'x = "//# sourceMappingURL=data:application/json;base64,"\nlog x\n'
         file = await writeJs(c)
@@ -577,7 +577,7 @@ toExport["srcmap"] = async function ()
         compare(pos.line,2)
         compare(pos.col,0)
     })
-    await section("sourcePosition names the source from where the map was written", async function ()
+    await section("sourcePosition names the source from the map", async function ()
     {
         out = (new kode({header:false,map:true})).compile('a = 1\n',SRCFILE,JS_FILE)
         await nfs.write(JS_FILE,out)

@@ -15,7 +15,7 @@ sym = function (ascii)
 }
 toExport["sue"] = async function ()
 {
-    await section("a payload is magic, four decimal length digits and a json body", async function ()
+    await section("a payload is magic, four length digits and json", async function ()
     {
         compare(sue.sueAscii(sue.sueEncode({a:1})),'!0007{"a":1}')
     })
@@ -73,7 +73,7 @@ toExport["sue"] = async function ()
         compare(back.text,'hello world')
         compare(back.sue,[])
     })
-    await section("a payload is stripped and anchored where the text follows", async function ()
+    await section("a payload is stripped and anchored at the text", async function ()
     {
         text = 'ab' + sue.sueEncode({s:2}) + 'cd'
         back = sue.desue(text)
@@ -90,7 +90,7 @@ toExport["sue"] = async function ()
         compare(back.text,'abc')
         compare(back.sue[0].x,0)
     })
-    await section("a payload at the end of a line anchors at the line length", async function ()
+    await section("a payload at the line end anchors at its length", async function ()
     {
         text = 'abc' + sue.sueEncode(1)
         back = sue.desue(text)
@@ -108,7 +108,7 @@ toExport["sue"] = async function ()
         compare(back.sue[1].y,1)
         compare(back.sue[1].x,1)
     })
-    await section("adjacent payloads keep their order and share an anchor", async function ()
+    await section("adjacent payloads keep their order and anchor", async function ()
     {
         text = 'a' + sue.sueEncode(1) + sue.sueEncode(2) + 'b'
         back = sue.desue(text)
@@ -126,7 +126,7 @@ toExport["sue"] = async function ()
         compare(back.text,'café漢字')
         compare(back.sue[0].x,4)
     })
-    await section("a broken payload is dropped and its symbols are removed", async function ()
+    await section("a broken payload is dropped with its symbols", async function ()
     {
         text = 'a' + sym('!0001x') + 'b'
         back = sue.desue(text)
@@ -272,12 +272,12 @@ toExport["sue"] = async function ()
         lines = [['漢','a','b']]
         compare(sue.cellPositionsForLine(lines,0,[]),[0,2,3,4])
     })
-    await section("style values keep the flags and the underline colour apart", async function ()
+    await section("style values keep flags and underline colour apart", async function ()
     {
         compare(sue.styleOfValues(['u']),['u',null])
         compare(sue.styleOfValues(['#ff0','u']),['u','#ff0'])
     })
-    await section("stacked style areas join their flags and keep the underline colour", async function ()
+    await section("stacked styles join flags, keep underline colour", async function ()
     {
         lines = [['a','b','c','d']]
         areas = [{x:0,y:0,value:[34,2,1,'b']},{x:2,y:0,value:[34,2,1,'#ff0','u']},{x:0,y:0,value:[34,4,1,'s']}]

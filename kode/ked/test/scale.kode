@@ -239,7 +239,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
 
         h.screen.get_char(0  6) ▸ 'b'
 
-  ▸ a scaled character that ends exactly at the right edge is drawn
+  ▸ a scaled character at the right edge is drawn
 
         [h e] = hed 15 6
         e.state.loadLines ['# abc']
@@ -292,7 +292,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
 
         h.screen.c[3][0].mark ▸ 'main'
 
-  ▸ horizontal scrolling moves scaled and normal lines together
+  ▸ horizontal scrolling moves all lines together
 
         [h e] = hed 20 8
         e.state.loadLines ['# abc' 'abc']
@@ -451,7 +451,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         h.placedAt(8 3) ▸ true
         h.placedAt(8 6) ▸ true
 
-  ▸ an erased area is cleared in the cells and on the screen
+  ▸ an erased area is cleared in cells and screen
 
         h = new harness cols:20 rows:8
 
@@ -490,7 +490,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
 
         h.screen.renderString().startsWith("\x1b[2;6H\x1b[7X") ▸ true
 
-  ▸ a context menu near the bottom moves up to stay on screen
+  ▸ a context menu near the bottom moves up
 
         h = new harness rows:12 cols:40
         c = new context h.screen
@@ -503,7 +503,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         c.cells.y ▸ 8
         c.cells.y + c.cells.rows ▸ 12
 
-  ▸ the cleared rectangle never leaves a block half drawn
+  ▸ a cleared rectangle never leaves half a block
 
         [h e] = hed 40 12 'md' ['complete']
         h.t.textSizing = true
@@ -546,7 +546,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         scr.isBlock(5 2) ▸ false
         scr.get_char(3 0) ▸ ' '
 
-  ▸ erased blocks are forgotten unless asked to keep them
+  ▸ erased blocks are forgotten unless kept
 
         t = new ttio headless:true input:false textSizing:true cols:40 rows:10
         scr = new screen t
@@ -583,7 +583,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         scr.isBlock(3 0) ▸ false
         scr.isBlock(6 0) ▸ false
 
-  ▸ the view scrolls so a tall line fits above the bottom
+  ▸ the view scrolls so a tall line fits
 
         [h e] = hed 20 6
         e.state.loadLines ['a' 'b' 'c' 'd' 'e' 'f' '# h1']
@@ -601,7 +601,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
 
         e.state.s.view[0] ▸ 40
 
-  ▸ the view travels behind the last visible character before it scrolls
+  ▸ the view travels behind the last visible character
 
         [h e] = hed 10 4
         e.state.loadLines ['abcdefghijkl']
@@ -613,7 +613,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         vx(e 8)  ▸ 0
         vx(e 1)  ▸ 0
 
-  ▸ a scaled cursor travels behind the last visible cell too
+  ▸ a scaled cursor travels behind the last cell too
 
         [h e] = hed 12 4
         e.state.loadLines ['# abcdef']
@@ -622,7 +622,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         vx(e 5) ▸ 3
         vx(e 1) ▸ 0
 
-  ▸ without a left offset the view stays until the cursor leaves it
+  ▸ without a left offset the view waits for the cursor
 
         saved = config.data
         config.data = cursor:{leftOffset:0}
@@ -637,7 +637,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
 
         config.data = saved
 
-  ▸ the horizontal offsets keep a margin around the cursor
+  ▸ horizontal offsets keep a margin around the cursor
 
         saved = config.data
         config.data = cursor:{rightOffset:2 leftOffset:3}
@@ -663,7 +663,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
 
         vx(e 12) ▸ 0
 
-  ▸ a short file with a tall line can scroll to its last line
+  ▸ a short file with a tall line scrolls to its end
 
         [h e] = hed 20 6
         e.state.loadLines ['# h1' 'a' 'b' 'c' 'd']
@@ -674,7 +674,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
 
         e.state.s.view[1] ▸ 1
 
-  ▸ the last line stays reachable at the end of a tall file
+  ▸ the last line of a tall file stays reachable
 
         [h e] = hed 20 6
         e.state.loadLines ['# h1' 'a' 'b' 'c' 'd' 'e' 'f']
@@ -685,7 +685,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
 
         e.state.s.view[1] ▸ 1
 
-  ▸ the gutter numbers a scaled line only on its first row
+  ▸ the gutter numbers a scaled line on its first row
 
         [h e] = hed 30 10 'md' ['gutter']
         e.state.loadLines ['# One' 'a' 'b']
@@ -835,7 +835,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
 
         (m.imageCache.size < 60) ▸ true
 
-  ▸ inserting and undoing a line does not blank or re-upload the map
+  ▸ undoing an inserted line does not blank the map
 
         [h e] = hed cols:40 rows:10
         e.state.loadLines [("line #{i}") for i in 0...20]
@@ -934,7 +934,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         data[19] ▸ bg[1]
         data[20] ▸ bg[2]
 
-  ▸ the quicky map shows scaled lines with their real height
+  ▸ the quicky map shows scaled lines at real height
 
         [h e] = hed  cols:40 rows:10
         e.state.loadLines ['a' 'b' 'c' 'd' 'e' '# h1' 'f' 'g']
@@ -974,7 +974,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         (out.split("i=#{id},").length - 1) ▸ 1
         out.includes('w=120,h=28') ▸ true
 
-  ▸ the browse map does not place lines below its last row
+  ▸ the browse map places no lines below its last row
 
         [h e] = hed  cols:40 rows:10
         e.state.loadLines [("line #{i}") for i in 0...100]
@@ -1169,7 +1169,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         out.includes('w=4,h=8') ▸ true
         out.includes('w=8,h=8') ▸ true
 
-  ▸ the map selection and highlights scale with their line
+  ▸ map selection and highlights scale with the line
 
         [h e] = hed 40 10
         e.state.loadLines ['a' 'b' '# h1' '## h2']
@@ -1190,7 +1190,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         out.includes('w=10,h=12') ▸ true
         out.includes('w=10,h=8') ▸ true
 
-  ▸ the main cursor marker stays when the cursor is off the map
+  ▸ the main cursor marker stays when off the map
 
         [h e] = hed 40 10
         e.state.loadLines ['a' 'b' 'c']
@@ -1209,7 +1209,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         out.includes('w=8,h=4') ▸ true
         (out.includes('w=4,h=4')) ▸ false
 
-  ▸ the map follows the display rows near the end of a long file
+  ▸ the map follows display rows at the end of a file
 
         [h e] = hed 40 10
 
@@ -1277,7 +1277,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         e.state.s.view[1] ▸ e.state.maxViewLine()
         e.state.s.view[1] ▸ 13
 
-  ▸ the scroll offset moves the top of the view inside a line
+  ▸ the scroll offset moves the view inside a line
 
         s = tstt 'md' small 'test_scale_scroll_offset'
         s.loadLines ['# a' 'b' '## c' 'd']
@@ -1313,7 +1313,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         s.s.view[1] ▸ 1
         s.rowOfLine 1 ▸ 0
 
-  ▸ a cut top line is blanked while the rest moves row by row
+  ▸ a cut top line is blanked while the rest moves
 
         [h e] = hed 20 8
         e.state.loadLines ['# abc' 'a' 'b' 'c' 'd' 'e' 'f' 'g' 'h' 'i' 'j']
@@ -1413,7 +1413,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
 
         config.data = saved
 
-  ▸ a cursor scroll uses the row offset instead of jumping a line
+  ▸ a cursor scroll uses the row offset, not a line jump
 
         saved = config.data
         config.data = cursor:{topOffset:2 bottomOffset:2}
@@ -1553,7 +1553,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         scr.get_bg(3 0) ▸ e.color.selection.span
         scr.get_bg(9 0) ▸ e.color.selection.span
 
-  ▸ a selection on a covered line does not paint the block
+  ▸ a selection on a covered line skips the block
 
         [scr e] = runEd ['aaaaaaaa' 'bbb' 'xx BIG yy'] {} (e) ->
             runScale e [[3 2 6 2]]
@@ -1614,7 +1614,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
 
         blockArea(scr) ▸ before
 
-  ▸ a highlight on a covered line does not paint the block
+  ▸ a highlight on a covered line skips the block
 
         [scr e] = runEd ['aaaaaaaa' 'bbb' 'xx BIG yy'] {} (e) ->
             runScale e [[3 2 6 2]]
@@ -1629,7 +1629,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
 
         blockArea(scr) ▸ before
 
-  ▸ a yank flash on a covered line does not paint the block
+  ▸ a yank flash on a covered line skips the block
 
         [scr e] = runEd ['aaaaaaaa' 'bbb' 'xx BIG yy'] {} (e) ->
             runScale e [[3 2 6 2]]
@@ -1667,7 +1667,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         scr.get_bg(4 1) ▸ e.color.selection.span
         scr.get_bg(6 1) ▸ e.color.selection.span
 
-  ▸ a background colour fills the blocks of a scaled line
+  ▸ a background fills the blocks of a scaled line
 
         [scr e] = runEd ['aaaa' 'bbbb'] (feats:['susan']) (e) ->
             e.state.setCursors [[0 0]]

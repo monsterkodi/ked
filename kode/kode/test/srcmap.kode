@@ -525,13 +525,13 @@ writeJs = c file=JS_FILE ◯->
 
         pos ▸ undefined
 
-    ▸ sourcePosition says nothing for a file that is not there
+    ▸ sourcePosition says nothing for a missing file
 
         pos = ◯ smap.sourcePosition slash.path('/tmp', 'gone.js'), 1, 0
 
         pos ▸ undefined
 
-    ▸ sourcePosition reads the map at the foot and not the marker in the code
+    ▸ sourcePosition reads the map at the foot
 
         c    = 'x = "//# sourceMappingURL=data:application/json;base64,"\nlog x\n'
         file = ◯ writeJs c
@@ -541,7 +541,7 @@ writeJs = c file=JS_FILE ◯->
         pos.line ▸ 2
         pos.col  ▸ 0
         
-    ▸ sourcePosition names the source from where the map was written
+    ▸ sourcePosition names the source from the map
 
         out = (new kode header:false, map:true).compile 'a = 1\n', SRCFILE, JS_FILE
         ◯ nfs.write JS_FILE, out

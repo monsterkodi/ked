@@ -76,7 +76,7 @@ toExport["searcher"] = async function ()
         delete global.ked_session
         fs.rmSync(root,{recursive:true,force:true})
     })
-    await section("results are appended as soon as the visible rows are filled", async function ()
+    await section("results append until the visible rows are filled", async function ()
     {
         root = slash.path(tmp,'ked-searcher-threshold')
         files = []
@@ -189,7 +189,7 @@ toExport["searcher"] = async function ()
         delete global.ked_session
         fs.rmSync(root,{recursive:true,force:true})
     })
-    await section("next and previous file headers jump and scroll to the top", async function ()
+    await section("next and previous file headers jump to the top", async function ()
     {
         root = slash.path(tmp,'ked-searcher-headers')
         files = []
@@ -284,7 +284,7 @@ toExport["searcher"] = async function ()
 toExport["searcher"]._section_ = true
 toExport["replacer"] = async function ()
 {
-    await section("the input is split into search and replacement fields", async function ()
+    await section("the input is split into search and replacement", async function ()
     {
         root = slash.path(tmp,'ked-replacer-split')
         main = slash.path(root,'main.kode')
@@ -321,7 +321,7 @@ toExport["replacer"] = async function ()
         delete global.ked_session
         fs.rmSync(root,{recursive:true,force:true})
     })
-    await section("starting with a search text focuses the replacement field", async function ()
+    await section("starting with a search text focuses the replacer", async function ()
     {
         root = slash.path(tmp,'ked-replacer-focus')
         main = slash.path(root,'main.kode')
@@ -352,7 +352,7 @@ toExport["replacer"] = async function ()
         delete global.ked_session
         fs.rmSync(root,{recursive:true,force:true})
     })
-    await section("starting without a search text focuses the search field", async function ()
+    await section("starting without a search text focuses the search", async function ()
     {
         h = new harness({cols:80,rows:30})
         e = new editor(h.screen,'test_editor',['gutter'])
@@ -362,7 +362,7 @@ toExport["replacer"] = async function ()
         compare(r.input.hasFocus(),true)
         compare(r.replaceInput.hasFocus(),false)
     })
-    await section("tab switches between the search and replacement fields", async function ()
+    await section("tab switches between search and replacement", async function ()
     {
         root = slash.path(tmp,'ked-replacer-tab')
         main = slash.path(root,'main.kode')
@@ -436,7 +436,7 @@ toExport["replacer"] = async function ()
         delete global.ked_session
         fs.rmSync(root,{recursive:true,force:true})
     })
-    await section("file separators are laid out and drawn with the results", async function ()
+    await section("file separators are laid out and drawn", async function ()
     {
         root = slash.path(tmp,'ked-replacer-separators')
         main = slash.path(root,'main.kode')
@@ -477,7 +477,7 @@ toExport["replacer"] = async function ()
         delete global.ked_session
         fs.rmSync(root,{recursive:true,force:true})
     })
-    await section("file headers show checkmarks and space toggles exclusion", async function ()
+    await section("file headers show checkmarks, space toggles them", async function ()
     {
         root = slash.path(tmp,'ked-replacer-exclude')
         main = slash.path(root,'main.kode')
@@ -528,7 +528,7 @@ toExport["replacer"] = async function ()
         delete global.ked_session
         fs.rmSync(root,{recursive:true,force:true})
     })
-    await section("replacing changes included lines and skips excluded files and lines", async function ()
+    await section("replacing skips excluded files and lines", async function ()
     {
         root = slash.path(tmp,'ked-replacer-submit')
         main = slash.path(root,'main.kode')
@@ -607,7 +607,7 @@ toExport["replacer"] = async function ()
         delete global.ked_session
         fs.rmSync(root,{recursive:true,force:true})
     })
-    await section("showing the replacer again resets previous exclusions", async function ()
+    await section("showing the replacer again resets exclusions", async function ()
     {
         root = slash.path(tmp,'ked-replacer-reset')
         main = slash.path(root,'main.kode')
@@ -705,7 +705,7 @@ toExport["replacer"] = async function ()
         delete global.ked_session
         fs.rmSync(root,{recursive:true,force:true})
     })
-    await section("space on a result line excludes it from the replacement", async function ()
+    await section("space on a result line excludes it", async function ()
     {
         root = slash.path(tmp,'ked-replacer-line-exclude')
         main = slash.path(root,'main.kode')
@@ -866,7 +866,7 @@ toExport["replacer"] = async function ()
         delete global.ked_session
         fs.rmSync(root,{recursive:true,force:true})
     })
-    await section("clicking toggles exclusion and keeps the replacer open", async function ()
+    await section("clicking toggles exclusion and keeps the replacer", async function ()
     {
         root = slash.path(tmp,'ked-replacer-click')
         main = slash.path(root,'main.kode')
@@ -1020,7 +1020,7 @@ toExport["kacher"] = async function ()
         fs.rmSync(root,{recursive:true,force:true})
         compare(text,'beta')
     })
-    await section("folder renames invalidate cached paths below the folder", async function ()
+    await section("folder renames invalidate cached paths below it", async function ()
     {
         root = slash.path(tmp,'ked-kacher-folder-rename')
         oldDir = slash.path(root,'old')

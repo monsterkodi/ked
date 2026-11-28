@@ -691,7 +691,7 @@ sel = r... -> s.allSelections() ▸ r
 
         s.allCursors() ▸ [[0 0] [1 4]]
 
-  ▸ replaceLineRanges moves a cursor inside a removed range to the start
+  ▸ replaceLineRanges moves cursors out of removals
 
         s.loadLines ['a' 'b' 'c' 'd']
         s.setCursors [[0 2]]
@@ -810,7 +810,7 @@ sel = r... -> s.allSelections() ▸ r
 
         s.s.sue ▸ []
 
-  ▸ clearing decoration on a multiline selection clears every line
+  ▸ clearing decoration on a multiline selection
 
         s.loadLines ['aaaa' 'bbbb' 'cccc']
         s.setSue 0 0 [31 4 1 '#f00']
@@ -822,7 +822,7 @@ sel = r... -> s.allSelections() ▸ r
 
         s.s.sue ▸ [{x: 0 y: 0 value: [31 2 1 '#f00']} {x: 2 y: 2 value: [31 2 1 '#f00']}]
 
-  ▸ clearing decoration on full lines takes whole areas away
+  ▸ clearing decoration on full lines removes areas
 
         s.loadLines ['aaaa' 'bbbb' 'cccc']
         s.setSue 0 0 [31 4 1 '#f00']

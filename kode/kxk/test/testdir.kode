@@ -22,14 +22,14 @@ childRoot = ->
 
         testdir() ▸ testdir()
 
-    ▸ a name is a path below the root, and it is not created
+    ▸ a name is a path below the root, not created
 
         dir = testdir 'some-name'
 
         dir                ▸ slash.path(testdir() 'some-name')
         fs.existsSync(dir) ▸ false
 
-    ▸ the id is the name of the root, for things that must live elsewhere
+    ▸ the id is the root's name, for use elsewhere
 
         testdir.id() ▸ slash.file(testdir())
 
@@ -42,7 +42,7 @@ childRoot = ->
         slash.file(slash.dir(dir)).startsWith 'ked-test-'  ▸ true
         testdir('x' base)                  ▸ dir
 
-    ▸ another process gets another root, and removes it when it exits
+    ▸ another process gets another root, removed on exit
 
         other = childRoot()
 

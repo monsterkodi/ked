@@ -56,7 +56,7 @@ XYZ`)
         compare(belt.extendLineRangesFromPositionToPosition(lines,immutable([]),[0,0],[0,2]),[[0,0,0,2]])
         compare(belt.extendLineRangesFromPositionToPosition(lines,immutable([[0,0,1,0],[2,0,3,0]]),[1,1],[0,2]),[[0,0,1,0],[2,0,3,0],[1,1,0,2]])
     })
-    await section("ascii header at a position without a word changes nothing", async function ()
+    await section("ascii header without a word does nothing", async function ()
     {
         lines = ['x = y']
         ;[lines2,posl,ranges] = belt.insertAsciiHeaderForPositionsAndRanges(lines,[[2,0]],[])

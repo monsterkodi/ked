@@ -67,7 +67,7 @@ setup = ◯->
 
         knrd.stampSource(stamped(kp('here.kode')), jdir)  ▸ kp('here.kode')
 
-    ▸ a relative sourceURL is read from the folder of the js file
+    ▸ a relative sourceURL is read from the js folder
 
         knrd.stampSource(relURL('../kode/here.kode'), jp('x.js'))  ▸ kp('here.kode')
 
@@ -260,7 +260,7 @@ cached = fp ◯->
         knrd.shaped junkMap   ▸ false
         knrd.usable junkMap, fpA, true  ▸ false
 
-    ▸ the header is the compiler and the sourcemap, and it needs both
+    ▸ the header needs both compiler and sourcemap
 
         back = ◯ cached fpA
 
@@ -270,7 +270,7 @@ cached = fp ◯->
         knrd.usable null,  fpA, true   ▸ false
         knrd.usable {},   fpA, true   ▸ false
 
-    ▸ current means the source and what is on disk both still match
+    ▸ current means source and disk both still match
 
         # the four ways a file can fail to be current
 
@@ -312,7 +312,7 @@ cached = fp ◯->
         compiledNo  ▸ false
         afterNo     ▸ before
 
-    ▸ a partial build does not write over a cache from another compiler
+    ▸ a partial build keeps a cache from another compiler
 
         ◯ built fpA, cksrc, cktgt, no
         other = ◯ built fpB, cksrc, cktgt, no
@@ -329,7 +329,7 @@ cached = fp ◯->
         merged.cache.source[knrd.rel ckfile]  ▸ more[knrd.rel ckfile]
         merged.cache.target[knrd.rel cjfile] ▸ knrd.hash cjtext
 
-    ▸ and a whole build can replace a cache from another compiler
+    ▸ a whole build replaces another compiler's cache
 
         ◯ built fpA, cksrc, cktgt, no
         ◯ built fpA, more, cktgt, no
@@ -339,8 +339,7 @@ cached = fp ◯->
         whole.cache.kode  ▸ fpB
         whole.cache.source[knrd.rel ckfile]  ▸ knrd.hash cktext
 
-    ▸ but a partial one cannot, or the files it never looked at go on
-    ▸ being marked current under a compiler they were never built with
+    ▸ a partial build cannot mark unseen files current
 
         ◯ built fpA, cksrc, cktgt, no
         ◯ built fpA, more, cktgt, no
@@ -350,9 +349,7 @@ cached = fp ◯->
         still.ok  ▸ false
         still.cache.kode  ▸ fpB
 
-    ▸ and a whole build adds to the cache rather than replacing it, or the
-    ▸ files it did not compile lose their entry and the next build has to
-    ▸ rebuild the tree to write them back
+    ▸ a whole build keeps entries of uncompiled files
 
         once = ◯ built fpA, cksrc, cktgt, no
         merged = ◯ built fpA, more, cktgt, no
@@ -366,7 +363,7 @@ cached = fp ◯->
         kept.cache.target[knrd.rel cjfile]  ▸ cktgt[knrd.rel cjfile]
         kept.cache.target[knrd.rel cjfile2] ▸ cktgt[knrd.rel cjfile2]
 
-    ▸ but rubbish is replaced, or it would wedge the build for good
+    ▸ rubbish is replaced so it cannot wedge the build
 
         ◯ setupCache()
         ◯ nfs.write ckache, '- not a cache at all\n'
@@ -378,7 +375,7 @@ cached = fp ◯->
         healed.kode  ▸ fpA
         healed.source[knrd.rel ckfile]  ▸ knrd.hash cktext
 
-    ▸ the fingerprint is a digest of the compiler, and it does not move
+    ▸ the fingerprint is a stable digest of the compiler
 
         fpOne = ◯ knrd.fingerprint()
         fpTwo = ◯ knrd.fingerprint()
@@ -388,8 +385,7 @@ cached = fp ◯->
         
         fpOne != knrd.hash('')  ▸ true
 
-    ▸ the fingerprint can be taken of a copy of the compiler, and a faithful
-    ▸ copy of that copy has the same fingerprint
+    ▸ a faithful copy has the same fingerprint
 
         copyA = testdir 'compilerA'
         copyB = testdir 'compilerB'
@@ -413,8 +409,7 @@ cached = fp ◯->
         copyFpA         ▸ copyFpB
         copied.length   ▸ live.length
 
-    ▸ the compiler fingerprint is taken when knrd loads, so a compiler that
-    ▸ changes on disk later does not pass for the one that is running
+    ▸ the compiler fingerprint is taken when knrd loads
 
         loaded = ◯ knrd.compilerFingerprint()
         was    = ◯ knrd.stale()
@@ -433,7 +428,7 @@ cached = fp ◯->
         after          ▸ loaded
         still          ▸ was
 
-    ▸ and it can tell when the compiler on disk is no longer the loaded one
+    ▸ it detects a compiler changed on disk
 
         calm           ▸ false
         moved          ▸ true
