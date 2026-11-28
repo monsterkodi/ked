@@ -3,33 +3,33 @@ ked
  20  @
  127  showEditor
  134  hideEditor
- 143  @run
+ 143  @run ◯
  151  restart
- 163  runHeadless
- 201  settle
+ 163  runHeadless ◯
+ 201  settle ◯
  212  dump label
  217  liveFrame
  223  writeFrame label
- 265  startup
+ 265  startup ◯
  282  arrange
- 308  quit msg
+ 308  quit msg ◯
  331  newFile
  353  onFileChange event
  388  onGitStatus
  390  onConfigLoaded data
  397  reloadFile
- 404  editFile file force
+ 404  editFile file force ◯
  416  openFile path row col view
- 421  onQuicky path
- 435  openArguments
- 456  loadFile p row col view
+ 421  onQuicky path ◯
+ 435  openArguments ◯
+ 456  loadFile p row col view ◯
  579  loadMissingFile path
- 619  saveFile file
+ 619  saveFile file ◯
  643  textForSave path text
- 653  saveAndQuit file
+ 653  saveAndQuit file ◯
  661  saveSessionFile file type
  667  saveAs
- 678  onSaveAs path
+ 678  onSaveAs path ◯
  709  onMouse event
  741  showFinderOrSearcher
  748  showFileposHistory

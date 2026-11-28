@@ -364,6 +364,7 @@ indexSection = file ◯->
         continue if func.test
         label = func.name
         label += ' ' + func.args.join(' ') if valid func.args
+        label += ' ◯' if func.async
         entries[func.line+1] = func.post ? "post #{func.name}" : label
 
     for mixin in parsed.mixins

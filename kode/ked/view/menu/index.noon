@@ -84,13 +84,13 @@ differ
  40  onFileLoaded file
  42  show
  51  diff diff
- 93  file
+ 93  file ◯
  102  pageDownRow
  111  pageUpRow
- 119  status
- 197  commit msg
- 216  history
- 252  patch rev
+ 119  status ◯
+ 197  commit msg ◯
+ 216  history ◯
+ 252  patch rev ◯
  281  emitFileOpen choice
  287  apply choice
  298  onInputAction action text
@@ -170,7 +170,7 @@ menu
 replacer
  7  ■replacer□searcher
  10  @ @screen @editor @name
- 36  show text files
+ 36  show text files ◯
  48  createFileHandler @screen name
  52  isExcluded path
  54  onFileToggled path
@@ -186,8 +186,8 @@ replacer
  196  toggleFile path
  202  toggleLine item selectNext
  221  onReplaceInputAction action text
- 228  applyReplacement replacement
- 239  runReplacement replacement
+ 228  applyReplacement replacement ◯
+ 239  runReplacement replacement ◯
  311  onFileLoaded file
 replacerfile
  3  ■replacerfile□searcherfile
@@ -197,8 +197,8 @@ replacerfile
 searcher
  9  ■searcher□finder
  13  @ @screen @editor @name
- 24  show text files
- 28  search text files focus
+ 24  show text files ◯
+ 28  search text files focus ◯
  155  createFileHandler @screen name
  159  arrange
  168  arrangeRect

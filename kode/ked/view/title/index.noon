@@ -7,7 +7,7 @@ title
  64  onTitleFilepos @fileposl @fileoffs
  71  onFileposAction action item
  83  onCrumbsAction action path event
- 106  droopCrumb path crumb
+ 106  droopCrumb path crumb ◯
  116  onFileAction action file
  121  onNovimAction action text
  139  onVinderAction action text

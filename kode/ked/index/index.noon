@@ -72,7 +72,7 @@ index_utils
 indexer
  6  ■indexer
  8  @
- 22  onFileChange info
+ 22  onFileChange info ◯
  36  @file file
  38  classInfo className
  40  methodsOfClass className
@@ -81,13 +81,13 @@ indexer
  80  addMethod className funcName file li async bound statik
  94  removeFile file
  110  removePath path
- 122  renamePath oldPath newPath
+ 122  renamePath oldPath newPath ◯
  142  applyIndexer file fileInfo text indexerClass
- 188  onProjectIndexed prjDir
- 194  index file opt
+ 188  onProjectIndexed prjDir ◯
+ 194  index file opt ◯
 kacher
  4  ■kacher
- 8  @getText file
+ 8  @getText file ◯
  18  @invalidate file
  22  @invalidatePath path
  32  @clear
@@ -95,8 +95,8 @@ prjcts
  5  ■prjcts
  12  @files path
  14  @dir path
- 30  @addFile file
+ 30  @addFile file ◯
  48  @removeFile file
  59  @removePath path
- 71  @renamePath oldPath newPath
- 89  @index file
+ 71  @renamePath oldPath newPath ◯
+ 89  @index file ◯

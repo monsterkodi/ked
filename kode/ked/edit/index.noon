@@ -75,7 +75,7 @@ keys
 mode
  5  ■mode
  22  @names
- 24  @loadModules
+ 24  @loadModules ◯
  48  @autoStartForEditor editor
  57  @start state name
  66  @stop state name
