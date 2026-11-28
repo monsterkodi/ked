@@ -1,13 +1,84 @@
 
-use ◆ noon
+use inspector
 
 ■profile
 
     @hrtime: {}
+    @session: null
 
-    @cpu: data ->
+    @post: method params ◯->
 
-        log noon.stringify(data)
+        new Promise (resolve reject) ->
+            profile.session.post method params (err res) ->
+                if err
+                    reject err
+                else
+                    resolve res
+
+    @cpuStart: interval=200 ◯->
+
+        profile.session = new inspector.Session()
+        profile.session.connect()
+        ◯ profile.post 'Profiler.enable'
+        ◯ profile.post 'Profiler.setSamplingInterval' {interval:interval}
+        ◯ profile.post 'Profiler.start'
+
+    @cpuStop: ◯->
+
+        res = ◯ profile.post 'Profiler.stop'
+        ◯ profile.post 'Profiler.disable'
+        profile.session.disconnect()
+        profile.session = null
+        res.profile
+
+    @shortPath: url ->
+
+        file = url.replace /^file:\/\//, ''
+        cwd  = process.cwd() + '/'
+        if file.startsWith cwd
+            file = file[cwd.length..]
+        file
+
+    @summary: data ->
+
+        nodes = {}
+        for n in data.nodes ➜ nodes[n.id] = n
+
+        samples = data.samples
+        deltas  = data.timeDeltas
+        lastTime = data.startTime
+        for d in deltas ➜ lastTime += d
+
+        self = {}
+        for id,i in samples
+            us = data.endTime - lastTime
+            us = deltas[i+1] if i+1 < samples.length
+            self[id] = (self[id] ? 0) + us
+
+        rows  = {}
+        total = 0
+        for id,us of self
+            cf  = nodes[id].callFrame
+            key = [cf.functionName cf.url cf.lineNumber].join ':'
+            if not rows[key]
+                rows[key] = name:(cf.functionName or '(anonymous)') file:profile.shortPath(cf.url) line:cf.lineNumber+1 ms:0
+            rows[key].ms += us/1000
+            total += us/1000
+
+        list = Object.values rows
+        list.sort (a b) -> b.ms - a.ms
+        for row in list
+            row.pct = total > 0 ? Math.round(row.ms/total*100) : 0
+        list
+
+    @cpu: data top=15 ->
+
+        rows = profile.summary data
+        for row in rows[0...top]
+            ms    = row.ms.toFixed(1).padStart 8
+            pct   = ("#{row.pct}%").padStart 4
+            where = row.file ? "#{row.file}:#{row.line}" : ''
+            log "#{ms}  #{pct}  #{row.name}  #{where}"
 
     @start: id ◯-> 
         

@@ -1,15 +1,16 @@
-use .. ◆ profile noon
+use .. ◆ profile
 
 cpuprofile = ->
 
     nodes:      [
-        {id:1 callFrame:{functionName:'(root)' url:'' lineNumber:-1 columnNumber:-1} hitCount:0 children:[2]}
-        {id:2 callFrame:{functionName:'work' url:'file:///a.js' lineNumber:4 columnNumber:2} hitCount:3}
+        {id:1 callFrame:{functionName:'(root)' url:'' lineNumber:-1 columnNumber:-1} hitCount:0 children:[2 3]}
+        {id:2 callFrame:{functionName:'work' url:'file:///a/b.js' lineNumber:4 columnNumber:2} hitCount:3}
+        {id:3 callFrame:{functionName:'' url:'file:///c.js' lineNumber:0 columnNumber:0} hitCount:1}
     ]
     startTime:  1000
-    endTime:    1030
-    samples:    [2 2 2]
-    timeDeltas: [10 10 10]
+    endTime:    11000
+    samples:    [2 3 2 2]
+    timeDeltas: [2000 2000 2000 2000]
 
 logged = f ->
 
@@ -20,23 +21,62 @@ logged = f ->
         f()
     finally
         console.log = keep
-    lines.join '\n'
+    lines
 
 ▸ profile
 
-    ▸ cpu logs the profile as noon
+    ▸ summary ranks functions by self time
 
-        out = logged(-> profile.cpu cpuprofile())
+        rows = profile.summary cpuprofile()
 
-        out.includes('functionName') ▸ true
-        out.includes('work')         ▸ true
-        out.includes('timeDeltas')   ▸ true
+        rows.length  ▸ 2
+        rows[0].name ▸ 'work'
+        rows[0].ms   ▸ 6
+        rows[0].pct  ▸ 75
+        rows[0].file ▸ '/a/b.js'
+        rows[0].line ▸ 5
+        rows[1].name ▸ '(anonymous)'
+        rows[1].ms   ▸ 2
+        rows[1].pct  ▸ 25
 
-    ▸ cpu logs what noon makes of it
+    ▸ summary adds up samples of the same function
 
         data = cpuprofile()
-        back = noon.parse logged(-> profile.cpu data)
+        data.nodes.push {id:4 callFrame:{functionName:'work' url:'file:///a/b.js' lineNumber:4 columnNumber:2} hitCount:1}
+        data.samples = [2 4 3 2]
 
-        back.startTime         ▸ 1000
-        back.nodes[1].callFrame.functionName ▸ 'work'
-        back.samples           ▸ [2 2 2]
+        rows = profile.summary data
+
+        rows.length  ▸ 2
+        rows[0].name ▸ 'work'
+        rows[0].ms   ▸ 6
+
+    ▸ cpu logs the ranked list
+
+        lines = logged(-> profile.cpu cpuprofile())
+        out   = lines.join '\n'
+
+        out.includes('work')        ▸ true
+        out.includes('b.js:5')      ▸ true
+        out.includes('(anonymous)') ▸ true
+        (out.indexOf('work') < out.indexOf('(anonymous)')) ▸ true
+
+    ▸ cpu logs only the top rows
+
+        data = cpuprofile()
+        lines = logged(-> profile.cpu data 1)
+
+        lines.join('\n').includes('(anonymous)') ▸ false
+
+    ▸ the profiler runs inside the process
+
+        ◯ profile.cpuStart()
+
+        x = 0
+        for i in 0...300000 ➜ x += Math.sqrt i
+
+        data =◯ profile.cpuStop()
+
+        (data.nodes.length > 0)   ▸ true
+        (data.samples.length > 0) ▸ true
+        Object.keys(data).sort()  ▸ ['endTime' 'nodes' 'samples' 'startTime' 'timeDeltas']
