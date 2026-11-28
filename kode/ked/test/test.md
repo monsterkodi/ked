@@ -8,7 +8,7 @@
   runs use `kk -t`. Every test must pass while other `kk -t` / `kk -w`
   processes are compiling and testing the same checkout.
 - `kk -t` transpiles what changed, then runs all tests. `kk -t <module>` runs one
-  module (`kode` `kxk` `kolor` `ked` `konrad`), and `kk -t plain` prints only
+  module (`kode` `kxk` `kolor` `ked` `konrad`), and `kk -t --plain` prints only
   the failures.
 - Tests live in `kode/<module>/test/*.kode`. `js/` is generated: never edit a
   test there.
@@ -84,6 +84,6 @@ Run a module several times at once, and compare with a single run:
 
 ```sh
 out=$(mktemp -d)
-for i in 1 2 3 4; do ./kk -t konrad plain > $out/$i.txt 2>&1 & done; wait
+for i in 1 2 3 4; do ./kk -t konrad --plain > $out/$i.txt 2>&1 & done; wait
 grep -c ✘ $out/*.txt
 ```

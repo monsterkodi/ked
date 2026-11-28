@@ -1,6 +1,9 @@
 var _k_ = {list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, in: function (a,l) {return (typeof l === 'string' && typeof a === 'string' && a.length ? '' : []).indexOf.call(l,a) >= 0}, empty: function (l) {return l==='' || l===null || l===undefined || l!==l || typeof(l) === 'object' && Object.keys(l).length === 0}, k: { f:(r,g,b)=>'\x1b[38;5;'+(16+36*r+6*g+b)+'m', F:(r,g,b)=>'\x1b[48;5;'+(16+36*r+6*g+b)+'m', r:(i)=>(i<6)&&_k_.k.f(i,0,0)||_k_.k.f(5,i-5,i-5), R:(i)=>(i<6)&&_k_.k.F(i,0,0)||_k_.k.F(5,i-5,i-5), g:(i)=>(i<6)&&_k_.k.f(0,i,0)||_k_.k.f(i-5,5,i-5), G:(i)=>(i<6)&&_k_.k.F(0,i,0)||_k_.k.F(i-5,5,i-5), b:(i)=>(i<6)&&_k_.k.f(0,0,i)||_k_.k.f(i-5,i-5,5), B:(i)=>(i<6)&&_k_.k.F(0,0,i)||_k_.k.F(i-5,i-5,5), y:(i)=>(i<6)&&_k_.k.f(i,i,0)||_k_.k.f(5,5,i-5), Y:(i)=>(i<6)&&_k_.k.F(i,i,0)||_k_.k.F(5,5,i-5), m:(i)=>(i<6)&&_k_.k.f(i,0,i)||_k_.k.f(5,i-5,5), M:(i)=>(i<6)&&_k_.k.F(i,0,i)||_k_.k.F(5,i-5,5), c:(i)=>(i<6)&&_k_.k.f(0,i,i)||_k_.k.f(i-5,5,5), C:(i)=>(i<6)&&_k_.k.F(0,i,i)||_k_.k.F(i-5,5,5), w:(i)=>'\x1b[38;5;'+(232+(i-1)*3)+'m', W:(i)=>'\x1b[48;5;'+(232+(i-1)*3+2)+'m', wrap:(open,close,reg)=>(s)=>open+(~(s+='').indexOf(close,4)&&s.replace(reg,open)||s)+close, F256:(open)=>_k_.k.wrap(open,'\x1b[39m',new RegExp('\\x1b\\[39m','g')), B256:(open)=>_k_.k.wrap(open,'\x1b[49m',new RegExp('\\x1b\\[49m','g'))}, dir: function () { let url = import.meta.url.substring(7); let si = url.lastIndexOf('/'); return url.substring(0, si); }};_k_.B5=_k_.k.B256(_k_.k.B(5));_k_.y5=_k_.k.F256(_k_.k.y(5))
 
-var arg, columns, f, fail, file, files, hdr, list, m, mod, mods, moduleTimes, result, selected, start, test, tests, usage
+var arg, args, columns, f, fail, file, files, hdr, list, m, mod, mods, moduleTimes, result, selected, start, test, tests
+
+import kxk from "./kxk.js"
+let karg = kxk.karg
 
 import nfs from "./kxk/nfs.js"
 import slash from "./kxk/slash.js"
@@ -10,49 +13,31 @@ import tester from "./kode/tester.js"
 
 mods = ['kxk','kode','kolor','ked','konrad']
 columns = 60
+args = karg(`test
+    files   a module (${mods.join(' ')}), a js|kode file, or section terms **
 
-usage = function ()
+    brief   hide the section names             = false -B
+    silent  hide the section and module names  = false -S
+    plain   only failures, no colors           = false -P`)
+if (args.brief || args.silent || args.plain)
 {
-    console.log(`
-test runner
-
-usage
-
-    kk -t                    run all tests
-    kk -t brief|silent       set verbosity
-    kk -t plain              only failures: file:line, actual and expected, no colors
-    kk -t ${mods.join('|')}  test a single module
-    kk -t .../file.js|kode   run a single test file
-    kk -t ked popo/cursor    run the sections whose names contain the terms, level by level
-`)
-    return process.exit(0)
+    tester.logSections = false
+}
+if (args.silent || args.plain)
+{
+    tester.logModules = false
+}
+if (args.plain)
+{
+    tester.plain = true
 }
 selected = []
 files = []
-var list1 = _k_.list(process.argv.slice(2))
+var list1 = _k_.list(args.files)
 for (var _a_ = 0; _a_ < list1.length; _a_++)
 {
     arg = list1[_a_]
-    if (arg === 'help')
-    {
-        usage()
-    }
-    else if (arg === 'brief')
-    {
-        tester.logSections = false
-    }
-    else if (arg === 'silent')
-    {
-        tester.logSections = false
-        tester.logModules = false
-    }
-    else if (arg === 'plain')
-    {
-        tester.plain = true
-        tester.logSections = false
-        tester.logModules = false
-    }
-    else if (_k_.in(arg,mods))
+    if (_k_.in(arg,mods))
     {
         selected.push(arg)
     }
@@ -125,5 +110,5 @@ if (fail)
     process.exitCode = 1
 }
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoidGVzdC5qcyIsInNvdXJjZXMiOlsiLi4va29kZS90ZXN0LmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7T0FBYSxVQUFQO09BQVcsWUFBWDtPQUFpQixXQUFqQjs7T0FDTyxhQUFQOztBQUdOLFFBQVEsTUFBTSxPQUFPLFFBQVEsTUFBTTtBQUVuQyxVQUFVOztBQUVWOztJQUVJOzs7Ozs7OztZQVNnQixLQUFLLEtBQUs7Ozs7V0FLMUIsUUFBUSxLQUFLOztBQUVqQjtBQUNBO3FCQUVXLFFBQVEsV0FBSzs7O0lBQXBCO1FBRUksUUFBTzs7UUFBZ0I7O2FBQ3ZCLFFBQU87O1FBQWdCLE9BQU8sY0FBYzs7YUFDNUMsUUFBTzs7UUFBZ0IsT0FBTyxjQUFjO1FBQVEsT0FBTyxhQUFhOzthQUN4RSxRQUFPOztRQUFnQixPQUFPLFFBQVE7UUFBTyxPQUFPLGNBQWM7UUFBUSxPQUFPLGFBQWE7O29CQUM5RixJQUFPOztRQUFnQixTQUFTLEtBQUs7O2FBQ3JDLE1BQU0sSUFBSSxTQUFROztRQUFTLE1BQU0sS0FBSzs7YUFDdEMsTUFBTSxJQUFJLFNBQVE7O1FBQVMsTUFBTSxLQUFLLElBQUksUUFBUSxVQUFXLE9BQU8sUUFBUSxVQUFXOzs7O1FBQ2hFLE9BQU8sVUFBVTs7O0FBRWhEO3FCQUFxQjs7O0lBQUw7SUFBWSxNQUFNLGdCQUFXLHVCQUFrQixxQkFBYSxFQUFLOztBQUNqRjtBQUVBLE9BQU87O0FBRVAsZ0JBQU07O1NBQTBELE9BQU87O1FBQTVELFlBQUksT0FBRyxPQUFHLE1BQU0sS0FBSyxLQUFLLEVBQUcsV0FBVzs7O3FCQUUxQzs7O0lBQUw7SUFFQSxJQUFJO0lBRUosYUFBUSxPQUFPLE1BQU0sS0FBTSxVQUFJLEtBQUs7SUFDcEMsZUFBVSxPQUFPLEtBQUssS0FBSztJQUMzQixPQUFPLFdBQWEsaUJBQUEsU0FBUzs7cUJBRXRCOzs7SUFBUDtRQUVHLE1BQU07O1FBQ0wsUUFBUSxLQUFLO1FBQ2IsSUFBSTtRQUNKLGFBQVEsSUFBSSxLQUFLLE1BQU0sS0FBTSxVQUFJLElBQUk7NkJBQ3pCOzs7WUFBUjtnQkFDWSxLQUFLLFNBQVE7O2dCQUF6Qjs7WUFDQSxhQUFRLE9BQU8sS0FBSztZQUNwQixlQUFVLE9BQU8sS0FBSyxLQUFLO1lBQzNCLE9BQU8sV0FBYSxpQkFBQSxTQUFTOztRQUNqQyxZQUFZLE1BQU0sS0FBSyxJQUFJLEdBQUcsS0FBSyxRQUFROzs7QUFFbkQsT0FBTyxVQUFVO0lBRWQ7O0lBQ0MsUUFBUSxXQUFXIn0=
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoidGVzdC5qcyIsInNvdXJjZXMiOlsiLi4va29kZS90ZXN0LmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7T0FBTSxVQUFBO0lBQU87O09BQ0EsVUFBUDtPQUFXLFlBQVg7T0FBaUIsV0FBakI7O09BQ08sYUFBUDs7QUFHTixRQUFRLE1BQU0sT0FBTyxRQUFRLE1BQU07QUFFbkMsVUFBVTtBQUVWLE9BQU87d0JBRXFCLEtBQUssS0FBSzs7Ozs7SUFPUixLQUFLLFNBQVMsS0FBSyxVQUFVLEtBQUs7O0lBQWhFLE9BQU8sY0FBYzs7SUFDUyxLQUFLLFVBQVUsS0FBSzs7SUFBbEQsT0FBTyxhQUFjOztJQUNTLEtBQUs7O0lBQW5DLE9BQU8sUUFBYzs7QUFFckI7QUFDQTtxQkFFVyxLQUFLOzs7SUFBWjtlQUVJLElBQU87O1FBQW9CLFNBQVMsS0FBSzs7YUFDekMsTUFBTSxJQUFJLFNBQVE7O1FBQVMsTUFBTSxLQUFLOzthQUN0QyxNQUFNLElBQUksU0FBUTs7UUFBUyxNQUFNLEtBQUssSUFBSSxRQUFRLFVBQVcsT0FBTyxRQUFRLFVBQVc7Ozs7UUFDNUQsT0FBTyxVQUFVOzs7QUFFcEQ7cUJBQXFCOzs7SUFBTDtJQUFZLE1BQU0sZ0JBQVcsdUJBQWtCLHFCQUFhLEVBQUs7O0FBQ2pGO0FBRUEsT0FBTzs7QUFFUCxnQkFBTTs7U0FBMEQsT0FBTzs7UUFBNUQsWUFBSSxPQUFHLE9BQUcsTUFBTSxLQUFLLEtBQUssRUFBRyxXQUFXOzs7cUJBRTFDOzs7SUFBTDtJQUVBLElBQUk7SUFFSixhQUFVLE9BQU8sTUFBTSxLQUFNLFVBQUksS0FBSztJQUN0QyxlQUFVLE9BQU8sS0FBSyxLQUFLO0lBQzNCLE9BQU8sV0FBYSxpQkFBQSxTQUFTOztxQkFFdEI7OztJQUFQO1FBRUcsTUFBTTs7UUFDTCxRQUFRLEtBQUs7UUFDYixJQUFJO1FBQ0osYUFBUSxJQUFJLEtBQUssTUFBTSxLQUFNLFVBQUksSUFBSTs2QkFDekI7OztZQUFSO2dCQUNZLEtBQUssU0FBUTs7Z0JBQXpCOztZQUNBLGFBQVUsT0FBTyxLQUFLO1lBQ3RCLGVBQVUsT0FBTyxLQUFLLEtBQUs7WUFDM0IsT0FBTyxXQUFhLGlCQUFBLFNBQVM7O1FBQ2pDLFlBQVksTUFBTSxLQUFLLElBQUksR0FBRyxLQUFLLFFBQVE7OztBQUVuRCxPQUFPLFVBQVU7SUFFZDs7SUFDQyxRQUFRLFdBQVcifQ==
 //# sourceURL=../kode/test.kode

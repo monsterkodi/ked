@@ -13,10 +13,12 @@ args = karg """
         build      bootstrap the compiler         = false
         watch      watch for file changes         = false
         index      write index files              = false -I
-        test       run tests                      = false
-        run        execute kode file              = false
-        
         map        write inline source maps       = true
+        run        execute kode file              = false
+        test       run tests                      = false
+        brief      tests: hide section names      = false -B
+        silent     tests: hide module names too   = false -S
+        plain      tests: only failures           = false -P
         
         quiet      log nothing                    = false
         debug      log debug                      = false -D
@@ -78,7 +80,9 @@ args = karg """
 
                 cmd = "node --enable-source-maps js/test.js"
                 cmd += ' ' + files.join(' ') if valid files
-                cmd += ' silent' if opt?.silent
+                cmd += ' --brief'  if args.brief
+                cmd += ' --silent' if opt?.silent or args.silent
+                cmd += ' --plain'  if args.plain
                 opt = shell:true cwd:kk.bundleDir()
                 
                 ok = ◯ new Promise (resolve reject) ->
@@ -92,7 +96,7 @@ args = karg """
             
             ◯ nfs.isDir "js/test"
 
-                if opt?.silent
+                if opt?.silent or args.silent
                     tester.logSections = false
                     tester.logModules  = false
     

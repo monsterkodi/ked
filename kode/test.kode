@@ -1,3 +1,4 @@
+use ./kxk  ▪ karg
 use ./kxk  ◆ nfs slash kstr
 use ./kode ◆ tester
 #!test
@@ -6,37 +7,28 @@ mods = ['kxk' 'kode' 'kolor' 'ked' 'konrad']
 
 columns = 60
 
-usage = ->
+args = karg """
+    test
+        files   a module (#{mods.join(' ')}), a js|kode file, or section terms **
 
-    log """
-
-        test runner
-
-        usage
-
-            kk -t                    run all tests
-            kk -t brief|silent       set verbosity
-            kk -t plain              only failures: file:line, actual and expected, no colors
-            kk -t #{mods.join('|')}  test a single module
-            kk -t .../file.js|kode   run a single test file
-            kk -t ked popo/cursor    run the sections whose names contain the terms, level by level
-
+        brief   hide the section names             = false -B
+        silent  hide the section and module names  = false -S
+        plain   only failures, no colors           = false -P
     """
-    process.exit 0
+
+tester.logSections = false if args.brief or args.silent or args.plain
+tester.logModules  = false if args.silent or args.plain
+tester.plain       = true  if args.plain
 
 selected = []
 files    = []
 
-for arg in process.argv[2..]
+for arg in args.files
     if
-        arg == 'help'        ➜ usage()
-        arg == 'brief'       ➜ tester.logSections = false
-        arg == 'silent'      ➜ tester.logSections = false ; tester.logModules = false
-        arg == 'plain'       ➜ tester.plain = true ; tester.logSections = false ; tester.logModules = false
-        arg in mods          ➜ selected.push arg
+        arg in mods              ➜ selected.push arg
         slash.ext(arg) == 'js'   ➜ files.push arg
         slash.ext(arg) == 'kode' ➜ files.push arg.replace(/^kode\//, 'js/').replace(/\.kode$/, '.js')
-                             ➜ tester.setFilter arg
+                                 ➜ tester.setFilter arg
 
 tests = {}; for m in mods ➜ tests[m] = empty(files) and (empty(selected) or m in selected)
 moduleTimes = []
@@ -49,7 +41,7 @@ for f in files
 
     hdr f
 
-    test =◯ import(slash.path(◆dir '..' f))
+    test   =◯ import(slash.path(◆dir '..' f))
     result =◯ tester.test test.default
     fail = fail or not (result ? true)
 
@@ -61,7 +53,7 @@ for mod in mods
         list =◯ nfs.list(slash.path(◆dir mod 'test'))
         for file in list
             continue if file.type == 'dir' # ignore subdirectories for now
-            test =◯ import(file.path) # shouldn't the file type be checked here?
+            test   =◯ import(file.path) # shouldn't the file type be checked here?
             result =◯ tester.test test.default
             fail = fail or not (result ? true)
         moduleTimes.push {name:mod ms:Date.now() - start}

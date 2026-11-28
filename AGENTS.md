@@ -27,7 +27,8 @@ usage: `./kk <flag>`
 - kk -k <file>     transpiles a single source file
 - kk -t            transpiles what changed, then runs all tests
 - kk -t <module>   tests one module: `kode` `kxk` `kolor` `ked`
-- kk -t plain      only failures: `file:line`, actual and expected on one line, no colors
+- kk -t --plain    only failures: `file:line`, actual and expected on one line, no colors
+- kk -t --brief    hide section names; `--silent` also hides module names
 - kk -b            3-stage compiler bootstrapping. a fixed-point check that the compiler can compile itself.
 
 ## index.noon
