@@ -7,10 +7,10 @@ mouse
                         wheelSteps      4
                         wheelSpeedup    2
 mapScroll
-                        enable          true
+                        enable          false
                         clickOffset     5
 scale
-                        enable  false
+                        enable  true
                         md
                             h1  7
                             h2  4
