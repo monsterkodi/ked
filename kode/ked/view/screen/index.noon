@@ -1,98 +1,98 @@
 cells
  5  ■cells
- 11  @
+ 11  @ @screen
  13  rect
  14  size
  15  xywh
  16  zwh
- 18  layout
- 20  wx
- 21  wy
- 23  inside
- 24  outside
- 26  add
- 27  add_scaled
- 28  erase_scaled
- 29  erase_blocks
- 30  set
- 31  set_unsafe
- 32  set_char
- 33  set_ch_fg
- 34  set_bg
- 35  set_fg
- 36  set_fg_bg
- 37  set_attr
- 38  get_attr
- 43  isScaled
- 48  blockAt
- 56  get_char
- 57  get_bg
- 58  get_fg
- 60  isInsidePos
- 61  isOutsidePos
- 63  isInsideScreen
- 64  isOutsideScreen
- 66  isInsideEvent
- 67  isOutsideEvent
- 69  rectForScreen
- 70  posForScreen
- 71  screenForPos
- 72  posForEvent
- 74  bg_rect
- 91  bg_block
- 97  bg_fill
- 114  fill_rect
- 125  fill_row
- 137  fill_col
- 149  draw_frame
- 188  draw_rounded_border
- 212  draw_vertical_padding
- 216  draw_horizontal_padding
- 220  cellRectImageIdsFor
- 246  draw_cell_rect
- 276  del_cell_rect
- 281  hide_cell_rect
- 288  draw_rounded_cursor
- 293  draw_rounded_multi_cursor
- 298  set_mark
- 302  img
- 308  adjustContrastForHighlight
+ 18  layout @x @y @cols @rows
+ 20  wx x
+ 21  wy y
+ 23  inside x y
+ 24  outside x y
+ 26  add x y char fg bg
+ 27  add_scaled x y char fg bg scale line
+ 28  erase_scaled x1 y1 x2 y2 bg
+ 29  erase_blocks x1 y1 x2 y2
+ 30  set x y char fg bg
+ 31  set_unsafe x y char fg bg
+ 32  set_char x y char
+ 33  set_ch_fg x y char fg
+ 34  set_bg x y bg
+ 35  set_fg x y fg
+ 36  set_fg_bg x y fg bg
+ 37  set_attr x y attr ul
+ 38  get_attr x y
+ 43  isScaled x y
+ 48  blockAt x y
+ 56  get_char x y
+ 57  get_bg x y
+ 58  get_fg x y
+ 60  isInsidePos x y
+ 61  isOutsidePos x y
+ 63  isInsideScreen x y
+ 64  isOutsideScreen x y
+ 66  isInsideEvent evt
+ 67  isOutsideEvent evt
+ 69  rectForScreen rct
+ 70  posForScreen x y
+ 71  screenForPos x y
+ 72  posForEvent evt
+ 74  bg_rect x1 y1 x2 y2 bg
+ 91  bg_block block bg
+ 97  bg_fill x1 y1 x2 y2 bg
+ 114  fill_rect x1 y1 x2 y2 char fg bg
+ 125  fill_row row x1 x2 char fg bg
+ 137  fill_col col y1 y2 char fg bg
+ 149  draw_frame x1 y1 x2 y2 opt
+ 188  draw_rounded_border x1 y1 x2 y2 opt
+ 212  draw_vertical_padding x y fg bg zLayer
+ 216  draw_horizontal_padding x y fg bg zLayer
+ 220  cellRectImageIdsFor rect csz fg
+ 246  draw_cell_rect rect fg
+ 276  del_cell_rect rectid
+ 281  hide_cell_rect rectid
+ 288  draw_rounded_cursor x y fg scale
+ 293  draw_rounded_multi_cursor x y fg scale
+ 298  set_mark x y kind
+ 302  img x y name fg zLayer xe ye
+ 308  adjustContrastForHighlight x y highlightColor
 screen
  5  ■screen
- 15  @
+ 15  @ @t
  19  init
- 30  add
- 43  addRun
- 54  scaled_char
- 56  add_scaled
- 82  markBlock
- 90  isBlock
- 97  blockAt
- 104  erase_scaled
- 126  erase_blocks
- 147  set
- 155  set_char
- 161  set_ch_fg
- 168  set_bg
- 175  set_fg
- 180  set_fg_bg
- 186  set_attr
- 192  get_attr
- 199  fill_bg
- 205  get_char
- 211  get_fg
- 217  get_bg
+ 30  add x y char fg bg
+ 43  addRun x y scale w
+ 54  scaled_char char scale width
+ 56  add_scaled x y char fg bg scale line
+ 82  markBlock x y scale w line
+ 90  isBlock x y
+ 97  blockAt x y
+ 104  erase_scaled x1 y1 x2 y2 bg
+ 126  erase_blocks x1 y1 x2 y2 drop
+ 147  set x y char fg bg
+ 155  set_char x y char
+ 161  set_ch_fg x y char fg
+ 168  set_bg x y bg
+ 175  set_fg x y fg
+ 180  set_fg_bg x y fg bg
+ 186  set_attr x y attr ul
+ 192  get_attr x y
+ 199  fill_bg bg
+ 205  get_char x y
+ 211  get_fg x y
+ 217  get_bg x y
  223  text
- 239  dumpChar
+ 239  dumpChar x y
  249  textMarked
  275  textColored
- 326  set_mark
+ 326  set_mark x y kind
  331  render
  335  renderString
 ttio
  5  ■TTIO < events
- 11  @
- 108  write
+ 11  @ opt
+ 108  write str
  118  written
  120  detach
  143  clear
@@ -100,64 +100,64 @@ ttio
  149  rows
  151  liveSize
  157  onHeadlessResize
- 161  onInputData
+ 161  onInputData data
  165  steps
- 174  play
+ 174  play bytes
  178  onEnd
- 182  setTitle
- 184  placeLineImage
- 196  placeImageSlice
- 205  placeImageOverlay
- 211  placeCellRectOverlay
- 217  placeOverlay
- 225  hideImageOverlay
- 227  hideCellRectOverlay
- 229  hideOverlay
- 235  sendImg
- 248  placeImg
- 285  hideImg
- 294  showImg
+ 182  setTitle t
+ 184  placeLineImage id cx y py ry
+ 196  placeImageSlice id cx y py srcY srcH iw
+ 205  placeImageOverlay id x y py pw ph
+ 211  placeCellRectOverlay id x y py pw ph
+ 217  placeOverlay imgId id x y py pw ph
+ 225  hideImageOverlay id
+ 227  hideCellRectOverlay id
+ 229  hideOverlay imgId id
+ 235  sendImg img id name
+ 248  placeImg img x y px py pw ph z
+ 285  hideImg id pl
+ 294  showImg id pl
  307  removeImgs
- 321  hideStaleImgs
- 332  hideImage
- 336  hideImagesInRange
- 340  deleteImage
- 344  deleteImagesInRange
- 350  sendImageData
- 377  setCursor
+ 321  hideStaleImgs z
+ 332  hideImage id
+ 336  hideImagesInRange start end
+ 340  deleteImage id
+ 344  deleteImagesInRange start end
+ 350  sendImageData data id w h bytesperpixel
+ 377  setCursor x y
  378  requestCursor
  379  hideCursor
- 380  showCursor
+ 380  showCursor show
  386  syncStart
  387  syncEnd
  389  store
  390  restore
  392  onResize
- 402  parseKitty
- 499  parseCsi
- 515  parseEsc
- 545  parseRaw
- 569  keyEventForChar
- 580  keyEventForCombo
- 589  onPointer
- 596  setPointerStyle
- 600  parseMouse
- 651  emitMouseEvent
- 688  parseData
- 743  onData
+ 402  parseKitty csi data
+ 499  parseCsi csi
+ 515  parseEsc esc
+ 545  parseRaw raw
+ 569  keyEventForChar char
+ 580  keyEventForCombo combo char
+ 589  onPointer style
+ 596  setPointerStyle pointerStyle
+ 600  parseMouse csi
+ 651  emitMouseEvent event
+ 688  parseData data
+ 743  onData data
 vterm
  4  ■vterm
- 8  @
+ 8  @ @cols @rows
  10  reset
  22  blankRow
- 29  resize
- 37  feed
- 105  feedPlacements
- 126  csi
- 151  osc
- 174  apc
- 197  set
- 203  put
+ 29  resize cols rows
+ 37  feed bytes
+ 105  feedPlacements bytes
+ 126  csi params final
+ 151  osc body
+ 174  apc body
+ 197  set x y char style
+ 203  put char width
  210  text
  214  colored
  233  placements

@@ -68,7 +68,8 @@ maskStrings = (text) ->
                             class:  currentClass
                             async:  async
                             bound:  bound
-                            
+                            args:   index_utils.argsInLine(code)
+
                         funcStack.push [indent funcInfo]
             else
     
@@ -78,6 +79,7 @@ maskStrings = (text) ->
                     funcInfo = addFuncInfo funcName,
                         line: li
                         async: code.indexOf('◯')>=0
+                        args: index_utils.argsInLine(code)
     
                     funcStack.push [indent funcInfo]
     

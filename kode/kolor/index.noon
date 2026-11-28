@@ -1,15 +1,15 @@
 kulur
- 50  unicodeKey
- 61  wordKey
+ 50  unicodeKey ch
+ 61  wordKey segs
  72  unicodeDoc
- 74  printable
- 75  hex
- 76  rows
- 83  pairs
- 122  base
- 143  chunked
- 254  fillComment
- 270  bangComment
+ 74  printable c
+ 75  hex n
+ 76  rows cs
+ 83  pairs ps
+ 122  base s
+ 143  chunked segls ext
+ 254  fillComment n
+ 270  bangComment n name
  277  hashComment
  285  fillBangComment
  297  noonComment
@@ -53,38 +53,38 @@ kulur
  1104  float
  1120  cssWord
  1158  mdString
- 1163  word
- 1164  touches
+ 1163  word c
+ 1164  touches a b
  1182  mdPunct
- 1209  stuck
+ 1209  stuck prev and prev chunk and prev in like the end of
  1270  interpolation
  1287  spaced
  1293  keyword
  1305  mdTag
- 1308  adjacent
+ 1308  adjacent k
  1330  xmlPunct
  1344  cppMacro
  1351  mmMacro
  1358  mmString
  1370  shPunct
  1392  stacked
- 1402  pushExt
+ 1402  pushExt mtch
  1406  actExt
  1412  popExt
- 1422  pushStack
+ 1422  pushStack o
  1428  popStack
- 1434  getChunk
- 1435  setValue
- 1439  getValue
- 1440  getmatch
- 1442  addValue
- 1447  addValues
- 1452  addAndJoinValues
- 1542  commentStyle
- 1547  blocked
- 1644  parse
- 1646  kolorize
- 1674  kolorizeChunks
- 1686  syntax
- 1703  dissect
- 1710  ranges
+ 1434  getChunk d
+ 1435  setValue d value
+ 1439  getValue d
+ 1440  getmatch d
+ 1442  addValue d value
+ 1447  addValues n value
+ 1452  addAndJoinValues n value
+ 1542  commentStyle ext
+ 1547  blocked lines
+ 1644  parse segls ext
+ 1646  kolorize chunk
+ 1674  kolorizeChunks chunks
+ 1686  syntax arg
+ 1703  dissect segls ext
+ 1710  ranges str ext

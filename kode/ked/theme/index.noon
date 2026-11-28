@@ -1,27 +1,27 @@
 color
  5  ■color
- 56  @hex
- 57  @values
- 59  @darken
- 64  @brighten
- 69  @subtle
- 82  @vibrant
- 93  @saturate
- 100  @rgbToHsl
- 129  @hslToRgb
- 161  @rgbToHsv
- 188  @hsvToRgb
- 213  @bg_rgb
- 218  @fg_rgb
- 223  @ul_rgb
- 228  @randomBackgroundColors
- 244  @linesForCells
- 258  @glowEffect
- 279  @variateCellsColor
- 287  @dimCellsColor
- 296  @luminance
- 312  @adjustForBackground
- 321  @ensureReadability
+ 56  @hex c
+ 57  @values c
+ 59  @darken c f
+ 64  @brighten c f
+ 69  @subtle baseColor amount
+ 82  @vibrant c f
+ 93  @saturate c s l
+ 100  @rgbToHsl c
+ 129  @hslToRgb c
+ 161  @rgbToHsv c
+ 188  @hsvToRgb c
+ 213  @bg_rgb c
+ 218  @fg_rgb c
+ 223  @ul_rgb c
+ 228  @randomBackgroundColors lines bg fg
+ 244  @linesForCells cells
+ 258  @glowEffect cells strength
+ 279  @variateCellsColor cells type amount
+ 287  @dimCellsColor cells type amount
+ 296  @luminance c
+ 312  @adjustForBackground fg bg
+ 321  @ensureReadability fg bg
 theme
- 7  convert
- 24  setVibrant
+ 7  convert dict
+ 24  setVibrant vf lf

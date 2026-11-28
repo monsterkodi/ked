@@ -1,287 +1,287 @@
 kode
  6  ■Kode
- 8  @
- 26  onError
- 60  caret
- 77  eval
- 90  @compile
- 92  compile
- 120  ast
- 133  astr
- 137  @commonDir
- 162  @outPath
- 171  @run
+ 8  @ @args
+ 26  onError msg info
+ 60  caret text col
+ 77  eval text file glob
+ 90  @compile text opt
+ 92  compile @text @file @target
+ 120  ast text
+ 133  astr text scopes
+ 137  @commonDir files
+ 162  @outPath file outdir root
+ 171  @run args
 lexer
- 17  func
+ 17  func use
  106  ■Lexer
- 108  @
- 127  onError
- 131  jsOnlyError
- 154  tokenize
- 264  tripdent
- 313  unslash
- 330  mergeop
- 352  uncomment
- 384  blockify
+ 108  @ @kode
+ 127  onError msg info
+ 131  jsOnlyError matched text
+ 154  tokenize text
+ 264  tripdent tokens
+ 313  unslash tokens
+ 330  mergeop tokens
+ 352  uncomment tokens
+ 384  blockify tokens
 operator
- 6  precedence
+ 6  precedence o
  37  ■Operator
- 42  @
- 47  collect
- 53  exp
- 72  op
- 92  fixPrec
- 149  logChain
- 166  verb
+ 42  @ @kode
+ 47  collect tl
+ 53  exp e
+ 72  op e
+ 92  fixPrec e
+ 149  logChain chain p
+ 166  verb args
 parse
- 53  plusString
+ 53  plusString op next
  68  ■Parse < parseutils
- 70  @
- 75  onError
- 77  nameIsReserved
- 84  parse
- 107  collectSeps
- 115  separated
- 125  juxtaposed
- 131  srcText
- 137  groupText
- 139  callable
- 141  plainGroup
- 147  checkGlued
- 167  exps
- 346  exp
- 529  rhs
- 629  firstLastOperand
- 636  firstLastError
- 649  lhs
+ 70  @ @kode
+ 75  onError msg info
+ 77  nameIsReserved name
+ 84  parse block
+ 107  collectSeps tokens
+ 115  separated a b
+ 125  juxtaposed exps
+ 131  srcText from to
+ 137  groupText p
+ 139  callable e
+ 141  plainGroup e
+ 147  checkGlued prev e
+ 167  exps rule tokens stop
+ 346  exp tokens
+ 529  rhs e tokens
+ 629  firstLastOperand op nxt unspaced
+ 636  firstLastError tok
+ 649  lhs e tokens
 parser
  4  ■Parser < parse
- 19  scope
- 30  if
- 85  ifBlock
- 118  ifTail
- 131  for
- 166  forStep
- 179  each
- 190  forTail
- 225  while
- 244  whileTail
- 257  switch
- 311  when
- 333  try
- 374  import
- 394  destructAhead
- 407  destruct
- 445  use
- 569  export
- 595  dirFile
- 607  main
- 617  class
- 646  function
- 652  func
- 668  return
- 683  await
- 690  call
- 738  operation
- 802  incond
- 820  array
- 848  spread
- 863  slice
- 884  index
- 907  parens
- 936  argsWithoutParens
- 952  lcomp
- 961  curly
- 985  arrowAhead
- 1015  unusableKey
- 1027  object
- 1077  keyval
- 1129  this
- 1138  prop
- 1155  assert
- 1163  qmrkop
- 1182  qmrkcolon
- 1204  section
- 1225  compare
- 1235  error
+ 19  scope exps
+ 30  if tok tokens
+ 85  ifBlock tok tokens e
+ 118  ifTail e tok tokens
+ 131  for tok tokens
+ 166  forStep list tokens
+ 179  each e tokens
+ 190  forTail e tok tokens
+ 225  while tok tokens
+ 244  whileTail e tok tokens
+ 257  switch tok tokens
+ 311  when tok tokens
+ 333  try tok tokens
+ 374  import obj tokens
+ 394  destructAhead tokens
+ 407  destruct open tokens
+ 445  use obj tokens
+ 569  export obj tokens
+ 595  dirFile tok tokens
+ 607  main tok tokens
+ 617  class tok tokens type
+ 646  function tok tokens
+ 652  func args arrow tokens
+ 668  return tok tokens
+ 683  await tok tokens
+ 690  call tok tokens qmrk
+ 738  operation lhs op tokens
+ 802  incond lhs tokens
+ 820  array open tokens
+ 848  spread e tokens
+ 863  slice from tokens
+ 884  index tok tokens
+ 907  parens open tokens
+ 936  argsWithoutParens firstArg tokens
+ 952  lcomp exps
+ 961  curly open tokens
+ 985  arrowAhead tokens
+ 1015  unusableKey tokens
+ 1027  object key tokens
+ 1077  keyval key tokens
+ 1129  this obj tokens
+ 1138  prop obj tokens
+ 1155  assert obj tokens
+ 1163  qmrkop lhs tokens
+ 1182  qmrkcolon qmrkop tokens
+ 1204  section tok tokens
+ 1225  compare lhs tokens
+ 1235  error o tokens
 parseutils
  4  ■ParseUtils
- 6  prepareCallAssign
- 44  shiftClose
- 62  shiftNewline
- 67  shiftNewlineTok
- 77  nameMethods
- 94  then
- 139  block
- 171  subBlocks
- 202  isSuitableForImplicitCall
- 215  ifSuitableForInline
+ 6  prepareCallAssign rhs
+ 44  shiftClose rule text tokens
+ 62  shiftNewline rule tokens
+ 67  shiftNewlineTok rule tokens tok cond
+ 77  nameMethods mthds
+ 94  then id tokens
+ 139  block id tokens
+ 171  subBlocks tokens
+ 202  isSuitableForImplicitCall e
+ 215  ifSuitableForInline e
  231  stackAllowsBlockArg
- 238  noThenAhead
- 249  funcAhead
- 264  checkPostfix
- 271  sheapPush
- 276  sheapPop
- 282  push
- 288  pop
- 297  verb
+ 238  noThenAhead tokens
+ 249  funcAhead tokens
+ 264  checkPostfix e nxt
+ 271  sheapPush type text
+ 276  sheapPop m t
+ 282  push node
+ 288  pop n
+ 297  verb args
 print
  4  ■Print
- 6  @tokens
- 15  @token
- 32  @stack
- 36  @sheap
- 54  @block
- 76  @ast
- 118  @astr
- 156  @noon
+ 6  @tokens header tokens
+ 15  @token tok idx
+ 32  @stack stack node color
+ 36  @sheap sheap popped
+ 54  @block header block legend
+ 76  @ast header ast
+ 118  @astr ast scopes
+ 156  @noon msg arg
 renderer
  9  ■Renderer
- 11  @
- 19  onError
- 21  render
- 87  mark
- 91  plain
- 97  header
- 172  nodes
- 194  node
- 212  atom
- 216  qmrkop
- 225  qmrkcolon
- 229  assert
- 236  fixAsserts
- 303  use
- 363  import
- 370  export
- 392  dirFile
- 404  main
- 415  class
- 456  super
- 466  mthd
- 488  function
- 542  funcs
- 572  prepareMethods
- 601  func
- 682  args
- 735  return
- 740  await
- 745  call
- 806  prof
- 818  if
- 854  ifInline
- 879  each
- 953  for
- 962  for_in
- 1011  for_in_range
- 1083  for_of
- 1111  lcomp
- 1123  while
- 1140  switch
- 1164  when
- 1180  try
- 1206  token
- 1224  comment
- 1236  operation
- 1366  destruct
- 1375  incond
- 1380  parens
- 1386  spread
- 1390  object
- 1399  keyval
- 1404  prop
- 1408  index
- 1445  array
- 1452  slice
- 1475  stripol
- 1491  section
- 1504  subsect
- 1514  compare
- 1526  stmt
- 1533  arrayPattern
- 1537  arrayTarget
- 1547  negativeIndex
- 1550  assignee
- 1558  plainChain
- 1566  containsAssert
- 1575  pruneAssert
- 1583  clearAsserts
- 1601  sortVars
- 1610  freshVar
- 1620  lineVar
- 1622  makeVar
- 1631  verb
+ 11  @ @kode
+ 19  onError msg info
+ 21  render ast source target
+ 87  mark s tok
+ 91  plain s
+ 97  header s
+ 172  nodes nodes sep tl
+ 194  node exp
+ 212  atom exp
+ 216  qmrkop p
+ 225  qmrkcolon p
+ 229  assert p
+ 236  fixAsserts s
+ 303  use n
+ 363  import n
+ 370  export n
+ 392  dirFile n
+ 404  main n
+ 415  class n
+ 456  super p
+ 466  mthd n
+ 488  function n
+ 542  funcs n className
+ 572  prepareMethods mthds
+ 601  func n name
+ 682  args args
+ 735  return n
+ 740  await n
+ 745  call p
+ 806  prof p
+ 818  if n
+ 854  ifInline n dontClose
+ 879  each n
+ 953  for n
+ 962  for_in n varPrefix lastPrefix lastPostfix lineBreak
+ 1011  for_in_range n varPrefix lastPrefix lastPostfix lineBreak
+ 1083  for_of n varPrefix lastPrefix lastPostfix lineBreak
+ 1111  lcomp n
+ 1123  while n
+ 1140  switch n
+ 1164  when n
+ 1180  try n
+ 1206  token tok
+ 1224  comment tok
+ 1236  operation op
+ 1366  destruct p
+ 1375  incond p
+ 1380  parens p
+ 1386  spread p
+ 1390  object p sep tl
+ 1399  keyval p
+ 1404  prop p
+ 1408  index p
+ 1445  array p
+ 1452  slice p
+ 1475  stripol chunks
+ 1491  section p
+ 1504  subsect p
+ 1514  compare p
+ 1526  stmt e prefix
+ 1533  arrayPattern items
+ 1537  arrayTarget val
+ 1547  negativeIndex e
+ 1550  assignee e
+ 1558  plainChain e
+ 1566  containsAssert e
+ 1575  pruneAssert e
+ 1583  clearAsserts e
+ 1601  sortVars vars
+ 1610  freshVar name suffix
+ 1620  lineVar tok
+ 1622  makeVar tok
+ 1631  verb args
  1633  ind
  1639  ded
 returner
  4  ■Returner
- 9  @
- 14  collect
- 16  scope
- 22  func
- 43  if
- 52  try
- 61  switch
- 68  insert
- 93  profilend
- 106  exp
- 125  verb
+ 9  @ @kode
+ 14  collect tl
+ 16  scope body
+ 22  func f
+ 43  if e
+ 52  try e
+ 61  switch e
+ 68  insert e
+ 93  profilend e offset
+ 106  exp e
+ 125  verb args
 scoper
  1  ■Scoper
- 6  @
- 12  collect
- 20  scope
- 31  func
- 53  exp
- 120  verb
+ 6  @ @kode
+ 12  collect tl
+ 20  scope body
+ 31  func f
+ 53  exp e
+ 120  verb args
 srcmap
  10  ■SourceMap
- 12  @
- 19  verb
- 23  mark
- 33  plain
- 38  strip
- 101  done
- 119  add
+ 12  @ @source @name
+ 19  verb args
+ 23  mark s tok
+ 33  plain s
+ 38  strip code
+ 101  done s
+ 119  add source target jsstr
  126  generate
- 168  jscode
- 176  decodejs
- 180  sourcePosition
- 212  encodeVlq
- 230  base64decode
- 232  base64encode
- 236  encodeBase64
+ 168  jscode v3Map
+ 176  decodejs encoded
+ 180  sourcePosition file line col
+ 212  encodeVlq value
+ 230  base64decode src
+ 232  base64encode src
+ 236  encodeBase64 value
  240  ■LineMap
- 243  @
- 247  verb
- 249  add
+ 243  @ @line
+ 247  verb args
+ 249  add column srcloc jsstr
 stripol
  4  ■Stripol
- 7  @
- 13  onError
- 15  collect
- 20  scope
- 24  exp
- 43  string
- 59  place
- 75  dissect
- 163  verb
+ 7  @ @kode
+ 13  onError msg info
+ 15  collect tl
+ 20  scope body
+ 24  exp p k e
+ 43  string e
+ 59  place ast line col
+ 75  dissect s line col org
+ 163  verb args
 tester
  15  ■Tester
  17  @
- 24  setFilter
- 28  skips
- 35  location
- 45  section
- 66  sameObjects
- 104  compare
- 128  test
- 170  showSpace
- 176  timesText
- 185  oneLine
- 194  summarize
- 227  short
+ 24  setFilter text
+ 28  skips depth name
+ 35  location err
+ 45  section t f
+ 66  sameObjects a b keystack
+ 104  compare a b
+ 128  test testModule
+ 170  showSpace s
+ 176  timesText times
+ 185  oneLine v
+ 194  summarize times
+ 227  short s
 utils
- 3  walkLast
- 22  lastLineCol
- 33  walkFirst
- 52  firstLineCol
+ 3  walkLast out e
+ 22  lastLineCol e
+ 33  walkFirst out e
+ 52  firstLineCol e

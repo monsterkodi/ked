@@ -1,30 +1,30 @@
 brocol
  9  ■brocol < choices
- 11  @
+ 11  @ screen name
  18  isCursorVisible
- 20  show
- 25  onMouse
- 38  listDir
+ 20  show dir
+ 25  onMouse event
+ 38  listDir dir
 browse
  10  ■browse < quicky
- 12  @
+ 12  @ @screen @name
  33  arrange
  62  draw
- 93  gotoDir
- 111  gotoDirOrOpenFile
- 122  preview
- 153  onWheel
- 159  applyChoice
+ 93  gotoDir dir select
+ 111  gotoDirOrOpenFile path
+ 122  preview item
+ 153  onWheel event
+ 159  applyChoice choice
  178  choicesFiltered
- 182  onBrocolAction
- 188  onChoicesAction
+ 182  onBrocolAction action choice
+ 188  onChoicesAction action choice
 colorpicker
  7  ■colorpicker < view
- 11  @
+ 11  @ @screen @editor @name
  67  selectedIndex
  69  onRadioSelected
  71  backgroundChanged
- 73  colorVoided
+ 73  colorVoided idx
  75  voidSelectedColor
  83  paletteFocused
  85  pickerHeight
@@ -38,7 +38,7 @@ colorpicker
  142  h
  143  s
  144  v
- 146  colorHex
+ 146  colorHex idx
  147  foregroundHex
  148  backgroundHex
  150  swapColors
@@ -46,249 +46,249 @@ colorpicker
  161  syncRadio
  173  syncSliders
  179  syncInputs
- 184  setHex
- 197  setSelectedColor
+ 184  setHex hex idx
+ 197  setSelectedColor idx
  201  sliderChanged
  209  rgbChanged
  217  emitChanged
  227  updateSheet
- 240  show
- 284  setSheetColors
- 296  colorAtSelection
+ 240  show hexl opt
+ 284  setSheetColors hexl
+ 296  colorAtSelection layer
  306  hexAtCursor
  343  hide
  355  submit
- 383  submitSue
- 414  replaceColor
+ 383  submitSue ranges fg bg voided
+ 414  replaceColor hex
  434  cancel
  439  onEsc
- 448  onKey
+ 448  onKey key event
  468  onReturn
  474  onDelete
- 480  layout
+ 480  layout x y w h
  504  draw
 dircol
  10  ■dircol < view
- 12  @
- 56  @isParentItem
- 58  @isRootItem
- 60  @isInSystemRoot
- 62  @isAllowedPath
- 73  @contextItems
- 88  @contextActionAllowed
- 99  onCrumbsAction
- 104  onSessionMerge
- 125  setRoot
- 136  layout
+ 12  @ screen @editor features
+ 56  @isParentItem item
+ 58  @isRootItem item root
+ 60  @isInSystemRoot item
+ 62  @isAllowedPath path
+ 73  @contextItems item root
+ 88  @contextActionAllowed item root choice
+ 99  onCrumbsAction action path
+ 104  onSessionMerge recent
+ 125  setRoot path
+ 136  layout x y w h
  144  draw
- 157  onContext
- 171  onContextChoice
- 194  onReveal
+ 157  onContext event
+ 171  onContextChoice choice
+ 194  onReveal p
  198  rename
  211  focusTree
  213  onResize
  214  onToggle
  224  onShow
- 229  onKey
+ 229  onKey key event
 diritem
  4  ■diritem
- 5  @symbol
- 11  @symbolName
+ 5  @symbol item
+ 11  @symbolName item
 dirlist
  6  ■dirlist
- 8  @items
- 27  @weight
+ 8  @items dir
+ 27  @weight item
 dirtree
  11  ■dirtree < filterchoice
- 13  @
- 27  onGitStatus
+ 13  @ screen name features
+ 27  onGitStatus status
  82  applyGitStatusCache
- 87  onFileChange
- 96  onMouseLeave
+ 87  onFileChange info
+ 96  onMouseLeave event
  98  selectEditorFile
  105  revealEditorFile
- 110  onReveal
- 117  queuedReveal
- 127  reveal
- 147  openRelPath
- 156  setRoot
- 189  dirItems
- 198  openDir
- 215  openDirItems
- 260  restoreSessionState
- 274  onSessionMerge
+ 110  onReveal p focus
+ 117  queuedReveal prev p focus
+ 127  reveal p focus
+ 147  openRelPath rel
+ 156  setRoot path opt
+ 189  dirItems dir info
+ 198  openDir dirItem opt
+ 215  openDirItems dirItem opt
+ 260  restoreSessionState opt
+ 274  onSessionMerge recent
  276  refresh
- 281  setState
- 290  emitAction
- 363  closeDir
- 387  set
+ 281  setState state
+ 290  emitAction action choice event
+ 363  closeDir dirItem opt
+ 387  set items index
  395  selectPrevKeepOffset
  401  selectNextKeepOffset
  411  selectOpenSiblingAboveOrParent
  420  selectParent
  429  drawSelections
  442  indexOfOpenFile
- 451  itemForPath
- 456  itemIndexForPath
- 461  itemAtEvent
- 470  tilde
- 472  weight
+ 451  itemForPath p
+ 456  itemIndexForPath p
+ 461  itemAtEvent event
+ 470  tilde item
+ 472  weight item
 droop
  8  ■droop < quicky
- 9  @
+ 9  @ @screen @editor
  21  onHide
- 23  onShow
- 41  preview
+ 23  onShow d
+ 41  preview item
  43  drawFrame
- 59  onChoicesAction
+ 59  onChoicesAction action choice
  63  arrange
 funcol
  7  ■funcol < view
- 8  @
- 46  onFileLoaded
- 56  onSessionMerge
- 66  showColorpicker
+ 8  @ @screen @editor features
+ 46  onFileLoaded path
+ 56  onSessionMerge recent
+ 66  showColorpicker hexl opt
  79  showUniko
  89  colorpickerVisible
- 91  layout
+ 91  layout x y w h
  107  draw
- 122  onContext
+ 122  onContext event
  128  focusTree
  135  onFuncolResize
  136  onFuncolToggle
  146  onFuncolShow
- 151  onKey
+ 151  onKey key event
 funtree
  16  ■funSyntax
- 18  @
+ 18  @ @tree
  37  clear
- 39  setLines
- 40  setSegls
- 42  getClass
- 43  getClasses
- 44  getColor
- 73  getChar
+ 39  setLines lines
+ 40  setSegls segls
+ 42  getClass x y
+ 43  getClasses y
+ 44  getColor x y
+ 73  getChar x y char
  75  ■funtree < filterchoice
- 77  @
- 93  onSessionMerge
+ 77  @ @editor @name features
+ 93  onSessionMerge recent
  101  onCursorsSet
  105  localItems
- 107  selectItemForLineIndex
+ 107  selectItemForLineIndex li
  117  nameOfCurrentFunc
  118  lineIndexOfCurrentFunc
  119  lineIndexOfNextFunc
  125  lineIndexOfPrevFunc
- 131  lineIndexForFunc
- 146  onFileIndexed
- 203  itemsForBaseClass
- 251  baseDividerName
+ 131  lineIndexForFunc func
+ 146  onFileIndexed path info
+ 203  itemsForBaseClass supr
+ 251  baseDividerName baseItems
  259  toggleBases
- 277  jumpTo
- 284  emitAction
+ 277  jumpTo choice
+ 284  emitAction action choice event
 quicky
  13  ■quicky < inputchoice
- 15  @
+ 15  @ @screen @name
  34  arrange
  58  draw
- 68  onMouse
- 75  showFiles
+ 68  onMouse event
+ 75  showFiles files
  83  showRecentFiles
  87  gotoDirOrOpenFile
- 89  showProjectFiles
- 132  calcWidthAndShowPathItems
- 140  showPathItems
- 166  openFileInEditor
- 173  moveSelection
+ 89  showProjectFiles @currentFile
+ 132  calcWidthAndShowPathItems items
+ 140  showPathItems items select
+ 166  openFileInEditor file
+ 173  moveSelection dir
  183  choicesFiltered
- 187  preview
- 204  browseDir
+ 187  preview item
+ 204  browseDir dir select
  210  hideMap
- 214  applyChoice
- 231  onCrumbsAction
- 237  onInputAction
- 241  onChoicesAction
+ 214  applyChoice choice
+ 231  onCrumbsAction action path
+ 237  onInputAction action text
+ 241  onChoicesAction action choice
 saveas
  4  ■saveas < browse
- 5  @
+ 5  @ @screen @name
  11  inputIsActive
  13  autoHide
- 15  onInputAction
- 21  onInputChange
+ 15  onInputAction action text
+ 21  onInputChange text
  23  moveFocus
- 30  showDialog
- 35  setFile
+ 30  showDialog dir file
+ 35  setFile file
  44  doSaveAs
  51  closeDialog
- 56  onChoicesAction
- 69  onKey
+ 56  onChoicesAction action choice
+ 69  onKey key event
 sheeditor
  6  ■sheeditor < view
- 8  @
- 25  onFileLoaded
+ 8  @ @screen @editor @name @funcol
+ 25  onFileLoaded path
  33  hide
  39  show
- 45  layout
+ 45  layout x y w h
  57  draw
  66  hasFocus
  67  grabFocus
  72  moveFocus
- 82  onKey
+ 82  onKey key event
 sheenode
  7  ■sheenode < view
- 10  @
- 37  onInputChange
- 54  onHeightChange
- 72  onTypeAction
- 88  onArgAction
- 100  onMouseEnter
- 107  onNode
- 127  layout
+ 10  @ @editor @name @funcol
+ 37  onInputChange value name
+ 54  onHeightChange value
+ 72  onTypeAction action text
+ 88  onArgAction action text
+ 100  onMouseEnter event
+ 107  onNode @node
+ 127  layout x y w h
  133  draw
 sheetree
  9  ■sheetree < filterchoice
- 11  @
+ 11  @ @editor @name features
  24  hide
- 28  select
- 33  onSheetFocus
+ 28  select row
+ 33  onSheetFocus node
  46  hideRect
  47  showRect
  53  grabFocus
- 58  onNode
+ 58  onNode node
  67  onEditorResize
  76  reloadTree
- 84  itemsForTree
- 92  addItemsForTree
+ 84  itemsForTree node
+ 92  addItemsForTree node items
  103  onSheetEdited
  117  onCursorsSet
  123  highlightCursorNode
- 133  jumpTo
+ 133  jumpTo choice
  147  deleteCurrent
- 157  keepSelection
- 168  rowForRestore
- 195  sharedPrefix
+ 157  keepSelection fn
+ 168  rowForRestore old path
+ 195  sharedPrefix a b
  201  copyCurrent
  208  cutCurrent
  213  pasteNode
- 229  moveCurrent
- 239  jumpToRow
+ 229  moveCurrent dir
+ 239  jumpToRow row
  244  selectNext
  245  selectPrev
- 253  emitAction
+ 253  emitAction action choice event
 uniko
  8  ■uniko < view
- 11  @
- 61  @parse
- 118  filter
+ 11  @ @screen @editor @name
+ 61  @parse text
+ 118  filter text
  136  focusInput
  141  focusMatrix
- 147  incScale
+ 147  incScale delta
  153  show
  165  hide
  176  submit
  188  copy
- 198  onKey
- 233  onInputAction
- 238  layout
+ 198  onKey key event
+ 233  onInputAction action text
+ 238  layout x y w h
  248  draw
- 260  infoBubbles
+ 260  infoBubbles width
  276  drawInfo

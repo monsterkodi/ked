@@ -1,4 +1,4 @@
-var _k_ = {in: function (a,l) {return (typeof l === 'string' && typeof a === 'string' && a.length ? '' : []).indexOf.call(l,a) >= 0}}
+var _k_ = {list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, in: function (a,l) {return (typeof l === 'string' && typeof a === 'string' && a.length ? '' : []).indexOf.call(l,a) >= 0}}
 
 var index_utils
 
@@ -42,6 +42,72 @@ index_utils = (function ()
             }
         }
         return (m != null ? m[1] : undefined)
+    }
+
+    index_utils["argsInLine"] = function (line)
+    {
+        var ch, depth, head, i, m, n, names, rest, t, tok, toks
+
+        m = line.match(/◯?\s*[=-]\>/)
+        if (!m)
+        {
+            return []
+        }
+        head = line.slice(0,m.index)
+        i = head.search(/[:=]/)
+        if (i < 0)
+        {
+            return []
+        }
+        rest = head.slice(i + 1).trim()
+        if (rest.startsWith('(') && rest.endsWith(')'))
+        {
+            rest = rest.slice(1,-1)
+        }
+        toks = []
+        tok = ''
+        depth = 0
+        var list = _k_.list(rest.split(''))
+        for (var _a_ = 0; _a_ < list.length; _a_++)
+        {
+            ch = list[_a_]
+            if (_k_.in(ch,['(','[','{']))
+            {
+                depth++
+            }
+            else if (_k_.in(ch,[')',']','}']))
+            {
+                depth--
+            }
+            if (depth <= 0 && (ch === ' ' || ch === ','))
+            {
+                if (tok.length)
+                {
+                    toks.push(tok)
+                }
+                tok = ''
+            }
+            else
+            {
+                tok += ch
+            }
+        }
+        if (tok.length)
+        {
+            toks.push(tok)
+        }
+        names = []
+        var list1 = _k_.list(toks)
+        for (var _b_ = 0; _b_ < list1.length; _b_++)
+        {
+            t = list1[_b_]
+            n = t.match(/^(\.\.\.)?[@\w]+/)
+            if (n)
+            {
+                names.push(n[0])
+            }
+        }
+        return names
     }
 
     index_utils["funcNameInLine"] = function (line)
@@ -112,5 +178,5 @@ index_utils = (function ()
 
 export default index_utils;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiaW5kZXhfdXRpbHMuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uL2tvZGUva2VkL2luZGV4L2luZGV4X3V0aWxzLmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7T0FDVSxVQUFBO0lBQU07OztBQUVmLGVBQUQ7Ozs7O0lBRUksYUFBQyxrQkFBZ0I7SUFDakIsYUFBQyxrQkFBZ0I7SUFDakIsYUFBQyxpQkFBZ0I7SUFDakIsYUFBQyxlQUFnQjtJQUNqQixhQUFDLGVBQWdCO0lBQ2pCLGFBQUMsZUFBZ0I7SUFDakIsYUFBQyxrQkFBZ0I7SUFDakIsYUFBQyxvQkFBb0IsT0FBTyxnQkFBaUI7SUFDN0MsYUFBQyxnQkFBZ0I7SUFFakIsYUFBQyw4QkFBaUI7Ozs7UUFFZCxJQUFJLEtBQUssTUFBTSxLQUFDO2dCQUNoQixZQUFBLEVBQUc7OztJQUVQLGFBQUMsK0JBQWtCOzs7O1FBRWYsSUFBSSxLQUFLLE1BQU0sS0FBQzthQUNiOztZQUNDLE1BQU0sT0FBTyxPQUFPLEtBQUMsYUFBYztnQkFDaEMsSUFBSSxHQUFHLFFBQVE7O3VCQUNaOzs7Z0JBQ1YsWUFBQSxFQUFHOzs7SUFFUCxhQUFDLDZCQUFnQjs7OztZQUVWLElBQUksS0FBSyxNQUFNLEtBQUM7O1lBQ2YsTUFBTSxPQUFPLE9BQU8sS0FBQyxXQUFZO2dCQUM5QixJQUFJLEdBQUcsUUFBUTs7dUJBQ1o7O1lBQ04sT0FBTyxLQUFLLE1BQU0sS0FBSyxRQUFRLEVBQUUsTUFBTSxFQUFFLEdBQUc7Z0JBQ3pDLFVBQVUsS0FBSyxLQUFLLE1BQU0sU0FBUzs7dUJBQ2hDOzs7Z0JBRVYsWUFBQSxFQUFHOzs7SUFFUCxhQUFDLDZCQUFnQjs7OztZQUVWLElBQUksS0FBSyxNQUFNLEtBQUM7O1lBQ2YsTUFBTSxPQUFPLE9BQU8sS0FBQyxXQUFZOztnQkFFckMsWUFBQSxFQUFHOzs7SUFFUCxhQUFDLHVCQUFVOztZQUdILEtBQUssU0FBUzs7bUJBQXdCOzt3QkFDdEMsS0FBSyxJQUFPLElBQUs7O21CQUFxQjs7aUJBQ3RDLEtBQUssS0FBSyxTQUFPLE9BQU07O21CQUFlOztpQkFDdEMsS0FBSyxPQUFNLE9BQVEsS0FBSyxTQUFTOzttQkFBSzs7aUJBQ3RDLGlCQUFpQixLQUFLOzttQkFBZ0I7O2lCQUN0QyxLQUFLLEtBQUs7O21CQUE0Qjs7OzttQkFDQTs7OztXQXREakQ7OztlQXdETSJ9
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiaW5kZXhfdXRpbHMuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uL2tvZGUva2VkL2luZGV4L2luZGV4X3V0aWxzLmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7T0FDVSxVQUFBO0lBQU07OztBQUVmLGVBQUQ7Ozs7O0lBRUksYUFBQyxrQkFBZ0I7SUFDakIsYUFBQyxrQkFBZ0I7SUFDakIsYUFBQyxpQkFBZ0I7SUFDakIsYUFBQyxlQUFnQjtJQUNqQixhQUFDLGVBQWdCO0lBQ2pCLGFBQUMsZUFBZ0I7SUFDakIsYUFBQyxrQkFBZ0I7SUFDakIsYUFBQyxvQkFBb0IsT0FBTyxnQkFBaUI7SUFDN0MsYUFBQyxnQkFBZ0I7SUFFakIsYUFBQyw4QkFBaUI7Ozs7UUFFZCxJQUFJLEtBQUssTUFBTSxLQUFDO2dCQUNoQixZQUFBLEVBQUc7OztJQUVQLGFBQUMsK0JBQWtCOzs7O1FBRWYsSUFBSSxLQUFLLE1BQU0sS0FBQzthQUNiOztZQUNDLE1BQU0sT0FBTyxPQUFPLEtBQUMsYUFBYztnQkFDaEMsSUFBSSxHQUFHLFFBQVE7O3VCQUNaOzs7Z0JBQ1YsWUFBQSxFQUFHOzs7SUFFUCxhQUFDLHlCQUFZOzs7O1FBRVQsSUFBSSxLQUFLLE1BQU07YUFDSDs7OztRQUNaLE9BQU8sS0FBSyxNQUFNLEVBQUUsRUFBRTtRQUN0QixJQUFJLEtBQUssT0FBTztZQUNSLElBQUk7Ozs7UUFDWixPQUFPLEtBQUssTUFBTSxJQUFFLEdBQUc7WUFDcEIsS0FBSyxXQUFXLFFBQVMsS0FBSyxTQUFTOztZQUN0QyxPQUFPLEtBQUssTUFBTSxFQUFFOztRQUV4QjtRQUNBLE1BQVE7UUFDUixRQUFROzRCQUNFLEtBQUssTUFBTTs7O1lBQWpCO3VCQUNHLElBQU8sSUFBSSxJQUFJOztnQkFDZDs7NEJBQ0ksSUFBTyxJQUFJLElBQUk7O2dCQUNuQjs7Z0JBQ0QsU0FBUyxNQUFPLE9BQU0sT0FBTyxPQUFNOztvQkFDakIsSUFBSTs7b0JBQXJCLEtBQUssS0FBSzs7Z0JBQ1YsTUFBTTs7OztnQkFFTixPQUFPOzs7WUFDRSxJQUFJOztZQUFyQixLQUFLLEtBQUs7O1FBRVY7NkJBQ1M7OztZQUFMO1lBQ0EsSUFBSSxFQUFFLE1BQU07Z0JBQ087O2dCQUFuQixNQUFNLEtBQUssRUFBRTs7O2VBQ2Y7OztJQUVOLGFBQUMsNkJBQWdCOzs7O1lBRVYsSUFBSSxLQUFLLE1BQU0sS0FBQzs7WUFDZixNQUFNLE9BQU8sT0FBTyxLQUFDLFdBQVk7Z0JBQzlCLElBQUksR0FBRyxRQUFROzt1QkFDWjs7WUFDTixPQUFPLEtBQUssTUFBTSxLQUFLLFFBQVEsRUFBRSxNQUFNLEVBQUUsR0FBRztnQkFDekMsVUFBVSxLQUFLLEtBQUssTUFBTSxTQUFTOzt1QkFDaEM7OztnQkFFVixZQUFBLEVBQUc7OztJQUVQLGFBQUMsNkJBQWdCOzs7O1lBRVYsSUFBSSxLQUFLLE1BQU0sS0FBQzs7WUFDZixNQUFNLE9BQU8sT0FBTyxLQUFDLFdBQVk7O2dCQUVyQyxZQUFBLEVBQUc7OztJQUVQLGFBQUMsdUJBQVU7O1lBR0gsS0FBSyxTQUFTOzttQkFBd0I7O3dCQUN0QyxLQUFLLElBQU8sSUFBSzs7bUJBQXFCOztpQkFDdEMsS0FBSyxLQUFLLFNBQU8sT0FBTTs7bUJBQWU7O2lCQUN0QyxLQUFLLE9BQU0sT0FBUSxLQUFLLFNBQVM7O21CQUFLOztpQkFDdEMsaUJBQWlCLEtBQUs7O21CQUFnQjs7aUJBQ3RDLEtBQUssS0FBSzs7bUJBQTRCOzs7O21CQUNBOzs7O1dBdEZqRDs7O2VBd0ZNIn0=
 //# sourceURL=../../../kode/ked/index/index_utils.kode

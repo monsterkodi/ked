@@ -106,6 +106,25 @@ indexed = (name content ext='kode') ◯->
 
         result.funcs.map((f) -> f.name).join(' ') ▸ 'sorted sorted run'
 
+  ▸ kode args
+
+        index_utils.argsInLine('f = ->')                         ▸ []
+        index_utils.argsInLine('f = a ->')                       ▸ ['a']
+        index_utils.argsInLine('f = (a b) ->')                   ▸ ['a' 'b']
+        index_utils.argsInLine('f = a, b ◯->')                   ▸ ['a' 'b']
+        index_utils.argsInLine('knrd = files=[] opt={x:1 y:2} ◯->') ▸ ['files' 'opt']
+        index_utils.argsInLine('    @run: p ...rest =>')         ▸ ['p' '...rest']
+        index_utils.argsInLine('    method: -> 1')               ▸ []
+
+        result = parsed index_kode """
+            func = (c) -> 1
+            ■Foo
+                method: a b ->
+                @stat: x ->
+            """
+
+        result.funcs.map((f) -> f.name + ':' + f.args.join(',')).join(' ') ▸ 'func:c method:a,b @stat:x'
+
   ▸ noon
 
         result = parsed index_noon """

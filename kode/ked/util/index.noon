@@ -1,146 +1,146 @@
 config
  3  ■config
  10  @load
- 23  @onConfigToggle
- 25  @get
- 26  @set
+ 23  @onConfigToggle path
+ 25  @get path value
+ 26  @set path value
  28  @read
- 33  @onFileChange
+ 33  @onFileChange event
  41  @reload
 detector
  4  ■detector
- 270  @signalRegex
- 276  @signalsFor
- 314  @looksLikeKode
- 325  @looksLikeJSON
- 337  @detectTokens
- 417  @detectExt
+ 270  @signalRegex pattern
+ 276  @signalsFor ext
+ 314  @looksLikeKode text
+ 325  @looksLikeJSON text
+ 337  @detectTokens text
+ 417  @detectExt text
 dumpstate
  4  ■dumpstate
- 5  @tags
- 38  @section
- 82  @textCursors
- 98  @nodeText
- 112  @imageBoxes
+ 5  @tags state file focus
+ 38  @section info rows
+ 82  @textCursors state
+ 98  @nodeText rectree node
+ 112  @imageBoxes images names cellh
 fileutil
  5  ■fileutil
- 34  @swapLastDir
- 42  @existingFiles
- 66  @trash
- 70  @class
- 88  @newFolder
- 95  @rename
- 103  @duplicate
+ 34  @swapLastDir path from to
+ 42  @existingFiles paths cwd
+ 66  @trash path
+ 70  @class name
+ 88  @newFolder parent
+ 95  @rename oldPath newPath
+ 103  @duplicate path
 frecent
  4  ■frecent
  8  @now
- 10  @frecent
- 12  @sample
- 28  @score
- 32  @list
- 40  @store
- 47  @fileAction
+ 10  @frecent item
+ 12  @sample bucket key delta
+ 28  @score bucket
+ 32  @list bucket
+ 40  @store bucket
+ 47  @fileAction file action
 git
  5  ■git
  13  @
- 20  onProjectIndexed
- 29  onFileChange
- 39  @scheduleStatus
- 45  @runStatus
- 51  @dir
- 53  @exec
- 84  @status
- 149  @diff
- 214  @patch
- 244  @history
+ 20  onProjectIndexed prjPath
+ 29  onFileChange info
+ 39  @scheduleStatus root
+ 45  @runStatus root
+ 51  @dir path
+ 53  @exec args opt
+ 84  @status path
+ 149  @diff file
+ 214  @patch rev
+ 244  @history path
 gitblock
  1  ■gitblock
- 12  @fromDiff
- 59  @oldMarksFor
- 67  @newMarksFor
- 75  @marksForBlock
- 90  @modsOfBlock
- 97  @firstLine
- 106  @revert
- 139  @restore
- 144  @matchesNew
- 155  @matchesOld
- 166  @marksForEntry
- 185  @revertEdits
- 192  @restoreEdits
- 199  @applyRevert
- 209  @applyRestore
- 219  @stashedBlock
- 239  @entryAt
- 282  @shiftBlock
- 314  @shiftEntry
- 339  @reanchorEntry
- 345  @undoneBlock
- 365  @shiftForEntry
- 385  @entryMatchesAt
- 397  @blockMatchesAt
- 409  @findSequence
- 435  @contextShift
- 471  @overlaps
- 475  @intervalOverlap
+ 12  @fromDiff diff
+ 59  @oldMarksFor oldLines newLines
+ 67  @newMarksFor oldLines newLines
+ 75  @marksForBlock block
+ 90  @modsOfBlock block
+ 97  @firstLine block
+ 106  @revert block lines
+ 139  @restore entry lines
+ 144  @matchesNew block lines
+ 155  @matchesOld entry lines
+ 166  @marksForEntry entry
+ 185  @revertEdits entry
+ 192  @restoreEdits entry
+ 199  @applyRevert entry lines
+ 209  @applyRestore entry lines
+ 219  @stashedBlock block lines
+ 239  @entryAt block lines d
+ 282  @shiftBlock block d
+ 314  @shiftEntry entry d
+ 339  @reanchorEntry entry lines
+ 345  @undoneBlock entry lines
+ 365  @shiftForEntry entry lines
+ 385  @entryMatchesAt entry lines shift
+ 397  @blockMatchesAt block lines shift
+ 409  @findSequence lines seq near
+ 435  @contextShift before after start lines
+ 471  @overlaps block entry
+ 475  @intervalOverlap aStart aEnd bStart bEnd
 harness
  4  ■harness
- 7  @
- 18  event
- 25  key
- 30  type
- 35  focus
+ 7  @ opt
+ 18  event combo char
+ 25  key view combo char
+ 30  type view text
+ 35  focus view
  39  text
- 41  row
+ 41  row y
  43  textMarked
- 45  rowMarked
- 47  at
+ 45  rowMarked y
+ 47  at x y
  49  written
  51  placements
- 53  placedAt
+ 53  placedAt x y
 help
  4  ■help
  6  @header
- 8  @headerCells
+ 8  @headerCells f
 history
  2  ■history
- 6  @add
- 27  @prev
+ 6  @add name entry
+ 27  @prev name entry
 keyscript
  2  ■keyscript
- 50  @bytes
- 70  @combo
- 101  @script
- 109  @steps
+ 50  @bytes word
+ 70  @combo word
+ 101  @script text
+ 109  @steps text
 leak
  5  ■leak
- 12  @start
- 25  @size
- 29  @sign
+ 12  @start opt
+ 25  @size bytes
+ 29  @sign bytes
  38  @spaces
  45  @memory
  62  @sample
 logfile
  4  ■logfile
- 6  @
- 44  capture
+ 6  @ @name headless capture
+ 44  capture args
  50  take
- 56  write
- 62  close
+ 56  write txt
+ 62  close cb
 prof
  3  ■prof
- 6  @til
- 17  @tstr
- 19  @start
- 21  @time
- 28  @end
+ 6  @til args
+ 17  @tstr til idx
+ 19  @start args
+ 21  @time args
+ 28  @end args
 session
  5  ■session < events
- 19  @
- 44  keypath
- 46  get
- 51  set
- 62  del
+ 19  @ opt
+ 44  keypath key
+ 46  get key value
+ 51  set key value
+ 62  del key
  68  delayedSave
  73  clear
  79  recentFiles
@@ -152,31 +152,31 @@ session
  134  listSessions
  139  cleanSessions
 syntax
- 8  toIndices
+ 8  toIndices segl dss
  24  ■syntax
- 25  @
+ 25  @ @name
  30  clear
- 41  setExt
- 43  setRgxs
- 45  setLines
- 47  setColors
- 49  setSegls
- 71  partialUpdate
- 91  pruneLineDiss
- 101  addSegl
- 107  appendSegls
- 112  getClass
- 121  getClasses
- 132  hasPureClass
- 138  hasClass
- 144  getColor
- 156  @themeColor
- 162  getAnsiColor
- 174  getChar
- 180  scaleOfLine
+ 41  setExt @ext
+ 43  setRgxs rgxs
+ 45  setLines lines
+ 47  setColors @colors
+ 49  setSegls segls
+ 71  partialUpdate segls
+ 91  pruneLineDiss segls
+ 101  addSegl segl ext
+ 107  appendSegls segls ext
+ 112  getClass x y
+ 121  getClasses y
+ 132  hasPureClass y clss
+ 138  hasClass y clss
+ 144  getColor x y clss
+ 156  @themeColor clss
+ 162  getAnsiColor x y
+ 174  getChar x y char clss
+ 180  scaleOfLine scales scaling li
 walker
  5  ■walker
- 7  @
+ 7  @ @cfg
  18  start
  75  stop
- 80  ignore
+ 80  ignore p

@@ -1,131 +1,131 @@
 bubble
  6  ■bubble < view
- 13  @
+ 13  @ screen name
  27  draw
- 43  set
- 51  onMouseEnter
- 56  onMouse
+ 43  set @item
+ 51  onMouseEnter event
+ 56  onMouse event
 bubbles
  5  ■bubbles < view
- 20  @
- 30  setColor
- 39  set
- 41  @width
+ 20  @ screen name
+ 30  setColor key color
+ 39  set items
+ 41  @width items
  49  width
  51  draw
 colorslider
  5  ■colorslider < view
- 6  @
- 19  changeValue
- 27  setValue
+ 6  @ @screen @name @max @gradient
+ 19  changeValue v
+ 27  setValue v
  31  getValue
- 33  setFromEvent
- 42  onMouse
- 78  onWheel
- 98  onKey
+ 33  setFromEvent event
+ 42  onMouse event
+ 78  onWheel event
+ 98  onKey key event
  113  draw
 crumbs
  5  ■crumbs < bubbles
- 10  @
- 21  layout
+ 10  @ screen name
+ 21  layout x y w h
  27  draw
- 50  splitIndexAtCol
- 59  colsAtSplitIndex
- 70  pathAtSplitIndex
+ 50  splitIndexAtCol col
+ 59  colsAtSplitIndex idx
+ 70  pathAtSplitIndex idx
  77  adjustText
- 106  set
- 112  show
+ 106  set path
+ 112  show path
  113  visible
- 115  onMouseLeave
- 120  onMouse
+ 115  onMouseLeave event
+ 120  onMouse event
 input
  6  ■input < editor
- 15  @
+ 15  @ @screen @name @opt
  26  drawCursors
- 31  onMouseLeave
+ 31  onMouseLeave event
  36  current
- 38  set
+ 38  set text
  42  selectAll
- 47  clampValue
- 68  changeValue
+ 47  clampValue v
+ 68  changeValue v
  83  getValue
  85  int
- 93  setValue
- 102  onWheel
- 125  onKey
+ 93  setValue v
+ 102  onWheel event
+ 125  onKey key event
  172  draw
 knob
  5  ■knob < view
- 10  @
- 22  onMouse
+ 10  @ screen name
+ 22  onMouse event
  70  draw
 matrix
  5  ■matrix < view
- 8  @
- 25  setItems
- 31  incScale
+ 8  @ screen name
+ 25  setItems items
+ 31  incScale delta
  45  clearArea
  53  numItems
  55  columns
  59  viewportRows
  61  numRows
- 68  itemText
+ 68  itemText item
  74  selectedText
  76  selectedPos
  81  selectFirst
- 86  cellAtPos
- 90  selectAt
+ 86  cellAtPos x y
+ 90  selectAt col row
  100  ensureVisible
- 113  moveSelection
- 134  onMouse
- 151  onWheel
+ 113  moveSelection dir
+ 134  onMouse event
+ 151  onWheel event
  159  draw
- 206  scaledCell
- 223  scaleText
+ 206  scaledCell x y char fg bg
+ 223  scaleText char
  225  drawScrollBar
 palette
  4  ■palette < radio
- 7  @
- 13  setColors
+ 7  @ @screen @name
+ 13  setColors hexes
  25  draw
- 53  drawCell
+ 53  drawCell idx start segw
 radio
  4  ■radio < view
- 5  @
- 18  setOptions
- 22  setSelectedIndex
- 27  select
- 34  optionAt
- 43  onMouse
- 56  onKey
+ 5  @ screen name
+ 18  setOptions @options
+ 22  setSelectedIndex idx
+ 27  select idx
+ 34  optionAt x
+ 43  onMouse event
+ 56  onKey key event
  67  draw
 rgbinput
  6  ■rgbinput < input
- 9  @
+ 9  @ @screen @name
  28  draw
- 37  onKey
+ 37  onKey key event
 scroll
  7  ■scroll < view
- 12  @
- 23  onMouse
+ 12  @ screen @state @side
+ 23  onMouse event
  55  isActive
- 59  knobHeight
- 69  knobOffset
- 83  scrollToPixel
+ 59  knobHeight csz
+ 69  knobOffset csz
+ 83  scrollToPixel pixel
  103  draw
 tripleinput
  6  ■tripleinput < view
- 7  @
- 21  layout
+ 7  @ @screen @name @fields @opt
+ 21  layout x y w h
  27  draw
  36  hasFocus
  42  grabFocus
- 44  onKey
+ 44  onKey key event
 view
  5  ■view < events
- 19  @
- 37  setColor
- 39  setActive
+ 19  @ @screen @name features
+ 37  setColor key clr
+ 39  setActive active
  45  onViewActive
  47  showIfActive
  49  show
@@ -135,23 +135,23 @@ view
  79  visible
  80  toggle
  82  collapsed
- 84  eventPos
- 86  onMouse
- 101  onWheel
- 110  onMouseLeave
- 111  onMouseEnter
- 119  handleHover
- 132  setFocusable
- 141  onFocus
+ 84  eventPos event
+ 86  onMouse event
+ 101  onWheel event
+ 110  onMouseLeave event
+ 111  onMouseEnter event
+ 119  handleHover event
+ 132  setFocusable f
+ 141  onFocus name
  146  hasFocus
- 155  focusDelta
+ 155  focusDelta delta
  167  focusNext
  168  focusPrev
  170  grabFocus
  181  redraw
- 183  onKey
- 203  layout
- 205  layout_vbox
- 217  layout_hbox
+ 183  onKey key event
+ 203  layout x y w h
+ 205  layout_vbox x y w h items opt
+ 217  layout_hbox x y w h items opt
  231  erase
  233  draw

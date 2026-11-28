@@ -31,6 +31,7 @@ rules =
     ignore: [
         'kolor/lang.noon'
         'kode/.kkache'
+        '/index.noon'
         ]
         
 srcForFile = file ->
@@ -405,7 +406,9 @@ indexSection = file ◯->
         entries[clss.line+1] = clss.base ? "■#{clss.name} < #{clss.base}" : "■#{clss.name}"
     for func in parsed.funcs
         continue if func.test
-        entries[func.line+1] = func.post ? "post #{func.name}" : func.name
+        label = func.name
+        label += ' ' + func.args.join(' ') if valid func.args
+        entries[func.line+1] = func.post ? "post #{func.name}" : label
 
     ⮐ name:name text:lines.join('\n') noon:entries
 
