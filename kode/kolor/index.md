@@ -1,6 +1,0 @@
-# kolor
-
-## kulur 1735
-- funcs unicodeKey:50 wordKey:61 unicodeDoc:72 printable:74 hex:75 rows:76 pairs:83 base:122 chunked:143 fillComment:254 bangComment:270 hashComment:277 fillBangComment:285 noonComment:297 slashComment:304 blockComment:311 nimComment:327 luaComment:343 starComment:366 funcArgs:381 dashArrow:395 markFunc:402 cppPointer:455 commentHeader:465 kolorPunct:472 kodePunct:480 kodeWord:541 thisCall:598 coffeePunct:605 coffeeWord:636 property:663 cppWord:679 noonKey:722 noonProp:730 noonPunct:754 noonWord:758 urlPunct:769 urlWord:816 jsPunct:831 jsWord:841 dict:848 jsonPunct:866 jsonWord:882 escape:899 regexp:916 tripleRegexp:944 simpleString:960 afterWord:1003 tripleString:1013 luaString:1036 number:1062 float:1104 cssWord:1120 mdString:1158 word:1163 touches:1164 mdPunct:1182 stuck:1209 interpolation:1270 spaced:1287 keyword:1293 mdTag:1305 adjacent:1308 xmlPunct:1330 cppMacro:1344 mmMacro:1351 mmString:1358 shPunct:1370 stacked:1392 pushExt:1402 actExt:1406 popExt:1412 pushStack:1422 popStack:1428 getChunk:1434 setValue:1435 getValue:1439 getmatch:1440 addValue:1442 addValues:1447 addAndJoinValues:1452 commentStyle:1542 blocked:1547 parse:1644 kolorize:1646 kolorizeChunks:1674 syntax:1686 dissect:1703 ranges:1710
-
-## lang 40

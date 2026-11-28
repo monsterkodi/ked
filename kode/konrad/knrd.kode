@@ -297,20 +297,16 @@ indexDir = dir opt ◯->
 
 indexFile = file opt ◯-> ◯ indexFiles [file] opt
 
-indexExt = opt -> opt?.format == 'md' ? 'md' : 'noon'
+indexPath = dir -> slash.path dir 'index.noon'
 
-indexPath = dir opt -> slash.path dir "index.#{indexExt opt}"
+indexSections = dir ◯->
 
-indexSections = dir opt ◯->
-
-    file = indexPath dir opt
+    file = indexPath dir
     ⮐ [] if not ◯ nfs.exists file
     text =◯ nfs.read file
-    if indexExt(opt) == 'md'
-        ⮐ indexSplit text
     sections = []
     for name,entries of noon.parse(text)
-        sections.push name:name noon:entries
+        sections.push name:name entries:entries
     sections
 
 indexFiles = files opt ◯->
@@ -322,7 +318,7 @@ indexFiles = files opt ◯->
         byDir[dir].push file
 
     for dir,dirFiles of byDir
-        sections =◯ indexSections dir opt
+        sections =◯ indexSections dir
         for file in dirFiles
             section =◯ indexSection file
             sections = sections.filter (s) -> s.name != section.name
@@ -333,36 +329,22 @@ indexRemove = file opt ◯->
 
     dir  = slash.dir file
     name = slash.name file
-    sections =◯ indexSections dir opt
+    sections =◯ indexSections dir
     kept = sections.filter (s) -> s.name != name
     ⮐ if kept.length == sections.length
     if empty kept
-        ◯ nfs.remove indexPath(dir opt)
+        ◯ nfs.remove indexPath(dir)
     else
         ◯ indexWrite dir kept opt
-
-indexSplit = text ->
-
-    sections = []
-    chunks = ('\n' + text).split '\n## '
-    chunks.shift()
-    for chunk in chunks
-        continue if empty trim chunk
-        name = chunk.split('\n')[0].split(' ')[0]
-        sections.push name:name text:'## ' + chunk.trimEnd()
-    sections
 
 indexWrite = dir sections opt ◯->
 
     sections.sort (a b) -> a.name.localeCompare b.name
-    if indexExt(opt) == 'md'
-        out = '# ' + slash.name(dir) + '\n\n' + sections.map((s) -> s.text).join('\n\n') + '\n'
-    else
-        obj = {}
-        for s in sections
-            obj[s.name] = s.noon if valid s.noon
-        out = noon.stringify obj indent:1 align:false
-    file = indexPath dir opt
+    obj = {}
+    for s in sections
+        obj[s.name] = s.entries if valid s.entries
+    out = noon.stringify obj indent:1 align:false
+    file = indexPath dir
     old = ''
     old =◯ nfs.read file if ◯ nfs.exists file
     ⮐ if old == out
@@ -375,32 +357,6 @@ indexSection = file ◯->
     parsed = new index_kode().parse text
     name = slash.name file
 
-    lines = ["## #{name} #{parsed.lines}"]
-
-    byClass = {}
-    for func in parsed.funcs
-        if func.method and func.class
-            byClass[func.class] ?= []
-            byClass[func.class].push func
-
-    for clss in parsed.classes
-        head = "- ■#{clss.name}"
-        head += " < #{clss.base}" if clss.base
-        lines.push "#{head} :#{clss.line+1}"
-        methods = byClass[clss.name] ? []
-        methods.sort (a b) -> a.line - b.line
-        if valid methods
-            lines.push '  ' + methods.map((m) -> "#{m.name}:#{m.line+1}").join(' ')
-
-    funcs = parsed.funcs.filter (f) -> not f.method and not f.test and not f.post
-    funcs.sort (a b) -> a.line - b.line
-    if valid funcs
-        lines.push '- funcs ' + funcs.map((f) -> "#{f.name}:#{f.line+1}").join(' ')
-
-    posts = parsed.funcs.filter (f) -> f.post
-    if valid posts
-        lines.push '- post ' + posts.map((f) -> "#{f.name}:#{f.line+1}").join(' ')
-
     entries = {}
     for clss in parsed.classes
         entries[clss.line+1] = clss.base ? "■#{clss.name} < #{clss.base}" : "■#{clss.name}"
@@ -410,7 +366,7 @@ indexSection = file ◯->
         label += ' ' + func.args.join(' ') if valid func.args
         entries[func.line+1] = func.post ? "post #{func.name}" : label
 
-    ⮐ name:name text:lines.join('\n') noon:entries
+    ⮐ name:name entries:entries
 
 #!knrd
 

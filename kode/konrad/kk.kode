@@ -13,7 +13,6 @@ args = karg """
         build      bootstrap the compiler         = false
         watch      watch for file changes         = false
         index      write index files              = false -I
-        format     index format: noon or md       = noon
         test       run tests                      = false
         run        execute kode file              = false
         

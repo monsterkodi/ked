@@ -1,9 +1,9 @@
 kk
- 28  ■kk
- 32  @run
- 52  @watch
- 72  @test files opt
- 114  @bundleDir
+ 27  ■kk
+ 31  @run
+ 51  @watch
+ 71  @test files opt
+ 113  @bundleDir
 knrd
  37  srcForFile file
  44  tgtForSrc srcFile rule
@@ -30,12 +30,10 @@ knrd
  268  index paths opt
  281  indexDir dir opt
  298  indexFile file opt
- 300  indexExt opt
- 302  indexPath dir opt
- 304  indexSections dir opt
- 316  indexFiles files opt
- 332  indexRemove file opt
- 344  indexSplit text
- 355  indexWrite dir sections opt
- 372  indexSection file
- 417  knrd files opt
+ 300  indexPath dir
+ 302  indexSections dir
+ 312  indexFiles files opt
+ 328  indexRemove file opt
+ 340  indexWrite dir sections opt
+ 354  indexSection file
+ 373  knrd files opt
