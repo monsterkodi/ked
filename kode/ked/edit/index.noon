@@ -96,7 +96,19 @@ specs
 state
  10  ■state□events
  17  @ @cells name
- 25  ⊕state del insert select join multi main jump novim macro sheet suact popo
+ 25
+  ⊕ del
+  ⊕ insert
+  ⊕ select
+  ⊕ join
+  ⊕ multi
+  ⊕ main
+  ⊕ jump
+  ⊕ novim
+  ⊕ macro
+  ⊕ sheet
+  ⊕ suact
+  ⊕ popo
  46  toggleMode name
  51  startMode name
  56  stopMode name
