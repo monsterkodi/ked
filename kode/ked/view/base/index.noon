@@ -1,12 +1,12 @@
 bubble
- 6  ■bubble < view
+ 6  ■bubble□view
  13  @ screen name
  27  draw
  43  set @item
  51  onMouseEnter event
  56  onMouse event
 bubbles
- 5  ■bubbles < view
+ 5  ■bubbles□view
  20  @ screen name
  30  setColor key color
  39  set items
@@ -14,7 +14,7 @@ bubbles
  49  width
  51  draw
 colorslider
- 5  ■colorslider < view
+ 5  ■colorslider□view
  6  @ @screen @name @max @gradient
  19  changeValue v
  27  setValue v
@@ -25,7 +25,7 @@ colorslider
  98  onKey key event
  113  draw
 crumbs
- 5  ■crumbs < bubbles
+ 5  ■crumbs□bubbles
  10  @ screen name
  21  layout x y w h
  27  draw
@@ -39,7 +39,7 @@ crumbs
  115  onMouseLeave event
  120  onMouse event
 input
- 6  ■input < editor
+ 6  ■input□editor
  15  @ @screen @name @opt
  26  drawCursors
  31  onMouseLeave event
@@ -55,12 +55,12 @@ input
  125  onKey key event
  172  draw
 knob
- 5  ■knob < view
+ 5  ■knob□view
  10  @ screen name
  22  onMouse event
  70  draw
 matrix
- 5  ■matrix < view
+ 5  ■matrix□view
  8  @ screen name
  25  setItems items
  31  incScale delta
@@ -84,13 +84,13 @@ matrix
  223  scaleText char
  225  drawScrollBar
 palette
- 4  ■palette < radio
+ 4  ■palette□radio
  7  @ @screen @name
  13  setColors hexes
  25  draw
  53  drawCell idx start segw
 radio
- 4  ■radio < view
+ 4  ■radio□view
  5  @ screen name
  18  setOptions @options
  22  setSelectedIndex idx
@@ -100,12 +100,12 @@ radio
  56  onKey key event
  67  draw
 rgbinput
- 6  ■rgbinput < input
+ 6  ■rgbinput□input
  9  @ @screen @name
  28  draw
  37  onKey key event
 scroll
- 7  ■scroll < view
+ 7  ■scroll□view
  12  @ screen @state @side
  23  onMouse event
  55  isActive
@@ -114,7 +114,7 @@ scroll
  83  scrollToPixel pixel
  103  draw
 tripleinput
- 6  ■tripleinput < view
+ 6  ■tripleinput□view
  7  @ @screen @name @fields @opt
  21  layout x y w h
  27  draw
@@ -122,7 +122,7 @@ tripleinput
  42  grabFocus
  44  onKey key event
 view
- 5  ■view < events
+ 5  ■view□events
  19  @ @screen @name features
  37  setColor key clr
  39  setActive active

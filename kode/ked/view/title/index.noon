@@ -2,7 +2,7 @@ title
  9  ■fileposSyntax
  10  @
  16  getColor x y ch
- 22  ■title < view
+ 22  ■title□view
  27  @ @screen @editor
  64  onTitleFilepos @fileposl @fileoffs
  71  onFileposAction action item
@@ -17,7 +17,7 @@ title
  198  layout x y w h
  221  draw
 titlefile
- 7  ■titlefile < view
+ 7  ■titlefile□view
  10  @ screen name
  24  draw
  40  adjustText
@@ -25,7 +25,7 @@ titlefile
  55  show file
  57  onMouse event
 titlenovim
- 6  ■titlenovim < view
+ 6  ■titlenovim□view
  9  @ screen name stateName
  51  onExStart start
  71  onSearchStart start

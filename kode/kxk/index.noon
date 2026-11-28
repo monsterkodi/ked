@@ -332,7 +332,7 @@ pepe
  144  pepe.pairs s
  146  pepe.pairsAtCol s col
 post
- 7  ■Poster < EventTarget
+ 7  ■Poster□EventTarget
  9  @
  13  onPostEvent event
  19  dispose

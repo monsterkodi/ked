@@ -1,12 +1,12 @@
 brocol
- 9  ■brocol < choices
+ 9  ■brocol□choices
  11  @ screen name
  18  isCursorVisible
  20  show dir
  25  onMouse event
  38  listDir dir
 browse
- 10  ■browse < quicky
+ 10  ■browse□quicky
  12  @ @screen @name
  33  arrange
  62  draw
@@ -19,7 +19,7 @@ browse
  182  onBrocolAction action choice
  188  onChoicesAction action choice
 colorpicker
- 7  ■colorpicker < view
+ 7  ■colorpicker□view
  11  @ @screen @editor @name
  67  selectedIndex
  69  onRadioSelected
@@ -68,7 +68,7 @@ colorpicker
  480  layout x y w h
  504  draw
 dircol
- 10  ■dircol < view
+ 10  ■dircol□view
  12  @ screen @editor features
  56  @isParentItem item
  58  @isRootItem item root
@@ -99,7 +99,7 @@ dirlist
  8  @items dir
  27  @weight item
 dirtree
- 11  ■dirtree < filterchoice
+ 11  ■dirtree□filterchoice
  13  @ screen name features
  27  onGitStatus status
  82  applyGitStatusCache
@@ -134,7 +134,7 @@ dirtree
  470  tilde item
  472  weight item
 droop
- 8  ■droop < quicky
+ 8  ■droop□quicky
  9  @ @screen @editor
  21  onHide
  23  onShow d
@@ -143,7 +143,7 @@ droop
  59  onChoicesAction action choice
  63  arrange
 funcol
- 7  ■funcol < view
+ 7  ■funcol□view
  8  @ @screen @editor features
  46  onFileLoaded path
  56  onSessionMerge recent
@@ -168,7 +168,7 @@ funtree
  43  getClasses y
  44  getColor x y
  73  getChar x y char
- 75  ■funtree < filterchoice
+ 75  ■funtree□filterchoice
  77  @ @editor @name features
  93  onSessionMerge recent
  101  onCursorsSet
@@ -186,7 +186,7 @@ funtree
  277  jumpTo choice
  284  emitAction action choice event
 quicky
- 13  ■quicky < inputchoice
+ 13  ■quicky□inputchoice
  15  @ @screen @name
  34  arrange
  58  draw
@@ -208,7 +208,7 @@ quicky
  237  onInputAction action text
  241  onChoicesAction action choice
 saveas
- 4  ■saveas < browse
+ 4  ■saveas□browse
  5  @ @screen @name
  11  inputIsActive
  13  autoHide
@@ -222,7 +222,7 @@ saveas
  56  onChoicesAction action choice
  69  onKey key event
 sheeditor
- 6  ■sheeditor < view
+ 6  ■sheeditor□view
  8  @ @screen @editor @name @funcol
  25  onFileLoaded path
  33  hide
@@ -234,7 +234,7 @@ sheeditor
  72  moveFocus
  82  onKey key event
 sheenode
- 7  ■sheenode < view
+ 7  ■sheenode□view
  10  @ @editor @name @funcol
  37  onInputChange value name
  54  onHeightChange value
@@ -245,7 +245,7 @@ sheenode
  127  layout x y w h
  133  draw
 sheetree
- 9  ■sheetree < filterchoice
+ 9  ■sheetree□filterchoice
  11  @ @editor @name features
  24  hide
  28  select row
@@ -275,7 +275,7 @@ sheetree
  245  selectPrev
  253  emitAction action choice event
 uniko
- 8  ■uniko < view
+ 8  ■uniko□view
  11  @ @screen @editor @name
  61  @parse text
  118  filter text

@@ -91,7 +91,7 @@ screen
  335  renderString
  390  attrCodes attr ul
 ttio
- 5  ■TTIO < events
+ 5  ■TTIO□events
  11  @ opt
  108  write str
  118  written

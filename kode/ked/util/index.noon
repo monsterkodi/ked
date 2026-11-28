@@ -135,7 +135,7 @@ prof
  21  @time args
  28  @end args
 session
- 5  ■session < events
+ 5  ■session□events
  19  @ opt
  44  keypath key
  46  get key value

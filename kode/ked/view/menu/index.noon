@@ -1,5 +1,5 @@
 choices
- 6  ■choices < editor
+ 6  ■choices□editor
  18  @ @screen @name features
  35  setColor key color
  44  extract item
@@ -41,7 +41,7 @@ choices
  316  emitAction action choice event
  320  onKey key event
 clippo
- 6  ■clippo < inputchoice
+ 6  ■clippo□inputchoice
  12  @ @screen @editor @name opt
  46  startWatch
  64  stopWatch
@@ -69,7 +69,7 @@ clippo
  389  onInputAction action text
  397  onChoicesAction action choice
 context
- 7  ■context < inputchoice
+ 7  ■context□inputchoice
  12  @ @screen
  20  arrange
  35  @show pos cb items
@@ -79,7 +79,7 @@ context
  60  draw
  69  drawFrame
 differ
- 8  ■differ < searcher
+ 8  ■differ□searcher
  11  @ @screen @editor
  40  onFileLoaded file
  42  show
@@ -95,7 +95,7 @@ differ
  287  apply choice
  298  onInputAction action text
 filterchoice
- 8  ■filterchoice < choices
+ 8  ■filterchoice□choices
  13  @ @screen @name features
  27  toggleFilter
  32  showFilter
@@ -108,7 +108,7 @@ filterchoice
  113  onKey key event
  159  onMouse event
 finder
- 6  ■finder < inputchoice
+ 6  ■finder□inputchoice
  9  @ @screen @editor name
  31  lineno y
  46  arrangeRect
@@ -120,14 +120,14 @@ finder
  136  onChoicesAction action choice
  149  onInputAction action text
 greet
- 8  ■greet < view
+ 8  ■greet□view
  11  @ screen
  23  hide
  28  show
  33  layout x y
  39  draw
 inputchoice
- 6  ■inputchoice < view
+ 6  ■inputchoice□view
  11  @ @screen @name features
  41  setColor key clr
  50  inputIsActive
@@ -149,14 +149,14 @@ inputchoice
  206  onMouse event
  220  onWheel event
 macro
- 6  ■macro < inputchoice
+ 6  ■macro□inputchoice
  9  @ @screen @editor
  13  arrange
  33  show
  66  hide
  71  applyChoice choice
 menu
- 9  ■menu < inputchoice
+ 9  ■menu□inputchoice
  12  @ @screen @name
  18  arrange
  56  show greet
@@ -168,7 +168,7 @@ menu
  126  onWheel
  128  draw
 replacer
- 7  ■replacer < searcher
+ 7  ■replacer□searcher
  10  @ @screen @editor @name
  36  show text files
  48  createFileHandler @screen name
@@ -190,12 +190,12 @@ replacer
  239  runReplacement replacement
  311  onFileLoaded file
 replacerfile
- 3  ■replacerfile < searcherfile
+ 3  ■replacerfile□searcherfile
  6  @ @screen @name @replacer
  14  set file
  24  toggle
 searcher
- 9  ■searcher < finder
+ 9  ■searcher□finder
  13  @ @screen @editor @name
  24  show text files
  28  search text files focus
@@ -218,7 +218,7 @@ searcher
  296  apply choice
  302  onInputAction action text
 searcherfile
- 5  ■searcherfile < view
+ 5  ■searcherfile□view
  8  @ @screen @name
  29  set file
  37  layout x y w h

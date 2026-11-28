@@ -1,5 +1,5 @@
 fileeditor
- 11  ■fileeditor < editor
+ 11  ■fileeditor□editor
  13  @ screen name
  51  layout x y w h
  57  draw
@@ -27,7 +27,7 @@ fileeditor
  411  onMouseEnter event
  416  onWheel event
 gutter
- 9  ■gutter < view
+ 9  ■gutter□view
  20  @ @editor
  58  onModeStart state name
  65  onModeStop state name
@@ -56,7 +56,7 @@ gutter
  374  draw
  419  drawLineno text row y sub mainCursor hasCursor selected highlighted spansel mark
 mapscr
- 8  ■mapscr < mapview
+ 8  ■mapscr□mapview
  11  @ @editor
  51  onConfigLoaded
  56  enabled
@@ -86,7 +86,7 @@ mapscr
  303  drawCursors
  334  drawHighlights
 mapview
- 8  ■mapview < view
+ 8  ■mapview□view
  14  @ @screen @state
  42  reload
  53  suspend

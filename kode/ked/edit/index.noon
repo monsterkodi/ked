@@ -20,7 +20,7 @@ complete
  223  drawCompletion
  242  drawPopup
 draw
- 9  ■draw < view
+ 9  ■draw□view
  11  @ @screen @name features
  23  draw
  77  runsForLine y
@@ -47,7 +47,7 @@ draw
  498  drawColorPills line row linel scale
  509  drawAsciiHeader line row clss y scale
 editor
- 10  ■editor < draw
+ 10  ■editor□draw
  17  @ @screen @name features
  41  setRectree rectree
  48  delRectree
@@ -94,7 +94,7 @@ mode
 specs
  1  ■specs
 state
- 10  ■state < events
+ 10  ■state□events
  17  @ @cells name
  46  toggleMode name
  51  startMode name

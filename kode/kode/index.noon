@@ -35,7 +35,7 @@ operator
  166  verb args
 parse
  53  plusString op next
- 68  ■Parse < parseutils
+ 68  ■Parse□parseutils
  70  @ @kode
  75  onError msg info
  77  nameIsReserved name
@@ -55,7 +55,7 @@ parse
  636  firstLastError tok
  649  lhs e tokens
 parser
- 4  ■Parser < parse
+ 4  ■Parser□parse
  19  scope exps
  30  if tok tokens
  85  ifBlock tok tokens e

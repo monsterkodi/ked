@@ -359,7 +359,7 @@ indexSection = file ◯->
 
     entries = {}
     for clss in parsed.classes
-        entries[clss.line+1] = clss.base ? "■#{clss.name} < #{clss.base}" : "■#{clss.name}"
+        entries[clss.line+1] = clss.base ? "■#{clss.name}□#{clss.base}" : "■#{clss.name}"
     for func in parsed.funcs
         continue if func.test
         label = func.name
