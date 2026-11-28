@@ -330,9 +330,9 @@ indexSection = file ◯->
 
     text =◯ nfs.read file
     parsed = new index_kode().parse text
-    name = slash.file file
+    name = slash.name file
 
-    lines = ["## #{name} (#{parsed.lines})"]
+    lines = ["## #{name} #{parsed.lines}"]
 
     byClass = {}
     for func in parsed.funcs

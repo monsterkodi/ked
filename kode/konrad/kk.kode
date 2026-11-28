@@ -39,7 +39,7 @@ args = karg """
             ok = ◯ kk.test files
             if not ok
                 process.exitCode = 1
-        if args.index   ➜ ◯ kk.index files
+        if args.index   ➜ ◯ knrd.index files
         if args.watch   ➜ ◯ kk.watch()                            
         if args.run     ➜ ◯ kode.run files:files run:true
         
@@ -109,10 +109,6 @@ args = karg """
             
                 tester.summarize()
         ok
-
-#!index
-    
-    @index: paths opt ◯-> ◯ knrd.index paths
 
     @bundleDir: -> process.cwd()    
         
