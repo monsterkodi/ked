@@ -1,0 +1,24 @@
+use ./utils ▪ kc
+
+▸ section
+
+    ▸ a slow top section is marked
+
+        kc("▸▸ top\n    1 ▸ 1\n").includes('toExport["top"]._slow_ = true') ▸ true
+        kc("▸▸ a b c\n    1 ▸ 1\n").includes('toExport["a b c"]._slow_ = true') ▸ true
+
+    ▸ a plain section is not marked
+
+        kc("▸ top\n    1 ▸ 1\n").includes('_slow_') ▸ false
+        kc("▸ top\n    ▸ sub\n        1 ▸ 1\n").includes('true)') ▸ false
+
+    ▸ a slow subsection passes the mark to section
+
+        kc("▸ top\n    ▸▸ sub\n        1 ▸ 1\n").includes('await section("sub", async function ()') ▸ true
+        kc("▸ top\n    ▸▸ sub\n        1 ▸ 1\n").includes('}, true)') ▸ true
+        kc("▸ top\n    ▸▸ sub\n        1 ▸ 1\n").includes('_slow_') ▸ false
+
+    ▸ a slow section is still a section
+
+        kc("▸▸ top\n    1 ▸ 1\n").includes('toExport["top"]._section_ = true') ▸ true
+        kc("▸▸ top\n    1 ▸ 1\n").includes('compare(1,1)') ▸ true

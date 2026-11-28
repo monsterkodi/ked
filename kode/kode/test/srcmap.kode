@@ -450,40 +450,6 @@ writeJs = c file=JS_FILE ◯->
             n = keys.filter((k, i) -> keys.indexOf(k) != i).length
             n ▸ 0
 
-    # ▸ the whole compiler DISABLED FOR NOW (TAKES TOO LONG)
-
-#         dir = slash.path ◆dir, '..', '..', '..', 'kode', 'kode'
-#         files = kodfiles dir
-# 
-#         files.length > 20 ▸ true
-# 
-#         missed = []
-#         wrong  = []
-# 
-#         for file in files
-# 
-#             continue if file.endsWith 'srcmap-probe.kode'
-# 
-#             text = fs.readFileSync file, 'utf8'
-#             code = (new kode header:false, map:true).compile text, file
-# 
-#             continue if not code?
-# 
-#             unmap = (new kode header:false).compile text, file
-#             eq = body(code) == body(unmap)
-# 
-#             wrong.push file if eq == no
-# 
-#             got = mapsOf(code).map (t) -> "#{t[2]}:#{t[3]}"
-#             names = (new kode header:false).lexer.tokenize(text).filter (t) -> t.type in ['var' 'this']
-# 
-#             for name in names
-#                 if "#{name.line}:#{name.col}" not in got
-#                     missed.push "#{slash.relative file, dir}:#{name.line}:#{name.col} #{name.text}"
-# 
-#         wrong.join ' ' ▸ ''
-#         missed.join ' ' ▸ ''
-
     ▸ sourcePosition finds where a position came from
 
         file = ◯ writeJs 'log b\n'
@@ -551,3 +517,37 @@ writeJs = c file=JS_FILE ◯->
         pos.file ▸ SRCFILE
         pos.line ▸ 1
         pos.col  ▸ 0
+
+▸▸ the whole compiler
+
+        dir = slash.path ◆dir, '..', '..', '..', 'kode', 'kode'
+        files = kodfiles dir
+
+        files.length > 20 ▸ true
+
+        missed = []
+        wrong  = []
+
+        for file in files
+
+            continue if file.endsWith 'srcmap-probe.kode'
+
+            text = fs.readFileSync file, 'utf8'
+            code = (new kode header:false, map:true).compile text, file
+
+            continue if not code?
+
+            unmap = (new kode header:false).compile text, file
+            eq = body(code) == body(unmap)
+
+            wrong.push file if eq == no
+
+            got = mapsOf(code).map (t) -> "#{t[2]}:#{t[3]}"
+            names = (new kode header:false).lexer.tokenize(text).filter (t) -> t.type in ['var' 'this']
+
+            for name in names
+                if "#{name.line}:#{name.col}" not in got
+                    missed.push "#{slash.relative file, dir}:#{name.line}:#{name.col} #{name.text}"
+
+        wrong.join ' ' ▸ ''
+        missed.join ' ' ▸ ''

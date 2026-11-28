@@ -1498,6 +1498,7 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
         s+= @indent + @nodes(p.exps, '\n'+@indent, true) + '\n' if valid p.exps
         s+= gi + '}\n' 
         s+= "toExport[#{p.title.text}]._section_ = true"
+        s+= "\ntoExport[#{p.title.text}]._slow_ = true" if p.slow
         @ded()
         s
         
@@ -1507,10 +1508,10 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
         s = "await section(#{p.title.text}, async function ()\n"
         s+= gi + '{\n'
         s+= @indent + @nodes(p.exps, '\n'+@indent) + '\n' if valid p.exps
-        s+= gi + '})'
+        s+= gi + (p.slow ? '}, true)' : '})')
         @ded()
         s
-        
+
     compare: p ->
         
         lhs = @atom(p.lhs)

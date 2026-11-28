@@ -13,16 +13,16 @@ kode
  171  ◯@run args
 lexer
  17  ◯func use
- 106  ■Lexer
- 108  @ @kode
- 127  onError msg info
- 131  jsOnlyError matched text
- 154  tokenize text
- 264  tripdent tokens
- 313  unslash tokens
- 330  mergeop tokens
- 352  uncomment tokens
- 384  blockify tokens
+ 107  ■Lexer
+ 109  @ @kode
+ 128  onError msg info
+ 132  jsOnlyError matched text
+ 155  tokenize text
+ 278  tripdent tokens
+ 327  unslash tokens
+ 344  mergeop tokens
+ 366  uncomment tokens
+ 398  blockify tokens
 operator
  6  precedence o
  37  ■Operator
@@ -102,8 +102,8 @@ parser
  1163  qmrkop lhs tokens
  1182  qmrkcolon qmrkop tokens
  1204  section tok tokens
- 1225  compare lhs tokens
- 1235  error o tokens
+ 1227  compare lhs tokens
+ 1237  error o tokens
 parseutils
  4  ■ParseUtils
  6  prepareCallAssign rhs
@@ -194,24 +194,24 @@ renderer
  1452  slice p
  1475  stripol chunks
  1491  section p
- 1504  subsect p
- 1514  compare p
- 1526  stmt e prefix
- 1533  arrayPattern items
- 1537  arrayTarget val
- 1547  negativeIndex e
- 1550  assignee e
- 1558  plainChain e
- 1566  containsAssert e
- 1575  pruneAssert e
- 1583  clearAsserts e
- 1601  sortVars vars
- 1610  freshVar name suffix
- 1620  lineVar tok
- 1622  makeVar tok
- 1631  verb args
- 1633  ind
- 1639  ded
+ 1505  subsect p
+ 1515  compare p
+ 1527  stmt e prefix
+ 1534  arrayPattern items
+ 1538  arrayTarget val
+ 1548  negativeIndex e
+ 1551  assignee e
+ 1559  plainChain e
+ 1567  containsAssert e
+ 1576  pruneAssert e
+ 1584  clearAsserts e
+ 1602  sortVars vars
+ 1611  freshVar name suffix
+ 1621  lineVar tok
+ 1623  makeVar tok
+ 1632  verb args
+ 1634  ind
+ 1640  ded
 returner
  4  ■Returner
  9  @ @kode
@@ -266,20 +266,20 @@ stripol
  75  dissect s line col org
  163  verb args
 tester
- 15  ■Tester
- 17  @
- 22  setFilter text
- 26  skips depth name
- 31  location err
- 41  ◯section t f
- 62  sameObjects a b keystack
- 100  compare a b
- 124  ◯test testModule
- 166  showSpace s
- 172  timesText times
- 179  oneLine v
- 188  summarize times
- 221  short s
+ 16  ■Tester
+ 18  @
+ 24  setFilter text
+ 28  skips depth name
+ 33  location err
+ 43  ◯section t f slow
+ 68  sameObjects a b keystack
+ 106  compare a b
+ 130  ◯test testModule
+ 175  showSpace s
+ 181  timesText times
+ 188  oneLine v
+ 197  summarize times
+ 235  short s
 utils
  3  walkLast out e
  22  lastLineCol e

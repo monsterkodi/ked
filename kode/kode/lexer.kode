@@ -17,6 +17,7 @@ Patterns =
     func: "(◯->|◯=>|->|=>)" # use ◯-> and ◯=> instead
     then: "➜"
     this: "@"
+    slow: "(?<!●)▸▸[\\s\\n]+"
     test: "(?<!●)▸[\\s\\n]+"
     profile: "●▸"
     profilend: "●▪"
@@ -196,6 +197,19 @@ jsOnly =
                             line += lines.length-1
                             if lines.length > 1 ➜ col = lines[-1].length
                                                 ➜ col += value.length
+
+                        key == 'slow'
+                            if not tokens[-2]? or tokens[-2].type == 'nl' or tokens[-2].type == 'ws' and tokens[-3]?.type == 'nl'
+                                end = text.indexOf '\n'
+                                end = text.length if end < 0
+                                txt = trim text[2...end]
+                                tokens[-1].type = 'section'
+                                tokens[-1].text = txt
+                                tokens[-1].slow = true
+                                if end >= text.length then text = '' else text = text[end..]
+                                break
+                            else
+                                @onError '▸▸ has to start a line' tok:tokens[-1]
 
                         key == 'test'
                             if not tokens[-2]? or tokens[-2].type == 'nl' or tokens[-2].type == 'ws' and tokens[-3]?.type == 'nl'

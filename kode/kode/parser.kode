@@ -1211,6 +1211,7 @@ use ./utils ▪ firstLineCol lastLineCol
             @pop 'subsect'
             subsect:
                 title:  title
+                slow:   tok.slow
                 exps:   exps
         else
             @push 'section'
@@ -1218,6 +1219,7 @@ use ./utils ▪ firstLineCol lastLineCol
             @pop 'section'
             section:
                 title:  title
+                slow:   tok.slow
                 exps:   exps
         
 #!compare

@@ -58,8 +58,8 @@ REGRESSIONS = [
     'a each'  'a each (k,v)'
     '1 is'
 ]
-###
-▸ fuzz
+
+▸▸ fuzz
 
     crashed = []
 
@@ -102,4 +102,4 @@ REGRESSIONS = [
         log ''
 
     crashed.length ▸ 0
-###
+    

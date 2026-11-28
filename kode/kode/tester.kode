@@ -11,12 +11,14 @@ stack    = []
 allfails = []
 allsuccs = 0
 columns  = 60
+slowRan  = 0
 
 ■Tester
 
     @: ->
 
         @plain  = false
+        @all    = false
         @filter = []
 
     setFilter: text =>
@@ -38,9 +40,13 @@ columns  = 60
                 ⮐ "#{slash.relative(file process.cwd())}:#{m[2]}"
         ''
 
-    section: t f ◯=>
+    section: t f slow ◯=>
 
         ⮐ if @skips stack.length+1 t
+
+        if slow
+            ⮐ if not @all
+            slowRan++
 
         stack.push t
         comps = 0
@@ -144,6 +150,9 @@ columns  = 60
             
             if v._section_
                 continue if @skips 1 k
+                if v._slow_
+                    continue if not @all
+                    slowRan++
                 stack.push k
                 if logModules != false
                     log G1(y8(' ' + kstr.crop(k, columns) + ' '))
@@ -187,17 +196,20 @@ columns  = 60
 
     summarize: (times) ->
 
+        slow = slowRan ? ", ⏱ #{slowRan}" : ''
+
         if @plain
             for fail in allfails
                 log "✘ #{fail.stack.join ' ▸ '}  #{fail.where ? ''}"
                 log "  actual:   #{@oneLine fail.lhs}"
                 log "  expected: #{@oneLine fail.rhs}" if fail.rhs != ''
             if valid allfails
-                log "#{allfails.length} failed, #{allsuccs} passed"
+                log "#{allfails.length} failed, #{allsuccs} passed#{slow}"
             else
-                log "#{allsuccs} passed"
+                log "#{allsuccs} passed#{slow}"
             allfails = []
             allsuccs = 0
+            slowRan  = 0
             ⮐
 
         for fail in allfails
@@ -213,10 +225,12 @@ columns  = 60
             else if allsuccs
                 summary += g1(allsuccs) + g3(" ✔ ") + ' ' 
                 summary += @timesText(times) if valid times
+            summary += ' ' + y3("⏱ #{slowRan}") if slowRan
             log summary
 
         allfails = []
         allsuccs = 0
+        slowRan  = 0
 
     short: s ->
         

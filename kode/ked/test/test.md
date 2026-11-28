@@ -29,6 +29,10 @@
 - Don't open a new section just to repeat the same setup: add the cases to the
   section that already has that fixture.
 - **Short, topical section names**: `sheet cursor`, not a sentence.
+- **Slow tests use `▸▸`** instead of `▸` (`▸▸ watcher`) and only run with
+  `kk -t --all`. The quick run has to stay around a second, so anything that
+  waits on timers or the file system belongs there. The summary counts the
+  skipped sections. A `▸▸` on a section skips everything inside it.
 - **Compact cases**, one per line: `key 'down' ; mc() ▸ [2 2]`.
 - Plain prose lines in a `▸` file are parsed as code (a word like `do` breaks
   it), which is one more reason for no comments.

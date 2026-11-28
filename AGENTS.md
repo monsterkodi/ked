@@ -29,6 +29,7 @@ usage: `./kk <flag>`
 - kk -t <module>   tests one module: `kode` `kxk` `kolor` `ked`
 - kk -t --plain    only failures: `file:line`, actual and expected on one line, no colors
 - kk -t --brief    hide section names; `--silent` also hides module names
+- kk -t --all      also run the slow tests, the sections marked `▸▸`
 - kk -b            3-stage compiler bootstrapping. a fixed-point check that the compiler can compile itself.
 
 ## index.noon

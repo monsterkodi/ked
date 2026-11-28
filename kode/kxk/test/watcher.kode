@@ -7,7 +7,6 @@ events = []
 post.on 'file.change' (info) =>
     events.push info if events
 
-# tests do not need to wait for the production debounce
 watcher.debounce = 10
 watcher.maxDelay = 40
 
@@ -22,9 +21,8 @@ watcher.maxDelay = 40
     watcher.ignoredPath '/p/AGENTS.md'            ▸ false
     watcher.ignoredPath '/p/js/a.js'              ▸ false
 
-###
-▸ watcher
-  
+▸▸ watcher
+
   ▸ no read error logs
 
         root = testdir 'ked-watcher-eacces'
@@ -399,4 +397,3 @@ watcher.maxDelay = 40
 
         watcher.debounce = 75
         watcher.maxDelay = 250
-###
