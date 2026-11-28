@@ -207,6 +207,7 @@
     "argument": "#bbf",
     "punct argument": "#668",
     "number hex": "#aaf",
+    "number index": "#336",
     "keyword": "#99f",
     "number": "#88f",
     "punct await": "#88f",

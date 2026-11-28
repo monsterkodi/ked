@@ -1191,7 +1191,7 @@ noonIndex = function ()
     {
         return
     }
-    chunk.clss = 'number'
+    chunk.clss = 'number index'
     i = 1
     if (chunks[i].match === '■')
     {

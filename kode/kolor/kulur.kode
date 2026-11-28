@@ -775,7 +775,7 @@ noonIndex = -> # index.noon entry: 'line  name args', 'line  ■Class□Base ⊕
     ⮐ if chunks.length < 2
     ⮐ if chunks[1].start - (chunk.start + chunk.length) < 2
 
-    chunk.clss = 'number'
+    chunk.clss = 'number index'
 
     i = 1
     if chunks[i].match == '■'
