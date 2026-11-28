@@ -26,6 +26,7 @@ maskStrings = (text) ->
             lines:   lines.length
             
         funcStack = []
+        inBlock = false
         currentClass = null
         
         addFuncInfo = funcName funcInfo ->
@@ -51,8 +52,16 @@ maskStrings = (text) ->
                 funcInfo = funcStack.pop()[1]
                 result.funcs.push funcInfo 
     
-            if currentClass? 
-    
+            trimmed  = trim code
+            wasBlock = inBlock
+            if (trimmed.match(/###/g) ? []).length % 2 == 1
+                inBlock = not inBlock
+
+            if indent == 0 and not wasBlock and not inBlock and not trimmed.startsWith('#')
+                currentClass = null
+
+            if currentClass?
+
                 if code.includes('->') or code.includes('=>')
                     
                     if methodName = index_utils.methodNameInLine code

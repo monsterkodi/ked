@@ -125,6 +125,26 @@ indexed = (name content ext='kode') ◯->
 
         result.funcs.map((f) -> f.name + ':' + f.args.join(',')).join(' ') ▸ 'func:c method:a,b @stat:x'
 
+  ▸ kode after class
+
+        result = parsed index_kode """
+            ■Foo
+                method: a ->
+            #!section
+                other: b ->
+            ###
+            not code
+            ###
+                third: ->
+            get = (x) -> x
+            ■Bar
+                last: y ->
+            set = (z) -> z
+            done = 1
+            """
+
+        result.funcs.map((f) -> f.name + ':' + (f.class ? '-')).join(' ') ▸ 'method:Foo other:Foo third:Foo get:- last:Bar set:-'
+
   ▸ noon
 
         result = parsed index_noon """
