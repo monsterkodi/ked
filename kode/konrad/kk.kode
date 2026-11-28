@@ -12,6 +12,7 @@ args = karg """
         knrd       transpile kode and noon        = false
         build      bootstrap the compiler         = false
         watch      watch for file changes         = false
+        index      write index.md files           = false -I
         test       run tests                      = false
         run        execute kode file              = false
         
@@ -38,6 +39,7 @@ args = karg """
             ok = ◯ kk.test files
             if not ok
                 process.exitCode = 1
+        if args.index   ➜ ◯ kk.index files
         if args.watch   ➜ ◯ kk.watch()                            
         if args.run     ➜ ◯ kode.run files:files run:true
         
@@ -107,8 +109,22 @@ args = karg """
             
                 tester.summarize()
         ok
+
+#!index
+    
+    @index: paths opt ◯->
+    ###
+    A cheat sheet would have replaced most of those lookups. 
+    It would also have caught some wrong guesses of mine, like calling something that didn't exist or putting it in the wrong place.
+    
+    What I'd want in it:
+    - One line per class or act object, with its method names and file:line. Add parameter names for methods with 3 or more arguments.
+    - The mixin map: which acts and modules get bound into which classes, and which class extends which.
+    - Per-module files, such as edit, view and util, instead of one huge file. I'd read only the module I'm working in. A single index for all 200+ files would take up too much context.
+    - A short conventions block: -> in act objects, => in classes, @ rules.
+    ###
                     
-    @bundleDir: -> process.cwd()
+    @bundleDir: -> process.cwd()    
         
 global['kk'] = kk
     

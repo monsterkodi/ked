@@ -356,22 +356,22 @@ knrd = files=[] opt={} ◯->
     
     transpiled
         
-knrd.bundlePath  = bundlePath
-knrd.stampSource = stampSource
-knrd.reconcile   = reconcile
-knrd.cachePath   = cachePath
-knrd.fingerprint = fingerprint
+knrd.bundlePath          = bundlePath
+knrd.stampSource         = stampSource
+knrd.reconcile           = reconcile
+knrd.cachePath           = cachePath
+knrd.fingerprint         = fingerprint
 knrd.compilerFingerprint = compilerFingerprint
-knrd.compilerMoved = compilerMoved
-knrd.fingerprintFiles = fingerprintFiles
-knrd.compilerDir = compilerDir
-knrd.stale       = stale
-knrd.hash        = hash
-knrd.rel         = rel
-knrd.usable      = usable
-knrd.shaped      = shaped
-knrd.loadCache   = loadCache
-knrd.saveCache   = saveCache
-knrd.isCurrent   = isCurrent
+knrd.compilerMoved       = compilerMoved
+knrd.fingerprintFiles    = fingerprintFiles
+knrd.compilerDir         = compilerDir
+knrd.stale               = stale
+knrd.hash                = hash
+knrd.rel                 = rel
+knrd.usable              = usable
+knrd.shaped              = shaped
+knrd.loadCache           = loadCache
+knrd.saveCache           = saveCache
+knrd.isCurrent           = isCurrent
     
 export knrd
