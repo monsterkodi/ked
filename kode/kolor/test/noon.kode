@@ -132,34 +132,41 @@ lang 'noon'
 
     ▸ index
 
-        dss = dissect "knrd\n 36  srcForFile file opt\n 52  ◯gatherFiles\n 63  ◯@run a\n 10  ■state□events ⊕ del insert\n 12  go x\n 20  @stat y\nother\n 5  func z"
+        dss = dissect "knrd\n 36  srcForFile file opt\n 52  ◯gatherFiles\n 63  ◯@run a\n 10  ■state□events ⊕ del insert\n 12  go x\n 20  @stat y\nother\n 5  func z\n 7  @ @screen @name"
 
         inc dss[0], 0 'knrd'        ▸ 'obj'
 
         inc dss[1], 1 '36'          ▸ 'number'
-        inc dss[1], 5 'srcForFile'  ▸ 'function'
-        inc dss[1], 16 'file'       ▸ 'function argument'
-        inc dss[1], 21 'opt'        ▸ 'function argument'
+        inc dss[1], 5 'srcForFile'  ▸ 'function index'
+        inc dss[1], 16 'file'       ▸ 'function argument index'
+        inc dss[1], 21 'opt'        ▸ 'function argument index'
 
-        inc dss[2], 5 '◯'           ▸ 'punct function async'
-        inc dss[2], 6 'gatherFiles' ▸ 'function'
+        inc dss[2], 5 '◯'           ▸ 'punct function async index'
+        inc dss[2], 6 'gatherFiles' ▸ 'function async index'
 
-        inc dss[3], 5 '◯'           ▸ 'punct function async'
-        inc dss[3], 6 '@'           ▸ 'punct method class'
-        inc dss[3], 7 'run'         ▸ 'method class'
-        inc dss[3], 11 'a'          ▸ 'function argument'
+        inc dss[3], 5 '◯'           ▸ 'punct function async index'
+        inc dss[3], 6 '@'           ▸ 'punct function async index'
+        inc dss[3], 7 'run'         ▸ 'function async index'
+        inc dss[3], 11 'a'          ▸ 'function argument index'
 
-        inc dss[4], 5 '■'           ▸ 'punct function class'
+        inc dss[4], 5 '■'           ▸ 'punct function class index'
         inc dss[4], 6 'state'       ▸ 'class'
-        inc dss[4], 11 '□'          ▸ 'punct keyword extends'
+        inc dss[4], 11 '□'          ▸ 'punct keyword extends index'
         inc dss[4], 12 'events'     ▸ 'class'
         inc dss[4], 19 '⊕'          ▸ 'punct mixin'
         inc dss[4], 21 'del'        ▸ 'mixin'
         inc dss[4], 25 'insert'     ▸ 'mixin'
 
-        inc dss[5], 5 'go'          ▸ 'method'
-        inc dss[5], 8 'x'           ▸ 'function argument'
-        inc dss[6], 6 'stat'        ▸ 'method class'
+        inc dss[5], 5 'go'          ▸ 'method index'
+        inc dss[5], 8 'x'           ▸ 'function argument index'
+        inc dss[6], 5 '@'           ▸ 'punct method class index'
+        inc dss[6], 6 'stat'        ▸ 'method class index'
 
-        inc dss[8], 4 'func'        ▸ 'function'
+        inc dss[8], 4 'func'        ▸ 'function index'
+
+        inc dss[9], 4 '@'           ▸ 'constructor index'
+        inc dss[9], 6 '@'           ▸ 'punct function argument index'
+        inc dss[9], 7 'screen'      ▸ 'function argument index'
+        inc dss[9], 14 '@'          ▸ 'punct function argument index'
+        inc dss[9], 15 'name'       ▸ 'function argument index'
         

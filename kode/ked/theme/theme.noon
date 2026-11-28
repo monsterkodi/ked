@@ -222,9 +222,11 @@ syntax
     punct range                             #55d   
     punct keyword return                    #55d   
     punct keyword                           #44c   
-    punct function class                    #220
-    punct mixin                             #425
+    punct function class                    #220   
+    punct function class index              #860   
+    punct mixin                             #425   
     punct keyword extends                   #220   
+    punct keyword extends index             #860   
     url domain                              #d00   
     url subdomain                           #a00   
     url tld                                 #900   
@@ -244,15 +246,22 @@ syntax
     punct obj                               #aa4   
     punct method class                      #663   
     punct this                              #744   
-    method class                            #ff8
-    mixin                                   #c8f
+    method class                            #ff8   
+    method class index                      #dd7   
+    punct method class index                #773   
+    mixin                                   #c8f   
     obj                                     #ff8   
+    constructor index                       #ff8   
     dictionary key                          #ff7   
     method                                  #ff6   
+    method index                            #f88   
     class                                   #ff4   
     module                                  #fc0   
     module this                             #fc0   
     function                                #fa0   
+    function index                          #aaf   
+    function async index                    #f4a   
+    punct function async index              #804   
     punct class                             #f90   
     semver                                  #f90   
     function call                           #f80   
@@ -266,6 +275,8 @@ syntax
     string single                           #0a0   
     punct dictionary                        #090   
     function argument                       #080   
+    function argument index                 #060   
+    punct function argument index           #040   
     require                                 #080   
     text require string                     #070   
     module require                          #050   

@@ -765,6 +765,7 @@ noonWord = ->
 
     noonProp()
 
+
 noonIndex = -> # index.noon entry: 'line  name args', 'line  ■Class□Base ⊕ mixins'
 
     ⮐ if chunkIndex != 0 or chunk.start == 0 or not NUMBER.test chunk.match
@@ -779,13 +780,13 @@ noonIndex = -> # index.noon entry: 'line  name args', 'line  ■Class□Base ⊕
     i = 1
     if chunks[i].match == '■'
         noonIndexClass = true
-        chunks[i].clss = 'punct function class'
+        chunks[i].clss = 'punct function class index'
         mode = 'class'
         i++
         while i < chunks.length
             c = chunks[i]
             if c.match == '□'
-                c.clss = 'punct keyword extends'
+                c.clss = 'punct keyword extends index'
                 mode = 'class'
             else if c.match == '⊕'
                 c.clss = 'punct mixin'
@@ -794,19 +795,28 @@ noonIndex = -> # index.noon entry: 'line  name args', 'line  ■Class□Base ⊕
                 c.clss = mode
             i++
     else
-        if chunks[i].match == '◯'
-            chunks[i].clss = 'punct function async'
+        async = chunks[i].match == '◯'
+        if async
+            chunks[i].clss = 'punct function async index'
             i++
-        if chunks[i]?.match == '@'
-            chunks[i].clss = 'punct method class'
-            chunks[i+1]?.clss = 'method class'
+
+        nxt = chunks[i+1]
+        if chunks[i]?.match == '@' and nxt and nxt.start == chunks[i].start + 1
+            chunks[i].clss = async ? 'punct function async index' : 'punct method class index'
+            nxt.clss       = async ? 'function async index'       : 'method class index'
             i += 2
-        else if chunks[i]
-            chunks[i].clss = noonIndexClass ? 'method' : 'function'
+        else if chunks[i]?.match == '@'
+            chunks[i].clss = 'constructor index'
             i++
+        else if chunks[i]
+            chunks[i].clss = async ? 'function async index' : noonIndexClass ? 'method index' : 'function index'
+            i++
+
         while i < chunks.length
             c = chunks[i]
-            c.clss = 'function argument' if c.clss == 'text'
+            if 
+               c.match == '@'    ➜ c.clss = 'punct function argument index'
+               c.clss  == 'text' ➜ c.clss = 'function argument index'
             i++
 
     ⮐ chunks.length
