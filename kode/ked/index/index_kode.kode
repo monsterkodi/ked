@@ -54,7 +54,7 @@ maskStrings = (text) ->
     
             trimmed  = trim code
             wasBlock = inBlock
-            if (trimmed.match(/###/g) ? []).length % 2 == 1
+            if trimmed == '###'
                 inBlock = not inBlock
 
             if indent == 0 and not wasBlock and not inBlock and not trimmed.startsWith('#')

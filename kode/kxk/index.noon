@@ -383,6 +383,9 @@ sds
  90  @matchPath a r
  92  @match a r
  98  @reg s
+ 103  get object keypath defaultValue
+ 121  set object keypath value
+ 154  del object keypath
 slash
  4  ■Slash
  10  @path p
