@@ -136,7 +136,7 @@ lang 'noon'
 
         inc dss[0], 0 'knrd'        ▸ 'obj'
 
-        inc dss[1], 1 '36'          ▸ 'number'
+        inc dss[1], 1 '36'          ▸ 'number index'
         inc dss[1], 5 'srcForFile'  ▸ 'function index'
         inc dss[1], 16 'file'       ▸ 'function argument index'
         inc dss[1], 21 'opt'        ▸ 'function argument index'

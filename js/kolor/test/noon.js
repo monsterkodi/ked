@@ -118,7 +118,7 @@ toExport["noon"] = async function ()
     {
         dss = dissect("knrd\n 36  srcForFile file opt\n 52  ◯gatherFiles\n 63  ◯@run a\n 10  ■state□events ⊕ del insert\n 12  go x\n 20  @stat y\nother\n 5  func z\n 7  @ @screen @name")
         compare(inc(dss[0],0,'knrd'),'obj')
-        compare(inc(dss[1],1,'36'),'number')
+        compare(inc(dss[1],1,'36'),'number index')
         compare(inc(dss[1],5,'srcForFile'),'function index')
         compare(inc(dss[1],16,'file'),'function argument index')
         compare(inc(dss[1],21,'opt'),'function argument index')
