@@ -268,7 +268,7 @@ index = paths ◯->
     paths = [process.cwd()] if empty paths
 
     for p in paths
-        p = slash.absolute p
+        p = slash.absolute p process.cwd()
         if ◯ nfs.isDir p
             ◯ indexDir p
         else if slash.ext(p) == 'kode'
