@@ -41,8 +41,16 @@ use inspector
 
     @summary: data ->
 
-        nodes = {}
-        for n in data.nodes ➜ nodes[n.id] = n
+        nodes   = {}
+        keys    = {}
+        names   = {}
+        parents = {}
+        for n in data.nodes
+            cf = n.callFrame
+            nodes[n.id] = n
+            keys[n.id]  = [cf.functionName cf.url cf.lineNumber].join ':'
+            names[keys[n.id]] = cf.functionName or '(anonymous)'
+            for c in (n.children ? []) ➜ parents[c] = n.id
 
         samples = data.samples
         deltas  = data.timeDeltas
@@ -59,11 +67,42 @@ use inspector
         total = 0
         for id,us of self
             cf  = nodes[id].callFrame
-            key = [cf.functionName cf.url cf.lineNumber].join ':'
+            key = keys[id]
             if not rows[key]
-                rows[key] = name:(cf.functionName or '(anonymous)') file:profile.shortPath(cf.url) line:cf.lineNumber+1 ms:0
+                rows[key] = name:names[key] file:profile.shortPath(cf.url) line:cf.lineNumber+1 ms:0 total:0 callers:{}
             rows[key].ms += us/1000
             total += us/1000
+
+        incl = {}
+        inclusive = (nid) ->
+            ⮐ incl[nid] if incl[nid]?
+            acc = self[nid] ? 0
+            for kid in (nodes[nid].children ? []) ➜ acc += inclusive kid
+            incl[nid] = acc
+
+        onPath = {}
+        visit = (nid) ->
+            vkey = keys[nid]
+            if not onPath[vkey] and rows[vkey]
+                vms = inclusive(nid)/1000
+                rows[vkey].total += vms
+                if parents[nid]?
+                    pkey = keys[parents[nid]]
+                    rows[vkey].callers[pkey] = (rows[vkey].callers[pkey] ? 0) + vms
+            onPath[vkey] = (onPath[vkey] ? 0) + 1
+            for kid in (nodes[nid].children ? []) ➜ visit kid
+            onPath[vkey] -= 1
+
+        visit data.nodes[0].id
+
+        for key,row of rows
+            row.caller   = ''
+            row.callerMs = 0
+            for ck,cms of row.callers
+                if cms > row.callerMs
+                    row.caller   = names[ck]
+                    row.callerMs = cms
+            delete row.callers
 
         list = Object.values rows
         list.sort (a b) -> b.ms - a.ms
@@ -73,11 +112,18 @@ use inspector
 
     @report: data top=15 ->
 
-        for row in profile.summary(data)[0...top]
+        rows = profile.summary data
+        sum  = 0
+        for row in rows ➜ sum += row.ms
+        all  = sum.toFixed(1).padStart 8
+        log "#{all}  #{all}  (total)"
+
+        for row in rows[0...top]
             ms    = row.ms.toFixed(1).padStart 8
-            pct   = ("#{row.pct}%").padStart 4
+            incl  = row.total.toFixed(1).padStart 8
             where = row.file ? "#{row.file}:#{row.line}" : ''
-            log "#{ms}  #{pct}  #{row.name}  #{where}"
+            from  = row.caller ? "  ← #{row.caller}" : ''
+            log "#{ms}  #{incl}  #{row.name}  #{where}#{from}"
 
     @start: id ◯-> 
         

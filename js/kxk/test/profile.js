@@ -1,5 +1,5 @@
 var toExport = {}
-var cpuprofile, data, i, lines, logged, rows, x
+var chainprofile, cpuprofile, data, frame, i, recursiveprofile, rows, treeprofile, twicecalled, x
 
 import profile from "../profile.js"
 
@@ -9,25 +9,29 @@ cpuprofile = function ()
     return {nodes:[{id:1,callFrame:{functionName:'(root)',url:'',lineNumber:-1,columnNumber:-1},hitCount:0,children:[2,3]},{id:2,callFrame:{functionName:'work',url:'file:///a/b.js',lineNumber:4,columnNumber:2},hitCount:3},{id:3,callFrame:{functionName:'',url:'file:///c.js',lineNumber:0,columnNumber:0},hitCount:1}],startTime:1000,endTime:11000,samples:[2,3,2,2],timeDeltas:[2000,2000,2000,2000]}
 }
 
-logged = function (f)
+frame = function (name, url, line)
 {
-    var keep, lines
+    return {functionName:name,url:url,lineNumber:line,columnNumber:0}
+}
 
-    lines = []
-    keep = console.log
-    console.log = function (...args)
-    {
-        return lines.push(args.join(' '))
-    }
-    try
-    {
-        f()
-    }
-    finally
-    {
-        console.log = keep
-    }
-    return lines
+treeprofile = function ()
+{
+    return {nodes:[{id:1,callFrame:frame('(root)','',-1),hitCount:0,children:[2]},{id:2,callFrame:frame('outer','file:///a.js',1),hitCount:2,children:[3,4]},{id:3,callFrame:frame('leaf','file:///b.js',9),hitCount:2,children:[]},{id:4,callFrame:frame('mid','file:///a.js',20),hitCount:1,children:[5]},{id:5,callFrame:frame('leaf','file:///b.js',9),hitCount:3,children:[]}],startTime:0,endTime:9000,samples:[2,3,3,4,5,5,5,2],timeDeltas:[1000,1000,1000,1000,1000,1000,1000,1000]}
+}
+
+chainprofile = function ()
+{
+    return {nodes:[{id:1,callFrame:frame('(root)','',-1),hitCount:0,children:[2]},{id:2,callFrame:frame('a','file:///a.js',1),hitCount:1,children:[3]},{id:3,callFrame:frame('b','file:///a.js',2),hitCount:2,children:[4]},{id:4,callFrame:frame('c','file:///a.js',3),hitCount:3,children:[]}],startTime:0,endTime:7000,samples:[2,3,3,4,4,4],timeDeltas:[1000,1000,1000,1000,1000,1000]}
+}
+
+twicecalled = function ()
+{
+    return {nodes:[{id:1,callFrame:frame('(root)','',-1),hitCount:0,children:[2,5]},{id:2,callFrame:frame('p','file:///a.js',1),hitCount:0,children:[3]},{id:3,callFrame:frame('a','file:///a.js',2),hitCount:1,children:[4]},{id:4,callFrame:frame('b','file:///a.js',3),hitCount:2,children:[]},{id:5,callFrame:frame('q','file:///a.js',4),hitCount:0,children:[6]},{id:6,callFrame:frame('a','file:///a.js',2),hitCount:4,children:[]}],startTime:0,endTime:8000,samples:[3,4,4,6,6,6,6],timeDeltas:[1000,1000,1000,1000,1000,1000,1000]}
+}
+
+recursiveprofile = function ()
+{
+    return {nodes:[{id:1,callFrame:frame('(root)','',-1),hitCount:0,children:[2]},{id:2,callFrame:frame('rec','file:///r.js',3),hitCount:1,children:[3]},{id:3,callFrame:frame('rec','file:///r.js',3),hitCount:2,children:[]}],startTime:0,endTime:4000,samples:[2,3,3],timeDeltas:[1000,1000,1000]}
 }
 toExport["profile"] = async function ()
 {
@@ -54,28 +58,73 @@ toExport["profile"] = async function ()
         compare(rows[0].name,'work')
         compare(rows[0].ms,6)
     })
-    await section("report logs the ranked rows of a profile", async function ()
+    await section("summary adds the time of the callees", async function ()
     {
-        lines = logged(function ()
+        rows = profile.summary(treeprofile())
+        compare(rows.map(function (r)
         {
-            return profile.report(cpuprofile())
-        })
-        compare(lines.length,2)
-        compare(lines[0].includes('work'),true)
-        compare(lines[0].includes('6.0'),true)
-        compare(lines[0].includes('75%'),true)
-        compare(lines[0].includes('b.js:5'),true)
-        compare(lines[1].includes('(anonymous)'),true)
-        compare(lines[1].includes('25%'),true)
+            return r.name
+        }),['leaf','outer','mid'])
+        compare(rows.map(function (r)
+        {
+            return r.ms
+        }),[5,2,1])
+        compare(rows.map(function (r)
+        {
+            return r.total
+        }),[5,8,4])
     })
-    await section("report logs only the top rows", async function ()
+    await section("summary names the caller with the most time", async function ()
     {
-        lines = logged(function ()
+        rows = profile.summary(treeprofile())
+        compare(rows[0].caller,'mid')
+        compare(rows[0].callerMs,3)
+        compare(rows[1].caller,'(root)')
+        compare(rows[2].caller,'outer')
+    })
+    await section("summary adds up a chain of callees", async function ()
+    {
+        rows = profile.summary(chainprofile())
+        compare(rows.map(function (r)
         {
-            return profile.report(cpuprofile(),1)
-        })
-        compare(lines.length,1)
-        compare(lines[0].includes('work'),true)
+            return r.name
+        }),['c','b','a'])
+        compare(rows.map(function (r)
+        {
+            return r.total
+        }),[3,5,6])
+        compare(rows.map(function (r)
+        {
+            return r.caller
+        }),['b','a','(root)'])
+    })
+    await section("summary counts a function once per call path", async function ()
+    {
+        rows = profile.summary(twicecalled())
+        compare(rows.map(function (r)
+        {
+            return r.name
+        }),['a','b'])
+        compare(rows.map(function (r)
+        {
+            return r.ms
+        }),[5,2])
+        compare(rows.map(function (r)
+        {
+            return r.total
+        }),[7,2])
+        compare(rows.map(function (r)
+        {
+            return r.caller
+        }),['q','a'])
+    })
+    await section("summary does not count recursion twice", async function ()
+    {
+        rows = profile.summary(recursiveprofile())
+        compare(rows.length,1)
+        compare(rows[0].ms,3)
+        compare(rows[0].total,3)
+        compare(rows[0].caller,'(root)')
     })
     await section("the profiler runs inside the process", async function ()
     {
@@ -96,5 +145,5 @@ toExport._test_ = true
 export default toExport
 
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoicHJvZmlsZS5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4va29kZS9reGsvdGVzdC9wcm9maWxlLmtvZGUiXSwibWFwcGluZ3MiOiI7OztPQUFTLGNBQUE7OztBQUVUOztZQUVJLFFBQ0ssR0FBRyxFQUFFLFdBQVcsYUFBYSxTQUFTLElBQUksR0FBRyxXQUFXLEdBQUcsYUFBYSxJQUFJLFNBQVMsRUFBRSxVQUFVLEVBQUUsS0FDbkcsR0FBRyxFQUFFLFdBQVcsYUFBYSxPQUFPLElBQUksaUJBQWlCLFdBQVcsRUFBRSxhQUFhLEdBQUcsU0FBUyxJQUMvRixHQUFHLEVBQUUsV0FBVyxhQUFhLEdBQUcsSUFBSSxlQUFlLFdBQVcsRUFBRSxhQUFhLEdBQUcsU0FBUyxJQUU5RixVQUFZLEtBQ1osUUFBWSxNQUNaLFNBQWEsRUFBRSxFQUFFLEVBQUUsR0FDbkIsWUFBYSxLQUFLLEtBQUssS0FBSzs7O0FBRWhDLG1CQUFTOzs7O0lBRUw7SUFDQSxPQUFRLFFBQVE7SUFDaEIsUUFBUSxnQkFBTzs7ZUFBWSxNQUFNLEtBQUssS0FBSyxLQUFLOzs7O1FBRTVDOzs7O1FBRUEsUUFBUSxNQUFNOztXQUNsQjs7Ozs7O1FBTUksT0FBTyxRQUFRLFFBQVE7UUFFVixRQUFiLEtBQUssT0FBVTtRQUNGLFFBQWIsS0FBSyxHQUFHLEtBQU87UUFDRixRQUFiLEtBQUssR0FBRyxHQUFPO1FBQ0YsUUFBYixLQUFLLEdBQUcsSUFBTztRQUNGLFFBQWIsS0FBSyxHQUFHLEtBQU87UUFDRixRQUFiLEtBQUssR0FBRyxLQUFPO1FBQ0YsUUFBYixLQUFLLEdBQUcsS0FBTztRQUNGLFFBQWIsS0FBSyxHQUFHLEdBQU87UUFDRixRQUFiLEtBQUssR0FBRyxJQUFPOzs7O1FBSWYsT0FBTztRQUNQLEtBQUssTUFBTSxNQUFNLEdBQUcsRUFBRSxXQUFXLGFBQWEsT0FBTyxJQUFJLGlCQUFpQixXQUFXLEVBQUUsYUFBYSxHQUFHLFNBQVM7UUFDaEgsS0FBSyxXQUFXLEVBQUUsRUFBRSxFQUFFO1FBRXRCLE9BQU8sUUFBUSxRQUFRO1FBRVYsUUFBYixLQUFLLE9BQVU7UUFDRixRQUFiLEtBQUssR0FBRyxLQUFPO1FBQ0YsUUFBYixLQUFLLEdBQUcsR0FBTzs7OztRQUlmLFFBQVE7O21CQUFVLFFBQVEsT0FBTzs7UUFFcEIsUUFBYixNQUFNLE9BQVM7UUFDa0IsUUFBakMsTUFBTSxHQUFHLFNBQVMsUUFBaUI7UUFDRixRQUFqQyxNQUFNLEdBQUcsU0FBUyxPQUFpQjtRQUNGLFFBQWpDLE1BQU0sR0FBRyxTQUFTLE9BQWlCO1FBQ0YsUUFBakMsTUFBTSxHQUFHLFNBQVMsVUFBaUI7UUFDRixRQUFqQyxNQUFNLEdBQUcsU0FBUyxlQUFpQjtRQUNGLFFBQWpDLE1BQU0sR0FBRyxTQUFTLE9BQWlCOzs7O1FBSW5DLFFBQVE7O21CQUFVLFFBQVEsT0FBTyxhQUFhOztRQUVqQyxRQUFiLE1BQU0sT0FBUztRQUNXLFFBQTFCLE1BQU0sR0FBRyxTQUFTLFFBQVU7Ozs7Y0FJMUIsUUFBUTtRQUVWLElBQUk7YUFDQSxJQUFLLE9BQUk7O1lBQVMsS0FBSyxLQUFLLEtBQUs7O1FBRXJDLGFBQVEsUUFBUTtRQUVVLFNBQXpCLEtBQUssTUFBTSxTQUFTLEdBQU87UUFDRixTQUF6QixLQUFLLFFBQVEsU0FBUyxHQUFLO1FBQ0YsUUFBMUIsT0FBTyxLQUFLLE1BQU0sUUFBVyxVQUFVLFFBQVEsVUFBVSxZQUFZIn0=
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoicHJvZmlsZS5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4va29kZS9reGsvdGVzdC9wcm9maWxlLmtvZGUiXSwibWFwcGluZ3MiOiI7OztPQUFTLGNBQUE7OztBQUVUOztZQUVJLFFBQ0ssR0FBRyxFQUFFLFdBQVcsYUFBYSxTQUFTLElBQUksR0FBRyxXQUFXLEdBQUcsYUFBYSxJQUFJLFNBQVMsRUFBRSxVQUFVLEVBQUUsS0FDbkcsR0FBRyxFQUFFLFdBQVcsYUFBYSxPQUFPLElBQUksaUJBQWlCLFdBQVcsRUFBRSxhQUFhLEdBQUcsU0FBUyxJQUMvRixHQUFHLEVBQUUsV0FBVyxhQUFhLEdBQUcsSUFBSSxlQUFlLFdBQVcsRUFBRSxhQUFhLEdBQUcsU0FBUyxJQUU5RixVQUFZLEtBQ1osUUFBWSxNQUNaLFNBQWEsRUFBRSxFQUFFLEVBQUUsR0FDbkIsWUFBYSxLQUFLLEtBQUssS0FBSzs7O0FBRWhDLGtCQUFRLE1BQUssS0FBSTs7WUFBUyxhQUFhLEtBQUssSUFBSSxJQUFJLFdBQVcsS0FBSyxhQUFhOzs7QUFFakY7O1lBRUksUUFDSyxHQUFHLEVBQUUsVUFBVSxNQUFNLFNBQVMsR0FBRyxJQUFhLFNBQVMsRUFBRSxVQUFVLEtBQ25FLEdBQUcsRUFBRSxVQUFVLE1BQU0sUUFBUSxlQUFlLEdBQUksU0FBUyxFQUFFLFVBQVUsRUFBRSxLQUN2RSxHQUFHLEVBQUUsVUFBVSxNQUFNLE9BQVEsZUFBZSxHQUFJLFNBQVMsRUFBRSxjQUMzRCxHQUFHLEVBQUUsVUFBVSxNQUFNLE1BQVEsZUFBZSxJQUFJLFNBQVMsRUFBRSxVQUFVLEtBQ3JFLEdBQUcsRUFBRSxVQUFVLE1BQU0sT0FBUSxlQUFlLEdBQUksU0FBUyxFQUFFLGNBRWhFLFVBQVksRUFDWixRQUFZLEtBQ1osU0FBYSxFQUFFLEVBQUUsRUFBRSxFQUFFLEVBQUUsRUFBRSxFQUFFLEdBQzNCLFlBQWEsS0FBSyxLQUFLLEtBQUssS0FBSyxLQUFLLEtBQUssS0FBSzs7O0FBRXBEOztZQUVJLFFBQ0ssR0FBRyxFQUFFLFVBQVUsTUFBTSxTQUFTLEdBQUcsSUFBVSxTQUFTLEVBQUUsVUFBVSxLQUNoRSxHQUFHLEVBQUUsVUFBVSxNQUFNLElBQUksZUFBZSxHQUFHLFNBQVMsRUFBRSxVQUFVLEtBQ2hFLEdBQUcsRUFBRSxVQUFVLE1BQU0sSUFBSSxlQUFlLEdBQUcsU0FBUyxFQUFFLFVBQVUsS0FDaEUsR0FBRyxFQUFFLFVBQVUsTUFBTSxJQUFJLGVBQWUsR0FBRyxTQUFTLEVBQUUsY0FFM0QsVUFBWSxFQUNaLFFBQVksS0FDWixTQUFhLEVBQUUsRUFBRSxFQUFFLEVBQUUsRUFBRSxHQUN2QixZQUFhLEtBQUssS0FBSyxLQUFLLEtBQUssS0FBSzs7O0FBRTFDOztZQUVJLFFBQ0ssR0FBRyxFQUFFLFVBQVUsTUFBTSxTQUFTLEdBQUcsSUFBVSxTQUFTLEVBQUUsVUFBVSxFQUFFLEtBQ2xFLEdBQUcsRUFBRSxVQUFVLE1BQU0sSUFBSSxlQUFlLEdBQUcsU0FBUyxFQUFFLFVBQVUsS0FDaEUsR0FBRyxFQUFFLFVBQVUsTUFBTSxJQUFJLGVBQWUsR0FBRyxTQUFTLEVBQUUsVUFBVSxLQUNoRSxHQUFHLEVBQUUsVUFBVSxNQUFNLElBQUksZUFBZSxHQUFHLFNBQVMsRUFBRSxjQUN0RCxHQUFHLEVBQUUsVUFBVSxNQUFNLElBQUksZUFBZSxHQUFHLFNBQVMsRUFBRSxVQUFVLEtBQ2hFLEdBQUcsRUFBRSxVQUFVLE1BQU0sSUFBSSxlQUFlLEdBQUcsU0FBUyxFQUFFLGNBRTNELFVBQVksRUFDWixRQUFZLEtBQ1osU0FBYSxFQUFFLEVBQUUsRUFBRSxFQUFFLEVBQUUsRUFBRSxHQUN6QixZQUFhLEtBQUssS0FBSyxLQUFLLEtBQUssS0FBSyxLQUFLOzs7QUFFL0M7O1lBRUksUUFDSyxHQUFHLEVBQUUsVUFBVSxNQUFNLFNBQVMsR0FBRyxJQUFZLFNBQVMsRUFBRSxVQUFVLEtBQ2xFLEdBQUcsRUFBRSxVQUFVLE1BQU0sTUFBTSxlQUFlLEdBQUcsU0FBUyxFQUFFLFVBQVUsS0FDbEUsR0FBRyxFQUFFLFVBQVUsTUFBTSxNQUFNLGVBQWUsR0FBRyxTQUFTLEVBQUUsY0FFN0QsVUFBWSxFQUNaLFFBQVksS0FDWixTQUFhLEVBQUUsRUFBRSxHQUNqQixZQUFhLEtBQUssS0FBSzs7Ozs7O1FBTW5CLE9BQU8sUUFBUSxRQUFRO1FBRVYsUUFBYixLQUFLLE9BQVU7UUFDRixRQUFiLEtBQUssR0FBRyxLQUFPO1FBQ0YsUUFBYixLQUFLLEdBQUcsR0FBTztRQUNGLFFBQWIsS0FBSyxHQUFHLElBQU87UUFDRixRQUFiLEtBQUssR0FBRyxLQUFPO1FBQ0YsUUFBYixLQUFLLEdBQUcsS0FBTztRQUNGLFFBQWIsS0FBSyxHQUFHLEtBQU87UUFDRixRQUFiLEtBQUssR0FBRyxHQUFPO1FBQ0YsUUFBYixLQUFLLEdBQUcsSUFBTzs7OztRQUlmLE9BQU87UUFDUCxLQUFLLE1BQU0sTUFBTSxHQUFHLEVBQUUsV0FBVyxhQUFhLE9BQU8sSUFBSSxpQkFBaUIsV0FBVyxFQUFFLGFBQWEsR0FBRyxTQUFTO1FBQ2hILEtBQUssV0FBVyxFQUFFLEVBQUUsRUFBRTtRQUV0QixPQUFPLFFBQVEsUUFBUTtRQUVWLFFBQWIsS0FBSyxPQUFVO1FBQ0YsUUFBYixLQUFLLEdBQUcsS0FBTztRQUNGLFFBQWIsS0FBSyxHQUFHLEdBQU87Ozs7UUFJZixPQUFPLFFBQVEsUUFBUTtRQUVFLFFBQXpCLEtBQUssY0FBSzs7bUJBQU0sRUFBRTtZQUFVLE9BQU8sUUFBUTtRQUNsQixRQUF6QixLQUFLLGNBQUs7O21CQUFNLEVBQUU7WUFBVSxFQUFFLEVBQUU7UUFDUCxRQUF6QixLQUFLLGNBQUs7O21CQUFNLEVBQUU7WUFBVSxFQUFFLEVBQUU7Ozs7UUFJaEMsT0FBTyxRQUFRLFFBQVE7UUFFTixRQUFqQixLQUFLLEdBQUcsT0FBVztRQUNGLFFBQWpCLEtBQUssR0FBRyxTQUFXO1FBQ0YsUUFBakIsS0FBSyxHQUFHLE9BQVc7UUFDRixRQUFqQixLQUFLLEdBQUcsT0FBVzs7OztRQUluQixPQUFPLFFBQVEsUUFBUTtRQUVHLFFBQTFCLEtBQUssY0FBSzs7bUJBQU0sRUFBRTtZQUFXLElBQUksSUFBSTtRQUNYLFFBQTFCLEtBQUssY0FBSzs7bUJBQU0sRUFBRTtZQUFXLEVBQUUsRUFBRTtRQUNQLFFBQTFCLEtBQUssY0FBSzs7bUJBQU0sRUFBRTtZQUFXLElBQUksSUFBSTs7OztRQUlyQyxPQUFPLFFBQVEsUUFBUTtRQUVHLFFBQTFCLEtBQUssY0FBSzs7bUJBQU0sRUFBRTtZQUFXLElBQUk7UUFDUCxRQUExQixLQUFLLGNBQUs7O21CQUFNLEVBQUU7WUFBVyxFQUFFO1FBQ0wsUUFBMUIsS0FBSyxjQUFLOzttQkFBTSxFQUFFO1lBQVcsRUFBRTtRQUNMLFFBQTFCLEtBQUssY0FBSzs7bUJBQU0sRUFBRTtZQUFXLElBQUk7Ozs7UUFJakMsT0FBTyxRQUFRLFFBQVE7UUFFUixRQUFmLEtBQUssT0FBWTtRQUNGLFFBQWYsS0FBSyxHQUFHLEdBQVM7UUFDRixRQUFmLEtBQUssR0FBRyxNQUFTO1FBQ0YsUUFBZixLQUFLLEdBQUcsT0FBUzs7OztjQUlmLFFBQVE7UUFFVixJQUFJO2FBQ0EsSUFBSyxPQUFJOztZQUFTLEtBQUssS0FBSyxLQUFLOztRQUVyQyxhQUFRLFFBQVE7UUFFVSxTQUF6QixLQUFLLE1BQU0sU0FBUyxHQUFPO1FBQ0YsU0FBekIsS0FBSyxRQUFRLFNBQVMsR0FBSztRQUNGLFFBQTFCLE9BQU8sS0FBSyxNQUFNLFFBQVcsVUFBVSxRQUFRLFVBQVUsWUFBWSJ9
 //# sourceURL=../../../kode/kxk/test/profile.kode

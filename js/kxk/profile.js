@@ -65,35 +65,47 @@ profile = (function ()
 
     profile["summary"] = function (data)
     {
-        var cf, d, deltas, i, id, key, lastTime, list, n, nodes, row, rows, samples, self, total, us, _56_33_
+        var c, cf, ck, cms, d, deltas, i, id, incl, inclusive, key, keys, lastTime, list, n, names, nodes, onPath, parents, row, rows, samples, self, total, us, visit, _53_33_, _64_33_
 
         nodes = {}
+        keys = {}
+        names = {}
+        parents = {}
         var list1 = _k_.list(data.nodes)
         for (var _a_ = 0; _a_ < list1.length; _a_++)
         {
             n = list1[_a_]
+            cf = n.callFrame
             nodes[n.id] = n
+            keys[n.id] = [cf.functionName,cf.url,cf.lineNumber].join(':')
+            names[keys[n.id]] = cf.functionName || '(anonymous)'
+            var list2 = _k_.list((((_53_33_=n.children) != null ? _53_33_ : [])))
+            for (var _b_ = 0; _b_ < list2.length; _b_++)
+            {
+                c = list2[_b_]
+                parents[c] = n.id
+            }
         }
         samples = data.samples
         deltas = data.timeDeltas
         lastTime = data.startTime
-        var list2 = _k_.list(deltas)
-        for (var _b_ = 0; _b_ < list2.length; _b_++)
+        var list3 = _k_.list(deltas)
+        for (var _c_ = 0; _c_ < list3.length; _c_++)
         {
-            d = list2[_b_]
+            d = list3[_c_]
             lastTime += d
         }
         self = {}
-        var list3 = _k_.list(samples)
-        for (i = 0; i < list3.length; i++)
+        var list4 = _k_.list(samples)
+        for (i = 0; i < list4.length; i++)
         {
-            id = list3[i]
+            id = list4[i]
             us = data.endTime - lastTime
             if (i + 1 < samples.length)
             {
                 us = deltas[i + 1]
             }
-            self[id] = (((_56_33_=self[id]) != null ? _56_33_ : 0)) + us
+            self[id] = (((_64_33_=self[id]) != null ? _64_33_ : 0)) + us
         }
         rows = {}
         total = 0
@@ -101,23 +113,83 @@ profile = (function ()
         {
             us = self[id]
             cf = nodes[id].callFrame
-            key = [cf.functionName,cf.url,cf.lineNumber].join(':')
+            key = keys[id]
             if (!rows[key])
             {
-                rows[key] = {name:(cf.functionName || '(anonymous)'),file:profile.shortPath(cf.url),line:cf.lineNumber + 1,ms:0}
+                rows[key] = {name:names[key],file:profile.shortPath(cf.url),line:cf.lineNumber + 1,ms:0,total:0,callers:{}}
             }
             rows[key].ms += us / 1000
             total += us / 1000
+        }
+        incl = {}
+        inclusive = function (nid)
+        {
+            var acc, kid, _79_28_, _80_44_
+
+            if ((incl[nid] != null))
+            {
+                return incl[nid]
+            }
+            acc = ((_79_28_=self[nid]) != null ? _79_28_ : 0)
+            var list5 = _k_.list((((_80_44_=nodes[nid].children) != null ? _80_44_ : [])))
+            for (var _e_ = 0; _e_ < list5.length; _e_++)
+            {
+                kid = list5[_e_]
+                acc += inclusive(kid)
+            }
+            return incl[nid] = acc
+        }
+        onPath = {}
+        visit = function (nid)
+        {
+            var kid, pkey, vkey, vms, _91_73_, _92_41_, _93_44_
+
+            vkey = keys[nid]
+            if (!onPath[vkey] && rows[vkey])
+            {
+                vms = inclusive(nid) / 1000
+                rows[vkey].total += vms
+                if ((parents[nid] != null))
+                {
+                    pkey = keys[parents[nid]]
+                    rows[vkey].callers[pkey] = (((_91_73_=rows[vkey].callers[pkey]) != null ? _91_73_ : 0)) + vms
+                }
+            }
+            onPath[vkey] = (((_92_41_=onPath[vkey]) != null ? _92_41_ : 0)) + 1
+            var list5 = _k_.list((((_93_44_=nodes[nid].children) != null ? _93_44_ : [])))
+            for (var _f_ = 0; _f_ < list5.length; _f_++)
+            {
+                kid = list5[_f_]
+                visit(kid)
+            }
+            return onPath[vkey] -= 1
+        }
+        visit(data.nodes[0].id)
+        for (key in rows)
+        {
+            row = rows[key]
+            row.caller = ''
+            row.callerMs = 0
+            for (ck in row.callers)
+            {
+                cms = row.callers[ck]
+                if (cms > row.callerMs)
+                {
+                    row.caller = names[ck]
+                    row.callerMs = cms
+                }
+            }
+            delete row.callers
         }
         list = Object.values(rows)
         list.sort(function (a, b)
         {
             return b.ms - a.ms
         })
-        var list4 = _k_.list(list)
-        for (var _d_ = 0; _d_ < list4.length; _d_++)
+        var list5 = _k_.list(list)
+        for (var _10_ = 0; _10_ < list5.length; _10_++)
         {
-            row = list4[_d_]
+            row = list5[_10_]
             row.pct = (total > 0 ? Math.round(row.ms / total * 100) : 0)
         }
         return list
@@ -125,16 +197,27 @@ profile = (function ()
 
     profile["report"] = function (data, top = 15)
     {
-        var ms, pct, row, where
+        var all, from, incl, ms, row, rows, sum, where
 
-        var list = _k_.list(profile.summary(data).slice(0, typeof top === 'number' ? top : -1))
+        rows = profile.summary(data)
+        sum = 0
+        var list = _k_.list(rows)
         for (var _a_ = 0; _a_ < list.length; _a_++)
         {
             row = list[_a_]
+            sum += row.ms
+        }
+        all = sum.toFixed(1).padStart(8)
+        console.log(`${all}  ${all}  (total)`)
+        var list1 = _k_.list(rows.slice(0, typeof top === 'number' ? top : -1))
+        for (var _b_ = 0; _b_ < list1.length; _b_++)
+        {
+            row = list1[_b_]
             ms = row.ms.toFixed(1).padStart(8)
-            pct = (`${row.pct}%`).padStart(4)
+            incl = row.total.toFixed(1).padStart(8)
             where = (row.file ? `${row.file}:${row.line}` : '')
-            console.log(`${ms}  ${pct}  ${row.name}  ${where}`)
+            from = (row.caller ? `  ← ${row.caller}` : '')
+            console.log(`${ms}  ${incl}  ${row.name}  ${where}${from}`)
         }
     }
 
@@ -173,5 +256,5 @@ profile = (function ()
 
 export default profile;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoicHJvZmlsZS5qcyIsInNvdXJjZXMiOlsiLi4vLi4va29kZS9reGsvcHJvZmlsZS5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ0ksZ0JBQUE7OztBQUVILFdBQUQ7Ozs7O0lBRUksU0FBQztJQUNELFNBQUMsWUFBUztJQUVWLFNBQUMseUJBQU0sUUFBTzs7bUJBRU4sa0JBQVMsU0FBUTs7bUJBQ2pCLFFBQVEsUUFBUSxLQUFLLE9BQU8saUJBQVEsS0FBSTs7b0JBQ2pDOzsyQkFDQyxPQUFPOzs7OzJCQUVQLFFBQVE7Ozs7OztJQUV4QixTQUFDLDZCQUFVLFdBQVM7O1FBRWhCLFFBQVEsY0FBYyxVQUFVO1FBQ2hDLFFBQVEsUUFBUTtjQUNkLFFBQVEsS0FBSztjQUNiLFFBQVEsS0FBSyxnQ0FBZ0MsU0FBUztxQkFDdEQsUUFBUSxLQUFLOzs7SUFFbkIsU0FBQzs7OztRQUVHLFlBQVEsUUFBUSxLQUFLO2NBQ25CLFFBQVEsS0FBSztRQUNmLFFBQVEsUUFBUTtRQUNoQixRQUFRLFVBQVU7ZUFDbEIsSUFBSTs7O0lBRVIsU0FBQyx3QkFBVzs7OztRQUVSLE9BQU8sSUFBSSxRQUFRLGFBQWM7UUFDakMsTUFBTyxRQUFRLFFBQVE7WUFDcEIsS0FBSyxXQUFXOztZQUNmLE9BQU8sV0FBSyxJQUFJOztlQUNwQjs7O0lBRUosU0FBQyxzQkFBUzs7OztRQUVOOzZCQUNTLEtBQUs7OztZQUFWO1lBQWtCLE1BQU0sRUFBRSxNQUFNOztRQUVwQyxVQUFVLEtBQUs7UUFDZixTQUFVLEtBQUs7UUFDZixXQUFXLEtBQUs7NkJBQ1A7OztZQUFMO1lBQWMsWUFBWTs7UUFFOUI7NkJBQ1k7YUFBTDs7WUFBSDtZQUNBLEtBQUssS0FBSyxVQUFVO2dCQUNBLElBQUUsSUFBSSxRQUFROztnQkFBbEMsS0FBSyxPQUFPLElBQUU7O1lBQ2QsS0FBSyxpQkFBTyxLQUFLLHlCQUFNLE1BQUs7O1FBRWhDO1FBQ0EsUUFBUTthQUNKLE1BQVM7O1lBQU4sS0FBTTtZQUNULEtBQU0sTUFBTSxJQUFJO1lBQ2hCLE9BQU8sR0FBRyxhQUFhLEdBQUcsSUFBSSxHQUFHLFlBQVksS0FBSztpQkFDM0MsS0FBSzs7Z0JBQ1IsS0FBSyxRQUFPLE1BQU0sR0FBRyxnQkFBZ0IsZUFBZSxLQUFLLFFBQVEsVUFBVSxHQUFHLEtBQUssS0FBSyxHQUFHLGFBQVcsRUFBRSxHQUFHOztZQUMvRyxLQUFLLEtBQUssTUFBTSxLQUFHO1lBQ25CLFNBQVMsS0FBRzs7UUFFaEIsT0FBTyxPQUFPLE9BQU87UUFDckIsS0FBSyxlQUFNLEdBQUU7O21CQUFNLEVBQUUsS0FBSyxFQUFFOzs2QkFDakI7OztZQUFQO1lBQ0EsSUFBSSxPQUFNLFFBQVEsSUFBSSxLQUFLLE1BQU0sSUFBSSxLQUFHLFFBQU0sT0FBTzs7ZUFDekQ7OztJQUVKLFNBQUMscUJBQVEsTUFBSyxNQUFJOzs7OzRCQUVILFFBQVEsUUFBUSxZQUFNLFVBQUksbUJBQUE7OztZQUFqQztZQUNBLEtBQVEsSUFBSSxHQUFHLFFBQVEsR0FBRyxTQUFTO1lBQ25DLFVBQVksSUFBSSxRQUFRLFNBQVM7WUFDakMsU0FBUSxJQUFJLFVBQVUsSUFBSSxRQUFRLElBQUksU0FBUztZQUMvQyxlQUFPLE9BQU8sUUFBUSxJQUFJLFNBQVM7Ozs7SUFFM0MsU0FBQywwQkFBTzs7ZUFFSixRQUFRLE9BQU8sTUFBTSxZQUFZOzs7SUFFckMsU0FBQyx3QkFBSyxJQUFHLFlBQVU7Ozs7UUFFZixJQUFJLFlBQVk7UUFFaEIsSUFBSSxJQUFFLFFBQVEsT0FBTztRQUNyQixJQUFFO29CQUNRLElBQUksS0FBSzs7O1lBQWY7Z0JBQ0csTUFBRyxRQUFRLElBQUUsSUFBRTs7Z0JBQ2QsSUFBSSxJQUFFO2dCQUNILElBQUksSUFBSSxJQUFJLEVBQUUsUUFBUSxLQUFPLElBQUksRUFBRSxRQUFRO29CQUMzQyxLQUFLOztvQkFBWSxZQUFJLEtBQUcsTUFBSSxJQUFFLE1BQUk7O3VCQUM5Qjs7WUFDWCxLQUFHOzs7O1dBOUZkOzs7ZUFnR00ifQ==
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoicHJvZmlsZS5qcyIsInNvdXJjZXMiOlsiLi4vLi4va29kZS9reGsvcHJvZmlsZS5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ0ksZ0JBQUE7OztBQUVILFdBQUQ7Ozs7O0lBRUksU0FBQztJQUNELFNBQUMsWUFBUztJQUVWLFNBQUMseUJBQU0sUUFBTzs7bUJBRU4sa0JBQVMsU0FBUTs7bUJBQ2pCLFFBQVEsUUFBUSxLQUFLLE9BQU8saUJBQVEsS0FBSTs7b0JBQ2pDOzsyQkFDQyxPQUFPOzs7OzJCQUVQLFFBQVE7Ozs7OztJQUV4QixTQUFDLDZCQUFVLFdBQVM7O1FBRWhCLFFBQVEsY0FBYyxVQUFVO1FBQ2hDLFFBQVEsUUFBUTtjQUNkLFFBQVEsS0FBSztjQUNiLFFBQVEsS0FBSyxnQ0FBZ0MsU0FBUztxQkFDdEQsUUFBUSxLQUFLOzs7SUFFbkIsU0FBQzs7OztRQUVHLFlBQVEsUUFBUSxLQUFLO2NBQ25CLFFBQVEsS0FBSztRQUNmLFFBQVEsUUFBUTtRQUNoQixRQUFRLFVBQVU7ZUFDbEIsSUFBSTs7O0lBRVIsU0FBQyx3QkFBVzs7OztRQUVSLE9BQU8sSUFBSSxRQUFRLGFBQWM7UUFDakMsTUFBTyxRQUFRLFFBQVE7WUFDcEIsS0FBSyxXQUFXOztZQUNmLE9BQU8sV0FBSyxJQUFJOztlQUNwQjs7O0lBRUosU0FBQyxzQkFBUzs7OztRQUVOO1FBQ0E7UUFDQTtRQUNBOzZCQUNTLEtBQUs7OztZQUFWO1lBQ0EsS0FBSyxFQUFFO1lBQ1AsTUFBTSxFQUFFLE1BQU07WUFDZCxLQUFLLEVBQUUsT0FBUSxHQUFHLGFBQWEsR0FBRyxJQUFJLEdBQUcsWUFBWSxLQUFLO1lBQzFELE1BQU0sS0FBSyxFQUFFLE9BQU8sR0FBRyxnQkFBZ0I7NENBQzdCLEVBQUU7OztnQkFBUjtnQkFBeUIsUUFBUSxLQUFLLEVBQUU7OztRQUVoRCxVQUFVLEtBQUs7UUFDZixTQUFVLEtBQUs7UUFDZixXQUFXLEtBQUs7NkJBQ1A7OztZQUFMO1lBQWMsWUFBWTs7UUFFOUI7NkJBQ1k7YUFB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
 //# sourceURL=../../kode/kxk/profile.kode
