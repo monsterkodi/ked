@@ -7,41 +7,50 @@ use ../theme     ◆ theme
 use ../index     ◆ kacher prjcts
 use ../view/menu ◆ replacer searcher
 
-tmp = testdir()
+tmp  = testdir()
+open = {}
+
+teardown = ->
+    open.restore?()
+    open.restore = null
+
+fixture = name files opt={} ◯->
+    teardown()
+    opt.left ?= 0
+    opt.high ?= 30
+    opt.rows ?= 30
+    root = slash.path tmp name
+    fs.mkdirSync root recursive:true
+    fs.writeFileSync slash.path(root 'package.json') '{}'
+    paths = []
+    for file,text of files
+        path = slash.path root file
+        fs.writeFileSync path text
+        delete prjcts.allFiles[path]
+        paths.push path
+    delete prjcts.projects[root]
+    main = paths[0]
+    savedConfig = config.data
+    global.ked_session =
+        get: (key) -> main
+        set: (key value) -> null
+    config.data =
+        project: maxDepth:12 ignore:[]
+        sourceFileExtensions: ['kode']
+    open.restore = ->
+        config.data = savedConfig
+        delete global.ked_session
+    ◯ prjcts.index main
+    h = new harness cols:80 rows:opt.rows
+    e = new editor h.screen 'test_editor' ['gutter']
+    e.cells.layout opt.left 0 80-opt.left opt.high
+    [h e].concat paths
 
 ▸ searcher
 
   ▸ a multi file search appends its results once
 
-        root  = slash.path(tmp 'ked-searcher-append')
-        main  = slash.path root 'main.kode'
-        other = slash.path root 'other.kode'
-
-        fs.rmSync root recursive:true force:true
-        fs.mkdirSync root recursive:true
-
-        fs.writeFileSync slash.path(root 'package.json') '{}'
-        fs.writeFileSync main  'if a\n'
-        fs.writeFileSync other 'if b\n'
-
-        delete prjcts.projects[root]
-        delete prjcts.allFiles[main]
-        delete prjcts.allFiles[other]
-
-        global.ked_session =
-            get: (key) -> main
-            set: (key value) -> null
-
-        savedConfig = config.data
-        config.data =
-            project: maxDepth:12 ignore:[]
-            sourceFileExtensions: ['kode']
-
-        ◯ prjcts.index main
-
-        h = new harness cols:80 rows:30
-        e = new editor h.screen 'test_editor' ['gutter']
-        e.cells.layout 0 0 80 30
+        [h e main other] = ◯ fixture 'ked-searcher-append' {'main.kode':'if a\n' 'other.kode':'if b\n'}
         s = new searcher h.screen e
 
         appendCount = 0
@@ -57,44 +66,12 @@ tmp = testdir()
         s.sfils.map((f) -> f.lineIndex).sort((a b) -> a-b) ▸ [1 5]
         s.choices.items.length ▸ 8
 
-        config.data = savedConfig
-        delete global.ked_session
-        fs.rmSync root recursive:true force:true
-
   ▸ results append until the visible rows are filled
 
-        root = slash.path(tmp 'ked-searcher-threshold')
-        files = []
+        files = {}
+        for i in 0...5 ➜ files["file#{i}.kode"] = 'if a\n'
 
-        fs.rmSync root recursive:true force:true
-        fs.mkdirSync root recursive:true
-
-        fs.writeFileSync slash.path(root 'package.json') '{}'
-
-        for i in 0...5
-            file = slash.path root "file#{i}.kode"
-            fs.writeFileSync file 'if a\n'
-            files.push file
-
-        main = files[0]
-
-        delete prjcts.projects[root]
-        for file in files ➜ delete prjcts.allFiles[file]
-
-        global.ked_session =
-            get: (key) -> main
-            set: (key value) -> null
-
-        savedConfig = config.data
-        config.data =
-            project: maxDepth:12 ignore:[]
-            sourceFileExtensions: ['kode']
-
-        ◯ prjcts.index main
-
-        h = new harness cols:80 rows:30
-        e = new editor h.screen 'test_editor' ['gutter']
-        e.cells.layout 0 0 80 10
+        [h e main] = ◯ fixture 'ked-searcher-threshold' files high:10
         s = new searcher h.screen e
 
         appends = []
@@ -110,47 +87,16 @@ tmp = testdir()
         s.sfils.map((f) -> f.lineIndex).sort((a b) -> a-b) ▸ [1 5 9 13 17]
         s.choices.items.length ▸ 20
 
-        config.data = savedConfig
-        delete global.ked_session
-        fs.rmSync root recursive:true force:true
-
   ▸ the gutter width follows the displayed line numbers
 
-        root = slash.path(tmp 'ked-searcher-gutter')
-        files = []
-
-        fs.rmSync root recursive:true force:true
-        fs.mkdirSync root recursive:true
-
-        fs.writeFileSync slash.path(root 'package.json') '{}'
-
+        files = {}
         for i in 0...5
-            file  = slash.path root "file#{i}.kode"
             lines = []
             for j in 0...99 ➜ lines.push 'x'
             lines.push 'if a'
-            fs.writeFileSync file lines.join('\n')
-            files.push file
+            files["file#{i}.kode"] = lines.join '\n'
 
-        main = files[0]
-
-        delete prjcts.projects[root]
-        for file in files ➜ delete prjcts.allFiles[file]
-
-        global.ked_session =
-            get: (key) -> main
-            set: (key value) -> null
-
-        savedConfig = config.data
-        config.data =
-            project: maxDepth:12 ignore:[]
-            sourceFileExtensions: ['kode']
-
-        ◯ prjcts.index main
-
-        h = new harness cols:80 rows:30
-        e = new editor h.screen 'test_editor' ['gutter']
-        e.cells.layout 0 0 80 10
+        [h e main] = ◯ fixture 'ked-searcher-gutter' files high:10
         s = new searcher h.screen e
 
         widths = []
@@ -165,44 +111,12 @@ tmp = testdir()
         widths ▸ [5 5]
         s.choices.gutter.cells.cols ▸ 5
 
-        config.data = savedConfig
-        delete global.ked_session
-        fs.rmSync root recursive:true force:true
-
   ▸ next and previous file headers jump to the top
 
-        root = slash.path(tmp 'ked-searcher-headers')
-        files = []
+        files = {}
+        for i in 0...4 ➜ files["file#{i}.kode"] = 'if a\n'
 
-        fs.rmSync root recursive:true force:true
-        fs.mkdirSync root recursive:true
-
-        fs.writeFileSync slash.path(root 'package.json') '{}'
-
-        for i in 0...4
-            file = slash.path root "file#{i}.kode"
-            fs.writeFileSync file 'if a\n'
-            files.push file
-
-        main = files[0]
-
-        delete prjcts.projects[root]
-        for file in files ➜ delete prjcts.allFiles[file]
-
-        global.ked_session =
-            get: (key) -> main
-            set: (key value) -> null
-
-        savedConfig = config.data
-        config.data =
-            project: maxDepth:12 ignore:[]
-            sourceFileExtensions: ['kode']
-
-        ◯ prjcts.index main
-
-        h = new harness cols:80 rows:30
-        e = new editor h.screen 'test_editor' ['gutter']
-        e.cells.layout 0 0 80 30
+        [h e main] = ◯ fixture 'ked-searcher-headers' files
         s = new searcher h.screen e
 
         ◯ s.show 'if'
@@ -225,39 +139,9 @@ tmp = testdir()
         s.choices.currentIndex() ▸ 1
         s.choices.state.s.view[1] ▸ 1
 
-        config.data = savedConfig
-        delete global.ked_session
-        fs.rmSync root recursive:true force:true
-
-
   ▸ the selected file separator is blue
 
-        root = slash.path(tmp 'ked-searcher-selected')
-        main = slash.path root 'main.kode'
-
-        fs.rmSync root recursive:true force:true
-        fs.mkdirSync root recursive:true
-
-        fs.writeFileSync slash.path(root 'package.json') '{}'
-        fs.writeFileSync main 'if a\n'
-
-        delete prjcts.projects[root]
-        delete prjcts.allFiles[main]
-
-        global.ked_session =
-            get: (key) -> main
-            set: (key value) -> null
-
-        savedConfig = config.data
-        config.data =
-            project: maxDepth:12 ignore:[]
-            sourceFileExtensions: ['kode']
-
-        ◯ prjcts.index main
-
-        h = new harness cols:80 rows:30
-        e = new editor h.screen 'test_editor' ['gutter']
-        e.cells.layout 1 0 79 30
+        [h e main] = ◯ fixture 'ked-searcher-selected' {'main.kode':'if a\n'} left:1
         s = new searcher h.screen e
 
         ◯ s.show 'if'
@@ -276,40 +160,11 @@ tmp = testdir()
 
         h.screen.get_fg(lineX lineY) ▸ theme.selection.span
 
-        config.data = savedConfig
-        delete global.ked_session
-        fs.rmSync root recursive:true force:true
-
 ▸ replacer
 
   ▸ the input is split into search and replacement
 
-        root = slash.path(tmp 'ked-replacer-split')
-        main = slash.path root 'main.kode'
-
-        fs.rmSync root recursive:true force:true
-        fs.mkdirSync root recursive:true
-
-        fs.writeFileSync slash.path(root 'package.json') '{}'
-        fs.writeFileSync main 'if a\n'
-
-        delete prjcts.projects[root]
-        delete prjcts.allFiles[main]
-
-        global.ked_session =
-            get: (key) -> main
-            set: (key value) -> null
-
-        savedConfig = config.data
-        config.data =
-            project: maxDepth:12 ignore:[]
-            sourceFileExtensions: ['kode']
-
-        ◯ prjcts.index main
-
-        h = new harness cols:80 rows:30
-        e = new editor h.screen 'test_editor' ['gutter']
-        e.cells.layout 0 0 80 30
+        [h e main] = ◯ fixture 'ked-replacer-split' {'main.kode':'if a\n'}
         r = new replacer h.screen e
 
         ◯ r.show 'if'
@@ -324,48 +179,15 @@ tmp = testdir()
         r.input.cells.cols        ▸ mid-4
         r.replaceInput.cells.cols ▸ w-mid-4
 
-        config.data = savedConfig
-        delete global.ked_session
-        fs.rmSync root recursive:true force:true
-
   ▸ starting with a search text focuses the replacer
 
-        root = slash.path(tmp 'ked-replacer-focus')
-        main = slash.path root 'main.kode'
-
-        fs.rmSync root recursive:true force:true
-        fs.mkdirSync root recursive:true
-
-        fs.writeFileSync slash.path(root 'package.json') '{}'
-        fs.writeFileSync main 'if a\n'
-
-        delete prjcts.projects[root]
-        delete prjcts.allFiles[main]
-
-        global.ked_session =
-            get: (key) -> main
-            set: (key value) -> null
-
-        savedConfig = config.data
-        config.data =
-            project: maxDepth:12 ignore:[]
-            sourceFileExtensions: ['kode']
-
-        ◯ prjcts.index main
-
-        h = new harness cols:80 rows:30
-        e = new editor h.screen 'test_editor' ['gutter']
-        e.cells.layout 0 0 80 30
+        [h e main] = ◯ fixture 'ked-replacer-focus' {'main.kode':'if a\n'}
         r = new replacer h.screen e
 
         ◯ r.show 'if'
 
         r.replaceInput.hasFocus() ▸ true
         r.input.hasFocus()        ▸ false
-
-        config.data = savedConfig
-        delete global.ked_session
-        fs.rmSync root recursive:true force:true
 
   ▸ starting without a search text focuses the search
 
@@ -381,32 +203,7 @@ tmp = testdir()
 
   ▸ tab switches between search and replacement
 
-        root = slash.path(tmp 'ked-replacer-tab')
-        main = slash.path root 'main.kode'
-
-        fs.rmSync root recursive:true force:true
-        fs.mkdirSync root recursive:true
-
-        fs.writeFileSync slash.path(root 'package.json') '{}'
-        fs.writeFileSync main 'if a\n'
-
-        delete prjcts.projects[root]
-        delete prjcts.allFiles[main]
-
-        global.ked_session =
-            get: (key) -> main
-            set: (key value) -> null
-
-        savedConfig = config.data
-        config.data =
-            project: maxDepth:12 ignore:[]
-            sourceFileExtensions: ['kode']
-
-        ◯ prjcts.index main
-
-        h = new harness cols:80 rows:30
-        e = new editor h.screen 'test_editor' ['gutter']
-        e.cells.layout 0 0 80 30
+        [h e main] = ◯ fixture 'ked-replacer-tab' {'main.kode':'if a\n'}
         r = new replacer h.screen e
 
         ◯ r.show 'if'
@@ -429,38 +226,9 @@ tmp = testdir()
         r.input.hasFocus()        ▸ false
         r.replaceInput.hasFocus() ▸ true
 
-        config.data = savedConfig
-        delete global.ked_session
-        fs.rmSync root recursive:true force:true
-
   ▸ typing goes into the focused replacement field
 
-        root = slash.path(tmp 'ked-replacer-type')
-        main = slash.path root 'main.kode'
-
-        fs.rmSync root recursive:true force:true
-        fs.mkdirSync root recursive:true
-
-        fs.writeFileSync slash.path(root 'package.json') '{}'
-        fs.writeFileSync main 'if a\n'
-
-        delete prjcts.projects[root]
-        delete prjcts.allFiles[main]
-
-        global.ked_session =
-            get: (key) -> main
-            set: (key value) -> null
-
-        savedConfig = config.data
-        config.data =
-            project: maxDepth:12 ignore:[]
-            sourceFileExtensions: ['kode']
-
-        ◯ prjcts.index main
-
-        h = new harness cols:80 rows:30
-        e = new editor h.screen 'test_editor' ['gutter']
-        e.cells.layout 0 0 80 30
+        [h e main] = ◯ fixture 'ked-replacer-type' {'main.kode':'if a\n'}
         r = new replacer h.screen e
 
         ◯ r.show 'if'
@@ -470,38 +238,9 @@ tmp = testdir()
         r.replaceInput.current() ▸ 'xx'
         r.input.current()        ▸ 'if'
 
-        config.data = savedConfig
-        delete global.ked_session
-        fs.rmSync root recursive:true force:true
-
   ▸ file separators are laid out and drawn
 
-        root = slash.path(tmp 'ked-replacer-separators')
-        main = slash.path root 'main.kode'
-
-        fs.rmSync root recursive:true force:true
-        fs.mkdirSync root recursive:true
-
-        fs.writeFileSync slash.path(root 'package.json') '{}'
-        fs.writeFileSync main 'if a\n'
-
-        delete prjcts.projects[root]
-        delete prjcts.allFiles[main]
-
-        global.ked_session =
-            get: (key) -> main
-            set: (key value) -> null
-
-        savedConfig = config.data
-        config.data =
-            project: maxDepth:12 ignore:[]
-            sourceFileExtensions: ['kode']
-
-        ◯ prjcts.index main
-
-        h = new harness cols:80 rows:30
-        e = new editor h.screen 'test_editor' ['gutter']
-        e.cells.layout 1 0 79 30
+        [h e main] = ◯ fixture 'ked-replacer-separators' {'main.kode':'if a\n'} left:1
         r = new replacer h.screen e
 
         ◯ r.show 'if'
@@ -519,38 +258,9 @@ tmp = testdir()
         row = h.row r.sfils[0].cells.y
         row.includes 'main.kode' ▸ true
 
-        config.data = savedConfig
-        delete global.ked_session
-        fs.rmSync root recursive:true force:true
-
   ▸ file headers show checkmarks, space toggles them
 
-        root = slash.path(tmp 'ked-replacer-exclude')
-        main = slash.path root 'main.kode'
-
-        fs.rmSync root recursive:true force:true
-        fs.mkdirSync root recursive:true
-
-        fs.writeFileSync slash.path(root 'package.json') '{}'
-        fs.writeFileSync main 'if a\nif b\n'
-
-        delete prjcts.projects[root]
-        delete prjcts.allFiles[main]
-
-        global.ked_session =
-            get: (key) -> main
-            set: (key value) -> null
-
-        savedConfig = config.data
-        config.data =
-            project: maxDepth:12 ignore:[]
-            sourceFileExtensions: ['kode']
-
-        ◯ prjcts.index main
-
-        h = new harness cols:80 rows:30
-        e = new editor h.screen 'test_editor' ['gutter']
-        e.cells.layout 1 0 79 30
+        [h e main] = ◯ fixture 'ked-replacer-exclude' {'main.kode':'if a\nif b\n'} left:1
         r = new replacer h.screen e
 
         ◯ r.show 'if'
@@ -588,40 +298,9 @@ tmp = testdir()
         r.sfils[0].marker ▸ '✔'
         r.choices.items.length ▸ 5
 
-        config.data = savedConfig
-        delete global.ked_session
-        fs.rmSync root recursive:true force:true
-
   ▸ replacing skips excluded files and lines
 
-        root  = slash.path(tmp 'ked-replacer-submit')
-        main  = slash.path root 'main.kode'
-        other = slash.path root 'other.kode'
-
-        fs.rmSync root recursive:true force:true
-        fs.mkdirSync root recursive:true
-
-        fs.writeFileSync slash.path(root 'package.json') '{}'
-        fs.writeFileSync main 'if if\nif b\nif c\n'
-        fs.writeFileSync other 'if d\n'
-
-        delete prjcts.projects[root]
-        for file in [main other] ➜ delete prjcts.allFiles[file]
-
-        global.ked_session =
-            get: (key) -> main
-            set: (key value) -> null
-
-        savedConfig = config.data
-        config.data =
-            project: maxDepth:12 ignore:[]
-            sourceFileExtensions: ['kode']
-
-        ◯ prjcts.index main
-
-        h = new harness cols:80 rows:30
-        e = new editor h.screen 'test_editor' ['gutter']
-        e.cells.layout 1 0 79 30
+        [h e main other] = ◯ fixture 'ked-replacer-submit' {'main.kode':'if if\nif b\nif c\n' 'other.kode':'if d\n'} left:1
         r = new replacer h.screen e
 
         ◯ r.show 'if'
@@ -663,38 +342,9 @@ tmp = testdir()
         fs.readFileSync(other 'utf8') ▸ 'if d\n'
         r.visible() ▸ false
 
-        config.data = savedConfig
-        delete global.ked_session
-        fs.rmSync root recursive:true force:true
-
   ▸ showing the replacer again resets exclusions
 
-        root = slash.path(tmp 'ked-replacer-reset')
-        main = slash.path root 'main.kode'
-
-        fs.rmSync root recursive:true force:true
-        fs.mkdirSync root recursive:true
-
-        fs.writeFileSync slash.path(root 'package.json') '{}'
-        fs.writeFileSync main 'if a\nif b\n'
-
-        delete prjcts.projects[root]
-        delete prjcts.allFiles[main]
-
-        global.ked_session =
-            get: (key) -> main
-            set: (key value) -> null
-
-        savedConfig = config.data
-        config.data =
-            project: maxDepth:12 ignore:[]
-            sourceFileExtensions: ['kode']
-
-        ◯ prjcts.index main
-
-        h = new harness cols:80 rows:16
-        e = new editor h.screen 'test_editor' ['gutter']
-        e.cells.layout 1 0 79 16
+        [h e main] = ◯ fixture 'ked-replacer-reset' {'main.kode':'if a\nif b\n'} left:1 high:16 rows:16
         r = new replacer h.screen e
 
         ◯ r.show 'if'
@@ -716,42 +366,13 @@ tmp = testdir()
         r.isExcluded(main) ▸ false
         r.choices.items.length ▸ 5
 
-        config.data = savedConfig
-        delete global.ked_session
-        fs.rmSync root recursive:true force:true
-
   ▸ toggling a file keeps the file order and the view
 
-        root = slash.path(tmp 'ked-replacer-order')
-        files = []
+        files = {}
+        for i in 0...5 ➜ files["file#{i}.kode"] = "if #{i}a\nif #{i}b\n"
 
-        fs.rmSync root recursive:true force:true
-        fs.mkdirSync root recursive:true
-
-        fs.writeFileSync slash.path(root 'package.json') '{}'
-
-        for i in 0...5
-            file = slash.path root "file#{i}.kode"
-            fs.writeFileSync file "if #{i}a\nif #{i}b\n"
-            files.push file
-
-        for file in files ➜ delete prjcts.allFiles[file]
-        delete prjcts.projects[root]
-
-        global.ked_session =
-            get: (key) -> files[0]
-            set: (key value) -> null
-
-        savedConfig = config.data
-        config.data =
-            project: maxDepth:12 ignore:[]
-            sourceFileExtensions: ['kode']
-
-        ◯ prjcts.index files[0]
-
-        h = new harness cols:80 rows:16
-        e = new editor h.screen 'test_editor' ['gutter']
-        e.cells.layout 1 0 79 16
+        [h e main] = all = ◯ fixture 'ked-replacer-order' files left:1 high:16 rows:16
+        paths = all.slice 2
         r = new replacer h.screen e
 
         ◯ r.show 'if'
@@ -771,40 +392,11 @@ tmp = testdir()
         r.choices.state.s.view ▸ view
         r.choices.state.s.scrollOffset ▸ scroll
         r.choices.current().line ▸ '✘'
-        r.choices.current().path ▸ files[2]
-
-        config.data = savedConfig
-        delete global.ked_session
-        fs.rmSync root recursive:true force:true
+        r.choices.current().path ▸ paths[2]
 
   ▸ space on a result line excludes it
 
-        root = slash.path(tmp 'ked-replacer-line-exclude')
-        main = slash.path root 'main.kode'
-
-        fs.rmSync root recursive:true force:true
-        fs.mkdirSync root recursive:true
-
-        fs.writeFileSync slash.path(root 'package.json') '{}'
-        fs.writeFileSync main 'if a\nif b\nif c\n'
-
-        delete prjcts.projects[root]
-        delete prjcts.allFiles[main]
-
-        global.ked_session =
-            get: (key) -> main
-            set: (key value) -> null
-
-        savedConfig = config.data
-        config.data =
-            project: maxDepth:12 ignore:[]
-            sourceFileExtensions: ['kode']
-
-        ◯ prjcts.index main
-
-        h = new harness cols:80 rows:30
-        e = new editor h.screen 'test_editor' ['gutter']
-        e.cells.layout 1 0 79 30
+        [h e main] = ◯ fixture 'ked-replacer-line-exclude' {'main.kode':'if a\nif b\nif c\n'} left:1
         r = new replacer h.screen e
 
         ◯ r.show 'if'
@@ -833,38 +425,9 @@ tmp = testdir()
         lineItem.excluded ▸ false
         r.lineno(lineIndex).includes('✘') ▸ false
 
-        config.data = savedConfig
-        delete global.ked_session
-        fs.rmSync root recursive:true force:true
-
   ▸ excluding a line moves focus to the next result line
 
-        root = slash.path(tmp 'ked-replacer-line-repeat')
-        main = slash.path root 'main.kode'
-
-        fs.rmSync root recursive:true force:true
-        fs.mkdirSync root recursive:true
-
-        fs.writeFileSync slash.path(root 'package.json') '{}'
-        fs.writeFileSync main 'if a\nif b\nif c\n'
-
-        delete prjcts.projects[root]
-        delete prjcts.allFiles[main]
-
-        global.ked_session =
-            get: (key) -> main
-            set: (key value) -> null
-
-        savedConfig = config.data
-        config.data =
-            project: maxDepth:12 ignore:[]
-            sourceFileExtensions: ['kode']
-
-        ◯ prjcts.index main
-
-        h = new harness cols:80 rows:30
-        e = new editor h.screen 'test_editor' ['gutter']
-        e.cells.layout 1 0 79 30
+        [h e main] = ◯ fixture 'ked-replacer-line-repeat' {'main.kode':'if a\nif b\nif c\n'} left:1
         r = new replacer h.screen e
 
         ◯ r.show 'if'
@@ -900,87 +463,9 @@ tmp = testdir()
         third.excluded ▸ true
         r.choices.currentIndex() ▸ lineIndices[2]
 
-        config.data = savedConfig
-        delete global.ked_session
-        fs.rmSync root recursive:true force:true
-        
-#   disabled because it logs to the console and spoils the tester output
-
-#   ▸ a second replacement is ignored while one is running
-# 
-#         root = slash.path(tmp 'ked-replacer-double')
-#         main = slash.path root 'main.kode'
-# 
-#         fs.rmSync root recursive:true force:true
-#         fs.mkdirSync root recursive:true
-# 
-#         fs.writeFileSync slash.path(root 'package.json') '{}'
-#         fs.writeFileSync main 'if a\n'
-# 
-#         delete prjcts.projects[root]
-#         delete prjcts.allFiles[main]
-# 
-#         global.ked_session =
-#             get: (key) -> main
-#             set: (key value) -> null
-# 
-#         savedConfig = config.data
-#         config.data =
-#             project: maxDepth:12 ignore:[]
-#             sourceFileExtensions: ['kode']
-# 
-#         ◯ prjcts.index main
-# 
-#         h = new harness cols:80 rows:30
-#         e = new editor h.screen 'test_editor' ['gutter']
-#         e.cells.layout 1 0 79 30
-#         r = new replacer h.screen e
-# 
-#         ◯ r.show 'if'
-# 
-#         first  = r.applyReplacement 'X'
-#         second = r.applyReplacement 'Y'
-# 
-#         r.applying ▸ true
-# 
-#         ◯ first
-#         ◯ second
-# 
-#         fs.readFileSync(main 'utf8') ▸ 'X a\n'
-#         r.applying ▸ false
-# 
-#         config.data = savedConfig
-#         delete global.ked_session
-#         fs.rmSync root recursive:true force:true
-
   ▸ included and excluded markers use theme colors
 
-        root = slash.path(tmp 'ked-replacer-theme')
-        main = slash.path root 'main.kode'
-
-        fs.rmSync root recursive:true force:true
-        fs.mkdirSync root recursive:true
-
-        fs.writeFileSync slash.path(root 'package.json') '{}'
-        fs.writeFileSync main 'if a\nif b\n'
-
-        delete prjcts.projects[root]
-        delete prjcts.allFiles[main]
-
-        global.ked_session =
-            get: (key) -> main
-            set: (key value) -> null
-
-        savedConfig = config.data
-        config.data =
-            project: maxDepth:12 ignore:[]
-            sourceFileExtensions: ['kode']
-
-        ◯ prjcts.index main
-
-        h = new harness cols:80 rows:16
-        e = new editor h.screen 'test_editor' ['gutter']
-        e.cells.layout 1 0 79 16
+        [h e main] = ◯ fixture 'ked-replacer-theme' {'main.kode':'if a\nif b\n'} left:1 high:16 rows:16
         r = new replacer h.screen e
 
         ◯ r.show 'if'
@@ -1023,38 +508,9 @@ tmp = testdir()
 
         h.screen.get_fg(markerX headerY) ▸ theme.replacer.excluded
 
-        config.data = savedConfig
-        delete global.ked_session
-        fs.rmSync root recursive:true force:true
-
   ▸ clicking toggles exclusion and keeps the replacer
 
-        root = slash.path(tmp 'ked-replacer-click')
-        main = slash.path root 'main.kode'
-
-        fs.rmSync root recursive:true force:true
-        fs.mkdirSync root recursive:true
-
-        fs.writeFileSync slash.path(root 'package.json') '{}'
-        fs.writeFileSync main 'if a\nif b\n'
-
-        delete prjcts.projects[root]
-        delete prjcts.allFiles[main]
-
-        global.ked_session =
-            get: (key) -> main
-            set: (key value) -> null
-
-        savedConfig = config.data
-        config.data =
-            project: maxDepth:12 ignore:[]
-            sourceFileExtensions: ['kode']
-
-        ◯ prjcts.index main
-
-        h = new harness cols:80 rows:16
-        e = new editor h.screen 'test_editor' ['gutter']
-        e.cells.layout 1 0 79 16
+        [h e main] = ◯ fixture 'ked-replacer-click' {'main.kode':'if a\nif b\n'} left:1 high:16 rows:16
         r = new replacer h.screen e
 
         ◯ r.show 'if'
@@ -1083,39 +539,9 @@ tmp = testdir()
         lineItem.excluded ▸ true
         r.visible() ▸ true
 
-        config.data = savedConfig
-        delete global.ked_session
-        fs.rmSync root recursive:true force:true
-
-
   ▸ the selected file separator is blue
 
-        root = slash.path(tmp 'ked-replacer-selected')
-        main = slash.path root 'main.kode'
-
-        fs.rmSync root recursive:true force:true
-        fs.mkdirSync root recursive:true
-
-        fs.writeFileSync slash.path(root 'package.json') '{}'
-        fs.writeFileSync main 'if a\n'
-
-        delete prjcts.projects[root]
-        delete prjcts.allFiles[main]
-
-        global.ked_session =
-            get: (key) -> main
-            set: (key value) -> null
-
-        savedConfig = config.data
-        config.data =
-            project: maxDepth:12 ignore:[]
-            sourceFileExtensions: ['kode']
-
-        ◯ prjcts.index main
-
-        h = new harness cols:80 rows:30
-        e = new editor h.screen 'test_editor' ['gutter']
-        e.cells.layout 1 0 79 30
+        [h e main] = ◯ fixture 'ked-replacer-selected' {'main.kode':'if a\n'} left:1
         r = new replacer h.screen e
 
         ◯ r.show 'if'
@@ -1134,10 +560,6 @@ tmp = testdir()
 
         h.screen.get_fg(lineX lineY) ▸ theme.selection.span
 
-        config.data = savedConfig
-        delete global.ked_session
-        fs.rmSync root recursive:true force:true
-
 ▸ kacher
 
   ▸ caches the text of a file
@@ -1145,7 +567,6 @@ tmp = testdir()
         root = slash.path(tmp 'ked-kacher-cache')
         file = slash.path root 'a.kode'
 
-        fs.rmSync root recursive:true force:true
         fs.mkdirSync root recursive:true
         fs.writeFileSync file 'alpha'
 
@@ -1157,14 +578,11 @@ tmp = testdir()
         text =◯ kacher.getText file
         text ▸ 'alpha'
 
-        fs.rmSync root recursive:true force:true
-
   ▸ invalidates cached text on file change
 
         root = slash.path(tmp 'ked-kacher-change')
         file = slash.path root 'a.kode'
 
-        fs.rmSync root recursive:true force:true
         fs.mkdirSync root recursive:true
         fs.writeFileSync file 'alpha'
 
@@ -1177,15 +595,12 @@ tmp = testdir()
         text =◯ kacher.getText file
         text ▸ 'beta'
 
-        fs.rmSync root recursive:true force:true
-
   ▸ renames invalidate the old path
 
         root = slash.path(tmp 'ked-kacher-rename')
         oldFile = slash.path root 'old.kode'
         newFile = slash.path root 'new.kode'
 
-        fs.rmSync root recursive:true force:true
         fs.mkdirSync root recursive:true
         fs.writeFileSync oldFile 'alpha'
 
@@ -1198,8 +613,6 @@ tmp = testdir()
         fs.writeFileSync oldFile 'beta'
         text =◯ kacher.getText oldFile
 
-        fs.rmSync root recursive:true force:true
-
         text ▸ 'beta'
 
   ▸ deletes invalidate the old path
@@ -1207,7 +620,6 @@ tmp = testdir()
         root = slash.path(tmp 'ked-kacher-delete')
         file = slash.path root 'a.kode'
 
-        fs.rmSync root recursive:true force:true
         fs.mkdirSync root recursive:true
         fs.writeFileSync file 'alpha'
 
@@ -1220,8 +632,6 @@ tmp = testdir()
         fs.writeFileSync file 'beta'
         text =◯ kacher.getText file
 
-        fs.rmSync root recursive:true force:true
-
         text ▸ 'beta'
 
   ▸ folder renames invalidate cached paths below it
@@ -1232,7 +642,6 @@ tmp = testdir()
         oldFile = slash.path oldDir 'a.kode'
         newFile = slash.path newDir 'a.kode'
 
-        fs.rmSync root recursive:true force:true
         fs.mkdirSync oldDir recursive:true
         fs.writeFileSync oldFile 'alpha'
 
@@ -1246,6 +655,6 @@ tmp = testdir()
         fs.writeFileSync oldFile 'beta'
         text =◯ kacher.getText oldFile
 
-        fs.rmSync root recursive:true force:true
-
         text ▸ 'beta'
+
+teardown()
