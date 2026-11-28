@@ -57,6 +57,7 @@ toExport["testdir"] = async function ()
     })
 }
 toExport["testdir"]._section_ = true
+toExport["testdir"]._slow_ = true
 toExport._test_ = true
 export default toExport
 

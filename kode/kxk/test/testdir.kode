@@ -8,7 +8,7 @@ childRoot = ->
     out = child_process.execFileSync 'node' ['--input-type=module' '-e' code] encoding:'utf8'
     out.trim()
 
-▸ testdir
+▸▸ testdir
 
     ▸ the root is a fresh directory in the system temp dir
 

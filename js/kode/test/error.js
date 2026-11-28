@@ -546,6 +546,7 @@ toExport["error"] = async function ()
     })
 }
 toExport["error"]._section_ = true
+toExport["error"]._slow_ = true
 toExport._test_ = true
 export default toExport
 

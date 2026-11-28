@@ -153,6 +153,7 @@ toExport["scooter"] = async function ()
     })
 }
 toExport["scooter"]._section_ = true
+toExport["scooter"]._slow_ = true
 toExport._test_ = true
 export default toExport
 
