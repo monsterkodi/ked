@@ -14,7 +14,7 @@ import tester from "./kode/tester.js"
 mods = ['kxk','kode','kolor','ked','konrad']
 columns = 60
 args = karg(`test
-    files   a module (${mods.join(' ')}), a js|kode file, or section terms **
+    files   a module (${mods.join(' ')}), a js|kode file, or section terms  **
 
     brief   hide the section names             = false -B
     silent  hide the section and module names  = false -S

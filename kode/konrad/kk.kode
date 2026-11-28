@@ -79,10 +79,10 @@ args = karg """
             ◯ nfs.exists "js/test.js"
 
                 cmd = "node --enable-source-maps js/test.js"
-                cmd += ' ' + files.join(' ') if valid files
                 cmd += ' --brief'  if args.brief
                 cmd += ' --silent' if opt?.silent or args.silent
                 cmd += ' --plain'  if args.plain
+                cmd += ' ' + files.join(' ') if valid files
                 opt = shell:true cwd:kk.bundleDir()
                 
                 ok = ◯ new Promise (resolve reject) ->
