@@ -27,11 +27,7 @@ novimKeysFor = (state) ->
         kseg.str(s.s.lines)
     [m key keys]
 
-ked_sess = (store = {}) ->
-    fakeGet = (key def) -> clone(store[key] ? def)
-    fakeSet = (key value) -> store[key] = clone value
-    global.ked_session = get:fakeGet set:fakeSet
-    store
+ked_sess = harness.session
 
 loadTextOn = (state text x=0 y=0) ->
     state.loadLines belt.linesForText(text)
@@ -49,7 +45,7 @@ runEx = (text ex x=0 y=0 nvm=null) ->
     gm.runEx ex
     kseg.str s.s.lines
 
-endSess = -> delete global.ked_session
+endSess = harness.endSession
 
 startNovim = (state) ->
     mode.modes.novim = novim
@@ -64,6 +60,11 @@ done = (state) ->
 pressKey = (state c) -> mode.handleKey state c {combo:c, char:c}
 
 pressFor = (state) -> (c) -> pressKey state c
+
+novimState = (name) ->
+    ns = new state cells name
+    startNovim ns
+    [ns pressFor(ns)]
 
 windowCells = cols:40 rows:20
 
@@ -282,10 +283,7 @@ windowReset = (s) ->
 
         ked_sess {'editor▸file':'/tmp/novimchange'}
 
-        ns = new state cells 'novimchange_walk'
-        startNovim ns
-
-        press = pressFor ns
+        [ns press] = novimState 'novimchange_walk'
 
         loadTextOn ns "one\ntwo\nthree"
 
@@ -314,10 +312,7 @@ windowReset = (s) ->
 
         ked_sess {'editor▸file':'/tmp/novimchange'}
 
-        ns = new state cells 'novimchange_count'
-        startNovim ns
-
-        press = pressFor ns
+        [ns press] = novimState 'novimchange_count'
 
         loadTextOn ns "1\n2\n3\n4\n5"
 
@@ -360,10 +355,7 @@ windowReset = (s) ->
 
         ked_sess {'editor▸file':'/tmp/novimchange'}
 
-        ns = new state cells 'novimchange_motion'
-        startNovim ns
-
-        press = pressFor ns
+        [ns press] = novimState 'novimchange_motion'
 
         loadTextOn ns "one two"
 
@@ -398,8 +390,7 @@ windowReset = (s) ->
 
         ked_sess {'editor▸file':'/tmp/novimchange'}
 
-        ns = new state cells 'novimchange_substitute'
-        startNovim ns
+        [ns] = novimState 'novimchange_substitute'
 
         loadTextOn ns "one\ntwo"
 
@@ -436,10 +427,7 @@ windowReset = (s) ->
 
         ked_sess {'editor▸file':'/tmp/novimjump'}
 
-        ns = new state cells 'novimjump_gg'
-        startNovim ns
-
-        press = pressFor ns
+        [ns press] = novimState 'novimjump_gg'
         tab   = -> mode.handleKey ns 'tab' {combo:'tab', char:'\t'}
 
         loadTextOn ns "one\ntwo\nthree"
@@ -463,10 +451,7 @@ windowReset = (s) ->
 
         ked_sess {'editor▸file':'/tmp/novimjump'}
 
-        ns = new state cells 'novimjump_count'
-        startNovim ns
-
-        press = pressFor ns
+        [ns press] = novimState 'novimjump_count'
 
         loadTextOn ns "a\n\nb\n\nc"
 
@@ -490,10 +475,7 @@ windowReset = (s) ->
 
         ked_sess {'editor▸file':'/tmp/novimjump'}
 
-        ns = new state cells 'novimjump_search'
-        startNovim ns
-
-        press = pressFor ns
+        [ns press] = novimState 'novimjump_search'
 
         loadTextOn ns "foo\nbar\nfoo" 0 1
 
@@ -513,10 +495,7 @@ windowReset = (s) ->
 
         ked_sess {'editor▸file':'/tmp/novimjump'}
 
-        ns = new state cells 'novimjump_percent'
-        startNovim ns
-
-        press = pressFor ns
+        [ns press] = novimState 'novimjump_percent'
 
         loadTextOn ns "call(\n  x\n)" 4 0
 
@@ -533,10 +512,7 @@ windowReset = (s) ->
 
         store = ked_sess {'editor▸file':'/tmp/novimjump-a'}
 
-        ns = new state cells 'novimjump_files'
-        startNovim ns
-
-        press = pressFor ns
+        [ns press] = novimState 'novimjump_files'
 
         opens = []
         post.on 'file.open' (file row col) -> opens.push [file row col]
@@ -558,8 +534,7 @@ windowReset = (s) ->
 
         ked_sess {'editor▸file':'/tmp/novimjump'}
 
-        ns = new state cells 'novimjump_global'
-        startNovim ns
+        [ns] = novimState 'novimjump_global'
 
         ns.loadLines belt.linesForText("a\nb\nc")
 
@@ -574,8 +549,7 @@ windowReset = (s) ->
 
         ked_sess {'editor▸file':'/tmp/novimjump'}
 
-        ns = new state cells 'novimjump_ex'
-        startNovim ns
+        [ns] = novimState 'novimjump_ex'
 
         loadTextOn ns "one\ntwo" 0 1
 

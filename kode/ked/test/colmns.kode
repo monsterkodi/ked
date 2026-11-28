@@ -6,11 +6,7 @@ use ../util        ◆ harness git
 use ../index       ◆ indexer
 use ../view/colmns ◆ dircol dirtree funcol funtree
 
-ked_sess = ->
-    store = {}
-    fakeGet = (key def) -> store[key] ? def
-    fakeSet = (key value) -> store[key] = value
-    global.ked_session = get:fakeGet set:fakeSet
+ked_sess = harness.session
 
 dircolAt = (root) ◯->
     ked_sess()
@@ -385,3 +381,5 @@ cppTree = (name source) ◯->
 
         f.items.length ▸ 1
         f.items[0].name ▸ ' -> @route_info'
+
+harness.endSession()

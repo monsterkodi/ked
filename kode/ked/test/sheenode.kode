@@ -4,11 +4,7 @@ use ../edit        ◆ editor
 use ../util        ◆ harness
 use ../view/colmns ◆ sheenode
 
-ked_sess = ->
-    store = {}
-    fakeGet = (key def) -> store[key] ? def
-    fakeSet = (key value) -> store[key] = value
-    global.ked_session = get:fakeGet set:fakeSet
+ked_sess = harness.session
 
 ▸ sheenode
 
@@ -184,3 +180,5 @@ ked_sess = ->
         layout.heightText({h:5})             ▸ '5'
         layout.heightText({h:'50%' scale:2}) ▸ '50%x2'
         layout.heightText({b:2 scale:2})     ▸ ''
+
+harness.endSession()

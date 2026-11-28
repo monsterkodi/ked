@@ -15,6 +15,15 @@ use ../view/screen ◆ screen ttio vterm
         
         @screen = new screen @t
         
+    @session: store={} ->
+
+        fakeGet = (key def) -> clone(store[key] ? def)
+        fakeSet = (key value) -> store[key] = clone value
+        global.ked_session = get:fakeGet set:fakeSet
+        store
+
+    @endSession: -> delete global.ked_session
+
     event: combo char =>
         
         key:    combo

@@ -76,6 +76,13 @@ mapScr = e cols=12 rows=10 ->
     m.cells.layout 30 0 cols rows
     m
 
+drawn = h draw ->
+    h.screen.t.out = []
+    draw()
+    h.screen.t.written()
+
+count = out part -> out.split(part).length - 1
+
 pixels = h csz=[10 20] ->
     h.screen.t.pixels = [h.cols*csz[0] h.rows*csz[1]]
     h.screen.t.cellsz = csz
@@ -897,8 +904,8 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
 
         out = h.screen.t.written()
 
-        (out.split("i=#{id0},").length - 1) ▸ 4
-        (out.split("i=#{id2},").length - 1) ▸ 12
+        count(out "i=#{id0},") ▸ 4
+        count(out "i=#{id2},") ▸ 12
 
   ▸ a scaled line is also wider in the map
 
@@ -965,13 +972,9 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
 
         id = m.ensureImage 0
 
-        h.screen.t.out = []
+        out = drawn h (-> m.drawImages())
 
-        m.drawImages()
-
-        out = h.screen.t.written()
-
-        (out.split("i=#{id},").length - 1) ▸ 1
+        count(out "i=#{id},") ▸ 1
         out.includes('w=120,h=28') ▸ true
 
   ▸ the browse map places no lines below its last row
@@ -1067,13 +1070,9 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
 
         id = m.ensureImage 6
 
-        h.screen.t.out = []
+        out = drawn h (-> m.drawImages())
 
-        m.drawImages()
-
-        out = h.screen.t.written()
-
-        (out.split("i=#{id},").length - 1) ▸ 1
+        count(out "i=#{id},") ▸ 1
         out.includes('y=24,w=120,h=4') ▸ true
 
   ▸ the map cuts a line at its bottom edge
@@ -1093,13 +1092,9 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
 
         id = m.ensureImage 7
 
-        h.screen.t.out = []
+        out = drawn h (-> m.drawImages())
 
-        m.drawImages()
-
-        out = h.screen.t.written()
-
-        (out.split("i=#{id},").length - 1) ▸ 1
+        count(out "i=#{id},") ▸ 1
         out.includes('y=0,w=120,h=4') ▸ true
 
   ▸ the map cursors scale vertically with their line
@@ -1114,10 +1109,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         e.state.setView [0 0]
         m.calcView()
 
-        h.screen.t.out = []
-        m.drawCursors()
-
-        out = h.screen.t.written()
+        out = drawn h (-> m.drawCursors())
 
         out.includes('w=4,h=12') ▸ true
         out.includes('w=2,h=4') ▸ true
@@ -1134,13 +1126,10 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         e.state.setView [0 0]
         m.calcView()
 
-        h.screen.t.out = []
-        m.drawCursors()
+        out = drawn h (-> m.drawCursors())
 
-        out = h.screen.t.written()
-
-        (out.split('w=4,h=4').length - 1) ▸ 1
-        (out.split('w=2,h=4').length - 1) ▸ 1
+        count(out 'w=4,h=4') ▸ 1
+        count(out 'w=2,h=4') ▸ 1
 
   ▸ the map cuts a tall cursor at its bottom edge
 
@@ -1161,10 +1150,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
 
         e.state.setCursors [[1 104]] main:0 adjust:false
 
-        h.screen.t.out = []
-        m.drawCursors()
-
-        out = h.screen.t.written()
+        out = drawn h (-> m.drawCursors())
 
         out.includes('w=4,h=8') ▸ true
         out.includes('w=8,h=8') ▸ true
@@ -1182,10 +1168,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         e.state.setView [0 0]
         m.calcView()
 
-        h.screen.t.out = []
-        m.drawHighlights()
-
-        out = h.screen.t.written()
+        out = drawn h (-> m.drawHighlights())
 
         out.includes('w=10,h=12') ▸ true
         out.includes('w=10,h=8') ▸ true
@@ -1201,10 +1184,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         e.state.setView [0 0]
         m.calcView()
 
-        h.screen.t.out = []
-        m.drawCursors()
-
-        out = h.screen.t.written()
+        out = drawn h (-> m.drawCursors())
 
         out.includes('w=8,h=4') ▸ true
         (out.includes('w=4,h=4')) ▸ false

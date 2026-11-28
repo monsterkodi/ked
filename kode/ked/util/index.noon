@@ -86,18 +86,20 @@ gitblock
 harness
  4  ■harness
  7  @ opt
- 18  event combo char
- 25  key view combo char
- 30  type view text
- 35  focus view
- 39  text
- 41  row y
- 43  textMarked
- 45  rowMarked y
- 47  at x y
- 49  written
- 51  placements
- 53  placedAt x y
+ 18  @session store
+ 25  @endSession
+ 27  event combo char
+ 34  key view combo char
+ 39  type view text
+ 44  focus view
+ 48  text
+ 50  row y
+ 52  textMarked
+ 54  rowMarked y
+ 56  at x y
+ 58  written
+ 60  placements
+ 62  placedAt x y
 help
  4  ■help
  6  @header

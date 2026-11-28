@@ -6,6 +6,24 @@ use ../util       ◆ harness
 use ../view/title ◆ title
 use ../view/base  ◆ crumbs
 
+titled = name ◯->
+    ◯ mode.loaded
+    h = new harness cols:80 rows:5
+    e = new editor h.screen name []
+    t = new title h.screen e
+    t.layout 0 0 80 1
+    mode.modes.novim = novim
+    mode.start e.state 'novim'
+    press = (c) ->
+        ⮐ true if t.onKey c {combo:c, char:c}
+        e.onKey c {combo:c, char:c}
+    [h e t press]
+
+loadText = e text x=0 y=0 ->
+    e.state.loadLines belt.linesForText(text)
+    e.state.setMainCursor x y
+    e.grabFocus()
+
 ▸ title
 
   ▸ the crumbs keep their colors
@@ -56,24 +74,9 @@ use ../view/base  ◆ crumbs
 
   ▸ the novim command line is a text input
 
-        ◯ mode.loaded
+        [h e t press] = ◯ titled 'title_novim_editor'
 
-        h = new harness cols:80 rows:5
-        e = new editor h.screen 'title_novim_editor' []
-        t = new title h.screen e
-
-        t.layout 0 0 80 1
-
-        mode.modes.novim = novim
-        mode.start e.state 'novim'
-
-        press = (c) ->
-            ⮐ true if t.onKey c {combo:c, char:c}
-            e.onKey c {combo:c, char:c}
-
-        e.state.loadLines belt.linesForText('one two')
-        e.state.setMainCursor 0 0
-        e.grabFocus()
+        loadText e 'one two'
 
         press ':'
 
@@ -111,9 +114,7 @@ use ../view/base  ◆ crumbs
         t.titlenovim.input.visible()  ▸ false
         kseg.str(e.state.s.lines)     ▸ '1 two'
 
-        e.state.loadLines belt.linesForText("a\nb\nc")
-        e.state.setMainCursor 0 0
-        e.grabFocus()
+        loadText e "a\nb\nc"
 
         press 'V'
         press 'j'
@@ -127,9 +128,7 @@ use ../view/base  ◆ crumbs
         e.state.novim.visual          ▸ 'line'
 
         e.state.stopVisual()
-        e.state.loadLines belt.linesForText('aa aa')
-        e.state.setMainCursor 0 0
-        e.grabFocus()
+        loadText e 'aa aa'
 
         press ':'
         for c in '%s/aa/b/gc'
@@ -148,9 +147,7 @@ use ../view/base  ◆ crumbs
         kseg.str(e.state.s.lines)     ▸ 'aa b'
         e.state.s.highlights          ▸ []
 
-        e.state.loadLines belt.linesForText("foo bar foo")
-        e.state.setMainCursor 0 0
-        e.grabFocus()
+        loadText e "foo bar foo"
 
         press '/'
 
@@ -176,9 +173,7 @@ use ../view/base  ◆ crumbs
         e.state.s.highlights          ▸ []
         e.state.hasFocus              ▸ true
 
-        e.state.loadLines belt.linesForText("foo\nfoo")
-        e.state.setMainCursor 0 0
-        e.grabFocus()
+        loadText e "foo\nfoo"
 
         press '/'
         press 'return'
@@ -187,9 +182,7 @@ use ../view/base  ◆ crumbs
         e.state.s.highlights          ▸ [[0 0 3] [0 1 3]]
         e.state.hasFocus              ▸ true
 
-        e.state.loadLines belt.linesForText("foo bar foo")
-        e.state.setMainCursor 2 0
-        e.grabFocus()
+        loadText e "foo bar foo" 2
 
         press '/'
 
@@ -207,9 +200,7 @@ use ../view/base  ◆ crumbs
 
         e.state.mainCursor()          ▸ [0 0]
 
-        e.state.loadLines belt.linesForText("alpha beta alpha")
-        e.state.setMainCursor 7 0
-        e.grabFocus()
+        loadText e "alpha beta alpha" 7
 
         press '/'
 
@@ -221,9 +212,7 @@ use ../view/base  ◆ crumbs
 
         e.state.mainCursor()          ▸ [11 0]
 
-        e.state.loadLines belt.linesForText("foo bar foo")
-        e.state.setMainCursor 8 0
-        e.grabFocus()
+        loadText e "foo bar foo" 8
 
         press '/'
         for c in 'bar'
@@ -236,24 +225,9 @@ use ../view/base  ◆ crumbs
 
   ▸ reverse search and the match position
 
-        ◯ mode.loaded
+        [h e t press] = ◯ titled 'title_reverse_editor'
 
-        h = new harness cols:80 rows:5
-        e = new editor h.screen 'title_reverse_editor' []
-        t = new title h.screen e
-
-        t.layout 0 0 80 1
-
-        mode.modes.novim = novim
-        mode.start e.state 'novim'
-
-        press = (c) ->
-            ⮐ true if t.onKey c {combo:c, char:c}
-            e.onKey c {combo:c, char:c}
-
-        e.state.loadLines belt.linesForText("foo\nbar\nfoo\nbar\nfoo")
-        e.state.setMainCursor 0 4
-        e.grabFocus()
+        loadText e "foo\nbar\nfoo\nbar\nfoo" 0 4
 
         press '?'
 
@@ -287,24 +261,9 @@ use ../view/base  ◆ crumbs
 
   ▸ macro recording indicator
 
-        ◯ mode.loaded
+        [h e t press] = ◯ titled 'title_macro_editor'
 
-        h = new harness cols:80 rows:5
-        e = new editor h.screen 'title_macro_editor' []
-        t = new title h.screen e
-
-        t.layout 0 0 80 1
-
-        mode.modes.novim = novim
-        mode.start e.state 'novim'
-
-        press = (c) ->
-            ⮐ true if t.onKey c {combo:c, char:c}
-            e.onKey c {combo:c, char:c}
-
-        e.state.loadLines belt.linesForText("one\ntwo")
-        e.state.setMainCursor 0 0
-        e.grabFocus()
+        loadText e "one\ntwo"
 
         press 'q'
         press 'a'
@@ -319,29 +278,11 @@ use ../view/base  ◆ crumbs
 
   ▸ novim history is navigated with up and down
 
-        ◯ mode.loaded
+        harness.session()
 
-        store = {}
-        fakeGet = (key def) -> clone(store[key] ? def)
-        fakeSet = (key value) -> store[key] = clone value
-        global.ked_session = get:fakeGet set:fakeSet
+        [h e t press] = ◯ titled 'title_history_editor'
 
-        h = new harness cols:80 rows:5
-        e = new editor h.screen 'title_history_editor' []
-        t = new title h.screen e
-
-        t.layout 0 0 80 1
-
-        mode.modes.novim = novim
-        mode.start e.state 'novim'
-
-        press = (c) ->
-            ⮐ true if t.onKey c {combo:c, char:c}
-            e.onKey c {combo:c, char:c}
-
-        e.state.loadLines belt.linesForText('alpha beta alpha')
-        e.state.setMainCursor 0 0
-        e.grabFocus()
+        loadText e 'alpha beta alpha'
 
         press '/'
         for c in 'beta'
@@ -384,6 +325,6 @@ use ../view/base  ◆ crumbs
 
         press 'esc'
 
-        delete global.ked_session
+        harness.endSession()
 
         mode.stop e.state 'novim'
