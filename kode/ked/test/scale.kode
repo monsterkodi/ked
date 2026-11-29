@@ -28,7 +28,14 @@ hed = cols rows ext='md' feats=[]->
         e.layout 0 0 cols rows
         e.state.syntax.setExt ext
         e.state.applyScales {enable:true md:{h1:3 h2:2}}
-        [h e]
+        d = o ->
+            h.screen.init()
+            e.state.setView     o.view if o?.view
+            e.state.loadLines  o.lines if o?.lines
+            e.state.setMainCursor o.mc if o?.mc
+            e.state.setHighlights o.hl if o?.hl
+            e.draw()
+        [h e d]
 
 vx = e x -> e.state.setMainCursor x 0 ; e.state.s.view[0]
 
@@ -184,15 +191,10 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
 
   ▸ highlights and cursors above the view are not drawn
 
-        [h e] = hed 40 10
+        [h e d] = hed 40 10
         e.state.loadLines [("line #{i}") for i in 0...20]
 
-        e.state.setView [0 8]
-        e.state.setHighlights [[0 4 4 4] [0 10 4 10]]
-
-        h.screen.init()
-        e.draw()
-
+        d view:[0 8] hl:[[0 4 4 4] [0 10 4 10]]
         h.screen.get_bg(0 2) ▸ theme.highlight.bg
         h.screen.get_bg(0 4) ▸ theme.editor.bg
 
@@ -202,9 +204,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         e.isCursorVisible [0 4] ▸ false
         e.isCursorVisible [0 10] ▸ true
 
-        h.screen.init()
-        e.draw()
-
+        d()
         (valid h.screen.c[4][0].mark) ▸ false
         h.screen.c[2][0].mark ▸ 'multi'
 
@@ -226,40 +226,33 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         s.posForCell 3 4 ▸ [1 2]
         s.posForCell 6 4 ▸ [3 2]
 
+  
   ▸ a heading is drawn in a block of cells
         
-        [h e] = hed 40 10        
-        e.state.loadLines ['# One' 'a' '## Two' 'b']
-
-        e.draw()
-
+        [h e d] = hed 40 10        
+        d lines:['# One' 'a' '## Two' 'b']
         h.screen.get_char(0  0) ▸ '#'
         h.screen.get_char(3  0) ▸ ' '
         h.screen.get_char(6  0) ▸ 'O'
         h.screen.get_char(12 0) ▸ 'e'
-
         h.screen.get_char(0  3) ▸ 'a'
-
         h.screen.get_char(0  4) ▸ '#'
         h.screen.get_char(2  4) ▸ '#'
         h.screen.get_char(6  4) ▸ 'T'
-
         h.screen.get_char(0  6) ▸ 'b'
 
   ▸ a scaled character at the right edge is drawn
 
-        [h e] = hed 15 6
+        [h e d] = hed 15 6
         e.state.loadLines ['# abc']
 
-        e.draw()
-        
+        d()
         h.screen.get_char(12 0) ▸ 'c'
 
         [h e] = hed 14 6
         e.state.loadLines ['# abc']
 
-        e.draw()
-
+        d()
         h.screen.get_char(12 0) ▸ ' '
 
   ▸ a scaled character carries the text sizing escape
@@ -269,6 +262,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         h.screen.scaled_char 'x' 2 1 ▸ '\x1b]66;s=2:w=1;x\x07'
         h.screen.scaled_char '🌈' 3 2 ▸ '\x1b]66;s=3:w=2;🌈\x07'
 
+  
   ▸ a scaled block fills its cells with placeholders
 
         h = new harness cols:20 rows:5
@@ -291,12 +285,10 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
 
   ▸ the cursor sits on the scaled line
 
-        [h e] = hed 40 10
+        [h e d] = hed 40 10
         e.state.loadLines ['# One' '## Two' 'text']
 
-        e.state.setMainCursor 0 1
-        e.draw()
-
+        d mc:[0 1]
         h.screen.c[3][0].mark ▸ 'main'
 
   ▸ horizontal scrolling moves all lines together
@@ -317,19 +309,16 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         h.screen.get_char(5 0) ▸ 'a'
         h.screen.get_char(0 3) ▸ 'b'
 
-  ▸ horizontal positions use display columns
-
-        [h e] = hed 20 8
-        e.state.loadLines ['# abc' 'abc']
-
+        h.screen.init()
         e.state.setView [1 0]
+        e.draw()
 
         e.state.posForCell 0 0 ▸ [0 0]
         e.state.posForCell 5 0 ▸ [2 0]
 
         e.state.setCursors [[2 0]] main:0 adjust:false
-        e.state.setView [1 0]
 
+        e.state.setView [1 0]
         h.screen.init()
         e.draw()
 
