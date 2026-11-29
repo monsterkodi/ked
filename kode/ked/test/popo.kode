@@ -24,7 +24,7 @@ sheet = nodes ->
     sheeted.state.redrawSheet()
     sheeted.state.rectree.children[0]
 
-autonode = (x=3 y=2) ->
+autonode = x y ->
     sheet []
     sheeted.state.setMainCursor x y
     sheeted.state.insert 'a'
@@ -418,7 +418,7 @@ dims = node      -> [node.w node.h]
 
     ▸ following the text
 
-            node = autonode()
+            node = autonode 3 2
 
             put node 'bc'
             dims node ▸ [4 1]
@@ -438,7 +438,7 @@ dims = node      -> [node.w node.h]
 
     ▸ ending fit mode
 
-            node = autonode()
+            node = autonode 3 2
 
             layout.resizeNode sheeted.state node 'more cols'
             node.fit? ▸ false
