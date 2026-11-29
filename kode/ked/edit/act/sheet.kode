@@ -236,7 +236,7 @@ export ->
         @sheetSize = size
         @redrawSheet()
 
-    redrawSheet:  => @changeSheet
+    redrawSheet:  => @changeSheet()
     updateSheet:  => @changeSheet undo:true
     refreshSheet: => @changeSheet undo:true ; post.emit 'sheet.edited' ; true
 
@@ -259,11 +259,11 @@ export ->
 
         @segls = @s.lines.slice()
         @rowCache = null
-        @r = [] if opt.undo != false
+        @r = [] if opt?.undo
 
         @emit 'sue.changed'
 
-        if opt?.undo == true
+        if opt?.undo
             @pushState()
         else
             @swapState()

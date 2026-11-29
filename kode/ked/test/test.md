@@ -13,5 +13,5 @@
   ```kode
   use ../../kxk ◆ testdir          
 
-  dir = testdir 'ked-index-foo'  # below a mkdtemp root, unique per process and removed when the process exits
+  dir = testdir 'testcase'  # below a mkdtemp root, unique per process and removed when the process exits
   ```
