@@ -12,6 +12,30 @@ rgns    = clls tree path -> sds.get layout.regionize(mkst(clls tree)) path
 nap     = clls tree pos -> layout.nodeAtPos mkst(clls tree) pos
 fst     = clls tree -> s = mkst(clls tree) ; layout.absolutize s ; s
 
+sheeted = null
+
+sheet = nodes ->
+    harness.session()
+    h = new harness cols:40 rows:12
+    sheeted = new editor h.screen 'popo_fit' []
+    sheeted.layout 0 0 40 12
+    sheeted.setRectree {children:nodes}
+    sheeted.state.attachEditors()
+    sheeted.state.redrawSheet()
+    sheeted.state.rectree.children[0]
+
+autonode = (x=3 y=2) ->
+    sheet []
+    sheeted.state.setMainCursor x y
+    sheeted.state.insert 'a'
+    sheeted.state.rectree.children[0]
+
+loaded = opt -> sheet [Object.assign({text:'md' lines:['x']} opt)]
+
+put  = node text -> node.editor.state.insert text
+back = node n    -> node.editor.state.delete('back') for i in 0...n
+dims = node      -> [node.w node.h]
+
 ▸ popo
   
   ▸ layout
@@ -383,72 +407,61 @@ fst     = clls tree -> s = mkst(clls tree) ; layout.absolutize s ; s
 
   ▸ fit mode
 
-            harness.session()
+    ▸ created by typing
 
-            sheet = (nodes) ->
-                h = new harness cols:40 rows:12
-                e = new editor h.screen 'popo_fit' []
-                e.layout 0 0 40 12
-                e.setRectree {children:nodes}
-                e.state.attachEditors()
-                e.state.redrawSheet()
-                e
-
-            typed = ->
-                e = sheet []
-                e.state.setMainCursor 3 2
-                e.state.insert 'a'
-                [e e.state.rectree.children[0]]
-
-            [e node] = typed()
+            node = autonode 3 2
 
             node.fit ▸ true
             node.editor.hasFocus() ▸ true
-            e.state.rectree.children.length ▸ 1
-            [node.w node.h] ▸ [2 1]
+            sheeted.state.rectree.children.length ▸ 1
+            dims node ▸ [2 1]
 
-            node.editor.state.insert 'bc'
-            [node.w node.h] ▸ [4 1]
+    ▸ following the text
+
+            node = autonode()
+
+            put node 'bc'
+            dims node ▸ [4 1]
             node.rect.abs.w ▸ 4
 
-            node.editor.state.insert '\n'
-            [node.w node.h] ▸ [4 2]
+            put node '\n'
+            dims node ▸ [4 2]
 
-            node.editor.state.insert 'defgh'
-            [node.w node.h] ▸ [6 2]
+            put node 'defgh'
+            dims node ▸ [6 2]
 
-            node.editor.state.delete 'back'
-            node.editor.state.delete 'back'
-            node.editor.state.delete 'back'
-            node.editor.state.delete 'back'
-            [node.w node.h] ▸ [4 2]
+            back node 4
+            dims node ▸ [4 2]
 
-            node.editor.state.delete 'back'
-            node.editor.state.delete 'back'
-            [node.w node.h] ▸ [4 1]
+            back node 2
+            dims node ▸ [4 1]
 
-            layout.resizeNode e.state node 'more cols'
+    ▸ ending fit mode
+
+            node = autonode()
+
+            layout.resizeNode sheeted.state node 'more cols'
             node.fit? ▸ false
 
-            node.editor.state.insert 'xyz'
-            node.w ▸ 5
+            put node 'xyz'
+            node.w ▸ 3
 
-            e = sheet []
-            e.state.setMainCursor 30 2
-            e.state.insert 'q'
-            node = e.state.rectree.children[0]
-            node.editor.state.insert 'a long long long long text'
+    ▸ room
+
+            node = autonode 30 2
+
+            put node 'a long long long long text'
             node.rect.abs.x + node.rect.abs.w ▸ 40
 
-            e = sheet [{text:'md' lines:['x'] x:1 y:1 w:5 h:3}]
-            node = e.state.rectree.children[0]
-            node.editor.state.insert 'abc'
-            [node.w node.h] ▸ [5 3]
+    ▸ loaded nodes
 
-            e = sheet [{text:'md' lines:['x'] fit:true x:1 y:1 w:2 h:1}]
-            node = e.state.rectree.children[0]
-            node.editor.state.insert 'abc'
-            node.w ▸ 5
+            node = loaded x:1 y:1 w:5 h:3
+            put node 'abc'
+            dims node ▸ [5 3]
+
+            node = loaded x:1 y:1 w:2 h:1 fit:true
+            put node 'abc'
+            dims node ▸ [5 1]
 
   ▸ fill
 
