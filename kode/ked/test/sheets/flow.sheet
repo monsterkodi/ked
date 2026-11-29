@@ -16,25 +16,16 @@ children
                 r           2
                 b           2
             .
-                text        md
+                text    md
                 lines
                     heading
-                x           4
-                y           1
-                w           22
-                h           3
-                scale       3
-                flows       false
-                fg          |#cc9a02|
-                children
-                    .
-                        text    md
-                        lines
-                            ʕ∙ᴥ∙ʔ
-                        x       11
-                        y       0
-                        w       6
-                        h       1
+                x       4
+                y       1
+                w       22
+                h       3
+                scale   3
+                flows   false
+                fg      |#cc9a02|
             .
                 pattern     longer text that flows and flows and flows and flows into the sea
                 x           4
@@ -44,24 +35,15 @@ children
                 flows       true
                 fg          |#cc1414|
             .
-                text        md
+                text    md
                 lines
                     som!
-                x           40%
-                y           7
-                w           12
-                h           3
-                scale       3
-                blocks      true
-                children
-                    .
-                        text    md
-                        lines
-                            ʕ'ᴥ'ʔ
-                        x       3
-                        y       2
-                        w       6
-                        h       1
+                x       40%
+                y       20
+                w       12
+                h       3
+                scale   3
+                blocks  true
             .
                 text    md
                 lines

@@ -354,7 +354,7 @@ use                 ◆ mapscr
             
                 if @hover
                     
-                    if not @hasFocus() and empty view.currentPopup
+                    if not @hasAnyFocus() and empty view.currentPopup
                         @grabFocus()
                     
                     post.emit 'pointer' 'text'
