@@ -194,7 +194,8 @@ use                ◆ state draw complete mode susan keys
  
     deleteSheetNode: node =>
 
-        @state.deleteSheetNode node
+        if @state.deleteSheetNode node
+            post.emit 'sheet.edited'
 
         @redraw()
 

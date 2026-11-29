@@ -1,0 +1,72 @@
+children
+    .
+        bg          |#171717|
+        x           0%
+        y           0%
+        children
+            .
+                text    kode
+                lines
+                    |# kode|
+                    ||
+                    use ../kxk ▪ post
+                    ||
+                    class counter
+                    ||
+                    |    @: @name start=0 ->|
+                    |        @count = start|
+                    |        @steps = []|
+                    ||
+                    |    incr: n=1 ->|
+                    |        @count += n|
+                    |        @steps.push n|
+                    |        post.emit 'counter' @name @count|
+                    |        @count|
+                    ||
+                    |    reset: -> @count = 0 ; @steps = []|
+                    ||
+                    c = new counter 'clicks' 3
+                    for i in 0...5 ➜ c.incr i
+                    log "count #{c.count}"
+                erase   bg
+                x       2
+                y       1
+                r       2
+                b       1
+        w           48%
+        h           100%
+    .
+        bg          |#212121|
+        x           48%
+        y           0%
+        children
+            .
+                text    js
+                lines
+                    // javascript
+                    ||
+                    export function debounce(fn, ms = 200) {
+                    |    let timer = null;|
+                    |    return function (...args) {|
+                    |        clearTimeout(timer);|
+                    |        timer = setTimeout(() => {|
+                    |            fn.apply(this, args);|
+                    |        }, ms);|
+                    |    };|
+                    }
+                    ||
+                    const log = debounce((e) => {
+                    |    console.log('resize', e.target.innerWidth);|
+                    }, 100);
+                    ||
+                    window.addEventListener('resize', log);
+                    ||
+                    const nums = [1, 2, 3].map(n => n * 2);
+                    console.log(nums, typeof nums, null ?? 'x');
+                erase   bg
+                x       2
+                y       1
+                r       2
+                b       1
+        w           57%
+        h           100%
