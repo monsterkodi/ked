@@ -33,6 +33,8 @@ use                 ◆ mapscr
         
         if @feats.mapscr
             @mapscr = new mapscr @
+            
+            @mouseItems = [@mapscr]
             # @mapscr.onConfigLoaded()
         
         post.on 'editor.highlight' @state.highlightText
