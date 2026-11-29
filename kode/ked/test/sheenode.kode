@@ -4,152 +4,96 @@ use ../edit        ◆ editor
 use ../util        ◆ harness
 use ../view/colmns ◆ sheenode
 
-ked_sess = harness.session
+h = sn = xin = yin = tin = null
+
+setup = ->
+
+    harness.session()
+    h  = new harness cols:40 rows:20
+    e  = new editor h.screen 'sheenode_test_editor' []
+    sn = new sheenode h.screen e
+    sn.layout 0 0 40 9
+    xin = sn.xwrInput.inputs
+    yin = sn.yhbInput.inputs
+    tin = sn.typeArg.inputs
+
+shown = (node) -> sn.onNode node ; node
+plain = -> shown { text:'hi' x:1 y:2 w:3 h:1 }
+typed = (input text) -> input.grabFocus() ; input.selectAll() ; h.type input text
 
 ▸ sheenode
 
   ▸ inputs
 
-        ked_sess()
-
-        h = new harness cols:40 rows:20
-        e = new editor h.screen 'sheenode_test_editor' []
-        sn = new sheenode h.screen e
-        sn.layout 0 0 40 9
-
-        node = { text:'hi' x:1 y:2 w:3 h:1 r:4 b:5 fg:'#fff' bg:'#000' }
-
-        sn.onNode node
+        setup()
+        shown { text:'hi' x:1 y:2 w:3 h:1 r:4 b:5 fg:'#fff' bg:'#000' }
 
         sn.items.length ▸ 3
         sn.focusRing.length ▸ 8
-        sn.typeArg.inputs[0].current() ▸ 'text'
-        sn.typeArg.inputs[1].current() ▸ 'hi'
+        tin[0].current() ▸ 'text'
+        tin[1].current() ▸ 'hi'
 
   ▸ changing type and arg
 
-        ked_sess()
-
-        h = new harness cols:40 rows:20
-        e = new editor h.screen 'sheenode_test_typearg' []
-        sn = new sheenode h.screen e
-        sn.layout 0 0 40 9
-
-        node = { text:'hi' x:1 y:2 w:3 h:1 }
-
-        sn.onNode node
+        setup()
+        node = plain()
 
         sn.onTypeAction 'change' 'pattern'
-
         node.pattern ▸ 'hi'
-        noText = not node.text?
-        noText ▸ true
+        node.text? ▸ false
 
         sn.onArgAction 'change' 'dots'
-
         node.pattern ▸ 'dots'
 
         sn.onTypeAction 'change' ''
-
-        noPattern = not node.pattern?
-        noPattern ▸ true
+        node.pattern? ▸ false
 
         sn.onTypeAction 'change' 'nonsense'
-
         layout.typeOf(node) ▸ null
 
-        node = { text:'hi' x:1 y:2 w:3 h:1 }
-        sn.onNode node
+        node = plain()
 
-        sn.typeArg.inputs[0].grabFocus()
-        sn.typeArg.inputs[0].selectAll()
-        h.type sn.typeArg.inputs[0] 'pattern'
-
+        typed tin[0] 'pattern'
         node.pattern ▸ 'hi'
-        noTextInNode = not node.text?
-        noTextInNode ▸ true
+        node.text? ▸ false
 
-        sn.typeArg.inputs[1].grabFocus()
-        sn.typeArg.inputs[1].selectAll()
-        h.type sn.typeArg.inputs[1] 'dots'
-
+        typed tin[1] 'dots'
         node.pattern ▸ 'dots'
 
   ▸ percent values are stored as strings
 
-        ked_sess()
+        setup()
+        node = plain()
 
-        h = new harness cols:40 rows:20
-        e = new editor h.screen 'sheenode_test_percent' []
-        sn = new sheenode h.screen e
-        sn.layout 0 0 40 9
-
-        node = { text:'hi' x:1 y:2 w:3 h:1 }
-
-        sn.onNode node
-
-        sn.xwrInput.inputs[1].changeValue '50%'
-
+        xin[1].changeValue '50%'
         node.w ▸ '50%'
-        noR = not node.r?
-        noR ▸ true
+        node.r? ▸ false
 
-        sn.xwrInput.inputs[0].changeValue '200'
-
+        xin[0].changeValue '200'
         node.x ▸ 200
+
+        typed xin[1] '60%'
+        xin[1].current() ▸ '60%'
+        node.w ▸ '60%'
 
   ▸ size edits end fit mode
 
-        ked_sess()
+        setup()
+        fitted = -> shown { text:'hi' fit:true x:1 y:2 w:3 h:1 }
 
-        h = new harness cols:40 rows:20
-        e = new editor h.screen 'sheenode_test_fit' []
-        sn = new sheenode h.screen e
-        sn.layout 0 0 40 9
+        node = fitted() ; xin[0].changeValue '5' ; node.fit ▸ true
+        node = fitted() ; yin[0].changeValue '5' ; node.fit ▸ true
 
-        fitted = -> sn.onNode({ text:'hi' fit:true x:1 y:2 w:3 h:1 }) ; sn.node
-
-        fitted() ; sn.xwrInput.inputs[0].changeValue '5' ; sn.node.fit ▸ true
-        fitted() ; sn.yhbInput.inputs[0].changeValue '5' ; sn.node.fit ▸ true
-
-        fitted() ; sn.xwrInput.inputs[1].changeValue '5' ; sn.node.fit? ▸ false
-        fitted() ; sn.xwrInput.inputs[2].changeValue '5' ; sn.node.fit? ▸ false
-        fitted() ; sn.yhbInput.inputs[1].changeValue '5' ; sn.node.fit? ▸ false
-        fitted() ; sn.yhbInput.inputs[2].changeValue '5' ; sn.node.fit? ▸ false
-
-  ▸ typing into a percent input updates the node
-
-        ked_sess()
-
-        h = new harness cols:40 rows:20
-        e = new editor h.screen 'sheenode_test_percent_typing' []
-        sn = new sheenode h.screen e
-        sn.layout 0 0 40 9
-
-        node = { text:'hi' x:1 y:2 w:3 h:1 }
-
-        sn.onNode node
-
-        sn.xwrInput.inputs[1].grabFocus()
-        sn.xwrInput.inputs[1].selectAll()
-        h.type sn.xwrInput.inputs[1] '50%'
-
-        sn.xwrInput.inputs[1].current() ▸ '50%'
-        node.w ▸ '50%'
+        node = fitted() ; xin[1].changeValue '5' ; node.fit? ▸ false
+        node = fitted() ; xin[2].changeValue '5' ; node.fit? ▸ false
+        node = fitted() ; yin[1].changeValue '5' ; node.fit? ▸ false
+        node = fitted() ; yin[2].changeValue '5' ; node.fit? ▸ false
 
   ▸ the height field joins lines and scale
 
-        ked_sess()
-
-        h = new harness cols:40 rows:20
-        e = new editor h.screen 'sheenode_test_scale' []
-        sn = new sheenode h.screen e
-        sn.layout 0 0 40 7
-
-        hin  = sn.yhbInput.inputs[1]
-        node = { text:'hi' x:1 y:2 w:3 h:4 b:1 }
-
-        sn.onNode node
+        setup()
+        hin  = yin[1]
+        node = shown { text:'hi' x:1 y:2 w:3 h:4 b:1 }
         hin.current() ▸ '4'
 
         hin.changeValue '3x2'
@@ -170,14 +114,12 @@ ked_sess = harness.session
         hin.current() ▸ '2x7'
         node.h ▸ 14
 
-        sn.onNode { text:'hi' h:7 scale:3 }
+        shown { text:'hi' h:7 scale:3 }
         hin.current() ▸ '2x3'
 
       ▸ typing keeps partial values
 
-        hin.grabFocus()
-        hin.selectAll()
-        h.type hin '3x2'
+        typed hin '3x2'
 
         hin.current() ▸ '3x2'
         sn.node.h ▸ 6
