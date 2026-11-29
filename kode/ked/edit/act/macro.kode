@@ -2,7 +2,7 @@ use ../../../kxk ▪ post
 #!macro
 export ->
 
-    macroEvent: (key event) =>
+    macroEvent: key event =>
 
         combo = event?.combo ? key
         char  = event?.char

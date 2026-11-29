@@ -224,8 +224,10 @@ use                ◆ state draw complete mode susan keys
     hasFocus: => @state.hasFocus
 
     onFocus: name =>
-        
+        if @hasFocus() and name != @name ➜ @onBlur()
         @state.hasFocus = (name == @name)
+        
+    onBlur: =>
                             
     onKey: key event =>
         

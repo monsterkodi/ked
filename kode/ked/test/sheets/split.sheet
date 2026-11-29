@@ -1,96 +1,103 @@
 children
     .
-        bg          |#171717|
-        x           0%
-        y           0%
+        x           0
+        y           0
+        bg          ||
+        r           0
+        b           0
         children
             .
-                text    kode
-                lines
-                    |use ../../../kxk  ▪ kseg post|
-                    |use ../tool       ◆ belt sue layout|
-                    |use ../../theme   ◆ color|
-                    |use ..            ◆ editor|
-                    ||
-                    export ->
-                    ||
-                    |    popoLayout: x y w h =>|
-                    ||
-                    |        ⮐ if not @rectree?|
-                    ||
-                    |        for node in @popoEditors()|
-                    |            rect = node.rect?.abs|
-                    |            if not rect?|
-                    |                node.editor.layout 0 0 0 0|
-                    |                continue|
-                    |            cx = rect.x - @s.view[0]|
-                    |            cy = rect.y - @s.view[1]|
-                    |            cw = max 0 min(rect.w @cells.cols-cx)|
-                    |            ch = max 0 min(rect.h @cells.rows-cy)|
-                    |            if cx < 0 or cy < 0 ➜ cw = ch = 0|
-                    |            node.editor.layout @cells.x+cx @cells.y+cy cw ch|
-                    ||
-                    |    popoDraw: bg fg node=@rectree =>|
-                    ||
-                    |        ⮐ if not node?|
-                    ||
-                    |        bg = node.bg if valid node.bg|
-                    |        fg = node.fg if valid node.fg|
-                    ||
-                    |        if ed = node.editor|
-                    |            if ed.cells.cols > 0 and ed.cells.rows > 0|
-                    |                ed.setColor 'bg'    bg|
-                    |                ed.setColor 'empty' bg|
-                    |                ed.textFg = fg? ? color.values(fg) : null|
-                    |                ed.cells.erase_blocks 0 0 -1 -1|
-                    |                ed.draw()|
-                    ||
-                    |        for child in node.children ? []|
-                    |            @popoDraw bg fg child|
-                    ||
-                    |    cellRectShowable: popup =>|
-                    ||
-                    |        rect = @cells.cellRect|
-                    |        rect? and rect.w > 0 and rect.h > 0 and not popup|
-                    ||
-                    |    attachEditorToNode: node =>|
-                    ||
-                    |        if not node.editor?|
-                    |            @nodeCount++|
-                    |            ed = new editor @cells.screen "node_#{@nodeCount}" ['focusCursor' 'gutter' 'scroll']|
-                    |            st = ed.state|
-                    |            st.scaling = false|
-                    |            st.syntax.setExt @extOfNode(node)|
-                    ||
-                    |            if node.s?|
-                    |                st.s = node.s|
-                    |                st.segls = node.s.lines.slice()|
-                    |                st.syntax.setSegls node.s.lines|
-                    |                st.clearHistory()|
-                    |            else|
-                    |                st.loadLines node.lines ? ['']|
-                    ||
-                    |            delete node.s|
-                    |            delete node.lines|
-                    ||
-                    |            node.editor = ed|
-                    ||
-                    |        st = node.editor.state|
-                    |        if st.syntax.ext != @extOfNode node|
-                    |            st.syntax.setExt @extOfNode(node)|
-                    |            st.syntax.setSegls st.s.lines|
-                    ||
-                    |        scale = layout.scaleOf node|
-                    |        if st.nodeScale != scale|
-                    |            st.nodeScale = scale|
-                    |            st.rowCache  = null|
-                    ||
-                    |        node.editor|
-                    ||
-                erase   bg
-                x       2
-                y       1
-                r       2
-                b       1
-        w           62%
-        h           100%
+                bg          |#121212|
+                x           0%
+                y           0%
+                children
+                    .
+                        text    kode
+                        lines
+                            |use ../../../kxk  ▪ kseg post|
+                            |use ../tool       ◆ belt sue layout|
+                            |use ../../theme   ◆ color|
+                            |use ..            ◆ editor|
+                            ||
+                            export ->
+                            ||
+                            |    popoLayout: x y w h =>|
+                            ||
+                            |        ⮐ if not @rectree?|
+                            ||
+                            |        for node in @popoEditors()|
+                            |            rect = node.rect?.abs|
+                            |            if not rect?|
+                            |                node.editor.layout 0 0 0 0|
+                            |                continue|
+                            |            cx = rect.x - @s.view[0]|
+                            |            cy = rect.y - @s.view[1]|
+                            |            cw = max 0 min(rect.w @cells.cols-cx)|
+                            |            ch = max 0 min(rect.h @cells.rows-cy)|
+                            |            if cx < 0 or cy < 0 ➜ cw = ch = 0|
+                            |            node.editor.layout @cells.x+cx @cells.y+cy cw ch|
+                            ||
+                            |    popoDraw: bg fg node=@rectree =>|
+                            ||
+                            |        ⮐ if not node?|
+                            ||
+                            |        bg = node.bg if valid node.bg|
+                            |        fg = node.fg if valid node.fg|
+                            ||
+                            |        if ed = node.editor|
+                            |            if ed.cells.cols > 0 and ed.cells.rows > 0|
+                            |                ed.setColor 'bg'    bg|
+                            |                ed.setColor 'empty' bg|
+                            |                ed.textFg = fg? ? color.values(fg) : null|
+                            |                ed.cells.erase_blocks 0 0 -1 -1|
+                            |                ed.draw()|
+                            ||
+                            |        for child in node.children ? []|
+                            |            @popoDraw bg fg child|
+                            ||
+                            |    cellRectShowable: popup =>|
+                            ||
+                            |        rect = @cells.cellRect|
+                            |        rect? and rect.w > 0 and rect.h > 0 and not popup|
+                            ||
+                            |    attachEditorToNode: node =>|
+                            ||
+                            |        if not node.editor?|
+                            |            @nodeCount++|
+                            |            ed = new editor @cells.screen "node_#{@nodeCount}" ['focusCursor' 'gutter' 'scroll']|
+                            |            st = ed.state|
+                            |            st.scaling = false|
+                            |            st.syntax.setExt @extOfNode(node)|
+                            ||
+                            |            if node.s?|
+                            |                st.s = node.s|
+                            |                st.segls = node.s.lines.slice()|
+                            |                st.syntax.setSegls node.s.lines|
+                            |                st.clearHistory()|
+                            |            else|
+                            |                st.loadLines node.lines ? ['']|
+                            ||
+                            |            delete node.s|
+                            |            delete node.lines|
+                            ||
+                            |            node.editor = ed|
+                            ||
+                            |        st = node.editor.state|
+                            |        if st.syntax.ext != @extOfNode node|
+                            |            st.syntax.setExt @extOfNode(node)|
+                            |            st.syntax.setSegls st.s.lines|
+                            ||
+                            |        scale = layout.scaleOf node|
+                            |        if st.nodeScale != scale|
+                            |            st.nodeScale = scale|
+                            |            st.rowCache  = null|
+                            ||
+                            |        node.editor|
+                            ||
+                        erase   bg
+                        x       0
+                        y       0
+                        r       0
+                        b       0
+                w           62%
+                h           100%

@@ -3,6 +3,8 @@ use ../tool       ◆ belt sue layout
 use ../../theme   ◆ color
 use ..            ◆ editor
 
+#!popo
+
 export ->
 
     popoLayout: x y w h =>

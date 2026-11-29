@@ -27,7 +27,7 @@ export ->
 
         true
 
-    jumpOlder: (count=1) =>
+    jumpOlder: count=1 =>
 
         n = max 1 (count ? 1)
         moved = false

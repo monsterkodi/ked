@@ -28,13 +28,15 @@ use ../../edit/tool ◆ layout
         
         for input in @focusRing
             input.on 'valueChange' @onInputChange
+            input.focusAction = 'selectAll'
+            input.blurAction  = 'deselect'
 
         @typeArg.inputs[0].on 'action' @onTypeAction
         @typeArg.inputs[1].on 'action' @onArgAction
         
         @isVisible = false
         
-    onInputChange: (value name) =>
+    onInputChange: value name =>
 
         if name.endsWith 'yhb_h'
             ⮐ @onHeightChange value

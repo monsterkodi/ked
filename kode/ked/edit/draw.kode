@@ -110,7 +110,7 @@ use              ◆ mode
 
         sue.cellPositionsForLine(lines y runs)
 
-    drawLine: line y row scale=1, classes=null ->
+    drawLine: line y row scale=1 classes=null ->
     
         row   ?= @state.rowOfLine y
         scale ?= @state.lineScale y
@@ -243,7 +243,7 @@ use              ◆ mode
                 @cells.bg_rect 0 r linel r @color.bg
             @cells.bg_fill max(0 linel) r -1 r @color.empty
             
-    rowFits: (row scale) -> row >= 0 and row + scale <= @cells.rows
+    rowFits: row scale -> row >= 0 and row + scale <= @cells.rows
 
     lineFits: li ->
 
@@ -334,7 +334,7 @@ use              ◆ mode
     #  the graphemes of a line range get the background bg, scaled lines
     #  and the blocks of runs as a whole, mark names the cell mark
 
-    drawRange: (rng bg mark) ->
+    drawRange: rng bg mark ->
 
         start = max rng[1] @state.s.view[1]
 
@@ -416,7 +416,7 @@ use              ◆ mode
         else
             [row linescale]
 
-    posCell: (x y cells) ->
+    posCell: x y cells ->
 
         cells ?= @cellsForLine y
         [cx dr] = @state.lineCell x y cells

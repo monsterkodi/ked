@@ -9,9 +9,16 @@ children
                 b       1
                 erase   bg
             .
-                text    kode
+                text    md
                 lines
+                    |# hello world|
+                    ||
+                    |## h2 |
+                    |### h3 |
+                    |#### h4 |
+                    |##### h5 |
                 x       2
                 r       2
                 y       1
-                b       1
+                h       30
+                scale   3
