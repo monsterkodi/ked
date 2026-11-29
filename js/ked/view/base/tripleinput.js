@@ -7,6 +7,7 @@ let post = kxk.post
 
 import theme from "../../theme/theme.js"
 
+import label from "./label.js"
 import input from "./input.js"
 import view from "./view.js"
 
@@ -21,20 +22,28 @@ tripleinput = (function ()
         this.fields = fields
         this.opt = opt
     
-        var field, inp
+        var field, inp, lbl
 
         this["onKey"] = this["onKey"].bind(this)
         this["grabFocus"] = this["grabFocus"].bind(this)
         this["hasFocus"] = this["hasFocus"].bind(this)
         tripleinput.__super__.constructor.call(this,this.screen,this.name)
         this.inputs = []
+        this.items = []
         var list = _k_.list(this.fields)
         for (var _a_ = 0; _a_ < list.length; _a_++)
         {
             field = list[_a_]
+            if (this.opt.label)
+            {
+                lbl = new label(this.screen,`${this.name}_label`,this.opt.label)
+                lbl.set(field)
+                this.items.push(lbl)
+            }
             inp = new input(this.screen,`${this.name}_${field}`,this.opt)
             inp.drawUnfocusedCursors = false
             this.inputs.push(inp)
+            this.items.push(inp)
         }
         this.mouseItems = this.inputs
         this.wheelItems = this.inputs
@@ -42,24 +51,24 @@ tripleinput = (function ()
 
     tripleinput.prototype["layout"] = function (x, y, w, h)
     {
-        this.layout_hbox(x,y,w,h,this.inputs,this.opt)
+        this.layout_hbox(x,y,w,h,this.items,this.opt)
         return tripleinput.__super__.layout.call(this,x,y,w,h)
     }
 
     tripleinput.prototype["draw"] = function ()
     {
-        var input
+        var item
 
         if (this.hidden() || this.collapsed())
         {
             return
         }
         tripleinput.__super__.draw.call(this)
-        var list = _k_.list(this.inputs)
+        var list = _k_.list(this.items)
         for (var _a_ = 0; _a_ < list.length; _a_++)
         {
-            input = list[_a_]
-            input.draw()
+            item = list[_a_]
+            item.draw()
         }
     }
 
@@ -113,5 +122,5 @@ tripleinput = (function ()
 
 export default tripleinput;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoidHJpcGxlaW5wdXQuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL3ZpZXcvYmFzZS90cmlwbGVpbnB1dC5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ2EsVUFBQTtJQUFNOztPQUNBLFlBQVQ7O09BQ1MsWUFBQTtPQUFNLFdBQUE7OztBQUV4QixlQUFEOzs0QkFBYTthQUNULGFBQUksUUFBUSxNQUFNLFFBQVE7O1FBQXZCO1FBQVE7UUFBTTtRQUFROzs7Ozs7O29EQUVmLEtBQUMsT0FBTyxLQUFDO1FBRWYsS0FBQzs0QkFFWSxLQUFDOzs7WUFBVjtZQUNBLFVBQVUsTUFBTSxLQUFDLFVBQVUsS0FBQyxRQUFRLFFBQVEsS0FBQztZQUM3QyxJQUFJLHVCQUF1QjtZQUMzQixLQUFDLE9BQU8sS0FBSzs7UUFFakIsS0FBQyxhQUFhLEtBQUM7UUFDZixLQUFDLGFBQWEsS0FBQzs7OzJCQUVuQixxQkFBUSxHQUFFLEdBQUUsR0FBRTs7UUFFVixLQUFDLFlBQVksRUFBRSxFQUFFLEVBQUUsRUFBRSxLQUFDLE9BQU8sS0FBQztzREFFeEIsRUFBRSxFQUFFLEVBQUU7OzsyQkFFaEI7Ozs7WUFFUyxLQUFDLFlBQVksS0FBQzs7Ozs7NEJBSU4sS0FBQzs7O1lBQVY7WUFDQSxNQUFNOzs7OzJCQUVkOzs7OzRCQUVpQixLQUFDOzs7WUFBVjtnQkFDRyxNQUFNOzt1QkFBZTs7O2VBQzVCOzs7MkJBRUo7O2VBQWMsS0FBQyxPQUFPLEdBQUc7OzsyQkFFekIsb0JBQU8sS0FBSTs7OzthQUVRLEtBQUM7O21CQUFkOztZQUNTLEtBQUMsWUFBWSxLQUFDOzttQkFBdkI7OzRCQUVXLEtBQUM7OztZQUFWO2dCQUNHLE1BQU07O3VCQUFlLE1BQU0sTUFBTSxJQUFJOzs7ZUFFNUM7OztXQTlDUDs7O2VBZ0RNIn0=
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoidHJpcGxlaW5wdXQuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL3ZpZXcvYmFzZS90cmlwbGVpbnB1dC5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ2EsVUFBQTtJQUFNOztPQUNBLFlBQVQ7O09BQ1MsWUFBQTtPQUFNLFlBQUE7T0FBTSxXQUFBOzs7QUFFOUIsZUFBRDs7NEJBQWE7YUFDVCxhQUFJLFFBQVEsTUFBTSxRQUFROztRQUF2QjtRQUFRO1FBQU07UUFBUTs7Ozs7OztvREFFZixLQUFDLE9BQU8sS0FBQztRQUVmLEtBQUM7UUFDRCxLQUFDOzRCQUVZLEtBQUM7OztZQUFWO2dCQUVHLEtBQUMsSUFBSTs7Z0JBQ0osVUFBVSxNQUFNLEtBQUMsVUFBVSxLQUFDLGFBQWEsS0FBQyxJQUFJO2dCQUM5QyxJQUFJLElBQUk7Z0JBQ1IsS0FBQyxNQUFNLEtBQUs7O1lBRWhCLFVBQVUsTUFBTSxLQUFDLFVBQVUsS0FBQyxRQUFRLFFBQVEsS0FBQztZQUM3QyxJQUFJLHVCQUF1QjtZQUMzQixLQUFDLE9BQU8sS0FBSztZQUNiLEtBQUMsTUFBTSxLQUFNOztRQUVqQixLQUFDLGFBQWEsS0FBQztRQUNmLEtBQUMsYUFBYSxLQUFDOzs7MkJBRW5CLHFCQUFRLEdBQUUsR0FBRSxHQUFFOztRQUVWLEtBQUMsWUFBWSxFQUFFLEVBQUUsRUFBRSxFQUFFLEtBQUMsTUFBTSxLQUFDO3NEQUV2QixFQUFFLEVBQUUsRUFBRTs7OzJCQUVoQjs7OztZQUVTLEtBQUMsWUFBWSxLQUFDOzs7Ozs0QkFJUCxLQUFDOzs7WUFBVDtZQUNBLEtBQUs7Ozs7MkJBRWI7Ozs7NEJBRWlCLEtBQUM7OztZQUFWO2dCQUNHLE1BQU07O3VCQUFlOzs7ZUFDNUI7OzsyQkFFSjs7ZUFBYyxLQUFDLE9BQU8sR0FBRzs7OzJCQUV6QixvQkFBTyxLQUFJOzs7O2FBRVEsS0FBQzs7bUJBQWQ7O1lBQ1MsS0FBQyxZQUFZLEtBQUM7O21CQUF2Qjs7NEJBRVcsS0FBQzs7O1lBQVY7Z0JBQ0csTUFBTTs7dUJBQWUsTUFBTSxNQUFNLElBQUk7OztlQUU1Qzs7O1dBdERQOzs7ZUF3RE0ifQ==
 //# sourceURL=../../../../kode/ked/view/base/tripleinput.kode

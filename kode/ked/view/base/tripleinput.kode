@@ -1,7 +1,7 @@
 
 use ../../../kxk ▪ post
 use ../../theme  ◆ theme
-use              ◆ input view
+use              ◆ label input view
 
 ■tripleinput□view
     @: @screen @name @fields @opt={} ->
@@ -9,18 +9,26 @@ use              ◆ input view
         super @screen @name
         
         @inputs = []
+        @items  = []
         
         for field in @fields
+            
+            if @opt.label
+                lbl = new label @screen "#{@name}_label" @opt.label
+                lbl.set field
+                @items.push lbl
+            
             inp = new input @screen "#{@name}_#{field}" @opt
             inp.drawUnfocusedCursors = false
             @inputs.push inp
+            @items.push  inp
             
         @mouseItems = @inputs
         @wheelItems = @inputs
         
     layout: x y w h ->
         
-        @layout_hbox x y w h @inputs @opt
+        @layout_hbox x y w h @items @opt
         
         super x y w h
 
@@ -30,8 +38,8 @@ use              ◆ input view
 
         super()
         
-        for input in @inputs
-            input.draw()
+        for item in @items
+            item.draw()
 
     hasFocus: => 
         

@@ -1,0 +1,35 @@
+use ../../../kxk ◆ sds
+use ../../theme  ◆ theme
+use              ◆ view
+
+■label□view
+
+    @: @screen @name @opt ->
+
+        super @screen @name
+
+        @opt ?= {}
+        @opt.fg ?= 'label.fg'
+        @text = @opt.text ? ''
+
+        if opt.bg
+            @setColor 'bg' sds.get(theme opt.bg)
+        @setColor 'fg' sds.get(theme opt.fg)
+
+    set: @text ->
+
+    width: -> @text.length
+
+    draw: ->
+
+        ⮐ if @hidden() or @collapsed()
+
+        super()
+
+        for x in 0...@cells.cols
+            if @color.bg
+                @cells.set x 0 (@text[x] ? ' ') @color.fg @color.bg
+            else
+                @cells.set_ch_fg x 0 (@text[x] ? ' ') @color.fg
+
+export label
