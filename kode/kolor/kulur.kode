@@ -559,7 +559,7 @@ kodeWord = ->
         if prev.match == '▸'
             if empty getChunk -2
                 for c in line.chunks[chunkIndex..]
-                    c.clss = 'section'
+                    c.clss = 'section' + (prev.start == 0 ? ' top' : '')
                 ⮐ line.chunks.length - chunkIndex
                 
         if prev.match in ['class' 'extends' 'function' '■' '□']

@@ -245,8 +245,8 @@ lang 'kode'
         
         rgs = ranges "▸ some text"
         inc rgs, 0 "▸"      ▸ 'punct keyword'
-        inc rgs, 2 "some"   ▸ 'section'
-        inc rgs, 7 "text"   ▸ 'section'
+        inc rgs, 2 "some"   ▸ 'section top'
+        inc rgs, 7 "text"   ▸ 'section top'
     
         rgs = ranges "    ▸ some text"
         inc rgs, 4 "▸"      ▸ 'punct keyword'

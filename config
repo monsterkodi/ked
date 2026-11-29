@@ -10,7 +10,7 @@ mapScroll
                         enable          true
                         clickOffset     5
 scale
-                        enable  false
+                        enable  true
                         md
                             h1  7
                             h2  4
@@ -18,10 +18,10 @@ scale
                             h4  2
                             h5  1
                         kode
-                            class       7
-                            section     2
-                            bang!       7
-                            bang        7
+                            class        7
+                            section top  2
+                            bang!        7
+                            bang         7
                         noon
                             bang!   7
                             bang    7
