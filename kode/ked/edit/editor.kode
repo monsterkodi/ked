@@ -106,7 +106,11 @@ use                ◆ state draw complete mode susan keys
         if @complete?
             if res = @complete.onWheel(event)
                 ⮐ res
-           
+
+        @wheelScroll event
+
+    wheelScroll: event =>
+
         speedUp = config.data.mouse.wheelSpeedup ? 2     
         steps  = config.data.mouse.wheelSteps ? 1 # should be 4 if not using a mouse pad
         steps *= speedUp if event.shift

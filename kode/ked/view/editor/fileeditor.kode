@@ -413,7 +413,13 @@ use                 ◆ mapscr
     onWheel: event =>
         
         ⮐ if event.cell[1] >= @cells.y + @cells.rows
-        
+
+        if @state.rectree?
+            ⮐ if not @cells.isInsideEvent event
+            child = @state.popoEditorWithFocus() ? @state.popoEditorForEvent(event)
+            ⮐ child.wheelScroll(event) if child?
+            ⮐
+
         if @dragStart
             
             steps  = 1 # should be 4 if not using a mouse pad -> config
