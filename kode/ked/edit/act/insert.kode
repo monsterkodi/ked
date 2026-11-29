@@ -25,6 +25,16 @@ export ->
         
         mode.postInsert @
 
+    insertTab: =>
+
+        ⮐ @popoTab 1 if @rectree?
+        @insert '\t'
+
+    shiftTab: =>
+
+        ⮐ @popoTab -1 if @rectree?
+        @deindentSelectedOrCursorLines()
+
     insertAsciiHeaderForSelectionOrWordAtCursor: =>
 
         [lines cursors selections] = belt.insertAsciiHeaderForPositionsAndRanges @s.lines @s.cursors @s.selections

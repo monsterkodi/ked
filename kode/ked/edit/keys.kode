@@ -72,12 +72,8 @@ handleKey = key event -> # will be bound to state
         'ctrl+delete'                       ➜ ⮐ @delete 'back' true
         'cmd+delete'                        ➜ ⮐ @delete 'back' true
                                                  
-        'shift+tab'
-            if @rectree? ➜ ⮐ @popoTab -1
-            ⮐ @deindentSelectedOrCursorLines()
-        'tab'
-            if @rectree? ➜ ⮐ @popoTab 1
-            ⮐ @insert '\t'
+        'shift+tab'                         ➜ ⮐ @shiftTab()
+        'tab'                               ➜ ⮐ @insertTab()
                                                  
         'cmd+x'         'ctrl+x'            ➜ ⮐ @cut()
         'cmd+c'         'ctrl+c'            ➜ ⮐ @copy()
