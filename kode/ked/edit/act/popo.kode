@@ -108,6 +108,15 @@ export ->
         scale    = node.editor.state.lineScale pos[1]
         [rect.x+cx rect.y+row+scale-1]
 
+    popoTab: dir =>
+
+        nodes = @popoEditors().filter (node) -> node.rect?.abs
+
+        if node = layout.tabNode nodes @mainCursor() dir
+            rect = node.rect.abs
+            @setMainCursor rect.x rect.y
+        true
+
     focusPopoEditorAtCursor: =>
 
         if node = @popoEditorNodeAtPos @mainCursor()

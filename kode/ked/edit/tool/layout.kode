@@ -584,6 +584,20 @@ use               ◆ belt sue
 
         @appendChild node child
 
+    @tabNode: nodes pos dir ->
+
+        ⮐ if empty nodes
+
+        count = nodes.length
+        index = -1
+        for node,i in nodes
+            index = i if @holds node pos
+
+        if index < 0
+            ⮐ dir > 0 ? nodes[0] : nodes[count-1]
+
+        nodes[(index+dir+count) % count]
+
     @topmostIn: node pos ->
 
         ⮐ if not node?

@@ -347,6 +347,22 @@ fst     = clls tree -> s = mkst(clls tree) ; layout.absolutize s ; s
 
             layout.addTextNode(mkst({cols:8 rows:2} null) [0 0] 'X')? ▸ false
 
+  ▸ tabNode
+
+            st    = fst {cols:20 rows:10} { children:[{ x:0 y:0 w:4 h:1 } { x:0 y:2 w:4 h:1 } { x:0 y:4 w:4 h:1 }] }
+            nodes = st.rectree.children
+            tab   = pos dir -> nodes.indexOf layout.tabNode(nodes pos dir)
+
+            tab [10 9]  1 ▸ 0
+            tab [10 9] -1 ▸ 2
+            tab [1 0]   1 ▸ 1
+            tab [1 2]   1 ▸ 2
+            tab [1 2]  -1 ▸ 0
+            tab [1 4]   1 ▸ 0
+            tab [1 0]  -1 ▸ 2
+
+            layout.tabNode([] [0 0] 1)? ▸ false
+
   ▸ fill
 
     ▸ pattern
