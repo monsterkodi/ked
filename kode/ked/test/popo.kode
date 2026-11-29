@@ -45,13 +45,14 @@ lost  = 0
 
 spy = (t name op) ->
     keep = t[name].bind(t)
-    t[name] = (a b c d e f g) ->
+    t[name] = (args…) ->
+        [id pid] = args
         imgs.push op
         switch op
-            'place'  ➜ shown["#{a}:#{b}"] = true
-            'hide'   ➜ delete shown["#{a}:#{b}"]
-            'delete' ➜ lost++ if Object.keys(shown).some (k) -> k.startsWith "#{a}:"
-        keep a b c d e f g
+            'place'  ➜ shown["#{id}:#{pid}"] = true
+            'hide'   ➜ delete shown["#{id}:#{pid}"]
+            'delete' ➜ lost++ if Object.keys(shown).some (k) -> k.startsWith "#{id}:"
+        keep args…
 
 framed = ->
     harness.session()
@@ -77,9 +78,9 @@ framed = ->
     spy h.t 'placeOverlay' 'place'
     spy h.t 'hideOverlay' 'hide'
     spy h.t 'deleteImage' 'delete'
-    ops.length = 0
-    draws.length = 0
-    imgs.length = 0
+    ops   = []
+    draws = []
+    imgs  = []
     sheeted.state.rectree.children[0]
 
 unframed = -> post.removeListener 'redraw' redrawing
@@ -468,14 +469,14 @@ dims = node      -> [node.w node.h]
             draws.every((shown) -> shown) ▸ true
             sheeted.cells.cellRect ▸ node.rect.abs
 
-            ops.length = 0
+            ops = []
             put node '\n'
             ops.slice() ▸ ['draw' 'hide']
             draws.every((shown) -> shown) ▸ true
             sheeted.cells.cellRect ▸ node.rect.abs
 
             for text in ['defgh' '\n' 'ijklmnop' '\n']
-                imgs.length = 0
+                imgs = []
                 put node text
                 imgs.includes('place') ▸ true
                 lost ▸ 0
