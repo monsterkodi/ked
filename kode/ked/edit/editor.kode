@@ -1,7 +1,7 @@
 
 use ../../kxk      ▪ post kseg
 use ../view/base   ◆ scroll view
-use ../view/editor ◆ gutter mapview
+use ../view/editor ◆ gutter mapview mapscr
 use ../util        ◆ config
 use ../theme       ◆ color
 use ./tool         ◆ belt
@@ -27,6 +27,7 @@ use                ◆ state draw complete mode susan keys
         if @feats.scrllr   ➜ @scroll   = new scroll   @screen @state 'right'
         if @feats.scroll   ➜ @scroll   = new scroll   @screen @state 'left'
         if @feats.mapview  ➜ @mapscr   = new mapview  @screen @state
+        if @feats.mapscr   ➜ @mapscr   = new mapscr   @
         if @feats.gutter   ➜ @gutter   = new gutter   @
         if @feats.complete ➜ @complete = new complete @
         if @feats.susan    ➜ @susan    = new susan    @

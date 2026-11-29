@@ -136,7 +136,7 @@ export ->
 
         if not node.editor?
             @nodeCount++
-            ed = new editor @cells.screen "node_#{@nodeCount}" ['focusCursor']
+            ed = new editor @cells.screen "node_#{@nodeCount}" ['focusCursor' 'scrllr']
             st = ed.state
             st.scaling = false
             st.syntax.setExt @extOfNode(node)

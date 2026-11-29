@@ -31,12 +31,6 @@ use                 ◆ mapscr
         
         super screen name features
         
-        if @feats.mapscr
-            @mapscr = new mapscr @
-            
-            @mouseItems = [@mapscr]
-            # @mapscr.onConfigLoaded()
-        
         post.on 'editor.highlight' @state.highlightText
         post.on 'goto.line'        @onGotoLine
         post.on 'goto.bof'         @onGotoBof

@@ -418,6 +418,16 @@ use ../base        ◆ view
 
     drawLineno: (text row y sub mainCursor hasCursor selected highlighted spansel mark) ->
         
+        isMain  = y == mainCursor[1]
+        mainFg  = color.darken(@color.cursor_main @state.hasFocus?1:0.5)
+
+        if @state.rectree?
+            if @state.popoEditorWithFocus()
+                isMain    = false
+                hasCursor = false
+            else
+                mainFg = @editor.mainCursorColor()
+
         for c,i in text
 
             break if i >= @cells.cols
@@ -426,7 +436,7 @@ use ../base        ◆ view
                 fg = sc
             else
                 fg = if
-                    y == mainCursor[1] ➜ color.darken(@color.cursor_main @state.hasFocus?1:0.5)
+                    isMain             ➜ mainFg
                     hasCursor          ➜ @color.cursor_multi
                     spansel            ➜ @color.selection
                     selected           ➜ @color.selection_line
