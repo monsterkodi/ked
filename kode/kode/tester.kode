@@ -202,7 +202,7 @@ flush = ->
                 if logModules != false
                     entry = line: (ms) => @moduleLine k ms v._slow_
                     emit entry
-                ◯ profile.cpuStart() if @prof
+                session = ◯ profile.cpuStart() if @prof
                 start = performance.now()
                 try
                     ◯ v()
@@ -215,7 +215,7 @@ flush = ->
                         where: @location(err)
                 entry.ms = performance.now() - start if entry and @time
                 if @prof
-                    data = ◯ profile.cpuStop()
+                    data = ◯ profile.cpuStop session
                 stack.pop()
                 flush()
                 profile.report data if @prof

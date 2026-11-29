@@ -4,12 +4,11 @@ use inspector
 ■profile
 
     @hrtime: {}
-    @session: null
 
-    @post: method params ◯->
+    @post: session method params ◯->
 
         new Promise (resolve reject) ->
-            profile.session.post method params (err res) ->
+            session.post method params (err res) ->
                 if err
                     reject err
                 else
@@ -17,18 +16,18 @@ use inspector
 
     @cpuStart: interval=200 ◯->
 
-        profile.session = new inspector.Session()
-        profile.session.connect()
-        ◯ profile.post 'Profiler.enable'
-        ◯ profile.post 'Profiler.setSamplingInterval' {interval:interval}
-        ◯ profile.post 'Profiler.start'
+        session = new inspector.Session()
+        session.connect()
+        ◯ profile.post session 'Profiler.enable'
+        ◯ profile.post session 'Profiler.setSamplingInterval' {interval:interval}
+        ◯ profile.post session 'Profiler.start'
+        session
 
-    @cpuStop: ◯->
+    @cpuStop: session ◯->
 
-        res = ◯ profile.post 'Profiler.stop'
-        ◯ profile.post 'Profiler.disable'
-        profile.session.disconnect()
-        profile.session = null
+        res = ◯ profile.post session 'Profiler.stop'
+        ◯ profile.post session 'Profiler.disable'
+        session.disconnect()
         res.profile
 
     @shortPath: url ->

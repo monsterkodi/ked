@@ -141,12 +141,12 @@ recursiveprofile = ->
 
     ▸ the profiler runs inside the process
 
-        ◯ profile.cpuStart()
+        session = ◯ profile.cpuStart()
 
         x = 0
         for i in 0...300000 ➜ x += Math.sqrt i
 
-        data =◯ profile.cpuStop()
+        data =◯ profile.cpuStop session
 
         (data.nodes.length > 0)   ▸ true
         (data.samples.length > 0) ▸ true
