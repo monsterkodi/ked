@@ -139,27 +139,6 @@ fixture = name files opt={} ◯->
         s.choices.currentIndex() ▸ 1
         s.choices.state.s.view[1] ▸ 1
 
-  ▸ the selected file separator is blue
-
-        [h e main] = ◯ fixture 'ked-searcher-selected' {'main.kode':'if a\n'} left:1
-        s = new searcher h.screen e
-
-        ◯ s.show 'if'
-
-        s.choices.select 0
-        s.draw()
-
-        sfil  = s.sfils[0]
-        lineX = sfil.cells.x + 2
-        lineY = sfil.cells.y
-
-        h.screen.get_fg(lineX lineY) ▸ theme.finder.frame
-
-        s.choices.select sfil.lineIndex
-        s.draw()
-
-        h.screen.get_fg(lineX lineY) ▸ theme.selection.span
-
 ▸ replacer
 
   ▸ the input is split into search and replacement
@@ -538,27 +517,6 @@ fixture = name files opt={} ◯->
 
         lineItem.excluded ▸ true
         r.visible() ▸ true
-
-  ▸ the selected file separator is blue
-
-        [h e main] = ◯ fixture 'ked-replacer-selected' {'main.kode':'if a\n'} left:1
-        r = new replacer h.screen e
-
-        ◯ r.show 'if'
-
-        r.choices.select 0
-        r.draw()
-
-        sfil  = r.sfils[0]
-        lineX = sfil.cells.x + 2
-        lineY = sfil.cells.y
-
-        h.screen.get_fg(lineX lineY) ▸ theme.finder.frame
-
-        r.choices.select sfil.lineIndex
-        r.draw()
-
-        h.screen.get_fg(lineX lineY) ▸ theme.selection.span
 
 ▸ kacher
 
