@@ -295,6 +295,24 @@ use               ◆ belt sue
 
     @scaleOf: node -> max 1 int(node.scale ? 1)
 
+    @fitSize: node lines room ->
+
+        scale = @scaleOf node
+        cols  = 0
+        for line in lines
+            cols = max cols kseg.width(line)
+
+        w = (cols+1) * scale
+        h = max(1 lines.length) * scale
+
+        if room
+            w = min w room.w
+            h = min h room.h
+            w = w - w % scale
+            h = h - h % scale
+
+        {w:max(w scale) h:max(h scale)}
+
     @liveNode: plain ->
 
         out = {}
