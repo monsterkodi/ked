@@ -86,6 +86,12 @@ export ->
         @attachEditors()
         @refreshSheet()
 
+        if ed = node.editor
+            ed.state.moveCursors 'eol'
+            ed.grabFocus()
+            post.emit 'sheet.focus' node
+        true
+
     sheetCellsForLine: y => sue.cellPositionsForLine @s.lines y []
 
     sheetPosInDirection: (pos dir count=1) =>
