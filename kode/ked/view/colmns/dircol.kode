@@ -50,8 +50,20 @@ use                 ◆ dirtree
         post.on 'session.merge' @onSessionMerge
         
         root = ked_session.get 'dircol▸root' process.cwd()
-        
+
         @setRoot root
+
+    stop: =>
+
+        post.removeListener 'dircol.reveal' @onReveal
+        post.removeListener 'dircol.resize' @onResize
+        post.removeListener 'dircol.toggle' @onToggle
+        post.removeListener 'dircol.show'   @onShow
+        post.removeListener 'dircol.root'   @setRoot
+        post.removeListener 'dircol.focus'  @focusTree
+        post.removeListener 'session.merge' @onSessionMerge
+
+        @dirtree.stop()
 
     @isParentItem: item -> valid item?.tilde and item.tilde.endsWith '..'
     

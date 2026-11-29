@@ -60,7 +60,14 @@ use                 ◆ titlefile titlenovim
         @filepos.on    'action' @onFileposAction
         
         post.on 'title.filepos' @onTitleFilepos
-    
+
+    stop: =>
+
+        clearTimeout @droopTimer if @droopTimer
+        delete @droopTimer
+
+        post.removeListener 'title.filepos' @onTitleFilepos
+
     onTitleFilepos: @fileposl @fileoffs => 
     
         if @fileposl.length > 1

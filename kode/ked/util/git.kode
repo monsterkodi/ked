@@ -17,8 +17,22 @@ use child_process
         post.on 'project.indexed' @onProjectIndexed
         post.on 'file.change'     @onFileChange
         
+    stop: =>
+
+        post.removeListener 'project.indexed' @onProjectIndexed
+        post.removeListener 'file.change'     @onFileChange
+
+        git.clearTimers()
+
+    @clearTimers: ->
+
+        for root,timer of git.statusTimers
+            clearTimeout timer
+
+        git.statusTimers = {}
+
     onProjectIndexed: prjPath ◯=>
-        
+
         gitDir =◯ git.dir prjPath
         
         if valid gitDir and gitDir not in @gitDirs

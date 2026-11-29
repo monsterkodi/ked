@@ -16,9 +16,17 @@ use           ◆ prjcts index_utils index_kode index_noon index_json index_styl
         @words   = Object.create null
         
         post.on 'project.indexed' @onProjectIndexed
-        post.on 'index'       (file) => @index file
-        post.on 'file.change' @onFileChange
-    
+        post.on 'index'           @onIndex
+        post.on 'file.change'     @onFileChange
+
+    onIndex: file => @index file
+
+    stop: =>
+
+        post.removeListener 'project.indexed' @onProjectIndexed
+        post.removeListener 'index'           @onIndex
+        post.removeListener 'file.change'     @onFileChange
+
     onFileChange: info ◯=>
         
         switch info.change

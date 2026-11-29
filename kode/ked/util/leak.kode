@@ -22,6 +22,11 @@ use v8
         leak.timer = setInterval (=> leak.sample()) leak.interval
         leak.timer.unref?()
 
+    @stop: ->
+
+        clearInterval leak.timer if leak.timer
+        leak.timer = null
+
     @size: bytes ->
 
         b7(lpad(5 "#{int(bytes / 1000000)}"))

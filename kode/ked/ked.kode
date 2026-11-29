@@ -97,8 +97,8 @@ use child_process ▪ spawn exec
         post.on 'file.change'       @onFileChange
         post.on 'git.status'        @onGitStatus
         post.on 'config.loaded'     @onConfigLoaded
-        post.on 'focus'             (name) => @focusName = name
-        
+        post.on 'focus'             @onFocusName
+
         @contextHandlers = [                                                                                                         @dircol @funcol @editor        ]
         @mouseHandlers   = [ @input @context @finder @searcher @replacer @clippo @differ @quicky @browse @saveas @droop @menu @macro @dircol @funcol @editor @title ]
         @wheelHandlers   = [                 @finder @searcher @replacer @clippo @differ @quicky @browse @saveas @droop       @macro @dircol @funcol @editor        ]
@@ -123,7 +123,63 @@ use child_process ▪ spawn exec
             @newFile()
             
         @starting = @startup()
-            
+        
+    shutdown: msg ◯=>
+
+        ⮐ if @down
+        @down = true
+        @quitting = true
+
+        clearTimeout @redrawId
+
+        process.removeListener 'uncaughtException' @quit
+
+        post.removeListener 'redraw'            @redraw
+        post.removeListener 'window.focus'      @redraw
+        post.removeListener 'window.blur'       @redraw
+        post.removeListener 'input.popup'       @onInputPopup
+        post.removeListener 'view.size'         @onViewSize
+        post.removeListener 'quicky'            @onQuicky
+        post.removeListener 'file.new'          @newFile
+        post.removeListener 'file.reload'       @reloadFile
+        post.removeListener 'file.open'         @openFile
+        post.removeListener 'file.save'         @saveFile
+        post.removeListener 'file.saveAndQuit'  @saveAndQuit
+        post.removeListener 'file.edit'         @editFile
+        post.removeListener 'file.saveas'       @onSaveAs
+        post.removeListener 'quit'              @quit
+        post.removeListener 'file.change'       @onFileChange
+        post.removeListener 'git.status'        @onGitStatus
+        post.removeListener 'config.loaded'     @onConfigLoaded
+        post.removeListener 'focus'             @onFocusName
+
+        @clippo?.stopWatch()
+        @dircol.stop()
+        @title.stop()
+        @editor.state.clearYankFlash() if @editor.state.novim
+        @git.stop()
+        @indexer.stop()
+
+        watcher.close()
+        config.close()
+        leak.stop()
+
+        ◯ @session.close()
+
+        log w2("┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ #{b8 @session.name} ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛") if not @logfile.headless
+
+        if msg?
+            error msg.stack if msg.stack
+            error "#{y5 msg}"
+
+        @t?.detach()
+
+        delete global.ked_session if global.ked_session == @session
+        delete global.ked_screen  if global.ked_screen  == @screen
+        delete global.ked_ttio    if global.ked_ttio    == @t
+
+        ◯ new Promise (resolve) => @logfile.close resolve
+        
     showEditor: -> 
     
         @editor.show()
@@ -305,29 +361,14 @@ use child_process ▪ spawn exec
         @title.layout   dcw   0   w-dcw      1     if @title.visible()
         @editor.layout  dcw   th  w-dcw-fcw  h-th
     
-    quit: msg ◯=>
-        
-        watcher.close()
-        @clippo?.stopWatch()
-        clearImmediate @redrawId
-        @quitting = true
-        
-        ◯ @session.save()
-        
-        log w2("┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ #{b8 @session.name} ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛") if not @logfile.headless
+    onFocusName: name => @focusName = name
 
-        if msg?
-            error msg.stack if msg.stack
-            error "#{y5 msg}"
-        
-        @t?.detach()
-        
-        @logfile.close =>
-            
-            # process.stderr.write "#{r4 msg.stack}\n" if msg?.stack
-            # process.stderr.write "#{y5 msg}" if msg?
-            process.exit msg? ? 1 : 0
-            
+    quit: msg ◯=>
+
+        ◯ @shutdown msg
+
+        process.exit msg? ? 1 : 0
+
     newFile: =>
         
         delete @currentFile

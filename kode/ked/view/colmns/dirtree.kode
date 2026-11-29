@@ -23,7 +23,16 @@ import rgxs from './quicky.json' with { type: "json" }
         @frontRoundOffset = 0
         @refreshTimer = null
         @revealing = null
-        
+
+    stop: =>
+
+        clearTimeout @refreshTimer if @refreshTimer
+        @refreshTimer = null
+
+        post.removeListener 'session.merge' @onSessionMerge
+        post.removeListener 'file.change'   @onFileChange
+        post.removeListener 'git.status'    @onGitStatus
+
     onGitStatus: status =>
     
         # todo: handle added files

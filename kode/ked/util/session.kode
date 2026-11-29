@@ -66,10 +66,20 @@ use ◆ frecent
         @delayedSave()
         
     delayedSave: =>
-        
+
+        ⮐ if @closed
+
         clearTimeout @timer
         @timer = setTimeout (=> @save()) @timeout
-                
+
+    close: ◯=>
+
+        ◯ @save()
+
+        clearTimeout @timer
+        @timer = null
+        @closed = true
+
     clear: =>
         
         @data = {}
