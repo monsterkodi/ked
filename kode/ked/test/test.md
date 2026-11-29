@@ -1,7 +1,9 @@
 # tests
+Work test-first, **within a single turn**. The failing run is a check, not a stopping point.
+
 1. Write or change the tests.
-2. Run them and check that they **fail**, and fail for the expected reason.
-3. Then do the implementation, and run the tests again until they pass.
+2. Run them and confirm they **fail**, and fail for the expected reason. If they fail for the wrong reason (typo, helper bug), fix the test and run again.
+3. Implement, in the same turn, and run again until they pass.
 
 - **No comments in tests.** 
 - **Short, topical section names** Maximal 50 characters.
