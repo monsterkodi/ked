@@ -1,5 +1,6 @@
 
 use inspector
+use ◆ klor
 
 ■profile
 
@@ -42,13 +43,13 @@ use inspector
 
         nodes   = {}
         keys    = {}
-        names   = {}
+        funcs   = {}
         parents = {}
         for n in data.nodes
             cf = n.callFrame
             nodes[n.id] = n
             keys[n.id]  = [cf.functionName cf.url cf.lineNumber].join ':'
-            names[keys[n.id]] = cf.functionName or '(anonymous)'
+            funcs[keys[n.id]] = cf.functionName or '(anonymous)'
             for c in (n.children ? []) ➜ parents[c] = n.id
 
         samples = data.samples
@@ -68,7 +69,7 @@ use inspector
             cf  = nodes[id].callFrame
             key = keys[id]
             if not rows[key]
-                rows[key] = name:names[key] file:profile.shortPath(cf.url) line:cf.lineNumber+1 ms:0 total:0 callers:{}
+                rows[key] = func:funcs[key] file:profile.shortPath(cf.url) line:cf.lineNumber+1 ms:0 total:0 callers:{}
             rows[key].ms += us/1000
             total += us/1000
 
@@ -99,7 +100,7 @@ use inspector
             row.callerMs = 0
             for ck,cms of row.callers
                 if cms > row.callerMs
-                    row.caller   = names[ck]
+                    row.caller   = funcs[ck]
                     row.callerMs = cms
             delete row.callers
 
@@ -116,26 +117,84 @@ use inspector
         for row in rows ➜ sum += row.ms
         rows.sort (a b) -> (b.total - a.total) or (b.ms - a.ms)
 
-        lines = [{self:profile.msText(sum) total:profile.msText(sum) name:'(total)' where:'' caller:''}]
-        for row in rows[0...top]
-            where = row.file ? "#{row.file}:#{row.line}" : ''
-            lines.push self:profile.msText(row.ms) total:profile.msText(row.total) name:row.name where:where caller:row.caller
+        lines = [{self:   @msText(sum) 
+                  total:  @msText(sum) 
+                  file:   @fileText() 
+                  func:   @funcText() 
+                  caller: @callText()}]
+        for row in rows[...top]
+            lines.push 
+                total:  @msText(row.total) 
+                self:   @msText(row.ms) 
+                file:   @fileText(row) 
+                func:   @funcText(row)
+                caller: @callText(row)
 
-        nameW  = 'function'.length
-        whereW = 'location'.length
+        log w3("#{'total'}   #{'self'}  #{@fileText(file:'file')}  #{@funcText(name:'function')}  #{@callText(caller:'caller')}")
         for l in lines
-            nameW  = l.name.length  if l.name.length  > nameW
-            whereW = l.where.length if l.where.length > whereW
+            log "#{l.total}  #{l.self}  #{l.file}  #{l.func}  #{l.caller}"
 
-        log "#{'total'.padStart 5}  #{'self'.padStart 5}  #{'function'.padEnd nameW}  #{'location'.padEnd whereW}  caller"
-        for l in lines
-            log "#{l.total}  #{l.self}  #{l.name.padEnd nameW}  #{l.where.padEnd whereW}  #{l.caller}".trimEnd()
+    @funcText: row -> 
+        s = ''
+        if n = row?.func
+            s += @iconText(n)
+        s = rpad 30 s
+        ⮐ s if not row
+        if s[1] == ' '
+            s = w3 s
+        else
+            if row.file.endsWith '.js'
+                s = y8 s
+            else
+                s = w5 s
+        s
+
+    @callText: row ->
+        s = ''
+        if c = row?.caller
+            s += @iconText(c)
+        if s.length == 1
+            s = w3 s
+        else            
+            s = y8 s
+        s
+        
+    @iconText: txt ->
+    
+        txt = txt.replace '(root)' ''
+        txt = txt.replace '(idle)' '⏱'
+        txt = txt.replace '(program)' '⦿'
+        txt = txt.replace '(anonymous)' '➜'
+        txt = txt.replace '(garbage collector)' ''
+        
+    @fileText: row ->
+        s = '' 
+        if f = row?.file
+            for p in ['js/''node:internal/']
+                if f.startsWith p ➜ f = f[p.length..]
+            f = 'node/buffer' if f == 'node:buffer'
+            isJs = f.endsWith '.js'
+            s += f
+            s += ":#{row.line}" if row.line? and isJs
+        s = rpad 35 s
+        if ':' in s 
+            [s num] = s.split ':'
+        pths = s.split '/'
+        fn = pths[-1]
+        fn = w4(fn) if not isJs
+        pths = pths[0..-2].map((p) -> isJs ? b6(p) : w4(p)).concat([fn])
+        s = pths.join(b3('/')) 
+        s += w2(':') + w3(num) if num?
+        s
 
     @msText: ms ->
 
         text = ms.toFixed 1
         text = "#{Math.round ms}" if ms >= 100
-        text.padStart 5
+        splt = text.split '.'
+        splt.push ' ' if splt.length == 1
+        splt[0] = splt[0].padStart 3
+        b7(splt[0]) + b2('.') + b4(splt[1])
 
     @start: id ◯-> 
         

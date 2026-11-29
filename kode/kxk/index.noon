@@ -354,16 +354,20 @@ pretty
  108  @filePath p c d e
  116  @ranges rgs
 profile
- 4  ■profile
- 8  ◯@post session method params
- 17  ◯@cpuStart interval
- 26  ◯@cpuStop session
- 33  @shortPath url
- 41  @summary data
- 112  @report data top
- 134  @msText ms
- 140  ◯@start id
- 144  ◯@end id threshold
+ 5  ■profile
+ 9  ◯@post session method params
+ 18  ◯@cpuStart interval
+ 27  ◯@cpuStop session
+ 34  @shortPath url
+ 42  @summary data
+ 113  @report data top
+ 137  @funcText row
+ 152  @callText row
+ 162  @iconText txt
+ 170  @fileText row
+ 190  @msText ms
+ 199  ◯@start id
+ 203  ◯@end id threshold
 salter
  5  salter text opt
  439  salter.hasChar c

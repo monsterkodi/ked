@@ -39,12 +39,12 @@ toExport["profile"] = async function ()
     {
         rows = profile.summary(cpuprofile())
         compare(rows.length,2)
-        compare(rows[0].name,'work')
+        compare(rows[0].func,'work')
         compare(rows[0].ms,6)
         compare(rows[0].pct,75)
         compare(rows[0].file,'/a/b.js')
         compare(rows[0].line,5)
-        compare(rows[1].name,'(anonymous)')
+        compare(rows[1].func,'(anonymous)')
         compare(rows[1].ms,2)
         compare(rows[1].pct,25)
     })
@@ -55,7 +55,7 @@ toExport["profile"] = async function ()
         data.samples = [2,4,3,2]
         rows = profile.summary(data)
         compare(rows.length,2)
-        compare(rows[0].name,'work')
+        compare(rows[0].func,'work')
         compare(rows[0].ms,6)
     })
     await section("summary adds the time of the callees", async function ()
@@ -63,7 +63,7 @@ toExport["profile"] = async function ()
         rows = profile.summary(treeprofile())
         compare(rows.map(function (r)
         {
-            return r.name
+            return r.func
         }),['leaf','outer','mid'])
         compare(rows.map(function (r)
         {
@@ -87,7 +87,7 @@ toExport["profile"] = async function ()
         rows = profile.summary(chainprofile())
         compare(rows.map(function (r)
         {
-            return r.name
+            return r.func
         }),['c','b','a'])
         compare(rows.map(function (r)
         {
@@ -103,7 +103,7 @@ toExport["profile"] = async function ()
         rows = profile.summary(twicecalled())
         compare(rows.map(function (r)
         {
-            return r.name
+            return r.func
         }),['a','b'])
         compare(rows.map(function (r)
         {

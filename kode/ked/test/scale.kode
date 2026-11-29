@@ -737,6 +737,541 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         s.syntax.setExt 'md'
         s.totalRows() ▸ 7
 
+  ▸ the scrollbar reflects the display rows
+
+        [h e] = hed 40 10
+        lines = []
+        for i in 0...20
+            lines.push 'text'
+        lines[5] = '# h1'
+        e.state.loadLines lines
+
+        sc = new scroll h.screen e.state 'left'
+        sc.layout 0 0 1 10
+
+        csz = [10 20]
+
+        sc.isActive() ▸ true
+        sc.knobHeight(csz) ▸ 90
+        sc.knobOffset(csz) ▸ 0
+
+        e.state.setView [0 e.state.maxViewLine()]
+
+        sc.knobOffset(csz) ▸ 110
+        (sc.knobOffset(csz) + sc.knobHeight(csz)) ▸ 200
+
+        e.state.loadLines ['a' 'b' 'c']
+
+        sc.isActive() ▸ false
+        sc.knobHeight(csz) ▸ 0
+        sc.knobOffset(csz) ▸ 0
+
+  ▸ clicking the scrollbar reaches the last display rows
+
+        [h e] = hed 40 10
+        lines = []
+        for i in 0...20
+            lines.push 'text'
+        lines.push '# h1'
+        e.state.loadLines lines
+
+        sc = new scroll h.screen e.state 'left'
+        sc.layout 0 0 1 10
+
+        h.screen.t.cellsz = [10 20]
+
+        e.state.setView [0 0]
+        sc.scrollToPixel [0 180]
+
+        e.state.s.view[1] ▸ e.state.maxViewLine()
+        e.state.s.view[1] ▸ 13
+
+  ▸ the scroll offset moves the view inside a line
+
+        s = tstt 'md' small 'test_scale_scroll_offset'
+        s.loadLines ['# a' 'b' '## c' 'd']
+
+        s.setScrollTop 2
+
+        s.viewTopRow() ▸ 2
+        s.rowOfLine 0 ▸ -2
+        s.rowOfLine 1 ▸ 1
+        s.rowOfLine 2 ▸ 2
+
+        s.setScrollTop 4
+
+        s.s.view[1] ▸ 2
+        s.s.scrollOffset ▸ 0
+
+  ▸ the wheel scrolls a scaled line one row at a time
+
+        s = tstt 'md' small 'test_scale_wheel_rows'
+        s.loadLines ['# abc' 'a' 'b' 'c']
+
+        s.scrollView 'down'
+        s.viewTopRow() ▸ 1
+        s.s.view[1] ▸ 0
+        s.rowOfLine 1 ▸ 2
+
+        s.scrollView 'down'
+        s.viewTopRow() ▸ 2
+        s.rowOfLine 1 ▸ 1
+
+        s.scrollView 'down'
+        s.viewTopRow() ▸ 3
+        s.s.view[1] ▸ 1
+        s.rowOfLine 1 ▸ 0
+
+  ▸ a cut top line is blanked while the rest moves
+
+        [h e] = hed 20 8
+        e.state.loadLines ['# abc' 'a' 'b' 'c' 'd' 'e' 'f' 'g' 'h' 'i' 'j']
+
+        e.draw()
+
+        h.screen.get_char(0 0) ▸ '#'
+        h.screen.get_char(0 3) ▸ 'a'
+
+        h.screen.init()
+        e.state.setScrollTop 1
+        e.draw()
+
+        h.screen.get_char(0 0) ▸ ' '
+        h.screen.get_char(0 1) ▸ ' '
+        h.screen.get_char(0 2) ▸ 'a'
+        h.screen.get_char(0 3) ▸ 'b'
+
+        h.screen.init()
+        e.state.setScrollTop 2
+        e.draw()
+
+        h.screen.get_char(0 0) ▸ ' '
+        h.screen.get_char(0 1) ▸ 'a'
+        h.screen.get_char(0 2) ▸ 'b'
+
+        h.screen.init()
+        e.state.setScrollTop 3
+        e.draw()
+
+        h.screen.get_char(0 0) ▸ 'a'
+        h.screen.get_char(0 1) ▸ 'b'
+
+  ▸ layout keeps the row offset
+
+        [h e] = hed 20 8
+        e.state.loadLines ['# abc' 'a' 'b' 'c' 'd' 'e' 'f' 'g' 'h' 'i' 'j']
+
+        e.state.setScrollTop 1
+
+        e.layout 0 0 20 8
+
+        e.state.viewTopRow() ▸ 1
+        e.state.s.scrollOffset ▸ 1
+
+  ▸ moving the cursor into view clears the scroll offset
+
+        [h e] = hed 20 8
+        e.state.loadLines ['# abc' 'a' 'b' 'c' 'd' 'e' 'f' 'g' 'h' 'i' 'j']
+
+        e.state.setScrollTop 1
+        e.state.setMainCursor 0 0
+
+        e.state.viewTopRow() ▸ 0
+        e.isCursorVisible [0 0] ▸ true
+
+  ▸ cursor margins take rows or screen percentages
+
+        s = tstt()
+        s.marginValue 7 3 ▸ 7
+        s.marginValue 0 3 ▸ 0
+        s.marginValue '25%' 3 ▸ 5
+        s.marginValue '50%' 3 ▸ 10
+        s.marginValue null 3 ▸ 3
+
+        saved = config.data
+        config.data = cursor:{topOffset:3 bottomOffset:'25%'}
+
+        s.viewMargin 'topOffset' 7 ▸ 3
+        s.viewMargin 'bottomOffset' 7 ▸ 5
+
+        config.data = saved
+
+  ▸ entering a scaled line at the margin scrolls one row
+
+        saved = config.data
+        config.data = cursor:{topOffset:2 bottomOffset:10}
+
+        [h e] = hed 20 20
+        lines = []
+        for i in 0...9
+            lines.push 'text'
+        lines.push '# h'
+        for i in 0...10
+            lines.push 'text'
+        e.state.loadLines lines
+        e.state.applyScales {enable:true md:{h1:7}}
+
+        e.state.setView [0 0]
+        e.state.setCursors [[0 9]] main:0 adjust:'topBotDeltaGrow' mc:[0 8]
+
+        e.state.viewTopRow() ▸ 1
+        e.state.s.view[1] ▸ 1
+        e.state.s.scrollOffset ▸ 0
+        e.state.rowOfLine(9) ▸ 8
+        e.isCursorVisible [0 9] ▸ true
+
+        config.data = saved
+
+  ▸ a cursor scroll uses the row offset, not a line jump
+
+        saved = config.data
+        config.data = cursor:{topOffset:2 bottomOffset:2}
+
+        [h e] = hed 20 10
+        e.state.loadLines ['# h' 'a' 'b' 'c' 'd' 'e' 'f' 'g' 'h' 'i' 'j']
+
+        e.state.setView [0 0]
+        e.state.setCursors [[0 7]] main:0 adjust:'topBotDeltaGrow' mc:[0 6]
+
+        e.state.s.view[1] ▸ 0
+        e.state.s.scrollOffset ▸ 1
+        e.state.viewTopRow() ▸ 1
+
+        h.screen.init()
+        e.draw()
+
+        h.screen.get_char(0 0) ▸ ' '
+        h.screen.get_char(0 1) ▸ ' '
+        h.screen.get_char(0 2) ▸ 'a'
+
+        config.data = saved
+
+  ▸ a sue scale run grows upwards from its line
+
+        [scr e] = runEd ['aaa' 'bbb' 'xx BIG yy'] {} (e) ->
+            runScale e [[3 2 6 2]]
+
+        scr.get_char(3 0).includes(']66;s=3') ▸ true
+        scr.get_char(4 0) ▸ null
+        scr.get_char(9 0).includes(']66;s=3') ▸ true
+        scr.get_char(3 2) ▸ "\x1b[3C"
+        scr.get_char(12 2) ▸ ' '
+
+  ▸ a run does not shift the syntax after it
+
+        [scr e] = runEd ["x = 'hi' # note"] (cols:60 rows:10) (e) ->
+            e.state.syntax.setExt 'kode'
+            e.state.setMainCursor 0 8
+
+        plain = scr.get_fg(14 0)
+
+        e.state.setSelections [[0 0 1 0]]
+        e.state.stepScales 1
+        e.state.setSelections []
+
+        scr.init()
+        e.draw()
+
+        scr.get_fg(15 0) ▸ plain
+
+  ▸ a colour after a run lands on its grapheme
+
+        [scr e] = runEd ['aa FOO bb'] (feats:['susan']) (e) ->
+            e.state.setMainCursor 0 8
+            runScale e [[3 0 6 0]] 1
+            e.state.setSue 7 0 [31 2 1 '#ff0000']
+
+        scr.get_fg(9 0)  ▸ [255 255 255]
+        scr.get_fg(10 0) ▸ [255 0 0]
+        scr.get_fg(11 0) ▸ [255 0 0]
+
+  ▸ a cursor in a run grows with it, at both ends
+
+        [scr e] = runEd ['aaa' 'bbb' 'xx BIG yy'] {} (e) ->
+            runScale e [[3 2 6 2]]
+
+        e.cursorRunScale([2 2]) ▸ 1
+        e.cursorRunScale([3 2]) ▸ 3
+        e.cursorRunScale([4 2]) ▸ 3
+        e.cursorRunScale([6 2]) ▸ 3
+        e.cursorRunScale([7 2]) ▸ 1
+
+        e.cursorRowAndScale([3 2]) ▸ [0 3]
+        e.cursorRowAndScale([5 2]) ▸ [0 3]
+
+        e.state.setCursors [[5 2]]
+        scr.init()
+        e.draw()
+
+        scr.c[0][9].mark ▸ 'main'
+
+        e.state.setCursors [[3 2]]
+        scr.init()
+        e.draw()
+
+        scr.c[0][3].mark ▸ 'main'
+
+  ▸ typing at the start of a run is drawn in the run
+
+        [scr e] = runEd ['aaa' 'bbb' 'xx BIG yy'] {} (e) ->
+            runScale e [[3 2 6 2]]
+            e.state.setMainCursor 3 2
+            e.state.insert 'X'
+
+        scr.get_char(3 0).includes(']66;s=3') ▸ true
+        scr.get_char(6 0).includes(']66;s=3') ▸ true
+
+  ▸ cursors past the end of a line are drawn there
+
+        [scr e] = runEd ['abcdef' 'ab' 'abcd'] (rows:8 textSizing:false) (e) ->
+            e.state.setCursors [[5 0] [5 1] [5 2]] main:0
+
+        scr.c[0][5].mark ▸ 'main'
+        scr.c[1][5].mark ▸ 'multi'
+        scr.c[2][5].mark ▸ 'multi'
+
+        (valid scr.c[1][2].mark) ▸ false
+        (valid scr.c[2][4].mark) ▸ false
+
+  ▸ a selection over a run shows on the scaled text
+
+        [scr e] = runEd ['aaa' 'bbb' 'xx BIG yy'] {} (e) ->
+            runScale e [[3 2 6 2]] 2 false
+
+        scr.get_bg(3 0) ▸ e.color.selection.span
+        scr.get_bg(9 0) ▸ e.color.selection.span
+
+  ▸ a selection on a covered line skips the block
+
+        [scr e] = runEd ['aaaaaaaa' 'bbb' 'xx BIG yy'] {} (e) ->
+            runScale e [[3 2 6 2]]
+            e.state.setCursors [[0 2]]
+
+        before = blockArea scr
+
+        e.state.setSelections [[0 0 8 0]]
+
+        scr.init()
+        e.draw()
+
+        blockArea(scr) ▸ before
+
+  ▸ every cell of a block belongs to the block
+
+        [scr e] = runEd ['aaaaaaaa' 'bbb' 'xx BIG yy'] {} (e) ->
+            runScale e [[3 2 6 2]]
+
+        e.cells.isScaled(3 0) ▸ true
+        e.cells.isScaled(4 0) ▸ true
+        e.cells.isScaled(5 0) ▸ true
+        e.cells.isScaled(6 0) ▸ true
+        e.cells.isScaled(8 0) ▸ true
+        e.cells.isScaled(3 1) ▸ true
+        e.cells.isScaled(12 0) ▸ false
+        e.cells.isScaled(3 3) ▸ false
+
+  ▸ completion is skipped when a run follows the cursor
+
+        [scr e] = runEd ['aa FOO bb'] (feats:['complete']) (e) ->
+            runScale e [[3 0 6 0]] 1
+
+        e.state.setCursors [[6 0]]
+        e.complete.hasScaledTextAfterCursor() ▸ false
+
+        e.state.setCursors [[5 0]]
+        e.complete.hasScaledTextAfterCursor() ▸ true
+
+        e.state.setCursors [[2 0]]
+        e.complete.hasScaledTextAfterCursor() ▸ true
+
+        e.state.setCursors [[7 0]]
+        e.complete.hasScaledTextAfterCursor() ▸ false
+
+  ▸ a colour on a covered line does not paint the block
+
+        [scr e] = runEd ['aaaaaaaa' 'bbb' 'xx BIG yy'] {} (e) ->
+            runScale e [[3 2 6 2]]
+            e.state.setCursors [[0 2]]
+
+        before = blockArea scr
+
+        e.state.setSue 3 0 [32 6 1 '#00ff00']
+
+        scr.init()
+        e.draw()
+
+        blockArea(scr) ▸ before
+
+  ▸ a highlight on a covered line skips the block
+
+        [scr e] = runEd ['aaaaaaaa' 'bbb' 'xx BIG yy'] {} (e) ->
+            runScale e [[3 2 6 2]]
+            e.state.setCursors [[0 2]]
+
+        before = blockArea scr
+
+        e.state.setHighlights [[0 0 8 0]]
+
+        scr.init()
+        e.draw()
+
+        blockArea(scr) ▸ before
+
+  ▸ a yank flash on a covered line skips the block
+
+        [scr e] = runEd ['aaaaaaaa' 'bbb' 'xx BIG yy'] {} (e) ->
+            runScale e [[3 2 6 2]]
+            e.state.setCursors [[0 2]]
+
+        before = blockArea scr
+
+        e.state.novim.yankFlash = [[0 0 8 0]]
+
+        scr.init()
+        e.draw()
+
+        blockArea(scr) ▸ before
+
+  ▸ a selection reaches the blocks of a scaled line
+
+        [scr e] = runEd ['aaaa' 'bbbb'] {} (e) ->
+            e.state.setCursors [[0 0]]
+            e.state.stepScales 2
+            e.state.setSelections [[0 0 2 0]]
+            e.state.setCursors [[0 1]]
+
+        scr.get_bg(0 0) ▸ e.color.selection.span
+        scr.get_bg(1 0) ▸ e.color.selection.span
+        scr.get_bg(3 0) ▸ e.color.selection.span
+        scr.get_bg(6 0) ▸ e.color.bg
+
+  ▸ a selection reaches the blocks of a run
+
+        [scr e] = runEd ['a' 'b' 'c' 'xx BIG yy'] {} (e) ->
+            runScale e [[3 3 6 3]] 2 false
+            e.state.setCursors [[0 2]]
+
+        scr.get_bg(3 1) ▸ e.color.selection.span
+        scr.get_bg(4 1) ▸ e.color.selection.span
+        scr.get_bg(6 1) ▸ e.color.selection.span
+
+  ▸ a background fills the blocks of a scaled line
+
+        [scr e] = runEd ['aaaa' 'bbbb'] (feats:['susan']) (e) ->
+            e.state.setCursors [[0 0]]
+            e.state.stepScales 2
+            e.state.setSue 0 0 [32 2 1 '#00ff00']
+            e.state.setCursors [[0 1]]
+
+        scr.get_bg(0 0) ▸ [0 255 0]
+        scr.get_bg(1 0) ▸ [0 255 0]
+        scr.get_bg(3 0) ▸ [0 255 0]
+        scr.get_bg(6 0) ▸ e.color.bg
+
+  ▸ a colour reaches the blocks of a scaled line
+
+        [scr e] = runEd ['aaaa' 'bbbb'] (feats:['susan']) (e) ->
+            e.state.setCursors [[0 0]]
+            e.state.stepScales 2
+            e.state.setSue 0 0 [31 4 1 '#ff0000']
+            e.state.setCursors [[0 1]]
+
+        scr.get_fg(0 0) ▸ [255 0 0]
+        scr.get_fg(3 0) ▸ [255 0 0]
+        scr.get_fg(6 0) ▸ [255 0 0]
+        scr.get_fg(9 0) ▸ [255 0 0]
+
+  ▸ a colour reaches the blocks of a run
+
+        [scr e] = runEd ['a' 'b' 'c' 'xx BIG yy'] (feats:['susan']) (e) ->
+            runScale e [[3 3 6 3]]
+            e.state.setCursors [[0 2]]
+            e.state.setSue 3 3 [32 3 1 '#00ff00']
+
+        scr.get_bg(3 1) ▸ [0 255 0]
+        scr.get_bg(4 1) ▸ [0 255 0]
+        scr.get_bg(6 1) ▸ [0 255 0]
+        scr.get_bg(7 1) ▸ [0 255 0]
+        scr.get_bg(9 1) ▸ [0 255 0]
+
+  ▸ a yank flash reaches the blocks of a scaled line
+
+        [scr e] = runEd ['aaaa' 'bbbb'] {} (e) ->
+            e.state.setCursors [[0 0]]
+            e.state.stepScales 2
+            e.state.setCursors [[0 1]]
+            e.state.novim.yankFlash = [[0 0 4 0]]
+
+        scr.get_bg(0 0) ▸ e.color.yank
+        scr.get_bg(3 0) ▸ e.color.yank
+        scr.get_bg(6 0) ▸ e.color.yank
+
+  ▸ a yank flash reaches the blocks of a run
+
+        [scr e] = runEd ['a' 'b' 'c' 'xx BIG yy'] {} (e) ->
+            runScale e [[3 3 6 3]]
+            e.state.setCursors [[0 2]]
+            e.state.novim.yankFlash = [[3 3 6 3]]
+
+        scr.get_bg(3 1) ▸ e.color.yank
+        scr.get_bg(4 1) ▸ e.color.yank
+        scr.get_bg(6 1) ▸ e.color.yank
+        scr.get_bg(9 1) ▸ e.color.yank
+
+▸ squares
+
+  ▸ tilesInRect
+
+        squares.csz = [10 20] 
+        squares.tilesInRect  0  0 10 10 ▸ [[0 0 0  0 10 10]]
+        squares.tilesInRect  5  5  5  5 ▸ [[0 0 5  5  5  5]]
+        squares.tilesInRect 15 15  5 10 ▸ [[1 0 5 15  5  5] [1 1 5 0  5  5]]
+        squares.tilesInRect 10 15 10 30 ▸ [[1 0 0 15 10  5] [1 1 0 0 10 20] [1 2 0 0 10 5]]
+
+        squares.tilesInRect 5   0 15 10 ▸ [[0 0 5 0 5 10]  [1 0 0 0 10 10]]
+        squares.tilesInRect 15  0 15 10 ▸ [[1 0 5 0 5 10]  [2 0 0 0 10 10]]
+        squares.tilesInRect 5   5 25 15 ▸ [[0 0 5 5 5 15]  [1 0 0 5 10 15] [2 0 0 5 10 15]]
+        squares.tilesInRect 15 25 15 15 ▸ [[1 1 5 5 5 15]  [2 1 0 5 10 15]]
+        squares.tilesInRect 0   0 25 25 ▸ [[0 0 0 0 10 20] [1 0 0 0 10 20] [2 0 0 0 5 20] [0 1 0 0 10 5] [1 1 0 0 10 5] [2 1 0 0 5 5]]
+        
+▸▸ mapscr
+
+  ▸ the map follows the mapScroll setting
+
+        [h e] = hed 40 10
+        old = config.data
+
+        m = new mapscr e
+
+        config.data = {mapScroll: {enable: true}}
+        post.emit 'config.loaded' config.data
+        m.visible() ▸ true
+
+        config.data = {mapScroll: {enable: false}}
+        post.emit 'config.loaded' config.data
+        m.hidden() ▸ true
+
+        post.emit 'popup.hide' 'macro'
+        m.hidden() ▸ true
+
+        post.emit 'popup.show' 'finder'
+        m.hidden() ▸ true
+
+        post.emit 'greet.hide'
+        m.hidden() ▸ true
+
+        config.data = {mapScroll: {enable: true}}
+        post.emit 'config.loaded' config.data
+        m.visible() ▸ true
+
+        post.emit 'popup.show' 'differ'
+        m.hidden() ▸ true
+
+        post.emit 'popup.hide' 'differ'
+        m.visible() ▸ true
+
+        config.data = old
+  
   ▸ the map shows scaled lines with their real height
 
         [h e] = hed 40 10
@@ -754,6 +1289,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         m.lineOffset(6) ▸ 32
         (m.lineOffset(6) - m.lineOffset(5)) ▸ 12
 
+  
   ▸ the map reloads lines restored by undo
 
         [h e] = hed 40 10
@@ -1208,215 +1744,6 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         m.lineOffset(100) ▸ 84
         (m.lineOffset(100) < m.cells.rows*20) ▸ true
 
-  ▸ the scrollbar reflects the display rows
-
-        [h e] = hed 40 10
-        lines = []
-        for i in 0...20
-            lines.push 'text'
-        lines[5] = '# h1'
-        e.state.loadLines lines
-
-        sc = new scroll h.screen e.state 'left'
-        sc.layout 0 0 1 10
-
-        csz = [10 20]
-
-        sc.isActive() ▸ true
-        sc.knobHeight(csz) ▸ 90
-        sc.knobOffset(csz) ▸ 0
-
-        e.state.setView [0 e.state.maxViewLine()]
-
-        sc.knobOffset(csz) ▸ 110
-        (sc.knobOffset(csz) + sc.knobHeight(csz)) ▸ 200
-
-        e.state.loadLines ['a' 'b' 'c']
-
-        sc.isActive() ▸ false
-        sc.knobHeight(csz) ▸ 0
-        sc.knobOffset(csz) ▸ 0
-
-  ▸ clicking the scrollbar reaches the last display rows
-
-        [h e] = hed 40 10
-        lines = []
-        for i in 0...20
-            lines.push 'text'
-        lines.push '# h1'
-        e.state.loadLines lines
-
-        sc = new scroll h.screen e.state 'left'
-        sc.layout 0 0 1 10
-
-        h.screen.t.cellsz = [10 20]
-
-        e.state.setView [0 0]
-        sc.scrollToPixel [0 180]
-
-        e.state.s.view[1] ▸ e.state.maxViewLine()
-        e.state.s.view[1] ▸ 13
-
-  ▸ the scroll offset moves the view inside a line
-
-        s = tstt 'md' small 'test_scale_scroll_offset'
-        s.loadLines ['# a' 'b' '## c' 'd']
-
-        s.setScrollTop 2
-
-        s.viewTopRow() ▸ 2
-        s.rowOfLine 0 ▸ -2
-        s.rowOfLine 1 ▸ 1
-        s.rowOfLine 2 ▸ 2
-
-        s.setScrollTop 4
-
-        s.s.view[1] ▸ 2
-        s.s.scrollOffset ▸ 0
-
-  ▸ the wheel scrolls a scaled line one row at a time
-
-        s = tstt 'md' small 'test_scale_wheel_rows'
-        s.loadLines ['# abc' 'a' 'b' 'c']
-
-        s.scrollView 'down'
-        s.viewTopRow() ▸ 1
-        s.s.view[1] ▸ 0
-        s.rowOfLine 1 ▸ 2
-
-        s.scrollView 'down'
-        s.viewTopRow() ▸ 2
-        s.rowOfLine 1 ▸ 1
-
-        s.scrollView 'down'
-        s.viewTopRow() ▸ 3
-        s.s.view[1] ▸ 1
-        s.rowOfLine 1 ▸ 0
-
-  ▸ a cut top line is blanked while the rest moves
-
-        [h e] = hed 20 8
-        e.state.loadLines ['# abc' 'a' 'b' 'c' 'd' 'e' 'f' 'g' 'h' 'i' 'j']
-
-        e.draw()
-
-        h.screen.get_char(0 0) ▸ '#'
-        h.screen.get_char(0 3) ▸ 'a'
-
-        h.screen.init()
-        e.state.setScrollTop 1
-        e.draw()
-
-        h.screen.get_char(0 0) ▸ ' '
-        h.screen.get_char(0 1) ▸ ' '
-        h.screen.get_char(0 2) ▸ 'a'
-        h.screen.get_char(0 3) ▸ 'b'
-
-        h.screen.init()
-        e.state.setScrollTop 2
-        e.draw()
-
-        h.screen.get_char(0 0) ▸ ' '
-        h.screen.get_char(0 1) ▸ 'a'
-        h.screen.get_char(0 2) ▸ 'b'
-
-        h.screen.init()
-        e.state.setScrollTop 3
-        e.draw()
-
-        h.screen.get_char(0 0) ▸ 'a'
-        h.screen.get_char(0 1) ▸ 'b'
-
-  ▸ layout keeps the row offset
-
-        [h e] = hed 20 8
-        e.state.loadLines ['# abc' 'a' 'b' 'c' 'd' 'e' 'f' 'g' 'h' 'i' 'j']
-
-        e.state.setScrollTop 1
-
-        e.layout 0 0 20 8
-
-        e.state.viewTopRow() ▸ 1
-        e.state.s.scrollOffset ▸ 1
-
-  ▸ moving the cursor into view clears the scroll offset
-
-        [h e] = hed 20 8
-        e.state.loadLines ['# abc' 'a' 'b' 'c' 'd' 'e' 'f' 'g' 'h' 'i' 'j']
-
-        e.state.setScrollTop 1
-        e.state.setMainCursor 0 0
-
-        e.state.viewTopRow() ▸ 0
-        e.isCursorVisible [0 0] ▸ true
-
-  ▸ cursor margins take rows or screen percentages
-
-        s = tstt()
-        s.marginValue 7 3 ▸ 7
-        s.marginValue 0 3 ▸ 0
-        s.marginValue '25%' 3 ▸ 5
-        s.marginValue '50%' 3 ▸ 10
-        s.marginValue null 3 ▸ 3
-
-        saved = config.data
-        config.data = cursor:{topOffset:3 bottomOffset:'25%'}
-
-        s.viewMargin 'topOffset' 7 ▸ 3
-        s.viewMargin 'bottomOffset' 7 ▸ 5
-
-        config.data = saved
-
-  ▸ entering a scaled line at the margin scrolls one row
-
-        saved = config.data
-        config.data = cursor:{topOffset:2 bottomOffset:10}
-
-        [h e] = hed 20 20
-        lines = []
-        for i in 0...9
-            lines.push 'text'
-        lines.push '# h'
-        for i in 0...10
-            lines.push 'text'
-        e.state.loadLines lines
-        e.state.applyScales {enable:true md:{h1:7}}
-
-        e.state.setView [0 0]
-        e.state.setCursors [[0 9]] main:0 adjust:'topBotDeltaGrow' mc:[0 8]
-
-        e.state.viewTopRow() ▸ 1
-        e.state.s.view[1] ▸ 1
-        e.state.s.scrollOffset ▸ 0
-        e.state.rowOfLine(9) ▸ 8
-        e.isCursorVisible [0 9] ▸ true
-
-        config.data = saved
-
-  ▸ a cursor scroll uses the row offset, not a line jump
-
-        saved = config.data
-        config.data = cursor:{topOffset:2 bottomOffset:2}
-
-        [h e] = hed 20 10
-        e.state.loadLines ['# h' 'a' 'b' 'c' 'd' 'e' 'f' 'g' 'h' 'i' 'j']
-
-        e.state.setView [0 0]
-        e.state.setCursors [[0 7]] main:0 adjust:'topBotDeltaGrow' mc:[0 6]
-
-        e.state.s.view[1] ▸ 0
-        e.state.s.scrollOffset ▸ 1
-        e.state.viewTopRow() ▸ 1
-
-        h.screen.init()
-        e.draw()
-
-        h.screen.get_char(0 0) ▸ ' '
-        h.screen.get_char(0 1) ▸ ' '
-        h.screen.get_char(0 2) ▸ 'a'
-
-        config.data = saved
-
   ▸ a sue line scale rebuilds the map with font images
 
         [h e] = hed 40 10
@@ -1437,329 +1764,3 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         m.drawImages()
 
         h.screen.t.written().includes('v=20') ▸ true
-
-  ▸ a sue scale run grows upwards from its line
-
-        [scr e] = runEd ['aaa' 'bbb' 'xx BIG yy'] {} (e) ->
-            runScale e [[3 2 6 2]]
-
-        scr.get_char(3 0).includes(']66;s=3') ▸ true
-        scr.get_char(4 0) ▸ null
-        scr.get_char(9 0).includes(']66;s=3') ▸ true
-        scr.get_char(3 2) ▸ "\x1b[3C"
-        scr.get_char(12 2) ▸ ' '
-
-  ▸ a run does not shift the syntax after it
-
-        [scr e] = runEd ["x = 'hi' # note"] (cols:60 rows:10) (e) ->
-            e.state.syntax.setExt 'kode'
-            e.state.setMainCursor 0 8
-
-        plain = scr.get_fg(14 0)
-
-        e.state.setSelections [[0 0 1 0]]
-        e.state.stepScales 1
-        e.state.setSelections []
-
-        scr.init()
-        e.draw()
-
-        scr.get_fg(15 0) ▸ plain
-
-  ▸ a colour after a run lands on its grapheme
-
-        [scr e] = runEd ['aa FOO bb'] (feats:['susan']) (e) ->
-            e.state.setMainCursor 0 8
-            runScale e [[3 0 6 0]] 1
-            e.state.setSue 7 0 [31 2 1 '#ff0000']
-
-        scr.get_fg(9 0)  ▸ [255 255 255]
-        scr.get_fg(10 0) ▸ [255 0 0]
-        scr.get_fg(11 0) ▸ [255 0 0]
-
-  ▸ a cursor in a run grows with it, at both ends
-
-        [scr e] = runEd ['aaa' 'bbb' 'xx BIG yy'] {} (e) ->
-            runScale e [[3 2 6 2]]
-
-        e.cursorRunScale([2 2]) ▸ 1
-        e.cursorRunScale([3 2]) ▸ 3
-        e.cursorRunScale([4 2]) ▸ 3
-        e.cursorRunScale([6 2]) ▸ 3
-        e.cursorRunScale([7 2]) ▸ 1
-
-        e.cursorRowAndScale([3 2]) ▸ [0 3]
-        e.cursorRowAndScale([5 2]) ▸ [0 3]
-
-        e.state.setCursors [[5 2]]
-        scr.init()
-        e.draw()
-
-        scr.c[0][9].mark ▸ 'main'
-
-        e.state.setCursors [[3 2]]
-        scr.init()
-        e.draw()
-
-        scr.c[0][3].mark ▸ 'main'
-
-  ▸ typing at the start of a run is drawn in the run
-
-        [scr e] = runEd ['aaa' 'bbb' 'xx BIG yy'] {} (e) ->
-            runScale e [[3 2 6 2]]
-            e.state.setMainCursor 3 2
-            e.state.insert 'X'
-
-        scr.get_char(3 0).includes(']66;s=3') ▸ true
-        scr.get_char(6 0).includes(']66;s=3') ▸ true
-
-  ▸ cursors past the end of a line are drawn there
-
-        [scr e] = runEd ['abcdef' 'ab' 'abcd'] (rows:8 textSizing:false) (e) ->
-            e.state.setCursors [[5 0] [5 1] [5 2]] main:0
-
-        scr.c[0][5].mark ▸ 'main'
-        scr.c[1][5].mark ▸ 'multi'
-        scr.c[2][5].mark ▸ 'multi'
-
-        (valid scr.c[1][2].mark) ▸ false
-        (valid scr.c[2][4].mark) ▸ false
-
-  ▸ a selection over a run shows on the scaled text
-
-        [scr e] = runEd ['aaa' 'bbb' 'xx BIG yy'] {} (e) ->
-            runScale e [[3 2 6 2]] 2 false
-
-        scr.get_bg(3 0) ▸ e.color.selection.span
-        scr.get_bg(9 0) ▸ e.color.selection.span
-
-  ▸ a selection on a covered line skips the block
-
-        [scr e] = runEd ['aaaaaaaa' 'bbb' 'xx BIG yy'] {} (e) ->
-            runScale e [[3 2 6 2]]
-            e.state.setCursors [[0 2]]
-
-        before = blockArea scr
-
-        e.state.setSelections [[0 0 8 0]]
-
-        scr.init()
-        e.draw()
-
-        blockArea(scr) ▸ before
-
-  ▸ every cell of a block belongs to the block
-
-        [scr e] = runEd ['aaaaaaaa' 'bbb' 'xx BIG yy'] {} (e) ->
-            runScale e [[3 2 6 2]]
-
-        e.cells.isScaled(3 0) ▸ true
-        e.cells.isScaled(4 0) ▸ true
-        e.cells.isScaled(5 0) ▸ true
-        e.cells.isScaled(6 0) ▸ true
-        e.cells.isScaled(8 0) ▸ true
-        e.cells.isScaled(3 1) ▸ true
-        e.cells.isScaled(12 0) ▸ false
-        e.cells.isScaled(3 3) ▸ false
-
-  ▸ completion is skipped when a run follows the cursor
-
-        [scr e] = runEd ['aa FOO bb'] (feats:['complete']) (e) ->
-            runScale e [[3 0 6 0]] 1
-
-        e.state.setCursors [[6 0]]
-        e.complete.hasScaledTextAfterCursor() ▸ false
-
-        e.state.setCursors [[5 0]]
-        e.complete.hasScaledTextAfterCursor() ▸ true
-
-        e.state.setCursors [[2 0]]
-        e.complete.hasScaledTextAfterCursor() ▸ true
-
-        e.state.setCursors [[7 0]]
-        e.complete.hasScaledTextAfterCursor() ▸ false
-
-  ▸ a colour on a covered line does not paint the block
-
-        [scr e] = runEd ['aaaaaaaa' 'bbb' 'xx BIG yy'] {} (e) ->
-            runScale e [[3 2 6 2]]
-            e.state.setCursors [[0 2]]
-
-        before = blockArea scr
-
-        e.state.setSue 3 0 [32 6 1 '#00ff00']
-
-        scr.init()
-        e.draw()
-
-        blockArea(scr) ▸ before
-
-  ▸ a highlight on a covered line skips the block
-
-        [scr e] = runEd ['aaaaaaaa' 'bbb' 'xx BIG yy'] {} (e) ->
-            runScale e [[3 2 6 2]]
-            e.state.setCursors [[0 2]]
-
-        before = blockArea scr
-
-        e.state.setHighlights [[0 0 8 0]]
-
-        scr.init()
-        e.draw()
-
-        blockArea(scr) ▸ before
-
-  ▸ a yank flash on a covered line skips the block
-
-        [scr e] = runEd ['aaaaaaaa' 'bbb' 'xx BIG yy'] {} (e) ->
-            runScale e [[3 2 6 2]]
-            e.state.setCursors [[0 2]]
-
-        before = blockArea scr
-
-        e.state.novim.yankFlash = [[0 0 8 0]]
-
-        scr.init()
-        e.draw()
-
-        blockArea(scr) ▸ before
-
-  ▸ a selection reaches the blocks of a scaled line
-
-        [scr e] = runEd ['aaaa' 'bbbb'] {} (e) ->
-            e.state.setCursors [[0 0]]
-            e.state.stepScales 2
-            e.state.setSelections [[0 0 2 0]]
-            e.state.setCursors [[0 1]]
-
-        scr.get_bg(0 0) ▸ e.color.selection.span
-        scr.get_bg(1 0) ▸ e.color.selection.span
-        scr.get_bg(3 0) ▸ e.color.selection.span
-        scr.get_bg(6 0) ▸ e.color.bg
-
-  ▸ a selection reaches the blocks of a run
-
-        [scr e] = runEd ['a' 'b' 'c' 'xx BIG yy'] {} (e) ->
-            runScale e [[3 3 6 3]] 2 false
-            e.state.setCursors [[0 2]]
-
-        scr.get_bg(3 1) ▸ e.color.selection.span
-        scr.get_bg(4 1) ▸ e.color.selection.span
-        scr.get_bg(6 1) ▸ e.color.selection.span
-
-  ▸ a background fills the blocks of a scaled line
-
-        [scr e] = runEd ['aaaa' 'bbbb'] (feats:['susan']) (e) ->
-            e.state.setCursors [[0 0]]
-            e.state.stepScales 2
-            e.state.setSue 0 0 [32 2 1 '#00ff00']
-            e.state.setCursors [[0 1]]
-
-        scr.get_bg(0 0) ▸ [0 255 0]
-        scr.get_bg(1 0) ▸ [0 255 0]
-        scr.get_bg(3 0) ▸ [0 255 0]
-        scr.get_bg(6 0) ▸ e.color.bg
-
-  ▸ a colour reaches the blocks of a scaled line
-
-        [scr e] = runEd ['aaaa' 'bbbb'] (feats:['susan']) (e) ->
-            e.state.setCursors [[0 0]]
-            e.state.stepScales 2
-            e.state.setSue 0 0 [31 4 1 '#ff0000']
-            e.state.setCursors [[0 1]]
-
-        scr.get_fg(0 0) ▸ [255 0 0]
-        scr.get_fg(3 0) ▸ [255 0 0]
-        scr.get_fg(6 0) ▸ [255 0 0]
-        scr.get_fg(9 0) ▸ [255 0 0]
-
-  ▸ a colour reaches the blocks of a run
-
-        [scr e] = runEd ['a' 'b' 'c' 'xx BIG yy'] (feats:['susan']) (e) ->
-            runScale e [[3 3 6 3]]
-            e.state.setCursors [[0 2]]
-            e.state.setSue 3 3 [32 3 1 '#00ff00']
-
-        scr.get_bg(3 1) ▸ [0 255 0]
-        scr.get_bg(4 1) ▸ [0 255 0]
-        scr.get_bg(6 1) ▸ [0 255 0]
-        scr.get_bg(7 1) ▸ [0 255 0]
-        scr.get_bg(9 1) ▸ [0 255 0]
-
-  ▸ a yank flash reaches the blocks of a scaled line
-
-        [scr e] = runEd ['aaaa' 'bbbb'] {} (e) ->
-            e.state.setCursors [[0 0]]
-            e.state.stepScales 2
-            e.state.setCursors [[0 1]]
-            e.state.novim.yankFlash = [[0 0 4 0]]
-
-        scr.get_bg(0 0) ▸ e.color.yank
-        scr.get_bg(3 0) ▸ e.color.yank
-        scr.get_bg(6 0) ▸ e.color.yank
-
-  ▸ a yank flash reaches the blocks of a run
-
-        [scr e] = runEd ['a' 'b' 'c' 'xx BIG yy'] {} (e) ->
-            runScale e [[3 3 6 3]]
-            e.state.setCursors [[0 2]]
-            e.state.novim.yankFlash = [[3 3 6 3]]
-
-        scr.get_bg(3 1) ▸ e.color.yank
-        scr.get_bg(4 1) ▸ e.color.yank
-        scr.get_bg(6 1) ▸ e.color.yank
-        scr.get_bg(9 1) ▸ e.color.yank
-
-▸ map
-
-  ▸ the map follows the mapScroll setting
-
-        [h e] = hed 40 10
-        old = config.data
-
-        m = new mapscr e
-
-        config.data = {mapScroll: {enable: true}}
-        post.emit 'config.loaded' config.data
-        m.visible() ▸ true
-
-        config.data = {mapScroll: {enable: false}}
-        post.emit 'config.loaded' config.data
-        m.hidden() ▸ true
-
-        post.emit 'popup.hide' 'macro'
-        m.hidden() ▸ true
-
-        post.emit 'popup.show' 'finder'
-        m.hidden() ▸ true
-
-        post.emit 'greet.hide'
-        m.hidden() ▸ true
-
-        config.data = {mapScroll: {enable: true}}
-        post.emit 'config.loaded' config.data
-        m.visible() ▸ true
-
-        post.emit 'popup.show' 'differ'
-        m.hidden() ▸ true
-
-        post.emit 'popup.hide' 'differ'
-        m.visible() ▸ true
-
-        config.data = old
-
-▸ squares
-
-  ▸ tilesInRect
-
-        squares.csz = [10 20] 
-        squares.tilesInRect  0  0 10 10 ▸ [[0 0 0  0 10 10]]
-        squares.tilesInRect  5  5  5  5 ▸ [[0 0 5  5  5  5]]
-        squares.tilesInRect 15 15  5 10 ▸ [[1 0 5 15  5  5] [1 1 5 0  5  5]]
-        squares.tilesInRect 10 15 10 30 ▸ [[1 0 0 15 10  5] [1 1 0 0 10 20] [1 2 0 0 10 5]]
-
-        squares.tilesInRect 5   0 15 10 ▸ [[0 0 5 0 5 10]  [1 0 0 0 10 10]]
-        squares.tilesInRect 15  0 15 10 ▸ [[1 0 5 0 5 10]  [2 0 0 0 10 10]]
-        squares.tilesInRect 5   5 25 15 ▸ [[0 0 5 5 5 15]  [1 0 0 5 10 15] [2 0 0 5 10 15]]
-        squares.tilesInRect 15 25 15 15 ▸ [[1 1 5 5 5 15]  [2 1 0 5 10 15]]
-        squares.tilesInRect 0   0 25 25 ▸ [[0 0 0 0 10 20] [1 0 0 0 10 20] [2 0 0 0 5 20] [0 1 0 0 10 5] [1 1 0 0 10 5] [2 1 0 0 5 5]]

@@ -70,21 +70,21 @@ recursiveprofile = ->
 
 ▸ profile
 
-    ▸ summary ranks functions by self time
+  ▸ summary ranks functions by self time
 
         rows = profile.summary cpuprofile()
 
         rows.length  ▸ 2
-        rows[0].name ▸ 'work'
+        rows[0].func ▸ 'work'
         rows[0].ms   ▸ 6
         rows[0].pct  ▸ 75
         rows[0].file ▸ '/a/b.js'
         rows[0].line ▸ 5
-        rows[1].name ▸ '(anonymous)'
+        rows[1].func ▸ '(anonymous)'
         rows[1].ms   ▸ 2
         rows[1].pct  ▸ 25
 
-    ▸ summary adds up samples of the same function
+  ▸ summary adds up samples of the same function
 
         data = cpuprofile()
         data.nodes.push {id:4 callFrame:{functionName:'work' url:'file:///a/b.js' lineNumber:4 columnNumber:2} hitCount:1}
@@ -93,18 +93,18 @@ recursiveprofile = ->
         rows = profile.summary data
 
         rows.length  ▸ 2
-        rows[0].name ▸ 'work'
+        rows[0].func ▸ 'work'
         rows[0].ms   ▸ 6
 
-    ▸ summary adds the time of the callees
+  ▸ summary adds the time of the callees
 
         rows = profile.summary treeprofile()
 
-        rows.map((r) -> r.name)  ▸ ['leaf' 'outer' 'mid']
+        rows.map((r) -> r.func)  ▸ ['leaf' 'outer' 'mid']
         rows.map((r) -> r.ms)    ▸ [5 2 1]
         rows.map((r) -> r.total) ▸ [5 8 4]
 
-    ▸ summary names the caller with the most time
+  ▸ summary names the caller with the most time
 
         rows = profile.summary treeprofile()
 
@@ -113,24 +113,24 @@ recursiveprofile = ->
         rows[1].caller   ▸ '(root)'
         rows[2].caller   ▸ 'outer'
 
-    ▸ summary adds up a chain of callees
+  ▸ summary adds up a chain of callees
 
         rows = profile.summary chainprofile()
 
-        rows.map((r) -> r.name)   ▸ ['c' 'b' 'a']
+        rows.map((r) -> r.func)   ▸ ['c' 'b' 'a']
         rows.map((r) -> r.total)  ▸ [3 5 6]
         rows.map((r) -> r.caller) ▸ ['b' 'a' '(root)']
 
-    ▸ summary counts a function once per call path
+  ▸ summary counts a function once per call path
 
         rows = profile.summary twicecalled()
 
-        rows.map((r) -> r.name)   ▸ ['a' 'b']
+        rows.map((r) -> r.func)   ▸ ['a' 'b']
         rows.map((r) -> r.ms)     ▸ [5 2]
         rows.map((r) -> r.total)  ▸ [7 2]
         rows.map((r) -> r.caller) ▸ ['q' 'a']
 
-    ▸ summary does not count recursion twice
+  ▸ summary does not count recursion twice
 
         rows = profile.summary recursiveprofile()
 
@@ -139,7 +139,7 @@ recursiveprofile = ->
         rows[0].total  ▸ 3
         rows[0].caller ▸ '(root)'
 
-    ▸ the profiler runs inside the process
+  ▸ the profiler runs inside the process
 
         session = ◯ profile.cpuStart()
 

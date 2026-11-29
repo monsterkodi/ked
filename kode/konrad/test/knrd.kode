@@ -375,6 +375,25 @@ cached = fp ◯->
         healed.kode  ▸ fpA
         healed.source[knrd.rel ckfile]  ▸ knrd.hash cktext
 
+    ▸ the fingerprint leaves out test files
+
+        files = ◯ knrd.fingerprintFiles()
+
+        files.length > 0 ▸ true
+        files.filter((f) -> f.includes '/test/').length ▸ 0
+
+    ▸ the cache lives beside the sources it describes
+
+        knrd.cachePath().endsWith 'kode/.kkache'  ▸ true
+
+    ▸ hashing is hashing
+
+        knrd.hash('x') == knrd.hash('x')  ▸ true
+        knrd.hash('x') == knrd.hash('y')  ▸ false
+        knrd.hash('').length  ▸ 40
+
+▸▸ fingerprint
+    
     ▸ the fingerprint is a stable digest of the compiler
 
         fpOne = ◯ knrd.fingerprint()
@@ -433,20 +452,3 @@ cached = fp ◯->
         calm           ▸ false
         moved          ▸ true
         knrd.compilerMoved() ◯▸ false
-
-    ▸ the fingerprint leaves out test files
-
-        files = ◯ knrd.fingerprintFiles()
-
-        files.length > 0 ▸ true
-        files.filter((f) -> f.includes '/test/').length ▸ 0
-
-    ▸ the cache lives beside the sources it describes
-
-        knrd.cachePath().endsWith 'kode/.kkache'  ▸ true
-
-    ▸ hashing is hashing
-
-        knrd.hash('x') == knrd.hash('x')  ▸ true
-        knrd.hash('x') == knrd.hash('y')  ▸ false
-        knrd.hash('').length  ▸ 40
