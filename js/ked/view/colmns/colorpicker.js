@@ -412,7 +412,7 @@ colorpicker = (function ()
         }
         if ((this.editor.state.rectree != null))
         {
-            return this.editor.state.commitSheet()
+            return this.editor.state.updateSheet()
         }
     }
 

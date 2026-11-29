@@ -235,7 +235,7 @@ use ../base         ◆ view colorslider rgbinput radio palette
                 @sheetNode[channel] = hex
 
         if @editor.state.rectree?
-            @editor.state.commitSheet()
+            @editor.state.updateSheet()
 
     show: hexl opt={focus:true} =>
 

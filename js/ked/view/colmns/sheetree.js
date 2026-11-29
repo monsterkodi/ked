@@ -132,7 +132,7 @@ sheetree = (function ()
         var row
 
         row = this.currentIndex()
-        this.editor.state.commitSheet()
+        this.editor.state.updateSheet()
         this.highlight(row)
         return this.showRect()
     }

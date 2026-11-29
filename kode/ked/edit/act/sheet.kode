@@ -12,8 +12,7 @@ export ->
 
         node = layout.nodeAtPos @ pos
 
-        if node?.text?
-            ⮐ node
+        ⮐ node if node?.text?
 
         left = layout.nodeAtPos @ [pos[0]-1 pos[1]]
         if left?.text? and left.editor?
@@ -35,7 +34,6 @@ export ->
 
                 @sheetClear()
                 @setMainCursor pos
-
         true
 
     sheetClear: =>
@@ -59,15 +57,13 @@ export ->
             if st.s.view[1] != 0 or st.s.scrollOffset != 0
                 st.setView [0 0] 0
                 reset = true
-
         reset
 
     sheetCursorsSet: =>
 
         ⮐ if @mcNode()
         ⮐ if not @sheetResetViews()
-
-        @renderSheet history:false silent:true
+        @redrawSheet()
 
     sheetTextNodes: =>
 
@@ -88,9 +84,7 @@ export ->
         layout.regionize @
 
         @attachEditors()
-        @renderSheet()
-
-        true
+        @refreshSheet()
 
     sheetCellsForLine: y => sue.cellPositionsForLine @s.lines y []
 
@@ -159,7 +153,7 @@ export ->
         mc   = [clamp(rect.x max(rect.x rect.x+rect.w-1) pos[0]) clamp(rect.y max(rect.y rect.y+rect.h-1) pos[1])]
 
         @setMainCursor mc
-        @renderSheet()
+        @refreshSheet()
 
         node
 
@@ -175,15 +169,12 @@ export ->
 
         ⮐ if not @rectree?
 
-        node ?= layout.nodeAtPos @ @mainCursor()
+        node ?= @mcNode()
 
-        ⮐ if not layout.removeNode(@rectree node)?
+        if layout.removeNode @rectree node
 
-        layout.regionize @
-
-        @renderSheet()
-
-        node
+            layout.regionize @
+            @refreshSheet()
 
     shiftSheetNode: node dir =>
 
@@ -194,10 +185,7 @@ export ->
         ⮐ if not layout.shiftNode @rectree node dir
 
         layout.regionize @
-
-        @renderSheet()
-
-        node
+        @refreshSheet()
 
     insertSheetNode: node parent =>
 
@@ -205,10 +193,7 @@ export ->
 
         layout.appendChild (parent ? @rectree) node
         layout.regionize @
-
-        @renderSheet()
-
-        node
+        @refreshSheet()
 
     setSheetTree: rectree =>
 
@@ -239,8 +224,7 @@ export ->
         cell = @mainCursor()
 
         @rectree = layout.liveNode @s.rectree
-
-        @renderSheet history:false silent:true
+        @redrawSheet()
 
     fitSheet: =>
 
@@ -250,20 +234,17 @@ export ->
         size = @cells.size()
         ⮐ if @sheetSize? and @sheetSize eql size
         @sheetSize = size
+        @redrawSheet()
 
-        @renderSheet history:false silent:true
+    redrawSheet:  => @changeSheet
+    updateSheet:  => @changeSheet undo:true
+    refreshSheet: => @changeSheet undo:true ; post.emit 'sheet.edited' ; true
 
-    commitSheet: =>
-
-        @renderSheet silent:true
-
-    renderSheet: opt =>
+    changeSheet: opt =>
         
         ⮐ if not @rectree?
 
-        mc    = @mainCursor()
-        opt  ?= {}
-        data  = @sheetData opt
+        data  = @sheetData()
         old   = @s.lines
 
         @segls = data.text.split('\n').map (text,i) ->
@@ -276,34 +257,20 @@ export ->
         @s = @s.set 'sue' data.sue
         @s = @s.set 'rectree' layout.plainNode(@rectree)
 
-        if mc?
-            pos = @sheetPosForCell mc
-            @s = @s.set 'cursors' [pos]
-            @s = @s.set 'main' 0
-
         @segls = @s.lines.slice()
         @rowCache = null
-        @r = [] if opt.history != false
+        @r = [] if opt.undo != false
 
         @emit 'sue.changed'
 
-        if opt.history == false
-            @swapState()
-        else
+        if opt?.undo == true
             @pushState()
-
-        if pos?
-            @adjustViewForMainCursor()
-            if not opt.silent
-                mode.cursorsSet @
-                @emit 'cursorsSet'
-
-        # post.emit 'sheet.edited'
-        @
+        else
+            @swapState()
+        true
         
-    sheetData: opt =>
+    sheetData: =>
 
-        opt ?= {}
         root = layout.regionize @
 
         ⮐ {text:'' sue:[]} if not root?
@@ -348,10 +315,7 @@ export ->
         y = clamp rect.y maxY (rect.y + cursor[1] - oldRect.y)
 
         @setMainCursor x y
-
-        @renderSheet()
-
-        moved
+        @refreshSheet()
 
     resizeSheetNode: dir =>
 
@@ -380,7 +344,4 @@ export ->
         @setMainCursor x y
 
         @sheetResetViews [moved]
-
-        @renderSheet()
-
-        moved
+        @refreshSheet()

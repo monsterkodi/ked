@@ -59,7 +59,7 @@ use ../menu         ◆ filterchoice
 
         row = @currentIndex()
 
-        @editor.state.commitSheet()
+        @editor.state.updateSheet()
 
         @highlight row
         @showRect()
