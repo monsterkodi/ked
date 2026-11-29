@@ -48,8 +48,11 @@ use ../menu         ◆ filterchoice
 
         ⮐ if not @editor.state.rectree
         node = @editor.state.popoEditorNodeWithFocus() ? @current()
-        post.emit 'cells.rect' node.rect.abs if node?.rect?.abs
-        
+        if node?.rect?.abs
+            post.emit 'cells.rect' node.rect.abs
+        else
+            @hideRect()
+
     grabFocus: =>
     
         ⮐ if @hidden() or @collapsed()
@@ -75,7 +78,6 @@ use ../menu         ◆ filterchoice
 
     reloadTree: => 
         
-        @hideRect()
         if @editor.state.rectree?
             layout.titlify @editor.state
             items = @itemsForTree @editor.state.rectree

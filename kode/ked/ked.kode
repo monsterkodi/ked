@@ -875,7 +875,6 @@ use child_process ▪ spawn exec
                     @input.cb @input.orig
                 @input.hide()
     
-    
     redraw: =>    
         
         ⮐ if @quitting

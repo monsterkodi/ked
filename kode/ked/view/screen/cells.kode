@@ -226,10 +226,11 @@ use ../../util/img  ◆ rounded
         if @cellRectKey == key and @cellRectImageIds?
             ⮐ @cellRectImageIds
         
-        if @cellRectImageIds?
-            for imgId in @cellRectImageIds
-                t.deleteImage imgId
-        
+        for imgId in @cellRectStale ? []
+            t.deleteImage imgId
+
+        @cellRectStale = @cellRectImageIds
+
         wpx = rect.w * csz[0]
         hpx = rect.h * csz[1]
         

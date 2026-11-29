@@ -3,6 +3,9 @@ use ../edit/tool   ◆ belt layout
 use ../view/screen ◆ cells
 use ../edit        ◆ editor
 use ../util        ◆ harness
+use ../view/editor ◆ fileeditor
+use ../view/colmns ◆ sheetree
+use ../../kxk      ▪ post
 
 zwh     = clls -> c = new cells null ; c.cols=clls.cols ; c.rows=clls.rows; c
 mkst    = clls tree -> {cells:zwh(clls) rectree:tree}
@@ -31,6 +34,55 @@ autonode = x y ->
     sheeted.state.rectree.children[0]
 
 loaded = opt -> sheet [Object.assign({text:'md' lines:['x']} opt)]
+
+ops   = []
+draws = []
+imgs  = []
+redrawing = -> sheeted.draw()
+
+shown = {}
+lost  = 0
+
+spy = (t name op) ->
+    keep = t[name].bind(t)
+    t[name] = (a b c d e f g) ->
+        imgs.push op
+        switch op
+            'place'  ➜ shown["#{a}:#{b}"] = true
+            'hide'   ➜ delete shown["#{a}:#{b}"]
+            'delete' ➜ lost++ if Object.keys(shown).some (k) -> k.startsWith "#{a}:"
+        keep a b c d e f g
+
+framed = ->
+    harness.session()
+    h = new harness cols:40 rows:12
+    sheeted = new fileeditor h.screen 'popo_frame' []
+    sheeted.layout 0 0 40 12
+    tree = new sheetree sheeted 'popo_sheetree' []
+    tree.layout 0 0 20 10
+    tree.show()
+    sheeted.setRectree {children:[]}
+    sheeted.state.attachEditors()
+    sheeted.state.redrawSheet()
+    post.on 'redraw' redrawing
+    sheeted.on 'draw' -> draws.push sheeted.state.cellRectId?
+    cells = sheeted.state.cells
+    keep  = draw:cells.draw_cell_rect.bind(cells) hide:cells.hide_cell_rect.bind(cells)
+    cells.draw_cell_rect = (rect color) -> ops.push 'draw' ; keep.draw rect color
+    cells.hide_cell_rect = (ids) -> ops.push 'hide' if valid ids ; keep.hide ids
+    sheeted.state.setMainCursor 3 2
+    sheeted.state.insert 'a'
+    sheeted.draw()
+    spy h.t 'sendImg' 'send'
+    spy h.t 'placeOverlay' 'place'
+    spy h.t 'hideOverlay' 'hide'
+    spy h.t 'deleteImage' 'delete'
+    ops.length = 0
+    draws.length = 0
+    imgs.length = 0
+    sheeted.state.rectree.children[0]
+
+unframed = -> post.removeListener 'redraw' redrawing
 
 put  = node text -> node.editor.state.insert text
 back = node n    -> node.editor.state.delete('back') for i in 0...n
@@ -406,6 +458,29 @@ dims = node      -> [node.w node.h]
             fit ['ab'] 2 {w:1 h:1}              ▸ {w:2 h:2}
 
   ▸ fit mode
+
+    ▸ cellrect while resizing
+
+            node = framed()
+
+            put node 'bc'
+            ops.slice() ▸ ['draw' 'hide']
+            draws.every((shown) -> shown) ▸ true
+            sheeted.cells.cellRect ▸ node.rect.abs
+
+            ops.length = 0
+            put node '\n'
+            ops.slice() ▸ ['draw' 'hide']
+            draws.every((shown) -> shown) ▸ true
+            sheeted.cells.cellRect ▸ node.rect.abs
+
+            for text in ['defgh' '\n' 'ijklmnop' '\n']
+                imgs.length = 0
+                put node text
+                imgs.includes('place') ▸ true
+                lost ▸ 0
+
+            unframed()
 
     ▸ created by typing
 

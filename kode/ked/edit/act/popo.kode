@@ -48,10 +48,19 @@ export ->
 
     setCellRect: rect popup color =>
 
-        @cells.del_cell_rect @cellRectId
+        if rect? and @cellRectId? and rect eql @cells.cellRect
+            ⮐ @syncCellRect popup color
+
+        old = @cellRectId
         delete @cellRectId
-        @cells.cellRect = rect if rect?
-        @syncCellRect popup color
+
+        if rect?
+            @cells.cellRect = rect
+            @syncCellRect popup color
+            @cells.hide_cell_rect old
+        else
+            @cells.del_cell_rect old
+            @syncCellRect popup color
 
     syncCellRect: popup color =>
 
