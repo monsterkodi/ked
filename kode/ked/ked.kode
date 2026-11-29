@@ -23,18 +23,19 @@ use child_process ▪ spawn exec
         @args = karg """
             
             ked [file...]
-                options                                       **
-                new        start with empty buffer          = false
-                fresh      don't load previous session      = false
-                timeout    session save timeout in ms       = 1000
-                version    log version                      = false
-                headless   run without a terminal           = false -H
-                headless_colors    headless with terminal colors    = false -C --headless-colors
-                live       headless with keys typed live    = false -L
+                options                                              **
+                new                 start with empty buffer          = false
+                fresh               don't load previous session      = false
+                timeout             session save timeout in ms       = 1000
+                version             log version                      = false
+                headless            run without a terminal           = false -H
+                headless_colors     headless with terminal colors    = false -C --headless-colors
+                live                headless with keys typed live    = false -L
+                test                headless test harness            = false -T
 
             """ preHelp:help.header() version:@version argv:argv
 
-        @args.headless_colors = true if @args.live and not @args.headless
+        @args.headless_colors = true if (@args.live or @args.test) and not @args.headless
 
         process.on 'uncaughtException' @quit
         @session = new session @args
