@@ -216,26 +216,25 @@ use ../screen    ◆ cells
     
     layout_hbox: x y w h items opt={} ->
         
-        padding = opt.padding ? 1
-        spacing = opt.spacing ? 1
-        maxsize = opt.maxsize ? Infinity
         ⮐ if empty items
-
-        active = items
-        widths = @hbox_widths active w padding spacing maxsize
+        allitems = items
+        padding  = opt.padding ? 1
+        spacing  = opt.spacing ? 1
+        maxsize  = opt.maxsize ? Infinity
+        widths   = @hbox_widths items w padding spacing maxsize
 
         short = false
-        for item,i in active
+        for item,i in items
             if item.opt?.minWidth and not item.opt?.width and widths[i] < item.opt.minWidth
                 short = true
 
         if short
-            active = items.filter (item) -> item.opt?.minWidth
-            widths = @hbox_widths active w padding spacing maxsize
+            items  = items.filter (item) -> item.opt?.minWidth
+            widths = @hbox_widths items w padding spacing maxsize
 
         xi = padding
-        for item in items
-            i = active.indexOf item
+        for item in allitems
+            i = items.indexOf item
             if i < 0
                 item.layout x y 0 0
             else

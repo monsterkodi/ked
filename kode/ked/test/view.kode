@@ -13,6 +13,16 @@ item = (opt) ->
     o.layout = (x y w h) -> o.rect = [x w]
     o
 
+h = new harness
+
+numin = (opt) ->
+
+    i = new input h.screen 'test_number' Object.assign({number:true min:0 max:5} opt)
+    i.layout 0 0 20 1
+    i
+
+pctin = -> numin percent:true max:999
+
 ▸ view
 
   ▸ layout
@@ -39,10 +49,7 @@ item = (opt) ->
 
     ▸ numbers
 
-          h = new harness
-
-          i = new input h.screen 'test_number_input' number:true min:0 max:5
-          i.layout 0 0 20 1
+          i = numin {}
 
           i.changeValue 10
           i.getValue() ▸ '5'
@@ -52,6 +59,7 @@ item = (opt) ->
 
           i.changeValue 3
           i.getValue() ▸ '3'
+          i.int() ▸ 3
 
           i.onWheel {dir:'down' cell:[1 0]}
           i.getValue() ▸ '2'
@@ -60,25 +68,11 @@ item = (opt) ->
           i.onWheel {dir:'down' cell:[1 0]}
           i.getValue() ▸ '0'
 
-          h = new harness
-
-          i = new input h.screen 'test_number_input_string' number:true min:0 max:5
-          i.layout 0 0 20 1
-
-          i.changeValue 3
-
-          i.getValue() ▸ '3'
-          i.int() ▸ 3
-
     ▸ percent
 
-          h = new harness
-
-          i = new input h.screen 'test_number_input_percent' number:true min:0 max:999 percent:true
-          i.layout 0 0 20 1
+          i = pctin()
 
           i.changeValue '50%'
-
           i.current() ▸ '50%'
           i.getValue() ▸ '50%'
           i.int() ▸ 50
@@ -89,22 +83,12 @@ item = (opt) ->
           i.changeValue '200'
           i.current() ▸ '200'
 
-          h = new harness
-
-          i = new input h.screen 'test_number_input_percent_wheel' number:true min:0 max:999 percent:true
-          i.layout 0 0 20 1
-
           i.changeValue '50%'
           i.onWheel {dir:'up' cell:[1 0]}
-
           i.current() ▸ '51%'
 
-          h = new harness
-
-          i = new input h.screen 'test_number_input_percent_typing' number:true min:0 max:999 percent:true
-          i.layout 0 0 20 1
+          i = pctin()
 
           h.focus i
           h.type i '50%'
-
           i.current() ▸ '50%'
