@@ -1,0 +1,32 @@
+use ../util      ◆ harness
+use ../view/base ◆ view
+
+boxed = (w items opt={}) ->
+
+    h = new harness cols:80 rows:5
+    v = new view h.screen 'hbox'
+    v.layout_hbox 0 0 w 1 items opt
+    items.map (i) -> i.rect
+
+item = (opt) ->
+    o = opt:opt
+    o.layout = (x y w h) -> o.rect = [x w]
+    o
+
+▸ hbox
+
+  ▸ constant gap
+
+        boxed(20 [item({}) item({}) item({})])  ▸ [[1 6] [8 5] [14 5]]
+        boxed(21 [item({}) item({}) item({})])  ▸ [[1 6] [8 6] [15 5]]
+        boxed(22 [item({}) item({}) item({})])  ▸ [[1 6] [8 6] [15 6]]
+
+  ▸ fixed width
+
+        boxed(20 [item(width:3) item({}) item(width:4)])  ▸ [[1 3] [5 9] [15 4]]
+
+  ▸ min width
+
+        boxed(20 [item(width:3) item(minWidth:4) item(width:3) item(minWidth:4)])  ▸ [[1 3] [5 5] [11 3] [15 4]]
+        boxed(15 [item(width:3) item(minWidth:4) item(width:3) item(minWidth:4)])  ▸ [[0 0] [1 6] [0 0] [8 6]]
+        boxed(10 [item(width:3) item(minWidth:5) item(width:3) item(minWidth:5)])  ▸ [[0 0] [1 4] [0 0] [6 3]]

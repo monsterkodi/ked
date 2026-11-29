@@ -221,16 +221,45 @@ use ../screen    ◆ cells
         maxsize = opt.maxsize ? Infinity
         ⮐ if empty items
 
-        as   = max 0 w - 2*padding - (items.length-1)*spacing
-        base = int as / items.length
-        rest = as - base*items.length
-        xi   = padding
-        for item,i in items
+        active = items
+        widths = @hbox_widths active w padding spacing maxsize
+
+        short = false
+        for item,i in active
+            if item.opt?.minWidth and not item.opt?.width and widths[i] < item.opt.minWidth
+                short = true
+
+        if short
+            active = items.filter (item) -> item.opt?.minWidth
+            widths = @hbox_widths active w padding spacing maxsize
+
+        xi = padding
+        for item in items
+            i = active.indexOf item
+            if i < 0
+                item.layout x y 0 0
+            else
+                item.layout x+xi y widths[i] 1
+                xi += widths[i] + spacing
+
+    hbox_widths: items w padding spacing maxsize ->
+
+        fixed = 0
+        flex  = 0
+        for item in items
+            if item.opt?.width ➜ fixed += item.opt.width else flex += 1
+
+        as   = max 0 w - 2*padding - (items.length-1)*spacing - fixed
+        base = if flex ➜ int as / flex else 0
+        rest = as - base*flex
+        fi   = 0
+
+        items.map (item) ->
+            ⮐ item.opt.width if item.opt?.width
             wi = base
-            if i < rest ➜ wi += 1
-            wi = min wi maxsize
-            item.layout x+xi y wi 1
-            xi += wi + spacing
+            if fi < rest ➜ wi += 1
+            fi += 1
+            min wi maxsize
     
     erase: => @cells.erase_scaled 0 0 -1 -1
     

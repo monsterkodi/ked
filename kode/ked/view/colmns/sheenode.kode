@@ -18,8 +18,8 @@ use ../../edit/tool ◆ layout
         label = width:1
         
         @typeArg    = new tripleinput @screen "#{@name}_typearg"  ['type' 'arg']
-        @xwrInput   = new tripleinput @screen "#{@name}_xwr"  ['x' 'w' 'r'] number:true min:0 max:999 percent:true label:label
-        @yhbInput   = new tripleinput @screen "#{@name}_yhb"  ['y' 'h' 'b'] number:true min:0 max:999 percent:true label:label
+        @xwrInput   = new tripleinput @screen "#{@name}_xwr"  ['x' 'w' 'r'] number:true minWidth:4 min:0 max:999 percent:true label:label
+        @yhbInput   = new tripleinput @screen "#{@name}_yhb"  ['y' 'h' 'b'] number:true minWidth:4 min:0 max:999 percent:true label:label
 
         @yhbInput.inputs[1].opt = Object.assign {} @yhbInput.inputs[1].opt, scaled:true # h is lines x scale
 
