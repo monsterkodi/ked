@@ -17,7 +17,7 @@ use child_process ▪ spawn exec
 
 ■KED
 
-    @: ->
+    @: argv ->
 
         @version = '1.0'
         @args = karg """
@@ -32,7 +32,7 @@ use child_process ▪ spawn exec
                 headless_colors    headless with terminal colors    = false -C --headless-colors
                 live       headless with keys typed live    = false -L
 
-            """ preHelp:help.header() version:@version
+            """ preHelp:help.header() version:@version argv:argv
 
         @args.headless_colors = true if @args.live and not @args.headless
 
@@ -140,9 +140,9 @@ use child_process ▪ spawn exec
         
 #!run
     
-    @run: ◯->
+    @run: argv ◯->
         
-        ked = new KED
+        ked = new KED argv
         
         ◯ ked.runHeadless() if ked.args.headless or ked.args.headless_colors
         
