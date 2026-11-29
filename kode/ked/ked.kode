@@ -374,7 +374,9 @@ use child_process ▪ spawn exec
         delete @currentFile
 
         @title.setFile ''
-    
+
+        @editor.state.clearSheet()
+        @editor.delRectree()
         @editor.state.syntax.ext = 'txt'
         @editor.state.loadLines ['']
 
