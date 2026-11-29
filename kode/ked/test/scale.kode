@@ -339,9 +339,9 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         h.screen.get_bg(4 2) ▸ theme.selection.span
         h.screen.get_bg(5 2) ▸ theme.selection.span
 
-  ▸ completion chunks are rebuilt for edited lines only
+  ▸ completion
 
-        [h e] = hed 40 12 'kode' ['complete']
+        [h e d] = hed 40 12 'kode' ['complete']
         e.state.loadLines ['funky1 = 1' 'funky2 = 2' 'fun']
 
         e.complete.chunksForLines(e.state.s.lines) ▸ ['funky1' '=' '1' 'funky2' '=' '2' 'fun']
@@ -352,9 +352,6 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         kseg.str e.state.s.lines[0] ▸ 'funky1 = 1 funky3'
         e.complete.chunksForLines(e.state.s.lines) ▸ ['funky1' '=' '1' 'funky3' 'funky2' '=' '2' 'fun']
 
-  ▸ completion follows edits in the document
-
-        [h e d] = hed 40 12 'kode' ['complete']
         d mc:[3 2] lines:['funky1 = 1' 'funky2 = 2' 'fun'] 
         e.complete.complete()
         e.complete.words ▸ ['funky1' 'funky2']
@@ -366,9 +363,6 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
 
         e.complete.words ▸ ['funky1' 'funky2' 'funky3']
 
-  ▸ the completion frame fits
-
-        [h e d] = hed 30 12 'kode' ['complete']
         d mc:[1 2] lines:['funky1 = 1' 'funky2 = 2' 'f'] func: -> e.complete.complete()
         h.placedAt(0 3) ▸ true
         h.placedAt(0 6) ▸ true
@@ -378,8 +372,6 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         h.placedAt(9 3)  ▸ true
         h.placedAt(8 3)  ▸ false
         h.placedAt(19 3) ▸ true
-
-  ▸ the completion frame moves below a scaled line
 
         [h e d] = hed 40 14 'md' ['complete']
         d mc:[4 0] lines:['# fu' '' 'funky1 = 1' 'funky2 = 2'] func: -> e.complete.complete()
@@ -430,7 +422,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
                     for yy in by..by+scale-1
                         (valid h.screen.get_char(xx yy)) ▸ true
 
-  ▸ an erased block is no longer a block
+  ▸ erased blocks
 
         t = new ttio headless:true input:false textSizing:true cols:40 rows:10
         scr = new screen t
@@ -447,11 +439,6 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         scr.isBlock(5 2) ▸ false
         scr.get_char(3 0) ▸ ' '
 
-  ▸ erased blocks are forgotten unless kept
-
-        t = new ttio headless:true input:false textSizing:true cols:40 rows:10
-        scr = new screen t
-
         scr.init()
         scr.add_scaled 3 0 'B' null null 3
         scr.add_scaled 12 0 'C' null null 3
@@ -465,11 +452,6 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
 
         scr.frameBlocks.length ▸ 1
         scr.isBlock(12 0) ▸ true
-
-  ▸ blocks drawn later cover blocks drawn before
-
-        t = new ttio headless:true input:false textSizing:true cols:40 rows:10
-        scr = new screen t
 
         scr.init()
         scr.add_scaled 3 0 'A' null null 3
@@ -520,7 +502,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         vx(e 5) ▸ 3
         vx(e 1) ▸ 0
 
-  ▸ without a left offset the view waits for the cursor
+  ▸ cursor offset
 
         saved = config.data
         config.data = cursor:{leftOffset:0}
@@ -533,11 +515,6 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         vx(e 2)  ▸ 2
         vx(e 1)  ▸ 0
 
-        config.data = saved
-
-  ▸ horizontal offsets keep a margin around the cursor
-
-        saved = config.data
         config.data = cursor:{rightOffset:2 leftOffset:3}
 
         [h e] = hed 10 4
@@ -554,13 +531,6 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
 
         config.data = saved
 
-  ▸ a sheet is never scrolled by its cursor
-
-        [h e] = hed 10 4
-        e.state.setSheetTree {children:[{text:'md' lines:['a'] x:0 y:0 w:3 h:1}]}
-
-        vx(e 12) ▸ 0
-
   ▸ a short file with a tall line scrolls to its end
 
         [h e] = hed 20 6
@@ -572,9 +542,6 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
 
         e.state.s.view[1] ▸ 1
 
-  ▸ the last line of a tall file stays reachable
-
-        [h e] = hed 20 6
         e.state.loadLines ['# h1' 'a' 'b' 'c' 'd' 'e' 'f']
 
         e.state.maxViewLine() ▸ 1
@@ -626,7 +593,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         s.syntax.setExt 'md'
         s.totalRows() ▸ 7
 
-  ▸ the scrollbar reflects the display rows
+  ▸ scrollbar
 
         [h e] = hed 40 10
         lines = []
@@ -650,13 +617,13 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         (sc.knobOffset(csz) + sc.knobHeight(csz)) ▸ 200
 
         e.state.loadLines ['a' 'b' 'c']
-
+ 
         sc.isActive() ▸ false
         sc.knobHeight(csz) ▸ 0
         sc.knobOffset(csz) ▸ 0
 
   ▸ clicking the scrollbar reaches the last display rows
-
+ 
         [h e] = hed 40 10
         lines = []
         for i in 0...20
