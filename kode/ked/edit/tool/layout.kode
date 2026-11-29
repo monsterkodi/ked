@@ -442,6 +442,7 @@ use               ◆ belt sue
             @absolutize state
             ⮐
 
+        delete node.fit
         node
 
     @stepWidth: node old dir step room ->
@@ -598,9 +599,30 @@ use               ◆ belt sue
         node  = @nodeAtPos(state pos) ? state.rectree
         lines = text.split '\n'
         rect  = node.rect.abs
-        child = {text:'md' lines:lines x:pos[0]-rect.x y:pos[1]-rect.y w:Array.from(lines[0]).length+1 h:1}
+        child = {text:'md' lines:lines fit:true x:pos[0]-rect.x y:pos[1]-rect.y}
+        size  = @fitSize child lines
+        child.w = size.w
+        child.h = size.h
 
         @appendChild node child
+
+    @fitNode: state node ->
+
+        ⮐ if not node.fit or not node.editor?
+
+        box  = @parentOf(state.rectree node)?.rect.abs ? state.cells.zwh()
+        rect = node.rect.abs
+        size = @fitSize node node.editor.state.s.lines {w:box.w-(rect.x-box.x) h:box.h-(rect.y-box.y)}
+
+        ⮐ if size.w == rect.w and size.h == rect.h
+
+        node.w = size.w
+        node.h = size.h
+        delete node.r
+        delete node.b
+
+        @absolutize state
+        node
 
     @tabNode: nodes pos dir ->
 

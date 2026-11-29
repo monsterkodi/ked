@@ -48,10 +48,10 @@ use ../../edit/tool ◆ layout
         
         if 
             name.endsWith 'xwr_x' ➜ @node.x = value
-            name.endsWith 'xwr_w' ➜ @node.w = value ; delete @node.r ; @xwrInput.inputs[2].set ''
-            name.endsWith 'xwr_r' ➜ @node.r = value ; delete @node.w ; @xwrInput.inputs[1].set ''
+            name.endsWith 'xwr_w' ➜ @node.w = value ; delete @node.r ; delete @node.fit ; @xwrInput.inputs[2].set ''
+            name.endsWith 'xwr_r' ➜ @node.r = value ; delete @node.w ; delete @node.fit ; @xwrInput.inputs[1].set ''
             name.endsWith 'yhb_y' ➜ @node.y = value
-            name.endsWith 'yhb_b' ➜ @node.b = value ; delete @node.h ; @yhbInput.inputs[1].set ''
+            name.endsWith 'yhb_b' ➜ @node.b = value ; delete @node.h ; delete @node.fit ; @yhbInput.inputs[1].set ''
 
         @emit 'shee.node' @node
 
@@ -69,6 +69,7 @@ use ../../edit/tool ◆ layout
             delete @node.scale
 
         delete @node.b
+        delete @node.fit
         @yhbInput.inputs[2].set ''
 
         @emit 'shee.node' @node

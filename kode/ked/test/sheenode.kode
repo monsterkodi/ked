@@ -98,6 +98,25 @@ ked_sess = harness.session
 
         node.x ▸ 200
 
+  ▸ size edits end fit mode
+
+        ked_sess()
+
+        h = new harness cols:40 rows:20
+        e = new editor h.screen 'sheenode_test_fit' []
+        sn = new sheenode h.screen e
+        sn.layout 0 0 40 9
+
+        fitted = -> sn.onNode({ text:'hi' fit:true x:1 y:2 w:3 h:1 }) ; sn.node
+
+        fitted() ; sn.xwrInput.inputs[0].changeValue '5' ; sn.node.fit ▸ true
+        fitted() ; sn.yhbInput.inputs[0].changeValue '5' ; sn.node.fit ▸ true
+
+        fitted() ; sn.xwrInput.inputs[1].changeValue '5' ; sn.node.fit? ▸ false
+        fitted() ; sn.xwrInput.inputs[2].changeValue '5' ; sn.node.fit? ▸ false
+        fitted() ; sn.yhbInput.inputs[1].changeValue '5' ; sn.node.fit? ▸ false
+        fitted() ; sn.yhbInput.inputs[2].changeValue '5' ; sn.node.fit? ▸ false
+
   ▸ typing into a percent input updates the node
 
         ked_sess()

@@ -1,6 +1,8 @@
 use ../../kxk      ◆ sds
 use ../edit/tool   ◆ belt layout
 use ../view/screen ◆ cells
+use ../edit        ◆ editor
+use ../util        ◆ harness
 
 zwh     = clls -> c = new cells null ; c.cols=clls.cols ; c.rows=clls.rows; c
 mkst    = clls tree -> {cells:zwh(clls) rectree:tree}
@@ -335,15 +337,15 @@ fst     = clls tree -> s = mkst(clls tree) ; layout.absolutize s ; s
 
             tree = {}
             layout.addTextNode(mkst({cols:10 rows:5} tree) [3 2] 'a') == tree.children[0] ▸ true
-            sds.get(tree 'children.0') ▸ {text:'md' lines:['a'] x:3 y:2 w:2 h:1}
+            sds.get(tree 'children.0') ▸ {text:'md' lines:['a'] fit:true x:3 y:2 w:2 h:1}
 
             tree = { pattern:'x' x:1 y:1 w:6 h:3 }
             layout.addTextNode mkst({cols:10 rows:5} tree) [3 2] 'a'
-            sds.get(tree 'children.0') ▸ {text:'md' lines:['a'] x:2 y:1 w:2 h:1}
+            sds.get(tree 'children.0') ▸ {text:'md' lines:['a'] fit:true x:2 y:1 w:2 h:1}
 
             tree = { x:2 y:2 w:4 h:2 }
             layout.addTextNode mkst({cols:10 rows:10} tree) [8 8] 'ab\nc'
-            sds.get(tree 'children.0') ▸ {text:'md' lines:['ab' 'c'] x:6 y:6 w:3 h:1}
+            sds.get(tree 'children.0') ▸ {text:'md' lines:['ab' 'c'] fit:true x:6 y:6 w:3 h:2}
 
             layout.addTextNode(mkst({cols:8 rows:2} null) [0 0] 'X')? ▸ false
 
@@ -378,6 +380,75 @@ fst     = clls tree -> s = mkst(clls tree) ; layout.absolutize s ; s
             fit ['abcdef' 'x' 'y'] 1 {w:4 h:2}  ▸ {w:4 h:2}
             fit ['ab' 'c'] 2 {w:5 h:3}          ▸ {w:4 h:2}
             fit ['ab'] 2 {w:1 h:1}              ▸ {w:2 h:2}
+
+  ▸ fit mode
+
+            harness.session()
+
+            sheet = (nodes) ->
+                h = new harness cols:40 rows:12
+                e = new editor h.screen 'popo_fit' []
+                e.layout 0 0 40 12
+                e.setRectree {children:nodes}
+                e.state.attachEditors()
+                e.state.redrawSheet()
+                e
+
+            typed = ->
+                e = sheet []
+                e.state.setMainCursor 3 2
+                e.state.insert 'a'
+                [e e.state.rectree.children[0]]
+
+            [e node] = typed()
+
+            node.fit ▸ true
+            node.editor.hasFocus() ▸ true
+            e.state.rectree.children.length ▸ 1
+            [node.w node.h] ▸ [2 1]
+
+            node.editor.state.insert 'bc'
+            [node.w node.h] ▸ [4 1]
+            node.rect.abs.w ▸ 4
+
+            node.editor.state.insert '\n'
+            [node.w node.h] ▸ [4 2]
+
+            node.editor.state.insert 'defgh'
+            [node.w node.h] ▸ [6 2]
+
+            node.editor.state.delete 'back'
+            node.editor.state.delete 'back'
+            node.editor.state.delete 'back'
+            node.editor.state.delete 'back'
+            [node.w node.h] ▸ [4 2]
+
+            node.editor.state.delete 'back'
+            node.editor.state.delete 'back'
+            [node.w node.h] ▸ [4 1]
+
+            layout.resizeNode e.state node 'more cols'
+            node.fit? ▸ false
+
+            node.editor.state.insert 'xyz'
+            node.w ▸ 5
+
+            e = sheet []
+            e.state.setMainCursor 30 2
+            e.state.insert 'q'
+            node = e.state.rectree.children[0]
+            node.editor.state.insert 'a long long long long text'
+            node.rect.abs.x + node.rect.abs.w ▸ 40
+
+            e = sheet [{text:'md' lines:['x'] x:1 y:1 w:5 h:3}]
+            node = e.state.rectree.children[0]
+            node.editor.state.insert 'abc'
+            [node.w node.h] ▸ [5 3]
+
+            e = sheet [{text:'md' lines:['x'] fit:true x:1 y:1 w:2 h:1}]
+            node = e.state.rectree.children[0]
+            node.editor.state.insert 'abc'
+            node.w ▸ 5
 
   ▸ fill
 

@@ -108,6 +108,12 @@ export ->
         scale    = node.editor.state.lineScale pos[1]
         [rect.x+cx rect.y+row+scale-1]
 
+    popoFit: node =>
+
+        if layout.fitNode @ node
+            @refreshSheet()
+        true
+
     popoTab: dir =>
 
         nodes = @popoEditors().filter (node) -> node.rect?.abs
@@ -164,6 +170,8 @@ export ->
             delete node.lines
 
             node.editor = ed
+
+            st.on 'lines.changed' => @popoFit node
 
         st = node.editor.state
         if st.syntax.ext != @extOfNode node
