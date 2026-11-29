@@ -37,7 +37,7 @@
             index = (index+1) % entries.length
         
         @index[name] = index
-        log "history.prev #{name} #{index} #{entries[entries.length-index]}"
+        # log "history.prev #{name} #{index} #{entries[entries.length-index]}"
         entries[entries.length-index] if index != 0
     
 export history
