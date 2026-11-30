@@ -9,6 +9,12 @@ use ../../kxk      ▪ post
 
 ked = ◯ harness.ked()
 
+typed = x y ->
+    ked.editor.setRectree {children:[]}
+    ked.editor.state.setMainCursor x y
+    ked.editor.state.insert 'a'
+    ked.editor.state.rectree.children[0]
+
 zwh     = clls -> c = new cells null ; c.cols=clls.cols ; c.rows=clls.rows; c
 mkst    = clls tree -> {cells:zwh(clls) rectree:tree}
 absol   = clls tree -> layout.absolutize mkst(clls tree)
@@ -492,6 +498,15 @@ dims = node      -> [node.w node.h]
             node.fit ▸ true
             node.editor.hasFocus() ▸ true
             sheeted.state.rectree.children.length ▸ 1
+            dims node ▸ [2 1]
+
+    ▸ created by typing
+
+            node = typed 3 2
+
+            node.fit ▸ true
+            node.editor.hasFocus() ▸ true
+            ked.editor.state.rectree.children.length ▸ 1
             dims node ▸ [2 1]
 
     ▸ following the text
