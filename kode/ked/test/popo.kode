@@ -1,11 +1,8 @@
 use ../../kxk      ◆ sds
 use ../edit/tool   ◆ belt layout
-use ../view/screen ◆ cells
+use ../view/screen ◆ cells vterm
 use ../edit        ◆ editor
 use ../util        ◆ harness
-use ../view/editor ◆ fileeditor
-use ../view/colmns ◆ sheetree
-use ../../kxk      ▪ post
 
 ked = ◯ harness.ked()
 
@@ -14,6 +11,15 @@ typed = x y ->
     ked.editor.state.setMainCursor x y
     ked.editor.state.insert 'a'
     ked.editor.state.rectree.children[0]
+
+vt = new vterm 0 0
+rects = -> vt.placements().filter((p) -> ked.t.imgNames[p.i] == 'cellrect').length
+
+resized = node text ->
+    mark = ked.t.out.length
+    put node text
+    ked.draw()
+    ked.t.out.slice(mark).join('').split(/(?=\x1b_G)/).map (cmd) -> vt.feedPlacements(cmd) ; rects()
 
 zwh     = clls -> c = new cells null ; c.cols=clls.cols ; c.rows=clls.rows; c
 mkst    = clls tree -> {cells:zwh(clls) rectree:tree}
@@ -42,56 +48,6 @@ autonode = x y ->
     sheeted.state.rectree.children[0]
 
 loaded = opt -> sheet [Object.assign({text:'md' lines:['x']} opt)]
-
-ops   = []
-draws = []
-imgs  = []
-redrawing = -> sheeted.draw()
-
-shown = {}
-lost  = 0
-
-spy = (t name op) ->
-    keep = t[name].bind(t)
-    t[name] = (args…) ->
-        [id pid] = args
-        imgs.push op
-        switch op
-            'place'  ➜ shown["#{id}:#{pid}"] = true
-            'hide'   ➜ delete shown["#{id}:#{pid}"]
-            'delete' ➜ lost++ if Object.keys(shown).some (k) -> k.startsWith "#{id}:"
-        keep args…
-
-framed = ->
-    harness.session()
-    h = new harness cols:40 rows:12
-    sheeted = new fileeditor h.screen 'popo_frame' []
-    sheeted.layout 0 0 40 12
-    tree = new sheetree sheeted 'popo_sheetree' []
-    tree.layout 0 0 20 10
-    tree.show()
-    sheeted.setRectree {children:[]}
-    sheeted.state.attachEditors()
-    sheeted.state.redrawSheet()
-    post.on 'redraw' redrawing
-    sheeted.on 'draw' -> draws.push sheeted.state.cellRectId?
-    cells = sheeted.state.cells
-    keep  = draw:cells.draw_cell_rect.bind(cells) hide:cells.hide_cell_rect.bind(cells)
-    cells.draw_cell_rect = (rect color) -> ops.push 'draw' ; keep.draw rect color
-    cells.hide_cell_rect = (ids) -> ops.push 'hide' if valid ids ; keep.hide ids
-    sheeted.state.setMainCursor 3 2
-    sheeted.state.insert 'a'
-    sheeted.draw()
-    spy h.t 'sendImg' 'send'
-    spy h.t 'placeOverlay' 'place'
-    spy h.t 'hideOverlay' 'hide'
-    spy h.t 'deleteImage' 'delete'
-    ops   = []
-    draws = []
-    imgs  = []
-    sheeted.state.rectree.children[0]
-
-unframed = -> post.removeListener 'redraw' redrawing
 
 put  = node text -> node.editor.state.insert text
 back = node n    -> node.editor.state.delete('back') for i in 0...n
@@ -470,26 +426,14 @@ dims = node      -> [node.w node.h]
 
     ▸ cellrect while resizing
 
-            node = framed()
+            node = typed 3 2
+            ked.draw()
+            vt.feedPlacements ked.t.written()
 
-            put node 'bc'
-            ops.slice() ▸ ['draw' 'hide']
-            draws.every((shown) -> shown) ▸ true
-            sheeted.cells.cellRect ▸ node.rect.abs
-
-            ops = []
-            put node '\n'
-            ops.slice() ▸ ['draw' 'hide']
-            draws.every((shown) -> shown) ▸ true
-            sheeted.cells.cellRect ▸ node.rect.abs
-
-            for text in ['defgh' '\n' 'ijklmnop' '\n']
-                imgs = []
-                put node text
-                imgs.includes('place') ▸ true
-                lost ▸ 0
-
-            unframed()
+            for text in ['bc' '\n' 'defgh' '\n' 'ijklmnop' '\n']
+                Math.min(resized(node text)…) ▸ 4
+                vt.lost ▸ 0
+                ked.editor.cells.cellRect ▸ node.rect.abs
 
     ▸ created by typing
 

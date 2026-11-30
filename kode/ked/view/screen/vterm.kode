@@ -11,6 +11,7 @@ use ../../../kxk ▪ kseg
 
         @grid   = []
         @images = {}
+        @lost   = 0
         @x      = 0
         @y      = 0
         @style  = ''
@@ -192,6 +193,7 @@ use ../../../kxk ▪ kseg
                 for key,img of @images
                     continue if args.i? and img.i != int(args.i)
                     continue if args.p? and img.p != int(args.p)
+                    @lost += 1 if args.d == 'I'
                     delete @images[key]
 
     set: x y char style =>
