@@ -45,7 +45,7 @@ use                 ◆ funtree sheeditor colorpicker uniko
         
     onFileLoaded: path =>
     
-        if slash.ext(path) == 'sheet'
+        if @editor.state.rectree?
             @sheeditor.show()
             @funtree.hide()
         else

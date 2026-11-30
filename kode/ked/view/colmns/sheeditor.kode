@@ -27,6 +27,7 @@ use              ◆ sheetree sheenode
         if @editor.state.rectree?
             @sheetree.reloadTree()
             @show()
+            @sheetree.highlightCursorNode()
         else
             @hide()
             

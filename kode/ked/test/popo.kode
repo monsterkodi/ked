@@ -4,6 +4,8 @@ use ../util        ◆ harness
 
 ked = ◯ harness.ked()
 
+sheetree = ked.funcol.sheeditor.sheetree
+
 sheet = nodes ->
     ked.editor.setRectree {children:nodes}
     ked.editor.state.attachEditors()
@@ -49,6 +51,11 @@ dims = node      -> [node.w node.h]
         text.rect.abs ▸ {x:2 y:1 w:cols-4 h:rows-2}
         text.editor?  ▸ true
         ked.editor.state.s.lines.length ▸ rows
+
+        sheetree.hidden() ▸ false
+        sheetree.items.map((item) -> item.title) ▸ ['  bg' '    text']
+        ked.editor.cells.cellRect ▸ bg.rect.abs
+        ked.editor.state.cellRectId? ▸ true
 
   ▸ fit mode
 

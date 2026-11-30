@@ -389,8 +389,8 @@ use child_process ▪ spawn exec
 
         process.exit msg? ? 1 : 0
 
-    newFile: =>
-        
+    newFile: rectree =>
+
         delete @currentFile
 
         @title.setFile ''
@@ -406,22 +406,21 @@ use child_process ▪ spawn exec
         @t.setTitle 'kėd'
         
         @editor.mapscr?.reload()
-        
+
+        if rectree
+            @editor.setRectree rectree
+            @editor.state.attachEditors()
+            @editor.state.redrawSheet()
+
         post.emit 'file.loaded' null
 
         @showEditor()
-        
+
         @editor.grabFocus()
 
         @redraw()
 
-    newSheet: =>
-
-        @newFile()
-
-        @editor.setRectree children:[{bg:'#111' children:[{text:'md' lines:[''] x:2 y:1 r:2 b:1}]}]
-        @editor.state.attachEditors()
-        @editor.state.redrawSheet()
+    newSheet: => @newFile children:[{bg:'#111' children:[{text:'md' lines:[''] x:2 y:1 r:2 b:1}]}]
 
     onFileChange: event =>
 
