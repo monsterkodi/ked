@@ -1,7 +1,6 @@
 use ../../kxk      ◆ sds
 use ../edit/tool   ◆ belt layout
 use ../view/screen ◆ cells vterm
-use ../edit        ◆ editor
 use ../util        ◆ harness
 
 ked = ◯ harness.ked()
@@ -12,7 +11,13 @@ typed = x y ->
     ked.editor.state.insert 'a'
     ked.editor.state.rectree.children[0]
 
-vt = new vterm 0 0
+loaded = opt ->
+    ked.editor.setRectree {children:[Object.assign({text:'md' lines:['x']} opt)]}
+    ked.editor.state.attachEditors()
+    ked.editor.state.redrawSheet()
+    ked.editor.state.rectree.children[0]
+
+vt =new vterm 0 0
 rects = -> vt.placements().filter((p) -> ked.t.imgNames[p.i] == 'cellrect').length
 
 resized = node text ->
@@ -28,26 +33,6 @@ absrect = clls tree -> absol(clls tree).rect
 rgns    = clls tree path -> sds.get layout.regionize(mkst(clls tree)) path
 nap     = clls tree pos -> layout.nodeAtPos mkst(clls tree) pos
 fst     = clls tree -> s = mkst(clls tree) ; layout.absolutize s ; s
-
-sheeted = null
-
-sheet = nodes ->
-    harness.session()
-    h = new harness cols:40 rows:12
-    sheeted = new editor h.screen 'popo_fit' []
-    sheeted.layout 0 0 40 12
-    sheeted.setRectree {children:nodes}
-    sheeted.state.attachEditors()
-    sheeted.state.redrawSheet()
-    sheeted.state.rectree.children[0]
-
-autonode = x y ->
-    sheet []
-    sheeted.state.setMainCursor x y
-    sheeted.state.insert 'a'
-    sheeted.state.rectree.children[0]
-
-loaded = opt -> sheet [Object.assign({text:'md' lines:['x']} opt)]
 
 put  = node text -> node.editor.state.insert text
 back = node n    -> node.editor.state.delete('back') for i in 0...n
@@ -426,7 +411,7 @@ dims = node      -> [node.w node.h]
 
     ▸ cellrect while resizing
 
-            node = typed 3 2
+            node = typed 3 0
             ked.draw()
             vt.feedPlacements ked.t.written()
 
@@ -437,16 +422,7 @@ dims = node      -> [node.w node.h]
 
     ▸ created by typing
 
-            node = autonode 3 2
-
-            node.fit ▸ true
-            node.editor.hasFocus() ▸ true
-            sheeted.state.rectree.children.length ▸ 1
-            dims node ▸ [2 1]
-
-    ▸ created by typing
-
-            node = typed 3 2
+            node = typed 3 0
 
             node.fit ▸ true
             node.editor.hasFocus() ▸ true
@@ -455,7 +431,7 @@ dims = node      -> [node.w node.h]
 
     ▸ following the text
 
-            node = autonode 3 2
+            node = typed 3 0
 
             put node 'bc'
             dims node ▸ [4 1]
@@ -475,9 +451,9 @@ dims = node      -> [node.w node.h]
 
     ▸ ending fit mode
 
-            node = autonode 3 2
+            node = typed 3 0
 
-            layout.resizeNode sheeted.state node 'more cols'
+            layout.resizeNode ked.editor.state node 'more cols'
             node.fit? ▸ false
 
             put node 'xyz'
@@ -485,10 +461,10 @@ dims = node      -> [node.w node.h]
 
     ▸ room
 
-            node = autonode 30 2
+            node = typed 50 0
 
             put node 'a long long long long text'
-            node.rect.abs.x + node.rect.abs.w ▸ 40
+            node.rect.abs.x + node.rect.abs.w ▸ ked.editor.cells.cols
 
     ▸ loaded nodes
 
