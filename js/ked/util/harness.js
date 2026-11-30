@@ -11,6 +11,8 @@ import screen from "../view/screen/screen.js"
 import ttio from "../view/screen/ttio.js"
 import vterm from "../view/screen/vterm.js"
 
+import belt from "../edit/tool/belt.js"
+
 import ked from "../ked.js"
 
 import tester from "../../kode/tester.js"
@@ -26,9 +28,70 @@ harness = (function ()
             test_ked = await ked(['-T'])
             tester.on('teardown',test_ked.shutdown)
             await test_ked.ready()
+            this.attachSetup(test_ked)
             this.attachInput(test_ked)
         }
         return test_ked
+    }
+
+    harness["attachSetup"] = function (k)
+    {
+        var e, s
+
+        e = k.editor
+        s = e.state
+        return e.setup = function (o)
+        {
+            var cols, layout, lines, rows, _28_31_, _29_31_, _30_31_, _35_35_, _43_19_
+
+            cols = ((_28_31_=(o != null ? o.cols : undefined)) != null ? _28_31_ : e.cells.cols)
+            rows = ((_29_31_=(o != null ? o.rows : undefined)) != null ? _29_31_ : e.cells.rows)
+            layout = ((_30_31_=(o != null ? o.layout : undefined)) != null ? _30_31_ : [0,0,cols,rows])
+            if ((o != null ? o.lines : undefined))
+            {
+                lines = o.lines
+            }
+            if ((o != null ? o.text : undefined))
+            {
+                lines = belt.linesForText(o.text)
+            }
+            e.layout(layout)
+            if ((o != null ? o.init : undefined))
+            {
+                e.screen.init()
+            }
+            s.syntax.setExt(((_35_35_=(o != null ? o.ext : undefined)) != null ? _35_35_ : 'txt'))
+            if ((lines != null))
+            {
+                s.loadLines(o.lines)
+            }
+            if ((o != null ? o.scales : undefined))
+            {
+                s.applyScales(o.scales)
+            }
+            if ((o != null ? o.view : undefined))
+            {
+                s.setView(o.view)
+            }
+            if ((o != null ? o.lines : undefined))
+            {
+                s.loadLines(o.lines)
+            }
+            if ((o != null ? o.cursors : undefined))
+            {
+                s.setCursors(...o.cursors)
+            }
+            if ((o != null ? o.mc : undefined))
+            {
+                s.setMainCursor(o.mc)
+            }
+            if ((o != null ? o.hl : undefined))
+            {
+                s.setHighlights(o.hl)
+            }
+            ;(o != null ? typeof (_43_19_=o.func) === "function" ? _43_19_() : undefined : undefined)
+            return e.draw()
+        }
     }
 
     harness["attachInput"] = function (k)
@@ -37,7 +100,7 @@ harness = (function ()
 
         send = function (combo, event, view)
         {
-            var _26_26_
+            var _52_26_
 
             if ((view != null))
             {
@@ -73,7 +136,7 @@ harness = (function ()
 
     function harness (opt)
     {
-        var _42_25_, _43_25_
+        var _68_25_, _69_25_
 
         this["placedAt"] = this["placedAt"].bind(this)
         this["placements"] = this["placements"].bind(this)
@@ -88,8 +151,8 @@ harness = (function ()
         this["key"] = this["key"].bind(this)
         this["event"] = this["event"].bind(this)
         opt = (opt != null ? opt : {})
-        this.rows = ((_42_25_=opt.rows) != null ? _42_25_ : 24)
-        this.cols = ((_43_25_=opt.cols) != null ? _43_25_ : 80)
+        this.rows = ((_68_25_=opt.rows) != null ? _68_25_ : 24)
+        this.cols = ((_69_25_=opt.cols) != null ? _69_25_ : 80)
         this.t = new ttio({headless:true,input:false,cols:this.cols,rows:this.rows})
         this.screen = new screen(this.t)
     }
@@ -100,9 +163,9 @@ harness = (function ()
 
         fakeGet = function (key, def)
         {
-            var _51_48_
+            var _77_48_
 
-            return _k_.clone((((_51_48_=store[key]) != null ? _51_48_ : def)))
+            return _k_.clone((((_77_48_=store[key]) != null ? _77_48_ : def)))
         }
         fakeSet = function (key, value)
         {
@@ -202,5 +265,5 @@ harness = (function ()
 
 export default harness;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiaGFybmVzcy5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4va29kZS9rZWQvdXRpbC9oYXJuZXNzLmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7T0FDVSxVQUFBO0lBQVc7SUFBSztJQUFNOztPQUNYLGFBQVI7T0FBZSxXQUFmO09BQW9CLFlBQXBCOztPQUNRLFVBQUE7O09BQ0EsYUFBWDs7QUFFVixXQUFXOztBQUNWLFdBQUQ7O0lBR0ksU0FBQzs7YUFFVTs7WUFDSCxpQkFBWSxLQUFLO1lBQ2pCLE9BQU8sR0FBRyxXQUFXLFNBQVM7a0JBQzVCLFNBQVM7WUFDWCxLQUFDLFlBQVk7O2VBQ2pCOzs7SUFFSixTQUFDLDBCQUFhOzs7O1FBRVYsaUJBQU8sT0FBTSxPQUFNOzs7O2lCQUNaOztnQkFDQyxLQUFLO2dCQUNMLEVBQUUsWUFBWTs7aUJBQ2YsRUFBRSxvQkFBRixFQUFFLFVBQVc7O3VCQUFhLEVBQUUsVUFBVSxNQUFNLE1BQU07Ozs7dUJBQ3hCLEVBQUUsTUFBTSxNQUFNOzs7UUFFL0MsRUFBRSxnQkFBTSxPQUFNOzttQkFBUSxLQUFLLE1BQU0sUUFBUSxTQUFTLE9BQU87O2VBRXpELEVBQUUsaUJBQU8sTUFBSzs7OztnQ0FDRSxLQUFLLE1BQU07aUJBQWhCOztnQkFBSDtnQkFDQSxTQUFRLE9BQU0sTUFBTSxVQUFVO2dCQUM5QixLQUFLLE9BQU8sSUFBSSxNQUFNLE1BQU0sTUFBTSxLQUFLLEdBQUcsSUFBSSxNQUFLLE1BQUssSUFBSSxPQUFPOzs7OzthQUkvRSxTQUFHOzs7Ozs7Ozs7Ozs7Ozs7O1FBRUMsT0FBQSxjQUFBO1FBRUEsS0FBQyxpQkFBTyxJQUFJLDBCQUFPO1FBQ25CLEtBQUMsaUJBQU8sSUFBSSwwQkFBTztRQUVuQixLQUFDLFFBQVEsTUFBSyxTQUFTLEtBQUssTUFBTSxNQUFNLEtBQUssS0FBQyxLQUFLLEtBQUssS0FBQztRQUV6RCxLQUFDLGFBQWEsT0FBTyxLQUFDOzs7SUFFMUIsU0FBQyxzQkFBUzs7OztRQUVOLG9CQUFXLEtBQUk7Ozs7d0NBQWMsTUFBTSwwQkFBTzs7UUFDMUMsb0JBQVcsS0FBSTs7bUJBQVUsTUFBTSxpQkFBYTs7UUFDNUMsT0FBTyxlQUFjLElBQUksUUFBUSxJQUFJO2VBQ3JDOzs7SUFFSixTQUFDOztZQUVNOzttQkFBVyxPQUFPLGNBQWMsU0FBUzs7OzswQkFDdkIsT0FBTzs7Ozt1QkFFaEMsb0JBQU8sT0FBTTs7Z0JBRVQsSUFBUSxNQUNSLEtBQVEsUUFDUixNQUFRLE1BQ1IsTUFBUSxlQUFBLE9BQU87Ozt1QkFFbkIsa0JBQUssTUFBSyxPQUFNOzs7O1FBRVosUUFBUSxLQUFDLE1BQU0sTUFBTTtlQUNyQixLQUFLLE1BQU0sTUFBTTs7O3VCQUVyQixtQkFBTSxNQUFLOzs7OzRCQUVHLEtBQUssTUFBTTs7O1lBQWpCO1lBQ0EsS0FBQyxJQUFJLEtBQUssR0FBRzs7Ozt1QkFFckIsb0JBQU87O2VBRUgsS0FBSyxLQUFLLFFBQVEsS0FBSzs7O3VCQUUzQjs7ZUFBUyxLQUFDLE9BQU87Ozt1QkFFakIsa0JBQUs7O2VBQUssS0FBQyxPQUFPLE9BQU87Ozt1QkFFekI7O2VBQWUsS0FBQyxPQUFPOzs7dUJBRXZCLHdCQUFXOztlQUFLLEtBQUMsT0FBTyxhQUFhOzs7dUJBRXJDLGlCQUFJLEdBQUU7O2VBQUssS0FBQyxPQUFPLFNBQVMsRUFBRTs7O3VCQUU5Qjs7ZUFBWSxLQUFDLEVBQUU7Ozt1QkFFZjs7bUJBQW1CLE1BQU0sS0FBQyxLQUFLLEtBQUMsTUFBTSxLQUFLLEtBQUMsRUFBRSxXQUFXOzs7dUJBRXpELHVCQUFVLEdBQUU7O2VBQUssS0FBQyxhQUFhLGVBQU07O21CQUFRLElBQUksTUFBSyxLQUFNLElBQUksTUFBSzs7OztXQXhGeEU7OztlQTBGTSJ9
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiaGFybmVzcy5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4va29kZS9rZWQvdXRpbC9oYXJuZXNzLmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7T0FDVSxVQUFBO0lBQVc7SUFBSztJQUFNOztPQUNYLGFBQVI7T0FBZSxXQUFmO09BQW9CLFlBQXBCOztPQUNRLFdBQVQ7O09BQ1MsVUFBQTs7T0FDQSxhQUFYOztBQUVWLFdBQVc7O0FBQ1YsV0FBRDs7SUFHSSxTQUFDOzthQUVVOztZQUNILGlCQUFZLEtBQUs7WUFDakIsT0FBTyxHQUFHLFdBQVcsU0FBUztrQkFDNUIsU0FBUztZQUNYLEtBQUMsWUFBWTtZQUNiLEtBQUMsWUFBWTs7ZUFDakI7OztJQUVKLFNBQUMsMEJBQWE7Ozs7UUFFVixJQUFJLEVBQUU7UUFDTixJQUFJLEVBQUU7ZUFFTixFQUFFLGtCQUFROzs7O1lBQ04sa0JBQVMsWUFBQSxFQUFHLHVDQUFTLEVBQUUsTUFBTTtZQUM3QixrQkFBUyxZQUFBLEVBQUcsdUNBQVMsRUFBRSxNQUFNO1lBQzdCLG9CQUFTLFlBQUEsRUFBRywwQ0FBVSxFQUFFLEVBQUUsS0FBSztpQkFDWCxZQUFBLEVBQUc7O2dCQUF2QixRQUFTLEVBQUU7O2lCQUMyQixZQUFBLEVBQUc7O2dCQUF6QyxRQUFTLEtBQUssYUFBYSxFQUFFOztZQUM3QixFQUFFLE9BQU87aUJBQ1UsWUFBQSxFQUFHOztnQkFBdEIsRUFBRSxPQUFPOztZQUNULEVBQUUsT0FBTyxrQkFBTyxZQUFBLEVBQUcsc0NBQU07aUJBQ0s7O2dCQUE5QixFQUFFLFVBQWMsRUFBRTs7aUJBQ1ksWUFBQSxFQUFHOztnQkFBakMsRUFBRSxZQUFjLEVBQUU7O2lCQUNZLFlBQUEsRUFBRzs7Z0JBQWpDLEVBQUUsUUFBYyxFQUFFOztpQkFDWSxZQUFBLEVBQUc7O2dCQUFqQyxFQUFFLFVBQWMsRUFBRTs7aUJBQ1ksWUFBQSxFQUFHOztnQkFBakMsRUFBRSxjQUFjLEVBQUU7O2lCQUNZLFlBQUEsRUFBRzs7Z0JBQWpDLEVBQUUsY0FBYyxFQUFFOztpQkFDWSxZQUFBLEVBQUc7O2dCQUFqQyxFQUFFLGNBQWMsRUFBRTs7Y0FDbEIsNEJBQUEsRUFBRzttQkFDSCxFQUFFOzs7O0lBRVYsU0FBQywwQkFBYTs7OztRQUVWLGlCQUFPLE9BQU0sT0FBTTs7OztpQkFDWjs7Z0JBQ0MsS0FBSztnQkFDTCxFQUFFLFlBQVk7O2lCQUNmLEVBQUUsb0JBQUYsRUFBRSxVQUFXOzt1QkFBYSxFQUFFLFVBQVUsTUFBTSxNQUFNOzs7O3VCQUN4QixFQUFFLE1BQU0sTUFBTTs7O1FBRS9DLEVBQUUsZ0JBQU0sT0FBTTs7bUJBQVEsS0FBSyxNQUFNLFFBQVEsU0FBUyxPQUFPOztlQUV6RCxFQUFFLGlCQUFPLE1BQUs7Ozs7Z0NBQ0UsS0FBSyxNQUFNO2lCQUFoQjs7Z0JBQUg7Z0JBQ0EsU0FBUSxPQUFNLE1BQU0sVUFBVTtnQkFDOUIsS0FBSyxPQUFPLElBQUksTUFBTSxNQUFNLE1BQU0sS0FBSyxHQUFHLElBQUksTUFBSyxNQUFLLElBQUksT0FBTzs7Ozs7YUFJL0UsU0FBRzs7Ozs7Ozs7Ozs7Ozs7OztRQUVDLE9BQUEsY0FBQTtRQUVBLEtBQUMsaUJBQU8sSUFBSSwwQkFBTztRQUNuQixLQUFDLGlCQUFPLElBQUksMEJBQU87UUFFbkIsS0FBQyxRQUFRLE1BQUssU0FBUyxLQUFLLE1BQU0sTUFBTSxLQUFLLEtBQUMsS0FBSyxLQUFLLEtBQUM7UUFFekQsS0FBQyxhQUFhLE9BQU8sS0FBQzs7O0lBRTFCLFNBQUMsc0JBQVM7Ozs7UUFFTixvQkFBVyxLQUFJOzs7O3dDQUFjLE1BQU0sMEJBQU87O1FBQzFDLG9CQUFXLEtBQUk7O21CQUFVLE1BQU0saUJBQWE7O1FBQzVDLE9BQU8sZUFBYyxJQUFJLFFBQVEsSUFBSTtlQUNyQzs7O0lBRUosU0FBQzs7WUFFTTs7bUJBQVcsT0FBTyxjQUFjLFNBQVM7Ozs7MEJBQ3ZCLE9BQU87Ozs7dUJBRWhDLG9CQUFPLE9BQU07O2dCQUVULElBQVEsTUFDUixLQUFRLFFBQ1IsTUFBUSxNQUNSLE1BQVEsZUFBQSxPQUFPOzs7dUJBRW5CLGtCQUFLLE1BQUssT0FBTTs7OztRQUVaLFFBQVEsS0FBQyxNQUFNLE1BQU07ZUFDckIsS0FBSyxNQUFNLE1BQU07Ozt1QkFFckIsbUJBQU0sTUFBSzs7Ozs0QkFFRyxLQUFLLE1BQU07OztZQUFqQjtZQUNBLEtBQUMsSUFBSSxLQUFLLEdBQUc7Ozs7dUJBRXJCLG9CQUFPOztlQUVILEtBQUssS0FBSyxRQUFRLEtBQUs7Ozt1QkFFM0I7O2VBQVMsS0FBQyxPQUFPOzs7dUJBRWpCLGtCQUFLOztlQUFLLEtBQUMsT0FBTyxPQUFPOzs7dUJBRXpCOztlQUFlLEtBQUMsT0FBTzs7O3VCQUV2Qix3QkFBVzs7ZUFBSyxLQUFDLE9BQU8sYUFBYTs7O3VCQUVyQyxpQkFBSSxHQUFFOztlQUFLLEtBQUMsT0FBTyxTQUFTLEVBQUU7Ozt1QkFFOUI7O2VBQVksS0FBQyxFQUFFOzs7dUJBRWY7O21CQUFtQixNQUFNLEtBQUMsS0FBSyxLQUFDLE1BQU0sS0FBSyxLQUFDLEVBQUUsV0FBVzs7O3VCQUV6RCx1QkFBVSxHQUFFOztlQUFLLEtBQUMsYUFBYSxlQUFNOzttQkFBUSxJQUFJLE1BQUssS0FBTSxJQUFJLE1BQUs7Ozs7V0FqSHhFOzs7ZUFtSE0ifQ==
 //# sourceURL=../../../kode/ked/util/harness.kode

@@ -1,6 +1,7 @@
 
 use ../../kxk      ▪ post sleep keyinfo
 use ../view/screen ◆ screen ttio vterm
+use ../edit/tool   ◆ belt
 use ..             ◆ ked
 use ../../kode     ◆ tester
 
@@ -14,8 +15,33 @@ test_ked = null
             test_ked =◯ ked ['-T']
             tester.on 'teardown' test_ked.shutdown
             ◯ test_ked.ready()
+            @attachSetup test_ked
             @attachInput test_ked
         test_ked
+        
+    @attachSetup: k ->
+    
+        e = k.editor
+        s = e.state
+        
+        e.setup = o ->
+            cols   = o?.cols   ? e.cells.cols
+            rows   = o?.rows   ? e.cells.rows
+            layout = o?.layout ? [0 0 cols rows]
+            lines  = o.lines if o?.lines
+            lines  = belt.linesForText(o.text) if o?.text
+            e.layout layout
+            e.screen.init() if o?.init
+            s.syntax.setExt o?.ext ? 'txt'
+            s.loadLines     o.lines    if lines?
+            s.applyScales   o.scales   if o?.scales
+            s.setView       o.view     if o?.view
+            s.loadLines     o.lines    if o?.lines
+            s.setCursors    o.cursors… if o?.cursors
+            s.setMainCursor o.mc       if o?.mc
+            s.setHighlights o.hl       if o?.hl
+            o?.func?()
+            e.draw()
 
     @attachInput: k ->
 

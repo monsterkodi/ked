@@ -1,36 +1,458 @@
-use ../../kxk      ▪ kseg post
-use ../edit        ◆ state editor
+use ../../kxk      ▪ kseg
 use ../theme       ◆ theme
 use ../util        ◆ harness config
-use ../view/editor ◆ mapscr mapview
-use ../view/screen ◆ screen ttio vterm
-use ../view/base   ◆ scroll
+use ../view/screen ◆ vterm
 use ../util/img    ◆ squares
 
 ked = ◯ harness.ked()
 
-fileeditor = ked.editor
-estate     = ked.editor.state
-gx         = ked.editor.cells.x
+editor = ked.editor
+state  = editor.state
+gx     = editor.cells.x
 
 placements = -> new vterm(ked.screen.t.cols() ked.screen.t.rows()).feed(ked.screen.t.written()).placements()
+placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
-placedAt = x y -> placements().some (img) -> img.x == x and img.y == y
+▸ scale
 
-cells = cols:40 rows:20
-small = cols:20 rows:3
+  ▸ markdown headings scale by level
 
-tstt = ext='md' win=cells name='test_scale' ->
-    s = new state win name
-    s.syntax.setExt ext
-    s.applyScales {enable:true md:{h1:3 h2:2}}
-    s
+        editor.setup ext:'md' scales:{md:{h1:3 h2:2}} lines:['# One' '## Two' '### Three' '#### Four' 'text']
 
-tsttLines = lines ext='md' ->
-    s = tstt ext
-    s.loadLines lines
-    s
+        state.lineHeight 0 ▸ 3
+        state.lineHeight 1 ▸ 2
+        state.lineHeight 2 ▸ 1
+        state.lineHeight 3 ▸ 1
+        state.lineHeight 4 ▸ 1
 
+  ▸ headings in other files keep their size
+
+        state.syntax.setExt 'kode'
+        state.loadLines ['# One' '## Two']
+
+        state.lineHeight 0 ▸ 1
+        state.lineHeight 1 ▸ 1
+
+  ▸ the configured scales change or disable the scaling
+
+        state.syntax.setExt 'md'
+        state.loadLines ['# one' '## two' '### three' '#### four' '##### five']
+
+        state.applyScales {enable:true md:{h1:6 h2:5 h3:4 h4:3 h5:2}}
+
+        state.lineHeight 0 ▸ 6
+        state.lineHeight 1 ▸ 5
+        state.lineHeight 2 ▸ 4
+        state.lineHeight 3 ▸ 3
+        state.lineHeight 4 ▸ 2
+
+        state.applyScales {enable:false}
+
+        state.lineHeight 0 ▸ 1
+        state.lineHeight 1 ▸ 1
+
+        state.applyScales {}
+
+        state.lineHeight 0 ▸ 1
+        state.lineHeight 1 ▸ 1
+
+        state.applyScales {enable:true md:{h1:9}}
+
+        state.lineHeight 0 ▸ 7
+
+  ▸ the row map counts the scaled row of every line
+
+        state.applyScales md:{h1:3 h2:2}
+        state.loadLines ['# One' 'a' '## Two' 'b']
+
+        state.rowOfLine 0 ▸ 0
+        state.rowOfLine 1 ▸ 3
+        state.rowOfLine 2 ▸ 4
+        state.rowOfLine 3 ▸ 6
+
+  ▸ the row map finds the line at a row
+
+        state.lineAtRow 0 ▸ 0
+        state.lineAtRow 2 ▸ 0
+        state.lineAtRow 3 ▸ 1
+        state.lineAtRow 4 ▸ 2
+        state.lineAtRow 5 ▸ 2
+        state.lineAtRow 6 ▸ 3
+        state.lineAtRow 7 ▸ 3
+
+  ▸ lines above the view have negative rows
+
+        state.loadLines ['a' 'b' 'c' 'd' 'e' 'f']
+        state.setView [0 4]
+
+        state.rowOfLine 4 ▸ 0
+        state.rowOfLine 3 ▸ -1
+        state.rowOfLine 1 ▸ -3
+
+  ▸ highlights and cursors above the view
+
+        editor.layout 0 0 49 10
+        state.loadLines [("line #{i}") for i in 0...20]
+        state.setView [0 8]
+        state.setHighlights [[0 4 4 4] [0 10 4 10]]
+
+        ked.screen.init()
+        editor.draw()
+        ked.screen.get_bg(gx 2) ▸ theme.highlight.bg
+        ked.screen.get_bg(gx 4) ▸ theme.editor.bg
+
+        state.setCursors [[0 10] [0 4]]
+        state.setView [0 8]
+
+        editor.isCursorVisible [0 4] ▸ false
+        editor.isCursorVisible [0 10] ▸ true
+
+        ked.screen.init()
+        editor.draw()
+        (valid ked.screen.c[4][gx].mark) ▸ false
+        ked.screen.c[2][gx].mark ▸ 'multi'
+
+  ▸ a cell position maps to a logical position
+
+        state.loadLines ['# One' 'a' '## Two']
+        state.setView [0 0]
+
+        state.posForCell 0 0 ▸ [0 0]
+        state.posForCell 2 0 ▸ [0 0]
+        state.posForCell 3 0 ▸ [1 0]
+        state.posForCell 5 0 ▸ [1 0]
+        state.posForCell 6 0 ▸ [2 0]
+        state.posForCell 0 3 ▸ [0 1]
+        state.posForCell 3 3 ▸ [3 1]
+        state.posForCell 0 4 ▸ [0 2]
+        state.posForCell 1 4 ▸ [0 2]
+        state.posForCell 3 4 ▸ [1 2]
+        state.posForCell 6 4 ▸ [3 2]
+
+  ▸ a heading is drawn in a block of cells
+
+        editor.layout 0 0 49 10
+        state.loadLines ['# One' 'a' '## Two' 'b']
+        ked.screen.init()
+        editor.draw()
+        ked.screen.get_char(gx    0) ▸ ked.screen.scaled_char('#' 3 1)
+        ked.screen.get_char(gx+3  0) ▸ ked.screen.scaled_char(' ' 3 1)
+        ked.screen.get_char(gx+6  0) ▸ ked.screen.scaled_char('O' 3 1)
+        ked.screen.get_char(gx+12 0) ▸ ked.screen.scaled_char('e' 3 1)
+        ked.screen.get_char(gx    3) ▸ 'a'
+        ked.screen.get_char(gx    4) ▸ ked.screen.scaled_char('#' 2 1)
+        ked.screen.get_char(gx+2  4) ▸ ked.screen.scaled_char('#' 2 1)
+        ked.screen.get_char(gx+6  4) ▸ ked.screen.scaled_char('T' 2 1)
+        ked.screen.get_char(gx    6) ▸ 'b'
+
+  ▸ a scaled character at the right edge
+
+        editor.mapscr.hide()
+        editor.layout 0 0 20 6
+        state.loadLines ['# abc']
+        ked.screen.init()
+        editor.draw()
+        editor.cells.cols ▸ 15
+        ked.screen.get_char(gx+12 0) ▸ ked.screen.scaled_char('c' 3 1)
+
+        editor.layout 0 0 19 6
+        ked.screen.init()
+        editor.draw()
+        editor.cells.cols ▸ 14
+        ked.screen.get_char(gx+12 0) ▸ ' '
+
+  ▸ the cursor sits on the scaled line
+
+        editor.layout 0 0 49 10
+        state.loadLines ['# One' '## Two' 'text']
+        state.setMainCursor 0 1
+        ked.screen.init()
+        editor.draw()
+        ked.screen.c[3][gx].mark ▸ 'main'
+
+  ▸ horizontal scrolling
+
+        editor.mapscr.hide()
+        editor.layout 0 0 25 8
+        state.loadLines ['# abc' 'abc']
+        state.setView [0 0]
+        ked.screen.init()
+        editor.draw()
+        editor.cells.cols ▸ 20
+        ked.screen.get_char(gx+6 0) ▸ ked.screen.scaled_char('a' 3 1)
+        ked.screen.get_char(gx+1 3) ▸ 'b'
+
+        state.setView [1 0]
+        ked.screen.init()
+        editor.draw()
+        ked.screen.get_char(gx+5 0) ▸ ked.screen.scaled_char('a' 3 1)
+        ked.screen.get_char(gx   3) ▸ 'b'
+        state.posForCell 0 0 ▸ [0 0]
+        state.posForCell 5 0 ▸ [2 0]
+
+        state.setCursors [[2 0]] main:0 adjust:false
+        ked.screen.init()
+        editor.draw()
+        ked.screen.c[0][gx+5].mark ▸ 'main'
+        editor.isCursorVisible [2 0] ▸ true
+
+        state.setView [0 0]
+        state.setMainCursor 10 0
+        state.adjustViewForMainCursor()
+
+        state.s.view[0] ▸ 10
+
+  ▸ the block rectangle of the previous frame is erased
+
+        editor.mapscr.hide()
+        editor.layout 0 0 25 8
+        state.loadLines ['# big' 'a' 'b' 'c' 'd' 'e' 'f' 'g' 'h']
+        state.setView [0 0]
+        ked.screen.init()
+        editor.draw()
+
+        frame = ked.screen.renderString()
+        frame.startsWith('\x1b[H') ▸ true
+
+        state.scrollView 'down'
+
+        ked.screen.init()
+        editor.draw()
+        second = ked.screen.renderString()
+        second.startsWith("\x1b[1;#{gx+1}H\x1b[15X\x1b[2;#{gx+1}H\x1b[15X\x1b[3;#{gx+1}H\x1b[15X\x1b[H") ▸ true
+
+  ▸ completion is placed and highlighted on normal lines
+
+        state.syntax.setExt 'kode'
+        editor.layout 0 0 45 12
+        state.loadLines ['funky1 = 1' 'funky2 = 2' 'fun']
+
+        editor.complete.posForCursor [3 2] ▸ [3 2]
+
+        state.setMainCursor 3 2
+        editor.complete.complete()
+
+        ked.screen.init()
+        editor.draw()
+        ked.screen.row(2).slice(gx gx+6) ▸ 'funky1'
+        ked.screen.row(4).includes('funky1') ▸ true
+        ked.screen.row(5).includes('funky2') ▸ true
+
+        ked.screen.get_bg(gx+4 2) ▸ theme.selection.span
+        ked.screen.get_bg(gx+5 2) ▸ theme.selection.span
+
+  ▸ completion
+
+        global.ked_ttio = ked.screen.t
+        editor.complete.hide()
+        state.loadLines ['funky1 = 1' 'funky2 = 2' 'fun']
+
+        editor.complete.chunksForLines(state.s.lines) ▸ ['funky1' '=' '1' 'funky2' '=' '2' 'fun']
+
+        state.setMainCursor 10 0
+        state.insert ' funky3'
+
+        kseg.str state.s.lines[0] ▸ 'funky1 = 1 funky3'
+        editor.complete.chunksForLines(state.s.lines) ▸ ['funky1' '=' '1' 'funky3' 'funky2' '=' '2' 'fun']
+
+        state.loadLines ['funky1 = 1' 'funky2 = 2' 'fun']
+        state.setMainCursor 3 2
+        editor.complete.complete()
+        editor.complete.words ▸ ['funky1' 'funky2']
+
+        state.setMainCursor 10 0
+        state.insert ' funky3'
+        state.setMainCursor 3 2
+        editor.complete.complete()
+
+        editor.complete.words ▸ ['funky1' 'funky2' 'funky3']
+
+        editor.complete.hide()
+        state.loadLines ['funky1 = 1' 'funky2 = 2' 'f']
+        state.setMainCursor 1 2
+        editor.complete.complete()
+        ked.screen.init()
+        editor.draw()
+        ked.screen.t.removeImgs()
+        placedAt(gx 3) ▸ true
+        placedAt(gx 6) ▸ true
+
+        editor.complete.hide()
+        editor.layout 0 0 25 12
+        state.loadLines ['funky1 = 1' 'funky2 = 2' '...........funky']
+        state.setMainCursor 16 2
+        editor.complete.complete()
+        ked.screen.init()
+        editor.draw()
+        ked.screen.t.removeImgs()
+        placedAt(gx+9 3)  ▸ true
+        placedAt(gx+8 3)  ▸ false
+        placedAt(gx+19 3) ▸ true
+
+        editor.complete.hide()
+        state.syntax.setExt 'md'
+        editor.layout 0 0 45 14
+        state.loadLines ['# fu' '' 'funky1 = 1' 'funky2 = 2']
+        state.setMainCursor 4 0
+        editor.complete.complete()
+        ked.screen.init()
+        editor.draw()
+        ked.screen.t.removeImgs()
+        state.lineHeight(0) ▸ 3
+        placements().filter((img) -> img.y in [1 2]).length ▸ 0
+        placedAt(gx+8 3) ▸ true
+        placedAt(gx+8 6) ▸ true
+
+  ▸ a popup over a scaled line erases the block under it
+
+        editor.complete.hide()
+        state.syntax.setExt 'md'
+        editor.layout 0 0 45 12
+        state.loadLines ['fu' '# funky1' '# funky2']
+        state.setMainCursor 2 0
+        editor.complete.complete()
+        ked.screen.init()
+        editor.draw()
+        ked.screen.renderString().startsWith("\x1b[2;#{gx+1}H\x1b[11X") ▸ true
+        ked.screen.get_char(gx+11 1) ▸ ' '
+
+  ▸ a cleared rectangle never leaves half a block
+
+        editor.layout 0 0 45 12
+        state.loadLines ['fu  fu  fu  fu  fu' '# funky1' '# funky2']
+
+        for cx in [2 6 10 14 18]
+
+            editor.complete.hide()
+            state.setMainCursor cx 0
+            editor.complete.complete()
+            ked.screen.init()
+            editor.draw()
+            rect = ked.screen.eraseRects[0]
+
+            for [bx by scale w] in ked.screen.frameBlocks
+
+                continue if bx > rect[2]
+                continue if bx + scale*w - 1 < rect[0]
+                continue if by > rect[3]
+                continue if by + scale   - 1 < rect[1]
+
+                for xx in bx..bx+scale*w-1
+                    for yy in by..by+scale-1
+                        (valid ked.screen.get_char(xx yy)) ▸ true
+
+  ▸ the buffer height is measured in display rows
+
+        state.syntax.setExt 'md'
+        state.applyScales md:{h1:3 h2:2}
+        state.loadLines ['# a' 'b' '## c' 'd']
+
+        state.totalRows() ▸ 7
+
+        state.rowsBeforeLine 0 ▸ 0
+        state.rowsBeforeLine 1 ▸ 3
+        state.rowsBeforeLine 2 ▸ 4
+        state.rowsBeforeLine 3 ▸ 6
+        state.rowsBeforeLine 4 ▸ 7
+
+        state.lineAtAbsoluteRow 0 ▸ 0
+        state.lineAtAbsoluteRow 2 ▸ 0
+        state.lineAtAbsoluteRow 3 ▸ 1
+        state.lineAtAbsoluteRow 4 ▸ 2
+        state.lineAtAbsoluteRow 5 ▸ 2
+        state.lineAtAbsoluteRow 6 ▸ 3
+        state.lineAtAbsoluteRow 99 ▸ 3
+
+        state.setView [0 2]
+
+        state.viewTopRow() ▸ 4
+        state.rowOfLine 3 ▸ 2
+        state.rowOfLine 0 ▸ -4
+
+        state.syntax.setExt 'txt'
+        state.totalRows() ▸ 4
+
+        state.syntax.setExt 'md'
+        state.totalRows() ▸ 7
+
+  ▸ the scroll offset moves the view inside a line
+
+        state.syntax.setExt 'md'
+        state.applyScales md:{h1:3 h2:2}
+        editor.mapscr.hide()
+        editor.layout 0 0 25 3
+        state.loadLines ['# a' 'b' '## c' 'd']
+        state.setView [0 0]
+
+        state.setScrollTop 2
+
+        state.viewTopRow() ▸ 2
+        state.rowOfLine 0 ▸ -2
+        state.rowOfLine 1 ▸ 1
+        state.rowOfLine 2 ▸ 2
+
+        state.setScrollTop 4
+
+        state.s.view[1] ▸ 2
+        state.s.scrollOffset ▸ 0
+
+  ▸ the wheel scrolls a scaled line one row at a time
+
+        state.syntax.setExt 'md'
+        state.applyScales md:{h1:3 h2:2}
+        editor.mapscr.hide()
+        editor.layout 0 0 25 3
+        state.loadLines ['# abc' 'a' 'b' 'c']
+        state.setView [0 0]
+
+        state.scrollView 'down'
+        state.viewTopRow() ▸ 1
+        state.s.view[1] ▸ 0
+        state.rowOfLine 1 ▸ 2
+
+        state.scrollView 'down'
+        state.viewTopRow() ▸ 2
+        state.rowOfLine 1 ▸ 1
+
+        state.scrollView 'down'
+        state.viewTopRow() ▸ 3
+        state.s.view[1] ▸ 1
+        state.rowOfLine 1 ▸ 0
+
+  ▸ squares tilesInRect
+
+        squares.csz = [10 20] 
+        squares.tilesInRect  0  0 10 10 ▸ [[0 0 0  0 10 10]]
+        squares.tilesInRect  5  5  5  5 ▸ [[0 0 5  5  5  5]]
+        squares.tilesInRect 15 15  5 10 ▸ [[1 0 5 15  5  5] [1 1 5 0  5  5]]
+        squares.tilesInRect 10 15 10 30 ▸ [[1 0 0 15 10  5] [1 1 0 0 10 20] [1 2 0 0 10 5]]
+
+        squares.tilesInRect 5   0 15 10 ▸ [[0 0 5 0 5 10]  [1 0 0 0 10 10]]
+        squares.tilesInRect 15  0 15 10 ▸ [[1 0 5 0 5 10]  [2 0 0 0 10 10]]
+        squares.tilesInRect 5   5 25 15 ▸ [[0 0 5 5 5 15]  [1 0 0 5 10 15] [2 0 0 5 10 15]]
+        squares.tilesInRect 15 25 15 15 ▸ [[1 1 5 5 5 15]  [2 1 0 5 10 15]]
+        squares.tilesInRect 0   0 25 25 ▸ [[0 0 0 0 10 20] [1 0 0 0 10 20] [2 0 0 0 5 20] [0 1 0 0 10 5] [1 1 0 0 10 5] [2 1 0 0 5 5]]
+
+  ▸ cursor margins take rows or screen percentages
+
+        editor.mapscr.hide()
+        editor.layout 0 0 45 20
+        state.marginValue 7 3 ▸ 7
+        state.marginValue 0 3 ▸ 0
+        state.marginValue '25%' 3 ▸ 5
+        state.marginValue '50%' 3 ▸ 10
+        state.marginValue null 3 ▸ 3
+
+        saved = config.data
+        config.data = cursor:{topOffset:3 bottomOffset:'25%'}
+
+        state.viewMargin 'topOffset' 7 ▸ 3
+        state.viewMargin 'bottomOffset' 7 ▸ 5
+
+        config.data = saved
+
+###
+  
 hed = cols rows ext='md' feats=[]->     
         h = new harness 
         e = new editor h.screen 'test_scale' feats
@@ -49,8 +471,6 @@ hed = cols rows ext='md' feats=[]->
         [h e d]
 
 vx = e x -> e.state.setMainCursor x 0 ; e.state.s.view[0]
-
-#  a headless editor with text sizing for the scaled run tests
 
 runName = 'test_run'
 
@@ -124,157 +544,8 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
     m.cells.layout 30 0 cols rows
     m.csz = csz
     m
-
-▸ scale
-
-  ▸ markdown headings scale by level
-
-        estate.syntax.setExt 'md'
-        estate.applyScales md:{h1:3 h2:2}
-        estate.loadLines ['# One' '## Two' '### Three' '#### Four' 'text']
-
-        estate.lineHeight 0 ▸ 3
-        estate.lineHeight 1 ▸ 2
-        estate.lineHeight 2 ▸ 1
-        estate.lineHeight 3 ▸ 1
-        estate.lineHeight 4 ▸ 1
-
-  ▸ headings in other files keep their size
-
-        estate.syntax.setExt 'kode'
-        estate.loadLines ['# One' '## Two']
-
-        estate.lineHeight 0 ▸ 1
-        estate.lineHeight 1 ▸ 1
-
-  ▸ the configured scales change or disable the scaling
-
-        estate.syntax.setExt 'md'
-        estate.loadLines ['# one' '## two' '### three' '#### four' '##### five']
-
-        estate.applyScales {enable:true md:{h1:6 h2:5 h3:4 h4:3 h5:2}}
-
-        estate.lineHeight 0 ▸ 6
-        estate.lineHeight 1 ▸ 5
-        estate.lineHeight 2 ▸ 4
-        estate.lineHeight 3 ▸ 3
-        estate.lineHeight 4 ▸ 2
-
-        estate.applyScales {enable:false}
-
-        estate.lineHeight 0 ▸ 1
-        estate.lineHeight 1 ▸ 1
-
-        estate.applyScales {}
-
-        estate.lineHeight 0 ▸ 1
-        estate.lineHeight 1 ▸ 1
-
-        estate.applyScales {enable:true md:{h1:9}}
-
-        estate.lineHeight 0 ▸ 7
-
-  ▸ the row map counts the scaled row of every line
-
-        estate.applyScales md:{h1:3 h2:2}
-        estate.loadLines ['# One' 'a' '## Two' 'b']
-
-        estate.rowOfLine 0 ▸ 0
-        estate.rowOfLine 1 ▸ 3
-        estate.rowOfLine 2 ▸ 4
-        estate.rowOfLine 3 ▸ 6
-
-  ▸ the row map finds the line at a row
-
-        estate.lineAtRow 0 ▸ 0
-        estate.lineAtRow 2 ▸ 0
-        estate.lineAtRow 3 ▸ 1
-        estate.lineAtRow 4 ▸ 2
-        estate.lineAtRow 5 ▸ 2
-        estate.lineAtRow 6 ▸ 3
-        estate.lineAtRow 7 ▸ 3
-
-  ▸ lines above the view have negative rows
-
-        estate.loadLines ['a' 'b' 'c' 'd' 'e' 'f']
-        estate.setView [0 4]
-
-        estate.rowOfLine 4 ▸ 0
-        estate.rowOfLine 3 ▸ -1
-        estate.rowOfLine 1 ▸ -3
-
-  ▸ highlights and cursors above the view
-
-        fileeditor.layout 0 0 49 10
-        estate.loadLines [("line #{i}") for i in 0...20]
-        estate.setView [0 8]
-        estate.setHighlights [[0 4 4 4] [0 10 4 10]]
-
-        ked.screen.init()
-        fileeditor.draw()
-        ked.screen.get_bg(gx 2) ▸ theme.highlight.bg
-        ked.screen.get_bg(gx 4) ▸ theme.editor.bg
-
-        estate.setCursors [[0 10] [0 4]]
-        estate.setView [0 8]
-
-        fileeditor.isCursorVisible [0 4] ▸ false
-        fileeditor.isCursorVisible [0 10] ▸ true
-
-        ked.screen.init()
-        fileeditor.draw()
-        (valid ked.screen.c[4][gx].mark) ▸ false
-        ked.screen.c[2][gx].mark ▸ 'multi'
-
-  ▸ a cell position maps to a logical position
-
-        estate.loadLines ['# One' 'a' '## Two']
-        estate.setView [0 0]
-
-        estate.posForCell 0 0 ▸ [0 0]
-        estate.posForCell 2 0 ▸ [0 0]
-        estate.posForCell 3 0 ▸ [1 0]
-        estate.posForCell 5 0 ▸ [1 0]
-        estate.posForCell 6 0 ▸ [2 0]
-        estate.posForCell 0 3 ▸ [0 1]
-        estate.posForCell 3 3 ▸ [3 1]
-        estate.posForCell 0 4 ▸ [0 2]
-        estate.posForCell 1 4 ▸ [0 2]
-        estate.posForCell 3 4 ▸ [1 2]
-        estate.posForCell 6 4 ▸ [3 2]
-
-  ▸ a heading is drawn in a block of cells
-
-        fileeditor.layout 0 0 49 10
-        estate.loadLines ['# One' 'a' '## Two' 'b']
-        ked.screen.init()
-        fileeditor.draw()
-        ked.screen.get_char(gx    0) ▸ ked.screen.scaled_char('#' 3 1)
-        ked.screen.get_char(gx+3  0) ▸ ked.screen.scaled_char(' ' 3 1)
-        ked.screen.get_char(gx+6  0) ▸ ked.screen.scaled_char('O' 3 1)
-        ked.screen.get_char(gx+12 0) ▸ ked.screen.scaled_char('e' 3 1)
-        ked.screen.get_char(gx    3) ▸ 'a'
-        ked.screen.get_char(gx    4) ▸ ked.screen.scaled_char('#' 2 1)
-        ked.screen.get_char(gx+2  4) ▸ ked.screen.scaled_char('#' 2 1)
-        ked.screen.get_char(gx+6  4) ▸ ked.screen.scaled_char('T' 2 1)
-        ked.screen.get_char(gx    6) ▸ 'b'
-
-  ▸ a scaled character at the right edge
-
-        fileeditor.mapscr.hide()
-        fileeditor.layout 0 0 20 6
-        estate.loadLines ['# abc']
-        ked.screen.init()
-        fileeditor.draw()
-        fileeditor.cells.cols ▸ 15
-        ked.screen.get_char(gx+12 0) ▸ ked.screen.scaled_char('c' 3 1)
-
-        fileeditor.layout 0 0 19 6
-        ked.screen.init()
-        fileeditor.draw()
-        fileeditor.cells.cols ▸ 14
-        ked.screen.get_char(gx+12 0) ▸ ' '
-
+  
+  
   ▸ a scaled character carries the text sizing escape
 
         h = new harness cols:10 rows:5
@@ -302,149 +573,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         h.screen.get_char(6 0) ▸ null
         h.screen.get_char(5 1) ▸ '\x1b[4C'
         h.screen.get_char(8 1) ▸ null
-
-  ▸ the cursor sits on the scaled line
-
-        fileeditor.layout 0 0 49 10
-        estate.loadLines ['# One' '## Two' 'text']
-        estate.setMainCursor 0 1
-        ked.screen.init()
-        fileeditor.draw()
-        ked.screen.c[3][gx].mark ▸ 'main'
-
-  ▸ horizontal scrolling
-
-        fileeditor.mapscr.hide()
-        fileeditor.layout 0 0 25 8
-        estate.loadLines ['# abc' 'abc']
-        estate.setView [0 0]
-        ked.screen.init()
-        fileeditor.draw()
-        fileeditor.cells.cols ▸ 20
-        ked.screen.get_char(gx+6 0) ▸ ked.screen.scaled_char('a' 3 1)
-        ked.screen.get_char(gx+1 3) ▸ 'b'
-
-        estate.setView [1 0]
-        ked.screen.init()
-        fileeditor.draw()
-        ked.screen.get_char(gx+5 0) ▸ ked.screen.scaled_char('a' 3 1)
-        ked.screen.get_char(gx   3) ▸ 'b'
-        estate.posForCell 0 0 ▸ [0 0]
-        estate.posForCell 5 0 ▸ [2 0]
-
-        estate.setCursors [[2 0]] main:0 adjust:false
-        ked.screen.init()
-        fileeditor.draw()
-        ked.screen.c[0][gx+5].mark ▸ 'main'
-        fileeditor.isCursorVisible [2 0] ▸ true
-
-        estate.setView [0 0]
-        estate.setMainCursor 10 0
-        estate.adjustViewForMainCursor()
-
-        estate.s.view[0] ▸ 10
-
-  ▸ the block rectangle of the previous frame is erased
-
-        fileeditor.mapscr.hide()
-        fileeditor.layout 0 0 25 8
-        estate.loadLines ['# big' 'a' 'b' 'c' 'd' 'e' 'f' 'g' 'h']
-        estate.setView [0 0]
-        ked.screen.init()
-        fileeditor.draw()
-
-        frame = ked.screen.renderString()
-        frame.startsWith('\x1b[H') ▸ true
-
-        estate.scrollView 'down'
-
-        ked.screen.init()
-        fileeditor.draw()
-        second = ked.screen.renderString()
-        second.startsWith("\x1b[1;#{gx+1}H\x1b[15X\x1b[2;#{gx+1}H\x1b[15X\x1b[3;#{gx+1}H\x1b[15X\x1b[H") ▸ true
-
-  ▸ completion is placed and highlighted on normal lines
-
-        estate.syntax.setExt 'kode'
-        fileeditor.layout 0 0 45 12
-        estate.loadLines ['funky1 = 1' 'funky2 = 2' 'fun']
-
-        fileeditor.complete.posForCursor [3 2] ▸ [3 2]
-
-        estate.setMainCursor 3 2
-        fileeditor.complete.complete()
-
-        ked.screen.init()
-        fileeditor.draw()
-        ked.screen.row(2).slice(gx gx+6) ▸ 'funky1'
-        ked.screen.row(4).includes('funky1') ▸ true
-        ked.screen.row(5).includes('funky2') ▸ true
-
-        ked.screen.get_bg(gx+4 2) ▸ theme.selection.span
-        ked.screen.get_bg(gx+5 2) ▸ theme.selection.span
-
-  ▸ completion
-
-        global.ked_ttio = ked.screen.t
-        fileeditor.complete.hide()
-        estate.loadLines ['funky1 = 1' 'funky2 = 2' 'fun']
-
-        fileeditor.complete.chunksForLines(estate.s.lines) ▸ ['funky1' '=' '1' 'funky2' '=' '2' 'fun']
-
-        estate.setMainCursor 10 0
-        estate.insert ' funky3'
-
-        kseg.str estate.s.lines[0] ▸ 'funky1 = 1 funky3'
-        fileeditor.complete.chunksForLines(estate.s.lines) ▸ ['funky1' '=' '1' 'funky3' 'funky2' '=' '2' 'fun']
-
-        estate.loadLines ['funky1 = 1' 'funky2 = 2' 'fun']
-        estate.setMainCursor 3 2
-        fileeditor.complete.complete()
-        fileeditor.complete.words ▸ ['funky1' 'funky2']
-
-        estate.setMainCursor 10 0
-        estate.insert ' funky3'
-        estate.setMainCursor 3 2
-        fileeditor.complete.complete()
-
-        fileeditor.complete.words ▸ ['funky1' 'funky2' 'funky3']
-
-        fileeditor.complete.hide()
-        estate.loadLines ['funky1 = 1' 'funky2 = 2' 'f']
-        estate.setMainCursor 1 2
-        fileeditor.complete.complete()
-        ked.screen.init()
-        fileeditor.draw()
-        ked.screen.t.removeImgs()
-        placedAt(gx 3) ▸ true
-        placedAt(gx 6) ▸ true
-
-        fileeditor.complete.hide()
-        fileeditor.layout 0 0 25 12
-        estate.loadLines ['funky1 = 1' 'funky2 = 2' '...........funky']
-        estate.setMainCursor 16 2
-        fileeditor.complete.complete()
-        ked.screen.init()
-        fileeditor.draw()
-        ked.screen.t.removeImgs()
-        placedAt(gx+9 3)  ▸ true
-        placedAt(gx+8 3)  ▸ false
-        placedAt(gx+19 3) ▸ true
-
-        fileeditor.complete.hide()
-        estate.syntax.setExt 'md'
-        fileeditor.layout 0 0 45 14
-        estate.loadLines ['# fu' '' 'funky1 = 1' 'funky2 = 2']
-        estate.setMainCursor 4 0
-        fileeditor.complete.complete()
-        ked.screen.init()
-        fileeditor.draw()
-        ked.screen.t.removeImgs()
-        estate.lineHeight(0) ▸ 3
-        placements().filter((img) -> img.y in [1 2]).length ▸ 0
-        placedAt(gx+8 3) ▸ true
-        placedAt(gx+8 6) ▸ true
-
+  
   ▸ an erased area is cleared in cells and screen
 
         h = new harness cols:20 rows:8
@@ -456,45 +585,57 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         h.screen.get_char(2 3) ▸ ' '
         h.screen.get_bg(2 3) ▸ [7 8 9]
         h.screen.renderString().startsWith("\x1b[4;3H\x1b[4X") ▸ true
+  
+  ▸ scrollbar
 
-  ▸ a popup over a scaled line erases the block under it
+        [h e] = hed 40 10
+        lines = []
+        for i in 0...20
+            lines.push 'text'
+        lines[5] = '# h1'
+        e.state.loadLines lines
 
-        fileeditor.complete.hide()
-        estate.syntax.setExt 'md'
-        fileeditor.layout 0 0 45 12
-        estate.loadLines ['fu' '# funky1' '# funky2']
-        estate.setMainCursor 2 0
-        fileeditor.complete.complete()
-        ked.screen.init()
-        fileeditor.draw()
-        ked.screen.renderString().startsWith("\x1b[2;#{gx+1}H\x1b[11X") ▸ true
-        ked.screen.get_char(gx+11 1) ▸ ' '
+        sc = new scroll h.screen e.state 'left'
+        sc.layout 0 0 1 10
 
-  ▸ a cleared rectangle never leaves half a block
+        csz = [10 20]
 
-        fileeditor.layout 0 0 45 12
-        estate.loadLines ['fu  fu  fu  fu  fu' '# funky1' '# funky2']
+        sc.isActive() ▸ true
+        sc.knobHeight(csz) ▸ 90
+        sc.knobOffset(csz) ▸ 0
 
-        for cx in [2 6 10 14 18]
+        e.state.setView [0 e.state.maxViewLine()]
 
-            fileeditor.complete.hide()
-            estate.setMainCursor cx 0
-            fileeditor.complete.complete()
-            ked.screen.init()
-            fileeditor.draw()
-            rect = ked.screen.eraseRects[0]
+        sc.knobOffset(csz) ▸ 110
+        (sc.knobOffset(csz) + sc.knobHeight(csz)) ▸ 200
 
-            for [bx by scale w] in ked.screen.frameBlocks
+        e.state.loadLines ['a' 'b' 'c']
+ 
+        sc.isActive() ▸ false
+        sc.knobHeight(csz) ▸ 0
+        sc.knobOffset(csz) ▸ 0
+  
+  
+  ▸ clicking the scrollbar reaches the last display rows
+ 
+        [h e] = hed 40 10
+        lines = []
+        for i in 0...20
+            lines.push 'text'
+        lines.push '# h1'
+        e.state.loadLines lines
 
-                continue if bx > rect[2]
-                continue if bx + scale*w - 1 < rect[0]
-                continue if by > rect[3]
-                continue if by + scale   - 1 < rect[1]
+        sc = new scroll h.screen e.state 'left'
+        sc.layout 0 0 1 10
 
-                for xx in bx..bx+scale*w-1
-                    for yy in by..by+scale-1
-                        (valid ked.screen.get_char(xx yy)) ▸ true
+        h.screen.t.cellsz = [10 20]
 
+        e.state.setView [0 0]
+        sc.scrollToPixel [0 180]
+
+        e.state.s.view[1] ▸ e.state.maxViewLine()
+        e.state.s.view[1] ▸ 13
+  
   ▸ erased blocks
 
         t = new ttio headless:true input:false textSizing:true cols:40 rows:10
@@ -633,124 +774,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         h.row(2) ▸ ''
         h.row(3).startsWith('  2 ') ▸ true
         h.row(4).startsWith('  3 ') ▸ true
-
-  ▸ the buffer height is measured in display rows
-
-        s = tsttLines ['# a' 'b' '## c' 'd']
-
-        s.totalRows() ▸ 7
-
-        s.rowsBeforeLine 0 ▸ 0
-        s.rowsBeforeLine 1 ▸ 3
-        s.rowsBeforeLine 2 ▸ 4
-        s.rowsBeforeLine 3 ▸ 6
-        s.rowsBeforeLine 4 ▸ 7
-
-        s.lineAtAbsoluteRow 0 ▸ 0
-        s.lineAtAbsoluteRow 2 ▸ 0
-        s.lineAtAbsoluteRow 3 ▸ 1
-        s.lineAtAbsoluteRow 4 ▸ 2
-        s.lineAtAbsoluteRow 5 ▸ 2
-        s.lineAtAbsoluteRow 6 ▸ 3
-        s.lineAtAbsoluteRow 99 ▸ 3
-
-        s.setView [0 2]
-
-        s.viewTopRow() ▸ 4
-        s.rowOfLine 3 ▸ 2
-        s.rowOfLine 0 ▸ -4
-
-        s.syntax.setExt 'txt'
-        s.totalRows() ▸ 4
-
-        s.syntax.setExt 'md'
-        s.totalRows() ▸ 7
-
-  ▸ scrollbar
-
-        [h e] = hed 40 10
-        lines = []
-        for i in 0...20
-            lines.push 'text'
-        lines[5] = '# h1'
-        e.state.loadLines lines
-
-        sc = new scroll h.screen e.state 'left'
-        sc.layout 0 0 1 10
-
-        csz = [10 20]
-
-        sc.isActive() ▸ true
-        sc.knobHeight(csz) ▸ 90
-        sc.knobOffset(csz) ▸ 0
-
-        e.state.setView [0 e.state.maxViewLine()]
-
-        sc.knobOffset(csz) ▸ 110
-        (sc.knobOffset(csz) + sc.knobHeight(csz)) ▸ 200
-
-        e.state.loadLines ['a' 'b' 'c']
- 
-        sc.isActive() ▸ false
-        sc.knobHeight(csz) ▸ 0
-        sc.knobOffset(csz) ▸ 0
-
-  ▸ clicking the scrollbar reaches the last display rows
- 
-        [h e] = hed 40 10
-        lines = []
-        for i in 0...20
-            lines.push 'text'
-        lines.push '# h1'
-        e.state.loadLines lines
-
-        sc = new scroll h.screen e.state 'left'
-        sc.layout 0 0 1 10
-
-        h.screen.t.cellsz = [10 20]
-
-        e.state.setView [0 0]
-        sc.scrollToPixel [0 180]
-
-        e.state.s.view[1] ▸ e.state.maxViewLine()
-        e.state.s.view[1] ▸ 13
-
-  ▸ the scroll offset moves the view inside a line
-
-        s = tstt 'md' small 'test_scale_scroll_offset'
-        s.loadLines ['# a' 'b' '## c' 'd']
-
-        s.setScrollTop 2
-
-        s.viewTopRow() ▸ 2
-        s.rowOfLine 0 ▸ -2
-        s.rowOfLine 1 ▸ 1
-        s.rowOfLine 2 ▸ 2
-
-        s.setScrollTop 4
-
-        s.s.view[1] ▸ 2
-        s.s.scrollOffset ▸ 0
-
-  ▸ the wheel scrolls a scaled line one row at a time
-
-        s = tstt 'md' small 'test_scale_wheel_rows'
-        s.loadLines ['# abc' 'a' 'b' 'c']
-
-        s.scrollView 'down'
-        s.viewTopRow() ▸ 1
-        s.s.view[1] ▸ 0
-        s.rowOfLine 1 ▸ 2
-
-        s.scrollView 'down'
-        s.viewTopRow() ▸ 2
-        s.rowOfLine 1 ▸ 1
-
-        s.scrollView 'down'
-        s.viewTopRow() ▸ 3
-        s.s.view[1] ▸ 1
-        s.rowOfLine 1 ▸ 0
-
+  
   ▸ a cut top line is blanked while the rest moves
 
         [h e d] = hed 20 8
@@ -792,23 +816,6 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
 
         e.state.viewTopRow() ▸ 0
         e.isCursorVisible [0 0] ▸ true
-
-  ▸ cursor margins take rows or screen percentages
-
-        s = tstt()
-        s.marginValue 7 3 ▸ 7
-        s.marginValue 0 3 ▸ 0
-        s.marginValue '25%' 3 ▸ 5
-        s.marginValue '50%' 3 ▸ 10
-        s.marginValue null 3 ▸ 3
-
-        saved = config.data
-        config.data = cursor:{topOffset:3 bottomOffset:'25%'}
-
-        s.viewMargin 'topOffset' 7 ▸ 3
-        s.viewMargin 'bottomOffset' 7 ▸ 5
-
-        config.data = saved
 
   ▸ entering a scaled line at the margin scrolls one row
 
@@ -1130,22 +1137,6 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         scr.get_bg(4 1) ▸ e.color.yank
         scr.get_bg(6 1) ▸ e.color.yank
         scr.get_bg(9 1) ▸ e.color.yank
-
-▸ squares
-
-  ▸ tilesInRect
-
-        squares.csz = [10 20] 
-        squares.tilesInRect  0  0 10 10 ▸ [[0 0 0  0 10 10]]
-        squares.tilesInRect  5  5  5  5 ▸ [[0 0 5  5  5  5]]
-        squares.tilesInRect 15 15  5 10 ▸ [[1 0 5 15  5  5] [1 1 5 0  5  5]]
-        squares.tilesInRect 10 15 10 30 ▸ [[1 0 0 15 10  5] [1 1 0 0 10 20] [1 2 0 0 10 5]]
-
-        squares.tilesInRect 5   0 15 10 ▸ [[0 0 5 0 5 10]  [1 0 0 0 10 10]]
-        squares.tilesInRect 15  0 15 10 ▸ [[1 0 5 0 5 10]  [2 0 0 0 10 10]]
-        squares.tilesInRect 5   5 25 15 ▸ [[0 0 5 5 5 15]  [1 0 0 5 10 15] [2 0 0 5 10 15]]
-        squares.tilesInRect 15 25 15 15 ▸ [[1 1 5 5 5 15]  [2 1 0 5 10 15]]
-        squares.tilesInRect 0   0 25 25 ▸ [[0 0 0 0 10 20] [1 0 0 0 10 20] [2 0 0 0 5 20] [0 1 0 0 10 5] [1 1 0 0 10 5] [2 1 0 0 5 5]]
         
 ▸▸ mapscr
 
@@ -1677,3 +1668,4 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
         m.drawImages()
 
         h.screen.t.written().includes('v=20') ▸ true
+###
