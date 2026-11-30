@@ -412,9 +412,17 @@ use child_process ▪ spawn exec
         @showEditor()
         
         @editor.grabFocus()
-        
+
         @redraw()
-            
+
+    newSheet: =>
+
+        @newFile()
+
+        @editor.setRectree children:[{bg:'#111' children:[{text:'md' lines:[''] x:2 y:1 r:2 b:1}]}]
+        @editor.state.attachEditors()
+        @editor.state.redrawSheet()
+
     onFileChange: event =>
 
         if event.change == 'rename' and event.oldPath? and slash.samePath(event.oldPath @currentFile)
@@ -843,6 +851,7 @@ use child_process ▪ spawn exec
             'alt+h'                      ➜ ⮐ @showFileposHistory()
             'ctrl+r' 'cmd+r'             ➜ ⮐ @reloadFile()
             'cmd+n' 'ctrl+n'             ➜ ⮐ @newFile()
+            'shift+cmd+n' 'shift+ctrl+n' ➜ ⮐ @newSheet()
             'alt+m'                      ➜ ⮐ @menu.show()
             'cmd+p' 'ctrl+p'             ➜ ⮐ @quicky.showProjectFiles @currentFile
             'alt+cmd+p'

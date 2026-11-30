@@ -35,6 +35,21 @@ dims = node      -> [node.w node.h]
 
 ▸ popo
 
+  ▸ new sheet
+
+        ked.key 'shift+cmd+n'
+
+        bg   = ked.editor.state.rectree.children[0]
+        text = bg.children[0]
+        cols = ked.editor.cells.cols
+        rows = ked.editor.cells.rows
+
+        bg.rect.abs   ▸ {x:0 y:0 w:cols h:rows}
+        text.text     ▸ 'md'
+        text.rect.abs ▸ {x:2 y:1 w:cols-4 h:rows-2}
+        text.editor?  ▸ true
+        ked.editor.state.s.lines.length ▸ rows
+
   ▸ fit mode
 
     ▸ cellrect while resizing
