@@ -5,17 +5,21 @@ use ../util        ◆ harness
 
 ked = ◯ harness.ked()
 
+sheet = nodes ->
+    ked.editor.setRectree {children:nodes}
+    ked.editor.state.attachEditors()
+    ked.editor.state.redrawSheet()
+    ked.editor.state.rectree.children[0]
+
+sheet []
+
 typed = x y ->
-    ked.editor.setRectree {children:[]}
+    sheet []
     ked.editor.state.setMainCursor x y
     ked.editor.state.insert 'a'
     ked.editor.state.rectree.children[0]
 
-loaded = opt ->
-    ked.editor.setRectree {children:[Object.assign({text:'md' lines:['x']} opt)]}
-    ked.editor.state.attachEditors()
-    ked.editor.state.redrawSheet()
-    ked.editor.state.rectree.children[0]
+loaded = opt -> sheet [Object.assign({text:'md' lines:['x']} opt)]
 
 vt =new vterm 0 0
 rects = -> vt.placements().filter((p) -> ked.t.imgNames[p.i] == 'cellrect').length
@@ -411,7 +415,7 @@ dims = node      -> [node.w node.h]
 
     ▸ cellrect while resizing
 
-            node = typed 3 0
+            node = typed 3 2
             ked.draw()
             vt.feedPlacements ked.t.written()
 
@@ -422,16 +426,17 @@ dims = node      -> [node.w node.h]
 
     ▸ created by typing
 
-            node = typed 3 0
+            node = typed 3 2
 
             node.fit ▸ true
             node.editor.hasFocus() ▸ true
             ked.editor.state.rectree.children.length ▸ 1
             dims node ▸ [2 1]
+            node.y ▸ 2
 
     ▸ following the text
 
-            node = typed 3 0
+            node = typed 3 2
 
             put node 'bc'
             dims node ▸ [4 1]
@@ -451,7 +456,7 @@ dims = node      -> [node.w node.h]
 
     ▸ ending fit mode
 
-            node = typed 3 0
+            node = typed 3 2
 
             layout.resizeNode ked.editor.state node 'more cols'
             node.fit? ▸ false
@@ -461,7 +466,7 @@ dims = node      -> [node.w node.h]
 
     ▸ room
 
-            node = typed 50 0
+            node = typed 50 2
 
             put node 'a long long long long text'
             node.rect.abs.x + node.rect.abs.w ▸ ked.editor.cells.cols
@@ -509,3 +514,5 @@ dims = node      -> [node.w node.h]
         absrect({cols:10 rows:10} { text:'a' y:1 b:1 scale:3 }).abs.h ▸ 6
         absrect({cols:10 rows:2}  { text:'a' h:3 scale:3 }).abs.h ▸ 0
         absrect({cols:10 rows:10} { pattern:'a' h:2 scale:3 }).abs.h ▸ 2
+
+  ked.newFile()
