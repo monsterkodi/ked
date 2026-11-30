@@ -3,7 +3,7 @@ use ../edit        ◆ state editor
 use ../theme       ◆ theme
 use ../util        ◆ harness config
 use ../view/editor ◆ mapscr mapview
-use ../view/screen ◆ screen ttio
+use ../view/screen ◆ screen ttio vterm
 use ../view/base   ◆ scroll
 use ../util/img    ◆ squares
 
@@ -11,7 +11,11 @@ ked = ◯ harness.ked()
 
 fileeditor = ked.editor
 estate     = ked.editor.state
-gx        = ked.editor.cells.x
+gx         = ked.editor.cells.x
+
+placements = -> new vterm(ked.screen.t.cols() ked.screen.t.rows()).feed(ked.screen.t.written()).placements()
+
+placedAt = x y -> placements().some (img) -> img.x == x and img.y == y
 
 cells = cols:40 rows:20
 small = cols:20 rows:3
@@ -342,77 +346,104 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
 
   ▸ the block rectangle of the previous frame is erased
 
-        [h e d] = hed 20 8
-        h.t.textSizing = true
-        d lines:['# big' 'a' 'b' 'c' 'd' 'e' 'f' 'g' 'h']
+        fileeditor.mapscr.hide()
+        fileeditor.layout 0 0 25 8
+        estate.loadLines ['# big' 'a' 'b' 'c' 'd' 'e' 'f' 'g' 'h']
+        estate.setView [0 0]
+        ked.screen.init()
+        fileeditor.draw()
 
-        frame = h.screen.renderString()
+        frame = ked.screen.renderString()
         frame.startsWith('\x1b[H') ▸ true
 
-        e.state.scrollView 'down'
+        estate.scrollView 'down'
 
-        d()
-        second = h.screen.renderString()
-        second.startsWith("\x1b[1;1H\x1b[15X\x1b[2;1H\x1b[15X\x1b[3;1H\x1b[15X\x1b[H") ▸ true
+        ked.screen.init()
+        fileeditor.draw()
+        second = ked.screen.renderString()
+        second.startsWith("\x1b[1;#{gx+1}H\x1b[15X\x1b[2;#{gx+1}H\x1b[15X\x1b[3;#{gx+1}H\x1b[15X\x1b[H") ▸ true
 
   ▸ completion is placed and highlighted on normal lines
 
-        [h e d] = hed 40 12 'kode' ['complete']
-        e.state.loadLines ['funky1 = 1' 'funky2 = 2' 'fun']
+        estate.syntax.setExt 'kode'
+        fileeditor.layout 0 0 45 12
+        estate.loadLines ['funky1 = 1' 'funky2 = 2' 'fun']
 
-        e.complete.posForCursor [3 2] ▸ [3 2]
+        fileeditor.complete.posForCursor [3 2] ▸ [3 2]
 
-        e.state.setMainCursor 3 2
-        e.complete.complete()
+        estate.setMainCursor 3 2
+        fileeditor.complete.complete()
 
-        d()
-        h.row(2) ▸ 'funky1'
-        h.row(4).includes('funky1') ▸ true
-        h.row(5).includes('funky2') ▸ true
+        ked.screen.init()
+        fileeditor.draw()
+        ked.screen.row(2).slice(gx gx+6) ▸ 'funky1'
+        ked.screen.row(4).includes('funky1') ▸ true
+        ked.screen.row(5).includes('funky2') ▸ true
 
-        h.screen.get_bg(4 2) ▸ theme.selection.span
-        h.screen.get_bg(5 2) ▸ theme.selection.span
+        ked.screen.get_bg(gx+4 2) ▸ theme.selection.span
+        ked.screen.get_bg(gx+5 2) ▸ theme.selection.span
 
   ▸ completion
 
-        [h e d] = hed 40 12 'kode' ['complete']
-        e.state.loadLines ['funky1 = 1' 'funky2 = 2' 'fun']
+        global.ked_ttio = ked.screen.t
+        fileeditor.complete.hide()
+        estate.loadLines ['funky1 = 1' 'funky2 = 2' 'fun']
 
-        e.complete.chunksForLines(e.state.s.lines) ▸ ['funky1' '=' '1' 'funky2' '=' '2' 'fun']
+        fileeditor.complete.chunksForLines(estate.s.lines) ▸ ['funky1' '=' '1' 'funky2' '=' '2' 'fun']
 
-        e.state.setMainCursor 10 0
-        e.state.insert ' funky3'
+        estate.setMainCursor 10 0
+        estate.insert ' funky3'
 
-        kseg.str e.state.s.lines[0] ▸ 'funky1 = 1 funky3'
-        e.complete.chunksForLines(e.state.s.lines) ▸ ['funky1' '=' '1' 'funky3' 'funky2' '=' '2' 'fun']
+        kseg.str estate.s.lines[0] ▸ 'funky1 = 1 funky3'
+        fileeditor.complete.chunksForLines(estate.s.lines) ▸ ['funky1' '=' '1' 'funky3' 'funky2' '=' '2' 'fun']
 
-        d mc:[3 2] lines:['funky1 = 1' 'funky2 = 2' 'fun'] 
-        e.complete.complete()
-        e.complete.words ▸ ['funky1' 'funky2']
+        estate.loadLines ['funky1 = 1' 'funky2 = 2' 'fun']
+        estate.setMainCursor 3 2
+        fileeditor.complete.complete()
+        fileeditor.complete.words ▸ ['funky1' 'funky2']
 
-        e.state.setMainCursor 10 0
-        e.state.insert ' funky3'
-        e.state.setMainCursor 3 2
-        e.complete.complete()
+        estate.setMainCursor 10 0
+        estate.insert ' funky3'
+        estate.setMainCursor 3 2
+        fileeditor.complete.complete()
 
-        e.complete.words ▸ ['funky1' 'funky2' 'funky3']
+        fileeditor.complete.words ▸ ['funky1' 'funky2' 'funky3']
 
-        d mc:[1 2] lines:['funky1 = 1' 'funky2 = 2' 'f'] func: -> e.complete.complete()
-        h.placedAt(0 3) ▸ true
-        h.placedAt(0 6) ▸ true
+        fileeditor.complete.hide()
+        estate.loadLines ['funky1 = 1' 'funky2 = 2' 'f']
+        estate.setMainCursor 1 2
+        fileeditor.complete.complete()
+        ked.screen.init()
+        fileeditor.draw()
+        ked.screen.t.removeImgs()
+        placedAt(gx 3) ▸ true
+        placedAt(gx 6) ▸ true
 
-        [h e d] = hed 20 12 'kode' ['complete']
-        d mc:[16 2] lines:['funky1 = 1' 'funky2 = 2' '...........funky'] func: -> e.complete.complete()
-        h.placedAt(9 3)  ▸ true
-        h.placedAt(8 3)  ▸ false
-        h.placedAt(19 3) ▸ true
+        fileeditor.complete.hide()
+        fileeditor.layout 0 0 25 12
+        estate.loadLines ['funky1 = 1' 'funky2 = 2' '...........funky']
+        estate.setMainCursor 16 2
+        fileeditor.complete.complete()
+        ked.screen.init()
+        fileeditor.draw()
+        ked.screen.t.removeImgs()
+        placedAt(gx+9 3)  ▸ true
+        placedAt(gx+8 3)  ▸ false
+        placedAt(gx+19 3) ▸ true
 
-        [h e d] = hed 40 14 'md' ['complete']
-        d mc:[4 0] lines:['# fu' '' 'funky1 = 1' 'funky2 = 2'] func: -> e.complete.complete()
-        e.state.lineHeight(0) ▸ 3
-        h.placements().filter((img) -> img.y in [1 2]).length ▸ 0
-        h.placedAt(8 3) ▸ true
-        h.placedAt(8 6) ▸ true
+        fileeditor.complete.hide()
+        estate.syntax.setExt 'md'
+        fileeditor.layout 0 0 45 14
+        estate.loadLines ['# fu' '' 'funky1 = 1' 'funky2 = 2']
+        estate.setMainCursor 4 0
+        fileeditor.complete.complete()
+        ked.screen.init()
+        fileeditor.draw()
+        ked.screen.t.removeImgs()
+        estate.lineHeight(0) ▸ 3
+        placements().filter((img) -> img.y in [1 2]).length ▸ 0
+        placedAt(gx+8 3) ▸ true
+        placedAt(gx+8 6) ▸ true
 
   ▸ an erased area is cleared in cells and screen
 
@@ -428,24 +459,32 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
 
   ▸ a popup over a scaled line erases the block under it
 
-        [h e d] = hed 40 12 'md' ['complete']
-        h.t.textSizing = true
-        d mc:[2 0] lines:['fu' '# funky1' '# funky2'] func: ->  e.complete.complete()
-        h.screen.renderString().startsWith("\x1b[2;1H\x1b[11X") ▸ true
-        h.screen.get_char(11 1) ▸ ' '
+        fileeditor.complete.hide()
+        estate.syntax.setExt 'md'
+        fileeditor.layout 0 0 45 12
+        estate.loadLines ['fu' '# funky1' '# funky2']
+        estate.setMainCursor 2 0
+        fileeditor.complete.complete()
+        ked.screen.init()
+        fileeditor.draw()
+        ked.screen.renderString().startsWith("\x1b[2;#{gx+1}H\x1b[11X") ▸ true
+        ked.screen.get_char(gx+11 1) ▸ ' '
 
   ▸ a cleared rectangle never leaves half a block
 
-        [h e d] = hed 40 12 'md' ['complete']
-        h.t.textSizing = true
-        e.state.loadLines ['fu  fu  fu  fu  fu' '# funky1' '# funky2']
+        fileeditor.layout 0 0 45 12
+        estate.loadLines ['fu  fu  fu  fu  fu' '# funky1' '# funky2']
 
         for cx in [2 6 10 14 18]
 
-            d mc:[cx 0] func: -> e.complete.complete()
-            rect = h.screen.eraseRects[0]
+            fileeditor.complete.hide()
+            estate.setMainCursor cx 0
+            fileeditor.complete.complete()
+            ked.screen.init()
+            fileeditor.draw()
+            rect = ked.screen.eraseRects[0]
 
-            for [bx by scale w] in h.screen.frameBlocks
+            for [bx by scale w] in ked.screen.frameBlocks
 
                 continue if bx > rect[2]
                 continue if bx + scale*w - 1 < rect[0]
@@ -454,7 +493,7 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
 
                 for xx in bx..bx+scale*w-1
                     for yy in by..by+scale-1
-                        (valid h.screen.get_char(xx yy)) ▸ true
+                        (valid ked.screen.get_char(xx yy)) ▸ true
 
   ▸ erased blocks
 
