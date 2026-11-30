@@ -1,61 +1,57 @@
 
-POST = "__POST__"
-
-use events
-events.setMaxListeners 1000
-
-class Poster extends EventTarget
+■post
 
     @: ->
-        super()
-        @addEventListener POST @onPostEvent
 
-    onPostEvent: event ->
-        
-        out = new Event event.event
-        out.args      = event.args
-        @dispatchEvent out
-        
+        @listeners = new Map()
+
+    post: event args =>
+
+        list = @listeners.get event
+        ⮐ if not list
+
+        for entry in list.slice()
+            continue if entry.removed
+            try
+                entry.cb.apply entry.cb args
+            catch err
+                queueMicrotask -> throw err
+
+    add: event cb =>
+
+        list = @listeners.get(event) ? []
+        list.push cb:cb
+        @listeners.set event list
+
+    remove: event cb =>
+
+        list = @listeners.get event
+        ⮐ if not list
+
+        for entry in list
+            entry.removed = true if entry.cb == cb
+
+        list = list.filter (entry) -> not entry.removed
+
+        if list.length ➜ @listeners.set event list
+                       ➜ @listeners.delete event
+
     dispose: =>
-        
-        @removeEventListener POST @onPostEvent
 
-    post: event args -> 
-    
-        e = new Event POST
-        e.event = event
-        e.args = args
-        @dispatchEvent e
+        @listeners.clear()
 
-poster = new Poster
-
-wrappers = new Map()
+poster = new post
 
 export
 
     poster: poster
 
-    emit:   event args... -> poster.post event args
+    emit: event args... -> poster.post event args
 
     on: event cb ->
         if cb is func
-            wrap = (e) -> cb.apply cb e.args
-            list = wrappers.get(cb) ? []
-            list.push [event wrap]
-            wrappers.set cb list
-            poster.addEventListener event wrap
+            poster.add event cb
         else
             log 'post.on no func?' event cb
 
-    removeListener: event cb ->
-
-        list = wrappers.get cb
-        ⮐ if not list
-
-        keep = []
-        for [ev wrap] in list
-            if ev == event ➜ poster.removeEventListener ev wrap
-                           ➜ keep.push [ev wrap]
-
-        if valid keep ➜ wrappers.set cb keep
-                      ➜ wrappers.delete cb
+    removeListener: event cb -> poster.remove event cb
