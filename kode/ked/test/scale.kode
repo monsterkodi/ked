@@ -16,7 +16,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
 ▸ scale
 
-  ▸ markdown headings scale by level
+    ▸ markdown headings scale by level
 
         setup ext:'md' scales:{md:{h1:3 h2:2}} lines:['# One' '## Two' '### Three' '#### Four' 'text']
 
@@ -26,14 +26,14 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
         state.lineHeight 3 ▸ 1
         state.lineHeight 4 ▸ 1
 
-  ▸ headings in other files keep their size
+    ▸ headings in other files keep their size
 
         setup ext:'kode' lines:['# One' '## Two']
 
         state.lineHeight 0 ▸ 1
         state.lineHeight 1 ▸ 1
 
-  ▸ the configured scales change or disable the scaling
+    ▸ the configured scales change or disable the scaling
 
         setup ext:'md' lines:['# one' '## two' '### three' '#### four' '##### five']
 
@@ -59,7 +59,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
         state.lineHeight 0 ▸ 7
 
-  ▸ rowOfLine and lineAtRow
+    ▸ rowOfLine and lineAtRow
 
         setup ext:'md' scales:{md:{h1:3 h2:2}} lines:['# One' 'a' '## Two' 'b']
 
@@ -76,7 +76,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
         state.lineAtRow 6 ▸ 3
         state.lineAtRow 7 ▸ 3
 
-  ▸ lines above the view have negative rows
+    ▸ lines above the view have negative rows
 
         setup lines:['a' 'b' 'c' 'd' 'e' 'f'] view:[0 4]
 
@@ -84,7 +84,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
         state.rowOfLine 3 ▸ -1
         state.rowOfLine 1 ▸ -3
 
-  ▸ highlights and cursors above the view
+    ▸ highlights and cursors above the view
 
         setup layout:[0 0 49 10] view:[0 8] hl:[[0 4 4 4] [0 10 4 10]] init:true \
               lines:[("line #{i}") for i in 0...20] 
@@ -100,7 +100,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
         ked.screen.c[4][gx].mark ▸ undefined
         ked.screen.c[2][gx].mark ▸ 'multi'
 
-  ▸ posForCell
+    ▸ posForCell
 
         setup ext:'md' scales:{md:{h1:3 h2:2}} lines:['# One' 'a' '## Two'] 
 
@@ -116,75 +116,75 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
         state.posForCell 3 4 ▸ [1 2]
         state.posForCell 6 4 ▸ [3 2]
 
-  ▸ md 
+    ▸ md 
     
-    ▸ heading
+        ▸ heading
 
-        setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 49 10] lines:['# One' 'a' '## Two' 'b'] 
+            setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 49 10] lines:['# One' 'a' '## Two' 'b'] 
+    
+            ked.screen.get_char(gx    0) ▸ ked.screen.scaled_char('#' 3 1)
+            ked.screen.get_char(gx+3  0) ▸ ked.screen.scaled_char(' ' 3 1)
+            ked.screen.get_char(gx+6  0) ▸ ked.screen.scaled_char('O' 3 1)
+            ked.screen.get_char(gx+12 0) ▸ ked.screen.scaled_char('e' 3 1)
+            ked.screen.get_char(gx    3) ▸ 'a'
+            ked.screen.get_char(gx    4) ▸ ked.screen.scaled_char('#' 2 1)
+            ked.screen.get_char(gx+2  4) ▸ ked.screen.scaled_char('#' 2 1)
+            ked.screen.get_char(gx+6  4) ▸ ked.screen.scaled_char('T' 2 1)
+            ked.screen.get_char(gx    6) ▸ 'b'
 
-        ked.screen.get_char(gx    0) ▸ ked.screen.scaled_char('#' 3 1)
-        ked.screen.get_char(gx+3  0) ▸ ked.screen.scaled_char(' ' 3 1)
-        ked.screen.get_char(gx+6  0) ▸ ked.screen.scaled_char('O' 3 1)
-        ked.screen.get_char(gx+12 0) ▸ ked.screen.scaled_char('e' 3 1)
-        ked.screen.get_char(gx    3) ▸ 'a'
-        ked.screen.get_char(gx    4) ▸ ked.screen.scaled_char('#' 2 1)
-        ked.screen.get_char(gx+2  4) ▸ ked.screen.scaled_char('#' 2 1)
-        ked.screen.get_char(gx+6  4) ▸ ked.screen.scaled_char('T' 2 1)
-        ked.screen.get_char(gx    6) ▸ 'b'
+        ▸ a scaled character at the right edge
 
-    ▸ a scaled character at the right edge
+            setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 20 6] lines:['# abc'] hide:'mapscr'
+            
+            editor.cells.cols ▸ 15
+            ked.screen.get_char(gx+12 0) ▸ ked.screen.scaled_char('c' 3 1)
+            
+            setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 19 6] init:true
+            
+            editor.cells.cols ▸ 14
+            ked.screen.get_char(gx+12 0) ▸ ' '                                       
 
-        setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 20 6] lines:['# abc'] hide:'mapscr'
-        
-        editor.cells.cols ▸ 15
-        ked.screen.get_char(gx+12 0) ▸ ked.screen.scaled_char('c' 3 1)
+        ▸ the cursor sits on the scaled line
 
-        setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 19 6] init:true
-        
-        editor.cells.cols ▸ 14
-        ked.screen.get_char(gx+12 0) ▸ ' '                                       
+            setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 49 10] lines:['# One' '## Two' 'text'] mc:[0 1]
+            
+            ked.screen.c[3][gx].mark ▸ 'main'
 
-    ▸ the cursor sits on the scaled line
+        ▸ horizontal scrolling
 
-        setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 49 10] lines:['# One' '## Two' 'text'] mc:[0 1]
-        
-        ked.screen.c[3][gx].mark ▸ 'main'
+            setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 25 8] lines:['# abc' 'abc'] view:[0 0] hide:'mapscr' 
+            
+            ked.screen.get_char(gx+6 0) ▸ ked.screen.scaled_char('a' 3 1)
+            ked.screen.get_char(gx+1 3) ▸ 'b'
+            editor.cells.cols           ▸ 20
+            
+            setup ext:'md' scales:{md:{h1:3 h2:2}} view:[1 0]
+            
+            ked.screen.get_char(gx+5 0) ▸ ked.screen.scaled_char('a' 3 1)
+            ked.screen.get_char(gx   3) ▸ 'b'
+            state.posForCell 0 0        ▸ [0 0]
+            state.posForCell 5 0        ▸ [2 0]
+            
+            setup ext:'md' scales:{md:{h1:3 h2:2}} cursors:[[[2 0]] main:0 adjust:false]
+            
+            ked.screen.c[0][gx+5].mark   ▸ 'main'
+            editor.isCursorVisible [2 0] ▸ true
+            
+            setup ext:'md' scales:{md:{h1:3 h2:2}} view:[0 0] cursors:[[[10 0]] main:0 adjust:true]
+            
+            state.s.view[0] ▸ 10
 
-    ▸ horizontal scrolling
+        ▸ the block rectangle of the previous frame is erased
 
-        setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 25 8] lines:['# abc' 'abc'] view:[0 0] hide:'mapscr' 
-        
-        ked.screen.get_char(gx+6 0) ▸ ked.screen.scaled_char('a' 3 1)
-        ked.screen.get_char(gx+1 3) ▸ 'b'
-        editor.cells.cols           ▸ 20
-        
-        setup ext:'md' scales:{md:{h1:3 h2:2}} view:[1 0]
-        
-        ked.screen.get_char(gx+5 0) ▸ ked.screen.scaled_char('a' 3 1)
-        ked.screen.get_char(gx   3) ▸ 'b'
-        state.posForCell 0 0        ▸ [0 0]
-        state.posForCell 5 0        ▸ [2 0]
+            setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 25 8] lines:['# big' 'a' 'b' 'c' 'd' 'e' 'f' 'g' 'h'] view:[0 0] init:true
+            
+            ked.screen.renderString().startsWith('\x1b[H') ▸ true
+            
+            state.scrollView 'down'
+            editor.draw()
+            ked.screen.renderString().startsWith("\x1b[1;#{gx+1}H\x1b[15X\x1b[2;#{gx+1}H\x1b[15X\x1b[3;#{gx+1}H\x1b[15X\x1b[H") ▸ true
 
-        setup ext:'md' scales:{md:{h1:3 h2:2}} cursors:[[[2 0]] main:0 adjust:false]
-        
-        ked.screen.c[0][gx+5].mark   ▸ 'main'
-        editor.isCursorVisible [2 0] ▸ true
-
-        setup ext:'md' scales:{md:{h1:3 h2:2}} view:[0 0] cursors:[[[10 0]] main:0 adjust:true]
-        
-        state.s.view[0] ▸ 10
-
-    ▸ the block rectangle of the previous frame is erased
-
-        setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 25 8] lines:['# big' 'a' 'b' 'c' 'd' 'e' 'f' 'g' 'h'] view:[0 0] init:true
-        
-        ked.screen.renderString().startsWith('\x1b[H') ▸ true
-
-        state.scrollView 'down'
-        editor.draw()
-        ked.screen.renderString().startsWith("\x1b[1;#{gx+1}H\x1b[15X\x1b[2;#{gx+1}H\x1b[15X\x1b[3;#{gx+1}H\x1b[15X\x1b[H") ▸ true
-
-  ▸ completion
+    ▸ completion
 
         setup ext:'kode' layout:[0 0 45 12] lines:['funky1 = 1' 'funky2 = 2' 'fun'] mc:[3 2] func:(-> editor.complete.complete()) init:true
 
@@ -251,7 +251,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
         placements().filter((img) -> img.y in [1 2]).length ▸ 0
         editor.complete.hide()
 
-  ▸ a popup over a scaled line erases the block under it
+    ▸ a popup over a scaled line erases the block under it
 
         setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 45 12] mc:[2 0] init:true \
               lines:['fu' '# funky1' '# funky2'] \
@@ -260,7 +260,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
         ked.screen.renderString().startsWith("\x1b[2;#{gx+1}H\x1b[11X") ▸ true
         ked.screen.get_char(gx+11 1) ▸ ' '
 
-  ▸ a cleared rectangle never leaves half a block
+    ▸ a cleared rectangle never leaves half a block
 
         for cx in [2 6 10 14 18]
 
@@ -282,7 +282,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
         editor.complete.hide()
 
-  ▸ the buffer height is measured in display rows
+    ▸ the buffer height is measured in display rows
 
         setup ext:'md' scales:{md:{h1:3 h2:2}} lines:['# a' 'b' '## c' 'd']
 
@@ -311,7 +311,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
         state.syntax.setExt 'txt' ; state.totalRows()  ▸ 4
         state.syntax.setExt 'md'  ; state.totalRows()  ▸ 7
 
-  ▸ the scroll offset moves the view inside a line
+    ▸ the scroll offset moves the view inside a line
 
         setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 25 3] \ 
               lines:['# a' 'b' '## c' 'd'] view:[0 0]
@@ -328,7 +328,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
         state.s.view[1]      ▸ 2
         state.s.scrollOffset ▸ 0
 
-  ▸ the wheel scrolls a scaled line one row at a time
+    ▸ the wheel scrolls a scaled line one row at a time
 
         setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 25 3] \ 
               lines:['# abc' 'a' 'b' 'c'] view:[0 0]
@@ -347,7 +347,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
         state.s.view[1]    ▸ 1
         state.rowOfLine 1  ▸ 0
 
-  ▸ squares tilesInRect
+    ▸ squares tilesInRect
 
         squares.csz = [10 20] 
         squares.tilesInRect  0  0 10 10 ▸ [[0 0 0  0 10 10]]
@@ -360,7 +360,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
         squares.tilesInRect 15 25 15 15 ▸ [[1 1 5  5  5 15] [2 1 0 5 10 15]]
         squares.tilesInRect  0  0 25 25 ▸ [[0 0 0  0 10 20] [1 0 0 0 10 20] [2 0 0 0  5 20] [0 1 0 0 10 5] [1 1 0 0 10 5] [2 1 0 0 5 5]]
 
-  ▸ cursor margins take rows or screen percentages
+    ▸ cursor margins take rows or screen percentages
 
         setup hide:'mapscr' layout:[0 0 45 20]
         
