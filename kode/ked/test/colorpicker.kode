@@ -6,15 +6,11 @@ use ../edit/tool   ◆ belt colorspans
 use ../theme       ◆ color theme
 use ../view/base   ◆ palette radio
 use ../view/editor ◆ mapview
-use ../view/colmns ◆ colorpicker
 
-pickr = ->
-    h = new harness cols:30 rows:9
-    e = new editor h.screen 'test_editor_colorpicker' []
-    p = new colorpicker h.screen e 'test_colorpicker'
-    p.layout 0 0 30 9
-    p.show()
-    p
+ked = ◯ harness.ked()
+
+funcol = ked.funcol
+picker = ked.funcol.colorpicker
 
 pal = (cols colors) ->
     h = new harness cols:cols rows:2
@@ -34,115 +30,96 @@ rad = ->
 
   ▸ slider
 
-        p = pickr()
+        funcol.showColorpicker ['#ff0000']
+        picker.layout 0 0 30 9
 
-        e =
-            type:   'press'
-            cell:   [11 3]
-            button: 'left'
-            count:  1
-        p.onMouse e
+        picker.onMouse type:'press' cell:[11 3] button:'left' count:1
+        picker.hue.getValue() ▸ 133
 
-        p.hue.getValue() ▸ 133
+        funcol.showColorpicker ['#ff0000']
+        picker.layout 0 0 30 9
 
-        p = pickr()
+        picker.onMouse type:'press' cell:[5 3] button:'left' count:1
+        picker.hue.getValue() ▸ 53
 
-        e =
-            type:   'press'
-            cell:   [5 3]
-            button: 'left'
-            count:  1
-        p.onMouse e
+        picker.onMouse type:'drag' cell:[15 5] button:'left' count:1
+        picker.hue.getValue() ▸ 187
 
-        p.hue.getValue() ▸ 53
-
-        e =
-            type:   'drag'
-            cell:   [15 5]
-            button: 'left'
-            count:  1
-        p.onMouse e
-
-        p.hue.getValue() ▸ 187
-
-        e =
-            type:   'release'
-            cell:   [15 5]
-            button: 'left'
-            count:  1
-        p.onMouse e
+        picker.onMouse type:'release' cell:[15 5] button:'left' count:1
 
 ▸ colorpicker palette
 
   ▸ palette
 
-        p = pickr()
+        funcol.showColorpicker ['#ff0000']
+        picker.palette = []
+        picker.paletteMax = 8
+        picker.syncPalette()
 
-        p.palette ▸ []
-        p.pickerHeight() ▸ 9
-        p.paletteMax ▸ 8
+        picker.palette ▸ []
+        picker.pickerHeight() ▸ 9
+        picker.paletteMax ▸ 8
 
-        p.setHex '#ff0000'
-        p.addCurrentColor()
-        p.addCurrentColor()
+        picker.addCurrentColor()
+        picker.addCurrentColor()
 
-        p.palette ▸ ['#ff0000']
+        picker.palette ▸ ['#ff0000']
 
-        p.paletteMax = 3
+        picker.paletteMax = 3
 
         for hex in ['#ff0000' '#00ff00' '#0000ff']
-            p.setHex hex
-            p.addCurrentColor()
+            picker.setHex hex
+            picker.addCurrentColor()
 
-        p.setHex '#ffffff'
-        p.addCurrentColor()
+        picker.setHex '#ffffff'
+        picker.addCurrentColor()
 
-        p.palette ▸ ['#00ff00' '#0000ff' '#ffffff']
+        picker.palette ▸ ['#00ff00' '#0000ff' '#ffffff']
+
+        picker.paletteMax = 8
 
   ▸ height
 
-        p = pickr()
+        picker.palette = []
+        picker.pickerHeight() ▸ 9
 
-        p.pickerHeight() ▸ 9
+        picker.setHex '#ff0000'
+        picker.addCurrentColor()
 
-        p.setHex '#ff0000'
-        p.addCurrentColor()
-
-        p.pickerHeight() ▸ 11
+        picker.pickerHeight() ▸ 11
 
   ▸ enter
 
-        p = pickr()
+        picker.palette = []
+        picker.setHex '#ff0000'
+        picker.addCurrentColor()
 
-        p.setHex '#ff0000'
-        p.addCurrentColor()
+        picker.setHex '#00ff00'
 
-        p.setHex '#00ff00'
+        picker.paletteView.setSelectedIndex 0
+        picker.paletteView.grabFocus()
 
-        p.paletteView.setSelectedIndex 0
-        p.paletteView.grabFocus()
+        picker.onKey 'return' type:'press' combo:'return' char:''
 
-        e =
-            type:  'press'
-            combo: 'return'
-            char:  ''
-        p.onKey 'return' e
-
-        p.hex() ▸ '#ff0000'
+        picker.hex() ▸ '#ff0000'
 
   ▸ focus ring
 
-        p = pickr()
+        picker.palette = []
+        picker.syncPalette()
 
-        p.focusRing.includes(p.paletteView) ▸ false
+        picker.focusRing.includes(picker.paletteView) ▸ false
 
-        p.setHex '#ff0000'
-        p.addCurrentColor()
+        picker.setHex '#ff0000'
+        picker.addCurrentColor()
 
-        p.layout 0 0 30 11
-        p.draw()
+        picker.layout 0 0 30 11
+        picker.draw()
 
-        p.focusRing.includes(p.paletteView) ▸ true
+        picker.focusRing.includes(picker.paletteView) ▸ true
+
+        picker.palette = []
+        picker.syncPalette()
 
 ▸ colorspans
 
