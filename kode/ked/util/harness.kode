@@ -1,5 +1,5 @@
 
-use ../../kxk      ▪ post sleep
+use ../../kxk      ▪ post sleep keyinfo
 use ../view/screen ◆ screen ttio vterm
 use ..             ◆ ked
 use ../../kode     ◆ tester
@@ -14,7 +14,24 @@ test_ked = null
             test_ked =◯ ked ['-T']
             tester.on 'teardown' test_ked.shutdown
             ◯ test_ked.ready()
+            @attachInput test_ked
         test_ked
+
+    @attachInput: k ->
+
+        send = combo event view ->
+            if view?
+                view.grabFocus()
+                k.inputView = view
+            if k.inputView?.hasFocus() ➜ k.inputView.onKey combo event
+                                       ➜ k.onKey combo event
+
+        k.key = combo view -> send combo keyinfo.forCombo(combo) view
+
+        k.type = text view ->
+            for ch,i in text.split ''
+                combo = ch == ' ' ? 'space' : ch
+                send combo {key:combo combo:combo char:ch mod:''} (i == 0 ? view : null)
 
     # an editor without a terminal
     

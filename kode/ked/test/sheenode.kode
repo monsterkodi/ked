@@ -11,10 +11,6 @@ tin = sheenode.typeArg.inputs
 
 shown = node -> sheenode.onNode node ; node
 plain = -> shown { text:'hi' x:1 y:2 w:3 h:1 }
-typed = input text ->
-    input.grabFocus()
-    input.selectAll()
-    for c in text ➜ input.onKey c {key:c type:'press' combo:c char:c}
 
 ▸ sheenode
 
@@ -46,11 +42,11 @@ typed = input text ->
 
         node = plain()
 
-        typed tin[0] 'pattern'
+        ked.type 'pattern' tin[0]
         node.pattern ▸ 'hi'
         node.text? ▸ false
 
-        typed tin[1] 'dots'
+        ked.type 'dots' tin[1]
         node.pattern ▸ 'dots'
 
   ▸ percent values are stored as strings
@@ -64,7 +60,7 @@ typed = input text ->
         xin[0].changeValue '200'
         node.x ▸ 200
 
-        typed xin[1] '60%'
+        ked.type '60%' xin[1]
         xin[1].current() ▸ '60%'
         node.w ▸ '60%'
 
@@ -109,7 +105,7 @@ typed = input text ->
 
       ▸ typing keeps partial values
 
-        typed hin '3x2'
+        ked.type '3x2' hin
 
         hin.current() ▸ '3x2'
         sheenode.node.h ▸ 6
