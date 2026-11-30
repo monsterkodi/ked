@@ -14,6 +14,18 @@ hed = cols=40 rows=10 ext='md' feats=[]->
         e.grabFocus()
         [h e]
 
+completing = lines x y ->
+    [h e] = hed 40 10 'txt' ['complete']
+    e.state.loadLines lines
+    e.state.setMainCursor x y
+    [h e]
+
+typed = h e keys ->
+    for key in keys.split ' '
+        h.key e key (key.length == 1 ? key : '')
+    e.draw()
+    h.row(e.state.mainCursor()[1]).trim()
+
 editorFor = lines ->
     h = new harness cols:30 rows:9
     e = new editor h.screen 'test_editor_syntax_color' []
@@ -335,6 +347,39 @@ editorFor = lines ->
         belt.prepareWordsForCompletion 'b'   'b'         ['a\n' 'b\n']                ▸ []
         belt.prepareWordsForCompletion '@img.pop' 'pop'  ['@img.pop()']               ▸ ['pop()']
         
+  ▸ typing into a completion
+
+        [h e] = completing ['banana' 'x'] 0 1
+        typed h e 'b'  ▸ 'bananax'
+        e.complete.words ▸ ['banana']
+        typed h e 'a'  ▸ 'bananax'
+        e.complete.visible ▸ true
+        typed h e 'tab' ▸ 'bananax'
+        e.complete.visible ▸ false
+
+        [h e] = completing ['banana' 'x'] 0 1
+        typed h e 'b a n a n a' ▸ 'bananax'
+        e.complete.visible ▸ false
+
+        [h e] = completing ['banana' 'x'] 0 1
+        typed h e 'b a x' ▸ 'baxx'
+        e.complete.visible ▸ false
+
+        [h e] = completing ['banana' 'x'] 0 1
+        typed h e 'b a n esc' ▸ 'banx'
+
+        [h e] = completing ['banana' ''] 0 1
+        typed h e 'b a tab' ▸ 'banana'
+
+  ▸ typing into a completion keeps the selection
+
+        [h e] = completing ['banana' 'bandana' ''] 0 2
+        typed h e 'b down'
+        e.complete.currentWord() ▸ 'bandana'
+        typed h e 'a n'
+        e.complete.currentWord() ▸ 'bandana'
+        typed h e 'tab' ▸ 'bandana'
+
   ▸ indentLineRangesAndPositionsAtIndices
 
         lines = belt.seglsForText

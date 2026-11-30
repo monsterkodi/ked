@@ -44,7 +44,8 @@ use           ◆ specs
     complete: -> 
 
         ⮐ @hide() if @hasScaledTextAfterCursor()
-        
+        ⮐ if @swallow()
+
         before = @editor.state.chunkBeforeCursor()
         after  = @editor.state.chunkAfterCursor()
         
@@ -53,7 +54,7 @@ use           ◆ specs
         
         # log "complete.complete #{tcw} #{hcw}"
         
-        ⮐ if tcw > 1 and hcw # don't complete if cursor is inside a word
+        ⮐ @hide() if tcw > 1 and hcw # don't complete if cursor is inside a word
         
         tct = kseg.tailCountTurd before
         
@@ -65,6 +66,23 @@ use           ◆ specs
                 
         @word turd
         
+    swallow: ->
+
+        ⮐ false if @hidden() or empty @words
+
+        word = @currentWord()
+        next = word.slice 0 @turd.length+1
+
+        ⮐ false if next.length <= @turd.length
+        ⮐ false if not String(@editor.state.chunkBeforeCursor()).endsWith next
+
+        if next == word
+            @hide()
+        else
+            @word next
+            @choices.select @choices.rowForChoice(' ' + word) if word in @words
+        true
+
     posForCursor: cursor =>
 
         cells = @editor.cellsForLine cursor[1]
@@ -81,7 +99,7 @@ use           ◆ specs
             
         before = @editor.state.chunkBeforeCursor()
                 
-        @words = @chunksForLines @editor.state.s.lines        
+        @words = @chunksForLines @editor.state.s.lines @editor.state.mainCursor()
         @words = belt.prepareWordsForCompletion before @turd @words
         
         if @turd.length == 1 
@@ -113,16 +131,22 @@ use           ◆ specs
             @choices.set @words.map((w) -> ' '+w)
             @choices.selectFirst()
     
-    chunksForLines: lines ->
-        
+    chunksForLines: lines cursor ->
+
         @lineChunks ?= new WeakMap()
-        
+
         chunks = []
-        
-        for line in lines
-            
+
+        for line,li in lines
+
             lineChunks = null
-            
+
+            if cursor? and li == cursor[1]
+                for part in [line.slice(0 cursor[0]) line.slice(cursor[0])]
+                    for chunk in kseg.chunks(part)
+                        chunks.push chunk.chunk
+                continue
+
             if line is arr
                 lineChunks = @lineChunks.get line
             
