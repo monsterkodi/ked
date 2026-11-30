@@ -30,16 +30,15 @@ test_ked = null
             layout = o?.layout ? [0 0 cols rows]
             lines  = o.lines if o?.lines
             lines  = belt.linesForText(o.text) if o?.text
-            e.layout layout
-            e.screen.init() if o?.init
+            e.layout layout…            if valid layout
+            e.screen.init()             if o?.init
             s.syntax.setExt o?.ext ? 'txt'
-            s.loadLines     o.lines    if lines?
-            s.applyScales   o.scales   if o?.scales
-            s.setView       o.view     if o?.view
-            s.loadLines     o.lines    if o?.lines
-            s.setCursors    o.cursors… if o?.cursors
-            s.setMainCursor o.mc       if o?.mc
-            s.setHighlights o.hl       if o?.hl
+            s.loadLines     lines       if lines?
+            s.applyScales   o.scales    if o?.scales
+            s.setView       o.view      if o?.view
+            s.setCursors    o.cursors…  if o?.cursors
+            s.setMainCursor o.mc        if o?.mc
+            s.setHighlights o.hl        if o?.hl
             o?.func?()
             e.draw()
 
