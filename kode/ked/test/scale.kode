@@ -7,6 +7,10 @@ use ../view/screen ◆ screen ttio
 use ../view/base   ◆ scroll
 use ../util/img    ◆ squares
 
+ked = ◯ harness.ked()
+
+estate = ked.editor.state
+
 cells = cols:40 rows:20
 small = cols:20 rows:3
 
@@ -119,76 +123,79 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
 
   ▸ markdown headings scale by level
 
-        s = tsttLines ['# One' '## Two' '### Three' '#### Four' 'text']
+        estate.syntax.setExt 'md'
+        estate.applyScales md:{h1:3 h2:2}
+        estate.loadLines ['# One' '## Two' '### Three' '#### Four' 'text']
 
-        s.lineHeight 0 ▸ 3
-        s.lineHeight 1 ▸ 2
-        s.lineHeight 2 ▸ 1
-        s.lineHeight 3 ▸ 1
-        s.lineHeight 4 ▸ 1
+        estate.lineHeight 0 ▸ 3
+        estate.lineHeight 1 ▸ 2
+        estate.lineHeight 2 ▸ 1
+        estate.lineHeight 3 ▸ 1
+        estate.lineHeight 4 ▸ 1
 
   ▸ headings in other files keep their size
 
-        s = tsttLines ['# One' '## Two'] 'kode'
+        estate.syntax.setExt 'kode'
+        estate.loadLines ['# One' '## Two']
 
-        s.lineHeight 0 ▸ 1
-        s.lineHeight 1 ▸ 1
+        estate.lineHeight 0 ▸ 1
+        estate.lineHeight 1 ▸ 1
 
   ▸ the configured scales change or disable the scaling
 
-        s = tsttLines ['# one' '## two' '### three' '#### four' '##### five']
+        estate.syntax.setExt 'md'
+        estate.loadLines ['# one' '## two' '### three' '#### four' '##### five']
 
-        s.applyScales {enable:true md:{h1:6 h2:5 h3:4 h4:3 h5:2}}
+        estate.applyScales {enable:true md:{h1:6 h2:5 h3:4 h4:3 h5:2}}
 
-        s.lineHeight 0 ▸ 6
-        s.lineHeight 1 ▸ 5
-        s.lineHeight 2 ▸ 4
-        s.lineHeight 3 ▸ 3
-        s.lineHeight 4 ▸ 2
+        estate.lineHeight 0 ▸ 6
+        estate.lineHeight 1 ▸ 5
+        estate.lineHeight 2 ▸ 4
+        estate.lineHeight 3 ▸ 3
+        estate.lineHeight 4 ▸ 2
 
-        s.applyScales {enable:false}
+        estate.applyScales {enable:false}
 
-        s.lineHeight 0 ▸ 1
-        s.lineHeight 1 ▸ 1
+        estate.lineHeight 0 ▸ 1
+        estate.lineHeight 1 ▸ 1
 
-        s.applyScales {}
+        estate.applyScales {}
 
-        s.lineHeight 0 ▸ 1
-        s.lineHeight 1 ▸ 1
+        estate.lineHeight 0 ▸ 1
+        estate.lineHeight 1 ▸ 1
 
-        s.applyScales {enable:true md:{h1:9}}
+        estate.applyScales {enable:true md:{h1:9}}
 
-        s.lineHeight 0 ▸ 7
+        estate.lineHeight 0 ▸ 7
 
   ▸ the row map counts the scaled row of every line
 
-        s = tsttLines ['# One' 'a' '## Two' 'b']
+        estate.applyScales md:{h1:3 h2:2}
+        estate.loadLines ['# One' 'a' '## Two' 'b']
 
-        s.rowOfLine 0 ▸ 0
-        s.rowOfLine 1 ▸ 3
-        s.rowOfLine 2 ▸ 4
-        s.rowOfLine 3 ▸ 6
+        estate.rowOfLine 0 ▸ 0
+        estate.rowOfLine 1 ▸ 3
+        estate.rowOfLine 2 ▸ 4
+        estate.rowOfLine 3 ▸ 6
 
   ▸ the row map finds the line at a row
 
-        s = tsttLines ['# One' 'a' '## Two' 'b']
-
-        s.lineAtRow 0 ▸ 0
-        s.lineAtRow 2 ▸ 0
-        s.lineAtRow 3 ▸ 1
-        s.lineAtRow 4 ▸ 2
-        s.lineAtRow 5 ▸ 2
-        s.lineAtRow 6 ▸ 3
-        s.lineAtRow 7 ▸ 3
+        estate.lineAtRow 0 ▸ 0
+        estate.lineAtRow 2 ▸ 0
+        estate.lineAtRow 3 ▸ 1
+        estate.lineAtRow 4 ▸ 2
+        estate.lineAtRow 5 ▸ 2
+        estate.lineAtRow 6 ▸ 3
+        estate.lineAtRow 7 ▸ 3
 
   ▸ lines above the view have negative rows
 
-        s = tsttLines ['a' 'b' 'c' 'd' 'e' 'f']
-        s.setView [0 4]
+        estate.loadLines ['a' 'b' 'c' 'd' 'e' 'f']
+        estate.setView [0 4]
 
-        s.rowOfLine 4 ▸ 0
-        s.rowOfLine 3 ▸ -1
-        s.rowOfLine 1 ▸ -3
+        estate.rowOfLine 4 ▸ 0
+        estate.rowOfLine 3 ▸ -1
+        estate.rowOfLine 1 ▸ -3
 
   ▸ highlights and cursors above the view
 
@@ -211,19 +218,23 @@ quickMap = h e syntax cols=12 rows=10 csz=[10 20] ->
 
   ▸ a cell position maps to a logical position
 
-        s = tsttLines ['# One' 'a' '## Two']
+        estate.loadLines ['# One' 'a' '## Two']
+        estate.setView [0 0]
 
-        s.posForCell 0 0 ▸ [0 0]
-        s.posForCell 2 0 ▸ [0 0]
-        s.posForCell 3 0 ▸ [1 0]
-        s.posForCell 5 0 ▸ [1 0]
-        s.posForCell 6 0 ▸ [2 0]
-        s.posForCell 0 3 ▸ [0 1]
-        s.posForCell 3 3 ▸ [3 1]
-        s.posForCell 0 4 ▸ [0 2]
-        s.posForCell 1 4 ▸ [0 2]
-        s.posForCell 3 4 ▸ [1 2]
-        s.posForCell 6 4 ▸ [3 2]
+        estate.posForCell 0 0 ▸ [0 0]
+        estate.posForCell 2 0 ▸ [0 0]
+        estate.posForCell 3 0 ▸ [1 0]
+        estate.posForCell 5 0 ▸ [1 0]
+        estate.posForCell 6 0 ▸ [2 0]
+        estate.posForCell 0 3 ▸ [0 1]
+        estate.posForCell 3 3 ▸ [3 1]
+        estate.posForCell 0 4 ▸ [0 2]
+        estate.posForCell 1 4 ▸ [0 2]
+        estate.posForCell 3 4 ▸ [1 2]
+        estate.posForCell 6 4 ▸ [3 2]
+
+        estate.syntax.setExt 'txt'
+        estate.applyScales {}
   
   ▸ a heading is drawn in a block of cells
         
