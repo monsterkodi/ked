@@ -65,7 +65,7 @@ for mod in mods
             fail = fail or not (result ? true)
         moduleTimes.push {name:mod ms:Date.now() - start}
 
-◯ tester.runTeardowns()
+tester.teardown()
 
 tester.summarize moduleTimes
 

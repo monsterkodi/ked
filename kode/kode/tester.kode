@@ -1,5 +1,5 @@
 
-use ../kxk ◆ klor kstr slash nfs profile
+use ../kxk ◆ klor nfs profile kstr slash events 
 use ./print
 
 klor.globalize()
@@ -23,7 +23,7 @@ flush = ->
         for e in buffer ➜ log show(e)
         buffer = []
 
-■Tester
+■Tester□events
 
     @: ->
 
@@ -32,14 +32,8 @@ flush = ->
         @time   = false
         @prof   = false
         @filter = []
-        @teardowns = []
 
-    teardown: fn => @teardowns.push fn
-
-    runTeardowns: ◯=>
-
-        while valid @teardowns
-            ◯ @teardowns.shift()()
+    teardown: => @emit 'teardown'
 
     timeText: ms ->
 

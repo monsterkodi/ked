@@ -13,14 +13,8 @@ test_ked = null
         if not test_ked
             test_ked =◯ ked ['-T']
             ◯ test_ked.ready()
-            tester.teardown harness.shutdown
+            tester.on 'teardown' test_ked.shutdown
         test_ked
-
-    @shutdown: ◯->
-
-        ked = test_ked
-        test_ked = null
-        ◯ ked?.shutdown()
 
     # an editor without a terminal
     
