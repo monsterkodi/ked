@@ -41,15 +41,18 @@ test_ked = null
             for name in [].concat(o?.show ? []) ➜ e[name].show()
 
             e.complete.hide()
-            e.layout layout…            if valid layout
-            e.screen.init()             if o?.init
+            e.layout layout…             if valid layout
+            e.screen.init()              if o?.init
             s.syntax.setExt o?.ext ? 'txt'
-            s.loadLines     lines       if lines?
+            s.loadLines     lines        if lines?
             s.applyScales   o?.scales ? {}
-            s.setView       o.view      if o?.view
-            s.setCursors    o.cursors…  if o?.cursors
-            s.setMainCursor o.mc        if o?.mc
-            s.setHighlights o.hl        if o?.hl
+            s.setView       o.view       if o?.view
+            s.setCursors    o.cursors…   if o?.cursors
+            s.setMainCursor o.mc         if o?.mc
+            s.stepScales    o.stepScales if o?.stepScales
+            s.setHighlights o.hl         if o?.hl
+            s.setHighlights o.highlights if o?.highlights
+            s.setSelections o.selections if o?.selections
 
             o?.func?()
             

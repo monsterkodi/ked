@@ -409,16 +409,16 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
             screen.init()
 
             screen.add_scaled 0 0 'x' null null 2 ▸ 2
-            screen.get_char(0 0) ▸ '\x1b]66;s=2:w=1;x\x07'
-            screen.get_char(1 0) ▸ null
-            screen.get_char(0 1) ▸ '\x1b[2C'
-            screen.get_char(1 1) ▸ null
+            screen.get_char 0 0  ▸ '\x1b]66;s=2:w=1;x\x07'
+            screen.get_char 1 0  ▸ null
+            screen.get_char 0 1  ▸ '\x1b[2C'
+            screen.get_char 1 1  ▸ null
 
             screen.add_scaled 5 0 '🌈' null null 2 ▸ 4
-            screen.get_char(5 0) ▸ '\x1b]66;s=2:w=2;🌈\x07'
-            screen.get_char(6 0) ▸ null
-            screen.get_char(5 1) ▸ '\x1b[4C'
-            screen.get_char(8 1) ▸ null
+            screen.get_char 5 0  ▸ '\x1b]66;s=2:w=2;🌈\x07'
+            screen.get_char 6 0  ▸ null
+            screen.get_char 5 1  ▸ '\x1b[4C'
+            screen.get_char 8 1  ▸ null
 
         ▸ erase_scaled
 
@@ -429,8 +429,8 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
             screen.set_bg 2 3 [7 8 9]
             screen.erase_scaled 2 3 5 3
 
-            screen.get_char(2 3) ▸ ' '
-            screen.get_bg(2 3)   ▸ [7 8 9]
+            screen.get_char 2 3  ▸ ' '
+            screen.get_bg 2 3    ▸ [7 8 9]
             screen.renderString().startsWith("\x1b[4;3H\x1b[4X") ▸ true
 
         ▸ erase_blocks
@@ -438,14 +438,14 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
             screen.init()
             screen.add_scaled 3 0 'B' null null 3
 
-            screen.isBlock(3 0) ▸ true
-            screen.isBlock(5 2) ▸ true
+            screen.isBlock 3 0   ▸ true
+            screen.isBlock 5 2   ▸ true
 
             screen.erase_scaled 3 2 5 2
 
-            screen.isBlock(3 0)  ▸ false
-            screen.isBlock(5 2)  ▸ false
-            screen.get_char(3 0) ▸ ' '
+            screen.isBlock 3 0   ▸ false
+            screen.isBlock 5 2   ▸ false
+            screen.get_char 3 0  ▸ ' '
 
             screen.init()
             screen.add_scaled 3 0 'B' null null 3
@@ -453,13 +453,13 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
             screen.erase_blocks 5 2 5 2 false
 
-            screen.isBlock(3 0)          ▸ false
+            screen.isBlock 3 0           ▸ false
             screen.frameBlocks.length    ▸ 2
 
             screen.erase_blocks 5 2 5 2
 
             screen.frameBlocks.length    ▸ 1
-            screen.isBlock(12 0)         ▸ true
+            screen.isBlock 12 0          ▸ true
 
             screen.init()
             screen.add_scaled 3 0 'A' null null 3
@@ -468,17 +468,17 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
             screen.erase_blocks 5 1 7 1
             screen.add_scaled 5 1 'X' null null 3
 
-            screen.get_char(3 0) ▸ ' '
-            screen.get_char(6 0) ▸ ' '
-            screen.isBlock(5 1)  ▸ true
-            screen.isBlock(3 0)  ▸ false
-            screen.isBlock(6 0)  ▸ false
+            screen.get_char 3 0  ▸ ' '
+            screen.get_char 6 0  ▸ ' '
+            screen.isBlock  5 1  ▸ true
+            screen.isBlock  3 0  ▸ false
+            screen.isBlock  6 0  ▸ false
 
     ▸ scrollbar
 
         ▸ knob
 
-            lines = ('text' for i in 0...20)
+            lines = ['text' for i in 0...20]
             lines[5] = '# h1'
 
             setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 45 10] hide:'mapscr' lines:lines
@@ -500,7 +500,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
         ▸ clicking reaches the last display rows
 
-            lines = ('text' for i in 0...20)
+            lines = ['text' for i in 0...20]
             lines.push '# h1'
 
             setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 45 10] hide:'mapscr' lines:lines view:[0 0]
@@ -604,26 +604,26 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
             setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 25 8] hide:'mapscr' \
                   lines:['# abc' 'a' 'b' 'c' 'd' 'e' 'f' 'g' 'h' 'i' 'j']
 
-            screen.get_char(gx 0) ▸ screen.scaled_char('#' 3 1)
-            screen.get_char(gx 3) ▸ 'a'
+            screen.get_char gx 0  ▸ screen.scaled_char('#' 3 1)
+            screen.get_char gx 3  ▸ 'a'
 
             setup ext:'md' scales:{md:{h1:3 h2:2}} func: -> state.setScrollTop 1
 
-            screen.get_char(gx 0) ▸ ' '
-            screen.get_char(gx 1) ▸ ' '
-            screen.get_char(gx 2) ▸ 'a'
-            screen.get_char(gx 3) ▸ 'b'
+            screen.get_char gx 0  ▸ ' '
+            screen.get_char gx 1  ▸ ' '
+            screen.get_char gx 2  ▸ 'a'
+            screen.get_char gx 3  ▸ 'b'
 
             setup ext:'md' scales:{md:{h1:3 h2:2}} func: -> state.setScrollTop 2
 
-            screen.get_char(gx 0) ▸ ' '
-            screen.get_char(gx 1) ▸ 'a'
-            screen.get_char(gx 2) ▸ 'b'
+            screen.get_char gx 0  ▸ ' '
+            screen.get_char gx 1  ▸ 'a'
+            screen.get_char gx 2  ▸ 'b'
 
             setup ext:'md' scales:{md:{h1:3 h2:2}} func: -> state.setScrollTop 3
 
-            screen.get_char(gx 0) ▸ 'a'
-            screen.get_char(gx 1) ▸ 'b'
+            screen.get_char gx 0  ▸ 'a'
+            screen.get_char gx 1  ▸ 'b'
 
         ▸ layout keeps the row offset
 
@@ -652,7 +652,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
             saved = config.data
             config.data = cursor:{topOffset:2 bottomOffset:10}
 
-            lines = ('text' for i in 0...20)
+            lines = ['text' for i in 0...20]
             lines[9] = '# h'
 
             setup ext:'md' scales:{md:{h1:7}} layout:[0 0 25 20] hide:'mapscr' lines:lines view:[0 0] \
@@ -678,9 +678,9 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
             state.s.view[1]       ▸ 0
             state.s.scrollOffset  ▸ 1
             state.viewTopRow()    ▸ 1
-            screen.get_char(gx 0) ▸ ' '
-            screen.get_char(gx 1) ▸ ' '
-            screen.get_char(gx 2) ▸ 'a'
+            screen.get_char gx 0  ▸ ' '
+            screen.get_char gx 1  ▸ ' '
+            screen.get_char gx 2  ▸ 'a'
 
             config.data = saved
 
@@ -693,10 +693,10 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
                   func: -> runScale [[3 2 6 2]]
 
             screen.get_char(gx+3 0).includes(']66;s=3') ▸ true
-            screen.get_char(gx+4 0)                    ▸ null
+            screen.get_char(gx+4 0)                     ▸ null
             screen.get_char(gx+9 0).includes(']66;s=3') ▸ true
-            screen.get_char(gx+3 2)                    ▸ "\x1b[3C"
-            screen.get_char(gx+12 2)                   ▸ ' '
+            screen.get_char(gx+3 2)                     ▸ "\x1b[3C"
+            screen.get_char(gx+12 2)                    ▸ ' '
 
         ▸ a run does not shift the syntax after it
 
@@ -793,25 +793,18 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
                   lines:['aa FOO bb'] \
                   func: -> runScale [[3 0 6 0]] 1
 
-            setup cursors:[[[6 0]]]
-            editor.complete.hasScaledTextAfterCursor() ▸ false
-
-            setup cursors:[[[5 0]]]
-            editor.complete.hasScaledTextAfterCursor() ▸ true
-
-            setup cursors:[[[2 0]]]
-            editor.complete.hasScaledTextAfterCursor() ▸ true
-
-            setup cursors:[[[7 0]]]
-            editor.complete.hasScaledTextAfterCursor() ▸ false
+            setup cursors:[[[6 0]]] ; editor.complete.hasScaledTextAfterCursor() ▸ false
+            setup cursors:[[[5 0]]] ; editor.complete.hasScaledTextAfterCursor() ▸ true
+            setup cursors:[[[2 0]]] ; editor.complete.hasScaledTextAfterCursor() ▸ true
+            setup cursors:[[[7 0]]] ; editor.complete.hasScaledTextAfterCursor() ▸ false
 
         ▸ covered lines
 
             ▸ a selection skips the block
 
-                setup layout:[0 0 45 10] hide:'mapscr' init:true \
+                setup layout:[0 0 45 10] hide:'mapscr' init:true cursors:[[[0 2]]] \
                       lines:['aaaaaaaa' 'bbb' 'xx BIG yy'] \
-                      func: -> runScale([[3 2 6 2]]) ; state.setCursors [[0 2]]
+                      func: -> runScale [[3 2 6 2]]
 
                 before = blockArea()
 
@@ -823,7 +816,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
                 setup layout:[0 0 45 10] hide:'mapscr' init:true \
                       lines:['aaaaaaaa' 'bbb' 'xx BIG yy'] \
-                      func: -> runScale([[3 2 6 2]]) ; state.setCursors [[0 2]]
+                      func: -> runScale [[3 2 6 2]]
 
                 before = blockArea()
 
@@ -835,7 +828,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
                 setup layout:[0 0 45 10] hide:'mapscr' init:true \
                       lines:['aaaaaaaa' 'bbb' 'xx BIG yy'] \
-                      func: -> runScale([[3 2 6 2]]) ; state.setCursors [[0 2]]
+                      func: -> runScale [[3 2 6 2]]
 
                 before = blockArea()
 
@@ -847,7 +840,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
                 setup layout:[0 0 45 10] hide:'mapscr' init:true \
                       lines:['aaaaaaaa' 'bbb' 'xx BIG yy'] \
-                      func: -> runScale([[3 2 6 2]]) ; state.setCursors [[0 2]]
+                      func: -> runScale [[3 2 6 2]]
 
                 before = blockArea()
 
@@ -859,42 +852,46 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
             ▸ a selection reaches them
 
-                setup layout:[0 0 45 10] hide:'mapscr' init:true lines:['aaaa' 'bbbb'] \
-                      func: -> state.setCursors([[0 0]]) ; state.stepScales(2) ; state.setSelections([[0 0 2 0]]) ; state.setCursors [[0 1]]
+                setup layout:[0 0 45 10] hide:'mapscr' init:true lines:['aaaa' 'bbbb'] mc:[0 0] \
+                      stepScales:2 selections:[[0 0 2 0]] \
+                      func: -> state.setCursors [[0 1]]
 
-                screen.get_bg(gx+0 0) ▸ editor.color.selection.span
-                screen.get_bg(gx+1 0) ▸ editor.color.selection.span
-                screen.get_bg(gx+3 0) ▸ editor.color.selection.span
-                screen.get_bg(gx+6 0) ▸ editor.color.bg
+                screen.get_bg gx+0 0 ▸ editor.color.selection.span
+                screen.get_bg gx+1 0 ▸ editor.color.selection.span
+                screen.get_bg gx+3 0 ▸ editor.color.selection.span
+                screen.get_bg gx+6 0 ▸ editor.color.bg
 
             ▸ a background fills them
 
-                setup layout:[0 0 45 10] hide:'mapscr' init:true lines:['aaaa' 'bbbb'] \
-                      func: -> state.setCursors([[0 0]]) ; state.stepScales(2) ; state.setSue(0 0 [32 2 1 '#00ff00']) ; state.setCursors [[0 1]]
+                setup layout:[0 0 45 10] hide:'mapscr' init:true lines:['aaaa' 'bbbb'] mc:[0 0] \
+                      stepScales:2 \
+                      func: -> state.setSue(0 0 [32 2 1 '#00ff00']) ; state.setCursors [[0 1]]
 
-                screen.get_bg(gx+0 0) ▸ [0 255 0]
-                screen.get_bg(gx+1 0) ▸ [0 255 0]
-                screen.get_bg(gx+3 0) ▸ [0 255 0]
-                screen.get_bg(gx+6 0) ▸ editor.color.bg
+                screen.get_bg gx+0 0 ▸ [0 255 0]
+                screen.get_bg gx+1 0 ▸ [0 255 0]
+                screen.get_bg gx+3 0 ▸ [0 255 0]
+                screen.get_bg gx+6 0 ▸ editor.color.bg
 
             ▸ a colour reaches them
 
-                setup layout:[0 0 45 10] hide:'mapscr' init:true lines:['aaaa' 'bbbb'] \
-                      func: -> state.setCursors([[0 0]]) ; state.stepScales(2) ; state.setSue(0 0 [31 4 1 '#ff0000']) ; state.setCursors [[0 1]]
+                setup layout:[0 0 45 10] hide:'mapscr' init:true lines:['aaaa' 'bbbb'] mc:[0 0] \
+                      stepScales: 2 \
+                      func: -> state.setSue(0 0 [31 4 1 '#ff0000']) ; state.setCursors [[0 1]]
 
-                screen.get_fg(gx+0 0) ▸ [255 0 0]
-                screen.get_fg(gx+3 0) ▸ [255 0 0]
-                screen.get_fg(gx+6 0) ▸ [255 0 0]
-                screen.get_fg(gx+9 0) ▸ [255 0 0]
+                screen.get_fg gx+0 0 ▸ [255 0 0]
+                screen.get_fg gx+3 0 ▸ [255 0 0]
+                screen.get_fg gx+6 0 ▸ [255 0 0]
+                screen.get_fg gx+9 0 ▸ [255 0 0]
 
             ▸ a yank flash reaches them
 
-                setup layout:[0 0 45 10] hide:'mapscr' init:true lines:['aaaa' 'bbbb'] \
-                      func: -> state.setCursors([[0 0]]) ; state.stepScales(2) ; state.setCursors([[0 1]]) ; state.novim.yankFlash = [[0 0 4 0]]
+                setup layout:[0 0 45 10] hide:'mapscr' init:true lines:['aaaa' 'bbbb'] mc:[0 0] \
+                      stepScales: 2 \
+                      func: -> state.setCursors [[0 1]] ; state.novim.yankFlash = [[0 0 4 0]]
 
-                screen.get_bg(gx+0 0) ▸ editor.color.yank
-                screen.get_bg(gx+3 0) ▸ editor.color.yank
-                screen.get_bg(gx+6 0) ▸ editor.color.yank
+                screen.get_bg gx+0 0 ▸ editor.color.yank
+                screen.get_bg gx+3 0 ▸ editor.color.yank
+                screen.get_bg gx+6 0 ▸ editor.color.yank
 
         ▸ the blocks of a run
 
@@ -902,34 +899,34 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
                 setup layout:[0 0 45 10] hide:'mapscr' init:true \
                       lines:['a' 'b' 'c' 'xx BIG yy'] \
-                      func: -> runScale([[3 3 6 3]] 2 false) ; state.setCursors [[0 2]]
+                      func: -> runScale [[3 3 6 3]] 2 false ; state.setCursors [[0 2]]
 
-                screen.get_bg(gx+3 1) ▸ editor.color.selection.span
-                screen.get_bg(gx+4 1) ▸ editor.color.selection.span
-                screen.get_bg(gx+6 1) ▸ editor.color.selection.span
+                screen.get_bg gx+3 1 ▸ editor.color.selection.span
+                screen.get_bg gx+4 1 ▸ editor.color.selection.span
+                screen.get_bg gx+6 1 ▸ editor.color.selection.span
 
             ▸ a colour reaches them
 
                 setup layout:[0 0 45 10] hide:'mapscr' init:true \
                       lines:['a' 'b' 'c' 'xx BIG yy'] \
-                      func: -> runScale([[3 3 6 3]]) ; state.setCursors([[0 2]]) ; state.setSue 3 3 [32 3 1 '#00ff00']
+                      func: -> runScale [[3 3 6 3]] ; state.setCursors([[0 2]]) ; state.setSue 3 3 [32 3 1 '#00ff00']
 
-                screen.get_bg(gx+3 1) ▸ [0 255 0]
-                screen.get_bg(gx+4 1) ▸ [0 255 0]
-                screen.get_bg(gx+6 1) ▸ [0 255 0]
-                screen.get_bg(gx+7 1) ▸ [0 255 0]
-                screen.get_bg(gx+9 1) ▸ [0 255 0]
+                screen.get_bg gx+3 1 ▸ [0 255 0]
+                screen.get_bg gx+4 1 ▸ [0 255 0]
+                screen.get_bg gx+6 1 ▸ [0 255 0]
+                screen.get_bg gx+7 1 ▸ [0 255 0]
+                screen.get_bg gx+9 1 ▸ [0 255 0]
 
             ▸ a yank flash reaches them
 
                 setup layout:[0 0 45 10] hide:'mapscr' init:true \
                       lines:['a' 'b' 'c' 'xx BIG yy'] \
-                      func: -> runScale([[3 3 6 3]]) ; state.setCursors([[0 2]]) ; state.novim.yankFlash = [[3 3 6 3]]
+                      func: -> runScale [[3 3 6 3]] ; state.setCursors([[0 2]]) ; state.novim.yankFlash = [[3 3 6 3]]
 
-                screen.get_bg(gx+3 1) ▸ editor.color.yank
-                screen.get_bg(gx+4 1) ▸ editor.color.yank
-                screen.get_bg(gx+6 1) ▸ editor.color.yank
-                screen.get_bg(gx+9 1) ▸ editor.color.yank
+                screen.get_bg gx+3 1 ▸ editor.color.yank
+                screen.get_bg gx+4 1 ▸ editor.color.yank
+                screen.get_bg gx+6 1 ▸ editor.color.yank
+                screen.get_bg gx+9 1 ▸ editor.color.yank
 
     ▸ map
 
@@ -939,11 +936,11 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
             setup layout:[0 0 80 10] show:'mapscr'
 
-            config.data = {mapScroll: {enable: true}}
+            config.data = mapScroll: {enable: true}
             post.emit 'config.loaded' config.data
             mapscr.visible() ▸ true
 
-            config.data = {mapScroll: {enable: false}}
+            config.data = mapScroll: {enable: false}
             post.emit 'config.loaded' config.data
             mapscr.hidden() ▸ true
 
@@ -956,7 +953,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
             post.emit 'greet.hide'
             mapscr.hidden() ▸ true
 
-            config.data = {mapScroll: {enable: true}}
+            config.data = mapScroll: {enable: true}
             post.emit 'config.loaded' config.data
             mapscr.visible() ▸ true
 
@@ -975,11 +972,11 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
             mapscr.calcView()
 
-            mapscr.topLine         ▸ 0
-            mapscr.botLine         ▸ 10
-            mapscr.lineOffset(5)   ▸ 20
-            mapscr.lineOffset(6)   ▸ 32
-            (mapscr.lineOffset(6) - mapscr.lineOffset(5)) ▸ 12
+            mapscr.topLine                              ▸ 0
+            mapscr.botLine                              ▸ 10
+            mapscr.lineOffset(5)                        ▸ 20
+            mapscr.lineOffset(6)                        ▸ 32
+            mapscr.lineOffset(6) - mapscr.lineOffset(5) ▸ 12
 
         ▸ the map reloads lines restored by undo
 
@@ -993,8 +990,8 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
             mapscr.calcView()
             mapscr.drawImages()
 
-            mapscr.imageCache.size           ▸ 3
-            kseg.str(mapscr.getSegls()[1])   ▸ 'bbb'
+            mapscr.imageCache.size         ▸ 3
+            kseg.str(mapscr.getSegls()[1]) ▸ 'bbb'
 
             screen.t.pixels = undefined
 
@@ -1049,9 +1046,9 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
             out = screen.t.written()
 
-            (mapscr.topLine > 0)              ▸ true
-            (mapscr.imageCache.size <= 100)   ▸ true
-            out.includes('a=p,')              ▸ true
+            mapscr.topLine > 0              ▸ true
+            mapscr.imageCache.size <= 100   ▸ true
+            out.includes 'a=p,'             ▸ true
 
             screen.t.pixels = undefined
 
@@ -1064,7 +1061,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
             mapscr.calcView()
             mapscr.drawImages()
 
-            (mapscr.imageCache.size < 60) ▸ true
+            mapscr.imageCache.size < 60 ▸ true
 
             screen.t.pixels = undefined
 
@@ -1079,16 +1076,16 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
             mapscr.imageCache.size ▸ 20
 
-            uploads   = 0
-            removals  = 0
-            send      = screen.t.sendImageData
-            remove    = screen.t.deleteImagesInRange
+            uploads  = 0
+            removals = 0
+            send     = screen.t.sendImageData
+            remove   = screen.t.deleteImagesInRange
 
-            screen.t.sendImageData = (args...) ->
+            screen.t.sendImageData = args... ->
                 uploads += 1
                 send.apply screen.t args
 
-            screen.t.deleteImagesInRange = (args...) ->
+            screen.t.deleteImagesInRange = args... ->
                 removals += 1
                 remove.apply screen.t args
 
@@ -1098,9 +1095,9 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
             mapscr.calcView()
             mapscr.drawImages()
 
-            removals                        ▸ 0
-            (uploads < 5)                   ▸ true
-            (mapscr.imageCache.size <= 22)  ▸ true
+            removals                      ▸ 0
+            uploads < 5                   ▸ true
+            mapscr.imageCache.size <= 22  ▸ true
 
             uploads = 0
             state.undo()
@@ -1108,9 +1105,9 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
             mapscr.calcView()
             mapscr.drawImages()
 
-            removals                        ▸ 0
-            (uploads < 4)                   ▸ true
-            mapscr.imageCache.size          ▸ 20
+            removals                     ▸ 0
+            uploads < 4                  ▸ true
+            mapscr.imageCache.size       ▸ 20
 
             screen.t.sendImageData       = send
             screen.t.deleteImagesInRange = remove
@@ -1152,8 +1149,8 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
             ink ▸ true
 
             mapscr.calcView()
-            (mapscr.pixelPos([1 0])[0] - mapscr.mapX) ▸ 14
-            mapscr.pixelPos([1 0])[1]                 ▸ mapscr.mapY
+            mapscr.pixelPos([1 0])[0] - mapscr.mapX  ▸ 14
+            mapscr.pixelPos([1 0])[1]                ▸ mapscr.mapY
 
             setup layout:[0 0 80 10] show:'mapscr' lines:['#']
 
@@ -1226,14 +1223,14 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
             out = screen.t.written()
 
             browsemap.imageCache.size ▸ 45
-            out.includes('\x1b[11;')  ▸ false
+            out.includes '\x1b[11;'   ▸ false
 
             browsemap.hide()
             screen.t.pixels = undefined
 
         ▸ the browse map cuts a scaled line at its bottom edge
 
-            lines = ('text' for i in 0...44)
+            lines = ['text' for i in 0...44]
             lines.push '# h1'
 
             setup ext:'md' scales:{md:{h1:7}} lines:lines
@@ -1250,7 +1247,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
             browsemap.createImages()
             browsemap.drawImages()
 
-            screen.t.written().includes('y=0,w=120,h=4') ▸ true
+            screen.t.written().includes 'y=0,w=120,h=4' ▸ true
 
             browsemap.hide()
             browsemap.setScales config.data?.scale
@@ -1273,22 +1270,22 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
             setup ext:'md' scales:{md:{h1:7}} init:true
 
-            screen.get_char(gx 0) ▸ ' '
-            screen.get_char(gx 3) ▸ ' '
-            screen.get_char(gx 4) ▸ 't'
+            screen.get_char gx 0 ▸ ' '
+            screen.get_char gx 3 ▸ ' '
+            screen.get_char gx 4 ▸ 't'
 
         ▸ the map cuts a line at its top edge
 
             setup ext:'md' scales:{md:{h1:7}} layout:[0 0 80 10] show:'mapscr' view:[0 10] \
-                  lines:('# h1' for i in 0...20)
+                  lines:['# h1' for i in 0...20]
 
             screen.t.pixels = pixels
             mapscr.createImages()
             mapscr.calcView()
 
-            mapscr.topRow        ▸ 48
-            mapscr.topLine       ▸ 6
-            mapscr.lineOffset(6) ▸ -24
+            mapscr.topRow       ▸ 48
+            mapscr.topLine      ▸ 6
+            mapscr.lineOffset 6 ▸ -24
 
             id  = mapscr.ensureImage 6
             out = drawn (-> mapscr.drawImages())
@@ -1301,7 +1298,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
         ▸ the map cuts a line at its bottom edge
 
             setup ext:'md' scales:{md:{h1:7}} layout:[0 0 80 10] show:'mapscr' view:[0 0] \
-                  lines:('# h1' for i in 0...20)
+                  lines:['# h1' for i in 0...20]
 
             screen.t.pixels = pixels
             mapscr.createImages()
@@ -1320,8 +1317,8 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
         ▸ the map cursors scale vertically with their line
 
             setup ext:'md' scales:{md:{h1:3}} layout:[0 0 80 10] show:'mapscr' view:[0 0] \
-                  lines:['a' 'b' 'c' '# h1' 'd'] \
-                  cursors:[[[1 3] [1 1]] main:[1 3] adjust:false]
+                  cursors:[[[1 3] [1 1]] main:[1 3] adjust:false] \
+                  lines:['a' 'b' 'c' '# h1' 'd']
 
             mapscr.csz = [10 40]
             squares.onResize screen.cols screen.rows null [10 40]
@@ -1330,9 +1327,9 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
             out = drawn (-> mapscr.drawCursors())
 
-            out.includes('w=4,h=12') ▸ true
-            out.includes('w=2,h=4')  ▸ true
-            out.includes('w=8,h=12') ▸ true
+            out.includes 'w=4,h=12'  ▸ true
+            out.includes 'w=2,h=4'   ▸ true
+            out.includes 'w=8,h=12'  ▸ true
 
             mapscr.csz = csz
             squares.onResize screen.cols screen.rows null csz
@@ -1341,8 +1338,8 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
         ▸ a normal map cursor keeps the height of one row
 
             setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 80 10] show:'mapscr' view:[0 0] \
-                  lines:['a' '# h1' 'b'] \
-                  cursors:[[[1 0] [0 2]] main:0 adjust:false]
+                  cursors:[[[1 0] [0 2]] main:0 adjust:false] \
+                  lines:['a' '# h1' 'b']
 
             squares.onResize screen.cols screen.rows null csz
             screen.t.pixels = pixels
@@ -1357,7 +1354,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
         ▸ the map cuts a tall cursor at its bottom edge
 
-            lines = ('x' for i in 0...110)
+            lines = ['x' for i in 0...110]
             lines[104] = '# h1'
 
             setup ext:'md' scales:{md:{h1:3}} layout:[0 0 80 10] show:'mapscr' view:[0 55] lines:lines \
@@ -1368,13 +1365,13 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
             screen.t.pixels = pixels
             mapscr.calcView()
 
-            mapscr.lineOffset(104) ▸ 392
+            mapscr.lineOffset 104  ▸ 392
             mapscr.mapHeight       ▸ 400
 
             out = drawn (-> mapscr.drawCursors())
 
-            out.includes('w=4,h=8') ▸ true
-            out.includes('w=8,h=8') ▸ true
+            out.includes 'w=4,h=8' ▸ true
+            out.includes 'w=8,h=8' ▸ true
 
             mapscr.csz = csz
             squares.onResize screen.cols screen.rows null csz
@@ -1393,8 +1390,8 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
             out = drawn (-> mapscr.drawHighlights())
 
-            out.includes('w=10,h=12') ▸ true
-            out.includes('w=10,h=8')  ▸ true
+            out.includes 'w=10,h=12' ▸ true
+            out.includes 'w=10,h=8'  ▸ true
 
             mapscr.csz = csz
             squares.onResize screen.cols screen.rows null csz
@@ -1411,8 +1408,8 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
             out = drawn (-> mapscr.drawCursors())
 
-            out.includes('w=8,h=4') ▸ true
-            out.includes('w=4,h=4') ▸ false
+            out.includes 'w=8,h=4' ▸ true
+            out.includes 'w=4,h=4' ▸ false
 
             screen.t.pixels = undefined
 
@@ -1427,7 +1424,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
             mapscr.topLine           ▸ 81
             mapscr.lineOffset(100)   ▸ 84
-            (mapscr.lineOffset(100) < mapscr.cells.rows*20) ▸ true
+            mapscr.lineOffset(100) < mapscr.cells.rows*20 ▸ true
 
         ▸ a sue line scale rebuilds the map with font images
 
@@ -1436,19 +1433,19 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
             screen.t.pixels = pixels
             mapscr.createImages()
 
-            mapscr.textLine 0   ▸ false
+            mapscr.textLine    0 ▸ false
             mapscr.imageHeight 0 ▸ 1
 
             state.stepScales 4
 
-            mapscr.textLine 0   ▸ true
+            mapscr.textLine    0 ▸ true
             mapscr.imageHeight 0 ▸ 20
 
             screen.t.out = []
             mapscr.calcView()
             mapscr.drawImages()
 
-            screen.t.written().includes('v=20') ▸ true
+            screen.t.written().includes 'v=20' ▸ true
 
             screen.t.pixels = undefined
 
