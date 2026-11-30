@@ -1,32 +1,19 @@
 use fs
-use ../../kxk      ▪ kseg sleep watcher util post slash 
-use ../edit        ◆ editor
+use ../../kxk      ▪ kseg watcher util post slash
 use ../util        ◆ harness git
 use ../index       ◆ indexer
-use ../view/colmns ◆ dircol dirtree funcol funtree
 
 ked = ◯ harness.ked()
 
-ked_sess = harness.session
+editor  = ked.editor
+dircol  = ked.dircol
+dirtree = ked.dircol.dirtree
+funcol  = ked.funcol
+funtree = ked.funcol.funtree
 
-dircolAt = (root) ◯->
-    ked_sess()
-    h = new harness cols:100 rows:30
-    e = new editor h.screen 'test_editor' []
-    d = new dircol h.screen e []
-    d.layout 0 0 100 30
-    d.setRoot root
-    # ◯ sleep 10
-    d
-
-funcolAt = (lines col) ->
-    ked_sess()
-    h = new harness cols:100 rows:30
-    e = new editor h.screen 'test_editor' []
-    e.state.loadLines lines
-    e.state.setMainCursor col 0
-    f = new funcol h.screen e []
-    [h e f]
+lined = lines col ->
+    editor.state.loadLines lines
+    editor.state.setMainCursor col 0
 
 capture = ->
     sent = []
@@ -34,71 +21,46 @@ capture = ->
     post.emit = (event args...) -> sent.push [event].concat(args)
     [sent orig]
 
-tree = (name base child) ◯->
-    ked_sess()
-    root = util.testDir "ked-funtree-#{name}"
-    baseFile = slash.path root 'base.kode'
-    childFile = slash.path root 'child.kode'
+indexed = files ◯->
+    root = util.testDir "ked-funtree"
     fs.rmSync root recursive:true force:true
     fs.mkdirSync root recursive:true
-    fs.writeFileSync baseFile base
-    fs.writeFileSync childFile child
     idx = new indexer
-    ◯ idx.index baseFile
-    ◯ idx.index childFile
-    h = new harness cols:100 rows:30
-    e = new editor h.screen 'test_funtree_editor' []
-    e.currentFile = childFile
-    f = new funtree e 'test_funtree' []
-    f.onFileIndexed childFile idx.files[childFile]
+    paths = []
+    for name,text of files
+        file = slash.path root name
+        fs.writeFileSync file text
+        ◯ idx.index file
+        paths.push file
+    file = paths[paths.length-1]
+    editor.currentFile = file
+    funtree.onFileIndexed file idx.files[file]
     fs.rmSync root recursive:true force:true
-    [f e baseFile childFile]
-
-cppTree = (name source) ◯->
-    ked_sess()
-    root = util.testDir "ked-funtree-#{name}"
-    file = slash.path root 'main.cpp'
-    fs.rmSync root recursive:true force:true
-    fs.mkdirSync root recursive:true
-    fs.writeFileSync file source
-    idx = new indexer
-    ◯ idx.index file
-    h = new harness cols:100 rows:30
-    e = new editor h.screen 'test_funtree_cpp_editor' []
-    e.currentFile = file
-    f = new funtree e 'test_funtree_cpp' []
-    f.onFileIndexed file idx.files[file]
-    fs.rmSync root recursive:true force:true
-    f
+    paths
 
 ▸ colmns
- 
+
   ▸ dircol
 
     ▸ roots
 
-        d = ◯ dircolAt 'kode'
+        dircol.layout 0 0 100 30
+        dircol.setRoot 'kode'
 
-        d.crumbs.path ▸ slash.tilde(slash.path(process.cwd() 'kode'))
-        d.crumbs.split[0] ▸ '~'
+        dircol.crumbs.path ▸ slash.tilde(slash.path(process.cwd() 'kode'))
+        dircol.crumbs.split[0] ▸ '~'
 
-        d = ◯ dircolAt './kode'
+        dircol.setRoot './kode'
 
-        d.crumbs.path ▸ slash.tilde(slash.path(process.cwd() 'kode'))
-        d.crumbs.split[0] ▸ '~'
+        dircol.crumbs.path ▸ slash.tilde(slash.path(process.cwd() 'kode'))
+        dircol.crumbs.split[0] ▸ '~'
 
-        d = ◯ dircolAt '~/s/ked'
+        dircol.setRoot '~/s/ked'
 
-        d.crumbs.path ▸ '~/s/ked'
-        d.crumbs.split[0] ▸ '~'
-
-        delete global.ked_session
+        dircol.crumbs.path ▸ '~/s/ked'
+        dircol.crumbs.split[0] ▸ '~'
 
     ▸ git status
-
-        ked_sess()
-        h = new harness cols:100 rows:30
-        d = new dirtree h.screen 'test_dirtree' []
 
         rootA = util.testDir 'ked-dirtree-a'
         rootB = util.testDir 'ked-dirtree-b'
@@ -109,19 +71,19 @@ cppTree = (name source) ◯->
         itemB = type:'file' path:fileB depth:0
         items = [dirA itemA itemB]
 
-        d.tilde item for item in items
-        d.set items
+        dirtree.tilde item for item in items
+        dirtree.set items
 
         statusA = gitDir:rootA changed:[fileA] added:[] deleted:[] dirs:[dirA.path] files:{}
         statusA.files[fileA] = 'changed'
-        d.onGitStatus statusA
+        dirtree.onGitStatus statusA
 
         dirA.modified  ▸ true
         itemA.modified ▸ true
 
         statusB = gitDir:rootB changed:[fileB] added:[] deleted:[] dirs:[] files:{}
         statusB.files[fileB] = 'changed'
-        d.onGitStatus statusB
+        dirtree.onGitStatus statusB
 
         dirA.modified  ▸ true
         itemA.modified ▸ true
@@ -131,19 +93,13 @@ cppTree = (name source) ◯->
         itemB.tilde.endsWith(' ✔') ▸ true
 
         itemA.added = true
-        d.onGitStatus statusA
+        dirtree.onGitStatus statusA
 
         itemA.modified ▸ true
         itemA.added    ▸ undefined
         itemA.tilde.endsWith(' ✔') ▸ true
 
-        delete global.ked_session
-
     ▸ git status cache
-
-        ked_sess()
-        h = new harness cols:100 rows:30
-        d = new dirtree h.screen 'test_dirtree_cache' []
 
         root     = util.testDir 'ked-dirtree-cache'
         dirPath  = slash.path root 'sub'
@@ -154,26 +110,26 @@ cppTree = (name source) ◯->
         status.files[filePath] = 'changed'
         git.statusCache[root] = status
 
-        d.dirItems = (dir info) ◯->
-            if dir == root ➜ ⮐ [rootDir]
-            [child]
-
+        origItems  = dirtree.dirItems
         origWatch  = watcher.watch
         origStatus = git.status
+        dirtree.dirItems = (dir info) ◯->
+            if dir == root ➜ ⮐ [rootDir]
+            [child]
         watcher.watch = ->
         git.status = ->
 
-        ◯ d.setRoot root
+        ◯ dirtree.setRoot root
         rootDecorated = rootDir.modified and rootDir.tilde.endsWith(' ✔')
-        rootLineMarked = d.state.s.lines.some (line) -> kseg.str(line).includes('sub ✔')
+        rootLineMarked = dirtree.state.s.lines.some (line) -> kseg.str(line).includes('sub ✔')
 
-        ◯ d.openDir rootDir
-        childLineMarked = d.state.s.lines.some (line) -> kseg.str(line).includes('dirty ✔')
+        ◯ dirtree.openDir rootDir
+        childLineMarked = dirtree.state.s.lines.some (line) -> kseg.str(line).includes('dirty ✔')
 
+        dirtree.dirItems = origItems
         watcher.watch = origWatch
         git.status = origStatus
         delete git.statusCache[root]
-        delete global.ked_session
 
         rootDecorated  ▸ true
         rootLineMarked ▸ true
@@ -182,185 +138,172 @@ cppTree = (name source) ◯->
         childLineMarked ▸ true
 
     ▸ active
-    
-        newDircol = ->
-            ked_sess()
-            h = new harness cols:100 rows:30
-            e = new editor h.screen 'test_editor' []
-            new dircol h.screen e []
-    
+
         [sent orig] = capture()
-    
-        d = newDircol()
-        d.active ▸ false
-        d.showIfActive()
-        d.hidden() ▸ true
-    
-        d.onShow()
-        d.visible() ▸ true
-        d.active ▸ true
-    
-        d = newDircol()
-        d.showIfActive()
-        d.onToggle()
-        d.visible() ▸ true
-        d.active ▸ true
+
+        dircol.active ▸ false
+        dircol.showIfActive()
+        dircol.hidden() ▸ true
+
+        dircol.onShow()
+        dircol.visible() ▸ true
+        dircol.active ▸ true
+
+        dircol.onToggle()
+        dircol.hidden() ▸ true
+        dircol.active ▸ false
+        ked_session.get('dircol▸active') ▸ false
+
+        dircol.onToggle()
+        dircol.visible() ▸ true
+        dircol.active ▸ true
         ked_session.get('dircol▸active') ▸ true
-    
-        d.hide()
-        d.showIfActive()
-        d.visible() ▸ true
-    
+
+        dircol.hide()
+        dircol.showIfActive()
+        dircol.visible() ▸ true
+
+        dircol.onToggle()
+        dircol.hidden() ▸ true
+
         post.emit = orig
-        delete global.ked_session
 
   ▸ funcol
 
     ▸ seeding
 
-        [h e f] = funcolAt ['x = #ff8000;'] 4
+        lined ['x = #ff8000;'] 4
+        funcol.showColorpicker()
+        funcol.colorpicker.hex() ▸ '#ff8000'
 
-        f.showColorpicker()
+        lined ['x = hello;'] 6
+        funcol.showColorpicker()
+        funcol.colorReplace ▸ null
 
-        f.colorpicker.hex() ▸ '#ff8000'
+        lined ['c = #abc;'] 6
+        funcol.showColorpicker()
+        funcol.colorpicker.submit funcol.colorpicker.hex()
+        kseg.str(editor.state.s.lines[0]) ▸ 'c = #abc;'
+        funcol.colorReplace ▸ null
 
-        [h e f] = funcolAt ['x = hello;'] 6
-
-        f.showColorpicker()
-
-        f.colorReplace ▸ null
-
-        [h e f] = funcolAt ['c = #abc;'] 6
-
-        f.showColorpicker()
-        f.colorpicker.submit f.colorpicker.hex()
-
-        kseg.str(e.state.s.lines[0]) ▸ 'c = #abc;'
-        f.colorReplace ▸ null
-
-        [h e f] = funcolAt ['x = #ff8000;'] 6
-
-        f.showColorpicker ['#123456']
-
-        f.colorReplace ▸ null
-
-        f.colorpicker.submit '#abcdef'
-
-        kseg.str(e.state.s.lines[0]) ▸ 'x = #ff8000;'
-
-        delete global.ked_session
+        lined ['x = #ff8000;'] 6
+        funcol.showColorpicker ['#123456']
+        funcol.colorReplace ▸ null
+        funcol.colorpicker.submit '#abcdef'
+        kseg.str(editor.state.s.lines[0]) ▸ 'x = #ff8000;'
 
     ▸ size
 
-        [h e f] = funcolAt [''] 0
+        lined [''] 0
+        funcol.showColorpicker()
 
-        f.showColorpicker()
+        funcol.colorpicker.visible() ▸ true
+        funcol.cells.cols ▸ 16
 
-        f.colorpicker.visible() ▸ true
-        f.cells.cols ▸ 16
+        funcol.layout 64 1 16 23
 
-        f.layout 64 1 16 23
+        funcol.colorpicker.cells.cols ▸ 16
 
-        f.colorpicker.cells.cols ▸ 16
+        funcol.layout 0 0 16 29
 
-        f.layout 0 0 16 29
+        funcol.colorpicker.cells.rows ▸ 9
 
-        f.colorpicker.cells.rows ▸ 9
+        funcol.colorpicker.setHex '#ff0000'
+        funcol.colorpicker.addCurrentColor()
+        funcol.layout 0 0 16 29
 
-        f.colorpicker.setHex '#ff0000'
-        f.colorpicker.addCurrentColor()
-        f.layout 0 0 16 29
-
-        f.colorpicker.cells.rows ▸ 11
-
-        delete global.ked_session
+        funcol.colorpicker.cells.rows ▸ 11
 
     ▸ active
 
-        [h e f] = funcolAt [''] 0
-
-        f.active ▸ false
-
         [sent orig] = capture()
 
-        f.setActive true
-        f.setActive true
-        f.showUniko()
-        f.visible() ▸ true
-        f.onFuncolToggle()
+        funcol.active ▸ true
+
+        funcol.onFuncolToggle()
+        funcol.active ▸ false
+
+        funcol.setActive true
+        funcol.setActive true
+        funcol.showUniko()
+        funcol.visible() ▸ true
+        funcol.onFuncolToggle()
 
         post.emit = orig
 
-        f.active ▸ false
+        funcol.active ▸ false
+        funcol.hidden() ▸ true
         ked_session.get('funcol▸active') ▸ false
-        sent.filter((s) -> s[0] == 'view.active') ▸ [['view.active' 'funcol' true] ['view.active' 'funcol' false]]
-
-        delete global.ked_session
+        sent.filter((s) -> s[0] == 'view.active') ▸ [['view.active' 'funcol' false] ['view.active' 'funcol' true] ['view.active' 'funcol' false]]
 
   ▸ funtree
 
     ▸ base chain
 
-        [f e baseFile childFile] = ◯ tree 'base' """
-            ■Base□Root
-                alpha: -> 1
-                beta: => 2
-            ■Root
-                gamma: -> 3
-            """ "■Child□Base\n"
+        [baseFile childFile] = ◯ indexed
+            'base.kode': """
+                ■Base□Root
+                    alpha: -> 1
+                    beta: => 2
+                ■Root
+                    gamma: -> 3
+                """
+            'child.kode': "■Child□Base\n"
 
-        f.showBases ▸ true
-        f.items.map((i) -> i.name) ▸ [' ■ Child' ' □' ' ■ Base' '   -> alpha' '   => beta' ' ■ Root' '   -> gamma']
+        funtree.showBases ▸ true
+        funtree.items.map((i) -> i.name) ▸ [' ■ Child' ' □' ' ■ Base' '   -> alpha' '   => beta' ' ■ Root' '   -> gamma']
 
-        f.items[1].divider ▸ true
+        funtree.items[1].divider ▸ true
 
-        f.items[2].inherited ▸ true
-        f.items[2].file ▸ baseFile
-        f.items[2].line ▸ 1
+        funtree.items[2].inherited ▸ true
+        funtree.items[2].file ▸ baseFile
+        funtree.items[2].line ▸ 1
 
-        f.items[3].inherited ▸ true
-        f.items[3].file ▸ baseFile
-        f.items[3].line ▸ 2
-        f.items[3].class ▸ 'Base'
+        funtree.items[3].inherited ▸ true
+        funtree.items[3].file ▸ baseFile
+        funtree.items[3].line ▸ 2
+        funtree.items[3].class ▸ 'Base'
 
-        f.selectItemForLineIndex 3
+        funtree.selectItemForLineIndex 3
 
-        f.currentIndex() ▸ 0
-        f.lineIndexOfNextFunc() ▸ undefined
+        funtree.currentIndex() ▸ 0
+        funtree.lineIndexOfNextFunc() ▸ undefined
 
-        f.emitAction 'space' f.items[1]
+        funtree.emitAction 'space' funtree.items[1]
 
-        f.showBases ▸ false
-        f.items.map((i) -> i.name) ▸ [' ■ Child' ' □ 2']
+        funtree.showBases ▸ false
+        funtree.items.map((i) -> i.name) ▸ [' ■ Child' ' □ 2']
 
-        f.emitAction 'return' f.items[1]
+        funtree.emitAction 'return' funtree.items[1]
 
-        f.showBases ▸ true
-        f.items.map((i) -> i.name) ▸ [' ■ Child' ' □' ' ■ Base' '   -> alpha' '   => beta' ' ■ Root' '   -> gamma']
+        funtree.showBases ▸ true
+        funtree.items.map((i) -> i.name) ▸ [' ■ Child' ' □' ' ■ Base' '   -> alpha' '   => beta' ' ■ Root' '   -> gamma']
 
         [sent orig] = capture()
 
-        f.emitAction 'right' f.items[1]
-        f.emitAction 'drag' f.items[1]
+        funtree.emitAction 'right' funtree.items[1]
+        funtree.emitAction 'drag' funtree.items[1]
 
         post.emit = orig
 
         sent.length ▸ 0
 
         supr = clss:true name:' ■ Child' line:1
-        f.itemsForBaseClass(supr).length ▸ 0
+        funtree.itemsForBaseClass(supr).length ▸ 0
 
     ▸ jump
 
-        [f e baseFile childFile] = ◯ tree 'jump' """
-            ■Base
-                alpha: -> 1
-            """ "■Child□Base\n"
+        [baseFile childFile] = ◯ indexed
+            'base.kode': """
+                ■Base
+                    alpha: -> 1
+                """
+            'child.kode': "■Child□Base\n"
 
         [sent orig] = capture()
 
-        f.emitAction 'return' f.items[0]
-        f.emitAction 'return' f.items[3]
+        funtree.emitAction 'return' funtree.items[0]
+        funtree.emitAction 'return' funtree.items[3]
 
         post.emit = orig
 
@@ -371,18 +314,19 @@ cppTree = (name source) ◯->
 
     ▸ cpp
 
-        f = ◯ cppTree 'cpp' """
-            static JsonNode* route_info (const fs::path& path)
-            {
-                struct stat st;
-                if (::stat(path.c_str(), &st) != 0)
+        ◯ indexed
+            'main.cpp': """
+                static JsonNode* route_info (const fs::path& path)
                 {
-                    return node_null();
+                    struct stat st;
+                    if (::stat(path.c_str(), &st) != 0)
+                    {
+                        return node_null();
+                    }
                 }
-            }
-            """
+                """
 
-        f.items.length ▸ 1
-        f.items[0].name ▸ ' -> @route_info'
+        funtree.items.length ▸ 1
+        funtree.items[0].name ▸ ' -> @route_info'
 
-harness.endSession()
+  ked.newFile()
