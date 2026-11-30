@@ -1,4 +1,4 @@
-var _k_ = {empty: function (l) {return l==='' || l===null || l===undefined || l!==l || typeof(l) === 'object' && Object.keys(l).length === 0}, list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, clone: function (o,v) { v ??= new Map(); if (Array.isArray(o)) { if (!v.has(o)) {var r = []; v.set(o,r); for (var i=0; i < o.length; i++) {if (!v.has(o[i])) { v.set(o[i],_k_.clone(o[i],v)) }; r.push(v.get(o[i]))}}; return v.get(o) } else if (typeof o == 'string') { if (!v.has(o)) {v.set(o,''+o)}; return v.get(o) } else if (o != null && typeof o == 'object' && o.constructor.name == 'Object') { if (!v.has(o)) { var k, r = {}; v.set(o,r); for (k in o) { if (!v.has(o[k])) { v.set(o[k],_k_.clone(o[k],v)) }; r[k] = v.get(o[k]) }; }; return v.get(o) } else {return o} }}
+var _k_ = {list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, empty: function (l) {return l==='' || l===null || l===undefined || l!==l || typeof(l) === 'object' && Object.keys(l).length === 0}, clone: function (o,v) { v ??= new Map(); if (Array.isArray(o)) { if (!v.has(o)) {var r = []; v.set(o,r); for (var i=0; i < o.length; i++) {if (!v.has(o[i])) { v.set(o[i],_k_.clone(o[i],v)) }; r.push(v.get(o[i]))}}; return v.get(o) } else if (typeof o == 'string') { if (!v.has(o)) {v.set(o,''+o)}; return v.get(o) } else if (o != null && typeof o == 'object' && o.constructor.name == 'Object') { if (!v.has(o)) { var k, r = {}; v.set(o,r); for (k in o) { if (!v.has(o[k])) { v.set(o[k],_k_.clone(o[k],v)) }; r[k] = v.get(o[k]) }; }; return v.get(o) } else {return o} }}
 
 var harness, test_ked
 
@@ -42,11 +42,18 @@ harness = (function ()
         s = e.state
         return e.setup = function (o)
         {
-            var cols, layout, lines, rows, _28_31_, _29_31_, _30_31_, _35_35_, _42_19_
+            var layout, lines, name, _31_36_, _32_36_, _38_42_, _39_42_, _43_35_, _51_19_
 
-            cols = ((_28_31_=(o != null ? o.cols : undefined)) != null ? _28_31_ : e.cells.cols)
-            rows = ((_29_31_=(o != null ? o.rows : undefined)) != null ? _29_31_ : e.cells.rows)
-            layout = ((_30_31_=(o != null ? o.layout : undefined)) != null ? _30_31_ : [0,0,cols,rows])
+            if ((o != null ? o.cols : undefined) || (o != null ? o.rows : undefined))
+            {
+                layout = [0,0]
+                layout.push(((_31_36_=(o != null ? o.cols : undefined)) != null ? _31_36_ : e.cells.cols))
+                layout.push(((_32_36_=(o != null ? o.rows : undefined)) != null ? _32_36_ : e.cells.rows))
+            }
+            if ((o != null ? o.layout : undefined))
+            {
+                layout = o.layout
+            }
             if ((o != null ? o.lines : undefined))
             {
                 lines = o.lines
@@ -54,6 +61,18 @@ harness = (function ()
             if ((o != null ? o.text : undefined))
             {
                 lines = belt.linesForText(o.text)
+            }
+            var list = _k_.list([].concat(((_38_42_=(o != null ? o.hide : undefined)) != null ? _38_42_ : [])))
+            for (var _a_ = 0; _a_ < list.length; _a_++)
+            {
+                name = list[_a_]
+                e[name].hide()
+            }
+            var list1 = _k_.list([].concat(((_39_42_=(o != null ? o.show : undefined)) != null ? _39_42_ : [])))
+            for (var _b_ = 0; _b_ < list1.length; _b_++)
+            {
+                name = list1[_b_]
+                e[name].show()
             }
             if (!_k_.empty(layout))
             {
@@ -63,7 +82,7 @@ harness = (function ()
             {
                 e.screen.init()
             }
-            s.syntax.setExt(((_35_35_=(o != null ? o.ext : undefined)) != null ? _35_35_ : 'txt'))
+            s.syntax.setExt(((_43_35_=(o != null ? o.ext : undefined)) != null ? _43_35_ : 'txt'))
             if ((lines != null))
             {
                 s.loadLines(lines)
@@ -88,7 +107,7 @@ harness = (function ()
             {
                 s.setHighlights(o.hl)
             }
-            ;(o != null ? typeof (_42_19_=o.func) === "function" ? _42_19_() : undefined : undefined)
+            ;(o != null ? typeof (_51_19_=o.func) === "function" ? _51_19_() : undefined : undefined)
             return e.draw()
         }
     }
@@ -99,7 +118,7 @@ harness = (function ()
 
         send = function (combo, event, view)
         {
-            var _51_26_
+            var _61_26_
 
             if ((view != null))
             {
@@ -135,7 +154,7 @@ harness = (function ()
 
     function harness (opt)
     {
-        var _67_25_, _68_25_
+        var _77_25_, _78_25_
 
         this["placedAt"] = this["placedAt"].bind(this)
         this["placements"] = this["placements"].bind(this)
@@ -150,8 +169,8 @@ harness = (function ()
         this["key"] = this["key"].bind(this)
         this["event"] = this["event"].bind(this)
         opt = (opt != null ? opt : {})
-        this.rows = ((_67_25_=opt.rows) != null ? _67_25_ : 24)
-        this.cols = ((_68_25_=opt.cols) != null ? _68_25_ : 80)
+        this.rows = ((_77_25_=opt.rows) != null ? _77_25_ : 24)
+        this.cols = ((_78_25_=opt.cols) != null ? _78_25_ : 80)
         this.t = new ttio({headless:true,input:false,cols:this.cols,rows:this.rows})
         this.screen = new screen(this.t)
     }
@@ -162,9 +181,9 @@ harness = (function ()
 
         fakeGet = function (key, def)
         {
-            var _76_48_
+            var _86_48_
 
-            return _k_.clone((((_76_48_=store[key]) != null ? _76_48_ : def)))
+            return _k_.clone((((_86_48_=store[key]) != null ? _86_48_ : def)))
         }
         fakeSet = function (key, value)
         {
@@ -264,5 +283,5 @@ harness = (function ()
 
 export default harness;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiaGFybmVzcy5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4va29kZS9rZWQvdXRpbC9oYXJuZXNzLmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7T0FDVSxVQUFBO0lBQVc7SUFBSztJQUFNOztPQUNYLGFBQVI7T0FBZSxXQUFmO09BQW9CLFlBQXBCOztPQUNRLFdBQVQ7O09BQ1MsVUFBQTs7T0FDQSxhQUFYOztBQUVWLFdBQVc7O0FBQ1YsV0FBRDs7SUFHSSxTQUFDOzthQUVVOztZQUNILGlCQUFZLEtBQUs7WUFDakIsT0FBTyxHQUFHLFdBQVcsU0FBUztrQkFDNUIsU0FBUztZQUNYLEtBQUMsWUFBWTtZQUNiLEtBQUMsWUFBWTs7ZUFDakI7OztJQUVKLFNBQUMsMEJBQWE7Ozs7UUFFVixJQUFJLEVBQUU7UUFDTixJQUFJLEVBQUU7ZUFFTixFQUFFLGtCQUFROzs7O1lBQ04sa0JBQVMsWUFBQSxFQUFHLHVDQUFTLEVBQUUsTUFBTTtZQUM3QixrQkFBUyxZQUFBLEVBQUcsdUNBQVMsRUFBRSxNQUFNO1lBQzdCLG9CQUFTLFlBQUEsRUFBRywwQ0FBVSxFQUFFLEVBQUUsS0FBSztpQkFDWCxZQUFBLEVBQUc7O2dCQUF2QixRQUFTLEVBQUU7O2lCQUMyQixZQUFBLEVBQUc7O2dCQUF6QyxRQUFTLEtBQUssYUFBYSxFQUFFOzsyQkFDUTs7Z0JBQXJDLEVBQUUsVUFBTzs7aUJBQ3NCLFlBQUEsRUFBRzs7Z0JBQWxDLEVBQUUsT0FBTzs7WUFDVCxFQUFFLE9BQU8sa0JBQU8sWUFBQSxFQUFHLHNDQUFNO2lCQUNNOztnQkFBL0IsRUFBRSxVQUFjOztpQkFDZSxZQUFBLEVBQUc7O2dCQUFsQyxFQUFFLFlBQWMsRUFBRTs7aUJBQ2EsWUFBQSxFQUFHOztnQkFBbEMsRUFBRSxRQUFjLEVBQUU7O2lCQUNhLFlBQUEsRUFBRzs7Z0JBQWxDLEVBQUUsY0FBYyxFQUFFOztpQkFDYSxZQUFBLEVBQUc7O2dCQUFsQyxFQUFFLGNBQWMsRUFBRTs7aUJBQ2EsWUFBQSxFQUFHOztnQkFBbEMsRUFBRSxjQUFjLEVBQUU7O2NBQ2xCLDRCQUFBLEVBQUc7bUJBQ0gsRUFBRTs7OztJQUVWLFNBQUMsMEJBQWE7Ozs7UUFFVixpQkFBTyxPQUFNLE9BQU07Ozs7aUJBQ1o7O2dCQUNDLEtBQUs7Z0JBQ0wsRUFBRSxZQUFZOztpQkFDZixFQUFFLG9CQUFGLEVBQUUsVUFBVzs7dUJBQWEsRUFBRSxVQUFVLE1BQU0sTUFBTTs7Ozt1QkFDeEIsRUFBRSxNQUFNLE1BQU07OztRQUUvQyxFQUFFLGdCQUFNLE9BQU07O21CQUFRLEtBQUssTUFBTSxRQUFRLFNBQVMsT0FBTzs7ZUFFekQsRUFBRSxpQkFBTyxNQUFLOzs7O2dDQUNFLEtBQUssTUFBTTtpQkFBaEI7O2dCQUFIO2dCQUNBLFNBQVEsT0FBTSxNQUFNLFVBQVU7Z0JBQzlCLEtBQUssT0FBTyxJQUFJLE1BQU0sTUFBTSxNQUFNLEtBQUssR0FBRyxJQUFJLE1BQUssTUFBSyxJQUFJLE9BQU87Ozs7O2FBSS9FLFNBQUc7Ozs7Ozs7Ozs7Ozs7Ozs7UUFFQyxPQUFBLGNBQUE7UUFFQSxLQUFDLGlCQUFPLElBQUksMEJBQU87UUFDbkIsS0FBQyxpQkFBTyxJQUFJLDBCQUFPO1FBRW5CLEtBQUMsUUFBUSxNQUFLLFNBQVMsS0FBSyxNQUFNLE1BQU0sS0FBSyxLQUFDLEtBQUssS0FBSyxLQUFDO1FBRXpELEtBQUMsYUFBYSxPQUFPLEtBQUM7OztJQUUxQixTQUFDLHNCQUFTOzs7O1FBRU4sb0JBQVcsS0FBSTs7Ozt3Q0FBYyxNQUFNLDBCQUFPOztRQUMxQyxvQkFBVyxLQUFJOzttQkFBVSxNQUFNLGlCQUFhOztRQUM1QyxPQUFPLGVBQWMsSUFBSSxRQUFRLElBQUk7ZUFDckM7OztJQUVKLFNBQUM7O1lBRU07O21CQUFXLE9BQU8sY0FBYyxTQUFTOzs7OzBCQUN2QixPQUFPOzs7O3VCQUVoQyxvQkFBTyxPQUFNOztnQkFFVCxJQUFRLE1BQ1IsS0FBUSxRQUNSLE1BQVEsTUFDUixNQUFRLGVBQUEsT0FBTzs7O3VCQUVuQixrQkFBSyxNQUFLLE9BQU07Ozs7UUFFWixRQUFRLEtBQUMsTUFBTSxNQUFNO2VBQ3JCLEtBQUssTUFBTSxNQUFNOzs7dUJBRXJCLG1CQUFNLE1BQUs7Ozs7NEJBRUcsS0FBSyxNQUFNOzs7WUFBakI7WUFDQSxLQUFDLElBQUksS0FBSyxHQUFHOzs7O3VCQUVyQixvQkFBTzs7ZUFFSCxLQUFLLEtBQUssUUFBUSxLQUFLOzs7dUJBRTNCOztlQUFTLEtBQUMsT0FBTzs7O3VCQUVqQixrQkFBSzs7ZUFBSyxLQUFDLE9BQU8sT0FBTzs7O3VCQUV6Qjs7ZUFBZSxLQUFDLE9BQU87Ozt1QkFFdkIsd0JBQVc7O2VBQUssS0FBQyxPQUFPLGFBQWE7Ozt1QkFFckMsaUJBQUksR0FBRTs7ZUFBSyxLQUFDLE9BQU8sU0FBUyxFQUFFOzs7dUJBRTlCOztlQUFZLEtBQUMsRUFBRTs7O3VCQUVmOzttQkFBbUIsTUFBTSxLQUFDLEtBQUssS0FBQyxNQUFNLEtBQUssS0FBQyxFQUFFLFdBQVc7Ozt1QkFFekQsdUJBQVUsR0FBRTs7ZUFBSyxLQUFDLGFBQWEsZUFBTTs7bUJBQVEsSUFBSSxNQUFLLEtBQU0sSUFBSSxNQUFLOzs7O1dBaEh4RTs7O2VBa0hNIn0=
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiaGFybmVzcy5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4va29kZS9rZWQvdXRpbC9oYXJuZXNzLmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7T0FDVSxVQUFBO0lBQVc7SUFBSztJQUFNOztPQUNYLGFBQVI7T0FBZSxXQUFmO09BQW9CLFlBQXBCOztPQUNRLFdBQVQ7O09BQ1MsVUFBQTs7T0FDQSxhQUFYOztBQUVWLFdBQVc7O0FBQ1YsV0FBRDs7SUFHSSxTQUFDOzthQUVVOztZQUNILGlCQUFZLEtBQUs7WUFDakIsT0FBTyxHQUFHLFdBQVcsU0FBUztrQkFDNUIsU0FBUztZQUNYLEtBQUMsWUFBWTtZQUNiLEtBQUMsWUFBWTs7ZUFDakI7OztJQUVKLFNBQUMsMEJBQWE7Ozs7UUFFVixJQUFJLEVBQUU7UUFDTixJQUFJLEVBQUU7ZUFFTixFQUFFLGtCQUFROzs7O2lCQUVILFlBQUEsRUFBRyxzQkFBUSxZQUFBLEVBQUc7O2dCQUNiLFVBQVUsRUFBRTtnQkFDWixPQUFPLGdCQUFLLFlBQUEsRUFBRyx1Q0FBTyxFQUFFLE1BQU07Z0JBQzlCLE9BQU8sZ0JBQUssWUFBQSxFQUFHLHVDQUFPLEVBQUUsTUFBTTs7aUJBQ2IsWUFBQSxFQUFHOztnQkFBeEIsU0FBUyxFQUFFOztpQkFFVSxZQUFBLEVBQUc7O2dCQUF4QixRQUFTLEVBQUU7O2lCQUMyQixZQUFBLEVBQUc7O2dCQUF6QyxRQUFTLEtBQUssYUFBYSxFQUFFOzttQ0FFZCxrQkFBTyxZQUFBLEVBQUc7OztnQkFBckI7Z0JBQWtDLEVBQUUsTUFBTTs7b0NBQy9CLGtCQUFPLFlBQUEsRUFBRzs7O2dCQUFyQjtnQkFBa0MsRUFBRSxNQUFNOzsyQkFFVDs7Z0JBQXJDLEVBQUUsVUFBTzs7aUJBQ3NCLFlBQUEsRUFBRzs7Z0JBQWxDLEVBQUUsT0FBTzs7WUFDVCxFQUFFLE9BQU8sa0JBQU8sWUFBQSxFQUFHLHNDQUFNO2lCQUNNOztnQkFBL0IsRUFBRSxVQUFjOztpQkFDZSxZQUFBLEVBQUc7O2dCQUFsQyxFQUFFLFlBQWMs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
 //# sourceURL=../../../kode/ked/util/harness.kode

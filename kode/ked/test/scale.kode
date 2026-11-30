@@ -132,8 +132,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
   ▸ a scaled character at the right edge
 
-        editor.mapscr.hide()
-        editor.setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 20 6] lines:['# abc'] init:true
+        editor.setup hide:'mapscr' ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 20 6] lines:['# abc'] init:true
 
         editor.cells.cols ▸ 15
         ked.screen.get_char(gx+12 0) ▸ ked.screen.scaled_char('c' 3 1)
@@ -152,8 +151,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
   ▸ horizontal scrolling
 
-        editor.mapscr.hide()
-        editor.setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 25 8] lines:['# abc' 'abc'] view:[0 0] init:true
+        editor.setup hide:'mapscr' ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 25 8] lines:['# abc' 'abc'] view:[0 0] init:true
 
         editor.cells.cols ▸ 20
         ked.screen.get_char(gx+6 0) ▸ ked.screen.scaled_char('a' 3 1)
@@ -181,8 +179,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
   ▸ the block rectangle of the previous frame is erased
 
-        editor.mapscr.hide()
-        editor.setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 25 8] lines:['# big' 'a' 'b' 'c' 'd' 'e' 'f' 'g' 'h'] view:[0 0] init:true
+        editor.setup hide:'mapscr' ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 25 8] lines:['# big' 'a' 'b' 'c' 'd' 'e' 'f' 'g' 'h'] view:[0 0] init:true
 
         frame = ked.screen.renderString()
         frame.startsWith('\x1b[H') ▸ true
@@ -316,8 +313,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
   ▸ the scroll offset moves the view inside a line
 
-        editor.mapscr.hide()
-        editor.setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 25 3] lines:['# a' 'b' '## c' 'd'] view:[0 0]
+        editor.setup hide:'mapscr' ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 25 3] lines:['# a' 'b' '## c' 'd'] view:[0 0]
 
         state.setScrollTop 2
 
@@ -333,8 +329,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
   ▸ the wheel scrolls a scaled line one row at a time
 
-        editor.mapscr.hide()
-        editor.setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 25 3] lines:['# abc' 'a' 'b' 'c'] view:[0 0]
+        editor.setup hide:'mapscr' ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 25 3] lines:['# abc' 'a' 'b' 'c'] view:[0 0]
 
         state.scrollView 'down'
         state.viewTopRow() ▸ 1
@@ -366,8 +361,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
   ▸ cursor margins take rows or screen percentages
 
-        editor.mapscr.hide()
-        editor.setup layout:[0 0 45 20]
+        editor.setup hide:'mapscr' layout:[0 0 45 20]
         state.marginValue 7 3 ▸ 7
         state.marginValue 0 3 ▸ 0
         state.marginValue '25%' 3 ▸ 5
