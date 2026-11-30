@@ -239,10 +239,12 @@ use ../base         ◆ view colorslider rgbinput radio palette
 
     show: hexl opt={focus:true} =>
 
-        @bgChanged    = false
-        @voided       = [false false]
-        @colorStates  = []
-        @sheetNode    = opt.node ? null
+        @bgChanged     = false
+        @voided        = [false false]
+        @colorStates   = []
+        @sheetNode     = opt.node ? null
+        @colorReplace  = null
+        @colorDecorate = null
         @radio.selectedIndex = opt.select ? 0
         
         if valid hexl

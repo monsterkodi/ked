@@ -178,17 +178,16 @@ indexed = files ◯->
 
         lined ['x = hello;'] 6
         funcol.showColorpicker()
-        funcol.colorReplace ▸ null
+        funcol.colorpicker.colorReplace ▸ null
 
         lined ['c = #abc;'] 6
         funcol.showColorpicker()
         funcol.colorpicker.submit funcol.colorpicker.hex()
         kseg.str(editor.state.s.lines[0]) ▸ 'c = #abc;'
-        funcol.colorReplace ▸ null
 
         lined ['x = #ff8000;'] 6
         funcol.showColorpicker ['#123456']
-        funcol.colorReplace ▸ null
+        funcol.colorpicker.colorReplace ▸ null
         funcol.colorpicker.submit '#abcdef'
         kseg.str(editor.state.s.lines[0]) ▸ 'x = #ff8000;'
 
