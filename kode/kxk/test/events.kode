@@ -1,0 +1,87 @@
+
+use .. ◆ events
+
+■emitter□events
+
+    @: -> super()
+
+▸ events
+
+  ▸ arguments
+
+        e = new events
+        got = []
+        e.on 'args' (a b) -> got.push [a b]
+        e.emit 'args' 1 'two'
+        got ▸ [[1 'two']]
+
+  ▸ every registration is called
+
+        e = new events
+        calls = 0
+        cb = -> calls += 1
+        e.on 'twice' cb
+        e.on 'twice' cb
+        e.emit 'twice'
+        calls ▸ 2
+
+        e.removeListener 'twice' cb
+        e.emit 'twice'
+        calls ▸ 2
+
+  ▸ removeListener
+
+        e = new events
+        calls = 0
+        cb = -> calls += 1
+
+        e.on 'remove' cb
+        e.emit 'remove'
+        calls ▸ 1
+
+        e.removeListener 'remove' cb
+        e.emit 'remove'
+        calls ▸ 1
+
+  ▸ removing during an emit
+
+        e = new events
+        calls = 0
+        second = -> calls += 1
+        remove = -> e.removeListener 'during' second
+        e.on 'during' remove
+        e.on 'during' second
+        e.emit 'during'
+        calls ▸ 0
+
+  ▸ adding during an emit
+
+        e = new events
+        calls = 0
+        late = -> calls += 1
+        add  = -> e.on 'adding' late
+        e.on 'adding' add
+        e.emit 'adding'
+        calls ▸ 0
+        e.emit 'adding'
+        calls ▸ 1
+
+  ▸ event names that are object keys
+
+        e = new events
+        calls = 0
+        e.on 'constructor' -> calls += 1
+        e.emit 'constructor'
+        e.emit 'toString'
+        calls ▸ 1
+
+  ▸ instances are separate
+
+        a = new emitter
+        b = new emitter
+        calls = 0
+        a.on 'x' -> calls += 1
+        b.emit 'x'
+        calls ▸ 0
+        a.emit 'x'
+        calls ▸ 1

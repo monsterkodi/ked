@@ -2,23 +2,40 @@
 ■events
 
     @: ->
-        
-        @dispatcher = new EventTarget
-        
+
+        @listeners = new Map()
+
     on: eventName cb ->
-    
+
         if not cb is func ➜ ⮐ error 'cb NOT A FUNCTION' eventName cb
-        @dispatcher.addEventListener eventName, (e) -> cb.apply(cb, e.args)
-        
+
+        list = @listeners.get(eventName) ? []
+        list.push cb:cb
+        @listeners.set eventName list
+
     emit: eventName args... ->
-        
-        event = new Event eventName
-        event.args = args
-        
-        @dispatcher.dispatchEvent event
-        
+
+        list = @listeners.get eventName
+        ⮐ if not list
+
+        for entry in list.slice()
+            continue if entry.removed
+            try
+                entry.cb.apply entry.cb args
+            catch err
+                queueMicrotask -> throw err
+
     removeListener: eventName listener ->
-        
-        @dispatcher.removeEventListener eventName listener
+
+        list = @listeners.get eventName
+        ⮐ if not list
+
+        for entry in list
+            entry.removed = true if entry.cb == listener
+
+        list = list.filter (entry) -> not entry.removed
+
+        if list.length ➜ @listeners.set eventName list
+                       ➜ @listeners.delete eventName
 
 export events
