@@ -1,6 +1,8 @@
 use ../util      ◆ harness
 use ../view/base ◆ view input
 
+ked = ◯ harness.ked()
+
 boxed = (w items opt={}) ->
 
     h = new harness cols:80 rows:5

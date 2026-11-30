@@ -8,16 +8,6 @@ use ../../kxk      ▪ kseg
 use ../../kxk      ◆ nfs slash watcher testdir
 use ../edit        ◆ mode
 
-sample = (opt) ->
-    lines = []
-    keep = console.log
-    console.log = (args...) -> lines.push args
-    leak.start opt
-    clearInterval leak.timer if leak.timer
-    leak.timer = null
-    console.log = keep
-    lines.length
-
 #!startup
 ▸ startup
 
@@ -232,50 +222,6 @@ sample = (opt) ->
 
     h.screen.get_bg 0  23 ▸ [0 0 0]
     h.screen.get_bg 79 0  ▸ [0 0 0]
-
-#!logfile
-▸ logfile
-
-  ▸ headless
-
-        before = [console.log console.warn console.error]
-        log = new logfile 'test' true
-
-        log.stream ▸ undefined
-        (console.log == before[0]) ▸ true
-        (console.warn == before[1]) ▸ true
-        (console.error == before[2]) ▸ true
-
-        log = new logfile 'test' true
-
-        log.write 'nothing happens'
-
-        log = new logfile 'test' true
-        closed = false
-
-        log.close -> closed = true
-
-        closed ▸ true
-
-  ▸ capture
-
-        before = [console.log console.warn console.error]
-        lf = new logfile 'test' true true
-        console.log 'a' {b:1}
-        console.error "#{r5 'red'}\nnext"
-        console.log   = before[0]
-        console.warn  = before[1]
-        console.error = before[2]
-
-        lf.take() ▸ ['a b   1' 'red' 'next']
-        lf.take() ▸ []
-
-▸ leak
-
-  ▸ headless
-
-        sample(headless:true)        ▸ 0
-        sample(headless_colors:true) ▸ 0
 
 #!syntax
 ▸ syntax

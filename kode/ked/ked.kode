@@ -35,12 +35,17 @@ use child_process ▪ spawn exec
 
             """ preHelp:help.header() version:@version argv:argv
 
-        @args.headless_colors = true if (@args.live or @args.test) and not @args.headless
+        @args.headless_colors = true if @args.live and not (@args.headless or @args.test)
 
-        process.on 'uncaughtException' @quit
+        if not @args.test
+            process.on 'uncaughtException' @quit
+
         @session = new session @args
         headless = @args.headless or @args.headless_colors
-        @logfile = new logfile @session.name headless headless
+        
+        ⮐ if @args.test  
+        @logfile = new logfile @session.name @args
+        ▴ headless == logfile.headless
 
         log w2("┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ #{b8 @session.name} ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓") if not headless
         
@@ -48,7 +53,7 @@ use child_process ▪ spawn exec
 
         global.ked_session = @session
         
-        @t = new ttio headless:(@args.headless or @args.headless_colors) textSizing:true live:@args.live reserve:dumpstate.ROWS
+        @t = new ttio headless:headless textSizing:true live:@args.live test:@args.test reserve:dumpstate.ROWS
         
         @screen   = new screen @t
         
@@ -56,7 +61,7 @@ use child_process ▪ spawn exec
         @indexer  = new indexer
         @git      = new git
         
-        watchingClipboard = not (@args.headless or @args.headless_colors)
+        watchingClipboard = not (@args.headless or @args.headless_colors or @args.test)
         
         @menu     = new menu       @screen        
         @quicky   = new quicky     @screen 
@@ -155,11 +160,11 @@ use child_process ▪ spawn exec
         post.removeListener 'focus'             @onFocusName
 
         @clippo?.stopWatch()
-        @dircol.stop()
-        @title.stop()
-        @editor.state.clearYankFlash() if @editor.state.novim
-        @git.stop()
-        @indexer.stop()
+        @dircol?.stop()
+        @title?.stop()
+        @editor.state.clearYankFlash() if @editor?.state.novim
+        @git?.stop()
+        @indexer?.stop()
 
         watcher.close()
         config.close()
@@ -198,10 +203,11 @@ use child_process ▪ spawn exec
 #!run
     
     @run: argv ◯->
-        
+
         ked = new KED argv
         
-        ◯ ked.runHeadless() if ked.args.headless or ked.args.headless_colors
+        if not ked.args.test
+            ◯ ked.runHeadless() if ked.args.headless or ked.args.headless_colors
         
         ked
 
@@ -320,6 +326,8 @@ use child_process ▪ spawn exec
         process.stdout.write '\n' + text.join('\n') + '\n' + section.join('\n') + '\n'
 
     startup: ◯=>
+        
+        ⮐ if @args.test
         
         ◯ config.loaded if config.loaded
         ◯ @session.loaded

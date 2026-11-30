@@ -1,20 +1,30 @@
 var _k_ = {clone: function (o,v) { v ??= new Map(); if (Array.isArray(o)) { if (!v.has(o)) {var r = []; v.set(o,r); for (var i=0; i < o.length; i++) {if (!v.has(o[i])) { v.set(o[i],_k_.clone(o[i],v)) }; r.push(v.get(o[i]))}}; return v.get(o) } else if (typeof o == 'string') { if (!v.has(o)) {v.set(o,''+o)}; return v.get(o) } else if (o != null && typeof o == 'object' && o.constructor.name == 'Object') { if (!v.has(o)) { var k, r = {}; v.set(o,r); for (k in o) { if (!v.has(o[k])) { v.set(o[k],_k_.clone(o[k],v)) }; r[k] = v.get(o[k]) }; }; return v.get(o) } else {return o} }, list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}}
 
-var harness
+var harness, test_ked
 
 import kxk from "../../kxk.js"
 let post = kxk.post
+let sleep = kxk.sleep
 
 import screen from "../view/screen/screen.js"
 import ttio from "../view/screen/ttio.js"
 import vterm from "../view/screen/vterm.js"
 
+import ked from "../ked.js"
+
+test_ked = null
 
 harness = (function ()
 {
+    harness["ked"] = async function ()
+    {
+        test_ked = (test_ked != null ? test_ked : await ked(['-T']))
+        return test_ked
+    }
+
     function harness (opt)
     {
-        var _11_25_, _12_25_
+        var _21_25_, _22_25_
 
         this["placedAt"] = this["placedAt"].bind(this)
         this["placements"] = this["placements"].bind(this)
@@ -29,8 +39,8 @@ harness = (function ()
         this["key"] = this["key"].bind(this)
         this["event"] = this["event"].bind(this)
         opt = (opt != null ? opt : {})
-        this.rows = ((_11_25_=opt.rows) != null ? _11_25_ : 24)
-        this.cols = ((_12_25_=opt.cols) != null ? _12_25_ : 80)
+        this.rows = ((_21_25_=opt.rows) != null ? _21_25_ : 24)
+        this.cols = ((_22_25_=opt.cols) != null ? _22_25_ : 80)
         this.t = new ttio({headless:true,input:false,cols:this.cols,rows:this.rows})
         this.screen = new screen(this.t)
     }
@@ -41,9 +51,9 @@ harness = (function ()
 
         fakeGet = function (key, def)
         {
-            var _20_48_
+            var _30_48_
 
-            return _k_.clone((((_20_48_=store[key]) != null ? _20_48_ : def)))
+            return _k_.clone((((_30_48_=store[key]) != null ? _30_48_ : def)))
         }
         fakeSet = function (key, value)
         {
@@ -136,5 +146,5 @@ harness = (function ()
 
 export default harness;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiaGFybmVzcy5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4va29kZS9rZWQvdXRpbC9oYXJuZXNzLmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7T0FDVSxVQUFBO0lBQVk7O09BQ0QsYUFBUjtPQUFlLFdBQWY7T0FBb0IsWUFBcEI7OztBQUNaLFdBQUQ7O2FBR0ksU0FBRzs7Ozs7Ozs7Ozs7Ozs7OztRQUVDLE9BQUEsY0FBQTtRQUVBLEtBQUMsaUJBQU8sSUFBSSwwQkFBTztRQUNuQixLQUFDLGlCQUFPLElBQUksMEJBQU87UUFFbkIsS0FBQyxRQUFRLE1BQUssU0FBUyxLQUFLLE1BQU0sTUFBTSxLQUFLLEtBQUMsS0FBSyxLQUFLLEtBQUM7UUFFekQsS0FBQyxhQUFhLE9BQU8sS0FBQzs7O0lBRTFCLFNBQUMsc0JBQVM7Ozs7UUFFTixvQkFBVyxLQUFJOzs7O3dDQUFjLE1BQU0sMEJBQU87O1FBQzFDLG9CQUFXLEtBQUk7O21CQUFVLE1BQU0saUJBQWE7O1FBQzVDLE9BQU8sZUFBYyxJQUFJLFFBQVEsSUFBSTtlQUNyQzs7O0lBRUosU0FBQzs7c0JBQXNCLE9BQU87Ozt1QkFFOUIsb0JBQU8sT0FBTTs7Z0JBRVQsSUFBUSxNQUNSLEtBQVEsUUFDUixNQUFRLE1BQ1IsTUFBUSxlQUFBLE9BQU87Ozt1QkFFbkIsa0JBQUssTUFBSyxPQUFNOzs7O1FBRVosUUFBUSxLQUFDLE1BQU0sTUFBTTtlQUNyQixLQUFLLE1BQU0sTUFBTTs7O3VCQUVyQixtQkFBTSxNQUFLOzs7OzRCQUVHLEtBQUssTUFBTTs7O1lBQWpCO1lBQ0EsS0FBQyxJQUFJLEtBQUssR0FBRzs7Ozt1QkFFckIsb0JBQU87O2VBRUgsS0FBSyxLQUFLLFFBQVEsS0FBSzs7O3VCQUUzQjs7ZUFBUyxLQUFDLE9BQU87Ozt1QkFFakIsa0JBQUs7O2VBQUssS0FBQyxPQUFPLE9BQU87Ozt1QkFFekI7O2VBQWUsS0FBQyxPQUFPOzs7dUJBRXZCLHdCQUFXOztlQUFLLEtBQUMsT0FBTyxhQUFhOzs7dUJBRXJDLGlCQUFJLEdBQUU7O2VBQUssS0FBQyxPQUFPLFNBQVMsRUFBRTs7O3VCQUU5Qjs7ZUFBWSxLQUFDLEVBQUU7Ozt1QkFFZjs7bUJBQW1CLE1BQU0sS0FBQyxLQUFLLEtBQUMsTUFBTSxLQUFLLEtBQUMsRUFBRSxXQUFXOzs7dUJBRXpELHVCQUFVLEdBQUU7O2VBQUssS0FBQyxhQUFhLGVBQU07O21CQUFRLElBQUksTUFBSyxLQUFNLElBQUksTUFBSzs7OztXQTFEeEU7OztlQTRETSJ9
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiaGFybmVzcy5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4va29kZS9rZWQvdXRpbC9oYXJuZXNzLmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7T0FDVSxVQUFBO0lBQVc7SUFBSzs7T0FDTCxhQUFSO09BQWUsV0FBZjtPQUFvQixZQUFwQjs7T0FDUSxVQUFBOztBQUVyQixXQUFXOztBQUNWLFdBQUQ7O0lBR0ksU0FBQzs7UUFFRyxZQUFBLG1CQUFBLGlCQUFjLEtBQUs7ZUFDakI7OzthQUlOLFNBQUc7Ozs7Ozs7Ozs7Ozs7Ozs7UUFFQyxPQUFBLGNBQUE7UUFFQSxLQUFDLGlCQUFPLElBQUksMEJBQU87UUFDbkIsS0FBQyxpQkFBTyxJQUFJLDBCQUFPO1FBRW5CLEtBQUMsUUFBUSxNQUFLLFNBQVMsS0FBSyxNQUFNLE1BQU0sS0FBSyxLQUFDLEtBQUssS0FBSyxLQUFDO1FBRXpELEtBQUMsYUFBYSxPQUFPLEtBQUM7OztJQUUxQixTQUFDLHNCQUFTOzs7O1FBRU4sb0JBQVcsS0FBSTs7Ozt3Q0FBYyxNQUFNLDBCQUFPOztRQUMxQyxvQkFBVyxLQUFJOzttQkFBVSxNQUFNLGlCQUFhOztRQUM1QyxPQUFPLGVBQWMsSUFBSSxRQUFRLElBQUk7ZUFDckM7OztJQUVKLFNBQUM7O3NCQUFzQixPQUFPOzs7dUJBRTlCLG9CQUFPLE9BQU07O2dCQUVULElBQVEsTUFDUixLQUFRLFFBQ1IsTUFBUSxNQUNSLE1BQVEsZUFBQSxPQUFPOzs7dUJBRW5CLGtCQUFLLE1BQUssT0FBTTs7OztRQUVaLFFBQVEsS0FBQyxNQUFNLE1BQU07ZUFDckIsS0FBSyxNQUFNLE1BQU07Ozt1QkFFckIsbUJBQU0sTUFBSzs7Ozs0QkFFRyxLQUFLLE1BQU07OztZQUFqQjtZQUNBLEtBQUMsSUFBSSxLQUFLLEdBQUc7Ozs7dUJBRXJCLG9CQUFPOztlQUVILEtBQUssS0FBSyxRQUFRLEtBQUs7Ozt1QkFFM0I7O2VBQVMsS0FBQyxPQUFPOzs7dUJBRWpCLGtCQUFLOztlQUFLLEtBQUMsT0FBTyxPQUFPOzs7dUJBRXpCOztlQUFlLEtBQUMsT0FBTzs7O3VCQUV2Qix3QkFBVzs7ZUFBSyxLQUFDLE9BQU8sYUFBYTs7O3VCQUVyQyxpQkFBSSxHQUFFOztlQUFLLEtBQUMsT0FBTyxTQUFTLEVBQUU7Ozt1QkFFOUI7O2VBQVksS0FBQyxFQUFFOzs7dUJBRWY7O21CQUFtQixNQUFNLEtBQUMsS0FBSyxLQUFDLE1BQU0sS0FBSyxLQUFDLEVBQUUsV0FBVzs7O3VCQUV6RCx1QkFBVSxHQUFFOztlQUFLLEtBQUMsYUFBYSxlQUFNOzttQkFBUSxJQUFJLE1BQUssS0FBTSxJQUFJLE1BQUs7Ozs7V0FqRXhFOzs7ZUFtRU0ifQ==
 //# sourceURL=../../../kode/ked/util/harness.kode

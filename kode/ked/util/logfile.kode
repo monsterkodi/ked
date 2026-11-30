@@ -3,9 +3,11 @@ use fs
 
 ■logfile
 
-    @: @name headless=false capture=false ->
+    @: @name args ->
 
-        @headless = headless
+        ⮐ if args.test
+        
+        @headless = args.headless or args.headless_colors
         @lines    = []
 
         #  a headless run has no log file. ked's headless dumps capture
@@ -68,7 +70,7 @@ use fs
             cb()
             ⮐
         
-        @stream.end r4('▪\n')
-        @stream.close cb
+        @stream?.end r4('▪\n')
+        @stream?.close cb
         
 export logfile

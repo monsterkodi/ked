@@ -7,6 +7,8 @@ use ../view/editor ◆ fileeditor
 use ../view/colmns ◆ sheetree
 use ../../kxk      ▪ post
 
+ked = ◯ harness.ked()
+
 zwh     = clls -> c = new cells null ; c.cols=clls.cols ; c.rows=clls.rows; c
 mkst    = clls tree -> {cells:zwh(clls) rectree:tree}
 absol   = clls tree -> layout.absolutize mkst(clls tree)

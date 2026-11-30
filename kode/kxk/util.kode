@@ -1,4 +1,9 @@
+use ◆ slash
+use os fs
 #!util
+
+testdirs = {}
+
 util =
 
 ##isEqual
@@ -213,5 +218,24 @@ util =
     absMin:       a b -> (Math.abs(a)  < Math.abs(b)) ? a : b
     
     fade:         a b v -> c = clamp 0 1 v; a * (1-c) + b * c 
+    
+    testdir: name base ->
+
+        base ?= os.tmpdir()
+        
+        if not testdirs[base]
+            fs.mkdirSync base, recursive:true
+            testdirs[base] = fs.mkdtempSync slash.path(base, 'ked-test-')
+        
+        if name then slash.path(testdirs[base], name) else testdirs[base]
+
+    testfile: path ->
+
+        slash.path util.testdir(slash.dir(path)) slash.file(path)
+
+process.on 'exit' ->
+
+    for base,root of testdirs
+        fs.rmSync root recursive:true force:true
     
 export util

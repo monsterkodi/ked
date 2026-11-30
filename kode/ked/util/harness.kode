@@ -1,7 +1,17 @@
 
-use ../../kxk       ▪ post
+use ../../kxk      ▪ post sleep
 use ../view/screen ◆ screen ttio vterm
+use ..             ◆ ked 
+
+test_ked = null
 ■harness
+    # test harness
+    
+    @ked: ◯-> 
+        
+        test_ked ?= ◯ ked ['-T']
+        ⮐ test_ked
+
     # an editor without a terminal
     
     @: opt ->

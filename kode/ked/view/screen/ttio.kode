@@ -12,8 +12,8 @@ use ../../util/img ◆ rounded
         
         opt ?= {}
         
-        @headless = opt.headless ? false
-        @input    = opt.input ? true
+        @headless   = opt.headless   ? false
+        @input      = opt.input      ? true
         @textSizing = opt.textSizing ? not @headless
         
         cols = opt.cols ? 0
@@ -48,7 +48,7 @@ use ../../util/img ◆ rounded
         
         global.ked_ttio = @
         
-        if @headless
+        if @headless or opt.live
 
             @live  = opt.live and process.stdin.isTTY
             @input = @input and not process.stdin.isTTY

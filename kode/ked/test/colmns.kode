@@ -6,6 +6,8 @@ use ../util        ◆ harness git
 use ../index       ◆ indexer
 use ../view/colmns ◆ dircol dirtree funcol funtree
 
+ked = ◯ harness.ked()
+
 ked_sess = harness.session
 
 dircolAt = (root) ◯->

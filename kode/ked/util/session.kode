@@ -1,7 +1,8 @@
 
-use ../../kxk ◆ noon events slash post nfs sds
+use ../../kxk ◆ noon events slash post nfs sds testdir
 use ../../kxk/util ▪ isEqual defaults sessionId
 use ◆ frecent
+use fs
 ■session□events
 ###
     key value store with delayed saving to disk  
@@ -31,6 +32,8 @@ use ◆ frecent
         
         @dir  = slash.absolute "~/.config/ked/sessions/"
         @dir  = slash.absolute "~/.config/ked/headless-sessions/" if @headless
+        @dir  = testdir "sessions" if opt.test
+        fs.mkdirSync @dir if opt.test
         @file = slash.path @dir "#{@name}.noon"
         
         @loaded = new Promise (resolve) => @resolveLoaded = resolve
