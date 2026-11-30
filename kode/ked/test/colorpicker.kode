@@ -1,15 +1,17 @@
 
 use ../../kxk      ▪ kseg sds
 use ../util        ◆ harness
-use ../edit        ◆ state editor
+use ../edit        ◆ state
 use ../edit/tool   ◆ belt colorspans
 use ../theme       ◆ color theme
-use ../view/editor ◆ mapview
 
 ked = ◯ harness.ked()
 
 funcol = ked.funcol
 picker = ked.funcol.colorpicker
+
+editor = ked.editor
+mapscr = ked.editor.mapscr
 
 palette = picker.paletteView
 radio   = picker.radio
@@ -167,20 +169,14 @@ radio   = picker.radio
 
   ▸ map preview
 
-        h = new harness cols:20 rows:5
-        e = new editor h.screen 'test_color_map' []
+        editor.state.loadLines ['abcdef']
 
-        e.layout 0 0 20 5
-        e.state.loadLines ['abcdef']
-
-        m = new mapview h.screen e.state
-        m.setSyntaxSegls 'txt' e.state.s.lines
-        m.setColors
-            fg: [[1 0 2 '#00ff00']]
-            bg: []
+        editor.state.s = editor.state.s.set 'colors' fg:[[1 0 2 '#00ff00']] bg:[]
 
         data = Buffer.alloc 120
-        m.imageForLine data e.state.s.lines[0] 0
+        mapscr.imageForLine data editor.state.s.lines[0] 0
+
+        editor.state.s = editor.state.s.set 'colors' fg:[] bg:[]
 
         data[6] ▸ 0
         data[7] ▸ 255
