@@ -12,8 +12,8 @@ test_ked = null
 
         if not test_ked
             test_ked =◯ ked ['-T']
-            ◯ test_ked.ready()
             tester.on 'teardown' test_ked.shutdown
+            ◯ test_ked.ready()
         test_ked
 
     # an editor without a terminal

@@ -1,54 +1,47 @@
-use ../../kxk      ▪ post
 use ../edit/tool   ◆ layout
-use ../edit        ◆ editor
 use ../util        ◆ harness
-use ../view/colmns ◆ sheenode
 
-h = sn = xin = yin = tin = null
+ked = ◯ harness.ked()
 
-setup = ->
+sheenode = ked.funcol.sheeditor.sheenode
 
-    harness.session()
-    h  = new harness cols:40 rows:20
-    e  = new editor h.screen 'sheenode_test_editor' []
-    sn = new sheenode h.screen e
-    sn.layout 0 0 40 9
-    xin = sn.xwrInput.inputs
-    yin = sn.yhbInput.inputs
-    tin = sn.typeArg.inputs
+xin = sheenode.xwrInput.inputs
+yin = sheenode.yhbInput.inputs
+tin = sheenode.typeArg.inputs
 
-shown = (node) -> sn.onNode node ; node
+shown = node -> sheenode.onNode node ; node
 plain = -> shown { text:'hi' x:1 y:2 w:3 h:1 }
-typed = (input text) -> input.grabFocus() ; input.selectAll() ; h.type input text
+typed = input text ->
+    input.grabFocus()
+    input.selectAll()
+    for c in text ➜ input.onKey c {key:c type:'press' combo:c char:c}
 
 ▸ sheenode
 
   ▸ inputs
 
-        setup()
         shown { text:'hi' x:1 y:2 w:3 h:1 r:4 b:5 fg:'#fff' bg:'#000' }
 
-        sn.items.length ▸ 3
-        sn.focusRing.length ▸ 8
+        sheenode.items.length ▸ 3
+        sheenode.focusRing.length ▸ 8
         tin[0].current() ▸ 'text'
         tin[1].current() ▸ 'hi'
 
   ▸ changing type and arg
 
-        setup()
         node = plain()
 
-        sn.onTypeAction 'change' 'pattern'
+        sheenode.onTypeAction 'change' 'pattern'
         node.pattern ▸ 'hi'
         node.text? ▸ false
 
-        sn.onArgAction 'change' 'dots'
+        sheenode.onArgAction 'change' 'dots'
         node.pattern ▸ 'dots'
 
-        sn.onTypeAction 'change' ''
+        sheenode.onTypeAction 'change' ''
         node.pattern? ▸ false
 
-        sn.onTypeAction 'change' 'nonsense'
+        sheenode.onTypeAction 'change' 'nonsense'
         layout.typeOf(node) ▸ null
 
         node = plain()
@@ -62,7 +55,6 @@ typed = (input text) -> input.grabFocus() ; input.selectAll() ; h.type input tex
 
   ▸ percent values are stored as strings
 
-        setup()
         node = plain()
 
         xin[1].changeValue '50%'
@@ -78,7 +70,6 @@ typed = (input text) -> input.grabFocus() ; input.selectAll() ; h.type input tex
 
   ▸ size edits end fit mode
 
-        setup()
         fitted = -> shown { text:'hi' fit:true x:1 y:2 w:3 h:1 }
 
         node = fitted() ; xin[0].changeValue '5' ; node.fit ▸ true
@@ -91,7 +82,6 @@ typed = (input text) -> input.grabFocus() ; input.selectAll() ; h.type input tex
 
   ▸ the height field joins lines and scale
 
-        setup()
         hin  = yin[1]
         node = shown { text:'hi' x:1 y:2 w:3 h:4 b:1 }
         hin.current() ▸ '4'
@@ -122,8 +112,8 @@ typed = (input text) -> input.grabFocus() ; input.selectAll() ; h.type input tex
         typed hin '3x2'
 
         hin.current() ▸ '3x2'
-        sn.node.h ▸ 6
-        sn.node.scale ▸ 2
+        sheenode.node.h ▸ 6
+        sheenode.node.scale ▸ 2
 
   ▸ parseHeight
 
@@ -141,5 +131,3 @@ typed = (input text) -> input.grabFocus() ; input.selectAll() ; h.type input tex
         layout.heightText({h:5})             ▸ '5'
         layout.heightText({h:'50%' scale:2}) ▸ '50%x2'
         layout.heightText({b:2 scale:2})     ▸ ''
-
-harness.endSession()

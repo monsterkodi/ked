@@ -29,7 +29,8 @@ fixture = name files opt={} ◯->
         paths.push path
     delete prjcts.projects[root]
     main = paths[0]
-    savedConfig = config.data
+    savedConfig  = config.data
+    savedSession = global.ked_session
     global.ked_session =
         get: (key) -> main
         set: (key value) -> null
@@ -38,7 +39,7 @@ fixture = name files opt={} ◯->
         sourceFileExtensions: ['kode']
     open.restore = ->
         config.data = savedConfig
-        delete global.ked_session
+        global.ked_session = savedSession
     ◯ prjcts.index main
     h = new harness cols:80 rows:opt.rows
     e = new editor h.screen 'test_editor' ['gutter']
@@ -614,4 +615,4 @@ fixture = name files opt={} ◯->
 
         text ▸ 'beta'
 
-teardown()
+        teardown()
