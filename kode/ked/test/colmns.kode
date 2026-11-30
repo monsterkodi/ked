@@ -1,6 +1,5 @@
 use fs
-use ../../kxk      ▪ kseg post slash sleep watcher
-use ../../kxk      ◆ testdir
+use ../../kxk      ▪ kseg sleep watcher util post slash 
 use ../edit        ◆ editor
 use ../util        ◆ harness git
 use ../index       ◆ indexer
@@ -37,7 +36,7 @@ capture = ->
 
 tree = (name base child) ◯->
     ked_sess()
-    root = testdir "ked-funtree-#{name}"
+    root = util.testDir "ked-funtree-#{name}"
     baseFile = slash.path root 'base.kode'
     childFile = slash.path root 'child.kode'
     fs.rmSync root recursive:true force:true
@@ -57,7 +56,7 @@ tree = (name base child) ◯->
 
 cppTree = (name source) ◯->
     ked_sess()
-    root = testdir "ked-funtree-#{name}"
+    root = util.testDir "ked-funtree-#{name}"
     file = slash.path root 'main.cpp'
     fs.rmSync root recursive:true force:true
     fs.mkdirSync root recursive:true
@@ -72,9 +71,11 @@ cppTree = (name source) ◯->
     fs.rmSync root recursive:true force:true
     f
 
-▸ dircol
+▸ colmns
+ 
+  ▸ dircol
 
-  ▸ roots
+    ▸ roots
 
         d = ◯ dircolAt 'kode'
 
@@ -93,14 +94,14 @@ cppTree = (name source) ◯->
 
         delete global.ked_session
 
-  ▸ git status
+    ▸ git status
 
         ked_sess()
         h = new harness cols:100 rows:30
         d = new dirtree h.screen 'test_dirtree' []
 
-        rootA = testdir 'ked-dirtree-a'
-        rootB = testdir 'ked-dirtree-b'
+        rootA = util.testDir 'ked-dirtree-a'
+        rootB = util.testDir 'ked-dirtree-b'
         fileA = slash.path rootA 'sub/dirty.kode'
         fileB = slash.path rootB 'dirty.kode'
         dirA  = type:'dir'  path:slash.dir(fileA) depth:0
@@ -138,13 +139,13 @@ cppTree = (name source) ◯->
 
         delete global.ked_session
 
-  ▸ git status cache
+    ▸ git status cache
 
         ked_sess()
         h = new harness cols:100 rows:30
         d = new dirtree h.screen 'test_dirtree_cache' []
 
-        root     = testdir 'ked-dirtree-cache'
+        root     = util.testDir 'ked-dirtree-cache'
         dirPath  = slash.path root 'sub'
         filePath = slash.path dirPath 'dirty.kode'
         rootDir  = type:'dir'  path:dirPath
@@ -180,42 +181,42 @@ cppTree = (name source) ◯->
         child.tilde.endsWith(' ✔') ▸ true
         childLineMarked ▸ true
 
-▸ dircol active
+    ▸ active
+    
+        newDircol = ->
+            ked_sess()
+            h = new harness cols:100 rows:30
+            e = new editor h.screen 'test_editor' []
+            new dircol h.screen e []
+    
+        [sent orig] = capture()
+    
+        d = newDircol()
+        d.active ▸ false
+        d.showIfActive()
+        d.hidden() ▸ true
+    
+        d.onShow()
+        d.visible() ▸ true
+        d.active ▸ true
+    
+        d = newDircol()
+        d.showIfActive()
+        d.onToggle()
+        d.visible() ▸ true
+        d.active ▸ true
+        ked_session.get('dircol▸active') ▸ true
+    
+        d.hide()
+        d.showIfActive()
+        d.visible() ▸ true
+    
+        post.emit = orig
+        delete global.ked_session
 
-    newDircol = ->
-        ked_sess()
-        h = new harness cols:100 rows:30
-        e = new editor h.screen 'test_editor' []
-        new dircol h.screen e []
+  ▸ funcol
 
-    [sent orig] = capture()
-
-    d = newDircol()
-    d.active ▸ false
-    d.showIfActive()
-    d.hidden() ▸ true
-
-    d.onShow()
-    d.visible() ▸ true
-    d.active ▸ true
-
-    d = newDircol()
-    d.showIfActive()
-    d.onToggle()
-    d.visible() ▸ true
-    d.active ▸ true
-    ked_session.get('dircol▸active') ▸ true
-
-    d.hide()
-    d.showIfActive()
-    d.visible() ▸ true
-
-    post.emit = orig
-    delete global.ked_session
-
-▸ funcol
-
-  ▸ seeding
+    ▸ seeding
 
         [h e f] = funcolAt ['x = #ff8000;'] 4
 
@@ -249,7 +250,7 @@ cppTree = (name source) ◯->
 
         delete global.ked_session
 
-  ▸ size
+    ▸ size
 
         [h e f] = funcolAt [''] 0
 
@@ -274,7 +275,7 @@ cppTree = (name source) ◯->
 
         delete global.ked_session
 
-  ▸ active
+    ▸ active
 
         [h e f] = funcolAt [''] 0
 
@@ -296,9 +297,9 @@ cppTree = (name source) ◯->
 
         delete global.ked_session
 
-▸ funtree
+  ▸ funtree
 
-  ▸ base chain
+    ▸ base chain
 
         [f e baseFile childFile] = ◯ tree 'base' """
             ■Base□Root
@@ -349,7 +350,7 @@ cppTree = (name source) ◯->
         supr = clss:true name:' ■ Child' line:1
         f.itemsForBaseClass(supr).length ▸ 0
 
-  ▸ jump
+    ▸ jump
 
         [f e baseFile childFile] = ◯ tree 'jump' """
             ■Base
@@ -368,7 +369,7 @@ cppTree = (name source) ◯->
         sent[2] ▸ ['file.open' baseFile 1 'ind' 'topDelta']
         sent[3] ▸ ['focus' 'editor']
 
-  ▸ cpp
+    ▸ cpp
 
         f = ◯ cppTree 'cpp' """
             static JsonNode* route_info (const fs::path& path)

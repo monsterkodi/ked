@@ -1,6 +1,5 @@
 use fs
-use ../../kxk ▪ nfs slash sleep post
-use ../../kxk ◆ testdir
+use ../../kxk ▪ nfs sleep post util slash 
 use ../index ◆ index_kode index_hpp index_noon index_json index_utils indexer
 use ../util  ◆ fileutil walker
 
@@ -9,7 +8,7 @@ parsed = (klass text) ->
     idx.parse text
 
 indexed = (name content ext='kode') ◯->
-    root = testdir "ked-index-#{name}"
+    root = util.testDir "ked-index-#{name}"
     file = slash.path root "index.#{ext}"
     fs.rmSync root recursive:true force:true
     fs.mkdirSync root recursive:true
@@ -319,7 +318,7 @@ indexed = (name content ext='kode') ◯->
 
   ▸ depth
 
-        root = testdir 'ked-walker-depth'
+        root = util.testDir 'ked-walker-depth'
 
         fs.rmSync root recursive:true force:true
         fs.mkdirSync slash.path(root 'one' 'two') recursive:true

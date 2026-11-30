@@ -1,13 +1,12 @@
 use fs
-use ../../kxk    ▪ post slash
-use ../../kxk    ◆ testdir
+use ../../kxk    ▪ post slash util
 use ../edit      ◆ editor
 use ../util      ◆ harness config
 use ../theme     ◆ theme
 use ../index     ◆ kacher prjcts
 use ../view/menu ◆ replacer searcher
 
-tmp  = testdir()
+tmp  = util.testDir()
 open = {}
 
 teardown = ->

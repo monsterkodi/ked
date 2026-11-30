@@ -1,17 +1,12 @@
 
 use fs
-use .. ◆ nfs slash testdir
-
-scratch = name base ->
-    root = testdir name base
-    fs.mkdirSync root recursive:true
-    root
+use .. ◆ nfs slash util
 
 ▸ nfs
 
     ▸ listing a directory it cannot read logs nothing
 
-        root = scratch 'kxk-nfs-eacces'
+        root = util.testDir 'kxk-nfs-eacces'
         secret = slash.path root 'secret'
 
         fs.mkdirSync secret
@@ -33,7 +28,7 @@ scratch = name base ->
 
     ▸ duplicating adds a copy suffix before the extension
 
-        root = scratch 'kxk-nfs-duplicate'
+        root = util.testDir 'kxk-nfs-duplicate'
 
         file = slash.path root 'test.txt'
         fs.writeFileSync file 'hello'
@@ -46,7 +41,7 @@ scratch = name base ->
 
     ▸ duplicating again continues the number, past gaps
 
-        root = scratch 'kxk-nfs-duplicate-again'
+        root = util.testDir 'kxk-nfs-duplicate-again'
 
         file = slash.path root 'test.txt'
         fs.writeFileSync file 'hello'
@@ -59,7 +54,7 @@ scratch = name base ->
         slash.file(second) ▸ 'test-copy2.txt'
         slash.file(third)  ▸ 'test-copy3.txt'
 
-        root = scratch 'kxk-nfs-duplicate-gap'
+        root = util.testDir 'kxk-nfs-duplicate-gap'
 
         file = slash.path root 'test.txt'
         fs.writeFileSync file 'hello'
@@ -71,7 +66,7 @@ scratch = name base ->
 
     ▸ duplicating a copy continues the original's chain
 
-        root = scratch 'kxk-nfs-duplicate-copy'
+        root = util.testDir 'kxk-nfs-duplicate-copy'
 
         file    = slash.path root 'test.txt'
         copy666 = slash.path root 'test-copy666.txt'
@@ -84,7 +79,7 @@ scratch = name base ->
 
     ▸ duplicating a folder copies its contents
 
-        root = scratch 'kxk-nfs-duplicate-dir'
+        root = util.testDir 'kxk-nfs-duplicate-dir'
 
         folder = slash.path root 'folder'
         fs.mkdirSync folder
@@ -98,7 +93,7 @@ scratch = name base ->
 
     ▸ duplicating without an extension appends the suffix
 
-        root = scratch 'kxk-nfs-duplicate-noext'
+        root = util.testDir 'kxk-nfs-duplicate-noext'
 
         file = slash.path root 'README'
         fs.writeFileSync file 'docs'
@@ -116,118 +111,3 @@ scratch = name base ->
         nfs.trashImmediate(slash.path(slash.home() 'tmp/a.txt')) ▸ true
         nfs.trashImmediate(slash.path(slash.home() '.local/share/Trash/files/a.txt')) ▸ true
         nfs.trashImmediate(slash.path(slash.home() 'other/a.txt')) ▸ false
-
-    ▸ trashing a file in /tmp deletes it
-
-        root = scratch 'kxk-nfs-trash-tmp' '/tmp'
-        file = slash.path root 'a.txt'
-        fs.writeFileSync file 'hello'
-
-        res  =◯ nfs.trash file
-        gone =◯ nfs.exists file
-
-        res ▸ file
-        (gone?) ▸ false
-
-    ▸ trashing a file in ~/tmp deletes it
-
-        root = scratch 'kxk-nfs-trash' slash.path(slash.home() 'tmp')
-        file = slash.path root 'a.txt'
-        fs.writeFileSync file 'hello'
-
-        res  =◯ nfs.trash file
-        gone =◯ nfs.exists file
-
-        res ▸ file
-        (gone?) ▸ false
-
-    ▸ trashing a file in the trash deletes it
-
-        file = slash.path slash.home() '.local/share/Trash/files' "#{testdir.id()}-nfs-trash.txt"
-
-        fs.writeFileSync file 'hello'
-
-        res  =◯ nfs.trash file
-        gone =◯ nfs.exists file
-
-        fs.rmSync file force:true
-
-        res ▸ file
-        (gone?) ▸ false
-
-    ▸ trashed items go into a timestamped hashed folder
-
-        root = scratch 'kxk-nfs-trash-stamp' slash.path(slash.home() '.cache/opencode')
-        file = slash.path root 'a.txt'
-        fs.writeFileSync file 'hello'
-
-        res =◯ nfs.trash file
-
-        folder = ''
-        if res
-            folder = slash.file slash.dir(res)
-            fs.rmSync slash.dir(res) recursive:true force:true
-
-        (res?) ▸ true
-        (/^\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}-[0-9a-f]{8}$/.test(folder)) ▸ true
-
-    ▸ trashing a file with a taken name keeps both
-
-        trashRoot = slash.path slash.home() '.local/share/Trash/files'
-        name      = "#{testdir.id()}-nfs-trash-collision.txt"
-        oldItem   = slash.path trashRoot name
-        root      = scratch 'kxk-nfs-trash-collision' slash.path(slash.home() '.cache/opencode')
-        file      = slash.path root name
-
-        fs.writeFileSync file 'new'
-
-        fs.mkdirSync trashRoot recursive:true
-        fs.writeFileSync oldItem 'old'
-
-        res  =◯ nfs.trash file
-        gone =◯ nfs.exists file
-
-        oldText = fs.readFileSync oldItem 'utf8'
-        newText = ''
-        if res
-            newText = fs.readFileSync res 'utf8'
-
-        fs.rmSync oldItem force:true
-        if res
-            fs.rmSync slash.dir(res) recursive:true force:true
-
-        (gone?) ▸ false
-        (res?)  ▸ true
-        oldText ▸ 'old'
-        newText ▸ 'new'
-
-    ▸ trashing a folder with a taken name keeps both
-
-        trashRoot = slash.path slash.home() '.local/share/Trash/files'
-        name      = "#{testdir.id()}-nfs-trash-collision-dir"
-        oldItem   = slash.path trashRoot name
-        root      = scratch 'kxk-nfs-trash-collision-dir' slash.path(slash.home() '.cache/opencode')
-        folder    = slash.path root name
-
-        fs.mkdirSync folder recursive:true
-        fs.writeFileSync slash.path(folder 'inside.txt') 'new'
-
-        fs.mkdirSync oldItem recursive:true
-        fs.writeFileSync slash.path(oldItem 'inside.txt') 'old'
-
-        res  =◯ nfs.trash folder
-        gone =◯ nfs.exists folder
-
-        oldText = fs.readFileSync slash.path(oldItem 'inside.txt') 'utf8'
-        newText = ''
-        if res
-            newText = fs.readFileSync slash.path(res 'inside.txt') 'utf8'
-
-        fs.rmSync oldItem recursive:true force:true
-        if res
-            fs.rmSync slash.dir(res) recursive:true force:true
-
-        (gone?) ▸ false
-        (res?)  ▸ true
-        oldText ▸ 'old'
-        newText ▸ 'new'

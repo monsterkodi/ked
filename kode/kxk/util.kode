@@ -2,7 +2,7 @@ use ◆ slash
 use os fs
 #!util
 
-testdirs = {}
+tmpTestDir = null            
 
 util =
 
@@ -219,23 +219,24 @@ util =
     
     fade:         a b v -> c = clamp 0 1 v; a * (1-c) + b * c 
     
-    testdir: name base ->
-
-        base ?= os.tmpdir()
+    testDir: path -> 
         
-        if not testdirs[base]
-            fs.mkdirSync base, recursive:true
-            testdirs[base] = fs.mkdtempSync slash.path(base, 'ked-test-')
+        if not tmpTestDir
+            tmpTestDir = fs.mkdtempSync slash.path(os.tmpdir() 'test-')
+        dir = tmpTestDir
+        if path 
+            dir = util.testPath path
+            if not fs.statSync(dir throwIfNoEntry:false)?.isDirectory()
+                fs.mkdirSync dir recursive:true
+        dir
         
-        if name then slash.path(testdirs[base], name) else testdirs[base]
+    testDirName: -> slash.file util.testDir()
 
-    testfile: path ->
-
-        slash.path util.testdir(slash.dir(path)) slash.file(path)
+    testPath: path -> slash.path tmpTestDir path
 
 process.on 'exit' ->
-
-    for base,root of testdirs
-        fs.rmSync root recursive:true force:true
+    
+    if tmpTestDir
+        fs.rmSync tmpTestDir recursive:true force:true
     
 export util

@@ -1,5 +1,6 @@
 
-use .. ◆ util
+use .. ◆ util slash
+use os fs child_process
 
 ▸ util
 
@@ -159,5 +160,16 @@ use .. ◆ util
         util.defaults {} ▸ {}
         util.defaults {a:1} ▸ {a:1}
         
-        
-        
+    ▸ testDir
+    
+        root = util.testDir()
+    
+        fs.existsSync(root) ▸ true
+        slash.dir(root)     ▸ slash.path os.tmpdir()
+    
+        util.testDir()      ▸ util.testDir()
+    
+        dir = util.testDir 'some-name'
+        dir                 ▸ slash.path util.testDir() 'some-name'
+        fs.existsSync(dir)  ▸ true
+    

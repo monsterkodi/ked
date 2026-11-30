@@ -1,6 +1,6 @@
 
-use ../../kxk ◆ noon events slash post nfs sds testdir
-use ../../kxk/util ▪ isEqual defaults sessionId
+use ../../kxk ◆ noon events slash post nfs sds
+use ../../kxk/util ▪ isEqual defaults sessionId testDir
 use ◆ frecent
 use fs
 ■session□events
@@ -32,8 +32,7 @@ use fs
         
         @dir  = slash.absolute "~/.config/ked/sessions/"
         @dir  = slash.absolute "~/.config/ked/headless-sessions/" if @headless
-        @dir  = testdir "sessions" if opt.test
-        fs.mkdirSync @dir if opt.test
+        @dir  = testDir "sessions" if opt.test
         @file = slash.path @dir "#{@name}.noon"
         
         @loaded = new Promise (resolve) => @resolveLoaded = resolve

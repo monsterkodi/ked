@@ -1,13 +1,13 @@
 
 use ../kode
 use ../srcmap
-use ../../kxk ▪ slash nfs testfile
+use ../../kxk ▪ slash nfs testPath
 use buffer fs
 
 B64 = buffer.Buffer
 
-JS_FILE = testfile 'probe.js'
-SRCFILE = testfile 'probe.kode'
+JS_FILE = testPath 'probe.js'
+SRCFILE = testPath 'probe.kode'
 
 smap = new srcmap
 

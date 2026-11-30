@@ -4,8 +4,7 @@ use ../util ◆ leak logfile syntax harness config session
 use ../view/base   ◆ input crumbs
 use ../view/menu   ◆ choices greet
 use ../view/screen ◆ screen
-use ../../kxk      ▪ kseg
-use ../../kxk      ◆ nfs slash watcher testdir
+use ../../kxk      ◆ kseg nfs watcher slash util
 use ../edit        ◆ mode
 
 #!startup
@@ -60,7 +59,7 @@ use ../edit        ◆ mode
 
   ▸ history
 
-        dir = testdir 'ked-session-history-test'
+        dir = util.testDir 'ked-session-history-test'
 
         ◯ nfs.remove dir
 

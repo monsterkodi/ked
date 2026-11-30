@@ -1,6 +1,6 @@
 
 use ../knrd
-use ../../kxk ◆ nfs slash testdir
+use ../../kxk ◆ nfs slash util
 
 stamped = src -> "var a\n\n//# sourceURL=file://#{src}\n"
 relURL  = src -> "var a\n\n//# sourceURL=#{src}\n"
@@ -11,7 +11,7 @@ mapped = src ->
     b64  = Buffer.from(json,'utf8').toString('base64')
     "var a\n\n//# sourceMappingURL=data:application/json;base64,#{b64}\n"
 
-root = testdir 'kodeknrd'
+root = util.testDir 'kodeknrd'
 
 jdir = slash.path(root, 'js')
 kdir = slash.path(root, 'kode')
@@ -406,8 +406,8 @@ cached = fp ◯->
 
     ▸ a faithful copy has the same fingerprint
 
-        copyA = testdir 'compilerA'
-        copyB = testdir 'compilerB'
+        copyA = util.testDir 'compilerA'
+        copyB = util.testDir 'compilerB'
 
         copyCompiler = from to ◯->
             files =◯ knrd.fingerprintFiles from

@@ -1,14 +1,14 @@
 
 use fs
-use .. ◆ slash post nfs watcher testdir
-use ../util ▪ sleep
+use .. ◆ slash post nfs watcher
+use ../util ▪ sleep testDir
 
 events = []
 post.on 'file.change' (info) =>
     events.push info if events
 
 scratch = name ->
-    root = testdir name
+    root = testDir name
     fs.mkdirSync root recursive:true
     root
 

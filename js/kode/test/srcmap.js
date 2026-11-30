@@ -10,14 +10,14 @@ import srcmap from "../srcmap.js"
 import kxk from "../../kxk.js"
 let slash = kxk.slash
 let nfs = kxk.nfs
-let testfile = kxk.testfile
+let testPath = kxk.testPath
 
 import buffer from "buffer"
 import fs from "fs"
 
 B64 = buffer.Buffer
-JS_FILE = testfile('probe.js')
-SRCFILE = testfile('probe.kode')
+JS_FILE = testPath('probe.js')
+SRCFILE = testPath('probe.kode')
 smap = new srcmap
 
 kmap = function (c, s = SRCFILE)
