@@ -86,10 +86,17 @@ windowPress = pressKey
 windowReset = (s) ->
     s.setView [0 0]
     s.setMainCursor 0 8
+    
+segls  = kseg.segls """
+      one two three
+      four five
+      """
 
-▸ novim history
+▸▸ novim
+  
+  ▸ history
 
-  ▸ recording
+    ▸ recording
 
         ked_sess()
 
@@ -114,7 +121,7 @@ windowReset = (s) ->
 
         endSess()
 
-  ▸ navigation
+    ▸ navigation
 
         ked_sess()
 
@@ -167,7 +174,7 @@ windowReset = (s) ->
 
         endSess()
 
-  ▸ separate
+    ▸ separate
 
         ked_sess()
 
@@ -187,9 +194,9 @@ windowReset = (s) ->
 
         endSess()
 
-▸ cmdlinehistory
+  ▸ cmdlinehistory
 
-  ▸ empty
+    ▸ empty
 
         ked_sess()
 
@@ -198,7 +205,7 @@ windowReset = (s) ->
         h.list()        ▸ []
         h.prev('draft') ▸ undefined
 
-  ▸ entries
+    ▸ entries
 
         ked_sess()
 
@@ -221,7 +228,7 @@ windowReset = (s) ->
 
         h.list() ▸ ['3' '4' '5']
 
-  ▸ navigation
+    ▸ navigation
 
         ked_sess()
 
@@ -244,7 +251,7 @@ windowReset = (s) ->
 
         h.prev('draft') ▸ 'three'
 
-  ▸ session
+    ▸ session
 
         ked_sess()
 
@@ -277,9 +284,9 @@ windowReset = (s) ->
         h.add 'one' ▸ false
         h.list()    ▸ []
 
-▸ novim changes
+  ▸ changes
 
-  ▸ g; and g, walk change positions
+    ▸ g; and g, walk change positions
 
         ked_sess {'editor▸file':'/tmp/novimchange'}
 
@@ -308,7 +315,7 @@ windowReset = (s) ->
 
         done ns
 
-  ▸ a count walks several changes
+    ▸ a count walks several changes
 
         ked_sess {'editor▸file':'/tmp/novimchange'}
 
@@ -334,7 +341,7 @@ windowReset = (s) ->
 
         done ns
 
-  ▸ typing on one line is one change
+    ▸ typing on one line is one change
 
         ked_sess {'editor▸file':'/tmp/novimchange'}
 
@@ -351,7 +358,7 @@ windowReset = (s) ->
 
         endSess()
 
-  ▸ motion does not add a change
+    ▸ motion does not add a change
 
         ked_sess {'editor▸file':'/tmp/novimchange'}
 
@@ -366,7 +373,7 @@ windowReset = (s) ->
 
         done ns
 
-  ▸ undo keeps the change position
+    ▸ undo keeps the change position
 
         ked_sess {'editor▸file':'/tmp/novimchange'}
 
@@ -386,7 +393,7 @@ windowReset = (s) ->
 
         endSess()
 
-  ▸ substitute adds a change
+    ▸ substitute adds a change
 
         ked_sess {'editor▸file':'/tmp/novimchange'}
 
@@ -402,7 +409,7 @@ windowReset = (s) ->
 
         done ns
 
-  ▸ loading a file forgets the changes
+    ▸ loading a file forgets the changes
 
         ked_sess {'editor▸file':'/tmp/novimchange'}
 
@@ -421,9 +428,9 @@ windowReset = (s) ->
 
         endSess()
 
-▸ novim jumps
+  ▸ jumps
 
-  ▸ G and gg make jump positions navigable
+    ▸ G and gg make jump positions navigable
 
         ked_sess {'editor▸file':'/tmp/novimjump'}
 
@@ -447,7 +454,7 @@ windowReset = (s) ->
 
         done ns
 
-  ▸ a count walks several jumps
+    ▸ a count walks several jumps
 
         ked_sess {'editor▸file':'/tmp/novimjump'}
 
@@ -471,7 +478,7 @@ windowReset = (s) ->
 
         done ns
 
-  ▸ a committed search is a jump
+    ▸ a committed search is a jump
 
         ked_sess {'editor▸file':'/tmp/novimjump'}
 
@@ -491,7 +498,7 @@ windowReset = (s) ->
 
         done ns
 
-  ▸ percent is a jump
+    ▸ percent is a jump
 
         ked_sess {'editor▸file':'/tmp/novimjump'}
 
@@ -508,7 +515,7 @@ windowReset = (s) ->
 
         done ns
 
-  ▸ a jump to another file opens it
+    ▸ a jump to another file opens it
 
         store = ked_sess {'editor▸file':'/tmp/novimjump-a'}
 
@@ -530,7 +537,7 @@ windowReset = (s) ->
 
         done ns
 
-  ▸ a global command does not add jumps
+    ▸ a global command does not add jumps
 
         ked_sess {'editor▸file':'/tmp/novimjump'}
 
@@ -545,7 +552,7 @@ windowReset = (s) ->
 
         done ns
 
-  ▸ substitute and edit add jumps
+    ▸ substitute and edit add jumps
 
         ked_sess {'editor▸file':'/tmp/novimjump'}
 
@@ -569,16 +576,16 @@ windowReset = (s) ->
 
         done ns
 
-▸ changelist
+  ▸ changelist
 
-  ▸ empty
+    ▸ empty
 
         c = new changelist
 
         c.older() ▸ undefined
         c.newer() ▸ undefined
 
-  ▸ walk
+    ▸ walk
 
         c = new changelist
 
@@ -595,7 +602,7 @@ windowReset = (s) ->
         c.newer() ▸ [0 2]
         c.newer() ▸ undefined
 
-  ▸ record
+    ▸ record
 
         c = new changelist
 
@@ -630,16 +637,16 @@ windowReset = (s) ->
         c.entries.length ▸ 0
         c.older()        ▸ undefined
 
-▸ jumplist
+  ▸ jumplist
 
-  ▸ empty
+    ▸ empty
 
         j = new jumplist
 
         j.older {file:'a' x:0 y:0} ▸ undefined
         j.newer()                  ▸ undefined
 
-  ▸ walk
+    ▸ walk
 
         j = new jumplist
 
@@ -679,7 +686,7 @@ windowReset = (s) ->
         j.newer()                   ▸ {file:'a' x:0 y:5}
         j.newer()                   ▸ undefined
 
-  ▸ record
+    ▸ record
 
         j = new jumplist
 
@@ -705,21 +712,16 @@ windowReset = (s) ->
         j.entries[0].y   ▸ 6
         j.entries[-1].y  ▸ 105
 
-▸ novim
+  ▸ novim
 
-  segls  = kseg.segls """
-      one two three
-      four five
-      """
-
-  ▸ words
+    ▸ words
         
         mrange(segls, 0, 0, {kind:'word',     count:1}) ▸ [0 0 4 0]
         mrange(segls, 4, 0, {kind:'word',     count:1}) ▸ [4 0 8 0]
         mrange(segls, 8, 0, {kind:'word',     count:1}) ▸ [8 0 0 1]
         mrange(segls, 8, 1, {kind:'word',     count:1}) ▸ [8 1 9 1]
 
-  ▸ lines
+    ▸ lines
 
         mrange(segls, 3, 1, {kind:'line',     count:1}) ▸ [0 1 9 1]
         mrange(segls, 3, 0, {kind:'line',     count:2}) ▸ [0 0 9 1]
@@ -729,7 +731,7 @@ windowReset = (s) ->
         mrange(segls, 3, 1, {kind:'lineUp',   count:1}) ▸ [0 0 9 1]
         mrange(segls, 3, 0, {kind:'lineUp',   count:1}) ▸ [0 0 13 0]
 
-  ▸ chars
+    ▸ chars
 
         mrange(segls, 0, 0,  {kind:'char',     count:2}) ▸ [0 0 2 0]
         mrange(segls, 11, 0, {kind:'char',     count:5}) ▸ [11 0 13 0]
@@ -739,7 +741,7 @@ windowReset = (s) ->
         mrange(segls, 11, 0, {kind:'eol'}) ▸ [11 0 13 0]
         mrange(segls, 13, 0, {kind:'eol'}) ▸ [13 0 13 0]
 
-  ▸ character find
+    ▸ character find
 
         findlines = kseg.segls "a-b\nc-d"
 
@@ -752,7 +754,7 @@ windowReset = (s) ->
         mrange(findlines, 3, 1, {kind:'charFind', target:'-', count:1, forward:false, till:true}) ▸ [2 1 3 1]
         mrange(kseg.segls("x\n-a\nb-c"), 0, 0, {kind:'charFind', target:'-', count:1, till:true}) ▸ [0 0 1 2]
 
-  ▸ sentences
+    ▸ sentences
 
         sents = kseg.segls "one two. three four. five six."
 
@@ -776,7 +778,7 @@ windowReset = (s) ->
 
         mrange(kseg.segls('nothing here'), 0, 0, {kind:'sentence', count:1}) ▸ [0 0 12 0]
 
-  ▸ paragraphs
+    ▸ paragraphs
 
         paras = kseg.segls "a\n\nb\nc\n\nd"
 
@@ -793,7 +795,7 @@ windowReset = (s) ->
         mrange(paras, 0, 0, {kind:'paragraphBack', count:1}) ▸ [0 0 0 0]
         mrange(paras, 0, 5, {kind:'paragraphBack', count:2}) ▸ [0 2 0 5]
 
-  ▸ line first
+    ▸ line first
 
         flines = kseg.segls "  one\n    two\n three"
 
@@ -805,7 +807,7 @@ windowReset = (s) ->
         mrange(flines, 0, 1, {kind:'lineFirst',     count:2}) ▸ [0 1 6 2]
         mrange(flines, 0, 0, {kind:'lineFirst',     count:5}) ▸ [0 0 6 2]
 
-  ▸ merging ranges
+    ▸ merging ranges
     
         motion.mergeRanges [[0 0 1 0] [1 0 2 0]] ▸ [[0 0 2 0]]
         motion.mergeRanges [[0 0 3 0] [0 0 3 0]] ▸ [[0 0 3 0]]
@@ -814,7 +816,7 @@ windowReset = (s) ->
         motion.mergeRanges [[0 0 3 0] [0 1 3 1]] ▸ [[0 0 3 0] [0 1 3 1]]
         motion.mergeRanges [[0 0 0 0] [0 0 0 0]] ▸ [[0 0 0 0]]
     
-  ▸ text object ranges
+    ▸ text object ranges
     
         words = kseg.segls "one two three four"
     
@@ -909,7 +911,7 @@ windowReset = (s) ->
     
         mrange(kseg.segls('nothing here'), 0, 0, {kind:'textObject', area:'inner', target:'(', count:1}) ▸ undefined
     
-  ▸ cursor to start and end of line
+    ▸ cursor to start and end of line
     
         loadText "one two\nfour"
     
@@ -921,7 +923,7 @@ windowReset = (s) ->
         loadText "\nabc"
         enc {operator:'move', motion:{kind:'eol'}} ▸ [0 0]
         
-  ▸ yank
+    ▸ yank
     
     ▸ yank motions
         
@@ -1013,7 +1015,7 @@ windowReset = (s) ->
             keys '2Y'
             s.novim.register.value.lines ▸ ['one' 'two']
     
-  ▸ put
+    ▸ put
     
         loadText "alpha\nbeta"
     
@@ -1087,7 +1089,7 @@ windowReset = (s) ->
             (s.h.length - before) ▸ 1
             ent {operator:'undo', count:1} ▸ "abc\ndef"
     
-  ▸ delete fills the register
+    ▸ delete fills the register
     
         loadText "one two\nthree"
     
@@ -1112,7 +1114,7 @@ windowReset = (s) ->
         ent {operator:'repeat', count:1} ▸ ""
         s.novim.register.value.lines ▸ ['cd']
 
-  ▸ named registers
+    ▸ named registers
 
         [m key keys] = novimKeysFor s
 
@@ -1144,7 +1146,7 @@ windowReset = (s) ->
         b.novim.register.value.lines        ▸ ['one']
         b.novim.register.read('1')   ▸ undefined
 
-  ▸ macros
+    ▸ macros
 
         oldConfig = config.data
         config.data = { novim: { autoEnableOnEscape: true } }
@@ -1240,7 +1242,7 @@ windowReset = (s) ->
         stopNovim mac
         config.data = oldConfig
 
-  ▸ insert undo
+    ▸ insert undo
 
         oldConfig = config.data
         config.data = { novim: { autoEnableOnEscape: true } }
@@ -1275,7 +1277,7 @@ windowReset = (s) ->
             stopNovim ins if mode.isActive(ins 'novim')
             config.data = oldConfig
 
-  ▸ clipboard registers
+    ▸ clipboard registers
     
         copies = []
         savedCopy  = clip.copy
@@ -1381,7 +1383,7 @@ windowReset = (s) ->
         clip.paste = savedPaste
         clip.tool  = savedTool
     
-  ▸ execute command
+    ▸ execute command
     
         text = """
             alpha beta
@@ -1492,7 +1494,7 @@ windowReset = (s) ->
         
             ent {operator:'delete', motion:{kind:'line', count:1}} ▸ "alpha\nbeta"
     
-  ▸ execute text objects
+    ▸ execute text objects
     
         loadText "one two three four" 5 0
     
@@ -1538,7 +1540,7 @@ windowReset = (s) ->
     
         ent {operator:'delete', motion:{kind:'charBack', count:1}} ▸ "alpha"
     
-  ▸ change
+    ▸ change
       
     ▸ change selects by motion
     
@@ -1636,7 +1638,7 @@ windowReset = (s) ->
         cr.novim.register.read('1').lines   ▸ ['one']
         cr.novim.register.read('-').lines   ▸ ['old']
 
-  ▸ change does not touch history
+    ▸ change does not touch history
     
             loadText "alpha beta"
             before = s.h.length
@@ -1714,7 +1716,7 @@ windowReset = (s) ->
         
             delete s.allowedModes.novim
     
-  ▸ repeat
+    ▸ repeat
     
     ▸ repeat command
     
@@ -1906,7 +1908,7 @@ windowReset = (s) ->
             s.setMainCursor 0 1
             ent {operator:'repeat', count:1} ▸ "Xtwo\nXfour"
     
-  ▸ keys
+    ▸ keys
     
         text = """
             alpha beta
@@ -2029,7 +2031,7 @@ windowReset = (s) ->
         loadText "one\n  two\n  three"
         keys 'gg' 0 0
     
-  ▸ open lines
+    ▸ open lines
     
         loadText "abc\ndef" 0 1
     
@@ -2053,7 +2055,7 @@ windowReset = (s) ->
         keys '2O' ▸ "\n\nabc"
         cur 0 0
     
-  ▸ insert at first non blank
+    ▸ insert at first non blank
     
         loadText "    abc" 6 0
     
@@ -2066,7 +2068,7 @@ windowReset = (s) ->
     
         delete s.allowedModes.novim
     
-  ▸ replace chars
+    ▸ replace chars
     
         loadText "abcdef" 1 0
     
@@ -2099,7 +2101,7 @@ windowReset = (s) ->
         txt "abcdef"
         m.replace ▸ null
 
-  ▸ replace mode
+    ▸ replace mode
 
         loadText "abcdef"
 
@@ -2195,7 +2197,7 @@ windowReset = (s) ->
 
         s.finishNovimInsert()
 
-  ▸ visual replace
+    ▸ visual replace
 
         loadText "abcd\nefgh\nijkl" 1 0
 
@@ -2242,7 +2244,7 @@ windowReset = (s) ->
         s.undo()
         txt "abcd\nefgh"
 
-  ▸ toggle case
+    ▸ toggle case
     
         loadText "abc"
     
@@ -2264,7 +2266,7 @@ windowReset = (s) ->
         keys '~l.' ▸ "AbCd"
         cur 3 0
 
-  ▸ case operators
+    ▸ case operators
 
         loadText "Hello World"
 
@@ -2344,7 +2346,7 @@ windowReset = (s) ->
         keys 'guww.' ▸ "hello world"
         cur 6 0
 
-  ▸ join lines
+    ▸ join lines
     
         loadText "one\ntwo\nthree"
     
@@ -2371,7 +2373,7 @@ windowReset = (s) ->
         keys 'J' ▸ "one\ntwo three"
         cur 3 1
     
-  ▸ match bracket
+    ▸ match bracket
     
         loadText "if (a[b]) { c }" 3 0
     
@@ -2393,7 +2395,7 @@ windowReset = (s) ->
         key '%'
         cur 0 2
     
-  ▸ sentence motions by keys
+    ▸ sentence motions by keys
     
         loadText "one two. three four. five six."
     
@@ -2428,7 +2430,7 @@ windowReset = (s) ->
         cur 9 0
         key 'esc'
     
-  ▸ paragraph motions by keys
+    ▸ paragraph motions by keys
     
         loadText "a\n\nb\nc\n\nd"
     
@@ -2463,7 +2465,7 @@ windowReset = (s) ->
         cur 0 1
         key 'esc'
     
-  ▸ line first motions by keys
+    ▸ line first motions by keys
     
         loadText "  one\n    two\n three"
     
@@ -2498,7 +2500,7 @@ windowReset = (s) ->
         loadText "one\ntwo\nthree\nfour" 3 0
         keys '2d_' ▸ "three\nfour"
     
-  ▸ search word under cursor
+    ▸ search word under cursor
     
         loadText "foo bar foo\nfoobar foo"
     
@@ -2533,7 +2535,7 @@ windowReset = (s) ->
 
         novim.lastVind = ''
     
-  ▸ visual mode
+    ▸ visual mode
     
         loadText "one two\nthree four"
     
@@ -2572,7 +2574,7 @@ windowReset = (s) ->
         s.s.selections ▸ []
         txt "one two\nthree four"
 
-  ▸ gv
+    ▸ gv
 
         loadText "one two\nthree four"
 
@@ -2981,7 +2983,7 @@ windowReset = (s) ->
             stopNovim s
             delete s.allowedModes.novim
     
-  ▸ indent
+    ▸ indent
     
     ▸ indent lines
         
@@ -3047,7 +3049,7 @@ windowReset = (s) ->
             s.s.selections ▸ [[4 1 5 2]]
             cur 5 2
     
-  ▸ search highlights
+    ▸ search highlights
     
         loadText "foo\nbar\nfoo\nbar\nfoo"
     
@@ -3120,7 +3122,7 @@ windowReset = (s) ->
         key '/'
         txt "foo\nbar"
 
-  ▸ reverse search
+    ▸ reverse search
 
         nav = new state cells 'revsearch'
 
@@ -3178,7 +3180,7 @@ windowReset = (s) ->
 
         stopNovim nav
     
-  ▸ ex commands
+    ▸ ex commands
     
         m = new novim s
 
@@ -3259,7 +3261,7 @@ windowReset = (s) ->
         m.runEx "'<,'>s/a/b/"
         errors[-1] ▸ 'no visual selection'
 
-  ▸ substitute
+    ▸ substitute
 
         [nm nkey nkeys] = novimKeysFor s
 
@@ -3428,7 +3430,7 @@ windowReset = (s) ->
         s.h.length ▸ depth
         errors[-1] ▸ 'pattern not found: zzz'
 
-  ▸ substitute without replacement
+    ▸ substitute without replacement
 
         runEx "one two one\nthree one" '%s/one' ▸ "one two one\nthree one"
         s.s.selections ▸ [[0 0 3 0] [8 0 11 0] [6 1 9 1]]
@@ -3457,7 +3459,7 @@ windowReset = (s) ->
 
         runEx "one two one" '%s/one/1' ▸ "1 two one"
 
-  ▸ global and normal
+    ▸ global and normal
 
         runEx "keep\ndrop\ndrop\nkeep" 'g/drop/d'  ▸ "keep\nkeep"
         runEx "keep\ndrop\ndrop\nkeep" 'v/keep/d'  ▸ "keep\nkeep"
@@ -3525,7 +3527,7 @@ windowReset = (s) ->
         gm.runEx 'g/a/foo'
         errors.length ▸ count+1
 
-  ▸ edit
+    ▸ edit
 
         em    = new novim s
         edits = []
@@ -3562,7 +3564,7 @@ windowReset = (s) ->
         em.runEx 'edit /tmp/one two.txt'
         edits[-1] ▸ ['/tmp/one two.txt' false]
 
-  ▸ search input
+    ▸ search input
 
         sm     = new novim s
         starts = []
@@ -3635,7 +3637,7 @@ windowReset = (s) ->
 
         novim.lastVind = ''
 
-  ▸ search highlights survive navigation
+    ▸ search highlights survive navigation
 
         nav = new state cells 'searchnav'
 
@@ -3675,7 +3677,7 @@ windowReset = (s) ->
         stopNovim nav
         mode.stop nav 'brckts'
 
-  ▸ brckts lets novim handle text keys
+    ▸ brckts lets novim handle text keys
     
         stack = new state cells 'stack'
     
@@ -3717,7 +3719,7 @@ windowReset = (s) ->
         stopNovim stack
         mode.stop stack 'brckts'
     
-  ▸ brckts still types without novim
+    ▸ brckts still types without novim
     
         plain = new state cells 'plain'
     
@@ -3740,9 +3742,9 @@ windowReset = (s) ->
     
         mode.stop plain 'brckts'
     
-▸ novim window motions
+  ▸ window motions
 
-  ▸ H M L
+    ▸ H M L
 
         s = windowSetup 'novimwindow_hml'
 
@@ -3789,7 +3791,7 @@ windowReset = (s) ->
 
         done s
 
-  ▸ dH dL
+    ▸ dH dL
 
         s = windowSetup 'novimwindow_dh'
 

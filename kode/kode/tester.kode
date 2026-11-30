@@ -32,6 +32,14 @@ flush = ->
         @time   = false
         @prof   = false
         @filter = []
+        @teardowns = []
+
+    teardown: fn => @teardowns.push fn
+
+    runTeardowns: ◯=>
+
+        while valid @teardowns
+            ◯ @teardowns.shift()()
 
     timeText: ms ->
 

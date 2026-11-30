@@ -41,17 +41,15 @@ use child_process ▪ spawn exec
             process.on 'uncaughtException' @quit
 
         @session = new session @args
-
-        ⮐ if @args.test
         @logfile = new logfile @session.name @args
 
         log w2("┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ #{b8 @session.name} ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓") if not @args.headless
 
-        config.load()
+        config.load() if not @args.test
 
         global.ked_session = @session
 
-        @t = new ttio headless:@args.headless textSizing:true live:@args.live reserve:dumpstate.ROWS
+        @t = new ttio headless:@args.headless input:(not @args.test) textSizing:true live:@args.live reserve:dumpstate.ROWS
 
         @screen   = new screen @t
 
@@ -208,6 +206,17 @@ use child_process ▪ spawn exec
             ◯ ked.runHeadless() if ked.args.headless
         
         ked
+
+    ready: ◯=>
+
+        ◯ mode.loaded
+        # ◯ sleep 1
+
+        clearTimeout @redrawId
+
+        @showEditor()
+        @editor.grabFocus()
+        @draw()
 
     restart: =>
         
@@ -371,6 +380,10 @@ use child_process ▪ spawn exec
     onFocusName: name => @focusName = name
 
     quit: msg ◯=>
+
+        if @args.test
+            error "test instance: quit requested #{msg ? ''}"
+            ⮐
 
         ◯ @shutdown msg
 

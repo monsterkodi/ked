@@ -5,10 +5,10 @@ use fs
 
     @: @name args ->
 
-        ⮐ if args.test
-        
         @headless = args.headless
         @lines    = []
+
+        ⮐ if args.test
 
         #  a headless run has no log file. ked's headless dumps capture
         #  the console instead, to show it below each dump

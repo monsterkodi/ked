@@ -1,16 +1,26 @@
 
 use ../../kxk      ▪ post sleep
 use ../view/screen ◆ screen ttio vterm
-use ..             ◆ ked 
+use ..             ◆ ked
+use ../../kode     ◆ tester
 
 test_ked = null
 ■harness
     # test harness
-    
-    @ked: ◯-> 
-        
-        test_ked ?= ◯ ked ['-T']
-        ⮐ test_ked
+
+    @ked: ◯->
+
+        if not test_ked
+            test_ked =◯ ked ['-T']
+            ◯ test_ked.ready()
+            tester.teardown harness.shutdown
+        test_ked
+
+    @shutdown: ◯->
+
+        ked = test_ked
+        test_ked = null
+        ◯ ked?.shutdown()
 
     # an editor without a terminal
     
@@ -32,7 +42,10 @@ test_ked = null
         global.ked_session = get:fakeGet set:fakeSet
         store
 
-    @endSession: -> delete global.ked_session
+    @endSession: ->
+
+        if test_ked ➜ global.ked_session = test_ked.session
+                    ➜ delete global.ked_session
 
     event: combo char =>
         
