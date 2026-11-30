@@ -42,7 +42,7 @@ test_ked = null
             e.screen.init()             if o?.init
             s.syntax.setExt o?.ext ? 'txt'
             s.loadLines     lines       if lines?
-            s.applyScales   o.scales    if o?.scales
+            s.applyScales   o?.scales ? {}
             s.setView       o.view      if o?.view
             s.setCursors    o.cursors…  if o?.cursors
             s.setMainCursor o.mc        if o?.mc
