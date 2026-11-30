@@ -4,7 +4,6 @@ use ../util        ◆ harness
 use ../edit        ◆ state editor
 use ../edit/tool   ◆ belt colorspans
 use ../theme       ◆ color theme
-use ../view/base   ◆ palette radio
 use ../view/editor ◆ mapview
 
 ked = ◯ harness.ked()
@@ -12,19 +11,8 @@ ked = ◯ harness.ked()
 funcol = ked.funcol
 picker = ked.funcol.colorpicker
 
-pal = (cols colors) ->
-    h = new harness cols:cols rows:2
-    p = new palette h.screen 'test_palette'
-    p.layout 0 0 cols 1
-    p.setColors colors
-    p.draw()
-    [h p]
-
-rad = ->
-    h = new harness cols:20 rows:2
-    r = new radio h.screen 'test_radio'
-    r.layout 0 0 20 1
-    [h r]
+palette = picker.paletteView
+radio   = picker.radio
 
 ▸ colorpicker
 
@@ -202,92 +190,99 @@ rad = ->
 
   ▸ cells
 
-        [h p] = pal 20 ['#ff0000' '#00ff00']
+        palette.layout 0 0 20 1
+        palette.setColors ['#ff0000' '#00ff00']
+        palette.draw()
 
-        h.screen.get_bg(5 0) ▸ [255 0 0]
-        h.screen.get_bg(15 0) ▸ [0 255 0]
+        ked.screen.get_bg(5 0)  ▸ [255 0 0]
+        ked.screen.get_bg(15 0) ▸ [0 255 0]
 
-        [h p] = pal 20 ['#ff0000' '#00ff00' '#0000ff']
+        palette.setColors ['#ff0000' '#00ff00' '#0000ff']
+        palette.draw()
 
-        h.row(0).includes('#ff0000') ▸ false
-        h.row(0).includes('#00ff00') ▸ false
-        h.row(0).includes('#0000ff') ▸ false
+        ked.screen.row(0).includes('#ff0000') ▸ false
+        ked.screen.row(0).includes('#00ff00') ▸ false
+        ked.screen.row(0).includes('#0000ff') ▸ false
 
-        [h p] = pal 10 ['#ff0000' '#00ff00']
+        palette.layout 0 0 10 1
+        palette.setColors ['#ff0000' '#00ff00']
+        palette.draw()
 
-        h.row(0).includes('#ff0000') ▸ false
-        h.row(0).includes('#00ff00') ▸ false
+        ked.screen.row(0).includes('#ff0000') ▸ false
+        ked.screen.row(0).includes('#00ff00') ▸ false
 
   ▸ edges
 
-        [h p] = pal 20 ['#ff0000']
+        palette.layout 0 0 20 1
+        palette.setColors ['#ff0000']
+        palette.draw()
 
-        h.screen.get_char(0 0) ▸ '◖'
-        h.screen.get_char(19 0) ▸ '◗'
+        ked.screen.get_char(0 0)  ▸ '◖'
+        ked.screen.get_char(19 0) ▸ '◗'
 
-        [h p] = pal 20 []
+        palette.cells.fill_rect 0 0 -1 -1 ' ' null [1 2 3]
+        palette.setColors []
+        palette.draw()
 
-        p.options.length ▸ 0
-        h.screen.get_bg(0 0) ▸ []
+        palette.options.length ▸ 0
+        ked.screen.get_bg(0 0) ▸ [1 2 3]
 
 ▸ radio
 
   ▸ options
 
-        [h r] = rad()
+        radio.layout 0 0 20 1
+        radio.setOptions [{color: [255 255 255] label: '#ffffff'}]
+        radio.setSelectedIndex 0
+        radio.draw()
 
-        r.setOptions [{color: [255 255 255] label: '#ffffff'}]
-        r.draw()
+        ked.screen.row(0).includes('#ffffff') ▸ true
+        ked.screen.get_char(0 0)  ▸ '◖'
+        ked.screen.get_char(19 0) ▸ '◗'
+        ked.screen.get_bg(10 0)   ▸ [255 255 255]
 
-        h.row(0).includes('#ffffff') ▸ true
-        h.screen.get_char(0 0) ▸ '◖'
-        h.screen.get_char(19 0) ▸ '◗'
-        h.screen.get_bg(10 0) ▸ [255 255 255]
+        radio.setOptions [{color: [255 255 255] label: '#ffffff'} {color: [0 0 255] label: '#0000ff'}]
+        radio.draw()
 
-        [h r] = rad()
+        ked.screen.row(0).includes('#ffffff') ▸ true
+        ked.screen.row(0).includes('#0000ff') ▸ false
+        ked.screen.get_bg(2 0)  ▸ [255 255 255]
+        ked.screen.get_bg(17 0) ▸ [0 0 255]
 
-        r.setOptions [{color: [255 255 255] label: '#ffffff'} {color: [0 0 255] label: '#0000ff'}]
-        r.draw()
+        radio.setSelectedIndex 1
+        radio.selectedIndex ▸ 1
+        radio.draw()
 
-        h.row(0).includes('#ffffff') ▸ true
-        h.row(0).includes('#0000ff') ▸ false
-        h.screen.get_bg(2 0) ▸ [255 255 255]
-        h.screen.get_bg(17 0) ▸ [0 0 255]
-
-        r.setSelectedIndex 1
-        r.selectedIndex ▸ 1
-        r.draw()
-
-        h.row(0).includes('#ffffff') ▸ false
-        h.row(0).includes('#0000ff') ▸ true
+        ked.screen.row(0).includes('#ffffff') ▸ false
+        ked.screen.row(0).includes('#0000ff') ▸ true
 
   ▸ select
 
-        [h r] = rad()
-
-        r.setOptions [{color: [255 255 255] label: '#ffffff'} {color: [0 0 255] label: '#0000ff'}]
-        r.selectedIndex ▸ 0
+        funcol.showColorpicker ['#ffffff' '#0000ff']
+        radio.selectedIndex ▸ 0
 
         changes = []
-        r.on 'selected' (idx) -> changes.push idx
+        onSelected = (idx) -> changes.push idx
+        radio.on 'selected' onSelected
 
-        r.select 0
-        r.select 1
-        r.select 1
+        radio.select 0
+        radio.select 1
+        radio.select 1
 
-        r.selectedIndex ▸ 1
+        radio.removeListener 'selected' onSelected
+
+        radio.selectedIndex ▸ 1
         changes ▸ [1]
 
   ▸ focus
 
-        [h r] = rad()
+        funcol.showColorpicker ['#ffffff' '#0000ff']
+        radio.layout 0 0 20 1
+        radio.setSelectedIndex 1
+        radio.grabFocus()
+        radio.draw()
 
-        r.setOptions [{color: [255 255 255] label: '#ffffff'} {color: [0 0 255] label: '#0000ff'}]
-        r.setSelectedIndex 1
-        r.grabFocus()
-        r.draw()
-
-        h.row(0).includes('●#0000ff●') ▸ true
+        ked.screen.row(0).includes('●#0000ff●') ▸ true
 
 ▸ color
 
