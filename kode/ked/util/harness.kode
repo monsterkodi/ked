@@ -26,6 +26,8 @@ test_ked = null
         
         e.setup = o ->
             
+            global.ked_ttio = test_ked.screen.t # this should go away as soon as the old tests are converted
+            
             if o?.cols or o?.rows
                 layout = [0 0] 
                 layout.push o?.cols ? e.cells.cols
@@ -38,6 +40,7 @@ test_ked = null
             for name in [].concat(o?.hide ? []) ➜ e[name].hide()
             for name in [].concat(o?.show ? []) ➜ e[name].show()
 
+            e.complete.hide()
             e.layout layout…            if valid layout
             e.screen.init()             if o?.init
             s.syntax.setExt o?.ext ? 'txt'
