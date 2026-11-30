@@ -220,20 +220,18 @@ use ../../edit/tool ◆ belt
             ⮐ @c[y][x].bg
         []
         
+    row: y =>
+    
+        line = ''
+        for x in 0...@cols
+            line += @dumpChar x y
+        line.replace /\s+$/ ''
+        
     text: =>
         
         lines = []
-        
         for y in 0...@rows
-            
-            line = ''
-            
-            for x in 0...@cols
-
-                line += @dumpChar x y
-
-            lines.push line.replace(/\s+$/ '')
-
+            lines.push @row(y)
         lines
 
     dumpChar: x y =>

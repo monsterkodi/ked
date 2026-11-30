@@ -6,6 +6,8 @@ use ../util       ◆ harness
 use ../view/title ◆ title
 use ../view/base  ◆ crumbs
 
+ked = ◯ harness.ked()
+
 titled = name ◯->
     ◯ mode.loaded
     h = new harness cols:80 rows:5
@@ -26,9 +28,9 @@ loadText = e text x=0 y=0 ->
 
 ▸ title
 
-  ▸ the crumbs keep their colors
+    ▸ the crumbs keep their colors
 
-        dump = (setup) ->
+        dump = setup ->
             h = new harness cols:40 rows:2
             c = new crumbs h.screen 'c'
             c.layout 0 0 24 1
@@ -56,7 +58,16 @@ loadText = e text x=0 y=0 ->
         chars ▸ "#{L}~ #{L}s #{L}ked #{L}kode       #{R}"
         cols  ▸ '[18 18 18] [0 0 0] [102 102 191] [18 18 18] [102 102 191] [18 18 18] [23 23 23] [18 18 18] [136 136 255] [23 23 23] [136 136 255] [23 23 23] [28 28 28] [23 23 23] [136 136 255] [28 28 28] [136 136 255] [28 28 28] [136 136 255] [28 28 28] [136 136 255] [28 28 28] [34 34 34] [28 28 28] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [34 34 34] [0 0 0]'
 
-  ▸ the crumbs show the folder of a file
+    ▸ title setFile
+  
+        ked.title.setFile '~/s/ked/kode/doesntexist'
+        ked.draw()
+        ked.screen.row(0).includes '~'           ▸ true
+        ked.screen.row(0).includes 'kode'        ▸ true
+        ked.screen.row(0).includes 'doesntexist' ▸ true
+
+    ▸ the crumbs show the folder of a file
+        
 
         h = new harness cols:100 rows:5
         e = new editor h.screen 'test_editor' []
@@ -72,7 +83,7 @@ loadText = e text x=0 y=0 ->
         row.includes 'kode'        ▸ true
         row.includes 'doesntexist' ▸ true
 
-  ▸ the novim command line is a text input
+    ▸ the novim command line is a text input
 
         [h e t press] = ◯ titled 'title_novim_editor'
 
@@ -223,7 +234,7 @@ loadText = e text x=0 y=0 ->
 
         mode.stop e.state 'novim'
 
-  ▸ reverse search and the match position
+    ▸ reverse search and the match position
 
         [h e t press] = ◯ titled 'title_reverse_editor'
 
@@ -259,7 +270,7 @@ loadText = e text x=0 y=0 ->
 
         mode.stop e.state 'novim'
 
-  ▸ macro recording indicator
+    ▸ macro recording indicator
 
         [h e t press] = ◯ titled 'title_macro_editor'
 
@@ -276,7 +287,7 @@ loadText = e text x=0 y=0 ->
 
         mode.stop e.state 'novim'
 
-  ▸ novim history is navigated with up and down
+    ▸ novim history is navigated with up and down
 
         harness.session()
 
