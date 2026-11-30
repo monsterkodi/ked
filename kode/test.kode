@@ -44,7 +44,15 @@ fail = false
 
 hdr = h -> log B5(y5(' ' + kstr.crop(h, columns) + ' ')) if not tester.plain
 
+setup = mod ◯->
+
+    if mod == 'ked'
+        harness =◯ import(slash.path(◆dir 'ked' 'util' 'harness.js'))
+        ◯ harness.default.ked()
+
 for f in files
+
+    ◯ setup f.split('/')[1]
 
     hdr f
 
@@ -55,6 +63,7 @@ for f in files
 for mod in mods
 
     if tests[mod]
+        ◯ setup mod
         start = Date.now()
         hdr mod
         list =◯ nfs.list(slash.path(◆dir mod 'test'))
