@@ -1,4 +1,4 @@
-use ../../kxk      ▪ kseg
+use ../../kxk      ▪ kseg post
 use ../theme       ◆ theme
 use ../util        ◆ harness config
 use ../view/screen ◆ vterm
@@ -13,6 +13,18 @@ gx     = editor.cells.x
 screen = ked.screen
 scroll = editor.scroll
 csz    = ked.screen.t.cellsz
+
+mapscr    = editor.mapscr
+quickmap  = ked.quicky.choices.mapscr
+browsemap = ked.browse.choices.mapscr
+
+pixels = [ked.screen.cols*csz[0] ked.screen.rows*csz[1]]
+count  = out part -> out.split(part).length - 1
+
+drawn = draw ->
+    screen.t.out = []
+    draw()
+    screen.t.written()
 
 vx = x -> state.setMainCursor x 0 ; state.s.view[0]
 
@@ -918,6 +930,527 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
                 screen.get_bg(gx+4 1) ▸ editor.color.yank
                 screen.get_bg(gx+6 1) ▸ editor.color.yank
                 screen.get_bg(gx+9 1) ▸ editor.color.yank
+
+    ▸ map
+
+        ▸ the map follows the mapScroll setting
+
+            old = config.data
+
+            setup layout:[0 0 80 10] show:'mapscr'
+
+            config.data = {mapScroll: {enable: true}}
+            post.emit 'config.loaded' config.data
+            mapscr.visible() ▸ true
+
+            config.data = {mapScroll: {enable: false}}
+            post.emit 'config.loaded' config.data
+            mapscr.hidden() ▸ true
+
+            post.emit 'popup.hide' 'macro'
+            mapscr.hidden() ▸ true
+
+            post.emit 'popup.show' 'finder'
+            mapscr.hidden() ▸ true
+
+            post.emit 'greet.hide'
+            mapscr.hidden() ▸ true
+
+            config.data = {mapScroll: {enable: true}}
+            post.emit 'config.loaded' config.data
+            mapscr.visible() ▸ true
+
+            post.emit 'popup.show' 'differ'
+            mapscr.hidden() ▸ true
+
+            post.emit 'popup.hide' 'differ'
+            mapscr.visible() ▸ true
+
+            config.data = old
+
+        ▸ the map shows scaled lines with their real height
+
+            setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 80 10] show:'mapscr' view:[0 0] \
+                  lines:['a' 'b' 'c' 'd' 'e' '# h1' 'f' 'g' 'h' 'i' 'j']
+
+            mapscr.calcView()
+
+            mapscr.topLine         ▸ 0
+            mapscr.botLine         ▸ 10
+            mapscr.lineOffset(5)   ▸ 20
+            mapscr.lineOffset(6)   ▸ 32
+            (mapscr.lineOffset(6) - mapscr.lineOffset(5)) ▸ 12
+
+        ▸ the map reloads lines restored by undo
+
+            setup layout:[0 0 80 10] show:'mapscr' lines:['aaa' 'bbb' 'ccc']
+            state.setLines ['aaa' 'XXX' 'bbb' 'ccc']
+            state.undo()
+
+            screen.t.pixels = pixels
+            mapscr.createImages()
+            mapscr.reload()
+            mapscr.calcView()
+            mapscr.drawImages()
+
+            mapscr.imageCache.size           ▸ 3
+            kseg.str(mapscr.getSegls()[1])   ▸ 'bbb'
+
+            screen.t.pixels = undefined
+
+        ▸ the map follows inserted and removed lines
+
+            setup layout:[0 0 80 10] show:'mapscr' lines:['aaa' 'bbb' 'ccc']
+
+            screen.t.pixels = pixels
+            mapscr.createImages()
+            mapscr.calcView()
+            mapscr.drawImages()
+
+            mapscr.imageCache.size ▸ 3
+
+            state.setLines ['aaa' 'bbb' 'foo' 'bar' 'ccc']
+
+            mapscr.calcView()
+            mapscr.drawImages()
+
+            mapscr.imageCache.size         ▸ 5
+            kseg.str(mapscr.getSegls()[4]) ▸ 'ccc'
+
+            state.loadLines ['aaa' 'bbb' 'ccc']
+
+            mapscr.calcView()
+            mapscr.drawImages()
+
+            mapscr.imageCache.size ▸ 3
+
+            screen.t.pixels = undefined
+
+        ▸ a suspended map waits for the restored view
+
+            setup layout:[0 0 80 20] show:'mapscr' lines:[("old #{i}") for i in 0...1000]
+
+            screen.t.pixels = pixels
+            mapscr.reload()
+
+            screen.t.out = []
+
+            mapscr.suspend()
+
+            state.loadSegls kseg.segls([("new #{i}") for i in 0...2000])
+            state.setView [0 1200]
+
+            mapscr.resume()
+
+            screen.t.written() ▸ ''
+            mapscr.redraw      ▸ true
+
+            mapscr.layout 72 0 8 20
+
+            out = screen.t.written()
+
+            (mapscr.topLine > 0)              ▸ true
+            (mapscr.imageCache.size <= 100)   ▸ true
+            out.includes('a=p,')              ▸ true
+
+            screen.t.pixels = undefined
+
+        ▸ the map only renders the lines it can show
+
+            setup layout:[0 0 80 10] show:'mapscr' view:[0 0] lines:[("line #{i}") for i in 0...2000]
+
+            screen.t.pixels = pixels
+            mapscr.createImages()
+            mapscr.calcView()
+            mapscr.drawImages()
+
+            (mapscr.imageCache.size < 60) ▸ true
+
+            screen.t.pixels = undefined
+
+        ▸ undoing an inserted line does not blank the map
+
+            setup layout:[0 0 80 10] show:'mapscr' lines:[("line #{i}") for i in 0...20]
+
+            screen.t.pixels = pixels
+            mapscr.createImages()
+            mapscr.calcView()
+            mapscr.drawImages()
+
+            mapscr.imageCache.size ▸ 20
+
+            uploads   = 0
+            removals  = 0
+            send      = screen.t.sendImageData
+            remove    = screen.t.deleteImagesInRange
+
+            screen.t.sendImageData = (args...) ->
+                uploads += 1
+                send.apply screen.t args
+
+            screen.t.deleteImagesInRange = (args...) ->
+                removals += 1
+                remove.apply screen.t args
+
+            state.setMainCursor 0 10
+            state.insert '\n'
+
+            mapscr.calcView()
+            mapscr.drawImages()
+
+            removals                        ▸ 0
+            (uploads < 5)                   ▸ true
+            (mapscr.imageCache.size <= 22)  ▸ true
+
+            uploads = 0
+            state.undo()
+
+            mapscr.calcView()
+            mapscr.drawImages()
+
+            removals                        ▸ 0
+            (uploads < 4)                   ▸ true
+            mapscr.imageCache.size          ▸ 20
+
+            screen.t.sendImageData       = send
+            screen.t.deleteImagesInRange = remove
+            screen.t.pixels              = undefined
+
+        ▸ a scaled line gets a taller stripe in the map
+
+            setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 80 10] show:'mapscr' view:[0 0] \
+                  lines:['a' 'b' '# h1' 'c' 'd']
+
+            screen.t.pixels = pixels
+            mapscr.createImages()
+
+            id0 = mapscr.ensureImage 0
+            id2 = mapscr.ensureImage 2
+
+            out = drawn (-> mapscr.drawImages())
+
+            count out "i=#{id0}," ▸ 4
+            count out "i=#{id2}," ▸ 12
+
+            screen.t.pixels = undefined
+
+        ▸ a scaled line is also wider in the map
+
+            setup ext:'md' scales:{md:{h1:7}} layout:[0 0 80 10] show:'mapscr' lines:['#']
+
+            bg   = mapscr.color.bg
+            data = Buffer.alloc (mapscr.cells.cols*csz[0]*mapscr.imageHeight(0)*3)
+
+            mapscr.imageForLine data state.s.lines[0] 0
+
+            ink = false
+            for y in 0...mapscr.imageHeight(0)
+                for x in 0...14
+                    i = (y*mapscr.cells.cols*csz[0]+x)*3
+                    if data[i] != bg[0] or data[i+1] != bg[1] or data[i+2] != bg[2]
+                        ink = true
+            ink ▸ true
+
+            mapscr.calcView()
+            (mapscr.pixelPos([1 0])[0] - mapscr.mapX) ▸ 14
+            mapscr.pixelPos([1 0])[1]                 ▸ mapscr.mapY
+
+            setup layout:[0 0 80 10] show:'mapscr' lines:['#']
+
+            data = Buffer.alloc (mapscr.cells.cols*csz[0]*3)
+            mapscr.imageForLine data state.s.lines[0] 0
+
+            data[18] ▸ bg[0]
+            data[19] ▸ bg[1]
+            data[20] ▸ bg[2]
+
+        ▸ the quicky map shows scaled lines at real height
+
+            setup lines:['a' 'b' 'c' 'd' 'e' '# h1' 'f' 'g']
+
+            quickmap.setSyntaxSegls 'md' state.s.lines
+            quickmap.cells.layout 30 0 12 10
+            quickmap.csz = csz
+            quickmap.setScales enable:true md:{h1:3}
+
+            quickmap.lineRows 5          ▸ 3
+            quickmap.lineOffsetPixels 5  ▸ 20
+            quickmap.lineOffsetPixels 6  ▸ 32
+            quickmap.lineOffsetPixels 7  ▸ 36
+
+            quickmap.setScales enable:false md:{h1:3}
+
+            quickmap.lineRows 5          ▸ 1
+            quickmap.lineOffsetPixels 6  ▸ 24
+
+            quickmap.setScales config.data?.scale
+
+        ▸ the quicky map draws a scaled line with the font map
+
+            setup lines:['# h1' 'text']
+
+            quickmap.setSyntaxSegls 'md' state.s.lines
+            quickmap.cells.layout 30 0 12 10
+            quickmap.csz = csz
+            quickmap.setScales enable:true md:{h1:7}
+            quickmap.show()
+
+            screen.t.pixels = pixels
+            quickmap.createImages()
+
+            id  = quickmap.ensureImage 0
+            out = drawn (-> quickmap.drawImages())
+
+            count out "i=#{id}," ▸ 1
+            out.includes('w=120,h=28') ▸ true
+
+            quickmap.hide()
+            quickmap.setScales config.data?.scale
+            screen.t.pixels = undefined
+
+        ▸ the browse map places no lines below its last row
+
+            setup lines:[("line #{i}") for i in 0...100]
+
+            browsemap.setSyntaxSegls 'txt' state.s.lines
+            browsemap.cells.layout 30 0 12 10
+            browsemap.csz = csz
+            browsemap.show()
+
+            screen.t.pixels = pixels
+            screen.t.out = []
+
+            browsemap.createImages()
+            browsemap.drawImages()
+
+            out = screen.t.written()
+
+            browsemap.imageCache.size ▸ 45
+            out.includes('\x1b[11;')  ▸ false
+
+            browsemap.hide()
+            screen.t.pixels = undefined
+
+        ▸ the browse map cuts a scaled line at its bottom edge
+
+            lines = ('text' for i in 0...44)
+            lines.push '# h1'
+
+            setup ext:'md' scales:{md:{h1:7}} lines:lines
+
+            browsemap.setSyntaxSegls 'md' state.s.lines
+            browsemap.cells.layout 30 0 12 10
+            browsemap.csz = csz
+            browsemap.setScales enable:true md:{h1:7}
+            browsemap.show()
+
+            screen.t.pixels = pixels
+            screen.t.out = []
+
+            browsemap.createImages()
+            browsemap.drawImages()
+
+            screen.t.written().includes('y=0,w=120,h=4') ▸ true
+
+            browsemap.hide()
+            browsemap.setScales config.data?.scale
+            screen.t.pixels = undefined
+
+        ▸ clicking a cut line in the map keeps the row offset
+
+            lines = []
+            for i in 0...20
+                lines.push '# h1'
+                lines.push 'text' for j in 0...9
+
+            setup ext:'md' scales:{md:{h1:7}} layout:[0 0 80 10] show:'mapscr' view:[0 0] lines:lines
+
+            mapscr.calcView()
+            mapscr.scrollToPixel [0 (mapscr.mapY + mapscr.lineOffset(0) + 12)]
+
+            state.s.view[1]      ▸ 0
+            state.s.scrollOffset ▸ 3
+
+            setup ext:'md' scales:{md:{h1:7}} init:true
+
+            screen.get_char(gx 0) ▸ ' '
+            screen.get_char(gx 3) ▸ ' '
+            screen.get_char(gx 4) ▸ 't'
+
+        ▸ the map cuts a line at its top edge
+
+            setup ext:'md' scales:{md:{h1:7}} layout:[0 0 80 10] show:'mapscr' view:[0 10] \
+                  lines:('# h1' for i in 0...20)
+
+            screen.t.pixels = pixels
+            mapscr.createImages()
+            mapscr.calcView()
+
+            mapscr.topRow        ▸ 48
+            mapscr.topLine       ▸ 6
+            mapscr.lineOffset(6) ▸ -24
+
+            id  = mapscr.ensureImage 6
+            out = drawn (-> mapscr.drawImages())
+
+            count out "i=#{id}," ▸ 1
+            out.includes("y=24,w=#{mapscr.cells.cols*csz[0]},h=4") ▸ true
+
+            screen.t.pixels = undefined
+
+        ▸ the map cuts a line at its bottom edge
+
+            setup ext:'md' scales:{md:{h1:7}} layout:[0 0 80 10] show:'mapscr' view:[0 0] \
+                  lines:('# h1' for i in 0...20)
+
+            screen.t.pixels = pixels
+            mapscr.createImages()
+            mapscr.calcView()
+
+            mapscr.lineOffset(7) ▸ 196
+
+            id  = mapscr.ensureImage 7
+            out = drawn (-> mapscr.drawImages())
+
+            count out "i=#{id}," ▸ 1
+            out.includes("y=0,w=#{mapscr.cells.cols*csz[0]},h=4") ▸ true
+
+            screen.t.pixels = undefined
+
+        ▸ the map cursors scale vertically with their line
+
+            setup ext:'md' scales:{md:{h1:3}} layout:[0 0 80 10] show:'mapscr' view:[0 0] \
+                  lines:['a' 'b' 'c' '# h1' 'd'] \
+                  cursors:[[[1 3] [1 1]] main:[1 3] adjust:false]
+
+            mapscr.csz = [10 40]
+            squares.onResize screen.cols screen.rows null [10 40]
+            screen.t.pixels = pixels
+            mapscr.calcView()
+
+            out = drawn (-> mapscr.drawCursors())
+
+            out.includes('w=4,h=12') ▸ true
+            out.includes('w=2,h=4')  ▸ true
+            out.includes('w=8,h=12') ▸ true
+
+            mapscr.csz = csz
+            squares.onResize screen.cols screen.rows null csz
+            screen.t.pixels = undefined
+
+        ▸ a normal map cursor keeps the height of one row
+
+            setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 80 10] show:'mapscr' view:[0 0] \
+                  lines:['a' '# h1' 'b'] \
+                  cursors:[[[1 0] [0 2]] main:0 adjust:false]
+
+            squares.onResize screen.cols screen.rows null csz
+            screen.t.pixels = pixels
+            mapscr.calcView()
+
+            out = drawn (-> mapscr.drawCursors())
+
+            count out 'w=4,h=4' ▸ 1
+            count out 'w=2,h=4' ▸ 1
+
+            screen.t.pixels = undefined
+
+        ▸ the map cuts a tall cursor at its bottom edge
+
+            lines = ('x' for i in 0...110)
+            lines[104] = '# h1'
+
+            setup ext:'md' scales:{md:{h1:3}} layout:[0 0 80 10] show:'mapscr' view:[0 55] lines:lines \
+                  cursors:[[[1 104]] main:0 adjust:false]
+
+            mapscr.csz = [10 40]
+            squares.onResize screen.cols screen.rows null [10 40]
+            screen.t.pixels = pixels
+            mapscr.calcView()
+
+            mapscr.lineOffset(104) ▸ 392
+            mapscr.mapHeight       ▸ 400
+
+            out = drawn (-> mapscr.drawCursors())
+
+            out.includes('w=4,h=8') ▸ true
+            out.includes('w=8,h=8') ▸ true
+
+            mapscr.csz = csz
+            squares.onResize screen.cols screen.rows null csz
+            screen.t.pixels = undefined
+
+        ▸ map selection and highlights scale with the line
+
+            setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 80 10] show:'mapscr' view:[0 0] \
+                  lines:['a' 'b' '# h1' '## h2'] hl:[[0 3 4 3]] \
+                  func: -> state.setSelections [[0 2 4 2]]
+
+            mapscr.csz = [10 40]
+            squares.onResize screen.cols screen.rows null [10 40]
+            screen.t.pixels = pixels
+            mapscr.calcView()
+
+            out = drawn (-> mapscr.drawHighlights())
+
+            out.includes('w=10,h=12') ▸ true
+            out.includes('w=10,h=8')  ▸ true
+
+            mapscr.csz = csz
+            squares.onResize screen.cols screen.rows null csz
+            screen.t.pixels = undefined
+
+        ▸ the main cursor marker stays when off the map
+
+            setup layout:[0 0 80 10] show:'mapscr' view:[0 0] lines:['a' 'b' 'c'] \
+                  cursors:[[[100 0] [0 2]] main:[100 0] adjust:false]
+
+            squares.onResize screen.cols screen.rows null csz
+            screen.t.pixels = pixels
+            mapscr.calcView()
+
+            out = drawn (-> mapscr.drawCursors())
+
+            out.includes('w=8,h=4') ▸ true
+            out.includes('w=4,h=4') ▸ false
+
+            screen.t.pixels = undefined
+
+        ▸ the map follows display rows at the end of a file
+
+            lines = ('text' for i in 0...200)
+            lines[i*10] = '# h1' for i in 0...20
+
+            setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 80 10] show:'mapscr' view:[0 100] lines:lines
+
+            mapscr.calcView()
+
+            mapscr.topLine           ▸ 81
+            mapscr.lineOffset(100)   ▸ 84
+            (mapscr.lineOffset(100) < mapscr.cells.rows*20) ▸ true
+
+        ▸ a sue line scale rebuilds the map with font images
+
+            setup layout:[0 0 80 10] show:'mapscr' lines:['aaa' 'bbb' 'ccc']
+
+            screen.t.pixels = pixels
+            mapscr.createImages()
+
+            mapscr.textLine 0   ▸ false
+            mapscr.imageHeight 0 ▸ 1
+
+            state.stepScales 4
+
+            mapscr.textLine 0   ▸ true
+            mapscr.imageHeight 0 ▸ 20
+
+            screen.t.out = []
+            mapscr.calcView()
+            mapscr.drawImages()
+
+            screen.t.written().includes('v=20') ▸ true
+
+            screen.t.pixels = undefined
 
 ###
 
