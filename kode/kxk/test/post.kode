@@ -1,0 +1,17 @@
+
+use .. ◆ post
+
+▸ post
+
+  ▸ removeListener
+
+        calls = 0
+        cb = -> calls += 1
+
+        post.on 'test.remove' cb
+        post.emit 'test.remove'
+        calls ▸ 1
+
+        post.removeListener 'test.remove' cb
+        post.emit 'test.remove'
+        calls ▸ 1

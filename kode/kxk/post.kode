@@ -28,17 +28,34 @@ class Poster extends EventTarget
         @dispatchEvent e
 
 poster = new Poster
-        
-export 
+
+wrappers = new Map()
+
+export
 
     poster: poster
 
     emit:   event args... -> poster.post event args
-        
-    on: event cb -> 
+
+    on: event cb ->
         if cb is func
-            poster.addEventListener event (e) -> cb.apply cb e.args
+            wrap = (e) -> cb.apply cb e.args
+            list = wrappers.get(cb) ? []
+            list.push [event wrap]
+            wrappers.set cb list
+            poster.addEventListener event wrap
         else
             log 'post.on no func?' event cb
-            
-    removeListener: event cb -> poster.removeEventListener event cb
+
+    removeListener: event cb ->
+
+        list = wrappers.get cb
+        ⮐ if not list
+
+        keep = []
+        for [ev wrap] in list
+            if ev == event ➜ poster.removeEventListener ev wrap
+                           ➜ keep.push [ev wrap]
+
+        if valid keep ➜ wrappers.set cb keep
+                      ➜ wrappers.delete cb
