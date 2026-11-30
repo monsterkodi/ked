@@ -1,44 +1,11 @@
 
-■post
+use ◆ events
 
-    @: ->
+■post□events
 
-        @listeners = new Map()
+    post: event args => @emit event args…
 
-    post: event args =>
-
-        list = @listeners.get event
-        ⮐ if not list
-
-        for entry in list.slice()
-            continue if entry.removed
-            try
-                entry.cb.apply entry.cb args
-            catch err
-                queueMicrotask -> throw err
-
-    add: event cb =>
-
-        list = @listeners.get(event) ? []
-        list.push cb:cb
-        @listeners.set event list
-
-    remove: event cb =>
-
-        list = @listeners.get event
-        ⮐ if not list
-
-        for entry in list
-            entry.removed = true if entry.cb == cb
-
-        list = list.filter (entry) -> not entry.removed
-
-        if list.length ➜ @listeners.set event list
-                       ➜ @listeners.delete event
-
-    dispose: =>
-
-        @listeners.clear()
+    dispose: => @listeners.clear()
 
 poster = new post
 
@@ -46,12 +13,12 @@ export
 
     poster: poster
 
-    emit: event args... -> poster.post event args
+    emit: event args… -> poster.emit event args…
 
     on: event cb ->
         if cb is func
-            poster.add event cb
+            poster.on event cb
         else
             log 'post.on no func?' event cb
 
-    removeListener: event cb -> poster.remove event cb
+    removeListener: event cb -> poster.removeListener event cb
