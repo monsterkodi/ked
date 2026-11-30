@@ -29,40 +29,38 @@ use child_process ▪ spawn exec
                 timeout             session save timeout in ms       = 1000
                 version             log version                      = false
                 headless            run without a terminal           = false -H
-                headless_colors     headless with terminal colors    = false -C --headless-colors
+                colors              headless dumps with colors       = false -C
                 live                headless with keys typed live    = false -L
-                test                headless test harness            = false -T
+                test                headless test instance           = false -T
 
             """ preHelp:help.header() version:@version argv:argv
 
-        @args.headless_colors = true if @args.live and not (@args.headless or @args.test)
+        @args.headless = true if @args.live or @args.test or @args.colors
 
         if not @args.test
             process.on 'uncaughtException' @quit
 
         @session = new session @args
-        headless = @args.headless or @args.headless_colors
-        
-        ⮐ if @args.test  
-        @logfile = new logfile @session.name @args
-        ▴ headless == logfile.headless
 
-        log w2("┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ #{b8 @session.name} ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓") if not headless
-        
+        ⮐ if @args.test
+        @logfile = new logfile @session.name @args
+
+        log w2("┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ #{b8 @session.name} ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓") if not @args.headless
+
         config.load()
 
         global.ked_session = @session
-        
-        @t = new ttio headless:headless textSizing:true live:@args.live test:@args.test reserve:dumpstate.ROWS
-        
+
+        @t = new ttio headless:@args.headless textSizing:true live:@args.live reserve:dumpstate.ROWS
+
         @screen   = new screen @t
-        
+
         global.ked_screen = @screen
         @indexer  = new indexer
         @git      = new git
-        
-        watchingClipboard = not (@args.headless or @args.headless_colors or @args.test)
-        
+
+        watchingClipboard = not @args.headless
+
         @menu     = new menu       @screen        
         @quicky   = new quicky     @screen 
         @browse   = new browse     @screen 
@@ -207,7 +205,7 @@ use child_process ▪ spawn exec
         ked = new KED argv
         
         if not ked.args.test
-            ◯ ked.runHeadless() if ked.args.headless or ked.args.headless_colors
+            ◯ ked.runHeadless() if ked.args.headless
         
         ked
 
@@ -321,7 +319,7 @@ use child_process ▪ spawn exec
             process.stdout.write frame + '\x1b[0m' + below
             ⮐
 
-        text = @args.headless_colors ? @vterm.colored() : @vterm.text()
+        text = @args.colors ? @vterm.colored() : @vterm.text()
 
         process.stdout.write '\n' + text.join('\n') + '\n' + section.join('\n') + '\n'
 
@@ -418,7 +416,7 @@ use child_process ▪ spawn exec
                 'rename' ➜ @reloadFile()
                 
         ⮐ if KED.building
-        ⮐ if @args.headless or @args.headless_colors
+        ⮐ if @args.headless
 
         # if event.change == 'modify' and slash.ext(event.path) == 'kode'        
         #     if event.path.startsWith slash.path(◆dir '../../kode/ked')

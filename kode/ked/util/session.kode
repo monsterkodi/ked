@@ -27,8 +27,7 @@ use fs
         
         @sep  = opt.separator ? '▸'
 
-        @headless = false
-        @headless = true if opt.headless or opt.headless_colors
+        @headless = opt.headless ? false
         
         @dir  = slash.absolute "~/.config/ked/sessions/"
         @dir  = slash.absolute "~/.config/ked/headless-sessions/" if @headless

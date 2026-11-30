@@ -19,12 +19,15 @@ The editor runs without a terminal:
 
 ```sh
 node bin/ked -H <file>               # the screen is dumped as text
-node bin/ked -C <file>               # the screen is dumped with its colors
+node bin/ked -H -C <file>            # the screen is dumped with its colors
 printf 'cmd+o' | node bin/ked -H <file>
 ```
 
-`-C` is headless as well, and the dump carries the colors of the screen as
-terminal escape codes instead of plain text.
+`-C` makes the dump carry the colors of the screen as terminal escape codes
+instead of plain text. It only affects the dump, so it does nothing without
+`-H`.
+
+`-L` and `-T` imply `-H`.
 
 `COLUMNS` and `LINES` set the size (80x24 without them). Nothing is written to
 the terminal: the ttio keeps what would have been written.
@@ -78,8 +81,8 @@ lines below the dump they happened in, and no `ked.log` is written.
 node bin/ked -L <file>
 ```
 
-`-L` reads the keys live from the terminal (raw mode, kitty keyboard protocol)
-and implies `-C`. Every draw writes its frame, like in terminal mode. The label
+`-L` reads the keys live from the terminal (raw mode, kitty keyboard protocol).
+Every draw writes its frame, like in terminal mode. The label
 is the events since the last frame, or `redraw` for asynchronous ones. Never
 clear the screen with `\x1b[2J` in the live output: kitty deletes image
 placements on it.

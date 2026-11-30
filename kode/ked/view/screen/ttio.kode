@@ -48,7 +48,7 @@ use ../../util/img ◆ rounded
         
         global.ked_ttio = @
         
-        if @headless or opt.live
+        if @headless
 
             @live  = opt.live and process.stdin.isTTY
             @input = @input and not process.stdin.isTTY

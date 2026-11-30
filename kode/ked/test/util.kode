@@ -52,11 +52,6 @@ use ../edit        ◆ mode
         s.dir ▸ slash.absolute("~/.config/ked/headless-sessions/")
         s.file ▸ slash.path(s.dir "#{s.name}.noon")
 
-        s = new session fresh:true headless_colors:true
-
-        s.headless ▸ true
-        s.dir ▸ slash.absolute("~/.config/ked/headless-sessions/")
-
   ▸ history
 
         dir = util.testDir 'ked-session-history-test'

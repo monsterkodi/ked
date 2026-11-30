@@ -11,7 +11,7 @@ use v8
 
     @start: (opt) ->
 
-        ⮐ if opt?.headless or opt?.headless_colors
+        ⮐ if opt?.headless
 
         head  = "leak ▸ sampling every #{leak.interval}ms"
         head += " ▸ heap limit #{leak.size(leak.memory().limit)}"

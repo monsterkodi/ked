@@ -7,17 +7,16 @@ use fs
 
         ⮐ if args.test
         
-        @headless = args.headless or args.headless_colors
+        @headless = args.headless
         @lines    = []
 
         #  a headless run has no log file. ked's headless dumps capture
         #  the console instead, to show it below each dump
 
         if @headless
-            if capture
-                console.log   = args... => @capture args
-                console.warn  = args... => @capture args
-                console.error = args... => @capture args
+            console.log   = args... => @capture args
+            console.warn  = args... => @capture args
+            console.error = args... => @capture args
             ⮐
         
         logfile = ◆dir + '/../../../ked.log'
