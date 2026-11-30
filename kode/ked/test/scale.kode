@@ -10,6 +10,22 @@ editor = ked.editor
 setup  = editor.setup
 state  = editor.state
 gx     = editor.cells.x
+screen = ked.screen
+scroll = editor.scroll
+csz    = ked.screen.t.cellsz
+
+vx = x -> state.setMainCursor x 0 ; state.s.view[0]
+
+runScale = sel steps=2 clear=true ->
+    state.setSelections sel
+    state.stepScales 1 for i in 0...steps
+    state.setSelections [] if clear
+
+blockArea = ->
+    rows = []
+    for r in 0...3
+        rows.push ([screen.get_char(gx+x r) screen.get_fg(gx+x r) screen.get_bg(gx+x r)] for x in 3...12)
+    rows
 
 placements = -> new vterm(ked.screen.t.cols() ked.screen.t.rows()).feed(ked.screen.t.written()).placements()
 placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
@@ -369,8 +385,542 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
         config.data = saved
 
+    ▸ screen
+
+        ▸ scaled_char
+
+            screen.scaled_char 'x' 2 1  ▸ '\x1b]66;s=2:w=1;x\x07'
+            screen.scaled_char '🌈' 3 2 ▸ '\x1b]66;s=3:w=2;🌈\x07'
+
+        ▸ add_scaled
+
+            screen.init()
+
+            screen.add_scaled 0 0 'x' null null 2 ▸ 2
+            screen.get_char(0 0) ▸ '\x1b]66;s=2:w=1;x\x07'
+            screen.get_char(1 0) ▸ null
+            screen.get_char(0 1) ▸ '\x1b[2C'
+            screen.get_char(1 1) ▸ null
+
+            screen.add_scaled 5 0 '🌈' null null 2 ▸ 4
+            screen.get_char(5 0) ▸ '\x1b]66;s=2:w=2;🌈\x07'
+            screen.get_char(6 0) ▸ null
+            screen.get_char(5 1) ▸ '\x1b[4C'
+            screen.get_char(8 1) ▸ null
+
+        ▸ erase_scaled
+
+            screen.init()
+            screen.renderString()
+
+            screen.set 2 3 'X' null null
+            screen.set_bg 2 3 [7 8 9]
+            screen.erase_scaled 2 3 5 3
+
+            screen.get_char(2 3) ▸ ' '
+            screen.get_bg(2 3)   ▸ [7 8 9]
+            screen.renderString().startsWith("\x1b[4;3H\x1b[4X") ▸ true
+
+        ▸ erase_blocks
+
+            screen.init()
+            screen.add_scaled 3 0 'B' null null 3
+
+            screen.isBlock(3 0) ▸ true
+            screen.isBlock(5 2) ▸ true
+
+            screen.erase_scaled 3 2 5 2
+
+            screen.isBlock(3 0)  ▸ false
+            screen.isBlock(5 2)  ▸ false
+            screen.get_char(3 0) ▸ ' '
+
+            screen.init()
+            screen.add_scaled 3 0 'B' null null 3
+            screen.add_scaled 12 0 'C' null null 3
+
+            screen.erase_blocks 5 2 5 2 false
+
+            screen.isBlock(3 0)          ▸ false
+            screen.frameBlocks.length    ▸ 2
+
+            screen.erase_blocks 5 2 5 2
+
+            screen.frameBlocks.length    ▸ 1
+            screen.isBlock(12 0)         ▸ true
+
+            screen.init()
+            screen.add_scaled 3 0 'A' null null 3
+            screen.add_scaled 6 0 'B' null null 3
+
+            screen.erase_blocks 5 1 7 1
+            screen.add_scaled 5 1 'X' null null 3
+
+            screen.get_char(3 0) ▸ ' '
+            screen.get_char(6 0) ▸ ' '
+            screen.isBlock(5 1)  ▸ true
+            screen.isBlock(3 0)  ▸ false
+            screen.isBlock(6 0)  ▸ false
+
+    ▸ scrollbar
+
+        ▸ knob
+
+            lines = ('text' for i in 0...20)
+            lines[5] = '# h1'
+
+            setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 45 10] hide:'mapscr' lines:lines
+
+            scroll.isActive()        ▸ true
+            scroll.knobHeight csz    ▸ 90
+            scroll.knobOffset csz    ▸ 0
+
+            setup ext:'md' scales:{md:{h1:3 h2:2}} view:[0 state.maxViewLine()]
+
+            scroll.knobOffset csz    ▸ 110
+            (scroll.knobOffset(csz) + scroll.knobHeight(csz)) ▸ 200
+
+            setup lines:['a' 'b' 'c']
+
+            scroll.isActive()        ▸ false
+            scroll.knobHeight csz    ▸ 0
+            scroll.knobOffset csz    ▸ 0
+
+        ▸ clicking reaches the last display rows
+
+            lines = ('text' for i in 0...20)
+            lines.push '# h1'
+
+            setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 45 10] hide:'mapscr' lines:lines view:[0 0]
+
+            scroll.scrollToPixel [0 180]
+
+            state.s.view[1] ▸ state.maxViewLine()
+            state.s.view[1] ▸ 13
+
+    ▸ view
+
+        ▸ the view scrolls so a tall line fits
+
+            setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 25 6] hide:'mapscr' mc:[0 6] \
+                  lines:['a' 'b' 'c' 'd' 'e' 'f' '# h1']
+
+            state.s.view[1] ▸ 3
+
+        ▸ a scaled line needs a larger horizontal offset
+
+            setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 25 8] hide:'mapscr' mc:[20 0] \
+                  lines:['# a long heading line']
+
+            state.s.view[0] ▸ 40
+
+        ▸ the view travels behind the last visible character
+
+            setup layout:[0 0 15 4] hide:'mapscr' lines:['abcdefghijkl']
+
+            vx 9  ▸ 0
+            vx 10 ▸ 0
+            vx 11 ▸ 1
+            vx 12 ▸ 2
+            vx 8  ▸ 0
+            vx 1  ▸ 0
+
+        ▸ a scaled cursor travels behind the last cell too
+
+            setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 17 4] hide:'mapscr' lines:['# abcdef']
+
+            vx 4 ▸ 0
+            vx 5 ▸ 3
+            vx 1 ▸ 0
+
+        ▸ cursor offset
+
+            saved = config.data
+            config.data = cursor:{leftOffset:0}
+
+            setup layout:[0 0 15 4] hide:'mapscr' lines:['abcdefghijkl']
+
+            vx 12 ▸ 2
+            vx 8  ▸ 2
+            vx 2  ▸ 2
+            vx 1  ▸ 0
+
+            config.data = cursor:{rightOffset:2 leftOffset:3}
+
+            setup lines:['abcdefghijklmnopqrstuv']
+
+            vx 8  ▸ 0
+            vx 9  ▸ 1
+            vx 12 ▸ 4
+            vx 7  ▸ 4
+            vx 6  ▸ 0
+            vx 15 ▸ 7
+            vx 10 ▸ 7
+            vx 9  ▸ 6
+
+            config.data = saved
+
+        ▸ a short file with a tall line scrolls to its end
+
+            setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 25 6] hide:'mapscr' \
+                  lines:['# h1' 'a' 'b' 'c' 'd']
+
+            state.maxViewLine() ▸ 1
+
+            state.scrollView 'down' 3
+
+            state.s.view[1] ▸ 1
+
+            setup ext:'md' scales:{md:{h1:3 h2:2}} mc:[0 6] \
+                  lines:['# h1' 'a' 'b' 'c' 'd' 'e' 'f']
+
+            state.maxViewLine() ▸ 1
+            state.s.view[1]     ▸ 1
+
+        ▸ the gutter numbers a scaled line on its first row
+
+            setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 35 10] hide:'mapscr' lines:['# One' 'a' 'b']
+
+            screen.row(0).startsWith('   1 ')   ▸ true
+            screen.row(1).slice(0 gx).trim()    ▸ ''
+            screen.row(2).slice(0 gx).trim()    ▸ ''
+            screen.row(3).startsWith('   2 ')   ▸ true
+            screen.row(4).startsWith('   3 ')   ▸ true
+
+        ▸ a cut top line is blanked while the rest moves
+
+            setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 25 8] hide:'mapscr' \
+                  lines:['# abc' 'a' 'b' 'c' 'd' 'e' 'f' 'g' 'h' 'i' 'j']
+
+            screen.get_char(gx 0) ▸ screen.scaled_char('#' 3 1)
+            screen.get_char(gx 3) ▸ 'a'
+
+            setup ext:'md' scales:{md:{h1:3 h2:2}} func: -> state.setScrollTop 1
+
+            screen.get_char(gx 0) ▸ ' '
+            screen.get_char(gx 1) ▸ ' '
+            screen.get_char(gx 2) ▸ 'a'
+            screen.get_char(gx 3) ▸ 'b'
+
+            setup ext:'md' scales:{md:{h1:3 h2:2}} func: -> state.setScrollTop 2
+
+            screen.get_char(gx 0) ▸ ' '
+            screen.get_char(gx 1) ▸ 'a'
+            screen.get_char(gx 2) ▸ 'b'
+
+            setup ext:'md' scales:{md:{h1:3 h2:2}} func: -> state.setScrollTop 3
+
+            screen.get_char(gx 0) ▸ 'a'
+            screen.get_char(gx 1) ▸ 'b'
+
+        ▸ layout keeps the row offset
+
+            setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 25 8] hide:'mapscr' \
+                  lines:['# abc' 'a' 'b' 'c' 'd' 'e' 'f' 'g' 'h' 'i' 'j'] \
+                  func: -> state.setScrollTop 1
+
+            setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 25 8]
+
+            state.viewTopRow()    ▸ 1
+            state.s.scrollOffset  ▸ 1
+
+        ▸ moving the cursor into view clears the scroll offset
+
+            setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 25 8] hide:'mapscr' \
+                  lines:['# abc' 'a' 'b' 'c' 'd' 'e' 'f' 'g' 'h' 'i' 'j'] \
+                  func: -> state.setScrollTop 1
+
+            setup ext:'md' scales:{md:{h1:3 h2:2}} mc:[0 0]
+
+            state.viewTopRow()           ▸ 0
+            editor.isCursorVisible [0 0] ▸ true
+
+        ▸ entering a scaled line at the margin scrolls one row
+
+            saved = config.data
+            config.data = cursor:{topOffset:2 bottomOffset:10}
+
+            lines = ('text' for i in 0...20)
+            lines[9] = '# h'
+
+            setup ext:'md' scales:{md:{h1:7}} layout:[0 0 25 20] hide:'mapscr' lines:lines view:[0 0] \
+                  cursors:[[[0 9]] main:0 adjust:'topBotDeltaGrow' mc:[0 8]]
+
+            state.viewTopRow()           ▸ 1
+            state.s.view[1]              ▸ 1
+            state.s.scrollOffset         ▸ 0
+            state.rowOfLine 9            ▸ 8
+            editor.isCursorVisible [0 9] ▸ true
+
+            config.data = saved
+
+        ▸ a cursor scroll uses the row offset, not a line jump
+
+            saved = config.data
+            config.data = cursor:{topOffset:2 bottomOffset:2}
+
+            setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 25 10] hide:'mapscr' view:[0 0] \
+                  lines:['# h' 'a' 'b' 'c' 'd' 'e' 'f' 'g' 'h' 'i' 'j'] \
+                  cursors:[[[0 7]] main:0 adjust:'topBotDeltaGrow' mc:[0 6]]
+
+            state.s.view[1]       ▸ 0
+            state.s.scrollOffset  ▸ 1
+            state.viewTopRow()    ▸ 1
+            screen.get_char(gx 0) ▸ ' '
+            screen.get_char(gx 1) ▸ ' '
+            screen.get_char(gx 2) ▸ 'a'
+
+            config.data = saved
+
+    ▸ runs
+
+        ▸ a sue scale run grows upwards from its line
+
+            setup layout:[0 0 45 10] hide:'mapscr' init:true \
+                  lines:['aaa' 'bbb' 'xx BIG yy'] \
+                  func: -> runScale [[3 2 6 2]]
+
+            screen.get_char(gx+3 0).includes(']66;s=3') ▸ true
+            screen.get_char(gx+4 0)                    ▸ null
+            screen.get_char(gx+9 0).includes(']66;s=3') ▸ true
+            screen.get_char(gx+3 2)                    ▸ "\x1b[3C"
+            screen.get_char(gx+12 2)                   ▸ ' '
+
+        ▸ a run does not shift the syntax after it
+
+            setup ext:'kode' layout:[0 0 65 10] hide:'mapscr' mc:[0 8] init:true \
+                  lines:["x = 'hi' # note"]
+
+            plain = screen.get_fg(gx+14 0)
+
+            setup ext:'kode' init:true func: -> runScale [[0 0 1 0]] 1
+
+            screen.get_fg(gx+15 0) ▸ plain
+
+        ▸ a colour after a run lands on its grapheme
+
+            setup layout:[0 0 45 10] hide:'mapscr' mc:[0 8] init:true \
+                  lines:['aa FOO bb'] \
+                  func: -> runScale([[3 0 6 0]] 1) ; state.setSue 7 0 [31 2 1 '#ff0000']
+
+            screen.get_fg(gx+9 0)  ▸ [255 255 255]
+            screen.get_fg(gx+10 0) ▸ [255 0 0]
+            screen.get_fg(gx+11 0) ▸ [255 0 0]
+
+        ▸ a cursor in a run grows with it, at both ends
+
+            setup layout:[0 0 45 10] hide:'mapscr' init:true \
+                  lines:['aaa' 'bbb' 'xx BIG yy'] \
+                  func: -> runScale [[3 2 6 2]]
+
+            editor.cursorRunScale [2 2]  ▸ 1
+            editor.cursorRunScale [3 2]  ▸ 3
+            editor.cursorRunScale [4 2]  ▸ 3
+            editor.cursorRunScale [6 2]  ▸ 3
+            editor.cursorRunScale [7 2]  ▸ 1
+
+            editor.cursorRowAndScale [3 2] ▸ [0 3]
+            editor.cursorRowAndScale [5 2] ▸ [0 3]
+
+            setup init:true cursors:[[[5 2]]]
+
+            screen.c[0][gx+9].mark ▸ 'main'
+
+            setup init:true cursors:[[[3 2]]]
+
+            screen.c[0][gx+3].mark ▸ 'main'
+
+        ▸ typing at the start of a run is drawn in the run
+
+            setup layout:[0 0 45 10] hide:'mapscr' init:true \
+                  lines:['aaa' 'bbb' 'xx BIG yy'] \
+                  func: -> runScale([[3 2 6 2]]) ; state.setMainCursor(3 2) ; state.insert 'X'
+
+            screen.get_char(gx+3 0).includes(']66;s=3') ▸ true
+            screen.get_char(gx+6 0).includes(']66;s=3') ▸ true
+
+        ▸ cursors past the end of a line are drawn there
+
+            setup layout:[0 0 45 8] hide:'mapscr' init:true \
+                  lines:['abcdef' 'ab' 'abcd'] \
+                  cursors:[[[5 0] [5 1] [5 2]] main:0]
+
+            screen.c[0][gx+5].mark ▸ 'main'
+            screen.c[1][gx+5].mark ▸ 'multi'
+            screen.c[2][gx+5].mark ▸ 'multi'
+            screen.c[1][gx+2].mark ▸ undefined
+            screen.c[2][gx+4].mark ▸ undefined
+
+        ▸ a selection over a run shows on the scaled text
+
+            setup layout:[0 0 45 10] hide:'mapscr' init:true \
+                  lines:['aaa' 'bbb' 'xx BIG yy'] \
+                  func: -> runScale [[3 2 6 2]] 2 false
+
+            screen.get_bg(gx+3 0) ▸ editor.color.selection.span
+            screen.get_bg(gx+9 0) ▸ editor.color.selection.span
+
+        ▸ every cell of a block belongs to the block
+
+            setup layout:[0 0 45 10] hide:'mapscr' init:true \
+                  lines:['aaaaaaaa' 'bbb' 'xx BIG yy'] \
+                  func: -> runScale [[3 2 6 2]]
+
+            editor.cells.isScaled(3 0)  ▸ true
+            editor.cells.isScaled(4 0)  ▸ true
+            editor.cells.isScaled(5 0)  ▸ true
+            editor.cells.isScaled(6 0)  ▸ true
+            editor.cells.isScaled(8 0)  ▸ true
+            editor.cells.isScaled(3 1)  ▸ true
+            editor.cells.isScaled(12 0) ▸ false
+            editor.cells.isScaled(3 3)  ▸ false
+
+        ▸ completion is skipped when a run follows the cursor
+
+            setup layout:[0 0 45 10] hide:'mapscr' init:true \
+                  lines:['aa FOO bb'] \
+                  func: -> runScale [[3 0 6 0]] 1
+
+            setup cursors:[[[6 0]]]
+            editor.complete.hasScaledTextAfterCursor() ▸ false
+
+            setup cursors:[[[5 0]]]
+            editor.complete.hasScaledTextAfterCursor() ▸ true
+
+            setup cursors:[[[2 0]]]
+            editor.complete.hasScaledTextAfterCursor() ▸ true
+
+            setup cursors:[[[7 0]]]
+            editor.complete.hasScaledTextAfterCursor() ▸ false
+
+        ▸ covered lines
+
+            ▸ a selection skips the block
+
+                setup layout:[0 0 45 10] hide:'mapscr' init:true \
+                      lines:['aaaaaaaa' 'bbb' 'xx BIG yy'] \
+                      func: -> runScale([[3 2 6 2]]) ; state.setCursors [[0 2]]
+
+                before = blockArea()
+
+                setup init:true func: -> state.setSelections [[0 0 8 0]]
+
+                blockArea() ▸ before
+
+            ▸ a colour does not paint the block
+
+                setup layout:[0 0 45 10] hide:'mapscr' init:true \
+                      lines:['aaaaaaaa' 'bbb' 'xx BIG yy'] \
+                      func: -> runScale([[3 2 6 2]]) ; state.setCursors [[0 2]]
+
+                before = blockArea()
+
+                setup init:true func: -> state.setSue 3 0 [32 6 1 '#00ff00']
+
+                blockArea() ▸ before
+
+            ▸ a highlight skips the block
+
+                setup layout:[0 0 45 10] hide:'mapscr' init:true \
+                      lines:['aaaaaaaa' 'bbb' 'xx BIG yy'] \
+                      func: -> runScale([[3 2 6 2]]) ; state.setCursors [[0 2]]
+
+                before = blockArea()
+
+                setup init:true hl:[[0 0 8 0]]
+
+                blockArea() ▸ before
+
+            ▸ a yank flash skips the block
+
+                setup layout:[0 0 45 10] hide:'mapscr' init:true \
+                      lines:['aaaaaaaa' 'bbb' 'xx BIG yy'] \
+                      func: -> runScale([[3 2 6 2]]) ; state.setCursors [[0 2]]
+
+                before = blockArea()
+
+                setup init:true func: -> state.novim.yankFlash = [[0 0 8 0]]
+
+                blockArea() ▸ before
+
+        ▸ the blocks of a scaled line
+
+            ▸ a selection reaches them
+
+                setup layout:[0 0 45 10] hide:'mapscr' init:true lines:['aaaa' 'bbbb'] \
+                      func: -> state.setCursors([[0 0]]) ; state.stepScales(2) ; state.setSelections([[0 0 2 0]]) ; state.setCursors [[0 1]]
+
+                screen.get_bg(gx+0 0) ▸ editor.color.selection.span
+                screen.get_bg(gx+1 0) ▸ editor.color.selection.span
+                screen.get_bg(gx+3 0) ▸ editor.color.selection.span
+                screen.get_bg(gx+6 0) ▸ editor.color.bg
+
+            ▸ a background fills them
+
+                setup layout:[0 0 45 10] hide:'mapscr' init:true lines:['aaaa' 'bbbb'] \
+                      func: -> state.setCursors([[0 0]]) ; state.stepScales(2) ; state.setSue(0 0 [32 2 1 '#00ff00']) ; state.setCursors [[0 1]]
+
+                screen.get_bg(gx+0 0) ▸ [0 255 0]
+                screen.get_bg(gx+1 0) ▸ [0 255 0]
+                screen.get_bg(gx+3 0) ▸ [0 255 0]
+                screen.get_bg(gx+6 0) ▸ editor.color.bg
+
+            ▸ a colour reaches them
+
+                setup layout:[0 0 45 10] hide:'mapscr' init:true lines:['aaaa' 'bbbb'] \
+                      func: -> state.setCursors([[0 0]]) ; state.stepScales(2) ; state.setSue(0 0 [31 4 1 '#ff0000']) ; state.setCursors [[0 1]]
+
+                screen.get_fg(gx+0 0) ▸ [255 0 0]
+                screen.get_fg(gx+3 0) ▸ [255 0 0]
+                screen.get_fg(gx+6 0) ▸ [255 0 0]
+                screen.get_fg(gx+9 0) ▸ [255 0 0]
+
+            ▸ a yank flash reaches them
+
+                setup layout:[0 0 45 10] hide:'mapscr' init:true lines:['aaaa' 'bbbb'] \
+                      func: -> state.setCursors([[0 0]]) ; state.stepScales(2) ; state.setCursors([[0 1]]) ; state.novim.yankFlash = [[0 0 4 0]]
+
+                screen.get_bg(gx+0 0) ▸ editor.color.yank
+                screen.get_bg(gx+3 0) ▸ editor.color.yank
+                screen.get_bg(gx+6 0) ▸ editor.color.yank
+
+        ▸ the blocks of a run
+
+            ▸ a selection reaches them
+
+                setup layout:[0 0 45 10] hide:'mapscr' init:true \
+                      lines:['a' 'b' 'c' 'xx BIG yy'] \
+                      func: -> runScale([[3 3 6 3]] 2 false) ; state.setCursors [[0 2]]
+
+                screen.get_bg(gx+3 1) ▸ editor.color.selection.span
+                screen.get_bg(gx+4 1) ▸ editor.color.selection.span
+                screen.get_bg(gx+6 1) ▸ editor.color.selection.span
+
+            ▸ a colour reaches them
+
+                setup layout:[0 0 45 10] hide:'mapscr' init:true \
+                      lines:['a' 'b' 'c' 'xx BIG yy'] \
+                      func: -> runScale([[3 3 6 3]]) ; state.setCursors([[0 2]]) ; state.setSue 3 3 [32 3 1 '#00ff00']
+
+                screen.get_bg(gx+3 1) ▸ [0 255 0]
+                screen.get_bg(gx+4 1) ▸ [0 255 0]
+                screen.get_bg(gx+6 1) ▸ [0 255 0]
+                screen.get_bg(gx+7 1) ▸ [0 255 0]
+                screen.get_bg(gx+9 1) ▸ [0 255 0]
+
+            ▸ a yank flash reaches them
+
+                setup layout:[0 0 45 10] hide:'mapscr' init:true \
+                      lines:['a' 'b' 'c' 'xx BIG yy'] \
+                      func: -> runScale([[3 3 6 3]]) ; state.setCursors([[0 2]]) ; state.novim.yankFlash = [[3 3 6 3]]
+
+                screen.get_bg(gx+3 1) ▸ editor.color.yank
+                screen.get_bg(gx+4 1) ▸ editor.color.yank
+                screen.get_bg(gx+6 1) ▸ editor.color.yank
+                screen.get_bg(gx+9 1) ▸ editor.color.yank
+
 ###
-  
+
 hed = cols rows ext='md' feats=[]->     
         h = new harness 
         e = new editor h.screen 'test_scale' feats
