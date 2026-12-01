@@ -1,5 +1,5 @@
 
-use ../../kxk    ▪ kseg sleep post clip
+use ../../kxk    ▪ kseg sleep post clip util
 use ../edit      ◆ mode
 use ../edit/tool ◆ belt changelist cmdlinehistory jumplist motion
 use ../edit/mode ◆ novim brckts
@@ -69,10 +69,14 @@ novimKeysFor = (state) ->
         kseg.str(s.s.lines)
     [m key keys]
 
-ked_sess = (store) ->
+savedFile = null # the file of the shared ked instance, while a test overrides it
+
+ked_sess = (file) ->
     quiet()
     s.novim = s.novimState()
-    harness.session store
+    ked.session.clear()
+    if not savedFile ➜ savedFile = {file:ked.currentFile}
+    ked.currentFile = file
 
 loadTextOn = (state text x=0 y=0) ->
     quiet()
@@ -91,7 +95,10 @@ runEx = (text ex x=0 y=0 nvm=null) ->
     kseg.str s.s.lines
 
 endSess = ->
-    harness.endSession()
+    ked.session.clear()
+    if savedFile
+        ked.currentFile = savedFile.file
+        savedFile = null
     loud()
 
 startNovim = (state) ->
@@ -117,12 +124,10 @@ for i in 0...30
     windowLines.push "  #{i}"
 
 windowSetup = (name) ->
-    ked_sess {'editor▸file':'/tmp/novimwindow'}
+    ked_sess util.testPath('novimwindow')
     startNovim s
     setup layout:[0 0 45 20] hide:'mapscr' lines:windowLines view:[0 0] mc:[0 8]
     s
-
-windowPress = pressKey
 
 windowReset = (s) ->
     s.setView [0 0]
@@ -326,6 +331,7 @@ segls  = kseg.segls """
         h2.list()   ▸ ['one']
         h2.prev('') ▸ 'one'
 
+        session = ked.session
         ked.session = null
 
         h = new cmdlinehistory 'ex'
@@ -333,11 +339,13 @@ segls  = kseg.segls """
         h.add 'one' ▸ false
         h.list()    ▸ []
 
+        ked.session = session
+
   ▸ changes
 
     ▸ g; and g, walk change positions
 
-        ked_sess {'editor▸file':'/tmp/novimchange'}
+        ked_sess util.testPath('novimchange')
 
         [ns press] = novimState 'novimchange_walk'
 
@@ -366,7 +374,7 @@ segls  = kseg.segls """
 
     ▸ a count walks several changes
 
-        ked_sess {'editor▸file':'/tmp/novimchange'}
+        ked_sess util.testPath('novimchange')
 
         [ns press] = novimState 'novimchange_count'
 
@@ -392,7 +400,7 @@ segls  = kseg.segls """
 
     ▸ typing on one line is one change
 
-        ked_sess {'editor▸file':'/tmp/novimchange'}
+        ked_sess util.testPath('novimchange')
 
         loadTextOn s 'abc'
         ns = s
@@ -407,7 +415,7 @@ segls  = kseg.segls """
 
     ▸ motion does not add a change
 
-        ked_sess {'editor▸file':'/tmp/novimchange'}
+        ked_sess util.testPath('novimchange')
 
         [ns press] = novimState 'novimchange_motion'
 
@@ -422,7 +430,7 @@ segls  = kseg.segls """
 
     ▸ undo keeps the change position
 
-        ked_sess {'editor▸file':'/tmp/novimchange'}
+        ked_sess util.testPath('novimchange')
 
         loadTextOn s 'abc'
         ns = s
@@ -440,7 +448,7 @@ segls  = kseg.segls """
 
     ▸ substitute adds a change
 
-        ked_sess {'editor▸file':'/tmp/novimchange'}
+        ked_sess util.testPath('novimchange')
 
         [ns] = novimState 'novimchange_substitute'
 
@@ -456,7 +464,7 @@ segls  = kseg.segls """
 
     ▸ loading a file forgets the changes
 
-        ked_sess {'editor▸file':'/tmp/novimchange'}
+        ked_sess util.testPath('novimchange')
 
         loadTextOn s 'abc'
         ns = s
@@ -475,7 +483,7 @@ segls  = kseg.segls """
 
     ▸ G and gg make jump positions navigable
 
-        ked_sess {'editor▸file':'/tmp/novimjump'}
+        ked_sess util.testPath('novimjump')
 
         [ns press] = novimState 'novimjump_gg'
         tab   = -> mode.handleKey ns 'tab' {combo:'tab', char:'\t'}
@@ -499,7 +507,7 @@ segls  = kseg.segls """
 
     ▸ a count walks several jumps
 
-        ked_sess {'editor▸file':'/tmp/novimjump'}
+        ked_sess util.testPath('novimjump')
 
         [ns press] = novimState 'novimjump_count'
 
@@ -523,7 +531,7 @@ segls  = kseg.segls """
 
     ▸ a committed search is a jump
 
-        ked_sess {'editor▸file':'/tmp/novimjump'}
+        ked_sess util.testPath('novimjump')
 
         [ns press] = novimState 'novimjump_search'
 
@@ -543,7 +551,7 @@ segls  = kseg.segls """
 
     ▸ percent is a jump
 
-        ked_sess {'editor▸file':'/tmp/novimjump'}
+        ked_sess util.testPath('novimjump')
 
         [ns press] = novimState 'novimjump_percent'
 
@@ -560,7 +568,9 @@ segls  = kseg.segls """
 
     ▸ a jump to another file opens it
 
-        store = ked_sess {'editor▸file':'/tmp/novimjump-a'}
+        jumpA = util.testPath 'novimjump-a'
+        jumpB = util.testPath 'novimjump-b'
+        ked_sess jumpA
 
         [ns press] = novimState 'novimjump_files'
 
@@ -572,12 +582,12 @@ segls  = kseg.segls """
 
         press 'G'
 
-        ked.currentFile = '/tmp/novimjump-b'
+        ked.currentFile = jumpB
         ns.setMainCursor 0 0
 
         press 'ctrl+o'
 
-        opens[-1] ▸ ['/tmp/novimjump-a' 2 0]
+        opens[-1] ▸ [jumpA 2 0]
 
         post.removeListener 'file.open' onOpen
 
@@ -585,7 +595,7 @@ segls  = kseg.segls """
 
     ▸ a global command does not add jumps
 
-        ked_sess {'editor▸file':'/tmp/novimjump'}
+        ked_sess util.testPath('novimjump')
 
         [ns] = novimState 'novimjump_global'
 
@@ -600,7 +610,7 @@ segls  = kseg.segls """
 
     ▸ substitute and edit add jumps
 
-        ked_sess {'editor▸file':'/tmp/novimjump'}
+        ked_sess util.testPath('novimjump')
 
         [ns] = novimState 'novimjump_ex'
 
@@ -3593,8 +3603,10 @@ segls  = kseg.segls """
         em.runEx 'e!'
         edits[-1] ▸ ['' true]
 
-        em.runEx 'e /tmp/other.txt'
-        edits[-1] ▸ ['/tmp/other.txt' false]
+        other = util.testPath 'other.txt'
+
+        em.runEx "e #{other}"
+        edits[-1] ▸ [other false]
 
         s.pushState()
         count = edits.length
@@ -3603,17 +3615,18 @@ segls  = kseg.segls """
         edits.length ▸ count
         errors[-1]   ▸ 'unsaved changes (add ! to override)'
 
-        em.runEx 'e /tmp/other.txt'
+        em.runEx "e #{other}"
         edits.length ▸ count
         errors[-1]   ▸ 'unsaved changes (add ! to override)'
 
-        em.runEx 'e! /tmp/other.txt'
-        edits[-1] ▸ ['/tmp/other.txt' true]
+        em.runEx "e! #{other}"
+        edits[-1] ▸ [other true]
 
         s.clearHistory()
 
-        em.runEx 'edit /tmp/one two.txt'
-        edits[-1] ▸ ['/tmp/one two.txt' false]
+        spaced = util.testPath 'one two.txt'
+        em.runEx "edit #{spaced}"
+        edits[-1] ▸ [spaced false]
 
     ▸ search input
 
@@ -3809,41 +3822,41 @@ segls  = kseg.segls """
         mid    = s.lineAtRow int((s.cells.rows-1)/2)
         bottom = s.lineAtRow s.cells.rows-1
 
-        windowPress s 'H'
+        pressKey s 'H'
         s.mainCursor() ▸ [2 top]
 
         windowReset s
 
-        windowPress s 'M'
+        pressKey s 'M'
         s.mainCursor() ▸ [2 mid]
 
         windowReset s
 
-        windowPress s 'L'
+        pressKey s 'L'
         s.mainCursor() ▸ [2 bottom]
 
         windowReset s
 
-        windowPress s '3'
-        windowPress s 'H'
+        pressKey s '3'
+        pressKey s 'H'
         s.mainCursor() ▸ [2 top+2]
 
         windowReset s
 
-        windowPress s '3'
-        windowPress s 'L'
+        pressKey s '3'
+        pressKey s 'L'
         s.mainCursor() ▸ [2 bottom-2]
 
         windowReset s
 
-        windowPress s '2'
-        windowPress s 'M'
+        pressKey s '2'
+        pressKey s 'M'
         s.mainCursor() ▸ [2 mid]
 
         windowReset s
 
-        windowPress s 'L'
-        windowPress s 'ctrl+o'
+        pressKey s 'L'
+        pressKey s 'ctrl+o'
         s.mainCursor() ▸ [0 8]
 
         done s
@@ -3852,8 +3865,8 @@ segls  = kseg.segls """
 
         s = windowSetup 'novimwindow_dh'
 
-        windowPress s 'd'
-        windowPress s 'H'
+        pressKey s 'd'
+        pressKey s 'H'
 
         s.s.lines.length ▸ 21
         kseg.str(s.s.lines[0]) ▸ '  9'
@@ -3862,8 +3875,8 @@ segls  = kseg.segls """
 
         s = windowSetup 'novimwindow_dl'
 
-        windowPress s 'd'
-        windowPress s 'L'
+        pressKey s 'd'
+        pressKey s 'L'
 
         s.s.lines.length ▸ 18
         kseg.str(s.s.lines[8]) ▸ '  20'

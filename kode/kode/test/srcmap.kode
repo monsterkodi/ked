@@ -493,7 +493,7 @@ writeJs = c file=JS_FILE ◯->
 
     ▸ sourcePosition says nothing for a missing file
 
-        pos = ◯ smap.sourcePosition slash.path('/tmp', 'gone.js'), 1, 0
+        pos = ◯ smap.sourcePosition testPath('gone.js'), 1, 0
 
         pos ▸ undefined
 

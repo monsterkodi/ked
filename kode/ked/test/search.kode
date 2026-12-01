@@ -37,18 +37,13 @@ fixture = name files opt={} ◯->
     delete prjcts.projects[root]
     main = paths[0]
     savedConfig  = config.data
-    savedSession = ked.session
     savedFile    = ked.currentFile
-    ked.session =
-        get: (key) -> main
-        set: (key value) -> null
     ked.currentFile = main
     config.data =
         project: maxDepth:12 ignore:[]
         sourceFileExtensions: ['kode']
     open.restore = ->
         config.data = savedConfig
-        ked.session = savedSession
         ked.currentFile = savedFile
     ◯ prjcts.index main
     setup layout:[0 0 80 opt.high] hide:'mapscr'

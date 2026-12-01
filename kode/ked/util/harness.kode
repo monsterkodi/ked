@@ -5,10 +5,7 @@ use ../edit/tool   ◆ belt
 use ..             ◆ ked
 use ../../kode     ◆ tester
 
-test_ked     = null
-faked        = false # true while a fake session is installed
-real_session = null  # the real session and current file, while faked
-real_file    = null
+test_ked = null
 ■harness
     # test harness
 
@@ -98,28 +95,4 @@ real_file    = null
         dst = util.testPath 'files'
         ◯ nfs.copy src dst
 
-    @session: store={} ->
-
-        fakeGet = (key def) -> clone(store[key] ? def)
-        fakeSet = (key value) -> store[key] = clone value
-        # global.ked ?= {}
-        if not faked
-            faked        = true
-            real_session = ked.session
-            real_file    = ked.currentFile
-        ked.session     = get:fakeGet set:fakeSet
-        ked.currentFile = store['editor▸file'] # the current file is not part of the session store anymore
-        store
-
-    @endSession: ->
-
-        ⮐ if not faked
-        faked = false
-
-        if real_session ➜ ked.session = real_session
-                        ➜ delete ked.session
-
-        if real_file    ➜ ked.currentFile = real_file
-                        ➜ delete ked.currentFile
-                    
 export harness

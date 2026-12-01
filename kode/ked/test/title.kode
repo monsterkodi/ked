@@ -280,7 +280,7 @@ loadText = text x=0 y=0 ->
 
     ▸ novim history is navigated with up and down
 
-        harness.session()
+        ked.session.clear()
 
         mode.start state 'novim'
 
@@ -327,6 +327,6 @@ loadText = text x=0 y=0 ->
 
         press 'esc'
 
-        harness.endSession()
+        ked.session.clear()
 
         mode.stop state 'novim'

@@ -1,10 +1,12 @@
 
-use ../../kxk    ▪ kseg
+use ../../kxk    ▪ kseg util
 use ../edit/tool ◆ belt register
 use ../edit      ◆ state mode
 use ../util      ◆ dumpstate
 
-global.lf = args... -> log args.map((a) -> "#{a}").join(' ')
+tmpx = util.testPath 'x'
+
+global.lf =args... -> log args.map((a) -> "#{a}").join(' ')
 
 cells = cols:55 rows:66
 s = new state cells 'test'
@@ -840,7 +842,7 @@ sel = r... -> s.allSelections() ▸ r
 
         s = new state cells 'plain'
 
-        dumpstate.tags(s, '/tmp/x') ▸ '[file: /tmp/x]'
+        dumpstate.tags(s, tmpx) ▸ "[file: #{tmpx}]"
 
   ▸ the active modes and a pending ex command are shown
 
@@ -853,7 +855,7 @@ sel = r... -> s.allSelections() ▸ r
         s.startMode 'novim'
         mode.get(s, 'novim').ex = 'q'
 
-        dumpstate.tags(s, '/tmp/x') ▸ '[modes: novim unype] [pending: :q] [file: /tmp/x]'
+        dumpstate.tags(s, tmpx) ▸ "[modes: novim unype] [pending: :q] [file: #{tmpx}]"
 
   ▸ a changed buffer is dirty
 
@@ -861,8 +863,8 @@ sel = r... -> s.allSelections() ▸ r
         s.clearHistory()
         s.pushState()
 
-        dumpstate.tags(s, '/tmp/x') ▸ '[dirty] [undo 1] [file: /tmp/x]'
-        dumpstate.tags(s, '/tmp/x', 'editor') ▸ '[focus: editor] [dirty] [undo 1] [file: /tmp/x]'
+        dumpstate.tags(s, tmpx) ▸ "[dirty] [undo 1] [file: #{tmpx}]"
+        dumpstate.tags(s, tmpx, 'editor') ▸ "[focus: editor] [dirty] [undo 1] [file: #{tmpx}]"
 
   ▸ scaled cursors show their height
 
