@@ -1,47 +1,42 @@
-use ../../kxk      ▪ kseg
-use ../edit       ◆ editor mode
-use ../edit/mode  ◆ novim
+use ../../kxk     ▪ kseg
+use ../edit       ◆ mode
 use ../edit/tool  ◆ belt
 use ../util       ◆ harness
-use ../view/title ◆ title
-use ../view/base  ◆ crumbs
 
 ked = ◯ harness.ked()
 
-titled = name ◯->
-    ◯ mode.loaded
-    h = new harness cols:80 rows:5
-    e = new editor h.screen name []
-    t = new title h.screen e
-    t.layout 0 0 80 1
-    mode.modes.novim = novim
-    mode.start e.state 'novim'
-    press = (c) ->
-        ⮐ true if t.onKey c {combo:c, char:c}
-        e.onKey c {combo:c, char:c}
-    [h e t press]
+editor = ked.editor
+setup  = editor.setup
+state  = editor.state
+title  = ked.title
+novim  = title.titlenovim
+crumbs = title.crumbs
 
-loadText = e text x=0 y=0 ->
-    e.state.loadLines belt.linesForText(text)
-    e.state.setMainCursor x y
-    e.grabFocus()
+press = c ->
+    ⮐ true if title.onKey c {combo:c, char:c}
+    editor.onKey c {combo:c, char:c}
+
+loadText = text x=0 y=0 ->
+    setup text:text mc:[x y]
+    editor.grabFocus()
 
 ▸ title
 
     ▸ the crumbs keep their colors
 
         dump = setup ->
-            h = new harness cols:40 rows:2
-            c = new crumbs h.screen 'c'
-            c.layout 0 0 24 1
-            setup c
-            c.set '~/s/ked/kode'
-            c.draw()
+            ked.screen.init()
+            delete crumbs.hoverIndex
+            delete crumbs.padLast
+            crumbs.layout 0 0 24 1
+            setup crumbs
+            crumbs.set '~/s/ked/kode'
+            crumbs.draw()
             chars = ''
             cols  = []
-            for x in 0...c.rounded.length
-                chars += h.screen.get_char x 0
-                cols.push "[#{h.screen.get_fg(x 0).join(' ')}] [#{h.screen.get_bg(x 0).join(' ')}]"
+            for x in 0...crumbs.rounded.length
+                chars += ked.screen.get_char x 0
+                cols.push "[#{ked.screen.get_fg(x 0).join(' ')}] [#{ked.screen.get_bg(x 0).join(' ')}]"
             [chars cols.join(' ')]
 
         L = ''
@@ -49,35 +44,33 @@ loadText = e text x=0 y=0 ->
 
         [chars cols] = dump (c) ->
         chars ▸ "#{L}~ #{L}s #{L}ked #{L}kode#{R}"
-        cols  ▸ '[18 18 18] [0 0 0] [102 102 191] [18 18 18] [102 102 191] [18 18 18] [23 23 23] [18 18 18] [136 136 255] [23 23 23] [136 136 255] [23 23 23] [28 28 28] [23 23 23] [136 136 255] [28 28 28] [136 136 255] [28 28 28] [136 136 255] [28 28 28] [136 136 255] [28 28 28] [34 34 34] [28 28 28] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [34 34 34] [0 0 0]'
+        cols  ▸ '[18 18 18] [10 10 10] [102 102 191] [18 18 18] [102 102 191] [18 18 18] [23 23 23] [18 18 18] [136 136 255] [23 23 23] [136 136 255] [23 23 23] [28 28 28] [23 23 23] [136 136 255] [28 28 28] [136 136 255] [28 28 28] [136 136 255] [28 28 28] [136 136 255] [28 28 28] [34 34 34] [28 28 28] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [34 34 34] [21 21 21]'
 
-        [chars cols] = dump (c) -> c.hoverIndex = 1
-        cols  ▸ '[18 18 18] [0 0 0] [102 102 191] [18 18 18] [102 102 191] [18 18 18] [68 68 170] [18 18 18] [212 212 255] [68 68 170] [212 212 255] [68 68 170] [28 28 28] [68 68 170] [136 136 255] [28 28 28] [136 136 255] [28 28 28] [136 136 255] [28 28 28] [136 136 255] [28 28 28] [34 34 34] [28 28 28] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [34 34 34] [0 0 0]'
+        [chars cols] = dump (c) -> crumbs.hoverIndex = 1
+        cols  ▸ '[18 18 18] [10 10 10] [102 102 191] [18 18 18] [102 102 191] [18 18 18] [68 68 170] [18 18 18] [212 212 255] [68 68 170] [212 212 255] [68 68 170] [28 28 28] [68 68 170] [136 136 255] [28 28 28] [136 136 255] [28 28 28] [136 136 255] [28 28 28] [136 136 255] [28 28 28] [34 34 34] [28 28 28] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [34 34 34] [21 21 21]'
 
-        [chars cols] = dump (c) -> c.padLast = true
+        [chars cols] = dump (c) -> crumbs.padLast = true
         chars ▸ "#{L}~ #{L}s #{L}ked #{L}kode       #{R}"
-        cols  ▸ '[18 18 18] [0 0 0] [102 102 191] [18 18 18] [102 102 191] [18 18 18] [23 23 23] [18 18 18] [136 136 255] [23 23 23] [136 136 255] [23 23 23] [28 28 28] [23 23 23] [136 136 255] [28 28 28] [136 136 255] [28 28 28] [136 136 255] [28 28 28] [136 136 255] [28 28 28] [34 34 34] [28 28 28] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [34 34 34] [0 0 0]'
+        cols  ▸ '[18 18 18] [10 10 10] [102 102 191] [18 18 18] [102 102 191] [18 18 18] [23 23 23] [18 18 18] [136 136 255] [23 23 23] [136 136 255] [23 23 23] [28 28 28] [23 23 23] [136 136 255] [28 28 28] [136 136 255] [28 28 28] [136 136 255] [28 28 28] [136 136 255] [28 28 28] [34 34 34] [28 28 28] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [204 204 255] [34 34 34] [34 34 34] [21 21 21]'
+
+        delete crumbs.padLast
 
     ▸ title setFile
-  
-        ked.title.setFile '~/s/ked/kode/doesntexist'
+
+        title.setFile '~/s/ked/kode/doesntexist'
         ked.draw()
         ked.screen.row(0).includes '~'           ▸ true
         ked.screen.row(0).includes 'kode'        ▸ true
         ked.screen.row(0).includes 'doesntexist' ▸ true
 
     ▸ the crumbs show the folder of a file
-        
 
-        h = new harness cols:100 rows:5
-        e = new editor h.screen 'test_editor' []
-        t = new title h.screen e
+        title.setFile '~/s/ked/kode/doesntexist'
+        title.layout 0 0 80 1
+        ked.screen.init()
+        title.draw()
 
-        t.setFile '~/s/ked/kode/doesntexist'
-        t.layout 0 0 100 1
-        t.draw()
-
-        row = h.row 0
+        row = ked.screen.row 0
 
         row.includes '~'           ▸ true
         row.includes 'kode'        ▸ true
@@ -85,235 +78,235 @@ loadText = e text x=0 y=0 ->
 
     ▸ the novim command line is a text input
 
-        [h e t press] = ◯ titled 'title_novim_editor'
+        mode.start state 'novim'
 
-        loadText e 'one two'
+        loadText 'one two'
 
         press ':'
 
-        t.titlenovim.input.visible()  ▸ true
-        t.titlenovim.input.hasFocus() ▸ true
+        novim.input.visible()  ▸ true
+        novim.input.hasFocus() ▸ true
 
         for c in 's/one'
             press c
 
-        e.state.s.highlights ▸ [[0 0 3]]
+        state.s.highlights ▸ [[0 0 3]]
 
         press '/'
 
-        e.state.s.highlights ▸ [[0 0 3]]
+        state.s.highlights ▸ [[0 0 3]]
 
         for c in '1/'
             press c
 
         press 'return'
 
-        kseg.str(e.state.s.lines)     ▸ '1 two'
-        t.titlenovim.input.visible()  ▸ false
-        e.state.hasFocus              ▸ true
-        e.state.s.highlights          ▸ []
+        kseg.str(state.s.lines)  ▸ '1 two'
+        novim.input.visible()    ▸ false
+        state.hasFocus           ▸ true
+        state.s.highlights       ▸ []
 
         press ':'
         press 's'
         press 'x'
         press 'delete'
 
-        t.titlenovim.input.current()  ▸ 's'
+        novim.input.current()    ▸ 's'
 
         press 'esc'
 
-        t.titlenovim.input.visible()  ▸ false
-        kseg.str(e.state.s.lines)     ▸ '1 two'
+        novim.input.visible()    ▸ false
+        kseg.str(state.s.lines)  ▸ '1 two'
 
-        loadText e "a\nb\nc"
+        loadText "a\nb\nc"
 
         press 'V'
         press 'j'
         press ':'
 
-        t.titlenovim.input.current()  ▸ "'<,'>"
+        novim.input.current()    ▸ "'<,'>"
 
         press 'esc'
 
-        t.titlenovim.input.visible()  ▸ false
-        e.state.novim.visual          ▸ 'line'
+        novim.input.visible()    ▸ false
+        state.novim.visual       ▸ 'line'
 
-        e.state.stopVisual()
-        loadText e 'aa aa'
+        state.stopVisual()
+        loadText 'aa aa'
 
         press ':'
         for c in '%s/aa/b/gc'
             press c
         press 'return'
 
-        e.state.s.highlights ▸ [[0 0 2] [3 0 5]]
-        e.state.s.selections ▸ [[0 0 2 0]]
+        state.s.highlights ▸ [[0 0 2] [3 0 5]]
+        state.s.selections ▸ [[0 0 2 0]]
 
         press 'n'
 
-        e.state.s.selections ▸ [[3 0 5 0]]
+        state.s.selections ▸ [[3 0 5 0]]
 
         press 'y'
 
-        kseg.str(e.state.s.lines)     ▸ 'aa b'
-        e.state.s.highlights          ▸ []
+        kseg.str(state.s.lines)  ▸ 'aa b'
+        state.s.highlights       ▸ []
 
-        loadText e "foo bar foo"
+        loadText "foo bar foo"
 
         press '/'
 
-        t.titlenovim.vinder.visible()  ▸ true
-        t.titlenovim.vinder.hasFocus() ▸ true
-        t.titlenovim.vinder.current()  ▸ 'foo'
-        e.state.s.highlights          ▸ [[0 0 3] [8 0 11]]
+        novim.vinder.visible()   ▸ true
+        novim.vinder.hasFocus()  ▸ true
+        novim.vinder.current()   ▸ 'foo'
+        state.s.highlights       ▸ [[0 0 3] [8 0 11]]
 
         for i in 0...4
             press 'delete'
 
-        t.titlenovim.vinder.current() ▸ ''
-        e.state.s.highlights          ▸ []
+        novim.vinder.current()   ▸ ''
+        state.s.highlights       ▸ []
 
         press 'b'
 
-        t.titlenovim.vinder.current() ▸ 'b'
-        e.state.s.highlights          ▸ [[4 0 5]]
+        novim.vinder.current()   ▸ 'b'
+        state.s.highlights       ▸ [[4 0 5]]
 
         press 'esc'
 
-        t.titlenovim.vinder.visible() ▸ false
-        e.state.s.highlights          ▸ []
-        e.state.hasFocus              ▸ true
+        novim.vinder.visible()   ▸ false
+        state.s.highlights       ▸ []
+        state.hasFocus           ▸ true
 
-        loadText e "foo\nfoo"
-
-        press '/'
-        press 'return'
-
-        t.titlenovim.vinder.visible() ▸ false
-        e.state.s.highlights          ▸ [[0 0 3] [0 1 3]]
-        e.state.hasFocus              ▸ true
-
-        loadText e "foo bar foo" 2
-
-        press '/'
-
-        e.state.mainCursor()          ▸ [0 0]
-
-        press 'return'
-
-        e.state.mainCursor()          ▸ [0 0]
-
-        e.state.setMainCursor 0 0
-        e.grabFocus()
+        loadText "foo\nfoo"
 
         press '/'
         press 'return'
 
-        e.state.mainCursor()          ▸ [0 0]
+        novim.vinder.visible()   ▸ false
+        state.s.highlights       ▸ [[0 0 3] [0 1 3]]
+        state.hasFocus           ▸ true
 
-        loadText e "alpha beta alpha" 7
+        loadText "foo bar foo" 2
 
         press '/'
 
-        e.state.mainCursor()          ▸ [6 0]
+        state.mainCursor()       ▸ [0 0]
+
+        press 'return'
+
+        state.mainCursor()       ▸ [0 0]
+
+        state.setMainCursor 0 0
+        editor.grabFocus()
+
+        press '/'
+        press 'return'
+
+        state.mainCursor()       ▸ [0 0]
+
+        loadText "alpha beta alpha" 7
+
+        press '/'
+
+        state.mainCursor()       ▸ [6 0]
 
         for c in 'alpha'
             press c
         press 'return'
 
-        e.state.mainCursor()          ▸ [11 0]
+        state.mainCursor()       ▸ [11 0]
 
-        loadText e "foo bar foo" 8
+        loadText "foo bar foo" 8
 
         press '/'
         for c in 'bar'
             press c
         press 'return'
 
-        e.state.mainCursor()          ▸ [4 0]
+        state.mainCursor()       ▸ [4 0]
 
-        mode.stop e.state 'novim'
+        mode.stop state 'novim'
 
     ▸ reverse search and the match position
 
-        [h e t press] = ◯ titled 'title_reverse_editor'
+        mode.start state 'novim'
 
-        loadText e "foo\nbar\nfoo\nbar\nfoo" 0 4
+        loadText "foo\nbar\nfoo\nbar\nfoo" 0 4
 
         press '?'
 
-        t.titlenovim.vinder.visible()  ▸ true
-        t.titlenovim.vinder.current()  ▸ 'foo'
-        e.state.s.highlights          ▸ [[0 0 3] [0 2 3] [0 4 3]]
+        novim.vinder.visible() ▸ true
+        novim.vinder.current() ▸ 'foo'
+        state.s.highlights     ▸ [[0 0 3] [0 2 3] [0 4 3]]
 
         press 'return'
 
-        t.titlenovim.vinder.visible()  ▸ false
-        e.state.mainCursor()           ▸ [0 4]
-        t.titlenovim.novimText         ▸ '3/3'
+        novim.vinder.visible() ▸ false
+        state.mainCursor()     ▸ [0 4]
+        novim.novimText        ▸ '3/3'
 
         press 'n'
 
-        e.state.mainCursor()           ▸ [0 2]
-        t.titlenovim.novimText         ▸ '2/3'
+        state.mainCursor()     ▸ [0 2]
+        novim.novimText        ▸ '2/3'
 
         press 'N'
 
-        e.state.mainCursor()           ▸ [0 4]
-        t.titlenovim.novimText         ▸ '3/3'
+        state.mainCursor()     ▸ [0 4]
+        novim.novimText        ▸ '3/3'
 
         press 'n'
         press 'n'
 
-        e.state.mainCursor()           ▸ [0 0]
-        t.titlenovim.novimText         ▸ '1/3'
+        state.mainCursor()     ▸ [0 0]
+        novim.novimText        ▸ '1/3'
 
-        mode.stop e.state 'novim'
+        mode.stop state 'novim'
 
     ▸ macro recording indicator
 
-        [h e t press] = ◯ titled 'title_macro_editor'
+        mode.start state 'novim'
 
-        loadText e "one\ntwo"
+        loadText "one\ntwo"
 
         press 'q'
         press 'a'
 
-        t.titlenovim.novimText         ▸ 'recording @a'
+        novim.novimText ▸ 'recording @a'
 
         press 'q'
 
-        t.titlenovim.novimText         ▸ 'recorded @a'
+        novim.novimText ▸ 'recorded @a'
 
-        mode.stop e.state 'novim'
+        mode.stop state 'novim'
 
     ▸ novim history is navigated with up and down
 
         harness.session()
 
-        [h e t press] = ◯ titled 'title_history_editor'
+        mode.start state 'novim'
 
-        loadText e 'alpha beta alpha'
+        loadText 'alpha beta alpha'
 
         press '/'
         for c in 'beta'
             press c
         press 'return'
 
-        e.state.setMainCursor 0 0
-        e.grabFocus()
+        state.setMainCursor 0 0
+        editor.grabFocus()
 
         press '/'
 
-        t.titlenovim.vinder.current() ▸ 'alpha'
+        novim.vinder.current() ▸ 'alpha'
 
         press 'up'
 
-        t.titlenovim.vinder.current() ▸ 'beta'
+        novim.vinder.current() ▸ 'beta'
 
         press 'down'
 
-        t.titlenovim.vinder.current() ▸ 'alpha'
+        novim.vinder.current() ▸ 'alpha'
 
         press 'esc'
 
@@ -324,18 +317,18 @@ loadText = e text x=0 y=0 ->
 
         press ':'
 
-        t.titlenovim.input.current() ▸ ''
+        novim.input.current() ▸ ''
 
         press 'up'
 
-        t.titlenovim.input.current() ▸ 'foo'
+        novim.input.current() ▸ 'foo'
 
         press 'down'
 
-        t.titlenovim.input.current() ▸ ''
+        novim.input.current() ▸ ''
 
         press 'esc'
 
         harness.endSession()
 
-        mode.stop e.state 'novim'
+        mode.stop state 'novim'
