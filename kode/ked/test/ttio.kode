@@ -1,7 +1,6 @@
 
-use ../edit        ◆ editor
 use ../view/screen ◆ ttio screen cells vterm
-use ../util        ◆ harness keyscript
+use ../util        ◆ keyscript
 
 pasteKeys = (chunks) ->
 
@@ -93,73 +92,6 @@ pasteKeys = (chunks) ->
         t.showImg img.id img.pid
 
         t.written().includes('a=p') ▸ false
-
-  ▸ cursor images
-
-        h = new harness cols:40 rows:12
-        h.t.cellsz = [10 20]
-
-        e = new editor h.screen 'test_show_cursors' []
-        e.layout 0 0 40 12
-        e.state.loadLines ['abc']
-        e.state.setCursors [[0 0]]
-
-        img = {id:42}
-        h.t.placeImg img 0 0 null null null null 666
-        h.t.hideImg img.id img.pid
-
-        e.cursorIds = {}
-        e.cursorIds[0] = [img.id img.pid]
-
-        h.t.out = []
-        e.showCursorsOutsideRects []
-
-        (h.t.written().split('a=p').length - 1) ▸ 1
-
-        img = {id:42}
-        h.t.placeImg img 0 0 null null null null 666
-        h.t.hideImg img.id img.pid
-
-        e.cursorIds = {}
-        e.cursorIds[0] = [img.id img.pid]
-
-        h.t.out = []
-        e.showCursorsOutsideRects [[0 0 39 11]]
-
-        h.t.written().includes('a=p') ▸ false
-
-        h.t.removeImgs()
-        h.t.headless = false
-
-        live = 0
-        maxLive = 0
-
-        h.t.write = (str) ->
-            h.t.out.push str
-            live = 0
-            for idpl,args of h.t.plargs
-                live += 1 if args[6] == 666
-            maxLive = max maxLive live
-
-        e.state.loadLines ['abcdefghijabcdefghijabcdefghijabcdefghij']
-        e.state.setCursors [[0 0]]
-
-        frame = ->
-            erases = h.screen.eraseRects
-            e.draw()
-            h.screen.render()
-            h.t.removeImgs()
-            e.showCursorsOutsideRects erases
-
-        frame()
-
-        maxLive ▸ 1
-
-        e.state.setCursors [[1 0]]
-
-        frame()
-
-        maxLive ▸ 1
 
   ▸ overlay colors
 

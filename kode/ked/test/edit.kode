@@ -85,6 +85,80 @@ typed = keys ->
         ked.screen.c[0][gx+2].mark ▸ 'highlight'
         ked.screen.c[0][gx+3].mark ▸ undefined
 
+  ▸ cursor images
+
+        t = ked.screen.t
+
+        setup layout:[0 0 45 12] hide:'mapscr' lines:['abc'] cursors:[[[0 0]]]
+
+        img = {id:42}
+        t.placeImg img 0 0 null null null null 666
+        t.hideImg img.id img.pid
+
+        editor.cursorIds = {}
+        editor.cursorIds[0] = [img.id img.pid]
+
+        t.out = []
+        editor.showCursorsOutsideRects []
+
+        (t.written().split('a=p').length - 1) ▸ 1
+
+        img = {id:42}
+        t.placeImg img 0 0 null null null null 666
+        t.hideImg img.id img.pid
+
+        editor.cursorIds = {}
+        editor.cursorIds[0] = [img.id img.pid]
+
+        t.out = []
+        editor.showCursorsOutsideRects [[0 0 39 11]]
+
+        t.written().includes('a=p') ▸ false
+
+        t.removeImgs()
+
+        for idpl,args of t.plargs
+            [id pl] = idpl.split ','
+            t.hideImg int(id) int(pl) if args[6] == 666
+
+        write    = t.write
+        headless = t.headless
+        t.headless = false
+
+        cursorImages = ->
+            n = 0
+            for idpl,args of t.plargs
+                n += 1 if args[6] == 666
+            n
+
+        maxLive = 0
+
+        t.write = (str) ->
+            t.out.push str
+            maxLive = max maxLive cursorImages()
+
+        setup layout:[0 0 45 12] hide:'mapscr' lines:['abcdefghijabcdefghijabcdefghijabcdefghij'] cursors:[[[0 0]]]
+
+        frame = ->
+            erases = ked.screen.eraseRects
+            editor.draw()
+            ked.screen.render()
+            t.removeImgs()
+            editor.showCursorsOutsideRects erases
+
+        frame()
+
+        maxLive ▸ 1
+
+        setup layout:[0 0 45 12] hide:'mapscr' lines:['abcdefghijabcdefghijabcdefghijabcdefghij'] cursors:[[[1 0]]]
+
+        frame()
+
+        maxLive ▸ 1
+
+        t.write    = write
+        t.headless = headless
+
   ▸ toggleCommentTypesInLineRangesAtIndices
     
         lines = belt.seglsForText """
