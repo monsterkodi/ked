@@ -15,7 +15,7 @@ use ../theme  ◆ theme
 ###
 
     @active:  {} # maps editor state names to active mode instances
-    @states:  {} # maps editor state names to all mode instances ever started, by mode name
+    @states:  new WeakMap() # maps editor states to all their mode instances ever started, by mode name
     @modes:   {} # maps mode names to mode classes
     @pending: [] # list of editors that requested autostart before modes were loaded
     @loaded:  null # resolves when the mode modules are in @modes
@@ -63,10 +63,13 @@ use ../theme  ◆ theme
 
         # a mode is created once per state and kept when it is stopped
 
-        @states[state.name] ?= {}
-        @states[state.name][name] ?= new mode.modes[name] state
+        modes = @states.get state
+        if not modes
+            modes = {}
+            @states.set state modes
+        modes[name] ?= new mode.modes[name] state
 
-        inst = @states[state.name][name]
+        inst = modes[name]
         inst.start() if inst.start is func
 
         @active[state.name].push inst
@@ -84,7 +87,15 @@ use ../theme  ◆ theme
         m.stop() if m.stop is func
         
         post.emit 'mode.stop' state name
-        
+
+    @release: state -> # stops all modes of a state that is going away and forgets them
+
+        for m in (@active[state.name] ? []).slice()
+            @stop state m.name
+
+        delete @active[state.name]
+        @states.delete state
+
     @toggle: state name ->
         
         if @isActive state name

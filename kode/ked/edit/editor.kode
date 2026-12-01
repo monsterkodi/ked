@@ -39,6 +39,12 @@ use                ◆ state draw complete mode susan keys
         post.on 'modes.loaded' @onModesLoaded
         @onModesLoaded()
         
+    del: => # call when the editor is going away
+
+        post.removeListener 'focus'        @onFocus
+        post.removeListener 'modes.loaded' @onModesLoaded
+        mode.release @state
+
     setRectree: rectree =>
         
         @mapscr?.hide()

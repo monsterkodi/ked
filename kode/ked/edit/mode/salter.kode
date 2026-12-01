@@ -42,7 +42,7 @@ use ..           ◆ mode
         if @state.s.cursors.length == 5 and belt.positionColumns(@state.s.cursors).length == 1
             true
         else
-            ●▸ salted cursor
+            # ●▸ salted cursor
             @state.begin()
             @state.moveCursors 'eol'
             @state.singleCursorAtIndentOrStartOfLine()
@@ -54,7 +54,7 @@ use ..           ◆ mode
             for i in 0...4
                 @state.expandCursors 'up'
             @state.end()
-            ●▪ salted cursor
+            # ●▪ salted cursor
         
     stop: ->
         

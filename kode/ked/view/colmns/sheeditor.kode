@@ -29,8 +29,11 @@ use              ◆ sheetree sheenode
             @show()
             @sheetree.highlightCursorNode()
         else
+            delete @sheenode.node # don't hold on to nodes of the closed sheet
+            @sheetree.set [] 'title'
+            @funcol.colorpicker.sheetNode = null if @funcol?.colorpicker?
             @hide()
-            
+
     hide: =>
         
         @sheetree.hide()

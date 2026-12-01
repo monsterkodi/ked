@@ -217,6 +217,9 @@ export ->
 
     clearSheet: =>
 
+        for node in @popoEditors()
+            node.editor.del()
+
         delete @rectree
         delete @sheetSize
 
