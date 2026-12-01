@@ -342,7 +342,7 @@ use child_process ▪ spawn exec
         ⮐ if @args.new
         
         if empty @currentFile and empty @loadingFile
-            if file = global.ked.session.get "editor▸file"
+            if file = @session.get "editor▸file"
                 ◯ @loadFile file
             else
                 @hideEditor()
@@ -384,9 +384,18 @@ use child_process ▪ spawn exec
 
         process.exit msg? ? 1 : 0
 
+    setCurrentFile: path =>
+
+        # the one place where the current file changes. everybody else reads global.ked.currentFile
+
+        if valid path ➜ @currentFile = path
+                      ➜ delete @currentFile
+
+        @session.set 'editor▸file' path # persisted for the next start. an empty path removes the entry
+
     newFile: rectree =>
 
-        delete @currentFile
+        @setCurrentFile()
 
         @title.setFile ''
 
@@ -420,7 +429,7 @@ use child_process ▪ spawn exec
     onFileChange: event =>
 
         if event.change == 'rename' and event.oldPath? and slash.samePath(event.oldPath @currentFile)
-            @currentFile = event.path
+            @setCurrentFile event.path
             @reloadFile()
             ⮐ 
     
@@ -569,7 +578,7 @@ use child_process ▪ spawn exec
             # warn 'another file started loading, skip editor update'
             ⮐ 
         
-        @currentFile = @loadingFile
+        @setCurrentFile @loadingFile
         
         ▴ 'currentFile' @currentFile
         
@@ -607,8 +616,7 @@ use child_process ▪ spawn exec
         @editor.state.loadSegls segls
         @editor.state.loadSue sueData.sue
 
-        @editor.setCurrentFile @currentFile     
-        global.ked.session.set "editor▸file" @currentFile
+        @editor.gutter.clearChanges()
         
         @title.time = process.hrtime(start)[1]
         
@@ -648,7 +656,7 @@ use child_process ▪ spawn exec
         @editor.state.clearSheet()
         @editor.delRectree()
 
-        @currentFile = path
+        @setCurrentFile path
 
         ▴ 'currentFile' @currentFile
 
@@ -661,9 +669,7 @@ use child_process ▪ spawn exec
 
         @editor.state.syntax.setExt ext
         @editor.state.loadLines ['']
-        @editor.setCurrentFile @currentFile
-
-        global.ked.session.set "editor▸file" @currentFile
+        @editor.gutter.clearChanges()
 
         filepos.addFiles [@currentFile]
 
@@ -751,13 +757,12 @@ use child_process ▪ spawn exec
         
         @editor.state.clearHistory()
         
-        @currentFile = path
-        
+        @setCurrentFile path
+
         @title.setFile slash.tilde(path)
         @t.setTitle slash.file(path)
-        
-        global.ked.session.set 'editor▸file' path
-        @editor.setCurrentFile path
+
+        @editor.gutter.clearChanges()
         
         @editor.state.syntax.setExt slash.ext(path)
         @editor.state.syntax.clear()
@@ -847,7 +852,7 @@ use child_process ▪ spawn exec
             'cmd+n' 'ctrl+n'             ➜ ⮐ @newFile()
             'shift+cmd+n' 'shift+ctrl+n' ➜ ⮐ @newSheet()
             'alt+m'                      ➜ ⮐ @menu.show()
-            'cmd+p' 'ctrl+p'             ➜ ⮐ @quicky.showProjectFiles @currentFile
+            'cmd+p' 'ctrl+p'             ➜ ⮐ @quicky.showProjectFiles()
             'alt+cmd+p'
             'shift+cmd+p' 'shift+ctrl+p' ➜ ⮐ @quicky.showRecentFiles @currentFile
             'cmd+f' 'ctrl+f'             ➜ ⮐ @showFinderOrSearcher()

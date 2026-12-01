@@ -6,7 +6,7 @@ use ../edit/mode ◆ novim brckts
 use ../theme     ◆ theme
 use ../util      ◆ harness config
 
-ked = ◯ harness.ked()
+
 
 editor = ked.editor
 setup  = editor.setup
@@ -572,7 +572,7 @@ segls  = kseg.segls """
 
         press 'G'
 
-        store['editor▸file'] = '/tmp/novimjump-b'
+        global.ked.currentFile = '/tmp/novimjump-b'
         ns.setMainCursor 0 0
 
         press 'ctrl+o'

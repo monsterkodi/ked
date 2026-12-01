@@ -100,7 +100,7 @@ use                 ◆ greet inputchoice
         
     onEscape: =>
     
-        currentFile = global.ked.session.get 'editor▸file'
+        currentFile = global.ked.currentFile
         if valid currentFile
             super()
         else

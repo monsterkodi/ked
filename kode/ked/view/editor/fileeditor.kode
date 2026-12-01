@@ -88,10 +88,6 @@ use                 ◆ mapscr
         else
             @gutter.show()
         
-    setCurrentFile: @currentFile =>
-        
-        @gutter.clearChanges()
-        
     onFuntreeLoaded: =>
         
         if valid @gotoFuncOnLoad
@@ -104,7 +100,7 @@ use                 ◆ mapscr
         
     onGitDiff: diff =>
     
-        currentFile = global.ked.session.get 'editor▸file'
+        currentFile = global.ked.currentFile
         if diff.file == currentFile
             @gutter.onGitDiff diff
             
@@ -163,7 +159,7 @@ use                 ◆ mapscr
     
         # log "fileeditor.jumpToWord '#{word}'"
         
-        currentFile = global.ked.session.get 'editor▸file'
+        currentFile = global.ked.currentFile
         
         canJumpTo = fileLine => 
             ⮐ false if empty fileLine
@@ -215,7 +211,7 @@ use                 ◆ mapscr
             
     jumpToCounterpart: ◯=>
             
-        currentFile = global.ked.session.get 'editor▸file'
+        currentFile = global.ked.currentFile
         currext = slash.ext currentFile
         
         for ext in fileutil.counterparts[currext] ? []

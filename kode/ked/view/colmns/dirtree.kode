@@ -106,14 +106,14 @@ import rgxs from './quicky.json' with { type: "json" }
     
     selectEditorFile: =>
         
-        file = global.ked.session.get "editor▸file"
+        file = global.ked.currentFile
         if item = @itemForPath file
             row = @rowForChoice item
             @highlight row
         
     revealEditorFile: ◯=> 
     
-        if file = global.ked.session.get "editor▸file"
+        if file = global.ked.currentFile
             ◯ @onReveal file false
         
     onReveal: p focus=true ◯=>
@@ -409,7 +409,7 @@ import rgxs from './quicky.json' with { type: "json" }
 
     selectNextKeepOffset: =>
     
-        if @current().type == 'file' and global.ked.session.get('editor▸file') != @current().path
+        if @current().type == 'file' and global.ked.currentFile !=@current().path
             post.emit 'quicky' @current().path
             ⮐ 
         
@@ -450,7 +450,7 @@ import rgxs from './quicky.json' with { type: "json" }
                 
     indexOfOpenFile: =>
     
-        currentFile = global.ked.session.get 'editor▸file'
+        currentFile = global.ked.currentFile
         
         ⮐ if empty currentFile
         

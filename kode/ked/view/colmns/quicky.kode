@@ -86,10 +86,11 @@ import rgxs from './quicky.json' with { type: "json" }
         
     gotoDirOrOpenFile: =>
     
-    showProjectFiles: @currentFile =>
-        
-        items  = prjcts.files @currentFile
-        prjDir = prjcts.dir @currentFile
+    showProjectFiles: =>
+
+        currentFile = global.ked.currentFile
+        items  = prjcts.files currentFile
+        prjDir = prjcts.dir currentFile
         
         items = items.concat global.ked.session.recentFiles()[0...10]
                 
@@ -97,7 +98,7 @@ import rgxs from './quicky.json' with { type: "json" }
         
         items = kutil.uniq items
         
-        @currentDir = slash.dir @currentFile
+        @currentDir = slash.dir currentFile
         @currentDir = process.cwd() if empty @currentDir
         
         @crumbs.hide()
@@ -107,7 +108,7 @@ import rgxs from './quicky.json' with { type: "json" }
 
             t = item.tilde
             p = slash.parse t
-            r = slash.relative item.path @currentFile
+            r = slash.relative item.path currentFile
             w = 0
             w += (r.split('../').length-1) * 1024 * 4
             for s,i in slash.split(slash.dir(item.path))

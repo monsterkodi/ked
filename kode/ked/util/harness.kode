@@ -6,7 +6,9 @@ use ..             ◆ ked
 use ../../kode     ◆ tester
 
 test_ked     = null
-real_session = null # the real session, while a fake one is installed
+faked        = false # true while a fake session is installed
+real_session = null  # the real session and current file, while faked
+real_file    = null
 ■harness
     # test harness
 
@@ -101,16 +103,23 @@ real_session = null # the real session, while a fake one is installed
         fakeGet = (key def) -> clone(store[key] ? def)
         fakeSet = (key value) -> store[key] = clone value
         global.ked ?= {}
-        real_session ?= global.ked.session
-        global.ked.session = get:fakeGet set:fakeSet
+        if not faked
+            faked        = true
+            real_session = global.ked.session
+            real_file    = global.ked.currentFile
+        global.ked.session     = get:fakeGet set:fakeSet
+        global.ked.currentFile = store['editor▸file'] # the current file is not part of the session store anymore
         store
 
     @endSession: ->
 
-        if real_session
-            global.ked.session = real_session
-        else
-            delete global.ked?.session
-        real_session = null
+        ⮐ if not faked
+        faked = false
+
+        if real_session ➜ global.ked.session = real_session
+                        ➜ delete global.ked.session
+
+        if real_file    ➜ global.ked.currentFile = real_file
+                        ➜ delete global.ked.currentFile
                     
 export harness

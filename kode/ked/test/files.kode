@@ -1,7 +1,5 @@
 use ../util ◆ harness
 
-ked = ◯ harness.ked()
-
 editor = ked.editor
 state  = editor.state
 
@@ -12,7 +10,7 @@ state  = editor.state
         ◯ ked.load 'text/ipsum.txt'
         
         state.getText().startsWith 'Lorem ipsum' ▸ true
-        editor.currentFile.endsWith 'ipsum.txt'  ▸ true
+        ked.currentFile.endsWith 'ipsum.txt'     ▸ true
         
         ked.newFile()
         

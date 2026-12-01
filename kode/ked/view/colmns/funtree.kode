@@ -145,7 +145,7 @@ SYMBOL =
         
     onFileIndexed: path info =>
         
-        ⮐ if path != @editor.currentFile
+        ⮐ if path != global.ked.currentFile
         ⮐ if empty info.classes and empty info.funcs
     
         clssl = clone info.classes
@@ -276,7 +276,7 @@ SYMBOL =
         
     jumpTo: choice =>
         
-        if choice.inherited and not slash.samePath(choice.file @editor.currentFile)
+        if choice.inherited and not slash.samePath(choice.file global.ked.currentFile)
             post.emit 'file.open' choice.file choice.line-1 'ind' 'topDelta'
         else
             post.emit 'goto.line' choice.line-1 'ind' 'topDelta'

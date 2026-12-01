@@ -22,7 +22,7 @@ use ../../../kxk ▪ post kutil slash
         # fake file loaded here to re-apply view and cursor positions of earlier session.
         # this shoudn't be a problem as long mode loading is fast enough.
         
-        @fileLoaded global.ked.session.get("editor▸file") 
+        @fileLoaded global.ked.currentFile
         
         post.on 'filepos.goBackward'   @goBackward
         post.on 'filepos.goForward'    @goForward
@@ -34,7 +34,7 @@ use ../../../kxk ▪ post kutil slash
         
         ⮐ if @restoring
         
-        if file = global.ked.session.get "editor▸file"
+        if file = global.ked.currentFile
         
             curview = @state.mainCursor().concat(@state.s.view)
             
@@ -81,7 +81,7 @@ use ../../../kxk ▪ post kutil slash
             entries.push [file view]
 
         fposl = filepos.fileposl
-        current = global.ked.session.get 'editor▸file'
+        current = global.ked.currentFile
 
         if fposl.length and current and fposl[-1][0] == current
             currentEntry = fposl.pop()

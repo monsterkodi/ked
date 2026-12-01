@@ -92,7 +92,7 @@ use                 ◆ searcher searcherfile
 
     file: ◯=>
     
-        currentFile = global.ked.session.get 'editor▸file'
+        currentFile = global.ked.currentFile
         diff =◯ git.diff currentFile
                        
         if valid diff.changes
@@ -118,7 +118,7 @@ use                 ◆ searcher searcherfile
             
     status: ◯=> 
     
-        currentFile = global.ked.session.get 'editor▸file'
+        currentFile = global.ked.currentFile
         status =◯ git.status currentFile
 
         ⮐ if empty status
@@ -196,7 +196,7 @@ use                 ◆ searcher searcherfile
 
     commit: msg ◯=>
     
-        currentFile = global.ked.session.get 'editor▸file'
+        currentFile = global.ked.currentFile
         gitDir =◯ git.dir currentFile
         
         ⮐ if empty gitDir
@@ -221,7 +221,7 @@ use                 ◆ searcher searcherfile
         
         @show()
         
-        currentFile = global.ked.session.get 'editor▸file'
+        currentFile = global.ked.currentFile
         gitDir =◯ git.dir currentFile
         
         items = []
@@ -255,7 +255,7 @@ use                 ◆ searcher searcherfile
         
         ⮐ if empty patch
         
-        currentFile = global.ked.session.get 'editor▸file'
+        currentFile = global.ked.currentFile
         gitDir =◯ git.dir currentFile
         
         items = []

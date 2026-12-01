@@ -227,7 +227,7 @@ use child_process
     
     @patch: rev ◯->
         
-        currentFile = global.ked.session.get 'editor▸file'
+        currentFile = global.ked.currentFile
         gitDir =◯ git.dir currentFile
         
         patch =◯ git.exec "--no-pager diff #{rev}^..#{rev} --no-color -U0 --ignore-blank-lines" cwd:gitDir 
@@ -263,7 +263,7 @@ use child_process
             args.push path
             cwd = slash.dir path
         else
-            currentFile = global.ked.session.get 'editor▸file'
+            currentFile = global.ked.currentFile
             cwd =◯ git.dir currentFile
             
         history =◯ git.exec args.join(' ') cwd:cwd

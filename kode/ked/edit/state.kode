@@ -437,13 +437,7 @@ import suact from './act/sue.js'
     isValidLineIndex:   li => 0 <= li < @s.lines.length
     isInvalidLineIndex: li => not @isValidLineIndex li
 
-    currentFile: ->
-
-        session = global.ked.session
-
-        ⮐ if not session?.get
-
-        session.get 'editor▸file'
+    currentFile: -> global.ked?.currentFile
 
 #!undo
 

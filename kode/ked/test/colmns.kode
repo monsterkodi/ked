@@ -3,7 +3,7 @@ use ../../kxk      ▪ kseg watcher util post slash
 use ../util        ◆ harness git
 use ../index       ◆ indexer
 
-ked = ◯ harness.ked()
+
 
 editor  = ked.editor
 dircol  = ked.dircol
@@ -33,7 +33,7 @@ indexed = files ◯->
         ◯ idx.index file
         paths.push file
     file = paths[paths.length-1]
-    editor.currentFile = file
+    global.ked.currentFile = file
     funtree.onFileIndexed file idx.files[file]
     fs.rmSync root recursive:true force:true
     paths
