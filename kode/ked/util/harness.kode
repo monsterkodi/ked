@@ -75,19 +75,6 @@ test_ked = null
                 combo = ch == ' ' ? 'space' : ch
                 send combo {key:combo combo:combo char:ch mod:''} (i == 0 ? view : null)
 
-    # an editor without a terminal
-    
-    @: opt ->
-                
-        opt ?= {}
-        
-        @rows = opt.rows ? 24
-        @cols = opt.cols ? 80
-        
-        @t = new ttio headless:true input:false cols:@cols rows:@rows
-        
-        @screen = new screen @t
-        
     @session: store={} ->
 
         fakeGet = (key def) -> clone(store[key] ? def)
@@ -99,42 +86,5 @@ test_ked = null
 
         if test_ked ➜ global.ked_session = test_ked.session
                     ➜ delete global.ked_session
-
-    event: combo char =>
-        
-        key:    combo
-        type:   'press'
-        combo:  combo
-        char:   char ? ''
-        
-    key: view combo char =>
-        
-        event = @event combo char
-        view.onKey combo event
-        
-    type: view text =>
-        
-        for ch in text.split ''
-            @key view ch ch
-    
-    focus: view =>
-        
-        post.emit 'focus' view.name
-        
-    text: => @screen.text()
-    
-    row: y => @screen.text()[y]
-    
-    textMarked: => @screen.textMarked()
-    
-    rowMarked: y => @screen.textMarked()[y]
-    
-    at: x y => @screen.get_char x y
-    
-    written: => @t.written()
-
-    placements: => new vterm(@cols @rows).feed(@t.written()).placements()
-
-    placedAt: x y => @placements().some (img) -> img.x == x and img.y == y
 
 export harness

@@ -42,7 +42,7 @@ moduleTimes = []
 
 fail = false
 
-hdr = h -> log B5(y5(' ' + kstr.crop(h, columns) + ' ')) if not tester.plain
+hdr = h -> log W1(b7(' ' + kstr.crop(h, columns) + ' ')) if not tester.plain
 
 setup = mod ◯->
 

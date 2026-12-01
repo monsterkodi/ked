@@ -94,29 +94,7 @@ in (`ctrl+q`, `\x11`, quits):
 (sleep 3; printf 'abc'; printf '\x11') | script -qfec "stty cols 100 rows 30; bin/ked -L -f FILE" /dev/null
 ```
 
-The keys are a script of key names: a word that names a key is that key, and
-a word that names nothing is the characters it is made of. A word can have
-modifiers: `cmd+o`, `shift+cmd+s`, `cmd+down`. A space is a key of its own:
-`space`. The words are separated by spaces, and a space between them is not
-a key.
+The keyscripts are a list of key combos or text chunks:
+`cmd+o shift+cmd+s cmd+down hello space world`.                            
 
-`kode/ked/util/keyscript.kode` turns such a script into the bytes a terminal
-sends, and `kode/ked/util/harness.kode` is the same thing for a test: a
-headless ttio, a screen, and helpers to send keys to a view and to read the
-screen.
-
-```kode
-use ../util ◆ harness
-
-h = new harness
-v = new saveas h.screen
-
-h.focus v.input
-h.type v 'foo'
-h.key v 'down'
-
-h.row 0            # a line of the screen
-h.t.written()      # what would have been written to the terminal
-h.placements()     # where images (cursors, frames, cell rects) are placed
-h.placedAt 4 1     # whether an image is placed at x y
-```
+`kode/ked/util/keyscript.kode` turns such a script into the bytes a terminal sends

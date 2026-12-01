@@ -758,7 +758,7 @@ segls  = kseg.segls """
         j.entries[0].y   ▸ 6
         j.entries[-1].y  ▸ 105
 
-  ▸ novim
+▸▸ novim slow
 
     ▸ words
         

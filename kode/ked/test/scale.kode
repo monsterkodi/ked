@@ -212,64 +212,6 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
             editor.draw()
             ked.screen.renderString().startsWith("\x1b[1;#{gx+1}H\x1b[15X\x1b[2;#{gx+1}H\x1b[15X\x1b[3;#{gx+1}H\x1b[15X\x1b[H") ▸ true
 
-    ▸ completion
-
-        setup ext:'kode' layout:[0 0 45 12] mc:[3 2] init:true \ 
-            lines:['funky1 = 1' 'funky2 = 2' 'fun'] \
-            func: -> editor.complete.complete()
-
-        editor.complete.posForCursor [3 2]   ▸ [3 2]
-        ked.screen.row(2).slice(gx gx+6)     ▸ 'funky1'
-        ked.screen.row(4).includes('funky1') ▸ true
-        ked.screen.row(5).includes('funky2') ▸ true
-        ked.screen.get_bg(gx+4 2)            ▸ theme.selection.span
-        ked.screen.get_bg(gx+5 2)            ▸ theme.selection.span
-
-        setup ext:'kode' lines:['funky1 = 1' 'funky2 = 2' 'fun']
-
-        editor.complete.chunksForLines state.s.lines  ▸ ['funky1' '=' '1' 'funky2' '=' '2' 'fun']
-        
-        setup ext:'kode' lines:['funky1 = 1 funky3' 'funky2 = 2' 'fun']
-
-        editor.complete.chunksForLines state.s.lines  ▸ ['funky1' '=' '1' 'funky3' 'funky2' '=' '2' 'fun']
-
-        setup ext:'kode' lines:['funky1 = 1' 'funky2 = 2' 'fun'] mc:[3 2] \
-              func: -> editor.complete.complete()
-        
-        editor.complete.words ▸ ['funky1' 'funky2']
-
-        setup ext:'kode' lines:['funky1 = 1 funky3' 'funky2 = 2' 'fun'] mc:[3 2] \
-              func: -> editor.complete.complete()
-        
-        editor.complete.words ▸ ['funky1' 'funky2' 'funky3']
-        
-        setup ext:'kode' mc:[1 2] init:true \
-              lines:['funky1 = 1' 'funky2 = 2' 'f'] \
-              func: -> editor.complete.complete()
-        
-        ked.screen.t.removeImgs()
-        placedAt gx 3     ▸ true
-        placedAt gx 6     ▸ true
-        
-        setup ext:'kode' layout:[0 0 25 12] mc:[16 2] init:true \ 
-              lines:['funky1 = 1' 'funky2 = 2' '...........funky'] \
-              func: -> editor.complete.complete() 
-        
-        ked.screen.t.removeImgs()
-        placedAt gx+9 3   ▸ true
-        placedAt gx+8 3   ▸ false
-        placedAt gx+19 3  ▸ true
-        
-        setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 45 14] mc:[4 0] init:true \
-              lines:['# fu' '' 'funky1 = 1' 'funky2 = 2']  \
-              func: -> editor.complete.complete()
-            
-        ked.screen.t.removeImgs()
-        state.lineHeight 0  ▸ 3
-        placedAt gx+8 3     ▸ true
-        placedAt gx+8 6     ▸ true
-        placements().filter((img) -> img.y in [1 2]).length ▸ 0
-
     ▸ a popup over a scaled line erases the block under it
 
         setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 45 12] mc:[2 0] init:true \
@@ -928,6 +870,67 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
                 screen.get_bg gx+6 1 ▸ editor.color.yank
                 screen.get_bg gx+9 1 ▸ editor.color.yank
 
+▸▸ scale slow
+    
+    ▸ completion
+
+        setup ext:'kode' layout:[0 0 45 12] mc:[3 2] init:true \ 
+            lines:['funky1 = 1' 'funky2 = 2' 'fun'] \
+            func: -> editor.complete.complete()
+
+        editor.complete.posForCursor [3 2]   ▸ [3 2]
+        ked.screen.row(2).slice(gx gx+6)     ▸ 'funky1'
+        ked.screen.row(4).includes('funky1') ▸ true
+        ked.screen.row(5).includes('funky2') ▸ true
+        ked.screen.get_bg(gx+4 2)            ▸ theme.selection.span
+        ked.screen.get_bg(gx+5 2)            ▸ theme.selection.span
+
+        setup ext:'kode' lines:['funky1 = 1' 'funky2 = 2' 'fun']
+
+        editor.complete.chunksForLines state.s.lines  ▸ ['funky1' '=' '1' 'funky2' '=' '2' 'fun']
+        
+        setup ext:'kode' lines:['funky1 = 1 funky3' 'funky2 = 2' 'fun']
+
+        editor.complete.chunksForLines state.s.lines  ▸ ['funky1' '=' '1' 'funky3' 'funky2' '=' '2' 'fun']
+
+        setup ext:'kode' lines:['funky1 = 1' 'funky2 = 2' 'fun'] mc:[3 2] \
+              func: -> editor.complete.complete()
+        
+        editor.complete.words ▸ ['funky1' 'funky2']
+
+        setup ext:'kode' lines:['funky1 = 1 funky3' 'funky2 = 2' 'fun'] mc:[3 2] \
+              func: -> editor.complete.complete()
+        
+        editor.complete.words ▸ ['funky1' 'funky2' 'funky3']
+        
+        setup ext:'kode' mc:[1 2] init:true \
+              lines:['funky1 = 1' 'funky2 = 2' 'f'] \
+              func: -> editor.complete.complete()
+        
+        ked.screen.t.removeImgs()
+        placedAt gx 3     ▸ true
+        placedAt gx 6     ▸ true
+        
+        setup ext:'kode' layout:[0 0 25 12] mc:[16 2] init:true \ 
+              lines:['funky1 = 1' 'funky2 = 2' '...........funky'] \
+              func: -> editor.complete.complete() 
+        
+        ked.screen.t.removeImgs()
+        placedAt gx+9 3   ▸ true
+        placedAt gx+8 3   ▸ false
+        placedAt gx+19 3  ▸ true
+        
+        setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 45 14] mc:[4 0] init:true \
+              lines:['# fu' '' 'funky1 = 1' 'funky2 = 2']  \
+              func: -> editor.complete.complete()
+            
+        ked.screen.t.removeImgs()
+        state.lineHeight 0  ▸ 3
+        placedAt gx+8 3     ▸ true
+        placedAt gx+8 6     ▸ true
+        placements().filter((img) -> img.y in [1 2]).length ▸ 0
+    
+    
     ▸ map
 
         ▸ the map follows the mapScroll setting

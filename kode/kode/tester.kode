@@ -14,10 +14,8 @@ columns  = 60
 slowRan  = 0
 buffer   = null
 
-show = e -> typeof e == 'string' ? e : e.line(e.ms)
-
-emit = e -> if buffer ➜ buffer.push e else log show(e)
-
+show  = e -> typeof e == 'string' ? e : e.line(e.ms)
+emit  = e -> if buffer ➜ buffer.push e else log show(e)
 flush = ->
     if buffer
         for e in buffer ➜ log show(e)
@@ -143,7 +141,6 @@ flush = ->
                 
                 sameKeys = @sameObjects Object.keys(a), Object.keys(b)
                 sameVals = @sameObjects Object.values(a), Object.values(b)
-                # log 'sameKeys sameVals' sameKeys and sameVals
                 ⮐ sameKeys and sameVals
         
         a == b
@@ -174,7 +171,6 @@ flush = ->
             
     test: testModule ◯=>
         
-        # return if not /\n\s*▸\s\w+/gm.test text
         ⮐ if testModule?._test_ != true
         
         comps = 0
@@ -239,7 +235,7 @@ flush = ->
         
         s = ''
         for time in times
-            s += ' ' + b5(time.name) + ' ' + b2(time.ms) + '  '
+            s += ' ' + b5(time.name) + ' ' + b2(time.ms) + ' '
         s
     
     oneLine: v ->
@@ -280,9 +276,9 @@ flush = ->
             if valid allfails
                 summary += R2 y2(' ✘ ') + y6(allfails.length) + y3(' failure' + (allfails.length > 1 ? 's ' : ' ')) 
             else if allsuccs
-                summary += g1(allsuccs) + g3(" ✔ ") + ' ' 
+                summary += g1(allsuccs) + g3(" ✔ ") 
                 summary += @timesText(times) if valid times
-            summary += ' ' + y3("⏱ #{slowRan}") if slowRan
+            summary += y3("⏱ #{slowRan}") if slowRan
             log summary
 
         allfails = []
