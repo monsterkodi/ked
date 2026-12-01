@@ -147,11 +147,11 @@ segls  = kseg.segls """
 
         m.runEx 'foo'
 
-        ked_session.get('novim▸history▸ex') ▸ ['foo']
+        global.ked.session.get('novim▸history▸ex') ▸ ['foo']
 
         m.runEx 'bar', false
 
-        ked_session.get('novim▸history▸ex') ▸ ['foo']
+        global.ked.session.get('novim▸history▸ex') ▸ ['foo']
 
         ns.loadLines belt.linesForText("foo bar")
 
@@ -159,7 +159,7 @@ segls  = kseg.segls """
         m.searchChanged 'bar'
         m.commitSearch()
 
-        ked_session.get('novim▸history▸search') ▸ ['bar']
+        global.ked.session.get('novim▸history▸search') ▸ ['bar']
 
         endSess()
 
@@ -238,8 +238,8 @@ segls  = kseg.segls """
         m.searchChanged 'beta'
         m.commitSearch()
 
-        ked_session.get('novim▸history▸ex')     ▸ ['foo']
-        ked_session.get('novim▸history▸search') ▸ ['beta']
+        global.ked.session.get('novim▸history▸ex')     ▸ ['foo']
+        global.ked.session.get('novim▸history▸search') ▸ ['beta']
 
         endSess()
 
@@ -264,7 +264,7 @@ segls  = kseg.segls """
         h.add 'q'
 
         h.list() ▸ ['w' 'q']
-        ked_session.get('novim▸history▸ex') ▸ ['w' 'q']
+        global.ked.session.get('novim▸history▸ex') ▸ ['w' 'q']
 
         h.add 'w'
 
@@ -313,8 +313,8 @@ segls  = kseg.segls """
         search.list() ▸ ['foo']
         ex.list()     ▸ ['w']
 
-        ked_session.get('novim▸history▸search') ▸ ['foo']
-        ked_session.get('novim▸history▸ex')     ▸ ['w']
+        global.ked.session.get('novim▸history▸search') ▸ ['foo']
+        global.ked.session.get('novim▸history▸ex')     ▸ ['w']
 
         ked_sess()
 
@@ -326,7 +326,7 @@ segls  = kseg.segls """
         h2.list()   ▸ ['one']
         h2.prev('') ▸ 'one'
 
-        global.ked_session = null
+        global.ked.session = null
 
         h = new cmdlinehistory 'ex'
 
@@ -1336,13 +1336,15 @@ segls  = kseg.segls """
     
         novim.clipboardSync = null
     
-        global.ked_screen = {}
+        savedScreen = global.ked.screen
+        global.ked.screen = {}
         novim.isHeadless() ▸ false
         novim.clipboardEnabled() ▸ true
-        global.ked_screen = undefined
-    
+        global.ked.screen = undefined
+
         novim.isHeadless() ▸ true
         novim.clipboardEnabled() ▸ false
+        global.ked.screen = savedScreen
     
         loadText "one\ntwo"
     

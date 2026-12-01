@@ -5,7 +5,8 @@ use ../edit/tool   ◆ belt
 use ..             ◆ ked
 use ../../kode     ◆ tester
 
-test_ked = null
+test_ked     = null
+real_session = null # the real session, while a fake one is installed
 ■harness
     # test harness
 
@@ -27,8 +28,6 @@ test_ked = null
         s = e.state
         
         e.setup = o ->
-            
-            global.ked_ttio = test_ked.screen.t # this should go away as soon as the old tests are converted
             
             if o?.cols or o?.rows
                 layout = [0 0] 
@@ -101,12 +100,17 @@ test_ked = null
 
         fakeGet = (key def) -> clone(store[key] ? def)
         fakeSet = (key value) -> store[key] = clone value
-        global.ked_session = get:fakeGet set:fakeSet
+        global.ked ?= {}
+        real_session ?= global.ked.session
+        global.ked.session = get:fakeGet set:fakeSet
         store
 
     @endSession: ->
 
-        if test_ked ➜ global.ked_session = test_ked.session
-                    ➜ delete global.ked_session
+        if real_session
+            global.ked.session = real_session
+        else
+            delete global.ked?.session
+        real_session = null
                     
 export harness

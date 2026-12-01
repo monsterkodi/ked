@@ -21,7 +21,7 @@ history = (function ()
         {
             return
         }
-        entries = global.ked_session.get(name,[])
+        entries = global.ked.session.get(name,[])
         old = entries.indexOf(entry)
         if (old >= 0)
         {
@@ -33,7 +33,7 @@ history = (function ()
         {
             entries.splice(0,entries.length - limit)
         }
-        global.ked_session.set(name,entries)
+        global.ked.session.set(name,entries)
         delete this.index[name]
         return true
     }
@@ -42,7 +42,7 @@ history = (function ()
     {
         var entries, index, _33_29_
 
-        entries = global.ked_session.get(name,[])
+        entries = global.ked.session.get(name,[])
         if (_k_.empty(entries))
         {
             return
@@ -65,5 +65,5 @@ history = (function ()
 
 export default history;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiaGlzdG9yeS5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4va29kZS9rZWQvdXRpbC9oaXN0b3J5LmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7O0FBQ0MsV0FBRDs7Ozs7SUFFSSxTQUFDO0lBRUQsU0FBQyxrQkFBSyxNQUFLOzs7O3NCQUVJOzs7O3NCQUNBOzs7O1FBRVgsVUFBVSxPQUFPLFlBQVksSUFBSTtRQUVqQyxNQUFNLFFBQVEsUUFBUTtZQUNFLE9BQU87O1lBQS9CLFFBQVEsT0FBTyxJQUFJOztRQUNuQixRQUFRLEtBQUs7UUFFYixRQUFRO1lBQ2lDLFFBQVEsU0FBUzs7WUFBMUQsUUFBUSxPQUFPLEVBQUUsUUFBUSxTQUFPOztRQUVoQyxPQUFPLFlBQVksSUFBSSxLQUFLO2VBR3JCLEtBQUMsTUFBTTtlQUVkOzs7SUFFSixTQUFDLG1CQUFNLE1BQUs7Ozs7UUFFUixVQUFVLE9BQU8sWUFBWSxJQUFJO3NCQUV0Qjs7OztRQUVYLGtCQUFRLEtBQUMsTUFBTSwyQkFBUTtRQUN2QixTQUFTLFFBQU0sS0FBSyxRQUFRO1lBRXpCLFFBQVEsUUFBUSxTQUFPLFdBQVU7O1lBQ2hDLFNBQVMsUUFBTSxLQUFLLFFBQVE7O1FBRWhDLEtBQUMsTUFBTSxRQUFRO1lBRWtCLFVBQVM7O21CQUExQyxRQUFRLFFBQVEsU0FBTzs7OztXQXZDOUI7OztlQXlDTSJ9
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiaGlzdG9yeS5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4va29kZS9rZWQvdXRpbC9oaXN0b3J5LmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7O0FBQ0MsV0FBRDs7Ozs7SUFFSSxTQUFDO0lBRUQsU0FBQyxrQkFBSyxNQUFLOzs7O3NCQUVJOzs7O3NCQUNBOzs7O1FBRVgsVUFBVSxPQUFPLElBQUksUUFBUSxJQUFJO1FBRWpDLE1BQU0sUUFBUSxRQUFRO1lBQ0UsT0FBTzs7WUFBL0IsUUFBUSxPQUFPLElBQUk7O1FBQ25CLFFBQVEsS0FBSztRQUViLFFBQVE7WUFDaUMsUUFBUSxTQUFTOztZQUExRCxRQUFRLE9BQU8sRUFBRSxRQUFRLFNBQU87O1FBRWhDLE9BQU8sSUFBSSxRQUFRLElBQUksS0FBSztlQUdyQixLQUFDLE1BQU07ZUFFZDs7O0lBRUosU0FBQyxtQkFBTSxNQUFLOzs7O1FBRVIsVUFBVSxPQUFPLElBQUksUUFBUSxJQUFJO3NCQUV0Qjs7OztRQUVYLGtCQUFRLEtBQUMsTUFBTSwyQkFBUTtRQUN2QixTQUFTLFFBQU0sS0FBSyxRQUFRO1lBRXpCLFFBQVEsUUFBUSxTQUFPLFdBQVU7O1lBQ2hDLFNBQVMsUUFBTSxLQUFLLFFBQVE7O1FBRWhDLEtBQUMsTUFBTSxRQUFRO1lBRWtCLFVBQVM7O21CQUExQyxRQUFRLFFBQVEsU0FBTzs7OztXQXZDOUI7OztlQXlDTSJ9
 //# sourceURL=../../../kode/ked/util/history.kode

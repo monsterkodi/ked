@@ -69,7 +69,7 @@ use                 ◆ greet inputchoice
             """
         
         items.splice items.length-2 0 'about' if not greet
-        items.splice items.indexOf('recent ...') 1 if empty ked_session.recentFiles()
+        items.splice items.indexOf('recent ...') 1 if empty global.ked.session.recentFiles()
         
         items = items.map (i) -> ' ' + i # padding for  
             
@@ -100,7 +100,7 @@ use                 ◆ greet inputchoice
         
     onEscape: =>
     
-        currentFile = ked_session.get 'editor▸file'
+        currentFile = global.ked.session.get 'editor▸file'
         if valid currentFile
             super()
         else

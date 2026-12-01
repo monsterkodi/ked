@@ -124,7 +124,7 @@ use ..           ◆ mode
 
     @isHeadless: ->
 
-        screen = global.ked_screen
+        screen = global.ked?.screen
 
         ⮐ true if not screen
         ⮐ true if screen.t and screen.t.headless

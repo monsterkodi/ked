@@ -8,7 +8,7 @@
         ⮐ if empty entry
         ⮐ if empty name
         
-        entries = global.ked_session.get name []
+        entries = global.ked.session.get name []
 
         old = entries.indexOf(entry)
         entries.splice old 1 if old >= 0
@@ -17,7 +17,7 @@
         limit = 10
         entries.splice 0 entries.length-limit if entries.length > limit
 
-        global.ked_session.set name entries
+        global.ked.session.set name entries
         # log "history #{name} add #{entry}" entries
         
         delete @index[name]
@@ -26,7 +26,7 @@
         
     @prev: name entry ->
             
-        entries = global.ked_session.get name []
+        entries = global.ked.session.get name []
         
         ⮐ if empty entries
 

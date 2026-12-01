@@ -1,6 +1,6 @@
 ■cmdlinehistory
 ###
-    keeps a list of command line inputs in the ked_session store
+    keeps a list of command line inputs in the ked session store
 
     navigation starts at the newest entry and moves backwards with prev,
     forward with next, until the draft typed before navigating is restored
@@ -16,7 +16,7 @@
 
     session: ->
 
-        session = global.ked_session
+        session = global.ked.session
 
         ⮐ if not valid session
         ⮐ if not valid session.get

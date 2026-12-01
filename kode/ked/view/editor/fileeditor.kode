@@ -77,7 +77,7 @@ use                 ◆ mapscr
         for cursor,idx in @state.s.cursors
             if imgId = @cursorIds[idx]
                 if @isCursorVisible(cursor) and @isCursorInRect(cursor @cells.rectForScreen(rect))
-                    global.ked_ttio.hideImg imgId[0] imgId[1]
+                    global.ked.t.hideImg imgId[0] imgId[1]
                     
     onConfigLoaded: data =>
         
@@ -104,7 +104,7 @@ use                 ◆ mapscr
         
     onGitDiff: diff =>
     
-        currentFile = ked_session.get 'editor▸file'
+        currentFile = global.ked.session.get 'editor▸file'
         if diff.file == currentFile
             @gutter.onGitDiff diff
             
@@ -163,7 +163,7 @@ use                 ◆ mapscr
     
         # log "fileeditor.jumpToWord '#{word}'"
         
-        currentFile = ked_session.get 'editor▸file'
+        currentFile = global.ked.session.get 'editor▸file'
         
         canJumpTo = fileLine => 
             ⮐ false if empty fileLine
@@ -215,7 +215,7 @@ use                 ◆ mapscr
             
     jumpToCounterpart: ◯=>
             
-        currentFile = ked_session.get 'editor▸file'
+        currentFile = global.ked.session.get 'editor▸file'
         currext = slash.ext currentFile
         
         for ext in fileutil.counterparts[currext] ? []

@@ -106,14 +106,14 @@ import rgxs from './quicky.json' with { type: "json" }
     
     selectEditorFile: =>
         
-        file = ked_session.get "editor▸file"
+        file = global.ked.session.get "editor▸file"
         if item = @itemForPath file
             row = @rowForChoice item
             @highlight row
         
     revealEditorFile: ◯=> 
     
-        if file = ked_session.get "editor▸file"
+        if file = global.ked.session.get "editor▸file"
             ◯ @onReveal file false
         
     onReveal: p focus=true ◯=>
@@ -233,7 +233,7 @@ import rgxs from './quicky.json' with { type: "json" }
         
         dirItem.tilde = dirItem.tilde.replace icons.dir_close icons.dir_open 
             
-        state = ked_session.get @name {}
+        state = global.ked.session.get @name {}
         
         depth = dirItem.depth + 1
         for item in items
@@ -254,7 +254,7 @@ import rgxs from './quicky.json' with { type: "json" }
         @set @items index
         @applyGitStatusCache()
         
-        ked_session.set "#{@name}▸open▸#{dirItem.path}" '✔'
+        global.ked.session.set "#{@name}▸open▸#{dirItem.path}" '✔'
         
         git.status dirItem.path
         
@@ -271,7 +271,7 @@ import rgxs from './quicky.json' with { type: "json" }
         opt ?= {}
         opt.redraw = true
         
-        state = ked_session.get @name {}
+        state = global.ked.session.get @name {}
         
         ⮐ if empty state.open
         
@@ -294,7 +294,7 @@ import rgxs from './quicky.json' with { type: "json" }
         
         # log "dirtree.setState" state
         
-        ked_session.set @name state
+        global.ked.session.set @name state
                     
     emitAction: action choice event  =>
     
@@ -389,7 +389,7 @@ import rgxs from './quicky.json' with { type: "json" }
         
         @set @items index
         
-        ked_session.del "#{@name}▸open▸#{dirItem.path}"
+        global.ked.session.del "#{@name}▸open▸#{dirItem.path}"
         
         post.emit 'redraw' if opt.redraw
                 
@@ -409,7 +409,7 @@ import rgxs from './quicky.json' with { type: "json" }
 
     selectNextKeepOffset: =>
     
-        if @current().type == 'file' and ked_session.get('editor▸file') != @current().path
+        if @current().type == 'file' and global.ked.session.get('editor▸file') != @current().path
             post.emit 'quicky' @current().path
             ⮐ 
         
@@ -450,7 +450,7 @@ import rgxs from './quicky.json' with { type: "json" }
                 
     indexOfOpenFile: =>
     
-        currentFile = ked_session.get 'editor▸file'
+        currentFile = global.ked.session.get 'editor▸file'
         
         ⮐ if empty currentFile
         

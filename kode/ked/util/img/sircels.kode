@@ -45,7 +45,7 @@ use ◆ png
         oy = sy - ty * @csz[1]
         ox = sx - tx * @csz[0]
         
-        ked_ttio.placeImg img tx ty ox oy sd sd z
+        global.ked.t.placeImg img tx ty ox oy sd sd z
 
     @onResize: cols rows pixels cellsz -> 
 

@@ -37,8 +37,8 @@ fixture = name files opt={} ◯->
     delete prjcts.projects[root]
     main = paths[0]
     savedConfig  = config.data
-    savedSession = global.ked_session
-    global.ked_session =
+    savedSession = global.ked.session
+    global.ked.session =
         get: (key) -> main
         set: (key value) -> null
     config.data =
@@ -46,7 +46,7 @@ fixture = name files opt={} ◯->
         sourceFileExtensions: ['kode']
     open.restore = ->
         config.data = savedConfig
-        global.ked_session = savedSession
+        global.ked.session = savedSession
     ◯ prjcts.index main
     setup layout:[0 0 80 opt.high] hide:'mapscr'
     paths

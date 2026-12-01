@@ -42,7 +42,7 @@ use                 ◆ finder searcherfile
             @input.grabFocus() if focus
             ⮐ finder.prototype.show.call @
         
-        editorFile = ked_session.get 'editor▸file'
+        editorFile = global.ked.session.get 'editor▸file'
         editorExt  = slash.ext editorFile 
         
         dir    = prjcts.dir   editorFile

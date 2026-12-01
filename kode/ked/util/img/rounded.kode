@@ -230,7 +230,7 @@ use ◆ png
 
     @place: x y name fg xe ye z bg scale=1 ->
         
-        csz = ked_ttio.cellsz
+        csz = global.ked.t.cellsz
         ⮐ if empty csz
         
         key = name+fg+scale
@@ -257,17 +257,17 @@ use ◆ png
             @cache[key] = img
 
         idpl = switch name 
-            'rounded.cursor' ➜ ked_ttio.placeImg img x-1 y int(9*csz[0]/10)+1 null null csz[1]*scale 666
-            'rounded.multi'  ➜ ked_ttio.placeImg img x   y               null null null csz[1]*scale z
-                             ➜ ked_ttio.placeImg img x   y               null null null null z
+            'rounded.cursor' ➜ global.ked.t.placeImg img x-1 y int(9*csz[0]/10)+1 null null csz[1]*scale 666
+            'rounded.multi'  ➜ global.ked.t.placeImg img x   y               null null null csz[1]*scale z
+                             ➜ global.ked.t.placeImg img x   y               null null null null z
         
         if xe and xe > x
             for xr in x+1..xe
-                ked_ttio.placeImg img xr y null null null null z
+                global.ked.t.placeImg img xr y null null null null z
 
         if ye and ye > y
             for yr in y+1..ye
-                ked_ttio.placeImg img x yr null null null null z
+                global.ked.t.placeImg img x yr null null null null z
                 
         idpl
             

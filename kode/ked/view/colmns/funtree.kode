@@ -96,7 +96,7 @@ SYMBOL =
         
         @showBases = recent.funtree.showBases
             
-        ked_session.set 'funtree' recent.funtree
+        global.ked.session.set 'funtree' recent.funtree
         
     onCursorsSet: =>
     
@@ -262,7 +262,7 @@ SYMBOL =
 
         @showBases = not @showBases
         
-        ked_session.set 'funtree▸showBases' @showBases
+        global.ked.session.set 'funtree▸showBases' @showBases
         
         @dividerItem.name = @baseDividerName @baseItems
         

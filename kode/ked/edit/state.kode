@@ -439,7 +439,7 @@ import suact from './act/sue.js'
 
     currentFile: ->
 
-        session = global.ked_session
+        session = global.ked.session
 
         ⮐ if not session?.get
 

@@ -63,7 +63,7 @@ use ◆ png
             @cache[key] = img
             
         for t in @tilesInRect sx sy sw sh
-            ked_ttio.placeImg img t[0] t[1] t[2] t[3] t[4] t[5] z
+            global.ked.t.placeImg img t[0] t[1] t[2] t[3] t[4] t[5] z
         
     @onResize: cols rows pixels cellsz -> 
 

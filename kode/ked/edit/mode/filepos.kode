@@ -22,7 +22,7 @@ use ../../../kxk ▪ post kutil slash
         # fake file loaded here to re-apply view and cursor positions of earlier session.
         # this shoudn't be a problem as long mode loading is fast enough.
         
-        @fileLoaded ked_session.get("editor▸file") 
+        @fileLoaded global.ked.session.get("editor▸file") 
         
         post.on 'filepos.goBackward'   @goBackward
         post.on 'filepos.goForward'    @goForward
@@ -34,7 +34,7 @@ use ../../../kxk ▪ post kutil slash
         
         ⮐ if @restoring
         
-        if file = ked_session.get "editor▸file"
+        if file = global.ked.session.get "editor▸file"
         
             curview = @state.mainCursor().concat(@state.s.view)
             
@@ -53,14 +53,14 @@ use ../../../kxk ▪ post kutil slash
                     fposl.push [file curview]
                 
             post.emit 'title.filepos' fposl filepos.offset
-            ked_session.set "editor▸filepos▸#{file}" curview
+            global.ked.session.set "editor▸filepos▸#{file}" curview
             
     fileLoaded: file row col view ->
         
         if row?
             post.emit 'goto.line' row col view
         else
-            if posview = ked_session.get "editor▸filepos▸#{file}"
+            if posview = global.ked.session.get "editor▸filepos▸#{file}"
                 @restoring = true
                 @state.setCursors [posview[0..1]] adjust:false
                 @state.setView posview[2..]
@@ -76,12 +76,12 @@ use ../../../kxk ▪ post kutil slash
         entries = []
 
         for file in files
-            view = ked_session.get "editor▸filepos▸#{file}"
+            view = global.ked.session.get "editor▸filepos▸#{file}"
             view ?= [0 0 0 0]
             entries.push [file view]
 
         fposl = filepos.fileposl
-        current = ked_session.get 'editor▸file'
+        current = global.ked.session.get 'editor▸file'
 
         if fposl.length and current and fposl[-1][0] == current
             currentEntry = fposl.pop()

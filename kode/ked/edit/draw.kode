@@ -485,7 +485,7 @@ use              ◆ mode
         for cursor,idx in @state.s.cursors
             if imgId = @cursorIds[idx]
                 if @isCursorVisible(cursor) and not @isCursorInAnyRect(cursor rects)
-                    global.ked_ttio.showImg imgId[0] imgId[1]
+                    global.ked.t.showImg imgId[0] imgId[1]
     
     isCursorInAnyRect: cursor rects =>
         
