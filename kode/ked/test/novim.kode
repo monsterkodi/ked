@@ -54,16 +54,29 @@ enc = c   -> state.executeNovim(c) ; state.mainCursor()
 
 mrange = lines x y m -> motion.range lines [x y] m
 
-novimKeysFor = state ->
-    m = new novim state
-    key = c -> m.handleKey c {combo:c, char:c}
-    keys = cs x y ->
-        for c in cs
-            key c
-        if x?
-            state.mainCursor() ▸ [x y]
-        kseg.str state.s.lines
-    [m key keys]
+m = null # the novim mode of the ked editor, while it is running
+
+novimMode  = -> mode.get state 'novim'
+
+startNovim = ->
+    mode.start state 'novim'
+    m = novimMode()
+
+stopNovim  = -> mode.stop state 'novim'
+
+freshNovim = -> # restarts the mode: new instance with default settings
+    stopNovim()
+    startNovim()
+
+press = c -> ked.key c editor
+key   = press
+
+keys = cs x y ->
+    for c in cs
+        press c
+    if x?
+        state.mainCursor() ▸ [x y]
+    kseg.str state.s.lines
 
 savedFile = null # the file of the shared ked instance, while a test overrides it
 
@@ -74,18 +87,16 @@ ked_sess = file ->
     if not savedFile ➜ savedFile = {file:ked.currentFile}
     ked.currentFile = file
 
-loadTextOn = state text x=0 y=0 ->
+loadText = text x=0 y=0 ->
     quiet()
     setup layout:[0 0 60 66] hide:'mapscr' lines:belt.linesForText(text) mc:[x y]
-
-loadText = text x=0 y=0 -> loadTextOn state text x y
 
 freshText = text x=0 y=0 ->
     state.clearHistory()
     loadText text x y
 
 runEx = text ex x=0 y=0 nvm=null ->
-    gm = nvm ? new novim state
+    gm = nvm ? m
     freshText text x y
     gm.runEx ex
     kseg.str state.s.lines
@@ -97,23 +108,7 @@ endSess = ->
         savedFile = null
     loud()
 
-startNovim = state ->
-    mode.modes.novim = novim
-    mode.start state 'novim'
-
-stopNovim = state -> mode.stop state 'novim'
-
-done = state ->
-    stopNovim state
-    endSess()
-
-pressKey = state c -> mode.handleKey state c {combo:c, char:c}
-
-pressFor = state -> (c) -> pressKey state c
-
-novimState = name ->
-    startNovim state
-    [state pressFor(state)]
+done = -> endSess()
 
 windowLines = []
 for i in 0...30
@@ -121,7 +116,7 @@ for i in 0...30
 
 windowSetup = (name) ->
     ked_sess util.testPath('novimwindow')
-    startNovim state
+    startNovim()
     setup layout:[0 0 45 20] hide:'mapscr' lines:windowLines view:[0 0] mc:[0 8]
     state
 
@@ -137,9 +132,8 @@ windowReset = (state) ->
 
         ked_sess()
 
-        loadTextOn state ''
-        ns = state
-        m = new novim ns
+        loadText ''
+        m = freshNovim()
 
         m.runEx 'foo'
 
@@ -149,7 +143,7 @@ windowReset = (state) ->
 
         ked.session.get 'novim▸history▸ex' ▸ ['foo']
 
-        ns.loadLines belt.linesForText("foo bar")
+        state.loadLines belt.linesForText("foo bar")
 
         m.startSearch()
         m.searchChanged 'bar'
@@ -163,9 +157,8 @@ windowReset = (state) ->
 
         ked_sess()
 
-        loadTextOn state ''
-        ns = state
-        m = new novim ns
+        loadText ''
+        m = freshNovim()
 
         texts = []
         onText = (e) -> texts.push e.text
@@ -190,10 +183,8 @@ windowReset = (state) ->
 
         ked_sess()
 
-        loadTextOn state "alpha beta"
-        ns = state
-
-        m = new novim ns
+        loadText "alpha beta"
+        m = freshNovim()
 
         texts = []
         onText = (e) -> texts.push e.text
@@ -203,7 +194,7 @@ windowReset = (state) ->
         m.searchChanged 'beta'
         m.commitSearch()
 
-        ns.setMainCursor 0 0
+        state.setMainCursor 0 0
 
         m.startSearch()
 
@@ -223,10 +214,8 @@ windowReset = (state) ->
 
         ked_sess()
 
-        loadTextOn state "alpha beta"
-        ns = state
-
-        m = new novim ns
+        loadText "alpha beta"
+        m = freshNovim()
 
         m.runEx 'foo'
 
@@ -338,38 +327,38 @@ windowReset = (state) ->
 
         ked_sess util.testPath('novimchange')
 
-        [ns press] = novimState 'novimchange_walk'
+        startNovim()
 
-        loadTextOn ns "one\ntwo\nthree"
+        loadText "one\ntwo\nthree"
 
         press 'x'
-        ns.mainCursor() ▸ [0 0]
+        state.mainCursor() ▸ [0 0]
 
         press 'j'
         press 'x'
-        ns.mainCursor() ▸ [0 1]
+        state.mainCursor() ▸ [0 1]
 
         press 'g'
         press ';'
-        ns.mainCursor() ▸ [0 1]
+        state.mainCursor() ▸ [0 1]
 
         press 'g'
         press ';'
-        ns.mainCursor() ▸ [0 0]
+        state.mainCursor() ▸ [0 0]
 
         press 'g'
         press ','
-        ns.mainCursor() ▸ [0 1]
+        state.mainCursor() ▸ [0 1]
 
-        done ns
+        done()
 
     ▸ a count walks several changes
 
         ked_sess util.testPath('novimchange')
 
-        [ns press] = novimState 'novimchange_count'
+        startNovim()
 
-        loadTextOn ns "1\n2\n3\n4\n5"
+        loadText "1\n2\n3\n4\n5"
 
         press 'x'
         press 'j'
@@ -380,27 +369,26 @@ windowReset = (state) ->
         press '2'
         press 'g'
         press ';'
-        ns.mainCursor() ▸ [0 1]
+        state.mainCursor() ▸ [0 1]
 
         press '2'
         press 'g'
         press ','
-        ns.mainCursor() ▸ [0 2]
+        state.mainCursor() ▸ [0 2]
 
-        done ns
+        done()
 
     ▸ typing on one line is one change
 
         ked_sess util.testPath('novimchange')
 
-        loadTextOn state 'abc'
-        ns = state
+        loadText 'abc'
 
-        ns.insert 'x'
-        ns.insert 'y'
+        state.insert 'x'
+        state.insert 'y'
 
-        ns.novim.changes.entries.length ▸ 1
-        ns.novim.changes.entries[0]     ▸ [1 0]
+        state.novim.changes.entries.length ▸ 1
+        state.novim.changes.entries[0]     ▸ [1 0]
 
         endSess()
 
@@ -408,32 +396,31 @@ windowReset = (state) ->
 
         ked_sess util.testPath('novimchange')
 
-        [ns press] = novimState 'novimchange_motion'
+        startNovim()
 
-        loadTextOn ns "one two"
+        loadText "one two"
 
         press 'w'
         press 'l'
 
-        ns.novim.changes.entries.length ▸ 0
+        state.novim.changes.entries.length ▸ 0
 
-        done ns
+        done()
 
     ▸ undo keeps the change position
 
         ked_sess util.testPath('novimchange')
 
-        loadTextOn state 'abc'
-        ns = state
+        loadText 'abc'
 
-        ns.insert 'x'
+        state.insert 'x'
 
-        ns.novim.changes.entries.length ▸ 1
+        state.novim.changes.entries.length ▸ 1
 
-        ns.undo()
+        state.undo()
 
-        ns.novim.changes.entries.length ▸ 1
-        ns.novim.changes.older()        ▸ [0 0]
+        state.novim.changes.entries.length ▸ 1
+        state.novim.changes.older()        ▸ [0 0]
 
         endSess()
 
@@ -441,32 +428,31 @@ windowReset = (state) ->
 
         ked_sess util.testPath('novimchange')
 
-        [ns] = novimState 'novimchange_substitute'
+        startNovim()
 
-        loadTextOn ns "one\ntwo"
+        loadText "one\ntwo"
 
-        nmv = mode.get ns 'novim'
+        nmv = novimMode()
         nmv.runEx 's/one/x/'
 
-        ns.novim.changes.entries.length ▸ 1
-        ns.novim.changes.entries[0]     ▸ [0 0]
+        state.novim.changes.entries.length ▸ 1
+        state.novim.changes.entries[0]     ▸ [0 0]
 
-        done ns
+        done()
 
     ▸ loading a file forgets the changes
 
         ked_sess util.testPath('novimchange')
 
-        loadTextOn state 'abc'
-        ns = state
+        loadText 'abc'
 
-        ns.insert 'x'
+        state.insert 'x'
 
-        ns.novim.changes.entries.length ▸ 1
+        state.novim.changes.entries.length ▸ 1
 
-        ns.loadLines ['new']
+        state.loadLines ['new']
 
-        ns.novim.changes.entries.length ▸ 0
+        state.novim.changes.entries.length ▸ 0
 
         endSess()
 
@@ -476,86 +462,86 @@ windowReset = (state) ->
 
         ked_sess util.testPath('novimjump')
 
-        [ns press] = novimState 'novimjump_gg'
-        tab   = -> mode.handleKey ns 'tab' {combo:'tab', char:'\t'}
+        startNovim()
+        tab   = -> press 'tab'
 
-        loadTextOn ns "one\ntwo\nthree"
+        loadText "one\ntwo\nthree"
 
         press 'G'
-        ns.mainCursor() ▸ [3 2]
+        state.mainCursor() ▸ [3 2]
 
         press 'g'
         press 'g'
-        ns.mainCursor() ▸ [0 0]
+        state.mainCursor() ▸ [0 0]
 
         press 'ctrl+o'
-        ns.mainCursor() ▸ [3 2]
+        state.mainCursor() ▸ [3 2]
 
         tab()
-        ns.mainCursor() ▸ [0 0]
+        state.mainCursor() ▸ [0 0]
 
-        done ns
+        done()
 
     ▸ a count walks several jumps
 
         ked_sess util.testPath('novimjump')
 
-        [ns press] = novimState 'novimjump_count'
+        startNovim()
 
-        loadTextOn ns "a\n\nb\n\nc"
-
-        press '}'
-        ns.mainCursor() ▸ [0 1]
+        loadText "a\n\nb\n\nc"
 
         press '}'
-        ns.mainCursor() ▸ [0 3]
+        state.mainCursor() ▸ [0 1]
+
+        press '}'
+        state.mainCursor() ▸ [0 3]
 
         press '2'
         press 'ctrl+o'
-        ns.mainCursor() ▸ [0 0]
+        state.mainCursor() ▸ [0 0]
 
         press '2'
         press 'ctrl+i'
-        ns.mainCursor() ▸ [0 3]
+        state.mainCursor() ▸ [0 3]
 
-        done ns
+        done()
 
     ▸ a committed search is a jump
 
         ked_sess util.testPath('novimjump')
 
-        [ns press] = novimState 'novimjump_search'
+        startNovim()
 
-        loadTextOn ns "foo\nbar\nfoo" 0 1
+        loadText "foo\nbar\nfoo" 0 1
 
-        nmv = mode.get ns 'novim'
+        nmv = novimMode()
         nmv.startSearch()
         nmv.searchChanged 'foo'
         nmv.commitSearch()
 
-        ns.mainCursor() ▸ [0 2]
+        state.mainCursor() ▸ [0 2]
 
         press 'ctrl+o'
-        ns.mainCursor() ▸ [0 1]
+        state.mainCursor() ▸ [0 1]
 
-        done ns
+        done()
 
     ▸ percent is a jump
 
         ked_sess util.testPath('novimjump')
 
-        [ns press] = novimState 'novimjump_percent'
+        startNovim()
 
-        loadTextOn ns "call(\n  x\n)" 4 0
+        loadText "call(\n  x\n)" 4 0
 
         press '%'
 
-        ns.mainCursor() ▸ [0 2]
+        state.mainCursor() ▸ [0 2]
 
         press 'ctrl+o'
-        ns.mainCursor() ▸ [4 0]
+        state.mainCursor() ▸ [4 0]
 
-        done ns
+        done()
 
     ▸ a jump to another file opens it
 
@@ -563,18 +549,18 @@ windowReset = (state) ->
         jumpB = util.testPath 'novimjump-b'
         ked_sess jumpA
 
-        [ns press] = novimState 'novimjump_files'
+        startNovim()
 
         opens = []
         onOpen = (file row col) -> opens.push [file row col]
         post.on 'file.open' onOpen
 
-        loadTextOn ns "one\ntwo\nthree" 2 0
+        loadText "one\ntwo\nthree" 2 0
 
         press 'G'
 
         ked.currentFile = jumpB
-        ns.setMainCursor 0 0
+        state.setMainCursor 0 0
 
         press 'ctrl+o'
 
@@ -582,46 +568,46 @@ windowReset = (state) ->
 
         post.removeListener 'file.open' onOpen
 
-        done ns
+        done()
 
     ▸ a global command does not add jumps
 
         ked_sess util.testPath('novimjump')
 
-        [ns] = novimState 'novimjump_global'
+        startNovim()
 
-        ns.loadLines belt.linesForText("a\nb\nc")
+        state.loadLines belt.linesForText("a\nb\nc")
 
-        nmv = mode.get ns 'novim'
+        nmv = novimMode()
         nmv.runEx 'g/./normal G'
 
-        ns.novim.jumps.entries.length ▸ 0
+        state.novim.jumps.entries.length ▸ 0
 
-        done ns
+        done()
 
     ▸ substitute and edit add jumps
 
         ked_sess util.testPath('novimjump')
 
-        [ns] = novimState 'novimjump_ex'
+        startNovim()
 
-        loadTextOn ns "one\ntwo" 0 1
+        loadText "one\ntwo" 0 1
 
-        nmv = mode.get ns 'novim'
+        nmv = novimMode()
 
         nmv.runEx 'e'
 
-        ns.novim.jumps.entries.length ▸ 1
-        ns.novim.jumps.entries[0].y   ▸ 1
+        state.novim.jumps.entries.length ▸ 1
+        state.novim.jumps.entries[0].y   ▸ 1
 
-        ns.setMainCursor 0 0
+        state.setMainCursor 0 0
 
         nmv.runEx 's/one/x/'
 
-        ns.novim.jumps.entries.length ▸ 2
-        ns.novim.jumps.entries[1].y   ▸ 0
+        state.novim.jumps.entries.length ▸ 2
+        state.novim.jumps.entries[1].y   ▸ 0
 
-        done ns
+        done()
 
   ▸ changelist
 
@@ -1049,7 +1035,7 @@ windowReset = (state) ->
             
     ▸ yank line command
     
-            [m key keys] = novimKeysFor state
+            freshNovim()
     
             loadText "one\ntwo\nthree" 1 1
             
@@ -1164,7 +1150,7 @@ windowReset = (state) ->
 
     ▸ named registers
 
-        [m key keys] = novimKeysFor state
+        freshNovim()
 
         loadText "one\ntwo"
 
@@ -1185,15 +1171,14 @@ windowReset = (state) ->
         state.novim.register.read('a').lines  ▸ ['one' 'two']
 
         state.novim = state.novimState()
-        b = state
-        loadTextOn b "one\ntwo"
+        loadText "one\ntwo"
 
-        b.executeNovim {operator:'yank', motion:{kind:'line', count:1}}
-        b.executeNovim {operator:'delete', motion:{kind:'line', count:1}, register:'_'}
+        state.executeNovim {operator:'yank', motion:{kind:'line', count:1}}
+        state.executeNovim {operator:'delete', motion:{kind:'line', count:1}, register:'_'}
 
-        kseg.str(b.s.lines)          ▸ 'two'
-        b.novim.register.value.lines        ▸ ['one']
-        b.novim.register.read('1')   ▸ undefined
+        kseg.str(state.s.lines)          ▸ 'two'
+        state.novim.register.value.lines        ▸ ['one']
+        state.novim.register.read('1')   ▸ undefined
 
     ▸ macros
 
@@ -1202,20 +1187,19 @@ windowReset = (state) ->
 
         quiet()
         state.novim = state.novimState()
-        mac = state
         editor.grabFocus()
 
-        mac.allowedModes.novim = true
-        startNovim mac
+        state.allowedModes.novim = true
+        startNovim()
 
         feed = chars -> for c in chars ➜ editor.onKey c {combo:c, char: (c == 'esc' ? null : c)}
-        mtxt = -> kseg.str mac.s.lines
+        mtxt = -> kseg.str state.s.lines
 
-        loadTextOn mac "one\ntwo"
+        loadText "one\ntwo"
 
         feed ['q' 'a' 'x' 'q']
 
-        mac.novim.register.read('a').keys.length ▸ 1
+        state.novim.register.read('a').keys.length ▸ 1
         mtxt() ▸ "ne\ntwo"
 
         feed ['@' 'a']
@@ -1226,13 +1210,13 @@ windowReset = (state) ->
 
         mtxt() ▸ "\ntwo"
 
-        loadTextOn mac "abcdef"
+        loadText "abcdef"
 
         feed ['3' '@' 'a']
 
         mtxt() ▸ "def"
 
-        loadTextOn mac "one\ntwo"
+        loadText "one\ntwo"
 
         feed ['q' 'b' 'A' '!' 'esc' 'j' 'q']
 
@@ -1242,34 +1226,34 @@ windowReset = (state) ->
 
         mtxt() ▸ "one!\ntwo!"
 
-        loadTextOn mac "abc"
+        loadText "abc"
 
         feed ['"' 'b' 'p']
 
         mtxt() ▸ "A!<Esc>jabc"
 
-        loadTextOn mac "abc"
+        loadText "abc"
 
         feed ['q' 'c' 'x' 'q']
         feed ['q' 'C' 'l' 'q']
 
-        mac.novim.register.read('c').keys.length ▸ 2
+        state.novim.register.read('c').keys.length ▸ 2
 
         feed ['q' 'd' '@' 'a' 'q']
 
-        mac.novim.register.read('d').keys.length ▸ 2
+        state.novim.register.read('d').keys.length ▸ 2
 
-        loadTextOn mac "a\nb\nc"
+        loadText "a\nb\nc"
 
-        mode.get(mac, 'novim').runEx 'd'
+        novimMode().runEx 'd'
 
         feed ['@' ':']
 
         mtxt() ▸ "c"
 
-        loadTextOn mac "abc"
+        loadText "abc"
 
-        mac.novim.register.write 'e' { lines: ['x'], linewise: false } 'yank'
+        state.novim.register.write 'e' { lines: ['x'], linewise: false } 'yank'
 
         feed ['@' 'e']
 
@@ -1285,9 +1269,9 @@ windowReset = (state) ->
         feed ['q' ':']
 
         macroErrors[-1]    ▸ 'command-line window not implemented'
-        valid mac.macroRecording ▸ false
+        valid state.macroRecording ▸ false
 
-        stopNovim mac
+        delete state.allowedModes.novim
         config.data = oldConfig
 
     ▸ insert undo
@@ -1298,31 +1282,31 @@ windowReset = (state) ->
         try
             quiet()
             state.novim = state.novimState()
-            ins = state
             editor.grabFocus()
-            ins.allowedModes.novim = true
-            startNovim ins
+            state.allowedModes.novim = true
+            startNovim()
 
             feed = chars -> for c in chars ➜ editor.onKey c {combo:c, char: (c == 'esc' ? null : c)}
-            itxt = -> kseg.str ins.s.lines
+            itxt = -> kseg.str state.s.lines
 
-            loadTextOn ins "one\ntwo"
+            loadText "one\ntwo"
 
-            undos = ins.h.length
-            feed ['A' '!' '?' 'esc'] ; itxt() ▸ "one!?\ntwo" ; ins.h.length ▸ undos+1
+            undos = state.h.length
+            feed ['A' '!' '?' 'esc'] ; itxt() ▸ "one!?\ntwo" ; state.h.length ▸ undos+1
             feed ['u'] ; itxt() ▸ "one\ntwo"
             feed ['o' 'x' 'y' 'esc'] ; itxt() ▸ "one\nxy\ntwo"
             feed ['u'] ; itxt() ▸ "one\ntwo"
-            ins.setMainCursor 1 0
+            state.setMainCursor 1 0
             feed ['C' 'z' 'esc'] ; itxt() ▸ "oz\ntwo"
             feed ['u'] ; itxt() ▸ "one\ntwo"
 
             feed ['i' 'a' 'b']
-            editor.onKey 'alt+n' {combo:'alt+n'} ; mode.isActive(ins 'novim') ▸ true
+            editor.onKey 'alt+n' {combo:'alt+n'} ; mode.isActive(state 'novim') ▸ true
             feed ['u'] ; itxt() ▸ "one\ntwo"
             feed ['i' 'c' 'esc' 'u'] ; itxt() ▸ "one\ntwo"
         finally
-            stopNovim ins if mode.isActive(ins 'novim')
+            delete state.allowedModes.novim
+            freshNovim()
             config.data = oldConfig
 
     ▸ clipboard registers
@@ -1396,7 +1380,7 @@ windowReset = (state) ->
         state.executeNovim {operator:'delete', motion:{kind:'char', count:1}}
         state.novim.register.value.lines ▸ ['a']
     
-        [m key keys] = novimKeysFor state
+        freshNovim()
     
         loadText "one\ntwo"
     
@@ -1413,7 +1397,7 @@ windowReset = (state) ->
     
         loadText "one\ntwo"
         key '"'
-        m.handleKey 'esc' {combo:'esc'}
+        press 'esc'
         key 'x'
         txt "ne\ntwo"
     
@@ -1666,29 +1650,28 @@ windowReset = (state) ->
 
         quiet()
         state.novim = state.novimState()
-        cr = state
 
-        loadTextOn cr "one two" 4 0
+        loadText "one two" 4 0
 
-        cr.executeNovim {operator:'change', motion:{kind:'textObject', area:'inner', target:'word', count:1}}
+        state.executeNovim {operator:'change', motion:{kind:'textObject', area:'inner', target:'word', count:1}}
 
-        cr.novim.register.read('-').lines   ▸ ['two']
-        cr.novim.register.read('1')         ▸ undefined
-        cr.novim.register.value.lines         ▸ ['two']
+        state.novim.register.read('-').lines   ▸ ['two']
+        state.novim.register.read('1')         ▸ undefined
+        state.novim.register.value.lines         ▸ ['two']
 
-        loadTextOn cr "one two"
+        loadText "one two"
 
-        cr.executeNovim {operator:'change', motion:{kind:'word', count:1}, register:'a'}
+        state.executeNovim {operator:'change', motion:{kind:'word', count:1}, register:'a'}
 
-        cr.novim.register.read('a').lines   ▸ ['one ']
+        state.novim.register.read('a').lines   ▸ ['one ']
 
-        loadTextOn cr "one\ntwo"
-        cr.novim.register.set '-', { lines: ['old'], linewise: false }
+        loadText "one\ntwo"
+        state.novim.register.set '-', { lines: ['old'], linewise: false }
 
-        cr.executeNovim {operator:'change', motion:{kind:'line', count:1}}
+        state.executeNovim {operator:'change', motion:{kind:'line', count:1}}
 
-        cr.novim.register.read('1').lines   ▸ ['one']
-        cr.novim.register.read('-').lines   ▸ ['old']
+        state.novim.register.read('1').lines   ▸ ['one']
+        state.novim.register.read('-').lines   ▸ ['old']
 
     ▸ change does not touch history
     
@@ -1703,6 +1686,7 @@ windowReset = (state) ->
     ▸ change commands and keys
     
             loadText "one two three" 5 0
+            freshNovim()
             keys 'ciw' ▸ "one two three"
             state.s.selections ▸ [[4 0 7 0]]
             cur 7 0
@@ -1755,7 +1739,7 @@ windowReset = (state) ->
             loadText "one two three" 5 0
         
             state.allowedModes.novim = true
-            startNovim state
+            startNovim()
         
             mode.isActive state 'novim' ▸ true
         
@@ -1765,9 +1749,10 @@ windowReset = (state) ->
              
             state.s.selections ▸ [[4 0 7 0]]
             cur 7 0
-        
+
             delete state.allowedModes.novim
-    
+            freshNovim()
+
     ▸ repeat
     
     ▸ repeat command
@@ -1813,7 +1798,7 @@ windowReset = (state) ->
     ▸ repeat insert
         
             loadText "abc\ndef"
-        
+
             keys 'i'
             state.novim.insert.kind ▸ 'insert'
             state.insert 'X'
@@ -1969,7 +1954,7 @@ windowReset = (state) ->
     
         state.loadLines belt.linesForText(text)
     
-        [m key keys] = novimKeysFor state
+        freshNovim()
     
         keys 'd2w' ▸ 
             """
@@ -1979,7 +1964,7 @@ windowReset = (state) ->
         loadText text
     
         key 'd'
-        m.handleKey 'esc' {combo:'esc'}
+        press 'esc'
     
         txt text
         m.operator ▸ null
@@ -2005,25 +1990,25 @@ windowReset = (state) ->
         loadText "abc def" 4 0
     
         key 'd'
-        m.handleKey 'left' {combo:'left'}
+        press 'left'
         txt "abcdef"
     
         loadText "abc def" 4 0
     
         key 'd'
-        m.handleKey 'right' {combo:'right'}
+        press 'right'
         txt "abc ef"
     
         loadText "abc\ndef\nghi" 0 1
     
         key 'd'
-        m.handleKey 'down' {combo:'down'}
+        press 'down'
         txt "abc"
     
         loadText "abc\ndef\nghi" 0 1
     
         key 'd'
-        m.handleKey 'up' {combo:'up'}
+        press 'up'
         txt "ghi"
     
         loadText "alpha" 3 0
@@ -2054,7 +2039,7 @@ windowReset = (state) ->
         state.loadLines belt.linesForText("abc")
     
         keys 'di'
-        m.handleKey 'esc' {combo:'esc'}
+        press 'esc'
         txt "abc"
         m.area ▸ null
     
@@ -2112,14 +2097,15 @@ windowReset = (state) ->
         loadText "    abc" 6 0
     
         state.allowedModes.novim = true
-        startNovim state
+        startNovim()
     
         key 'I'
         cur 4 0
         mode.isActive state 'novim' ▸ false
-    
+
         delete state.allowedModes.novim
-    
+        freshNovim()
+
     ▸ replace chars
     
         loadText "abcdef" 1 0
@@ -2149,7 +2135,7 @@ windowReset = (state) ->
         loadText "abcdef"
     
         key 'r'
-        m.handleKey 'esc' {combo:'esc'}
+        press 'esc'
         txt "abcdef"
         m.replace ▸ null
 
@@ -2157,7 +2143,7 @@ windowReset = (state) ->
 
         loadText "abcdef"
 
-        [m key keys] = novimKeysFor state
+        freshNovim()
 
         keys 'RXY' ▸ "XYcdef"
         cur 2 0
@@ -2253,7 +2239,7 @@ windowReset = (state) ->
 
         loadText "abcd\nefgh\nijkl" 1 0
 
-        [m key keys] = novimKeysFor state
+        freshNovim()
 
         keys 'vllrX' ▸ "aXXd\nefgh\nijkl"
         state.novim.visual ▸ null
@@ -2322,7 +2308,7 @@ windowReset = (state) ->
 
         loadText "Hello World"
 
-        [m key keys] = novimKeysFor state
+        freshNovim()
 
         keys 'guw' ▸ "hello World"
         cur 0 0
@@ -2630,7 +2616,7 @@ windowReset = (state) ->
 
         loadText "one two\nthree four"
 
-        [m key keys] = novimKeysFor state
+        freshNovim()
 
         keys 'gv'
         state.novim.visual ▸ null
@@ -3023,7 +3009,7 @@ windowReset = (state) ->
             loadText "abc"
         
             state.allowedModes.novim = true
-            startNovim state
+            startNovim()
         
             key 'v'
             key 'esc'
@@ -3031,8 +3017,7 @@ windowReset = (state) ->
             state.novim.visual ▸ null
             state.s.selections ▸ []
             mode.isActive state 'novim' ▸ true
-        
-            stopNovim state
+
             delete state.allowedModes.novim
     
     ▸ indent
@@ -3178,65 +3163,61 @@ windowReset = (state) ->
 
         quiet()
         state.novim = state.novimState()
-        nav = state
 
-        startNovim nav
+        startNovim()
 
-        nmv       = mode.get nav 'novim'
-        press = pressFor nav
+        nmv       = novimMode()
         positions = []
 
         listen 'novim.search.position' (p) -> positions.push p
 
-        loadTextOn nav "foo\nbar\nfoo\nbar\nfoo" 0 1
+        loadText "foo\nbar\nfoo\nbar\nfoo" 0 1
 
         nmv.startSearch true
         nmv.searchChanged 'foo'
         nmv.commitSearch()
 
-        nav.mainCursor() ▸ [0 2]
+        state.mainCursor() ▸ [0 2]
 
-        nav.setMainCursor 0 1
+        state.setMainCursor 0 1
 
         nmv.startSearch false
         nmv.searchChanged 'foo'
         nmv.commitSearch()
 
-        nav.mainCursor() ▸ [0 0]
+        state.mainCursor() ▸ [0 0]
 
-        positions[-1] ▸ {state:nav.name current:1 total:3}
+        positions[-1] ▸ {state:state.name current:1 total:3}
 
-        nav.setMainCursor 0 4
-
-        press 'n'
-
-        nav.mainCursor() ▸ [0 2]
-        positions[-1] ▸ {state:nav.name current:2 total:3}
+        state.setMainCursor 0 4
 
         press 'n'
 
-        nav.mainCursor() ▸ [0 0]
-        positions[-1] ▸ {state:nav.name current:1 total:3}
+        state.mainCursor() ▸ [0 2]
+        positions[-1] ▸ {state:state.name current:2 total:3}
+
+        press 'n'
+
+        state.mainCursor() ▸ [0 0]
+        positions[-1] ▸ {state:state.name current:1 total:3}
 
         press 'N'
 
-        nav.mainCursor() ▸ [0 2]
-        positions[-1] ▸ {state:nav.name current:2 total:3}
+        state.mainCursor() ▸ [0 2]
+        positions[-1] ▸ {state:state.name current:2 total:3}
 
-        nav.setMainCursor 0 0
+        state.setMainCursor 0 0
 
         nmv.startSearch true
         nmv.searchChanged 'foo'
         nmv.commitSearch()
 
-        nav.mainCursor() ▸ [0 0]
-        positions[-1] ▸ {state:nav.name current:1 total:3}
+        state.mainCursor() ▸ [0 0]
+        positions[-1] ▸ {state:state.name current:1 total:3}
 
-        stopNovim nav
-    
     ▸ ex commands
     
-        m = new novim state
+        m = freshNovim()
 
         starts = []
         quits  = 0
@@ -3317,7 +3298,7 @@ windowReset = (state) ->
 
     ▸ substitute
 
-        [nm nkey nkeys] = novimKeysFor state
+        nm = freshNovim()
 
         runEx "one two one\nthree one" 's/one/1/' 8 0 ▸ "1 two one\nthree one"
         cur 0 0
@@ -3335,10 +3316,10 @@ windowReset = (state) ->
 
         freshText "a\nb\nc"
 
-        nkeys 'Vj'
+        keys 'Vj'
         state.novim.visual ▸ 'line'
 
-        nkey ':'
+        key ':'
         nm.ex ▸ "'<,'>"
         nm.runEx "'<,'>s/b/X/"
 
@@ -3347,8 +3328,8 @@ windowReset = (state) ->
 
         freshText "a\nb\nc"
 
-        nkeys 'Vj'
-        nkey ':'
+        keys 'Vj'
+        key ':'
         nm.cancelEx()
 
         txt "a\nb\nc"
@@ -3388,14 +3369,14 @@ windowReset = (state) ->
         state.s.selections ▸ [[0 0 2 0]]
         cur 0 0
 
-        nkey 'y'
+        key 'y'
 
         txt "b aa"
         state.s.highlights ▸ [[2 0 4]]
         state.s.selections ▸ [[2 0 4 0]]
         cur 2 0
 
-        nkey 'n'
+        key 'n'
 
         txt "b aa"
         nm.exConfirms  ▸ null
@@ -3406,43 +3387,43 @@ windowReset = (state) ->
         txt "aa aa"
 
         runEx "aa aa" '%s/aa/b/gc' 0 0 nm
-        nkey 'n'
+        key 'n'
 
         txt "aa aa"
         state.s.highlights ▸ [[3 0 5]]
         state.s.selections ▸ [[3 0 5 0]]
         cur 3 0
 
-        nkey 'n'
+        key 'n'
         nm.exConfirms ▸ null
 
         runEx "aa aa aa" '%s/aa/X/gc' 0 0 nm
-        nkey 'a'
+        key 'a'
 
         txt "X X X"
         nm.exConfirms ▸ null
 
         runEx "aa aa" '%s/aa/b/gc' 0 0 nm
-        nkey 'l'
+        key 'l'
 
         txt "b aa"
         nm.exConfirms ▸ null
 
         runEx "aa aa" '%s/aa/b/gc' 0 0 nm
-        nkey 'q'
+        key 'q'
 
         txt "aa aa"
         nm.exConfirms ▸ null
 
         runEx "aa aa" '%s/aa/b/gc' 0 0 nm
-        nkey 'esc'
+        key 'esc'
 
         txt "aa aa"
         nm.exConfirms ▸ null
 
         runEx "aa aa" '%s/aa/b/gc' 0 0 nm
-        nkey 'y'
-        nkey 'q'
+        key 'y'
+        key 'q'
 
         txt "b aa"
         state.executeNovim {operator:'undo', count:1}
@@ -3454,24 +3435,24 @@ windowReset = (state) ->
         state.s.selections ▸ [[0 0 2 0]]
         cur 0 0
 
-        nkey 'y'
+        key 'y'
 
         txt "b aa\naa"
         state.s.highlights ▸ [[0 1 2]]
         state.s.selections ▸ [[0 1 2 1]]
         cur 0 1
 
-        nkey 'n'
+        key 'n'
 
         txt "b aa\naa"
         nm.exConfirms ▸ null
 
         runEx "a\nb" '%s/^/>/gc' 0 0 nm
 
-        nkey 'y'
+        key 'y'
         txt ">a\nb"
 
-        nkey 'y'
+        key 'y'
         txt ">a\n>b"
         nm.exConfirms ▸ null
 
@@ -3514,6 +3495,8 @@ windowReset = (state) ->
         runEx "one two one" '%s/one/1' ▸ "1 two one"
 
     ▸ global and normal
+
+        state.allowedModes.novim = true # like in the editor, entering insert stops the novim mode
 
         runEx "keep\ndrop\ndrop\nkeep" 'g/drop/d'  ▸ "keep\nkeep"
         runEx "keep\ndrop\ndrop\nkeep" 'v/keep/d'  ▸ "keep\nkeep"
@@ -3581,9 +3564,12 @@ windowReset = (state) ->
         gm.runEx 'g/a/foo'
         errors.length ▸ count+1
 
+        delete state.allowedModes.novim
+        freshNovim()
+
     ▸ edit
 
-        em    = new novim state
+        em    = freshNovim()
         edits = []
 
         listen 'file.edit' (file force) -> edits.push [file force]
@@ -3623,7 +3609,7 @@ windowReset = (state) ->
 
     ▸ search input
 
-        sm     = new novim state
+        sm     = freshNovim()
         starts = []
 
         listen 'novim.search.start' (start) -> starts.push start
@@ -3698,61 +3684,56 @@ windowReset = (state) ->
 
         quiet()
         state.novim = state.novimState()
-        nav = state
 
         mode.modes.brckts = brckts
-        mode.start nav 'brckts'
-        startNovim nav
+        mode.start state 'brckts'
+        startNovim()
 
-        loadTextOn nav "foo bar foo\nfoobar"
+        loadText "foo bar foo\nfoobar"
 
-        nmv = mode.get nav 'novim'
+        nmv = novimMode()
         nmv.startSearch()
         nmv.searchChanged 'bar'
 
-        nav.s.highlights ▸ [[4 0 7] [3 1 6]]
+        state.s.highlights ▸ [[4 0 7] [3 1 6]]
 
-        press = pressFor nav
-
-        press 'n'
-
-        nav.mainCursor()   ▸ [4 0]
-        nav.s.highlights   ▸ [[4 0 7] [3 1 6]]
 
         press 'n'
 
-        nav.mainCursor()   ▸ [3 1]
-        nav.s.highlights   ▸ [[4 0 7] [3 1 6]]
+        state.mainCursor()   ▸ [4 0]
+        state.s.highlights   ▸ [[4 0 7] [3 1 6]]
 
-        nav.setMainCursor 0 0
+        press 'n'
+
+        state.mainCursor()   ▸ [3 1]
+        state.s.highlights   ▸ [[4 0 7] [3 1 6]]
+
+        state.setMainCursor 0 0
         press 'j'
 
-        nav.s.highlights   ▸ []
+        state.s.highlights   ▸ []
 
         press 'n'
 
-        nav.s.highlights   ▸ [[4 0 7] [3 1 6]]
+        state.s.highlights   ▸ [[4 0 7] [3 1 6]]
 
-        stopNovim nav
-        mode.stop nav 'brckts'
+        stopNovim()
+        mode.stop state 'brckts'
 
     ▸ brckts lets novim handle text keys
     
         quiet()
         state.novim = state.novimState()
-        stack = state
     
         mode.modes.brckts = brckts
-        mode.start stack 'brckts'
-        startNovim stack
+        mode.start state 'brckts'
+        startNovim()
     
-        press = pressFor stack
-        stxt  = t -> kseg.str(stack.s.lines) ▸ t
+        stxt  = t -> kseg.str(state.s.lines) ▸ t
     
         onKeys = (text x y keys) ->
-            loadTextOn stack text x y
-            stopNovim stack
-            startNovim stack
+            loadText text x y
+            freshNovim()
             for c in keys
                 press c
     
@@ -3777,33 +3758,32 @@ windowReset = (state) ->
         onKeys 'a {b} c' 4 0 ['d' 'a' '}']
         stxt 'a  c'
     
-        stopNovim stack
-        mode.stop stack 'brckts'
+        stopNovim()
+        mode.stop state 'brckts'
     
     ▸ brckts still types without novim
     
         quiet()
         state.novim = state.novimState()
-        plain = state
     
         mode.modes.brckts = brckts
-        mode.start plain 'brckts'
+        mode.start state 'brckts'
     
-        pkey = pressFor plain
+        pkey = press
     
-        loadTextOn plain 'say "hi" ok' 4 0
+        loadText 'say "hi" ok' 4 0
         pkey '"'
     
-        plain.mainCursor() ▸ [5 0]
-        kseg.str(plain.s.lines) ▸ 'say "hi" ok'
+        state.mainCursor() ▸ [5 0]
+        kseg.str(state.s.lines) ▸ 'say "hi" ok'
     
-        loadTextOn plain 'x = ' 4 0
+        loadText 'x = ' 4 0
         pkey '"'
     
-        plain.mainCursor() ▸ [5 0]
-        kseg.str(plain.s.lines) ▸ 'x = ""'
+        state.mainCursor() ▸ [5 0]
+        kseg.str(state.s.lines) ▸ 'x = ""'
     
-        mode.stop plain 'brckts'
+        mode.stop state 'brckts'
     
   ▸ window motions
 
@@ -3815,65 +3795,67 @@ windowReset = (state) ->
         mid    = state.lineAtRow int((state.cells.rows-1)/2)
         bottom = state.lineAtRow state.cells.rows-1
 
-        pressKey state 'H'
+        press 'H'
         state.mainCursor() ▸ [2 top]
 
         windowReset state
 
-        pressKey state 'M'
+        press 'M'
         state.mainCursor() ▸ [2 mid]
 
         windowReset state
 
-        pressKey state 'L'
+        press 'L'
         state.mainCursor() ▸ [2 bottom]
 
         windowReset state
 
-        pressKey state '3'
-        pressKey state 'H'
+        press '3'
+        press 'H'
         state.mainCursor() ▸ [2 top+2]
 
         windowReset state
 
-        pressKey state '3'
-        pressKey state 'L'
+        press '3'
+        press 'L'
         state.mainCursor() ▸ [2 bottom-2]
 
         windowReset state
 
-        pressKey state '2'
-        pressKey state 'M'
+        press '2'
+        press 'M'
         state.mainCursor() ▸ [2 mid]
 
         windowReset state
 
-        pressKey state 'L'
-        pressKey state 'ctrl+o'
+        press 'L'
+        press 'ctrl+o'
         state.mainCursor() ▸ [0 8]
 
-        done state
+        done()
 
     ▸ dH dL
 
         state = windowSetup 'novimwindow_dh'
 
-        pressKey state 'd'
-        pressKey state 'H'
+        press 'd'
+        press 'H'
 
         state.s.lines.length ▸ 21
         kseg.str(state.s.lines[0]) ▸ '  9'
 
-        done state
+        done()
 
         state = windowSetup 'novimwindow_dl'
 
-        pressKey state 'd'
-        pressKey state 'L'
+        press 'd'
+        press 'L'
 
         state.s.lines.length ▸ 18
         kseg.str(state.s.lines[8]) ▸ '  20'
 
-        done state
+        done()
 
+        stopNovim()
+        ked.inputView = null # ked.key remembers the view that got the last key
         loud()
