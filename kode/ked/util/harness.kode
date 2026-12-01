@@ -48,7 +48,10 @@ test_ked = null
             s.loadLines     lines        if lines?
             s.applyScales   o?.scales ? {}
             s.setView       o.view       if o?.view
-            s.setCursors    o.cursors…   if o?.cursors
+            if o?.cursors
+                curs = o.cursors
+                curs = [curs] if curs[0] is arr and curs[0][0] is num # plain list of positions
+                s.setCursors curs…
             s.setMainCursor o.mc         if o?.mc
             s.stepScales    o.stepScales if o?.stepScales
             s.setHighlights o.hl         if o?.hl

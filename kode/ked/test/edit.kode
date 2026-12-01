@@ -50,7 +50,7 @@ typed = keys ->
 
   ▸ select down to end of last line
 
-        setup layout:[0 0 45 10] lines:['line a' 'line b'] cursors:[[[2 1]]]
+        setup layout:[0 0 45 10] lines:['line a' 'line b'] cursors:[[2 1]]
 
         key 'shift+down'
         state.mainCursor()    ▸ [6 1]
@@ -58,7 +58,7 @@ typed = keys ->
 
   ▸ select up at bol includes cursor line
 
-        setup layout:[0 0 45 10] lines:['line a' 'line b' 'line c'] cursors:[[[0 1]]]
+        setup layout:[0 0 45 10] lines:['line a' 'line b' 'line c'] cursors:[[0 1]]
 
         key 'shift+up'
         state.mainCursor()    ▸ [0 0]
@@ -69,7 +69,7 @@ typed = keys ->
 
   ▸ ascii header
 
-        setup layout:[0 0 45 10] lines:['x = y'] cursors:[[[2 0]]]
+        setup layout:[0 0 45 10] lines:['x = y'] cursors:[[2 0]]
 
         key 'ctrl+3'
 
@@ -79,7 +79,7 @@ typed = keys ->
   ▸ selection
 
         setup layout:[0 0 45 10] hide:'mapscr' init:true lines:['abcdef'] \
-              cursors:[[[2 0]]] selections:[[0 0 2 0]]
+              cursors:[[2 0]] selections:[[0 0 2 0]]
 
         ked.screen.c[0][gx].mark   ▸ 'selection'
         ked.screen.c[0][gx+1].mark ▸ 'selection'
@@ -87,7 +87,7 @@ typed = keys ->
         ked.screen.c[0][gx+3].mark ▸ undefined
 
         setup layout:[0 0 45 10] hide:'mapscr' init:true lines:['abcdef' '' 'ghijkl' 'mnopqr'] \
-              cursors:[[[4 3]]] selections:[[0 0 4 3]]
+              cursors:[[4 3]] selections:[[0 0 4 3]]
 
         ked.screen.c[0][gx].mark   ▸ 'selection'
         ked.screen.c[2][gx].mark   ▸ 'selection'
@@ -98,7 +98,7 @@ typed = keys ->
   ▸ highlight cells
 
         setup layout:[0 0 45 10] hide:'mapscr' init:true lines:['abcdef'] \
-              highlights:[[0 0 3 0]] cursors:[[[5 0]]]
+              highlights:[[0 0 3 0]] cursors:[[5 0]]
 
         ked.screen.c[0][gx].mark   ▸ 'highlight'
         ked.screen.c[0][gx+2].mark ▸ 'highlight'
@@ -108,7 +108,7 @@ typed = keys ->
 
         t = ked.screen.t
 
-        setup layout:[0 0 45 12] hide:'mapscr' lines:['abc'] cursors:[[[0 0]]]
+        setup layout:[0 0 45 12] hide:'mapscr' lines:['abc'] cursors:[[0 0]]
 
         img = {id:42}
         t.placeImg img 0 0 null null null null 666
@@ -156,7 +156,7 @@ typed = keys ->
             t.out.push str
             maxLive = max maxLive cursorImages()
 
-        setup layout:[0 0 45 12] hide:'mapscr' lines:['abcdefghijabcdefghijabcdefghijabcdefghij'] cursors:[[[0 0]]]
+        setup layout:[0 0 45 12] hide:'mapscr' lines:['abcdefghijabcdefghijabcdefghijabcdefghij'] cursors:[[0 0]]
 
         frame = ->
             erases = ked.screen.eraseRects
@@ -169,7 +169,7 @@ typed = keys ->
 
         maxLive ▸ 1
 
-        setup layout:[0 0 45 12] hide:'mapscr' lines:['abcdefghijabcdefghijabcdefghijabcdefghij'] cursors:[[[1 0]]]
+        setup layout:[0 0 45 12] hide:'mapscr' lines:['abcdefghijabcdefghijabcdefghijabcdefghij'] cursors:[[1 0]]
 
         frame()
 

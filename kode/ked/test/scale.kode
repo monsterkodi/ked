@@ -676,11 +676,11 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
             editor.cursorRowAndScale [3 2] ▸ [0 3]
             editor.cursorRowAndScale [5 2] ▸ [0 3]
 
-            setup init:true cursors:[[[5 2]]]
+            setup init:true cursors:[[5 2]]
 
             screen.c[0][gx+9].mark ▸ 'main'
 
-            setup init:true cursors:[[[3 2]]]
+            setup init:true cursors:[[3 2]]
 
             screen.c[0][gx+3].mark ▸ 'main'
 
@@ -735,16 +735,16 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
                   lines:['aa FOO bb'] \
                   func: -> runScale [[3 0 6 0]] 1
 
-            setup cursors:[[[6 0]]] ; editor.complete.hasScaledTextAfterCursor() ▸ false
-            setup cursors:[[[5 0]]] ; editor.complete.hasScaledTextAfterCursor() ▸ true
-            setup cursors:[[[2 0]]] ; editor.complete.hasScaledTextAfterCursor() ▸ true
-            setup cursors:[[[7 0]]] ; editor.complete.hasScaledTextAfterCursor() ▸ false
+            setup cursors:[[6 0]] ; editor.complete.hasScaledTextAfterCursor() ▸ false
+            setup cursors:[[5 0]] ; editor.complete.hasScaledTextAfterCursor() ▸ true
+            setup cursors:[[2 0]] ; editor.complete.hasScaledTextAfterCursor() ▸ true
+            setup cursors:[[7 0]] ; editor.complete.hasScaledTextAfterCursor() ▸ false
 
         ▸ covered lines
 
             ▸ a selection skips the block
 
-                setup layout:[0 0 45 10] hide:'mapscr' init:true cursors:[[[0 2]]] \
+                setup layout:[0 0 45 10] hide:'mapscr' init:true cursors:[[0 2]] \
                       lines:['aaaaaaaa' 'bbb' 'xx BIG yy'] \
                       func: -> runScale [[3 2 6 2]]
 
