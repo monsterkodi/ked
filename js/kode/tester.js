@@ -478,7 +478,7 @@ Tester = (function ()
             }
             else if (allsuccs)
             {
-                summary += _k_.g1(allsuccs) + _k_.g3(" ✔ ")
+                summary += _k_.g2(allsuccs) + _k_.g3(" ✔ ")
                 if (!_k_.empty(times))
                 {
                     summary += this.timesText(times)

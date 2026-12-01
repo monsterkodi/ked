@@ -99,7 +99,7 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
         s.split('\n').map((l) => l.trim()).join('')
 
     kolors: ->
-        @klrs ?= @inline """
+        @inline """
             {
                 RGB:(r,g,b)=>'\\x1b[48;2;'+r+';'+g+';'+b+'m',
                 rgb:(r,g,b)=>'\\x1b[38;2;'+r+';'+g+';'+b+'m',
@@ -126,7 +126,6 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
                 B256:(open)=>_k_.k.wrap(open,'\\x1b[49m',new RegExp('\\\\x1b\\\\[49m','g'))
             }
             """
-        @klrs
     
     header: s ->
 

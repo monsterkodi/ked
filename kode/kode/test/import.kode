@@ -35,4 +35,45 @@ use ./utils ▪ kc ke
         """
     
     kc 'd = { import:1 }' ▸ 'd = {import:1}'
+
+    ▸ export
+    
+        kc  """
+            export
+                k: 1
+                $: 2
+            """ ▸ 
+            """
+            export default {
+                k:1,
+                $:2
+            }
+            """
+    
+        kc  """
+            export    k: 1    $: 2
+            """ ▸ 
+            """
+            export default {k:1,$:2};
+            """
+    
+        kc """
+            export
+                elem: elem
+                $: (a) -> log a
+            """ ▸ 
+            """
+            export default {
+                elem:elem,
+                $:function (a)
+                {
+                    console.log(a)
+                }
+            }
+            """
+            
+        kc 'export single' ▸ 'export default single;'
+        
+        kc 'd = { export:1 }' ▸ 'd = {export:1}'
+        kc 'd = export:2' ▸ 'd = {export:2}'
         

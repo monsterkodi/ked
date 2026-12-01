@@ -276,7 +276,7 @@ flush = ->
             if valid allfails
                 summary += R2 y2(' ✘ ') + y6(allfails.length) + y3(' failure' + (allfails.length > 1 ? 's ' : ' ')) 
             else if allsuccs
-                summary += g1(allsuccs) + g3(" ✔ ") 
+                summary += g2(allsuccs) + g3(" ✔ ") 
                 summary += @timesText(times) if valid times
             summary += y3("⏱ #{slowRan}") if slowRan
             log summary

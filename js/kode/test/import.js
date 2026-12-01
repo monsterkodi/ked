@@ -28,11 +28,33 @@ then(function (a)
 import b from './b'`),`import a from 'a'
 import b from './b'`)
     compare(kc('d = { import:1 }'),'d = {import:1}')
+    await section("export", async function ()
+    {
+        compare(kc(`export
+    k: 1
+    $: 2`),`export default {
+    k:1,
+    $:2
+}`)
+        compare(kc(`export    k: 1    $: 2`),`export default {k:1,$:2};`)
+        compare(kc(`export
+    elem: elem
+    $: (a) -> log a`),`export default {
+    elem:elem,
+    $:function (a)
+    {
+        console.log(a)
+    }
+}`)
+        compare(kc('export single'),'export default single;')
+        compare(kc('d = { export:1 }'),'d = {export:1}')
+        compare(kc('d = export:2'),'d = {export:2}')
+    })
 }
 toExport["import"]._section_ = true
 toExport._test_ = true
 export default toExport
 
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiaW1wb3J0LmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi9rb2RlL2tvZGUvdGVzdC9pbXBvcnQua29kZSJdLCJtYXBwaW5ncyI6IjtPQUNNLFlBQUE7SUFBUTtJQUFHOzs7O0lBSThDLFFBQTNELEdBQUcsMkJBQTBEO0lBQ0YsUUFBM0QsR0FBRyxzQ0FBMEQ7SUFDRixRQUEzRCxHQUFHLGtDQUEwRDtJQUNGLFFBQTNELEdBQUcsb0NBQTBEO0lBQ0YsUUFBM0QsR0FBRyw4Q0FBMEQ7SUFDRixRQUEzRCxHQUFHLDZDQUEwRDtJQUNGLFFBQTNELEdBQUcsNkNBQTBEO0lBQ0YsUUFBM0QsR0FBRyx1REFBMEQ7SUFDRixRQUEzRCxHQUFHLG1EQUEwRDtJQUNGLFFBQTNELEdBQUcsbURBQTBEO0lBQ0YsUUFBM0QsR0FBRyxpREFBMEQ7SUFDRixRQUEzRCxHQUFHLGdDQUEwRDs7Ozs7O0lBU3hDLFFBQXJCLEdBQUcsbUJBQW9CO0lBQ3VDLFFBQTlELEdBQUcsNERBQTZEO0lBSXhELFFBSFIsR0FBSTtzQkFJQTs7SUFLa0IsUUFBdEIsR0FBRyxvQkFBcUIifQ==
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiaW1wb3J0LmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi9rb2RlL2tvZGUvdGVzdC9pbXBvcnQua29kZSJdLCJtYXBwaW5ncyI6IjtPQUNNLFlBQUE7SUFBUTtJQUFHOzs7O0lBSThDLFFBQTNELEdBQUcsMkJBQTBEO0lBQ0YsUUFBM0QsR0FBRyxzQ0FBMEQ7SUFDRixRQUEzRCxHQUFHLGtDQUEwRDtJQUNGLFFBQTNELEdBQUcsb0NBQTBEO0lBQ0YsUUFBM0QsR0FBRyw4Q0FBMEQ7SUFDRixRQUEzRCxHQUFHLDZDQUEwRDtJQUNGLFFBQTNELEdBQUcsNkNBQTBEO0lBQ0YsUUFBM0QsR0FBRyx1REFBMEQ7SUFDRixRQUEzRCxHQUFHLG1EQUEwRDtJQUNGLFFBQTNELEdBQUcsbURBQTBEO0lBQ0YsUUFBM0QsR0FBRyxpREFBMEQ7SUFDRixRQUEzRCxHQUFHLGdDQUEwRDs7Ozs7O0lBU3hDLFFBQXJCLEdBQUcsbUJBQW9CO0lBQ3VDLFFBQTlELEdBQUcsNERBQTZEO0lBSXhELFFBSFIsR0FBSTtzQkFJQTs7SUFLa0IsUUFBdEIsR0FBRyxvQkFBcUI7OztRQVFaLFFBSlIsR0FBSTs7V0FLQTs7OztRQVNJLFFBRlIsR0FBSSwwQkFHQTtRQVFJLFFBSlIsR0FBRzs7c0JBS0M7Ozs7Ozs7UUFVZSxRQUFuQixHQUFHLGlCQUFrQjtRQUVDLFFBQXRCLEdBQUcsb0JBQXFCO1FBQ04sUUFBbEIsR0FBRyxnQkFBaUIifQ==
 //# sourceURL=../../../kode/kode/test/import.kode
