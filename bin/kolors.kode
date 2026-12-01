@@ -1,0 +1,8 @@
+use ../js/kxk ◆ klor
+
+for i in 1..8
+    row = ''
+    for c in ['W' 'R' 'G' 'B' 'C' 'M' 'Y']
+        name = c + i
+        row += klor[name](klor[name.toLowerCase()]('\x1b]66;s=3; ' + name + ' \x07'))
+    log row + '\n\n'
