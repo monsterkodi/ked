@@ -17,6 +17,6 @@ state  = editor.state
         ked.newFile()
         
         state.getText() ▸ ''
-        editor.currentFile ▸ undefined
+        ked.currentFile ▸ undefined
         
         
