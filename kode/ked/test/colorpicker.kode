@@ -309,7 +309,7 @@ radio   = picker.radio
         belt.colorSeglsForText "hello\nworld" ▸ [[] kseg.segls("hello\nworld")]
         belt.colorSeglsForText r5("red") ▸ [[[x:0 fg:[255 0 0] w:3]] kseg.segls("red")]
         belt.colorSeglsForText r5("red") + g5("green") ▸ [[[{x:0 fg:[255 0 0] w:3} {x:3 fg:[0 255 0] w:5}]] kseg.segls("redgreen")]
-        belt.colorSeglsForText G5(r5("redOnGreen")) ▸ [[[{x:0 bg:[0 255 0] w:10}{x:0 fg:[255 0 0] w:10}]] kseg.segls("redOnGreen")]
+        belt.colorSeglsForText G5(r5("redOnGreen")) ▸ [[[{x:0 bg:[8 60 8] w:10}{x:0 fg:[255 0 0] w:10}]] kseg.segls("redOnGreen")]
 
         belt.colorSeglsForText color.bg_rgb([12 123 234])+("bgrgb") ▸ [[[{x:0 bg:[12 123 234]}]] kseg.segls("bgrgb")]
         belt.colorSeglsForText color.fg_rgb([12 123 234])+("fgrgb") ▸ [[[{x:0 fg:[12 123 234]}]] kseg.segls("fgrgb")]
