@@ -17,6 +17,8 @@ test_ked = null
             tester.on 'teardown' test_ked.shutdown
             ◯ @copyFixture()
             ◯ test_ked.ready()
+            mode.start test_ked.editor.state 'novim' # create the novim mode once
+            mode.stop  test_ked.editor.state 'novim'
             @attachSetup test_ked
             @attachInput test_ked
             @attachFuncs test_ked

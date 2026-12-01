@@ -1985,7 +1985,6 @@ windowReset = (state) ->
     ▸ replace chars
     
         setup mode:'novim' text:"abcdef" mc:[1 0]
-        novim = mode.get state 'novim'
 
         key 'r'
         novim.replace ▸ true
@@ -3148,8 +3147,6 @@ windowReset = (state) ->
         errors[-1] ▸ 'no visual selection'
 
     ▸ substitute
-
-        novim = mode.get state 'novim'
 
         runEx "one two one\nthree one" 's/one/1/' 8 0 ▸ "1 two one\nthree one"
         cur 0 0

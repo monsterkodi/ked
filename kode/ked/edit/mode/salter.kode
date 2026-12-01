@@ -14,9 +14,7 @@ use ..           ◆ mode
         
         if empty salterMode.syms
             salterMode.syms = Object.keys salter.font
-        
-        @start()
-        
+
 ##cursors
     
     @checkCursorsSet: state ->

@@ -15,6 +15,7 @@ use ../theme  ◆ theme
 ###
 
     @active:  {} # maps editor state names to active mode instances
+    @states:  {} # maps editor state names to all mode instances ever started, by mode name
     @modes:   {} # maps mode names to mode classes
     @pending: [] # list of editors that requested autostart before modes were loaded
     @loaded:  null # resolves when the mode modules are in @modes
@@ -57,10 +58,19 @@ use ../theme  ◆ theme
     @start: state name ->
     
         ⮐ if @isActive state name
-        
+
         @active[state.name] ?= []
-        @active[state.name].push new mode.modes[name] state
-        
+
+        # a mode is created once per state and kept when it is stopped
+
+        @states[state.name] ?= {}
+        @states[state.name][name] ?= new mode.modes[name] state
+
+        inst = @states[state.name][name]
+        inst.start() if inst.start is func
+
+        @active[state.name].push inst
+
         post.emit 'mode.start' state name
         
     @stop: state name ->
