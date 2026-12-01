@@ -88,11 +88,11 @@ import rgxs from './quicky.json' with { type: "json" }
     
     showProjectFiles: =>
 
-        currentFile = global.ked.currentFile
+        currentFile = ked.currentFile
         items  = prjcts.files currentFile
         prjDir = prjcts.dir currentFile
         
-        items = items.concat global.ked.session.recentFiles()[0...10]
+        items = items.concat ked.session.recentFiles()[0...10]
                 
         ⮐ @gotoDirOrOpenFile process.cwd() if empty items
         

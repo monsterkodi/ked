@@ -61,7 +61,7 @@ use                 ◆ funtree sheeditor colorpicker uniko
             @setActive true
             @show()
             
-        global.ked.session.set 'funcol' recent.funcol
+        ked.session.set 'funcol' recent.funcol
 
     showColorpicker: hexl opt=focus:true =>
 
@@ -73,7 +73,7 @@ use                 ◆ funtree sheeditor colorpicker uniko
 
         @colorpicker.show hexl opt
 
-        global.ked.session.set 'funcol▸active' @active
+        ked.session.set 'funcol▸active' @active
         @redraw()
 
     showUniko: =>
@@ -83,7 +83,7 @@ use                 ◆ funtree sheeditor colorpicker uniko
 
         @uniko.show()
 
-        global.ked.session.set 'funcol▸active' @active
+        ked.session.set 'funcol▸active' @active
         @redraw()
 
     colorpickerVisible: => @visible() and @active and @colorpicker.visible()
@@ -137,7 +137,7 @@ use                 ◆ funtree sheeditor colorpicker uniko
     
         @toggle()
         @setActive @visible()
-        global.ked.session.set 'funcol▸active' @active
+        ked.session.set 'funcol▸active' @active
         cols = max 16 int(@cells.screen.cols / 6)
         post.emit 'view.size' @name 'left' (@hidden() ? -@cells.cols : cols-@cells.cols)
         if @hidden() ➜ post.emit 'focus' 'editor'

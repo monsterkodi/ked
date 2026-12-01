@@ -16,7 +16,7 @@
 
     session: ->
 
-        session = global.ked.session
+        session = ked.session
 
         ⮐ if not valid session
         ⮐ if not valid session.get

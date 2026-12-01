@@ -33,7 +33,7 @@ indexed = files ◯->
         ◯ idx.index file
         paths.push file
     file = paths[paths.length-1]
-    global.ked.currentFile = file
+    ked.currentFile = file
     funtree.onFileIndexed file idx.files[file]
     fs.rmSync root recursive:true force:true
     paths
@@ -152,12 +152,12 @@ indexed = files ◯->
         dircol.onToggle()
         dircol.hidden() ▸ true
         dircol.active ▸ false
-        global.ked.session.get('dircol▸active') ▸ false
+        ked.session.get('dircol▸active') ▸ false
 
         dircol.onToggle()
         dircol.visible() ▸ true
         dircol.active ▸ true
-        global.ked.session.get('dircol▸active') ▸ true
+        ked.session.get('dircol▸active') ▸ true
 
         dircol.hide()
         dircol.showIfActive()
@@ -232,7 +232,7 @@ indexed = files ◯->
 
         funcol.active ▸ false
         funcol.hidden() ▸ true
-        global.ked.session.get('funcol▸active') ▸ false
+        ked.session.get('funcol▸active') ▸ false
         sent.filter((s) -> s[0] == 'view.active') ▸ [['view.active' 'funcol' false] ['view.active' 'funcol' true] ['view.active' 'funcol' false]]
 
   ▸ funtree

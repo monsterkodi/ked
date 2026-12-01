@@ -69,7 +69,7 @@ use ../../kxk           ◆ salter
         
     @class: name ◯->
     
-        currentDir = slash.dir global.ked.currentFile
+        currentDir = slash.dir ked.currentFile
         currentDir ?= process.cwd()
         file       = slash.path currentDir "#{name}.kode"
         

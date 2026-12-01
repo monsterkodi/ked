@@ -102,13 +102,13 @@ real_file    = null
 
         fakeGet = (key def) -> clone(store[key] ? def)
         fakeSet = (key value) -> store[key] = clone value
-        global.ked ?= {}
+        # global.ked ?= {}
         if not faked
             faked        = true
-            real_session = global.ked.session
-            real_file    = global.ked.currentFile
-        global.ked.session     = get:fakeGet set:fakeSet
-        global.ked.currentFile = store['editor▸file'] # the current file is not part of the session store anymore
+            real_session = ked.session
+            real_file    = ked.currentFile
+        ked.session     = get:fakeGet set:fakeSet
+        ked.currentFile = store['editor▸file'] # the current file is not part of the session store anymore
         store
 
     @endSession: ->
@@ -116,10 +116,10 @@ real_file    = null
         ⮐ if not faked
         faked = false
 
-        if real_session ➜ global.ked.session = real_session
-                        ➜ delete global.ked.session
+        if real_session ➜ ked.session = real_session
+                        ➜ delete ked.session
 
-        if real_file    ➜ global.ked.currentFile = real_file
-                        ➜ delete global.ked.currentFile
+        if real_file    ➜ ked.currentFile = real_file
+                        ➜ delete ked.currentFile
                     
 export harness

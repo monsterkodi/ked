@@ -96,7 +96,7 @@ SYMBOL =
         
         @showBases = recent.funtree.showBases
             
-        global.ked.session.set 'funtree' recent.funtree
+        ked.session.set 'funtree' recent.funtree
         
     onCursorsSet: =>
     
@@ -145,7 +145,7 @@ SYMBOL =
         
     onFileIndexed: path info =>
         
-        ⮐ if path != global.ked.currentFile
+        ⮐ if path != ked.currentFile
         ⮐ if empty info.classes and empty info.funcs
     
         clssl = clone info.classes
@@ -262,7 +262,7 @@ SYMBOL =
 
         @showBases = not @showBases
         
-        global.ked.session.set 'funtree▸showBases' @showBases
+        ked.session.set 'funtree▸showBases' @showBases
         
         @dividerItem.name = @baseDividerName @baseItems
         
@@ -276,7 +276,7 @@ SYMBOL =
         
     jumpTo: choice =>
         
-        if choice.inherited and not slash.samePath(choice.file global.ked.currentFile)
+        if choice.inherited and not slash.samePath(choice.file ked.currentFile)
             post.emit 'file.open' choice.file choice.line-1 'ind' 'topDelta'
         else
             post.emit 'goto.line' choice.line-1 'ind' 'topDelta'

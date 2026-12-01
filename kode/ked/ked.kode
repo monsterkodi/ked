@@ -197,12 +197,12 @@ use child_process ▪ spawn exec
     
     @run: argv ◯->
 
-        ked = new KED argv
+        k = new KED argv
         
-        if not ked.args.test
-            ◯ ked.runHeadless() if ked.args.headless
+        if not k.args.test
+            ◯ k.runHeadless() if k.args.headless
         
-        ked
+        k
 
     ready: ◯=>
 
@@ -386,7 +386,7 @@ use child_process ▪ spawn exec
 
     setCurrentFile: path =>
 
-        # the one place where the current file changes. everybody else reads global.ked.currentFile
+        # the one place where the current file changes. everybody else reads ked.currentFile
 
         if valid path ➜ @currentFile = path
                       ➜ delete @currentFile
