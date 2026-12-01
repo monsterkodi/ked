@@ -1,250 +1,202 @@
 use ../../kxk ▪ kseg
-use ../edit   ◆ editor
 use ../util   ◆ harness gitblock
 
-setup = ->
+ked = ◯ harness.ked()
 
-    h = new harness cols:40 rows:10
-    e = new editor h.screen 'test_gutter' ['gutter']
-    e.layout 0 0 40 10
-    e
+editor = ked.editor
+setup  = editor.setup
+state  = editor.state
+gutter = editor.gutter
 
-diffed = (lines changes) ->
-
-    e = setup()
-    e.state.loadLines lines
-    e.gutter.onGitDiff
-        file:    'test.txt'
-        changes: changes
-    e
-
-press = (e line) ->
-
-    e.onMouse
-        type:   'press'
-        cell:   [1 line]
-        button: 'left'
-        count:  1
-        cmd:    true
-
-move = (e line) ->
-
-    e.onMouse
-        type: 'move'
-        cell: [1 line]
-        cmd:  true
-
-key = (e combo) ->
-
-    e.grabFocus()
-
-    event =
-        type:  'press'
-        combo: combo
-        char:  ''
-
-    e.onKey combo event
-
-text = (e) -> kseg.str(e.state.segls)
+diff  = changes -> gutter.onGitDiff file:'test.txt' changes:changes
+press = line    -> editor.onMouse type:'press' cell:[1 line] button:'left' count:1 cmd:true
+move  = line    -> editor.onMouse type:'move'  cell:[1 line] cmd:true
+text  = ->         kseg.str state.segls
+key   = combo   -> editor.grabFocus() ; editor.onKey combo type:'press' combo:combo char:''
 
 ▸ gutter
 
   ▸ revert click
 
-        e = diffed ['aa' 'B' 'cc'] [{line:2 old:['b'] new:['B']}]
+        setup layout:[0 0 40 10] lines:['aa' 'B' 'cc'] func: -> diff [{line:2 old:['b'] new:['B']}]
 
-        e.onMouse
-            type:   'press'
-            cell:   [1 1]
-            button: 'left'
-            count:  1
+        editor.onMouse type:'press' cell:[1 1] button:'left' count:1
 
-        text(e) ▸ 'aa\nB\ncc'
-        e.gutter.entries.length ▸ 0
+        text()                ▸ 'aa\nB\ncc'
+        gutter.entries.length ▸ 0
 
-        press e 1
+        press 1
 
-        text(e) ▸ 'aa\nb\ncc'
-        e.gutter.entries.length ▸ 1
+        text()                ▸ 'aa\nb\ncc'
+        gutter.entries.length ▸ 1
 
-        press e 1
+        press 1
 
-        text(e) ▸ 'aa\nB\ncc'
-        e.gutter.entries.length ▸ 0
+        text()                ▸ 'aa\nB\ncc'
+        gutter.entries.length ▸ 0
 
-        e = diffed ['aa' 'cc'] [{line:1 old:['bb']}]
+        setup layout:[0 0 40 10] lines:['aa' 'cc'] func: -> diff [{line:1 old:['bb']}]
 
-        press e 0
+        press 0
 
-        text(e) ▸ 'aa\nbb\ncc'
+        text() ▸ 'aa\nbb\ncc'
 
-        press e 0
+        press 0
 
-        text(e) ▸ 'aa\ncc'
+        text() ▸ 'aa\ncc'
 
   ▸ block click
 
-        e = diffed ['aa' 'B' 'cc' 'dd'] [
-            {line:2 old:['b'] new:['B']}
-            {line:2 old:['x']}
-            ]
+        setup layout:[0 0 40 10] lines:['aa' 'B' 'cc' 'dd'] \
+              func: -> diff [{line:2 old:['b'] new:['B']} {line:2 old:['x']}]
 
-        e.gutter.blocks.length ▸ 1
+        gutter.blocks.length ▸ 1
 
-        press e 1
+        press 1
 
-        text(e) ▸ 'aa\nb\nx\ncc\ndd'
+        text() ▸ 'aa\nb\nx\ncc\ndd'
 
-        press e 1
+        press 1
 
-        text(e) ▸ 'aa\nB\ncc\ndd'
+        text() ▸ 'aa\nB\ncc\ndd'
 
   ▸ cursor after revert
 
-        e = diffed ['aa' 'B1' 'B2' 'cc'] [{line:2 old:['b'] new:['B1' 'B2']}]
+        setup layout:[0 0 40 10] lines:['aa' 'B1' 'B2' 'cc'] \
+              func: -> diff [{line:2 old:['b'] new:['B1' 'B2']}]
 
-        press e 2
+        press 2
 
-        text(e) ▸ 'aa\nb\ncc'
-        e.state.mainCursor() ▸ [0 1]
+        text()              ▸ 'aa\nb\ncc'
+        state.mainCursor()  ▸ [0 1]
 
-        press e 1
+        press 1
 
-        text(e) ▸ 'aa\nB1\nB2\ncc'
-        e.state.mainCursor() ▸ [0 1]
+        text()              ▸ 'aa\nB1\nB2\ncc'
+        state.mainCursor()  ▸ [0 1]
 
-        e = diffed ['aa' 'X' 'cc'] [{line:2 new:['X']}]
+        setup layout:[0 0 40 10] lines:['aa' 'X' 'cc'] func: -> diff [{line:2 new:['X']}]
 
-        press e 1
+        press 1
 
-        text(e) ▸ 'aa\ncc'
-        e.state.mainCursor() ▸ [0 0]
+        text()              ▸ 'aa\ncc'
+        state.mainCursor()  ▸ [0 0]
 
   ▸ alt+g
 
-        e = diffed ['aa' 'B' 'cc'] [{line:2 old:['b'] new:['B']}]
-        e.state.setMainCursor 0 1
+        setup layout:[0 0 40 10] lines:['aa' 'B' 'cc'] mc:[0 1] func: -> diff [{line:2 old:['b'] new:['B']}]
 
-        key e 'alt+g'
+        key 'alt+g'
 
-        text(e) ▸ 'aa\nb\ncc'
-        e.state.mainCursor() ▸ [0 1]
-        e.gutter.entries.length ▸ 1
+        text()                ▸ 'aa\nb\ncc'
+        state.mainCursor()    ▸ [0 1]
+        gutter.entries.length ▸ 1
 
-        key e 'alt+g'
+        key 'alt+g'
 
-        text(e) ▸ 'aa\nB\ncc'
-        e.gutter.entries.length ▸ 0
+        text()                ▸ 'aa\nB\ncc'
+        gutter.entries.length ▸ 0
 
-        key e 'alt+g'
-        key e 'alt+g'
-        key e 'alt+g'
+        key 'alt+g'
+        key 'alt+g'
+        key 'alt+g'
 
-        text(e) ▸ 'aa\nb\ncc'
-        e.state.mainCursor() ▸ [0 1]
-        e.gutter.entries.length ▸ 1
+        text()                ▸ 'aa\nb\ncc'
+        state.mainCursor()    ▸ [0 1]
+        gutter.entries.length ▸ 1
 
   ▸ hover
 
-        e = diffed ['aa' 'B' 'cc'] [{line:2 old:['b'] new:['B']}]
+        setup layout:[0 0 40 10] lines:['aa' 'B' 'cc'] func: -> diff [{line:2 old:['b'] new:['B']}]
 
-        move e 1
+        move 1
 
-        e.gutter.hoverBlock ▸ e.gutter.blocks[0]
+        gutter.hoverBlock ▸ gutter.blocks[0]
 
-        e.onMouse
-            type: 'move'
-            cell: [1 1]
+        editor.onMouse type:'move' cell:[1 1]
 
-        e.gutter.hoverBlock ▸ null
+        gutter.hoverBlock ▸ null
 
   ▸ survives edits
 
-        e = diffed ['aa' 'B' 'cc'] [{line:2 old:['b'] new:['B']}]
+        setup layout:[0 0 40 10] lines:['aa' 'B' 'cc'] func: -> diff [{line:2 old:['b'] new:['B']}]
 
-        press e 1
-        e.state.setLines ['new' 'aa' 'b' 'cc']
-        press e 2
+        press 1
+        state.setLines ['new' 'aa' 'b' 'cc']
+        press 2
 
-        text(e) ▸ 'new\naa\nB\ncc'
+        text() ▸ 'new\naa\nB\ncc'
 
   ▸ undo and redo
 
-        e = diffed ['aa' 'B' 'cc'] [{line:2 old:['b'] new:['B']}]
+        setup layout:[0 0 40 10] lines:['aa' 'B' 'cc'] func: -> diff [{line:2 old:['b'] new:['B']}]
 
-        press e 1
-        e.state.undo()
+        press 1
+        state.undo()
 
-        e.gutter.entries.length ▸ 0
-        e.gutter.blocks.length ▸ 1
+        gutter.entries.length ▸ 0
+        gutter.blocks.length  ▸ 1
 
-        press e 1
+        press 1
 
-        text(e) ▸ 'aa\nb\ncc'
+        text() ▸ 'aa\nb\ncc'
 
-        e = diffed ['aa' 'B' 'cc'] [{line:2 old:['b'] new:['B']}]
+        setup layout:[0 0 40 10] lines:['aa' 'B' 'cc'] func: -> diff [{line:2 old:['b'] new:['B']}]
 
-        press e 1
-        e.state.undo()
-        e.state.redo()
+        press 1
+        state.undo()
+        state.redo()
 
-        e.gutter.entries.length ▸ 1
-        e.gutter.blocks.length ▸ 0
-        text(e) ▸ 'aa\nb\ncc'
+        gutter.entries.length ▸ 1
+        gutter.blocks.length  ▸ 0
+        text()                ▸ 'aa\nb\ncc'
 
-        press e 1
+        press 1
 
-        text(e) ▸ 'aa\nB\ncc'
+        text() ▸ 'aa\nB\ncc'
 
-        e = diffed ['aa' 'X' 'cc'] [{line:2 new:['X']}]
+        setup layout:[0 0 40 10] lines:['aa' 'X' 'cc'] func: -> diff [{line:2 new:['X']}]
 
-        press e 1
-        e.state.undo()
-        e.state.redo()
+        press 1
+        state.undo()
+        state.redo()
 
-        e.gutter.entries.length ▸ 1
-        e.gutter.blocks.length ▸ 0
-        text(e) ▸ 'aa\ncc'
+        gutter.entries.length ▸ 1
+        gutter.blocks.length  ▸ 0
+        text()                ▸ 'aa\ncc'
 
-        press e 0
+        press 0
 
-        text(e) ▸ 'aa\nX\ncc'
+        text() ▸ 'aa\nX\ncc'
 
   ▸ new file
 
-        e = setup()
-        e.state.loadLines ['aa' 'B']
-        e.gutter.onGitDiff
-            file:    'test.txt'
-            newFile: true
-            changes: [{line:2 old:['b'] new:['B']}]
+        setup layout:[0 0 40 10] lines:['aa' 'B'] \
+              func: -> gutter.onGitDiff file:'test.txt' newFile:true changes:[{line:2 old:['b'] new:['B']}]
 
-        press e 1
+        press 1
 
-        text(e) ▸ 'aa\nB'
-        e.gutter.entries.length ▸ 0
+        text()                ▸ 'aa\nB'
+        gutter.entries.length ▸ 0
 
   ▸ diff refresh
 
-        e = setup()
-        e.state.loadLines ['aa' 'B' 'cc' 'dd']
+        setup layout:[0 0 40 10] lines:['aa' 'B' 'cc' 'dd']
 
-        diff =
-            file:    'test.txt'
-            changes: [{line:2 old:['b'] new:['B']}]
+        changes = [{line:2 old:['b'] new:['B']}]
 
-        e.gutter.onGitDiff diff
-        press e 1
-        e.gutter.onGitDiff diff
+        diff changes
+        press 1
+        diff changes
 
-        e.gutter.blocks.length ▸ 0
-        e.gutter.entries.length ▸ 1
+        gutter.blocks.length  ▸ 0
+        gutter.entries.length ▸ 1
 
-        press e 1
+        press 1
 
-        e.gutter.entries.length ▸ 0
-        e.gutter.blocks.length ▸ 1
-        text(e) ▸ 'aa\nB\ncc\ndd'
+        gutter.entries.length ▸ 0
+        gutter.blocks.length  ▸ 1
+        text()                ▸ 'aa\nB\ncc\ndd'
 
 ▸ gitblock
 

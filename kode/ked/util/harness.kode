@@ -41,6 +41,7 @@ test_ked = null
             for name in [].concat(o?.show ? []) ➜ e[name].show()
 
             e.complete.hide()
+            e.gutter.clearChanges()
             e.layout layout…             if valid layout
             e.screen.init()              if o?.init
             s.syntax.setExt o?.ext ? 'txt'
