@@ -1,4 +1,4 @@
-var _k_ = {list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, empty: function (l) {return l==='' || l===null || l===undefined || l!==l || typeof(l) === 'object' && Object.keys(l).length === 0}, isArr: function (o) {return Array.isArray(o)}, isNum: function (o) {return !isNaN(o) && !isNaN(parseFloat(o)) && (isFinite(o) || o === Infinity || o === -Infinity)}, dir: function () { let url = import.meta.url.substring(7); let si = url.lastIndexOf('/'); return url.substring(0, si); }}
+var _k_ = {list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, empty: function (l) {return l==='' || l===null || l===undefined || l!==l || typeof(l) === 'object' && Object.keys(l).length === 0}, isArr: function (o) {return Array.isArray(o)}, isNum: function (o) {return !isNaN(o) && !isNaN(parseFloat(o)) && (isFinite(o) || o === Infinity || o === -Infinity)}, in: function (a,l) {return (typeof l === 'string' && typeof a === 'string' && a.length ? '' : []).indexOf.call(l,a) >= 0}, dir: function () { let url = import.meta.url.substring(7); let si = url.lastIndexOf('/'); return url.substring(0, si); }}
 
 var harness, test_ked
 
@@ -13,6 +13,8 @@ let util = kxk.util
 import screen from "../view/screen/screen.js"
 import ttio from "../view/screen/ttio.js"
 import vterm from "../view/screen/vterm.js"
+
+import mode from "../edit/mode.js"
 
 import belt from "../edit/tool/belt.js"
 
@@ -50,13 +52,13 @@ harness = (function ()
         s = e.state
         return e.setup = function (o)
         {
-            var curs, layout, lines, name, _33_36_, _34_36_, _40_42_, _41_42_, _47_35_, _49_38_, _61_19_
+            var active, curs, layout, lines, modes, name, _34_36_, _35_36_, _41_42_, _42_42_, _55_35_, _57_38_, _71_38_, _72_47_, _77_19_
 
             if ((o != null ? o.cols : undefined) || (o != null ? o.rows : undefined))
             {
                 layout = [0,0]
-                layout.push(((_33_36_=(o != null ? o.cols : undefined)) != null ? _33_36_ : e.cells.cols))
-                layout.push(((_34_36_=(o != null ? o.rows : undefined)) != null ? _34_36_ : e.cells.rows))
+                layout.push(((_34_36_=(o != null ? o.cols : undefined)) != null ? _34_36_ : e.cells.cols))
+                layout.push(((_35_36_=(o != null ? o.rows : undefined)) != null ? _35_36_ : e.cells.rows))
             }
             if ((o != null ? o.layout : undefined))
             {
@@ -70,17 +72,27 @@ harness = (function ()
             {
                 lines = belt.linesForText(o.text)
             }
-            var list = _k_.list([].concat(((_40_42_=(o != null ? o.hide : undefined)) != null ? _40_42_ : [])))
+            var list = _k_.list([].concat(((_41_42_=(o != null ? o.hide : undefined)) != null ? _41_42_ : [])))
             for (var _a_ = 0; _a_ < list.length; _a_++)
             {
                 name = list[_a_]
                 e[name].hide()
             }
-            var list1 = _k_.list([].concat(((_41_42_=(o != null ? o.show : undefined)) != null ? _41_42_ : [])))
+            var list1 = _k_.list([].concat(((_42_42_=(o != null ? o.show : undefined)) != null ? _42_42_ : [])))
             for (var _b_ = 0; _b_ < list1.length; _b_++)
             {
                 name = list1[_b_]
                 e[name].show()
+            }
+            if ((o != null ? o.fresh : undefined))
+            {
+                s.novim = s.novimState()
+                k.session.clear()
+                s.clearHistory()
+            }
+            if ((o != null ? o.file : undefined))
+            {
+                k.setCurrentFile(o.file)
             }
             e.complete.hide()
             e.gutter.clearChanges()
@@ -92,12 +104,12 @@ harness = (function ()
             {
                 e.screen.init()
             }
-            s.syntax.setExt(((_47_35_=(o != null ? o.ext : undefined)) != null ? _47_35_ : 'txt'))
+            s.syntax.setExt(((_55_35_=(o != null ? o.ext : undefined)) != null ? _55_35_ : 'txt'))
             if ((lines != null))
             {
                 s.loadLines(lines)
             }
-            s.applyScales(((_49_38_=(o != null ? o.scales : undefined)) != null ? _49_38_ : {}))
+            s.applyScales(((_57_38_=(o != null ? o.scales : undefined)) != null ? _57_38_ : {}))
             if ((o != null ? o.view : undefined))
             {
                 s.setView(o.view)
@@ -131,7 +143,23 @@ harness = (function ()
             {
                 s.setSelections(o.selections)
             }
-            ;(o != null ? typeof (_61_19_=o.func) === "function" ? _61_19_() : undefined : undefined)
+            modes = [].concat(((_71_38_=(o != null ? o.mode : undefined)) != null ? _71_38_ : []))
+            var list2 = _k_.list((((_72_47_=mode.active[s.name]) != null ? _72_47_ : [])).slice())
+            for (var _c_ = 0; _c_ < list2.length; _c_++)
+            {
+                active = list2[_c_]
+                if (!(_k_.in(active.name,modes)))
+                {
+                    mode.stop(s,active.name)
+                }
+            }
+            var list3 = _k_.list(modes)
+            for (var _d_ = 0; _d_ < list3.length; _d_++)
+            {
+                name = list3[_d_]
+                mode.start(s,name)
+            }
+            ;(o != null ? typeof (_77_19_=o.func) === "function" ? _77_19_() : undefined : undefined)
             return e.draw()
         }
     }
@@ -142,7 +170,7 @@ harness = (function ()
 
         send = function (combo, event, view)
         {
-            var _71_26_
+            var _87_26_
 
             if ((view != null))
             {
@@ -213,5 +241,5 @@ harness = (function ()
 
 export default harness;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiaGFybmVzcy5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4va29kZS9rZWQvdXRpbC9oYXJuZXNzLmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7T0FDVSxVQUFBO0lBQVc7SUFBSztJQUFNO0lBQVE7SUFBTTtJQUFJOztPQUM3QixhQUFSO09BQWUsV0FBZjtPQUFvQixZQUFwQjs7T0FDUSxXQUFUOztPQUNTLFVBQUE7O09BQ0EsYUFBWDs7QUFFVixXQUFXOztBQUNWLFdBQUQ7Ozs7O0lBR0ksU0FBQzs7YUFFVTs7WUFDSCxpQkFBWSxLQUFLO1lBQ2pCLE9BQU8sR0FBRyxXQUFXLFNBQVM7a0JBQzVCLEtBQUM7a0JBQ0QsU0FBUztZQUNYLEtBQUMsWUFBWTtZQUNiLEtBQUMsWUFBWTtZQUNiLEtBQUMsWUFBWTs7ZUFDakI7OztJQUVKLFNBQUMsMEJBQWE7Ozs7UUFFVixJQUFJLEVBQUU7UUFDTixJQUFJLEVBQUU7ZUFFTixFQUFFLGtCQUFROzs7O2lCQUVILFlBQUEsRUFBRyxzQkFBUSxZQUFBLEVBQUc7O2dCQUNiLFVBQVUsRUFBRTtnQkFDWixPQUFPLGdCQUFLLFlBQUEsRUFBRyx1Q0FBTyxFQUFFLE1BQU07Z0JBQzlCLE9BQU8sZ0JBQUssWUFBQSxFQUFHLHVDQUFPLEVBQUUsTUFBTTs7aUJBQ2IsWUFBQSxFQUFHOztnQkFBeEIsU0FBUyxFQUFFOztpQkFFVSxZQUFBLEVBQUc7O2dCQUF4QixRQUFTLEVBQUU7O2lCQUMyQixZQUFBLEVBQUc7O2dCQUF6QyxRQUFTLEtBQUssYUFBYSxFQUFFOzttQ0FFZCxrQkFBTyxZQUFBLEVBQUc7OztnQkFBckI7Z0JBQWtDLEVBQUUsTUFBTTs7b0NBQy9CLGtCQUFPLFlBQUEsRUFBRzs7O2dCQUFyQjtnQkFBa0MsRUFBRSxNQUFNOztZQUU5QyxFQUFFLFNBQVM7WUFDWCxFQUFFLE9BQU87MkJBQzZCOztnQkFBdEMsRUFBRSxVQUFPOztpQkFDdUIsWUFBQSxFQUFHOztnQkFBbkMsRUFBRSxPQUFPOztZQUNULEVBQUUsT0FBTyxrQkFBTyxZQUFBLEVBQUcsc0NBQU07aUJBQ087O2dCQUFoQyxFQUFFLFVBQWM7O1lBQ2hCLEVBQUUsdUJBQWMsWUFBQSxFQUFHO2lCQUNhLFlBQUEsRUFBRzs7Z0JBQW5DLEVBQUUsUUFBYyxFQUFFOztpQkFDZixZQUFBLEVBQUc7O2dCQUNGLE9BQU8sRUFBRTtvQkFDbUIsVUFBWCxLQUFLLE9BQTRCLFVBQWQsS0FBSyxHQUFHOztvQkFBNUMsUUFBUTs7Z0JBQ1IsRUFBRSxjQUFXOztpQkFDZSxZQUFBLEVBQUc7O2dCQUFuQyxFQUFFLGNBQWMsRUFBRTs7aUJBQ2MsWUFBQSxFQUFHOztnQkFBbkMsRUFBRSxXQUFjLEVBQUU7O2lCQUNjLFlBQUEsRUFBRzs7Z0JBQW5DLEVBQUUsY0FBYyxFQUFFOztpQkFDYyxZQUFBLEVBQUc7O2dCQUFuQyxFQUFFLGNBQWMsRUFBRTs7aUJBQ2MsWUFBQSxFQUFHOztnQkFBbkMsRUFBRSxjQUFjLEVBQUU7O2NBRWxCLDRCQUFBLEVBQUc7bUJBRUgsRUFBRTs7OztJQUVWLFNBQUMsMEJBQWE7Ozs7UUFFVixpQkFBTyxPQUFNLE9BQU07Ozs7aUJBQ1o7O2dCQUNDLEtBQUs7Z0JBQ0wsRUFBRSxZQUFZOztpQkFDZixFQUFFLG9CQUFGLEVBQUUsVUFBVzs7dUJBQWEsRUFBRSxVQUFVLE1BQU0sTUFBTTs7Ozt1QkFDeEIsRUFBRSxNQUFNLE1BQU07OztRQUUvQyxFQUFFLGdCQUFNLE9BQU07O21CQUFRLEtBQUssTUFBTSxRQUFRLFNBQVMsT0FBTzs7ZUFFekQsRUFBRSxpQkFBTyxNQUFLOzs7O2dDQUNFLEtBQUssTUFBTTtpQkFBaEI7O2dCQUFIO2dCQUNBLFNBQVEsT0FBTSxNQUFNLFVBQVU7Z0JBQzlCLEtBQUssT0FBTyxJQUFJLE1BQU0sTUFBTSxNQUFNLEtBQUssR0FBRyxJQUFJLE1BQUssTUFBSyxJQUFJLE9BQU87Ozs7O0lBRS9FLFNBQUMsMEJBQWE7O1FBRVYsRUFBRSx1QkFBUTs7eUJBQVEsRUFBRSxTQUFTLEVBQUUsTUFBTTs7UUFDckMsRUFBRSxrQkFBUSxJQUFFOzttQkFBTSxLQUFLLFNBQVMsTUFBTSxLQUFLLFFBQVE7O1FBQ25ELEVBQUUsUUFBUSxLQUFDO2VBQ1gsRUFBRTs7a0JBQ0ksSUFBSSxPQUFPLEVBQUU7eUJBQ2I7Ozs7SUFFVixTQUFDOztlQUFpQjs7O0lBRWxCLFNBQUM7Ozs7UUFFRyxNQUFNLE1BQU0sS0FBTSxVQUFJO1FBQ3RCLE1BQU0sS0FBSyxTQUFTO3FCQUNsQixJQUFJLEtBQUssSUFBSTs7O1dBdkZ0Qjs7O2VBeUZNIn0=
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiaGFybmVzcy5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4va29kZS9rZWQvdXRpbC9oYXJuZXNzLmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7T0FDVSxVQUFBO0lBQVc7SUFBSztJQUFNO0lBQVE7SUFBTTtJQUFJOztPQUM3QixhQUFSO09BQWUsV0FBZjtPQUFvQixZQUFwQjs7T0FDUSxXQUFkOztPQUNjLFdBQVQ7O09BQ1MsVUFBQTs7T0FDQSxhQUFYOztBQUVWLFdBQVc7O0FBQ1YsV0FBRDs7Ozs7SUFHSSxTQUFDOzthQUVVOztZQUNILGlCQUFZLEtBQUs7WUFDakIsT0FBTyxHQUFHLFdBQVcsU0FBUztrQkFDNUIsS0FBQztrQkFDRCxTQUFTO1lBQ1gsS0FBQyxZQUFZO1lBQ2IsS0FBQyxZQUFZO1lBQ2IsS0FBQyxZQUFZOztlQUNqQjs7O0lBRUosU0FBQywwQkFBYTs7OztRQUVWLElBQUksRUFBRTtRQUNOLElBQUksRUFBRTtlQUVOLEVBQUUsa0JBQVE7Ozs7aUJBRUgsWUFBQSxFQUFHLHNCQUFRLFlBQUEsRUFBRzs7Z0JBQ2IsVUFBVSxFQUFFO2dCQUNaLE9BQU8sZ0JBQUssWUFBQSxFQUFHLHVDQUFPLEVBQUUsTUFBTTtnQkFDOUIsT0FBTyxnQkFBSyxZQUFBLEVBQUcsdUNBQU8sRUFBRSxNQUFNOztpQkFDYixZQUFBLEVBQUc7O2dCQUF4QixTQUFTLEVBQUU7O2lCQUVVLFlBQUEsRUFBRzs7Z0JBQXhCLFFBQVMsRUFBRTs7aUJBQzJCLFlBQUEsRUFBRzs7Z0JBQXpDLFFBQVMsS0FBSyxhQUFhLEVBQUU7O21DQUVkLGtCQUFPLFlBQUEsRUFBRzs7O2dCQUFyQjtnQkFBa0MsRUFBRSxNQUFNOztvQ0FDL0Isa0JBQU8sWUFBQSxFQUFHOzs7Z0JBQXJCO2dCQUFrQyxFQUFFLE1BQU07O2lCQUUzQyxZQUFBLEVBQUc7O2dCQUNGLEVBQUUsUUFBUSxFQUFFO2dCQUNaLEVBQUUsUUFBUTtnQkFDVixFQUFFOztpQkFFcUIsWUFBQSxFQUFHOztnQkFBOUIsRUFBRSxlQUFlLEVBQUU7O1lBRW5CLEVBQUUsU0FBUztZQUNYLEVBQUUsT0FBTzsyQkFDNkI7O2dCQUF0QyxFQUFFLFVBQU87O2lCQUN1QixZQUFBLEVBQUc7O2dCQUFuQyxFQUFFLE9BQU87O1lBQ1QsRUFBRSxPQUFPLGtCQUFPLFlBQUEsRUFBRyxzQ0FBTTtpQkFDTzs7Z0JBQWhDLEVBQUUsVUFBYzs7WUFDaEIsRUFBRSx1QkFBYyxZQUFBLEVBQUc7aUJBQ2EsWUFBQSxFQUFHOztnQkFBbkMsRUFBRSxRQUFjLEVBQUU7O2lCQUNmLFlBQUEsRUFBRzs7Z0JBQ0YsT0FBTyxFQUFFO29CQUNtQixVQUFYLEtBQUssT0FBNEIsVUFBZCxLQUFLLEdBQUc7O29CQUE1QyxRQUFROztnQkFDUixFQUFFLGNBQVc7O2lCQUNlLFlBQUEsRUFBRzs7Z0JBQW5DLEVBQUUsY0FBYyxFQUFFOztpQkFDYyxZQUFBLEVBQUc7O2dCQUFuQyxFQUFFLFdBQWMsRUFBRTs7aUJBQ2MsWUFBQSxFQUFHOztnQkFBbkMsRUFBRSxjQUFjLEVBQUU7O2lCQUNjLFlBQUEsRUFBRzs7Z0JBQW5DLEVBQUUsY0FBYyxFQUFFOztpQkFDYyxZQUFBLEVBQUc7O2dCQUFuQyxFQUFFLGNBQWMsRUFBRTs7WUFJbEIsV0FBVyxrQkFBTyxZQUFBLEVBQUc7NENBQ04sS0FBSyxPQUFPLEVBQUUsZ0NBQVk7OztnQkFBckM7NkJBQzJCLE9BQU8sS0FBWTs7b0JBQTlDLEtBQUssS0FBSyxFQUFFLE9BQU87OztpQ0FDWDs7O2dCQUFSO2dCQUNBLEtBQUssTUFBTSxFQUFFOztjQUVqQiw0QkFBQSxFQUFHO21CQUVILEVBQUU7Ozs7SUFFVixTQUFDLDBCQUFhOzs7O1FBRVYsaUJBQU8sT0FBTSxPQUFNOzs7O2lCQUNaOztnQkFDQyxLQUFLO2dCQUNMLEVBQUUsWUFBWTs7aUJBQ2YsRUFBRSxvQkFBRixFQUFFLFVBQVc7O3VCQUFhLEVBQUUsVUFBVSxNQUFNLE1BQU07Ozs7dUJBQ3hCLEVBQUUsTUFBTSxNQUFNOzs7UUFFL0MsRUFBRSxnQkFBTSxPQUFNOzttQkFBUSxLQUFLLE1BQU0sUUFBUSxTQUFTLE9BQU87O2VBRXpELEVBQUUsaUJBQU8sTUFBSzs7OztnQ0FDRSxLQUFLLE1BQU07aUJBQWhCOztnQkFBSDtnQkFDQSxTQUFRLE9BQU0sTUFBTSxVQUFVO2dCQUM5QixLQUFLLE9BQU8sSUFBSSxNQUFNLE1BQU0sTUFBTSxLQUFLLEdBQUcsSUFBSSxNQUFLLE1BQUssSUFBSSxPQUFPOzs7OztJQUUvRSxTQUFDLDBCQUFhOztRQUVWLEVBQUUsdUJBQVE7O3lCQUFRLEVBQUUsU0FBUyxFQUFFLE1BQU07O1FBQ3JDLEVBQUUsa0JBQVEsSUFBRTs7bUJBQU0sS0FBSyxTQUFTLE1BQU0sS0FBSyxRQUFROztRQUNuRCxFQUFFLFFBQVEsS0FBQztlQUNYLEVBQUU7O2tCQUNJLElBQUksT0FBTyxFQUFFO3lCQUNiOzs7O0lBRVYsU0FBQzs7ZUFBaUI7OztJQUVsQixTQUFDOzs7O1FBRUcsTUFBTSxNQUFNLEtBQU0sVUFBSTtRQUN0QixNQUFNLEtBQUssU0FBUztxQkFDbEIsSUFBSSxLQUFLLElBQUk7OztXQXRHdEI7OztlQXdHTSJ9
 //# sourceURL=../../../kode/ked/util/harness.kode

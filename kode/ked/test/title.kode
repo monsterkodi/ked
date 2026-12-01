@@ -15,7 +15,7 @@ press = c ->
     editor.onKey c {combo:c, char:c}
 
 loadText = text x=0 y=0 ->
-    setup text:text mc:[x y]
+    setup text:text mc:[x y] mode:'novim'
     editor.grabFocus()
 
 ▸ title
@@ -75,8 +75,6 @@ loadText = text x=0 y=0 ->
         row.includes 'doesntexist' ▸ true
 
     ▸ the novim command line is a text input
-
-        mode.start state 'novim'
 
         loadText 'one two'
 
@@ -227,8 +225,6 @@ loadText = text x=0 y=0 ->
 
     ▸ reverse search and the match position
 
-        mode.start state 'novim'
-
         loadText "foo\nbar\nfoo\nbar\nfoo" 0 4
 
         press '?'
@@ -263,8 +259,6 @@ loadText = text x=0 y=0 ->
 
     ▸ macro recording indicator
 
-        mode.start state 'novim'
-
         loadText "one\ntwo"
 
         press 'q'
@@ -281,8 +275,6 @@ loadText = text x=0 y=0 ->
     ▸ novim history is navigated with up and down
 
         ked.session.clear()
-
-        mode.start state 'novim'
 
         loadText 'alpha beta alpha'
 

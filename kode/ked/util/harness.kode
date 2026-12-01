@@ -1,6 +1,7 @@
 
 use ../../kxk      ▪ post sleep keyinfo slash nfs util
 use ../view/screen ◆ screen ttio vterm
+use ../edit        ◆ mode
 use ../edit/tool   ◆ belt
 use ..             ◆ ked
 use ../../kode     ◆ tester
@@ -40,6 +41,13 @@ test_ked = null
             for name in [].concat(o?.hide ? []) ➜ e[name].hide()
             for name in [].concat(o?.show ? []) ➜ e[name].show()
 
+            if o?.fresh # a clean start: novim state, session and history
+                s.novim = s.novimState()
+                k.session.clear()
+                s.clearHistory()
+
+            k.setCurrentFile o.file if o?.file
+
             e.complete.hide()
             e.gutter.clearChanges()
             e.layout layout…             if valid layout
@@ -57,6 +65,14 @@ test_ked = null
             s.setHighlights o.hl         if o?.hl
             s.setHighlights o.highlights if o?.highlights
             s.setSelections o.selections if o?.selections
+
+            # all modes are stopped, except the ones listed in o.mode
+
+            modes = [].concat(o?.mode ? [])
+            for active in (mode.active[s.name] ? []).slice()
+                mode.stop s active.name if active.name not in modes
+            for name in modes
+                mode.start s name
 
             o?.func?()
             
