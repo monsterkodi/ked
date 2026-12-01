@@ -44,13 +44,6 @@ use ./utils    ▪ kc
         slow.length ▸ plain.length
         slow.endsWith('45 ') ▸ true
 
-    ▸ slow lines are full yellow
-
-        tester.sectionLine(2 'abc' 45 true).includes('\x1b[38;5;226m') ▸ true
-        tester.sectionLine(2 'abc' 45).includes('\x1b[38;5;226m')      ▸ false
-        tester.moduleLine('abc' 7 true).includes('\x1b[38;5;226m')     ▸ true
-        tester.moduleLine('abc' 7).includes('\x1b[38;5;226m')          ▸ false
-
     ▸ module line
 
         plain = klor.strip tester.moduleLine('abc')

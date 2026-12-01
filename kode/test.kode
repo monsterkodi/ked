@@ -45,10 +45,10 @@ fail = false
 hdr = h ->
     ⮐ if tester.plain
     if args.silent
-        log W1(b7(' ' + kstr.crop(h, columns) + ' '))
+        log B1(b7(' ' + kstr.crop(h, columns) + ' '))
     else
         text = kstr.crop(h, columns/2) + ' '
-        log W1(b7('\x1b]66;s=2;' + text + '\x07')) + '\n'
+        log G1(b7('\x1b]66;s=2;' + text + '\x07')) + '\n'
 
 setup = mod ◯->
 

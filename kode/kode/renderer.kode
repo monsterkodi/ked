@@ -101,8 +101,6 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
     kolors: ->
         @klrs ?= @inline """
             {
-                f:(r,g,b)=>'\\x1b[38;5;'+(16+36*r+6*g+b)+'m',
-                F:(r,g,b)=>'\\x1b[48;5;'+(16+36*r+6*g+b)+'m',
                 RGB:(r,g,b)=>'\\x1b[48;2;'+r+';'+g+';'+b+'m',
                 rgb:(r,g,b)=>'\\x1b[38;2;'+r+';'+g+';'+b+'m',
                 on:(z,m)=>Math.round(m+(255-m)*(Math.min(z,5)-1)/4),

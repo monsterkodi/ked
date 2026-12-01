@@ -38,27 +38,27 @@ flush = ->
         n = Math.round ms
         n > 0 ? "#{n}" : ''
 
+    moduleLine: k ms slow ->
+
+        k  = '⏱ ' + k if slow
+        fg = slow ? global.r6 : global.g7
+        tx = ms? ? @timeText(ms) : ''
+        if tx.length
+            G2(fg(' ' + kstr.crop(k, columns-tx.length-1) + ' ' + g4(tx) + ' '))
+        else
+            G2(fg(' ' + kstr.crop(k, columns) + ' '))
+
     sectionLine: depth t ms slow ->
 
         t  = '⏱ ' + t if slow
         w  = columns+1-depth*3
         tx = ms? ? @timeText(ms) : ''
         if tx.length
-            inner = kstr.crop(t, w-tx.length-1) + ' ' + w3(tx)
+            inner = kstr.crop(t, w-tx.length-1) + ' ' + g2(tx)
         else
             inner = kstr.crop t w
-        fg = slow ? global.y5 : global["g#{max(1, 8-2*depth)}"]
-        W1(lpad(depth*3-1) + ' ' + fg(inner + ' '))
-
-    moduleLine: k ms slow ->
-
-        k  = '⏱ ' + k if slow
-        fg = slow ? global.y5 : global.y8
-        tx = ms? ? @timeText(ms) : ''
-        if tx.length
-            G1(fg(' ' + kstr.crop(k, columns-tx.length-1) + ' ' + y4(tx) + ' '))
-        else
-            G1(fg(' ' + kstr.crop(k, columns) + ' '))
+        fg = slow ? global.r7 : global["g#{max(1, 8-2*depth)}"]
+        G2(lpad(depth*3-1) + ' ' + fg(inner + ' '))
 
     setFilter: text =>
 
