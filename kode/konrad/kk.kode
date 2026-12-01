@@ -39,7 +39,7 @@ args = karg """
         if args.version ➜ ◯ log w4(◯ knrd.fingerprint()) g7(slash.name(slash.path(◆dir '../../'))) b7(process.cwd())
         if args.info    ➜ ◯ knrd [] util.defaults(args dryrun:true)
         if args.knrd    ➜ ◯ knrd files args 
-        if args.build   ➜ ◯ child_process.exec "pnpm build" {shell:true} (err stdout stderr) -> log stdout
+        if args.build   ➜ ◯ kk.build()
         if args.test    ➜ ◯ kk.test files
         if args.index   ➜ ◯ knrd.index files args
         if args.watch   ➜ ◯ kk.watch()                            
@@ -48,8 +48,23 @@ args = karg """
         if valid args.__ignored
             log 'ignored options' args.__ignored
                                                 
+#!build
+
+    @build: ◯->
+
+        code = ◯ new Promise (resolve) ->
+
+            child_process.exec "pnpm build" shell:true cwd:kk.bundleDir() (err stdout stderr) ->
+
+                log stdout if valid stdout
+                error stderr if valid stderr
+                resolve err?.code ? 0
+
+        log (code ? r5 : g5)("exit #{code}")
+        process.exitCode = code
+
 #!watch
-    
+
     @watch: ◯->
         
         log '👁 ' w5(kk.bundleDir())

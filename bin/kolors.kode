@@ -1,10 +1,17 @@
 
 # node js/kode/kode.js bin/kolors.kode
 
-for i in 1..8
-    row = ''
-    for c in ['W' 'R' 'G' 'B' 'C' 'M' 'Y']
-        name = c + i
-        row += global[name](global[name.toLowerCase()]('\x1b]66;s=3; ' + name + ' \x07'))
-    log row + '\n\n'
+S = '\x1b]66;s=3; '
+E = ' \x07'
+N = 'W'
+n = 'w'
+
+log W1(w1(' W1 w1 ')) + R1(r1(' R1 r1 ')) + G1(' G1 g1 ') + B1(b1(' B1 b1 '))
+log W2(w2(' W2 w2 ')) + R2(r2(' R2 r2 ')) + G2(' G2 g2 ') + B2(b2(' B2 b2 '))
+log W3(w3(' W3 w3 ')) + R3(r3(' R3 r3 ')) + G3(' G3 g3 ') + B3(b3(' B3 b3 '))
+log W4(w4(' W4 w4 ')) + R4(r4(' R4 r4 ')) + G4(' G4 g4 ') + B4(b4(' B4 b4 '))
+log W5(w5(' W5 w5 ')) + R5(r5(' R5 r5 ')) + G5(' G5 g5 ') + B5(b5(' B5 b5 '))
+log W6(w6(' W6 w6 ')) + R6(r6(' R6 r6 ')) + G6(' G6 g6 ') + B6(b6(' B6 b6 '))
+log W7(w7(' W7 w7 ')) + R7(r7(' R7 r7 ')) + G7(' G7 g7 ') + B7(b7(' B7 b7 '))
+log W8(w8(' W8 w8 ')) + R8(r8(' R8 r8 ')) + G8(' G8 g8 ') + B8(b8(' B8 b8 '))
 ''
