@@ -141,15 +141,15 @@ use .. ◆ kstr
         a2h = (s,r) -> kstr.ansi2html(s) ▸ r
 
         a2h 'hello', 'hello'
-        a2h r5('red'), '<span style="color:rgb(170,30,30);">red</span>'
+        a2h r5('red'), '<span style="color:rgb(255,0,0);">red</span>'
         a2h """
             #{r5('red')}
             #{g5('green')}
             """ """
-            <span style="color:rgb(170,30,30);">red</span>
-            <span style="color:rgb(30,170,30);">green</span>
+            <span style="color:rgb(255,0,0);">red</span>
+            <span style="color:rgb(0,255,0);">green</span>
             """
-        a2h "#{r5('red')}#{g5('green')}", '<span style="color:rgb(170,30,30);">red</span><span style="color:rgb(30,170,30);">green</span>'
+        a2h "#{r5('red')}#{g5('green')}", '<span style="color:rgb(255,0,0);">red</span><span style="color:rgb(0,255,0);">green</span>'
         
     ▸ stripAnsi
          
