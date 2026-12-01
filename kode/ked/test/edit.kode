@@ -1,124 +1,89 @@
 
 use ../../kxk    ▪ kseg immutable
 use ../util      ◆ harness
-use ../edit      ◆ editor
 use ../edit/tool ◆ belt
 use ../theme     ◆ color theme
 
-hed = cols=40 rows=10 ext='md' feats=[]->     
-        h = new harness 
-        e = new editor h.screen 'editor' feats
-        e.layout 0 0 cols rows
-        e.state.syntax.setExt ext
-        e.state.applyScales {enable:true md:{h1:3 h2:2}}
-        e.grabFocus()
-        [h e]
+ked = ◯ harness.ked()
 
-completing = lines x y ->
-    [h e] = hed 40 10 'txt' ['complete']
-    e.state.loadLines lines
-    e.state.setMainCursor x y
-    [h e]
+editor = ked.editor
+setup  = editor.setup
+state  = editor.state
+gx     = editor.cells.x
 
-typed = h e keys ->
-    for key in keys.split ' '
-        h.key e key (key.length == 1 ? key : '')
-    e.draw()
-    h.row(e.state.mainCursor()[1]).trim()
+key = combo char='' ->
+    editor.grabFocus()
+    editor.onKey combo type:'press' combo:combo char:char
 
-editorFor = lines ->
-    h = new harness cols:30 rows:9
-    e = new editor h.screen 'test_editor_syntax_color' []
-    e.state.syntax.ext = 'kode'
-    e.state.loadLines lines
-    e
+typed = keys ->
+    key k (k.length == 1 ? k : '') for k in keys.split ' '
+    editor.draw()
+    ked.screen.row(state.mainCursor()[1]).slice(gx).trim()
 
 ▸ edit
 
   ▸ delete cursor line
-        
-        [h e] = hed()
-        e.state.loadLines ['line a' '' '' 'line d']
 
-        h.key e 'down'
-        e.state.mainCursor()[1] ▸ 1
-        h.key e 'cmd+x'
-        e.state.mainCursor()[1] ▸ 1
-        kseg.str(e.state.s.lines) ▸ "line a\n\nline d"
+        setup layout:[0 0 45 10] lines:['line a' '' '' 'line d']
+
+        key 'down'
+        state.mainCursor()[1] ▸ 1
+        key 'cmd+x'
+        state.mainCursor()[1] ▸ 1
+        kseg.str(state.s.lines) ▸ "line a\n\nline d"
 
   ▸ select
-        
-        [h e] = hed()
-        e.state.loadLines ['' 'line b' 'line c' 'line d']
 
-        h.key e 'shift+down'
-        e.state.mainCursor()[1] ▸ 1
-        e.state.s.selections ▸ [[0 0 0 1]]
+        setup layout:[0 0 45 10] lines:['' 'line b' 'line c' 'line d']
 
-        h.key e 'shift+down'
-        e.state.mainCursor()[1] ▸ 2
-        e.state.s.selections ▸ [[0 0 0 2]]
+        key 'shift+down'
+        state.mainCursor()[1] ▸ 1
+        state.s.selections    ▸ [[0 0 0 1]]
 
-        h.key e 'shift+down'
-        e.state.mainCursor()[1] ▸ 3
-        e.state.s.selections ▸ [[0 0 0 3]]
+        key 'shift+down'
+        state.mainCursor()[1] ▸ 2
+        state.s.selections    ▸ [[0 0 0 2]]
+
+        key 'shift+down'
+        state.mainCursor()[1] ▸ 3
+        state.s.selections    ▸ [[0 0 0 3]]
 
   ▸ ascii header
 
-        [h e] = hed()
-        e.state.loadLines ['x = y']
+        setup layout:[0 0 45 10] lines:['x = y'] cursors:[[[2 0]]]
 
-        e.state.setCursors [[2 0]]
+        key 'ctrl+3'
 
-        h.key e 'ctrl+3'
-
-        kseg.str(e.state.s.lines) ▸ 'x = y'
-        e.state.mainCursor() ▸ [2 0]
+        kseg.str(state.s.lines) ▸ 'x = y'
+        state.mainCursor()      ▸ [2 0]
 
   ▸ selection
 
-        [h e] = hed()
-        e.state.loadLines ['abcdef']
+        setup layout:[0 0 45 10] hide:'mapscr' init:true lines:['abcdef'] \
+              cursors:[[[2 0]]] selections:[[0 0 2 0]]
 
-        e.state.setCursors [[2 0]]
-        e.state.setSelections [[0 0 2 0]]
+        ked.screen.c[0][gx].mark   ▸ 'selection'
+        ked.screen.c[0][gx+1].mark ▸ 'selection'
+        ked.screen.c[0][gx+2].mark ▸ 'main'
+        ked.screen.c[0][gx+3].mark ▸ undefined
 
-        h.screen.init()
-        e.draw()
+        setup layout:[0 0 45 10] hide:'mapscr' init:true lines:['abcdef' '' 'ghijkl' 'mnopqr'] \
+              cursors:[[[4 3]]] selections:[[0 0 4 3]]
 
-        h.screen.c[0][0].mark ▸ 'selection'
-        h.screen.c[0][1].mark ▸ 'selection'
-        h.screen.c[0][2].mark ▸ 'main'
-        (valid h.screen.c[0][3].mark) ▸ false
-
-        e.state.loadLines ['abcdef' '' 'ghijkl' 'mnopqr']
-
-        e.state.setCursors [[4 3]]
-        e.state.setSelections [[0 0 4 3]]
-
-        h.screen.init()
-        e.draw()
-
-        h.screen.c[0][0].mark ▸ 'selection'
-        h.screen.c[2][0].mark ▸ 'selection'
-        h.screen.c[3][0].mark ▸ 'selection'
-        h.screen.c[3][3].mark ▸ 'selection'
-        h.screen.c[3][4].mark ▸ 'main'
+        ked.screen.c[0][gx].mark   ▸ 'selection'
+        ked.screen.c[2][gx].mark   ▸ 'selection'
+        ked.screen.c[3][gx].mark   ▸ 'selection'
+        ked.screen.c[3][gx+3].mark ▸ 'selection'
+        ked.screen.c[3][gx+4].mark ▸ 'main'
 
   ▸ highlight cells
 
-        [h e] = hed()
-        e.state.loadLines ['abcdef']
+        setup layout:[0 0 45 10] hide:'mapscr' init:true lines:['abcdef'] \
+              highlights:[[0 0 3 0]] cursors:[[[5 0]]]
 
-        e.state.setHighlights [[0 0 3 0]]
-        e.state.setCursors [[5 0]]
-
-        h.screen.init()
-        e.draw()
-
-        h.screen.c[0][0].mark ▸ 'highlight'
-        h.screen.c[0][2].mark ▸ 'highlight'
-        (valid h.screen.c[0][3].mark) ▸ false
+        ked.screen.c[0][gx].mark   ▸ 'highlight'
+        ked.screen.c[0][gx+2].mark ▸ 'highlight'
+        ked.screen.c[0][gx+3].mark ▸ undefined
 
   ▸ toggleCommentTypesInLineRangesAtIndices
     
@@ -349,36 +314,36 @@ editorFor = lines ->
         
   ▸ typing into a completion
 
-        [h e] = completing ['banana' 'x'] 0 1
-        typed h e 'b'  ▸ 'bananax'
-        e.complete.words ▸ ['banana']
-        typed h e 'a'  ▸ 'bananax'
-        e.complete.visible ▸ true
-        typed h e 'tab' ▸ 'bananax'
-        e.complete.visible ▸ false
+        setup layout:[0 0 45 10] hide:'mapscr' lines:['banana' 'x'] mc:[0 1]
+        typed 'b'   ▸ 'bananax'
+        editor.complete.words   ▸ ['banana']
+        typed 'a'   ▸ 'bananax'
+        editor.complete.visible ▸ true
+        typed 'tab' ▸ 'bananax'
+        editor.complete.visible ▸ false
 
-        [h e] = completing ['banana' 'x'] 0 1
-        typed h e 'b a n a n a' ▸ 'bananax'
-        e.complete.visible ▸ false
+        setup layout:[0 0 45 10] hide:'mapscr' lines:['banana' 'x'] mc:[0 1]
+        typed 'b a n a n a' ▸ 'bananax'
+        editor.complete.visible ▸ false
 
-        [h e] = completing ['banana' 'x'] 0 1
-        typed h e 'b a x' ▸ 'baxx'
-        e.complete.visible ▸ false
+        setup layout:[0 0 45 10] hide:'mapscr' lines:['banana' 'x'] mc:[0 1]
+        typed 'b a x' ▸ 'baxx'
+        editor.complete.visible ▸ false
 
-        [h e] = completing ['banana' 'x'] 0 1
-        typed h e 'b a n esc' ▸ 'banx'
+        setup layout:[0 0 45 10] hide:'mapscr' lines:['banana' 'x'] mc:[0 1]
+        typed 'b a n esc' ▸ 'banx'
 
-        [h e] = completing ['banana' ''] 0 1
-        typed h e 'b a tab' ▸ 'banana'
+        setup layout:[0 0 45 10] hide:'mapscr' lines:['banana' ''] mc:[0 1]
+        typed 'b a tab' ▸ 'banana'
 
   ▸ typing into a completion keeps the selection
 
-        [h e] = completing ['banana' 'bandana' ''] 0 2
-        typed h e 'b down'
-        e.complete.currentWord() ▸ 'bandana'
-        typed h e 'a n'
-        e.complete.currentWord() ▸ 'bandana'
-        typed h e 'tab' ▸ 'bandana'
+        setup layout:[0 0 45 10] hide:'mapscr' lines:['banana' 'bandana' ''] mc:[0 2]
+        typed 'b down'
+        editor.complete.currentWord() ▸ 'bandana'
+        typed 'a n'
+        editor.complete.currentWord() ▸ 'bandana'
+        typed 'tab' ▸ 'bandana'
 
   ▸ indentLineRangesAndPositionsAtIndices
 
@@ -407,13 +372,14 @@ editorFor = lines ->
      
 ▸ syntaxColorAtMainCursor
 
-        e = editorFor ['class Foo']
-        e.state.setMainCursor 5 0
+        setup ext:'kode' lines:['class Foo'] mc:[5 0]
 
-        e.syntaxColorAtMainCursor() ▸ (color.hex(theme.syntax.keyword))
+        editor.syntaxColorAtMainCursor() ▸ (color.hex(theme.syntax.keyword))
 
-        e.state.setMainCursor 0 0
-        e.syntaxColorAtMainCursor() ▸ (color.hex(theme.syntax.keyword))
+        setup ext:'kode' mc:[0 0]
 
-        e.state.setMainCursor 20 0
-        e.syntaxColorAtMainCursor() ▸ null
+        editor.syntaxColorAtMainCursor() ▸ (color.hex(theme.syntax.keyword))
+
+        setup ext:'kode' mc:[20 0]
+
+        editor.syntaxColorAtMainCursor() ▸ null
