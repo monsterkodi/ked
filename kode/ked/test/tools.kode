@@ -5,8 +5,6 @@ use ../view/base    ◆ bubbles
 use ../view/colmns  ◆ uniko
 use ../theme        ◆ theme
 
-ked = ◯ harness.ked()
-
 editor      = ked.editor
 setup       = editor.setup
 state       = editor.state

@@ -2,8 +2,6 @@ use ../edit/tool   ◆ belt layout
 use ../view/screen ◆ vterm
 use ../util        ◆ harness
 
-ked = ◯ harness.ked()
-
 sheetree = ked.funcol.sheeditor.sheetree
 
 sheet = nodes ->

@@ -1,8 +1,6 @@
 use ../edit/tool   ◆ layout
 use ../util        ◆ harness
 
-ked = ◯ harness.ked()
-
 sheenode = ked.funcol.sheeditor.sheenode
 
 xin = sheenode.xwrInput.inputs

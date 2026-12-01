@@ -5,8 +5,6 @@ use ../view/screen ◆ screen
 use ../../kxk      ◆ kseg nfs watcher slash util
 use ../edit        ◆ mode
 
-ked = ◯ harness.ked()
-
 editor  = ked.editor
 crumbs  = ked.dircol.crumbs
 choices = ked.quicky.choices

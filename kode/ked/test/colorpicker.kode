@@ -5,8 +5,6 @@ use ../edit        ◆ state
 use ../edit/tool   ◆ belt colorspans
 use ../theme       ◆ color theme
 
-ked = ◯ harness.ked()
-
 funcol  = ked.funcol
 picker  = ked.funcol.colorpicker
 editor  = ked.editor

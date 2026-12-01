@@ -3,8 +3,6 @@ use ../edit       ◆ mode
 use ../edit/tool  ◆ belt
 use ../util       ◆ harness
 
-ked = ◯ harness.ked()
-
 editor = ked.editor
 setup  = editor.setup
 state  = editor.state

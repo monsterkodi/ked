@@ -1,8 +1,6 @@
 use ../../kxk ▪ kseg
 use ../util   ◆ harness gitblock
 
-ked = ◯ harness.ked()
-
 editor = ked.editor
 setup  = editor.setup
 state  = editor.state

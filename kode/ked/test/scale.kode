@@ -4,8 +4,6 @@ use ../util        ◆ harness config
 use ../view/screen ◆ vterm
 use ../util/img    ◆ squares
 
-ked = ◯ harness.ked()
-
 editor = ked.editor
 setup  = editor.setup
 state  = editor.state
