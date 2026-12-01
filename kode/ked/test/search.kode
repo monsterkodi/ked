@@ -1,23 +1,30 @@
 use fs
-use ../../kxk    ▪ post slash util
-use ../edit      ◆ editor
-use ../util      ◆ harness config
-use ../theme     ◆ theme
-use ../index     ◆ kacher prjcts
-use ../view/menu ◆ replacer searcher
+use ../../kxk ▪ post slash util
+use ../util   ◆ harness config
+use ../theme  ◆ theme
+use ../index  ◆ kacher prjcts
+
+ked = ◯ harness.ked()
+
+editor   = ked.editor
+setup    = editor.setup
+searcher = ked.searcher
+replacer = ked.replacer
+
+key = combo char='' -> replacer.onKey combo type:'press' combo:combo char:char
 
 tmp  = util.testDir()
 open = {}
 
 teardown = ->
+    searcher.hide()
+    replacer.hide()
     open.restore?()
     open.restore = null
 
 fixture = name files opt={} ◯->
     teardown()
-    opt.left ?= 0
-    opt.high ?= 30
-    opt.rows ?= 30
+    opt.high ?= 22
     root = slash.path tmp name
     fs.mkdirSync root recursive:true
     fs.writeFileSync slash.path(root 'package.json') '{}'
@@ -41,51 +48,51 @@ fixture = name files opt={} ◯->
         config.data = savedConfig
         global.ked_session = savedSession
     ◯ prjcts.index main
-    h = new harness cols:80 rows:opt.rows
-    e = new editor h.screen 'test_editor' ['gutter']
-    e.cells.layout opt.left 0 80-opt.left opt.high
-    [h e].concat paths
+    setup layout:[0 0 80 opt.high] hide:'mapscr'
+    paths
 
 ▸ searcher
 
   ▸ a multi file search appends its results once
 
-        [h e main other] = ◯ fixture 'ked-searcher-append' {'main.kode':'if a\n' 'other.kode':'if b\n'}
-        s = new searcher h.screen e
+        [main other] = ◯ fixture 'ked-searcher-append' {'main.kode':'if a\n' 'other.kode':'if b\n'}
 
         appendCount = 0
-        append = s.choices.append.bind s.choices
-        s.choices.append = (items ext) ->
+        append = searcher.choices.append
+        searcher.choices.append = (items ext) ->
             appendCount += 1
-            append items ext
+            append.call searcher.choices items ext
 
-        ◯ s.show 'if'
+        ◯ searcher.show 'if'
 
-        appendCount ▸ 1
-        s.sfils.length ▸ 2
-        s.sfils.map((f) -> f.lineIndex).sort((a b) -> a-b) ▸ [1 5]
-        s.choices.items.length ▸ 8
+        searcher.choices.append = append
+
+        appendCount            ▸ 1
+        searcher.sfils.length  ▸ 2
+        searcher.sfils.map((f) -> f.lineIndex).sort((a b) -> a-b) ▸ [1 5]
+        searcher.choices.items.length ▸ 8
 
   ▸ results append until the visible rows are filled
 
         files = {}
         for i in 0...5 ➜ files["file#{i}.kode"] = 'if a\n'
 
-        [h e main] = ◯ fixture 'ked-searcher-threshold' files high:10
-        s = new searcher h.screen e
+        [main] = ◯ fixture 'ked-searcher-threshold' files high:10
 
         appends = []
-        append = s.choices.append.bind s.choices
-        s.choices.append = (items ext) ->
+        append = searcher.choices.append
+        searcher.choices.append = (items ext) ->
             appends.push items.length
-            append items ext
+            append.call searcher.choices items ext
 
-        ◯ s.show 'if'
+        ◯ searcher.show 'if'
+
+        searcher.choices.append = append
 
         appends ▸ [12 8]
-        s.sfils.length ▸ 5
-        s.sfils.map((f) -> f.lineIndex).sort((a b) -> a-b) ▸ [1 5 9 13 17]
-        s.choices.items.length ▸ 20
+        searcher.sfils.length ▸ 5
+        searcher.sfils.map((f) -> f.lineIndex).sort((a b) -> a-b) ▸ [1 5 9 13 17]
+        searcher.choices.items.length ▸ 20
 
   ▸ the gutter width follows the displayed line numbers
 
@@ -96,198 +103,189 @@ fixture = name files opt={} ◯->
             lines.push 'if a'
             files["file#{i}.kode"] = lines.join '\n'
 
-        [h e main] = ◯ fixture 'ked-searcher-gutter' files high:10
-        s = new searcher h.screen e
+        [main] = ◯ fixture 'ked-searcher-gutter' files high:10
 
         widths = []
-        highlight = s.highlightTextAndEmitRedraw.bind s
-        s.highlightTextAndEmitRedraw = (text) ->
-            highlight text
-            s.arrange()
-            widths.push s.choices.gutter.cells.cols
+        highlight = searcher.highlightTextAndEmitRedraw
+        searcher.highlightTextAndEmitRedraw = (text) ->
+            highlight.call searcher text
+            searcher.arrange()
+            widths.push searcher.choices.gutter.cells.cols
 
-        ◯ s.show 'if'
+        ◯ searcher.show 'if'
+
+        searcher.highlightTextAndEmitRedraw = highlight
 
         widths ▸ [5 5]
-        s.choices.gutter.cells.cols ▸ 5
+        searcher.choices.gutter.cells.cols ▸ 5
 
   ▸ next and previous file headers jump to the top
 
         files = {}
         for i in 0...4 ➜ files["file#{i}.kode"] = 'if a\n'
 
-        [h e main] = ◯ fixture 'ked-searcher-headers' files
-        s = new searcher h.screen e
+        [main] = ◯ fixture 'ked-searcher-headers' files
 
-        ◯ s.show 'if'
+        ◯ searcher.show 'if'
 
-        s.choices.currentIndex() ▸ 0
+        searcher.choices.currentIndex() ▸ 0
 
-        s.selectNextFileHeader() ▸ true
-        s.choices.currentIndex() ▸ 1
-        s.choices.state.s.view[1] ▸ 1
+        searcher.selectNextFileHeader() ▸ true
+        searcher.choices.currentIndex() ▸ 1
+        searcher.choices.state.s.view[1] ▸ 1
 
-        s.selectNextFileHeader() ▸ true
-        s.choices.currentIndex() ▸ 5
-        s.choices.state.s.view[1] ▸ 5
+        searcher.selectNextFileHeader() ▸ true
+        searcher.choices.currentIndex() ▸ 5
+        searcher.choices.state.s.view[1] ▸ 5
 
-        s.selectPrevFileHeader() ▸ true
-        s.choices.currentIndex() ▸ 1
-        s.choices.state.s.view[1] ▸ 1
+        searcher.selectPrevFileHeader() ▸ true
+        searcher.choices.currentIndex() ▸ 1
+        searcher.choices.state.s.view[1] ▸ 1
 
-        s.selectPrevFileHeader() ▸ false
-        s.choices.currentIndex() ▸ 1
-        s.choices.state.s.view[1] ▸ 1
+        searcher.selectPrevFileHeader() ▸ false
+        searcher.choices.currentIndex() ▸ 1
+        searcher.choices.state.s.view[1] ▸ 1
 
 ▸ replacer
 
   ▸ the input is split into search and replacement
 
-        [h e main] = ◯ fixture 'ked-replacer-split' {'main.kode':'if a\n'}
-        r = new replacer h.screen e
+        [main] = ◯ fixture 'ked-replacer-split' {'main.kode':'if a\n'}
 
-        ◯ r.show 'if'
+        ◯ replacer.show 'if'
 
-        [x y w h] = r.arrangeRect()
+        [x y w h] = replacer.arrangeRect()
         mid = int w/2
 
-        r.input.cells.x           ▸ x+2
-        r.replaceInput.cells.x    ▸ x+mid+2
-        r.input.cells.y           ▸ y+1
-        r.replaceInput.cells.y    ▸ y+1
-        r.input.cells.cols        ▸ mid-4
-        r.replaceInput.cells.cols ▸ w-mid-4
+        replacer.input.cells.x           ▸ x+2
+        replacer.replaceInput.cells.x    ▸ x+mid+2
+        replacer.input.cells.y           ▸ y+1
+        replacer.replaceInput.cells.y    ▸ y+1
+        replacer.input.cells.cols        ▸ mid-4
+        replacer.replaceInput.cells.cols ▸ w-mid-4
 
   ▸ starting with a search text focuses the replacer
 
-        [h e main] = ◯ fixture 'ked-replacer-focus' {'main.kode':'if a\n'}
-        r = new replacer h.screen e
+        [main] = ◯ fixture 'ked-replacer-focus' {'main.kode':'if a\n'}
 
-        ◯ r.show 'if'
+        ◯ replacer.show 'if'
 
-        r.replaceInput.hasFocus() ▸ true
-        r.input.hasFocus()        ▸ false
+        replacer.replaceInput.hasFocus() ▸ true
+        replacer.input.hasFocus()        ▸ false
 
   ▸ starting without a search text focuses the search
 
-        h = new harness cols:80 rows:30
-        e = new editor h.screen 'test_editor' ['gutter']
-        e.cells.layout 0 0 80 30
-        r = new replacer h.screen e
+        teardown()
+        setup layout:[0 0 80 22] hide:'mapscr' lines:['']
 
-        ◯ r.show ''
+        ◯ replacer.show ''
 
-        r.input.hasFocus()        ▸ true
-        r.replaceInput.hasFocus() ▸ false
+        replacer.input.hasFocus()        ▸ true
+        replacer.replaceInput.hasFocus() ▸ false
 
   ▸ tab switches between search and replacement
 
-        [h e main] = ◯ fixture 'ked-replacer-tab' {'main.kode':'if a\n'}
-        r = new replacer h.screen e
+        [main] = ◯ fixture 'ked-replacer-tab' {'main.kode':'if a\n'}
 
-        ◯ r.show 'if'
+        ◯ replacer.show 'if'
 
-        r.replaceInput.hasFocus() ▸ true
+        replacer.replaceInput.hasFocus() ▸ true
 
-        h.key r 'tab'
-        r.input.hasFocus()        ▸ true
-        r.replaceInput.hasFocus() ▸ false
+        key 'tab'
+        replacer.input.hasFocus()        ▸ true
+        replacer.replaceInput.hasFocus() ▸ false
 
-        h.key r 'tab'
-        r.input.hasFocus()        ▸ false
-        r.replaceInput.hasFocus() ▸ true
+        key 'tab'
+        replacer.input.hasFocus()        ▸ false
+        replacer.replaceInput.hasFocus() ▸ true
 
-        h.key r 'shift+tab'
-        r.input.hasFocus()        ▸ true
-        r.replaceInput.hasFocus() ▸ false
+        key 'shift+tab'
+        replacer.input.hasFocus()        ▸ true
+        replacer.replaceInput.hasFocus() ▸ false
 
-        h.key r 'shift+tab'
-        r.input.hasFocus()        ▸ false
-        r.replaceInput.hasFocus() ▸ true
+        key 'shift+tab'
+        replacer.input.hasFocus()        ▸ false
+        replacer.replaceInput.hasFocus() ▸ true
 
   ▸ typing goes into the focused replacement field
 
-        [h e main] = ◯ fixture 'ked-replacer-type' {'main.kode':'if a\n'}
-        r = new replacer h.screen e
+        [main] = ◯ fixture 'ked-replacer-type' {'main.kode':'if a\n'}
 
-        ◯ r.show 'if'
+        ◯ replacer.show 'if'
 
-        h.type r 'xx'
+        key ch ch for ch in ['x' 'x']
 
-        r.replaceInput.current() ▸ 'xx'
-        r.input.current()        ▸ 'if'
+        replacer.replaceInput.current() ▸ 'xx'
+        replacer.input.current()        ▸ 'if'
 
   ▸ file separators are laid out and drawn
 
-        [h e main] = ◯ fixture 'ked-replacer-separators' {'main.kode':'if a\n'} left:1
-        r = new replacer h.screen e
+        [main] = ◯ fixture 'ked-replacer-separators' {'main.kode':'if a\n'}
 
-        ◯ r.show 'if'
+        ◯ replacer.show 'if'
 
-        r.arrange()
+        replacer.arrange()
 
-        r.sfils.length ▸ 1
+        replacer.sfils.length ▸ 1
 
-        for sfil in r.sfils
-            sfil.cells.cols ▸ r.choices.cells.cols
+        for sfil in replacer.sfils
+            sfil.cells.cols ▸ replacer.choices.cells.cols
             sfil.cells.rows ▸ 1
 
-        r.draw()
+        replacer.draw()
 
-        row = h.row r.sfils[0].cells.y
+        row = ked.screen.row replacer.sfils[0].cells.y
         row.includes 'main.kode' ▸ true
 
   ▸ file headers show checkmarks, space toggles them
 
-        [h e main] = ◯ fixture 'ked-replacer-exclude' {'main.kode':'if a\nif b\n'} left:1
-        r = new replacer h.screen e
+        [main] = ◯ fixture 'ked-replacer-exclude' {'main.kode':'if a\nif b\n'}
 
-        ◯ r.show 'if'
+        ◯ replacer.show 'if'
 
-        r.sfils.length ▸ 1
-        r.sfils[0].marker ▸ '✔'
-        r.choices.items[r.sfils[0].lineIndex].line ▸ '✔'
-        r.choices.items.length ▸ 5
+        replacer.sfils.length ▸ 1
+        replacer.sfils[0].marker ▸ '✔'
+        replacer.choices.items[replacer.sfils[0].lineIndex].line ▸ '✔'
+        replacer.choices.items.length ▸ 5
 
-        r.draw()
+        replacer.draw()
 
-        row = h.row r.sfils[0].cells.y
+        row = ked.screen.row replacer.sfils[0].cells.y
         row.includes '✔' ▸ true
 
-        choice = r.choices.items[r.sfils[0].lineIndex]
+        choice = replacer.choices.items[replacer.sfils[0].lineIndex]
 
-        ◯ r.onChoicesAction 'space' choice
+        ◯ replacer.onChoicesAction 'space' choice
 
-        r.sfils.length ▸ 1
-        r.sfils[0].excluded ▸ true
-        r.sfils[0].marker ▸ '✘'
-        r.choices.items[r.sfils[0].lineIndex].line ▸ '✘'
-        r.choices.items.length ▸ 2
+        replacer.sfils.length ▸ 1
+        replacer.sfils[0].excluded ▸ true
+        replacer.sfils[0].marker ▸ '✘'
+        replacer.choices.items[replacer.sfils[0].lineIndex].line ▸ '✘'
+        replacer.choices.items.length ▸ 2
 
-        r.draw()
+        replacer.draw()
 
-        row = h.row r.sfils[0].cells.y
+        row = ked.screen.row replacer.sfils[0].cells.y
         row.includes '✘' ▸ true
 
-        choice = r.choices.items[r.sfils[0].lineIndex]
+        choice = replacer.choices.items[replacer.sfils[0].lineIndex]
 
-        ◯ r.onChoicesAction 'space' choice
+        ◯ replacer.onChoicesAction 'space' choice
 
-        r.sfils[0].excluded ▸ false
-        r.sfils[0].marker ▸ '✔'
-        r.choices.items.length ▸ 5
+        replacer.sfils[0].excluded ▸ false
+        replacer.sfils[0].marker ▸ '✔'
+        replacer.choices.items.length ▸ 5
 
   ▸ replacing skips excluded files and lines
 
-        [h e main other] = ◯ fixture 'ked-replacer-submit' {'main.kode':'if if\nif b\nif c\n' 'other.kode':'if d\n'} left:1
-        r = new replacer h.screen e
+        [main other] = ◯ fixture 'ked-replacer-submit' {'main.kode':'if if\nif b\nif c\n' 'other.kode':'if d\n'}
 
-        ◯ r.show 'if'
+        ◯ replacer.show 'if'
 
         mainHandler  = null
         otherHandler = null
 
-        for sfil in r.sfils
+        for sfil in replacer.sfils
             if sfil.path == main ➜ mainHandler  = sfil
             if sfil.path == other ➜ otherHandler = sfil
 
@@ -303,87 +301,84 @@ fixture = name files opt={} ◯->
 
         (lineItem != null) ▸ true
 
-        r.choices.select r.choices.items.indexOf lineItem
+        replacer.choices.select replacer.choices.items.indexOf lineItem
 
-        ◯ r.onChoicesAction 'space' lineItem
+        ◯ replacer.onChoicesAction 'space' lineItem
 
-        ◯ r.onChoicesAction 'space' otherHandler.headerItem
+        ◯ replacer.onChoicesAction 'space' otherHandler.headerItem
 
         logLines = []
         keep     = console.log
         console.log = (args...) -> logLines.push args.join(' ')
 
-        ◯ r.onReplaceInputAction 'submit' 'X'
+        ◯ replacer.onReplaceInputAction 'submit' 'X'
 
         console.log = keep
 
         fs.readFileSync(main 'utf8')  ▸ 'X X\nif b\nX c\n'
         fs.readFileSync(other 'utf8') ▸ 'if d\n'
-        r.visible() ▸ false
+        replacer.visible() ▸ false
 
   ▸ showing the replacer again resets exclusions
 
-        [h e main] = ◯ fixture 'ked-replacer-reset' {'main.kode':'if a\nif b\n'} left:1 high:16 rows:16
-        r = new replacer h.screen e
+        [main] = ◯ fixture 'ked-replacer-reset' {'main.kode':'if a\nif b\n'} high:16
 
-        ◯ r.show 'if'
+        ◯ replacer.show 'if'
 
-        oldHandler = r.sfils[0]
-        choice    = r.choices.items[oldHandler.lineIndex]
+        oldHandler = replacer.sfils[0]
+        choice     = replacer.choices.items[oldHandler.lineIndex]
 
-        ◯ r.onChoicesAction 'space' choice
+        ◯ replacer.onChoicesAction 'space' choice
 
-        r.sfils[0].excluded ▸ true
-        r.excludedPaths[main] ▸ true
+        replacer.sfils[0].excluded ▸ true
+        replacer.excludedPaths[main] ▸ true
 
-        ◯ r.show 'if'
+        ◯ replacer.show 'if'
 
-        r.sfils.length ▸ 1
-        (r.sfils[0] != oldHandler) ▸ true
-        r.sfils[0].excluded ▸ false
-        r.sfils[0].marker ▸ '✔'
-        r.isExcluded(main) ▸ false
-        r.choices.items.length ▸ 5
+        replacer.sfils.length ▸ 1
+        (replacer.sfils[0] != oldHandler) ▸ true
+        replacer.sfils[0].excluded ▸ false
+        replacer.sfils[0].marker ▸ '✔'
+        replacer.isExcluded(main) ▸ false
+        replacer.choices.items.length ▸ 5
 
   ▸ toggling a file keeps the file order and the view
 
         files = {}
         for i in 0...5 ➜ files["file#{i}.kode"] = "if #{i}a\nif #{i}b\n"
 
-        [h e main] = all = ◯ fixture 'ked-replacer-order' files left:1 high:16 rows:16
-        paths = all.slice 2
-        r = new replacer h.screen e
+        [main] = all = ◯ fixture 'ked-replacer-order' files high:16
+        paths = all
 
-        ◯ r.show 'if'
+        ◯ replacer.show 'if'
 
-        order = r.sfils.map (sfil) -> sfil.path
+        order = replacer.sfils.map (sfil) -> sfil.path
 
-        r.choices.state.setView [0 8]
-        r.choices.select r.sfils[2].lineIndex
-        r.choices.grabFocus()
+        replacer.choices.state.setView [0 8]
+        replacer.choices.select replacer.sfils[2].lineIndex
+        replacer.choices.grabFocus()
 
-        view   = r.choices.state.s.view.slice()
-        scroll = r.choices.state.s.scrollOffset
+        view   = replacer.choices.state.s.view.slice()
+        scroll = replacer.choices.state.s.scrollOffset
 
-        ◯ r.onChoicesAction 'space' r.choices.current()
+        ◯ replacer.onChoicesAction 'space' replacer.choices.current()
 
-        r.sfils.map((sfil) -> sfil.path) ▸ order
-        r.choices.state.s.view ▸ view
-        r.choices.state.s.scrollOffset ▸ scroll
-        r.choices.current().line ▸ '✘'
-        r.choices.current().path ▸ paths[2]
+        replacer.sfils.map((sfil) -> sfil.path) ▸ order
+        replacer.choices.state.s.view ▸ view
+        replacer.choices.state.s.scrollOffset ▸ scroll
+        replacer.choices.current().line ▸ '✘'
+        replacer.choices.current().path ▸ paths[2]
 
   ▸ space on a result line excludes it
 
-        [h e main] = ◯ fixture 'ked-replacer-line-exclude' {'main.kode':'if a\nif b\nif c\n'} left:1
-        r = new replacer h.screen e
+        [main] = ◯ fixture 'ked-replacer-line-exclude' {'main.kode':'if a\nif b\nif c\n'}
 
-        ◯ r.show 'if'
+        ◯ replacer.show 'if'
 
         lineIndex = null
         lineItem  = null
 
-        for item,idx in r.choices.items
+        for item,idx in replacer.choices.items
             if item.row is num and item.type != 'file'
                 lineIndex = idx
                 lineItem  = item
@@ -391,132 +386,129 @@ fixture = name files opt={} ◯->
 
         (lineItem != null) ▸ true
 
-        r.choices.select lineIndex
+        replacer.choices.select lineIndex
 
-        ◯ r.onChoicesAction 'space' lineItem
+        ◯ replacer.onChoicesAction 'space' lineItem
 
         lineItem.excluded ▸ true
-        r.visible() ▸ true
-        r.lineno(lineIndex).includes('✘') ▸ true
+        replacer.visible() ▸ true
+        replacer.lineno(lineIndex).includes('✘') ▸ true
 
-        ◯ r.onChoicesAction 'space' lineItem
+        ◯ replacer.onChoicesAction 'space' lineItem
 
         lineItem.excluded ▸ false
-        r.lineno(lineIndex).includes('✘') ▸ false
+        replacer.lineno(lineIndex).includes('✘') ▸ false
 
   ▸ excluding a line moves focus to the next result line
 
-        [h e main] = ◯ fixture 'ked-replacer-line-repeat' {'main.kode':'if a\nif b\nif c\n'} left:1
-        r = new replacer h.screen e
+        [main] = ◯ fixture 'ked-replacer-line-repeat' {'main.kode':'if a\nif b\nif c\n'}
 
-        ◯ r.show 'if'
+        ◯ replacer.show 'if'
 
         lineIndices = []
 
-        for item,idx in r.choices.items
+        for item,idx in replacer.choices.items
             if item.row is num and item.type != 'file'
                 lineIndices.push idx
 
         lineIndices.length ▸ 3
 
-        r.choices.select lineIndices[0]
+        replacer.choices.select lineIndices[0]
 
-        choice = r.choices.current()
+        choice = replacer.choices.current()
 
-        ◯ r.onChoicesAction 'space' choice
+        ◯ replacer.onChoicesAction 'space' choice
 
         choice.excluded ▸ true
-        r.choices.currentIndex() ▸ lineIndices[1]
+        replacer.choices.currentIndex() ▸ lineIndices[1]
 
-        second = r.choices.current()
+        second = replacer.choices.current()
 
-        ◯ r.onChoicesAction 'space' second
+        ◯ replacer.onChoicesAction 'space' second
 
         second.excluded ▸ true
-        r.choices.currentIndex() ▸ lineIndices[2]
+        replacer.choices.currentIndex() ▸ lineIndices[2]
 
-        third = r.choices.current()
+        third = replacer.choices.current()
 
-        ◯ r.onChoicesAction 'space' third
+        ◯ replacer.onChoicesAction 'space' third
 
         third.excluded ▸ true
-        r.choices.currentIndex() ▸ lineIndices[2]
+        replacer.choices.currentIndex() ▸ lineIndices[2]
 
   ▸ included and excluded markers use theme colors
 
-        [h e main] = ◯ fixture 'ked-replacer-theme' {'main.kode':'if a\nif b\n'} left:1 high:16 rows:16
-        r = new replacer h.screen e
+        [main] = ◯ fixture 'ked-replacer-theme' {'main.kode':'if a\nif b\n'} high:16
 
-        ◯ r.show 'if'
+        ◯ replacer.show 'if'
 
-        r.draw()
+        replacer.draw()
 
-        markerX = r.choices.gutter.cells.x + r.choices.gutter.cells.cols - 2
-        headerY = r.sfils[0].cells.y
+        markerX = replacer.choices.gutter.cells.x + replacer.choices.gutter.cells.cols - 2
+        headerY = replacer.sfils[0].cells.y
 
-        h.screen.get_fg(markerX headerY) ▸ theme.replacer.included
+        ked.screen.get_fg(markerX headerY) ▸ theme.replacer.included
 
         lineItem = null
 
-        for item in r.sfils[0].resultItems
+        for item in replacer.sfils[0].resultItems
             if item.row is num
                 lineItem = item
                 break
 
         (lineItem != null) ▸ true
 
-        lineIndex = r.choices.items.indexOf lineItem
-        lineY     = r.choices.cells.y - r.choices.state.s.view[1] + lineIndex
+        lineIndex = replacer.choices.items.indexOf lineItem
+        lineY     = replacer.choices.cells.y - replacer.choices.state.s.view[1] + lineIndex
 
-        r.choices.select lineIndex
+        replacer.choices.select lineIndex
 
-        ◯ r.onChoicesAction 'space' lineItem
+        ◯ replacer.onChoicesAction 'space' lineItem
 
-        r.draw()
+        replacer.draw()
 
-        markerX = r.choices.gutter.cells.x + r.choices.gutter.cells.cols - 2
+        markerX = replacer.choices.gutter.cells.x + replacer.choices.gutter.cells.cols - 2
 
-        h.screen.get_fg(markerX lineY) ▸ theme.replacer.excluded
+        ked.screen.get_fg(markerX lineY) ▸ theme.replacer.excluded
 
-        ◯ r.onChoicesAction 'space' r.sfils[0].headerItem
+        ◯ replacer.onChoicesAction 'space' replacer.sfils[0].headerItem
 
-        r.draw()
+        replacer.draw()
 
-        markerX = r.choices.gutter.cells.x + r.choices.gutter.cells.cols - 2
-        headerY = r.sfils[0].cells.y
+        markerX = replacer.choices.gutter.cells.x + replacer.choices.gutter.cells.cols - 2
+        headerY = replacer.sfils[0].cells.y
 
-        h.screen.get_fg(markerX headerY) ▸ theme.replacer.excluded
+        ked.screen.get_fg(markerX headerY) ▸ theme.replacer.excluded
 
   ▸ clicking toggles exclusion and keeps the replacer
 
-        [h e main] = ◯ fixture 'ked-replacer-click' {'main.kode':'if a\nif b\n'} left:1 high:16 rows:16
-        r = new replacer h.screen e
+        [main] = ◯ fixture 'ked-replacer-click' {'main.kode':'if a\nif b\n'} high:16
 
-        ◯ r.show 'if'
+        ◯ replacer.show 'if'
 
-        ◯ r.onChoicesAction 'click' r.sfils[0].headerItem
+        ◯ replacer.onChoicesAction 'click' replacer.sfils[0].headerItem
 
-        r.sfils[0].excluded ▸ true
-        r.visible() ▸ true
+        replacer.sfils[0].excluded ▸ true
+        replacer.visible() ▸ true
 
-        ◯ r.onChoicesAction 'click' r.sfils[0].headerItem
+        ◯ replacer.onChoicesAction 'click' replacer.sfils[0].headerItem
 
-        r.sfils[0].excluded ▸ false
-        r.visible() ▸ true
+        replacer.sfils[0].excluded ▸ false
+        replacer.visible() ▸ true
 
         lineItem = null
 
-        for item in r.sfils[0].resultItems
+        for item in replacer.sfils[0].resultItems
             if item.row is num
                 lineItem = item
                 break
 
         (lineItem != null) ▸ true
 
-        ◯ r.onChoicesAction 'click' lineItem
+        ◯ replacer.onChoicesAction 'click' lineItem
 
         lineItem.excluded ▸ true
-        r.visible() ▸ true
+        replacer.visible() ▸ true
 
 ▸ kacher
 
