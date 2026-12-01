@@ -6,14 +6,12 @@ use ../edit/mode ◆ novim brckts
 use ../theme     ◆ theme
 use ../util      ◆ harness config
 
-
-
 editor = ked.editor
 setup  = editor.setup
 s      = editor.state
 gx     = editor.cells.x
 gm     = null
-
+parked = null
 routes =
     'file.new':         ked.newFile
     'file.reload':      ked.reloadFile
@@ -23,8 +21,6 @@ routes =
     'file.edit':        ked.editFile
     'file.saveas':      ked.onSaveAs
     'quit':             ked.quit
-
-parked = null
 
 quiet = ->
     ⮐ if parked
@@ -59,36 +55,36 @@ enc = c -> s.executeNovim(c) ; s.mainCursor()
 
 mrange = lines x y m -> motion.range lines [x y] m
 
-novimKeysFor = (state) ->
+novimKeysFor = state ->
     m = new novim state
     key = c -> m.handleKey c {combo:c, char:c}
     keys = cs x y ->
         for c in cs
             key c
         cur x y if x?
-        kseg.str(s.s.lines)
+        kseg.str s.s.lines
     [m key keys]
 
 savedFile = null # the file of the shared ked instance, while a test overrides it
 
-ked_sess = (file) ->
+ked_sess = file ->
     quiet()
     s.novim = s.novimState()
     ked.session.clear()
     if not savedFile ➜ savedFile = {file:ked.currentFile}
     ked.currentFile = file
 
-loadTextOn = (state text x=0 y=0) ->
+loadTextOn = state text x=0 y=0 ->
     quiet()
     setup layout:[0 0 60 66] hide:'mapscr' lines:belt.linesForText(text) mc:[x y]
 
-loadText = (text x=0 y=0) -> loadTextOn s text x y
+loadText = text x=0 y=0 -> loadTextOn s text x y
 
-freshText = (text x=0 y=0) ->
+freshText = text x=0 y=0 ->
     s.clearHistory()
     loadText text x y
 
-runEx = (text ex x=0 y=0 nvm=null) ->
+runEx = text ex x=0 y=0 nvm=null ->
     gm = nvm ? new novim s
     freshText text x y
     gm.runEx ex
@@ -101,21 +97,21 @@ endSess = ->
         savedFile = null
     loud()
 
-startNovim = (state) ->
+startNovim = state ->
     mode.modes.novim = novim
     mode.start state 'novim'
 
-stopNovim = (state) -> mode.stop state 'novim'
+stopNovim = state -> mode.stop state 'novim'
 
-done = (state) ->
+done = state ->
     stopNovim state
     endSess()
 
-pressKey = (state c) -> mode.handleKey state c {combo:c, char:c}
+pressKey = state c -> mode.handleKey state c {combo:c, char:c}
 
-pressFor = (state) -> (c) -> pressKey state c
+pressFor = state -> (c) -> pressKey state c
 
-novimState = (name) ->
+novimState = name ->
     startNovim s
     [s pressFor(s)]
 

@@ -232,7 +232,7 @@ util =
         
     testDirName: -> slash.file util.testDir()
 
-    testPath: path -> slash.path util.testDir(), path
+    testPath: path -> slash.path util.testDir() path
 
 process.on 'exit' ->
     
