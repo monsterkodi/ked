@@ -9,7 +9,6 @@ use ../util      ◆ harness config
 editor = ked.editor
 setup  = editor.setup
 state  = editor.state
-gx     = editor.cells.x
 gm     = null
 parked = null
 routes =
@@ -48,10 +47,10 @@ loud = ->
         mode.start state name
     parked = null
 
-txt = t -> kseg.str(state.s.lines) ▸ t
+txt = t   -> state.getText()    ▸ t
 cur = x y -> state.mainCursor() ▸ [x y]
-ent = c -> state.executeNovim(c) ; kseg.str(state.s.lines)
-enc = c -> state.executeNovim(c) ; state.mainCursor()
+ent = c   -> state.executeNovim(c) ; state.getText()
+enc = c   -> state.executeNovim(c) ; state.mainCursor()
 
 mrange = lines x y m -> motion.range lines [x y] m
 
@@ -61,7 +60,8 @@ novimKeysFor = state ->
     keys = cs x y ->
         for c in cs
             key c
-        cur x y if x?
+        if x?
+            state.mainCursor() ▸ [x y]
         kseg.str state.s.lines
     [m key keys]
 
@@ -129,11 +129,6 @@ windowReset = (state) ->
     state.setView [0 0]
     state.setMainCursor 0 8
     
-segls  = kseg.segls """
-      one two three
-      four five
-      """
-
 ▸ novim
 
   ▸ history
@@ -148,11 +143,11 @@ segls  = kseg.segls """
 
         m.runEx 'foo'
 
-        ked.session.get('novim▸history▸ex') ▸ ['foo']
+        ked.session.get 'novim▸history▸ex' ▸ ['foo']
 
-        m.runEx 'bar', false
+        m.runEx 'bar' false
 
-        ked.session.get('novim▸history▸ex') ▸ ['foo']
+        ked.session.get 'novim▸history▸ex' ▸ ['foo']
 
         ns.loadLines belt.linesForText("foo bar")
 
@@ -160,7 +155,7 @@ segls  = kseg.segls """
         m.searchChanged 'bar'
         m.commitSearch()
 
-        ked.session.get('novim▸history▸search') ▸ ['bar']
+        ked.session.get 'novim▸history▸search' ▸ ['bar']
 
         endSess()
 
@@ -239,8 +234,8 @@ segls  = kseg.segls """
         m.searchChanged 'beta'
         m.commitSearch()
 
-        ked.session.get('novim▸history▸ex')     ▸ ['foo']
-        ked.session.get('novim▸history▸search') ▸ ['beta']
+        ked.session.get 'novim▸history▸ex'     ▸ ['foo']
+        ked.session.get 'novim▸history▸search' ▸ ['beta']
 
         endSess()
 
@@ -253,7 +248,7 @@ segls  = kseg.segls """
         h = new cmdlinehistory 'ex'
 
         h.list()        ▸ []
-        h.prev('draft') ▸ undefined
+        h.prev 'draft'  ▸ undefined
 
     ▸ entries
 
@@ -265,7 +260,7 @@ segls  = kseg.segls """
         h.add 'q'
 
         h.list() ▸ ['w' 'q']
-        ked.session.get('novim▸history▸ex') ▸ ['w' 'q']
+        ked.session.get 'novim▸history▸ex' ▸ ['w' 'q']
 
         h.add 'w'
 
@@ -287,19 +282,19 @@ segls  = kseg.segls """
         h.add 'one'
         h.add 'two'
 
-        h.prev('draft') ▸ 'two'
-        h.prev('two')   ▸ 'one'
-        h.prev('one')   ▸ undefined
+        h.prev 'draft'  ▸ 'two'
+        h.prev 'two'    ▸ 'one'
+        h.prev 'one'    ▸ undefined
 
-        h.next('one')   ▸ 'two'
-        h.next('two')   ▸ 'draft'
-        h.next('draft') ▸ 'draft'
+        h.next 'one'    ▸ 'two'
+        h.next 'two'    ▸ 'draft'
+        h.next 'draft'  ▸ 'draft'
 
-        h.prev('draft') ▸ 'two'
+        h.prev 'draft'  ▸ 'two'
 
         h.add 'three'
 
-        h.prev('draft') ▸ 'three'
+        h.prev 'draft'  ▸ 'three'
 
     ▸ session
 
@@ -764,7 +759,9 @@ segls  = kseg.segls """
         j.entries[0].y   ▸ 6
         j.entries[-1].y  ▸ 105
 
-▸▸ novim slow
+▸ novim slow
+
+    segls = kseg.segls "one two three\nfour five"
 
     ▸ words
         
@@ -1041,14 +1038,14 @@ segls  = kseg.segls """
             ked.screen.init()
             editor.draw()
 
-            ked.screen.get_bg gx+1 0 ▸ theme.novim.yank
-            ked.screen.get_bg gx+4 0 ▸ theme.editor.bg
+            ked.screen.get_bg editor.cells.x+1 0 ▸ theme.novim.yank
+            ked.screen.get_bg editor.cells.x+4 0 ▸ theme.editor.bg
 
             state.clearYankFlash()
             ked.screen.init()
             editor.draw()
 
-            ked.screen.get_bg gx+1 0 ▸ theme.editor.bg
+            ked.screen.get_bg editor.cells.x+1 0 ▸ theme.editor.bg
             
     ▸ yank line command
     
