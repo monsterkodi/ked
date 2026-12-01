@@ -308,7 +308,7 @@ export new Tester
     files =◯ nfs.list slash.path(◆dir, 'test')
     fail = false
     for file in files
-        continue if slash.name(file.path) == 'utils'
+        continue if slash.name(file.path) in ['utils' 'tester']
         test =◯ import(file.path)
         tester = new Tester
         tester.logSections = false

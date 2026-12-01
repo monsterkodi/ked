@@ -1,8 +1,10 @@
-use ../js/kxk ◆ klor
+
+# node js/kode/kode.js bin/kolors.kode
 
 for i in 1..8
     row = ''
     for c in ['W' 'R' 'G' 'B' 'C' 'M' 'Y']
         name = c + i
-        row += klor[name](klor[name.toLowerCase()]('\x1b]66;s=3; ' + name + ' \x07'))
+        row += global[name](global[name.toLowerCase()]('\x1b]66;s=3; ' + name + ' \x07'))
     log row + '\n\n'
+''
