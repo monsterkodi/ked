@@ -1,5 +1,5 @@
 var toExport = {}
-var _k_ = {k: {f:(r,g,b)=>'\x1b[38;5;'+(16+36*r+6*g+b)+'m',F:(r,g,b)=>'\x1b[48;5;'+(16+36*r+6*g+b)+'m',RGB:(r,g,b)=>'\x1b[48;2;'+r+';'+g+';'+b+'m',D:(i,r,g,b)=>_k_.k.RGB(r?10+10*i:8,g?10+10*i:8,b?10+10*i:8),r:(i)=>(i<6)&&_k_.k.f(i,0,0)||_k_.k.f(5,i-5,i-5),R:(i)=>_k_.k.D(i,1,0,0),g:(i)=>(i<6)&&_k_.k.f(0,i,0)||_k_.k.f(i-5,5,i-5),G:(i)=>_k_.k.D(i,0,1,0),b:(i)=>(i<6)&&_k_.k.f(0,0,i)||_k_.k.f(i-5,i-5,5),B:(i)=>_k_.k.D(i,0,0,1),y:(i)=>(i<6)&&_k_.k.f(i,i,0)||_k_.k.f(5,5,i-5),Y:(i)=>_k_.k.D(i,1,1,0),m:(i)=>(i<6)&&_k_.k.f(i,0,i)||_k_.k.f(5,i-5,5),M:(i)=>_k_.k.D(i,1,0,1),c:(i)=>(i<6)&&_k_.k.f(0,i,i)||_k_.k.f(i-5,5,5),C:(i)=>_k_.k.D(i,0,1,1),w:(i)=>'\x1b[38;5;'+(232+(i-1)*3)+'m',W:(i)=>'\x1b[48;5;'+(232+(i-1))+'m',wrap:(open,close,reg)=>(s)=>open+(~(s+='').indexOf(close,4)&&s.replace(reg,open)||s)+close,F256:(open)=>_k_.k.wrap(open,'\x1b[39m',new RegExp('\\x1b\\[39m','g')),B256:(open)=>_k_.k.wrap(open,'\x1b[49m',new RegExp('\\x1b\\[49m','g'))}};_k_.r5=_k_.k.F256(_k_.k.r(5));_k_.g5=_k_.k.F256(_k_.k.g(5))
+var _k_ = {k: {f:(r,g,b)=>'\x1b[38;5;'+(16+36*r+6*g+b)+'m',F:(r,g,b)=>'\x1b[48;5;'+(16+36*r+6*g+b)+'m',RGB:(r,g,b)=>'\x1b[48;2;'+r+';'+g+';'+b+'m',rgb:(r,g,b)=>'\x1b[38;2;'+r+';'+g+';'+b+'m',o:(x,z)=>Math.round(30+28*x+(z-x)*28*Math.max(0,z-5)*0.2),d:(r,g,b,z)=>_k_.k.rgb(_k_.k.o(r,z),_k_.k.o(g,z),_k_.k.o(b,z)),r:(i)=>_k_.k.d(i,0,0,i),g:(i)=>_k_.k.d(0,i,0,i),b:(i)=>_k_.k.d(0,0,i,i),y:(i)=>_k_.k.d(i,i,0,i),m:(i)=>_k_.k.d(i,0,i,i),c:(i)=>_k_.k.d(0,i,i,i),D:(r,g,b)=>_k_.k.RGB(12+15*r,10+10*g,16+19*b),R:(i)=>_k_.k.D(i,0,0),G:(i)=>_k_.k.D(0,i,0),B:(i)=>_k_.k.D(0,0,i),Y:(i)=>_k_.k.D(i,i,0),M:(i)=>_k_.k.D(i,0,i),C:(i)=>_k_.k.D(0,i,i),w:(i)=>'\x1b[38;5;'+(232+(i-1)*3)+'m',W:(i)=>'\x1b[48;5;'+(232+(i-1))+'m',wrap:(open,close,reg)=>(s)=>open+(~(s+='').indexOf(close,4)&&s.replace(reg,open)||s)+close,F256:(open)=>_k_.k.wrap(open,'\x1b[39m',new RegExp('\\x1b\\[39m','g')),B256:(open)=>_k_.k.wrap(open,'\x1b[49m',new RegExp('\\x1b\\[49m','g'))}};_k_.r5=_k_.k.F256(_k_.k.r(5));_k_.g5=_k_.k.F256(_k_.k.g(5))
 
 var a2h, blockFillets, end, lineFillets, lines, n, now, r, s, tag, text
 
@@ -147,11 +147,11 @@ toExport["kstr"] = async function ()
             return compare(kstr.ansi2html(s),r)
         }
         a2h('hello','hello')
-        a2h(_k_.r5('red'),'<span style="color:#ff0000;">red</span>')
+        a2h(_k_.r5('red'),'<span style="color:rgb(170,30,30);">red</span>')
         a2h(`${_k_.r5('red')}
-${_k_.g5('green')}`,`<span style="color:#ff0000;">red</span>
-<span style="color:#00ff00;">green</span>`)
-        a2h(`${_k_.r5('red')}${_k_.g5('green')}`,'<span style="color:#ff0000;">red</span><span style="color:#00ff00;">green</span>')
+${_k_.g5('green')}`,`<span style="color:rgb(170,30,30);">red</span>
+<span style="color:rgb(30,170,30);">green</span>`)
+        a2h(`${_k_.r5('red')}${_k_.g5('green')}`,'<span style="color:rgb(170,30,30);">red</span><span style="color:rgb(30,170,30);">green</span>')
     })
     await section("stripAnsi", async function ()
     {
