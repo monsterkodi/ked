@@ -232,6 +232,9 @@ import suact from './act/sue.js'
 
         @changeLinesSegls()
         
+    getText:  => kseg.str @s.lines
+    getLines: => belt.linesForText @getText()
+        
 #!change lines
 
     changeLinesSegls: ->

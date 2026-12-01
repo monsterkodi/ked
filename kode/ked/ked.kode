@@ -688,7 +688,7 @@ use child_process ▪ spawn exec
     
     saveFile: file ◯=>
         
-        text = kseg.str @editor.state.s.lines
+        text = editor.state.getText()
         path = file ? @currentFile
         
         if empty path

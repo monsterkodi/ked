@@ -82,7 +82,7 @@ test_ked = null
                 
     @attachFuncs: k ->
     
-        k.load  = file -> k.openFile file
+        k.load  = p ◯-> ◯ k.loadFile k.files(p)
         k.files = p='' -> util.testPath slash.path('files' p)
         k.check = @checkFixture
         k.reset = ◯=> 
