@@ -1,151 +1,160 @@
 
 use ../../kxk       ◆ clip kseg post
 use ../util         ◆ detector harness
-use ../edit         ◆ editor specs
-use ../view/base    ◆ matrix bubbles
+use ../view/base    ◆ bubbles
 use ../view/colmns  ◆ uniko
-use ../view/menu    ◆ clippo
 use ../theme        ◆ theme
 
+ked = ◯ harness.ked()
+
+editor      = ked.editor
+setup       = editor.setup
+state       = editor.state
+clippo      = ked.clippo
+unikoview   = ked.funcol.uniko
+matrix      = unikoview.matrix
+info        = unikoview.info
+
+key   = view combo char='' -> view.onKey combo type:'press' combo:combo char:char
+typed = view text          -> key view ch ch for ch in text.split ''
+
 mk = (history current) ->
-    h = new harness cols:80 rows:20
-    e = new editor h.screen 'editor' []
-    e.cells.layout 0 0 80 20
-    e.state.loadLines ['start']
-    e.state.setMainCursor 0 0
-    opt = watch:false readClipboard:(-> current)
-    c = new clippo h.screen e 'clippo' opt
-    c.history = history
-    [h e c]
+    clippo.hide()
+    setup layout:[0 0 80 20] hide:'mapscr' lines:['start'] mc:[0 0]
+    clippo.readClipboard = -> current
+    clippo.history       = history
 
 uni = (rows=16) ->
-    h = new harness cols:60 rows:30
-    e = new editor h.screen 'test_editor' []
-    e.state.loadLines ['abc']
-    e.state.setMainCursor 1 0
-    u = new uniko h.screen e 'test_uniko'
-    u.layout 0 0 60 rows
-    u.show()
-    [h e u]
+    unikoview.hide()
+    setup layout:[0 0 80 24] hide:'mapscr' lines:['abc'] mc:[1 0]
+    unikoview.layout 0 0 60 rows
+    unikoview.show()
 
 mat = (cols rows) ->
-    h = new harness cols:cols rows:rows
-    m = new matrix h.screen 'test_matrix'
-    m.layout 0 0 cols rows
-    [h m]
+    ked.screen.init()
+    matrix.layout 0 0 cols rows
+    matrix.setItems []
 
 #!clippo
 ▸ clippo
 
   ▸ entries
 
-        [h e c] = mk ['older' 'current' 'oldest'] 'current'
+        mk ['older' 'current' 'oldest'] 'current'
 
-        c.show()
+        clippo.show()
 
-        c.history ▸ ['current' 'older' 'oldest']
-        c.choices.currentIndex() ▸ 0
-        c.choices.hasFocus() ▸ true
-        c.choices.state.s.selections ▸ []
+        clippo.history ▸ ['current' 'older' 'oldest']
+        clippo.choices.currentIndex() ▸ 0
+        clippo.choices.hasFocus() ▸ true
+        clippo.choices.state.s.selections ▸ []
 
-        [h e c] = mk ['one\ntwo' 'old'] 'new'
+        mk ['one\ntwo' 'old'] 'new'
 
-        c.show()
+        clippo.show()
 
-        c.choices.state.s.lines.map((line) -> kseg.str(line)) ▸ ['' 'new' '' 'one' 'two' '' 'old']
-        c.dividerRows ▸ [0 2 5]
-        c.entryStart  ▸ [0 2 5]
+        clippo.choices.state.s.lines.map((line) -> kseg.str(line)) ▸ ['' 'new' '' 'one' 'two' '' 'old']
+        clippo.dividerRows ▸ [0 2 5]
+        clippo.entryStart  ▸ [0 2 5]
 
-        [h e c] = mk ['const greet = (name) => name' "use ../../kxk ▪ post"] 'current'
+        mk ['const greet = (name) => name' "use ../../kxk ▪ post"] 'current'
 
-        c.show()
+        clippo.show()
 
-        c.choices.state.syntax.getClasses(3)[0] ▸ 'keyword'
+        clippo.choices.state.syntax.getClasses(3)[0] ▸ 'keyword'
+
+        clippo.hide()
 
   ▸ navigation
 
-        [h e c] = mk ['new' 'middle' 'old'] 'new'
+        mk ['new' 'middle' 'old'] 'new'
 
-        c.show()
+        clippo.show()
 
-        h.key c 'down'
-        c.choices.currentIndex() ▸ c.entryStart[1]
+        key clippo 'down'
+        clippo.choices.currentIndex() ▸ clippo.entryStart[1]
 
-        h.key c 'up'
-        c.choices.currentIndex() ▸ c.entryStart[0]
+        key clippo 'up'
+        clippo.choices.currentIndex() ▸ clippo.entryStart[0]
 
-        h.key c 'alt+.'
-        c.choices.currentIndex() ▸ c.entryStart[1]
+        key clippo 'alt+.'
+        clippo.choices.currentIndex() ▸ clippo.entryStart[1]
 
-        h.key c 'alt+.'
-        c.choices.currentIndex() ▸ c.entryStart[2]
+        key clippo 'alt+.'
+        clippo.choices.currentIndex() ▸ clippo.entryStart[2]
 
-        h.key c 'alt+,'
-        c.choices.currentIndex() ▸ c.entryStart[1]
+        key clippo 'alt+,'
+        clippo.choices.currentIndex() ▸ clippo.entryStart[1]
+
+        clippo.hide()
 
   ▸ search
 
-        [h e c] = mk ['one'] 'one'
+        mk ['one'] 'one'
 
-        c.show()
+        clippo.show()
 
-        c.choices.hasFocus() ▸ true
+        clippo.choices.hasFocus() ▸ true
 
-        h.key c 'tab'
-        c.input.hasFocus() ▸ true
+        key clippo 'tab'
+        clippo.input.hasFocus() ▸ true
 
-        h.key c 'tab'
-        c.choices.hasFocus() ▸ true
+        key clippo 'tab'
+        clippo.choices.hasFocus() ▸ true
 
-        [h e c] = mk ['alpha' 'beta' 'alphabet'] 'gamma'
+        mk ['alpha' 'beta' 'alphabet'] 'gamma'
 
-        c.show()
+        clippo.show()
 
-        h.key c 'tab'
-        h.type c 'alpha'
+        key clippo 'tab'
+        typed clippo 'alpha'
 
-        c.matchEntries ▸ [1 3]
-        c.choices.currentIndex() ▸ c.entryStart[1]
+        clippo.matchEntries ▸ [1 3]
+        clippo.choices.currentIndex() ▸ clippo.entryStart[1]
 
-        h.key c 'down'
-        c.choices.currentIndex() ▸ c.entryStart[3]
+        key clippo 'down'
+        clippo.choices.currentIndex() ▸ clippo.entryStart[3]
 
-        h.key c 'up'
-        c.choices.currentIndex() ▸ c.entryStart[1]
+        key clippo 'up'
+        clippo.choices.currentIndex() ▸ clippo.entryStart[1]
+
+        clippo.hide()
 
   ▸ insert
 
-        [h e c] = mk ['hello'] 'hello'
+        mk ['hello'] 'hello'
 
-        c.show()
+        clippo.show()
 
-        h.key c 'return'
+        key clippo 'return'
 
-        c.hidden() ▸ true
-        kseg.str(e.state.s.lines) ▸ 'hellostart'
-        e.hasFocus() ▸ true
+        clippo.hidden() ▸ true
+        kseg.str(state.s.lines) ▸ 'hellostart'
+        editor.hasFocus() ▸ true
 
-        [h e c] = mk ['hello'] 'hello'
+        mk ['hello'] 'hello'
 
-        c.show()
+        clippo.show()
 
-        h.key c 'space'
+        key clippo 'space'
 
-        c.hidden() ▸ false
-        kseg.str(e.state.s.lines) ▸ 'hellostart'
+        clippo.hidden() ▸ false
+        kseg.str(state.s.lines) ▸ 'hellostart'
 
-        [h e c] = mk ['alpha' 'beta' 'alphabet'] 'gamma'
+        mk ['alpha' 'beta' 'alphabet'] 'gamma'
 
-        c.show()
+        clippo.show()
 
-        h.key c 'tab'
-        h.type c 'alpha'
+        key clippo 'tab'
+        typed clippo 'alpha'
 
-        h.key c 'down'
-        h.key c 'return'
+        key clippo 'down'
+        key clippo 'return'
 
-        c.hidden() ▸ true
-        kseg.str(e.state.s.lines) ▸ 'alphabetstart'
+        clippo.hidden() ▸ true
+        kseg.str(state.s.lines) ▸ 'alphabetstart'
+
+        clippo.hide()
 
 #!detector
 ▸ detector
@@ -210,18 +219,20 @@ mat = (cols rows) ->
 
   ▸ filter
 
-        [h e u] = uni()
+        uni()
 
-        all = u.matrix.numItems()
+        all = matrix.numItems()
 
-        u.filter 'GREEK'
+        unikoview.filter 'GREEK'
 
-        u.matrix.numItems() > 0 ▸ true
+        matrix.numItems() > 0 ▸ true
 
-        u.filter 'sqrt'
-        u.filter ''
+        unikoview.filter 'sqrt'
+        unikoview.filter ''
 
-        u.matrix.numItems() ▸ all
+        matrix.numItems() ▸ all
+
+        unikoview.hide()
 
   ▸ ranges and sets
 
@@ -250,10 +261,10 @@ mat = (cols rows) ->
         uniko.parse('◜+')               ▸ ['◜']
         uniko.parse('◜ -')              ▸ ['◜']
 
-        uniko.parse('d7ff-0xd801')      ▸ [String.fromCodePoint(0xd7ff)]  
-        uniko.parse('0x1f-0x21')        ▸ [' ' '!']                       
+        uniko.parse('d7ff-0xd801')      ▸ [String.fromCodePoint(0xd7ff)]
+        uniko.parse('0x1f-0x21')        ▸ [' ' '!']
         uniko.parse('0x10ffff+5')       ▸ [String.fromCodePoint(0x10ffff)]
-        uniko.parse('0x0-0x10ffff').length ▸ 0x10000                      
+        uniko.parse('0x0-0x10ffff').length ▸ 0x10000
 
         uniko.parse('')                 ▸ null
         uniko.parse('sqrt')             ▸ null
@@ -265,115 +276,127 @@ mat = (cols rows) ->
         uniko.parse('◜+0x3')            ▸ null
         uniko.parse('0x')               ▸ null
 
-        [h e u] = uni()
+        uni()
 
-        u.filter '◜+3'
-        u.matrix.items.map((i) -> i.char) ▸ corners
+        unikoview.filter '◜+3'
+        matrix.items.map((i) -> i.char) ▸ corners
 
-        u.filter '0x25ef'
-        u.matrix.items[0].search ▸ 'symbol circle open'
+        unikoview.filter '0x25ef'
+        matrix.items[0].search ▸ 'symbol circle open'
 
-        u.filter '0x2600'
-        u.matrix.items ▸ [char:'☀' search:'']
+        unikoview.filter '0x2600'
+        matrix.items ▸ [char:'☀' search:'']
 
-        u.filter 'circle open'
-        u.matrix.items.map((i) -> i.char).includes('◯') ▸ true
+        unikoview.filter 'circle open'
+        matrix.items.map((i) -> i.char).includes('◯') ▸ true
+
+        unikoview.hide()
 
   ▸ focus
 
-        [h e u] = uni()
+        uni()
 
-        u.matrix.hasFocus()
-        u.matrix.selectedIndex ▸ 0
+        matrix.hasFocus()
+        matrix.selectedIndex ▸ 0
 
-        h.key u 's' 's'
+        key unikoview 's' 's'
 
-        u.input.hasFocus() ▸ true
-        u.input.current() ▸ 's'
+        unikoview.input.hasFocus() ▸ true
+        unikoview.input.current()  ▸ 's'
+
+        unikoview.hide()
 
   ▸ insert
 
-        check = (e u) ->
-            kseg.str(e.state.s.lines[0]) ▸ 'a√bc'
-            u.hidden() ▸ false
-            u.matrix.hasFocus() ▸ true
-            e.hasFocus() ▸ false
+        check = ->
+            kseg.str(state.s.lines[0]) ▸ 'a√bc'
+            unikoview.hidden() ▸ false
+            matrix.hasFocus() ▸ true
+            editor.hasFocus() ▸ false
 
-        [h e u] = uni()
+        uni()
 
-        u.filter 'sqrt'
-        h.key u 'return' ''
+        unikoview.filter 'sqrt'
+        key unikoview 'return' ''
 
-        check e u
+        check()
 
-        [h e u] = uni()
+        uni()
 
-        u.filter 'sqrt'
-        h.key u 'space' ' '
+        unikoview.filter 'sqrt'
+        key unikoview 'space' ' '
 
-        check e u
+        check()
 
-        [h e u] = uni 14
+        uni 14
 
-        u.filter 'sqrt'
+        unikoview.filter 'sqrt'
 
-        u.onMouse
+        unikoview.onMouse
             type:   'press'
             cell:   [2 3]
             button: 'left'
             count:  1
 
-        check e u
+        check()
+
+        unikoview.hide()
 
   ▸ copy
 
-        [h e u] = uni()
+        uni()
 
         copied = []
         before = clip.copy
         clip.copy = (text) -> copied.push text
 
-        u.filter 'sqrt'
-        h.key u 'cmd+c' ''
+        unikoview.filter 'sqrt'
+        key unikoview 'cmd+c' ''
 
         copied ▸ ['√']
-        u.hidden() ▸ false
+        unikoview.hidden() ▸ false
 
         clip.copy = before
 
+        unikoview.hide()
+
   ▸ escape
 
-        [h e u] = uni()
+        uni()
 
-        h.key u 'esc' ''
+        key unikoview 'esc' ''
 
-        kseg.str(e.state.s.lines[0]) ▸ 'abc'
-        u.hidden() ▸ true
-        e.hasFocus() ▸ true
+        kseg.str(state.s.lines[0]) ▸ 'abc'
+        unikoview.hidden() ▸ true
+        editor.hasFocus() ▸ true
 
   ▸ scale
 
-        [h e u] = uni()
+        uni()
 
-        u.matrix.scale ▸ 2
+        matrix.scale ▸ 2
 
-        h.key u 'cmd+up' ''
+        key unikoview 'cmd+up' ''
 
-        u.matrix.scale ▸ 3
+        matrix.scale ▸ 3
 
-        h.key u 'cmd+up' ''
-        h.key u 'cmd+up' ''
+        key unikoview 'cmd+up' ''
+        key unikoview 'cmd+up' ''
 
-        u.matrix.scale ▸ 3
+        matrix.scale ▸ 3
 
-        h.key u 'cmd+down' ''
+        key unikoview 'cmd+down' ''
 
-        u.matrix.scale ▸ 2
+        matrix.scale ▸ 2
 
-        h.key u 'cmd+down' ''
-        h.key u 'cmd+down' ''
+        key unikoview 'cmd+down' ''
+        key unikoview 'cmd+down' ''
 
-        u.matrix.scale ▸ 1
+        matrix.scale ▸ 1
+
+        matrix.incScale 1
+
+        unikoview.hide()
 
   ▸ info bubbles
 
@@ -381,51 +404,55 @@ mat = (cols rows) ->
         R = ''
         full = "#{L}ldots#{R} ellipsis#{R} dot#{R} 2026#{R}"
 
-        info = (text) ->
-            [h e u] = uni()
-            u.matrix.setItems [char:'…' search:'ldots ellipsis dot']
-            u.input.set text
-            u.draw()
-            [h u h.row(1)]
+        drawn = (text) ->
+            uni()
+            matrix.setItems [char:'…' search:'ldots ellipsis dot']
+            unikoview.input.set text
+            ked.screen.init()
+            unikoview.draw()
+            ked.screen.row 1
 
-        [h u row] = info ''
+        row = drawn ''
 
         row.slice(59-full.length, 59) ▸ full
         row.length                    ▸ 59
 
         s     = 59-full.length
-        n1bg  = h.screen.get_bg s+1  1
-        n2bg  = h.screen.get_bg s+8  1
-        n3bg  = h.screen.get_bg s+18 1
-        hexbg = h.screen.get_bg s+23 1
-        (n1bg[0] != n2bg[0]) ▸ true         
-        h.screen.get_fg(s+6 1) ▸ n1bg       
-        h.screen.get_bg(s+6 1) ▸ n2bg
-        h.screen.get_bg(s+7 1) ▸ n2bg       
-        h.screen.get_fg(s+21 1) ▸ n3bg      
-        h.screen.get_bg(s+21 1) ▸ hexbg
+        n1bg  = ked.screen.get_bg s+1  1
+        n2bg  = ked.screen.get_bg s+8  1
+        n3bg  = ked.screen.get_bg s+18 1
+        hexbg = ked.screen.get_bg s+23 1
+        (n1bg[0] != n2bg[0]) ▸ true
+        ked.screen.get_fg(s+6 1) ▸ n1bg
+        ked.screen.get_bg(s+6 1) ▸ n2bg
+        ked.screen.get_bg(s+7 1) ▸ n2bg
+        ked.screen.get_fg(s+21 1) ▸ n3bg
+        ked.screen.get_bg(s+21 1) ▸ hexbg
 
-        row = info('x'.repeat(26))[2]       
+        row = drawn 'x'.repeat(26)
         row.trimEnd().endsWith full ▸ true
 
-        row = info('x'.repeat(27))[2]       
+        row = drawn 'x'.repeat(27)
         row.slice(1 28) ▸ 'x'.repeat(27)
         row.includes '0x2026'                                   ▸ false
 
-        row = info('x'.repeat(40))[2]
+        row = drawn 'x'.repeat(40)
         row.slice(1 41) ▸ 'x'.repeat(40)
         row.trimEnd().endsWith "#{L}ldots#{R}" ▸ true
 
-        row = info('x'.repeat(49))[2]
+        row = drawn 'x'.repeat(49)
         row.trimEnd().endsWith "#{L}ldots#{R}" ▸ true
 
-        row = info('x'.repeat(50))[2]
+        row = drawn 'x'.repeat(50)
         row.trimEnd() ▸ ' ' + 'x'.repeat(50)
 
-        [h e u] = uni()
-        u.filter 'nothing matches this'
-        u.draw()
-        h.row(1).includes(L) ▸ false
+        uni()
+        unikoview.filter 'nothing matches this'
+        ked.screen.init()
+        unikoview.draw()
+        ked.screen.row(1).includes(L) ▸ false
+
+        unikoview.hide()
 
 #!bubbles
 ▸ bubbles
@@ -440,132 +467,138 @@ mat = (cols rows) ->
         w = [9 9 9]
 
         draw = (pointRight padLast=false) ->
-            h = new harness cols:20 rows:2
-            bs = new bubbles h.screen 'test_bubbles'
-            bs.setColor 'empty' c
-            bs.pointRight = pointRight
-            bs.padLast    = padLast
-            bs.set [{text:'ab' fg:w bg:a} {text:'中' fg:w bg:b}]
-            bs.layout 2 0 (padLast ? 12 : bs.width()) 1
-            bs.draw()
-            h
+            ked.screen.init()
+            info.setColor 'empty' c
+            info.pointRight = pointRight
+            info.padLast    = padLast
+            info.set [{text:'ab' fg:w bg:a} {text:'中' fg:w bg:b}]
+            info.layout 2 0 (padLast ? 12 : info.width()) 1
+            info.draw()
 
         bubbles.width([{text:'ab'} {text:'中'}]) ▸ 8
         bubbles.width([])                        ▸ 0
 
-        h = draw false
-        h.row(0) ▸ "  #{L}ab #{L}中 #{R}"  
-        h.screen.get_fg(2 0) ▸ a          
-        h.screen.get_bg(2 0) ▸ c
-        h.screen.get_fg(3 0) ▸ w
-        h.screen.get_bg(3 0) ▸ a
-        h.screen.get_bg(5 0) ▸ a          
-        h.screen.get_fg(6 0) ▸ b          
-        h.screen.get_bg(6 0) ▸ a
-        h.screen.get_bg(7 0) ▸ b
-        h.screen.get_fg(9 0) ▸ b          
-        h.screen.get_bg(9 0) ▸ c
+        draw false
+        ked.screen.row(0) ▸ "  #{L}ab #{L}中 #{R}"
+        ked.screen.get_fg(2 0) ▸ a
+        ked.screen.get_bg(2 0) ▸ c
+        ked.screen.get_fg(3 0) ▸ w
+        ked.screen.get_bg(3 0) ▸ a
+        ked.screen.get_bg(5 0) ▸ a
+        ked.screen.get_fg(6 0) ▸ b
+        ked.screen.get_bg(6 0) ▸ a
+        ked.screen.get_bg(7 0) ▸ b
+        ked.screen.get_fg(9 0) ▸ b
+        ked.screen.get_bg(9 0) ▸ c
 
-        h = draw true
-        h.row(0) ▸ "  #{L}ab#{R} 中 #{R}"  
-        h.screen.get_fg(5 0) ▸ a          
-        h.screen.get_bg(5 0) ▸ b
-        h.screen.get_bg(6 0) ▸ b          
-        h.screen.get_fg(9 0) ▸ b          
-        h.screen.get_bg(9 0) ▸ c
+        draw true
+        ked.screen.row(0) ▸ "  #{L}ab#{R} 中 #{R}"
+        ked.screen.get_fg(5 0) ▸ a
+        ked.screen.get_bg(5 0) ▸ b
+        ked.screen.get_bg(6 0) ▸ b
+        ked.screen.get_fg(9 0) ▸ b
+        ked.screen.get_bg(9 0) ▸ c
 
-        h = draw false true               
-        h.row(0) ▸ "  #{L}ab #{L}中     #{R}"
-        h.screen.get_bg(12 0) ▸ b
-        h.screen.get_fg(13 0) ▸ b
-        h.screen.get_bg(13 0) ▸ c
+        draw false true
+        ked.screen.row(0) ▸ "  #{L}ab #{L}中     #{R}"
+        ked.screen.get_bg(12 0) ▸ b
+        ked.screen.get_fg(13 0) ▸ b
+        ked.screen.get_bg(13 0) ▸ c
 
-        h = new harness cols:20 rows:2
-        bs = new bubbles h.screen 'test_bubbles'
-        bs.layout 0 0 10 1
-        bs.draw()
-        h.row(0) ▸ ''
+        ked.screen.init()
+        info.set []
+        info.layout 0 0 10 1
+        info.draw()
+        ked.screen.row(0) ▸ ''
+
+        info.pointRight = true
+        info.padLast    = false
 
 #!matrix
 ▸ matrix
 
   ▸ selection
 
-        [h m] = mat 10 5
-        m.setItems ['a' 'b' 'c' 'd' 'e' 'f' 'g' 'h' 'i' 'j' 'k' 'l']
+        mat 10 5
+        matrix.setItems ['a' 'b' 'c' 'd' 'e' 'f' 'g' 'h' 'i' 'j' 'k' 'l']
 
-        m.selectedText() ▸ 'a'
+        matrix.selectedText() ▸ 'a'
 
-        m.moveSelection 'right' ▸ true
-        m.selectedText() ▸ 'b'
+        matrix.moveSelection 'right' ▸ true
+        matrix.selectedText() ▸ 'b'
 
-        cols = m.columns()
+        cols = matrix.columns()
 
-        m.setItems ['a' 'b' 'c' 'd' 'e' 'f' 'g' 'h' 'i' 'j' 'k' 'l']
-        m.selectedIndex ▸ 0
+        matrix.setItems ['a' 'b' 'c' 'd' 'e' 'f' 'g' 'h' 'i' 'j' 'k' 'l']
+        matrix.selectedIndex ▸ 0
 
-        m.moveSelection 'down' ▸ true
-        m.selectedIndex ▸ cols
+        matrix.moveSelection 'down' ▸ true
+        matrix.selectedIndex ▸ cols
 
-        m.setItems ['a' 'b' 'c']
+        matrix.setItems ['a' 'b' 'c']
 
-        m.moveSelection 'left' ▸ false
-        m.selectedIndex ▸ 0
+        matrix.moveSelection 'left' ▸ false
+        matrix.selectedIndex ▸ 0
 
-        m.moveSelection 'up' ▸ false
-        m.selectedIndex ▸ 0
+        matrix.moveSelection 'up' ▸ false
+        matrix.selectedIndex ▸ 0
 
   ▸ focus
 
-        [h m] = mat 10 5
+        mat 10 5
 
-        not m.hasFocus() ▸ true
+        not matrix.hasFocus() ▸ true
 
-        h.focus m
+        post.emit 'focus' matrix.name
 
-        m.hasFocus() ▸ true
+        matrix.hasFocus() ▸ true
 
         post.emit 'focus' 'somewhere_else'
 
-        not m.hasFocus() ▸ true
+        not matrix.hasFocus() ▸ true
 
   ▸ scale
 
-        [h m] = mat 20 20
+        mat 20 20
 
-        m.scale ▸ 2
-        m.viewportRows() ▸ 10
+        matrix.scale ▸ 2
+        matrix.viewportRows() ▸ 10
 
-        m.incScale 1
+        matrix.incScale 1
 
-        m.scale ▸ 3
-        m.viewportRows() ▸ 6
-        m.cellAtPos(3 4) ▸ [0 1]
+        matrix.scale ▸ 3
+        matrix.viewportRows() ▸ 6
+        matrix.cellAtPos(3 4) ▸ [0 1]
 
-        m.incScale 1
+        matrix.incScale 1
 
-        m.scale ▸ 3
-        m.viewportRows() ▸ 6
-        m.cellAtPos(3 3) ▸ [0 1]
+        matrix.scale ▸ 3
+        matrix.viewportRows() ▸ 6
+        matrix.cellAtPos(3 3) ▸ [0 1]
 
-        m.incScale -1
-        m.incScale -1
+        matrix.incScale -1
+        matrix.incScale -1
 
-        m.scale ▸ 1
-        m.viewportRows() ▸ 20
+        matrix.scale ▸ 1
+        matrix.viewportRows() ▸ 20
 
         for s in [2 3]
 
-            [h m] = mat 24 20
+            mat 24 20
 
-            while m.scale < s
-                m.incScale 1
+            matrix.incScale -1 while matrix.scale > 1
+            matrix.incScale 1 while matrix.scale < s
 
-            m.setItems ['a']
-            m.draw()
+            matrix.setItems ['a']
+            matrix.draw()
 
             x = s
 
-            h.screen.get_char(x-s 0) ▸ ''
-            h.screen.get_char(x   0) ▸ 'a'
-            h.screen.get_char(x+s 0) ▸ ''
+            ked.screen.get_char(x-s 0) ▸ ked.screen.scaled_char('' s 1)
+            ked.screen.get_char(x   0) ▸ ked.screen.scaled_char('a' s 1)
+            ked.screen.get_char(x+s 0) ▸ ked.screen.scaled_char('' s 1)
+
+        matrix.incScale -1 while matrix.scale > 2
+        matrix.incScale 1  while matrix.scale < 2
+
+        unikoview.filter ''
