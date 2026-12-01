@@ -192,3 +192,4 @@ export ->
         
         @setSelections selections
         @setCursors cursors adjust:'topBotDelta' keepAnchors:true
+        
