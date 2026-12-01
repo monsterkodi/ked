@@ -11,6 +11,7 @@ ked = ◯ harness.ked()
 editor = ked.editor
 setup  = editor.setup
 s      = editor.state
+gx     = editor.cells.x
 gm     = null
 
 routes =
@@ -35,8 +36,16 @@ quiet = ->
     for event,cb of routes
         post.removeListener event cb
 
+heard = []
+
+listen = event cb ->
+    heard.push [event cb]
+    post.on event cb
+
 loud = ->
     ⮐ if not parked
+    post.removeListener event cb for [event cb] in heard
+    heard = []
     for event,cb of routes
         post.on event cb
     for name in parked
@@ -749,7 +758,6 @@ segls  = kseg.segls """
         j.entries[0].y   ▸ 6
         j.entries[-1].y  ▸ 105
 
-###
   ▸ novim
 
     ▸ words
@@ -1019,23 +1027,22 @@ segls  = kseg.segls """
         
     ▸ yank flash is drawn
         
-            h = new harness rows:4 cols:24
-            e = new editor h.screen 'test_yank' []
+            quiet()
         
-            e.layout 0 0 24 4
-            e.state.loadLines belt.linesForText("one two three")
-            e.state.setMainCursor 0 0
+            setup layout:[0 0 29 4] hide:'mapscr' init:true text:"one two three" mc:[0 0]
         
-            e.state.executeNovim {operator:'yank', motion:{kind:'word', count:1}}
-            e.draw()
-        
-            h.screen.get_bg 1 0 ▸ theme.novim.yank
-            h.screen.get_bg 4 0 ▸ theme.editor.bg
-        
-            e.state.clearYankFlash()
-            e.draw()
-        
-            h.screen.get_bg 1 0 ▸ theme.editor.bg
+            s.executeNovim {operator:'yank', motion:{kind:'word', count:1}}
+            ked.screen.init()
+            editor.draw()
+
+            ked.screen.get_bg gx+1 0 ▸ theme.novim.yank
+            ked.screen.get_bg gx+4 0 ▸ theme.editor.bg
+
+            s.clearYankFlash()
+            ked.screen.init()
+            editor.draw()
+
+            ked.screen.get_bg gx+1 0 ▸ theme.editor.bg
             
     ▸ yank line command
     
@@ -1174,7 +1181,8 @@ segls  = kseg.segls """
 
         s.novim.register.read('a').lines  ▸ ['one' 'two']
 
-        b = new state cells 'blackhole'
+        s.novim = s.novimState()
+        b = s
         loadTextOn b "one\ntwo"
 
         b.executeNovim {operator:'yank', motion:{kind:'line', count:1}}
@@ -1189,16 +1197,15 @@ segls  = kseg.segls """
         oldConfig = config.data
         config.data = { novim: { autoEnableOnEscape: true } }
 
-        h = new harness cols:55 rows:66
-        e = new editor h.screen 'macro_keys_editor' []
-
-        mac = e.state
-        e.grabFocus()
+        quiet()
+        s.novim = s.novimState()
+        mac = s
+        editor.grabFocus()
 
         mac.allowedModes.novim = true
         startNovim mac
 
-        feed = chars -> for c in chars ➜ e.onKey c {combo:c, char: (c == 'esc' ? null : c)}
+        feed = chars -> for c in chars ➜ editor.onKey c {combo:c, char: (c == 'esc' ? null : c)}
         mtxt = -> kseg.str mac.s.lines
 
         loadTextOn mac "one\ntwo"
@@ -1266,7 +1273,7 @@ segls  = kseg.segls """
         mtxt() ▸ "bc"
 
         macroErrors = []
-        post.on 'novim.error' (err) -> macroErrors.push err
+        listen 'novim.error' (err) -> macroErrors.push err
 
         feed ['@' 'z']
         
@@ -1286,14 +1293,14 @@ segls  = kseg.segls """
         config.data = { novim: { autoEnableOnEscape: true } }
 
         try
-            h = new harness cols:55 rows:66
-            e = new editor h.screen 'insert_undo_editor' []
-            ins = e.state
-            e.grabFocus()
+            quiet()
+            s.novim = s.novimState()
+            ins = s
+            editor.grabFocus()
             ins.allowedModes.novim = true
             startNovim ins
 
-            feed = chars -> for c in chars ➜ e.onKey c {combo:c, char: (c == 'esc' ? null : c)}
+            feed = chars -> for c in chars ➜ editor.onKey c {combo:c, char: (c == 'esc' ? null : c)}
             itxt = -> kseg.str ins.s.lines
 
             loadTextOn ins "one\ntwo"
@@ -1308,7 +1315,7 @@ segls  = kseg.segls """
             feed ['u'] ; itxt() ▸ "one\ntwo"
 
             feed ['i' 'a' 'b']
-            e.onKey 'alt+n' {combo:'alt+n'} ; mode.isActive(ins 'novim') ▸ true
+            editor.onKey 'alt+n' {combo:'alt+n'} ; mode.isActive(ins 'novim') ▸ true
             feed ['u'] ; itxt() ▸ "one\ntwo"
             feed ['i' 'c' 'esc' 'u'] ; itxt() ▸ "one\ntwo"
         finally
@@ -1652,7 +1659,9 @@ segls  = kseg.segls """
     
     ▸ change fills registers
 
-        cr = new state cells 'changereg'
+        quiet()
+        s.novim = s.novimState()
+        cr = s
 
         loadTextOn cr "one two" 4 0
 
@@ -3162,7 +3171,9 @@ segls  = kseg.segls """
 
     ▸ reverse search
 
-        nav = new state cells 'revsearch'
+        quiet()
+        s.novim = s.novimState()
+        nav = s
 
         startNovim nav
 
@@ -3170,7 +3181,7 @@ segls  = kseg.segls """
         press = pressFor nav
         positions = []
 
-        post.on 'novim.search.position' (p) -> positions.push p
+        listen 'novim.search.position' (p) -> positions.push p
 
         loadTextOn nav "foo\nbar\nfoo\nbar\nfoo" 0 1
 
@@ -3188,24 +3199,24 @@ segls  = kseg.segls """
 
         nav.mainCursor() ▸ [0 0]
 
-        positions[-1] ▸ {state:'revsearch.state' current:1 total:3}
+        positions[-1] ▸ {state:nav.name current:1 total:3}
 
         nav.setMainCursor 0 4
 
         press 'n'
 
         nav.mainCursor() ▸ [0 2]
-        positions[-1] ▸ {state:'revsearch.state' current:2 total:3}
+        positions[-1] ▸ {state:nav.name current:2 total:3}
 
         press 'n'
 
         nav.mainCursor() ▸ [0 0]
-        positions[-1] ▸ {state:'revsearch.state' current:1 total:3}
+        positions[-1] ▸ {state:nav.name current:1 total:3}
 
         press 'N'
 
         nav.mainCursor() ▸ [0 2]
-        positions[-1] ▸ {state:'revsearch.state' current:2 total:3}
+        positions[-1] ▸ {state:nav.name current:2 total:3}
 
         nav.setMainCursor 0 0
 
@@ -3214,7 +3225,7 @@ segls  = kseg.segls """
         nmv.commitSearch()
 
         nav.mainCursor() ▸ [0 0]
-        positions[-1] ▸ {state:'revsearch.state' current:1 total:3}
+        positions[-1] ▸ {state:nav.name current:1 total:3}
 
         stopNovim nav
     
@@ -3233,11 +3244,11 @@ segls  = kseg.segls """
             s.clearHistory()
             s.pushState()
     
-        post.on 'novim.ex.start' (start) -> starts.push start
-        post.on 'novim.error'    (err)   -> errors.push err
-        post.on 'quit'                    -> quits += 1
-        post.on 'file.saveAndQuit' (file) -> saves.push file ? null
-        post.on 'file.save'        (file) -> writes.push file ? null
+        listen 'novim.ex.start' (start) -> starts.push start
+        listen 'novim.error'    (err)   -> errors.push err
+        listen 'quit'                    -> quits += 1
+        listen 'file.saveAndQuit' (file) -> saves.push file ? null
+        listen 'file.save'        (file) -> writes.push file ? null
     
         clean()
     
@@ -3283,7 +3294,7 @@ segls  = kseg.segls """
 
         clean()
         m.startEx()
-        starts[-1] ▸ {state:'test.state' text:''}
+        starts[-1] ▸ {state:s.name text:''}
         m.ex       ▸ ''
         m.cancelEx()
         m.ex       ▸ null
@@ -3291,7 +3302,7 @@ segls  = kseg.segls """
         s.loadLines belt.linesForText("a\nb")
         s.startVisual 'line'
         m.startEx()
-        starts[-1] ▸ {state:'test.state' text:"'<,'>"}
+        starts[-1] ▸ {state:s.name text:"'<,'>"}
         m.cancelEx()
         s.stopVisual()
         s.novim.visual   ▸ null
@@ -3570,7 +3581,7 @@ segls  = kseg.segls """
         em    = new novim s
         edits = []
 
-        post.on 'file.edit' (file force) -> edits.push [file force]
+        listen 'file.edit' (file force) -> edits.push [file force]
 
         s.clearHistory()
 
@@ -3607,13 +3618,13 @@ segls  = kseg.segls """
         sm     = new novim s
         starts = []
 
-        post.on 'novim.search.start' (start) -> starts.push start
+        listen 'novim.search.start' (start) -> starts.push start
 
         freshText "foo bar foo\nfoobar foo"
 
         sm.startSearch()
 
-        starts[-1]     ▸ {state:'test.state' text:'foo'}
+        starts[-1]     ▸ {state:s.name text:'foo'}
         novim.lastVind ▸ 'foo'
         s.s.highlights ▸ [[0 0 3] [8 0 11] [0 1 3] [7 1 10]]
 
@@ -3677,7 +3688,9 @@ segls  = kseg.segls """
 
     ▸ search highlights survive navigation
 
-        nav = new state cells 'searchnav'
+        quiet()
+        s.novim = s.novimState()
+        nav = s
 
         mode.modes.brckts = brckts
         mode.start nav 'brckts'
@@ -3717,7 +3730,9 @@ segls  = kseg.segls """
 
     ▸ brckts lets novim handle text keys
     
-        stack = new state cells 'stack'
+        quiet()
+        s.novim = s.novimState()
+        stack = s
     
         mode.modes.brckts = brckts
         mode.start stack 'brckts'
@@ -3759,7 +3774,9 @@ segls  = kseg.segls """
     
     ▸ brckts still types without novim
     
-        plain = new state cells 'plain'
+        quiet()
+        s.novim = s.novimState()
+        plain = s
     
         mode.modes.brckts = brckts
         mode.start plain 'brckts'
@@ -3850,4 +3867,5 @@ segls  = kseg.segls """
         kseg.str(s.s.lines[8]) ▸ '  20'
 
         done s
-###
+
+        loud()
