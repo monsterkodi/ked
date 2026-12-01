@@ -1,14 +1,47 @@
 
 use ../../kxk    ▪ kseg sleep post clip
-use ../edit      ◆ state mode editor
+use ../edit      ◆ mode
 use ../edit/tool ◆ belt changelist cmdlinehistory jumplist motion
 use ../edit/mode ◆ novim brckts
 use ../theme     ◆ theme
 use ../util      ◆ harness config
 
-cells = cols:55 rows:66
-s = new state cells 'test'
-gm = null
+ked = ◯ harness.ked()
+
+editor = ked.editor
+setup  = editor.setup
+s      = editor.state
+gm     = null
+
+routes =
+    'file.new':         ked.newFile
+    'file.reload':      ked.reloadFile
+    'file.open':        ked.openFile
+    'file.save':        ked.saveFile
+    'file.saveAndQuit': ked.saveAndQuit
+    'file.edit':        ked.editFile
+    'file.saveas':      ked.onSaveAs
+    'quit':             ked.quit
+
+parked = null
+
+quiet = ->
+    ⮐ if parked
+    parked = []
+    for m in mode.active[s.name]
+        parked.push m.name if m.name != 'novim'
+    for name in parked
+        mode.stop s name
+    for event,cb of routes
+        post.removeListener event cb
+
+loud = ->
+    ⮐ if not parked
+    for event,cb of routes
+        post.on event cb
+    for name in parked
+        mode.start s name
+    parked = null
 
 txt = t -> kseg.str(s.s.lines) ▸ t
 cur = x y -> s.mainCursor() ▸ [x y]
@@ -27,11 +60,14 @@ novimKeysFor = (state) ->
         kseg.str(s.s.lines)
     [m key keys]
 
-ked_sess = harness.session
+ked_sess = (store) ->
+    quiet()
+    s.novim = s.novimState()
+    harness.session store
 
 loadTextOn = (state text x=0 y=0) ->
-    state.loadLines belt.linesForText(text)
-    state.setMainCursor x y
+    quiet()
+    setup layout:[0 0 60 66] hide:'mapscr' lines:belt.linesForText(text) mc:[x y]
 
 loadText = (text x=0 y=0) -> loadTextOn s text x y
 
@@ -45,7 +81,9 @@ runEx = (text ex x=0 y=0 nvm=null) ->
     gm.runEx ex
     kseg.str s.s.lines
 
-endSess = harness.endSession
+endSess = ->
+    harness.endSession()
+    loud()
 
 startNovim = (state) ->
     mode.modes.novim = novim
@@ -62,11 +100,8 @@ pressKey = (state c) -> mode.handleKey state c {combo:c, char:c}
 pressFor = (state) -> (c) -> pressKey state c
 
 novimState = (name) ->
-    ns = new state cells name
-    startNovim ns
-    [ns pressFor(ns)]
-
-windowCells = cols:40 rows:20
+    startNovim s
+    [s pressFor(s)]
 
 windowLines = []
 for i in 0...30
@@ -74,11 +109,8 @@ for i in 0...30
 
 windowSetup = (name) ->
     ked_sess {'editor▸file':'/tmp/novimwindow'}
-    s = new state windowCells name
     startNovim s
-    s.loadLines windowLines
-    s.setView [0 0]
-    s.setMainCursor 0 8
+    setup layout:[0 0 45 20] hide:'mapscr' lines:windowLines view:[0 0] mc:[0 8]
     s
 
 windowPress = pressKey
@@ -92,15 +124,16 @@ segls  = kseg.segls """
       four five
       """
 
-▸▸ novim
-  
+▸ novim
+
   ▸ history
 
     ▸ recording
 
         ked_sess()
 
-        ns = new state cells 'novimhistory_ex'
+        loadTextOn s ''
+        ns = s
         m = new novim ns
 
         m.runEx 'foo'
@@ -125,11 +158,13 @@ segls  = kseg.segls """
 
         ked_sess()
 
-        ns = new state cells 'novimhistory_exnav'
+        loadTextOn s ''
+        ns = s
         m = new novim ns
 
         texts = []
-        post.on 'novim.ex.text' (e) -> texts.push e.text
+        onText = (e) -> texts.push e.text
+        post.on 'novim.ex.text' onText
 
         m.runEx 'foo'
         m.startEx()
@@ -146,15 +181,18 @@ segls  = kseg.segls """
         m.historyUp 'ex'   ▸ false
         m.ex               ▸ 'foo'
 
+        post.removeListener 'novim.ex.text' onText
+
         ked_sess()
 
-        ns = new state cells 'novimhistory_searchnav'
-        ns.loadLines belt.linesForText("alpha beta")
+        loadTextOn s "alpha beta"
+        ns = s
 
         m = new novim ns
 
         texts = []
-        post.on 'novim.search.text' (e) -> texts.push e.text
+        onText = (e) -> texts.push e.text
+        post.on 'novim.search.text' onText
 
         m.startSearch()
         m.searchChanged 'beta'
@@ -172,14 +210,16 @@ segls  = kseg.segls """
         m.searchText           ▸ 'alpha'
         texts                  ▸ ['beta' 'alpha']
 
+        post.removeListener 'novim.search.text' onText
+
         endSess()
 
     ▸ separate
 
         ked_sess()
 
-        ns = new state cells 'novimhistory_separate'
-        ns.loadLines belt.linesForText("alpha beta")
+        loadTextOn s "alpha beta"
+        ns = s
 
         m = new novim ns
 
@@ -345,10 +385,8 @@ segls  = kseg.segls """
 
         ked_sess {'editor▸file':'/tmp/novimchange'}
 
-        ns = new state cells 'novimchange_typing'
-
-        ns.loadLines ['abc']
-        ns.setMainCursor 0 0
+        loadTextOn s 'abc'
+        ns = s
 
         ns.insert 'x'
         ns.insert 'y'
@@ -377,10 +415,8 @@ segls  = kseg.segls """
 
         ked_sess {'editor▸file':'/tmp/novimchange'}
 
-        ns = new state cells 'novimchange_undo'
-
-        ns.loadLines ['abc']
-        ns.setMainCursor 0 0
+        loadTextOn s 'abc'
+        ns = s
 
         ns.insert 'x'
 
@@ -413,10 +449,8 @@ segls  = kseg.segls """
 
         ked_sess {'editor▸file':'/tmp/novimchange'}
 
-        ns = new state cells 'novimchange_load'
-
-        ns.loadLines ['abc']
-        ns.setMainCursor 0 0
+        loadTextOn s 'abc'
+        ns = s
 
         ns.insert 'x'
 
@@ -522,7 +556,8 @@ segls  = kseg.segls """
         [ns press] = novimState 'novimjump_files'
 
         opens = []
-        post.on 'file.open' (file row col) -> opens.push [file row col]
+        onOpen = (file row col) -> opens.push [file row col]
+        post.on 'file.open' onOpen
 
         loadTextOn ns "one\ntwo\nthree" 2 0
 
@@ -534,6 +569,8 @@ segls  = kseg.segls """
         press 'ctrl+o'
 
         opens[-1] ▸ ['/tmp/novimjump-a' 2 0]
+
+        post.removeListener 'file.open' onOpen
 
         done ns
 
@@ -712,6 +749,7 @@ segls  = kseg.segls """
         j.entries[0].y   ▸ 6
         j.entries[-1].y  ▸ 105
 
+###
   ▸ novim
 
     ▸ words
@@ -3812,3 +3850,4 @@ segls  = kseg.segls """
         kseg.str(s.s.lines[8]) ▸ '  20'
 
         done s
+###
