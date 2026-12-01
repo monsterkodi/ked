@@ -8,7 +8,7 @@ use ../util      ◆ harness config
 
 editor = ked.editor
 setup  = editor.setup
-s      = editor.state
+state  = editor.state
 gx     = editor.cells.x
 gm     = null
 parked = null
@@ -25,10 +25,10 @@ routes =
 quiet = ->
     ⮐ if parked
     parked = []
-    for m in mode.active[s.name]
+    for m in mode.active[state.name]
         parked.push m.name if m.name != 'novim'
     for name in parked
-        mode.stop s name
+        mode.stop state name
     for event,cb of routes
         post.removeListener event cb
 
@@ -45,13 +45,13 @@ loud = ->
     for event,cb of routes
         post.on event cb
     for name in parked
-        mode.start s name
+        mode.start state name
     parked = null
 
-txt = t -> kseg.str(s.s.lines) ▸ t
-cur = x y -> s.mainCursor() ▸ [x y]
-ent = c -> s.executeNovim(c) ; kseg.str(s.s.lines)
-enc = c -> s.executeNovim(c) ; s.mainCursor()
+txt = t -> kseg.str(state.s.lines) ▸ t
+cur = x y -> state.mainCursor() ▸ [x y]
+ent = c -> state.executeNovim(c) ; kseg.str(state.s.lines)
+enc = c -> state.executeNovim(c) ; state.mainCursor()
 
 mrange = lines x y m -> motion.range lines [x y] m
 
@@ -62,14 +62,14 @@ novimKeysFor = state ->
         for c in cs
             key c
         cur x y if x?
-        kseg.str s.s.lines
+        kseg.str state.s.lines
     [m key keys]
 
 savedFile = null # the file of the shared ked instance, while a test overrides it
 
 ked_sess = file ->
     quiet()
-    s.novim = s.novimState()
+    state.novim = state.novimState()
     ked.session.clear()
     if not savedFile ➜ savedFile = {file:ked.currentFile}
     ked.currentFile = file
@@ -78,17 +78,17 @@ loadTextOn = state text x=0 y=0 ->
     quiet()
     setup layout:[0 0 60 66] hide:'mapscr' lines:belt.linesForText(text) mc:[x y]
 
-loadText = text x=0 y=0 -> loadTextOn s text x y
+loadText = text x=0 y=0 -> loadTextOn state text x y
 
 freshText = text x=0 y=0 ->
-    s.clearHistory()
+    state.clearHistory()
     loadText text x y
 
 runEx = text ex x=0 y=0 nvm=null ->
-    gm = nvm ? new novim s
+    gm = nvm ? new novim state
     freshText text x y
     gm.runEx ex
-    kseg.str s.s.lines
+    kseg.str state.s.lines
 
 endSess = ->
     ked.session.clear()
@@ -112,8 +112,8 @@ pressKey = state c -> mode.handleKey state c {combo:c, char:c}
 pressFor = state -> (c) -> pressKey state c
 
 novimState = name ->
-    startNovim s
-    [s pressFor(s)]
+    startNovim state
+    [state pressFor(state)]
 
 windowLines = []
 for i in 0...30
@@ -121,13 +121,13 @@ for i in 0...30
 
 windowSetup = (name) ->
     ked_sess util.testPath('novimwindow')
-    startNovim s
+    startNovim state
     setup layout:[0 0 45 20] hide:'mapscr' lines:windowLines view:[0 0] mc:[0 8]
-    s
+    state
 
-windowReset = (s) ->
-    s.setView [0 0]
-    s.setMainCursor 0 8
+windowReset = (state) ->
+    state.setView [0 0]
+    state.setMainCursor 0 8
     
 segls  = kseg.segls """
       one two three
@@ -142,8 +142,8 @@ segls  = kseg.segls """
 
         ked_sess()
 
-        loadTextOn s ''
-        ns = s
+        loadTextOn state ''
+        ns = state
         m = new novim ns
 
         m.runEx 'foo'
@@ -168,8 +168,8 @@ segls  = kseg.segls """
 
         ked_sess()
 
-        loadTextOn s ''
-        ns = s
+        loadTextOn state ''
+        ns = state
         m = new novim ns
 
         texts = []
@@ -195,8 +195,8 @@ segls  = kseg.segls """
 
         ked_sess()
 
-        loadTextOn s "alpha beta"
-        ns = s
+        loadTextOn state "alpha beta"
+        ns = state
 
         m = new novim ns
 
@@ -228,8 +228,8 @@ segls  = kseg.segls """
 
         ked_sess()
 
-        loadTextOn s "alpha beta"
-        ns = s
+        loadTextOn state "alpha beta"
+        ns = state
 
         m = new novim ns
 
@@ -398,8 +398,8 @@ segls  = kseg.segls """
 
         ked_sess util.testPath('novimchange')
 
-        loadTextOn s 'abc'
-        ns = s
+        loadTextOn state 'abc'
+        ns = state
 
         ns.insert 'x'
         ns.insert 'y'
@@ -428,8 +428,8 @@ segls  = kseg.segls """
 
         ked_sess util.testPath('novimchange')
 
-        loadTextOn s 'abc'
-        ns = s
+        loadTextOn state 'abc'
+        ns = state
 
         ns.insert 'x'
 
@@ -462,8 +462,8 @@ segls  = kseg.segls """
 
         ked_sess util.testPath('novimchange')
 
-        loadTextOn s 'abc'
-        ns = s
+        loadTextOn state 'abc'
+        ns = state
 
         ns.insert 'x'
 
@@ -969,7 +969,7 @@ segls  = kseg.segls """
     
         enc {operator:'move', motion:{kind:'eol'}} ▸ [7 0]
     
-        s.setMainCursor 6 0
+        state.setMainCursor 6 0
         enc {operator:'move', motion:{kind:'bol'}} ▸ [0 0]
     
         loadText "\nabc"
@@ -982,54 +982,54 @@ segls  = kseg.segls """
             loadText "one two three\nfour five"
         
             enc {operator:'yank', motion:{kind:'word', count:1}} ▸ [0 0]
-            s.novim.register.value.lines ▸ ['one ']
-            s.novim.register.value.linewise ▸ false
+            state.novim.register.value.lines ▸ ['one ']
+            state.novim.register.value.linewise ▸ false
         
-            s.setMainCursor 8 0
+            state.setMainCursor 8 0
             enc {operator:'yank', motion:{kind:'drow', count:1}} ▸ [4 0]
-            s.novim.register.value.lines ▸ ['two ']
+            state.novim.register.value.lines ▸ ['two ']
         
             loadText "alpha\nbeta\ngamma" 3 1
         
             enc {operator:'yank', motion:{kind:'line', count:1}} ▸ [3 1]
-            s.novim.register.value.lines ▸ ['beta']
-            s.novim.register.value.linewise ▸ true
+            state.novim.register.value.lines ▸ ['beta']
+            state.novim.register.value.linewise ▸ true
         
-            s.executeNovim {operator:'yank', motion:{kind:'lineDown', count:1}}
-            s.novim.register.value.lines ▸ ['beta' 'gamma']
+            state.executeNovim {operator:'yank', motion:{kind:'lineDown', count:1}}
+            state.novim.register.value.lines ▸ ['beta' 'gamma']
         
-            history = s.h.length
+            history = state.h.length
             ent {operator:'yank', motion:{kind:'word', count:1}} ▸ "alpha\nbeta\ngamma"
-            s.h.length ▸ history
+            state.h.length ▸ history
         
     ▸ yank flash
         
             loadText "one two three\nfour five"
         
-            s.executeNovim {operator:'yank', motion:{kind:'word', count:1}}
-            s.novim.yankFlash ▸ [[0 0 4 0]]
+            state.executeNovim {operator:'yank', motion:{kind:'word', count:1}}
+            state.novim.yankFlash ▸ [[0 0 4 0]]
         
-            s.clearYankFlash()
-            s.novim.yankFlash ▸ null
+            state.clearYankFlash()
+            state.novim.yankFlash ▸ null
         
             loadText "one two"
-            s.startVisual 'char'
-            s.setMainCursor 2 0
-            s.updateVisual()
+            state.startVisual 'char'
+            state.setMainCursor 2 0
+            state.updateVisual()
         
-            s.executeNovim {operator:'visualYank'}
-            s.novim.yankFlash ▸ [[0 0 2 0]]
-            s.novim.visual ▸ null
+            state.executeNovim {operator:'visualYank'}
+            state.novim.yankFlash ▸ [[0 0 2 0]]
+            state.novim.visual ▸ null
         
-            s.clearYankFlash()
-            s.novim.yankFlash ▸ null
+            state.clearYankFlash()
+            state.novim.yankFlash ▸ null
         
     ▸ yank flash fades
         
             loadText "one two"
         
-            s.executeNovim {operator:'yank', motion:{kind:'word', count:1}}
-            s.novim.yankFlash ▸ [[0 0 4 0]]
+            state.executeNovim {operator:'yank', motion:{kind:'word', count:1}}
+            state.novim.yankFlash ▸ [[0 0 4 0]]
         
     ▸ yank flash is drawn
         
@@ -1037,14 +1037,14 @@ segls  = kseg.segls """
         
             setup layout:[0 0 29 4] hide:'mapscr' init:true text:"one two three" mc:[0 0]
         
-            s.executeNovim {operator:'yank', motion:{kind:'word', count:1}}
+            state.executeNovim {operator:'yank', motion:{kind:'word', count:1}}
             ked.screen.init()
             editor.draw()
 
             ked.screen.get_bg gx+1 0 ▸ theme.novim.yank
             ked.screen.get_bg gx+4 0 ▸ theme.editor.bg
 
-            s.clearYankFlash()
+            state.clearYankFlash()
             ked.screen.init()
             editor.draw()
 
@@ -1052,25 +1052,25 @@ segls  = kseg.segls """
             
     ▸ yank line command
     
-            [m key keys] = novimKeysFor s
+            [m key keys] = novimKeysFor state
     
             loadText "one\ntwo\nthree" 1 1
             
             key 'Y'
-            s.novim.register.value.lines ▸ ['two']
-            s.novim.register.value.linewise ▸ true
+            state.novim.register.value.lines ▸ ['two']
+            state.novim.register.value.linewise ▸ true
             cur 1 1
             txt "one\ntwo\nthree"
             
-            s.setMainCursor 0 0
+            state.setMainCursor 0 0
             keys '2Y'
-            s.novim.register.value.lines ▸ ['one' 'two']
+            state.novim.register.value.lines ▸ ['one' 'two']
     
     ▸ put
     
         loadText "alpha\nbeta"
     
-        s.executeNovim {operator:'yank', motion:{kind:'line', count:1}}
+        state.executeNovim {operator:'yank', motion:{kind:'line', count:1}}
     
         ent {operator:'put', after:true} ▸ "alpha\nalpha\nbeta"
         cur 0 1
@@ -1079,41 +1079,41 @@ segls  = kseg.segls """
         cur 0 1
     
         loadText "  alpha\nbeta" 2 0
-        s.executeNovim {operator:'yank', motion:{kind:'line', count:1}}
-        s.setMainCursor 0 1
+        state.executeNovim {operator:'yank', motion:{kind:'line', count:1}}
+        state.setMainCursor 0 1
         ent {operator:'put', after:false} ▸ "  alpha\n  alpha\nbeta"
         cur 2 1
     
         loadText "x\ny"
-        s.executeNovim {operator:'yank', motion:{kind:'line', count:1}}
-        s.setMainCursor 0 1
+        state.executeNovim {operator:'yank', motion:{kind:'line', count:1}}
+        state.setMainCursor 0 1
         ent {operator:'put', after:true, count:2} ▸ "x\ny\nx\nx"
         cur 0 3
     
         loadText "abc\ndef"
-        s.executeNovim {operator:'yank', motion:{kind:'eol'}}
-        s.setMainCursor 3 1
+        state.executeNovim {operator:'yank', motion:{kind:'eol'}}
+        state.setMainCursor 3 1
         ent {operator:'put', after:true} ▸ "abc\ndefabc"
         cur 6 1
     
         loadText "abc\ndef"
-        s.executeNovim {operator:'yank', motion:{kind:'eol'}}
-        s.setMainCursor 1 1
+        state.executeNovim {operator:'yank', motion:{kind:'eol'}}
+        state.setMainCursor 1 1
         ent {operator:'put', after:false} ▸ "abc\nabcdef"
         cur 3 1
     
-        s.novim.register.value = { lines: ['one' 'two'], linewise: false }
+        state.novim.register.value = { lines: ['one' 'two'], linewise: false }
         loadText "ab"
         ent {operator:'put', after:true} ▸ "one\ntwo\nab"
         cur 0 2
     
-        s.novim.register.value = null
+        state.novim.register.value = null
         loadText "abc"
         ent {operator:'put', after:true} ▸ "abc"
     
     ▸ put text at the cursor
     
-            s.novim.register.value = { lines: ['X'], linewise: false }
+            state.novim.register.value = { lines: ['X'], linewise: false }
         
             loadText "abc"
             ent {operator:'put', after:true} ▸ "Xabc"
@@ -1132,12 +1132,12 @@ segls  = kseg.segls """
             cur 4 0
         
             loadText "abc\ndef"
-            before = s.h.length
+            before = state.h.length
         
-            s.executeNovim {operator:'yank', motion:{kind:'line', count:1}}
-            s.executeNovim {operator:'put', after:true, count:3}
+            state.executeNovim {operator:'yank', motion:{kind:'line', count:1}}
+            state.executeNovim {operator:'put', after:true, count:3}
         
-            (s.h.length - before) ▸ 1
+            (state.h.length - before) ▸ 1
             ent {operator:'undo', count:1} ▸ "abc\ndef"
     
     ▸ delete fills the register
@@ -1145,50 +1145,50 @@ segls  = kseg.segls """
         loadText "one two\nthree"
     
         ent {operator:'delete', motion:{kind:'line', count:1}} ▸ "three"
-        s.novim.register.value.lines ▸ ['one two']
-        s.novim.register.value.linewise ▸ true
+        state.novim.register.value.lines ▸ ['one two']
+        state.novim.register.value.linewise ▸ true
     
         ent {operator:'put', after:false} ▸ "one two\nthree"
     
         loadText "abc" 1 0
         ent {operator:'delete', motion:{kind:'char', count:1}} ▸ "ac"
-        s.novim.register.value.lines ▸ ['b']
-        s.novim.register.value.linewise ▸ false
+        state.novim.register.value.lines ▸ ['b']
+        state.novim.register.value.linewise ▸ false
     
         loadText "one two" 3 0
         ent {operator:'delete', motion:{kind:'eol'}} ▸ "one"
-        s.novim.register.value.lines ▸ [' two']
-        s.novim.register.value.linewise ▸ false
+        state.novim.register.value.lines ▸ [' two']
+        state.novim.register.value.linewise ▸ false
     
         loadText "abcd"
-        s.executeNovim {operator:'delete', motion:{kind:'char', count:2}}
+        state.executeNovim {operator:'delete', motion:{kind:'char', count:2}}
         ent {operator:'repeat', count:1} ▸ ""
-        s.novim.register.value.lines ▸ ['cd']
+        state.novim.register.value.lines ▸ ['cd']
 
     ▸ named registers
 
-        [m key keys] = novimKeysFor s
+        [m key keys] = novimKeysFor state
 
         loadText "one\ntwo"
 
         keys '"ayy'
 
-        s.novim.register.read('a').lines  ▸ ['one']
-        s.novim.register.read('a').linewise ▸ true
-        s.novim.register.value.lines        ▸ ['one']
+        state.novim.register.read('a').lines  ▸ ['one']
+        state.novim.register.read('a').linewise ▸ true
+        state.novim.register.value.lines        ▸ ['one']
 
         ent {operator:'put', after:true, register:'a'} ▸ "one\none\ntwo"
 
         loadText "one\ntwo"
 
         keys '"ayy'
-        s.setMainCursor 0 1
+        state.setMainCursor 0 1
         keys '"Ayy'
 
-        s.novim.register.read('a').lines  ▸ ['one' 'two']
+        state.novim.register.read('a').lines  ▸ ['one' 'two']
 
-        s.novim = s.novimState()
-        b = s
+        state.novim = state.novimState()
+        b = state
         loadTextOn b "one\ntwo"
 
         b.executeNovim {operator:'yank', motion:{kind:'line', count:1}}
@@ -1204,8 +1204,8 @@ segls  = kseg.segls """
         config.data = { novim: { autoEnableOnEscape: true } }
 
         quiet()
-        s.novim = s.novimState()
-        mac = s
+        state.novim = state.novimState()
+        mac = state
         editor.grabFocus()
 
         mac.allowedModes.novim = true
@@ -1300,8 +1300,8 @@ segls  = kseg.segls """
 
         try
             quiet()
-            s.novim = s.novimState()
-            ins = s
+            state.novim = state.novimState()
+            ins = state
             editor.grabFocus()
             ins.allowedModes.novim = true
             startNovim ins
@@ -1354,7 +1354,7 @@ segls  = kseg.segls """
     
         loadText "one\ntwo"
     
-        s.executeNovim {operator:'yank', motion:{kind:'line', count:1}}
+        state.executeNovim {operator:'yank', motion:{kind:'line', count:1}}
         copies ▸ []
     
         ent {operator:'put', after:true} ▸ "one\none\ntwo"
@@ -1363,7 +1363,7 @@ segls  = kseg.segls """
         novim.clipboardEnabled() ▸ true
     
         loadText "one\ntwo"
-        s.executeNovim {operator:'yank', motion:{kind:'line', count:1}}
+        state.executeNovim {operator:'yank', motion:{kind:'line', count:1}}
         copies ▸ ['one\n']
     
         pasted = "shared\n"
@@ -1374,7 +1374,7 @@ segls  = kseg.segls """
         ent {operator:'put', after:true} ▸ "aXYZbc"
     
         loadText "gone\nkept"
-        s.executeNovim {operator:'delete', motion:{kind:'line', count:1}}
+        state.executeNovim {operator:'delete', motion:{kind:'line', count:1}}
         copies[-1] ▸ 'gone\n'
     
         novim.clipboardSync = false
@@ -1382,30 +1382,30 @@ segls  = kseg.segls """
     
         loadText "alpha\nbeta"
     
-        s.executeNovim {operator:'yank', motion:{kind:'line', count:1}, register:'clipboard'}
+        state.executeNovim {operator:'yank', motion:{kind:'line', count:1}, register:'clipboard'}
         copies[-1] ▸ 'alpha\n'
-        s.novim.register.value.linewise ▸ true
+        state.novim.register.value.linewise ▸ true
     
         pasted = "plus\n"
-        s.executeNovim {operator:'put', after:true, register:'clipboard'}
+        state.executeNovim {operator:'put', after:true, register:'clipboard'}
         txt "alpha\nplus\nbeta"
     
         pasted = "star"
         loadText "ab"
-        s.executeNovim {operator:'put', after:true, register:'clipboard'}
+        state.executeNovim {operator:'put', after:true, register:'clipboard'}
         txt "starab"
     
         loadText "abc"
-        s.executeNovim {operator:'delete', motion:{kind:'char', count:1}}
-        s.novim.register.value.lines ▸ ['a']
+        state.executeNovim {operator:'delete', motion:{kind:'char', count:1}}
+        state.novim.register.value.lines ▸ ['a']
     
-        [m key keys] = novimKeysFor s
+        [m key keys] = novimKeysFor state
     
         loadText "one\ntwo"
     
         keys '"+yy'
         copies[-1] ▸ 'one\n'
-        s.novim.register.value.lines ▸ ['one']
+        state.novim.register.value.lines ▸ ['one']
     
         keys '"*yy'
         copies[-1] ▸ 'one\n'
@@ -1424,7 +1424,7 @@ segls  = kseg.segls """
         clip.text = ''
     
         loadText "fall\nback"
-        s.executeNovim {operator:'yank', motion:{kind:'line', count:1}, register:'clipboard'}
+        state.executeNovim {operator:'yank', motion:{kind:'line', count:1}, register:'clipboard'}
         clip.text ▸ 'fall\n'
     
         loadText "fall\nback"
@@ -1443,45 +1443,45 @@ segls  = kseg.segls """
             gamma delta
             """
     
-        s.loadLines belt.linesForText(text)
+        state.loadLines belt.linesForText(text)
     
-        s.setMainCursor 0 0
+        state.setMainCursor 0 0
         enc {operator:'delete', motion:{kind:'word', count:1}} ▸ [0 0]
         txt """
             beta
             gamma delta
             """
     
-        s.setMainCursor 2 1
+        state.setMainCursor 2 1
         enc {operator:'delete', motion:{kind:'eol'}} ▸ [2 1]
         txt """
             beta
             ga
             """
     
-        s.setMainCursor 0 0
+        state.setMainCursor 0 0
         enc {operator:'delete', motion:{kind:'line', count:1}} ▸ [0 0]
         txt """
             ga
             """
     
-        s.loadLines belt.linesForText(text)
+        state.loadLines belt.linesForText(text)
     
-        s.setMainCursor 0 0
+        state.setMainCursor 0 0
         ent {operator:'delete', motion:{kind:'char', count:3}} ▸
             """
             ha beta
             gamma delta
             """
     
-        s.setMainCursor 5 1
+        state.setMainCursor 5 1
         ent {operator:'delete', motion:{kind:'charBack', count:3}} ▸
             """
             ha beta
             ga delta
             """
     
-        s.setMainCursor 0 0
+        state.setMainCursor 0 0
         ent {operator:'delete', motion:{kind:'eol'}} ▸
             """
             
@@ -1495,15 +1495,15 @@ segls  = kseg.segls """
                 gamma delta
                 """
         
-            s.loadLines belt.linesForText(text)
+            state.loadLines belt.linesForText(text)
         
-            before = s.h.length
+            before = state.h.length
         
-            s.setMainCursor 0 0
+            state.setMainCursor 0 0
             ent {operator:'delete', motion:{kind:'line', count:2}} ▸ ''
-            (s.h.length - before) ▸ 1
+            (state.h.length - before) ▸ 1
         
-            s.undo()
+            state.undo()
         
             txt text
     
@@ -1515,7 +1515,7 @@ segls  = kseg.segls """
             ent {operator:'undo', count:1} ▸ "alpha beta\ngamma delta"
             cur 0 0
         
-            s.executeNovim {operator:'delete', motion:{kind:'line', count:1}}
+            state.executeNovim {operator:'delete', motion:{kind:'line', count:1}}
             ent {operator:'delete', motion:{kind:'line', count:1}} ▸ ''
             ent {operator:'undo', count:2} ▸ "alpha beta\ngamma delta"
             ent {operator:'undo', count:5} ▸ "alpha beta\ngamma delta"
@@ -1527,19 +1527,19 @@ segls  = kseg.segls """
                 gamma delta
                 """
         
-            s.loadLines belt.linesForText(text)
+            state.loadLines belt.linesForText(text)
         
-            s.setCursors [[0 0] [0 1]]
+            state.setCursors [[0 0] [0 1]]
         
             ent {operator:'delete', motion:{kind:'word', count:1}} ▸
                 """
                 beta
                 delta
                 """
-            s.allCursors().length ▸ 2
+            state.allCursors().length ▸ 2
         
-            s.loadLines belt.linesForText("abc def")
-            s.setCursors [[0 0] [1 0]]
+            state.loadLines belt.linesForText("abc def")
+            state.setCursors [[0 0] [1 0]]
         
             ent {operator:'delete', motion:{kind:'char', count:2}} ▸ " def"
         
@@ -1599,77 +1599,77 @@ segls  = kseg.segls """
     
             loadText "one two three" 5 0
         
-            s.selectByMotion {kind:'textObject', area:'inner', target:'word', count:1}
+            state.selectByMotion {kind:'textObject', area:'inner', target:'word', count:1}
         
             txt "one two three"
-            s.s.selections ▸ [[4 0 7 0]]
+            state.s.selections ▸ [[4 0 7 0]]
             cur 5 0
         
-            s.loadLines belt.linesForText("one two\nthree four")
-            s.setCursors [[0 0] [0 1]]
+            state.loadLines belt.linesForText("one two\nthree four")
+            state.setCursors [[0 0] [0 1]]
         
-            s.selectByMotion {kind:'word', count:1}
+            state.selectByMotion {kind:'word', count:1}
         
             txt "one two\nthree four"
-            s.s.selections ▸ [[0 0 4 0] [0 1 6 1]]
-            s.allCursors() ▸ [[0 0] [0 1]]
+            state.s.selections ▸ [[0 0 4 0] [0 1 6 1]]
+            state.allCursors() ▸ [[0 0] [0 1]]
     
     ▸ change only selects
     
-            s.novim.register.value = { lines: ['keep'], linewise: false }
+            state.novim.register.value = { lines: ['keep'], linewise: false }
         
             loadText "one two three" 5 0
         
             ent {operator:'change', motion:{kind:'textObject', area:'inner', target:'word', count:1}} ▸ "one two three"
             
-            s.s.selections ▸ [[4 0 7 0]]
+            state.s.selections ▸ [[4 0 7 0]]
             cur 7 0
-            s.novim.register.value.lines ▸ ['two']
-            s.novim.register.read('-').lines ▸ ['two']
+            state.novim.register.value.lines ▸ ['two']
+            state.novim.register.read('-').lines ▸ ['two']
         
             loadText "one two three" 5 0
         
             ent {operator:'change', motion:{kind:'textObject', area:'around', target:'word', count:1}} ▸ "one two three"
             
-            s.s.selections ▸ [[4 0 8 0]]
+            state.s.selections ▸ [[4 0 8 0]]
             cur 8 0
         
-            s.loadLines belt.linesForText("one two\nthree four")
-            s.setCursors [[0 0] [0 1]]
+            state.loadLines belt.linesForText("one two\nthree four")
+            state.setCursors [[0 0] [0 1]]
         
             ent {operator:'change', motion:{kind:'word', count:1}} ▸ "one two\nthree four"
             
-            s.s.selections ▸ [[0 0 4 0] [0 1 6 1]]
-            s.allCursors() ▸ [[4 0] [6 1]]
+            state.s.selections ▸ [[0 0 4 0] [0 1 6 1]]
+            state.allCursors() ▸ [[4 0] [6 1]]
         
             loadText "one two" 4 0
         
             ent {operator:'change', motion:{kind:'eol'}} ▸ "one two"
             
-            s.s.selections ▸ [[4 0 7 0]]
+            state.s.selections ▸ [[4 0 7 0]]
             cur 7 0
         
             loadText "one\ntwo" 0 1
         
             ent {operator:'change', motion:{kind:'line', count:1}} ▸ "one\ntwo"
             
-            s.s.selections ▸ [[0 1 3 1]]
+            state.s.selections ▸ [[0 1 3 1]]
             cur 3 1
     
     ▸ typing replaces the change selection
     
             loadText "one two three" 5 0
         
-            s.executeNovim {operator:'change', motion:{kind:'textObject', area:'inner', target:'word', count:1}}
-            s.insert 'X'
+            state.executeNovim {operator:'change', motion:{kind:'textObject', area:'inner', target:'word', count:1}}
+            state.insert 'X'
         
             txt "one X three"
     
     ▸ change fills registers
 
         quiet()
-        s.novim = s.novimState()
-        cr = s
+        state.novim = state.novimState()
+        cr = state
 
         loadTextOn cr "one two" 4 0
 
@@ -1696,48 +1696,48 @@ segls  = kseg.segls """
     ▸ change does not touch history
     
             loadText "alpha beta"
-            before = s.h.length
+            before = state.h.length
         
             ent {operator:'change', motion:{kind:'textObject', area:'inner', target:'word', count:1}} ▸ "alpha beta"
         
-            s.s.selections ▸ [[0 0 5 0]]
-            (s.h.length - before) ▸ 0
+            state.s.selections ▸ [[0 0 5 0]]
+            (state.h.length - before) ▸ 0
     
     ▸ change commands and keys
     
             loadText "one two three" 5 0
             keys 'ciw' ▸ "one two three"
-            s.s.selections ▸ [[4 0 7 0]]
+            state.s.selections ▸ [[4 0 7 0]]
             cur 7 0
             m.operator ▸ null
         
             loadText "one two three" 5 0
             keys 'caw' ▸ "one two three"
-            s.s.selections ▸ [[4 0 8 0]]
+            state.s.selections ▸ [[4 0 8 0]]
         
             loadText "one two" 4 0
             keys 'C' ▸ "one two"
-            s.s.selections ▸ [[4 0 7 0]]
+            state.s.selections ▸ [[4 0 7 0]]
             cur 7 0
         
             loadText "one\ntwo"
             keys 'S' ▸ "one\ntwo"
-            s.s.selections ▸ [[0 0 3 0]]
+            state.s.selections ▸ [[0 0 3 0]]
             cur 3 0
         
             loadText "abcdef"
             keys 's' ▸ "abcdef"
-            s.s.selections ▸ [[0 0 1 0]]
+            state.s.selections ▸ [[0 0 1 0]]
             cur 1 0
         
             loadText "abcdef"
             keys '2s' ▸ "abcdef"
-            s.s.selections ▸ [[0 0 2 0]]
+            state.s.selections ▸ [[0 0 2 0]]
             cur 2 0
         
             loadText "one\ntwo"
             keys 'cc' ▸ "one\ntwo"
-            s.s.selections ▸ [[0 0 3 0]]
+            state.s.selections ▸ [[0 0 3 0]]
             cur 3 0
         
             loadText "one two three"
@@ -1745,31 +1745,31 @@ segls  = kseg.segls """
         
             loadText "one two three"
             keys 'ciw' ▸ "one two three"
-            s.s.selections ▸ [[0 0 3 0]]
+            state.s.selections ▸ [[0 0 3 0]]
         
-            s.lastChange = null
-            s.novim.insert = null
+            state.lastChange = null
+            state.novim.insert = null
         
             keys '.' ▸ "one two three"
-            s.s.selections ▸ [[0 0 3 0]]
+            state.s.selections ▸ [[0 0 3 0]]
         
     ▸ change exits novim
         
             loadText "one two three" 5 0
         
-            s.allowedModes.novim = true
-            startNovim s
+            state.allowedModes.novim = true
+            startNovim state
         
-            mode.isActive s 'novim' ▸ true
+            mode.isActive state 'novim' ▸ true
         
             ent {operator:'change', motion:{kind:'textObject', area:'inner', target:'word', count:1}} ▸ "one two three"
         
-            mode.isActive s 'novim' ▸ false
+            mode.isActive state 'novim' ▸ false
              
-            s.s.selections ▸ [[4 0 7 0]]
+            state.s.selections ▸ [[4 0 7 0]]
             cur 7 0
         
-            delete s.allowedModes.novim
+            delete state.allowedModes.novim
     
     ▸ repeat
     
@@ -1791,13 +1791,13 @@ segls  = kseg.segls """
         
             loadText "abcdef"
         
-            s.executeNovim {operator:'delete', motion:{kind:'char', count:1}}
-            s.executeNovim {operator:'move', motion:{kind:'right', count:1}}
+            state.executeNovim {operator:'delete', motion:{kind:'char', count:1}}
+            state.executeNovim {operator:'move', motion:{kind:'right', count:1}}
             ent {operator:'repeat', count:1} ▸ "bdef"
         
             loadText "abcdef"
         
-            s.executeNovim {operator:'delete', motion:{kind:'char', count:1}}
+            state.executeNovim {operator:'delete', motion:{kind:'char', count:1}}
             ent {operator:'undo', count:1} ▸ "abcdef"
         
             ent {operator:'repeat', count:1} ▸ "bcdef"
@@ -1808,7 +1808,7 @@ segls  = kseg.segls """
         
             ent {operator:'repeat', count:1} ▸ "three"
         
-            s.lastChange = null
+            state.lastChange = null
             loadText "abc"
         
             ent {operator:'repeat', count:1} ▸ "abc"
@@ -1818,22 +1818,22 @@ segls  = kseg.segls """
             loadText "abc\ndef"
         
             keys 'i'
-            s.novim.insert.kind ▸ 'insert'
-            s.insert 'X'
-            s.finishNovimInsert()
+            state.novim.insert.kind ▸ 'insert'
+            state.insert 'X'
+            state.finishNovimInsert()
             txt "Xabc\ndef"
         
-            s.setMainCursor 0 1
+            state.setMainCursor 0 1
             ent {operator:'repeat', count:1} ▸ "Xabc\nXdef"
         
             loadText "one two"
         
             keys 'i'
-            s.insert 'new '
-            s.finishNovimInsert()
+            state.insert 'new '
+            state.finishNovimInsert()
             txt "new one two"
         
-            s.setMainCursor 0 4
+            state.setMainCursor 0 4
             ent {operator:'repeat', count:2} ▸ "new new new one two"
         
     ▸ repeat insert with backspace
@@ -1841,13 +1841,13 @@ segls  = kseg.segls """
             loadText "abc\ndef"
         
             keys 'i'
-            s.insert 'XY'
-            s.delete 'back' false
-            s.insert 'Z'
-            s.finishNovimInsert()
+            state.insert 'XY'
+            state.delete 'back' false
+            state.insert 'Z'
+            state.finishNovimInsert()
             txt "XZabc\ndef"
         
-            s.setMainCursor 0 1
+            state.setMainCursor 0 1
             ent {operator:'repeat', count:1} ▸ "XZabc\nXZdef"
         
     ▸ repeat append
@@ -1855,21 +1855,21 @@ segls  = kseg.segls """
             loadText "abc\ndef" 0 1
         
             keys 'A'
-            s.insert 'Z'
-            s.finishNovimInsert()
+            state.insert 'Z'
+            state.finishNovimInsert()
             txt "abc\ndefZ"
         
-            s.setMainCursor 0 0
+            state.setMainCursor 0 0
             ent {operator:'repeat', count:1} ▸ "abcZ\ndefZ"
         
             loadText "abc"
         
             keys 'a'
-            s.insert 'X'
-            s.finishNovimInsert()
+            state.insert 'X'
+            state.finishNovimInsert()
             txt "aXbc"
         
-            s.setMainCursor 0 0
+            state.setMainCursor 0 0
             ent {operator:'repeat', count:1} ▸ "aXXbc"
         
     ▸ repeat open line
@@ -1877,11 +1877,11 @@ segls  = kseg.segls """
             loadText "abc\ndef"
         
             keys 'o'
-            s.insert 'new'
-            s.finishNovimInsert()
+            state.insert 'new'
+            state.finishNovimInsert()
             txt "abc\nnew\ndef"
         
-            s.setMainCursor 0 0
+            state.setMainCursor 0 0
             ent {operator:'repeat', count:1} ▸ "abc\nnew\nnew\ndef"
         
     ▸ repeat change with text
@@ -1889,11 +1889,11 @@ segls  = kseg.segls """
             loadText "one two three" 4 0
         
             keys 'ciw'
-            s.insert 'X'
-            s.finishNovimInsert()
+            state.insert 'X'
+            state.finishNovimInsert()
             txt "one X three"
         
-            s.setMainCursor 8 0
+            state.setMainCursor 8 0
             ent {operator:'repeat', count:1} ▸ "one X X"
         
     ▸ repeat change without text
@@ -1901,28 +1901,28 @@ segls  = kseg.segls """
             loadText "one two"
         
             keys 'ciw'
-            s.finishNovimInsert()
+            state.finishNovimInsert()
             txt "one two"
         
-            s.setMainCursor 0 0
+            state.setMainCursor 0 0
             ent {operator:'repeat', count:1} ▸ " two"
         
     ▸ repeat put
         
             loadText "one\ntwo"
-            s.novim.register.value = { lines: ['new'], linewise: true }
+            state.novim.register.value = { lines: ['new'], linewise: true }
         
             keys 'p' ▸ "one\nnew\ntwo"
         
-            s.setMainCursor 0 2
+            state.setMainCursor 0 2
             ent {operator:'repeat', count:1} ▸ "one\nnew\ntwo\nnew"
         
             loadText "one two"
-            s.novim.register.value = { lines: ['X'], linewise: false }
+            state.novim.register.value = { lines: ['X'], linewise: false }
         
             keys 'p' ▸ "Xone two"
         
-            s.setMainCursor 4 0
+            state.setMainCursor 4 0
             ent {operator:'repeat', count:1} ▸ "XoneX two"
         
     ▸ repeat visual delete
@@ -1946,21 +1946,21 @@ segls  = kseg.segls """
             loadText "abcdef"
         
             keys 'vllc'
-            s.insert 'XY'
-            s.finishNovimInsert()
+            state.insert 'XY'
+            state.finishNovimInsert()
             txt "XYcdef"
         
-            s.setMainCursor 2 0
+            state.setMainCursor 2 0
             ent {operator:'repeat', count:1} ▸ "XYXYef"
         
             loadText "one\ntwo\nthree\nfour"
         
             keys 'Vc'
-            s.insert 'X'
-            s.finishNovimInsert()
+            state.insert 'X'
+            state.finishNovimInsert()
             txt "Xtwo\nthree\nfour"
         
-            s.setMainCursor 0 1
+            state.setMainCursor 0 1
             ent {operator:'repeat', count:1} ▸ "Xtwo\nXfour"
     
     ▸ keys
@@ -1970,9 +1970,9 @@ segls  = kseg.segls """
             gamma delta
             """
     
-        s.loadLines belt.linesForText(text)
+        state.loadLines belt.linesForText(text)
     
-        [m key keys] = novimKeysFor s
+        [m key keys] = novimKeysFor state
     
         keys 'd2w' ▸ 
             """
@@ -2054,7 +2054,7 @@ segls  = kseg.segls """
     
         keys 'd2iw' ▸ " three"
     
-        s.loadLines belt.linesForText("abc")
+        state.loadLines belt.linesForText("abc")
     
         keys 'di'
         m.handleKey 'esc' {combo:'esc'}
@@ -2114,14 +2114,14 @@ segls  = kseg.segls """
     
         loadText "    abc" 6 0
     
-        s.allowedModes.novim = true
-        startNovim s
+        state.allowedModes.novim = true
+        startNovim state
     
         key 'I'
         cur 4 0
-        mode.isActive s 'novim' ▸ false
+        mode.isActive state 'novim' ▸ false
     
-        delete s.allowedModes.novim
+        delete state.allowedModes.novim
     
     ▸ replace chars
     
@@ -2160,14 +2160,14 @@ segls  = kseg.segls """
 
         loadText "abcdef"
 
-        [m key keys] = novimKeysFor s
+        [m key keys] = novimKeysFor state
 
         keys 'RXY' ▸ "XYcdef"
         cur 2 0
-        s.novim.insert.kind ▸ 'replace'
+        state.novim.insert.kind ▸ 'replace'
 
         key 'esc'
-        s.novim.insert ▸ null
+        state.novim.insert ▸ null
 
         loadText "abcdef"
 
@@ -2193,8 +2193,8 @@ segls  = kseg.segls """
         txt "XYXYef"
         cur 4 0
 
-        s.loadLines belt.linesForText("abc\ndef")
-        s.setCursors [[0 0] [0 1]]
+        state.loadLines belt.linesForText("abc\ndef")
+        state.setCursors [[0 0] [0 1]]
 
         keys 'RX' ▸ "Xbc\nXef"
 
@@ -2205,7 +2205,7 @@ segls  = kseg.segls """
         loadText "abcdef"
 
         keys 'RXY'
-        s.insert '\n'
+        state.insert '\n'
         keys 'ZZ'
         key 'esc'
         txt "XY\nZZef"
@@ -2215,7 +2215,7 @@ segls  = kseg.segls """
 
         keys 'RXY'
         key 'esc'
-        s.setMainCursor 0 1
+        state.setMainCursor 0 1
         keys '.' ▸ "XYcdef\nXYijkl"
         cur 2 1
 
@@ -2223,56 +2223,56 @@ segls  = kseg.segls """
 
         keys '2RXY'
         key 'esc'
-        s.setMainCursor 0 1
+        state.setMainCursor 0 1
         keys '.' ▸ "XYXYef\nXYXYkl"
         cur 4 1
 
         loadText "one two"
 
         keys 'vllR'
-        s.novim.visual ▸ null
-        s.s.selections ▸ [[0 0 2 0]]
+        state.novim.visual ▸ null
+        state.s.selections ▸ [[0 0 2 0]]
 
-        s.insert 'X'
+        state.insert 'X'
         txt "Xe two"
 
         loadText "aaa\nbbb\nccc"
 
         keys 'VjR'
-        s.insert 'X'
+        state.insert 'X'
         txt "Xccc"
-        s.finishNovimInsert()
+        state.finishNovimInsert()
 
         loadText "abcd\nefgh"
 
         key 'ctrl+v'
         keys 'ljR'
-        s.insert 'XY'
+        state.insert 'XY'
         txt "XYbcd\nXYfgh"
 
-        s.finishNovimInsert()
+        state.finishNovimInsert()
 
     ▸ visual replace
 
         loadText "abcd\nefgh\nijkl" 1 0
 
-        [m key keys] = novimKeysFor s
+        [m key keys] = novimKeysFor state
 
         keys 'vllrX' ▸ "aXXd\nefgh\nijkl"
-        s.novim.visual ▸ null
+        state.novim.visual ▸ null
         cur 1 0
 
         loadText "abcd\nefgh\nijkl"
 
         keys 'VjrX' ▸ "XXXX\nXXXX\nijkl"
-        s.novim.visual ▸ null
+        state.novim.visual ▸ null
         cur 0 0
 
         loadText "abcd\nefgh\nijkl" 1 0
 
         key 'ctrl+v'
         keys 'jllrX' ▸ "aXXd\neXXh\nijkl"
-        s.novim.visual ▸ null
+        state.novim.visual ▸ null
         cur 1 0
 
         loadText "abcd\nefgh\nijkl" 1 0
@@ -2289,14 +2289,14 @@ segls  = kseg.segls """
         loadText "abcd\nefgh" 1 0
 
         keys 'vllrXgv'
-        s.novim.visual ▸ 'char'
-        s.s.selections ▸ [[1 0 3 0]]
+        state.novim.visual ▸ 'char'
+        state.s.selections ▸ [[1 0 3 0]]
         cur 3 0
 
         loadText "abcd\nefgh" 1 0
 
         keys 'vllrX'
-        s.undo()
+        state.undo()
         txt "abcd\nefgh"
 
     ▸ toggle case
@@ -2325,7 +2325,7 @@ segls  = kseg.segls """
 
         loadText "Hello World"
 
-        [m key keys] = novimKeysFor s
+        [m key keys] = novimKeysFor state
 
         keys 'guw' ▸ "hello World"
         cur 0 0
@@ -2438,11 +2438,11 @@ segls  = kseg.segls """
         key '%'
         cur 3 0
     
-        s.setMainCursor 5 0
+        state.setMainCursor 5 0
         key '%'
         cur 7 0
     
-        s.setMainCursor 0 0
+        state.setMainCursor 0 0
         key '%'
         cur 8 0
     
@@ -2469,7 +2469,7 @@ segls  = kseg.segls """
         keys '2)'
         cur 21 0
     
-        s.setMainCursor 20 0
+        state.setMainCursor 20 0
         key '('
         cur 9 0
     
@@ -2481,7 +2481,7 @@ segls  = kseg.segls """
     
         loadText "one two. three four."
         keys 'v)'
-        s.s.selections ▸ [[0 0 9 0]]
+        state.s.selections ▸ [[0 0 9 0]]
         cur 9 0
         key 'esc'
     
@@ -2507,7 +2507,7 @@ segls  = kseg.segls """
         keys '2}'
         cur 0 4
     
-        s.setMainCursor 0 2
+        state.setMainCursor 0 2
         keys 'd}' ▸ "a\n\nd"
     
         loadText "hello world\nfoo bar\n\nbaz" 6 0
@@ -2516,7 +2516,7 @@ segls  = kseg.segls """
     
         loadText "a\n\nb"
         keys 'v}' 
-        s.s.selections ▸ [[0 0 0 1]]
+        state.s.selections ▸ [[0 0 0 1]]
         cur 0 1
         key 'esc'
     
@@ -2539,7 +2539,7 @@ segls  = kseg.segls """
         keys '2_'
         cur 1 2
     
-        s.setMainCursor 0 0
+        state.setMainCursor 0 0
         keys '5_'
         cur 1 2
     
@@ -2562,11 +2562,11 @@ segls  = kseg.segls """
         key '*'
         cur 8 0
         novim.lastVind ▸ 'foo'
-        s.s.highlights ▸ [[0 0 3] [8 0 11] [7 1 10]]
+        state.s.highlights ▸ [[0 0 3] [8 0 11] [7 1 10]]
     
         key '*'
         cur 7 1
-        s.s.highlights ▸ [[0 0 3] [8 0 11] [7 1 10]]
+        state.s.highlights ▸ [[0 0 3] [8 0 11] [7 1 10]]
     
         key '#'
         cur 8 0
@@ -2595,104 +2595,104 @@ segls  = kseg.segls """
         loadText "one two\nthree four"
     
         key 'v'
-        s.novim.visual ▸ 'char'
-        s.s.selections ▸ []
+        state.novim.visual ▸ 'char'
+        state.s.selections ▸ []
         cur 0 0
     
         keys 'l'
-        s.s.selections ▸ [[0 0 1 0]]
+        state.s.selections ▸ [[0 0 1 0]]
         cur 1 0
     
         keys 'l'
-        s.s.selections ▸ [[0 0 2 0]]
+        state.s.selections ▸ [[0 0 2 0]]
         cur 2 0
     
         keys 'h'
-        s.s.selections ▸ [[0 0 1 0]]
+        state.s.selections ▸ [[0 0 1 0]]
         cur 1 0
     
         keys 'h'
-        s.s.selections ▸ []
+        state.s.selections ▸ []
         cur 0 0
     
         key 'V'
-        s.novim.visual ▸ 'line'
-        s.s.selections ▸ [[0 0 7 0]]
+        state.novim.visual ▸ 'line'
+        state.s.selections ▸ [[0 0 7 0]]
         cur 0 0
     
         keys 'j'
-        s.s.selections ▸ [[0 0 10 1]]
+        state.s.selections ▸ [[0 0 10 1]]
         cur 0 1
     
         key 'esc'
-        s.novim.visual ▸ null
-        s.s.selections ▸ []
+        state.novim.visual ▸ null
+        state.s.selections ▸ []
         txt "one two\nthree four"
 
     ▸ gv
 
         loadText "one two\nthree four"
 
-        [m key keys] = novimKeysFor s
+        [m key keys] = novimKeysFor state
 
         keys 'gv'
-        s.novim.visual ▸ null
-        s.s.selections ▸ []
+        state.novim.visual ▸ null
+        state.s.selections ▸ []
 
         loadText "one two\nthree four"
 
         keys 'vll'
         key 'esc'
         keys 'gv'
-        s.novim.visual ▸ 'char'
-        s.s.selections ▸ [[0 0 2 0]]
+        state.novim.visual ▸ 'char'
+        state.s.selections ▸ [[0 0 2 0]]
         cur 2 0
 
-        s.loadLines belt.linesForText("one\ntwo\nthree")
-        s.setCursors [[0 0] [0 2]]
+        state.loadLines belt.linesForText("one\ntwo\nthree")
+        state.setCursors [[0 0] [0 2]]
 
         keys 'vl'
         key 'esc'
         keys 'gv'
-        s.novim.visual ▸ 'char'
-        s.s.selections ▸ [[0 0 1 0] [0 2 1 2]]
-        s.allCursors() ▸ [[1 0] [1 2]]
+        state.novim.visual ▸ 'char'
+        state.s.selections ▸ [[0 0 1 0] [0 2 1 2]]
+        state.allCursors() ▸ [[1 0] [1 2]]
 
         loadText "one two\nthree four"
 
         keys 'vll'
         key 'y'
         keys 'gv'
-        s.novim.visual ▸ 'char'
-        s.s.selections ▸ [[0 0 2 0]]
+        state.novim.visual ▸ 'char'
+        state.s.selections ▸ [[0 0 2 0]]
         cur 2 0
 
         loadText "one two\nthree four" 4 0
 
         keys 'vl'
         key 'esc'
-        s.setMainCursor 0 0
+        state.setMainCursor 0 0
         keys 'vllgv'
-        s.novim.visual ▸ 'char'
-        s.s.selections ▸ [[4 0 5 0]]
+        state.novim.visual ▸ 'char'
+        state.s.selections ▸ [[4 0 5 0]]
         cur 5 0
 
         loadText "one\ntwo\nthree" 0 1
 
         keys 'Vj'
         key 'esc'
-        s.setText "zero\none\ntwo\nthree"
+        state.setText "zero\none\ntwo\nthree"
         keys 'gv'
-        s.novim.visual ▸ 'line'
-        s.s.selections ▸ [[0 2 5 3]]
+        state.novim.visual ▸ 'line'
+        state.s.selections ▸ [[0 2 5 3]]
         cur 0 3
 
         loadText "aaa\nbbb\nccc\nddd" 0 1
 
         keys 'Vjd' ▸ "aaa\nddd"
         keys 'gv'
-        s.novim.visual ▸ 'line'
-        s.s.selections ▸ [[0 1 3 1]]
+        state.novim.visual ▸ 'line'
+        state.s.selections ▸ [[0 1 3 1]]
         cur 0 1
 
         loadText "abcd\nefgh\nijkl"
@@ -2701,42 +2701,42 @@ segls  = kseg.segls """
         keys 'lj'
         key 'esc'
         keys 'gv'
-        s.novim.visual ▸ 'block'
-        s.s.selections ▸ [[0 0 1 0] [0 1 1 1]]
+        state.novim.visual ▸ 'block'
+        state.s.selections ▸ [[0 0 1 0] [0 1 1 1]]
         cur 1 1
 
         loadText "aaa bbb ccc\nsecond" 4 0
 
         keys 'vll'
         key 'esc'
-        s.setText "XX aaa bbb ccc\nsecond"
+        state.setText "XX aaa bbb ccc\nsecond"
         keys 'gv'
-        s.novim.visual ▸ 'char'
-        s.s.selections ▸ [[4 0 6 0]]
+        state.novim.visual ▸ 'char'
+        state.s.selections ▸ [[4 0 6 0]]
         cur 6 0
 
         loadText "one\ntwo\nthree" 0 1
 
         keys 'Vj'
         key 'esc'
-        s.setText "zero\none\ntwo\nthree"
-        s.undo()
+        state.setText "zero\none\ntwo\nthree"
+        state.undo()
         keys 'gv'
-        s.novim.visual ▸ 'line'
-        s.s.selections ▸ [[0 1 5 2]]
+        state.novim.visual ▸ 'line'
+        state.s.selections ▸ [[0 1 5 2]]
         cur 0 2
 
     ▸ visual multicursor
         
-            s.loadLines belt.linesForText("one\ntwo\nthree")
-            s.setCursors [[0 0] [0 2]]
+            state.loadLines belt.linesForText("one\ntwo\nthree")
+            state.setCursors [[0 0] [0 2]]
         
             key 'v'
-            s.s.selections ▸ []
+            state.s.selections ▸ []
         
             keys 'l'
-            s.s.selections ▸ [[0 0 1 0] [0 2 1 2]]
-            s.allCursors() ▸ [[1 0] [1 2]]
+            state.s.selections ▸ [[0 0 1 0] [0 2 1 2]]
+            state.allCursors() ▸ [[1 0] [1 2]]
         
             key 'esc'
         
@@ -2745,11 +2745,11 @@ segls  = kseg.segls """
             loadText "abcd\nefgh" 1 0
         
             keys 'vj'
-            s.s.selections ▸ [[1 0 1 1]]
+            state.s.selections ▸ [[1 0 1 1]]
             cur 1 1
         
             key '$'
-            s.s.selections ▸ [[1 0 4 1]]
+            state.s.selections ▸ [[1 0 4 1]]
             cur 4 1
         
             key 'esc'
@@ -2759,59 +2759,59 @@ segls  = kseg.segls """
             loadText "one\ntwo\nthree" 1 1
         
             keys 'Vj'
-            s.novim.visual ▸ 'line'
-            s.s.selections ▸ [[0 1 5 2]]
+            state.novim.visual ▸ 'line'
+            state.s.selections ▸ [[0 1 5 2]]
             cur 1 2
         
             key 'V'
-            s.novim.visual ▸ null
-            s.s.selections ▸ []
+            state.novim.visual ▸ null
+            state.s.selections ▸ []
         
     ▸ visual block starts empty
         
             loadText "abcd\nefgh"
         
             key 'ctrl+v'
-            s.novim.visual ▸ 'block'
-            s.s.selections ▸ []
+            state.novim.visual ▸ 'block'
+            state.s.selections ▸ []
             cur 0 0
         
             key 'j'
-            s.novim.visual ▸ 'block'
-            s.s.selections ▸ []
+            state.novim.visual ▸ 'block'
+            state.s.selections ▸ []
             cur 0 1
         
             key 'l'
-            s.s.selections ▸ [[0 0 1 0] [0 1 1 1]]
+            state.s.selections ▸ [[0 0 1 0] [0 1 1 1]]
             cur 1 1
         
             key 'l'
-            s.s.selections ▸ [[0 0 2 0] [0 1 2 1]]
+            state.s.selections ▸ [[0 0 2 0] [0 1 2 1]]
             cur 2 1
         
             key 'h'
-            s.s.selections ▸ [[0 0 1 0] [0 1 1 1]]
+            state.s.selections ▸ [[0 0 1 0] [0 1 1 1]]
             cur 1 1
         
             key 'h'
-            s.s.selections ▸ []
+            state.s.selections ▸ []
             cur 0 1
         
             key 'k'
-            s.s.selections ▸ []
+            state.s.selections ▸ []
             cur 0 0
         
             key 'l'
-            s.s.selections ▸ [[0 0 1 0]]
+            state.s.selections ▸ [[0 0 1 0]]
             cur 1 0
         
             key 'j'
-            s.s.selections ▸ [[0 0 1 0] [0 1 1 1]]
+            state.s.selections ▸ [[0 0 1 0] [0 1 1 1]]
             cur 1 1
         
             key 'esc'
-            s.novim.visual ▸ null
-            s.s.selections ▸ []
+            state.novim.visual ▸ null
+            state.s.selections ▸ []
         
     ▸ visual block toggles and switches
         
@@ -2819,17 +2819,17 @@ segls  = kseg.segls """
         
             key 'ctrl+v'
             key 'ctrl+v'
-            s.novim.visual ▸ null
-            s.s.selections ▸ []
+            state.novim.visual ▸ null
+            state.s.selections ▸ []
         
             key 'ctrl+v'
             key 'v'
-            s.novim.visual ▸ 'char'
-            s.s.selections ▸ []
+            state.novim.visual ▸ 'char'
+            state.s.selections ▸ []
         
             key 'V'
-            s.novim.visual ▸ 'line'
-            s.s.selections ▸ [[0 0 4 0]]
+            state.novim.visual ▸ 'line'
+            state.s.selections ▸ [[0 0 4 0]]
         
             key 'esc'
         
@@ -2839,15 +2839,15 @@ segls  = kseg.segls """
         
             key 'ctrl+v'
             keys 'lj'
-            s.s.selections ▸ [[0 0 1 0] [0 1 1 1]]
+            state.s.selections ▸ [[0 0 1 0] [0 1 1 1]]
         
             key 'd'
             txt "bcd\nfgh"
-            s.novim.visual ▸ null
-            s.novim.register.value.lines ▸ ['a' 'e']
-            s.novim.register.value.linewise ▸ false
+            state.novim.visual ▸ null
+            state.novim.register.value.lines ▸ ['a' 'e']
+            state.novim.register.value.linewise ▸ false
         
-            s.executeNovim {operator:'repeat', count:1}
+            state.executeNovim {operator:'repeat', count:1}
             txt "cd\ngh"
         
     ▸ visual block yank
@@ -2858,10 +2858,10 @@ segls  = kseg.segls """
             keys 'lj'
             key 'y'
         
-            s.novim.register.value.lines ▸ ['a' 'e']
-            s.novim.register.value.linewise ▸ false
-            s.novim.visual ▸ null
-            s.s.selections ▸ []
+            state.novim.register.value.lines ▸ ['a' 'e']
+            state.novim.register.value.linewise ▸ false
+            state.novim.visual ▸ null
+            state.s.selections ▸ []
             cur 0 0
             txt "abcd\nefgh"
         
@@ -2871,16 +2871,16 @@ segls  = kseg.segls """
         
             key 'ctrl+v'
             keys 'ljc' ▸ "abcd\nefgh"
-            s.s.selections ▸ [[0 0 1 0] [0 1 1 1]]
+            state.s.selections ▸ [[0 0 1 0] [0 1 1 1]]
         
-            s.insert 'XY'
+            state.insert 'XY'
             txt "XYbcd\nXYfgh"
-            s.allCursors() ▸ [[2 0] [2 1]]
+            state.allCursors() ▸ [[2 0] [2 1]]
         
-            s.finishNovimInsert()
+            state.finishNovimInsert()
         
-            s.setMainCursor 2 0
-            s.executeNovim {operator:'repeat', count:1}
+            state.setMainCursor 2 0
+            state.executeNovim {operator:'repeat', count:1}
             txt "XYXYcd\nXYXYgh"
         
     ▸ visual block prepend and append
@@ -2890,12 +2890,12 @@ segls  = kseg.segls """
             key 'ctrl+v'
             keys 'ljI'
         
-            s.novim.visual ▸ null
-            s.s.selections ▸ []
-            s.allCursors() ▸ [[0 0] [0 1]]
+            state.novim.visual ▸ null
+            state.s.selections ▸ []
+            state.allCursors() ▸ [[0 0] [0 1]]
         
-            s.insert 'XY'
-            s.finishNovimInsert()
+            state.insert 'XY'
+            state.finishNovimInsert()
             txt "XYabcd\nXYefgh"
         
             loadText "abcd\nefgh"
@@ -2903,65 +2903,65 @@ segls  = kseg.segls """
             key 'ctrl+v'
             keys 'ljA'
         
-            s.novim.visual ▸ null
-            s.s.selections ▸ []
-            s.allCursors() ▸ [[1 0] [1 1]]
+            state.novim.visual ▸ null
+            state.s.selections ▸ []
+            state.allCursors() ▸ [[1 0] [1 1]]
         
-            s.insert 'XY'
+            state.insert 'XY'
             txt "aXYbcd\neXYfgh"
         
             loadText "abcd\nefgh\nijkl"
         
             key 'ctrl+v'
             keys 'ljI'
-            s.insert 'X'
-            s.finishNovimInsert()
+            state.insert 'X'
+            state.finishNovimInsert()
             txt "Xabcd\nXefgh\nijkl"
         
-            s.setMainCursor 0 2
-            s.executeNovim {operator:'repeat', count:1}
+            state.setMainCursor 0 2
+            state.executeNovim {operator:'repeat', count:1}
             txt "Xabcd\nXefgh\nXijkl"
         
             key 'ctrl+v'
             key 'jI'
-            s.novim.visual ▸ 'block'
-            s.s.selections ▸ []
+            state.novim.visual ▸ 'block'
+            state.s.selections ▸ []
         
             key 'esc'
         
     ▸ visual yank
         
-            s.novim.register.value = null
+            state.novim.register.value = null
             loadText "one two"
         
             keys 'vlly'
-            s.novim.register.value.lines ▸ ['on']
-            s.novim.register.value.linewise ▸ false
-            s.novim.visual ▸ null
-            s.s.selections ▸ []
+            state.novim.register.value.lines ▸ ['on']
+            state.novim.register.value.linewise ▸ false
+            state.novim.visual ▸ null
+            state.s.selections ▸ []
             cur 0 0
             txt "one two"
         
             loadText "one\ntwo\nthree" 1 1
         
             keys 'Vy'
-            s.novim.register.value.lines ▸ ['two']
-            s.novim.register.value.linewise ▸ true
+            state.novim.register.value.lines ▸ ['two']
+            state.novim.register.value.linewise ▸ true
         
     ▸ visual delete
         
             loadText "one two"
         
             keys 'vlld' ▸ "e two"
-            s.novim.register.value.lines ▸ ['on']
-            s.novim.visual ▸ null
+            state.novim.register.value.lines ▸ ['on']
+            state.novim.visual ▸ null
             cur 0 0
         
             loadText "one\ntwo\nthree" 0 1
         
             keys 'Vd' ▸ "one\nthree"
-            s.novim.register.value.lines ▸ ['two']
-            s.novim.register.value.linewise ▸ true
+            state.novim.register.value.lines ▸ ['two']
+            state.novim.register.value.linewise ▸ true
             cur 0 1
         
     ▸ visual change
@@ -2969,11 +2969,11 @@ segls  = kseg.segls """
             loadText "one two"
         
             keys 'vllc' ▸ "one two"
-            s.s.selections ▸ [[0 0 2 0]]
+            state.s.selections ▸ [[0 0 2 0]]
             cur 2 0
-            s.novim.visual ▸ null
+            state.novim.visual ▸ null
         
-            s.insert 'X'
+            state.insert 'X'
             txt "Xe two"
         
     ▸ visual swap ends
@@ -2981,11 +2981,11 @@ segls  = kseg.segls """
             loadText "abcdef" 1 0
         
             keys 'vll'
-            s.s.selections ▸ [[1 0 3 0]]
+            state.s.selections ▸ [[1 0 3 0]]
             cur 3 0
         
             key 'o'
-            s.s.selections ▸ [[1 0 3 0]]
+            state.s.selections ▸ [[1 0 3 0]]
             cur 1 0
         
             key 'o'
@@ -2998,7 +2998,7 @@ segls  = kseg.segls """
             loadText "a b c d"
         
             keys 'v2l'
-            s.s.selections ▸ [[0 0 2 0]]
+            state.s.selections ▸ [[0 0 2 0]]
             cur 2 0
         
             key 'esc'
@@ -3006,7 +3006,7 @@ segls  = kseg.segls """
             loadText "a b c d"
         
             keys 'vf '
-            s.s.selections ▸ [[0 0 1 0]]
+            state.s.selections ▸ [[0 0 1 0]]
             cur 1 0
         
             key 'esc'
@@ -3016,7 +3016,7 @@ segls  = kseg.segls """
             loadText "if (a[b]) c" 3 0
         
             keys 'v%'
-            s.s.selections ▸ [[3 0 8 0]]
+            state.s.selections ▸ [[3 0 8 0]]
             cur 8 0
         
             key 'esc'
@@ -3025,18 +3025,18 @@ segls  = kseg.segls """
         
             loadText "abc"
         
-            s.allowedModes.novim = true
-            startNovim s
+            state.allowedModes.novim = true
+            startNovim state
         
             key 'v'
             key 'esc'
         
-            s.novim.visual ▸ null
-            s.s.selections ▸ []
-            mode.isActive s 'novim' ▸ true
+            state.novim.visual ▸ null
+            state.s.selections ▸ []
+            mode.isActive state 'novim' ▸ true
         
-            stopNovim s
-            delete s.allowedModes.novim
+            stopNovim state
+            delete state.allowedModes.novim
     
     ▸ indent
     
@@ -3081,34 +3081,34 @@ segls  = kseg.segls """
             loadText "one\ntwo\nthree" 1 1
         
             keys 'Vj>' ▸ "one\n    two\n    three"
-            s.novim.visual ▸ 'line'
-            s.s.selections ▸ [[0 1 9 2]]
+            state.novim.visual ▸ 'line'
+            state.s.selections ▸ [[0 1 9 2]]
             cur 5 2
         
             keys '>' ▸ "one\n        two\n        three"
-            s.novim.visual ▸ 'line'
-            s.s.selections ▸ [[0 1 13 2]]
+            state.novim.visual ▸ 'line'
+            state.s.selections ▸ [[0 1 13 2]]
             cur 9 2
         
             loadText "    one\n        two\n            three" 1 1
         
             keys 'Vj<' ▸ "    one\n    two\n        three"
-            s.novim.visual ▸ 'line'
-            s.s.selections ▸ [[0 1 13 2]]
+            state.novim.visual ▸ 'line'
+            state.s.selections ▸ [[0 1 13 2]]
             cur 0 2
         
             loadText "one\ntwo\nthree" 0 1
         
             keys 'vlj>' ▸ "one\n    two\n    three"
-            s.novim.visual ▸ 'char'
-            s.s.selections ▸ [[4 1 5 2]]
+            state.novim.visual ▸ 'char'
+            state.s.selections ▸ [[4 1 5 2]]
             cur 5 2
     
     ▸ search highlights
     
         loadText "foo\nbar\nfoo\nbar\nfoo"
     
-        s.setHighlights [[0 0 3 0] [0 2 3 2] [0 4 3 4]]
+        state.setHighlights [[0 0 3 0] [0 2 3 2] [0 4 3 4]]
     
         key 'n'
         cur 0 2
@@ -3119,36 +3119,36 @@ segls  = kseg.segls """
         key 'n'
         cur 0 4
     
-        s.setMainCursor 0 4
+        state.setMainCursor 0 4
         key 'N'
         cur 0 2
     
         key 'N'
         cur 0 0
     
-        s.setMainCursor 0 0
+        state.setMainCursor 0 0
     
         key '2'
         key 'n'
         cur 0 4
     
-        s.setMainCursor 0 0
+        state.setMainCursor 0 0
     
         key 'N'
         cur 0 0
     
-        s.setMainCursor 0 0
+        state.setMainCursor 0 0
     
         key 'n'
-        s.s.highlights ▸ [[0 0 3 0] [0 2 3 2] [0 4 3 4]]
+        state.s.highlights ▸ [[0 0 3 0] [0 2 3 2] [0 4 3 4]]
     
         key 'N'
-        s.s.highlights ▸ [[0 0 3 0] [0 2 3 2] [0 4 3 4]]
+        state.s.highlights ▸ [[0 0 3 0] [0 2 3 2] [0 4 3 4]]
     
         key 'j'
-        s.s.highlights ▸ []
+        state.s.highlights ▸ []
     
-        s.setMainCursor 0 0
+        state.setMainCursor 0 0
     
         key 'n'
         cur 0 0
@@ -3160,13 +3160,13 @@ segls  = kseg.segls """
         config.data = { novim: { searchWrap: true } }
         try
             loadText "foo\nbar\nfoo\nbar\nfoo" 0 4
-            s.setHighlights [[0 0 3 0] [0 2 3 2] [0 4 3 4]]
+            state.setHighlights [[0 0 3 0] [0 2 3 2] [0 4 3 4]]
             key 'n' ; cur 0 0
             key 'N' ; cur 0 4
             key '2' ; key 'n' ; cur 0 2
             key '4' ; key 'N' ; cur 0 0
-            s.setMainCursor 0 3 ; key 'n' ; cur 0 4
-            s.setHighlights [[0 2 3 2]] ; s.setMainCursor 0 2
+            state.setMainCursor 0 3 ; key 'n' ; cur 0 4
+            state.setHighlights [[0 2 3 2]] ; state.setMainCursor 0 2
             key 'n' ; cur 0 2
             key 'N' ; cur 0 2
         finally
@@ -3180,8 +3180,8 @@ segls  = kseg.segls """
     ▸ reverse search
 
         quiet()
-        s.novim = s.novimState()
-        nav = s
+        state.novim = state.novimState()
+        nav = state
 
         startNovim nav
 
@@ -3239,7 +3239,7 @@ segls  = kseg.segls """
     
     ▸ ex commands
     
-        m = new novim s
+        m = new novim state
 
         starts = []
         quits  = 0
@@ -3247,10 +3247,10 @@ segls  = kseg.segls """
         writes = []
         errors = []
     
-        clean = -> s.clearHistory()
+        clean = -> state.clearHistory()
         dirty = ->
-            s.clearHistory()
-            s.pushState()
+            state.clearHistory()
+            state.pushState()
     
         listen 'novim.ex.start' (start) -> starts.push start
         listen 'novim.error'    (err)   -> errors.push err
@@ -3262,7 +3262,7 @@ segls  = kseg.segls """
     
         m.runEx 'q'
 
-        s.novim.register.read(':').lines ▸ ['q']
+        state.novim.register.read(':').lines ▸ ['q']
 
         quits  ▸ 1
         writes ▸ []
@@ -3302,25 +3302,25 @@ segls  = kseg.segls """
 
         clean()
         m.startEx()
-        starts[-1] ▸ {state:s.name text:''}
+        starts[-1] ▸ {state:state.name text:''}
         m.ex       ▸ ''
         m.cancelEx()
         m.ex       ▸ null
 
-        s.loadLines belt.linesForText("a\nb")
-        s.startVisual 'line'
+        state.loadLines belt.linesForText("a\nb")
+        state.startVisual 'line'
         m.startEx()
-        starts[-1] ▸ {state:s.name text:"'<,'>"}
+        starts[-1] ▸ {state:state.name text:"'<,'>"}
         m.cancelEx()
-        s.stopVisual()
-        s.novim.visual   ▸ null
+        state.stopVisual()
+        state.novim.visual   ▸ null
 
         m.runEx "'<,'>s/a/b/"
         errors[-1] ▸ 'no visual selection'
 
     ▸ substitute
 
-        [nm nkey nkeys] = novimKeysFor s
+        [nm nkey nkeys] = novimKeysFor state
 
         runEx "one two one\nthree one" 's/one/1/' 8 0 ▸ "1 two one\nthree one"
         cur 0 0
@@ -3329,7 +3329,7 @@ segls  = kseg.segls """
         runEx "one two one\nthree one" '%s/one/1/g' ▸ "1 two 1\nthree 1"
         cur 6 1
 
-        s.executeNovim {operator:'undo', count:1}
+        state.executeNovim {operator:'undo', count:1}
         txt "one two one\nthree one"
 
         runEx "One ONE" 's/one/x/i' ▸ "x ONE"
@@ -3339,14 +3339,14 @@ segls  = kseg.segls """
         freshText "a\nb\nc"
 
         nkeys 'Vj'
-        s.novim.visual ▸ 'line'
+        state.novim.visual ▸ 'line'
 
         nkey ':'
         nm.ex ▸ "'<,'>"
         nm.runEx "'<,'>s/b/X/"
 
         txt "a\nX\nc"
-        s.novim.visual ▸ null
+        state.novim.visual ▸ null
 
         freshText "a\nb\nc"
 
@@ -3356,64 +3356,64 @@ segls  = kseg.segls """
 
         txt "a\nb\nc"
         nm.ex ▸ null
-        s.novim.visual ▸ 'line'
-        s.stopVisual()
+        state.novim.visual ▸ 'line'
+        state.stopVisual()
 
         freshText "one two one\nthree one"
 
         nm.exChanged 's/one'
 
-        s.s.highlights ▸ [[0 0 3] [8 0 11] [6 1 9]]
+        state.s.highlights ▸ [[0 0 3] [8 0 11] [6 1 9]]
         cur 0 0
 
         nm.exChanged 's/one/1'
 
-        s.s.highlights ▸ [[0 0 3] [8 0 11] [6 1 9]]
+        state.s.highlights ▸ [[0 0 3] [8 0 11] [6 1 9]]
         cur 0 0
 
         nm.exChanged 'w'
 
-        s.s.highlights ▸ []
+        state.s.highlights ▸ []
 
         nm.exChanged 's/['
 
-        s.s.highlights ▸ []
+        state.s.highlights ▸ []
 
         nm.exChanged 's/one'
         nm.cancelEx()
 
-        s.s.highlights ▸ []
+        state.s.highlights ▸ []
         nm.ex         ▸ null
 
         runEx "aa aa" '%s/aa/b/gc' 0 0 nm
 
-        s.s.highlights ▸ [[0 0 2] [3 0 5]]
-        s.s.selections ▸ [[0 0 2 0]]
+        state.s.highlights ▸ [[0 0 2] [3 0 5]]
+        state.s.selections ▸ [[0 0 2 0]]
         cur 0 0
 
         nkey 'y'
 
         txt "b aa"
-        s.s.highlights ▸ [[2 0 4]]
-        s.s.selections ▸ [[2 0 4 0]]
+        state.s.highlights ▸ [[2 0 4]]
+        state.s.selections ▸ [[2 0 4 0]]
         cur 2 0
 
         nkey 'n'
 
         txt "b aa"
         nm.exConfirms  ▸ null
-        s.s.highlights ▸ []
-        s.s.selections ▸ []
+        state.s.highlights ▸ []
+        state.s.selections ▸ []
 
-        s.executeNovim {operator:'undo', count:1}
+        state.executeNovim {operator:'undo', count:1}
         txt "aa aa"
 
         runEx "aa aa" '%s/aa/b/gc' 0 0 nm
         nkey 'n'
 
         txt "aa aa"
-        s.s.highlights ▸ [[3 0 5]]
-        s.s.selections ▸ [[3 0 5 0]]
+        state.s.highlights ▸ [[3 0 5]]
+        state.s.selections ▸ [[3 0 5 0]]
         cur 3 0
 
         nkey 'n'
@@ -3448,20 +3448,20 @@ segls  = kseg.segls """
         nkey 'q'
 
         txt "b aa"
-        s.executeNovim {operator:'undo', count:1}
+        state.executeNovim {operator:'undo', count:1}
         txt "aa aa"
 
         runEx "aa aa\naa" '%s/aa/b/c' 0 0 nm
 
-        s.s.highlights ▸ [[0 0 2] [0 1 2]]
-        s.s.selections ▸ [[0 0 2 0]]
+        state.s.highlights ▸ [[0 0 2] [0 1 2]]
+        state.s.selections ▸ [[0 0 2 0]]
         cur 0 0
 
         nkey 'y'
 
         txt "b aa\naa"
-        s.s.highlights ▸ [[0 1 2]]
-        s.s.selections ▸ [[0 1 2 1]]
+        state.s.highlights ▸ [[0 1 2]]
+        state.s.selections ▸ [[0 1 2 1]]
         cur 0 1
 
         nkey 'n'
@@ -3478,39 +3478,39 @@ segls  = kseg.segls """
         txt ">a\n>b"
         nm.exConfirms ▸ null
 
-        s.clearHistory()
-        s.loadLines belt.linesForText("a\nb")
-        depth = s.h.length
+        state.clearHistory()
+        state.loadLines belt.linesForText("a\nb")
+        depth = state.h.length
         nm.runEx 's/zzz/x/'
 
         txt "a\nb"
-        s.h.length ▸ depth
+        state.h.length ▸ depth
         errors[-1] ▸ 'pattern not found: zzz'
 
     ▸ substitute without replacement
 
         runEx "one two one\nthree one" '%s/one' ▸ "one two one\nthree one"
-        s.s.selections ▸ [[0 0 3 0] [8 0 11 0] [6 1 9 1]]
-        s.s.cursors ▸ [[3 0] [11 0] [9 1]]
+        state.s.selections ▸ [[0 0 3 0] [8 0 11 0] [6 1 9 1]]
+        state.s.cursors ▸ [[3 0] [11 0] [9 1]]
         cur 3 0
 
         runEx "one two one\nthree one" '%s/one/' ▸ "one two one\nthree one"
-        s.s.selections ▸ [[0 0 3 0] [8 0 11 0] [6 1 9 1]]
-        s.s.cursors ▸ [[3 0] [11 0] [9 1]]
+        state.s.selections ▸ [[0 0 3 0] [8 0 11 0] [6 1 9 1]]
+        state.s.cursors ▸ [[3 0] [11 0] [9 1]]
         cur 3 0
 
         runEx "one two one\nthree one" '%s/one/g' ▸ "one two one\nthree one"
-        s.s.selections ▸ [[0 0 3 0] [8 0 11 0] [6 1 9 1]]
-        s.s.cursors ▸ [[3 0] [11 0] [9 1]]
+        state.s.selections ▸ [[0 0 3 0] [8 0 11 0] [6 1 9 1]]
+        state.s.cursors ▸ [[3 0] [11 0] [9 1]]
         cur 3 0
 
         runEx "Find fiND find" '%s/find/gi' ▸ "Find fiND find"
-        s.s.selections ▸ [[0 0 4 0] [5 0 9 0] [10 0 14 0]]
-        s.s.cursors ▸ [[4 0] [9 0] [14 0]]
+        state.s.selections ▸ [[0 0 4 0] [5 0 9 0] [10 0 14 0]]
+        state.s.cursors ▸ [[4 0] [9 0] [14 0]]
 
         runEx "one\ntwo one" 's/one/' 0 1 ▸ "one\ntwo one"
-        s.s.selections ▸ [[4 1 7 1]]
-        s.s.cursors ▸ [[7 1]]
+        state.s.selections ▸ [[4 1 7 1]]
+        state.s.cursors ▸ [[7 1]]
 
         runEx "one two one" '%s/one//g' ▸ " two "
 
@@ -3525,17 +3525,17 @@ segls  = kseg.segls """
         runEx "aaa\nbbb\nccc" 'g/^b/normal x' ▸ "aaa\nbb\nccc"
         runEx "one\ntwo\nthree" '%normal x' ▸ "ne\nwo\nhree"
 
-        s.executeNovim {operator:'undo', count:1}
+        state.executeNovim {operator:'undo', count:1}
         txt "one\ntwo\nthree"
 
         runEx "abc\ndef" '%normal rX' ▸ "Xbc\nXef"
 
-        s.executeNovim {operator:'undo', count:1}
+        state.executeNovim {operator:'undo', count:1}
         txt "abc\ndef"
 
         runEx "a\nb" '%normal A!' ▸ "a!\nb!"
 
-        s.executeNovim {operator:'undo', count:1}
+        state.executeNovim {operator:'undo', count:1}
         txt "a\nb"
 
         runEx "a\nb\nc" '2normal A!' ▸ "a\nb!\nc"
@@ -3545,17 +3545,17 @@ segls  = kseg.segls """
         runEx "a\nb\na" '2,3g/a/d' ▸ "a\nb"
         runEx "keep\ndrop\ndrop\nkeep" 'g/drop/d' ▸ "keep\nkeep"
 
-        s.executeNovim {operator:'undo', count:1}
+        state.executeNovim {operator:'undo', count:1}
         txt "keep\ndrop\ndrop\nkeep"
 
         runEx "x=1\nx=2\ny=3" 'g/^x/s/=/ = /' ▸ "x = 1\nx = 2\ny=3"
 
-        s.executeNovim {operator:'undo', count:1}
+        state.executeNovim {operator:'undo', count:1}
         txt "x=1\nx=2\ny=3"
 
         runEx "ta\ntb\nx" 'g/^t/normal I# ' ▸ "# ta\n# tb\nx"
 
-        s.executeNovim {operator:'undo', count:1}
+        state.executeNovim {operator:'undo', count:1}
         txt "ta\ntb\nx"
 
         runEx "a\na" 'g/a/s/a/b/c'
@@ -3575,23 +3575,23 @@ segls  = kseg.segls """
         gm.runEx 'g/pat'
         errors[-1] ▸ 'command required'
 
-        s.loadLines belt.linesForText("a")
+        state.loadLines belt.linesForText("a")
         gm.runEx 'g/a/foo'
         errors[-1] ▸ 'not an editor command: foo'
 
-        s.loadLines belt.linesForText("a\na")
+        state.loadLines belt.linesForText("a\na")
         count = errors.length
         gm.runEx 'g/a/foo'
         errors.length ▸ count+1
 
     ▸ edit
 
-        em    = new novim s
+        em    = new novim state
         edits = []
 
         listen 'file.edit' (file force) -> edits.push [file force]
 
-        s.clearHistory()
+        state.clearHistory()
 
         em.runEx 'e'
         edits[-1] ▸ ['' false]
@@ -3604,7 +3604,7 @@ segls  = kseg.segls """
         em.runEx "e #{other}"
         edits[-1] ▸ [other false]
 
-        s.pushState()
+        state.pushState()
         count = edits.length
 
         em.runEx 'e'
@@ -3618,7 +3618,7 @@ segls  = kseg.segls """
         em.runEx "e! #{other}"
         edits[-1] ▸ [other true]
 
-        s.clearHistory()
+        state.clearHistory()
 
         spaced = util.testPath 'one two.txt'
         em.runEx "edit #{spaced}"
@@ -3626,7 +3626,7 @@ segls  = kseg.segls """
 
     ▸ search input
 
-        sm     = new novim s
+        sm     = new novim state
         starts = []
 
         listen 'novim.search.start' (start) -> starts.push start
@@ -3635,22 +3635,22 @@ segls  = kseg.segls """
 
         sm.startSearch()
 
-        starts[-1]     ▸ {state:s.name text:'foo'}
+        starts[-1]     ▸ {state:state.name text:'foo'}
         novim.lastVind ▸ 'foo'
-        s.s.highlights ▸ [[0 0 3] [8 0 11] [0 1 3] [7 1 10]]
+        state.s.highlights ▸ [[0 0 3] [8 0 11] [0 1 3] [7 1 10]]
 
         sm.searchChanged 'bar'
         novim.lastVind ▸ 'bar'
-        s.novim.register.read('/').lines ▸ ['bar']
-        s.s.highlights ▸ [[4 0 7] [3 1 6]]
+        state.novim.register.read('/').lines ▸ ['bar']
+        state.s.highlights ▸ [[4 0 7] [3 1 6]]
 
         sm.searchChanged ''
         novim.lastVind ▸ ''
-        s.s.highlights ▸ []
+        state.s.highlights ▸ []
 
         sm.searchChanged 'foo'
         sm.cancelSearch()
-        s.s.highlights ▸ []
+        state.s.highlights ▸ []
 
         novim.lastVind = ''
 
@@ -3661,22 +3661,22 @@ segls  = kseg.segls """
         cur 0 0
         novim.lastVind ▸ 'foo'
 
-        s.setMainCursor 6 0
+        state.setMainCursor 6 0
 
         sm.startSearch()
 
         cur 4 0
         novim.lastVind ▸ 'bar'
 
-        s.setSelections [[4 0 7 0]]
-        s.setMainCursor 5 0
+        state.setSelections [[4 0 7 0]]
+        state.setMainCursor 5 0
 
         sm.startSearch()
 
         cur 4 0
         novim.lastVind ▸ 'bar'
 
-        s.setSelections []
+        state.setSelections []
 
         loadText "foo bar foo" 2 0
 
@@ -3685,12 +3685,12 @@ segls  = kseg.segls """
 
         cur 8 0
 
-        s.setMainCursor 8 0
+        state.setMainCursor 8 0
         sm.commitSearch()
 
         cur 8 0
 
-        s.setMainCursor 11 0
+        state.setMainCursor 11 0
         sm.commitSearch()
 
         cur 0 0
@@ -3700,8 +3700,8 @@ segls  = kseg.segls """
     ▸ search highlights survive navigation
 
         quiet()
-        s.novim = s.novimState()
-        nav = s
+        state.novim = state.novimState()
+        nav = state
 
         mode.modes.brckts = brckts
         mode.start nav 'brckts'
@@ -3742,8 +3742,8 @@ segls  = kseg.segls """
     ▸ brckts lets novim handle text keys
     
         quiet()
-        s.novim = s.novimState()
-        stack = s
+        state.novim = state.novimState()
+        stack = state
     
         mode.modes.brckts = brckts
         mode.start stack 'brckts'
@@ -3786,8 +3786,8 @@ segls  = kseg.segls """
     ▸ brckts still types without novim
     
         quiet()
-        s.novim = s.novimState()
-        plain = s
+        state.novim = state.novimState()
+        plain = state
     
         mode.modes.brckts = brckts
         mode.start plain 'brckts'
@@ -3812,71 +3812,71 @@ segls  = kseg.segls """
 
     ▸ H M L
 
-        s = windowSetup 'novimwindow_hml'
+        state = windowSetup 'novimwindow_hml'
 
-        top    = s.lineAtRow 0
-        mid    = s.lineAtRow int((s.cells.rows-1)/2)
-        bottom = s.lineAtRow s.cells.rows-1
+        top    = state.lineAtRow 0
+        mid    = state.lineAtRow int((state.cells.rows-1)/2)
+        bottom = state.lineAtRow state.cells.rows-1
 
-        pressKey s 'H'
-        s.mainCursor() ▸ [2 top]
+        pressKey state 'H'
+        state.mainCursor() ▸ [2 top]
 
-        windowReset s
+        windowReset state
 
-        pressKey s 'M'
-        s.mainCursor() ▸ [2 mid]
+        pressKey state 'M'
+        state.mainCursor() ▸ [2 mid]
 
-        windowReset s
+        windowReset state
 
-        pressKey s 'L'
-        s.mainCursor() ▸ [2 bottom]
+        pressKey state 'L'
+        state.mainCursor() ▸ [2 bottom]
 
-        windowReset s
+        windowReset state
 
-        pressKey s '3'
-        pressKey s 'H'
-        s.mainCursor() ▸ [2 top+2]
+        pressKey state '3'
+        pressKey state 'H'
+        state.mainCursor() ▸ [2 top+2]
 
-        windowReset s
+        windowReset state
 
-        pressKey s '3'
-        pressKey s 'L'
-        s.mainCursor() ▸ [2 bottom-2]
+        pressKey state '3'
+        pressKey state 'L'
+        state.mainCursor() ▸ [2 bottom-2]
 
-        windowReset s
+        windowReset state
 
-        pressKey s '2'
-        pressKey s 'M'
-        s.mainCursor() ▸ [2 mid]
+        pressKey state '2'
+        pressKey state 'M'
+        state.mainCursor() ▸ [2 mid]
 
-        windowReset s
+        windowReset state
 
-        pressKey s 'L'
-        pressKey s 'ctrl+o'
-        s.mainCursor() ▸ [0 8]
+        pressKey state 'L'
+        pressKey state 'ctrl+o'
+        state.mainCursor() ▸ [0 8]
 
-        done s
+        done state
 
     ▸ dH dL
 
-        s = windowSetup 'novimwindow_dh'
+        state = windowSetup 'novimwindow_dh'
 
-        pressKey s 'd'
-        pressKey s 'H'
+        pressKey state 'd'
+        pressKey state 'H'
 
-        s.s.lines.length ▸ 21
-        kseg.str(s.s.lines[0]) ▸ '  9'
+        state.s.lines.length ▸ 21
+        kseg.str(state.s.lines[0]) ▸ '  9'
 
-        done s
+        done state
 
-        s = windowSetup 'novimwindow_dl'
+        state = windowSetup 'novimwindow_dl'
 
-        pressKey s 'd'
-        pressKey s 'L'
+        pressKey state 'd'
+        pressKey state 'L'
 
-        s.s.lines.length ▸ 18
-        kseg.str(s.s.lines[8]) ▸ '  20'
+        state.s.lines.length ▸ 18
+        kseg.str(state.s.lines[8]) ▸ '  20'
 
-        done s
+        done state
 
         loud()
