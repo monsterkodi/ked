@@ -43,7 +43,7 @@ use child_process ▪ spawn exec
         @session = new session @args
         @logfile = new logfile @session.name @args
 
-        log w2("┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ #{b8 @session.name} ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓") if not @args.headless
+        log w2("┏━━━━━━━━━━━━━━━━━━━━━━━━━━ #{b8 @session.name} ━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓") if not @args.headless
 
         config.load() if not @args.test
 
@@ -168,7 +168,7 @@ use child_process ▪ spawn exec
 
         ◯ @session.close()
 
-        log w2("┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ #{b8 @session.name} ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛") if not @logfile.headless
+        log w2("┗━━━━━━━━━━━━━━━━━━━━━━━━━━ #{b8 @session.name} ━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛") if not @logfile.headless
 
         if msg?
             error msg.stack if msg.stack

@@ -3,11 +3,11 @@ use ../../kxk ▪ nfs sleep post util slash
 use ../index ◆ index_kode index_hpp index_noon index_json index_utils indexer
 use ../util  ◆ fileutil walker
 
-parsed = (klass text) ->
+parsed = klass text ->
     idx = new klass
     idx.parse text
 
-indexed = (name content ext='kode') ◯->
+indexed = name content ext='kode' ◯->
     root = util.testDir "ked-index-#{name}"
     file = slash.path root "index.#{ext}"
     fs.rmSync root recursive:true force:true
@@ -244,7 +244,7 @@ indexed = (name content ext='kode') ◯->
 
         result.classes.map((c) -> c.name) ▸ ['Win']
         result.funcs.map((f) -> f.method) ▸ ['show' 'width']
-        result.funcs.map((f) -> f.class) ▸ ['Win' 'Win']
+        result.funcs.map((f) -> f.class)  ▸ ['Win' 'Win']
 
         result = parsed index_hpp """
             static JsonNode* route_info (const fs::path& path)
@@ -292,7 +292,7 @@ indexed = (name content ext='kode') ◯->
 
         [idx info file] = ◯ indexed 'waits' 'x = 1'
 
-        (valid info) ▸ true
+        valid info ▸ true
 
         [idx info file] = ◯ indexed 'base' """
             ■Root
@@ -334,7 +334,7 @@ indexed = (name content ext='kode') ◯->
                 includeExt: ['md']
             result =◯ walk.start()
             rels = ['a.md' 'one/b.md' 'one/two/c.md']
-            rels.map((rel) -> result.files.includes(slash.path(root rel)))
+            rels.map((rel) -> result.files.includes slash.path(root rel))
 
         zero = ◯ listed 0
         one  = ◯ listed 1
@@ -352,14 +352,14 @@ indexed = (name content ext='kode') ◯->
         second = slash.tmpfile 'txt'
         gone   = slash.tmpfile 'txt'
 
-        ◯ nfs.write one,    'first'
-        ◯ nfs.write second, 'second'
+        ◯ nfs.write one    'first'
+        ◯ nfs.write second 'second'
 
-        names = [slash.file(one), slash.file(second), slash.file(gone), slash.file(one)]
+        names = [slash.file(one) slash.file(second) slash.file(gone) slash.file(one)]
 
         files =◯ fileutil.existingFiles names slash.dir(one)
 
-        files ▸ [one, second]
+        files ▸ [one second]
 
         ◯ nfs.remove one
         ◯ nfs.remove second

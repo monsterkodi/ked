@@ -7,7 +7,7 @@ ked = ◯ harness.ked()
 sheetree = ked.funcol.sheeditor.sheetree
 
 sheet = nodes ->
-    ked.editor.setRectree {children:nodes}
+    ked.editor.setRectree children:nodes
     ked.editor.state.attachEditors()
     ked.editor.state.redrawSheet()
     ked.editor.state.rectree.children[0]
@@ -22,7 +22,7 @@ typed = x y ->
 
 loaded = opt -> sheet [Object.assign({text:'md' lines:['x']} opt)]
 
-vt =new vterm 0 0
+vt = new vterm 0 0
 rects = -> vt.placements().filter((p) -> ked.t.imgNames[p.i] == 'cellrect').length
 
 resized = node text ->
@@ -66,7 +66,7 @@ dims = node      -> [node.w node.h]
         vt.feedPlacements ked.t.written()
         
         for text in ['bc' '\n' 'defgh' '\n' 'ijklmnop' '\n']
-            Math.min(resized(node text)…) ▸ 4
+            Math.min resized(node text)… ▸ 4
             vt.lost ▸ 0
             ked.editor.cells.cellRect ▸ node.rect.abs
 
@@ -131,10 +131,10 @@ dims = node      -> [node.w node.h]
 
     ▸ pattern
 
-        belt.pattern {pattern:'0123456789' type:'repeat'} [[10 2 20]] ▸ ['0123456789']
+        belt.pattern {pattern:'0123456789' type:'repeat'} [[10 2 20]]                  ▸ ['0123456789']
         belt.pattern {pattern:'0123456789' type:'repeat'} [[5 2 20] [5 3 15] [0 4 15]] ▸ ['567890123456789' '5678901234' '012345678901234']
-        belt.pattern {pattern:'ab' type:'repeat'} [[0 0 3] [1 0 2]] ▸ ['aba' 'b']
-        belt.pattern {pattern:'ab' type:'repeat'} [] ▸ []
-        belt.pattern {pattern:'ab' type:'repeat'} [[5 0 5]] ▸ ['']
+        belt.pattern {pattern:'ab'         type:'repeat'} [[0 0 3] [1 0 2]]            ▸ ['aba' 'b']
+        belt.pattern {pattern:'ab'         type:'repeat'} []                           ▸ []
+        belt.pattern {pattern:'ab'         type:'repeat'} [[5 0 5]]                    ▸ ['']
 
   ked.newFile()

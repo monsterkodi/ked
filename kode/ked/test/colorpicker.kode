@@ -7,12 +7,10 @@ use ../theme       ◆ color theme
 
 ked = ◯ harness.ked()
 
-funcol = ked.funcol
-picker = ked.funcol.colorpicker
-
-editor = ked.editor
-mapscr = ked.editor.mapscr
-
+funcol  = ked.funcol
+picker  = ked.funcol.colorpicker
+editor  = ked.editor
+mapscr  = ked.editor.mapscr
 palette = picker.paletteView
 radio   = picker.radio
 
