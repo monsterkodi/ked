@@ -31,7 +31,7 @@ use ../util   ◆ walker config
         
         file = slash.absolute file process.cwd()
         
-        extensions = config.data?.sourceFileExtensions
+        extensions = config.get 'sourceFileExtensions' []
         ⮐ if extensions and slash.ext(file) not in extensions
         
         prjPath =◯ nfs.prj file
@@ -125,9 +125,9 @@ use ../util   ◆ walker config
         
         walk = new walker
             root:       prjPath
-            maxDepth:   config.data.project.maxDepth
-            ignore:     config.data.project.ignore
-            includeExt: config.data.sourceFileExtensions
+            maxDepth:   config.get('project.maxDepth'     4 )
+            ignore:     config.get('project.ignore'       [])
+            includeExt: config.get('sourceFileExtensions' [])
             maxFiles:   10000
             # file:     (f) => post.emit 'prjcts.file.indexed' f
                   

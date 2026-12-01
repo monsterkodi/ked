@@ -113,7 +113,7 @@ handleKey = key event -> # will be bound to state
             if @hasCursorsHighlightsOrSelections()                              
                 ⮐ @clearCursorsHighlightsAndSelections()
             else
-                if config.data.novim.autoEnableOnEscape
+                if config.get 'novim.autoEnableOnEscape'
                     @toggleMode 'novim'
     
     'unhandled'

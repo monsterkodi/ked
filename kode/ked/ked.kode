@@ -185,7 +185,7 @@ use child_process ▪ spawn exec
     showEditor: -> 
     
         @editor.show()
-        @title.show() if not config.data?.zen?.enable
+        @title.show() if not config.get('zen.enable')
         @dircol.showIfActive()
         @funcol.showIfActive()
 
@@ -339,7 +339,7 @@ use child_process ▪ spawn exec
         ◯ config.loaded if config.loaded
         ◯ @session.loaded
         
-        leak.start @args if config.data?.log?.memory
+        leak.start @args if config.get('log.memory')
         
         ⮐ if @args.fresh
         ⮐ if @args.new
@@ -359,8 +359,6 @@ use child_process ▪ spawn exec
         dcw = @dircol.cells.cols
         fcw = @funcol.cells.cols
         
-        # zen = config.data?.zen?.enable
-        # if not zen
         dcw = 0 if @dircol.hidden() or not @dircol.active
         fcw = 0 if @funcol.hidden() or not @funcol.active
         
@@ -473,7 +471,7 @@ use child_process ▪ spawn exec
         else
             @newFile()
 
-    editFile: (file force) ◯=>
+    editFile: file force ◯=>
 
         if empty file
             if not valid @currentFile
@@ -602,7 +600,7 @@ use child_process ▪ spawn exec
         if valid colors
             @editor.state.syntax.setColors colors
         else
-            ext = config.data.filetypes[slash.file(@currentFile)]
+            ext = config.get('filetypes' {})[slash.file(@currentFile)]
             ext ?= slash.ext(@currentFile)
             @editor.state.syntax.setExt ext
         
@@ -627,7 +625,7 @@ use child_process ▪ spawn exec
         
         post.emit 'file.loaded' @currentFile
         
-        if config.data?.novim?.autoStart
+        if config.get 'novim.autoStart'
             if not mode.isActive @editor.state 'novim'
                 @editor.state.toggleMode 'novim'
         
@@ -661,7 +659,7 @@ use child_process ▪ spawn exec
 
         @title.setFile slash.tilde(@currentFile)
 
-        ext = config.data.filetypes[slash.file(@currentFile)]
+        ext = config.get('filetypes' {})[slash.file(@currentFile)]
         ext ?= slash.ext(@currentFile)
 
         @editor.state.syntax.setExt ext

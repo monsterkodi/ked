@@ -188,10 +188,10 @@ import rgxs from './quicky.json' with { type: "json" }
         
         ⮐ @hideMap() if empty item?.path
         
-        ext = config.data.filetypes[slash.file(item.path)]
+        ext = config.get('filetypes' {})[slash.file(item.path)]
         ext ?= slash.ext item.path
         
-        if item.type == 'file' and ext in config.data.sourceFileExtensions
+        if item.type == 'file' and ext in config.get('sourceFileExtensions')
             text =◯ nfs.read item.path
             segls = belt.seglsForText text
             @choices.mapscr.show()

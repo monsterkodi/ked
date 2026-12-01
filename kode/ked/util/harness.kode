@@ -1,5 +1,5 @@
 
-use ../../kxk      ▪ post sleep keyinfo
+use ../../kxk      ▪ post sleep keyinfo slash nfs util
 use ../view/screen ◆ screen ttio vterm
 use ../edit/tool   ◆ belt
 use ..             ◆ ked
@@ -14,11 +14,13 @@ test_ked = null
         if not test_ked
             test_ked =◯ ked ['-T']
             tester.on 'teardown' test_ked.shutdown
+            ◯ @copyFixture()
             ◯ test_ked.ready()
             @attachSetup test_ked
             @attachInput test_ked
+            @attachFuncs test_ked
         test_ked
-        
+
     @attachSetup: k ->
     
         e = k.editor
@@ -77,6 +79,23 @@ test_ked = null
             for ch,i in text.split ''
                 combo = ch == ' ' ? 'space' : ch
                 send combo {key:combo combo:combo char:ch mod:''} (i == 0 ? view : null)
+                
+    @attachFuncs: k ->
+    
+        k.load  = file -> k.openFile file
+        k.files = p='' -> util.testPath slash.path('files' p)
+        k.check = @checkFixture
+        k.reset = ◯=> 
+            ◯ nfs.remove k.files()
+            ◯ copyFixture()
+            
+    @checkFixture: -> true
+
+    @copyFixture: ◯->
+
+        src = slash.path ◆dir '../../../kode/ked/test/files'
+        dst = util.testPath 'files'
+        ◯ nfs.copy src dst
 
     @session: store={} ->
 
@@ -89,5 +108,5 @@ test_ked = null
 
         if test_ked ➜ global.ked_session = test_ked.session
                     ➜ delete global.ked_session
-
+                    
 export harness

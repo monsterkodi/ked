@@ -91,6 +91,14 @@ greet   = ked.menu.greet
 #!harness
 ▸ harness
 
+  ▸ fixture
+
+        dir = util.testPath 'files'
+
+        for f in ['text/new.txt' 'sheet/new.sheet']
+            stat =◯ nfs.isFile slash.path(dir f)
+            stat?.isFile() ▸ true
+
   ▸ write
 
         ked.screen.t.out = []

@@ -1,0 +1,11 @@
+use ../util ◆ harness
+
+ked = ◯ harness.ked()
+
+▸ files
+
+    ▸ load
+
+        ked.load ked.files('text/ipsum.txt')
+    
+        

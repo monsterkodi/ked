@@ -1,4 +1,4 @@
-var _k_ = {dir: function () { let url = import.meta.url.substring(7); let si = url.lastIndexOf('/'); return url.substring(0, si); }, in: function (a,l) {return (typeof l === 'string' && typeof a === 'string' && a.length ? '' : []).indexOf.call(l,a) >= 0}}
+var _k_ = {empty: function (l) {return l==='' || l===null || l===undefined || l!==l || typeof(l) === 'object' && Object.keys(l).length === 0}, dir: function () { let url = import.meta.url.substring(7); let si = url.lastIndexOf('/'); return url.substring(0, si); }, in: function (a,l) {return (typeof l === 'string' && typeof a === 'string' && a.length ? '' : []).indexOf.call(l,a) >= 0}}
 
 var config
 
@@ -8,6 +8,8 @@ let slash = kxk.slash
 let post = kxk.post
 let watcher = kxk.watcher
 let sds = kxk.sds
+
+import fileutil from "./fileutil.js"
 
 
 config = (function ()
@@ -19,15 +21,23 @@ config = (function ()
 
 
     config["reloadTimer"] = null
+    config["setDefaults"] = function ()
+    {
+        if (_k_.empty(this.data.sourceFileExtensions))
+        {
+            return this.data.sourceFileExtensions = fileutil.sourceFileExtensions
+        }
+    }
+
     config["load"] = async function ()
     {
-        var _13_14_
+        var _19_14_
 
         this.loaded = new Promise((function (resolve)
         {
             return this.resolveLoaded = resolve
         }).bind(this))
-        this.file = ((_13_14_=this.file) != null ? _13_14_ : slash.path(_k_.dir(),'../../../config'))
+        this.file = ((_19_14_=this.file) != null ? _19_14_ : slash.path(_k_.dir(),'../../../config'))
         await watcher.watch(this.file,{recursive:false})
         await this.read()
         post.emit('config.loaded',config.data)
@@ -64,7 +74,9 @@ config = (function ()
     config["read"] = async function ()
     {
         await watcher.snapshot(this.file)
-        return this.data = await noon.load(this.file)
+        this.data = await noon.load(this.file)
+        this.setDefaults()
+        return this.data
     }
 
     config["onFileChange"] = function (event)
@@ -114,5 +126,5 @@ post.on('file.change',(function (event)
 }).bind(this))
 export default config;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiY29uZmlnLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi9rb2RlL2tlZC91dGlsL2NvbmZpZy5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ1UsVUFBQTtJQUFNO0lBQUs7SUFBTTtJQUFLO0lBQVE7OztBQUN2QyxVQUFEOzs7Ozs7OztJQUtJLFFBQUMsZ0JBQWE7SUFFZCxRQUFDOzs7O1FBRUcsS0FBQyxhQUFhLG1CQUFTOzttQkFBWSxLQUFDLGdCQUFnQjs7UUFDcEQsS0FBQyxpQkFBRCxLQUFDLDBCQUFRLE1BQU0sS0FBTSxVQUFJO2NBRXZCLFFBQVEsTUFBTSxLQUFDLE1BQUssVUFBVTtjQUM5QixLQUFDO1FBRUgsS0FBSyxLQUFLLGdCQUFnQixPQUFPO1FBQ2pDLEtBQUssR0FBRyxnQkFBZ0IsT0FBTztlQUUvQixLQUFDOzs7SUFFTCxRQUFDLDZCQUFnQjs7ZUFBUSxPQUFPLElBQUksTUFBUyxJQUFJLElBQUksT0FBTyxLQUFLOzs7SUFFakUsUUFBQzs7WUFFZ0MsS0FBQzs7WUFBOUIsYUFBYSxLQUFDOztRQUNkLEtBQUMsY0FBYztlQUNmLEtBQUssZUFBZSxnQkFBZ0IsT0FBTzs7O0lBRS9DLFFBQUMsa0JBQUssTUFBSzs7ZUFBUyxJQUFJLElBQUksT0FBTyxLQUFLLEtBQUs7OztJQUM3QyxRQUFDLGtCQUFLLE1BQUs7O1FBQVMsSUFBSSxJQUFJLE9BQU8sS0FBSyxLQUFLO2VBQU8sS0FBSyxLQUFLLE9BQU8sS0FBSyxPQUFPOzs7SUFFakYsUUFBQzs7Y0FFSyxRQUFRLFNBQVMsS0FBQztlQUNwQixLQUFDLGFBQVEsS0FBSyxLQUFLLEtBQUM7OztJQUV4QixRQUFDLDJCQUFjOztZQUVOLE1BQU0sU0FBUSxLQUFDOzs7O3FCQUNmLE1BQU0sUUFBZSxTQUFTOzs7O1lBRU4sS0FBQzs7WUFBOUIsYUFBYSxLQUFDOztlQUNkLEtBQUMsY0FBYzs7bUJBQWUsS0FBQzt1QkFBVTs7O0lBRTdDLFFBQUM7O1FBRUcsS0FBQyxhQUFhLG1CQUFTOzttQkFBWSxLQUFDLGdCQUFnQjs7OztrQkFHOUMsS0FBQztZQUNILEtBQUssS0FBSyxnQkFBZ0IsT0FBTzs7ZUFDL0I7O1lBQ0YsWUFBSSx1QkFBdUI7O2VBRS9CLEtBQUM7OztXQXREUjs7O0FBd0RELEtBQUssR0FBRyx5QkFBZTs7V0FBVSxPQUFPLGFBQWE7O2VBRTlDIn0=
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiY29uZmlnLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi9rb2RlL2tlZC91dGlsL2NvbmZpZy5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ1UsVUFBQTtJQUFNO0lBQUs7SUFBTTtJQUFLO0lBQVE7O09BQ2xDLGVBQUE7OztBQUNMLFVBQUQ7Ozs7Ozs7O0lBS0ksUUFBQyxnQkFBYTtJQUVkLFFBQUM7O3NCQUVZLEtBQUMsS0FBSzs7bUJBQ1gsS0FBQyxLQUFLLHVCQUF1QixTQUFTOzs7O0lBRTlDLFFBQUM7Ozs7UUFFRyxLQUFDLGFBQWEsbUJBQVM7O21CQUFZLEtBQUMsZ0JBQWdCOztRQUNwRCxLQUFDLGlCQUFELEtBQUMsMEJBQVEsTUFBTSxLQUFNLFVBQUk7Y0FFdkIsUUFBUSxNQUFNLEtBQUMsTUFBSyxVQUFVO2NBQzlCLEtBQUM7UUFFSCxLQUFLLEtBQUssZ0JBQWdCLE9BQU87UUFDakMsS0FBSyxHQUFHLGdCQUFnQixPQUFPO2VBRS9CLEtBQUM7OztJQUVMLFFBQUMsNkJBQWdCOztlQUFRLE9BQU8sSUFBSSxNQUFTLElBQUksSUFBSSxPQUFPLEtBQUs7OztJQUVqRSxRQUFDOztZQUVnQyxLQUFDOztZQUE5QixhQUFhLEtBQUM7O1FBQ2QsS0FBQyxjQUFjO2VBQ2YsS0FBSyxlQUFlLGdCQUFnQixPQUFPOzs7SUFFL0MsUUFBQyxrQkFBSyxNQUFLOztlQUFTLElBQUksSUFBSSxPQUFPLEtBQUssS0FBSzs7O0lBQzdDLFFBQUMsa0JBQUssTUFBSzs7UUFBUyxJQUFJLElBQUksT0FBTyxLQUFLLEtBQUs7ZUFBTyxLQUFLLEtBQUssT0FBTyxLQUFLLE9BQU87OztJQUVqRixRQUFDOztjQUVLLFFBQVEsU0FBUyxLQUFDO1FBQ3BCLEtBQUMsYUFBUSxLQUFLLEtBQUssS0FBQztRQUNwQixLQUFDO2VBQ0QsS0FBQzs7O0lBRUwsUUFBQywyQkFBYzs7WUFFTixNQUFNLFNBQVEsS0FBQzs7OztxQkFDZixNQUFNLFFBQWUsU0FBUzs7OztZQUVOLEtBQUM7O1lBQTlCLGFBQWEsS0FBQzs7ZUFDZCxLQUFDLGNBQWM7O21CQUFlLEtBQUM7dUJBQVU7OztJQUU3QyxRQUFDOztRQUVHLEtBQUMsYUFBYSxtQkFBUzs7bUJBQVksS0FBQyxnQkFBZ0I7Ozs7a0JBRzlDLEtBQUM7WUFDSCxLQUFLLEtBQUssZ0JBQWdCLE9BQU87O2VBQy9COztZQUNGLFlBQUksdUJBQXVCOztlQUUvQixLQUFDOzs7V0E3RFI7OztBQStERCxLQUFLLEdBQUcseUJBQWU7O1dBQVUsT0FBTyxhQUFhOztlQUU5QyJ9
 //# sourceURL=../../../kode/ked/util/config.kode

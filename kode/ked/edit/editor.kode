@@ -111,8 +111,8 @@ use                ◆ state draw complete mode susan keys
 
     wheelScroll: event =>
 
-        speedUp = config.data.mouse.wheelSpeedup ? 2     
-        steps  = config.data.mouse.wheelSteps ? 1 # should be 4 if not using a mouse pad
+        speedUp = config.get 'mouse.wheelSpeedup' 2     
+        steps   = config.get 'mouse.wheelSteps'   1 # should be 4 if not using a mouse pad
         steps *= speedUp if event.shift
         steps *= speedUp if event.ctrl
         steps *= speedUp if event.alt

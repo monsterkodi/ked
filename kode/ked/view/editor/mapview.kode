@@ -17,13 +17,13 @@ use ../base         ◆ view
         
         @setColor 'bg' theme.quicky.bg
         
-        @imgId      = kstr.hash(@state.name) & ~0xffff
-        @rowOffset  = 0
-        @imageCache = new Map()
-        @imgSeq     = 0
-        @placedImages = []
-        @cells.cols = 12
-        @colors     = null
+        @imgId        = kstr.hash(@state.name) & ~0xffff
+        @rowOffset    = 0
+        @imageCache   = new Map()
+        @imgSeq       = 0
+        @placedImgs   = []
+        @cells.cols   = 12
+        @colors       = null
         
         @csz          = []
         @pixelsPerRow = 4
@@ -34,9 +34,9 @@ use ../base         ◆ view
         @rowCacheExt  = null
         @suspended    = false
         
-        @setScales config.data?.scale
+        @setScales config.get('scale' {})
         
-        post.on 'config.loaded' (data) => @setScales data?.scale
+        post.on 'config.loaded' => @setScales config.get('scale' {})
             
 ##show    
     reload: => 
@@ -81,7 +81,7 @@ use ../base         ◆ view
         t.deleteImagesInRange @imgId @imgId+@imgSeq
         
         @imageCache.clear()
-        @placedImages = []
+        @placedImgs = []
         @imgSeq = 0
         
     layout: x y w h => 
@@ -195,10 +195,10 @@ use ../base         ◆ view
         for id in placed
             keep[id] = true
             
-        for id in @placedImages ? []
+        for id in @placedImgs ? []
             @cells.screen.t.hideImage id if not keep[id]
             
-        @placedImages = placed
+        @placedImgs = placed
         
 ##update
 

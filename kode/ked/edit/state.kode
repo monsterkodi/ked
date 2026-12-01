@@ -407,7 +407,7 @@ import suact from './act/sue.js'
 
     viewMargin: name fallback size=@cells.rows =>
 
-        conf = config.data?.cursor
+        conf = config.get 'cursor'
         ⮐ fallback if not valid conf
 
         @marginValue conf[name] fallback size

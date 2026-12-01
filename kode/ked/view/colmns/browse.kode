@@ -127,7 +127,7 @@ import rgxs from './quicky.json' with { type: "json" }
         
             @brocol.hide()
         
-            if slash.ext(item.path) in config.data.sourceFileExtensions
+            if slash.ext(item.path) in config.get('sourceFileExtensions' [])
                 text =◯ nfs.read item.path
                 ⮐ if @brocol.visible()
                 segls = belt.seglsForText text

@@ -53,7 +53,7 @@ use                 ◆ mapview
         if @enabled() ➜ @show()
         else          ➜ @hide()
     
-    enabled: => config.data?.mapScroll?.enable
+    enabled: => config.get 'mapScroll.enable'
     showIfEnabled: => @show() if @enabled()
 
     show: =>
@@ -133,7 +133,7 @@ use                 ◆ mapview
         
         view = @state.s.view.asMutable()
         
-        clickOffset = config.data?.mapScroll?.clickOffset ? 0
+        clickOffset = config.get 'mapScroll.clickOffset' 0
         
         row  = @topRow + int((pixel[1] - clickOffset * @pixelsPerRow - @mapY) / @pixelsPerRow)
         crow = @topRow + int((pixel[1] + clickOffset * @pixelsPerRow - @mapY) / @pixelsPerRow)

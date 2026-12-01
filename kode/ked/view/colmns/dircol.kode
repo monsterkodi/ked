@@ -75,7 +75,7 @@ use                 ◆ dirtree
         
         ⮐ false if empty path
         path = slash.absolute slash.untilde(path)
-        allow = config.data?.dirtree?.allow ? []
+        allow = config.get 'dirtree.allow' []
         for part in slash.pathlist path
             for root in allow
                 if part == slash.absolute(slash.untilde(root))

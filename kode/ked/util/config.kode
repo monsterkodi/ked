@@ -1,11 +1,17 @@
 
 use ../../kxk ▪ noon slash post watcher sds
+use ◆ fileutil
 ■config
 
     @data   = null
     @loaded = null # resolves when the config file is read and merged
     @file   = null # the config file, re-read when it changes
     @reloadTimer: null
+    
+    @setDefaults: ->
+    
+        if empty @data.sourceFileExtensions
+            @data.sourceFileExtensions = fileutil.sourceFileExtensions
     
     @load: ◯->
     
@@ -35,6 +41,8 @@ use ../../kxk ▪ noon slash post watcher sds
         
         ◯ watcher.snapshot @file
         @data =◯ noon.load @file
+        @setDefaults()
+        @data
     
     @onFileChange: event =>
 

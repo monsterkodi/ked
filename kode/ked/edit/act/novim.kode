@@ -111,7 +111,7 @@ export ->
 
     searchWrapTarget: spans forward =>
 
-        ⮐ null if not config.data?.novim?.searchWrap or empty spans
+        ⮐ if not config.get('novim.searchWrap') or empty spans
 
         forward ? spans[0] : spans[-1]
 
@@ -1268,7 +1268,7 @@ export ->
 
         clearTimeout @novim.yankFlashTimer if @novim.yankFlashTimer
 
-        flashMs = config.data?.novim?.yankFlashMs ? 500
+        flashMs = config.get 'novim.yankFlashMs' 500
         @novim.yankFlash      = rngs
         @novim.yankFlashTimer = setTimeout (=> @clearYankFlash()) flashMs
 
