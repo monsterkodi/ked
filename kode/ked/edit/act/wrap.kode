@@ -1,6 +1,8 @@
-use ../../../kxk ▪ kseg
+󠀡󠀰󠀰󠀱󠀱󠁛󠀴󠀲󠀬󠀭󠀱󠀬󠀸󠀶󠀰󠁝use ../../../kxk ▪ kseg
 use ../tool ◆ belt sue
-
+###
+  //
+###
 #!wrap
 
 ###
@@ -9,9 +11,33 @@ use ../tool ◆ belt sue
     @rowCacheCols           ▸ the cells.cols @rowCache was built for, the row count of wrapped lines depends on it
                             
     @lineRuns   li          ▸ the partially scaled runs [x1 x2 scale] of an unscaled line, [] without text sizing
-󠀡󠀰󠀰󠀰󠀹󠁛󠀴󠀲󠀬󠀭󠀱󠀬󠀱󠁝    @lineLayout li line     ▸ {starts cells indent len}: the grapheme index each row starts at, the cell of each grapheme, the indent of the continuation rows. cached per line array
+    @lineLayout li line     ▸ {starts cells indent len}: the grapheme index each row starts at, the cell of each grapheme, the indent of the continuation rows. cached per line array
     @posInRow   li wrow col ▸ the grapheme index of line li at wrow col
-    @rowMapX    remap oldX  ▸ the grapheme at oldX, where is it in the new line rebuilt by rebuildRows?"
+    @rowMapX    remap oldX  ▸ the grapheme at oldX, where is it in the new line rebuilt by rebuildRows?
+    
+    wrap indent:
+    
+        1. lineLayout li line - calls lineWrapIndent and wrapLayout with the indent.
+        2. lineWrapIndent li line cols - @syntax.getClass and passes md = (syntax ext == 'md') to wrapIndent.
+        3. wrapIndent line cols clss md - walks from the line start:
+           - skips the blanks
+           - skips markers and the blanks after them
+           - the indent is the cell width of everything skipped, capped at cols/2
+        4. markerLength line gi clss md - decides what counts as a marker:
+           - any language: graphemes of class punct plus comment or li1–li5 or h1–h5. A run of graphemes with the same class counts as one marker, so ## and // count as one.
+           - any language: the * at the start of a block comment line.
+           - markdown only: markers the highlighter doesn't mark itself:
+             - > quotes
+             - bullets inside quotes
+             - [ ] / [x] checkboxes
+             - numbered items like 1. and 2)
+        5. wrapLayout / wrapStarts - use the indent in two ways: every row after the first is indent cells narrower when breaking, and the indent is stored in the layout as layout.indent.
+        6. wrapRowIndent layout wrow - returns layout.indent for wrow > 0 and 0 for the first row. Everything visual goes through it:
+           - wrapCell and wrapPos add or subtract it, which is where negative dx in the indent area comes from
+           - drawLine shifts the row and clears the indent cells
+           - the minimap's imageRows
+           - rowMove for the bol toggle
+        
 ###
 
 export ->

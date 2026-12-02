@@ -7,7 +7,7 @@ plain = c ->
     m = errmsg c
     ansi.strip m.replace(/\x1b\]8;;[^\x07\x1b]*(\x07|\x1b\\)/g, '')
    
-▸▸ error
+▸ error
             
   ▸ names the file
 
@@ -15,7 +15,13 @@ plain = c ->
         
   ▸ and and
   
-        # codemsg 'x = a and and b'   'TODO' TODO
+        # TODO: codemsg 'x = a and and b'   'TODO' 
+        
+  ▸ slash slash
+  
+        # TODO: codemsg '//'                "did you mean #?"
+        # TODO: codemsg 'x = a // b'        "did you mean # b?"
+        # TODO: codemsg '// foo'            "did you mean # foo?"
 
   ▸ missing closing brackets
 
