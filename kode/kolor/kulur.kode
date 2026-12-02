@@ -1265,6 +1265,21 @@ mdString = -> # 'quoted' or "quoted" prose on one line, apostrophes like it's st
             ⮐ j - chunkIndex + 1
     0
 
+mdOrdered = ->
+
+    ⮐ 0 if chunkIndex != 0 or topType
+    ⮐ 0 if not /^\d+$/.test chunk.match
+
+    delim = getChunk 1
+    after = getChunk 2
+    ⮐ 0 if not delim or delim.match not in ['.' ')'] or delim.start != chunk.start+chunk.length
+    ⮐ 0 if not after or after.start <= delim.start+1
+
+    type = ['ol1''ol2''ol3''ol4''ol5'][parseInt chunk.start/4] + ' marker'
+    chunk.clss = type
+    delim.clss = 'punct ' + type
+    2
+
 mdPunct = ->
 
     if chunkIndex == 0
@@ -1588,7 +1603,7 @@ handlers =
     yml:    punct:[ hashComment  simpleString urlPunct shPunct dict                         ] word:[ keyword jsonWord urlWord number property ]
     yaml:   punct:[ hashComment  simpleString urlPunct shPunct dict                         ] word:[ keyword jsonWord urlWord number property ]
     log:    punct:[              simpleString urlPunct dict                                 ] word:[ urlWord number                 ]
-    md:     punct:[                   mdPunct urlPunct xmlPunct                             ] word:[ urlWord number                 ]
+    md:     punct:[                   mdPunct urlPunct xmlPunct                             ] word:[ mdOrdered urlWord number       ]
     fish:   punct:[              hashComment simpleString                                   ] word:[ keyword number                 ]
     py:     punct:[              hashComment simpleString                                   ] word:[ keyword number                 ]
 

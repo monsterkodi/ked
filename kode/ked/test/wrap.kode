@@ -173,6 +173,12 @@ roundTripPositions = (l) ->
 
         state.lineLayout(0).indent       ▸ 2
 
+        setup ext:'kode' layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['▸ aaaa bbbb cccc' '  ▸ aaaa bbbb cccc' 'a ▸ b']
+
+        state.lineLayout(0).indent       ▸ 2
+        state.lineLayout(1).indent       ▸ 4
+        state.lineLayout(2).indent       ▸ 0
+
     ▸ left walks into the indent and stops
 
         setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['  aaaa bbbb cccc' 'z'] mc:[8 0]

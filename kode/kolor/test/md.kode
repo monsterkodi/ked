@@ -245,6 +245,21 @@ lang 'md'
     inc rgs, 8 '*'      ▸ 'punct li3 marker'
     inc rgs, 12 'bold'  ▸ 'text bold'
 
+    rgs = ranges "1.     ordered"
+    inc rgs, 0 '1'      ▸ 'ol1 marker'
+    inc rgs, 1 '.'      ▸ 'punct ol1 marker'
+    inc rgs, 7 'ordered' ▸ 'text'
+
+    rgs = ranges "666)   items"
+    inc rgs, 0 '666'    ▸ 'ol1 marker'
+    inc rgs, 3 ')'      ▸ 'punct ol1 marker'
+
+    rgs = ranges "    42. nested"
+    inc rgs, 4 '42'     ▸ 'ol2 marker'
+
+    rgs = ranges "1.5 float"
+    inc rgs, 0 '1'      ▸ 'number float'
+
     rgs = ranges "+ plus"
     inc rgs, 0 '+'      ▸ 'punct li1 marker'
     inc rgs, 2 'plus'   ▸ 'text'
