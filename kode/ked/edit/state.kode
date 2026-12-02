@@ -25,6 +25,9 @@ import suact from './act/sue.js'
 
         @novim = @novimState()
 
+        @wrappable = false
+        @wrap      = ranges:[] word:true
+
         @handleKey      = keys
         @hasFocus       = false
                         
@@ -187,7 +190,9 @@ import suact from './act/sue.js'
         @novim.insert         = null
         @novim.yankFlash      = null
         @novim.yankFlashTimer = null
-    
+
+        @wrap.ranges = []
+
         @s = immutable
             lines:       @segls
             selections:  []
@@ -270,6 +275,8 @@ import suact from './act/sue.js'
 
             if not empty areas
                 @s = @s.set 'sue' sue.adjust(areas oldLines @s.lines)
+
+            @adjustWrap oldLines @s.lines
 
             diff = belt.diffLines oldLines @s.lines            
             @emit 'lines.changed' diff
@@ -444,8 +451,10 @@ import suact from './act/sue.js'
     undo: =>
 
         ⮐ if @h.length <= 1
+        oldLines = @s.lines
         @r.push @h.pop()
         @s = @h[-1]
+        @adjustWrap oldLines @s.lines
         @segls = @s.lines.slice()
         @rowCache = null
         @syntax.setSegls @s.lines
@@ -455,8 +464,10 @@ import suact from './act/sue.js'
     redo: =>
 
         ⮐ if empty @r
+        oldLines = @s.lines
         @h.push @r.pop()
         @s = @h[-1]
+        @adjustWrap oldLines @s.lines
         @segls = @s.lines.slice()
         @rowCache = null
         @syntax.setSegls @s.lines

@@ -158,27 +158,6 @@ insertionIndex = (oldLine newLine) ->
 
     p
 
-#  a changed line keeps its wrap where it starts the changed block,
-#  so the base of a join or a split stays wrapped and new lines don't
-
-wrapLineIndex = (map y oldLines newLines) ->
-
-    ny = map[y]
-    ⮐ ny if ny? and ny >= 0
-
-    oldLen = oldLines.length
-    newLen = newLines.length
-
-    pre = 0
-    while pre < oldLen and pre < newLen and oldLines[pre] eql newLines[pre]
-        pre += 1
-
-    suf = 0
-    while suf < oldLen-pre and suf < newLen-pre and oldLines[oldLen-1-suf] eql newLines[newLen-1-suf]
-        suf += 1
-
-    ⮐ y if pre <= y and y < newLen-suf
-
 ■sue
 
     @FG_COLOR:    FG_COLOR
@@ -365,11 +344,6 @@ wrapLineIndex = (map y oldLines newLines) ->
         result = []
 
         for area in areas
-
-            if area.value[0] == WRAP
-                ny = wrapLineIndex map area.y oldLines newLines
-                result.push {x: 0 y: ny value: area.value} if ny?
-                continue
 
             ny = map[area.y]
             continue if not valid ny or ny < 0
@@ -576,25 +550,6 @@ wrapLineIndex = (map y oldLines newLines) ->
         for y,i in indices
             if scales[i] > 1
                 keep.push {x: 0 y: y value: [sue.LINE_SCALE -1 1 scales[i]]}
-        keep
-
-    @isWrapLine: (areas y) ->
-
-        for area in (areas ? [])
-            ⮐ true if area.y == y and area.value[0] == WRAP
-        false
-
-    @areasWithWraps: (areas indices wrap) ->
-
-        keep = []
-
-        for area in areas
-            continue if area.y in indices and area.value[0] == WRAP
-            keep.push area
-
-        if wrap
-            for y in indices
-                keep.push {x: 0 y: y value: [WRAP -1 1]}
         keep
 
     @desue: text ->

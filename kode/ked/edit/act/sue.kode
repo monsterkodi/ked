@@ -30,7 +30,10 @@ export ->
 
     loadSue: areas =>
 
-        @s = @s.set 'sue' (areas ? [])
+        areas ?= []
+
+        @loadWrapAreas areas.filter((a) -> a.value[0] == sue.WRAP)
+        @s = @s.set 'sue' areas.filter((a) -> a.value[0] != sue.WRAP)
         @rowCache = null
         @clearHistory()
         @emit 'sue.changed'

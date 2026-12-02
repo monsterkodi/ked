@@ -1,0 +1,149 @@
+use ../edit/tool ◆ belt sue
+use ../edit      ◆ state
+
+w = new state {cols:20 rows:10} 'wraprange'
+w.wrappable = true
+
+load = text ->
+    w.loadLines belt.linesForText(text)
+    w.setWrapRanges []
+
+ranges = -> w.wrap.ranges
+
+▸ wrap ranges
+
+  ▸ toggle lines
+
+        load 'a\nb\nc\nd'
+
+        w.setCursors [[0 1]]
+        w.toggleWrap()
+        ranges() ▸ [[1 1]]
+
+        w.setCursors [[0 2]]
+        w.toggleWrap()
+        ranges() ▸ [[1 2]]
+
+        w.setCursors [[0 1]]
+        w.toggleWrap()
+        ranges() ▸ [[2 2]]
+
+        w.setCursors [[0 0] [0 3]]
+        w.toggleWrap()
+        ranges() ▸ [[0 0] [2 3]]
+
+        w.selectAllLines()
+        w.toggleWrap()
+        ranges() ▸ [[0 3]]
+
+  ▸ toggle all
+
+        load 'a\nb\nc\nd'
+
+        w.toggleWrapAll()
+        ranges() ▸ [[0 3]]
+
+        w.toggleWrapAll()
+        ranges() ▸ []
+
+        w.setWrapRanges [[1 1]]
+        w.toggleWrapAll()
+        ranges() ▸ [[0 3]]
+
+  ▸ word mode
+
+        w.wrap.word ▸ true
+        w.toggleWrapWord()
+        w.wrap.word ▸ false
+        w.toggleWrapWord()
+        w.wrap.word ▸ true
+
+  ▸ edits
+
+        load 'a\nb\nc\nd'
+        w.toggleWrapAll()
+        w.setCursors [[1 3]]
+        w.insert '\n'
+        ranges() ▸ [[0 4]]
+
+        load 'a\nb\nc\nd'
+        w.setWrapRanges [[1 2]]
+        w.setCursors [[0 0]]
+        w.insert '\n'
+        ranges() ▸ [[2 3]]
+
+        load 'a\nbb\nc\nd'
+        w.setWrapRanges [[1 1]]
+        w.setCursors [[1 1]]
+        w.insert '\n'
+        ranges() ▸ [[1 2]]
+
+        load 'a\nb\nc\nd'
+        w.setWrapRanges [[1 1]]
+        w.setCursors [[1 0]]
+        w.insert '\n'
+        ranges() ▸ [[2 2]]
+
+        load 'a\nb\nc\nd'
+        w.setWrapRanges [[1 1]]
+        w.selectLine 1
+        w.deleteSelection()
+        ranges() ▸ []
+
+        load 'a\nb\nc\nd'
+        w.setWrapRanges [[1 1]]
+        w.setCursors [[0 1]]
+        w.joinLines()
+        ranges() ▸ [[1 1]]
+
+        load 'a\nb\nc\nd'
+        w.setWrapRanges [[1 1]]
+        w.setCursors [[0 0]]
+        w.joinLines()
+        ranges() ▸ []
+
+  ▸ undo keeps ranges
+
+        load 'a\nb\nc\nd'
+        w.setCursors [[0 0]]
+        w.insert 'x'
+        w.toggleWrapAll()
+        w.undo()
+        ranges() ▸ [[0 3]]
+        w.redo()
+        ranges() ▸ [[0 3]]
+
+        load 'a\nb\nc\nd'
+        w.toggleWrapAll()
+        w.setCursors [[1 3]]
+        w.insert '\n'
+        w.undo()
+        ranges() ▸ [[0 3]]
+        w.redo()
+        ranges() ▸ [[0 4]]
+
+  ▸ sue markers
+
+        load 'a\nb\nc\nd'
+        w.setWrapRanges [[1 2]]
+        w.wrapAreas() ▸ [{x:0 y:1 value:[sue.WRAP -1 2]}]
+
+        style = {x:0 y:0 value:[sue.STYLE 1 1 'b']}
+        w.loadSue [style {x:0 y:3 value:[sue.WRAP -1 1]}]
+        ranges() ▸ [[3 3]]
+        w.s.sue ▸ [style]
+
+        w.setWrapRanges [[0 1] [3 3]]
+        data = sue.desue sue.ensue('a\nb\nc\nd' w.wrapAreas())
+        data.text ▸ 'a\nb\nc\nd'
+        w.loadSue data.sue
+        ranges() ▸ [[0 1] [3 3]]
+
+  ▸ feature
+
+        n = new state {cols:20 rows:10} 'nowrap'
+        n.loadLines belt.linesForText('a\nb')
+        n.toggleWrapAll()
+        n.wrap.ranges ▸ []
+
+        ked.editor.state.wrappable ▸ true

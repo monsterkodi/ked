@@ -21,6 +21,7 @@ use                ◆ state draw complete mode susan keys
         @focusable = true
         
         @state  = new state @cells @name
+        @state.wrappable = @feats.wrap == true
         
         post.on 'focus' @onFocus
                 
@@ -197,6 +198,14 @@ use                ◆ state draw complete mode susan keys
         @state.clearScales()
 
         @redraw()
+
+    wrapLines: action =>
+
+        @state[action]()
+
+        @redraw()
+
+        true
  
     deleteSheetNode: node =>
 
@@ -275,6 +284,12 @@ use                ◆ state draw complete mode susan keys
                 'shift+alt+='       ➜ ⮐ @scaleLine 1
                 'shift+alt+-'       ➜ ⮐ @scaleLine -1
                 'shift+alt+0'       ➜ ⮐ @unscaleLine()
+
+        if @feats.wrap and not @state.rectree?
+            switch key
+                'ctrl+w'            ➜ ⮐ @wrapLines 'toggleWrap'
+                'alt+w'             ➜ ⮐ @wrapLines 'toggleWrapAll'
+                'ctrl+alt+w'        ➜ ⮐ @wrapLines 'toggleWrapWord'
 
         if @state.rectree?
             dir = switch key

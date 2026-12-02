@@ -720,6 +720,7 @@ use child_process ▪ spawn exec
 
         areas = @editor.state.s.sue ? []
         areas = areas.concat(sue.areasForColors(@editor.state.s.colors))
+        areas = areas.concat(@editor.state.wrapAreas())
 
         sue.ensue text areas
 

@@ -19,6 +19,7 @@ use                 ◆ mapscr
             'complete'
              
             'susan'   # font scaling
+            'wrap'
             
             'filepos' # autostart modes
             'replex' 

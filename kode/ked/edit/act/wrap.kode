@@ -1,6 +1,112 @@
 use ../../../kxk ▪ kseg
+use ../tool ◆ belt sue
 #!wrap
 export ->
+
+    isWrapped: li =>
+
+        ⮐ false if @rectree?
+
+        for r in @wrap.ranges
+            ⮐ true if r[0] <= li <= r[1]
+        false
+
+    setWrapRanges: ranges =>
+
+        @wrap.ranges = @wrapMerge ranges
+        @rowCache = null
+        @emit 'wrap.changed'
+
+    wrapMerge: ranges =>
+
+        sorted = ranges.filter((r) -> r[0] <= r[1]).map((r) -> [r[0] r[1]]).sort((a b) -> a[0] - b[0])
+
+        merged = []
+        for r in sorted
+            if merged.length and r[0] <= merged[-1][1] + 1
+                merged[-1][1] = max merged[-1][1] r[1]
+            else
+                merged.push r
+        merged
+
+    wrapRangesWithout: indices =>
+
+        ranges = @wrap.ranges
+        for i in indices
+            next = []
+            for r in ranges
+                if r[0] <= i <= r[1]
+                    next.push [r[0] i-1] if r[0] < i
+                    next.push [i+1 r[1]] if i < r[1]
+                else
+                    next.push r
+            ranges = next
+        ranges
+
+    toggleWrap: =>
+
+        ⮐ if not @wrappable or @rectree?
+
+        indices = belt.lineIndicesForRangesOrPositions @s.selections @s.cursors
+        ⮐ if empty indices
+
+        if indices.every((i) => @isWrapped i)
+            @setWrapRanges @wrapRangesWithout(indices)
+        else
+            @setWrapRanges @wrap.ranges.concat(indices.map((i) -> [i i]))
+
+    toggleWrapAll: =>
+
+        ⮐ if not @wrappable or @rectree?
+
+        all = [[0 @s.lines.length-1]]
+
+        @setWrapRanges (@wrap.ranges eql all) ? [] : all
+
+    toggleWrapWord: =>
+
+        ⮐ if not @wrappable
+
+        @wrap.word = not @wrap.word
+        @rowCache = null
+        @emit 'wrap.changed'
+
+    adjustWrap: oldLines newLines =>
+
+        ⮐ if empty @wrap.ranges
+        ⮐ if oldLines == newLines
+
+        oldLen = oldLines.length
+        newLen = newLines.length
+
+        pre = 0
+        pre += 1 while pre < oldLen and pre < newLen and oldLines[pre] eql newLines[pre]
+
+        suf = 0
+        suf += 1 while suf < oldLen-pre and suf < newLen-pre and oldLines[oldLen-1-suf] eql newLines[newLen-1-suf]
+
+        q = oldLen - suf
+        d = newLen - oldLen
+
+        base = q > pre ? pre : max(0 pre-1)
+        wrapped = @isWrapped base
+
+        next = []
+        for r in @wrap.ranges
+            next.push [r[0] min(r[1] pre-1)] if r[0] < pre
+            next.push [max(r[0] q)+d r[1]+d] if r[1] >= q
+        next.push [pre q+d-1] if wrapped
+
+        @wrap.ranges = @wrapMerge next
+        @rowCache = null
+
+    wrapAreas: =>
+
+        @wrap.ranges.map (r) -> {x:0 y:r[0] value:[sue.WRAP -1 r[1]-r[0]+1]}
+
+    loadWrapAreas: areas =>
+
+        @setWrapRanges areas.map((a) -> [a.y a.y + max(1 a.value[2] ? 1) - 1])
 
     #  the grapheme indices where the rows of a wrapped line start
     #  word wrap breaks after a space, a word wider than the row breaks anywhere

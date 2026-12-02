@@ -1,10 +1,9 @@
-var _k_ = {empty: function (l) {return l==='' || l===null || l===undefined || l!==l || typeof(l) === 'object' && Object.keys(l).length === 0}, list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, max: function () { var m = -Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.max.apply(_k_.max,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n > m ? n : m}}}; return m }, in: function (a,l) {return (typeof l === 'string' && typeof a === 'string' && a.length ? '' : []).indexOf.call(l,a) >= 0}, min: function () { var m = Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.min.apply(_k_.min,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n < m ? n : m}}}; return m }}
+var _k_ = {empty: function (l) {return l==='' || l===null || l===undefined || l!==l || typeof(l) === 'object' && Object.keys(l).length === 0}, max: function () { var m = -Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.max.apply(_k_.max,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n > m ? n : m}}}; return m }, list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, in: function (a,l) {return (typeof l === 'string' && typeof a === 'string' && a.length ? '' : []).indexOf.call(l,a) >= 0}, min: function () { var m = Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.min.apply(_k_.min,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n < m ? n : m}}}; return m }}
 
 var dumpstate
 
 import mode from "../edit/mode.js"
 
-import sue from "../edit/tool/sue.js"
 import layout from "../edit/tool/layout.js"
 
 
@@ -15,7 +14,7 @@ dumpstate = (function ()
 
     dumpstate["tags"] = function (state, file, focus)
     {
-        var area, names, novim, tags, wrap, _11_41_, _15_54_, _23_21_, _26_37_, _28_38_
+        var names, novim, tags, wrap, _11_41_, _15_54_, _22_26_, _22_35_
 
         tags = []
         if (!_k_.empty(focus))
@@ -51,24 +50,11 @@ dumpstate = (function ()
         {
             tags.push(`file: ${file}`)
         }
-        wrap = []
-        if ((state.wrap != null ? state.wrap.all : undefined))
+        wrap = (((_22_35_=(state.wrap != null ? state.wrap.ranges : undefined)) != null ? _22_35_ : [])).map(function (r)
         {
-            wrap.push('all')
-        }
-        else
-        {
-            var list = _k_.list((((_26_37_=state.s.sue) != null ? _26_37_ : [])))
-            for (var _a_ = 0; _a_ < list.length; _a_++)
-            {
-                area = list[_a_]
-                if (area.value[0] === sue.WRAP)
-                {
-                    wrap.push(area.y)
-                }
-            }
-        }
-        if ((state.wrap != null) && !state.wrap.word)
+            return (r[0] === r[1] ? `${r[0]}` : `${r[0]}-${r[1]}`)
+        })
+        if (!_k_.empty((wrap)) && !state.wrap.word)
         {
             wrap.push('char')
         }
@@ -85,7 +71,7 @@ dumpstate = (function ()
     dumpstate["ROWS"] = 10
     dumpstate["section"] = function (info, rows)
     {
-        var atCursor, cursors, line, logs, out, ranges, rect, selected, state, tags, text, _57_28_, _60_24_, _71_25_
+        var atCursor, cursors, line, logs, out, ranges, rect, selected, state, tags, text, _52_28_, _55_24_, _66_25_
 
         state = info.state
         out = [`=== ${info.label}`]
@@ -137,7 +123,7 @@ dumpstate = (function ()
         {
             out.push(`    images ${this.imageBoxes(info.images,info.names,info.cellh).join('  ')}`)
         }
-        logs = ((_71_25_=info.logs) != null ? _71_25_ : [])
+        logs = ((_66_25_=info.logs) != null ? _66_25_ : [])
         if ((rows != null))
         {
             logs = logs.slice(_k_.max(0,logs.length - (rows - out.length)))
@@ -155,7 +141,7 @@ dumpstate = (function ()
 
     dumpstate["textCursors"] = function (state)
     {
-        var count, cursors, node, path, poss, _84_30_, _90_52_
+        var count, cursors, node, path, poss, _79_30_, _85_52_
 
         if (!(state.rectree != null))
         {
@@ -166,7 +152,7 @@ dumpstate = (function ()
         {
             return
         }
-        path = ((_90_52_=layout.pathOf(state.rectree,node)) != null ? _90_52_ : [])
+        path = ((_85_52_=layout.pathOf(state.rectree,node)) != null ? _85_52_ : [])
         cursors = node.editor.state.s.cursors
         count = (cursors.length === 1 ? '1 cursor' : `${cursors.length} cursors`)
         poss = cursors.map(function (c)
@@ -178,13 +164,13 @@ dumpstate = (function ()
 
     dumpstate["nodeText"] = function (rectree, node)
     {
-        var path, rect, text, _102_43_, _104_27_
+        var path, rect, text, _97_43_, _99_27_
 
         if (!(node != null))
         {
             return '-'
         }
-        path = ((_102_43_=layout.pathOf(rectree,node)) != null ? _102_43_ : [])
+        path = ((_97_43_=layout.pathOf(rectree,node)) != null ? _97_43_ : [])
         text = `${path.join('.')} ${layout.roleOf(node)}`
         if (rect = (node.rect != null ? node.rect.abs : undefined))
         {
@@ -195,14 +181,14 @@ dumpstate = (function ()
 
     dumpstate["imageBoxes"] = function (images, names, cellh)
     {
-        var box, boxes, img, key, name, rows, _116_33_
+        var box, boxes, img, key, name, rows, _111_33_
 
         boxes = {}
         var list = _k_.list(images)
         for (var _a_ = 0; _a_ < list.length; _a_++)
         {
             img = list[_a_]
-            name = ((_116_33_=(names != null ? names[img.i] : undefined)) != null ? _116_33_ : img.i)
+            name = ((_111_33_=(names != null ? names[img.i] : undefined)) != null ? _111_33_ : img.i)
             rows = 1
             if (_k_.in(name,['cursor','multi']) && cellh && img.h > cellh)
             {
@@ -248,5 +234,5 @@ dumpstate = (function ()
 
 export default dumpstate;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZHVtcHN0YXRlLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi9rb2RlL2tlZC91dGlsL2R1bXBzdGF0ZS5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ2MsV0FBUDs7T0FDWSxVQUFQO09BQVcsYUFBWDs7O0FBQ1gsYUFBRDs7Ozs7SUFDSSxXQUFDLG1CQUFNLE9BQU0sTUFBSzs7OztRQUVkO3VCQUVxQzs7WUFBckMsS0FBSyxlQUFlOztRQUVwQixtQkFBUyxLQUFLLE9BQU8sTUFBTSxnQ0FBWSxjQUFLOzttQkFBTSxFQUFFO1dBQU07dUJBQ1o7O1lBQTlDLEtBQUssZUFBZSxNQUFNLEtBQUs7O1FBRS9CLFFBQVEsS0FBSyxJQUFJLE1BQU07Y0FDYyxnQkFBQSxNQUFPOztZQUE1QyxLQUFLLGtCQUFrQixNQUFNOztZQUVSLE1BQU07O1lBQTNCLEtBQUssS0FBSzs7WUFDOEIsTUFBTSxFQUFFLFNBQVM7O1lBQXpELEtBQUssYUFBYSxNQUFNLEVBQUUsU0FBTzs7dUJBQ1csTUFBTTs7WUFBbEQsS0FBSyxhQUFhLE1BQU0sRUFBRTs7dUJBQ1M7O1lBQW5DLEtBQUssY0FBYzs7UUFFbkI7YUFDRyxNQUFNLGVBQU4sTUFBTSxLQUFNOztZQUNYLEtBQUssS0FBSzs7OzsyQ0FFRyxNQUFNLEVBQUU7OztnQkFBakI7b0JBQ29CLEtBQUssTUFBTSxPQUFNLElBQUk7O29CQUF6QyxLQUFLLEtBQUssS0FBSzs7OzthQUNILE1BQU0sa0JBQWMsTUFBTSxLQUFLOztZQUFuRCxLQUFLLEtBQUs7O3VCQUNrQzs7WUFBNUMsS0FBSyxjQUFjLEtBQUssS0FBSzs7ZUFFN0IsS0FBSyxjQUFLOzt1QkFBWTtXQUFRLEtBQUs7OztJQUV2QyxXQUFDLFNBQU07SUFLUCxXQUFDLHNCQUFTLE1BQUs7Ozs7UUFFWCxRQUFRLEtBQUs7UUFDYixjQUFnQixLQUFLO1FBQ3JCLE9BQVEsS0FBQyxLQUFLLE1BQU0sS0FBSyxLQUFLLEtBQUs7dUJBRUg7O1lBQWhDLElBQUksWUFBWTs7UUFFaEIsVUFBVSxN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
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZHVtcHN0YXRlLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi9rb2RlL2tlZC91dGlsL2R1bXBzdGF0ZS5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ2MsV0FBUDs7T0FDWSxhQUFQOzs7QUFDWCxhQUFEOzs7OztJQUNJLFdBQUMsbUJBQU0sT0FBTSxNQUFLOzs7O1FBRWQ7dUJBRXFDOztZQUFyQyxLQUFLLGVBQWU7O1FBRXBCLG1CQUFTLEtBQUssT0FBTyxNQUFNLGdDQUFZLGNBQUs7O21CQUFNLEVBQUU7V0FBTTt1QkFDWjs7WUFBOUMsS0FBSyxlQUFlLE1BQU0sS0FBSzs7UUFFL0IsUUFBUSxLQUFLLElBQUksTUFBTTtjQUNjLGdCQUFBLE1BQU87O1lBQTVDLEtBQUssa0JBQWtCLE1BQU07O1lBRVIsTUFBTTs7WUFBM0IsS0FBSyxLQUFLOztZQUM4QixNQUFNLEVBQUUsU0FBUzs7WUFBekQsS0FBSyxhQUFhLE1BQU0sRUFBRSxTQUFPOzt1QkFDVyxNQUFNOztZQUFsRCxLQUFLLGFBQWEsTUFBTSxFQUFFOzt1QkFDUzs7WUFBbkMsS0FBSyxjQUFjOztRQUVuQixtQkFBUSxNQUFNLGVBQU4sTUFBTSxLQUFNLDhDQUFhLGNBQUs7O29CQUFNLEVBQUUsT0FBTSxFQUFFLFFBQVEsRUFBRSxVQUFVLEVBQUUsTUFBTSxFQUFFOzt3QkFDMUQsV0FBYyxNQUFNLEtBQUs7O1lBQW5ELEtBQUssS0FBSzs7dUJBQ2tDOztZQUE1QyxLQUFLLGNBQWMsS0FBSyxLQUFLOztlQUU3QixLQUFLLGNBQUs7O3VCQUFZO1dBQVEsS0FBSzs7O0lBRXZDLFdBQUMsU0FBTTtJQUtQLFdBQUMsc0JBQVMsTUFBSzs7OztRQUVYLFFBQVEsS0FBSztRQUNiLGNBQWdCLEtBQUs7UUFDckIsT0FBUSxLQUFDLEtBQUssTUFBTSxLQUFLLEtBQUssS0FBSzt1QkFFSDs7WUFBaEMsSUFBSSxZQUFZOztRQUVoQixVQUFVLE1BQU0sRUFBRSxRQUFRLGNBQUs7O3NCQUFTLEVBQUUsTUFBTSxFQUFFOztZQUUvQyxRQUFRLFdBQVU7O1lBQ2pCLElBQUksbUJBQW1CLFFBQVE7Ozs7WUFFL0IsSUFBSSxvQkFBb0IsUUFBUSxLQUFLLGFBQVksTUFBTSxFQUFFOzt1QkFFcEQsTUFBTSxFQUFFOztZQUNiLFNBQVMsTUFBTSxFQUFFLFdBQVcsY0FBSzs7MEJBQVMsRUFBRSxNQUFNLEVBQUUsTUFBTSxFQUFFLE1BQU0sRUFBRTs7WUFDcEUsSUFBSSxtQkFBbUIsT0FBTyxLQUFLOztZQUVwQyxRQUFPLEtBQUssZ0JBQUwsS0FBSyxNQUFPOztZQUNsQixJQUFJLGlCQUFpQixLQUFLLEtBQUssS0FBSyxLQUFLLEtBQUssS0FBSyxLQUFLOzthQUV6RCxNQUFNOztZQUNMLFdBQVcsS0FBQyxTQUFTLE1BQU0sUUFBUSxLQUFLO1lBQ3hDLFdBQVcsS0FBQyxTQUFTLE1BQU0sUUFBUSxNQUFNO1lBQ3pDLG1CQUFtQjtnQkFDbUIsYUFBWTs7Z0JBQWxELHdCQUF3Qjs7WUFDeEIsSUFBSSxLQUFLO2dCQUNpQixPQUFPLEtBQUMsWUFBWTs7Z0JBQTlDLElBQUksWUFBWTs7O3VCQUVYLEtBQUs7O1lBQ1YsSUFBSSxtQkFBbUIsS0FBQyxXQUFXLEtBQUssT0FBTyxLQUFLLE1BQU0sS0FBSyxPQUFPLEtBQUs7O1FBRS9FLGlCQUFPLEtBQUs7YUFDVDs7WUFDQyxPQUFPLEtBQUssY0FBVSxFQUFFLEtBQUssVUFBVSxPQUFPLElBQUk7Z0JBQ3JDLElBQUksVUFBVTs7Z0JBQTNCOzs7UUFDSixNQUFNLElBQUksT0FBTyxLQUFLLGNBQUs7OzhCQUFpQjs7ZUFFNUM7OztJQUtKLFdBQUMsMEJBQWE7Ozs7Y0FFRCxNQUFNOzs7O1FBRWYsT0FBTyxNQUFNO2FBRUo7Ozs7UUFFVCxpQkFBVSxPQUFPLE9BQU8sTUFBTSxRQUFRO1FBQ3RDLFVBQVUsS0FBSyxPQUFPLE1BQU0sRUFBRTtRQUM5QixTQUFVLFFBQVEsV0FBVSxJQUFJLGdCQUFnQixRQUFRO1FBRXhELE9BQU8sUUFBUSxjQUFLOzttQkFBTSxFQUFFLEtBQUssTUFBTSxFQUFFO1dBQUksS0FBSzt1QkFFMUMsS0FBSyxLQUFLLFVBQVUsV0FBVzs7O0lBRTNDLFdBQUMsdUJBQVUsU0FBUTs7OztjQUVGOzttQkFBWDs7UUFFRixpQkFBTyxPQUFPLE9BQU8sUUFBUTtRQUM3QixVQUFVLEtBQUssS0FBSyxRQUFRLE9BQU8sT0FBTztZQUN2QyxRQUFPLEtBQUssZUFBTCxLQUFLLEtBQU07O1lBQ2pCLFlBQVksS0FBSyxLQUFLLEtBQUssS0FBSyxLQUFLLEtBQUssS0FBSzs7ZUFDbkQ7OztJQU1KLFdBQUMseUJBQVksUUFBTyxPQUFNOzs7O1FBRXRCOzRCQUNXOzs7WUFBUDtZQUNBLG1CQUFPLGdCQUFBLE1BQU8sSUFBSSxzQ0FBSyxJQUFJO1lBQzNCLE9BQU87dUJBQ0osTUFBUyxTQUFTLGFBQWEsU0FBVSxJQUFJLElBQUk7O2dCQUNoRCxrQkFBYSxJQUFJLElBQUk7O1lBQ3pCLFNBQVUsUUFBUTtnQkFDZixNQUFNLE1BQU07O2dCQUNYLElBQUksYUFBUyxJQUFJLEdBQUcsSUFBSTtnQkFDeEIsSUFBSSxhQUFTLElBQUksR0FBRyxJQUFJO2dCQUN4QixJQUFJLGFBQVMsSUFBSSxHQUFHLElBQUk7Z0JBQ3hCLElBQUksYUFBUyxJQUFJLEdBQUcsSUFBSTtnQkFDeEIsSUFBSSxLQUFLOzs7O2dCQUVULE1BQU0sUUFBTyxLQUFLLEtBQUssR0FBRyxJQUFJLEVBQUUsR0FBRyxJQUFJLEVBQUUsR0FBRyxJQUFJLEVBQUUsR0FBRyxJQUFJLEVBQUUsRUFBRSxFQUFFLEtBQUs7OztlQUU1RSxPQUFPLE9BQU8sT0FBTyxjQUFLOzs7O1lBQ3RCLE9BQU8sRUFBRSxRQUFRLEVBQUUsTUFBTSxFQUFFO2dCQUNBLEVBQUUsT0FBTSxFQUFFLE1BQU0sRUFBRSxPQUFNLEVBQUU7O2dCQUFyRCxTQUFTLEVBQUUsTUFBTSxFQUFFOztnQkFDRCxFQUFFLElBQUk7O2dCQUF4QixTQUFTLEVBQUU7O2dCQUNXLEVBQUUsT0FBTzs7Z0JBQS9CLFVBQVUsRUFBRTs7bUJBQ1o7Ozs7V0E5SFg7OztlQWdJTSJ9
 //# sourceURL=../../../kode/ked/util/dumpstate.kode

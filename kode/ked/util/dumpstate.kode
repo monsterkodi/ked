@@ -1,6 +1,6 @@
 
 use ../edit ◆ mode
-use ../edit/tool ◆ sue layout
+use ../edit/tool ◆ layout
 ■dumpstate
     @tags: state file focus ->
 
@@ -19,13 +19,8 @@ use ../edit/tool ◆ sue layout
         tags.push "redo #{state.r.length}" if valid state.r
         tags.push "file: #{file}" if valid file
 
-        wrap = []
-        if state.wrap?.all
-            wrap.push 'all'
-        else
-            for area in (state.s.sue ? [])
-                wrap.push area.y if area.value[0] == sue.WRAP
-        wrap.push 'char' if state.wrap? and not state.wrap.word
+        wrap = (state.wrap?.ranges ? []).map (r) -> r[0] == r[1] ? "#{r[0]}" : "#{r[0]}-#{r[1]}"
+        wrap.push 'char' if valid(wrap) and not state.wrap.word
         tags.push "wrap: #{wrap.join ' '}" if valid wrap
         
         tags.map((tag) -> "[#{tag}]").join ' '
