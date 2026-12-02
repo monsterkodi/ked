@@ -121,13 +121,29 @@ roundTripPositions = (l) ->
         screen.get_char gx+3 2   ▸ ' '
         screen.get_char gx 3     ▸ 'z'
 
-    ▸ the gutter numbers the first row
+    ▸ the gutter numbers the first row and marks the others
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaaaaaaaaaaaaaaaa' 'z']
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaaaaaaaaaaaaaaaaaa' 'z']
 
         screen.row(0).slice(0 gx).trim()  ▸ '1'
-        screen.row(1).slice(0 gx).trim()  ▸ ''
-        screen.row(2).slice(0 gx).trim()  ▸ '2'
+        screen.row(1).slice(0 gx).trim()  ▸ '⮐'
+        screen.row(2).slice(0 gx).trim()  ▸ '⮐'
+        screen.row(3).slice(0 gx).trim()  ▸ '2'
+        screen.row(1).slice(0 gx)         ▸ screen.row(0).slice(0 gx).replace('1' '⮐')
+
+    ▸ the main cursor row lights its marker
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaaaaaaaaaaaaaaaaaa' 'z'] mc:[1 0]
+
+        mainFg = screen.get_fg gx-2 0
+        dimFg  = screen.get_fg gx-2 1
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaaaaaaaaaaaaaaaaaa' 'z'] mc:[12 0]
+
+        screen.get_fg gx-2 1  ▸ mainFg
+        screen.get_fg gx-2 0  ▸ screen.get_fg(gx-2 3)
+        screen.get_fg gx-2 2  ▸ dimFg
+        mainFg != dimFg       ▸ true
 
     ▸ cursors and clicks map to rows
 

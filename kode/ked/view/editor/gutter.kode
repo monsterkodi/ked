@@ -400,24 +400,37 @@ use ../base        ◆ view
             
             mark = @lineMarks[y]
 
+            mainRow = (y == mainCursor[1]) ? @state.cursorCell(@state.s.main)[1] : -1
+            marker  = lpad(lineno.length-1 '⮐') + ' '
+            blank   = ' '.repeat lineno.length
+            curRows = new Set()
+            if hasCursor and height > scale
+                for c,ci in @state.s.cursors
+                    curRows.add @state.cursorCell(ci)[1] if c[1] == y
+
             for r in 0...height
 
                 sr = row + r
-                vr = row + r - r % scale
+                rr = r - r % scale
+                vr = row + rr
                 continue if vr < 0 or vr + scale > @cells.rows
 
-                text = r == 0 ? lineno : ' '.repeat(lineno.length)
+                text = if
+                    r == 0          ➜ lineno
+                    r % scale == 0  ➜ marker
+                                    ➜ blank
 
-                @drawLineno text sr y r>0 mainCursor hasCursor selected highlighted spansel mark
+                isMain = rr == mainRow
+                rowCur = hasCursor and (height == scale or curRows.has(rr))
+                @drawLineno text sr y (r>0 and not isMain) isMain rowCur selected highlighted spansel mark
 
             row += height
             li  += 1
 
         @drawGitScroll()
 
-    drawLineno: (text row y sub mainCursor hasCursor selected highlighted spansel mark) ->
-        
-        isMain  = y == mainCursor[1]
+    drawLineno: (text row y sub isMain hasCursor selected highlighted spansel mark) ->
+
         mainFg  = color.darken(@color.cursor_main @state.hasFocus?1:0.5)
 
         if @state.rectree?
