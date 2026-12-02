@@ -1,4 +1,4 @@
-󠀡󠀰󠀰󠀱󠀱󠁛󠀴󠀲󠀬󠀭󠀱󠀬󠀸󠀴󠀱󠁝use ../../../kxk ▪ kseg
+󠀡󠀰󠀰󠀱󠀱󠁛󠀴󠀲󠀬󠀭󠀱󠀬󠀸󠀳󠀶󠁝use ../../../kxk ▪ kseg
 use ../tool ◆ belt sue
 ###
   //
@@ -653,11 +653,6 @@ export ->
     loadWrapAreas: areas =>
 
         @setWrapRanges areas.map((a) -> [a.y a.y + max(1 a.value[2] ? 1) - 1])
-
-    #  the grapheme indices where the rows of a wrapped line start
-    #  word wrap breaks after a space, a word wider than the row breaks anywhere
-    #  the rows after the first are indent cells narrower
-    #  cells are the cell positions of the graphemes, runs included
 
     wrapStarts: line cells cols word indent=0 =>
 
