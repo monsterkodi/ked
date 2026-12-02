@@ -288,8 +288,8 @@ use                 ◆ mapscr
                         else
                             @state.selectWord x y
                     else
-                        @state.selectLine y
-                        
+                        @state.selectLine y x
+
                     @state.highlightSelection()
                         
                     @dragStart = copy @state.s.selections[0]

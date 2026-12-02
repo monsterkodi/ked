@@ -185,6 +185,9 @@ export ->
             
     moveCursorsAndSelect: dir opt =>
 
+        if @hasWrap() and dir in ['up' 'down' 'left' 'right' 'bol' 'eol' 'ind_bol' 'ind_eol']
+            ⮐ @moveCursorsAndSelectRows dir opt
+
         if empty @anchors
             @anchors = @allCursors()
 

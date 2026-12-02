@@ -363,6 +363,159 @@ export ->
         ⮐ [x y dx-1 dy] if dy < 0 and dx > 0
         [x-1 y 0 0]
 
+    rowOfCursor: c =>
+
+        [x y dx dy] = c
+        dx ?= 0
+        dy ?= 0
+        [col k] = @wrapCell @lineLayout(y) x dx dy
+        [y k]
+
+    rowRange: y k =>
+
+        layout = @lineLayout y
+        [layout.starts[k] y @wrapRowEnd(layout k) y]
+
+    rowEndCursor: y k =>
+
+        layout = @lineLayout y
+        ⮐ [layout.len y 0 0] if k == layout.starts.length-1
+        [@wrapRowEnd(layout k) y 0 -1]
+
+    nextRow: y k =>
+
+        ⮐ [y k+1] if k+1 < @lineRows(y)
+        ⮐ [y+1 0] if y+1 < @s.lines.length
+        null
+
+    prevRow: y k =>
+
+        ⮐ [y k-1] if k > 0
+        ⮐ [y-1 @lineRows(y-1)-1] if y > 0
+        null
+
+    rangeContains: rng sub =>
+
+        before = (a b) -> a[1] < b[1] or (a[1] == b[1] and a[0] <= b[0])
+        before([rng[0] rng[1]] [sub[0] sub[1]]) and before([sub[2] sub[3]] [rng[2] rng[3]])
+
+    isSpanRange: rng =>
+
+        ⮐ belt.isSpanLineRange(@s.lines rng) if rng[1] != rng[3] or not @isWrapped rng[1]
+
+        layout = @lineLayout rng[1]
+        starts = rng[0] in layout.starts
+        ends   = rng[2] >= layout.len or (rng[2] > rng[0] and rng[2] in layout.starts)
+        not (starts and ends)
+
+    rowMovedCursor: i dir opt =>
+
+        c = @cursorAt i
+        [x y] = c
+
+        switch dir
+            'up'   ➜ ⮐ @rowStep c -1 opt?.count ? 1
+            'down'
+                [ry rk] = @rowOfCursor c
+                ⮐ [@s.lines[y].length y 0 0] if not @nextRow ry, rk
+                ⮐ @rowStep c 1 opt?.count ? 1
+            'left' 'right'
+                ⮐ @rowSide c dir if not opt?.jump and @isWrapped y
+                ⮐ [x + belt.numCharsFromPosToWordOrPunctInDirection(@s.lines [x y] dir opt) y 0 0]
+
+        ⮐ @rowMove c dir if @isWrapped y
+
+        line = @s.lines[y]
+        ind  = belt.numIndent line
+
+        switch dir
+            'bol'     ➜ [0 y 0 0]
+            'eol'     ➜ [line.length y 0 0]
+            'ind_bol' ➜ [(x > ind ? ind : 0) y 0 0]
+            'ind_eol' ➜ [(x < ind ? ind : line.length) y 0 0]
+
+    moveCursorsAndSelectRows: dir opt =>
+
+        if empty @anchors
+            @anchors = @allCursorsWithOffsets()
+            @anchorSelections = @s.selections.asMutable()
+
+        cursors = @s.cursors.map (c i) => @rowMovedCursor i dir opt
+
+        sels = @anchorSelections.concat @anchors.map((a i) -> belt.rangeFromStartToEnd([a[0] a[1]] [cursors[i][0] cursors[i][1]]))
+
+        @setSelections sels
+        @setCursors cursors adjust:'topBotDelta' keepAnchors:true
+
+    selectMoreRows: =>
+
+        sels    = @s.selections.map (r) -> [r[0] r[1] r[2] r[3]]
+        cursors = []
+
+        for c in @allCursorsWithOffsets()
+
+            [y k] = @rowOfCursor c
+            rr    = @rowRange y k
+            idx   = sels.findIndex (r) => @rangeContains r rr
+
+            if idx < 0
+                sels.push rr
+                cursors.push @rowEndCursor(y k)
+            else if nx = @nextRow y, k
+                re = @rowRange nx[0], nx[1]
+                sels[idx][2] = re[2]
+                sels[idx][3] = re[3]
+                cursors.push @rowEndCursor(nx[0], nx[1])
+            else
+                cursors.push c
+
+        @setSelections sels
+        @setCursors cursors main:-1
+
+    selectLessRows: =>
+
+        sels    = @s.selections.map (r) -> [r[0] r[1] r[2] r[3]]
+        cursors = []
+
+        for c in @allCursorsWithOffsets()
+
+            [y k] = @rowOfCursor c
+            rr    = @rowRange y k
+            idx   = sels.findIndex (r) => @rangeContains r rr
+
+            if idx < 0
+                cursors.push c
+                continue
+
+            sel = sels[idx]
+            pv  = @prevRow y, k
+
+            if pv and @rangeContains(sel @rowRange(pv[0], pv[1]))
+                pe = @rowRange pv[0], pv[1]
+                sel[2] = pe[2]
+                sel[3] = pe[3]
+                cursors.push @rowEndCursor(pv[0], pv[1])
+            else
+                sels.splice idx 1
+                cursors.push [sel[0] sel[1] 0 0]
+
+        @setSelections sels
+        @setCursors cursors main:-1
+
+    selectRowAt: x y =>
+
+        k = @rowOfCursor([x y 0 0])[1]
+        [s sy e ey] = @rowRange y k
+        @select [s y] [e y]
+
+    selectCursorRows: =>
+
+        sels = @allCursorsWithOffsets().map (c) =>
+            [y k] = @rowOfCursor c
+            @rowRange y k
+
+        @setSelections sels true
+
     viewX: li => @s.view[0]
 
     rowDelta: pos delta => delta

@@ -83,7 +83,7 @@ use              ◆ mode
             continue if y == rng[3] and x >= rng[2]
 
             bg = @color.selection.line
-            bg = @color.selection.span if belt.isSpanLineRange(@state.s.lines rng)
+            bg = @color.selection.span if @state.isSpanRange rng
             bg = color.darken bg if not @cells.screen.t.hasFocus
             ⮐ color.values bg
 
@@ -303,7 +303,7 @@ use              ◆ mode
         
         for selection in @state.s.selections
                 
-            bg = belt.isSpanLineRange(@state.s.lines selection) ? spanbg : linebg
+            bg = @state.isSpanRange(selection) ? spanbg : linebg
             
             @drawRange selection bg 'selection'
                     

@@ -436,6 +436,76 @@ roundTripPositions = (l) ->
         state.s.cursors             ▸ [[6 0] [9 0]]
         cursorCells()               ▸ [[6 0] [9 0]]
 
+    ▸ shift arrows select by rows
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[2 0]
+
+        state.moveCursorsAndSelect 'down'
+        state.mainCursor()          ▸ [7 0]
+        state.s.selections          ▸ [[2 0 7 0]]
+        state.moveCursorsAndSelect 'down'
+        state.s.selections          ▸ [[2 0 2 1]]
+        state.moveCursorsAndSelect 'up'
+        state.s.selections          ▸ [[2 0 7 0]]
+        state.moveCursorsAndSelect 'up'
+        state.s.selections          ▸ []
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[4 0]
+
+        state.moveCursorsAndSelect 'right'
+        state.s.selections          ▸ [[4 0 5 0]]
+        mainCell()                  ▸ [5 0]
+        state.moveCursorsAndSelect 'ind_bol'
+        state.s.selections          ▸ [[0 0 4 0]]
+
+    ▸ shift down on the last row selects to the end
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[1 1]
+
+        state.moveCursorsAndSelect 'down'
+        state.mainCursor()          ▸ [2 1]
+        state.s.selections          ▸ [[1 1 2 1]]
+
+    ▸ more and less lines select rows
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[2 0]
+
+        state.selectMoreLines()
+        state.s.selections          ▸ [[0 0 5 0]]
+        mainCell()                  ▸ [5 0]
+        state.selectMoreLines()
+        state.s.selections          ▸ [[0 0 13 0]]
+        state.selectMoreLines()
+        state.s.selections          ▸ [[0 0 2 1]]
+        state.selectLessLines()
+        state.s.selections          ▸ [[0 0 13 0]]
+        state.selectLessLines()
+        state.s.selections          ▸ [[0 0 5 0]]
+        state.selectLessLines()
+        state.s.selections          ▸ []
+
+    ▸ a click selects the row and cursor lines select rows
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc']
+
+        state.selectLine 0 7
+        state.s.selections          ▸ [[5 0 13 0]]
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] cursors:[[2 0] [7 0]]
+
+        state.selectCursorLines()
+        state.s.selections          ▸ [[0 0 13 0]]
+
+    ▸ selected rows get the line colour
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc']
+
+        state.isSpanRange [0 0 5 0]   ▸ false
+        state.isSpanRange [5 0 13 0]  ▸ false
+        state.isSpanRange [1 0 5 0]   ▸ true
+        state.isSpanRange [0 0 4 0]   ▸ true
+        state.isSpanRange [0 1 1 1]   ▸ true
+
     ▸ the keys toggle wrapping
 
         setup layout:[0 0 15 8] hide:'mapscr' lines:['a' 'b']
