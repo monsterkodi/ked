@@ -446,10 +446,10 @@ import suact from './act/sue.js'
 
         li    = @lineAtRow row
         scale = @lineScale li
-        k     = int((@viewTopRow() + row - @rowsBeforeLine(li)) / scale)
+        wrow  = int((@viewTopRow() + row - @rowsBeforeLine(li)) / scale)
         col   = max 0 int((x+@s.view[0]) / scale)
 
-        [nx dx dy] = @wrapPos @lineLayout(li) k col
+        [nx dx dy] = @wrapPos @lineLayout(li) wrow col
 
         [[nx li] [dx dy]]
 

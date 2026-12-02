@@ -288,15 +288,15 @@ use ../base         ◆ view
 
         for cx in 0...maxX*rows.length
 
-            k  = int(cx/maxX)
-            [rs re ind] = rows[k]
+            wrow = int(cx/maxX)
+            [rs re ind] = rows[wrow]
             ox = (cx % maxX)*stride
-            oy = k*gh
+            oy = wrow*gh
             x  = rs + (cx % maxX) - ind
             ins = x >= rs and x < re
 
             ch = ins ? line[x] : null
-            bg = (ins or (x >= re and k == rows.length-1)) ? customColor(bgSpans x base) : base
+            bg = (ins or (x >= re and wrow == rows.length-1)) ? customColor(bgSpans x base) : base
 
             for py in 0...gh
                 for px in 0...stride

@@ -35,22 +35,22 @@ layout = (text cols word=true indent=0 runs=[]) ->
 rows = (text cols word=true indent=0 runs=[]) ->
     l = layout text cols word indent runs
     line = kseg text
-    l.starts.map (s k) -> kseg.str line.slice(s state.wrapRowEnd(l k))
+    l.starts.map (s wrow) -> kseg.str line.slice(s state.wrapRowEnd(l wrow))
 
 roundTripCells = (l cols) ->
     bad = []
-    for k in 0...l.starts.length
+    for wrow in 0...l.starts.length
         for col in 0...cols
-            [x dx dy] = state.wrapPos l k col
+            [x dx dy] = state.wrapPos l wrow col
             cell = state.wrapCell l x dx dy
-            bad.push [k col cell] if not (cell eql [col k])
+            bad.push [wrow col cell] if not (cell eql [col wrow])
     bad
 
 roundTripPositions = (l) ->
     bad = []
     for x in 0..l.len+2
-        [col k] = state.wrapCell l x
-        pos = state.wrapPos l k col
+        [col wrow] = state.wrapCell l x
+        pos = state.wrapPos l wrow col
         bad.push [x pos] if not (pos eql [x 0 0])
     bad
 

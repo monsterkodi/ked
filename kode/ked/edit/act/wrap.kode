@@ -10,7 +10,7 @@ use ../tool ◆ belt sue
 
     @lineRuns   li         ▸ the partially scaled runs [x1 x2 scale] of an unscaled line, [] without text sizing
     @lineLayout li line    ▸ {starts cells indent len}: the grapheme index each row starts at, the cell of each grapheme, the indent of the continuation rows. cached per line array
-    @posInRow   li k col   ▸ the grapheme index at cell col of row k of line li
+    @posInRow   li wrow col ▸ the grapheme index at cell col of row wrow of line li
 ###
 
 export ->
@@ -162,18 +162,18 @@ export ->
 
     lineCell: x li =>
 
-        scale  = @lineScale li
-        [k cx] = @rowCol x li
-        [cx*scale k*scale]
+        scale = @lineScale li
+        [wrow cx] = @rowCol x li
+        [cx*scale wrow*scale]
 
     rowCol: x li =>
 
-        [col k] = @wrapCell @lineLayout(li) x
-        [k col]
+        [col wrow] = @wrapCell @lineLayout(li) x
+        [wrow col]
 
-    posInRow: li k col =>
+    posInRow: li wrow col =>
 
-        @wrapPos(@lineLayout(li) k max(0 col))[0]
+        @wrapPos(@lineLayout(li) wrow max(0 col))[0]
 
     hasWrap: => not @rectree? and not empty @wrap.ranges
 
@@ -249,9 +249,9 @@ export ->
         [x y dx dy] = c
         dx ?= 0
         dy ?= 0
-        scale   = @lineScale y
-        [col k] = @wrapCell @lineLayout(y) x dx dy
-        [col*scale k*scale]
+        scale = @lineScale y
+        [col wrow] = @wrapCell @lineLayout(y) x dx dy
+        [col*scale wrow*scale]
 
     linesAndCursorsWithoutGaps: text='' =>
 
@@ -294,8 +294,8 @@ export ->
         cursors.map (c) =>
             ⮐ [c[0] c[1] 0 0] if not @isWrapped c[1]
             layout = @lineLayout c[1]
-            k = @wrapRowOf layout c[0]
-            ⮐ [c[0] c[1] 0 -1] if k > 0 and layout.starts[k] == c[0]
+            wrow = @wrapRowOf layout c[0]
+            ⮐ [c[0] c[1] 0 -1] if wrow > 0 and layout.starts[wrow] == c[0]
             [c[0] c[1] 0 0]
 
     setMainCursorAtCell: col row =>
@@ -308,28 +308,28 @@ export ->
         [x y dx dy] = c
         dx ?= 0
         dy ?= 0
-        layout  = @lineLayout y
-        [col k] = @wrapCell layout x dx dy
+        layout = @lineLayout y
+        [col wrow] = @wrapCell layout x dx dy
 
-        s     = layout.starts[k]
-        e     = @wrapRowEnd layout k
-        final = k == layout.starts.length-1
+        s     = layout.starts[wrow]
+        e     = @wrapRowEnd layout wrow
+        final = wrow == layout.starts.length-1
         bol   = [s y 0 0]
         eol   = final ? [layout.len y 0 0] : [e y 0 -1]
         ind   = min e belt.numIndent(@s.lines[y])
 
-        base = @wrapRowIndent layout k
-        if k > 0 and base > 0 and col == base
+        base = @wrapRowIndent layout wrow
+        if wrow > 0 and base > 0 and col == base
             bol = [s y -base 0]
 
         switch dir
             'bol' ➜ bol
             'eol' ➜ eol
             'ind_bol'
-                ⮐ bol if k > 0
+                ⮐ bol if wrow > 0
                 x > ind ? [ind y 0 0] : bol
             'ind_eol'
-                ⮐ eol if k > 0
+                ⮐ eol if wrow > 0
                 x < ind ? [ind y 0 0] : eol
 
     rowStep: c dir count=1 =>
@@ -337,7 +337,7 @@ export ->
         [x y dx dy] = c
         dx ?= 0
         dy ?= 0
-        [col k] = @wrapCell @lineLayout(y) x dx dy
+        [col wrow] = @wrapCell @lineLayout(y) x dx dy
 
         sc = col * @lineScale(y)
         li = y
@@ -345,22 +345,22 @@ export ->
 
         for i in 0...count
             if dir < 0
-                if k > 0
-                    k -= 1
+                if wrow > 0
+                    wrow -= 1
                 else if li > 0
                     li -= 1
-                    k = @lineRows(li)-1
+                    wrow = @lineRows(li)-1
             else
-                if k < @lineRows(li)-1
-                    k += 1
+                if wrow < @lineRows(li)-1
+                    wrow += 1
                 else if li < n-1
                     li += 1
-                    k = 0
+                    wrow = 0
 
         col = int(sc / @lineScale(li))
         col = min col @wrapCols(li) if @wrapsAll()
 
-        [nx ndx ndy] = @wrapPos @lineLayout(li) k col
+        [nx ndx ndy] = @wrapPos @lineLayout(li) wrow col
         [nx li ndx ndy]
 
     rowSide: c dir =>
@@ -368,11 +368,11 @@ export ->
         [x y dx dy] = c
         dx ?= 0
         dy ?= 0
-        layout  = @lineLayout y
-        [col k] = @wrapCell layout x dx dy
+        layout = @lineLayout y
+        [col wrow] = @wrapCell layout x dx dy
 
-        final = k == layout.starts.length-1
-        e     = @wrapRowEnd layout k
+        final = wrow == layout.starts.length-1
+        e     = @wrapRowEnd layout wrow
         atEnd = dy < 0 or (final and x >= layout.len)
 
         if dir == 'right'
@@ -385,7 +385,7 @@ export ->
 
         ⮐ [x y dx dy]   if col == 0
         ⮐ [x y dx-1 dy] if dy < 0 and dx > 0
-        ⮐ [x y dx-1 0]  if k > 0 and x == layout.starts[k] and dx <= 0
+        ⮐ [x y dx-1 0]  if wrow > 0 and x == layout.starts[wrow] and dx <= 0
         [x-1 y 0 0]
 
     rowOfCursor: c =>
@@ -393,29 +393,29 @@ export ->
         [x y dx dy] = c
         dx ?= 0
         dy ?= 0
-        [col k] = @wrapCell @lineLayout(y) x dx dy
-        [y k]
+        [col wrow] = @wrapCell @lineLayout(y) x dx dy
+        [y wrow]
 
-    rowRange: y k =>
-
-        layout = @lineLayout y
-        [layout.starts[k] y @wrapRowEnd(layout k) y]
-
-    rowEndCursor: y k =>
+    rowRange: y wrow =>
 
         layout = @lineLayout y
-        ⮐ [layout.len y 0 0] if k == layout.starts.length-1
-        [@wrapRowEnd(layout k) y 0 -1]
+        [layout.starts[wrow] y @wrapRowEnd(layout wrow) y]
 
-    nextRow: y k =>
+    rowEndCursor: y wrow =>
 
-        ⮐ [y k+1] if k+1 < @lineRows(y)
+        layout = @lineLayout y
+        ⮐ [layout.len y 0 0] if wrow == layout.starts.length-1
+        [@wrapRowEnd(layout wrow) y 0 -1]
+
+    nextRow: y wrow =>
+
+        ⮐ [y wrow+1] if wrow+1 < @lineRows(y)
         ⮐ [y+1 0] if y+1 < @s.lines.length
         null
 
-    prevRow: y k =>
+    prevRow: y wrow =>
 
-        ⮐ [y k-1] if k > 0
+        ⮐ [y wrow-1] if wrow > 0
         ⮐ [y-1 @lineRows(y-1)-1] if y > 0
         null
 
@@ -441,8 +441,8 @@ export ->
         switch dir
             'up'   ➜ ⮐ @rowStep c -1 opt?.count ? 1
             'down'
-                [ry rk] = @rowOfCursor c
-                ⮐ [@s.lines[y].length y 0 0] if not @nextRow ry, rk
+                [ry wrow] = @rowOfCursor c
+                ⮐ [@s.lines[y].length y 0 0] if not @nextRow ry, wrow
                 ⮐ @rowStep c 1 opt?.count ? 1
             'left' 'right'
                 ⮐ @rowSide c dir if not opt?.jump and @isWrapped y
@@ -479,14 +479,14 @@ export ->
 
         for c in @allCursorsWithOffsets()
 
-            [y k] = @rowOfCursor c
-            rr    = @rowRange y k
-            idx   = sels.findIndex (r) => @rangeContains r rr
+            [y wrow] = @rowOfCursor c
+            rr  = @rowRange y wrow
+            idx = sels.findIndex (r) => @rangeContains r rr
 
             if idx < 0
                 sels.push rr
-                cursors.push @rowEndCursor(y k)
-            else if nx = @nextRow y, k
+                cursors.push @rowEndCursor(y wrow)
+            else if nx = @nextRow y, wrow
                 re = @rowRange nx[0], nx[1]
                 sels[idx][2] = re[2]
                 sels[idx][3] = re[3]
@@ -504,16 +504,16 @@ export ->
 
         for c in @allCursorsWithOffsets()
 
-            [y k] = @rowOfCursor c
-            rr    = @rowRange y k
-            idx   = sels.findIndex (r) => @rangeContains r rr
+            [y wrow] = @rowOfCursor c
+            rr  = @rowRange y wrow
+            idx = sels.findIndex (r) => @rangeContains r rr
 
             if idx < 0
                 cursors.push c
                 continue
 
             sel = sels[idx]
-            pv  = @prevRow y, k
+            pv  = @prevRow y, wrow
 
             if pv and @rangeContains(sel @rowRange(pv[0], pv[1]))
                 pe = @rowRange pv[0], pv[1]
@@ -529,8 +529,8 @@ export ->
 
     selectRowAt: x y =>
 
-        k = @rowOfCursor([x y 0 0])[1]
-        [s sy e ey] = @rowRange y k
+        wrow = @rowOfCursor([x y 0 0])[1]
+        [s sy e ey] = @rowRange y wrow
         @select [s y] [e y]
 
     cursorRowRanges: =>
@@ -538,10 +538,10 @@ export ->
         seen = new Set()
         rngs = []
         for c in @allCursorsWithOffsets()
-            [y k] = @rowOfCursor c
-            continue if seen.has "#{y} #{k}"
-            seen.add "#{y} #{k}"
-            rngs.push @rowRange(y k)
+            [y wrow] = @rowOfCursor c
+            continue if seen.has "#{y} #{wrow}"
+            seen.add "#{y} #{wrow}"
+            rngs.push @rowRange(y wrow)
         rngs.sort (a b) -> (a[1] - b[1]) or (a[0] - b[0])
 
     selectCursorRows: => @setSelections @cursorRowRanges() true
@@ -553,29 +553,29 @@ export ->
         if valid @s.selections
             for r in @s.selections
                 ⮐ null if r[1] != r[3] or not @isWrapped r[1]
-                k1 = @rowOfCursor([r[0] r[1] 0 0])[1]
-                k2 = @rowOfCursor([r[2] r[1] 0 -1])[1]
-                ⮐ null if k1 == 0
+                wrow1 = @rowOfCursor([r[0] r[1] 0 0])[1]
+                wrow2 = @rowOfCursor([r[2] r[1] 0 -1])[1]
+                ⮐ null if wrow1 == 0
                 rows[r[1]] ?= []
-                for k in k1..max(k1 k2)
-                    rows[r[1]].push k
+                for wrow in wrow1..max(wrow1 wrow2)
+                    rows[r[1]].push wrow
         else
             for c in @allCursorsWithOffsets()
                 ⮐ null if not @isWrapped c[1]
-                [y k] = @rowOfCursor c
-                ⮐ null if k == 0
+                [y wrow] = @rowOfCursor c
+                ⮐ null if wrow == 0
                 rows[y] ?= []
-                rows[y].push k
+                rows[y].push wrow
 
         blocks = {}
-        for y,ks of rows
-            ks = Array.from(new Set(ks)).sort (a b) -> a - b
+        for y,wrows of rows
+            wrows = Array.from(new Set(wrows)).sort (a b) -> a - b
             bl = []
-            for k in ks
-                if valid(bl) and bl[-1][1] == k-1
-                    bl[-1][1] = k
+            for wrow in wrows
+                if valid(bl) and bl[-1][1] == wrow-1
+                    bl[-1][1] = wrow
                 else
-                    bl.push [k k]
+                    bl.push [wrow wrow]
             blocks[y] = bl
         blocks
 
@@ -585,16 +585,16 @@ export ->
         line   = @s.lines[y]
         n      = layout.starts.length
         units  = []
-        k      = 0
-        while k < n
-            blk = blocks.find (b) -> b[0] == k
-            k2  = blk ? blk[1] : k
-            s   = layout.starts[k]
-            e   = (k2+1 < n) ? layout.starts[k2+1] : line.length
-            ce  = e
-            ce -= 1 while ce > s and line[ce-1] in [' ' '\t']
+        wrow   = 0
+        while wrow < n
+            blk   = blocks.find (b) -> b[0] == wrow
+            wrow2 = blk ? blk[1] : wrow
+            s     = layout.starts[wrow]
+            e     = (wrow2+1 < n) ? layout.starts[wrow2+1] : line.length
+            ce    = e
+            ce   -= 1 while ce > s and line[ce-1] in [' ' '\t']
             units.push {c:[s ce] t:[ce e] block:blk?}
-            k = k2+1
+            wrow = wrow2+1
         units
 
     rowMapX: m x =>
@@ -729,38 +729,38 @@ export ->
         indent: indent
         len:    line.length
 
-    wrapRowEnd: layout k =>
+    wrapRowEnd: layout wrow =>
 
-        ⮐ layout.starts[k+1] if k+1 < layout.starts.length
+        ⮐ layout.starts[wrow+1] if wrow+1 < layout.starts.length
         layout.len
 
-    wrapRowIndent: layout k => k > 0 ? layout.indent : 0
+    wrapRowIndent: layout wrow => wrow > 0 ? layout.indent : 0
 
     wrapRowOf: layout x dy=0 =>
 
         starts = layout.starts
-        k = starts.length-1
-        k -= 1 while k > 0 and starts[k] > x
-        k -= 1 if dy < 0 and k > 0 and starts[k] == x
-        k
+        wrow = starts.length-1
+        wrow -= 1 while wrow > 0 and starts[wrow] > x
+        wrow -= 1 if dy < 0 and wrow > 0 and starts[wrow] == x
+        wrow
 
     wrapCell: layout x dx=0 dy=0 =>
 
         {starts cells len} = layout
 
-        k   = @wrapRowOf layout x dy
-        col = @wrapRowIndent(layout k) + cells[min(x len)] - cells[starts[k]] + max(0 x-len) + dx
+        wrow = @wrapRowOf layout x dy
+        col  = @wrapRowIndent(layout wrow) + cells[min(x len)] - cells[starts[wrow]] + max(0 x-len) + dx
 
-        [col k]
+        [col wrow]
 
-    wrapPos: layout k col =>
+    wrapPos: layout wrow col =>
 
         {starts cells len} = layout
 
-        k    = clamp 0 starts.length-1 k
-        s    = starts[k]
-        e    = @wrapRowEnd layout k
-        base = @wrapRowIndent layout k
+        wrow = clamp 0 starts.length-1 wrow
+        s    = starts[wrow]
+        e    = @wrapRowEnd layout wrow
+        base = @wrapRowIndent layout wrow
 
         ⮐ [s col-base 0] if col < base
 
@@ -769,7 +769,7 @@ export ->
         gi += 1 while gi < e and cells[gi+1] <= c
 
         ⮐ [gi 0 0] if gi < e
-        ⮐ [len + c - cells[len] 0 0] if k == starts.length-1
+        ⮐ [len + c - cells[len] 0 0] if wrow == starts.length-1
 
         [e c-cells[e] -1]
 

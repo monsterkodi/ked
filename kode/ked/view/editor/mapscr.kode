@@ -201,7 +201,7 @@ use                 ◆ mapview
         line = @state.s.lines[y]
         ⮐ [[0 (line?.length ? 0) 0]] if not line? or not @state.isWrapped(y)
         layout = @state.lineLayout y
-        layout.starts.map (s k) => [s @state.wrapRowEnd(layout k) @state.wrapRowIndent(layout k)]
+        layout.starts.map (s wrow) => [s @state.wrapRowEnd(layout wrow) @state.wrapRowIndent(layout wrow)]
 
     lineOffsetPixels: y => @lineOffset y
 
@@ -226,17 +226,17 @@ use                 ◆ mapview
         scale  = @lineScale li
         layout = @state.lineLayout li
         nrows  = layout.starts.length
-        k1 = nrows
-        k2 = -1
+        wrow1 = nrows
+        wrow2 = -1
         for r in ranges
             r = [r[0] r[1] r[2] r[1]] if r.length == 3
             continue if r[1] > li or r[3] < li
             a = (r[1] == li) ? @state.wrapRowOf(layout r[0]) : 0
             b = (r[3] == li) ? @state.wrapRowOf(layout r[2] -1) : nrows-1
-            k1 = min k1 a
-            k2 = max k2 max(a b)
-        ⮐ [sy sh] if k2 < 0
-        [sy + k1*scale*@pixelsPerRow (k2-k1+1)*scale*@pixelsPerRow]
+            wrow1 = min wrow1 a
+            wrow2 = max wrow2 max(a b)
+        ⮐ [sy sh] if wrow2 < 0
+        [sy + wrow1*scale*@pixelsPerRow (wrow2-wrow1+1)*scale*@pixelsPerRow]
 
     draw: =>
     
