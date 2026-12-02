@@ -271,6 +271,42 @@ lang 'md'
     rgs = ranges "a > b"
     inc rgs, 2 '>'      ▸ 'punct keyword'
 
+    rgs = ranges "- [ ] open"
+    inc rgs, 0 '-'      ▸ 'punct todo marker'
+    inc rgs, 2 '['      ▸ 'punct todo marker'
+    inc rgs, 4 ']'      ▸ 'punct todo marker'
+    inc rgs, 6 'open'   ▸ 'text'
+
+    rgs = ranges "    - [✔] ok"
+    inc rgs, 4 '-'      ▸ 'punct todo marker'
+    inc rgs, 7 '✔'      ▸ 'todo marker'
+    inc rgs, 8 ']'      ▸ 'punct todo marker'
+
+    rgs = ranges "- [/] dir"
+    inc rgs, 3 '/'      ▸ 'todo marker'
+
+    rgs = ranges "- [*] star"
+    inc rgs, 3 '*'      ▸ 'todo marker'
+    inc rgs, 6 'star'   ▸ 'text'
+
+    rgs = ranges "1. [x] ord"
+    inc rgs, 0 '1'      ▸ 'ol1 marker'
+    inc rgs, 3 '['      ▸ 'punct todo marker'
+    inc rgs, 4 'x'      ▸ 'todo marker'
+
+    rgs = ranges "- [ab] no"
+    inc rgs, 0 '-'      ▸ 'punct li1 marker'
+    inc rgs, 2 '['      ▸ 'punct'
+
+    rgs = ranges "- [] no"
+    inc rgs, 0 '-'      ▸ 'punct li1 marker'
+
+    rgs = ranges "- [ ]no"
+    inc rgs, 0 '-'      ▸ 'punct li1 marker'
+
+    rgs = ranges "[ ] no"
+    inc rgs, 0 '['      ▸ 'punct'
+
     rgs = ranges "+ plus"
     inc rgs, 0 '+'      ▸ 'punct li1 marker'
     inc rgs, 2 'plus'   ▸ 'text'

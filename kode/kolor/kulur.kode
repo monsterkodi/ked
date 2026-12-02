@@ -1278,7 +1278,28 @@ mdOrdered = ->
     type = ['ol1''ol2''ol3''ol4''ol5'][parseInt chunk.start/4] + ' marker'
     chunk.clss = type
     delim.clss = 'punct ' + type
-    2
+    2 + todoBox(2)
+
+todoBox = i ->
+
+    chs   = line.chunks
+    open  = chs[i]
+    ⮐ 0 if open?.match != '['
+    a = chs[i+1]
+    if a?.match == ']' and a.start == open.start+2
+        close = a
+        n = 2
+    else if a and a.match not in ['[' ']'] and a.start == open.start+1 and Array.from(a.match).length == 1 and chs[i+2]?.match == ']' and chs[i+2].start == a.start+a.length
+        close = chs[i+2]
+        a.clss = 'todo marker'
+        n = 3
+    else
+        ⮐ 0
+    next = chs[i+n]
+    ⮐ 0 if next and next.start == close.start+1
+    open.clss  = 'punct todo marker'
+    close.clss = 'punct todo marker'
+    n
 
 mdPunct = ->
 
@@ -1286,6 +1307,10 @@ mdPunct = ->
 
         if chunk.turd.length <= 1 and chunk.match in '-*+' and getChunk(1)?.start > chunk.start+1
             type = ['li1''li2''li3''li4''li5'][parseInt chunk.start/4]
+            n = todoBox 1
+            if n
+                chunk.clss = 'punct todo marker'
+                ⮐ 1 + n
             ⮐ addValue 0 type + ' marker'
 
         if chunk.match == '#'

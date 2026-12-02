@@ -366,8 +366,10 @@ syntax
     punct ol2 marker                        #00a   
     punct ol3 marker                        #008   
     punct ol4 marker                        #006   
-    punct ol5 marker                        #004
+    punct ol5 marker                        #004   
     punct quote marker                      #f89   
+    punct todo marker                       #440   
+    todo marker                             #aa0   
             
 ##files
     
