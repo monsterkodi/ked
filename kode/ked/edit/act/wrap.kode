@@ -156,6 +156,168 @@ export ->
 
         @wrapPos(@lineLayout(li) k max(0 col))[0]
 
+    hasWrap: => not @rectree? and not empty @wrap.ranges
+
+    wrapCols: li => max 1 int(@cells.cols / @lineScale(li))
+
+    cursorKey: c => "#{c[0]} #{c[1]} #{c[2] ? 0} #{c[3] ? 0}"
+
+    indexOfCursor: pos cursors =>
+
+        key = @cursorKey pos
+        cursors.findIndex (c) => @cursorKey(c) == key
+
+    cursorOffsetAt: i =>
+
+        o = @cursorOffsets
+        ⮐ [0 0] if not o?.offs or o.cursors != @s.cursors
+        o.offs[i] ? [0 0]
+
+    mainCursorOffset: => @cursorOffsetAt @s.main
+
+    cursorAt: i =>
+
+        c = @s.cursors[clamp 0 @s.cursors.length-1 i] ? [0 0]
+        [dx dy] = @cursorOffsetAt i
+        [c[0] c[1] dx dy]
+
+    allCursorsWithOffsets: => @s.cursors.map (c i) => @cursorAt i
+
+    offsetsOfCursors: cursors =>
+
+        offs = cursors.map (c) -> c.length > 2 ? [c[2] c[3]] : null
+        ⮐ offs if offs.some((o) -> o?)
+        null
+
+    inheritCursorOffsets: cursors =>
+
+        o = @cursorOffsets
+        ⮐ cursors if not o?.offs or o.cursors != @s.cursors
+
+        pool = {}
+        for c,i in @s.cursors
+            if off = o.offs[i]
+                key = "#{c[0]} #{c[1]}"
+                pool[key] ?= []
+                pool[key].push off
+
+        cursors.map (c) ->
+            ⮐ c if c.length > 2
+            list = pool["#{c[0]} #{c[1]}"]
+            ⮐ c if not list?.length
+            off = list.shift()
+            [c[0] c[1] off[0] off[1]]
+
+    normalizeCursors: cursors maxY =>
+
+        ⮐ [] if empty cursors
+
+        cs = cursors.map (a) ->
+            c = [max(0 a[0]) clamp(0 maxY a[1])]
+            c.push a[2] a[3] if a.length > 3 and (a[2] != 0 or a[3] != 0)
+            c
+
+        cs.sort (a b) -> (a[1] - b[1]) or (a[0] - b[0]) or ((a[3] ? 0) - (b[3] ? 0)) or ((a[2] ? 0) - (b[2] ? 0))
+
+        out = [cs[0]]
+        for c in cs[1..]
+            out.push c if not (c eql out[-1])
+        out
+
+    cursorCell: c =>
+
+        c = @cursorAt c if c is num
+        [x y dx dy] = c
+        dx ?= 0
+        dy ?= 0
+        scale   = @lineScale y
+        [col k] = @wrapCell @lineLayout(y) x dx dy
+        [col*scale k*scale]
+
+    setMainCursorAtCell: col row =>
+
+        [[x y] [dx dy]] = @posAndOffsetForCell col row
+        @setCursors [[x y dx dy]]
+
+    rowMove: c dir =>
+
+        [x y dx dy] = c
+        dx ?= 0
+        dy ?= 0
+        layout  = @lineLayout y
+        [col k] = @wrapCell layout x dx dy
+
+        s     = layout.starts[k]
+        e     = @wrapRowEnd layout k
+        final = k == layout.starts.length-1
+        bol   = [s y 0 0]
+        eol   = final ? [layout.len y 0 0] : [e y 0 -1]
+        ind   = min e belt.numIndent(@s.lines[y])
+
+        switch dir
+            'bol' ➜ bol
+            'eol' ➜ eol
+            'ind_bol'
+                ⮐ bol if k > 0
+                x > ind ? [ind y 0 0] : bol
+            'ind_eol'
+                ⮐ eol if k > 0
+                x < ind ? [ind y 0 0] : eol
+
+    rowStep: c dir count=1 =>
+
+        [x y dx dy] = c
+        dx ?= 0
+        dy ?= 0
+        [col k] = @wrapCell @lineLayout(y) x dx dy
+
+        sc = col * @lineScale(y)
+        li = y
+        n  = @s.lines.length
+
+        for i in 0...count
+            if dir < 0
+                if k > 0
+                    k -= 1
+                else if li > 0
+                    li -= 1
+                    k = @lineRows(li)-1
+            else
+                if k < @lineRows(li)-1
+                    k += 1
+                else if li < n-1
+                    li += 1
+                    k = 0
+
+        col = int(sc / @lineScale(li))
+        col = min col @wrapCols(li) if @wrapsAll()
+
+        [nx ndx ndy] = @wrapPos @lineLayout(li) k col
+        [nx li ndx ndy]
+
+    rowSide: c dir =>
+
+        [x y dx dy] = c
+        dx ?= 0
+        dy ?= 0
+        layout  = @lineLayout y
+        [col k] = @wrapCell layout x dx dy
+
+        final = k == layout.starts.length-1
+        e     = @wrapRowEnd layout k
+        atEnd = dy < 0 or (final and x >= layout.len)
+
+        if dir == 'right'
+            ⮐ [x y dx dy]     if @wrapsAll() and col >= @wrapCols(y)
+            ⮐ [x+1 y 0 0]     if atEnd and final
+            ⮐ [x y dx+1 dy]   if atEnd
+            ⮐ [e y 0 -1]      if not final and x+1 == e
+            ⮐ [x+1 y 0 0]
+
+        ⮐ [x y dx dy]   if col == 0
+        ⮐ [x y dx-1 dy] if dy < 0 and dx > 0
+        [x-1 y 0 0]
+
     viewX: li => @s.view[0]
 
     rowDelta: pos delta => delta

@@ -101,21 +101,24 @@ import suact from './act/sue.js'
         if not opt.keepAnchors
             delete @anchors
 
-        if main is arr ➜ main = belt.indexOfPosInPositions main cursors
+        cursors = @inheritCursorOffsets cursors
+
+        if main is arr ➜ main = @indexOfCursor main cursors
         if main is num and main < 0 ➜ main = cursors.length+main
 
         if main?
-            mainCursor = copy cursors[clamp 0 cursors.length-1 main]
+            mainCursor = @cursorKey cursors[clamp 0 cursors.length-1 main]
         else
-            mainCursor = @mainCursor()
-        
-        cursors = belt.normalizePositions cursors @s.lines.length-1
-        
-        @s = @s.set 'cursors' cursors
+            mainCursor = @cursorKey @cursorAt(@s.main)
+
+        cursors = @normalizeCursors cursors @s.lines.length-1
+
+        @s = @s.set 'cursors' cursors.map((c) -> [c[0] c[1]])
+        @cursorOffsets = cursors:@s.cursors offs:@offsetsOfCursors(cursors)
 
         main = -1
         for cur,idx in cursors
-            if cur eql mainCursor
+            if @cursorKey(cur) == mainCursor
                 main = idx
                 break
 
@@ -433,18 +436,22 @@ import suact from './act/sue.js'
 
     cursorCol: =>
 
-        [x y] = @mainCursor()
-        @lineCell(x y)[0]
+        @cursorCell(@s.main)[0]
 
-    posForCell: x row =>
+    posForCell: x row => @posAndOffsetForCell(x row)[0]
 
-        if @rectree? ➜ ⮐ @sheetPosForCell [x+@s.view[0] @lineAtRow(row)]
+    posAndOffsetForCell: x row =>
+
+        if @rectree? ➜ ⮐ [@sheetPosForCell([x+@s.view[0] @lineAtRow(row)]) [0 0]]
 
         li    = @lineAtRow row
         scale = @lineScale li
         k     = int((@viewTopRow() + row - @rowsBeforeLine(li)) / scale)
+        col   = max 0 int((x+@s.view[0]) / scale)
 
-        [@posInRow(li k int((x+@s.view[0]) / scale)) li]
+        [nx dx dy] = @wrapPos @lineLayout(li) k col
+
+        [[nx li] [dx dy]]
 
     clearLines: =>
 
@@ -595,7 +602,7 @@ import suact from './act/sue.js'
         topMargin = clamp 0 @cells.rows topMargin
         botMargin = clamp 0 @cells.rows botMargin
 
-        dr       = @lineCell(x y)[1]
+        dr       = @cursorCell(@s.main)[1]
         row      = @rowOfLine(y) + dr
         height   = @lineScale y
         topRow   = @viewTopRow()

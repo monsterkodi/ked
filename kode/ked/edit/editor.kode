@@ -144,7 +144,7 @@ use                ◆ state draw complete mode susan keys
     isCursorInRect: cursor rect =>
 
         scale   = @state.lineScale cursor[1]
-        [x row] = @posCell cursor[0] cursor[1]
+        [x row] = @cursorCell cursor
 
         rect[0] <= x and x <= rect[2] and rect[1] <= row and row + scale <= rect[3]
         

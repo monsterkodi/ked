@@ -7,6 +7,9 @@ state  = editor.state
 screen = ked.screen
 gx     = editor.cells.x
 
+cursorCells = -> state.s.cursors.map (c i) -> editor.cursorCell i
+mainCell    = -> editor.cursorCell state.s.main
+
 layout = (text cols word=true indent=0 runs=[]) ->
     line = kseg text
     state.wrapLayout line sue.cellPositionsForLine([line] 0 runs) cols word indent
@@ -188,6 +191,176 @@ roundTripPositions = (l) ->
 
         state.s.view[0]          ▸ 2
         screen.get_char gx 0     ▸ '2'
+
+    ▸ up and down move by rows
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[2 0]
+
+        state.moveCursors 'down'
+        state.mainCursor()       ▸ [7 0]
+        state.moveCursors 'down'
+        state.mainCursor()       ▸ [2 1]
+        state.moveCursors 'up'
+        state.mainCursor()       ▸ [7 0]
+        state.moveCursors 'up'
+        state.mainCursor()       ▸ [2 0]
+        state.moveCursors 'up'
+        state.mainCursor()       ▸ [2 0]
+
+    ▸ a cursor keeps its column in a gap
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[12 0]
+
+        state.moveCursors 'up'
+        state.mainCursor()          ▸ [5 0]
+        state.mainCursorOffset()    ▸ [2 -1]
+        mainCell()                  ▸ [7 0]
+        state.moveCursors 'down'
+        state.mainCursor()          ▸ [12 0]
+        state.mainCursorOffset()    ▸ [0 0]
+        state.moveCursors 'down'
+        state.mainCursor()          ▸ [7 1]
+
+    ▸ a column of cursors stays a column
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaaaaaaaa' 'b' 'cccccccccccc'] cursors:[[5 0] [15 0]]
+
+        cursorCells()  ▸ [[5 0] [5 1]]
+        state.moveCursors 'down'
+        cursorCells()  ▸ [[5 1] [5 2]]
+        state.moveCursors 'down'
+        cursorCells()  ▸ [[5 2] [5 3]]
+        state.moveCursors 'up'
+        state.moveCursors 'up'
+        cursorCells()  ▸ [[5 0] [5 1]]
+
+    ▸ left and right walk the gap
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[4 0]
+
+        state.moveCursors 'right'
+        state.mainCursor()          ▸ [5 0]
+        state.mainCursorOffset()    ▸ [0 -1]
+        state.moveCursors 'right'
+        state.mainCursorOffset()    ▸ [1 -1]
+        mainCell()                  ▸ [6 0]
+        state.moveCursors 'left'
+        state.mainCursorOffset()    ▸ [0 -1]
+        state.moveCursors 'left'
+        state.mainCursor()          ▸ [4 0]
+        state.mainCursorOffset()    ▸ [0 0]
+
+    ▸ right stops at the edge when all lines wrap
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[4 0]
+
+        for i in 0...6
+            state.moveCursors 'right'
+        mainCell()                  ▸ [10 0]
+        state.moveCursors 'right'
+        mainCell()                  ▸ [10 0]
+        state.s.view[0]             ▸ 0
+
+    ▸ right never stops in single wrapped lines
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:[[0 0]] lines:['aaaa bbbbbbbb' 'cc'] mc:[4 0]
+
+        for i in 0...13
+            state.moveCursors 'right'
+        state.mainCursor()          ▸ [5 0]
+        state.mainCursorOffset()    ▸ [12 -1]
+        state.s.view[0]             ▸ 7
+        mainCell()                  ▸ [10 0]
+
+    ▸ left stops at the start of a row
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[6 0]
+
+        state.moveCursors 'left'
+        state.mainCursor()          ▸ [5 0]
+        mainCell()                  ▸ [0 1]
+        state.moveCursors 'left'
+        mainCell()                  ▸ [0 1]
+
+    ▸ bol and eol stay in the row
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[2 0]
+
+        state.moveCursors 'eol'
+        state.mainCursor()          ▸ [5 0]
+        mainCell()                  ▸ [5 0]
+        state.moveCursors 'bol'
+        state.mainCursor()          ▸ [0 0]
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[7 0]
+
+        state.moveCursors 'eol'
+        state.mainCursor()          ▸ [13 0]
+        state.moveCursors 'bol'
+        state.mainCursor()          ▸ [5 0]
+        mainCell()                  ▸ [0 1]
+        state.moveCursors ['bos' 'ind_bol']
+        mainCell()                  ▸ [0 1]
+        state.moveCursors ['eos' 'ind_eol']
+        state.mainCursor()          ▸ [13 0]
+
+    ▸ cmd up and down add cursors by rows
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[12 0]
+
+        state.expandCursors 'up'
+        cursorCells()               ▸ [[7 0] [7 1]]
+        state.expandCursors 'down'
+        cursorCells()               ▸ [[7 0] [7 1] [7 2]]
+
+    ▸ cursors share a gap
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] cursors:[[12 0] [13 0]]
+
+        state.moveCursors 'up'
+        state.s.cursors.length      ▸ 2
+        cursorCells()               ▸ [[7 0] [8 0]]
+        state.moveCursors 'down'
+        state.s.cursors             ▸ [[12 0] [13 0]]
+
+    ▸ clicks land in the gap
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc']
+
+        state.posAndOffsetForCell 7 0  ▸ [[5 0] [2 -1]]
+        state.posAndOffsetForCell 2 1  ▸ [[7 0] [0 0]]
+        state.posForCell 7 0           ▸ [5 0]
+
+        state.setMainCursorAtCell 7 0
+        state.mainCursor()          ▸ [5 0]
+        mainCell()                  ▸ [7 0]
+
+    ▸ a click keeps the view
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:[[0 0]] view:[3 0] lines:['aaaa bbbbbbbb' 'cccccccccccccccccccc']
+
+        state.setMainCursorAtCell 10 0
+        state.mainCursor()          ▸ [5 0]
+        state.mainCursorOffset()    ▸ [8 -1]
+        state.s.view[0]             ▸ 3
+        mainCell()                  ▸ [10 0]
+
+    ▸ offsets belong to their cursors
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[12 0]
+
+        state.moveCursors 'up'
+        state.mainCursorOffset()    ▸ [2 -1]
+        state.setCursors [[5 0]]
+        state.mainCursorOffset()    ▸ [2 -1]
+        state.setCursors [[5 0 0 0]]
+        state.mainCursorOffset()    ▸ [0 0]
+
+        state.moveCursors 'down'
+        state.moveCursors 'up'
+        state.insert 'x'
+        state.undo()
+        state.mainCursorOffset()    ▸ [0 0]
 
     ▸ the keys toggle wrapping
 

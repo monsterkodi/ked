@@ -395,7 +395,7 @@ use              ◆ mode
 
         linescale = @state.lineScale pos[1]
         runscale  = @cursorRunScale pos
-        row       = @posCell(pos[0] pos[1])[1]
+        row       = @cursorCell(pos)[1]
 
         if runscale > 1 and linescale == 1
             [row - (runscale - 1) runscale]
@@ -407,7 +407,13 @@ use              ◆ mode
         cells ?= @cellsForLine y
         [cx dr] = @state.lineCell x y cells
         [cx - @state.viewX(y) @state.rowOfLine(y) + dr]
-        
+
+    cursorCell: c ->
+
+        c = @state.cursorAt c if c is num
+        [cx dr] = @state.cursorCell c
+        [cx - @state.viewX(c[1]) @state.rowOfLine(c[1]) + dr]
+
     mainCursorColor: ->
 
         base = @color.cursor.main
@@ -421,8 +427,9 @@ use              ◆ mode
             ⮐
         
         s = @state.s
-        mainCursor = @state.mainCursor()
-        
+        cursors    = @state.allCursorsWithOffsets()
+        mainCursor = cursors[s.main]
+
         @cells.screen.t.hideStaleImgs 666
         
         fg = @color.cursor.fg
@@ -433,18 +440,18 @@ use              ◆ mode
         
         @cursorIds = {}
         
-        for cursor,idx in s.cursors
- 
-            continue if cursor eql mainCursor
+        for cursor,idx in cursors
+
+            continue if idx == s.main
             
             if @isCursorVisible cursor
              
                 [row scale] = @cursorRowAndScale cursor
-                cx = @posCell(cursor[0] cursor[1])[0]
+                cx = @cursorCell(cursor)[0]
                 @cursorIds[idx] = @cells.draw_rounded_multi_cursor(cx row bg scale)
                         
-        if @isCursorVisible mainCursor
-             
+        if mainCursor? and @isCursorVisible mainCursor
+
             fg  = @color.cursor.fg
             
             bg = @mainCursorColor()
@@ -452,7 +459,7 @@ use              ◆ mode
             if not @hasFocus() ➜ bg = color.darken bg 
              
             [y scale] = @cursorRowAndScale mainCursor
-            x = @posCell(mainCursor[0] mainCursor[1])[0]
+            x = @cursorCell(mainCursor)[0]
              
             if s.cursors.length <= 1
                 if @isCursorInEmpty()
@@ -468,7 +475,7 @@ use              ◆ mode
         
         rects = rects.map (rect) => @cells.rectForScreen rect
         
-        for cursor,idx in @state.s.cursors
+        for cursor,idx in @state.allCursorsWithOffsets()
             if imgId = @cursorIds[idx]
                 if @isCursorVisible(cursor) and not @isCursorInAnyRect(cursor rects)
                     ked.t.showImg imgId[0] imgId[1]

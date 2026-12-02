@@ -65,12 +65,27 @@ nothing outside the mapping asks whether a line is wrapped.
 - a cursor in a gap is its logical position at the row end plus a virtual horizontal offset, managed by sue
 - an offset of -1 encodes the affinity: the position is drawn at the end of the previous row
 - the offsets live outside the immutable and are cleared on undo and redo, the logical cursors are always valid
+- offsets belong to cursors, not positions: mutable cursors may carry them as `[x y dx dy]`, `setCursors` strips them from the immutable
+- a cursor without an offset that lands where an old cursor had one inherits it, so most code keeps working unchanged
+- `[x y 0 0]` clears an offset explicitly
+- cursors only merge when position and offset are equal, several cursors can share a gap
+
+## free cursors
+
+- rows are infinite to the right: in partially wrapped mode right never stops, the view scrolls and all rows scroll with it
+- in fully wrapped mode right stops at the cell `cols`, like on a sheet
+- left stops at column 0 of a row, it never jumps to the previous row
+- right on the last grapheme of a row moves to the end of that row, then into the gap
+- up / down keep the screen column, only lines of different scale change it. a vertical move never scrolls horizontally
+- `cursor.scaleAdjustCol` is ignored, scale adjustment is always on
+- down on the last row stays, shift+down extends to the end of the buffer
+- cmd+up / down add cursors by rows, with the same mapping as single cursor moves
 - typing in a gap pads the row end with spaces up to the cursor, inserts there, and reflows. the cursor follows its text
 - `lineHeight` is the line scale times the number of rows, so the row prefix machinery stays as it is
 
 ## lines and selections
 
-- bol / eol work on visual rows only
+- bol / eol work on visual rows only, all bol and eol forms never leave the row
 - line selections select visual rows
 - delete, duplicate and move up / down of rows inside a wrapped line work on the rows: delete and insert, then reflow
 - fully selected wrapped lines move logically: they jump over other wrapped lines, they don't splice into them

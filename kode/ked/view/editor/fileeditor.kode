@@ -298,8 +298,8 @@ use                 ◆ mapscr
                     
                 else
                     
-                    [x y] = @state.posForCell col row
-                    
+                    [[x y] off] = @state.posAndOffsetForCell col row
+
                     if event.cmd or event.ctrl
                         if word = belt.wordAtPos @state.s.lines [x y]
                             ⮐ if @jumpToWord word
@@ -310,13 +310,13 @@ use                 ◆ mapscr
                     @state.clearCursors() if not event.alt
 
                     if event.alt
-                        @state.addCursor x y
+                        @state.addCursors [[x y off[0] off[1]]]
                     else
                         if event.shift and @state.s.cursors.length == 1
                             @state.setMainCursorAndSelect x y
                         else
-                            @state.setMainCursor x y
-                    
+                            @state.setCursors [[x y off[0] off[1]]]
+
                     @grabFocus()
                     
                     ⮐ redraw:true
