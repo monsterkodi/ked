@@ -21,7 +21,7 @@ export ->
                 keys.add @cursorKey(p)
 
         mc = @cursorAt @s.main
-        while (next = @rowStep mc dy) and keys.has(@cursorKey next) and @cursorKey(next) != @cursorKey(mc)
+        while (next = @rowStep mc dy) and keys.has(@cursorKey(next)) and @cursorKey(next) != @cursorKey(mc)
             mc = next
 
         @setCursors newCursors main:mc adjust:'topBotDelta'
@@ -33,8 +33,11 @@ export ->
 
         newCursors = []
         for c in cursors
-            nbup = keys.has @cursorKey(@rowStep c 1)
-            nbdn = keys.has @cursorKey(@rowStep c -1)
+            own  = @cursorKey c
+            dn   = @cursorKey @rowStep(c 1)
+            up   = @cursorKey @rowStep(c -1)
+            nbup = dn != own and keys.has(dn)
+            nbdn = up != own and keys.has(up)
             solo = not (nbup or nbdn)
             add = switch dir
                 'up'   ➜ nbup or solo
@@ -134,7 +137,10 @@ export ->
         
         switch dir
             'up' 'down' 'left' 'right' 
-                main = belt.indexOfExtremePositionInDirection cursors dir main
+                if @hasWrap()
+                    main = @indexOfExtremeCursorInDirection cursors dir main
+                else
+                    main = belt.indexOfExtremePositionInDirection cursors dir main
                 adjust = 'topBotDeltaGrow'
 
         @setCursors cursors main:main adjust:adjust

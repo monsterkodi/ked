@@ -374,6 +374,22 @@ export ->
         ⮐ [x y dx-1 0]  if wrow > 0 and x == layout.starts[wrow] and dx <= 0
         [x-1 y 0 0]
 
+    indexOfExtremeCursorInDirection: cursors dir main =>
+
+        vert = dir in ['up' 'down']
+        less = dir in ['up' 'left']
+
+        vals = cursors.map (c) =>
+            [col row] = @cursorCell c
+            vert ? @rowsBeforeLine(c[1]) + row : col
+
+        best = 0
+        for v,i in vals
+            best = i if (less and v < vals[best]) or (not less and v > vals[best])
+
+        ⮐ main if vals[main]? and vals[main] == vals[best]
+        best
+
     rowOfCursor: c =>
 
         [x y dx dy] = c

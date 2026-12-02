@@ -569,6 +569,40 @@ roundTripPositions = (l) ->
         state.expandCursors 'down'
         cursorCells()               ▸ [[7 0] [7 1] [7 2]]
 
+    ▸ the main cursor slides to the end of its column
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true word:false lines:['aaaaaaaaaabbbbbbbbbbcccccccccc' 'zzzz'] mc:[2 0]
+
+        state.expandCursors 'down'
+        mainCell()                  ▸ [2 1]
+        state.expandCursors 'down'
+        mainCell()                  ▸ [2 2]
+        state.expandCursors 'down'
+        cursorCells()               ▸ [[2 0] [2 1] [2 2] [2 3]]
+        mainCell()                  ▸ [2 3]
+        state.expandCursors 'up'
+        mainCell()                  ▸ [2 0]
+        state.contractCursors 'up'
+        cursorCells()               ▸ [[2 0] [2 1] [2 2]]
+        state.contractCursors 'down'
+        cursorCells()               ▸ [[2 1] [2 2]]
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true word:false lines:['aaaaaaaaaabbbbbbbbbbcccccccccc' 'zzzz'] cursors:[[[2 0] [12 0]] {main:0}]
+
+        mainCell()                  ▸ [2 0]
+        state.moveCursors 'down'
+        cursorCells()               ▸ [[2 1] [2 2]]
+        mainCell()                  ▸ [2 2]
+        state.moveCursors 'up'
+        mainCell()                  ▸ [2 0]
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true word:false lines:['aaaaaaaaaabbbbbbbbbbcccccccccc' 'zzzz'] cursors:[[[2 0] [12 0] [2 1]] {main:1}]
+
+        mainCell()                  ▸ [2 1]
+
+        state.moveCursors 'down'
+        mainCell()                  ▸ [2 3]
+
     ▸ cursors share a gap
 
         setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] cursors:[[12 0] [13 0]]
