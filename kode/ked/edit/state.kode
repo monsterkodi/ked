@@ -25,8 +25,8 @@ import suact from './act/sue.js'
 
         @novim = @novimState()
 
-        @wrappable = false
-        @wrap      = ranges:[] word:true
+        @wrappable      = false
+        @wrap           = ranges:[] word:true
 
         @handleKey      = keys
         @hasFocus       = false

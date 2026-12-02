@@ -285,6 +285,7 @@
     "punct dictionary": "#090",
     "function argument": "#080",
     "function argument index": "#060",
+    "punct function argument": "#050",
     "punct function argument index": "#040",
     "require": "#080",
     "text require string": "#070",

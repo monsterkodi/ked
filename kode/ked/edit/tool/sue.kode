@@ -169,7 +169,7 @@ insertionIndex = (oldLine newLine) ->
     @WRAP:        WRAP
     @CLOSE:       CLOSE
 
-    @addFlags: (have add) -> addFlags(have add)
+    @addFlags: have add -> addFlags(have add)
 
     @styleOfValues: values ->
 
@@ -180,7 +180,7 @@ insertionIndex = (oldLine newLine) ->
         else
             [values[0] null]
 
-    @styleFlagsAt: (areas lines x y) ->
+    @styleFlagsAt: areas lines x y ->
 
         flags = ''
         ul    = null
@@ -202,7 +202,7 @@ insertionIndex = (oldLine newLine) ->
 
         [flags ul]
 
-    @rangesWithToggledFlag: (ranges areas lines flag) ->
+    @rangesWithToggledFlag: ranges areas lines flag ->
 
         styles = []
         keep   = []
@@ -236,8 +236,8 @@ insertionIndex = (oldLine newLine) ->
 
             add.push {x: rng[0] y: rng[1] value: [STYLE w h].concat(values)}
 
-        next = keep.concat(styles)
-        next.concat(add)
+        next = keep.concat styles
+        next.concat add
 
     #  scale runs
     #
@@ -364,7 +364,7 @@ insertionIndex = (oldLine newLine) ->
 
         result
         
-    @boxForAreaAndLines: (area lines) ->
+    @boxForAreaAndLines: area lines ->
 
         value = area.value
 
@@ -386,7 +386,7 @@ insertionIndex = (oldLine newLine) ->
 
         {x: area.x y: area.y w: w h: h values: @dataOf(value) open: open}
 
-    @boxMinusRange: (box rng) ->
+    @boxMinusRange: box rng ->
 
         [rx1 ry1 rx2 ry2] = rng
 
@@ -417,7 +417,7 @@ insertionIndex = (oldLine newLine) ->
 
         parts
 
-    @rangesCutFromAreasInLines: (ranges areas lines) ->
+    @rangesCutFromAreasInLines: ranges areas lines ->
 
         result = []
 
@@ -443,12 +443,12 @@ insertionIndex = (oldLine newLine) ->
 
         result
 
-    @areaWithBoxGeometry: (area box) ->
+    @areaWithBoxGeometry: area box ->
         
         cols = box.open ? -1 : box.w
         {x: box.x y: box.y value: [area.value[0] cols box.h].concat(box.values)}
         
-    @areasWithoutLineScales: (areas indices) ->
+    @areasWithoutLineScales: areas indices ->
 
         keep = []
 
@@ -472,14 +472,14 @@ insertionIndex = (oldLine newLine) ->
 
         areas
 
-    @areasWithRun: (areas y x1 x2 scale) ->
+    @areasWithRun: areas y x1 x2 scale ->
 
         open  = {x: x1 y: y value: [sue.SCALE -1 1 scale]}
         close = {x: x2 y: y value: [sue.CLOSE -1 1 sue.SCALE]}
 
         areas.concat([open close])
 
-    @areasWithRunScale: (areas y x1 scale) ->
+    @areasWithRunScale: areas y x1 scale ->
 
         out = []
 
@@ -491,7 +491,7 @@ insertionIndex = (oldLine newLine) ->
 
         out
 
-    @areasWithoutRun: (areas y x1 x2) ->
+    @areasWithoutRun: areas y x1 x2 ->
 
         out = []
 
@@ -508,7 +508,7 @@ insertionIndex = (oldLine newLine) ->
 
         out
 
-    @areasWithSteppedRunsInLines: (areas pieces delta lines) ->
+    @areasWithSteppedRunsInLines: areas pieces delta lines ->
 
         for piece in pieces
 
@@ -535,7 +535,7 @@ insertionIndex = (oldLine newLine) ->
 
         areas
         
-    @areasWithSteppedLineScales: (areas indices delta lineHeight) ->
+    @areasWithSteppedLineScales: areas indices delta lineHeight ->
 
         ⮐ areas if empty indices
 

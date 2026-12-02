@@ -1,6 +1,18 @@
 use ../../../kxk ▪ kseg
 use ../tool ◆ belt sue
+
 #!wrap
+
+###
+    @rowCache              ▸
+    @rowCacheExt           ▸
+    @rowCacheCols          ▸
+    
+    @lineRuns   li         ▸
+    @lineLayout li line    ▸
+    @posInRow   li k col   ▸
+###
+
 export ->
 
     isWrapped: li =>
