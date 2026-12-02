@@ -419,11 +419,6 @@ export ->
         ⮐ [y-1 @lineRows(y-1)-1] if y > 0
         null
 
-    rangeContains: rng sub =>
-
-        before = (a b) -> a[1] < b[1] or (a[1] == b[1] and a[0] <= b[0])
-        before([rng[0] rng[1]] [sub[0] sub[1]]) and before([sub[2] sub[3]] [rng[2] rng[3]])
-
     isSpanRange: rng =>
 
         ⮐ belt.isSpanLineRange(@s.lines rng) if rng[1] != rng[3] or not @isWrapped rng[1]
@@ -481,7 +476,7 @@ export ->
 
             [y wrow] = @rowOfCursor c
             rr  = @rowRange y wrow
-            idx = sels.findIndex (r) => @rangeContains r rr
+            idx = sels.findIndex (r) -> belt.rangeContainsRange r rr
 
             if idx < 0
                 sels.push rr
@@ -506,7 +501,7 @@ export ->
 
             [y wrow] = @rowOfCursor c
             rr  = @rowRange y wrow
-            idx = sels.findIndex (r) => @rangeContains r rr
+            idx = sels.findIndex (r) -> belt.rangeContainsRange r rr
 
             if idx < 0
                 cursors.push c
@@ -515,7 +510,7 @@ export ->
             sel = sels[idx]
             pv  = @prevRow y, wrow
 
-            if pv and @rangeContains(sel @rowRange(pv[0], pv[1]))
+            if pv and belt.rangeContainsRange(sel @rowRange(pv[0], pv[1]))
                 pe = @rowRange pv[0], pv[1]
                 sel[2] = pe[2]
                 sel[3] = pe[3]
