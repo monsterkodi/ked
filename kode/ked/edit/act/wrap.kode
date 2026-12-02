@@ -121,7 +121,8 @@ export ->
         wrapped = @isWrapped li
         scale   = @lineScale li
         cols    = max 1 int(@cells.cols / scale)
-        key     = wrapped ? "#{cols} #{@wrap.word} #{runs.join ' '}" : "- #{runs.join ' '}"
+        indent  = wrapped ? @lineWrapIndent(li line cols) : 0
+        key     = wrapped ? "#{cols} #{@wrap.word} #{indent} #{runs.join ' '}" : "- #{runs.join ' '}"
 
         @wrapLayouts ?= new WeakMap()
 
@@ -132,12 +133,18 @@ export ->
         cells = sue.cellPositionsForLine [line] 0 runs
 
         if wrapped
-            layout = @wrapLayout line cells cols @wrap.word
+            layout = @wrapLayout line cells cols @wrap.word indent
         else
             layout = starts:[0] cells:cells indent:0 len:line.length
 
         @wrapLayouts.set line {key:key layout:layout} if line is arr
         layout
+
+    lineWrapIndent: li line cols =>
+
+        same = line == @s.lines[li]
+        clss = (gi) => same ? @syntax?.getClass(gi li) : null
+        @wrapIndent line cols clss @syntax?.ext == 'md'
 
     lineRows: li => @lineLayout(li).starts.length
 
@@ -299,6 +306,10 @@ export ->
         eol   = final ? [layout.len y 0 0] : [e y 0 -1]
         ind   = min e belt.numIndent(@s.lines[y])
 
+        base = @wrapRowIndent layout k
+        if k > 0 and base > 0 and col == base
+            bol = [s y -base 0]
+
         switch dir
             'bol' ➜ bol
             'eol' ➜ eol
@@ -354,6 +365,7 @@ export ->
 
         if dir == 'right'
             ⮐ [x y dx dy]     if @wrapsAll() and col >= @wrapCols(y)
+            ⮐ [x y dx+1 dy]   if dx < 0
             ⮐ [x+1 y 0 0]     if atEnd and final
             ⮐ [x y dx+1 dy]   if atEnd
             ⮐ [e y 0 -1]      if not final and x+1 == e
@@ -361,6 +373,7 @@ export ->
 
         ⮐ [x y dx dy]   if col == 0
         ⮐ [x y dx-1 dy] if dy < 0 and dx > 0
+        ⮐ [x y dx-1 0]  if k > 0 and x == layout.starts[k] and dx <= 0
         [x-1 y 0 0]
 
     rowOfCursor: c =>

@@ -148,6 +148,86 @@ roundTripPositions = (l) ->
         screen.row(3).slice(0 gx).trim()  ▸ '2'
         screen.row(1).slice(0 gx)         ▸ screen.row(0).slice(0 gx).replace('1' '⮐')
 
+    ▸ continuation rows are indented
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['  aaaa bbbb cccc' 'z']
+
+        state.lineLayout(0).starts       ▸ [0 7 12]
+        state.lineLayout(0).indent       ▸ 2
+        editor.posCell 7 0               ▸ [2 1]
+        editor.posCell 12 0              ▸ [2 2]
+        screen.row(1).slice(gx gx+7)     ▸ '  bbbb'
+        state.posAndOffsetForCell 0 1    ▸ [[7 0] [-2 0]]
+        state.posAndOffsetForCell 3 1    ▸ [[8 0] [0 0]]
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbb cccc' 'z']
+
+        state.lineLayout(0).indent       ▸ 0
+
+        setup ext:'md' layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['- aaaa bbbb cccc' 'z']
+
+        state.lineLayout(0).indent       ▸ 2
+
+        setup ext:'kode' layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['# aaaa bbbb cccc' 'z']
+
+        state.lineLayout(0).indent       ▸ 2
+
+    ▸ left walks into the indent and stops
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['  aaaa bbbb cccc' 'z'] mc:[8 0]
+
+        state.moveCursors 'left'
+        mainCell()                       ▸ [2 1]
+        state.moveCursors 'left'
+        mainCell()                       ▸ [1 1]
+        state.moveCursors 'left'
+        mainCell()                       ▸ [0 1]
+        state.moveCursors 'left'
+        mainCell()                       ▸ [0 1]
+        state.moveCursors 'right'
+        mainCell()                       ▸ [1 1]
+        state.moveCursors 'right'
+        mainCell()                       ▸ [2 1]
+        state.mainCursor()               ▸ [7 0]
+        state.moveCursors 'right'
+        mainCell()                       ▸ [3 1]
+
+    ▸ up and down keep the column in the indent
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['  aaaa bbbb cccc' 'z'] mc:[1 0]
+
+        state.moveCursors 'down'
+        mainCell()                       ▸ [1 1]
+        state.moveCursors 'down'
+        mainCell()                       ▸ [1 2]
+        state.moveCursors 'down'
+        mainCell()                       ▸ [1 3]
+        state.moveCursors 'up'
+        mainCell()                       ▸ [1 2]
+
+    ▸ bol in a continuation row goes to its text, then to the row start
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['  aaaa bbbb cccc' 'z'] mc:[9 0]
+
+        state.moveCursors 'bol'
+        mainCell()                       ▸ [2 1]
+        state.moveCursors 'bol'
+        mainCell()                       ▸ [0 1]
+        state.moveCursors 'bol'
+        mainCell()                       ▸ [2 1]
+        state.moveCursors 'ind_bol'
+        mainCell()                       ▸ [0 1]
+        state.moveCursors 'eol'
+        mainCell()                       ▸ [7 1]
+
+    ▸ typing in the indent inserts at the row text
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['  aaaa bbbb cccc' 'z'] mc:[7 0]
+
+        state.moveCursors 'left'
+        state.insert 'x'
+        texts()[0]                       ▸ '  aaaa xbbbb cccc'
+
     ▸ the map draws visual rows
 
         setup layout:[0 0 16 8] show:'mapscr' wrap:true lines:['aaa bbbbbbbb' 'cc'] mc:[7 0] selections:[[4 0 12 0]]

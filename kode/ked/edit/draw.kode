@@ -138,6 +138,10 @@ use              ◆ mode
 
             tail = [pr linel]
             si   = start
+
+            if indent > 0
+                ix2 = min(@cells.cols indent*scale - vx) - 1
+                @cells.fill_rect max(0 -vx) max(0 pr) ix2 pr+scale-1 ' ' null bg if ix2 >= 0
             ri   = 0
             ri  += 1 while ri < runs.length and runs[ri][1] <= start
 
