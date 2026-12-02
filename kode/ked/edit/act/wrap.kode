@@ -225,6 +225,7 @@ export ->
         dy ?= 0
         scale = @lineScale y
         [col wrow] = @wrapCell @lineLayout(y) x dx dy
+        col = min col @wrapCols(y) if @wrapsAll()
         [col*scale wrow*scale]
 
     linesAndCursorsWithoutGaps: text='' =>
@@ -663,17 +664,19 @@ export ->
 
         for gi in 0...line.length
 
-            if cells[gi+1] - cells[starts[-1]] > limit and gi > starts[-1]
+            hang = word and line[gi] in [' ' '\t']
+
+            if not hang and cells[gi+1] - cells[starts[-1]] > limit and gi > starts[-1]
 
                 limit = max 1 cols-indent
                 start = gi
-                start = brk if word and brk > starts[-1] and brk > lead and line[gi] not in [' ' '\t']
+                start = brk if word and brk > starts[-1] and brk > lead
                 start = gi if cells[gi+1] - cells[start] > limit
 
                 starts.push start
                 brk = -1
 
-            brk = gi+1 if word and line[gi] in [' ' '\t']
+            brk = gi+1 if hang
 
         starts
 

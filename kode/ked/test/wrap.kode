@@ -62,8 +62,9 @@ roundTripPositions = (l) ->
         rows 'abc' 5                    ▸ ['abc']
         rows '' 5                       ▸ ['']
         rows 'aa bbb c' 5               ▸ ['aa ' 'bbb c']
-        rows 'aa bb cc' 5               ▸ ['aa bb' ' cc']
-        rows 'aaaa bbbb' 4              ▸ ['aaaa' ' ' 'bbbb']
+        rows 'aa bb cc' 5               ▸ ['aa bb ' 'cc']
+        rows 'aaaa bbbb' 4              ▸ ['aaaa ' 'bbbb']
+        rows 'a      b' 4               ▸ ['a      ' 'b']
         rows 'aa bb cc' 5 false         ▸ ['aa bb' ' cc']
         rows 'abcdefgh' 3               ▸ ['abc' 'def' 'gh']
         rows 'a🐈🐈' 4                  ▸ ['a🐈' '🐈']
@@ -72,7 +73,7 @@ roundTripPositions = (l) ->
         rows 'abc' 3 true 0 [[1 2 2]]   ▸ ['ab' 'c']
         rows '      abcdefgh' 10 true 5 ▸ ['      abcd' 'efgh']
         rows '    abcd ef' 6 true 3     ▸ ['    ab' 'cd ' 'ef']
-        rows '  ab  cd' 4 true 2        ▸ ['  ab' '  ' 'cd']
+        rows '  ab  cd' 4 true 2        ▸ ['  ab  ' 'cd']
 
     ▸ position to cell
 
@@ -416,6 +417,29 @@ roundTripPositions = (l) ->
         state.moveCursors 'left'
         state.mainCursor()          ▸ [4 0]
         state.mainCursorOffset()    ▸ [0 0]
+
+    ▸ hanging blanks stay at the row end
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaaaaaa bbbb' 'z']
+
+        state.lineLayout(0).starts  ▸ [0 11]
+        editor.posCell 11 0         ▸ [0 1]
+        state.setCursors [[11 0 0 -1]]
+        mainCell()                  ▸ [10 0]
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaaaaaa' 'z'] mc:[10 0]
+
+        state.insert ' '
+        state.mainCursor()          ▸ [11 0]
+        mainCell()                  ▸ [10 0]
+        state.insert 'b'
+        texts()[0]                  ▸ 'aaaaaaaaaa b'
+        mainCell()                  ▸ [1 1]
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:[[0 0]] lines:['aaaaaaaaaa' 'z'] mc:[10 0]
+
+        state.insert ' '
+        state.cursorCell(state.s.main)  ▸ [11 0]
 
     ▸ right stops at the edge when all lines wrap
 

@@ -55,10 +55,10 @@ wrapping is the editor feature `wrap`, it sets `state.wrappable`.
 - a scaled line wraps at `cols / scale` into rows of its scale height
 - partially scaled runs keep working in wrapped lines
 - word wrap breaks after a blank, a word wider than the row breaks anywhere
-- a blank that overflows a row starts the next row, so a word that exactly fills a row stays on it
-- a lone blank between two row filling words gets a row of its own
+- blanks hang: the blanks after a word stay at the end of its row, even past the edge, the next row starts with the next word
+- in a fully wrapped buffer a cursor on or after a hanging blank is drawn at the edge, cell `cols`
 - the leading blanks of a line are no break: if the first word doesn't fit after them, it breaks anywhere
-- leading blanks wider than the row give blank rows, that's accepted
+- leading blanks wider than the row give a blank first row, that's accepted
 - continuation rows are indented by `wrapIndent`: leading whitespace plus bullets, headings and comment markers, at most half the row
 - the layout of a line is cached per line array, keyed by cols, mode, indent and runs, never by the view
 
