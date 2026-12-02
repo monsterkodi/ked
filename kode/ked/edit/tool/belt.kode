@@ -378,10 +378,22 @@ use ◆ text cell edit misc pair salt ex fill sue
                     mrgd.push s
                     tail = s
             else if s[3] > tail[3] or s[3] == tail[3] and s[2] > tail[2]
-                tail[2] = s[2] 
+                tail[2] = s[2]
                 tail[3] = s[3]
 
         mrgd
+
+    @mergeLineRanges: lineRanges ->
+
+        sorted = lineRanges.filter((r) -> r[0] <= r[1]).map((r) -> [r[0] r[1]]).sort((a b) -> a[0] - b[0])
+
+        merged = []
+        for r in sorted
+            if merged.length and r[0] <= merged[-1][1] + 1
+                merged[-1][1] = max merged[-1][1] r[1]
+            else
+                merged.push r
+        merged
 
 # merge methods of sibling modules into tool/belt 
         

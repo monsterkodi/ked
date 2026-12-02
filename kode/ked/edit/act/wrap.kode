@@ -51,21 +51,9 @@ export ->
 
     setWrapRanges: ranges =>
 
-        @wrap.ranges = @wrapMerge ranges
+        @wrap.ranges = belt.mergeLineRanges ranges
         @rowCache = null
         @emit 'wrap.changed'
-
-    wrapMerge: ranges =>
-
-        sorted = ranges.filter((r) -> r[0] <= r[1]).map((r) -> [r[0] r[1]]).sort((a b) -> a[0] - b[0])
-
-        merged = []
-        for r in sorted
-            if merged.length and r[0] <= merged[-1][1] + 1
-                merged[-1][1] = max merged[-1][1] r[1]
-            else
-                merged.push r
-        merged
 
     toggleWrap: =>
 
@@ -121,7 +109,7 @@ export ->
             next.push [max(r[0] q)+d r[1]+d] if r[1] >= q
         next.push [pre q+d-1] if wrapped
 
-        @wrap.ranges = @wrapMerge next
+        @wrap.ranges = belt.mergeLineRanges next
         @rowCache = null
 
     wrapsAll: =>
