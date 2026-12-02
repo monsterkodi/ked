@@ -346,9 +346,20 @@ export ->
         layout = @lineLayout y
         [col wrow] = @wrapCell layout x dx dy
 
-        final = wrow == layout.starts.length-1
-        e     = @wrapRowEnd layout wrow
-        atEnd = dy < 0 or (final and x >= layout.len)
+        final  = wrow == layout.starts.length-1
+        e      = @wrapRowEnd layout wrow
+        atEnd  = dy < 0 or (final and x >= layout.len)
+        single = @s.cursors.length == 1
+
+        if single and dir == 'right' and not final
+            ⮐ [e y 0 0]       if dy < 0
+            ⮐ [x y dx+1 dy]   if dx < 0
+            ⮐ [e y 0 -1]      if x+1 == e
+            ⮐ [x+1 y 0 0]
+
+        if single and dir == 'left'
+            ⮐ [x y 0 -1]      if dy < 0 and dx > 0
+            ⮐ [x y 0 -1]      if wrow > 0 and x == layout.starts[wrow] and dx <= 0
 
         if dir == 'right'
             ⮐ [x y dx dy]     if @wrapsAll() and col >= @wrapCols(y)

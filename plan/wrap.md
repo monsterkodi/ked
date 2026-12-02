@@ -78,6 +78,10 @@ nothing outside the mapping asks whether a line is wrapped.
 
 ## free cursors
 
+- a single cursor crosses soft wraps: right at a row end, or anywhere in its gap, goes to the text start of the next row
+- left at the text start of a continuation row, in its indent or in a gap, goes to the end of the previous row
+- on the last row of a line a single cursor behaves like on an unwrapped line
+- the rules below are for several cursors, so their shape survives
 - rows are infinite to the right: in partially wrapped mode right never stops, the view scrolls and all rows scroll with it
 - in fully wrapped mode right stops at the cell `cols`, like on a sheet
 - left stops at column 0 of a row, it walks through the indent area and never jumps to the previous row
