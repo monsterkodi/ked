@@ -69,10 +69,7 @@ use              ◆ mode
 
     runsForLine: y => @state.lineRuns y
 
-    #  the selection colour for a grapheme, or null
-    #  used while a run is emitted, so a selection over scaled text shows
-
-    selectionBackgroundFor: (x y) ->
+    selectionBackgroundFor: x y ->
 
         ⮐ if empty @state.s.selections
 
@@ -86,10 +83,6 @@ use              ◆ mode
             bg = @color.selection.span if @state.isSpanRange rng
             bg = color.darken bg if not @cells.screen.t.hasFocus
             ⮐ color.values bg
-
-    #  a cell carrying a scaled block belongs to the block, not to the text
-    #  that the decorations of its row would paint over, so every decoration
-    #  pass consults @cells.isScaled
 
     cellsForLine: y =>
 
@@ -126,7 +119,7 @@ use              ◆ mode
 
         for start,k in layout.starts
 
-            end    = @state.wrapRowEnd layout k
+            end    = @state.wrapRowEnd    layout k
             indent = @state.wrapRowIndent layout k
             pr     = row + k*scale
             linel  = (indent + cells[end] - cells[start])*scale - vx
@@ -245,7 +238,8 @@ use              ◆ mode
         for r in row...@cells.rows
             @cells.bg_fill 0 r -1 r @color.empty         
 
-#!highlights                
+#!highlights
+    
     drawHighlights: ->
                             
         bg = @color.highlight.bg

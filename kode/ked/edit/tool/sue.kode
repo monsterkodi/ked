@@ -246,7 +246,7 @@ insertionIndex = (oldLine newLine) ->
     #  an open without a close runs to the end of the line, an open inside
     #  an open is ignored.
 
-    @runsForLine: (areas lines y) ->
+    @runsForLine: areas lines y ->
 
         ⮐ [] if y < 0 or y >= lines.length
 
@@ -286,7 +286,7 @@ insertionIndex = (oldLine newLine) ->
 
         runs
 
-    @cellPositionsForLine: (lines y runs) ->
+    @cellPositionsForLine: lines y runs ->
 
         line  = lines[y] ? []
         cells = [0]
@@ -311,8 +311,7 @@ insertionIndex = (oldLine newLine) ->
 
         cells
 
-    @dataOf: value ->
-        value.slice(3)
+    @dataOf: value -> value.slice(3)
 
     @sueAscii: symbols ->
         out = ''

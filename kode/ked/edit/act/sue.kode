@@ -1,6 +1,8 @@
 
 use ../tool ◆ belt sue
+
 #!sue
+
 export ->
 
     sueAt: pos =>
