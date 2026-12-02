@@ -1,7 +1,7 @@
 
 use ../../kxk ▪ immutable clip absMin kseg kstr events post
 use ../util   ◆ syntax config
-use ./act     ◆ del insert select join multi main novim macro jump sheet popo
+use ./act     ◆ del insert select join multi main novim macro jump sheet popo wrap
 use ./tool    ◆ belt colorspans sue
 use           ◆ mode keys
 
@@ -20,7 +20,7 @@ import suact from './act/sue.js'
         
         @allowedModes   = {}
 
-        for act in [del insert select join multi main jump novim macro sheet suact popo]
+        for act in [del insert select join multi main jump novim macro sheet suact popo wrap]
             Object.assign @ act.call(@)
 
         @novim = @novimState()
