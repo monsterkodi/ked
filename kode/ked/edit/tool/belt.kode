@@ -152,9 +152,10 @@ use ◆ text cell edit misc pair salt ex fill sue
     @rangeContainsPos:   rng pos -> @isPosInsideRange pos rng
     @rangeContainsRange: rng ins -> 
         # @isPosInsideRange(@startOfRange(ins) rng) and @isPosInsideRange(@endOfRange(ins) rng)
-        (rng[1] < ins[1] or (rng[1] == ins[1] and rng[0] <= ins[0])) and (ins[3] < rng[3] or (ins[3] == rng[3] and ins[2] <= rng[2]))
+        (rng[1] < ins[1] or (rng[1] == ins[1] and rng[0] <= ins[0])) and \ 
+        (ins[3] < rng[3] or (ins[3] == rng[3] and ins[2] <= rng[2]))
         
-    @rangeForPos: pos -> [pos[0] pos[1] pos[0] pos[1]]
+    @rangeForPos:   pos -> [pos[0] pos[1] pos[0] pos[1]]
     @rangeForSpan: span -> [span[0] span[1] span[2] span[1]]
     @rangeFromStartToEnd: start end -> [start[0] start[1] end[0] end[1]]
     @rangesForSpans: spans -> spans.map @rangeForSpan
