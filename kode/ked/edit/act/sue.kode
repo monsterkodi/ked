@@ -123,6 +123,8 @@ export ->
 
         @applySueAreas next
 
+    lineCells: li line => sue.cellPositionsForLine [line ? @s.lines[li]] 0 @lineRuns(li)
+
     lineRuns: li =>
 
         ⮐ [] if not @cells.screen?.t?.textSizing
