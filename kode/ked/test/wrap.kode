@@ -69,6 +69,9 @@ roundTripPositions = (l) ->
         rows 'aaaaaaa' 4 true 2         ▸ ['aaaa' 'aa' 'a']
         rows 'aaaaaaa' 4 true 3         ▸ ['aaaa' 'aa' 'a']
         rows 'abc' 3 true 0 [[1 2 2]]   ▸ ['ab' 'c']
+        rows '      abcdefgh' 10 true 5 ▸ ['      abcd' 'efgh']
+        rows '    abcd ef' 6 true 3     ▸ ['    ab' 'cd ' 'ef']
+        rows '  ab  cd' 4 true 2        ▸ ['  ab' '  ' 'cd']
 
   ▸ position to cell
 

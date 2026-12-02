@@ -689,6 +689,7 @@ export ->
 
         starts = [0]
         brk    = -1
+        lead   = @skipBlanks line 0
         limit  = cols
 
         for gi in 0...line.length
@@ -697,7 +698,7 @@ export ->
 
                 limit = max 1 cols-indent
                 start = gi
-                start = brk if word and brk > starts[-1] and line[gi] not in [' ' '\t']
+                start = brk if word and brk > starts[-1] and brk > lead and line[gi] not in [' ' '\t']
                 start = gi if cells[gi+1] - cells[start] > limit
 
                 starts.push start
