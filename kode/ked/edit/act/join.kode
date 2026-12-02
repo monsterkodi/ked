@@ -15,7 +15,7 @@ export ->
     moveSelectionOrCursorLines: dir =>
 
         if @hasWrap()
-            if blocks = @rowBlocks(dir == 'down')
+            if blocks = @rowBlocks()
                 ⮐ @rebuildRows blocks true dir
 
         indices = belt.lineIndicesForRangesOrPositions @s.selections @s.cursors
@@ -29,7 +29,7 @@ export ->
     cloneSelectionAndCursorLines: dir =>
 
         if @hasWrap()
-            if blocks = @rowBlocks(false)
+            if blocks = @rowBlocks()
                 ⮐ @rebuildRows blocks false dir
 
         blocks = belt.blockRangesForRangesAndPositions @s.lines @s.selections @s.cursors

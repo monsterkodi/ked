@@ -9,6 +9,7 @@ gx     = editor.cells.x
 
 cursorCells = -> state.s.cursors.map (c i) -> editor.cursorCell i
 mainCell    = -> editor.cursorCell state.s.main
+texts       = -> state.s.lines.map (l) -> l.join('')
 
 layout = (text cols word=true indent=0 runs=[]) ->
     line = kseg text
@@ -532,8 +533,28 @@ roundTripPositions = (l) ->
         state.moveSelectionOrCursorLines 'down'
         state.s.lines[0].join('')   ▸ 'aaaaaa cccccc bbbbbb'
         state.mainCursor()          ▸ [15 0]
+
+    ▸ the last row moves down as a line of its own
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaa bbbbbb cccccc' 'z'] mc:[16 0]
+
         state.moveSelectionOrCursorLines 'down'
-        state.s.lines[0].join('')   ▸ 'z'
+        texts()                               ▸ ['aaaaaa bbbbbb' 'z' 'cccccc']
+        state.mainCursor()                    ▸ [2 2]
+        state.undo()
+        texts()                               ▸ ['aaaaaa bbbbbb cccccc' 'z']
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['z' 'aaaaaa bbbbbb cccccc'] mc:[16 1]
+
+        state.moveSelectionOrCursorLines 'down'
+        texts()                               ▸ ['z' 'aaaaaa bbbbbb' 'cccccc']
+        state.mainCursor()                    ▸ [2 2]
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaa bbbbbb cccccc dddddd' 'z'] selections:[[8 0 27 0]] mc:[27 0]
+
+        state.moveSelectionOrCursorLines 'down'
+        texts()                               ▸ ['aaaaaa' 'z' 'bbbbbb cccccc dddddd']
+        state.s.selections                    ▸ [[1 2 20 2]]
 
     ▸ selected rows move together
 

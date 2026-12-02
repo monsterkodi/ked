@@ -521,7 +521,7 @@ export ->
 
     selectCursorRows: => @setSelections @cursorRowRanges() true
 
-    rowBlocks: bottom =>
+    rowBlocks: =>
 
         rows = {}
 
@@ -551,7 +551,6 @@ export ->
                     bl[-1][1] = k
                 else
                     bl.push [k k]
-            ⮐ null if bottom and bl[-1][1] >= @lineRows(Number(y))-1
             blocks[y] = bl
         blocks
 
@@ -587,6 +586,7 @@ export ->
 
         lines = @s.lines.asMutable()
         maps  = {}
+        carry = {}
 
         for y,bl of blocks
 
@@ -596,12 +596,16 @@ export ->
             items = []
 
             if swap
+                split = dir == 'down' and bl[-1][1] == @lineRows(y)-1
                 for u,i in units
-                    continue if not u.block
+                    continue if not u.block or (split and i == units.length-1)
                     j = (dir == 'up') ? i-1 : i+1
                     tmp = units[i].c
                     units[i].c = units[j].c
                     units[j].c = tmp
+                if split
+                    carry[y] = units.pop().c
+                    units[-1].t = [units[-1].t[0] units[-1].t[0]]
                 for u in units
                     items.push {a:u.c[0] b:u.c[1] content:true}
                     items.push {a:u.t[0] b:u.t[1]}
@@ -624,9 +628,28 @@ export ->
 
             lines[y] = out
             maps[y]  = {items:items at:at len:out.length}
+            if carry[y] ➜ carry[y] = {a:carry[y][0] b:carry[y][1] line:line.slice(carry[y][0] carry[y][1])}
 
-        cursors = @allCursors().map (c) => [(maps[c[1]] ? @rowMapX(maps[c[1]] c[0]) : c[0]) c[1]]
-        sels    = @s.selections.map (r) => [(maps[r[1]] ? @rowMapX(maps[r[1]] r[0]) : r[0]) r[1] (maps[r[3]] ? @rowMapX(maps[r[3]] r[2]) : r[2]) r[3]]
+        result = []
+        index  = []
+        for l,y in lines
+            index[y] = result.length
+            result.push l
+            if carry[y-1]
+                carry[y-1].index = result.length
+                result.push carry[y-1].line
+        if cl = carry[lines.length-1]
+            cl.index = result.length
+            result.push cl.line
+        lines = result
+
+        mapPos = (x y) =>
+            cr = carry[y]
+            ⮐ [x - cr.a cr.index] if cr and cr.a <= x <= cr.b
+            [(maps[y] ? @rowMapX(maps[y] x) : x) index[y]]
+
+        cursors = @allCursors().map (c) -> mapPos c[0] c[1]
+        sels    = @s.selections.map (r) -> mapPos(r[0] r[1]).concat mapPos(r[2] r[3])
 
         @setLines lines
         @setSelections sels
