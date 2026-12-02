@@ -488,9 +488,18 @@ and list comprehensions, which are rarely used.
 
 Parens are never a scope for expressions, as they are in CoffeeScript or Lisp.
 `(g b)` and `a (b)` mean nothing in **kode**, so they are compile errors
-(see [calls without parens](#calls-without-parens)). Write `g(b)` and `a(g b)`
-instead. A `(g b)` in kode code is a bug, usually a CoffeeScript or Lisp habit.
+(see [calls without parens](#calls-without-parens)).
+
+Inside the parens of a call, the words are a list of arguments. Nothing in it is called:
+
+```kode
+a(g b)       ▸ a(g, b)       two arguments
+a(g(b))      ▸ a(g(b))       a nested call needs its own parens
+a g(b)       ▸ a(g(b))       or leave out the outer parens
+```
+
+A `(g b)` in kode code is usually a CoffeeScript or Lisp habit.
 
 This is the price for leaving out commas almost everywhere
-(`f a b`, `[a b]`, `(a b) ->`). The trade-off was made on purpose when
-**kode** replaced CoffeeScript and it is not up for debate. 
+(`f a b`, `[a b]`, `(a b) ->`). It was a deliberate trade-off when **kode**
+replaced CoffeeScript, and it stays. 
