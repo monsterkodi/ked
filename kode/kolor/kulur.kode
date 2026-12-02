@@ -1269,7 +1269,7 @@ mdPunct = ->
 
     if chunkIndex == 0
 
-        if chunk.turd.length <= 1 and chunk.match in '-*' and getChunk(1)?.start > chunk.start+1
+        if chunk.turd.length <= 1 and chunk.match in '-*+' and getChunk(1)?.start > chunk.start+1
             type = ['li1''li2''li3''li4''li5'][parseInt chunk.start/4]
             ⮐ addValue 0 type + ' marker'
 
