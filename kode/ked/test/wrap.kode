@@ -11,6 +11,23 @@ cursorCells = -> state.s.cursors.map (c i) -> editor.cursorCell i
 mainCell    = -> editor.cursorCell state.s.main
 texts       = -> state.s.lines.map (l) -> l.join('')
 
+mapCursor = idx ->
+    m = editor.mapscr
+    p = m.cursorPixel idx
+    [p[0]-m.mapX p[1]-m.mapY]
+
+mapRows = li ->
+    m = editor.mapscr
+    r = m.rowsOfRanges li state.s.selections
+    [r[0]-m.mapY r[1]]
+
+mapPixel = y px py ->
+    m = editor.mapscr
+    data = m.lineData y
+    m.imageForLine data state.s.lines[y] y m.imageHeight(y)
+    i = (py*m.imageWidth() + px)*3
+    [data[i] data[i+1] data[i+2]] eql m.color.bg
+
 layout = (text cols word=true indent=0 runs=[]) ->
     line = kseg text
     state.wrapLayout line sue.cellPositionsForLine([line] 0 runs) cols word indent
@@ -130,6 +147,34 @@ roundTripPositions = (l) ->
         screen.row(2).slice(0 gx).trim()  ▸ '⮐'
         screen.row(3).slice(0 gx).trim()  ▸ '2'
         screen.row(1).slice(0 gx)         ▸ screen.row(0).slice(0 gx).replace('1' '⮐')
+
+    ▸ the map draws visual rows
+
+        setup layout:[0 0 16 8] show:'mapscr' wrap:true lines:['aaa bbbbbbbb' 'cc'] mc:[7 0] selections:[[4 0 12 0]]
+
+        editor.mapscr.createImages()
+        editor.mapscr.calcView()
+
+        editor.cells.cols                ▸ 10
+        editor.mapscr.imageRows 0        ▸ [[0 4 0] [4 12 0]]
+        editor.mapscr.imageRows 1        ▸ [[0 2 0]]
+        editor.mapscr.imageHeight 0      ▸ 2
+        editor.mapscr.imageHeight 1      ▸ 1
+        editor.mapscr.lineOffset 1       ▸ 8
+        mapCursor 0                      ▸ [6 4]
+        mapRows 0                        ▸ [4 4]
+
+        mapPixel 0 0 0                   ▸ false
+        mapPixel 0 6 0                   ▸ true
+        mapPixel 0 0 1                   ▸ false
+        mapPixel 0 6 1                   ▸ false
+        mapPixel 0 8 0                   ▸ true
+
+        state.toggleWrapAll()
+
+        editor.mapscr.imageRows 0        ▸ [[0 12 0]]
+        editor.mapscr.imageHeight 0      ▸ 1
+        mapPixel 0 8 0                   ▸ false
 
     ▸ the main cursor row lights its marker
 

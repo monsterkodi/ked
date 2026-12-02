@@ -132,6 +132,10 @@ use ../base         ◆ view
     #  when lines are inserted or removed around it
     
     imageKey: (line h) -> (line is str) ? "#{h}:#{line}" : line
+
+    imageRows: y => [[0 (@getSegls()[y]?.length ? 0) 0]]
+
+    imageRowsKey: y => @imageRows(y).map((r) -> r.join(' ')).join(',')
     
     nextImageId: =>
         
@@ -164,10 +168,11 @@ use ../base         ◆ view
         
         h   = @imageHeight y
         w   = @imageWidth()
+        rk  = @imageRowsKey y
         key = @imageKey line h
         img = @imageCache.get key
-        
-        if img and img.h == h and img.w == w
+
+        if img and img.h == h and img.w == w and img.rk == rk
             img.y = y
             ⮐ img.id
         
@@ -184,7 +189,7 @@ use ../base         ◆ view
         
         t.sendImageData data id w h
         
-        @imageCache.set key {id: id h: h w: w y: y}
+        @imageCache.set key {id: id h: h w: w y: y rk: rk}
         
         id
         
@@ -242,7 +247,7 @@ use ../base         ◆ view
 
     textLine: y -> @lineScale(y) >= @textScale and glyphs.hasScale(@lineScale(y))
 
-    imageHeight: y -> @textLine(y) ? @lineRows(y)*@pixelsPerRow : 1
+    imageHeight: y -> @textLine(y) ? @lineRows(y)*@pixelsPerRow : @imageRows(y).length
 
     lineOffsetPixels: y -> @rowOfLine(y)*@pixelsPerRow
 
@@ -252,7 +257,8 @@ use ../base         ◆ view
         stride  = @pixelsPerCol * scale
         hgt     = h ? @imageHeight(y)
         w       = int(data.length/(3*hgt))
-        gh      = hgt
+        rows    = @imageRows y
+        gh      = max 1 int(hgt/rows.length)
         maxX    = int(w/stride)
         syntax  = @getSyntax()
         classes = syntax.getClasses y
@@ -280,13 +286,17 @@ use ../base         ◆ view
 
         masks = @textLine(y) ? glyphs.forScale(scale) : null
 
-        for x in 0...maxX
+        for cx in 0...maxX*rows.length
 
-            ox = x*stride
-            oy = 0
+            k  = int(cx/maxX)
+            [rs re ind] = rows[k]
+            ox = (cx % maxX)*stride
+            oy = k*gh
+            x  = rs + (cx % maxX) - ind
+            ins = x >= rs and x < re
 
-            ch = line[x]
-            bg = customColor bgSpans x base
+            ch = ins ? line[x] : null
+            bg = (ins or (x >= re and k == rows.length-1)) ? customColor(bgSpans x base) : base
 
             for py in 0...gh
                 for px in 0...stride

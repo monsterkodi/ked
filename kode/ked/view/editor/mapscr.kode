@@ -196,21 +196,47 @@ use                 ◆ mapview
     lineRows:  y => @state.lineHeight y
     lineScale: y => @state.lineScale y
 
+    imageRows: y =>
+
+        line = @state.s.lines[y]
+        ⮐ [[0 (line?.length ? 0) 0]] if not line? or not @state.isWrapped(y)
+        layout = @state.lineLayout y
+        layout.starts.map (s k) => [s @state.wrapRowEnd(layout k) @state.wrapRowIndent(layout k)]
+
     lineOffsetPixels: y => @lineOffset y
 
     lineOffset: y -> (@state.rowsBeforeLine(y) - @topRow) * @pixelsPerRow
 
-    pixelPos: pos ->
+    cursorPixel: idx ->
+
+        y = @state.s.cursors[idx][1]
+        [col row] = @state.cursorCell idx
         [
-            @mapX + pos[0]*@pixelsPerCol*@lineRows(pos[1])
-            @mapY + @lineOffset(pos[1])
+            @mapX + col*@pixelsPerCol
+            @mapY + @lineOffset(y) + row*@pixelsPerRow
         ]
 
     rowsOfRanges: (li ranges) ->
 
         sy = @mapY + @lineOffset(li)
         sh = @lineRows(li) * @pixelsPerRow
-        [sy sh] 
+
+        ⮐ [sy sh] if not @state.isWrapped li
+
+        scale  = @lineScale li
+        layout = @state.lineLayout li
+        nrows  = layout.starts.length
+        k1 = nrows
+        k2 = -1
+        for r in ranges
+            r = [r[0] r[1] r[2] r[1]] if r.length == 3
+            continue if r[1] > li or r[3] < li
+            a = (r[1] == li) ? @state.wrapRowOf(layout r[0]) : 0
+            b = (r[3] == li) ? @state.wrapRowOf(layout r[2] -1) : nrows-1
+            k1 = min k1 a
+            k2 = max k2 max(a b)
+        ⮐ [sy sh] if k2 < 0
+        [sy + k1*scale*@pixelsPerRow (k2-k1+1)*scale*@pixelsPerRow]
 
     draw: =>
     
@@ -248,6 +274,8 @@ use                 ◆ mapview
                     if id = @ensureImage y
                         if @textLine(y)
                             t.placeImageSlice id @cells.x @cells.y y1 (y1-py) (y2-y1) @mapWidth
+                        else if @state.isWrapped(y)
+                            t.placeRowsImage id @cells.x @cells.y y1 (y1-py) (y2-y1) @lineScale(y)*@pixelsPerRow @mapWidth
                         else
                             t.placeLineImage id @cells.x @cells.y y1 (y2-y1)
                         placed.push id
@@ -303,9 +331,9 @@ use                 ◆ mapview
     drawCursors: =>
         
         for pos,idx in @state.s.cursors
-        
-            [sx sy] = @pixelPos pos 
-            
+
+            [sx sy] = @cursorPixel idx
+
             continue if sy < @mapY or sy >= @mapBot
 
             isMain = idx == @state.s.main
@@ -315,7 +343,7 @@ use                 ◆ mapview
             else
                 fg = theme.cursor.multi
 
-            sh = @lineScale(pos[1]) * @pixelsPerRow # one row of a wrapped line
+            sh = @lineScale(pos[1]) * @pixelsPerRow
             sh = min sh (@mapY + @mapHeight - sy)
 
             if isMain
