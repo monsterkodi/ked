@@ -128,6 +128,24 @@ dims = node      -> [node.w node.h]
         put node 'abc'
         dims node ▸ [5 1]
 
+    ▸ clicks in wrapped nodes
+
+        node = loaded x:1 y:1 w:10 h:4 lines:['aaaa bbbbbbbb']
+        st   = node.editor.state
+        st.toggleWrapAll()
+        ked.draw()
+
+        cx = node.editor.cells.x
+        cy = node.editor.cells.y
+
+        node.editor.cells.cols  ▸ 10
+        ked.editor.onChildMouse type:'press' cell:[cx+7 cy] button:'left' count:1
+        st.mainCursor()         ▸ [5 0]
+        node.editor.cursorCell(st.s.main) ▸ [7 0]
+
+        ked.editor.onChildMouse type:'press' cell:[cx+2 cy+1] button:'left' count:3
+        st.s.selections         ▸ [[5 0 13 0]]
+
   ▸ fill
 
     ▸ pattern

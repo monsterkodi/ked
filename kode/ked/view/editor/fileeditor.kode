@@ -367,7 +367,7 @@ use                 ◆ mapscr
                 child = node.editor
 
                 pos   = child.eventPos event
-                [x y] = child.state.posForCell pos[0] pos[1]
+                [[x y] off] = child.state.posAndOffsetForCell pos[0] pos[1]
                 count = event.count ? 1
 
                 child.grabFocus()
@@ -379,9 +379,9 @@ use                 ◆ mapscr
                     child.state.selectWord x y
                     child.state.highlightSelection()
                 else if count > 2
-                    child.state.selectLine y
+                    child.state.selectLine y x
                 else
-                    child.state.setCursors [[x y]]
+                    child.state.setCursors [[x y off[0] off[1]]]
                     @childDrag = child:child start:[x y]
 
                 ⮐ true
