@@ -15,13 +15,14 @@ export ->
             ⮐ @indentSelectedLines() if text == '\t'
             @deleteSelection()
             
-        [lines cursors] = belt.insertTextAtPositions @s.lines text @s.cursors
+        [lines cursors] = @linesAndCursorsWithoutGaps text
+        [lines cursors] = belt.insertTextAtPositions lines text cursors
 
         @recordNovimInsert text
 
         @clearHighlights()
         @setLines   lines
-        @setCursors cursors
+        @setCursors @cursorsWithAffinity(cursors)
         
         mode.postInsert @
 

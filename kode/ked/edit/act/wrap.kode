@@ -234,6 +234,51 @@ export ->
         [col k] = @wrapCell @lineLayout(y) x dx dy
         [col*scale k*scale]
 
+    linesAndCursorsWithoutGaps: text='' =>
+
+        cursors = @allCursorsWithOffsets()
+        apart   = '\n' not in text and text[-1] not in [' ' '\t']
+
+        pads = {}
+        for c in cursors
+            [x y dx dy] = c
+            if dy < 0
+                sep = (apart and @s.lines[y][x]? and @s.lines[y][x] not in [' ' '\t']) ? 1 : 0
+                continue if dx + sep <= 0
+                pads[y] ?= {}
+                pads[y][x] = max (pads[y][x] ? 0) dx+sep
+
+        ⮐ [@s.lines @allCursors()] if empty pads
+
+        lines = @s.lines.asMutable()
+
+        for y in Object.keys(pads)
+            line = Array.from lines[y]
+            for x in Object.keys(pads[y]).map(Number).sort((a b) -> b - a)
+                line.splice x 0 Array(pads[y][x]).fill(' ')…
+            lines[y] = line
+
+        shifted = cursors.map (c) ->
+            [x y dx dy] = c
+            ⮐ [x y] if not pads[y]
+            gap   = dy < 0 and dx > 0
+            shift = 0
+            for q,p of pads[y]
+                q = Number q
+                shift += p if q < x or (q == x and dy >= 0)
+            [x + shift + (gap ? dx : 0) y]
+
+        [lines shifted]
+
+    cursorsWithAffinity: cursors =>
+
+        cursors.map (c) =>
+            ⮐ [c[0] c[1] 0 0] if not @isWrapped c[1]
+            layout = @lineLayout c[1]
+            k = @wrapRowOf layout c[0]
+            ⮐ [c[0] c[1] 0 -1] if k > 0 and layout.starts[k] == c[0]
+            [c[0] c[1] 0 0]
+
     setMainCursorAtCell: col row =>
 
         [[x y] [dx dy]] = @posAndOffsetForCell col row
@@ -347,7 +392,7 @@ export ->
 
                 limit = max 1 cols-indent
                 start = gi
-                start = brk if word and brk > starts[-1]
+                start = brk if word and brk > starts[-1] and line[gi] not in [' ' '\t']
                 start = gi if cells[gi+1] - cells[start] > limit
 
                 starts.push start

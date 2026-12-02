@@ -19,9 +19,9 @@ rows = (text cols word=true indent=0 runs=[]) ->
     line = kseg text
     l.starts.map (s k) -> kseg.str line.slice(s state.wrapRowEnd(l k))
 
-roundTripCells = (l rowCount cols) ->
+roundTripCells = (l cols) ->
     bad = []
-    for k in 0...rowCount
+    for k in 0...l.starts.length
         for col in 0...cols
             [x dx dy] = state.wrapPos l k col
             cell = state.wrapCell l x dx dy
@@ -42,7 +42,9 @@ roundTripPositions = (l) ->
 
         rows 'abc' 5                    ▸ ['abc']
         rows '' 5                       ▸ ['']
-        rows 'aa bb cc' 5               ▸ ['aa ' 'bb cc']
+        rows 'aa bbb c' 5               ▸ ['aa ' 'bbb c']
+        rows 'aa bb cc' 5               ▸ ['aa bb' ' cc']
+        rows 'aaaa bbbb' 4              ▸ ['aaaa' ' ' 'bbbb']
         rows 'aa bb cc' 5 false         ▸ ['aa bb' ' cc']
         rows 'abcdefgh' 3               ▸ ['abc' 'def' 'gh']
         rows 'a🐈🐈' 4                  ▸ ['a🐈' '🐈']
@@ -52,7 +54,7 @@ roundTripPositions = (l) ->
 
   ▸ position to cell
 
-        l = layout 'aa bb cc' 5
+        l = layout 'aa bbb c' 5
 
         state.wrapCell l 0       ▸ [0 0]
         state.wrapCell l 2       ▸ [2 0]
@@ -70,7 +72,7 @@ roundTripPositions = (l) ->
 
   ▸ cell to position
 
-        l = layout 'aa bb cc' 5
+        l = layout 'aa bbb c' 5
 
         state.wrapPos l 0 1      ▸ [1 0 0]
         state.wrapPos l 0 3      ▸ [3 0 -1]
@@ -92,15 +94,15 @@ roundTripPositions = (l) ->
   ▸ round trips
 
         l = layout 'aa bb cc dd ee' 5
-        roundTripCells l 4 5     ▸ []
+        roundTripCells l 5       ▸ []
         roundTripPositions l     ▸ []
 
         i = layout 'aaaa bbbb cccc' 6 true 2
-        roundTripCells i 3 6     ▸ []
+        roundTripCells i 6       ▸ []
         roundTripPositions i     ▸ []
 
         c = layout 'aa bb cc dd ee' 4 false
-        roundTripCells c 4 4     ▸ []
+        roundTripCells c 4       ▸ []
         roundTripPositions c     ▸ []
 
 ▸ wrapped editor
@@ -361,6 +363,78 @@ roundTripPositions = (l) ->
         state.insert 'x'
         state.undo()
         state.mainCursorOffset()    ▸ [0 0]
+
+    ▸ typing in a gap pads the row
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aa bbbbbbbbb'] cursors:[[3 0 2 -1]]
+
+        mainCell()                  ▸ [5 0]
+        state.insert 'x '
+        state.s.lines[0].join('')   ▸ 'aa   x bbbbbbbbb'
+        state.mainCursor()          ▸ [7 0]
+        mainCell()                  ▸ [7 0]
+        state.undo()
+        state.s.lines[0].join('')   ▸ 'aa bbbbbbbbb'
+
+    ▸ typed text stays where it was typed
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] cursors:[[5 0 2 -1]]
+
+        state.insert 'x'
+        state.s.lines[0].join('')   ▸ 'aaaa   x bbbbbbbb'
+        state.mainCursor()          ▸ [8 0]
+        mainCell()                  ▸ [8 0]
+        state.insert ' '
+        mainCell()                  ▸ [9 0]
+        state.insert 'y'
+        state.s.lines[0].join('')   ▸ 'aaaa   x y bbbbbbbb'
+        mainCell()                  ▸ [10 0]
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] cursors:[[5 0 2 -1]]
+
+        state.insert '\n'
+        state.s.lines[0].join('')   ▸ 'aaaa   '
+        state.s.lines[1].join('')   ▸ 'bbbbbbbb'
+
+    ▸ typing behind the breaking space stays on the row
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] cursors:[[5 0 0 -1]]
+
+        mainCell()                  ▸ [5 0]
+        state.insert 'x'
+        state.s.lines[0].join('')   ▸ 'aaaa x bbbbbbbb'
+        mainCell()                  ▸ [6 0]
+        state.insert 'y'
+        state.s.lines[0].join('')   ▸ 'aaaa xy bbbbbbbb'
+        mainCell()                  ▸ [7 0]
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] cursors:[[5 0]]
+
+        mainCell()                  ▸ [0 1]
+        state.insert 'x'
+        state.s.lines[0].join('')   ▸ 'aaaa xbbbbbbbb'
+        mainCell()                  ▸ [1 1]
+
+    ▸ typing at a row end stays on the row
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaaaaa bbb'] mc:[9 0]
+
+        state.insert 'x'
+        state.s.lines[0].join('')   ▸ 'aaaaaaaaax bbb'
+        state.mainCursor()          ▸ [10 0]
+        mainCell()                  ▸ [10 0]
+        state.insert 'y'
+        mainCell()                  ▸ [1 1]
+
+    ▸ cursors in one gap type apart
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aa bbbbbbbbb'] cursors:[[3 0 2 -1] [3 0 4 -1]]
+
+        state.s.cursors.length      ▸ 2
+        state.insert 'x'
+        state.s.lines[0].join('')   ▸ 'aa   x  x bbbbbbbbb'
+        state.s.cursors             ▸ [[6 0] [9 0]]
+        cursorCells()               ▸ [[6 0] [9 0]]
 
     ▸ the keys toggle wrapping
 
