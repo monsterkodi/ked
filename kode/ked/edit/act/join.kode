@@ -13,7 +13,11 @@ export ->
         @deleteRanges rngs @allCursors()
         
     moveSelectionOrCursorLines: dir =>
-        
+
+        if @hasWrap()
+            if blocks = @rowBlocks(dir == 'down')
+                ⮐ @rebuildRows blocks true dir
+
         indices = belt.lineIndicesForRangesOrPositions @s.selections @s.cursors
         
         [lines selections cursors] = belt.moveLineRangesAndPositionsAtIndicesInDirection @s.lines @s.selections @s.cursors indices dir
@@ -23,7 +27,11 @@ export ->
         @setCursors cursors
         
     cloneSelectionAndCursorLines: dir =>
-        
+
+        if @hasWrap()
+            if blocks = @rowBlocks(false)
+                ⮐ @rebuildRows blocks false dir
+
         blocks = belt.blockRangesForRangesAndPositions @s.lines @s.selections @s.cursors
         
         [lines selections cursors] = belt.cloneLineBlockRangesAndMoveRangesAndPositionsInDirection @s.lines blocks @s.selections @s.cursors dir

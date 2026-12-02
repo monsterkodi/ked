@@ -248,7 +248,9 @@ use ../../util   ◆ prof
 #!move lines
 
     @moveLineRangesAndPositionsAtIndicesInDirection: lines rngs posl indices dir ->
-        
+
+        indices = Array.from(new Set(indices)).sort (a b) -> a - b
+
         if empty indices or dir == 'down' and indices[-1] >= lines.length-1 or dir == 'up' and indices[0] <= 0
             ⮐ [lines rngs posl]
         

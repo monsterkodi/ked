@@ -506,6 +506,63 @@ roundTripPositions = (l) ->
         state.isSpanRange [0 0 4 0]   ▸ true
         state.isSpanRange [0 1 1 1]   ▸ true
 
+    ▸ copy takes the cursor row
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[7 0]
+
+        state.textOfSelectionOrCursorLines()  ▸ 'bbbbbbbb'
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] cursors:[[2 0] [7 0] [1 1]]
+
+        state.textOfSelectionOrCursorLines()  ▸ 'aaaa \nbbbbbbbb\ncc'
+
+    ▸ rows move inside their line
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaa bbbbbb cccccc' 'z'] mc:[8 0]
+
+        state.moveSelectionOrCursorLines 'up'
+        state.s.lines[0].join('')   ▸ 'bbbbbb aaaaaa cccccc'
+        state.mainCursor()          ▸ [1 0]
+        state.moveSelectionOrCursorLines 'down'
+        state.s.lines[0].join('')   ▸ 'z'
+        state.s.lines[1].join('')   ▸ 'bbbbbb aaaaaa cccccc'
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaa bbbbbb cccccc' 'z'] mc:[8 0]
+
+        state.moveSelectionOrCursorLines 'down'
+        state.s.lines[0].join('')   ▸ 'aaaaaa cccccc bbbbbb'
+        state.mainCursor()          ▸ [15 0]
+        state.moveSelectionOrCursorLines 'down'
+        state.s.lines[0].join('')   ▸ 'z'
+
+    ▸ selected rows move together
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaa bbbbbb cccccc dddddd' 'z'] selections:[[8 0 16 0]] mc:[16 0]
+
+        state.moveSelectionOrCursorLines 'up'
+        state.s.lines[0].join('')   ▸ 'bbbbbb cccccc aaaaaa dddddd'
+        state.s.selections          ▸ [[1 0 9 0]]
+
+    ▸ rows are duplicated inside their line
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaa bbbbbb cccccc' 'z'] mc:[8 0]
+
+        state.cloneSelectionAndCursorLines 'down'
+        state.s.lines[0].join('')   ▸ 'aaaaaa bbbbbb bbbbbb cccccc'
+        state.mainCursor()          ▸ [15 0]
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaa bbbbbb cccccc' 'z'] mc:[16 0]
+
+        state.cloneSelectionAndCursorLines 'up'
+        state.s.lines[0].join('')   ▸ 'aaaaaa bbbbbb cccccc cccccc'
+        state.mainCursor()          ▸ [16 0]
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaa bbbbbb cccccc' 'z'] mc:[1 0]
+
+        state.cloneSelectionAndCursorLines 'down'
+        state.s.lines.length        ▸ 3
+        state.mainCursor()          ▸ [1 1]
+
     ▸ the keys toggle wrapping
 
         setup layout:[0 0 15 8] hide:'mapscr' lines:['a' 'b']

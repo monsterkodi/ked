@@ -508,13 +508,129 @@ export ->
         [s sy e ey] = @rowRange y k
         @select [s y] [e y]
 
-    selectCursorRows: =>
+    cursorRowRanges: =>
 
-        sels = @allCursorsWithOffsets().map (c) =>
+        seen = new Set()
+        rngs = []
+        for c in @allCursorsWithOffsets()
             [y k] = @rowOfCursor c
-            @rowRange y k
+            continue if seen.has "#{y} #{k}"
+            seen.add "#{y} #{k}"
+            rngs.push @rowRange(y k)
+        rngs.sort (a b) -> (a[1] - b[1]) or (a[0] - b[0])
 
-        @setSelections sels true
+    selectCursorRows: => @setSelections @cursorRowRanges() true
+
+    rowBlocks: bottom =>
+
+        rows = {}
+
+        if valid @s.selections
+            for r in @s.selections
+                ⮐ null if r[1] != r[3] or not @isWrapped r[1]
+                k1 = @rowOfCursor([r[0] r[1] 0 0])[1]
+                k2 = @rowOfCursor([r[2] r[1] 0 -1])[1]
+                ⮐ null if k1 == 0
+                rows[r[1]] ?= []
+                for k in k1..max(k1 k2)
+                    rows[r[1]].push k
+        else
+            for c in @allCursorsWithOffsets()
+                ⮐ null if not @isWrapped c[1]
+                [y k] = @rowOfCursor c
+                ⮐ null if k == 0
+                rows[y] ?= []
+                rows[y].push k
+
+        blocks = {}
+        for y,ks of rows
+            ks = Array.from(new Set(ks)).sort (a b) -> a - b
+            bl = []
+            for k in ks
+                if valid(bl) and bl[-1][1] == k-1
+                    bl[-1][1] = k
+                else
+                    bl.push [k k]
+            ⮐ null if bottom and bl[-1][1] >= @lineRows(Number(y))-1
+            blocks[y] = bl
+        blocks
+
+    rowUnits: y blocks =>
+
+        layout = @lineLayout y
+        line   = @s.lines[y]
+        n      = layout.starts.length
+        units  = []
+        k      = 0
+        while k < n
+            blk = blocks.find (b) -> b[0] == k
+            k2  = blk ? blk[1] : k
+            s   = layout.starts[k]
+            e   = (k2+1 < n) ? layout.starts[k2+1] : line.length
+            ce  = e
+            ce -= 1 while ce > s and line[ce-1] in [' ' '\t']
+            units.push {c:[s ce] t:[ce e] block:blk?}
+            k = k2+1
+        units
+
+    rowMapX: m x =>
+
+        for p,i in m.items
+            ⮐ m.at[i] + x - p.a if p.content and not p.skip and p.a <= x < p.b
+        for p,i in m.items
+            ⮐ m.at[i] + x - p.a if p.content and not p.skip and x == p.b
+        for p,i in m.items
+            ⮐ m.at[i] + x - p.a if not p.text and not p.content and p.a <= x < p.b
+        m.len
+
+    rebuildRows: blocks swap dir =>
+
+        lines = @s.lines.asMutable()
+        maps  = {}
+
+        for y,bl of blocks
+
+            y     = Number y
+            units = @rowUnits y bl
+            line  = Array.from @s.lines[y]
+            items = []
+
+            if swap
+                for u,i in units
+                    continue if not u.block
+                    j = (dir == 'up') ? i-1 : i+1
+                    tmp = units[i].c
+                    units[i].c = units[j].c
+                    units[j].c = tmp
+                for u in units
+                    items.push {a:u.c[0] b:u.c[1] content:true}
+                    items.push {a:u.t[0] b:u.t[1]}
+            else
+                for u in units
+                    if u.block
+                        sep = (u.t[1] > u.t[0]) ? line.slice(u.t[0] u.t[1]) : (@wrap.word ? [' '] : [])
+                        items.push {a:u.c[0] b:u.c[1] content:true skip:(dir == 'down')}
+                        items.push {text:sep}
+                        items.push {a:u.c[0] b:u.c[1] content:true skip:(dir == 'up')}
+                    else
+                        items.push {a:u.c[0] b:u.c[1] content:true}
+                    items.push {a:u.t[0] b:u.t[1]}
+
+            out = []
+            at  = []
+            for p in items
+                at.push out.length
+                out = out.concat (p.text ? line.slice(p.a p.b))
+
+            lines[y] = out
+            maps[y]  = {items:items at:at len:out.length}
+
+        cursors = @allCursors().map (c) => [(maps[c[1]] ? @rowMapX(maps[c[1]] c[0]) : c[0]) c[1]]
+        sels    = @s.selections.map (r) => [(maps[r[1]] ? @rowMapX(maps[r[1]] r[0]) : r[0]) r[1] (maps[r[3]] ? @rowMapX(maps[r[3]] r[2]) : r[2]) r[3]]
+
+        @setLines lines
+        @setSelections sels
+        @setCursors cursors main:@s.main
 
     viewX: li => @s.view[0]
 

@@ -348,7 +348,10 @@ typed = keys ->
         belt.moveLineRangesAndPositionsAtIndicesInDirection lines rngs immutable([[0 1]])       [1] 'up' ▸ [['b' 'a' 'c'] [] [[0 0]]]
         belt.moveLineRangesAndPositionsAtIndicesInDirection lines rngs immutable([[0 1] [1 1]]) [1] 'up' ▸ [['b' 'a' 'c'] [] [[0 0] [1 0]]]
         belt.moveLineRangesAndPositionsAtIndicesInDirection lines rngs immutable([[0 1] [1 1]]) [1] 'up' ▸ [['b' 'a' 'c'] [] [[0 0] [1 0]]]
-        
+
+        belt.moveLineRangesAndPositionsAtIndicesInDirection lines immutable([[0 1 0 1] [1 1 1 1]]) posl [1 1] 'down' ▸ [['a' 'c' 'b'] [[0 2 0 2] [1 2 1 2]] []]
+        belt.moveLineRangesAndPositionsAtIndicesInDirection lines immutable([[0 1 0 1] [1 1 1 1]]) posl [1 1] 'up'   ▸ [['b' 'a' 'c'] [[0 0 0 0] [1 0 1 0]] []]
+
         lines = immutable ['a' 'b' 'c' 'd' 'e']
         
         belt.moveLineRangesAndPositionsAtIndicesInDirection lines rngs immutable([[0 1] [0 2] [0 3]]) [1 2 3] 'up'   ▸ [['b' 'c' 'd' 'a' 'e'] [] [[0 0] [0 1] [0 2]]]

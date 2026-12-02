@@ -343,8 +343,11 @@ export ->
                 ranges.push rng
         ranges
     
-    textOfSelectionOrCursorLines: => 
-        
+    textOfSelectionOrCursorLines: =>
+
+        if @hasWrap() and empty @s.selections
+            ⮐ belt.textForLineRanges @s.lines @cursorRowRanges()
+
         belt.textForLineRanges @s.lines @selectionsOrCursorLineRanges()
 
     isSingleLineSelected: =>
