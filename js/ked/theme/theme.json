@@ -363,6 +363,7 @@
     "punct ol3 marker": "#008",
     "punct ol4 marker": "#006",
     "punct ol5 marker": "#004",
+    "punct quote marker": "#f89",
     "file": "#bbf",
     "ext": "#444",
     "dir_leaf": "#aaf",

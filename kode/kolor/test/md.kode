@@ -260,6 +260,17 @@ lang 'md'
     rgs = ranges "1.5 float"
     inc rgs, 0 '1'      ▸ 'number float'
 
+    rgs = ranges "> quote"
+    inc rgs, 0 '>'      ▸ 'punct quote marker'
+    inc rgs, 2 'quote'  ▸ 'text'
+
+    rgs = ranges "> > nested"
+    inc rgs, 0 '>'      ▸ 'punct quote marker'
+    inc rgs, 2 '>'      ▸ 'punct quote marker'
+
+    rgs = ranges "a > b"
+    inc rgs, 2 '>'      ▸ 'punct keyword'
+
     rgs = ranges "+ plus"
     inc rgs, 0 '+'      ▸ 'punct li1 marker'
     inc rgs, 2 'plus'   ▸ 'text'

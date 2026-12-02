@@ -1306,6 +1306,10 @@ mdPunct = ->
                     pushStack merge:true fill:true type:'h5'
                     ⮐ addValues 5 'h5'
 
+    if chunk.match == '>' and chunk.turd?[1] != '='
+        if line.chunks[0...chunkIndex].every((c) -> c.match == '>')
+            ⮐ addValue 0 'quote marker'
+
     prev = getChunk -1
     stuck = prev and prev.start+prev.length == chunk.start and prev.match in '-=' # like the end of <!-- -->
     if (chunk.turd?.startsWith('->') or chunk.turd?.startsWith('=>')) and not stuck # function arrows, before xmlPunct sees the >
