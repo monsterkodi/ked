@@ -15,25 +15,21 @@ use ../tool ◆ belt sue
     @posInRow   li wrow col ▸ the grapheme index of line li at wrow col
     @rowMapX    remap oldX  ▸ the grapheme at oldX, where is it in the new line rebuilt by rebuildRows?
     
-    wrapIndentLength line gi clss md ▸ indent length for certain syntax classes
-    #  kulur leaves out md: (in quotes), checkboxes and numbered items TODO?
-    
+    wrapIndentLength line gi clss ▸ the length of the marker at gi, 0 if there is none
+
     wrap indent:
     
         1. lineLayout li line - calls lineWrapIndent and wrapLayout with the indent.
-        2. lineWrapIndent li line cols - @syntax.getClass and passes md = (syntax ext == 'md') to wrapIndent.
-        3. wrapIndent line cols clss md - walks from the line start:
+        2. lineWrapIndent li line cols - passes @syntax.getClass to wrapIndent.
+        3. wrapIndent line cols clss - walks from the line start:
            - skips the blanks
            - skips markers and the blanks after them
            - the indent is the cell width of everything skipped, capped at cols/2
-        4. wrapIndentLength line gi clss md
-           - any language: graphemes of class punct plus comment or li1–li5 or h1–h5. A run of graphemes with the same class counts as one marker, so ## and // count as one.
-           - any language: the * at the start of a block comment line.
-           - markdown only: markers the highlighter doesn't mark itself:
-             - > quotes
-             - bullets inside quotes
-             - [ ] / [x] checkboxes
-             - numbered items like 1. and 2)
+        4. wrapIndentLength line gi clss
+           - a run of graphemes with the class marker: kulur's li1-5, ol1-5, todo and quote markers
+           - graphemes of class punct plus comment or h1–h5. A run of graphemes with the same class counts as one marker, so ## and // count as one.
+           - the * at the start of a block comment line.
+           - a ▸ followed by a section
         5. wrapLayout / wrapStarts - use the indent in two ways: every row after the first is indent cells narrower when breaking, and the indent is stored in the layout as layout.indent.
         6. wrapRowIndent layout wrow - returns layout.indent for wrow > 0 and 0 for the first row. Everything visual goes through it:
            - wrapCell and wrapPos add or subtract it, which is where negative dx in the indent area comes from
@@ -186,7 +182,7 @@ export ->
 
         same = line == @s.lines[li]
         clss = (gi) => same ? @syntax?.getClass(gi li) : null
-        @wrapIndent line cols clss @syntax?.ext == 'md'
+        @wrapIndent line cols clss
 
     lineRows: li => @lineLayout(li).starts.length
 
@@ -800,13 +796,13 @@ export ->
 
         [e c-cells[e] -1]
 
-    wrapIndent: line cols clss md =>
+    wrapIndent: line cols clss =>
 
         gi = @skipBlanks line 0
 
         if clss
             while true
-                n = @wrapIndentLength line gi clss md
+                n = @wrapIndentLength line gi clss
                 break if n == 0
                 gi = @skipBlanks line gi+n
 
@@ -822,32 +818,25 @@ export ->
             gi += 1
         gi
 
-    wrapIndentLength: line gi clss md =>
+    wrapIndentLength: line gi clss =>
 
         ⮐ 0 if gi >= line.length
 
-        c = clss(gi) ? ''
+        c     = clss(gi) ? ''
         words = c.split ' '
+        has   = (i word) -> i < line.length and word in (clss(i) ? '').split(' ')
 
-        if 'punct' in words and words.some((w) -> w == 'comment' or /^(li|h)\d$/.test(w))
+        if 'marker' in words
             n = 1
-            while gi+n < line.length and clss(gi+n) == c
-                n += 1
+            n += 1 while has gi+n, 'marker'
+            ⮐ n
+
+        if 'punct' in words and words.some((w) -> w == 'comment' or /^h\d$/.test(w))
+            n = 1
+            n += 1 while gi+n < line.length and clss(gi+n) == c
             ⮐ n
 
         ⮐ 1 if 'comment' in words and line[gi] == '*'
-        ⮐ 1 if line[gi] == '▸' and 'section' in (clss(@skipBlanks(line gi+1)) ? '').split(' ')
-
-        ⮐ 0 if not md
-
-        ⮐ 1 if line[gi] == '>' and 'punct' in words
-        ⮐ 1 if line[gi] in ['-' '*' '+'] and line[gi+1] == ' '
-        ⮐ 3 if line[gi] == '[' and line[gi+1] in [' ' 'x' 'X'] and line[gi+2] == ']'
-
-        if 'number' in words
-            n = 1
-            while gi+n < line.length and (clss(gi+n) ? '').split(' ').includes('number')
-                n += 1
-            ⮐ n+1 if line[gi+n] in ['.' ')'] and line[gi+n+1] == ' '
+        ⮐ 1 if line[gi] == '▸' and has(@skipBlanks(line gi+1) 'section')
 
         0
