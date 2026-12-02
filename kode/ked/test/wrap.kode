@@ -1,47 +1,35 @@
 use ../../kxk ▪ kseg
 use ../edit/tool ◆ sue
-use ../edit      ◆ state
 
-st = new state {cols:55 rows:66} 'wrap'
+editor = ked.editor
+setup  = editor.setup
+state  = editor.state
+screen = ked.screen
+gx     = editor.cells.x
 
 layout = (text cols word=true indent=0 runs=[]) ->
     line = kseg text
-    st.wrapLayout line sue.cellPositionsForLine([line] 0 runs) cols word indent
+    state.wrapLayout line sue.cellPositionsForLine([line] 0 runs) cols word indent
 
 rows = (text cols word=true indent=0 runs=[]) ->
     l = layout text cols word indent runs
     line = kseg text
-    l.starts.map (s k) -> kseg.str line.slice(s st.wrapRowEnd(l k))
+    l.starts.map (s k) -> kseg.str line.slice(s state.wrapRowEnd(l k))
 
 roundTripCells = (l rowCount cols) ->
     bad = []
     for k in 0...rowCount
         for col in 0...cols
-            [x dx dy] = st.wrapPos l k col
-            cell = st.wrapCell l x dx dy
+            [x dx dy] = state.wrapPos l k col
+            cell = state.wrapCell l x dx dy
             bad.push [k col cell] if not (cell eql [col k])
     bad
-
-editor = ked.editor
-setup  = editor.setup
-es     = editor.state
-screen = ked.screen
-gx     = editor.cells.x
-
-width = ->
-    setup layout:[0 0 30 8] hide:'mapscr'
-    editor.cells.cols
-
-wrapAll = o ->
-    setup Object.assign({layout:[0 0 30 8] hide:'mapscr'} o)
-    es.setWrapRanges [[0 es.s.lines.length-1]]
-    editor.draw()
 
 roundTripPositions = (l) ->
     bad = []
     for x in 0..l.len+2
-        [col k] = st.wrapCell l x
-        pos = st.wrapPos l k col
+        [col k] = state.wrapCell l x
+        pos = state.wrapPos l k col
         bad.push [x pos] if not (pos eql [x 0 0])
     bad
 
@@ -63,40 +51,40 @@ roundTripPositions = (l) ->
 
         l = layout 'aa bb cc' 5
 
-        st.wrapCell l 0       ▸ [0 0]
-        st.wrapCell l 2       ▸ [2 0]
-        st.wrapCell l 3       ▸ [0 1]
-        st.wrapCell l 3 0 -1  ▸ [3 0]
-        st.wrapCell l 3 1 -1  ▸ [4 0]
-        st.wrapCell l 8       ▸ [5 1]
-        st.wrapCell l 10      ▸ [7 1]
+        state.wrapCell l 0       ▸ [0 0]
+        state.wrapCell l 2       ▸ [2 0]
+        state.wrapCell l 3       ▸ [0 1]
+        state.wrapCell l 3 0 -1  ▸ [3 0]
+        state.wrapCell l 3 1 -1  ▸ [4 0]
+        state.wrapCell l 8       ▸ [5 1]
+        state.wrapCell l 10      ▸ [7 1]
 
         i = layout 'aaaaaaa' 4 true 2
 
-        st.wrapCell i 4       ▸ [2 1]
-        st.wrapCell i 4 -1    ▸ [1 1]
-        st.wrapCell i 7       ▸ [3 2]
+        state.wrapCell i 4       ▸ [2 1]
+        state.wrapCell i 4 -1    ▸ [1 1]
+        state.wrapCell i 7       ▸ [3 2]
 
   ▸ cell to position
 
         l = layout 'aa bb cc' 5
 
-        st.wrapPos l 0 1      ▸ [1 0 0]
-        st.wrapPos l 0 3      ▸ [3 0 -1]
-        st.wrapPos l 0 4      ▸ [3 1 -1]
-        st.wrapPos l 1 0      ▸ [3 0 0]
-        st.wrapPos l 1 7      ▸ [10 0 0]
+        state.wrapPos l 0 1      ▸ [1 0 0]
+        state.wrapPos l 0 3      ▸ [3 0 -1]
+        state.wrapPos l 0 4      ▸ [3 1 -1]
+        state.wrapPos l 1 0      ▸ [3 0 0]
+        state.wrapPos l 1 7      ▸ [10 0 0]
 
         i = layout 'aaaaaaa' 4 true 2
 
-        st.wrapPos i 1 0      ▸ [4 -2 0]
-        st.wrapPos i 1 2      ▸ [4 0 0]
-        st.wrapPos i 1 3      ▸ [5 0 0]
+        state.wrapPos i 1 0      ▸ [4 -2 0]
+        state.wrapPos i 1 2      ▸ [4 0 0]
+        state.wrapPos i 1 3      ▸ [5 0 0]
 
         w = layout 'a🐈b' 10
 
-        st.wrapPos w 0 2      ▸ [1 0 0]
-        st.wrapPos w 0 3      ▸ [2 0 0]
+        state.wrapPos w 0 2      ▸ [1 0 0]
+        state.wrapPos w 0 3      ▸ [2 0 0]
 
   ▸ round trips
 
@@ -116,11 +104,11 @@ roundTripPositions = (l) ->
 
     ▸ rows of a wrapped line
 
-        w = width()
-        wrapAll lines:['a'.repeat(w) + 'b'.repeat(w) + 'ccc' 'z']
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaaaaaabbbbbbbbbbccc' 'z']
 
-        es.lineHeight 0       ▸ 3
-        es.lineHeight 1       ▸ 1
+        editor.cells.cols        ▸ 10
+        state.lineHeight 0       ▸ 3
+        state.lineHeight 1       ▸ 1
         screen.get_char gx 0     ▸ 'a'
         screen.get_char gx 1     ▸ 'b'
         screen.get_char gx 2     ▸ 'c'
@@ -129,8 +117,7 @@ roundTripPositions = (l) ->
 
     ▸ the gutter numbers the first row
 
-        w = width()
-        wrapAll lines:['a'.repeat(2*w) 'z']
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaaaaaaaaaaaaaaaa' 'z']
 
         screen.row(0).slice(0 gx).trim()  ▸ '1'
         screen.row(1).slice(0 gx).trim()  ▸ ''
@@ -138,39 +125,39 @@ roundTripPositions = (l) ->
 
     ▸ cursors and clicks map to rows
 
-        w = width()
-        wrapAll lines:['a'.repeat(2*w) + 'bbb' 'z']
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaaaaaaaaaaaaaaaabbb' 'z']
 
-        editor.posCell 2*w+1 0   ▸ [1 2]
-        editor.posCell w 0       ▸ [0 1]
-        es.posForCell 2 1     ▸ [w+2 0]
-        es.posForCell 1 2     ▸ [2*w+1 0]
-        es.posForCell 0 3     ▸ [0 1]
+        editor.posCell 21 0      ▸ [1 2]
+        editor.posCell 10 0      ▸ [0 1]
+        state.posForCell 2 1     ▸ [12 0]
+        state.posForCell 1 2     ▸ [21 0]
+        state.posForCell 0 3     ▸ [0 1]
 
     ▸ no horizontal scroll when all lines wrap
 
-        w = width()
-        wrapAll lines:['a'.repeat(3*w)]
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'] mc:[29 0]
 
-        es.setMainCursor 3*w-1 0
-        es.s.view[0]          ▸ 0
-        es.scrollView 'right'
-        es.s.view[0]          ▸ 0
+        state.s.view[0]          ▸ 0
+        state.scrollView 'right'
+        state.s.view[0]          ▸ 0
 
     ▸ a word wraps as a whole
 
-        w = width()
-        wrapAll lines:['a'.repeat(w-2) + ' bbbb']
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaaaa bbbb']
 
         screen.get_char gx 1     ▸ 'b'
-        screen.get_char gx+w-1 0 ▸ ' '
+        screen.get_char gx+8 0   ▸ ' '
+
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true word:false lines:['aaaaaaaa bbbb']
+
+        screen.get_char gx+9 0   ▸ 'b'
+        screen.get_char gx 1     ▸ 'b'
 
     ▸ a tall line is cut by row
 
-        w = width()
-        wrapAll lines:['a'.repeat(w) + 'b'.repeat(w) + 'c'.repeat(w) 'z' '1' '2' '3' '4' '5' '6' '7' '8']
-        es.setScrollTop 1
-        editor.draw()
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true \
+              lines:['aaaaaaaaaabbbbbbbbbbcccccccccc' 'z' '1' '2' '3' '4' '5' '6' '7' '8'] \
+              func: -> state.setScrollTop 1
 
         screen.get_char gx 0     ▸ 'b'
         screen.get_char gx 1     ▸ 'c'
@@ -178,52 +165,40 @@ roundTripPositions = (l) ->
 
     ▸ the last line can be scrolled into
 
-        w = width()
-        wrapAll lines:['z' 'a'.repeat(10*w)]
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['z' 'a'.repeat(100)]
 
-        es.maxTopRow()        ▸ 11 - editor.cells.rows
+        state.maxTopRow()        ▸ 3
 
     ▸ the cursor row is kept in view
 
-        w = width()
-        wrapAll lines:['a'.repeat(20*w)]
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['a'.repeat(200)] mc:[150 0]
 
-        es.setMainCursor 15*w 0
-        row = es.rowOfLine(0) + 15
-        row >= 0 and row < editor.cells.rows  ▸ true
+        state.rowOfLine(0) + 15  ▸ 7
 
     ▸ selections follow the rows
 
-        w = width()
-        wrapAll lines:['a'.repeat(2*w)]
-        es.setSelections [[w 0 w+2 0]]
-        editor.draw()
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaaaaaaaaaaaaaaaa'] selections:[[10 0 12 0]]
 
         screen.get_bg(gx 1) != screen.get_bg(gx+5 1)  ▸ true
         screen.get_bg(gx 0) == screen.get_bg(gx+5 1)  ▸ true
 
     ▸ single wrapped lines scroll sideways
 
-        w = width()
-        setup layout:[0 0 30 8] hide:'mapscr' lines:['0123456789'.repeat(w) 'xyz']
-        es.setWrapRanges [[1 1]]
-        es.setWrapRanges [[0 0]]
-        es.setView [2 0]
-        editor.draw()
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:[[0 0]] view:[2 0] lines:['0123456789'.repeat(3) 'xyz']
 
-        es.s.view[0]          ▸ 2
+        state.s.view[0]          ▸ 2
         screen.get_char gx 0     ▸ '2'
 
     ▸ the keys toggle wrapping
 
-        setup layout:[0 0 30 8] hide:'mapscr' lines:['a' 'b']
+        setup layout:[0 0 15 8] hide:'mapscr' lines:['a' 'b']
+
         editor.onKey 'alt+w'
-        es.wrap.ranges        ▸ [[0 1]]
+        state.wrap.ranges        ▸ [[0 1]]
         editor.onKey 'ctrl+alt+w'
-        es.wrap.word          ▸ false
+        state.wrap.word          ▸ false
         editor.onKey 'ctrl+alt+w'
         editor.onKey 'alt+w'
-        es.wrap.ranges        ▸ []
+        state.wrap.ranges        ▸ []
         editor.onKey 'ctrl+w'
-        es.wrap.ranges        ▸ [[0 0]]
-        es.setWrapRanges []
+        state.wrap.ranges        ▸ [[0 0]]

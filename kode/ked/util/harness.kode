@@ -57,6 +57,9 @@ test_ked = null
             s.syntax.setExt o?.ext ? 'txt'
             s.loadLines     lines        if lines?
             s.applyScales   o?.scales ? {}
+            s.toggleWrapWord() if s.wrap.word != (o?.word != false)
+            if o?.wrap?
+                s.setWrapRanges (o.wrap == true) ? [[0 s.s.lines.length-1]] : o.wrap
             s.setView       o.view       if o?.view
             if o?.cursors
                 curs = o.cursors
