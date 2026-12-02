@@ -363,7 +363,7 @@ use ◆ text cell edit misc pair salt ex fill sue
                 
 #!merge
     
-    @mergeLineRanges: lines rngs keepEmpty ->
+    @mergeLineSelections: lines rngs keepEmpty ->
         
         ⮐ [] if empty rngs or not rngs is arr
         

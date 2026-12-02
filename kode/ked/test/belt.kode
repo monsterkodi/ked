@@ -184,20 +184,20 @@ use ../edit/tool ◆ belt
         belt.normalizeRanges [[0 0 9 9] [1 1 2 2]] ▸ [[0 0 9 9] [1 1 2 2]]
         belt.normalizeRanges [[1 1 2 2] [0 0 9 9]] ▸ [[0 0 9 9] [1 1 2 2]]
         
-  ▸ mergeLineRanges
+  ▸ mergeLineSelections
     
         lines = ['1234567890' '1234567890' '1234567890']
     
-        belt.mergeLineRanges lines [[0 0 9 9] [1 1 2 2]] ▸ [[0 0 9 9]]
-        belt.mergeLineRanges lines [[1 1 2 2] [0 0 9 9]] ▸ [[0 0 9 9]]
-        belt.mergeLineRanges lines [[1 1 2 2] [0 0 9 9] [0 0 10 0] [0 8 9 9]] ▸ [[0 0 9 9]]
+        belt.mergeLineSelections lines [[0 0 9 9] [1 1 2 2]] ▸ [[0 0 9 9]]
+        belt.mergeLineSelections lines [[1 1 2 2] [0 0 9 9]] ▸ [[0 0 9 9]]
+        belt.mergeLineSelections lines [[1 1 2 2] [0 0 9 9] [0 0 10 0] [0 8 9 9]] ▸ [[0 0 9 9]]
         
-        belt.mergeLineRanges lines [[4 0 6 0] [8 0 10 0]] ▸ [[4 0 6 0] [8 0 10 0]]
-        belt.mergeLineRanges lines [[4 0 6 0] [7 0 10 0]] ▸ [[4 0 6 0] [7 0 10 0]]
-        belt.mergeLineRanges lines [[4 0 6 0] [6 0 10 0]] ▸ [[4 0 10 0]]
-        belt.mergeLineRanges lines [[4 0 6 0] [5 0 10 0]] ▸ [[4 0 10 0]]
+        belt.mergeLineSelections lines [[4 0 6 0] [8 0 10 0]] ▸ [[4 0 6 0] [8 0 10 0]]
+        belt.mergeLineSelections lines [[4 0 6 0] [7 0 10 0]] ▸ [[4 0 6 0] [7 0 10 0]]
+        belt.mergeLineSelections lines [[4 0 6 0] [6 0 10 0]] ▸ [[4 0 10 0]]
+        belt.mergeLineSelections lines [[4 0 6 0] [5 0 10 0]] ▸ [[4 0 10 0]]
         
-        belt.mergeLineRanges lines [[4 1 10 1] [0 2 4 2]] ▸ [[4 1 4 2]]
+        belt.mergeLineSelections lines [[4 1 10 1] [0 2 4 2]] ▸ [[4 1 4 2]]
 
   ▸ rangeOfClosestWordToPos
     

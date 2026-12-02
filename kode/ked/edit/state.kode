@@ -79,7 +79,7 @@ import suact from './act/sue.js'
         @swapState()
         @
 
-    setSelections: (selections keepEmpty) => @set 'selections' belt.mergeLineRanges(@s.lines selections keepEmpty)
+    setSelections: (selections keepEmpty) => @set 'selections' belt.mergeLineSelections(@s.lines selections keepEmpty)
     setHighlights: highlights => @set 'highlights' belt.normalizeSpans(highlights)
 
     colorAtPos: (pos layer) =>
