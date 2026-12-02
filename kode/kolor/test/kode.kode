@@ -200,8 +200,14 @@ lang 'kode'
         inc rgs, 12 '-'             ▸ 'punct function tail'
         inc rgs, 13 '>'             ▸ 'punct function head'
         
+    ▸ no regexp in comment
+
+        rgs = ranges "###\n  //\n###"
+        inc rgs, 5 '/'              ▸ 'comment triple'
+        inc rgs, 6 '/'              ▸ 'comment triple'
+
     ▸ no call
-        
+
         rgs = ranges "i != false"
         inc rgs, 0 'i'              ▸ 'text'
     

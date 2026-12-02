@@ -1001,6 +1001,7 @@ escape = ->
 regexp = ->
 
     ⮐ if topType?.startsWith 'string'
+    ⮐ if topType?.startsWith 'comment'
 
     if getChunk(-1)?.escape then ⮐ stacked()
 
