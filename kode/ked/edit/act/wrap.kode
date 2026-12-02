@@ -100,6 +100,66 @@ export ->
         @wrap.ranges = @wrapMerge next
         @rowCache = null
 
+    wrapsAll: =>
+
+        n = @s.lines.length
+        n > 0 and not @rectree? and @wrap.ranges eql [[0 n-1]]
+
+    lineRuns: li =>
+
+        ⮐ [] if not @cells.screen?.t?.textSizing
+        ⮐ [] if @lineScale(li) != 1
+
+        @scaleRunsForLine li
+
+    lineCells: li line => sue.cellPositionsForLine [line ? @s.lines[li]] 0 @lineRuns(li)
+
+    lineLayout: li line =>
+
+        line   ?= @s.lines[li] ? []
+        runs    = @lineRuns li
+        wrapped = @isWrapped li
+        scale   = @lineScale li
+        cols    = max 1 int(@cells.cols / scale)
+        key     = wrapped ? "#{cols} #{@wrap.word} #{runs.join ' '}" : "- #{runs.join ' '}"
+
+        @wrapLayouts ?= new WeakMap()
+
+        if line is arr
+            cached = @wrapLayouts.get line
+            ⮐ cached.layout if cached?.key == key
+
+        cells = sue.cellPositionsForLine [line] 0 runs
+
+        if wrapped
+            layout = @wrapLayout line cells cols @wrap.word
+        else
+            layout = starts:[0] cells:cells indent:0 len:line.length
+
+        @wrapLayouts.set line {key:key layout:layout} if line is arr
+        layout
+
+    lineRows: li => @lineLayout(li).starts.length
+
+    lineCell: x li =>
+
+        scale  = @lineScale li
+        [k cx] = @rowCol x li
+        [cx*scale k*scale]
+
+    rowCol: x li =>
+
+        [col k] = @wrapCell @lineLayout(li) x
+        [k col]
+
+    posInRow: li k col =>
+
+        @wrapPos(@lineLayout(li) k max(0 col))[0]
+
+    viewX: li => @s.view[0]
+
+    rowDelta: pos delta => delta
+
     wrapAreas: =>
 
         @wrap.ranges.map (r) -> {x:0 y:r[0] value:[sue.WRAP -1 r[1]-r[0]+1]}

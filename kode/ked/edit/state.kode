@@ -301,7 +301,7 @@ import suact from './act/sue.js'
             ⮐ @syntax.scaleOfLine @scales @scaling li
         1
 
-    lineHeight: li => ⮐ @lineScale li 
+    lineHeight: li => @lineScale(li) * @lineRows(li)
 
     rowPrefix: =>
 
@@ -326,8 +326,9 @@ import suact from './act/sue.js'
                 width = kseg.width line
                 @lineWidths.set line width if line is arr
 
-            width = width * @lineScale(li)
-            maxWidth = width if width > maxWidth
+            if not @isWrapped li
+                width = width * @lineScale(li)
+                maxWidth = width if width > maxWidth
 
             rows.push rows[li] + height
 
@@ -401,7 +402,15 @@ import suact from './act/sue.js'
 
     maxTopRow: =>
 
-        @rowsBeforeLine @maxViewLine()
+        li  = @maxViewLine()
+        top = @rowsBeforeLine li
+
+        ⮐ top if li == 0
+
+        scale = @lineScale li-1
+        free  = @cells.rows - (@totalRows() - top)
+
+        top - min(@lineHeight(li-1) int(free/scale)*scale)
 
     marginValue: val fallback size=@cells.rows =>
 
@@ -433,8 +442,9 @@ import suact from './act/sue.js'
 
         li    = @lineAtRow row
         scale = @lineScale li
+        k     = int((@viewTopRow() + row - @rowsBeforeLine(li)) / scale)
 
-        [int((x+@s.view[0]) / scale) li] 
+        [@posInRow(li k int((x+@s.view[0]) / scale)) li]
 
     clearLines: =>
 
@@ -555,6 +565,7 @@ import suact from './act/sue.js'
         maxOffsetX = max 0 @maxWidthCache+rightMargin-cols
         maxOffsetX = max maxOffsetX @cursorCol()+rightMargin-cols
         view[0] = clamp 0 maxOffsetX view[0]
+        view[0] = 0 if @wrapsAll()
         
         ⮐ if view eql @s.view and scrollOffset == @s.scrollOffset
 
@@ -584,10 +595,11 @@ import suact from './act/sue.js'
         topMargin = clamp 0 @cells.rows topMargin
         botMargin = clamp 0 @cells.rows botMargin
 
-        row      = @rowOfLine y
-        height   = @lineHeight y
+        dr       = @lineCell(x y)[1]
+        row      = @rowOfLine(y) + dr
+        height   = @lineScale y
         topRow   = @viewTopRow()
-        blockTop = @rowsBeforeLine y
+        blockTop = @rowsBeforeLine(y) + dr
 
         if opt.adjust == 'topDelta'
 
@@ -651,6 +663,8 @@ import suact from './act/sue.js'
             else if col - leftMargin < view[0]
                 view[0] = max 0 col-leftMargin
                 view[0] = 0 if col + rightMargin <= cols
+
+        view[0] = 0 if @wrapsAll()
 
         ⮐ if view eql @s.view and scrollOffset == @s.scrollOffset
         

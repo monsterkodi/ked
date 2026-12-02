@@ -36,16 +36,9 @@ use              ◆ mode
 
         while y < lines.length and row < @cells.rows
             
-            height  = @state.lineHeight y
+            height = @state.lineHeight y
 
-            if row < 0 # a line cut by the top edge is left out, but its rows stay
-                blankRows = min @cells.rows (row+height)
-                for r in 0...blankRows
-                    @cells.bg_fill 0 r -1 r @color.empty
-
-            if row >= 0
-                break if row + height > @cells.rows
-                @drawLine lines[y] y row @state.lineScale(y)
+            @drawLine lines[y] y row @state.lineScale(y) if row + height > 0
 
             row += height
             y   += 1
@@ -74,12 +67,7 @@ use              ◆ mode
         
 #!line
 
-    runsForLine: y =>
-
-        ⮐ [] if not @cells.screen.t.textSizing
-        ⮐ [] if @state.lineScale(y) != 1 
-
-        @state.scaleRunsForLine y
+    runsForLine: y => @state.lineRuns y
 
     #  the selection colour for a grapheme, or null
     #  used while a run is emitted, so a selection over scaled text shows
@@ -105,10 +93,7 @@ use              ◆ mode
 
     cellsForLine: y =>
 
-        lines = @state.s.lines
-        runs  = @runsForLine y
-
-        sue.cellPositionsForLine(lines y runs)
+        @state.lineCells y
 
     drawLine: line y row scale=1 classes=null ->
     
@@ -133,108 +118,109 @@ use              ◆ mode
     
         classes ?= syntax.getClasses y # one scan per line, not per column
 
-        vx      = @state.viewX y
+        vx     = @state.viewX y
+        runs   = @state.lineRuns y
+        layout = @state.lineLayout y line
+        cells  = layout.cells
+        tail   = null
 
-        runs = []
-        runs = @state.scaleRunsForLine y if scale == 1 and @cells.screen.t.textSizing
+        for start,k in layout.starts
 
-        linel = kseg.width(line)*scale - vx
+            end    = @state.wrapRowEnd layout k
+            indent = @state.wrapRowIndent layout k
+            pr     = row + k*scale
+            linel  = (indent + cells[end] - cells[start])*scale - vx
 
-        for run in runs
-            x2 = min(run[1] line.length)
-            linel += kseg.width(line[run[0]...x2])*(run[2]-1)
-
-        si = 0
-        sw = 0
-        ri = 0
-        widths = []
-
-        while si < line.length
-
-            if ri < runs.length and si >= runs[ri][0]
-
-                [x1 x2 rs] = runs[ri]
-                ri += 1
-
-                top  = row - (rs - 1)
-                stop = min(x2 line.length)
-
-                for gi in si...stop
-
-                    cw = kseg.segWidth(line[gi])
-                    cw = max(1 cw)
-                    px = sw - view[0]
-
-                    if top >= 0 and px >= 0 and px < @cells.cols
-                        clss = classes[gi]
-                        clss ?= 'text'
-                        fg = @textFg ? syntax.getColor(gi y clss)
-                        for span in fgSpans
-                            if span[0] <= gi < span[1]
-                                fg = span[2]
-                                break
-                        ch = syntax.getChar gi y line[gi] clss
-                        selbg = @selectionBackgroundFor(gi y)
-                        @cells.add_scaled px top ch fg (selbg ? bg) rs y
-
-                    sw += cw*rs
-
-                si = stop
+            if not @rowFits pr scale
+                for r in max(0 pr)...min(@cells.rows pr+scale)
+                    @cells.bg_fill 0 r -1 r @color.empty
                 continue
 
-            cw = kseg.segWidth line[si]
-            cw = max 1 cw # todo: this is to prevent endless loop with zero width characters, should be fixed eventually
-            px = sw * scale - vx
+            tail = [pr linel]
+            si   = start
+            ri   = 0
+            ri  += 1 while ri < runs.length and runs[ri][1] <= start
 
-            break if px >= @cells.cols
+            while si < end
 
-            if px >= 0 and px+cw*scale <= @cells.cols and @rowFits(row scale)
+                if ri < runs.length and si >= runs[ri][0]
 
-                ci = si
-                clss = classes[ci]
-                clss ?= 'text'
+                    [x1 x2 rs] = runs[ri]
+                    ri += 1
 
-                fg = @textFg ? syntax.getColor(ci y clss)
+                    top  = pr - (rs - 1)
+                    stop = min(x2 end)
 
-                for span in fgSpans
-                    if span[0] <= ci < span[1]
-                        fg = span[2]
-                        break
+                    for gi in si...stop
 
-                ch = syntax.getChar ci y line[si] clss
-                if ch == "#" ➜ checkColor = true
-                else if ch in '0█'
-                    if clss.endsWith('header') ➜ headerClass = clss
+                        px = indent + cells[gi] - cells[start] - vx
 
-                @cells.add_scaled px row ch fg bg scale y
+                        if top >= 0 and px >= 0 and px < @cells.cols
+                            clss = classes[gi]
+                            clss ?= 'text'
+                            fg = @textFg ? syntax.getColor(gi y clss)
+                            for span in fgSpans
+                                if span[0] <= gi < span[1]
+                                    fg = span[2]
+                                    break
+                            ch = syntax.getChar gi y line[gi] clss
+                            selbg = @selectionBackgroundFor(gi y)
+                            @cells.add_scaled px top ch fg (selbg ? bg) rs y
 
-                if clss == 'invert_bg'
-                    bg = @color.bg
+                    si = stop
+                    continue
 
-            sw += cw
-            si += 1
+                cw = max 1 kseg.segWidth(line[si])
+                px = (indent + cells[si] - cells[start])*scale - vx
 
-        @drawRowBackground y row linel scale
-                
-        @drawColorPills  line row linel scale         if checkColor
+                break if px >= @cells.cols
+
+                if px >= 0 and px+cw*scale <= @cells.cols
+
+                    clss = classes[si]
+                    clss ?= 'text'
+
+                    fg = @textFg ? syntax.getColor(si y clss)
+
+                    for span in fgSpans
+                        if span[0] <= si < span[1]
+                            fg = span[2]
+                            break
+
+                    ch = syntax.getChar si y line[si] clss
+                    if ch == "#" ➜ checkColor = true
+                    else if ch in '0█'
+                        if clss.endsWith('header') ➜ headerClass = clss
+
+                    @cells.add_scaled px pr ch fg bg scale y
+
+                    if clss == 'invert_bg'
+                        bg = @color.bg
+
+                si += 1
+
+            @drawRowBackground y pr linel scale
+
+        @drawColorPills  line tail[0] tail[1] scale    if checkColor and tail
         @drawAsciiHeader line row headerClass y scale if headerClass
         @drawColorBackgrounds y row bgSpans scale
 
     drawColorBackgrounds: y row spans scale=1 ->
 
-        view  = @state.s.view
+        ⮐ if empty spans
+
         cells = @cellsForLine y
-        lastIndex = cells.length-1
+        len   = cells.length-1
 
         for span in spans
-
-            x1 = max 0 (cells[min(span[0] lastIndex)]*scale - view[0])
-            x2 = min @cells.cols (cells[min(span[1] lastIndex)]*scale - view[0])
-
-            continue if x1 >= x2
-
-            for r in row...row+scale
-                @cells.bg_rect x1 r (x2-1) r span[2]
+            for x in span[0]...min(span[1] len)
+                [cx cr] = @posCell x y
+                continue if not @rowFits cr scale
+                x1 = max 0 cx
+                x2 = min @cells.cols cx+(cells[x+1]-cells[x])*scale
+                continue if x1 >= x2
+                for r in cr...cr+scale
+                    @cells.bg_rect x1 r (x2-1) r span[2]
         
     drawRowBackground: y row linel scale=1 ->
         
@@ -248,8 +234,7 @@ use              ◆ mode
     lineFits: li ->
 
         row = @state.rowOfLine li
-        height = @state.lineHeight li
-        row >= 0 and row + height <= @cells.rows
+        row < @cells.rows and row + @state.lineHeight(li) > 0
 
     drawTrailingRows: row=0 -> # fill empty rows below last line
         
@@ -386,8 +371,9 @@ use              ◆ mode
 
         vx    = @state.s.view[0]
         scale = @state.lineScale y
+        rows  = @state.lineRows y
 
-        [max(xs int(vx/scale)) min(xe int((vx+@cells.cols-1)/scale)+1)]
+        [max(xs @state.posInRow(y 0 int(vx/scale))) min(xe @state.posInRow(y rows-1 int((vx+@cells.cols-1)/scale))+1)]
 
 #!cursors
     
@@ -537,15 +523,15 @@ use              ◆ mode
             ix0 = chunk.index
 
             if not custom ix0
-                x = ix0*scale - @state.s.view[0]
-                @cells.set x row '▎' theme.syntax[clss+' highlight'] theme.syntax[clss]
+                [x r] = @posCell ix0 y
+                @cells.set x r '▎' theme.syntax[clss+' highlight'] theme.syntax[clss] if @rowFits r scale
             
             continue if chunk.segl.length <= 1
 
             ix1 = chunk.index + chunk.segl.length - 1
 
             if not custom ix1
-                x = ix1*scale - @state.s.view[0]
-                @cells.set x row '▋' theme.syntax[clss] theme.syntax[clss+' shadow']
+                [x r] = @posCell ix1 y
+                @cells.set x r '▋' theme.syntax[clss] theme.syntax[clss+' shadow'] if @rowFits r scale
 
 export draw

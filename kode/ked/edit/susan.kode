@@ -21,7 +21,6 @@ use ./tool  ◆ sue
         areas = @state.s.sue ? []
         ⮐ if empty areas
 
-        view  = @state.s.view
         lines = @state.s.lines
 
         for area in areas
@@ -31,12 +30,6 @@ use ./tool  ◆ sue
 
             y = box.y
             continue if y < 0 or y >= lines.length
-
-            row   = @state.rowOfLine y
-            scale = @state.lineScale y
-
-            continue if row < 0
-            continue if row + @state.lineHeight(y) > @editor.cells.rows
 
             code = area.value[0]
 
@@ -63,17 +56,22 @@ use ./tool  ◆ sue
 
             style = {y:y fg:fg bg:bg attr:attr ul:ul seen:{}}
 
-            runs = @editor.runsForLine y
-            cpos = sue.cellPositionsForLine(lines y runs)
-            lastIndex = cpos.length-1
+            cols = @editor.cells.cols
 
-            x1 = max 0 (cpos[min(box.x lastIndex)]*scale - view[0])
-            x2 = min @editor.cells.cols (cpos[min(box.x + box.w lastIndex)]*scale - view[0])
-            continue if x1 >= x2
+            for li in y...min(y+box.h lines.length)
 
-            for r in row...min(@editor.cells.rows row + box.h*scale)
-                for x in x1...x2
-                    @styleCell x r style
+                continue if not @editor.lineFits li
+
+                scale = @state.lineScale li
+                cells = @state.lineCells li
+                style.y = li
+
+                for gx in box.x...min(box.x+box.w cells.length-1)
+                    [cx cr] = @editor.posCell gx li
+                    continue if not @editor.rowFits cr scale
+                    for r in cr...cr+scale
+                        for x in max(0 cx)...min(cols cx+(cells[gx+1]-cells[gx])*scale)
+                            @styleCell x r style
 
     styleCell: (x r style) ->
 

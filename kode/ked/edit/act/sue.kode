@@ -118,41 +118,6 @@ export ->
 
         @applySueAreas next
 
-##wrap
-    lineCell: x li cells =>
-
-        scale   = @lineScale li
-        [k cx]  = @rowCol x li cells
-        [cx*scale k*scale]
-
-    rowCol: x li cells =>
-
-        cells ?= sue.cellPositionsForLine @s.lines li []
-        lastIndex = cells.length-1
-
-        cx = x <= lastIndex ? cells[x] : cells[lastIndex] + x - lastIndex
-
-        [0 cx]
-
-    posInRow: li k col =>
-
-        cells  = sue.cellPositionsForLine @s.lines li []
-        end    = @s.lines[li].length
-        c      = max(0 col)
-        stop   = end
-
-        gi = 0
-        while gi < stop and cells[gi+1] <= c
-            gi += 1
-
-        gi += c - cells[gi] if gi == end
-
-        gi
-
-    viewX: li => @s.view[0]
-
-    rowDelta: pos delta => delta
-
     scaleRunsForLine: y =>
 
         areas = @s.sue ? []

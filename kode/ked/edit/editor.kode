@@ -202,6 +202,7 @@ use                ◆ state draw complete mode susan keys
     wrapLines: action =>
 
         @state[action]()
+        @state.adjustViewForMainCursor()
 
         @redraw()
 

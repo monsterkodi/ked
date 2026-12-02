@@ -22,6 +22,21 @@ roundTripCells = (l rowCount cols) ->
             bad.push [k col cell] if not (cell eql [col k])
     bad
 
+editor = ked.editor
+setup  = editor.setup
+es     = editor.state
+screen = ked.screen
+gx     = editor.cells.x
+
+width = ->
+    setup layout:[0 0 30 8] hide:'mapscr'
+    editor.cells.cols
+
+wrapAll = o ->
+    setup Object.assign({layout:[0 0 30 8] hide:'mapscr'} o)
+    es.setWrapRanges [[0 es.s.lines.length-1]]
+    editor.draw()
+
 roundTripPositions = (l) ->
     bad = []
     for x in 0..l.len+2
@@ -96,3 +111,119 @@ roundTripPositions = (l) ->
         c = layout 'aa bb cc dd ee' 4 false
         roundTripCells c 4 4     ▸ []
         roundTripPositions c     ▸ []
+
+▸ wrapped editor
+
+    ▸ rows of a wrapped line
+
+        w = width()
+        wrapAll lines:['a'.repeat(w) + 'b'.repeat(w) + 'ccc' 'z']
+
+        es.lineHeight 0       ▸ 3
+        es.lineHeight 1       ▸ 1
+        screen.get_char gx 0     ▸ 'a'
+        screen.get_char gx 1     ▸ 'b'
+        screen.get_char gx 2     ▸ 'c'
+        screen.get_char gx+3 2   ▸ ' '
+        screen.get_char gx 3     ▸ 'z'
+
+    ▸ the gutter numbers the first row
+
+        w = width()
+        wrapAll lines:['a'.repeat(2*w) 'z']
+
+        screen.row(0).slice(0 gx).trim()  ▸ '1'
+        screen.row(1).slice(0 gx).trim()  ▸ ''
+        screen.row(2).slice(0 gx).trim()  ▸ '2'
+
+    ▸ cursors and clicks map to rows
+
+        w = width()
+        wrapAll lines:['a'.repeat(2*w) + 'bbb' 'z']
+
+        editor.posCell 2*w+1 0   ▸ [1 2]
+        editor.posCell w 0       ▸ [0 1]
+        es.posForCell 2 1     ▸ [w+2 0]
+        es.posForCell 1 2     ▸ [2*w+1 0]
+        es.posForCell 0 3     ▸ [0 1]
+
+    ▸ no horizontal scroll when all lines wrap
+
+        w = width()
+        wrapAll lines:['a'.repeat(3*w)]
+
+        es.setMainCursor 3*w-1 0
+        es.s.view[0]          ▸ 0
+        es.scrollView 'right'
+        es.s.view[0]          ▸ 0
+
+    ▸ a word wraps as a whole
+
+        w = width()
+        wrapAll lines:['a'.repeat(w-2) + ' bbbb']
+
+        screen.get_char gx 1     ▸ 'b'
+        screen.get_char gx+w-1 0 ▸ ' '
+
+    ▸ a tall line is cut by row
+
+        w = width()
+        wrapAll lines:['a'.repeat(w) + 'b'.repeat(w) + 'c'.repeat(w) 'z' '1' '2' '3' '4' '5' '6' '7' '8']
+        es.setScrollTop 1
+        editor.draw()
+
+        screen.get_char gx 0     ▸ 'b'
+        screen.get_char gx 1     ▸ 'c'
+        screen.get_char gx 2     ▸ 'z'
+
+    ▸ the last line can be scrolled into
+
+        w = width()
+        wrapAll lines:['z' 'a'.repeat(10*w)]
+
+        es.maxTopRow()        ▸ 11 - editor.cells.rows
+
+    ▸ the cursor row is kept in view
+
+        w = width()
+        wrapAll lines:['a'.repeat(20*w)]
+
+        es.setMainCursor 15*w 0
+        row = es.rowOfLine(0) + 15
+        row >= 0 and row < editor.cells.rows  ▸ true
+
+    ▸ selections follow the rows
+
+        w = width()
+        wrapAll lines:['a'.repeat(2*w)]
+        es.setSelections [[w 0 w+2 0]]
+        editor.draw()
+
+        screen.get_bg(gx 1) != screen.get_bg(gx+5 1)  ▸ true
+        screen.get_bg(gx 0) == screen.get_bg(gx+5 1)  ▸ true
+
+    ▸ single wrapped lines scroll sideways
+
+        w = width()
+        setup layout:[0 0 30 8] hide:'mapscr' lines:['0123456789'.repeat(w) 'xyz']
+        es.setWrapRanges [[1 1]]
+        es.setWrapRanges [[0 0]]
+        es.setView [2 0]
+        editor.draw()
+
+        es.s.view[0]          ▸ 2
+        screen.get_char gx 0     ▸ '2'
+
+    ▸ the keys toggle wrapping
+
+        setup layout:[0 0 30 8] hide:'mapscr' lines:['a' 'b']
+        editor.onKey 'alt+w'
+        es.wrap.ranges        ▸ [[0 1]]
+        editor.onKey 'ctrl+alt+w'
+        es.wrap.word          ▸ false
+        editor.onKey 'ctrl+alt+w'
+        editor.onKey 'alt+w'
+        es.wrap.ranges        ▸ []
+        editor.onKey 'ctrl+w'
+        es.wrap.ranges        ▸ [[0 0]]
+        es.setWrapRanges []
