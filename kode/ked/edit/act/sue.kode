@@ -2,6 +2,9 @@
 use ../tool ◆ belt sue
 
 #!sue
+###
+    @lineRuns   li  ▸ the partially scaled runs [x1 x2 scale] of an unscaled line, [] without text sizing
+###
 
 export ->
 
@@ -119,6 +122,13 @@ export ->
                     break
 
         @applySueAreas next
+
+    lineRuns: li =>
+
+        ⮐ [] if not @cells.screen?.t?.textSizing
+        ⮐ [] if @lineScale(li) != 1
+
+        @scaleRunsForLine li
 
     scaleRunsForLine: y =>
 

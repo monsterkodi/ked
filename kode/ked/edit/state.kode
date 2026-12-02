@@ -111,7 +111,7 @@ import suact from './act/sue.js'
         else
             mainCursor = @cursorKey @cursorAt(@s.main)
 
-        cursors = @normalizeCursors cursors @s.lines.length-1
+        cursors = belt.normalizeCursors cursors @s.lines.length-1
 
         @s = @s.set 'cursors' cursors.map((c) -> [c[0] c[1]])
         @cursorOffsets = cursors:@s.cursors offs:@offsetsOfCursors(cursors)

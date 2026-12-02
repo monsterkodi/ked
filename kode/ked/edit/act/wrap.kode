@@ -1,4 +1,4 @@
-󠀡󠀰󠀰󠀱󠀱󠁛󠀴󠀲󠀬󠀭󠀱󠀬󠀸󠀵󠀱󠁝use ../../../kxk ▪ kseg
+󠀡󠀰󠀰󠀱󠀱󠁛󠀴󠀲󠀬󠀭󠀱󠀬󠀸󠀴󠀳󠁝use ../../../kxk ▪ kseg
 use ../tool ◆ belt sue
 ###
   //
@@ -10,7 +10,6 @@ use ../tool ◆ belt sue
     @rowCacheExt            ▸ the syntax ext @rowCache was built for, scales depend on it
     @rowCacheCols           ▸ the cells.cols @rowCache was built for, the row count of wrapped lines depends on it
                             
-    @lineRuns   li          ▸ the partially scaled runs [x1 x2 scale] of an unscaled line, [] without text sizing
     @lineLayout li line     ▸ {starts cells indent len}: the grapheme index each row starts at, the cell of each grapheme, the indent of the continuation rows. cached per line array
     @posInRow   li wrow col ▸ the grapheme index of line li at wrow col
     @rowMapX    remap oldX  ▸ the grapheme at oldX, where is it in the new line rebuilt by rebuildRows?
@@ -117,13 +116,6 @@ export ->
         n = @s.lines.length
         n > 0 and not @rectree? and @wrap.ranges eql [[0 n-1]]
 
-    lineRuns: li =>
-
-        ⮐ [] if not @cells.screen?.t?.textSizing
-        ⮐ [] if @lineScale(li) != 1
-
-        @scaleRunsForLine li
-
     lineCells: li line => sue.cellPositionsForLine [line ? @s.lines[li]] 0 @lineRuns(li)
 
     lineLayout: li line =>
@@ -226,22 +218,6 @@ export ->
             ⮐ c if not list?.length
             off = list.shift()
             [c[0] c[1] off[0] off[1]]
-
-    normalizeCursors: cursors maxY =>
-
-        ⮐ [] if empty cursors
-
-        cs = cursors.map (a) ->
-            c = [max(0 a[0]) clamp(0 maxY a[1])]
-            c.push a[2] a[3] if a.length > 3 and (a[2] != 0 or a[3] != 0)
-            c
-
-        cs.sort (a b) -> (a[1] - b[1]) or (a[0] - b[0]) or ((a[3] ? 0) - (b[3] ? 0)) or ((a[2] ? 0) - (b[2] ? 0))
-
-        out = [cs[0]]
-        for c in cs[1..]
-            out.push c if not (c eql out[-1])
-        out
 
     cursorCell: c =>
 

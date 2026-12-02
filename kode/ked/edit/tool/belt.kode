@@ -25,7 +25,23 @@ use ◆ text cell edit misc pair salt ex fill sue
         posl = posl.map (a) -> [max(0 a[0]) clamp(0 maxY a[1])]
         posl = @sortPositions posl
         posl = @removeDuplicatePositions posl
-        
+
+    @normalizeCursors: cursors maxY ->
+
+        ⮐ [] if empty cursors
+
+        cs = cursors.map (a) ->
+            c = [max(0 a[0]) clamp(0 maxY a[1])]
+            c.push a[2] a[3] if a.length > 3 and (a[2] != 0 or a[3] != 0)
+            c
+
+        cs.sort (a b) -> (a[1] - b[1]) or (a[0] - b[0]) or ((a[3] ? 0) - (b[3] ? 0)) or ((a[2] ? 0) - (b[2] ? 0))
+
+        out = [cs[0]]
+        for c in cs[1..]
+            out.push c if not (c eql out[-1])
+        out
+
     @sortPositions: posl -> posl.sort (a b) -> a[1] == b[1] ? a[0] - b[0] : a[1] - b[1]
         
     @removeDuplicatePositions: posl ->
