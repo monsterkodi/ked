@@ -67,20 +67,6 @@ export ->
                 merged.push r
         merged
 
-    wrapRangesWithout: indices =>
-
-        ranges = @wrap.ranges
-        for i in indices
-            next = []
-            for r in ranges
-                if r[0] <= i <= r[1]
-                    next.push [r[0] i-1] if r[0] < i
-                    next.push [i+1 r[1]] if i < r[1]
-                else
-                    next.push r
-            ranges = next
-        ranges
-
     toggleWrap: =>
 
         ⮐ if not @wrappable or @rectree?
@@ -89,7 +75,7 @@ export ->
         ⮐ if empty indices
 
         if indices.every((i) => @isWrapped i)
-            @setWrapRanges @wrapRangesWithout(indices)
+            @setWrapRanges belt.lineRangesWithoutIndices(@wrap.ranges indices)
         else
             @setWrapRanges @wrap.ranges.concat(indices.map((i) -> [i i]))
 

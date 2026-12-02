@@ -472,8 +472,7 @@ use ../../util   ◆ prof
             switch dir
                 'left'  
                 'right'
-                    nc = @numCharsFromPosToWordOrPunctInDirection(lines pos dir opt)
-                    # nc = opt.rowDelta(pos nc) if opt?.rowDelta
+                    nc = @numCharsFromPosToWordOrPunctInDirection lines pos dir opt
                     pos[0] += nc
                 'up'        ➜ pos[1] -= 1
                 'down'

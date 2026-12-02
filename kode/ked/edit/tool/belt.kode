@@ -283,7 +283,20 @@ use ◆ text cell edit misc pair salt ex fill sue
                 ⮐ rng   
 
 #!line indices
-    
+
+    @lineRangesWithoutIndices: lineRanges indices ->
+
+        for i in indices
+            next = []
+            for r in lineRanges
+                if r[0] <= i <= r[1]
+                    next.push [r[0] i-1] if r[0] < i
+                    next.push [i+1 r[1]] if i < r[1]
+                else
+                    next.push r
+            lineRanges = next
+        lineRanges
+
     @lineIndicesForRangesOrPositions: rngs posl ->
 
         indices = @lineIndicesForRanges rngs
