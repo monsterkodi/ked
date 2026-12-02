@@ -1,4 +1,4 @@
-󠀡󠀰󠀰󠀱󠀱󠁛󠀴󠀲󠀬󠀭󠀱󠀬󠀸󠀵󠀳󠁝use ../../../kxk ▪ kseg
+󠀡󠀰󠀰󠀱󠀱󠁛󠀴󠀲󠀬󠀭󠀱󠀬󠀸󠀵󠀱󠁝use ../../../kxk ▪ kseg
 use ../tool ◆ belt sue
 ###
   //
@@ -702,10 +702,6 @@ export ->
         @setLines lines
         @setSelections sels
         @setCursors cursors main:@s.main
-
-    viewX: li => @s.view[0]
-
-    rowDelta: pos delta => delta
 
     wrapAreas: =>
 

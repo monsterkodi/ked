@@ -111,7 +111,7 @@ use              ◆ mode
     
         classes ?= syntax.getClasses y # one scan per line, not per column
 
-        vx     = @state.viewX y
+        vx     = @state.s.view[0]
         runs   = @state.lineRuns y
         layout = @state.lineLayout y line
         cells  = layout.cells
@@ -404,13 +404,13 @@ use              ◆ mode
 
         cells ?= @cellsForLine y
         [cx dr] = @state.lineCell x y cells
-        [cx - @state.viewX(y) @state.rowOfLine(y) + dr]
+        [cx - @state.s.view[0] @state.rowOfLine(y) + dr]
 
     cursorCell: c ->
 
         c = @state.cursorAt c if c is num
         [cx dr] = @state.cursorCell c
-        [cx - @state.viewX(c[1]) @state.rowOfLine(c[1]) + dr]
+        [cx - @state.s.view[0] @state.rowOfLine(c[1]) + dr]
 
     mainCursorColor: ->
 
