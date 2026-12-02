@@ -385,9 +385,35 @@ funcArgs = ->
     
     turd = chunk.turd[0] == '◯' ? chunk.turd[1..2] : chunk.turd[0..1]
     if turd[0] in '=-' and turd[1] == '>'
-        ⮐ if getChunk(-1)?.match in ':)'
-        if line.chunks[0].clss in ['text''dictionary key'] and line.chunks[1].match in ':=' 
-            for ch in line.chunks[2...chunkIndex]
+        prev = getChunk -1
+        ⮐ if prev?.match == ':'
+        chs = line.chunks
+        if prev?.match == ')'
+            depth = 0
+            open = -1
+            i = chunkIndex - 1
+            while i >= 0
+                m = chs[i].match
+                if m == ')' ➜ depth++
+                else if m == '('
+                    depth--
+                    if depth == 0
+                        open = i
+                        break
+                i--
+            ⮐ if open < 0
+            if open > 0
+                before = chs[open-1]
+                ⮐ if before.start + before.length == chs[open].start and before.match not in '(,'
+            chs[open].clss = 'punct function argument'
+            prev.clss = 'punct function argument'
+            for ch in chs[open+1...chunkIndex-1]
+                if ch.clss in ['function call' 'text']
+                    ch.clss = 'function argument'
+            ⮐
+        hi = chs[0].match == '@' ? 1 : 0
+        if chs[hi]?.clss in ['text''dictionary key'] and chs[hi+1]?.match in ':='
+            for ch in chs[hi+2...chunkIndex]
                 if ch.clss in ['function call' 'text']
                     ch.clss = 'function argument'
     ⮐ 

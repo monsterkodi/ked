@@ -162,6 +162,37 @@ lang 'kode'
         inc rgs, 9 'b'              ▸ 'function argument'
         inc rgs, 11 '->'            ▸ 'punct function'
 
+        rgs = ranges "    @f: a b ->"
+        inc rgs, 8 'a'              ▸ 'function argument'
+        inc rgs, 10 'b'             ▸ 'function argument'
+
+        rgs = ranges "    @f: (a b) ->"
+        inc rgs, 8 '('              ▸ 'punct function argument'
+        inc rgs, 9 'a'              ▸ 'function argument'
+        inc rgs, 11 'b'             ▸ 'function argument'
+        inc rgs, 12 ')'             ▸ 'punct function argument'
+
+        rgs = ranges "    f: (a b) ->"
+        inc rgs, 7 '('              ▸ 'punct function argument'
+        inc rgs, 8 'a'              ▸ 'function argument'
+        inc rgs, 10 'b'             ▸ 'function argument'
+        inc rgs, 11 ')'             ▸ 'punct function argument'
+
+        rgs = ranges "marks.sort (a b) -> a.x - b.x"
+        inc rgs, 11 '('             ▸ 'punct function argument'
+        inc rgs, 12 'a'             ▸ 'function argument'
+        inc rgs, 14 'b'             ▸ 'function argument'
+        inc rgs, 15 ')'             ▸ 'punct function argument'
+
+        rgs = ranges "p = chain.map (i) -> precedence i"
+        inc rgs, 15 'i'             ▸ 'function argument'
+        inc rgs, 21 'precedence'    ▸ 'text'
+
+        rgs = ranges "s += chain.map((i) =>"
+        inc rgs, 15 '('             ▸ 'punct function argument'
+        inc rgs, 16 'i'             ▸ 'function argument'
+        inc rgs, 17 ')'             ▸ 'punct function argument'
+
         rgs = ranges "    f: a b ◯->"
         inc rgs, 7 'a'              ▸ 'function argument'
         inc rgs, 9 'b'              ▸ 'function argument'
