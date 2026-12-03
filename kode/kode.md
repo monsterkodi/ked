@@ -38,6 +38,9 @@ switch x
     else            Z
 ```
 
+Each `when` ends on its own, no `break` needed.
+`break` inside a `when` leaves the switch, not an enclosing loop.
+
 ### for
 
 ```kode
