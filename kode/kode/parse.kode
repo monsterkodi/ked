@@ -372,6 +372,9 @@ closers = '(':')' '[':']' '{':'}'
                 if tok.text in wantsLeft or tok.text in wantsSlice or tok.text in wantsOperand
                     @onError "#{tok.text} is missing an operand" tok:tok
 
+        @leftOperandError tok tokens[0]
+        if tok.text in ['not' '+' '-' '~' '!'] ➜ @leftOperandError tokens[0] tokens[1]
+
         if tok.type == 'spread'
             @onError "… goes after what it spreads (a…)" tok:tok
 

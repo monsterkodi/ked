@@ -3,6 +3,8 @@ use ./print
 
 argOps = ['op|' 'op&' 'op^' 'op+' 'op-' 'op*' 'op/' 'op%' 'op**' 'op<<' 'op>>' 'op>>>' 'op<' 'op>' 'op<=' 'op>=' 'op==' 'op!=']
 
+needsLeft = ['*' '/' '%' '^' '&' '|' '<' '>' '=' '==' 'and' 'or' '**' '<<' '>>' '>>>' '<=' '>=' '!=' 'is' 'instanceof' 'eql']
+
 ■ParseUtils
 
     prepareCallAssign: rhs ->
@@ -242,6 +244,12 @@ argOps = ['op|' 'op&' 'op^' 'op+' 'op-' 'op*' 'op/' 'op%' 'op**' 'op<<' 'op>>' '
         i = @stack.length
         while i > 0 and @stack[i-1] in argOps ➜ i--
         i < @stack.length and @stack[i-1] in ['▸args' 'args(' '(' 'call' ':' '{']
+
+    leftOperandError: tok nxt ->
+
+        ⮐ if tok?.type != 'op' or tok.text not in needsLeft
+        ⮐ if not nxt or nxt.type == 'nl' or nxt.line != tok.line or nxt.text in [')' ']' '}' ';' ',' ':']
+        @onError "#{tok.text} is missing a left operand" tok:tok
 
     noThenAhead: tokens ->
         

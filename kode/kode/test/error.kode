@@ -17,7 +17,27 @@ plain = c ->
 
   ▸ and and
   
-        # TODO: codemsg 'x = a and and b'   'TODO' 
+        codemsg 'x = a and and b'           'and is missing a left operand'
+        codemsg 'x = a or or b'             'or is missing a left operand'
+        codemsg 'x = a + * b'               '* is missing a left operand'
+        codemsg 'x = a == == b'             '== is missing a left operand'
+        codemsg 'x = a * or b'              'or is missing a left operand'
+        codemsg 'x = a < >= b'              '>= is missing a left operand'
+        codemsg 'x = a is is b'             'is is missing a left operand'
+        codemsg 'x = * b'                   '* is missing a left operand'
+        codemsg 'f(* b)'                    '* is missing a left operand'
+
+        codemsg 'x = a and and and b'       'and is missing a left operand'
+        codemsg 'x = a + * / b'             '* is missing a left operand'
+        codemsg 'x = a == < > b'            '< is missing a left operand'
+        codemsg 'x = a or and or and b'     'and is missing a left operand'
+        codemsg 'x = a and not and b'       'and is missing a left operand'
+        codemsg 'x = a * -b and or c'       'or is missing a left operand'
+
+        errmsg 'x = a - -b'                 ▸ ''
+        errmsg 'x = a + -b'                 ▸ ''
+        errmsg 'x = a and not b'            ▸ ''
+        errmsg 'x = a * -b and not c'       ▸ ''
 
   ▸ for as return value
 
