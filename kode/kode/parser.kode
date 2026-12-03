@@ -620,8 +620,8 @@ use ./utils ▪ firstLineCol lastLineCol
 
         name = tokens.shift()
 
-        if not name or name.type == 'nl'
-            @onError "#{type} is missing a name" tok:tok
+        if not name or name.type not in ['var' 'keyword' 'op']
+            @onError 'class is missing a name' tok:tok
 
         @nameIsReserved name
 

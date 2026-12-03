@@ -21,12 +21,6 @@ use ./utils ▪ codemsg
     1 ▸ 1
 
     ###
-    ▸ class without a name
-
-        codemsg 'class @'               'class is missing a name'
-        codemsg 'class 0'               'class is missing a name'
-        codemsg 'class 4'               'class is missing a name'
-
     ▸ postfix on something that cannot take one
 
         codemsg 'f()++'                 '++ is missing a variable to increment'

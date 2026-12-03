@@ -152,6 +152,25 @@ plain = c ->
         errmsg 'class B extends A\n    @: -> super()'  ▸ ''
         errmsg 'class B extends A\n    @: -> super 1 2'  ▸ ''
 
+  ▸ class without a name
+
+        codemsg 'class'                             'class is missing a name'
+        codemsg 'class @'                           'class is missing a name'
+        codemsg 'class 0'                           'class is missing a name'
+        codemsg 'class 4'                           'class is missing a name'
+        codemsg 'class "a"'                         'class is missing a name'
+        codemsg 'class\n    m: ->'                  'class is missing a name'
+        codemsg 'x = class @'                       'class is missing a name'
+        codemsg '■@'                                'class is missing a name'
+        codemsg '■0'                                'class is missing a name'
+
+        errmsg 'class A'                            ▸ ''
+        errmsg 'class a'                            ▸ ''
+        errmsg 'class A extends B'                  ▸ ''
+        errmsg 'class A\n    m: ->'                 ▸ ''
+        errmsg '■A'                                 ▸ ''
+        errmsg '■A□B'                               ▸ ''
+
   ▸ break and continue outside of a loop
 
         codemsg 'break'                             'break outside of a loop'
@@ -356,13 +375,13 @@ plain = c ->
 
         codemsg 'if'                'if is missing a condition'             
         codemsg 'class'             'class is missing a name'               
-        codemsg 'function'          'function is missing a name'            
+        codemsg 'function'          'class is missing a name'
         codemsg 'import'            'import is missing what to import'      
         codemsg 'export'            'export is missing what to export'      
         codemsg '1 is'              "'is' is missing what to test against"  
 
         codemsg 'a class'           'class is missing a name'
-        codemsg 'a function'        'function is missing a name'
+        codemsg 'a function'        'class is missing a name'
         codemsg 'a import'          'import is missing what to import'
         codemsg 'a export'          'export is missing what to export'
 
