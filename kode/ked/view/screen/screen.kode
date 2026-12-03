@@ -94,6 +94,13 @@ use ../../edit/tool ◆ belt
 
         false
 
+    hasBlockIn: x1 x2 y =>
+
+        for block in @frameBlocks
+            [bx by scale w] = block
+            ⮐ true if by <= y and y < by+scale and bx <= x2 and bx+scale*w-1 >= x1
+        false
+
     blockAt: x y =>
 
         if 0 <= x < @cols and 0 <= y < @rows
@@ -168,7 +175,6 @@ use ../../edit/tool ◆ belt
     set_bg: x y bg =>
         
         if 0 <= x < @cols and 0 <= y < @rows
-            ▴ valid @c[y][x]
             if @c[y][x]
                 @c[y][x].bg = bg
 

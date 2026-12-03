@@ -1,5 +1,5 @@
 var toExport = {}
-var _k_ = {list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, empty: function (l) {return l==='' || l===null || l===undefined || l!==l || typeof(l) === 'object' && Object.keys(l).length === 0}}
+var _k_ = {list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}}
 
 var afterstring, aobj, array, before, bigwords, bottom, brackets, c, clean, copies, count, cur, depth, dirty, editor, edits, enc, ent, err, errors, ex, feed, findlines, flines, h, h1, h2, history, i, instring, iobj, itxt, j, jumpA, jumpB, key, keys, lead, lobj, macroErrors, mid, mrange, msents, mtxt, multiline, nobj, novim, Novim, oldConfig, onKeys, onOpen, onText, opens, other, paras, parens, pasted, pkey, pobj, positions, press, qobj, quoted, runEx, savedCopy, savedPaste, savedScreen, savedTool, search, segls, sents, session, setup, single, sobj, spaced, starts, state, stxt, tab, text, texts, top, txt, undos, windowLines, windowReset, windowSetup, wobj, Wobj, words, y, _3621_24_
 

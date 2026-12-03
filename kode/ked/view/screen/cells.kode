@@ -45,6 +45,8 @@ use ../../util/img  ◆ rounded
     #  the block a cell belongs to, in cells coordinates:
     #  [x y scale w line] of its top left cell, or null
 
+    hasBlockIn: x1 x2 y => @screen.hasBlockIn @wx(x1) @wx(x2) @wy(y)
+
     blockAt: x y =>
 
         block = @screen.blockAt @wx(x) @wy(y)

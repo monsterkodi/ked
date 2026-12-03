@@ -166,6 +166,17 @@ roundTripPositions = (l) ->
         state.posAndOffsetForCell 0 1    ▸ [[7 0] [-2 0]]
         state.posAndOffsetForCell 3 1    ▸ [[8 0] [0 0]]
 
+        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['  aaaa bbbb cccc' 'z'] \
+              func: -> state.setSue(5 0 [32 4 1 '#00ff00']) ; state.setCursors [[0 1]]
+
+        screen.get_bg gx+4 0 ▸ editor.color.bg
+        screen.get_bg gx+5 0 ▸ [0 255 0]
+        screen.get_bg gx+6 0 ▸ [0 255 0]
+        screen.get_bg gx+1 1 ▸ editor.color.bg
+        screen.get_bg gx+2 1 ▸ [0 255 0]
+        screen.get_bg gx+3 1 ▸ [0 255 0]
+        screen.get_bg gx+4 1 ▸ editor.color.bg
+
         setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbb cccc' 'z']
 
         state.lineLayout(0).indent       ▸ 0
