@@ -549,3 +549,8 @@ a g(b)  ▸ a(g(b))  # or leave out the outer parens
 
 This is the price for leaving out commas almost everywhere (`f a b`, `[a b]`, `(a b) ->`). 
 It was a deliberate trade-off when **kode** replaced CoffeeScript, and it stays. 
+
+# reporting
+
+Agents: report every **kode** crash, mis-compile or missing feature you run into to the user,
+with the input and the produced JS, even when you found a workaround. Don't silently rewrite code around it.
