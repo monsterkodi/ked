@@ -1,0 +1,32 @@
+use fs
+use ../../kxk ▪ slash
+use ../util   ◆ harness
+use ../edit/tool ◆ belt
+
+editor = ked.editor
+setup  = editor.setup
+state  = editor.state
+
+multi = -> belt.linesForText fs.readFileSync(slash.path(◆dir '../../../kode/ked/test/files/text/multi.txt') 'utf8')
+
+column = y n=40 -> [0...n].map (i) -> [10+i*55 y]
+
+▸▸ brckts slow
+
+    ▸ a column of cursors in long lines
+
+        setup layout:[0 0 60 40] lines:multi() wrap:true cursors:column(0) mode:'brckts'
+
+        for i in 0...20 ➜ state.moveCursors 'right'
+
+        state.s.cursors.length    ▸ 40
+        state.s.highlights.length ▸ 0
+
+        setup layout:[0 0 60 40] lines:multi() wrap:true cursors:column(2) mode:'brckts'
+
+        for i in 0...20 ➜ state.moveCursors 'right'
+
+        state.s.cursors.length ▸ 40
+        state.s.highlights     ▸ [[0 2 1] [2274 2 2275]]
+
+        setup mode:[]

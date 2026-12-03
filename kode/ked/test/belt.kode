@@ -1,5 +1,5 @@
 
-use ../../kxk    ▪ kseg immutable
+use ../../kxk    ▪ kseg immutable kutil
 use ../edit/tool ◆ belt
 #!tool belt
 ▸ tool belt
@@ -644,8 +644,8 @@ use ../edit/tool ◆ belt
             one = one.concat sps
         
         [batched brk strs] = belt.spansOfNestedPairsAtPositions lines posl
-        batched ▸ one
-        
+        batched ▸ kutil.uniqEqual(one)
+
         one = []
         for pos in posl
             rngs = belt.rangesOfNestedPairsAtPositions lines [pos]
@@ -662,7 +662,16 @@ use ../edit/tool ◆ belt
             ]
             []
         ]
-        
+
+        lines = belt.linesForText "x 'abcdef' (ghij)"
+
+        belt.spansOfNestedPairsAtPositions lines [[3 0] [5 0] [7 0]] ▸ [
+            [[2 0 3] [9 0 10]] [] [[2 0 3] [9 0 10]]
+        ]
+        belt.spansOfNestedPairsAtPositions lines [[12 0] [14 0]] ▸ [
+            [[11 0 12] [16 0 17]] [[11 0 12] [16 0 17]] []
+        ]
+
 #!openClose
 
   ▸ openCloseSpansForPositions
@@ -688,6 +697,9 @@ use ../edit/tool ◆ belt
         
         belt.stringDelimiterSpansForPositions segls [[0 1]] ▸ [[0 1 1] [6 1 7]]
         belt.stringDelimiterSpansForPositions segls [[6 1]] ▸ [[0 1 1] [6 1 7]]
+
+        belt.openCloseSpansForPositions segls [[3 0] [4 0] [2 0]]    ▸ [[3 0 4] [4 0 5] [2 0 3] [5 0 6]]
+        belt.stringDelimiterSpansForPositions segls [[1 1] [5 1]]   ▸ [[0 1 1] [6 1 7]]
         
         belt.normalizeSpans belt.openCloseSpansForPositions(segls [[2 2]]) ▸ [[2 2 3] [3 2 4]]
         belt.normalizeSpans belt.openCloseSpansForPositions(segls [[3 2]]) ▸ [[2 2 3] [3 2 4]]

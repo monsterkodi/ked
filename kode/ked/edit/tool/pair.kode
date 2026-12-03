@@ -8,6 +8,15 @@ clos   = new Set([')' ']' '}'])
 
 ■pair
 
+    @uniqSpans: spans ->
+
+        seen = new Set
+        spans.filter (s) ->
+            key = s.join ' '
+            ⮐ false if seen.has key
+            seen.add key
+            true
+
     @isUnbalancedPosition: lines pos char ->
     
         revs =
@@ -131,8 +140,8 @@ clos   = new Set([')' ']' '}'])
             else
                 brackets.push open
                 brackets.push close
-        
-        [spans brackets strings]
+
+        [@uniqSpans(spans) @uniqSpans(brackets) @uniqSpans(strings)]
         
     @rangesOfPairsSurroundingPositions: lines pairs posl ->
         
@@ -155,8 +164,8 @@ clos   = new Set([')' ']' '}'])
                 if srng = @rangeOfStringSurroundingRange lines [pos[0]+1 pos[1] pos[0]+1 pos[1]]
                     spans.push [srng[0] srng[1] srng[0]+1]
                     spans.push [srng[2]-1 srng[3] srng[2]]
-        spans
-        
+        @uniqSpans spans
+
     @bracketIndex: lines ->
 
         idx = []
@@ -188,7 +197,7 @@ clos   = new Set([')' ']' '}'])
         for pos in posl
             if sps = @openCloseSpansForPosition lines idx pos
                 spans = spans.concat sps
-        spans
+        @uniqSpans spans
         
     @openCloseSpansForPosition: lines idx pos kind ->
                 

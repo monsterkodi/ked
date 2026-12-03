@@ -356,7 +356,7 @@ kseg.segiAtWidth = segs w ->
     w = min w segs.length * 2
     i = s = 0
     while s < w and i < segs.length
-        s += kseg.width segs[i]
+        s += kseg.segWidth segs[i]
         i += 1
     i -= 1 if s > w
     i

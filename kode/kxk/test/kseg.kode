@@ -247,7 +247,14 @@ use .. ◆ kstr kseg
         kseg.segiAtWidth kseg('🧑🧑') 3 ▸ 1
         kseg.segiAtWidth kseg('🧑🧑') 4 ▸ 2
         kseg.segiAtWidth kseg('🧑🧑') 5 ▸ 2
-        kseg.segiAtWidth kseg('🧑🧑') 6 ▸ 2   
+        kseg.segiAtWidth kseg('🧑🧑') 6 ▸ 2
+
+        kseg.segiAtWidth kseg('🧑‍🌾x') 2 ▸ 1
+        kseg.segiAtWidth kseg('🧑‍🌾x') 3 ▸ 2
+        kseg.segiAtWidth kseg('éx') 1 ▸ 1
+        kseg.segiAtWidth kseg('éx') 2 ▸ 2
+        kseg.segiAtWidth kseg('\u{e0021}\u{e0030}ab') 1 ▸ 1
+        kseg.segiAtWidth kseg('\u{e0021}\u{e0030}ab') 2 ▸ 2
         
     ▸ spanForClosestWordAtColumn
     
