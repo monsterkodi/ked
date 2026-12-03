@@ -261,8 +261,7 @@ needsLeft = ['*' '/' '%' '^' '&' '|' '<' '>' '=' '==' 'and' 'or' '**' '<<' '>>' 
             if s == 'switch'
                 for b in stack[i+1..]
                     break if b == 'func'
-                    if isValue b
-                        ⮐ @onError '⮐ in an assigned switch is ambiguous' tok:tok
+                    ⮐ @onError '⮐ in an assigned switch is ambiguous' tok:tok if isValue b
             if isValue s
                 ⮐ @onError '⮐ must start a statement' tok:tok
 

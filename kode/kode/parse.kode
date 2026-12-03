@@ -288,7 +288,7 @@ closers = '(':')' '[':']' '{':'}'
 
             while ( tokens[0]?.text in ['if' 'for' 'while'] and
                     @noThenAhead(tokens) and
-                    @stack[-1] not in ['▸args' '▸return'] and
+                    @stack[-1] not in ['▸args' '▸return' '{'] and
                     llc.line == tokens[0].line )
 
                 @verb "exps #{tokens[0].text }Tail" e @stack

@@ -646,8 +646,17 @@ use ./utils ▪ kc ke
             }
             """
             
+        kc  "f a:b if c"            ▸   "if (c)\n{\n    f({a:b})\n}"
+        kc  "f 'x' a:b if c"        ▸   "if (c)\n{\n    f('x',{a:b})\n}"
+        kc  "f a:b c:d if e"        ▸   "if (e)\n{\n    f({a:b,c:d})\n}"
+        kc  "x = a:1 if c"          ▸   "if (c)\n{\n    x = {a:1}\n}"
+        kc  "f = ->\n    ⮐ g 'x' t:t if v\n    1"  ▸   "\nf = function ()\n{\n    if (v)\n    {\n        return g('x',{t:t})\n    }\n    return 1\n}"
+        kc  "f a:b for b in l"      ▸   "var list = _k_.list(l)\nfor (var _a_ = 0; _a_ < list.length; _a_++)\n{\n    b = list[_a_]\n    f({a:b})\n}"
+        kc  "f a:b while c"         ▸   "while (c)\n{\n    f({a:b})\n}"
+        kc  "f a:1 if:2"            ▸   "f({a:1,if:2})"
+
         kc  "if 1 then 2"       ▸   "if (1)\n{\n    2\n}"
-        
+
         kc  "if 1 then 2"       ▸   kc  "if 1 then 2"
         kc  "if 1 ➜ 2 else 3"   ▸   kc  "if 1 then 2 else 3"
 
