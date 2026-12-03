@@ -768,6 +768,9 @@ use ./utils ▪ firstLineCol lastLineCol
                 else
                     @onError "#{op.text} is missing a right operand" tok:op
 
+        if rhs?.for   ➜ @onError "for loops don't return values, use map" tok:op
+        if rhs?.while ➜ @onError "while loops don't return values" tok:op
+
         if op.text == '~' and lhs and not (lhs.type == 'op' and lhs.text == '~')
             @onError '~ is not a binary operator' tok:op
 

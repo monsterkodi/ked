@@ -1,5 +1,18 @@
 
 use ./print
+use ./utils ▪ firstLineCol
+
+sideEffects = ['=' '+=' '-=' '*=' '/=' '%=' '^=' '&=' '|=' '?=' '++' '--' 'delete' 'new']
+
+isBareValue = v ->
+
+    ⮐ true if not v
+    ⮐ v.type in ['var' 'num' 'single' 'double' 'triple' 'regex' 'bool'] if v.type
+    ⮐ true if v.object or v.array or v.prop or v.index
+    if v.operation
+        ⮐ false if v.operation.operator.text in sideEffects
+        ⮐ isBareValue(v.operation.lhs) and isBareValue(v.operation.rhs)
+    false
 
 ■Returner
 ###
@@ -73,10 +86,10 @@ use ./print
             ⮐ if empty e
 
             lst = e[-1]
-            if 
+            if
                 lst.return ➜ ⮐ @profilend e, -1
-                lst.while  ➜ ⮐ @profilend e
-                lst.for    ➜ ⮐ @profilend e
+                lst.while  ➜ @loopValue lst.while.then "while loops don't return values";        ⮐ @profilend e
+                lst.for    ➜ @loopValue lst.for.then   "for loops don't return values, use map"; ⮐ @profilend e
                 lst.if     ➜ ⮐ @if lst.if
                 lst.try    ➜ ⮐ @try lst.try
                 lst.switch ➜ ⮐ @switch lst.switch
@@ -90,6 +103,18 @@ use ./print
             else
                 @profilend e
             
+    loopValue: body msg ->
+
+        v = body?[-1]
+        if v and isBareValue v
+            @kode.onError msg, tok:firstLineCol(v)
+
+    statements: exps ->
+
+        for s in exps ? []
+            if s?.object
+                @kode.onError 'object literal does nothing here' tok:firstLineCol(s)
+
     profilend: e offset=0 ->
         
         if @profile
@@ -114,7 +139,21 @@ use ./print
             
                 if e.func
                     @func e.func
+                    @statements e.func.body?.exps
                 else
+                    @statements e.for.then   if e.for
+                    @statements e.while.then if e.while
+                    if e.if
+                        @statements e.if.then
+                        @statements ei.elif.then for ei in e.if.elifs ? []
+                        @statements e.if.else
+                    if e.switch
+                        @statements w.when.then for w in e.switch.whens ? []
+                        @statements e.switch.else
+                    if e.try
+                        @statements e.try.exps
+                        @statements e.try.catch?.exps
+                        @statements e.try.finally
                     for key,val of e
                         if val
                             if val.type 

@@ -44,7 +44,45 @@ plain = c ->
 
   ▸ for as return value
 
-        # TODO: codemsg 'f = ->\n    for n in [1 2]\n        a:n b:2'  "for loops don't return values, use map"
+        codemsg 'f = ->\n    for n in [1 2]\n        a:n b:2'      "for loops don't return values, use map"
+        codemsg 'f = ->\n    for n in l\n        n * 2'          "for loops don't return values, use map"
+        codemsg 'f = ->\n    for k,v of o\n        k'            "for loops don't return values, use map"
+        codemsg 'f = -> n*2 for n in l'                         "for loops don't return values, use map"
+        codemsg 'f = ->\n    while a\n        b'                "while loops don't return values"
+        codemsg 'f = ->\n    if a\n        for n in l\n            n'  "for loops don't return values, use map"
+        codemsg 'f = ->\n    if a ➜ 1\n    else\n        for n in l ➜ [n]'  "for loops don't return values, use map"
+        codemsg 'class A\n    m: ->\n        for n in l\n            n'  "for loops don't return values, use map"
+
+        errmsg 'f = ->\n    for n in l\n        log n'          ▸ ''
+        errmsg 'f = ->\n    for n in l\n        r.push n'       ▸ ''
+        errmsg 'f = ->\n    for n in l\n        s += n'         ▸ ''
+        errmsg 'f = ->\n    for n in l\n        n++'            ▸ ''
+        errmsg 'f = ->\n    for n in l\n        a and f n'      ▸ ''
+        errmsg 'f = ->\n    for n in l\n        n * 2\n    1'   ▸ ''
+        errmsg 'f = ->\n    [n*2 for n in l]'                   ▸ ''
+        errmsg 'f = -> log n for n in l'                        ▸ ''
+        errmsg 'for n in l\n    n'                              ▸ ''
+
+  ▸ for as operand
+
+        codemsg 'x = for n in l\n    n'                         "for loops don't return values, use map"
+        codemsg 'f = ->\n    x = for n in l\n        n'         "for loops don't return values, use map"
+        codemsg 'a = 1 + for n in l ➜ n'                        "for loops don't return values, use map"
+        codemsg 'x = while a ➜ b'                               "while loops don't return values"
+
+        errmsg 'x = n for n in l'                               ▸ ''
+        errmsg 'x = [n for n in l]'                             ▸ ''
+
+  ▸ object literal as statement
+
+        codemsg 'f = ->\n    a:1\n    b'                        'object literal does nothing here'
+        codemsg 'for n in l\n    a:n b:2\n    log n'            'object literal does nothing here'
+        codemsg 'if a\n    b:1\n    c'                          'object literal does nothing here'
+        codemsg 'while a\n    b:1'                              'object literal does nothing here'
+
+        errmsg 'f = ->\n    a:1'                                ▸ ''
+        errmsg 'f = ->\n    x = a:1\n    x'                     ▸ ''
+        errmsg 'f a:1'                                          ▸ ''
 
   ▸ names the file
 

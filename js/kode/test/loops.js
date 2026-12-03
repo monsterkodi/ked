@@ -76,13 +76,13 @@ toExport["loops"] = async function ()
 }`)
                 compare(kc(`for a in [1..9] then for b in [1..9]
     c = 3
-    d:
+    d =
         e: 1`),`for (a = 1; a <= 9; a++)
 {
     for (b = 1; b <= 9; b++)
     {
         c = 3
-        {d:{e:1}}
+        d = {e:1}
     }
 }`)
             })
