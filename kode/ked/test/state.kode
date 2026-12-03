@@ -740,6 +740,18 @@ sel = r... -> s.allSelections() ▸ r
         for li in 0...3
             s.sueOnLine(li) ▸ s.s.sue.filter((a) -> a.y == li)
 
+  ▸ the cells of a line come from its cached layout
+
+        s.loadLines ['ab' 'cde']
+
+        s.lineCells(1)                         ▸ [0 1 2 3]
+        (s.lineCells(1) == s.lineLayout(1).cells) ▸ true
+        (s.lineCells(1) == s.lineCells(1))     ▸ true
+
+        s.loadLines ['ab' 'c🌾e']
+
+        s.lineCells(1) ▸ [0 1 3 4]
+
   ▸ styling with several cursors styles every word
 
         s.loadLines ['one two three']

@@ -138,7 +138,7 @@ export ->
 
         @applySueAreas next
 
-    lineCells: li line => sue.cellPositionsForLine [line ? @s.lines[li]] 0 @lineRuns(li)
+    lineCells: li line => @lineLayout(li line).cells
 
     lineRuns: li =>
 
