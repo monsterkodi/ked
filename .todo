@@ -5,7 +5,10 @@
 5. [ ] fix novim cw swallowing newline
 6. [ ] pretty path rendering
 7. [ ] uniko matrix colors
-8. [ ] quicky performance
-9. [ ] add prof to ked
+8. [ ] performance
+    1. [✔] sheets
+    2. [ ] quicky
+9. [✔] add prof to ked
 10. [ ] clean non-existing files from recents and filepos
-11. [ ] improve sheet rendering performance
+11. [ ] ked
+    1. [ ] config for sheet esc -> novim or focus

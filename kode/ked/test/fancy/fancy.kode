@@ -9,7 +9,7 @@
 󠀡󠀰󠀰󠀲󠀹󠁛󠀳󠀳󠀬󠀱󠀸󠀬󠀱󠀬󠀢󠀣󠀲󠁢󠁦󠁦󠀰󠀰󠀢󠀬󠀢󠀣󠀰󠀰󠀰󠀰󠀰󠀰󠀢󠁝# font󠀡󠀰󠀰󠀱󠀱󠁛󠀴󠀱󠀬󠀭󠀱󠀬󠀱󠀬󠀳󠁝sccal󠀡󠀰󠀰󠀲󠀸󠁛󠀳󠀳󠀬󠀲󠀬󠀱󠀬󠀢󠀣󠀰󠀰󠁦󠁦󠀰󠀰󠀢󠀬󠀢󠀣󠀶󠀶󠀰󠀰󠀴󠀴󠀢󠁝ing󠀡󠀰󠀰󠀱󠀲󠁛󠀹󠀹󠀬󠀭󠀱󠀬󠀱󠀬󠀴󠀱󠁝test
 # font scaling test
 # font scaling test
-# font scaling test
+# font >> 󠀡󠀰󠀰󠀱󠀱󠁛󠀴󠀱󠀬󠀭󠀱󠀬󠀱󠀬󠀶󠁝󠀡󠀰󠀰󠀲󠀸󠁛󠀳󠀳󠀬󠀱󠀬󠀱󠀬󠀢󠀣󠁦󠁦󠀰󠀰󠀰󠀰󠀢󠀬󠀢󠀣󠁦󠁦󠁦󠁢󠀰󠀰󠀢󠁝🧑‍🌾󠀡󠀰󠀰󠀱󠀲󠁛󠀹󠀹󠀬󠀭󠀱󠀬󠀱󠀬󠀴󠀱󠁝ling test
 󠀡󠀰󠀰󠀱󠀱󠁛󠀴󠀰󠀬󠀭󠀱󠀬󠀱󠀬󠀴󠁝# font scaling test
 # font scaling test
 # font scaling test
@@ -19,4 +19,4 @@
 # font scaling test
 # font scaling test
 # font scaling test
-s =     '󠀡󠀰󠀰󠀱󠀱󠁛󠀴󠀱󠀬󠀭󠀱󠀬󠀱󠀬󠀴󠁝🧑‍🌾🧑‍🌾󠀡󠀰󠀰󠀱󠀲󠁛󠀹󠀹󠀬󠀭󠀱󠀬󠀱󠀬󠀴󠀱󠁝'
+s = '󠀡󠀰󠀰󠀱󠀱󠁛󠀴󠀱󠀬󠀭󠀱󠀬󠀱󠀬󠀴󠁝🧑‍🌾󠀡󠀰󠀰󠀱󠀲󠁛󠀹󠀹󠀬󠀭󠀱󠀬󠀱󠀬󠀴󠀱󠁝'

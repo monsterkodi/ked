@@ -51,8 +51,8 @@ searcher
 filetypes
                         config          noon
                         .kkache         noon
-                        .todo           noon
                         .gitignore      noon
+                        .todo           md
                         kk              js
                         ked             js
                         ked_restart     js
