@@ -114,16 +114,16 @@ use ../../edit/tool ◆ layout
         type = layout.typeOf node
         arg  = layout.argOf node
 
-        @typeArg.inputs[0].set String(type ? '')
-        @typeArg.inputs[1].set String(arg ? '')
+        @typeArg.inputs[0].showText String(type ? '')
+        @typeArg.inputs[1].showText String(arg ? '')
 
-        @xwrInput.inputs[0].set String(node.x ? '')
-        @xwrInput.inputs[1].set String(node.w ? '')
-        @xwrInput.inputs[2].set String(node.r ? '')
+        @xwrInput.inputs[0].showText String(node.x ? '')
+        @xwrInput.inputs[1].showText String(node.w ? '')
+        @xwrInput.inputs[2].showText String(node.r ? '')
 
-        @yhbInput.inputs[0].set String(node.y ? '')
-        @yhbInput.inputs[1].set layout.heightText(node)
-        @yhbInput.inputs[2].set String(node.b ? '')
+        @yhbInput.inputs[0].showText String(node.y ? '')
+        @yhbInput.inputs[1].showText layout.heightText(node)
+        @yhbInput.inputs[2].showText String(node.b ? '')
         
         idx = @node.bg and not @node.fg ? 1 : 0
         if @funcol?.visible() and @funcol.active and not @funcol.collapsed()

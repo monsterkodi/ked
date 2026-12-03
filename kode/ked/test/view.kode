@@ -82,8 +82,34 @@ pctin = -> numin percent:true max:999
           i.onWheel {dir:'up' cell:[1 0]}
           i.current() ▸ '51%'
 
+  ▸ text inputs
+
+    ▸ showing the same text keeps the state
+
+          i = new input null 'test_text'
+          i.layout 0 0 20 1
+
+          i.set '12'
+          i.state.moveCursors 'eol'
+          s = i.state.s
+          i.showText '12'
+          (i.state.s == s)     ▸ true
+          i.state.mainCursor() ▸ [2 0]
+
+          i.set '12'
+          i.state.mainCursor() ▸ [0 0]
+
+          i.showText '13'
+          i.current()      ▸ '13'
+          (i.state.s == s) ▸ false
+
+          i.showText ''
+          i.current()      ▸ ''
+          i.showText '😀'
+          i.current()      ▸ '😀'
+
 #           i = pctin()
-# 
+#
 #           h.focus i
 #           h.type i '50%'
 #           i.current() ▸ '50%'

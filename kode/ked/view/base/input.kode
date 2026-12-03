@@ -39,6 +39,12 @@ use ../../util   ◆ history
 
         @state.loadLines [text]
 
+    showText: text =>
+
+        ⮐ if @state.s.lines.length == 1 and @current() == text
+
+        @set text
+
     selectAll: => 
     
         @state.selectLine 0
