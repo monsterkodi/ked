@@ -171,6 +171,42 @@ plain = c ->
         errmsg '■A'                                 ▸ ''
         errmsg '■A□B'                               ▸ ''
 
+  ▸ dots and ranges
+
+        codemsg '...'                       '... is missing an operand'
+        codemsg 'x = [...]'                 '... is missing an operand'
+        codemsg '[1, 2, ...]'               '... is missing an operand'
+
+        codemsg '[1..]'                     'range is missing the end'
+        codemsg 'x = [1...]'                'range is missing the end'
+        codemsg '[1 2 ...]'                 'range is missing the end'
+        codemsg 'for i in 1..'              'range is missing the end'
+        codemsg 'f a..'                     'range is missing the end'
+        codemsg 'f(1..)'                    'range is missing the end'
+
+        codemsg 'f a...'                    'range is missing the end. did you mean a…?'
+        codemsg 'x = [a...]'                'range is missing the end. did you mean a…?'
+        codemsg 'x = [a.b...]'              'range is missing the end. did you mean a.b…?'
+        codemsg 'f(a...)'                   'range is missing the end. did you mean a…?'
+
+        codemsg 'x = [..3]'                 'range is missing the start'
+        codemsg 'x = [...3]'                'range is missing the start'
+
+        codemsg 'a[1..'                     'slice is missing the end'
+
+        errmsg 'x = [1..3]'                 ▸ ''
+        errmsg 'x = [a...b]'                ▸ ''
+        errmsg 'for i in 1..3'              ▸ ''
+        errmsg 'for i in a...b'             ▸ ''
+        errmsg 'x = a[1..]'                 ▸ ''
+        errmsg 'x = a[1...]'                ▸ ''
+        errmsg 'x = a[..1]'                 ▸ ''
+        errmsg 'x = a[..]'                  ▸ ''
+        errmsg 'x = a[...]'                 ▸ ''
+        errmsg 'f a…'                       ▸ ''
+        errmsg 'x = [a…]'                   ▸ ''
+        errmsg 'f = args... -> args'        ▸ ''
+
   ▸ break and continue outside of a loop
 
         codemsg 'break'                             'break outside of a loop'
@@ -691,8 +727,8 @@ plain = c ->
         codemsg ','                 "missing expression after ','"
         codemsg ':'                 ': is missing a key and a value'
         codemsg '? ==='             '=== is not a kode operator'
-        codemsg 'a...'              'slice is missing the end'
-        codemsg '1...'              'slice is missing the end'
+        codemsg 'a...'              'range is missing the end. did you mean a…?'
+        codemsg '1...'              'range is missing the end'
         codemsg 'a:'                'key is missing a value'
         codemsg 'a++-'              '- is missing a right operand'
         codemsg 'a+-+'              '- is missing a right operand'

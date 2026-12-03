@@ -47,7 +47,7 @@ wantsRight = ['+' '-' '~' 'not' 'new' 'delete']
 
 wantsLeft = ['*' '/' '%' '^' '&' '|' '<' '>' '=' '==']
 
-wantsSlice = ['..']
+wantsSlice = ['..' '...']
 
 # a + in front of a string is never a unary +, even without a space after it:
 # 'a +"b"' is 'a + "b"' and not 'a(+"b")'
@@ -82,6 +82,8 @@ closers = '(':')' '[':']' '{':'}'
             @onError "#{name.text} is a javascript reserved word" tok:name
 
         true
+
+    inParams: -> @stack[-1] == '(' or '◯rgs' in @stack
 
     nameError: tok tokens ->
 
@@ -387,7 +389,8 @@ closers = '(':')' '[':']' '{':'}'
                 if tok.text in wantsRight and not (tok.text in ['not' 'new' 'delete'] and @stack[-1] == ':')
                     @onError "#{tok.text} is missing a right operand" tok:tok
                 if tok.text in wantsLeft or tok.text in wantsSlice or tok.text in wantsOperand
-                    @onError "#{tok.text} is missing an operand" tok:tok
+                    if not (tok.text == '...' and @inParams())
+                        @onError "#{tok.text} is missing an operand" tok:tok
 
         @leftOperandError tok tokens[0]
         if tok.text in ['not' '+' '-' '~'] ➜ @leftOperandError tokens[0] tokens[1]
@@ -396,6 +399,9 @@ closers = '(':')' '[':']' '{':'}'
             @onError "… goes after what it spreads (a…)" tok:tok
 
         @nameError tok tokens
+
+        if tok.type == 'dots' and @stack[-1] != 'idx' and not @inParams()
+            @onError 'range is missing the start' tok:tok
 
         if tok.text == '{' and not @stack[-1]?.startsWith('op') and @destructAhead(tokens)
             ⮐ @destruct tok tokens

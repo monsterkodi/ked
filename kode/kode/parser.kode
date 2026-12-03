@@ -874,8 +874,13 @@ use ./utils ▪ firstLineCol lastLineCol
     slice: from tokens ->
 
         dots = tokens.shift()
+        nxt  = tokens[0]
 
-        if tokens[0]?.text == ']'
+        if not nxt or nxt.type in ['nl' 'block'] or nxt.text in [']' ')' '}' ';' ',']
+            if @stack[-1] != 'idx'
+                @rangeEndError from dots
+            else if nxt?.text != ']'
+                @onError "slice is missing the end" tok:dots
             upto = null
         else
             inFor = @stack[-1] == 'for'
@@ -883,12 +888,24 @@ use ./utils ▪ firstLineCol lastLineCol
             upto = @exp tokens
             @pop '▸by' if inFor
             if not upto
-                @onError "slice is missing the end" tok:dots
+                if @stack[-1] == 'idx'
+                    @onError "slice is missing the end" tok:dots
+                else
+                    @rangeEndError from dots
 
         slice:
             from: from
             dots: dots
             upto: upto
+
+    rangeEndError: from dots ->
+
+        msg = 'range is missing the end'
+        if dots.text == '...' and from and (from.type == 'var' or from.prop or from.index or from.call)
+            e = lastLineCol from
+            if e.line == dots.line and e.col == dots.col
+                msg += ". did you mean #{@srcText firstLineCol(from), dots}…?"
+        @onError msg tok:dots
 
 #!index
 
