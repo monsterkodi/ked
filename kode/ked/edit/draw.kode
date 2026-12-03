@@ -264,7 +264,7 @@ use              ◆ mode
 
             for x in xs...xe
 
-                [cx cr] = @posCell min(x lastIndex) li cells
+                [cx cr] = @posCell min(x lastIndex) li
                 continue if cx < 0
                 continue if cx+scale > @cells.cols
                 continue if not @rowFits cr scale
@@ -343,7 +343,7 @@ use              ◆ mode
 
             for x in xs...xe
 
-                [cx cr] = @posCell min(x lastIndex) li cells
+                [cx cr] = @posCell min(x lastIndex) li
 
                 continue if cx < 0
                 continue if cx+scale > @cells.cols
@@ -400,10 +400,9 @@ use              ◆ mode
         else
             [row linescale]
 
-    posCell: x y cells ->
+    posCell: x y ->
 
-        cells ?= @cellsForLine y
-        [cx dr] = @state.lineCell x y cells
+        [cx dr] = @state.lineCell x y
         [cx - @state.s.view[0] @state.rowOfLine(y) + dr]
 
     cursorCell: c ->

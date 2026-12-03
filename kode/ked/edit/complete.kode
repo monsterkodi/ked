@@ -87,7 +87,7 @@ use           ◆ specs
 
         cells = @editor.cellsForLine cursor[1]
 
-        @editor.posCell min(cursor[0] cells.length-1) cursor[1] cells
+        @editor.posCell min(cursor[0] cells.length-1) cursor[1]
 #!word
     word: @turd ->
     
