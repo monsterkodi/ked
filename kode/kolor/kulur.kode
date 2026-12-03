@@ -198,13 +198,12 @@ chunked = segls ext ->
                     pushLastWord()
                     
                     turd = ''
-                    for t in chnk.segl[segIndex..]
-
-                        tb = base t
-                        if PUNCT.test tb
-                            turd += tb
-                        else
-                            break
+                    ti = segIndex
+                    while ti < chnk.segl.length
+                        tb = base chnk.segl[ti]
+                        break if not PUNCT.test tb
+                        turd += tb
+                        ti += 1
     
                     clss = 'punct'
                     uniko = unicodeKey b

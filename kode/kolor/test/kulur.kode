@@ -11,6 +11,20 @@ parse   = (c,e) -> kulur.parse kstr.lines(c), e ? ext
 
 ▸ kulur
 
+  ▸ long line without spaces
+
+        line   = '{"a":[1,2]},'.repeat(2000) + '{"b":[3]}'
+        chunks = parse(line 'json')[0].chunks
+        n      = chunks.length
+
+        n                   ▸ 2000*12 + 9
+        chunks[3].turd      ▸ '":['
+        chunks[9].turd      ▸ ']},{"'
+        chunks[n-2].start   ▸ line.length-2
+        chunks[n-2].turd    ▸ ']}'
+        chunks[n-1].turd    ▸ '}'
+        chunks[n-1].clss    ▸ 'punct minor'
+
   ▸ unicode
         
         rgs = ranges "🌈"
