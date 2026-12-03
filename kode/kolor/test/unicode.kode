@@ -48,6 +48,11 @@ use ..     ◆ kulur
         inc rgs, 0  '中'        ▸ 'text unicode cjk'
         inc rgs, 3  'x'         ▸ 'text'
 
+        rgs = ranges '👩‍💻 x 🇩🇪 y naïve z'
+        inc rgs, 3  'x'         ▸ 'text'
+        inc rgs, 8  'y'         ▸ 'text'
+        inc rgs, 16 'z'         ▸ 'text'
+
         rgs = ranges '■ ▸ ➜ ⮐ … ◆'          # sets carve their characters out of the ranges
         inc rgs, 0  '■'         ▸ 'text unicode kode'
         inc rgs, 2  '▸'         ▸ 'text unicode kode'

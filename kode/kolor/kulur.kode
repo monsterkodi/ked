@@ -170,7 +170,7 @@ chunked = segls ext ->
         widths = [0] # widths of the graphemes of the line
         wsum = 0
         for sg in segs
-            wsum += kseg.width sg
+            wsum += kseg.segWidth sg
             widths.push wsum
 
         lastWord = null
@@ -220,7 +220,7 @@ chunked = segls ext ->
                         if b in [','';''{''}''('')']
                             clss += ' minor'
 
-                    chnk2 = start:widths[chnk.index+segIndex] length:kseg.width(s) match:b text:s turd:turd clss:clss
+                    chnk2 = start:widths[chnk.index+segIndex] length:kseg.segWidth(s) match:b text:s turd:turd clss:clss
                     chnk2.kodesym = true if uniko == 'kode'
                     chnks.chunks.push chnk2
                 else
