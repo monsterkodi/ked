@@ -829,7 +829,8 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
                     else if p.args.length > 1 and p.args[-1]?.type in ['single''double''triple']
                         msg = p.args.pop().text
                     else msg = '"assert failed!"'
-                    msg += ' + ' + JSON.stringify(' ' + @nodes(p.args, ','))
+                    cond = @nodes(p.args, ',').replace /[\\"\n]/g, (c) -> if c == '\n' ➜ '\\n' else '\\' + c
+                    msg += ' + " ' + cond + '"'
                     "_k_.assert(#{'\"' + (@where or '???') + '\"'}, #{p.callee.line}, #{p.callee.col}, #{msg}, #{@nodes p.args, ','})"
                     
                 ➜

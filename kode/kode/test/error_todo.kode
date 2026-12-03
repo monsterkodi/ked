@@ -20,8 +20,3 @@ use ./utils ▪ codemsg
 
     1 ▸ 1
 
-    ###
-    ▸ switch with empty else
-
-        codemsg 'switch x\n    else'    '???'
-    ###

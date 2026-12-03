@@ -383,6 +383,8 @@ jsOnly =
         while idx < tokens.length
             tok = tokens[idx]
             if tok.type == 'comment'
+                prev = newTokens.findLast (t) -> t.type not in ['nl' 'ws']
+                prev.commented = true if prev?.text == 'else'
                 # if not (tokens[idx-1]?.type == 'nl' or tokens[idx-2]?.type == 'nl' and tokens[idx-1]?.type == 'ws')
                 idx += 1
                 continue

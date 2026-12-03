@@ -114,15 +114,15 @@ cachedWords = w ->
                         #◯ #{w} #{before}"
                         filtered.push turd[-1] + subw.word
                     else
-                    if /\d+\./.test(before) and /\d+/.test(subw.word)
-                        if w.startsWith before 
-                            #✔ #{w} #{before}"
-                            filtered.push turd[-1] + subw.word           
-                        # else
-                        #     #✘ #{w} #{before}"
-                    else if not /\d+\./.test(before) and not /\d+/.test(subw.word)
-                        #▴ #{w} #{before}"
-                        filtered.push turd[-1] + subw.word
+                        if /\d+\./.test(before) and /\d+/.test(subw.word)
+                            if w.startsWith before
+                                #✔ #{w} #{before}"
+                                filtered.push turd[-1] + subw.word
+                            # else
+                            #     #✘ #{w} #{before}"
+                        else if not /\d+\./.test(before) and not /\d+/.test(subw.word)
+                            #▴ #{w} #{before}"
+                            filtered.push turd[-1] + subw.word
            
         words = kutil.uniq filtered
         

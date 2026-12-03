@@ -255,6 +255,14 @@ writeJs = c file=JS_FILE ◯->
         out = (new kode header:false).compile '▴ a', src, slash.path(process.cwd(), 'js', 'probe.js')
         out.includes '_k_.assert("kode/probe.kode", 1, 0,' ▸ true
 
+    ▸ assert messages keep no markers
+
+        src = slash.path process.cwd(), 'kode', 'probe.kode'
+        out = (new kode header:false, map:true).compile '▴ @a.b == "x"', src, slash.path(process.cwd(), 'js', 'probe.js')
+        out.includes '"assert failed!" + " this.a.b === \\"x\\""' ▸ true
+        out.includes '\u0001' ▸ false
+        out.includes '\\u0001' ▸ false
+
     ▸ writes the same js either way
 
         snips = [

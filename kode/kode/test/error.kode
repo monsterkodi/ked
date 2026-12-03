@@ -745,6 +745,26 @@ plain = c ->
         errmsg 'f = ->\n    ▴ a\n    a'  ▸ ''
         errmsg '▴ a if b'           ▸ ''
 
+  ▸ empty else
+
+        codemsg 'switch x\n    else'                'else is empty'
+        codemsg 'switch x\n    1 ➜ a\n    else'     'else is empty'
+        codemsg 'switch x\n    1 ➜ a\n    ➜'        'else is empty'
+        codemsg 'x = switch y\n    1 ➜ a\n    else' 'else is empty'
+        codemsg 'if a\n    1\nelse'                 'else is empty'
+        codemsg 'if a ➜ 1 else'                     'else is empty'
+        codemsg 'x = if a ➜ 1 else'                 'else is empty'
+        codemsg 'if\n    a ➜ 1\n    else'           'else is empty'
+
+        errmsg 'switch x\n    1 ➜'                  ▸ ''
+        errmsg 'switch x\n    1 ➜ a\n    else b'    ▸ ''
+        errmsg 'switch x\n    1 ➜ a\n    ➜ b'       ▸ ''
+        errmsg 'if a ➜ 1 else 2'                    ▸ ''
+        errmsg 'if a\n    1\nelse\n    2'           ▸ ''
+        errmsg 'if a ➜ 1 else if b ➜ 2'             ▸ ''
+        errmsg 'if a\n    1\nelse\n    # todo'      ▸ ''
+        errmsg 'switch x\n    1 ➜ a\n    else\n        # todo'  ▸ ''
+
   ▸ leading comma
 
         codemsg ', [1, 2]'          "missing expression before ','"

@@ -177,6 +177,14 @@ listFuncs = ['first' 'last']
             
         exps
         
+    elseBlock: tokens ->
+
+        tok = tokens.shift()
+        blocked = tokens[0]?.type == 'block'
+        exps = @block 'else' tokens
+        @onError 'else is empty' tok:tok if empty(exps) and not blocked and not tok.commented
+        exps
+
 #!subblocks
     
     # helps to figure out blocked if and switch statements

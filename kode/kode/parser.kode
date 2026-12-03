@@ -73,10 +73,8 @@ use ./utils ▪ firstLineCol lastLineCol
 
         if tokens[0]?.text == 'else'
 
-            tokens.shift()
+            e.if.else = @elseBlock tokens
 
-            e.if.else = @block 'else' tokens
-            
         @pop 'if'
         e
         
@@ -97,8 +95,7 @@ use ./utils ▪ firstLineCol lastLineCol
         while subbs.length
             tokens = subbs.shift()
             if tokens[0]?.text == 'else'
-                tokens.shift()
-                e.if.else = @block 'else' tokens
+                e.if.else = @elseBlock tokens
                 break
                 
             cond = @exp tokens
@@ -279,8 +276,7 @@ use ./utils ▪ firstLineCol lastLineCol
                 tokens = subbs.shift()
                 
                 if tokens[0]?.text == 'else'
-                    tokens.shift()
-                    e.switch.else = @block 'else' tokens
+                    e.switch.else = @elseBlock tokens
                     break
                     
                 whens.push @when(null, tokens)
@@ -297,10 +293,8 @@ use ./utils ▪ firstLineCol lastLineCol
                 @shiftNewlineTok 'switch after when' tokens, lastWhen, tokens[1]?.text in ['when' 'else']
                         
             if tokens[0]?.text == 'else'
-    
-                tokens.shift()
-    
-                e.switch.else = @block 'else' tokens
+
+                e.switch.else = @elseBlock tokens
             
         @pop 'switch'
         
