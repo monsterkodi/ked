@@ -292,9 +292,18 @@ export ->
             root.rows.push layout.lineOfRow(root.grid y)
 
         areas = []
+        above = new Map
         for row in root.rows
+            here = new Map
             for area in row.areas
-                areas.push area
+                key = "#{area.x} #{area.value.join ' '}"
+                if tall = above.get key
+                    tall.value[2] += 1
+                    here.set key tall
+                else
+                    areas.push area
+                    here.set key area
+            above = here
 
         text: root.rows.map((row) -> row.line).join('\n')
         sue:  areas 

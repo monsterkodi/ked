@@ -58,6 +58,24 @@ dims = node      -> [node.w node.h]
         ked.editor.cells.cellRect ▸ bg.rect.abs
         ked.editor.state.cellRectId? ▸ true
 
+  ▸ sue areas of a sheet span the rows of a box
+
+        sheet [{bg:'#333' x:0 y:0 r:0 b:0 children:[{bg:'#123' x:3 y:2 w:4 h:3}]}]
+
+        rows  = ked.editor.cells.rows
+        cols  = ked.editor.cells.cols
+        boxes = ked.editor.state.s.sue.map (a) -> [a.x a.y a.value[1] a.value[2] a.value[3]]
+
+        boxes ▸ [
+            [0 0 cols 2      '#333']
+            [0 2 3    3      '#333']
+            [3 2 4    3      '#123']
+            [7 2 cols-7 3    '#333']
+            [0 5 cols rows-5 '#333']
+        ]
+
+        sheet []
+
   ▸ fit mode
 
     ▸ cellrect while resizing
