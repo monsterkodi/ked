@@ -145,6 +145,15 @@ radio   = picker.radio
 
         colorspans.adjust [[0 2 1 '#f00'] [0 3 1 '#0f0']] oldLines newLines ▸ [[0 1 1 '#f00'] [0 2 1 '#0f0']]
 
+        oldLines = [['字' 'a' 'b']]
+        newLines = [['字' '🌾' 'a' 'b']]
+
+        colorspans.adjust [[1 0 3 '#f00']] oldLines newLines ▸ [[2 0 4 '#f00']]
+        colorspans.adjust [[0 0 3 '#f00']] oldLines newLines ▸ [[0 0 4 '#f00']]
+        colorspans.adjust [[2 0 3 '#f00']] newLines oldLines ▸ [[1 0 2 '#f00']]
+
+        colorspans.overlay [] [[1 0 9 0]] '#f00' oldLines ▸ [[1 0 3 '#f00']]
+
   ▸ normalize
 
         colorspans.normalize [[0 0 2 '#f00'] [2 0 4 '#f00'] [5 0 6 '#0f0']] ▸ [[0 0 4 '#f00'] [5 0 6 '#0f0']]

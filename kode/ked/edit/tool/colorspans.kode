@@ -73,14 +73,13 @@ use ../../../kxk ▪ kseg
 
         for y in y1..y2
 
-            line  = lines[y] ? []
-            width = kseg.width line
+            len = (lines[y] ? []).length
 
             a = y == y1 ? x1 : 0
-            b = y == y2 ? x2 : width
+            b = y == y2 ? x2 : len
 
-            a = clamp 0 width a
-            b = clamp 0 width b
+            a = clamp 0 len a
+            b = clamp 0 len b
 
             segs.push [a y b] if a < b
 
@@ -203,23 +202,18 @@ use ../../../kxk ▪ kseg
         while s < oldLen-p and s < newLen-p and oldLine[oldLen-1-s] == newLine[newLen-1-s]
             s += 1
 
-        oldWidth = kseg.width oldLine
-        newWidth = kseg.width newLine
+        oldChangeStart = p
+        oldChangeEnd   = oldLen - s
+        newChangeEnd   = newLen - s
 
-        preWidth = kseg.width oldLine[0...p]
-
-        oldChangeStart = preWidth
-        oldChangeEnd   = oldWidth - kseg.width(oldLine[oldLen-s...oldLen])
-        newChangeEnd   = newWidth - kseg.width(newLine[newLen-s...newLen])
-
-        delta = newWidth-oldWidth
+        delta = newLen-oldLen
 
         if oldChangeStart == oldChangeEnd
 
-            if x1 < preWidth and preWidth <= x2
+            if x1 < p and p <= x2
                 ⮐ [x1 y x2+delta color]
 
-            if x1 >= preWidth
+            if x1 >= p
                 ⮐ [x1+delta y x2+delta color]
 
             ⮐ [x1 y x2 color]
