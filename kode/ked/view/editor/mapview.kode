@@ -181,7 +181,7 @@ use ../base         ◆ view
             t.deleteImage img.id
         
         data = @lineData y
-        ⮐ if empty data
+        ⮐ if not data?.length
         
         @imageForLine data line y h
         
