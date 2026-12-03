@@ -52,38 +52,7 @@ Read a folder's `index.noon` first when you start working in it: it is a cheap m
 
 # kode
 
-## syntax
-
-```kode
-use fs os path               # import standard node modules
-use ../kxk ▪ slash karg      # import members of the default export
-use ../bla ◆ file file       # import file modules
-
-■Foo□Bar                     # class Foo extends Bar
-    @: a ->                  # constructor
-        @a = a               # instance field
-
-    method: x -> @a + x      # instance method
-    plain: -> @a             # no-param shorthand
-    async: ◯-> ◯ doThing()   # ◯ async, both for definitions and calls
-
-log 'hi' x                   # console.log('hi', x)
-arr = [a b c]                # array elements. no commas needed.
-'x' + y                      # concatenation is +, as in JS
-"#{x}"                       # string interpolation
-
-f a b                        # f(a, b)
-[f a]                        # [f, a]   
-
-obj?.method? arg             # calls only if it exists
-b ?= 3                       # assigns only if undefined
-
-if a ➜ b else c              # ➜ is the keyword 'then'
-for x in xs ➜ body           # ➜ also inlines blocks
-⮐ value                      # explicit return
-```
-
-see `~/s/ked/kode/kode.md` for more details and kode examples
+Read `~/s/ked/kode/kode.md` if you haven't already.
 
 ### checking snippets
 
