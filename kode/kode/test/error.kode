@@ -697,6 +697,11 @@ plain = c ->
         codemsg 'a ??'              '? is missing a left operand'
         codemsg '??'                '? is missing a left operand'
         codemsg 'a = ?'             '? is missing a left operand'
+        codemsg '? +\n 0'           '? is missing a left operand'
+        codemsg '? + 0'             '? is missing a left operand'
+        codemsg 'x = ? - 1'         '? is missing a left operand'
+        codemsg '? = 1'             '? is missing a left operand'
+        codemsg '?.a'               '? is missing a left operand'
 
         codemsg 'a ?'               '? is missing a right operand'
         codemsg 'f ?'               '? is missing a right operand'
@@ -707,6 +712,34 @@ plain = c ->
         codemsg 'x = a ?: b'        '? is missing a right operand'
 
         codemsg 'a ? b :'           ': is missing a right operand'
+
+  ▸ builtins with a boolean argument
+
+        codemsg 'ceil a?'           'ceil needs a number, not a boolean'
+        codemsg 'x = floor a?'      'floor needs a number, not a boolean'
+        codemsg 'x = round a?'      'round needs a number, not a boolean'
+        codemsg 'x = abs a?'        'abs needs a number, not a boolean'
+        codemsg 'x = random a?'     'random needs a number, not a boolean'
+        codemsg 'x = int a?'        'int needs a number, not a boolean'
+        codemsg 'x = float a?'      'float needs a number, not a boolean'
+        codemsg 'x = min a? 1'      'min needs a number, not a boolean'
+        codemsg 'x = max 1 a.b?'    'max needs a number, not a boolean'
+        codemsg 'x = clamp 0 1 a?'  'clamp needs a number, not a boolean'
+        codemsg 'x = ceil(a?)'      'ceil needs a number, not a boolean'
+        codemsg 'last a?'           'last needs a list, not a boolean'
+        codemsg 'x = first a?'      'first needs a list, not a boolean'
+        codemsg 'x = last a.b?'     'last needs a list, not a boolean'
+        codemsg 'x = last(a?)'      'last needs a list, not a boolean'
+
+        errmsg 'x = empty a?'       ▸ ''
+        errmsg 'x = valid a?'       ▸ ''
+        errmsg 'x = f a?'           ▸ ''
+        errmsg 'x = ceil a?.b'      ▸ ''
+        errmsg 'x = last a?.b'      ▸ ''
+        errmsg 'x = last a?[0]'     ▸ ''
+        errmsg 'x = ceil a ? 0'     ▸ ''
+        errmsg 'x = max a, b?.c'    ▸ ''
+        errmsg 'x = o.ceil a?'      ▸ ''
 
     ▸ a property chain on the next line
 

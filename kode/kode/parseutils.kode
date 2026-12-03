@@ -5,6 +5,10 @@ argOps = ['op|' 'op&' 'op^' 'op+' 'op-' 'op*' 'op/' 'op%' 'op**' 'op<<' 'op>>' '
 
 needsLeft = ['*' '/' '%' '^' '&' '|' '<' '>' '=' '==' 'and' 'or' '**' '<<' '>>' '>>>' '<=' '>=' '!=' 'is' 'instanceof' 'eql' '+=' '-=' '*=' '/=' '%=' '&=' '|=' '^=' '?=']
 
+numberFuncs = ['floor' 'ceil' 'round' 'abs' 'random' 'int' 'float' 'min' 'max' 'clamp']
+
+listFuncs = ['first' 'last']
+
 ■ParseUtils
 
     prepareCallAssign: rhs ->
@@ -314,6 +318,17 @@ needsLeft = ['*' '/' '%' '^' '&' '|' '<' '>' '=' '==' 'and' 'or' '**' '<<' '>>' 
             @onError "#{nxt.text} is missing a variable to increment" tok:nxt
 
         true
+
+    boolArgError: tok args ->
+
+        ⮐ if not tok?.text
+        kind = 'a number' if tok.text in numberFuncs
+        kind = 'a list'   if tok.text in listFuncs
+        ⮐ if not kind
+        for a in args
+            a = a.parens.exps[0] if a?.parens?.exps?.length == 1
+            if a?.assert
+                ⮐ @onError "#{tok.text} needs #{kind}, not a boolean" tok:a.assert.qmrk
 
     bothSidesGlued: op nxt ->
 

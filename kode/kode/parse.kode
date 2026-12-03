@@ -453,7 +453,7 @@ closers = '(':')' '[':']' '{':'}'
 
         nxt = tokens[0]
 
-        if tok.text == '?' and not (nxt and (nxt.text == '.' or nxt.type == 'op'))
+        if tok.text == '?' and not (nxt?.text == '.' and tokens[1]?.type != 'var')
             @onError '? is missing a left operand' tok:tok
 
         # if tok.text == '■'

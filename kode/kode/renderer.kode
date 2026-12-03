@@ -801,11 +801,11 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
                 'new'    ➜ "#{callee} #{@nodes p.args, ','}"
                 'int'    ➜ "parseInt(#{@nodes p.args, ','})"
                 'float'  ➜ "parseFloat(#{@nodes p.args, ','})"
-                'floor'  ➜ "Math.floor(#{@node p.args[0]})"
-                'ceil'   ➜ "Math.ceil(#{@node p.args[0]})"
-                'round'  ➜ "Math.round(#{@node p.args[0]})"
-                'abs'    ➜ "Math.abs(#{@node p.args[0]})"
-                'random' ➜ "Math.random(#{@node p.args[0]})"
+                'floor'  ➜ "Math.floor(#{@atom p.args[0]})"
+                'ceil'   ➜ "Math.ceil(#{@atom p.args[0]})"
+                'round'  ➜ "Math.round(#{@atom p.args[0]})"
+                'abs'    ➜ "Math.abs(#{@atom p.args[0]})"
+                'random' ➜ "Math.random(#{@atom p.args[0]})"
                     
                 'super' ➜ @super p
                     
@@ -1320,12 +1320,12 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
 
             op.operator.text in ['first' 'last']
                 @hint._k_[op.operator.text] = true
-                rhs = @node op.rhs
+                rhs = @atom op.rhs
                 if rhs[0] not in '.-+'
                     if rhs[0] == '('
-                        ⮐ "_k_.#{op.operator.text}#{@node op.rhs}"
+                        ⮐ "_k_.#{op.operator.text}#{rhs}"
                     else
-                        ⮐ "_k_.#{op.operator.text}(#{@node op.rhs})"
+                        ⮐ "_k_.#{op.operator.text}(#{rhs})"
                 
             op.operator.text == 'eql'
                 @hint._k_[op.operator.text] = true

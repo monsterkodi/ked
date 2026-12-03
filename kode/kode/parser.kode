@@ -727,6 +727,8 @@ use ./utils ▪ firstLineCol lastLineCol
 
         @checkGlued tok, args[0] if not open and valid args
 
+        @boolArgError tok, args
+
         args[0] = @prepareCallAssign(args[0]) if valid args
                 
         e = call: callee: tok
@@ -758,6 +760,8 @@ use ./utils ▪ firstLineCol lastLineCol
         rhs = @exp tokens
 
         @prefixOperand = wasPrefix
+
+        @boolArgError op, [rhs] if not lhs and op.text in ['first' 'last']
 
         if op.text in ['++' '--'] and not lhs and rhs and rhs.type != 'op'
             arg = rhs

@@ -37,8 +37,14 @@ use ./utils ▪ kc ke
             })
             """
             
+  ▸ nullcmp as argument
+
+        kc  "f a?"                  ▸   "f((a != null))"
+        kc  "ceil a"                ▸   "Math.ceil(a)"
+        kc  "last a"                ▸   "_k_.last(a)"
+
   ▸ nullcmp in comparison
-    
+
         kc  "a? ▸ false"            ▸   "compare((a != null),false)"
         kc  "a.b? ▸ false"          ▸   "compare((a.b != null),false)"
         kc  "f(x)? ▸ false"         ▸   "compare((f(x) != null),false)"
