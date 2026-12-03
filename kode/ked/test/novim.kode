@@ -637,6 +637,48 @@ windowReset = (state) ->
         j.entries[0].y   ▸ 6
         j.entries[-1].y  ▸ 105
 
+  ▸ wide characters
+
+    ▸ motions count graphemes
+
+        setup mode:'novim' text:"字字 ab 字c\n0123456789"
+
+        keys 'w'  3 0
+        keys 'w'  6 0
+        keys 'b'  3 0
+        keys 'e'  5 0
+        keys '$'  8 0
+        state.cursorCell(state.s.main)[0] ▸ 11
+        keys '0'  0 0
+        keys 'fc' 7 0
+        keys 'Fa' 3 0
+        keys 'tc' 6 0
+        keys 'j'  8 1
+        keys 'k'  6 0
+
+    ▸ edits count graphemes
+
+        setup mode:'novim' text:"字字 ab 字c\nx" mc:[6 0]
+
+        keys 'x' 6 0
+        txt "字字 ab c\nx"
+        keys '0rZ' 1 0
+        txt "Z字 ab c\nx"
+        keys 'rY' 2 0
+        txt "ZY ab c\nx"
+        keys 'fbD' 4 0
+        txt "ZY a\nx"
+        keys 'A!'
+        press 'esc'
+        txt "ZY a!\nx"
+
+        setup mode:'novim' text:"字字 ab 字c" mc:[3 0]
+
+        keys '~' 4 0
+        txt "字字 Ab 字c"
+        keys 'fc~' 7 0
+        txt "字字 Ab 字C"
+
 ▸ novim slow
 
     segls = kseg.segls "one two three\nfour five"

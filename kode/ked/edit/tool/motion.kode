@@ -1,6 +1,5 @@
 
-use ../../../kxk ▪ kseg
-use              ◆ belt
+use ◆ belt
 
 ■motion
 ###
@@ -70,7 +69,7 @@ use              ◆ belt
         [x y] = pos
 
         y     = clamp 0 lines.length-1 y
-        x     = clamp 0 kseg.width(lines[y]) x
+        x     = clamp 0 lines[y].length x
         count = max 1 (spec.count ? 1)
 
         switch spec.kind
@@ -98,25 +97,25 @@ use              ◆ belt
             'textObject'    ➜ @rangeForTextObject   lines x y spec
 
     @rangeForChars: lines x y count ->
-        width = kseg.width lines[y]
-        x     = min x width
-        [x y min(x+count width) y]
+        len = lines[y].length
+        x   = min x len
+        [x y min(x+count len) y]
 
     @rangeForCharsBack: lines x y count ->
-        x = min x kseg.width(lines[y])
+        x = min x lines[y].length
         [max(0 x-count) y x y]
 
     @rangeForBol: lines x y ->
-        [0 y min(x kseg.width(lines[y])) y]
+        [0 y min(x lines[y].length) y]
 
     @rangeForEol: lines x y ->
-        width = kseg.width lines[y]
-        [min(x width) y width y]
+        len = lines[y].length
+        [min(x len) y len y]
 
     @rangeForLines: lines startLine endLine ->
         startLine = clamp 0 lines.length-1 startLine
         endLine   = clamp 0 lines.length-1 endLine
-        [0 startLine kseg.width(lines[endLine]) endLine]
+        [0 startLine lines[endLine].length endLine]
 
     @rangeForLineFirstDown: lines y count ->
         @rangeForLines lines y y+count
@@ -128,7 +127,7 @@ use              ◆ belt
         @rangeForLines lines y y+count-1
 
     @eofPosition: lines ->
-        [kseg.width(lines[lines.length-1]) lines.length-1]
+        [lines[lines.length-1].length lines.length-1]
 
     @isSpaceSeg: seg -> /\s+/.test seg
 
@@ -169,7 +168,7 @@ use              ◆ belt
             if y == 0
                 starts.push [0 0]
             else if empty lines[y-1]
-                starts.push [kseg.widthAtSegi(segs, @firstNonBlankIndex(segs)) y]
+                starts.push [@firstNonBlankIndex(segs) y]
 
             for i in 0...segs.length
 
@@ -183,7 +182,7 @@ use              ◆ belt
                     while j < segs.length and @isSpaceSeg segs[j]
                         j += 1
                     if j < segs.length
-                        starts.push [kseg.widthAtSegi(segs, j) y]
+                        starts.push [j y]
                         continue
 
                 if y+1 < lines.length
@@ -191,7 +190,7 @@ use              ◆ belt
                     if empty next
                         starts.push [0 y+1]
                     else
-                        starts.push [kseg.widthAtSegi(next, @firstNonBlankIndex(next)) y+1]
+                        starts.push [@firstNonBlankIndex(next) y+1]
 
         @uniqueStarts starts
 
@@ -290,7 +289,7 @@ use              ◆ belt
     @rangeForParagraph: lines x y count ->
         target = @paragraphPositionAfter lines [x y] count
         if x > 0 and target[1] > 0 and empty lines[target[1]]
-            ⮐ [x y kseg.width(lines[target[1]-1]) target[1]-1]
+            ⮐ [x y lines[target[1]-1].length target[1]-1]
         [x y target[0] target[1]]
 
     @rangeForParagraphBack: lines x y count ->
@@ -333,7 +332,7 @@ use              ◆ belt
         for segs, y in lines
             for seg, i in segs
                 if seg == target
-                    matches.push [@widthAt(segs i) y]
+                    matches.push [i y]
 
         matches
 
@@ -343,14 +342,11 @@ use              ◆ belt
 
         ⮐ [x y] if not till
 
-        segs = lines[y]
-        i    = kseg.indexAtWidth segs x
-
         if forward
-            ⮐ if i <= 0
-            [kseg.widthAtSegi(segs, i-1) y]
+            ⮐ if x <= 0
+            [x-1 y]
         else
-            [kseg.widthAtSegi(segs, i+1) y]
+            [x+1 y]
 
     @charFindLandings: lines target till forward ->
 
@@ -397,22 +393,21 @@ use              ◆ belt
 
         ⮐ if pos == null
 
-        msegs = lines[pos[1]]
-        mi    = kseg.indexAtWidth msegs pos[0]
+        mi = pos[0]
 
         mi += 1 if forward and till
         mi -= 1 if not forward and till
 
         if forward
             if till
-                [x y kseg.widthAtSegi(msegs, mi) pos[1]]
+                [x y mi pos[1]]
             else
-                [x y kseg.widthAtSegi(msegs, mi+1) pos[1]]
+                [x y mi+1 pos[1]]
         else
             if till
-                [kseg.widthAtSegi(msegs, mi+1) pos[1] x y]
+                [mi+1 pos[1] x y]
             else
-                [kseg.widthAtSegi(msegs, mi) pos[1] x y]
+                [mi pos[1] x y]
 
     @wordCategory: seg big ->
 
@@ -422,14 +417,12 @@ use              ◆ belt
         ⮐ 'word'  if /\w+/.test seg
         'punct'
 
-    @widthAt: segs i -> kseg.widthAtSegi segs i
-
     @wordStartAfter: lines pos eol=false big=false ->
 
         [x y] = pos
 
         segs = lines[y]
-        i    = kseg.indexAtWidth segs x
+        i    = min x segs.length
 
         if i < segs.length
 
@@ -442,9 +435,9 @@ use              ◆ belt
             while i < segs.length and @wordCategory(segs[i], big) == 'ws'
                 i += 1
 
-            ⮐ [@widthAt(segs i) y] if i < segs.length
+            ⮐ [i y] if i < segs.length
 
-        ⮐ [kseg.width(segs) y] if eol
+        ⮐ [segs.length y] if eol
 
         for yy in (y+1)...lines.length
 
@@ -454,22 +447,22 @@ use              ◆ belt
             while j < line.length and @wordCategory(line[j], big) == 'ws'
                 j += 1
 
-            ⮐ [@widthAt(line j) yy] if j < line.length
+            ⮐ [j yy] if j < line.length
 
-        [kseg.width(segs) y]
+        [segs.length y]
 
     @wordEndAfter: lines pos big=false ->
 
         [x y] = pos
 
         segs = lines[y]
-        i    = kseg.indexAtWidth segs x
+        i    = min x segs.length
 
         while true
 
             if i >= segs.length
                 if y+1 >= lines.length
-                    ⮐ [kseg.width(segs) y]
+                    ⮐ [segs.length y]
                 y   += 1
                 segs = lines[y]
                 i    = 0
@@ -486,7 +479,7 @@ use              ◆ belt
             while j+1 < segs.length and @wordCategory(segs[j+1], big) == cat
                 j += 1
 
-            ⮐ [@widthAt(segs j+1) y] if j > i
+            ⮐ [j+1 y] if j > i
 
             i = j+1
 
@@ -495,7 +488,7 @@ use              ◆ belt
         [x y] = pos
 
         segs = lines[y]
-        i    = kseg.indexAtWidth segs x
+        i    = min x segs.length
 
         while true
 
@@ -515,19 +508,13 @@ use              ◆ belt
             while i > 0 and @wordCategory(segs[i-1], big) == cat
                 i -= 1
 
-            ⮐ [@widthAt(segs i) y]
+            ⮐ [i y]
 
     @objectX: lines y x ->
-        segs  = lines[y]
-        width = kseg.width segs
-        if width > 0 and x >= width
-            ⮐ @widthAt(segs segs.length-1)
-        clamp 0 width x
-
-    @widthAtOrEnd: segs i ->
-        if i >= segs.length
-            ⮐ kseg.width segs
-        @widthAt(segs i)
+        len = lines[y].length
+        if len > 0 and x >= len
+            ⮐ len-1
+        clamp 0 len x
 
     @isEscaped: segs i ->
         n = 0
@@ -599,22 +586,21 @@ use              ◆ belt
 
         ⮐ if empty segs
 
-        i = kseg.indexAtWidth segs x
-        i = segs.length-1 if i >= segs.length
+        i = min x segs.length-1
 
         if @wordCategory(segs[i], big) == 'ws'
 
             if inner
                 s = @leadingWsStart segs i
                 e = @trailingWsEnd segs i
-                ⮐ [@widthAt(segs s) y @widthAtOrEnd(segs e) y]
+                ⮐ [s y e y]
 
             next = @nextWordAfterIndex lines y i big
 
             if not next
                 s = @leadingWsStart segs i
                 e = @trailingWsEnd segs i
-                ⮐ [@widthAt(segs s) y @widthAtOrEnd(segs e) y]
+                ⮐ [s y e y]
 
             [wy ws we] = next
             ⮐ @rangeForWords lines wy ws we count true big
@@ -638,18 +624,16 @@ use              ◆ belt
             lastEnd  = ne
 
         if not around
-            ⮐ [@widthAt(lines[firstLine] firstStart) firstLine @widthAt(lines[lastLine] lastEnd) lastLine]
+            ⮐ [firstStart firstLine lastEnd lastLine]
 
-        lastSegs = lines[lastLine]
-        tEnd     = @trailingWsEnd lastSegs lastEnd
+        tEnd = @trailingWsEnd lines[lastLine] lastEnd
 
         if tEnd > lastEnd
-            ⮐ [@widthAt(lines[firstLine] firstStart) firstLine @widthAtOrEnd(lastSegs tEnd) lastLine]
+            ⮐ [firstStart firstLine tEnd lastLine]
 
-        firstSegs = lines[firstLine]
-        lStart    = @leadingWsStart firstSegs firstStart
+        lStart = @leadingWsStart lines[firstLine] firstStart
 
-        [@widthAt(firstSegs lStart) firstLine @widthAtOrEnd(lastSegs lastEnd) lastLine]
+        [lStart firstLine lastEnd lastLine]
 
     @rangeForPairObject: lines x y target inner ->
 
@@ -680,8 +664,7 @@ use              ◆ belt
 
         ⮐ if empty segs
 
-        xi = kseg.indexAtWidth segs x
-        xi = segs.length-1 if xi >= segs.length
+        xi = min x segs.length-1
 
         pairs = []
         open  = -1
@@ -717,26 +700,24 @@ use              ◆ belt
         [o c] = chosen
 
         if inner
-            ⮐ [@widthAt(segs o+1) y @widthAt(segs c) y]
+            ⮐ [o+1 y c y]
 
         tEnd = @trailingWsEnd segs c+1
 
         if tEnd > c+1
-            ⮐ [@widthAt(segs o) y @widthAtOrEnd(segs tEnd) y]
+            ⮐ [o y tEnd y]
 
         lStart = @leadingWsStart segs o
 
-        [@widthAt(segs lStart) y @widthAtOrEnd(segs c+1) y]
+        [lStart y c+1 y]
 
     @flatChars: lines ->
 
         chars = []
 
         for line, li in lines
-            w = 0
-            for seg in line
-                chars.push [seg li w]
-                w += kseg.segWidth seg
+            for seg, i in line
+                chars.push [seg li i]
 
         chars
 

@@ -194,7 +194,7 @@ export ->
         for c in cursors
 
             line = lines[c[1]]
-            segi = kseg.indexAtWidth line c[0]
+            segi = min c[0] line.length
             found = null
 
             while segi < line.length
@@ -202,7 +202,7 @@ export ->
                 ch = line[segi]
 
                 if ch in ['(' ')' '[' ']' '{' '}']
-                    found = [kseg.widthAtSegi(line, segi), c[1], ch]
+                    found = [segi, c[1], ch]
                     break
 
                 segi += 1
@@ -288,7 +288,7 @@ export ->
 
         mapped = (pos) ->
             y = clamp 0 lines.length-1 (lineMap[pos[1]] ? pos[1])
-            x = clamp 0 kseg.width(lines[y]) pos[0]
+            x = clamp 0 lines[y].length pos[0]
             [x y]
 
         pairs  = lv.pairs.map (p) -> [mapped(p[0]) mapped(p[1])]
@@ -336,7 +336,7 @@ export ->
             y1 = min anchor[1] cursor[1]
             y2 = max anchor[1] cursor[1]
 
-            ⮐ [0 y1 kseg.width(@s.lines[y2]) y2]
+            ⮐ [0 y1 @s.lines[y2].length y2]
 
         a = [anchor[0] anchor[1]]
         b = [cursor[0] cursor[1]]
@@ -375,11 +375,11 @@ export ->
         
             continue if y >= lines.length
 
-            width = kseg.width lines[y]
+            len = lines[y].length
 
-            continue if x1 >= width
-                       
-            xe = min x2 width
+            continue if x1 >= len
+
+            xe = min x2 len
 
             continue if xe <= x1
 
@@ -506,7 +506,7 @@ export ->
 
         ⮐ if not changed
 
-        starts = starts.map (p) => [min(p[0] kseg.width(@s.lines[p[1]])) p[1]]
+        starts = starts.map (p) => [min(p[0] @s.lines[p[1]].length) p[1]]
 
         @setCursors starts main:@s.main
         @stopVisual false false
@@ -758,10 +758,9 @@ export ->
             if not ni.undo[i]
                 ni.undo[i] = []
 
-            line  = lines[c[1]]
-            width = kseg.width line
-            x     = min c[0] width
-            si    = kseg.indexAtWidth line x
+            line = lines[c[1]]
+            si   = min c[0] line.length
+            x    = si
 
             old = null
             old = line[si] if si < line.length
@@ -774,7 +773,7 @@ export ->
             lines[c[1]] = newLine
             ni.undo[i].push { x: x, y: c[1], old: old }
 
-            c[0]    = kseg.width newLine[0...si+1]
+            c[0]    = si+1
             changed = true
 
         ⮐ false if not changed
@@ -808,7 +807,7 @@ export ->
             continue if rec.y < 0 or rec.y >= lines.length
 
             line = lines[rec.y]
-            si   = kseg.indexAtWidth line rec.x
+            si   = rec.x
 
             continue if si >= line.length
 
@@ -938,15 +937,13 @@ export ->
             for k in 0...n
 
                 line  = lines[c[1]]
-                width = kseg.width line
-                x     = min c[0] width
-                si    = kseg.indexAtWidth line x
+                si    = min c[0] line.length
                 gone  = min graphemes.length line.length-si
 
                 newLine = line[0...si].concat(graphemes).concat(line[si+gone..])
 
                 lines[c[1]] = newLine
-                c[0]        = kseg.width newLine[0...si+graphemes.length]
+                c[0]        = si+graphemes.length
                 changed     = true
 
         ⮐ if not changed
@@ -1103,7 +1100,7 @@ export ->
                 starts = rngs.map (r) -> [r[0] r[1]]
 
             lines  = @s.lines
-            starts = starts.map (p) -> [min(p[0] kseg.width(lines[p[1]])) p[1]]
+            starts = starts.map (p) -> [min(p[0] lines[p[1]].length) p[1]]
 
             @setCursors starts main:@s.main
 
@@ -1126,7 +1123,7 @@ export ->
                 starts = rngs.map (r) -> [r[0] r[1]]
 
             lines  = @s.lines
-            starts = starts.map (p) -> [min(p[0] kseg.width(lines[p[1]])) p[1]]
+            starts = starts.map (p) -> [min(p[0] lines[p[1]].length) p[1]]
 
             @setCursors starts main:@s.main
 
@@ -1149,13 +1146,13 @@ export ->
             y1 = min cursor[1] lines.length-1
             y2 = min cursor[1]+shape.count-1 lines.length-1
 
-            ⮐ [0 y1 kseg.width(lines[y2]) y2]
+            ⮐ [0 y1 lines[y2].length y2]
 
         y1 = min cursor[1] lines.length-1
         y2 = min cursor[1]+shape.y2 lines.length-1
 
-        x1 = min cursor[0] kseg.width(lines[y1])
-        x2 = min cursor[0]+shape.x2 kseg.width(lines[y2])
+        x1 = min cursor[0] lines[y1].length
+        x2 = min cursor[0]+shape.x2 lines[y2].length
 
         [x1 y1 x2 y2]
 
@@ -1342,7 +1339,7 @@ export ->
             lines = lines[0...at].concat(segls).concat(lines[at..])
 
             head = segls[0]
-            x    = min belt.numIndent(head) max(0 kseg.width(head)-1)
+            x    = min belt.numIndent(head) max(0 belt.lineLength(head)-1)
 
             newCursors.push [x at]
             offset += segls.length
@@ -1357,9 +1354,8 @@ export ->
         posl    = []
 
         for c in cursors
-            width = kseg.width lines[c[1]]
-            x     = min(c[0] width)
-            x     = max(0 x-1) if not after
+            x = min c[0] lines[c[1]].length
+            x = max(0 x-1) if not after
             posl.push [x c[1]]
 
         [newLines newPosl] = belt.insertTextAtPositions lines text posl
@@ -1392,19 +1388,11 @@ export ->
 
                 continue if y < 0 or y >= lines.length
 
-                line  = lines[y]
-                width = kseg.width line
+                line = lines[y]
+                len  = line.length
 
-                from = y == y1 ? x1 : 0
-                to   = y == y2 ? x2 : width
-
-                from = clamp 0 width from
-                to   = clamp 0 width to
-
-                continue if to <= from
-
-                si = kseg.indexAtWidth line from
-                ei = kseg.indexAtWidth line to
+                si = clamp 0 len (y == y1 ? x1 : 0)
+                ei = clamp 0 len (y == y2 ? x2 : len)
 
                 continue if ei <= si
 
@@ -1431,7 +1419,7 @@ export ->
         for c in cursors
 
             line = lines[c[1]].asMutable()
-            segi = kseg.indexAtWidth line c[0]
+            segi = min c[0] line.length
 
             continue if segi+n > line.length
 
@@ -1442,7 +1430,7 @@ export ->
             newLine = line[0...segi].concat(repl).concat(line[segi+n..])
 
             lines[c[1]] = newLine
-            c[0]        = kseg.width newLine[0...segi+n]
+            c[0]        = segi+n
             changed     = true
 
         ⮐ if not changed
@@ -1469,19 +1457,11 @@ export ->
 
                 continue if y < 0 or y >= lines.length
 
-                line  = lines[y].asMutable()
-                width = kseg.width line
+                line = lines[y].asMutable()
+                len  = line.length
 
-                from = y == y1 ? x1 : 0
-                to   = y == y2 ? x2 : width
-
-                from = clamp 0 width from
-                to   = clamp 0 width to
-
-                continue if to <= from
-
-                si = kseg.indexAtWidth line from
-                ei = kseg.indexAtWidth line to
+                si = clamp 0 len (y == y1 ? x1 : 0)
+                ei = clamp 0 len (y == y2 ? x2 : len)
 
                 continue if ei <= si
 
@@ -1560,7 +1540,7 @@ export ->
         @end()
 
         lines  = @s.lines
-        starts = starts.map (p) -> [min(p[0] kseg.width(lines[p[1]])) p[1]]
+        starts = starts.map (p) -> [min(p[0] lines[p[1]].length) p[1]]
 
         @setCursors starts main:@s.main
         @stopVisual false false
@@ -1577,7 +1557,7 @@ export ->
         for c in cursors
 
             line = lines[c[1]].asMutable()
-            segi = kseg.indexAtWidth line c[0]
+            segi = c[0]
 
             continue if segi >= line.length
 
@@ -1591,7 +1571,7 @@ export ->
                 line[i] = upper != seg ? upper : seg.toLowerCase()
 
             lines[c[1]] = line
-            c[0]        = kseg.width line[0...min(lasti+1, line.length-1)]
+            c[0]        = min lasti+1 line.length-1
             changed     = true
 
         ⮐ if not changed
@@ -1639,7 +1619,7 @@ export ->
                 continue if empty part
                 joined = empty(joined) ? part : joined + ' ' + part
 
-            block[2] = kseg.width head
+            block[2] = belt.lineLength head
 
             lines.splice y take kseg(joined)
 
@@ -1723,9 +1703,7 @@ export ->
 
         for p in motion.charFindLandings @s.lines spec.target spec.till forward
 
-            width = kseg.width @s.lines[p[1]]
-
-            if p[0] < width
+            if p[0] < @s.lines[p[1]].length
                 spans.push [p[0] p[1] p[0]+1 p[1]]
 
         @setHighlights spans
@@ -1737,8 +1715,7 @@ export ->
 
         for c in cursors
 
-            width = kseg.width @s.lines[c[1]]
-            x     = clamp 0 width c[0]
+            x = clamp 0 @s.lines[c[1]].length c[0]
 
             if x != c[0]
                 c[0]    = x
@@ -1854,7 +1831,7 @@ export ->
         y1   = min cursor[1] line
         y2   = max cursor[1] line
 
-        [0 y1 kseg.width(@s.lines[y2]) y2]
+        [0 y1 @s.lines[y2].length y2]
 
     rangeForMotion: cursor spec =>
 

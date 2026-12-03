@@ -538,7 +538,7 @@ use ..           ◆ mode
 
         ⮐ true if y1 > y2 or y1 >= lines.length
 
-        rng = [0 y1 kseg.width(lines[y2]) y2]
+        rng = [0 y1 belt.lineLength(lines[y2]) y2]
 
         @state.deleteRanges [rng] [[0 y1]]
 
