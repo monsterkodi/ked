@@ -167,8 +167,8 @@ use fs os                  ▸ import fs from "fs"
 ### ◆dir & ◆file
 
 ```kode
-log ◆file                  ▸ [source file path]
-log ◆dir                   ▸ [source directory]
+log ◆file   ▸ [source file path]
+log ◆dir    ▸ [source directory]
 ```
 
 ### ◆main
@@ -249,12 +249,12 @@ They are `not` `delete` `new` `noon` `copy` `clone` `empty`
 ### ranges
 
 ```kode
-for i in 0..2                                                       ▸ i : [0,1,2]
-    a = 1...3                                                       ▸ a = [1,2]
-for i in 3...0                                                      ▸ i : [3,2,1]
-for i in a...b                                                      ▸ empty when a >= b
-for i in a...b by -1                                                ▸ counts down from a
-for i in 0..10 by 5                                                 ▸ i : [0,5,10]
+for i in 0..2               ▸ i : [0,1,2]
+    a = 1...3               ▸ a = [1,2]
+for i in 3...0              ▸ i : [3,2,1]
+for i in a...b              ▸ empty when a >= b
+for i in a...b by -1        ▸ counts down from a
+for i in 0..10 by 5         ▸ i : [0,5,10]
 ```
 
 `..` includes the end, `...` excludes it.
@@ -266,15 +266,15 @@ All other ranges only count up, unless a step is given with `by`.
 
 ```kode
 a = [1 2 3 4]
-a[1..2]                                                             ▸ [2,3]
-a[1...2]                                                            ▸ [2]
-a[1..]                                                              ▸ [2,3,4]
-a[1...]                                                             ▸ [2,3]
-a[..1]                                                              ▸ [1,2]
-a[..]                                                               ▸ [1,2,3,4]
-a[...]                                                              ▸ [1,2,3]
-a[1..-1]                                                            ▸ [2,3,4]
-'hello'[1...]                                                       ▸ 'ell'
+a[1..2]                     ▸ [2,3]
+a[1...2]                    ▸ [2]
+a[1..]                      ▸ [2,3,4]
+a[1...]                     ▸ [2,3]
+a[..1]                      ▸ [1,2]
+a[..]                       ▸ [1,2,3,4]
+a[...]                      ▸ [1,2,3]
+a[1..-1]                    ▸ [2,3,4]
+'hello'[1...]               ▸ 'ell'
 ```
 
 A range inside an index slices arrays and strings, with the same `..` and `...` as ranges.
@@ -284,9 +284,9 @@ so `a[..]` is a copy and `a[...]` drops the last element.
 ### destructuring
 
 ```kode
-[a b] = [1 2]                                                       ▸ a = 1, b = 2
-{a b} = o                                                           ▸ ;({a, b} = o)
-{a:x b} = o                                                         ▸ x = o.a, b = o.b
+[a b] = [1 2]               ▸ a = 1, b = 2
+{a b} = o                   ▸ ;({a, b} = o)
+{a:x b} = o                 ▸ x = o.a, b = o.b
 ```
 
 Object destructuring is passed through to JS as is, so the right side is evaluated once.
@@ -295,10 +295,10 @@ Only names and renames are allowed between the braces, and only as a statement.
 ### spread and rest
 
 ```kode
-Math.max nums…                                                      ▸ Math.max(...nums)
-a = [x ys… z]                                                       ▸ [x, ...ys, z]
-f = (a b…) -> g b…                                                  ▸ function (a, ...b) { return g(...b) }
-f = args... -> log args…                                            ▸ args... is the same as args…
+Math.max nums…              ▸ Math.max(...nums)
+a = [x ys… z]               ▸ [x, ...ys, z]
+f = (a b…) -> g b…          ▸ function (a, ...b) { return g(...b) }
+f = args... -> log args…    ▸ args... is the same as args…
 ```
 
 `…` (one character, not `...`) goes after what it spreads and binds to its left,
@@ -326,8 +326,8 @@ valid [] or valid {} or valid '' or valid null or valid NaN         ▸ false
 ### first & last
 
 ```kode
-a = first [1 2 3]   ▸ 1
-b = last [1 2 3]    ▸ 3
+first [1 2 3]   ▸ 1
+last [1 2 3]    ▸ 3
 ```
 ### negative indexing
 
@@ -339,21 +339,42 @@ b = last [1 2 3]    ▸ 3
 ### ternary
 
 ```kode
-false ? 1 : 2                                                       ▸ 2
+false ? 1 : 2   ▸ 2
+```
+
+### existence
+
+```kode
+a?              ▸ a != null
+a.b?            ▸ a.b != null
+a?.b            ▸ a != null ? a.b : undefined
+a?[0]           ▸ a != null ? a[0] : undefined
+a? b            ▸ typeof a === 'function' ? a(b) : undefined
+x = a ? b       ▸ x = a != null ? a : b
+a ?= b          ▸ a = a != null ? a : b
+```
+
+A `?` glued to its left side checks for `null` and `undefined`. Alone it is a boolean,
+before `.` or `[` it guards the access, and before arguments it calls only functions.
+With a space and a right side, `a ? b` is the default value of `a`, and `a ? b : c` the [ternary](#ternary).
+`0`, `''` and `false` exist, so `0 ? 5` is `0`.
+
+Builtins that want a number or a list reject a bare `a?`:
+`ceil a?` and `last a?` are errors, `ceil a?.b` and `empty a?` are fine.
 
 ### copy & clone
 
 ```
-a = copy b                              # shallow copy of b
-a = clone b                             # deep copy of b
+a = copy b      # shallow copy of b
+a = clone b     # deep copy of b
+                
 ```
-
 Only plain Objects, Arrays and Strings are copied. Functions, Maps, Sets, etc. are not copied.
 ```
 ### eql
 
 ```
-a eql b                                 # deep comparison
+a eql b        # deep comparison
 ```
 
 Does a deep comparison of its operands. 
@@ -416,8 +437,8 @@ Simple shortcuts for `log`, `warn` and `error` methods of `console`.
 
 ```kode
 s = noon a:1 b:2
-log s                                   ▸ a   1
-                                        ▸ b   2
+log s           ▸ a   1
+                ▸ b   2
 ```
 
 Operator that converts argument into string in [noon](https://github.com/monsterkodi/noon) notation.
@@ -439,13 +460,13 @@ Color functions: 'r' 'g' 'b' 'c' 'm' 'y' 'w' for foreground (uppercase for backg
 
 ```kode
 myObj = a:1 b:2 c:d:3
-dbg myObj                               ▸ file.kode:2:0 myObj
-                                        ▸ a   1
-                                        ▸ b   2
-                                        ▸ c
-                                        ▸     d   3
-dbg '1st' 0 '2nd' myObj.c               ▸ file.kode:7:0
-                                        ▸ 1st 0 2nd d   3
+dbg myObj                       ▸ file.kode:2:0 myObj
+                                ▸ a   1
+                                ▸ b   2
+                                ▸ c
+                                ▸     d   3
+dbg '1st' 0 '2nd' myObj.c       ▸ file.kode:7:0
+                                ▸ 1st 0 2nd d   3
 ```
 
 Logs file and position followed by arguments in [noon](https://github.com/monsterkodi/noon) notation.
@@ -454,13 +475,17 @@ If first argument is an identifier, appends its name to the file position.
 ### assert
 
 ```kode
-f = (a) -> ▴ a ; a                      ▸ file.kode:1:11 ▴ assert failed! a
-▴ 'good' f(1)                             
-▴ 'bad'  f(0)                           ▸ file.kode:3:0 ▴ bad f(0)
+f = (a) -> ▴ a ; a              ▸ file.kode:1:11 ▴ assert failed! a
+▴ 'good' f(1)                     
+▴ 'bad'  f(0)                   ▸ file.kode:3:0 ▴ bad f(0)
+▴ f(0) 'bad'                    ▸ file.kode:4:0 ▴ bad f(0)
 ```
 
 Logs file position, message and condition code if condition isn't truthy. 
 If message is omitted, 'assert failed!' will be used.
+The message is a string literal and can come first or last.
+`▴` checks one value and starts a statement: `▴ f a` is two values and an error, write `▴ f(a)`.
+It only logs, it doesn't throw.
 
 # profile
 
@@ -471,9 +496,9 @@ fun = ->
     ● funny times                     
     Math.sqrt x for x in 0..100000    
                                       
-fun() for i in 1..2                     ▸ funny times 12 ms
-                                        ▸ funny times 11 ms
-●▪ sunny times                          ▸ sunny times 26 ms
+fun() for i in 1..2     ▸ funny times 12 ms
+                        ▸ funny times 11 ms
+●▪ sunny times          ▸ sunny times 26 ms
 ```
 
 Logs time difference between matching `●▸` `●▪` pairs.
@@ -514,13 +539,10 @@ Parens are never a scope for expressions, as they are in CoffeeScript or Lisp.
 Inside the parens of a call, the words are a list of arguments. Nothing in it is called:
 
 ```kode
-a(g b)       ▸ a(g, b)       two arguments
-a(g(b))      ▸ a(g(b))       a nested call needs its own parens
-a g(b)       ▸ a(g(b))       or leave out the outer parens
+a(g b)  ▸ a(g, b)  # two arguments
+a(g(b)) ▸ a(g(b))  # a nested call needs its own parens
+a g(b)  ▸ a(g(b))  # or leave out the outer parens
 ```
 
-A `(g b)` in kode code is usually a CoffeeScript or Lisp habit.
-
-This is the price for leaving out commas almost everywhere
-(`f a b`, `[a b]`, `(a b) ->`). It was a deliberate trade-off when **kode**
-replaced CoffeeScript, and it stays. 
+This is the price for leaving out commas almost everywhere (`f a b`, `[a b]`, `(a b) ->`). 
+It was a deliberate trade-off when **kode** replaced CoffeeScript, and it stays. 
