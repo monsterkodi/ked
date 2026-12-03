@@ -21,10 +21,6 @@ use ./utils ▪ codemsg
     1 ▸ 1
 
     ###
-    ▸ zero-less floats
-
-        codemsg '.5'                    'did you mean 0.5?'
-
     ▸ the ? without its operands
 
         codemsg '? +\n 0'               '? is missing a left operand'

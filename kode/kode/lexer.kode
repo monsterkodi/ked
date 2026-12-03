@@ -180,6 +180,12 @@ jsOnly =
                     if key == 'punct' and value == '!'
                         @onError '! is not a kode operator - not is' tok:{ type:key text:value line:line col:col }
 
+                    if key == 'punct' and value == '.' and m = text.match /^\.\d+/
+                        prev = tokens[-1]
+                        glued = prev and prev.line == line and prev.col + prev.text.length == col
+                        if not glued or prev.type in ['op' 'ws'] or prev.text in ['(' '[' '{' ',' ':']
+                            @onError "did you mean 0#{m[0]}?" tok:{ type:key text:value line:line col:col }
+
                     if key == 'regex' and value.startsWith '//'
                         @onError "did you mean ##{text.slice(2).split('\n')[0]}?" tok:{ type:key text:value line:line col:col }
 

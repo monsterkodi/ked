@@ -207,6 +207,29 @@ plain = c ->
         errmsg 'x = [a…]'                   ▸ ''
         errmsg 'f = args... -> args'        ▸ ''
 
+  ▸ zero-less floats
+
+        codemsg '.5'                        'did you mean 0.5?'
+        codemsg 'x = .5'                    'did you mean 0.5?'
+        codemsg 'x = -.5'                   'did you mean 0.5?'
+        codemsg 'x = 1 + .25'               'did you mean 0.25?'
+        codemsg 'f .5'                      'did you mean 0.5?'
+        codemsg 'f(.5)'                     'did you mean 0.5?'
+        codemsg 'x = [.5 1]'                'did you mean 0.5?'
+        codemsg 'x = a[.5]'                 'did you mean 0.5?'
+        codemsg 'x = {a:.5}'                'did you mean 0.5?'
+
+        codemsg 'a.5'                       'property access is missing property name'
+        codemsg 'x = a[0].5'                'property access is missing property name'
+
+        errmsg 'x = 0.5'                    ▸ ''
+        errmsg 'x = -0.5'                   ▸ ''
+        errmsg 'x = 1.5'                    ▸ ''
+        errmsg 'x = a .b'                   ▸ ''
+        errmsg 'x = [1..5]'                 ▸ ''
+        errmsg 'x = a[1...5]'               ▸ ''
+        errmsg "x = '.5'"                   ▸ ''
+
   ▸ break and continue outside of a loop
 
         codemsg 'break'                             'break outside of a loop'
