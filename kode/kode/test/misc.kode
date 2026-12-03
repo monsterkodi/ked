@@ -197,8 +197,21 @@ use ./utils   ▪ kc ke
                 }
                 """
             
+    ▸ assert
+
+        kc  '▴ a'                   ▸ '_k_.assert("???", 1, 0, "assert failed!" + " a", a)'
+        kc  '▴ "msg" a'             ▸ '_k_.assert("???", 1, 0, "msg" + " a", a)'
+        kc  '▴ a "msg"'             ▸ '_k_.assert("???", 1, 0, "msg" + " a", a)'
+        kc  "▴ a 'msg'"             ▸ '_k_.assert("???", 1, 0, \'msg\' + " a", a)'
+        kc  '▴ "msg" a == 1'        ▸ '_k_.assert("???", 1, 0, "msg" + " a === 1", a === 1)'
+        kc  '▴ a == 1 "msg"'        ▸ '_k_.assert("???", 1, 0, "msg" + " a === 1", a === 1)'
+        kc  '▴ s == "x"'            ▸ '_k_.assert("???", 1, 0, "assert failed!" + " s === \\"x\\"", s === "x")'
+        kc  '▴ "m" s == "x"'        ▸ '_k_.assert("???", 1, 0, "m" + " s === \\"x\\"", s === "x")'
+        kc  "▴ s == 'x' 'm'"        ▸ '_k_.assert("???", 1, 0, \'m\' + " s === \'x\'", s === \'x\')'
+        kc  '▴ /a\\d/.test(s)'      ▸ '_k_.assert("???", 1, 0, "assert failed!" + " /a\\\\d/.test(s)", /a\\d/.test(s))'
+
     ▸ throw
-        
+
         kc  "throw 'msg'"   ▸ "throw 'msg'"
         
     ▸ delete

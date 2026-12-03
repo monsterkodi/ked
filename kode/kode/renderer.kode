@@ -825,10 +825,11 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
                 '▴'
                     @hint._k_.assert = true
                     if p.args[0]?.type in ['single''double''triple']
-                        msg = p.args[0].text
-                        p.args.shift()
+                        msg = p.args.shift().text
+                    else if p.args.length > 1 and p.args[-1]?.type in ['single''double''triple']
+                        msg = p.args.pop().text
                     else msg = '"assert failed!"'
-                    msg += ' + " ' + @nodes(p.args, ',') + '"'
+                    msg += ' + ' + JSON.stringify(' ' + @nodes(p.args, ','))
                     "_k_.assert(#{'\"' + (@where or '???') + '\"'}, #{p.callee.line}, #{p.callee.col}, #{msg}, #{@nodes p.args, ','})"
                     
                 ➜

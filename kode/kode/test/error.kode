@@ -725,6 +725,18 @@ plain = c ->
         codemsg 'f(▴ a)'            '▴ must start a statement'
         codemsg 'x = [▴ a]'         '▴ must start a statement'
 
+        codemsg '▴ "a" "b"'         '▴ needs a value to check, not two strings'
+        codemsg "▴ 'a' 'b'"         '▴ needs a value to check, not two strings'
+        codemsg '▴ a b'             '▴ checks one value'
+        codemsg '▴ "msg" a b'       '▴ checks one value'
+        codemsg '▴ a b "msg"'       '▴ checks one value'
+        codemsg '▴ a, b'            '▴ checks one value'
+
+        errmsg '▴ a "msg"'          ▸ ''
+        errmsg '▴ a == "x" "msg"'   ▸ ''
+        errmsg '▴ "msg" a == "x"'   ▸ ''
+        errmsg '▴ f(a)'             ▸ ''
+        errmsg '▴ "msg" f(a)'       ▸ ''
         errmsg '▴ a'                ▸ ''
         errmsg '▴ a == 1'           ▸ ''
         errmsg '▴ "msg" a'          ▸ ''

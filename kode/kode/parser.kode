@@ -728,6 +728,7 @@ use ./utils ▪ firstLineCol lastLineCol
         @checkGlued tok, args[0] if not open and valid args
 
         @boolArgError tok, args
+        @assertArgsError tok, args
 
         args[0] = @prepareCallAssign(args[0]) if valid args
                 

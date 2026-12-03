@@ -328,6 +328,17 @@ listFuncs = ['first' 'last']
         if @stmtTok != tok or top in ['▸args' '▸return' 'args(' '(' '[' '{' ':' 'call'] or (top is str and top.startsWith('op'))
             @onError '▴ must start a statement' tok:tok
 
+    assertArgsError: tok args ->
+
+        ⮐ if tok?.type != 'assert' or empty args
+        isStr = (a) -> a?.type in ['single' 'double' 'triple']
+        if args.length > 1 and isStr(args[0]) and isStr(args[-1])
+            ⮐ @onError '▴ needs a value to check, not two strings' tok:args[-1]
+        values = args.length
+        values-- if isStr(args[0]) or isStr(args[-1])
+        if values > 1
+            @onError '▴ checks one value' tok:tok
+
     boolArgError: tok args ->
 
         ⮐ if not tok?.text
