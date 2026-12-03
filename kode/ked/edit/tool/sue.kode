@@ -300,7 +300,7 @@ insertionIndex = (oldLine newLine) ->
                 scale = runs[ri][2]
 
             cw = kseg.segWidth(line[gi])
-            cw = max(1 cw)
+            cw = 1 if not (cw >= 1)
 
             cell += cw*scale
             cells.push cell
