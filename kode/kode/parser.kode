@@ -260,7 +260,7 @@ use ./utils ▪ firstLineCol lastLineCol
         if tokens[0]?.type == 'block'
             tokens = tokens.shift().tokens
         else
-            return @error pop:'switch' msg:'block expected!' tokens
+            return @error pop:'switch' msg:'switch is missing its cases' tokens
         
         whens = []
         e = switch:

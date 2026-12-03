@@ -555,8 +555,10 @@ plain = c ->
 
   ▸ switch needs a block
 
-        codemsg 'switch x'          'block expected!'
-        codemsg 'a switch'          'block expected!'
+        codemsg 'switch x'          'switch is missing its cases'
+        codemsg 'a switch'          'switch is missing its cases'
+        codemsg 'switch x\nwhen 1 then a\nelse'     'switch is missing its cases'
+        codemsg 'x = switch y\n1 ➜ a'               'switch is missing its cases'
 
   ▸ switch with an empty when
 
