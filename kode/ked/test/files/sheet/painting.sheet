@@ -1,0 +1,1125 @@
+children
+    .
+        x           0
+        y           0
+        r           0
+        b           0
+        bg          |#2a1240|
+        fg          |#ffcc33|
+        pattern     |❀ ✿ |
+        children
+            .
+                x           2
+                y           1
+                r           2
+                b           1
+                bg          |#3d1a5c|
+                fg          |#ff77aa|
+                pattern     |◆◇|
+                children
+                    .
+                        x           1
+                        y           1
+                        r           1
+                        b           1
+                        bg          |#0d0818|
+                        pattern     | |
+                        children
+                            .
+                                x           0
+                                y           0
+                                w           50%
+                                h           50%
+                                bg          |#0f2e1a|
+                                fg          |#ff9ec7|
+                                pattern     |✿ ❀ |
+                                children
+                                    .
+                                        x           2
+                                        y           1
+                                        r           2
+                                        b           1
+                                        bg          |#143d22|
+                                        fg          |#2f7a45|
+                                        pattern     |·  ˙ |
+                                        children
+                                            .
+                                                x           2
+                                                y           1
+                                                w           12
+                                                h           7
+                                                bg          |#ffd6e7|
+                                                fg          |#e8a8c4|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |👩‍🌾|
+                                                        x           1
+                                                        y           1
+                                                        w           10
+                                                        h           5
+                                                        scale       5
+                                                        bg          |#ffd6e7|
+                                            .
+                                                x           16
+                                                y           2
+                                                w           8
+                                                h           5
+                                                bg          |#9be89b|
+                                                fg          |#6fbf6f|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🌷|
+                                                        x           1
+                                                        y           1
+                                                        w           6
+                                                        h           3
+                                                        scale       3
+                                                        bg          |#9be89b|
+                                            .
+                                                x           26
+                                                y           1
+                                                w           6
+                                                h           4
+                                                bg          |#fff3a0|
+                                                fg          |#d9c85f|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🐝|
+                                                        x           1
+                                                        y           1
+                                                        w           4
+                                                        h           2
+                                                        scale       2
+                                                        bg          |#fff3a0|
+                                            .
+                                                x           34
+                                                y           2
+                                                w           10
+                                                h           6
+                                                bg          |#c8f7c5|
+                                                fg          |#8fd68a|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🌱|
+                                                        x           1
+                                                        y           1
+                                                        w           8
+                                                        h           4
+                                                        scale       4
+                                                        bg          |#c8f7c5|
+                                            .
+                                                x           47
+                                                y           1
+                                                w           8
+                                                h           5
+                                                bg          |#ffe08a|
+                                                fg          |#d6b24f|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🐣|
+                                                        x           1
+                                                        y           1
+                                                        w           6
+                                                        h           3
+                                                        scale       3
+                                                        bg          |#ffe08a|
+                                            .
+                                                x           57
+                                                y           2
+                                                w           10
+                                                h           6
+                                                bg          |#e8f4ff|
+                                                fg          |#a9c6e8|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🐑|
+                                                        x           1
+                                                        y           1
+                                                        w           8
+                                                        h           4
+                                                        scale       4
+                                                        bg          |#e8f4ff|
+                                            .
+                                                x           70
+                                                y           1
+                                                w           6
+                                                h           4
+                                                bg          |#ffc0d9|
+                                                fg          |#e08aad|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🌸|
+                                                        x           1
+                                                        y           1
+                                                        w           4
+                                                        h           2
+                                                        scale       2
+                                                        bg          |#ffc0d9|
+                                            .
+                                                x           2
+                                                y           10
+                                                w           12
+                                                h           7
+                                                bg          |#e6d5ff|
+                                                fg          |#b49ae0|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🐇|
+                                                        x           1
+                                                        y           1
+                                                        w           10
+                                                        h           5
+                                                        scale       5
+                                                        bg          |#e6d5ff|
+                                            .
+                                                x           16
+                                                y           11
+                                                w           8
+                                                h           5
+                                                bg          |#fff7c2|
+                                                fg          |#d9cf7a|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🌼|
+                                                        x           1
+                                                        y           1
+                                                        w           6
+                                                        h           3
+                                                        scale       3
+                                                        bg          |#fff7c2|
+                                            .
+                                                x           26
+                                                y           13
+                                                w           6
+                                                h           4
+                                                bg          |#d4f5a3|
+                                                fg          |#9ccc5c|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🐛|
+                                                        x           1
+                                                        y           1
+                                                        w           4
+                                                        h           2
+                                                        scale       2
+                                                        bg          |#d4f5a3|
+                                            .
+                                                x           34
+                                                y           10
+                                                w           10
+                                                h           6
+                                                bg          |#b5e3ff|
+                                                fg          |#7fbbe0|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🌈|
+                                                        x           1
+                                                        y           1
+                                                        w           8
+                                                        h           4
+                                                        scale       4
+                                                        bg          |#b5e3ff|
+                                            .
+                                                x           47
+                                                y           11
+                                                w           8
+                                                h           5
+                                                bg          |#d7c2ff|
+                                                fg          |#a58ae0|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🦋|
+                                                        x           1
+                                                        y           1
+                                                        w           6
+                                                        h           3
+                                                        scale       3
+                                                        bg          |#d7c2ff|
+                                            .
+                                                x           57
+                                                y           12
+                                                w           8
+                                                h           5
+                                                bg          |#ffcf9e|
+                                                fg          |#e0a160|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🐓|
+                                                        x           1
+                                                        y           1
+                                                        w           6
+                                                        h           3
+                                                        scale       3
+                                                        bg          |#ffcf9e|
+                            .
+                                x           50%
+                                y           0
+                                r           0
+                                h           50%
+                                bg          |#3a2604|
+                                fg          |#ffd23f|
+                                pattern     |☼ ˖ |
+                                children
+                                    .
+                                        x           2
+                                        y           1
+                                        r           2
+                                        b           1
+                                        bg          |#4a3205|
+                                        fg          |#9c7420|
+                                        pattern     |˙ · |
+                                        children
+                                            .
+                                                x           2
+                                                y           1
+                                                w           10
+                                                h           6
+                                                bg          |#6fb3ff|
+                                                fg          |#4a8fdb|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🌻|
+                                                        x           1
+                                                        y           1
+                                                        w           8
+                                                        h           4
+                                                        scale       4
+                                                        bg          |#6fb3ff|
+                                            .
+                                                x           14
+                                                y           2
+                                                w           8
+                                                h           5
+                                                bg          |#ff9f43|
+                                                fg          |#d97a1f|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🌞|
+                                                        x           1
+                                                        y           1
+                                                        w           6
+                                                        h           3
+                                                        scale       3
+                                                        bg          |#ff9f43|
+                                            .
+                                                x           24
+                                                y           1
+                                                w           12
+                                                h           7
+                                                bg          |#b9fbc0|
+                                                fg          |#7fd68a|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |👨‍🌾|
+                                                        x           1
+                                                        y           1
+                                                        w           10
+                                                        h           5
+                                                        scale       5
+                                                        bg          |#b9fbc0|
+                                            .
+                                                x           38
+                                                y           2
+                                                w           8
+                                                h           5
+                                                bg          |#ff6b81|
+                                                fg          |#d94a60|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🍉|
+                                                        x           1
+                                                        y           1
+                                                        w           6
+                                                        h           3
+                                                        scale       3
+                                                        bg          |#ff6b81|
+                                            .
+                                                x           48
+                                                y           1
+                                                w           6
+                                                h           4
+                                                bg          |#fff59d|
+                                                fg          |#d9cc5f|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🌽|
+                                                        x           1
+                                                        y           1
+                                                        w           4
+                                                        h           2
+                                                        scale       2
+                                                        bg          |#fff59d|
+                                            .
+                                                x           56
+                                                y           1
+                                                w           10
+                                                h           6
+                                                bg          |#a3e0a3|
+                                                fg          |#6fbf6f|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🚜|
+                                                        x           1
+                                                        y           1
+                                                        w           8
+                                                        h           4
+                                                        scale       4
+                                                        bg          |#a3e0a3|
+                                            .
+                                                x           70
+                                                y           2
+                                                w           6
+                                                h           4
+                                                bg          |#ffd1dc|
+                                                fg          |#e09aab|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🍓|
+                                                        x           1
+                                                        y           1
+                                                        w           4
+                                                        h           2
+                                                        scale       2
+                                                        bg          |#ffd1dc|
+                                            .
+                                                x           18
+                                                y           11
+                                                w           10
+                                                h           6
+                                                bg          |#d8f3dc|
+                                                fg          |#9fd1aa|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🐄|
+                                                        x           1
+                                                        y           1
+                                                        w           8
+                                                        h           4
+                                                        scale       4
+                                                        bg          |#d8f3dc|
+                                            .
+                                                x           31
+                                                y           12
+                                                w           8
+                                                h           5
+                                                bg          |#ffe9a8|
+                                                fg          |#d9bf6a|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🌾|
+                                                        x           1
+                                                        y           1
+                                                        w           6
+                                                        h           3
+                                                        scale       3
+                                                        bg          |#ffe9a8|
+                                            .
+                                                x           41
+                                                y           11
+                                                w           8
+                                                h           5
+                                                bg          |#ffc8dd|
+                                                fg          |#e094b3|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🐖|
+                                                        x           1
+                                                        y           1
+                                                        w           6
+                                                        h           3
+                                                        scale       3
+                                                        bg          |#ffc8dd|
+                                            .
+                                                x           51
+                                                y           13
+                                                w           6
+                                                h           4
+                                                bg          |#ffd8be|
+                                                fg          |#e0a885|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🍑|
+                                                        x           1
+                                                        y           1
+                                                        w           4
+                                                        h           2
+                                                        scale       2
+                                                        bg          |#ffd8be|
+                                            .
+                                                x           59
+                                                y           11
+                                                w           6
+                                                h           4
+                                                bg          |#ffadad|
+                                                fg          |#e07a7a|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🐞|
+                                                        x           1
+                                                        y           1
+                                                        w           4
+                                                        h           2
+                                                        scale       2
+                                                        bg          |#ffadad|
+                                            .
+                                                x           67
+                                                y           12
+                                                w           8
+                                                h           5
+                                                bg          |#caffbf|
+                                                fg          |#8fd68a|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🌵|
+                                                        x           1
+                                                        y           1
+                                                        w           6
+                                                        h           3
+                                                        scale       3
+                                                        bg          |#caffbf|
+                            .
+                                x           0
+                                y           50%
+                                w           50%
+                                b           0
+                                bg          |#2e1206|
+                                fg          |#ff8c42|
+                                pattern     |❦ · |
+                                children
+                                    .
+                                        x           2
+                                        y           1
+                                        r           2
+                                        b           1
+                                        bg          |#4a1a08|
+                                        fg          |#a0461b|
+                                        pattern     |· ˖ |
+                                        children
+                                            .
+                                                x           2
+                                                y           3
+                                                w           8
+                                                h           5
+                                                bg          |#ffb86b|
+                                                fg          |#d98c3f|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🍂|
+                                                        x           1
+                                                        y           1
+                                                        w           6
+                                                        h           3
+                                                        scale       3
+                                                        bg          |#ffb86b|
+                                            .
+                                                x           12
+                                                y           1
+                                                w           12
+                                                h           7
+                                                bg          |#ffd8a8|
+                                                fg          |#d9a86a|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🧑‍🍳|
+                                                        x           1
+                                                        y           1
+                                                        w           10
+                                                        h           5
+                                                        scale       5
+                                                        bg          |#ffd8a8|
+                                            .
+                                                x           26
+                                                y           3
+                                                w           8
+                                                h           5
+                                                bg          |#ffe3e3|
+                                                fg          |#e0a8a8|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🍎|
+                                                        x           1
+                                                        y           1
+                                                        w           6
+                                                        h           3
+                                                        scale       3
+                                                        bg          |#ffe3e3|
+                                            .
+                                                x           36
+                                                y           2
+                                                w           10
+                                                h           6
+                                                bg          |#ff9f1c|
+                                                fg          |#d97a00|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🐈‍⬛|
+                                                        x           1
+                                                        y           1
+                                                        w           8
+                                                        h           4
+                                                        scale       4
+                                                        bg          |#ff9f1c|
+                                            .
+                                                x           48
+                                                y           4
+                                                w           6
+                                                h           4
+                                                bg          |#fde2c4|
+                                                fg          |#d9b48a|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🥧|
+                                                        x           1
+                                                        y           1
+                                                        w           4
+                                                        h           2
+                                                        scale       2
+                                                        bg          |#fde2c4|
+                                            .
+                                                x           56
+                                                y           3
+                                                w           8
+                                                h           5
+                                                bg          |#f1faee|
+                                                fg          |#bcd6c2|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🍄|
+                                                        x           1
+                                                        y           1
+                                                        w           6
+                                                        h           3
+                                                        scale       3
+                                                        bg          |#f1faee|
+                                            .
+                                                x           2
+                                                y           10
+                                                w           10
+                                                h           6
+                                                bg          |#e9c46a|
+                                                fg          |#c49a3a|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🦃|
+                                                        x           1
+                                                        y           1
+                                                        w           8
+                                                        h           4
+                                                        scale       4
+                                                        bg          |#e9c46a|
+                                            .
+                                                x           14
+                                                y           9
+                                                w           12
+                                                h           7
+                                                bg          |#3b2a5a|
+                                                fg          |#5f4a85|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🎃|
+                                                        x           1
+                                                        y           1
+                                                        w           10
+                                                        h           5
+                                                        scale       5
+                                                        bg          |#3b2a5a|
+                                            .
+                                                x           28
+                                                y           11
+                                                w           6
+                                                h           4
+                                                bg          |#ddb892|
+                                                fg          |#b08a62|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🌰|
+                                                        x           1
+                                                        y           1
+                                                        w           4
+                                                        h           2
+                                                        scale       2
+                                                        bg          |#ddb892|
+                                            .
+                                                x           36
+                                                y           10
+                                                w           8
+                                                h           5
+                                                bg          |#cdb4db|
+                                                fg          |#a58ab8|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🦔|
+                                                        x           1
+                                                        y           1
+                                                        w           6
+                                                        h           3
+                                                        scale       3
+                                                        bg          |#cdb4db|
+                                            .
+                                                x           46
+                                                y           11
+                                                w           6
+                                                h           4
+                                                bg          |#ff8fa3|
+                                                fg          |#e06078|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🍁|
+                                                        x           1
+                                                        y           1
+                                                        w           4
+                                                        h           2
+                                                        scale       2
+                                                        bg          |#ff8fa3|
+                                            .
+                                                x           54
+                                                y           10
+                                                w           8
+                                                h           5
+                                                bg          |#d9ed92|
+                                                fg          |#aac85f|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🍐|
+                                                        x           1
+                                                        y           1
+                                                        w           6
+                                                        h           3
+                                                        scale       3
+                                                        bg          |#d9ed92|
+                                            .
+                                                x           66
+                                                y           9
+                                                w           10
+                                                h           6
+                                                bg          |#ffd6a5|
+                                                fg          |#e0a86a|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🦊|
+                                                        x           1
+                                                        y           1
+                                                        w           8
+                                                        h           4
+                                                        scale       4
+                                                        bg          |#ffd6a5|
+                            .
+                                x           50%
+                                y           50%
+                                r           0
+                                b           0
+                                bg          |#071a33|
+                                fg          |#a8dadc|
+                                pattern     |❄ · |
+                                children
+                                    .
+                                        x           2
+                                        y           1
+                                        r           2
+                                        b           1
+                                        bg          |#0b2545|
+                                        fg          |#4f7cac|
+                                        pattern     |*   ·  |
+                                        children
+                                            .
+                                                x           18
+                                                y           3
+                                                w           8
+                                                h           5
+                                                bg          |#b8c0ff|
+                                                fg          |#8a94e0|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🦉|
+                                                        x           1
+                                                        y           1
+                                                        w           6
+                                                        h           3
+                                                        scale       3
+                                                        bg          |#b8c0ff|
+                                            .
+                                                x           28
+                                                y           4
+                                                w           6
+                                                h           4
+                                                bg          |#f5ebe0|
+                                                fg          |#cbb9a6|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |☕|
+                                                        x           1
+                                                        y           1
+                                                        w           4
+                                                        h           2
+                                                        scale       2
+                                                        bg          |#f5ebe0|
+                                            .
+                                                x           36
+                                                y           2
+                                                w           10
+                                                h           6
+                                                bg          |#2d6a4f|
+                                                fg          |#52b788|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🎄|
+                                                        x           1
+                                                        y           1
+                                                        w           8
+                                                        h           4
+                                                        scale       4
+                                                        bg          |#2d6a4f|
+                                            .
+                                                x           48
+                                                y           3
+                                                w           8
+                                                h           5
+                                                bg          |#ffadad|
+                                                fg          |#e07a7a|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🧑‍🎄|
+                                                        x           1
+                                                        y           1
+                                                        w           6
+                                                        h           3
+                                                        scale       3
+                                                        bg          |#ffadad|
+                                            .
+                                                x           58
+                                                y           4
+                                                w           6
+                                                h           4
+                                                bg          |#ffe5b4|
+                                                fg          |#d9b47a|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🍪|
+                                                        x           1
+                                                        y           1
+                                                        w           4
+                                                        h           2
+                                                        scale       2
+                                                        bg          |#ffe5b4|
+                                            .
+                                                x           66
+                                                y           3
+                                                w           6
+                                                h           4
+                                                bg          |#ffd6a5|
+                                                fg          |#e0a86a|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🧣|
+                                                        x           1
+                                                        y           1
+                                                        w           4
+                                                        h           2
+                                                        scale       2
+                                                        bg          |#ffd6a5|
+                                            .
+                                                x           2
+                                                y           10
+                                                w           12
+                                                h           7
+                                                bg          |#cfe8ff|
+                                                fg          |#94bfe8|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🐻‍❄️|
+                                                        x           1
+                                                        y           1
+                                                        w           10
+                                                        h           5
+                                                        scale       5
+                                                        bg          |#cfe8ff|
+                                            .
+                                                x           16
+                                                y           10
+                                                w           10
+                                                h           6
+                                                bg          |#8ecae6|
+                                                fg          |#5fa3c4|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |⛄|
+                                                        x           1
+                                                        y           1
+                                                        w           8
+                                                        h           4
+                                                        scale       4
+                                                        bg          |#8ecae6|
+                                            .
+                                                x           28
+                                                y           11
+                                                w           8
+                                                h           5
+                                                bg          |#e6ccb2|
+                                                fg          |#bf9f80|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🦌|
+                                                        x           1
+                                                        y           1
+                                                        w           6
+                                                        h           3
+                                                        scale       3
+                                                        bg          |#e6ccb2|
+                                            .
+                                                x           38
+                                                y           10
+                                                w           8
+                                                h           5
+                                                bg          |#caf0f8|
+                                                fg          |#90cfdc|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🐧|
+                                                        x           1
+                                                        y           1
+                                                        w           6
+                                                        h           3
+                                                        scale       3
+                                                        bg          |#caf0f8|
+                                            .
+                                                x           48
+                                                y           12
+                                                w           6
+                                                h           4
+                                                bg          |#3a0ca3|
+                                                fg          |#7209b7|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🌙|
+                                                        x           1
+                                                        y           1
+                                                        w           4
+                                                        h           2
+                                                        scale       2
+                                                        bg          |#3a0ca3|
+                                            .
+                                                x           56
+                                                y           10
+                                                w           8
+                                                h           5
+                                                bg          |#ff99c8|
+                                                fg          |#e06aa0|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🎁|
+                                                        x           1
+                                                        y           1
+                                                        w           6
+                                                        h           3
+                                                        scale       3
+                                                        bg          |#ff99c8|
+                                            .
+                                                x           66
+                                                y           12
+                                                w           6
+                                                h           4
+                                                bg          |#fcf6bd|
+                                                fg          |#d9cf7a|
+                                                pattern     |·|
+                                                children
+                                                    .
+                                                        text        md
+                                                        lines
+                                                            |🔔|
+                                                        x           1
+                                                        y           1
+                                                        w           4
+                                                        h           2
+                                                        scale       2
+                                                        bg          |#fcf6bd|
+                            .
+                                x           41%
+                                y           36%
+                                w           30
+                                h           13
+                                bg          |#c9971c|
+                                fg          |#7a4f00|
+                                pattern     |✦ ✧ |
+                                children
+                                    .
+                                        x           2
+                                        y           1
+                                        r           2
+                                        b           1
+                                        bg          |#fff1c1|
+                                        fg          |#e8cf86|
+                                        pattern     |·|
+                                        children
+                                            .
+                                                text        md
+                                                lines
+                                                    |🧑‍🌾|
+                                                x           6
+                                                y           0
+                                                w           14
+                                                h           7
+                                                scale       7
+                                                bg          |#fff1c1|
+                                            .
+                                                text        md
+                                                lines
+                                                    |the farmer's year|
+                                                x           4
+                                                y           8
+                                                w           18
+                                                h           1
+                                                bg          |#fff1c1|
+                                                fg          |#7a4f00|
