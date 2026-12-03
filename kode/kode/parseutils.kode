@@ -251,6 +251,21 @@ needsLeft = ['*' '/' '%' '^' '&' '|' '<' '>' '=' '==' 'and' 'or' '**' '<<' '>>' 
         ⮐ if not nxt or nxt.type == 'nl' or nxt.line != tok.line or nxt.text in [')' ']' '}' ';' ',' ':']
         @onError "#{tok.text} is missing a left operand" tok:tok
 
+    returnError: tok ->
+
+        isValue = (s) -> s in ['▸args' '▸return'] or (s is str and s.startsWith('op'))
+        stack = @stack[..].reverse()
+
+        for s,i in stack
+            ⮐ if s == 'func'
+            if s == 'switch'
+                for b in stack[i+1..]
+                    break if b == 'func'
+                    if isValue b
+                        ⮐ @onError '⮐ in an assigned switch is ambiguous' tok:tok
+            if isValue s
+                ⮐ @onError '⮐ must start a statement' tok:tok
+
     noThenAhead: tokens ->
         
         ⮐ false if tokens[1]?.type == 'block'

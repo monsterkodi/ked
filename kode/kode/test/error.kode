@@ -84,6 +84,45 @@ plain = c ->
         errmsg 'f = ->\n    x = a:1\n    x'                     ▸ ''
         errmsg 'f a:1'                                          ▸ ''
 
+  ▸ return not at the start of a statement
+
+        codemsg 'a return'                      '⮐ must start a statement'
+        codemsg '⮐ ⮐'                           '⮐ must start a statement'
+        codemsg 'a ⮐'                           '⮐ must start a statement'
+        codemsg 'm\n ⮐'                         '⮐ must start a statement'
+        codemsg 'p\n ⮐'                         '⮐ must start a statement'
+        codemsg '(x) ⮐'                         '⮐ must start a statement'
+        codemsg 'f x ⮐'                         '⮐ must start a statement'
+        codemsg '●▸\n \\\n⮐'                    '⮐ must start a statement'
+        codemsg 'x = 1\nx ⮐'                    '⮐ must start a statement'
+        codemsg 'f = ->\n    a and ⮐ 1'         '⮐ must start a statement'
+        codemsg 'f = ->\n    x = 1 + ⮐ 2'       '⮐ must start a statement'
+        codemsg 'f = ->\n    x = if a ➜ 1 else ⮐ 2'  '⮐ must start a statement'
+        codemsg 'f = -> ◯ ⮐'                    '⮐ must start a statement'
+
+        codemsg 'f = ->\n    x = switch a\n        1 ➜ ⮐ 2'         '⮐ in an assigned switch is ambiguous'
+        codemsg 'f = ->\n    x = switch a\n        1 ➜ 2\n        ➜ ⮐'  '⮐ in an assigned switch is ambiguous'
+        codemsg 'x = switch a\n    1 ➜ ⮐ 2'                         '⮐ in an assigned switch is ambiguous'
+        codemsg 'f = ->\n    log switch a\n        1 ➜ ⮐ 2'         '⮐ in an assigned switch is ambiguous'
+        codemsg 'f = ->\n    x = 1 + switch a\n        1 ➜ ⮐ 2'     '⮐ in an assigned switch is ambiguous'
+
+        errmsg 'f = ->\n    switch a\n        1 ➜ ⮐ 2'              ▸ ''
+        errmsg 'f = ->\n    x = switch a\n        1 ➜ -> ⮐ 2'       ▸ ''
+        errmsg 'f = ->\n    x = switch a\n        1 ➜ 2'            ▸ ''
+
+        errmsg '⮐'                              ▸ ''
+        errmsg '⮐ x'                            ▸ ''
+        errmsg 'if a ➜ ⮐ 1'                     ▸ ''
+        errmsg 'f = -> ⮐ x'                     ▸ ''
+        errmsg 'f = ->\n    ⮐ if a'             ▸ ''
+        errmsg 'a = -> if b then ⮐ c'           ▸ ''
+        errmsg 'switch x\n    1 ➜ ⮐ 2'          ▸ ''
+        errmsg 'for a in b ➜ ⮐ 1'               ▸ ''
+        errmsg 'f = ->\n    try\n        ⮐ 1\n    catch e\n        ⮐ 2'  ▸ ''
+        errmsg 'class A\n    m: -> ⮐ 1'         ▸ ''
+        errmsg 'f = -> g -> ⮐ 1'                ▸ ''
+        errmsg 'x = if a ➜ 1 else 2'            ▸ ''
+
   ▸ names the file
 
         codemsg 'x = (1\n'          'err.kode' 

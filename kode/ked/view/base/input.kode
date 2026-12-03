@@ -129,7 +129,8 @@ use ../../util   ◆ history
             'right' ➜  1
             'down'  ➜ -1
             'left'  ➜ -1
-                    ➜ ⮐ 
+
+        ⮐ if empty dir
 
         step = 1
         step = 10 if event.shift

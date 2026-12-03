@@ -398,7 +398,7 @@ closers = '(':')' '[':']' '{':'}'
                                         break
                                 
                                 switch tok.text
-                                    'return'   ➜ ⮐ @return   tok tokens
+                                    'return'   ➜ @returnError tok; ⮐ @return tok tokens
                                     'switch'   ➜ ⮐ @switch   tok tokens
                                     'class'    ➜ ⮐ @class(   tok tokens)
                                     'function' ➜ ⮐ @function(tok tokens)

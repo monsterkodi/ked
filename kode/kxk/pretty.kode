@@ -126,64 +126,64 @@ use ◆ klor slash
 
             cfunc = switch rng.clss
 
-                    'text'                  ➜ ⮐ (s) -> klor.white s
-                    'text require string'   ➜ ⮐ (s) -> klor.gray klor.bold(s)
-                    'comment'               ➜ ⮐ (s) -> klor.w1 s
-                    'punct comment'         ➜ ⮐ (s) -> klor.w1 klor.dim(s)
+                    'text'                  ➜ (s) -> klor.white s
+                    'text require string'   ➜ (s) -> klor.gray klor.bold(s)
+                    'comment'               ➜ (s) -> klor.w1 s
+                    'punct comment'         ➜ (s) -> klor.w1 klor.dim(s)
                     'punct'
                     'punct minor'
                     'punct require'
-                    'keyword require'       ➜ ⮐ (s) -> klor.gray klor.dim(s)
+                    'keyword require'       ➜ (s) -> klor.gray klor.dim(s)
                     'function'
                     'function call'
                     'string single'
                     'string double'
                     'dir text'
                     'property'
-                    'function argument'     ➜ ⮐ (s) -> klor.g3 klor.bold(s)
+                    'function argument'     ➜ (s) -> klor.g3 klor.bold(s)
                     'punct string interpolation start' 
                     'punct string interpolation end' ➜ (s) -> klor.g1 klor.bold(s)
                     'punct string single'
                     'punct string double'
                     'punct string double triple' 
                     'punct dir'
-                    'punct function call'   ➜ ⮐ (s) -> klor.green klor.dim(s)
-                    'method class'          ➜ ⮐ (s) -> klor.y4 klor.bold(s)
+                    'punct function call'   ➜ (s) -> klor.green klor.dim(s)
+                    'method class'          ➜ (s) -> klor.y4 klor.bold(s)
                     'obj'
                     'class'
                     'git file'
                     'dictionary key'
-                    'module'                ➜ ⮐ (s) -> klor.y4 s
-                    'method'                ➜ ⮐ (s) -> klor.y5 klor.bold(s)
-                    'punct method'          ➜ ⮐ (s) -> klor.y2 klor.bold(s)
+                    'module'                ➜ (s) -> klor.y4 s
+                    'method'                ➜ (s) -> klor.y5 klor.bold(s)
+                    'punct method'          ➜ (s) -> klor.y2 klor.bold(s)
                     'punct git'
                     'git ext'
                     'punct method class'
                     'punct dictionary'
-                    'punct function'        ➜ ⮐ (s) -> klor.yellow klor.dim(s)
+                    'punct function'        ➜ (s) -> klor.yellow klor.dim(s)
                     'number' 'keyword'
                     'punct compare ligature'
-                    'url domain'            ➜ ⮐ (s) -> klor.blue klor.bold(s)  
+                    'url domain'            ➜ (s) -> klor.blue klor.bold(s)  
                     'require'
-                    'punct property'        ➜ ⮐ (s) -> klor.green klor.dim(s)  
+                    'punct property'        ➜ (s) -> klor.green klor.dim(s)  
                     'punct semver' 
                     'url protocol'
                     'punct regexp start'
                     'punct regexp end'
                     'punct regexp'
-                    'punct url'             ➜ ⮐ (s) -> klor.magenta s 
-                    'punct escape regexp'   ➜ ⮐ (s) -> klor.m1 s 
+                    'punct url'             ➜ (s) -> klor.magenta s 
+                    'punct escape regexp'   ➜ (s) -> klor.m1 s 
                     'semver' 
                     'dir url tld'
                     'text regexp'
-                    'punct url tld'         ➜ ⮐ (s) -> klor.magenta klor.bold(s)  
+                    'punct url tld'         ➜ (s) -> klor.magenta klor.bold(s)  
                     'punct function tail ligature' 
                     'punct function async' 
                     'punct keyword' 
                     'punct await'
-                    'punct keyword return'  ➜ ⮐ (s) -> klor.b5 klor.bold(s)
-                    'nil'                   ➜ ⮐ (s) -> klor.r2 s
-                                            ➜ ⮐ (s) -> klor.white s
+                    'punct keyword return'  ➜ (s) -> klor.b5 klor.bold(s)
+                    'nil'                   ➜ (s) -> klor.r2 s
+                                            ➜ (s) -> klor.white s
 
             plain  += rng.match
             result += cfunc rng.match

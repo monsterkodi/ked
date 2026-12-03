@@ -28,18 +28,6 @@ use ./utils ▪ codemsg
         codemsg 'a break'               'break outside of a loop'
         codemsg 'a continue'            'continue outside of a loop'
 
-    ▸ return not at the start of a statement
-
-        codemsg 'a return'              '⮐ must start a statement'
-        codemsg '⮐ ⮐'                   '⮐ must start a statement'
-        codemsg 'a ⮐'                   '⮐ must start a statement'
-        codemsg 'm\n ⮐'                 '⮐ must start a statement'
-        codemsg 'p\n ⮐'                 '⮐ must start a statement'
-        codemsg '(x) ⮐'                 '⮐ must start a statement'
-        codemsg 'f x ⮐'                 '⮐ must start a statement'
-        codemsg '●▸\n \\\n⮐'            '⮐ must start a statement'
-        codemsg 'x = 1\nx ⮐'            '⮐ must start a statement'
-
     ▸ reserved words as names
 
         codemsg 'new = 1'               'new is a javascript reserved word'
