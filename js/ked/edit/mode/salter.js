@@ -28,7 +28,7 @@ salterMode = (function ()
 
     salterMode["checkCursorsSet"] = function (state)
     {
-        var cursors, _22_35_
+        var cursors
 
         if (!(state.allowedModes != null ? state.allowedModes.salter : undefined))
         {

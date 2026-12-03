@@ -64,6 +64,7 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
             s += '\ntoExport._test_ = true'
             s += '\nexport default toExport\n'
 
+        s = @dropTemps s
         s = @header s
 
         if @srcmap
@@ -84,6 +85,18 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
 
         s
         
+    dropTemps: s ->
+
+        counts = {}
+        for t in (s.match(/\b_\d+_\d+_\b/g) ? []) ➜ counts[t] = (counts[t] ? 0) + 1
+        unused = Object.keys(counts).filter (t) -> counts[t] == 1
+        ⮐ s if empty unused
+        s.replace /^([ \t]*)var\s([^\n=]+)\n(\n?)/gm, (m, ind, list, nl) ->
+            names = list.split(', ').filter (n) -> n not in unused
+            ⮐ m if names.length == list.split(', ').length
+            ⮐ '' if empty names
+            "#{ind}var #{names.join(', ')}\n#{nl}"
+
     mark: s tok =>
     
         if @srcmap and tok and valid tok.line then @srcmap.mark s, tok else s

@@ -483,7 +483,7 @@ novim = (function ()
 
     novim.prototype["sheetExAll"] = function (line)
     {
-        var all, parsed, _313_73_
+        var all, parsed
 
         parsed = belt.parseEx(belt.exTrimLeft(line))
         if (parsed.error)
@@ -519,7 +519,7 @@ novim = (function ()
 
     novim.prototype["runEx"] = function (line, record = true)
     {
-        var file, name, parsed, result, visualRange, _326_25_
+        var file, name, parsed, result, visualRange
 
         if ((this.state.rectree != null) && !this.fileEx(line))
         {
@@ -1125,7 +1125,7 @@ novim = (function ()
 
     novim.prototype["startSearch"] = function (forward = true)
     {
-        var rng, sel, text, _783_29_, _785_58_
+        var rng, sel, text, _785_58_
 
         this.searchForward = forward
         novim.lastVindForward = forward

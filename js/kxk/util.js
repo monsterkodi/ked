@@ -404,7 +404,7 @@ util = {isEqual:function (a, b)
     return a * (1 - c) + b * c
 },testDir:function (path)
 {
-    var dir, _229_56_
+    var dir
 
     if (!tmpTestDir)
     {

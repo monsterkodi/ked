@@ -598,7 +598,7 @@ watcher = (function ()
 
     watcher["emitChange"] = function (change, path, opt)
     {
-        var info, _359_49_
+        var info
 
         opt = (opt != null ? opt : {})
         info = {path:path,change:change,watcher:this}

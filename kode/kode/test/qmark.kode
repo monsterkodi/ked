@@ -158,6 +158,50 @@ use ./utils ▪ kc ke
 
         kc  "line.turd?[..1] == 'xxx'"  ▸ ";(line.turd != null ? line.turd.slice(0, 2) : undefined) === 'xxx'"
 
+    ▸ temps
+
+        kc  """
+            f = ->
+                a.b?
+            """ ▸
+            """
+
+            f = function ()
+            {
+                return (a.b != null)
+            }
+            """
+
+        kc  """
+            f = ->
+                x = 1
+                o?.g? x
+            """ ▸
+            """
+
+            f = function ()
+            {
+                var x
+
+                x = 1
+                return (o != null ? typeof o.g === "function" ? o.g(x) : undefined : undefined)
+            }
+            """
+
+        kc  """
+            f = ->
+                a?.b?.c
+            """ ▸
+            """
+
+            f = function ()
+            {
+                var _2_8_
+
+                return (a != null ? (_2_8_=a.b) != null ? _2_8_.c : undefined : undefined)
+            }
+            """
+
     ▸ optional call in a chain
 
         kc  "o?.f? 1"               ▸   ';(o != null ? typeof o.f === "function" ? o.f(1) : undefined : undefined)'

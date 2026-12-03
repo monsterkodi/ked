@@ -275,7 +275,7 @@ syntax = (function ()
 
     syntax.prototype["hasClass"] = function (y, clss)
     {
-        var dss, _148_28_, _149_30_
+        var dss, _148_28_
 
         var list = ((_148_28_=this.diss[y]) != null ? _148_28_ : [])
         for (var _a_ = 0; _a_ < list.length; _a_++)
@@ -327,7 +327,7 @@ syntax = (function ()
 
     syntax.prototype["getAnsiColor"] = function (x, y)
     {
-        var clr, _174_24_
+        var clr
 
         var list = _k_.list(this.colors[y])
         for (var _a_ = 0; _a_ < list.length; _a_++)

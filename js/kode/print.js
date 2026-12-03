@@ -134,7 +134,7 @@ Print = (function ()
         console.log(_k_.R3(_k_.y5(`\n ${header}`)))
         printBlock = function (b)
         {
-            var c, ci, cn, s, _64_27_, _71_44_
+            var c, ci, cn, s, _71_44_
 
             if (legend)
             {
@@ -255,7 +255,7 @@ Print = (function ()
 
         printNode = function (node, indent = '', visited = [])
         {
-            var name, s, value, _140_28_, _140_43_
+            var name, s, value
 
             s = ''
             if (!node)

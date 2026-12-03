@@ -86,7 +86,7 @@ ParseUtils = (function ()
 
     ParseUtils.prototype["nameMethods"] = function (mthds)
     {
-        var m, name, _96_34_, _96_39_, _97_35_, _97_41_
+        var m, name, _96_34_, _96_39_
 
         if ((mthds != null ? mthds.length : undefined))
         {
@@ -258,7 +258,7 @@ ParseUtils = (function ()
 
     ParseUtils.prototype["ifSuitableForInline"] = function (e)
     {
-        var ei, _241_24_, _242_24_, _243_24_, _244_24_, _249_26_, _250_26_
+        var ei
 
         if (e.if)
         {

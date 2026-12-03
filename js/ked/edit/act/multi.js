@@ -97,7 +97,7 @@ export default function ()
         return this.setCursors(outside,{main:-1})
     }).bind(this),moveCursors:(function (dir, opt)
     {
-        var adjust, back, c, ci, cursors, ind, line, lines, main, pos, r, _104_31_, _136_28_, _78_18_, _79_22_, _91_27_, _97_31_
+        var adjust, back, c, ci, cursors, ind, line, lines, main, pos, r, _136_28_, _78_18_, _79_22_
 
         if (_k_.isArr(dir))
         {

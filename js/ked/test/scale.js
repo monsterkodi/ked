@@ -1,7 +1,7 @@
 var toExport = {}
 var _k_ = {list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}, in: function (a,l) {return (typeof l === 'string' && typeof a === 'string' && a.length ? '' : []).indexOf.call(l,a) >= 0}}
 
-var before, bg, blockArea, browsemap, bx, by, count, csz, cx, data, drawn, editor, gx, i, id, id0, id2, ink, j, lines, mapscr, old, out, pixels, placedAt, placements, plain, quickmap, rect, removals, remove, runScale, saved, scale, screen, scroll, send, setup, state, uploads, vx, w, x, xx, y, yy, _1254_42_, _1276_42_, _1324_43_
+var before, bg, blockArea, browsemap, bx, by, count, csz, cx, data, drawn, editor, gx, i, id, id0, id2, ink, j, lines, mapscr, old, out, pixels, placedAt, placements, plain, quickmap, rect, removals, remove, runScale, saved, scale, screen, scroll, send, setup, state, uploads, vx, w, x, xx, y, yy
 
 import kxk from "../../kxk.js"
 let kseg = kxk.kseg

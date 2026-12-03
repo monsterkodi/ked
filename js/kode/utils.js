@@ -5,7 +5,7 @@ var firstLineCol, lastLineCol, walkFirst, walkLast
 
 walkLast = function (out, e)
 {
-    var col, line, sub, _5_13_, _8_29_
+    var col, line, sub
 
     if (((e != null ? e.col : undefined) != null))
     {
@@ -45,7 +45,7 @@ lastLineCol = function (e)
 
 walkFirst = function (out, e)
 {
-    var col, line, sub, _35_13_
+    var col, line, sub
 
     if (((e != null ? e.col : undefined) != null))
     {

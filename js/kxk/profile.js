@@ -297,7 +297,7 @@ profile = (function ()
 
     profile["fileText"] = function (row)
     {
-        var f, fn, isJs, num, p, pths, s, _181_43_
+        var f, fn, isJs, num, p, pths, s
 
         s = ''
         if (f = (row != null ? row.file : undefined))

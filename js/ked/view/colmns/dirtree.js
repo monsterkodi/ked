@@ -371,7 +371,7 @@ dirtree = (function ()
 
     dirtree.prototype["openDirItems"] = async function (dirItem, opt)
     {
-        var depth, index, item, items, state, _249_20_, _251_26_, _262_48_
+        var depth, index, item, items, state
 
         opt = (opt != null ? opt : {})
         dirItem.open = true

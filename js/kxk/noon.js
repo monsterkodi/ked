@@ -658,7 +658,7 @@ stringify = function (obj, options = {})
     }
     toStr = function (o, ind = '', arry = false, visited = [])
     {
-        var s, t, v, _443_32_, _447_37_
+        var s, t, v
 
         if (!(o != null))
         {

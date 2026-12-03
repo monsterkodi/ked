@@ -7,7 +7,7 @@ export default function ()
 {
     return {jumpEntry:(function (pos)
     {
-        var entry, _14_30_, _18_40_
+        var entry, _14_30_
 
         pos = (pos != null ? pos : this.mainCursor())
         entry = {file:(((_14_30_=this.sheetPage) != null ? _14_30_ : this)).currentFile(),x:pos[0],y:pos[1]}
@@ -112,7 +112,7 @@ export default function ()
         return moved
     }).bind(this),jumpTo:(function (x, y, node)
     {
-        var page, _105_26_, _107_23_
+        var page, _105_26_
 
         page = ((_105_26_=this.sheetPage) != null ? _105_26_ : this)
         if ((page.rectree != null))
@@ -125,7 +125,7 @@ export default function ()
         }
     }).bind(this),pruneJumps:(function ()
     {
-        var page, _114_26_, _116_46_
+        var page, _114_26_
 
         page = ((_114_26_=this.sheetPage) != null ? _114_26_ : this)
         if ((page.rectree != null))

@@ -44,7 +44,7 @@ Scoper = (function ()
 
     Scoper.prototype["func"] = function (f)
     {
-        var arg, e, t, _37_25_, _40_37_, _40_42_, _42_34_, _45_72_, _45_77_, _47_30_
+        var arg, e, t, _40_37_, _40_42_, _45_72_, _45_77_
 
         this.maps.push({})
         this.args.push({})
@@ -87,7 +87,7 @@ Scoper = (function ()
 
     Scoper.prototype["exp"] = function (e)
     {
-        var fv, insert, insertArray, k, key, op, v, val, _84_29_, _93_25_, _98_37_, _98_45_
+        var fv, insert, insertArray, k, key, op, v, val, _98_45_
 
         if (!e)
         {

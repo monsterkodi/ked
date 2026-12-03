@@ -766,7 +766,7 @@ Parser = (function ()
 
     Parser.prototype["operation"] = function (lhs, op, tokens)
     {
-        var arg, e, rhs, wasPrefix, _763_55_
+        var arg, e, rhs, wasPrefix
 
         if (op.text === '=')
         {

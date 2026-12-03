@@ -27,7 +27,7 @@ walkdir = (function ()
 
     walkdir.prototype["start"] = async function ()
     {
-        var dir, ext, file, item, items, listDir, p, toWalk, _43_31_, _64_17_
+        var dir, ext, file, item, items, listDir, p, toWalk
 
         dir = this.cfg.root
         toWalk = [dir]

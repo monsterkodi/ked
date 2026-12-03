@@ -119,7 +119,7 @@ logfile = (function ()
 
     logfile.prototype["close"] = function (cb)
     {
-        var lines, _72_15_, _73_15_
+        var lines
 
         if (this.headless)
         {

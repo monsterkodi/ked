@@ -18,7 +18,7 @@ leak = (function ()
     leak["previous"] = null
     leak["start"] = function (opt)
     {
-        var head, _23_24_
+        var head
 
         if ((opt != null ? opt.headless : undefined))
         {

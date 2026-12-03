@@ -81,7 +81,7 @@ loader = (function ()
 
     loader["get"] = function (t, path, pw, ph)
     {
-        var dim, file, have, img, info, key, mtime, png, _68_20_, _68_24_
+        var dim, file, have, img, info, key, mtime, png, _68_20_
 
         if (!(pw > 0 && ph > 0))
         {

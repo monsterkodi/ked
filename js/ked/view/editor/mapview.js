@@ -343,7 +343,7 @@ mapview = (function ()
 
     mapview.prototype["rowPrefix"] = function ()
     {
-        var li, lines, rows, _227_60_, _229_28_, _236_30_
+        var li, lines, rows, _229_28_
 
         if (this.rowCache && this.rowCacheExt === (this.syntax != null ? this.syntax.ext : undefined))
         {

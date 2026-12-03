@@ -17,7 +17,7 @@ index_hpp = (function ()
 
     index_hpp.prototype["parseLine"] = function (lineIndex, lineText)
     {
-        var advance, ch, key, lst, match, p, poppedRegion, region, rest, statik, topRegion, topToken, _161_78_, _171_37_, _171_44_, _171_71_, _55_41_, _60_82_, _60_89_
+        var advance, ch, key, lst, match, p, poppedRegion, region, rest, statik, topRegion, topToken, _171_37_
 
         if (!_k_.empty(this.currentWord))
         {

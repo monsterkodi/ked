@@ -184,7 +184,7 @@ sheenode = (function ()
     {
         this.node = node
     
-        var arg, idx, type, _120_51_, _121_51_, _122_51_, _124_51_, _126_51_, _129_18_
+        var arg, idx, type, _120_51_, _121_51_, _122_51_, _124_51_, _126_51_
 
         type = layout.typeOf(node)
         arg = layout.argOf(node)

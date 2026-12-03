@@ -1,5 +1,5 @@
 var toExport = {}
-var fitted, hin, node, plain, s, sheenode, shown, tin, xin, yin, _106_18_, _130_31_, _131_33_, _41_17_, _47_20_, _56_17_, _67_14_, _83_59_, _84_59_, _85_59_, _86_59_, _97_14_
+var fitted, hin, node, plain, s, sheenode, shown, tin, xin, yin
 
 import layout from "../edit/tool/layout.js"
 

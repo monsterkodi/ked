@@ -145,7 +145,7 @@ susan = (function ()
 
     susan.prototype["drawImage"] = function (area)
     {
-        var box, cells, code, cols, cr, csz, cx, img, lines, node, ox, oy, path, rect, spec, t, x, y, _104_25_
+        var box, cells, code, cols, cr, csz, cx, img, lines, node, ox, oy, path, rect, spec, t, x, y
 
         ;[code,cols,lines,path,spec] = area.value
         y = area.y

@@ -1,7 +1,7 @@
 var toExport = {}
 var _k_ = {list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}}
 
-var c, cell, ch, clicks, grid, ids, img, keys, out, pasteKeys, places, s, seqs, t, written, _282_18_
+var c, cell, ch, clicks, grid, ids, img, keys, out, pasteKeys, places, s, seqs, t, written
 
 import ttio from "../view/screen/ttio.js"
 import screen from "../view/screen/screen.js"

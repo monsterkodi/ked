@@ -392,8 +392,25 @@ use ./utils   ▪ kc ke
     
                 pair[1].sticky ▸ true
     
+        ▸ regex
+
+            kc 'x = s.replace /[ \\t]/g, 1'         ▸ 'x = s.replace(/[ \\t]/g,1)'
+            kc 'x = s.replace /^([ \\t]*)a/gm, 1'   ▸ 'x = s.replace(/^([ \\t]*)a/gm,1)'
+            kc 'x = /a[ ]b/'                        ▸ 'x = /a[ ]b/'
+            kc 'x = /a\\ b/'                        ▸ 'x = /a\\ b/'
+            kc 'x = /\\)/'                          ▸ 'x = /\\)/'
+            kc 'x = /[)]/'                          ▸ 'x = /[)]/'
+            kc 'x = /[\\] ]/'                       ▸ 'x = /[\\] ]/'
+            kc 'x = /[/]/'                          ▸ 'x = /[/]/'
+            kc 'x = /a\\/b/'                        ▸ 'x = /a\\/b/'
+            kc 'x = /(a)(b)/'                       ▸ 'x = /(a)(b)/'
+            kc 'x = w/2 + h/2'                      ▸ 'x = w / 2 + h / 2'
+            kc 'x = a/b + c/d'                      ▸ 'x = a / b + c / d'
+            kc 'x = a/b[i] + c[j]/d'                ▸ 'x = a / b[i] + c[j] / d'
+            kc 'x = a / b / c'                      ▸ 'x = a / b / c'
+
         ▸ lookarounds
-    
+
             kc '7/7'          ▸ '7 / 7'           # nothing to close it
             kc 'n/2/7'        ▸ 'n / 2 / 7'       # the lookahead turns /2/ away
             kc 'a = /re/ b'   ▸ 'a = /re/\nb'     # and here it does not

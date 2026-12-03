@@ -14,7 +14,7 @@ dumpstate = (function ()
 
     dumpstate["tags"] = function (state, file, focus)
     {
-        var names, novim, tags, wrap, _11_41_, _15_54_, _22_26_, _22_35_
+        var names, novim, tags, wrap, _11_41_, _22_35_
 
         tags = []
         if (!_k_.empty(focus))
@@ -71,7 +71,7 @@ dumpstate = (function ()
     dumpstate["ROWS"] = 10
     dumpstate["section"] = function (info, rows)
     {
-        var atCursor, cursors, line, logs, out, ranges, rect, selected, state, tags, text, _52_28_, _55_24_, _66_25_
+        var atCursor, cursors, line, logs, out, ranges, rect, selected, state, tags, text, _66_25_
 
         state = info.state
         out = [`=== ${info.label}`]
@@ -141,7 +141,7 @@ dumpstate = (function ()
 
     dumpstate["textCursors"] = function (state)
     {
-        var count, cursors, node, path, poss, _79_30_, _85_52_
+        var count, cursors, node, path, poss, _85_52_
 
         if (!(state.rectree != null))
         {
@@ -164,7 +164,7 @@ dumpstate = (function ()
 
     dumpstate["nodeText"] = function (rectree, node)
     {
-        var path, rect, text, _97_43_, _99_27_
+        var path, rect, text, _97_43_
 
         if (!(node != null))
         {

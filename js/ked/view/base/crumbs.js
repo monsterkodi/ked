@@ -180,7 +180,7 @@ crumbs = (function ()
 
     crumbs.prototype["onMouse"] = function (event)
     {
-        var col, index, path, row, si, _127_26_
+        var col, index, path, row, si
 
         ;[col,row] = this.eventPos(event)
         crumbs.__super__.onMouse.call(this,event)

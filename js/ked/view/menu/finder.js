@@ -46,7 +46,7 @@ finder = (function ()
 
     finder.prototype["lineno"] = function (y)
     {
-        var pad, _36_43_
+        var pad
 
         pad = this.choices.gutter.cells.cols - 1
         if ((0 <= y && y < this.choices.fuzzied.length))

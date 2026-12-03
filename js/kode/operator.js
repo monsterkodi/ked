@@ -189,7 +189,7 @@ Operator = (function ()
 
     Operator.prototype["op"] = function (e)
     {
-        var c, chain, i, p, _79_19_, _79_39_, _81_40_
+        var c, chain, i, p
 
         chain = [e]
         c = e.operation
@@ -221,7 +221,7 @@ Operator = (function ()
 
     Operator.prototype["fixPrec"] = function (e)
     {
-        var newlhs, newop, op, _101_23_, _101_41_, _101_52_, _101_62_, _107_32_, _107_43_, _143_54_, _143_84_, _149_32_, _149_53_
+        var newlhs, newop, op, _101_41_, _101_52_, _101_62_, _107_32_, _107_43_
 
         op = e.operation || e.qmrkcolon
         if (precedence(e) < precedence(op.rhs))
@@ -284,7 +284,7 @@ Operator = (function ()
 
     Operator.prototype["logChain"] = function (chain, p)
     {
-        var rndr, s, _167_43_, _167_50_
+        var rndr, s, _167_50_
 
         s = ''
         rndr = (function (n)

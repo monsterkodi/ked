@@ -64,7 +64,7 @@ bubble = (function ()
     {
         this.item = item
     
-        var _48_28_, _48_42_
+        var _48_42_
 
         if (_k_.empty(this.item))
         {

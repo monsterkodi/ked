@@ -77,7 +77,7 @@ sheetree = (function ()
 
     sheetree.prototype["onSheetFocus"] = function (node)
     {
-        var _35_29_, _39_21_
+        var _39_21_
 
         if ((node != null) && (this.fuzzied != null) && (0 <= node.index && node.index < this.fuzzied.length))
         {
@@ -157,7 +157,7 @@ sheetree = (function ()
 
     sheetree.prototype["reloadTree"] = function ()
     {
-        var items, _81_32_
+        var items
 
         if ((this.editor.state.rectree != null))
         {
@@ -178,7 +178,7 @@ sheetree = (function ()
 
     sheetree.prototype["addItemsForTree"] = function (node, items)
     {
-        var child, _102_35_, _96_21_
+        var child, _102_35_
 
         if ((node.title != null))
         {
@@ -225,7 +225,7 @@ sheetree = (function ()
 
     sheetree.prototype["highlightCursorNode"] = function ()
     {
-        var item, _127_38_, _130_25_
+        var item
 
         if (!(this.editor.state.rectree != null))
         {

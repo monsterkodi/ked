@@ -86,7 +86,7 @@ export default function ()
         return this.changeSue(next)
     }).bind(this),clearSueForRanges:(function (ranges)
     {
-        var areas, cut, _70_21_, _72_23_
+        var areas, cut, _72_23_
 
         if ((this.rectree != null))
         {
@@ -106,7 +106,7 @@ export default function ()
         return this.changeSue(cut)
     }).bind(this),toggleSueFlag:(function (flag)
     {
-        var next, ranges, _85_21_, _92_56_
+        var next, ranges, _92_56_
 
         if ((this.rectree != null))
         {
@@ -126,7 +126,7 @@ export default function ()
         return this.changeSue(next)
     }).bind(this),stepScales:(function (delta)
     {
-        var areas, indices, lines, next, piece, runs, _100_21_, _102_23_
+        var areas, indices, lines, next, piece, runs, _102_23_
 
         if ((this.rectree != null))
         {
@@ -165,7 +165,7 @@ export default function ()
         return this.applySueAreas(next)
     }).bind(this),clearScales:(function ()
     {
-        var areas, indices, next, piece, run, _125_21_, _127_23_
+        var areas, indices, next, piece, run, _127_23_
 
         if ((this.rectree != null))
         {

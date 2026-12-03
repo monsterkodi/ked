@@ -753,7 +753,7 @@ Parse = (function ()
 
     Parse.prototype["rhs"] = function (e, tokens)
     {
-        var llc, numTokens, nxt, spaced, unspaced, _608_22_
+        var llc, numTokens, nxt, spaced, unspaced
 
         this.sheapPush('rhs','rhs')
         while (nxt = tokens[0])

@@ -649,7 +649,7 @@ gutter = (function ()
 
     gutter.prototype["drawLineno"] = function (text, row, y, sub, isMain, hasCursor, selected, highlighted, spansel, mark)
     {
-        var bg, c, fg, i, mainFg, sc, _434_65_, _436_25_, _462_37_
+        var bg, c, fg, i, mainFg, sc
 
         mainFg = color.darken(this.color.cursor_main,(this.state.hasFocus != null),{1:0.5})
         if ((this.state.rectree != null))

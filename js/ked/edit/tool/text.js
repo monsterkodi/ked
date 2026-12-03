@@ -35,7 +35,7 @@ text = (function ()
 
     text["colorSeglsForText"] = function (text)
     {
-        var ansisub, clr, colors, idx, lcl, li, line, noansi, pattern, removed, segls, _67_29_, _77_29_
+        var ansisub, clr, colors, idx, lcl, li, line, noansi, pattern, removed, segls
 
         colors = []
         segls = []

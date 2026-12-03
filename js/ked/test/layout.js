@@ -1,7 +1,7 @@
 var toExport = {}
 var _k_ = {list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}}
 
-var absol, absrect, bad, clls, container, fit, fst, i, mkst, nap, node, nodes, page, res, rgns, size, st, tab, text, tiles, tree, zwh, _240_50_, _241_50_, _265_46_, _270_46_, _283_46_, _319_18_, _346_64_, _362_34_
+var absol, absrect, bad, clls, container, fit, fst, i, mkst, nap, node, nodes, page, res, rgns, size, st, tab, text, tiles, tree, zwh
 
 import sds from "../../kxk/sds.js"
 

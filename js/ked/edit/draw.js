@@ -46,7 +46,7 @@ draw = (function ()
 
     draw.prototype["draw"] = function ()
     {
-        var height, lines, row, view, y, _32_58_, _48_14_, _54_17_, _56_17_, _58_15_, _59_15_, _60_15_
+        var height, lines, row, view, y
 
         if (this.hidden())
         {
@@ -135,7 +135,7 @@ draw = (function ()
 
     draw.prototype["drawLine"] = function (line, y, row, scale = 1, classes = null)
     {
-        var bg, bgSpans, cells, ch, checkColor, clss, cw, end, fg, fgSpans, gi, headerClass, hi, indent, ix2, layout, linel, lo, mid, pr, px, r, ri, rs, runs, selbg, si, span, start, stop, syntax, tail, top, view, vx, wrow, x1, x2, _106_26_, _107_68_, _109_68_, _166_41_, _188_33_
+        var bg, bgSpans, cells, ch, checkColor, clss, cw, end, fg, fgSpans, gi, headerClass, hi, indent, ix2, layout, linel, lo, mid, pr, px, r, ri, rs, runs, selbg, si, span, start, stop, syntax, tail, top, view, vx, wrow, x1, x2, _107_68_, _109_68_, _166_41_, _188_33_
 
         row = (row != null ? row : this.state.rowOfLine(y))
         scale = (scale != null ? scale : this.state.lineScale(y))
@@ -658,7 +658,7 @@ draw = (function ()
 
     draw.prototype["mainCursorColor"] = function ()
     {
-        var base, _436_52_
+        var base
 
         base = this.color.cursor.main
         if ((this.state.rectree != null))
@@ -804,7 +804,7 @@ draw = (function ()
 
     draw.prototype["drawAsciiHeader"] = function (line, row, clss, y = null, scale = 1)
     {
-        var bgSpans, chunk, chunks, custom, fgSpans, ix0, ix1, r, x, _530_26_, _531_66_, _532_66_
+        var bgSpans, chunk, chunks, custom, fgSpans, ix0, ix1, r, x, _531_66_, _532_66_
 
         y = (y != null ? y : row + this.state.s.view[1])
         fgSpans = []

@@ -41,7 +41,7 @@ error = function (msg)
 
 parse = function (config, options = {})
 {
-    var addIgnored, addParam, addParamOrIgnore, arg, argv, cfg, df, expandedArgs, help, helpText, k, lng, lngHelp, long, long2key, maxHelp, maxLong, name, optionsText, org, param, paramList, result, short, short2key, sht, shtHelp, v, _173_19_, _174_21_, _176_22_, _176_41_, _178_28_, _179_23_, _195_23_, _243_52_
+    var addIgnored, addParam, addParamOrIgnore, arg, argv, cfg, df, expandedArgs, help, helpText, k, lng, lngHelp, long, long2key, maxHelp, maxLong, name, optionsText, org, param, paramList, result, short, short2key, sht, shtHelp, v, _173_19_, _174_21_, _178_28_, _179_23_, _195_23_
 
     if (typeof(config) === 'string')
     {

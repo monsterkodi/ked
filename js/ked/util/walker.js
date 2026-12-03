@@ -32,7 +32,7 @@ walker = (function ()
 
     walker.prototype["start"] = async function ()
     {
-        var depth, dir, ext, file, item, items, listDir, p, toWalk, _44_31_, _72_17_
+        var depth, dir, ext, file, item, items, listDir, p, toWalk
 
         dir = this.cfg.root
         this.running = true

@@ -20,7 +20,7 @@ Stash = (function ()
     {
         this.name = name
     
-        var _13_34_, _16_32_, _20_61_
+        var _13_34_, _16_32_
 
         this["save"] = this["save"].bind(this)
         if (!this.name)

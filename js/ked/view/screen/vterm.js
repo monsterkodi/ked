@@ -281,7 +281,7 @@ vterm = (function ()
 
     vterm.prototype["apc"] = function (body)
     {
-        var args, img, key, pair, semi, value, _190_109_, _190_44_, _190_81_, _194_38_, _195_38_
+        var args, img, key, pair, semi, value, _190_109_, _190_44_, _190_81_
 
         if (!body.startsWith('G'))
         {
