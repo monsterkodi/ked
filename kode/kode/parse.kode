@@ -282,7 +282,10 @@ closers = '(':')' '[':']' '{':'}'
                 tokens.shift()
                 continue
                 
+            stmtTok = @stmtTok
+            @stmtTok = tok
             e = @exp tokens
+            @stmtTok = stmtTok
 
             llc = lastLineCol e
 

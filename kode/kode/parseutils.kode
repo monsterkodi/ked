@@ -69,11 +69,18 @@ needsLeft = ['*' '/' '%' '^' '&' '|' '<' '>' '=' '==' 'and' 'or' '**' '<<' '>>' 
         tokens.shift()
         
     shiftNewlineTok: rule tokens tok cond ->
-        
+
         if tokens[0]?.type == 'nl' and cond
            if tokens[1]?.col == tok?.col
                @shiftNewline rule, tokens
-        
+
+    shiftNewlineElse: rule tokens tok ->
+
+        ⮐ if tokens[0]?.type != 'nl' or tokens[1]?.text != 'else'
+        st = @stmtTok
+        if tokens[1].col == tok.col or (st and st != tok and st.line == tok.line and tokens[1].col == st.col)
+            @shiftNewline rule, tokens
+
 #!namemethods
 
     # adds name tokens to functions that are values in class objects
