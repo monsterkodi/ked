@@ -198,17 +198,30 @@ use ../../theme  ◆ color
     @lineSpansForText: lines text ->
         
         spans = []
-        
-        for line,y in lines
-            line = kseg.str line
+
+        for segl,y in lines
+            line = kseg.str segl
+            segi = null
             x2 = 0
             while true
                 x1 = line.indexOf text x2
                 break if x1 < 0
                 x2 = x1+text.length
-                spans.push [x1 y x2]
-        
+                segi ?= @segiForCodeunits segl
+                spans.push [segi[x1] y segi[x2]]
+
         spans
+
+    @segiForCodeunits: segl ->
+
+        segl = kseg segl
+        map  = []
+        n    = 0
+        for g,i in segl
+            for c in 0...g.length ➜ map[n+c] = i
+            n += g.length
+        map[n] = segl.length
+        map
         
     @textFromBolToPos: lines pos -> lines[pos[1]][0...pos[0]]
     @textFromPosToEol: lines pos -> lines[pos[1]][pos[0]..]

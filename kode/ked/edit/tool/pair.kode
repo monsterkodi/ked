@@ -76,20 +76,17 @@ clos   = new Set([')' ']' '}'])
                 found.push pos
         found
         
-    @codeunitIndexForColumn: line col ->
-        
-        segi = kseg.segiAtWidth line col
+    @codeunitIndexForSegi: line segi ->
+
         kseg.str(line[0...segi]).length
-        
-    @columnForCodeunitIndex: line cu ->
-        
+
+    @segiForCodeunitIndex: line cu ->
+
         n = 0
-        c = 0
-        for g in line
-            ⮐ c if n >= cu
+        for g,i in line
+            ⮐ i if n >= cu
             n += g.length
-            c += kseg.segWidth g
-        c
+        line.length
 
     @pairsAtPositions: lines posl ->
         
@@ -102,7 +99,7 @@ clos   = new Set([')' ']' '}'])
             pairs = byLine[li]
             if not pairs
                 pairs = byLine[li] = pepe.pairs kseg.str(lines[li])
-            cu = @codeunitIndexForColumn lines[li] pos[0]
+            cu = @codeunitIndexForSegi lines[li] pos[0]
             for pair in pairs
                 found.push [li pair] if pair.rng[0] <= cu and pair.rng[1] >= cu
         found
@@ -114,7 +111,7 @@ clos   = new Set([')' ']' '}'])
             li = f[0]
             pair = f[1]
             line = lines[li]
-            rngs.push [@columnForCodeunitIndex(line pair.rng[0]) li @columnForCodeunitIndex(line pair.rng[1]) li]
+            rngs.push [@segiForCodeunitIndex(line pair.rng[0]) li @segiForCodeunitIndex(line pair.rng[1]) li]
         rngs
 
     @spansOfNestedPairsAtPositions: lines posl ->
@@ -127,8 +124,8 @@ clos   = new Set([')' ']' '}'])
             li = f[0]
             pair = f[1]
             line  = lines[li]
-            c0 = @columnForCodeunitIndex line pair.rng[0]
-            c1 = @columnForCodeunitIndex line pair.rng[1]
+            c0 = @segiForCodeunitIndex line pair.rng[0]
+            c1 = @segiForCodeunitIndex line pair.rng[1]
             open  = [c0 li c0+pair.start.length]
             close = [c1 li c1+pair.end.length]
             spans.push open
@@ -217,7 +214,7 @@ clos   = new Set([')' ']' '}'])
         
         line = lines[pos[1]]
         
-        si = kseg.segiAtWidth line pos[0]
+        si = min pos[0] line.length
         
         stack = []
         openEncounters = ''
@@ -297,14 +294,14 @@ clos   = new Set([')' ']' '}'])
         if not lastOpen? or not firstClose?
             
             if si-1 >= 0 and isClose(line[si-1]) and revs[line[si-1]] in openEncounters
-                ⮐ @openCloseSpansForPosition lines idx [kseg.widthAtSegi(line si-1) pos[1]] kind
+                ⮐ @openCloseSpansForPosition lines idx [si-1 pos[1]] kind
             ⮐
         
         if open[lastOpen] == firstClose
             oline = lines[lastOpenLine]
             cline = lines[firstCloseLine]
-            oc = kseg.widthAtSegi oline lastOpenIndex
-            cc = kseg.widthAtSegi cline firstCloseIndex
+            oc = lastOpenIndex
+            cc = firstCloseIndex
             ⮐ [[oc lastOpenLine oc+1] [cc firstCloseLine cc+1]]
                 
     @pairSpansAtPosition: lines pos kind ->
@@ -318,8 +315,8 @@ clos   = new Set([')' ']' '}'])
         if chosen
             [li pair] = chosen
             line = lines[li]
-            c0 = @columnForCodeunitIndex line pair.rng[0]
-            c1 = @columnForCodeunitIndex line pair.rng[1]
+            c0 = @segiForCodeunitIndex line pair.rng[0]
+            c1 = @segiForCodeunitIndex line pair.rng[1]
             ⮐ [[c0 li c0+1] [c1 li c1+1]]
         
         ⮐ if @isRangeInString lines [pos[0] pos[1] pos[0]+1 pos[1]]

@@ -664,8 +664,17 @@ use ../edit/tool ◆ belt
             [0 4 7 4] [1 4 6 4] [2 4 5 4] [3 4 4 4]
         ]
 
+  ▸ pairs after wide characters
+
+        lines = belt.seglsForText '字(🌾)x\n字{🌾\n}'
+
+        belt.rangesOfNestedPairsAtPositions lines [[2 0]]    ▸ [[1 0 3 0]]
+        belt.spansOfNestedPairsAtPositions(lines [[2 0]])[1] ▸ [[1 0 2] [3 0 4]]
+        belt.openCloseSpansForPositions lines [[2 1]]        ▸ [[1 1 2] [0 2 1]]
+        belt.openCloseSpansForPositions lines [[4 0]]        ▸ [[1 0 2] [3 0 4]]
+
   ▸ spansOfNestedPairsAtPositions
-    
+
         lines = belt.linesForText """
             01234567
             
@@ -784,23 +793,23 @@ use ../edit/tool ◆ belt
             x(日本)y
             """
         
-        belt.openCloseSpansForPositions segls [[2 0]] ▸ [[1 0 2] [6 0 7]]
-        belt.openCloseSpansForPositions segls [[6 0]] ▸ [[1 0 2] [6 0 7]]
-        belt.openCloseSpansForPositions segls [[7 0]] ▸ [[1 0 2] [6 0 7]]
-        belt.openCloseSpansForPositions segls [[8 0]] ▸ []
-        
+        belt.openCloseSpansForPositions segls [[2 0]] ▸ [[1 0 2] [4 0 5]]
+        belt.openCloseSpansForPositions segls [[4 0]] ▸ [[1 0 2] [4 0 5]]
+        belt.openCloseSpansForPositions segls [[5 0]] ▸ [[1 0 2] [4 0 5]]
+        belt.openCloseSpansForPositions segls [[6 0]] ▸ []
+
         [spans brackets strings] = belt.spansOfNestedPairsAtPositions segls [[2 0]]
-        spans    ▸ [[1 0 2] [6 0 7]]
-        brackets ▸ [[1 0 2] [6 0 7]]
+        spans    ▸ [[1 0 2] [4 0 5]]
+        brackets ▸ [[1 0 2] [4 0 5]]
         strings  ▸ []
-        
-        belt.rangesOfNestedPairsAtPositions(segls [[2 0]]) ▸ [[1 0 6 0]]
-        
+
+        belt.rangesOfNestedPairsAtPositions(segls [[2 0]]) ▸ [[1 0 4 0]]
+
         segls = kseg.segls """
             (日本)
             """
-        
-        belt.openCloseSpansForPositions segls [[6 0]] ▸ [[0 0 1] [5 0 6]]
+
+        belt.openCloseSpansForPositions segls [[4 0]] ▸ [[0 0 1] [3 0 4]]
         
         segls = kseg.segls """
             (a)
@@ -867,9 +876,9 @@ use ../edit/tool ◆ belt
             (日本)a(日本)
             """
             
-        belt.openCloseSpansForPositions segls [[0 0]] ▸ [[0 0 1] [5 0 6]]
-        belt.openCloseSpansForPositions segls [[7 0]] ▸ [[7 0 8] [12 0 13]]
-        belt.openCloseSpansForPositions segls [[8 0]] ▸ [[7 0 8] [12 0 13]]
+        belt.openCloseSpansForPositions segls [[0 0]] ▸ [[0 0 1] [3 0 4]]
+        belt.openCloseSpansForPositions segls [[5 0]] ▸ [[5 0 6] [8 0 9]]
+        belt.openCloseSpansForPositions segls [[6 0]] ▸ [[5 0 6] [8 0 9]]
         
         segls = kseg.segls """
             [a](b) c
@@ -1036,7 +1045,7 @@ use ../edit/tool ◆ belt
         wide = belt.substituteLine 'a日b' belt.parseSubstitute('/日/x/')
         wide.line ▸ 'axb'
         wide.matches[0].x1 ▸ 1
-        wide.matches[0].x2 ▸ 3
+        wide.matches[0].x2 ▸ 2
 
         zero = belt.substituteLine 'ab' belt.parseSubstitute('/^/x/g')
         zero.line ▸ 'xab'
@@ -1062,6 +1071,12 @@ use ../edit/tool ◆ belt
         belt.patternSpans(lines 'ONE')        ▸ []
         belt.patternSpans(lines 'ONE' true)   ▸ [[0 0 3] [8 0 11] [6 1 9]]
         belt.patternSpans(lines '[')          ▸ []
+
+        wide = kseg.segls "🌾one 日one\nsïx one"
+
+        belt.patternSpans(wide 'one')    ▸ [[1 0 4] [6 0 9] [4 1 7]]
+        belt.lineSpansForText(wide 'one') ▸ [[1 0 4] [6 0 9] [4 1 7]]
+        belt.lineSpansForText(wide '🌾o') ▸ [[0 0 2]]
 
   ▸ joining substitutions
 

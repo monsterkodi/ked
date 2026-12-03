@@ -251,8 +251,8 @@ use ../../../kxk ▪ kseg
                 length: m[0].length
                 text:   m[0]
                 groups: m
-                x1:     kseg.width(kseg(line[0...m.index]))
-                x2:     kseg.width(kseg(line[0...m.index+m[0].length]))
+                x1:     kseg(line[0...m.index]).length
+                x2:     kseg(line[0...m.index+m[0].length]).length
 
             if m[0].length == 0
                 rx.lastIndex = m.index + 1
