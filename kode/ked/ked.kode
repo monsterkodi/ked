@@ -15,6 +15,8 @@ use ./view/menu   ◆ context menu macro finder searcher replacer clippo differ
 use ./view/colmns ◆ browse dircol funcol quicky droop saveas
 use child_process ▪ spawn exec
 
+FRAME_MS = 16
+
 ■KED
 
     @: argv ->
@@ -966,17 +968,25 @@ use child_process ▪ spawn exec
                     @input.cb @input.orig
                 @input.hide()
     
-    redraw: =>    
-        
-        ⮐ if @quitting
-        
-        clearTimeout @redrawId
-        @redrawId = setTimeout @draw 8
+    redraw: =>
+
+        ⮐ if @quitting or @redrawId?
+
+        @redrawId = setTimeout @draw @redrawWait(performance.now())
+
+    redrawWait: now =>
+
+        ⮐ 0 if not @lastDraw?
+        Math.max 0 @lastDraw + FRAME_MS - now
 
     draw: =>
-        
+
         ⮐ if @quitting
-        # log "draw #{Date.now()}"    
+
+        clearTimeout @redrawId
+        @redrawId = null
+        @lastDraw = performance.now()
+        # log "draw #{Date.now()}"
         
         # ● sum
         
