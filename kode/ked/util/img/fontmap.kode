@@ -4,6 +4,7 @@ use child_process ▪ spawnSync
 use ../../../kxk  ▪ noon slash
 
 ■fontmap
+#!△◯◇●◆■
     ###
         node js/ked/util/img/fontmap.js
     ###

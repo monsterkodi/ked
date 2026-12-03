@@ -48,6 +48,7 @@ STYLE       = 34
 LINE_SCALE  = 40
 SCALE       = 41
 WRAP        = 42
+IMAGE       = 50
 CLOSE       = 99
 
 isMark = (value) -> value[0] in [LINE_SCALE SCALE WRAP CLOSE]
@@ -60,33 +61,33 @@ HI    = 0xE007E
 LEN   = 4
 MAX   = 9999
 
-isTag = (ch) ->
+isTag = ch ->
     cp = ch.codePointAt(0)
     LO <= cp and cp <= HI
 
-tagOf = (ch) -> String.fromCodePoint(TAG + ch.codePointAt(0))
+tagOf = ch -> String.fromCodePoint(TAG + ch.codePointAt(0))
 
-plainOf = (ch) -> String.fromCodePoint(ch.codePointAt(0) - TAG)
+plainOf = ch -> String.fromCodePoint(ch.codePointAt(0) - TAG)
 
-textOf = (symbols) ->
+textOf = symbols ->
     out = ''
     for ch in Array.from(symbols)
         out += plainOf ch
     out
 
-fromString = (text) ->
+fromString = text ->
     out = ''
     for ch in Array.from(text)
         out += tagOf ch
     out
 
-hex4 = (n) ->
+hex4 = n ->
     s = n.toString(16)
     while s.length < 4
         s = '0' + s
     s
 
-escape = (body) ->
+escape = body ->
     out = ''
     for i in 0...body.length
         c = body.charCodeAt(i)
@@ -96,7 +97,7 @@ escape = (body) ->
             out += '\\u' + hex4(c)
     out
 
-digits = (n) ->
+digits = n ->
     n = clamp(0 MAX n)
     out = ''
     for k in 0...LEN
@@ -104,7 +105,7 @@ digits = (n) ->
         n = floor(n / 10)
     out
 
-payloadTotal = (arr i) ->
+payloadTotal = arr i ->
     ⮐ 0 if i + 1 + LEN > arr.length
     ⮐ 0 if arr[i].codePointAt(0) - TAG != MAGIC
     n = 0
@@ -114,14 +115,14 @@ payloadTotal = (arr i) ->
         n = n*10 + d
     1 + LEN + n
 
-splitTags = (seg) ->
+splitTags = seg ->
     cps = Array.from(seg)
     i = cps.length
     while i > 0 and isTag(cps[i-1])
         i -= 1
     [cps[0...i].join('') cps[i...cps.length].join('')]
 
-collect = (pending y x areas) ->
+collect = pending y x areas ->
     arr = Array.from(pending)
     i = 0
     while i < arr.length
@@ -139,7 +140,7 @@ collect = (pending y x areas) ->
         areas.push({x: x y: y value: value}) if value != null
         i += total
 
-insertionIndex = (oldLine newLine) ->
+insertionIndex = oldLine newLine ->
 
     oldLen = oldLine.length
     newLen = newLine.length
@@ -423,7 +424,7 @@ insertionIndex = (oldLine newLine) ->
 
         for area in areas
 
-            box = @boxForAreaAndLines(area lines)
+            box = @boxForAreaAndLines area lines
 
             if not box?
                 result.push area
@@ -434,7 +435,7 @@ insertionIndex = (oldLine newLine) ->
             for rng in ranges
                 next = []
                 for part in parts
-                    next = next.concat(@boxMinusRange(part rng))
+                    next = next.concat @boxMinusRange(part rng)
                 parts = next
                 break if empty parts
 
@@ -518,7 +519,7 @@ insertionIndex = (oldLine newLine) ->
 
             run = null
 
-            for r in sue.runsForLine(areas lines y)
+            for r in sue.runsForLine areas lines y
                 if r[0] <= x1 and x2 <= r[1]
                     run = r
                     break
@@ -526,9 +527,9 @@ insertionIndex = (oldLine newLine) ->
             if run?
                 scale = clamp(1 7 (run[2] + delta))
                 if scale <= 1
-                    areas = sue.areasWithoutRun(areas y run[0] run[1])
+                    areas = sue.areasWithoutRun areas y run[0] run[1]
                 else
-                    areas = sue.areasWithRunScale(areas y run[0] scale)
+                    areas = sue.areasWithRunScale areas y run[0] scale
             else if delta > 0
                 scale = clamp(1 7 (1 + delta))
                 areas = sue.areasWithRun(areas y x1 x2 scale) if scale > 1
@@ -544,11 +545,11 @@ insertionIndex = (oldLine newLine) ->
         for y in indices
             scales.push clamp(1 7 (lineHeight(y) + delta))
 
-        keep = sue.areasWithoutLineScales(areas indices)
+        keep = sue.areasWithoutLineScales areas indices
 
         for y,i in indices
             if scales[i] > 1
-                keep.push {x: 0 y: y value: [sue.LINE_SCALE -1 1 scales[i]]}
+                keep.push x: 0 y: y value: [sue.LINE_SCALE -1 1 scales[i]]
         keep
 
     @desue: text ->
@@ -567,7 +568,8 @@ insertionIndex = (oldLine newLine) ->
                 pending += tags
             collect(pending y line.length areas) if not empty pending
             clean.push(line.join(''))
-        {text: clean.join('\n') sue: areas}
+        text: clean.join('\n') 
+        sue:  areas
 
     @ensue: text sue ->
         ⮐ text if empty sue
