@@ -94,6 +94,7 @@ use ../view/base ◆ view
     drawImage: area ->
 
         ⮐ if view.currentPopup?.visible()
+        ⮐ if ked.loadingFile
 
         [code cols lines path spec] = area.value
 
