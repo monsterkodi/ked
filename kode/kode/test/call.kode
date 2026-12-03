@@ -522,13 +522,38 @@ use ./utils ▪ kc ke
         kc  'f a and b and c'  ▸ 'f(a && b && c)'
         kc  'f a, b and c'     ▸ 'f(a,b && c)'
         
-        kc  'f x%v c'          ▸ 'f(x%v,c)'
-        kc  'f a x%v y%w b c'  ▸ 'f(a,x%v,y%w,b,c)'
-                
+        kc  'f x%v c'          ▸ 'f(x % v,c)'
+        kc  'f a x%v y%w b c'  ▸ 'f(a,x % v,y % w,b,c)'
+        kc  'f x^v c'          ▸ 'f(x ^ v,c)'
+        kc  'f x**v c'         ▸ 'f(x ** v,c)'
+        kc  'f x<<v c'         ▸ 'f(x << v,c)'
+        kc  'f x>>v c'         ▸ 'f(x >> v,c)'
+        kc  'f x>>>v c'        ▸ 'f(x >>> v,c)'
+        kc  'f x<v c'          ▸ 'f(x < v,c)'
+        kc  'f x>v c'          ▸ 'f(x > v,c)'
+        kc  'f x<=v c'         ▸ 'f(x <= v,c)'
+        kc  'f x>=v c'         ▸ 'f(x >= v,c)'
+        kc  'f x==v c'         ▸ 'f(x === v,c)'
+        kc  'f x!=v c'         ▸ 'f(x !== v,c)'
+        kc  'f x * y % v c'    ▸ 'f(x * y % v,c)'
+
         kc  "f('op') and b != 'op='" ▸ "f('op') && b !== 'op='"
         kc  "f 'op' and b != 'op='"  ▸ "f('op' && b !== 'op=')"
         
         kc  "@f box.w node.x"        ▸ "this.f(box.w,node.x)"
+
+  ▸ operand
+
+        kc  'x * f b'          ▸ 'x * f(b)'
+        kc  'x / f b'          ▸ 'x / f(b)'
+        kc  'x % f b'          ▸ 'x % f(b)'
+        kc  'x | f b'          ▸ 'x | f(b)'
+        kc  'x & f b'          ▸ 'x & f(b)'
+        kc  'x + f b'          ▸ 'x + f(b)'
+        kc  'x - f b'          ▸ 'x - f(b)'
+        kc  'x ^ f b'          ▸ 'x ^ f(b)'
+        kc  'x < f b'          ▸ 'x < f(b)'
+        kc  'x * y % f b'      ▸ 'x * y % f(b)'
         
   ▸ chain
     

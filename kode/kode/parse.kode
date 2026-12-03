@@ -751,7 +751,8 @@ closers = '(':')' '[':']' '{':'}'
                     '◯rgs' not in @stack and
                     (nxt.text != 'by' or @stack[-1] != '▸by' and not e.slice) and
                     '[' not in @stack and
-                    @stack[-1] not in ['(' 'call' 'args(' 'op|' 'op&' 'op/' 'op*' 'op+' 'op-'] and
+                    @stack[-1] not in ['(' 'call' 'args('] and
+                    not @isOperandInArgs() and
                     (@stack[-1] not in ['▸args' ':'] or (nxt.line > llc.line and nxt.col > flc.col)) and
                     nxt.text not in ['then' 'when' 'else' 'break' 'continue' 'in' 'of' 'for' 'while'] and
                     (nxt.text not in ['if'] or not @noThenAhead(tokens)) and

@@ -1,6 +1,9 @@
 
 use ./print
 
+mathOps = ['op|' 'op&' 'op^' 'op+' 'op-' 'op*' 'op/' 'op%' 'op**' 'op<<' 'op>>' 'op>>>']
+cmpOps  = ['op<' 'op>' 'op<=' 'op>=' 'op==' 'op!=']
+
 ■ParseUtils
 
     prepareCallAssign: rhs ->
@@ -234,7 +237,15 @@ use ./print
         ⮐ true if empty s
         ⮐ true if s[-1] in ['then' '▸body']
         false
-        
+
+    isOperandInArgs: ->
+
+        i = @stack.length
+        while i > 0 and (@stack[i-1] in mathOps or @stack[i-1] in cmpOps) ➜ i--
+        ⮐ false if i == @stack.length
+        ⮐ true if @stack[i-1] == '▸args'
+        @stack[i-1] in ['args(' '(' 'call' ':' '{'] and @stack[-1] in mathOps
+
     noThenAhead: tokens ->
         
         ⮐ false if tokens[1]?.type == 'block'
