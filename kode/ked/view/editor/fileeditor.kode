@@ -87,7 +87,7 @@ use                 ◆ mapscr
         if data?.zen?.enable
             @gutter.hide()
         else
-            @gutter.show()
+            @gutter.showIfEnabled()
         
     onFuntreeLoaded: =>
         

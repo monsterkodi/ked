@@ -637,7 +637,8 @@ FRAME_MS = 16
         @editor.state.readOnly = isImage
 
         if isImage
-            sueData.sue = [{x:0 y:0 value:[sue.IMAGE 0 0 slash.tilde(@currentFile) {}]}]
+            @editor.hideChrome()
+            sueData.sue =[{x:0 y:0 value:[sue.IMAGE 0 0 slash.tilde(@currentFile) {}]}]
 
         @editor.state.loadSue sueData.sue
 

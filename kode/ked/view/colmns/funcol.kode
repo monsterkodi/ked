@@ -44,7 +44,12 @@ use                 ◆ funtree sheeditor colorpicker uniko
         post.on 'file.loaded'       @onFileLoaded
         
     onFileLoaded: path =>
-    
+
+        if @editor.state.readOnly
+            @collapseForImage()
+        else
+            @restoreAfterImage()
+
         if @editor.state.rectree?
             @sheeditor.show()
             @funtree.hide()
@@ -53,6 +58,23 @@ use                 ◆ funtree sheeditor colorpicker uniko
             @funtree.show()
             @colorpicker.hide()
         
+    collapseForImage: =>
+
+        ⮐ if @imageCollapsed or not @active or @hidden()
+
+        @imageCollapsed = true
+        @hide()
+        @setActive false
+
+    restoreAfterImage: =>
+
+        ⮐ if not @imageCollapsed
+
+        delete @imageCollapsed
+        @setActive true
+        @cells.cols = max 16 int(@cells.screen.cols / 6) if @cells.cols < 16
+        @show()
+
     onSessionMerge: recent =>
     
         ⮐ if empty recent.funcol
@@ -133,8 +155,9 @@ use                 ◆ funtree sheeditor colorpicker uniko
             @funtree.grabFocus()
         
     onFuncolResize: => @knob.doDrag = true
-    onFuncolToggle: => 
-    
+    onFuncolToggle: =>
+
+        delete @imageCollapsed
         @toggle()
         @setActive @visible()
         ked.session.set 'funcol▸active' @active

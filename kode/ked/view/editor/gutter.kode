@@ -1,7 +1,7 @@
 
 use ../../../kxk ▪ post kseg
 use ../../util/img ◆ squares
-use ../../util     ◆ git gitblock
+use ../../util     ◆ git gitblock config
 use ../../edit     ◆ mode 
 use ../../theme    ◆ color theme 
 use ../base        ◆ view
@@ -55,6 +55,10 @@ use ../base        ◆ view
         post.on 'mode.start' @onModeStart
         post.on 'mode.stop'  @onModeStop
         
+    enabled: => not config.get('zen.enable') and not @state.rectree? and not @state.readOnly
+
+    showIfEnabled: => @show() if @enabled()
+
     onModeStart: state name =>
     
         ⮐ if state != @state

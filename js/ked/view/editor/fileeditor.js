@@ -150,7 +150,7 @@ fileeditor = (function ()
         }
         else
         {
-            return this.gutter.show()
+            return this.gutter.showIfEnabled()
         }
     }
 

@@ -58,7 +58,7 @@ use                 ◆ mapview
 
     show: =>
 
-        ⮐ if @editor.state.rectree?
+        ⮐ if @editor.state.rectree? or @editor.state.readOnly
 
         super()
 
