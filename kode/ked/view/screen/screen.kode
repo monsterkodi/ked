@@ -75,6 +75,8 @@ NONE = Object.freeze []
 
         w = max 1 kseg.segWidth(char)
 
+        @clearBlocksIn x y scale*w scale if @t.textSizing
+
         if @t.textSizing
             char = @scaled_char char scale w
             @addRun x y scale w
@@ -94,6 +96,26 @@ NONE = Object.freeze []
         @markBlock x y scale w line if @t.textSizing
 
         scale*w
+
+    clearBlocksIn: x y cols rows =>
+
+        for r in max(0 y)...min(@rows, y+rows)
+            for c in max(0 x)...min(@cols, x+cols)
+                if block = @c[r][c].block
+                    @clearBlock block
+
+    clearBlock: block =>
+
+        [bx by scale w] = block
+
+        for r in max(0 by)...min(@rows, by+scale)
+            for c in max(0 bx)...min(@cols, bx+scale*w)
+                cell = @c[r][c]
+                if cell.block == block
+                    cell.char  = ' '
+                    cell.block = null
+
+        @frameBlocks = (@frameBlocks ? []).filter (b) -> not (b[0] == bx and b[1] == by)
 
     markBlock: x y scale w line =>
 
