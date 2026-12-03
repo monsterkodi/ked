@@ -165,6 +165,29 @@ use ./utils ▪ kc
             kc  'not (x > 0)'   ▸   '!(x > 0)'
             kc  'not x == 0'    ▸   '!x === 0'
             kc  'if not m = t'  ▸   'if (!(m = t))\n{\n}'
+            kc  'not not b'     ▸   '!!b'
+            kc  'a and not not b' ▸ 'a && !!b'
+
+        ▸ unary
+
+            kc  '- b'           ▸   '-b'
+            kc  'a * - b'       ▸   'a * -b'
+            kc  'a - - b'       ▸   'a - -b'
+            kc  'a - - - b'     ▸   'a - - -b'
+            kc  '- -b'          ▸   '- -b'
+            kc  '+ +b'          ▸   '+ +b'
+            kc  '~b'            ▸   '~b'
+            kc  '~ b'           ▸   '~b'
+            kc  'a * ~b'        ▸   'a * ~b'
+            kc  'a * -~b'       ▸   'a * -~b'
+            kc  '~~b'           ▸   '~~b'
+            kc  'a * -b + c'    ▸   'a * -b + c'
+            kc  'a * - b + c'   ▸   'a * -b + c'
+            kc  '-a * b'        ▸   '-a * b'
+            kc  'a - -b * c'    ▸   'a - -b * c'
+            kc  '~a & b'        ▸   '~a & b'
+            kc  'f = -> ~b'     ▸   '\nf = function ()\n{\n    return ~b\n}'
+            kc  'f = -> - b'    ▸   '\nf = function ()\n{\n    return -b\n}'
             
     ▸ assign
 

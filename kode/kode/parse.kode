@@ -578,7 +578,8 @@ closers = '(':')' '[':']' '{':'}'
                         e.text == '['   ➜ e = @array  e tokens
                         e.text == '('   ➜ e = @parens e tokens
                         e.text == '{'   ➜ e = @curly  e tokens
-                        e.text in ['not'] and (nxt.type not in ['op'] or nxt.text in ['++' '--' '+' '-' ]) ➜ e = @operation(null, e, tokens)
+                        e.text in ['not'] and (nxt.type not in ['op'] or nxt.text in ['++' '--' '+' '-' '~' 'not']) ➜ e = @operation(null, e, tokens)
+                        e.text == '~' and e.type == 'op' ➜ e = @operation(null, e, tokens)
                         e.text in ['delete''new''empty''valid''noon''copy''clone'] and (nxt.type not in ['op''nl'] and nxt.text not in ',.}])') ➜ e = @operation(null, e, tokens)
                         e.text in ['first''last'] and e.type == 'keyword'
                             if @firstLastOperand e nxt, unspaced
@@ -598,6 +599,9 @@ closers = '(':')' '[':']' '{':'}'
                             else
                                 @verb 'rhs +- operation'
                                 e = @operation null e tokens
+                        e.text in ['+''-'] and e.type == 'op' and @stack[-1] not in ['op++' 'op--']
+                            @verb 'rhs spaced +- operation'
+                            e = @operation null e tokens
                         nxt.text in ['++''--'] and unspaced
                             if e.type not in ['var']
                                 @onError "#{nxt.text} is missing a variable to increment" tok:nxt

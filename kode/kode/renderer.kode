@@ -1394,7 +1394,10 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
         isAssign = o.endsWith('=') and o not in ['==' '!=' '===' '!==' '<=' '>=']
         lhs = if op.lhs ➜ (if isAssign then @assignee(op.lhs) else @atom(op.lhs)) + sep else ''
         
-        prfx + lhs + o + sep + open + kstr.lstrip(@atom(op.rhs) + close)
+        rs = open + kstr.lstrip(@atom(op.rhs) + close)
+        sep = ' ' if not op.lhs and o in ['+' '-'] and rs[0] == o
+
+        prfx + lhs + o + sep + rs
 
     destruct: p ->
 

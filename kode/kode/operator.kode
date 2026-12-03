@@ -8,7 +8,9 @@ precedence = o ->
     return 12 if o?.qmrkcolon
     
     t = o?.operation?.operator.text
-    
+
+    return 1 if t in ['+' '-'] and not o.operation.lhs
+
     switch t
     
         'new'                                     ➜ -1

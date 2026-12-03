@@ -152,8 +152,8 @@ plain = c ->
         codemsg '-- ~ \nN'          '~ is not a binary operator'
         codemsg 'n ~ i'             '~ is not a binary operator'
 
-        kc  'a & ~0xffff'           ▸ 'a & ~\n0xffff'
-        kc  '~~x'                   ▸ '~ ~ x'
+        kc  'a & ~0xffff'           ▸ 'a & ~0xffff'
+        kc  '~~x'                   ▸ '~~x'
 
   ▸ an operator with a closing bracket as operand
 
