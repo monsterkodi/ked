@@ -272,6 +272,16 @@ needsLeft = ['*' '/' '%' '^' '&' '|' '<' '>' '=' '==' 'and' 'or' '**' '<<' '>>' 
             if isValue s
                 ⮐ @onError '⮐ must start a statement' tok:tok
 
+    loopError: tok tokens ->
+
+        for s in @stack[..].reverse()
+            ⮐ if s in ['for' 'while'] or (s == 'switch' and tok.text == 'break')
+            break if s in ['func' 'class']
+        for t in tokens
+            break if t.type in ['nl' 'block']
+            ⮐ if t.type == 'keyword' and t.text in ['for' 'while']
+        @onError "#{tok.text} outside of a loop" tok:tok
+
     noThenAhead: tokens ->
         
         ⮐ false if tokens[1]?.type == 'block'

@@ -123,6 +123,33 @@ plain = c ->
         errmsg 'f = -> g -> ⮐ 1'                ▸ ''
         errmsg 'x = if a ➜ 1 else 2'            ▸ ''
 
+  ▸ break and continue outside of a loop
+
+        codemsg 'break'                             'break outside of a loop'
+        codemsg 'continue'                          'continue outside of a loop'
+        codemsg 'a break'                           'break outside of a loop'
+        codemsg 'a continue'                        'continue outside of a loop'
+        codemsg 'break if a'                        'break outside of a loop'
+        codemsg 'if a ➜ break'                      'break outside of a loop'
+        codemsg 'f = ->\n    break'                 'break outside of a loop'
+        codemsg 'for a in b\n    f = -> break'      'break outside of a loop'
+        codemsg 'while a\n    f = ->\n        continue'  'continue outside of a loop'
+        codemsg 'class A\n    m: -> continue'       'continue outside of a loop'
+        codemsg 'switch a\n    1 ➜ continue'        'continue outside of a loop'
+        codemsg 'switch a\n    1 ➜ -> break'        'break outside of a loop'
+
+        errmsg 'for a in b\n    break'              ▸ ''
+        errmsg 'for a in b ➜ continue'              ▸ ''
+        errmsg 'while a\n    break if b'            ▸ ''
+        errmsg 'while a\n    if b ➜ continue'       ▸ ''
+        errmsg 'for a in b\n    switch a\n        1 ➜ continue'  ▸ ''
+        errmsg 'f = ->\n    for a in b\n        break'  ▸ ''
+        errmsg 'for a in b\n    for c in d\n        break'  ▸ ''
+        errmsg 'break if a for a in b'              ▸ ''
+        errmsg 'x = break:1'                        ▸ ''
+        errmsg 'switch a\n    1 ➜ break'            ▸ ''
+        errmsg 'switch a\n    1\n        if b ➜ break\n        c'  ▸ ''
+
   ▸ names the file
 
         codemsg 'x = (1\n'          'err.kode' 

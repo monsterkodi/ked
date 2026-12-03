@@ -21,13 +21,6 @@ use ./utils ▪ codemsg
     1 ▸ 1
 
     ###
-    ▸ break and continue outside of a loop
-
-        codemsg 'break'                 'break outside of a loop'
-        codemsg 'continue'              'continue outside of a loop'
-        codemsg 'a break'               'break outside of a loop'
-        codemsg 'a continue'            'continue outside of a loop'
-
     ▸ reserved words as names
 
         codemsg 'new = 1'               'new is a javascript reserved word'
