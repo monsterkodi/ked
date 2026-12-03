@@ -262,6 +262,25 @@ Ranges with two number literals count in the direction they are written.
 All other ranges only count up, unless a step is given with `by`.
 `by` is only a keyword directly after a range in a `for`; elsewhere it is a plain name.
 
+### slices
+
+```kode
+a = [1 2 3 4]
+a[1..2]                                                             ▸ [2,3]
+a[1...2]                                                            ▸ [2]
+a[1..]                                                              ▸ [2,3,4]
+a[1...]                                                             ▸ [2,3]
+a[..1]                                                              ▸ [1,2]
+a[..]                                                               ▸ [1,2,3,4]
+a[...]                                                              ▸ [1,2,3]
+a[1..-1]                                                            ▸ [2,3,4]
+'hello'[1...]                                                       ▸ 'ell'
+```
+
+A range inside an index slices arrays and strings, with the same `..` and `...` as ranges.
+A missing start is the first element, a missing end or `-1` is the last one,
+so `a[..]` is a copy and `a[...]` drops the last element.
+
 ### destructuring
 
 ```kode

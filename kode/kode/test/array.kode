@@ -77,6 +77,14 @@ use ./utils ▪ kc ke
         kc  "q[..-1]"           ▸ "q.slice(0)" 
         kc  "p[0..]"            ▸ "p.slice(0)"
         kc  "r[..]"             ▸ "r.slice(0)"
+        kc  "x[...]"            ▸ "x.slice(0, -1)"
+        kc  "a[1...]"           ▸ "a.slice(1, -1)"
+        kc  "a[..2]"            ▸ "a.slice(0, 3)"
+        kc  "a[...2]"           ▸ "a.slice(0, 2)"
+
+        ke  "[1 2 3 4][..]"     ▸ [1 2 3 4]
+        ke  "[1 2 3 4][...]"    ▸ [1 2 3]
+        ke  "[1 2 3 4][1...]"   ▸ [2 3]
         
         kc  "s[ic...c+index]"   ▸ "s.slice(ic, c + index)"
         
