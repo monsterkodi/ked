@@ -152,7 +152,9 @@ import suact from './act/sue.js'
         @setLines text.split(/\r?\n/)
 
     setLines: lines =>
-        
+
+        ⮐ if @readOnly
+
         if empty lines ➜ lines = ['']
         
         @setSegls kseg.segls(lines)

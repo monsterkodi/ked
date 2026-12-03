@@ -1,0 +1,82 @@
+use child_process fs
+use ../../../kxk ▪ slash
+
+■loader
+###
+    loads image files of any format as png images that fit into a pixel box
+
+    get t path pw ph  ▸ { png w h id name } scaled to fit into pw x ph, or null
+###
+    @infos:  {}
+    @images: {}
+
+    @file: path -> slash.untilde path
+
+    @mtime: file ->
+
+        try
+            ⮐ fs.statSync(file).mtimeMs
+        catch err
+            ⮐ null
+
+    @size: file mtime ->
+
+        key  = "#{file}:#{mtime}"
+        info = @infos[key]
+        ⮐ info if info?
+
+        result = child_process.spawnSync 'magick' ['identify' '-format' '%w %h' "#{file}[0]"] maxBuffer:0x100000
+
+        ⮐ null if result.status != 0
+
+        [w h] = String(result.stdout).trim().split(' ').map (s) -> int(s)
+        ⮐ null if not (w > 0 and h > 0)
+
+        @infos[key] = {w:w h:h}
+
+    @fit: info pw ph ->
+
+        s = min pw/info.w ph/info.h
+
+        {w: max(1 round(info.w*s)) h: max(1 round(info.h*s))}
+
+    @render: file w h ->
+
+        result = child_process.spawnSync 'magick' ["#{file}[0]" '-resize' "#{w}x#{h}!" '-strip' 'png:-'] maxBuffer:0x10000000
+
+        ⮐ null if result.status != 0
+
+        result.stdout
+
+    @get: t path pw ph ->
+
+        ⮐ null if not (pw > 0 and ph > 0)
+
+        file  = @file path
+        mtime = @mtime file
+        ⮐ null if not mtime?
+
+        info = @size file mtime
+        ⮐ null if not info?
+
+        dim = @fit info pw ph
+        key = "#{mtime}:#{dim.w}x#{dim.h}"
+
+        have = @images[file]
+        ⮐ have.img if have?.key == key
+
+        if have?.img?.id?
+            t.deleteImage have.img.id
+            delete @images[file]
+
+        png = @render file dim.w dim.h
+        ⮐ null if not png?
+
+        img = png:png w:dim.w h:dim.h name:file
+        t.sendImg img
+
+        @images[file] = {key:key img:img}
+
+        img
+
+export loader

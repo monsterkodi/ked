@@ -252,7 +252,18 @@ use ../../util/img ◆ rounded
         @imgNames[id] = name ? img.name ? 'image'
 
         base64 = img.png.toString 'base64'
-        @write "\x1b_Gq=1,i=#{id},f=100;#{base64}\x1b\\"
+
+        if base64.length > 4096
+            chunks = ceil base64.length / 4096
+            for i in 0...chunks
+                chunk = base64[i*4096...min((i+1)*4096 base64.length)]
+                more  = i == chunks - 1 ? 0 : 1
+                if i == 0
+                    @write "\x1b_Gq=1,i=#{id},f=100,m=#{more};#{chunk}\x1b\\"
+                else
+                    @write "\x1b_Gq=1,m=#{more};#{chunk}\x1b\\"
+        else
+            @write "\x1b_Gq=1,i=#{id},f=100;#{base64}\x1b\\"
         img.id = id
         id
         

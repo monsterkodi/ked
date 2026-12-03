@@ -590,8 +590,10 @@ FRAME_MS = 16
         
         readingFile = @loadingFile
         
-        text =◯ nfs.readText @loadingFile
-        
+        isImage = slash.ext(@loadingFile).toLowerCase() in fileutil.imageExtensions
+
+        text = isImage ? '' : ◯ nfs.readText(@loadingFile)
+
         if @loadingFile != readingFile
             # warn 'another file started loading, skip editor update'
             ⮐ 
@@ -632,6 +634,11 @@ FRAME_MS = 16
         mapsc?.suspend()
         
         @editor.state.loadSegls segls
+        @editor.state.readOnly = isImage
+
+        if isImage
+            sueData.sue = [{x:0 y:0 value:[sue.IMAGE 0 0 slash.tilde(@currentFile) {}]}]
+
         @editor.state.loadSue sueData.sue
 
         @editor.gutter.clearChanges()
@@ -673,6 +680,7 @@ FRAME_MS = 16
 
         @editor.state.clearSheet()
         @editor.delRectree()
+        @editor.state.readOnly = false
 
         @setCurrentFile path
 
@@ -709,9 +717,11 @@ FRAME_MS = 16
     
     saveFile: file ◯=>
         
+        ⮐ false if @editor.state.readOnly
+
         text = @editor.state.getText()
         path = file ? @currentFile
-        
+
         if empty path
             post.emit 'novim.error' 'no file name'
             ⮐ false

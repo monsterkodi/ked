@@ -1,5 +1,6 @@
 use ../theme ◆ color
-use ./tool  ◆ sue
+use ./tool  ◆ sue layout
+use ../util/img ◆ loader
 
 ■󠀡󠀰󠀰󠀱󠀲󠁛󠀳󠀴󠀬󠀱󠀬󠀱󠀬󠀢󠁩󠀢󠁝s󠀡󠀰󠀰󠀲󠀸󠁛󠀳󠀳󠀬󠀱󠀬󠀱󠀬󠀢󠀣󠀶󠀶󠀰󠀰󠁣󠁣󠀢󠀬󠀢󠀣󠀰󠀰󠀰󠀰󠀰󠀰󠀢󠁝󠀡󠀰󠀰󠀱󠀳󠁛󠀳󠀴󠀬󠀱󠀬󠀱󠀬󠀢󠁳󠁢󠀢󠁝u󠀡󠀰󠀰󠀱󠀳󠁛󠀳󠀴󠀬󠀱󠀬󠀱󠀬󠀢󠁵󠁩󠀢󠁝s󠀡󠀰󠀰󠀲󠀸󠁛󠀳󠀳󠀬󠀲󠀬󠀱󠀬󠀢󠀣󠀸󠀸󠀹󠀱󠀰󠀰󠀢󠀬󠀢󠀣󠀰󠀰󠀰󠀰󠀰󠀰󠀢󠁝󠀡󠀰󠀰󠀲󠀸󠁛󠀳󠀳󠀬󠀱󠀬󠀱󠀬󠀢󠀣󠀹󠀱󠀰󠀰󠀰󠀰󠀢󠀬󠀢󠀣󠀰󠀰󠀰󠀰󠀰󠀰󠀢󠁝an
     ###
@@ -25,13 +26,16 @@ use ./tool  ◆ sue
 
         for area in areas
 
+            code = area.value[0]
+            if code == sue.IMAGE
+                @drawImage area
+                continue
+
             box = sue.boxForAreaAndLines(area lines)
             continue if not box?
 
             y = box.y
             continue if y < 0 or y >= lines.length
-
-            code = area.value[0]
 
             fg   = null
             bg   = null
@@ -85,6 +89,44 @@ use ./tool  ◆ sue
                     for r in cr...cr+scale
                         for x in max(0 cx)...min(cols cx+(cells[gx+1]-cells[gx])*scale)
                             @styleCell x r style
+
+    drawImage: area ->
+
+        [code cols lines path spec] = area.value
+
+        y = area.y
+        ⮐ if y < 0 or y >= @state.s.lines.length
+        ⮐ if not @editor.lineFits y
+
+        cells = @editor.cells
+        t     = cells.screen.t
+
+        ⮐ if not t.cellsz?
+
+        [cx cr] = @editor.linePosCell(y) area.x
+
+        box  = x:cx y:cr w:cells.cols-cx h:cells.rows-cr
+        spec = spec ? {}
+        node = x:spec.x y:spec.y w:spec.w h:spec.h r:spec.r b:spec.b
+
+        layout.inBox box node
+
+        rect = node.rect.abs
+        ⮐ if rect.w < 1 or rect.h < 1
+
+        csz = t.cellsz
+        img = loader.get t path rect.w*csz[0] rect.h*csz[1]
+        ⮐ if not img?
+
+        cells.erase_scaled rect.x rect.y rect.x+rect.w-1 rect.y+rect.h-1
+
+        ox = floor (rect.w*csz[0] - img.w) / 2
+        oy = floor (rect.h*csz[1] - img.h) / 2
+
+        x = rect.x + floor(ox / csz[0])
+        y = rect.y + floor(oy / csz[1])
+
+        t.placeImg img cells.wx(x) cells.wy(y) (ox%csz[0]) (oy%csz[1]) img.w img.h
 
     styleSpan: (x0 x1 r style) ->
 

@@ -47,7 +47,7 @@ use ◆ colorspans
 
         have
 
-    @isMark: value -> value[0] in [@LINE_SCALE @SCALE @WRAP @CLOSE]
+    @isMark: value -> value[0] in [@LINE_SCALE @SCALE @WRAP @CLOSE @IMAGE]
 
     @isTag: ch ->
         cp = ch.codePointAt(0)
