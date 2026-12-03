@@ -159,6 +159,9 @@ roundTripPositions = (l) ->
         state.lineLayout(0).indent       ▸ 2
         editor.posCell 7 0               ▸ [2 1]
         editor.posCell 12 0              ▸ [2 2]
+        editor.linePosCell(0)(7)         ▸ [2 1]
+        editor.linePosCell(0)(12)        ▸ [2 2]
+        editor.linePosCell(1)(0)         ▸ [0 3]
         screen.row(1).slice(gx gx+7)     ▸ '  bbbb'
         state.posAndOffsetForCell 0 1    ▸ [[7 0] [-2 0]]
         state.posAndOffsetForCell 3 1    ▸ [[8 0] [0 0]]
@@ -301,6 +304,8 @@ roundTripPositions = (l) ->
 
         editor.posCell 21 0      ▸ [1 2]
         editor.posCell 10 0      ▸ [0 1]
+        editor.linePosCell(0)(21) ▸ [1 2]
+        editor.linePosCell(0)(10) ▸ [0 1]
         state.posForCell 2 1     ▸ [12 0]
         state.posForCell 1 2     ▸ [21 0]
         state.posForCell 0 3     ▸ [0 1]

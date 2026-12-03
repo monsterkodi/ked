@@ -64,10 +64,11 @@ use ./tool  ◆ sue
 
                 scale = @state.lineScale li
                 cells = @state.lineCells li
+                pos   = @editor.linePosCell li
                 style.y = li
 
                 for gx in box.x...min(box.x+box.w cells.length-1)
-                    [cx cr] = @editor.posCell gx li
+                    [cx cr] = pos gx
                     continue if not @editor.rowFits cr scale
                     for r in cr...cr+scale
                         for x in max(0 cx)...min(cols cx+(cells[gx+1]-cells[gx])*scale)

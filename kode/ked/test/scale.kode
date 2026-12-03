@@ -94,6 +94,11 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
         state.rowOfLine 2 ▸ 4
         state.rowOfLine 3 ▸ 6
 
+        editor.posCell 2 0          ▸ [6 0]
+        editor.linePosCell(0)(2)    ▸ [6 0]
+        editor.linePosCell(2)(3)    ▸ [6 4]
+        editor.linePosCell(3)(1)    ▸ [1 6]
+
         state.lineAtRow 0 ▸ 0
         state.lineAtRow 2 ▸ 0
         state.lineAtRow 3 ▸ 1

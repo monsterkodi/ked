@@ -1,5 +1,5 @@
-use v8 vm
-use ../../kxk      ▪ sleep
+use fs v8 vm
+use ../../kxk      ▪ sleep slash util
 use ../edit        ◆ mode
 use ../edit/tool   ◆ belt layout
 use ../view/screen ◆ vterm
@@ -191,3 +191,29 @@ dims = node      -> [node.w node.h]
         refs.map((r) -> r.deref()?) ▸ [false false]
 
   ked.newFile()
+
+▸▸ popo slow
+
+    ▸ moving the main cursor in a large sheet
+
+        size = ked.t.size
+        ked.t.size = [200 60]
+
+        file = util.testPath 'files/sheet/rects.sheet'
+        fs.copyFileSync slash.path(◆dir '../../../kode/ked/test/sheets/rects.sheet') file
+        ◯ ked.loadFile file
+        ked.editor.grabFocus()
+        ked.editor.state.setMainCursor 0 0
+        ked.draw()
+
+        ked.editor.state.popoEditors().length ▸ 3
+
+        for m in ['down' 'down' 'down' 'right' 'right' 'right' 'right']
+            ked.key m
+            ked.draw()
+
+        ked.editor.state.mainCursor() ▸ [4 3]
+
+        ked.t.size = size
+        ked.newFile()
+        ked.draw()
