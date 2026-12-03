@@ -245,6 +245,11 @@ sel = r... -> s.allSelections() ▸ r
         cur 4 0
         s.cursorCell(s.s.main) ▸ [5 0]
 
+        s.posForCell 2 0 ▸ [2 0]
+        s.posForCell 4 0 ▸ [3 0]
+        s.posForCell 6 0 ▸ [5 0]
+        s.posForCell 9 0 ▸ [8 0]
+
         s.loadLines ['x' 'ab🌾c']
         s.setMainCursor 0 0
         s.moveCursors 'eof'
