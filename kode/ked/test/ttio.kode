@@ -205,6 +205,45 @@ cell = ->
     c.layout 2 1 10 4
     [s c]
 
+▸ screen
+
+  ▸ init clears the cells of the same grid
+
+        t = new ttio headless:true input:false cols:20 rows:6
+        s = new screen t
+        grid = s.c
+
+        s.set 2 1 'x' [1 2 3] [4 5 6]
+        s.set_attr 2 1 'b' [7 8 9]
+        s.c[1][2].mark = 'main'
+        s.markBlock 3 1 2 1 0
+
+        s.init()
+
+        (s.c == grid)    ▸ true
+        s.get_char 2 1   ▸ ' '
+        s.get_fg 2 1     ▸ []
+        s.get_bg 2 1     ▸ []
+        s.get_attr 2 1   ▸ [null null]
+        s.c[1][2].mark   ▸ undefined
+        s.blockAt(3 1)   ▸ null
+        s.frameBlocks    ▸ []
+
+        Object.isFrozen(s.get_fg(0 0)) ▸ true
+
+  ▸ init makes a new grid when the size changes
+
+        t = new ttio headless:true input:false cols:20 rows:6
+        s = new screen t
+        grid = s.c
+
+        t.size = [21 6]
+        s.init()
+
+        (s.c == grid) ▸ false
+        s.c.length    ▸ 6
+        s.c[0].length ▸ 21
+
 ▸ cells
 
   ▸ rect

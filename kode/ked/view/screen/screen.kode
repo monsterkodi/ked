@@ -2,6 +2,9 @@
 use ../../../kxk    ▪ kseg post
 use ../../theme     ◆ color
 use ../../edit/tool ◆ belt
+
+NONE = Object.freeze []
+
 ■screen
     # an array of cells (background|foreground colors, attributes and character)
     
@@ -17,11 +20,24 @@ use ../../edit/tool ◆ belt
         @init()        
     
     init: => # called by ked before every redraw
-    
-        @rows = @t.rows()
-        @cols = @t.cols()
-        
-        @c = belt.cells @cols @rows
+
+        rows = @t.rows()
+        cols = @t.cols()
+
+        if @c and rows == @rows and cols == @cols
+            for line in @c
+                for cell in line
+                    cell.char  = ' '
+                    cell.fg    = NONE
+                    cell.bg    = NONE
+                    cell.attr  = null
+                    cell.ul    = null
+                    cell.block = null
+                    cell.mark  = undefined
+        else
+            @rows = rows
+            @cols = cols
+            @c = belt.matrix cols rows -> {char:' ' fg:NONE bg:NONE attr:null ul:null block:null mark:undefined}
 
         @frameRuns   = []
         @frameBlocks = []
@@ -155,8 +171,8 @@ use ../../edit/tool ◆ belt
         
         if 0 <= x < @cols and 0 <= y < @rows
             @c[y][x].char = char
-            @c[y][x].fg = fg ? []
-            @c[y][x].bg = bg ? []
+            @c[y][x].fg = fg ? NONE
+            @c[y][x].bg = bg ? NONE
             @c[y][x].block = null
             
     set_char: x y char =>
