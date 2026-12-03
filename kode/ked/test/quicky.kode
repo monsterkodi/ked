@@ -1,0 +1,53 @@
+use fs
+use ../../kxk ▪ slash util kseg
+use ../util   ◆ config
+
+quicky = ked.quicky
+map    = quicky.choices.mapscr
+
+items = ->
+    dir = util.testDir 'quicky'
+    ['a' 'b' 'c'].map (name) ->
+        path = slash.path dir "#{name}.kode"
+        fs.writeFileSync path "#{name} = 1\n"
+        {path:path type:'file'}
+
+watchLoads = ->
+    loads = []
+    set = map.setSyntaxSegls
+    map.setSyntaxSegls = (ext segls) -> loads.push kseg.str(segls[0]) ; set ext segls
+    loads.restore = -> map.setSyntaxSegls = set
+    loads
+
+▸ quicky
+
+  saved = config.data
+  config.data = sourceFileExtensions:['kode']
+
+  ▸ preview
+
+    ▸ only the latest selection is loaded
+
+        [a b c] = items()
+        loads = watchLoads()
+
+        ◯ Promise.all [quicky.preview(a) quicky.preview(b) quicky.preview(c)]
+
+        loads.restore()
+        loads                   ▸ ['c = 1']
+        kseg.str map.segls[0]   ▸ 'c = 1'
+        map.hidden()            ▸ false
+
+        ◯ quicky.preview b
+        kseg.str map.segls[0]   ▸ 'b = 1'
+
+    ▸ a directory after a file hides the map
+
+        [a] = items()
+
+        ◯ Promise.all [quicky.preview(a) quicky.preview(path:slash.dir(a.path) type:'dir')]
+
+        map.hidden() ▸ true
+
+  quicky.hide()
+  config.data = saved
