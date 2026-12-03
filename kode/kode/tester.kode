@@ -216,7 +216,8 @@ flush = ->
                     data = ◯ profile.cpuStop session
                 stack.pop()
                 flush()
-                profile.report data if @prof
+                if @prof
+                    for l in profile.report(data) ➜ log l
 
         flush()
         buffer = null

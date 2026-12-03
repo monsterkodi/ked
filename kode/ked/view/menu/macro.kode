@@ -39,6 +39,7 @@ use                 ◆ inputchoice
             history
             mapscr
             scale
+            brckts
             zen
             """
 
@@ -100,6 +101,7 @@ use                 ◆ inputchoice
             switch choice
                 'zen'     ➜ post.emit 'config.toggle' 'zen.enable'
                 'scale'   ➜ post.emit 'config.toggle' 'scale.enable'
+                'brckts'  ➜ @editor.state.toggleMode 'brckts'
                 'mapscr'  ➜ post.emit 'config.toggle' 'mapScroll.enable'
                 'diff'    ➜ post.emit 'differ.file'
                 'status'  ➜ post.emit 'differ.status'

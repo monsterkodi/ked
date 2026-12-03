@@ -1,4 +1,7 @@
-use .. ◆ profile
+use fs
+use .. ◆ profile util
+
+plain = lines -> lines.map (l) -> l.replace(/\x1b\[[0-9;]*m/g '').replace(/\s+/g ' ').trim()
 
 cpuprofile = ->
 
@@ -138,6 +141,26 @@ recursiveprofile = ->
         rows[0].ms     ▸ 3
         rows[0].total  ▸ 3
         rows[0].caller ▸ '(root)'
+
+  ▸ report returns a header, the sum and the top rows
+
+        lines = plain profile.report(cpuprofile())
+
+        lines.length ▸ 4
+        lines[0]     ▸ 'total self file function caller'
+        lines[1]     ▸ '8.0 8.0'
+        lines[2]     ▸ '6.0 6.0 /a/b.js:5 work'
+        lines[3]     ▸ '2.0 2.0 /c.js:1 ➜'
+
+        profile.report(cpuprofile() 1).length ▸ 3
+
+  ▸ save writes the profile as json
+
+        file = util.testPath 'some.cpuprofile'
+
+        ◯ profile.save cpuprofile() file
+
+        JSON.parse(fs.readFileSync(file 'utf8')) ▸ cpuprofile()
 
   ▸ the profiler runs inside the process
 

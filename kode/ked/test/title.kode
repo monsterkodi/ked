@@ -1,4 +1,5 @@
-use ../../kxk     ▪ kseg
+use fs
+use ../../kxk     ▪ kseg util
 use ../edit       ◆ mode
 use ../edit/tool  ◆ belt
 use ../util       ◆ harness
@@ -271,6 +272,19 @@ loadText = text x=0 y=0 ->
         novim.novimText ▸ 'recorded @a'
 
         mode.stop state 'novim'
+
+    ▸ cpu profile recording indicator
+
+        ked.profileFile = util.testPath 'ked.cpuprofile'
+
+        ◯ ked.toggleProfile()
+
+        title.profiling ▸ true
+
+        ◯ ked.toggleProfile()
+
+        title.profiling ▸ false
+        (JSON.parse(fs.readFileSync(ked.profileFile 'utf8')).nodes.length > 0) ▸ true
 
     ▸ novim history is navigated with up and down
 

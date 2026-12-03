@@ -3614,7 +3614,18 @@ windowReset = (state) ->
     
         state.mainCursor() ▸ [5 0]
         kseg.str(state.s.lines) ▸ 'x = ""'
-    
+
+    ▸ brckts toggle shows and clears highlights
+
+        setup layout:[0 0 60 66] hide:'mapscr' lines:belt.linesForText('f(a)') mc:[2 0] mode:'brckts'
+        state.cursorsSet?()
+
+        state.toggleMode 'brckts'
+        state.s.highlights ▸ []
+
+        state.toggleMode 'brckts'
+        valid(state.s.highlights) ▸ true
+
   ▸ window motions
 
     ▸ H M L

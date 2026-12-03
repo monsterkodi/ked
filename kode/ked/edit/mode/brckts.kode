@@ -37,6 +37,14 @@ use ..           ◆ mode
 
         [spans openClose strings]
 
+    start: -> @cursorsSet()
+
+    stop: ->
+
+        if valid(@allSpans) and @allSpans eql @state.s.highlights
+            @state.setHighlights []
+        @allSpans = null
+
     keepSpans: ->
 
         [spans openClose strings] = brckts.spansAt @state.s.lines @state.s.cursors

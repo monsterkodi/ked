@@ -32,6 +32,7 @@ use                 ◆ titlefile titlenovim
         @gutter   = 4
         @file     = ''
         @drawTime = ''
+        @profiling = false
         @fileposl = []
         @fileoffs = []
         
@@ -266,6 +267,8 @@ use                 ◆ titlefile titlenovim
         add ' ' 'dirty' 'dark' if dty
         add '>' 'redo'  'dark' if rdo
         add ' ' 'dark'  'dark'
+        add '●' 'dirty' 'dark' if @profiling
+        add ' ' 'dark'  'dark' if @profiling
         
         if @state.s.cursors.length > 1
 

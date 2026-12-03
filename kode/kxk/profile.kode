@@ -1,5 +1,5 @@
 
-use inspector
+use fs inspector
 use ◆ klor
 
 ■profile
@@ -130,9 +130,12 @@ use ◆ klor
                 func:   @funcText(row)
                 caller: @callText(row)
 
-        log w3("#{'total'}   #{'self'}  #{@fileText(file:'file')}  #{@funcText(name:'function')}  #{@callText(caller:'caller')}")
-        for l in lines
-            log "#{l.total}  #{l.self}  #{l.file}  #{l.func}  #{l.caller}"
+        head = w3("total   self  ") + w4(rpad(35 'file')) + w3("  #{rpad 30 'function'}  caller")
+        [head].concat lines.map((l) -> "#{l.total}  #{l.self}  #{l.file}  #{l.func}  #{l.caller}")
+
+    @save: data file ◯->
+
+        ◯ fs.promises.writeFile file JSON.stringify(data)
 
     @funcText: row -> 
         s = ''
