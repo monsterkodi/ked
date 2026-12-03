@@ -1,0 +1,40 @@
+use child_process
+
+run = (args…) -> child_process.spawnSync 'node' ['js/kode/kode.js' args…], encoding:'utf8'
+
+▸ cli
+
+    ▸ compile
+
+        r = run '-c' 'x = 1'
+        r.status ▸ 0
+        r.stdout.includes 'x = 1' ▸ true
+
+    ▸ compile error
+
+        r = run '-c' 'x = .5'
+        r.status ▸ 1
+        r.stdout ▸ ''
+        r.stderr.includes 'did you mean 0.5?' ▸ true
+        r.stderr.includes 'UnhandledPromiseRejection' ▸ false
+        r.stderr.includes 'node:internal' ▸ false
+
+    ▸ eval
+
+        r = run '-e' '1 + 2'
+        r.status ▸ 0
+        r.stdout.trim() ▸ '3'
+
+    ▸ eval error
+
+        r = run '-e' 'x = .5'
+        r.status ▸ 1
+        r.stderr.includes 'did you mean 0.5?' ▸ true
+        r.stderr.includes 'UnhandledPromiseRejection' ▸ false
+
+    ▸ eval throws
+
+        r = run '-e' 'null.x'
+        r.status ▸ 1
+        r.stderr.includes 'TypeError' ▸ true
+        r.stderr.includes 'UnhandledPromiseRejection' ▸ false

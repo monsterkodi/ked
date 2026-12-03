@@ -175,12 +175,13 @@ use ../kolor ◆ kulur
         
         args = kode.args
     
-        if args.compile
-            log kode.compile(args.compile)
-            process.exit 0
-            
-        if args.eval
-            log kode.eval(args.eval 'eval' global)
+        if args.compile or args.eval
+            try
+                if args.compile ➜ log kode.compile(args.compile)
+                                ➜ log kode.eval(args.eval 'eval' global)
+            catch err
+                error err
+                process.exit 1
             process.exit 0
     
         absFiles = []
