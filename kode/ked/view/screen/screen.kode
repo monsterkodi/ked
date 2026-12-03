@@ -357,6 +357,8 @@ NONE = Object.freeze []
         s = ''
         pbg = ''
         pfg = ''
+        pbgc  = undefined
+        pfgc  = undefined
         pattr = null
         pul   = null
 
@@ -390,16 +392,25 @@ NONE = Object.freeze []
                     pul   = ul
                     pbg   = ''
                     pfg   = ''
+                    pbgc  = undefined
+                    pfgc  = undefined
                     s += attrCodes(attr ul)
-                                    
-                bg = color.bg_rgb @c[y][x].bg
-                if bg != pbg
-                    s += bg
-                    pbg = bg
-                fg = color.fg_rgb @c[y][x].fg
-                if fg != pfg
-                    s += fg
-                    pfg = fg
+
+                bgc = @c[y][x].bg
+                if pbgc == undefined or not sameColor(bgc pbgc)
+                    bg = color.bg_rgb bgc
+                    if bg != pbg
+                        s += bg
+                        pbg = bg
+                    pbgc = bgc
+
+                fgc = @c[y][x].fg
+                if pfgc == undefined or not sameColor(fgc pfgc)
+                    fg = color.fg_rgb fgc
+                    if fg != pfg
+                        s += fg
+                        pfg = fg
+                    pfgc = fgc
                 
                 s += char
                 
@@ -407,6 +418,14 @@ NONE = Object.freeze []
 
         s
         
+sameColor = (a b) ->
+
+    ⮐ true if a == b
+    ea = not a? or a.length == 0
+    eb = not b? or b.length == 0
+    ⮐ ea and eb if ea or eb
+    a[0] == b[0] and a[1] == b[1] and a[2] == b[2]
+
 attrCodes = (attr ul) -> # escape codes for the attributes of a cell
 
     codes = ''

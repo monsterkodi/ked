@@ -231,6 +231,25 @@ cell = ->
 
         Object.isFrozen(s.get_fg(0 0)) ▸ true
 
+  ▸ render writes a color once for equal neighbours
+
+        t = new ttio headless:true input:false cols:6 rows:1
+        s = new screen t
+
+        s.set 0 0 'a' [9 9 9] [1 2 3]
+        s.set 1 0 'b' [9 9 9] [1 2 3]
+        s.set 2 0 'c' [9 9 9] [1 2 4]
+        s.set 3 0 'd' [9 9 9] [1 2 3]
+        s.set_attr 3 0 'b' null
+        s.set 4 0 'e' null [1 2 3]
+
+        out = s.renderString()
+
+        out.split('48;2;1;2;3m').length - 1 ▸ 3
+        out.split('48;2;1;2;4m').length - 1 ▸ 1
+        out.split('38;2;9;9;9m').length - 1 ▸ 2
+        out ▸ '\x1b[H\x1b[48;2;1;2;3m\x1b[38;2;9;9;9mab\x1b[48;2;1;2;4mc\x1b[0m\x1b[1m\x1b[48;2;1;2;3m\x1b[38;2;9;9;9md\x1b[0m\x1b[48;2;1;2;3m\x1b[39me\x1b[49m '
+
   ▸ init makes a new grid when the size changes
 
         t = new ttio headless:true input:false cols:20 rows:6
