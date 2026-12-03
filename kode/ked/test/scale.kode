@@ -1185,9 +1185,10 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
                         ink = true
             ink ▸ true
 
+            state.setMainCursor 1 0
             mapscr.calcView()
-            mapscr.pixelPos([1 0])[0] - mapscr.mapX  ▸ 14
-            mapscr.pixelPos([1 0])[1]                ▸ mapscr.mapY
+            mapscr.cursorPixel(0)[0] - mapscr.mapX  ▸ 14
+            mapscr.cursorPixel(0)[1]                ▸ mapscr.mapY
 
             setup layout:[0 0 80 10] show:'mapscr' lines:['#']
 
