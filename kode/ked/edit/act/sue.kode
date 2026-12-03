@@ -20,6 +20,21 @@ export ->
             if area.y == y and area.x <= x
                 ⮐ area
 
+    sueOnLine: li =>
+
+        areas = @s.sue
+        ⮐ [] if not areas?.length
+
+        @sueLines ?= new WeakMap
+        byLine = @sueLines.get areas
+        if not byLine
+            byLine = []
+            for area in areas
+                byLine[area.y] ?= []
+                byLine[area.y].push area
+            @sueLines.set areas byLine
+        byLine[li] ? []
+
     setSue: x y value =>
 
         areas = @s.sue ? []
@@ -134,8 +149,8 @@ export ->
 
     scaleRunsForLine: y =>
 
-        areas = @s.sue ? []
-        ⮐ [] if empty areas
+        areas = @sueOnLine y
+        ⮐ [] if not areas.length
 
         sue.runsForLine(areas @s.lines y)
 

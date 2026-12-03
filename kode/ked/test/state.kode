@@ -718,6 +718,28 @@ sel = r... -> s.allSelections() ▸ r
 
         s.s.sue ▸ []
 
+  ▸ the sue areas of a line follow every change
+
+        s.loadLines ['abcd' 'efgh' 'ijkl']
+        s.setSelections [[2 0 2 2]]
+        s.toggleSueFlag 'u'
+
+        s.sueOnLine(0).map((a) -> a.value) ▸ [[34 2 1 'u']]
+        s.sueOnLine(1).map((a) -> a.value) ▸ [[34 4 1 'u']]
+        s.sueOnLine(3)                     ▸ []
+
+        s.setSelections [[0 1 4 1]]
+        s.toggleSueFlag 'u'
+
+        s.sueOnLine(1) ▸ []
+        s.sueOnLine(2).map((a) -> a.value) ▸ [[34 2 1 'u']]
+
+        s.setSelections [[0 0 4 2]]
+        s.toggleSueFlag 'u'
+
+        for li in 0...3
+            s.sueOnLine(li) ▸ s.s.sue.filter((a) -> a.y == li)
+
   ▸ styling with several cursors styles every word
 
         s.loadLines ['one two three']
