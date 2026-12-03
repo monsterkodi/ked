@@ -21,14 +21,6 @@ use ./utils ▪ codemsg
     1 ▸ 1
 
     ###
-    ▸ reserved words as names
-
-        codemsg 'new = 1'               'new is a javascript reserved word'
-        codemsg '@ = 1'                 "can't assign to @"
-        codemsg 'new.a'                 'new is missing a right operand'
-        codemsg 'new()'                 'new is missing a right operand'
-        codemsg 'super.a'               'super is only allowed in a method'
-
     ▸ class without a name
 
         codemsg 'class @'               'class is missing a name'

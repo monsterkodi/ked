@@ -34,6 +34,8 @@ reserved = [
 
 # the reserved words that javascript will still have as a property name.
 
+assignOps = ['=' '+=' '-=' '*=' '/=' '%=' '&=' '|=' '^=' '?=' '**=' '<<=' '>>=' '>>>=']
+
 nameable = ['await' 'enum' 'implements' 'interface' 'let' 'package' 'private' 'protected' 'public' 'static' 'yield']
 
 # operators that can go in front of a value. what is missing is the value and
@@ -80,6 +82,18 @@ closers = '(':')' '[':']' '{':'}'
             @onError "#{name.text} is a javascript reserved word" tok:name
 
         true
+
+    nameError: tok tokens ->
+
+        nxt = tokens[0]
+        if nxt?.type == 'op' and nxt.text in assignOps and nxt.line == tok.line
+            ⮐ @onError "can't assign to @" tok:tok if tok.type == 'this'
+            ⮐ @onError "can't assign to #{tok.text}" tok:tok if tok.type in ['keyword' 'op'] and tok.text in reserved
+        if tok.text == 'new' and tok.type == 'op'
+            if nxt?.text == '(' and tokens[1]?.text == ')' or nxt?.text == '.' and tokens[1]?.text != 'target'
+                @onError 'new is missing a right operand' tok:tok
+        if tok.text == 'super' and tok.type == 'keyword' and 'class' not in @stack
+            @onError 'super is only allowed in a method' tok:tok
 
     parse: block -> # convert block tree to abstract syntax tree
 
@@ -380,6 +394,8 @@ closers = '(':')' '[':']' '{':'}'
 
         if tok.type == 'spread'
             @onError "… goes after what it spreads (a…)" tok:tok
+
+        @nameError tok tokens
 
         if tok.text == '{' and not @stack[-1]?.startsWith('op') and @destructAhead(tokens)
             ⮐ @destruct tok tokens

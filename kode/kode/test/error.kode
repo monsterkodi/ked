@@ -123,6 +123,35 @@ plain = c ->
         errmsg 'f = -> g -> ⮐ 1'                ▸ ''
         errmsg 'x = if a ➜ 1 else 2'            ▸ ''
 
+  ▸ keywords as names
+
+        codemsg 'new = 1'                           "can't assign to new"
+        codemsg 'class = 1'                         "can't assign to class"
+        codemsg 'if = 2'                            "can't assign to if"
+        codemsg 'delete += 1'                       "can't assign to delete"
+        codemsg 'x = new = 1'                       "can't assign to new"
+        codemsg '@ = 1'                             "can't assign to @"
+        codemsg '@ += 1'                            "can't assign to @"
+        codemsg 'new.a'                             'new is missing a right operand'
+        codemsg 'new()'                             'new is missing a right operand'
+        codemsg 'x = new()'                         'new is missing a right operand'
+        codemsg 'super.a'                           'super is only allowed in a method'
+        codemsg 'super()'                           'super is only allowed in a method'
+        codemsg 'f = -> super.a'                    'super is only allowed in a method'
+
+        errmsg 'x.new = 1'                          ▸ ''
+        errmsg 'x = a.new.length'                   ▸ ''
+        errmsg 'x = new:1'                          ▸ ''
+        errmsg '@a = 1'                             ▸ ''
+        errmsg 'x = @'                              ▸ ''
+        errmsg 'x = new Foo()'                      ▸ ''
+        errmsg 'x = new Foo'                        ▸ ''
+        errmsg 'f = -> new.target'                  ▸ ''
+        errmsg 'class A\n    m: -> super.a'         ▸ ''
+        errmsg 'class A\n    m: -> -> super.a()'    ▸ ''
+        errmsg 'class B extends A\n    @: -> super()'  ▸ ''
+        errmsg 'class B extends A\n    @: -> super 1 2'  ▸ ''
+
   ▸ break and continue outside of a loop
 
         codemsg 'break'                             'break outside of a loop'
@@ -396,7 +425,7 @@ plain = c ->
 
         codemsg 'in.a'              'in is a javascript reserved word'
         codemsg 'in()'              'in is a javascript reserved word'
-        codemsg 'in = 1'            'in is a javascript reserved word'
+        codemsg 'in = 1'            "can't assign to in"
 
         for kw in ['await' 'break' 'case' 'catch' 'class' 'const' 'continue' 'debugger' 'default' 'delete' 'do' 'else' 'enum' 'export' 'extends' 'finally' 'for' 'function' 'if' 'implements' 'import' 'in' 'instanceof' 'interface' 'let' 'new' 'package' 'private' 'protected' 'public' 'return' 'static' 'super' 'switch' 'throw' 'try' 'typeof' 'var' 'void' 'while' 'with' 'yield']
             codemsg "function #{kw}"  "#{kw} is a javascript reserved word"
