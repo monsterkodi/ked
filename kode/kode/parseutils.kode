@@ -310,7 +310,7 @@ needsLeft = ['*' '/' '%' '^' '&' '|' '<' '>' '=' '==' 'and' 'or' '**' '<<' '>>' 
         
     checkPostfix: e nxt ->
 
-        if e.type != 'var' and not (e.prop or e.index or e.call)
+        if e.type != 'var' and not (e.prop or e.index)
             @onError "#{nxt.text} is missing a variable to increment" tok:nxt
 
         true

@@ -608,6 +608,28 @@ plain = c ->
         codemsg 'x = a++b'          "++ can't be glued to both sides"
         codemsg 'x = a--b'          "-- can't be glued to both sides"
 
+        codemsg 'f()++'             '++ is missing a variable to increment'
+        codemsg 'f()--'             '-- is missing a variable to increment'
+        codemsg 'f(a)++'            '++ is missing a variable to increment'
+        codemsg 'a.b()++'           '++ is missing a variable to increment'
+        codemsg 'x = f()++'         '++ is missing a variable to increment'
+        codemsg '++f()'             '++ is missing a variable to increment'
+        codemsg '--a.b()'           '-- is missing a variable to increment'
+        codemsg '++1'               '++ is missing a variable to increment'
+        codemsg "--'s'"             '-- is missing a variable to increment'
+
+        errmsg 'a++'                ▸ ''
+        errmsg 'a.b++'              ▸ ''
+        errmsg 'a[0]++'             ▸ ''
+        errmsg 'f().a++'            ▸ ''
+        errmsg 'f()[0]++'           ▸ ''
+        errmsg '@a++'               ▸ ''
+        errmsg '++a'                ▸ ''
+        errmsg '--a.b'              ▸ ''
+        errmsg '++a[0]'             ▸ ''
+        errmsg '++@a'               ▸ ''
+        errmsg 'x = ++a + 1'        ▸ ''
+
   ▸ the ? needs something on both sides
 
         codemsg '?'                 '? is missing a left operand'

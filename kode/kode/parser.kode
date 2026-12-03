@@ -759,6 +759,11 @@ use ./utils ▪ firstLineCol lastLineCol
 
         @prefixOperand = wasPrefix
 
+        if op.text in ['++' '--'] and not lhs and rhs and rhs.type != 'op'
+            arg = rhs
+            arg = arg.operation.lhs while arg.operation?.lhs
+            @checkPostfix arg, op
+
         if not (op.text in ['++' '--'] and lhs)
 
             if '(' not in @stack and 'args(' not in @stack

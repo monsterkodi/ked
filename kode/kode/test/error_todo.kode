@@ -21,10 +21,6 @@ use ./utils ▪ codemsg
     1 ▸ 1
 
     ###
-    ▸ postfix on something that cannot take one
-
-        codemsg 'f()++'                 '++ is missing a variable to increment'
-
     ▸ dots and slices
 
         codemsg '...'                   '... is missing an operand'
