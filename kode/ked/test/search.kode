@@ -343,7 +343,7 @@ fixture = name files opt={} ◯->
   ▸ toggling a file keeps the file order and the view
 
         files = {}
-        for i in 0...5 ➜ files["file#{i}.kode"] = "if #{i}a\nif #{i}b\n"
+        for i in 0...10 ➜ files["file#{i}.kode"] = "if #{i}a\nif #{i}b\n"
 
         [main] = all = ◯ fixture 'ked-replacer-order' files high:16
         paths = all
@@ -355,6 +355,7 @@ fixture = name files opt={} ◯->
         replacer.choices.state.setView [0 8]
         replacer.choices.select replacer.sfils[2].lineIndex
         replacer.choices.grabFocus()
+        ked.draw()
 
         view   = replacer.choices.state.s.view.slice()
         scroll = replacer.choices.state.s.scrollOffset
