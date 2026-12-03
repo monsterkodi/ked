@@ -42,6 +42,9 @@ Per file it lists, by line number: classes, functions and methods:
 @staticFunc           
 func arg1 arg2                 
 ```
+
+Read a folder's `index.noon` first when you start working in it: it is a cheap map of where things are handled.
+
 ### mixins
 
 - `ked/edit/act/*.kode` are collections of methods that get bound to state
