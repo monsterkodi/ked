@@ -48,6 +48,8 @@ for a in x
 
 **kode** generates code that doesn't fail if x is not an array.
 
+A `for` loop is never an implicit return value: it doesn't collect its results, use `map` or a list comprehension instead.
+
 ### each
 
 ```kode

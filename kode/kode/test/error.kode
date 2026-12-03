@@ -23,6 +23,10 @@ plain = c ->
         # TODO: codemsg 'x = a // b'        "did you mean # b?"
         # TODO: codemsg '// foo'            "did you mean # foo?"
 
+  ▸ for as return value
+
+        # TODO: codemsg 'f = ->\n    for n in [1 2]\n        a:n b:2'  "for loops don't return values, use map"
+
   ▸ missing closing brackets
 
         codemsg '('                 'parens is missing closing )'
