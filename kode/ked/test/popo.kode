@@ -89,6 +89,30 @@ dims = node      -> [node.w node.h]
             vt.lost ▸ 0
             ked.editor.cells.cellRect ▸ node.rect.abs
 
+    ▸ cellrect images are kept per size
+
+        cells = ked.editor.cells
+        csz   = ked.t.cellsz
+        idsOf = w -> cells.cellRectImageIdsFor {x:0 y:0 w:w h:3} csz [255 255 255]
+
+        a = idsOf 101
+        b = idsOf 102
+        sent = ked.t.imgIds
+
+        idsOf(101) ▸ a
+        idsOf(102) ▸ b
+        idsOf(101) ▸ a
+        ked.t.imgIds ▸ sent
+
+        mark = ked.t.out.length
+        for w in 103...111 ➜ idsOf w
+        deleted = ked.t.out.slice(mark).join('')
+
+        deleted.includes("a=d,d=I,i=#{b[0]}\x1b") ▸ true
+        deleted.includes("a=d,d=I,i=#{a[0]}\x1b") ▸ true
+        idsOf(110) ▸ idsOf(110)
+        deleted.includes("a=d,d=I,i=#{idsOf(109)[0]}\x1b") ▸ false
+
     ▸ created by typing
 
         node = typed 3 2

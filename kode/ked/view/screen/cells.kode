@@ -225,26 +225,31 @@ use ../../util/img  ◆ rounded
         
         key = "#{rect.w}x#{rect.h}:#{csz[0]}x#{csz[1]}:#{fg}"
         
-        if @cellRectKey == key and @cellRectImageIds?
-            ⮐ @cellRectImageIds
-        
-        for imgId in @cellRectStale ? []
-            t.deleteImage imgId
+        @cellRectImages ?= new Map
 
-        @cellRectStale = @cellRectImageIds
+        if ids = @cellRectImages.get key
+            @cellRectImages.delete key
+            @cellRectImages.set key ids
+            ⮐ ids
 
         wpx = rect.w * csz[0]
         hpx = rect.h * csz[1]
-        
-        @cellRectImageIds = [
+
+        ids = [
             t.sendImg(rounded.cellRect('top'    wpx    csz[1] fg))
             t.sendImg(rounded.cellRect('bottom' wpx    csz[1] fg))
             t.sendImg(rounded.cellRect('left'   csz[0] hpx    fg))
             t.sendImg(rounded.cellRect('right'  csz[0] hpx    fg))
             ]
-        @cellRectKey = key
-        
-        @cellRectImageIds
+
+        @cellRectImages.set key ids
+
+        while @cellRectImages.size > 8
+            oldest = @cellRectImages.keys().next().value
+            for imgId in @cellRectImages.get(oldest) ➜ t.deleteImage imgId
+            @cellRectImages.delete oldest
+
+        ids
         
     draw_cell_rect: rect fg ->
 
