@@ -1,11 +1,11 @@
-clickable file links (sue)      ▪
-fix history input               ▪
-clippo and novim should target popo editors  ▪
-image display instead of ◯binary◯  ▪
-fix novim cw swallowing newline  ▪
-pretty path rendering           ▪
-uniko matrix colors             ▪
-quicky performance              ▪
-add prof to ked                 ▪
-clean non-existing files from recents and filepos  ▪
-improve sheet rendering performance  ▪
+1. [ ] clickable file links (sue) 
+2. [ ] fix history input
+3. [ ] clippo and novim should target popo editors
+4. [ ] image display instead of ◯binary◯
+5. [ ] fix novim cw swallowing newline
+6. [ ] pretty path rendering
+7. [ ] uniko matrix colors
+8. [ ] quicky performance
+9. [ ] add prof to ked
+10. [ ] clean non-existing files from recents and filepos
+11. [ ] improve sheet rendering performance
