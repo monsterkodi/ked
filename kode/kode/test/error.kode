@@ -8,24 +8,24 @@ plain = c ->
     ansi.strip m.replace(/\x1b\]8;;[^\x07\x1b]*(\x07|\x1b\\)/g, '')
    
 ▸ error
-            
-  ▸ names the file
+                    
+  ▸ slash slash
+  
+        codemsg '//'                "did you mean #?"
+        codemsg 'x = a // b'        "did you mean # b?"
+        codemsg '// foo'            "did you mean # foo?"
 
-        codemsg 'x = (1\n'          'err.kode' 
-        
   ▸ and and
   
         # TODO: codemsg 'x = a and and b'   'TODO' 
-        
-  ▸ slash slash
-  
-        # TODO: codemsg '//'                "did you mean #?"
-        # TODO: codemsg 'x = a // b'        "did you mean # b?"
-        # TODO: codemsg '// foo'            "did you mean # foo?"
 
   ▸ for as return value
 
         # TODO: codemsg 'f = ->\n    for n in [1 2]\n        a:n b:2'  "for loops don't return values, use map"
+
+  ▸ names the file
+
+        codemsg 'x = (1\n'          'err.kode' 
 
   ▸ missing closing brackets
 
