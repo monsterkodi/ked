@@ -554,6 +554,14 @@ use ./utils ▪ kc ke
         kc  'x ^ f b'          ▸ 'x ^ f(b)'
         kc  'x < f b'          ▸ 'x < f(b)'
         kc  'x * y % f b'      ▸ 'x * y % f(b)'
+        kc  'x == f b'         ▸ 'x === f(b)'
+        
+  ▸ operand ...
+        
+        kc  'g(x == f b)'      ▸ 'g(x === f,b)'
+        kc  'g(x - f b)'       ▸ 'g(x - f,b)'
+        kc  'a:x == f b:c'     ▸ '{a:x === f,b:c}'
+        kc  'a:x - f b:c'      ▸ '{a:x - f,b:c}'
         
   ▸ chain
     

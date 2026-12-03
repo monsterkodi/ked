@@ -1,8 +1,7 @@
 
 use ./print
 
-mathOps = ['op|' 'op&' 'op^' 'op+' 'op-' 'op*' 'op/' 'op%' 'op**' 'op<<' 'op>>' 'op>>>']
-cmpOps  = ['op<' 'op>' 'op<=' 'op>=' 'op==' 'op!=']
+argOps = ['op|' 'op&' 'op^' 'op+' 'op-' 'op*' 'op/' 'op%' 'op**' 'op<<' 'op>>' 'op>>>' 'op<' 'op>' 'op<=' 'op>=' 'op==' 'op!=']
 
 ■ParseUtils
 
@@ -241,10 +240,8 @@ cmpOps  = ['op<' 'op>' 'op<=' 'op>=' 'op==' 'op!=']
     isOperandInArgs: ->
 
         i = @stack.length
-        while i > 0 and (@stack[i-1] in mathOps or @stack[i-1] in cmpOps) ➜ i--
-        ⮐ false if i == @stack.length
-        ⮐ true if @stack[i-1] == '▸args'
-        @stack[i-1] in ['args(' '(' 'call' ':' '{'] and @stack[-1] in mathOps
+        while i > 0 and @stack[i-1] in argOps ➜ i--
+        i < @stack.length and @stack[i-1] in ['▸args' 'args(' '(' 'call' ':' '{']
 
     noThenAhead: tokens ->
         

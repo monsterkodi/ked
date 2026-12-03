@@ -520,6 +520,8 @@ plain = c ->
         codemsg '[(g b) c]'           'did you mean [g b]?'
         codemsg 'f a, (g b)'          'did you mean [g b]?'
         codemsg '(g b) + 1'           'did you mean [g b]?'
+        codemsg 'x = (p == g b)'      'did you mean [p == g b]?'
+        codemsg 'x = (p < g b)'       'did you mean [p < g b]?'
 
   ▸ first and last are operators
 
