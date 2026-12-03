@@ -264,11 +264,11 @@ use ./utils ▪ kc
         kc  'a+ -b'             ▸   'a + -b'
         kc  'a + -(b-c)'        ▸   'a + -(b - c)'
         kc  'b --c'             ▸   'b(--c)'
-        # kc  'a + -b --c'        ▸   'a + -b(--c)'
-        # kc  'a -b'              ▸   'a(-b)'
-        # kc  '-a -b'             ▸   '-a(-b)'
-        # kc  '-a +b'             ▸   '-a(+b)'
-        # kc  '+a -b'             ▸   '+a(-b)'
+        kc  'a + -b --c'        ▸   'a + -b(--c)'
+        kc  'a -b'              ▸   'a(-b)'
+        kc  '-a -b'             ▸   '-a(-b)'
+        kc  '-a +b'             ▸   '-a(+b)'
+        kc  '+a -b'             ▸   '+a(-b)'
 
     ▸ increment
 
