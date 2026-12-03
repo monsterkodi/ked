@@ -304,7 +304,8 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
 
             for i in 0...mtch.length
 
-                if mtch.length > 1 
+                if mtch.length > 1
+                    mtch[i] = "_0_0_" if splt[i+1][0] == '('
                     rhs = if i then (if mtch[i-1] != "_0_0_" then mtch[i-1] else l)+splt[i] else splt[0]
                     if mtch[i] != "_0_0_"
                         l = "(#{mtch[i]}=#{rhs})"

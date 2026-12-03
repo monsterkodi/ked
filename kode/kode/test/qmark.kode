@@ -155,9 +155,27 @@ use ./utils ▪ kc ke
             """
         
         ke  "e=1;e?[1]?.g"              ▸ undefined
-        
+
         kc  "line.turd?[..1] == 'xxx'"  ▸ ";(line.turd != null ? line.turd.slice(0, 2) : undefined) === 'xxx'"
-        
+
+    ▸ optional call in a chain
+
+        kc  "o?.f? 1"               ▸   ';(o != null ? typeof o.f === "function" ? o.f(1) : undefined : undefined)'
+        kc  "o?.f?()"               ▸   ';(o != null ? typeof o.f === "function" ? o.f() : undefined : undefined)'
+        kc  "o?.b.f? 1"             ▸   ';(o != null ? typeof o.b.f === "function" ? o.b.f(1) : undefined : undefined)'
+        kc  "@o?.f? 1"              ▸   ';((_1_2_=this.o) != null ? typeof _1_2_.f === "function" ? _1_2_.f(1) : undefined : undefined)'
+
+        s = 'opx'
+        n = null
+        o = {}
+        o.v = 7
+        o.get = -> @v
+        s?.startsWith?('op') ▸ true
+        s?.endsWith?('x') ▸ true
+        n?.startsWith?('op') ▸ undefined
+        o?.get?() ▸ 7
+        o?.nope?() ▸ undefined
+
     ▸ call
         
             kc  "e?()"                  ▸   ';(typeof e === "function" ? e() : undefined)'
@@ -217,7 +235,7 @@ use ./utils ▪ kc ke
             x = a[1]?.b()?.c?().d?.e
             """ ▸
             """
-            x = (a[1] != null ? (_1_13_=a[1].b()) != null ? typeof (_1_16_=_1_13_.c) === "function" ? (_1_21_=_1_16_().d) != null ? _1_21_.e : undefined : undefined : undefined : undefined)
+            x = (a[1] != null ? (_1_13_=a[1].b()) != null ? typeof _1_13_.c === "function" ? (_1_21_=_1_13_.c().d) != null ? _1_21_.e : undefined : undefined : undefined : undefined)
             """ 
 
         kc  """
