@@ -254,7 +254,8 @@ closers = '(':')' '[':']' '{':'}'
                 break
                 
             if tok.text in [')' ']' '}']
-                if '(' in @stack or 'args(' in @stack
+                openers = {')':['(' 'args('], ']':['(' 'args(' '['], '}':['(' 'args(' '{']}[tok.text]
+                if openers.some((o) => o in @stack)
                     @verb "exps break on #{tok.text}"
                     break
                 @onError 'unmatched closing bracket' tok:tok
@@ -293,6 +294,9 @@ closers = '(':')' '[':']' '{':'}'
                         tokens = tokens.shift().tokens
                     continue
                     
+            if tok.text == ',' and stop == 'nl' and @stack[-1] == '▸body' and ['{' '[' '(' 'args('].some((o) => o in @stack)
+                break
+
             if tok.text == ',' and not es.length and tokens[1] and tokens[1].type != 'nl' and tokens[1].text != ':'
                 @onError "missing expression before ','" tok:tok
 
@@ -510,7 +514,10 @@ closers = '(':')' '[':']' '{':'}'
                     if @stack[-1]?.startsWith 'op'
                         @verb 'comma in operation, break without shifting'
                         break
-                                            
+
+                    if @stack[-1] == '▸body' and ['{' '[' '(' 'args('].some((o) => o in @stack)
+                        break
+
                     if empty @stack and empty tokens[1]
                         @onError "missing expression after ','" tok:tok
                         

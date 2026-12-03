@@ -307,10 +307,16 @@ listFuncs = ['first' 'last']
 
     funcAhead: tokens ->
         
+        depth = 0
         ti = -1
         while ++ti < tokens.length
-            ⮐ true  if tokens[ti].type == 'func'
-            ⮐ false if tokens[ti].text in ['('')'] # '.'
+            t = tokens[ti]
+            ⮐ true  if t.type == 'func'
+            ⮐ false if t.text in ['('')'] # '.'
+            depth++ if t.text == '{'
+            depth-- if t.text == '}'
+            if t.text == ':' and t.type == 'punct' and depth == 0 and tokens[ti-2]?.text != '='
+                ⮐ false
             ⮐ false if tokens[ti].type in ['nl' 'block']
             
             if tokens[ti].text == '.'

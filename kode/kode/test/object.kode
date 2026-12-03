@@ -203,8 +203,137 @@ use ./utils ▪ kc ke
             d = {delete:delete,empty:empty,valid:valid,noon:noon,new:new,is:is}
             """
             
+    ▸ function values
+
+        kc  """
+            o = get: -> 1
+            emit o
+            """ ▸
+            """
+            o = {get:function ()
+            {
+                return 1
+            }}
+            emit(o)
+            """
+
+        kc  """
+            o = a:1 get: => @v
+            x = 1
+            """ ▸
+            """
+            o = {a:1,get:(function ()
+            {
+                return this.v
+            }).bind(this)}
+            x = 1
+            """
+
+        kc  """
+            o = get: ms -> ms
+            x = 1
+            """ ▸
+            """
+            o = {get:function (ms)
+            {
+                return ms
+            }}
+            x = 1
+            """
+
+        kc  """
+            o = {get: -> 1}
+            x = 1
+            """ ▸
+            """
+            o = {get:function ()
+            {
+                return 1
+            }}
+            x = 1
+            """
+
+        kc  """
+            o = {a:1, get: -> 1}
+            x = 1
+            """ ▸
+            """
+            o = {a:1,get:function ()
+            {
+                return 1
+            }}
+            x = 1
+            """
+
+        kc  """
+            o = {a: -> 1, b:2}
+            """ ▸
+            """
+            o = {a:function ()
+            {
+                return 1
+            },b:2}
+            """
+
+        kc  """
+            x = [-> 1]
+            """ ▸
+            """
+            x = [function ()
+            {
+                return 1
+            }]
+            """
+
+        kc  """
+            x = [1, -> 2]
+            """ ▸
+            """
+            x = [1,function ()
+            {
+                return 2
+            }]
+            """
+
+        kc  """
+            f = ->
+                o = get: -> 1
+                o
+            """ ▸
+            """
+
+            f = function ()
+            {
+                var o
+
+                o = {get:function ()
+                {
+                    return 1
+                }}
+                return o
+            }
+            """
+
+        kc  """
+            d = r opt=join:false -> opt
+            x = 1
+            """ ▸
+            """
+
+            d = function (r, opt = {join:false})
+            {
+                return opt
+            }
+            x = 1
+            """
+
+        o = v:7 get: -> @v
+        x = 1
+        o.get() ▸ 7
+        x ▸ 1
+
     ▸ stringify
-        
+
         kc  "a.b:1"     ▸   "{'a.b':1}"
         kc  "|:1"       ▸   "{'|':1}"
         kc  "==:1"      ▸   "{'==':1}"
