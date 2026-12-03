@@ -101,7 +101,9 @@ assign = ['=''+=''-=''*=''/=''%=''^=''&=''|=''&&=''||=']
                 (op.rhs?.incond or op.rhs?.operation?.operator?.text) in assign
                 
             ⮐ if op.operator.text in assign
-                
+
+            ⮐ if op.rhs.operation and not op.rhs.operation.lhs
+
             ⮐ if e.operation.rhs?.operation?.operator.text in assign
                 
             @verb 'swap' precedence(e), precedence(op.rhs)

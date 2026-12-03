@@ -233,6 +233,9 @@ use ./utils ▪ kc ke
             c
                 d   3
             """
+        kc  "f clone b" ▸ "f(_k_.clone(b))"
+        kc  "f copy b"  ▸ "f(_k_.copy(b))"
+        kc  "f a, clone b" ▸ "f(a,_k_.clone(b))"
         ke  "clone 0" ▸ 0
         ke  "clone 1" ▸ 1
         ke  "clone 'a'" ▸ 'a'

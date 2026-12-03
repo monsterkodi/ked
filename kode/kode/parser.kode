@@ -1165,6 +1165,10 @@ use ./utils ▪ firstLineCol lastLineCol
         @push '?'
         
         qmrk = tokens.shift()
+
+        if tokens[0]?.text == ':'
+            @onError "#{qmrk.text} is missing a right operand" tok:qmrk
+
         rhs  = @exp tokens
 
         if not rhs

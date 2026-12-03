@@ -3,7 +3,7 @@ use ./print
 
 argOps = ['op|' 'op&' 'op^' 'op+' 'op-' 'op*' 'op/' 'op%' 'op**' 'op<<' 'op>>' 'op>>>' 'op<' 'op>' 'op<=' 'op>=' 'op==' 'op!=']
 
-needsLeft = ['*' '/' '%' '^' '&' '|' '<' '>' '=' '==' 'and' 'or' '**' '<<' '>>' '>>>' '<=' '>=' '!=' 'is' 'instanceof' 'eql']
+needsLeft = ['*' '/' '%' '^' '&' '|' '<' '>' '=' '==' 'and' 'or' '**' '<<' '>>' '>>>' '<=' '>=' '!=' 'is' 'instanceof' 'eql' '+=' '-=' '*=' '/=' '%=' '&=' '|=' '^=' '?=']
 
 ■ParseUtils
 
@@ -283,6 +283,11 @@ needsLeft = ['*' '/' '%' '^' '&' '|' '<' '>' '=' '==' 'and' 'or' '**' '<<' '>>' 
             @onError "#{nxt.text} is missing a variable to increment" tok:nxt
 
         true
+
+    bothSidesGlued: op nxt ->
+
+        if nxt and nxt.type in ['var' 'num'] and nxt.line == op.line and nxt.col == op.col + op.text.length
+            @onError "#{op.text} can't be glued to both sides" tok:op
 
     sheapPush: type text ->
         

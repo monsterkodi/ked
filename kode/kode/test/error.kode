@@ -25,6 +25,9 @@ plain = c ->
         codemsg 'x = a < >= b'              '>= is missing a left operand'
         codemsg 'x = a is is b'             'is is missing a left operand'
         codemsg 'x = * b'                   '* is missing a left operand'
+        codemsg 'x = a += += b'             '+= is missing a left operand'
+        codemsg 'x = a = -= b'              '-= is missing a left operand'
+        codemsg 'x = a and ?= b'            '?= is missing a left operand'
         codemsg 'f(* b)'                    '* is missing a left operand'
 
         codemsg 'x = a and and and b'       'and is missing a left operand'
@@ -111,6 +114,12 @@ plain = c ->
         codemsg 'x  ==='            'is not a kode operator'
         codemsg '[0] ==='           'is not a kode operator'
         codemsg '=== -'             'is not a kode operator'
+        codemsg '!'                 '! is not a kode operator - not is'
+        codemsg "'s' !"             '! is not a kode operator - not is'
+        codemsg 'x = !a'            '! is not a kode operator - not is'
+        codemsg 'x = a and !b'      '! is not a kode operator - not is'
+        codemsg 'x = a ! b'         '! is not a kode operator - not is'
+        codemsg 'if !(a)'           '! is not a kode operator - not is'
 
   ▸ is missing an operand
 
@@ -140,9 +149,14 @@ plain = c ->
         codemsg '+'                 '+ is missing a right operand'
         codemsg '-'                 '- is missing a right operand'
         codemsg '~'                 '~ is missing a right operand'
-        codemsg '!'                 '! is missing a right operand'
+        codemsg 'not'               'not is missing a right operand'
+        codemsg 'x = not'           'not is missing a right operand'
+        codemsg 'x = a and not'     'not is missing a right operand'
+        codemsg 'x = new'           'new is missing a right operand'
+        codemsg 'x = delete'        'delete is missing a right operand'
+        codemsg 'f(new)'            'new is missing a right operand'
+        codemsg '[not]'             'not is missing a right operand'
 
-        codemsg "'s' !"             '! is missing a right operand'
         codemsg 'p ~ +'             '+ is missing a right operand'
 
         codemsg 'n ~\ni'            '~ is not a binary operator'
@@ -432,6 +446,13 @@ plain = c ->
         codemsg 'a++ ++'            '++ is missing a variable to increment'
         codemsg 'a-- --'            '-- is missing a variable to increment'
 
+        codemsg 'x = ++ a'          '++ must be glued to its variable'
+        codemsg 'x = -- a'          '-- must be glued to its variable'
+        codemsg 'x = a ++ b'        '++ must be glued to its variable'
+        codemsg 'x = a ++'          '++ must be glued to its variable'
+        codemsg 'x = a++b'          "++ can't be glued to both sides"
+        codemsg 'x = a--b'          "-- can't be glued to both sides"
+
   ▸ the ? needs something on both sides
 
         codemsg '?'                 '? is missing a left operand'
@@ -446,6 +467,8 @@ plain = c ->
         codemsg "'s' ?"             '? is missing a right operand'
         codemsg '(x) ?'             '? is missing a right operand'
         codemsg 'f a ?'             '? is missing a right operand'
+        codemsg 'x = a ? : b'       '? is missing a right operand'
+        codemsg 'x = a ?: b'        '? is missing a right operand'
 
         codemsg 'a ? b :'           ': is missing a right operand'
 
@@ -572,6 +595,7 @@ plain = c ->
   ▸ is needs a type
 
         codemsg 'v = a is new B'    "'is' expects a type on its right side"
+        codemsg 'v = a is not B'    "'is' expects a type on its right side"
 
   ▸ range step
 

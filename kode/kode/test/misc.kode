@@ -211,6 +211,8 @@ use ./utils   ▪ kc ke
         kc  'delete a.b.c'              ▸   'delete a.b.c'
         kc  '[delete a.b, a:b]'         ▸   ';[delete a.b,{a:b}]'
         kc  'delete a.b == false'       ▸   'delete a.b === false'
+        kc  'f delete b'                ▸   'f(delete b)'
+        kc  'log delete a.b'            ▸   'console.log(delete a.b)'
             
     ▸ require
 
