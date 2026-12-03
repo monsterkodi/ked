@@ -31,7 +31,7 @@ use ◆ colorspans
 #  style areas carry flags, a string of b i u s
 #  flags are joined, so styles stack
 
-addFlags = (have add) ->
+addFlags = have add ->
 
     have ?= ''
     add  ?= ''
@@ -65,13 +65,13 @@ isTag = ch ->
     cp = ch.codePointAt(0)
     LO <= cp and cp <= HI
 
-tagOf = ch -> String.fromCodePoint(TAG + ch.codePointAt(0))
+tagOf = ch -> String.fromCodePoint TAG + ch.codePointAt(0)
 
-plainOf = ch -> String.fromCodePoint(ch.codePointAt(0) - TAG)
+plainOf = ch -> String.fromCodePoint ch.codePointAt(0) - TAG
 
 textOf = symbols ->
     out = ''
-    for ch in Array.from(symbols)
+    for ch in Array.from symbols
         out += plainOf ch
     out
 
@@ -169,6 +169,7 @@ insertionIndex = oldLine newLine ->
     @SCALE:       SCALE
     @WRAP:        WRAP
     @CLOSE:       CLOSE
+    @IMAGE:       IMAGE
 
     @addFlags: have add -> addFlags(have add)
 

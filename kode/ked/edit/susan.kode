@@ -54,7 +54,7 @@ use ./tool  ◆ sue
             bg = color.values bg if bg?
             ul = color.values ul if ul?
 
-            style = {y:y fg:fg bg:bg attr:attr ul:ul seen:{}}
+            style = y:y fg:fg bg:bg attr:attr ul:ul seen:{}
 
             cols = @editor.cells.cols
 
