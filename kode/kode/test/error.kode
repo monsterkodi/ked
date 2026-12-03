@@ -713,6 +713,38 @@ plain = c ->
 
         codemsg 'a ? b :'           ': is missing a right operand'
 
+  ▸ assert position
+
+        codemsg '▴ ^ \n●'           '^ is missing a left operand'
+        codemsg '▴ ^ 1'             '^ is missing a left operand'
+        codemsg '▴ * a'             '* is missing a left operand'
+        codemsg '▴ == 1'            '== is missing a left operand'
+        codemsg 'a ▴ "msg"'         '▴ must start a statement'
+        codemsg 'f ▴ a'             '▴ must start a statement'
+        codemsg 'x = ▴ a'           '▴ must start a statement'
+        codemsg 'f(▴ a)'            '▴ must start a statement'
+        codemsg 'x = [▴ a]'         '▴ must start a statement'
+
+        errmsg '▴ a'                ▸ ''
+        errmsg '▴ a == 1'           ▸ ''
+        errmsg '▴ "msg" a'          ▸ ''
+        errmsg '▴ -1'               ▸ ''
+        errmsg 'if a ➜ ▴ b'         ▸ ''
+        errmsg 'f = ->\n    ▴ a\n    a'  ▸ ''
+        errmsg '▴ a if b'           ▸ ''
+
+  ▸ leading comma
+
+        codemsg ', [1, 2]'          "missing expression before ','"
+        codemsg ', a'               "missing expression before ','"
+        codemsg 'f(, 1)'            "missing expression before ','"
+        codemsg 'x = [, 1]'         "missing expression before ','"
+
+        errmsg 'x = [1, 2]'         ▸ ''
+        errmsg 'f(1, 2)'            ▸ ''
+        errmsg 'f a,\n  b'          ▸ ''
+        errmsg 'x = [1,\n    2]'    ▸ ''
+
   ▸ builtins with a boolean argument
 
         codemsg 'ceil a?'           'ceil needs a number, not a boolean'

@@ -21,12 +21,6 @@ use ./utils ▪ codemsg
     1 ▸ 1
 
     ###
-    ▸ misc
-
-        codemsg '▴ ^ \n●'               '^ is missing a left operand'
-        codemsg ', [1, 2]'              "missing expression before ','"
-        codemsg 'a ▴ "msg"'             '▴ must start a statement'
-
     ▸ switch with empty else
 
         codemsg 'switch x\n    else'    '???'

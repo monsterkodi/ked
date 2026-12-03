@@ -319,6 +319,15 @@ listFuncs = ['first' 'last']
 
         true
 
+    assertError: tok tokens ->
+
+        nxt = tokens[0]
+        if nxt?.type == 'op' and nxt.text in needsLeft and nxt.line == tok.line
+            ⮐ @onError "#{nxt.text} is missing a left operand" tok:nxt
+        top = @stack[-1]
+        if @stmtTok != tok or top in ['▸args' '▸return' 'args(' '(' '[' '{' ':' 'call'] or (top is str and top.startsWith('op'))
+            @onError '▴ must start a statement' tok:tok
+
     boolArgError: tok args ->
 
         ⮐ if not tok?.text

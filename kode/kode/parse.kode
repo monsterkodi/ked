@@ -293,6 +293,9 @@ closers = '(':')' '[':']' '{':'}'
                         tokens = tokens.shift().tokens
                     continue
                     
+            if tok.text == ',' and not es.length and tokens[1] and tokens[1].type != 'nl' and tokens[1].text != ':'
+                @onError "missing expression before ','" tok:tok
+
             if tok.text == ';' and tokens[1]?.text != ':'
                 @verb "exps shift semicolon ; and continue..."
                 tokens.shift()
@@ -379,6 +382,9 @@ closers = '(':')' '[':']' '{':'}'
             if nxt and nxt.text == closers[tok.text]
                 alone = false
 
+            if alone and tok.text in ['(' '[' '{'] and nxt?.text == ','
+                @onError "missing expression before ','" tok:nxt
+
             if alone
                 if tok.text in ['first' 'last'] and tok.type == 'keyword'
                     @firstLastError tok
@@ -399,6 +405,7 @@ closers = '(':')' '[':']' '{':'}'
             @onError "… goes after what it spreads (a…)" tok:tok
 
         @nameError tok tokens
+        @assertError tok tokens if tok.type == 'assert'
 
         if tok.type == 'dots' and @stack[-1] != 'idx' and not @inParams()
             @onError 'range is missing the start' tok:tok
