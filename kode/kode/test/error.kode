@@ -192,6 +192,9 @@ plain = c ->
         codemsg 'x = a and not'     'not is missing a right operand'
         codemsg 'x = new'           'new is missing a right operand'
         codemsg 'x = delete'        'delete is missing a right operand'
+        codemsg 'delete'            'delete is missing a right operand'
+        codemsg 'a new'             'new is missing a right operand'
+        codemsg 'log new'           'new is missing a right operand'
         codemsg 'f(new)'            'new is missing a right operand'
         codemsg '[not]'             'not is missing a right operand'
 

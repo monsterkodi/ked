@@ -837,14 +837,16 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
             "#{callee}()"
 
     prof: p ->
-        
+
+        id = p.id.replace /[\\']/g, (c) -> '\\' + c
+
         if p.text in ['●''●▸']
             @hint._k_.profile   = true
             @hint._k_.profilend = true
-            "_k_.profile('#{p.id}')"
+            "_k_.profile('#{id}')"
         else if p.text == '●▪'
             @hint._k_.profilend = true
-            "_k_.profilend('#{p.id}')"
+            "_k_.profilend('#{id}')"
             
 #!if
 

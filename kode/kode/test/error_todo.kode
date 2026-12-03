@@ -1,17 +1,17 @@
 ###
-████████  ████████   ████████    ███████   ████████         █████████   ███████   ███████     ███████   
-███       ███   ███  ███   ███  ███   ███  ███   ███           ███     ███   ███  ███   ███  ███   ███  
-███████   ███████    ███████    ███   ███  ███████             ███     ███   ███  ███   ███  ███   ███  
-███       ███   ███  ███   ███  ███   ███  ███   ███           ███     ███   ███  ███   ███  ███   ███  
-████████  ███   ███  ███   ███   ███████   ███   ███           ███      ███████   ███████     ███████   
+████████  ████████   ████████    ███████   ████████         █████████   ███████   ███████     ███████
+███       ███   ███  ███   ███  ███   ███  ███   ███           ███     ███   ███  ███   ███  ███   ███
+███████   ███████    ███████    ███   ███  ███████             ███     ███   ███  ███   ███  ███   ███
+███       ███   ███  ███   ███  ███   ███  ███   ███           ███     ███   ███  ███   ███  ███   ███
+████████  ███   ███  ███   ███   ███████   ███   ███           ███      ███████   ███████     ███████
 ###
 
 use ./utils ▪ codemsg
 
 # every source kode accepts and turns into javascript that node cannot parse.
 #
-# each line says what the compiler SHOULD say. they are all '???' because
-# nobody has decided yet, which is the point of the file.
+# each line says what the compiler SHOULD say. a '???' means nobody has
+# decided yet.
 #
 # when one starts passing, move it to error.kode: that file is for messages
 # that are settled, this one is for messages that are owed.
@@ -19,89 +19,68 @@ use ./utils ▪ codemsg
 ▸ error todo
 
     1 ▸ 1
-    
+
     ###
-    ▸ keyword issues
+    ▸ break and continue outside of a loop
 
-        codemsg 'break' '???'
-        codemsg 'continue' '???'
+        codemsg 'break'                 'break outside of a loop'
+        codemsg 'continue'              'continue outside of a loop'
+        codemsg 'a break'               'break outside of a loop'
+        codemsg 'a continue'            'continue outside of a loop'
 
-        codemsg 'x = 1\no f' '???'
-        codemsg 'x = 1\nfrom' '???'
+    ▸ return not at the start of a statement
 
-        codemsg 'a new' '???'
-        codemsg 'a break' '???'
-        codemsg 'a return' '???'
-        codemsg 'a continue' '???'
+        codemsg 'a return'              '⮐ must start a statement'
+        codemsg '⮐ ⮐'                   '⮐ must start a statement'
+        codemsg 'a ⮐'                   '⮐ must start a statement'
+        codemsg 'm\n ⮐'                 '⮐ must start a statement'
+        codemsg 'p\n ⮐'                 '⮐ must start a statement'
+        codemsg '(x) ⮐'                 '⮐ must start a statement'
+        codemsg 'f x ⮐'                 '⮐ must start a statement'
+        codemsg '●▸\n \\\n⮐'            '⮐ must start a statement'
+        codemsg 'x = 1\nx ⮐'            '⮐ must start a statement'
 
-        codemsg '@' '???'
-        codemsg '@ = 1' '???'
-        
-        codemsg 'new.a' '???'
-        codemsg 'new()' '???'
-        codemsg 'new = 1' '???'
-        codemsg 'log new' '???'
-        codemsg 'delete' '???'
-        codemsg 'super.a' '???'
-        
-        ▸ return
-    
-            codemsg '⮐' '???'
-            codemsg '⮐ ⮐' '???'
-            codemsg '⮐ x' '???'
-            codemsg 'a ⮐' '???'
-            codemsg 'm\n ⮐' '???'
-            codemsg 'p\n ⮐' '???'
-            codemsg '(x) ⮐' '???'
-            codemsg 'f x ⮐' '???'
-            codemsg '●▸\n \\\n⮐' '???'
-            codemsg 'x = 1\nx ⮐' '???'
+    ▸ reserved words as names
 
-    ▸ switch with empty when|else
+        codemsg 'new = 1'               'new is a javascript reserved word'
+        codemsg '@ = 1'                 "can't assign to @"
+        codemsg 'new.a'                 'new is missing a right operand'
+        codemsg 'new()'                 'new is missing a right operand'
+        codemsg 'super.a'               'super is only allowed in a method'
 
-        codemsg 'switch x\n    else' '???'
+    ▸ class without a name
+
+        codemsg 'class @'               'class is missing a name'
+        codemsg 'class 0'               'class is missing a name'
+        codemsg 'class 4'               'class is missing a name'
 
     ▸ postfix on something that cannot take one
 
-        codemsg 'f()++' '???'
+        codemsg 'f()++'                 '++ is missing a variable to increment'
 
     ▸ dots and slices
 
-        codemsg '...' '???'
-        codemsg '[1..]' '???'
-        codemsg 'a[..]' '???'
-        codemsg 'x[...]' '???'
-        codemsg '[1, 2, ...]' '???'
-        codemsg '1..2' '???'
+        codemsg '...'                   '... is missing an operand'
+        codemsg '[1..]'                 'slice is missing the end'
+        codemsg '[1, 2, ...]'           '... is missing an operand'
 
-    ▸ a property chain on the next line, TBD
+    ▸ zero-less floats
 
-        codemsg 'a\n    .b' '???'
-        codemsg 'a\n    .b.c' '???'
-        codemsg 'a\n    .b()' '???'
-        codemsg 'x = a\n    .b\n    .c' '???'
+        codemsg '.5'                    'did you mean 0.5?'
+
+    ▸ the ? without its operands
+
+        codemsg '? +\n 0'               '? is missing a left operand'
+        codemsg 'ceil a?'               '? is missing a right operand'
+        codemsg 'last a?'               '? is missing a right operand'
 
     ▸ misc
 
-        codemsg '●▸ \\' '???'
-        codemsg '? +\n 0' '???'
-        codemsg '~ each' '???'
-        codemsg '▴ ^ \n●' '???'
-        codemsg 'ceil a?' '???'
-        codemsg 'class @' '???'
-        codemsg 'class 0' '???'
-        codemsg 'class 4' '???'
-        codemsg 'last a?' '???'
-        codemsg ', [1, 2]' '???'
+        codemsg '▴ ^ \n●'               '^ is missing a left operand'
+        codemsg ', [1, 2]'              "missing expression before ','"
+        codemsg 'a ▴ "msg"'             '▴ must start a statement'
 
-    ▸ broken assert
+    ▸ switch with empty else
 
-        codemsg 'a ▴ "msg"' '???'
-        
-        ▸ check what this actually does right now
-            # codemsg '▴ x' '???'
+        codemsg 'switch x\n    else'    '???'
     ###
-    
-    # ▸ zero-less floats
-    # 
-    #     codemsg '.5' '???'

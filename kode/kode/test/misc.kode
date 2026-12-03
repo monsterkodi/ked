@@ -389,3 +389,7 @@ use ./utils   ▪ kc ke
             kc '[1...2]'      ▸ ';[1]'
     
             kc '●▸ foo\nbar'  ▸ "_k_.profile('foo')\nbar"
+            kc '●▸ \\'        ▸ "_k_.profile('\\\\')"
+            kc '●▸ a\\b'      ▸ "_k_.profile('a\\\\b')"
+            kc "●▸ it's"      ▸ "_k_.profile('it\\'s')"
+            kc "●▪ it's"      ▸ "_k_.profilend('it\\'s')"

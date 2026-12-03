@@ -576,4 +576,8 @@ use ./utils ▪ kc ke
                 return t
             }).length > 0
             """
-            
+
+        kc  'a\n    .b'                 ▸ 'a.b'
+        kc  'a\n    .b.c'               ▸ 'a.b.c'
+        kc  'a\n    .b()'               ▸ 'a.b()'
+        kc  'x = a\n    .b\n    .c'     ▸ 'x = a.b.c'
