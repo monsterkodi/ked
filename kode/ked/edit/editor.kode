@@ -156,11 +156,10 @@ use                ◆ state draw complete mode susan keys
 
         ⮐ if y < 0 or y >= lines.length
 
-        line  = lines[y]
-        width = kseg.width line
+        len = belt.lineLength lines[y]
 
         for cx in [x-1 x]
-            if 0 <= cx < width
+            if 0 <= cx < len
                 rgb = state.syntax.getColor cx y
                 ⮐ color.hex rgb
         null
@@ -173,11 +172,10 @@ use                ◆ state draw complete mode susan keys
 
         ⮐ if y < 0 or y >= lines.length
 
-        line  = lines[y]
-        width = kseg.width line
+        len = belt.lineLength lines[y]
 
         for cx in [x-1 x]
-            if 0 <= cx < width
+            if 0 <= cx < len
                 ⮐ state.syntax.getClass cx y
         null
         

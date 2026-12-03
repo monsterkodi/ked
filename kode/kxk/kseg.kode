@@ -294,11 +294,11 @@ kseg.collectGraphemes = a ->
     closest to index c in a grapheme list
 ###
 
-kseg.spanForClosestWordAtColumn = a c ->
+kseg.spanForClosestWordAtIndex = a c ->
     
     a = kseg a
-    
-    segi  = kseg.segiAtWidth a c
+
+    segi  = min c a.length
     left  = a[0...segi]
     right = a[segi..]
     
@@ -316,9 +316,9 @@ kseg.spanForClosestWordAtColumn = a c ->
         ls == rs == 0         ➜ s = [c-lw c+rw]                                    # no spaces left and right
         ls == ll              ➜ s = [c+rs c+rs+kseg.headCountWord(right[rs..])]    # only spaces to the left
         rs == rl              ➜ s =  [c-ls-kseg.tailCountWord(left[..ll-ls]) c-ls] # only spaces to the right
-        ls == rs              ➜ s = kseg.spanForClosestWordAtColumn left c-ls      # same amount of spaces on both sides
-        ls < rs               ➜ s = kseg.spanForClosestWordAtColumn left c         # left word is closer
-        ls > rs               ➜ s = kseg.spanForClosestWordAtColumn right 0; s[0] += c; s[1] += c # right word is closer
+        ls == rs              ➜ s = kseg.spanForClosestWordAtIndex left c-ls      # same amount of spaces on both sides
+        ls < rs               ➜ s = kseg.spanForClosestWordAtIndex left c         # left word is closer
+        ls > rs               ➜ s = kseg.spanForClosestWordAtIndex right 0; s[0] += c; s[1] += c # right word is closer
         
     s
         

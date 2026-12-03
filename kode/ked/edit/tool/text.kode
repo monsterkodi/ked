@@ -2,8 +2,6 @@
 use ../../../kxk ▪ kstr kseg 
 use ../../theme  ◆ color
 
-WIDTHS = new WeakMap
-
 ■text
 
     @linesForText: text -> kstr.lines text
@@ -126,8 +124,7 @@ WIDTHS = new WeakMap
         ⮐ l if empty lines or empty posl
         for pos in posl
             ⮐ l if @isInvalidLineIndex lines pos[1]
-            segi = kseg.segiAtWidth lines[pos[1]] pos[0]
-            l.push lines[pos[1]][segi]
+            l.push lines[pos[1]][pos[0]]
         l
 
     @textForLineRange: lines rng ->
@@ -168,7 +165,7 @@ WIDTHS = new WeakMap
         newLines = [[]]
         newRngs  = []
         
-        endPos = -> [kseg.width(newLines[newLines.length-1]) newLines.length-1]
+        endPos = -> [newLines[newLines.length-1].length newLines.length-1]
         
         appendSegls = (segls) =>
             for segl,idx in segls
@@ -190,7 +187,7 @@ WIDTHS = new WeakMap
             newRngs.push [start[0] start[1] endl[0] endl[1]]
             prev = [rng[2] rng[3]]
         
-        appendRange [prev[0] prev[1] kseg.width(lines[lines.length-1]) lines.length-1]
+        appendRange [prev[0] prev[1] lines[lines.length-1].length lines.length-1]
         
         [newLines newRngs]
         
@@ -257,7 +254,7 @@ WIDTHS = new WeakMap
         
     @lineRangeAtPos: lines pos ->
 
-        [0 pos[1] @lineWidth(lines[pos[1]]) pos[1]]
+        [0 pos[1] @lineLength(lines[pos[1]]) pos[1]]
 
     @lineRangesForPositions: lines posl append ->
         
@@ -296,18 +293,14 @@ WIDTHS = new WeakMap
         nl = @numLinesInRange rng
         
         if nl == 1
-            bos = kseg.segiAtWidth lines[rng[1]] rng[0]
-            eos = kseg.segiAtWidth lines[rng[1]] rng[2]
-            ⮐ [lines[rng[1]][bos...eos]]
-        
+            ⮐ [lines[rng[1]][rng[0]...rng[2]]]
+
         firstLineIndex = min rng[1] lines.length-1
         lastLineIndex  = min rng[3] lines.length-1
 
-        segi = kseg.segiAtWidth lines[firstLineIndex] rng[0]
-        lns = [lines[firstLineIndex][segi..]]
+        lns = [lines[firstLineIndex][rng[0]..]]
         lns = lns.concat lines[firstLineIndex+1...lastLineIndex] if nl > 2
-        segi = kseg.indexAtWidth lines[lastLineIndex] rng[2]
-        lns = lns.concat [lines[lastLineIndex][0...segi]]
+        lns = lns.concat [lines[lastLineIndex][0...rng[2]]]
                 
     @indexOfLongestLine: lines ->
         
@@ -576,11 +569,11 @@ WIDTHS = new WeakMap
         
         split = []
         
-        split.push [rng[0] rng[1] kseg.width(lines[rng[1]]) rng[1]]
-        
+        split.push [rng[0] rng[1] @lineLength(lines[rng[1]]) rng[1]]
+
         if nl > 2
             for i in 1..nl-2
-                split.push [0 rng[1]+i kseg.width(lines[rng[1]+i]) rng[1]+i]
+                split.push [0 rng[1]+i @lineLength(lines[rng[1]+i]) rng[1]+i]
         
         split.push [0 rng[3] rng[2] rng[3]] if includeEmpty or rng[2] > 0
 
@@ -593,17 +586,13 @@ WIDTHS = new WeakMap
             split = split.concat @splitLineRange(lines rng includeEmpty)
         split
         
-    @isLinesPosInside:  lines pos -> pos[1] < lines.length and 0 <= pos[0] <= @lineWidth(lines[pos[1]])
+    @isLinesPosInside:  lines pos -> pos[1] < lines.length and 0 <= pos[0] <= @lineLength(lines[pos[1]])
 
-    @lineWidth: line ->
+    @lineLength: line ->
 
-        ⮐ kseg.width line if not (line is arr and Object.isFrozen line)
-
-        w = WIDTHS.get line
-        if not w?
-            w = kseg.width line
-            WIDTHS.set line w
-        w
+        ⮐ 0 if not line?
+        ⮐ kseg(line).length if line is str
+        line.length
     @isLinesPosOutside: lines pos -> not @isLinesPosInside lines pos 
     
     @isValidLineIndex:   lines li -> 0 <= li < lines.length
@@ -615,7 +604,7 @@ WIDTHS = new WeakMap
     
     @isSpanLineRange: lines rng -> (0 <= rng[1] == rng[3] < lines.length) and (rng[0] > 0 or rng[2] < lines[rng[1]].length)
         
-    @rangeOfLine: lines y -> [0 y kseg.width(lines[y]) y]
+    @rangeOfLine: lines y -> [0 y @lineLength(lines[y]) y]
     
 #!chunk
     
@@ -676,7 +665,7 @@ WIDTHS = new WeakMap
         [x y] = pos
         ⮐ if @isInvalidLineIndex lines y
          
-        if r = kseg.spanForClosestWordAtColumn lines[y] x
+        if r = kseg.spanForClosestWordAtIndex lines[y] x
             if 0 <= r[0] < r[1]
                 ⮐ [r[0] y r[1] y]
                 
@@ -689,12 +678,11 @@ WIDTHS = new WeakMap
         
         ⮐ [x y x y] if x <= 0
         
-        segi = kseg.indexAtWidth lines[y] x
-        left = lines[y][0...segi]
-        
+        left = lines[y][0...x]
+
         if tc = kseg.tailCount left ' '
-            ⮐ [segi-tc y segi y]
-            
+            ⮐ [x-tc y x y]
+
         [x y x y]
 
     @rangeOfWordOrWhitespaceLeftToPos: lines pos ->
@@ -703,15 +691,15 @@ WIDTHS = new WeakMap
         
         ⮐ if x <= 0 or @isInvalidLineIndex lines y
         
-        segi = kseg.indexAtWidth lines[y] x
+        segi = min x @lineLength(lines[y])
         left = lines[y][0...segi]
-        
+
         if tc = kseg.tailCount left ' '
             ⮐ [segi-tc y segi y]
-            
+
         if tc = kseg.tailCountWord left
             ⮐ [segi-tc y segi y]
-        
+
         [segi-1 y segi y]
 
     @rangeOfWordOrWhitespaceRightToPos: lines pos ->

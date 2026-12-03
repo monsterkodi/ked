@@ -296,7 +296,7 @@ export ->
         
     selectAllLines: =>
 
-        allsel = [[0 0 kseg.width(@s.lines[@s.lines.length-1]) @s.lines.length-1]]
+        allsel = [[0 0 belt.lineLength(@s.lines[@s.lines.length-1]) @s.lines.length-1]]
         
         if allsel eql @s.selections
             @deselect()

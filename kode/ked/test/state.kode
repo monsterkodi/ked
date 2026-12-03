@@ -224,9 +224,32 @@ sel = r... -> s.allSelections() ▸ r
             line 3
             """
         s.toggleCommentAtSelectionOrCursorLines()
-        
+
         txt text
-        
+
+    ▸ cursor right of a wide character
+
+        s.loadLines ['ab🌾c' 'x']
+        s.setMainCursor 0 0
+
+        s.moveCursors 'eol'
+        cur 4 0
+        s.cursorCell(s.s.main) ▸ [5 0]
+
+        s.moveCursors 'left'
+        cur 3 0
+        s.cursorCell(s.s.main) ▸ [4 0]
+
+        s.insert 'Z'
+        txt "ab🌾Zc\nx"
+        cur 4 0
+        s.cursorCell(s.s.main) ▸ [5 0]
+
+        s.loadLines ['x' 'ab🌾c']
+        s.setMainCursor 0 0
+        s.moveCursors 'eof'
+        cur 4 1
+
     ▸ selection
         
             text = """
@@ -249,26 +272,26 @@ sel = r... -> s.allSelections() ▸ r
             
             s.selectAllLines()
             
-            sel [0 0 14 9]
-            
+            sel [0 0 13 9]
+
             s.moveCursorsToEndOfSelections()
-            
-            sel [0 0 14 9]
-            mul [14 0] [14 1] [14 2] [14 3] [14 4] [14 5] [14 6] [14 7] [14 8] [14 9]
-            
+
+            sel [0 0 13 9]
+            mul [14 0] [13 1] [13 2] [10 3] [14 4] [14 5] [14 6] [13 7] [13 8] [13 9]
+
             s.deselect()
-            
+
             sel()
-            mul [14 0] [14 1] [14 2] [14 3] [14 4] [14 5] [14 6] [14 7] [14 8] [14 9]
+            mul [14 0] [13 1] [13 2] [10 3] [14 4] [14 5] [14 6] [13 7] [13 8] [13 9]
 
             s.moveCursors 'bol'
-            
+
             mul [0 0] [0 1] [0 2] [0 3] [0 4] [0 5] [0 6] [0 7] [0 8] [0 9]
 
             s.selectMoreLines()
-            
-            sel [0 0 14 9]
-            mul [14 0] [14 1] [14 2] [14 3] [14 4] [14 5] [14 6] [14 7] [14 8] [14 9]
+
+            sel [0 0 13 9]
+            mul [14 0] [13 1] [13 2] [10 3] [14 4] [14 5] [14 6] [13 7] [13 8] [13 9]
 
             s.deselect()
             s.delete 'back'

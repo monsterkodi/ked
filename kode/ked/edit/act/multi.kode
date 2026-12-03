@@ -105,12 +105,12 @@ export ->
                         pos = @sheetPosInDirection c dir opt.count; c[0] = pos[0]; c[1] = pos[1]
                     else
                         cursors[ci] = @rowStep @cursorAt(ci) (dir == 'up' ? -1 : 1) opt.count
-                'eol'       ➜ c[0] = belt.lineWidth(@s.lines[c[1]])
+                'eol'       ➜ c[0] = belt.lineLength(@s.lines[c[1]])
                 'bol'       ➜ c[0] = 0
                 'bof'       ➜ c[0] = 0; c[1] = 0
-                'eof'       ➜ c[1] = @s.lines.length-1; c[0] = belt.lineWidth(line)
+                'eof'       ➜ c[1] = @s.lines.length-1; c[0] = belt.lineLength(@s.lines[c[1]])
                 'ind'       ➜ c[0] = belt.numIndent(line)
-                'ind_eol'   ➜ ind  = belt.numIndent(line); c[0] = c[0] < ind ? ind : belt.lineWidth(line)
+                'ind_eol'   ➜ ind  = belt.numIndent(line); c[0] = c[0] < ind ? ind : belt.lineLength(line)
                 'ind_bol'   ➜ ind  = belt.numIndent(line); c[0] = c[0] > ind ? ind : 0
                 'lineFirstDown' ➜ c[1] = min(c[1]+opt.count, lines.length-1); c[0] = belt.numIndent(lines[c[1]])
                 'lineFirstUp'   ➜ c[1] = max(c[1]-opt.count, 0); c[0] = belt.numIndent(lines[c[1]])

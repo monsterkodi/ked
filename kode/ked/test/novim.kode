@@ -376,14 +376,14 @@ windowReset = (state) ->
         setup mode:'novim' text:"one\ntwo\nthree"
 
         press 'G'
-        state.mainCursor() ▸ [3 2]
+        state.mainCursor() ▸ [5 2]
 
         press 'g'
         press 'g'
         state.mainCursor() ▸ [0 0]
 
         press 'ctrl+o'
-        state.mainCursor() ▸ [3 2]
+        state.mainCursor() ▸ [5 2]
 
         tab()
         state.mainCursor() ▸ [0 0]

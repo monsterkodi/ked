@@ -256,22 +256,24 @@ use .. ◆ kstr kseg
         kseg.segiAtWidth kseg('\u{e0021}\u{e0030}ab') 1 ▸ 1
         kseg.segiAtWidth kseg('\u{e0021}\u{e0030}ab') 2 ▸ 2
         
-    ▸ spanForClosestWordAtColumn
+    ▸ spanForClosestWordAtIndex
     
-        kseg.spanForClosestWordAtColumn kseg('abc def') 0 ▸ [0 3]        
-        kseg.spanForClosestWordAtColumn kseg('abc def') 1 ▸ [0 3]        
-        kseg.spanForClosestWordAtColumn kseg('abc def') 2 ▸ [0 3]        
-        kseg.spanForClosestWordAtColumn kseg('abc def') 3 ▸ [0 3]        
-        kseg.spanForClosestWordAtColumn kseg('abc def') 4 ▸ [4 7]        
-        kseg.spanForClosestWordAtColumn kseg('ab  def') 3 ▸ [0 2]        
-        kseg.spanForClosestWordAtColumn kseg('ab  def') 4 ▸ [4 7]        
+        kseg.spanForClosestWordAtIndex kseg('abc def') 0 ▸ [0 3]        
+        kseg.spanForClosestWordAtIndex kseg('abc def') 1 ▸ [0 3]        
+        kseg.spanForClosestWordAtIndex kseg('abc def') 2 ▸ [0 3]        
+        kseg.spanForClosestWordAtIndex kseg('abc def') 3 ▸ [0 3]        
+        kseg.spanForClosestWordAtIndex kseg('abc def') 4 ▸ [4 7]        
+        kseg.spanForClosestWordAtIndex kseg('ab  def') 3 ▸ [0 2]        
+        kseg.spanForClosestWordAtIndex kseg('ab  def') 4 ▸ [4 7]
+        kseg.spanForClosestWordAtIndex kseg('字 ab') 3   ▸ [2 4]
+        kseg.spanForClosestWordAtIndex kseg('字字 ab') 4 ▸ [3 5]
         
-        kseg.spanForClosestWordAtColumn kseg('     ') 0 ▸ [0 0]        
-        kseg.spanForClosestWordAtColumn kseg('     ') 2 ▸ [2 2]        
-        kseg.spanForClosestWordAtColumn kseg('     ') 3 ▸ [3 3]
+        kseg.spanForClosestWordAtIndex kseg('     ') 0 ▸ [0 0]        
+        kseg.spanForClosestWordAtIndex kseg('     ') 2 ▸ [2 2]        
+        kseg.spanForClosestWordAtIndex kseg('     ') 3 ▸ [3 3]
         
-        kseg.spanForClosestWordAtColumn kseg('   xy') 2 ▸ [3 5]        
-        kseg.spanForClosestWordAtColumn kseg('xy   ') 3 ▸ [0 2]        
+        kseg.spanForClosestWordAtIndex kseg('   xy') 2 ▸ [3 5]        
+        kseg.spanForClosestWordAtIndex kseg('xy   ') 3 ▸ [0 2]        
         
     ▸ collectGraphemes
     

@@ -80,7 +80,7 @@ export ->
 
         clampPos = (pos) ->
             y = clamp 0 maxY (adjust(pos[1]))
-            [clamp(0 kseg.width(lines[y]) pos[0]) y]
+            [clamp(0 belt.lineLength(lines[y]) pos[0]) y]
 
         clampRange = (rng) ->
 
