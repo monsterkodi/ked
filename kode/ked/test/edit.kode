@@ -20,6 +20,22 @@ typed = keys ->
 
 ▸ edit
 
+  ▸ horizontally scrolled long line
+
+        line = 'ab🌾' + 'x'.repeat(40) + 'EN🌾z'
+        row  = vx ->
+            setup layout:[0 0 30 6] lines:[line 'b'] view:[vx 0] hide:'mapscr'
+            ked.screen.row(0).slice(gx)
+
+        row 0  ▸ 'ab🌾 xxxxxxxxxxxxxxxxxxxxx'
+        row 2  ▸ '🌾 xxxxxxxxxxxxxxxxxxxxxxx'
+        row 3  ▸ '🌾xxxxxxxxxxxxxxxxxxxxxxxx'
+        row 4  ▸ 'xxxxxxxxxxxxxxxxxxxxxxxxx'
+        row 30 ▸ 'xxxxxxxxxxxxxxEN🌾 z'
+        row 40 ▸ 'xxxxEN🌾 z'
+        row 45 ▸ 'N🌾 z'
+        row 46 ▸ '🌾 z'
+
   ▸ delete cursor line
 
         setup layout:[0 0 45 10] lines:['line a' '' '' 'line d']

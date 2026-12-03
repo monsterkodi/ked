@@ -247,9 +247,9 @@ use                 ◆ titlefile titlenovim
         
         add '' 'col' @color.gutter # column number ...
         colno = rpad @gutter-1 "#{cursor[0]+1}"
+        fg = cursor[0] ? 'fg' : 'col_zero'
+        fg = 'col_empty' if belt.isLinesPosOutside @state.s.lines cursor
         for ci in 1...@gutter
-            fg = cursor[0] ? 'fg' : 'col_zero'
-            fg = 'col_empty' if belt.isLinesPosOutside @state.s.lines cursor 
             add (ci-1 < colno.length) ? colno[ci-1] : ' ' fg 'col'
         add '' 'col' @color.gutter # column number end
               

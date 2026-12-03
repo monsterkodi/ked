@@ -120,10 +120,18 @@ toIndices = segl dss -> # kulur chunks count display columns, ked indexes graphe
 
     getClasses: y =>
 
+        diss = @diss[y]
+        ⮐ [] if not diss
+
+        @classCache ?= new WeakMap
+        classes = @classCache.get diss
+        ⮐ classes if classes
+
         classes = []
-        for dss in @diss[y]
+        for dss in diss
             for x in dss.start...dss.start+dss.length
                 classes[x] = dss.clss
+        @classCache.set diss classes
         # if row = @overlay?[y]
         #     for clss,x in row
         #         classes[x] = clss if clss?

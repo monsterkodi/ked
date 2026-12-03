@@ -5,7 +5,13 @@ use ../../../kxk ◆ salter
 ■salt
 
     @isSaltedLine: line ->
-    
+
+        segs = kseg line
+        i = 0
+        for c in [' ' '#' ' ']
+            while segs[i] == c ➜ i += 1
+        ⮐ if not segs[i] or segs[i] not in '█0'
+
         trimmed = kseg.trim(kseg.trim(kseg.trim(line) '#'))
         if trimmed[0] in '█0'
             kseg.collectGraphemes(trimmed).length <= 3

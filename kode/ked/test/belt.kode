@@ -294,8 +294,40 @@ use ../edit/tool ◆ belt
         belt.isFullLineRange lines [0 1 2 1] ▸ false
         belt.isFullLineRange lines [1 1 3 1] ▸ false
         
+  ▸ isLinesPosInside
+
+        lines  = belt.seglsForText 'ab🌾c\nx'
+        frozen = immutable lines
+
+        for ls in [lines frozen ['ab🌾c' 'x']]
+            belt.isLinesPosInside ls [5 0]  ▸ true
+            belt.isLinesPosInside ls [6 0]  ▸ false
+            belt.isLinesPosInside ls [-1 0] ▸ false
+            belt.isLinesPosInside ls [1 1]  ▸ true
+            belt.isLinesPosInside ls [2 1]  ▸ false
+            belt.isLinesPosInside ls [0 2]  ▸ false
+
+        belt.lineWidth frozen[0] ▸ 5
+        belt.lineWidth frozen[0] ▸ 5
+        belt.lineWidth frozen[1] ▸ 1
+        belt.lineWidth 'ab🌾c'   ▸ 5
+        belt.lineWidth undefined ▸ 0
+
+  ▸ isSaltedLine
+
+        belt.isSaltedLine '█'              ▸ true
+        belt.isSaltedLine '  # ██ █ '      ▸ true
+        belt.isSaltedLine '#  0 0 0'       ▸ true
+        belt.isSaltedLine '# #█'           ▸ undefined
+        belt.isSaltedLine '# x █'          ▸ undefined
+        belt.isSaltedLine '█ x █ y'        ▸ false
+        belt.isSaltedLine kseg('  ███  ')  ▸ true
+        belt.isSaltedLine ''               ▸ undefined
+        belt.isSaltedLine undefined        ▸ undefined
+        belt.isSaltedLine 'x'.repeat(1000) ▸ undefined
+
 #!blocks
-        
+
   ▸ line index map
 
         belt.lineIndexMap(['a' 'b' 'c'] ['a' 'b' 'c'])              ▸ [0 1 2]

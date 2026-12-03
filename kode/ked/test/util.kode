@@ -312,6 +312,12 @@ greet   = ked.menu.greet
 
         s.getClasses(4).length ▸ 0
 
+        (s.getClasses(1) == s.getClasses(1)) ▸ true
+        s.setLines ['# header' 'g = 2']
+        s.getClasses(1)[0] ▸ s.getClass 0 1
+        s.getClasses(1).length ▸ 5
+        s.setLines lines
+
         s.diss[0] = [start:0 length:1 clss:'']
 
         blank = s.getClasses(0)[0]

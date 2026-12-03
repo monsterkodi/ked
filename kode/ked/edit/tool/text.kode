@@ -2,6 +2,8 @@
 use ../../../kxk ▪ kstr kseg 
 use ../../theme  ◆ color
 
+WIDTHS = new WeakMap
+
 ■text
 
     @linesForText: text -> kstr.lines text
@@ -255,7 +257,7 @@ use ../../theme  ◆ color
         
     @lineRangeAtPos: lines pos ->
 
-        [0 pos[1] kseg.width(lines[pos[1]]) pos[1]]
+        [0 pos[1] @lineWidth(lines[pos[1]]) pos[1]]
 
     @lineRangesForPositions: lines posl append ->
         
@@ -591,7 +593,17 @@ use ../../theme  ◆ color
             split = split.concat @splitLineRange(lines rng includeEmpty)
         split
         
-    @isLinesPosInside:  lines pos -> pos[1] < lines.length and 0 <= pos[0] <= kseg.width(lines[pos[1]])
+    @isLinesPosInside:  lines pos -> pos[1] < lines.length and 0 <= pos[0] <= @lineWidth(lines[pos[1]])
+
+    @lineWidth: line ->
+
+        ⮐ kseg.width line if not (line is arr and Object.isFrozen line)
+
+        w = WIDTHS.get line
+        if not w?
+            w = kseg.width line
+            WIDTHS.set line w
+        w
     @isLinesPosOutside: lines pos -> not @isLinesPosInside lines pos 
     
     @isValidLineIndex:   lines li -> 0 <= li < lines.length
