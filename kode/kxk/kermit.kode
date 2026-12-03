@@ -124,12 +124,12 @@ addMatch = (line, ctx) ->
             
             weakMatch = true
             varName = cp[1..]
-            switch cp[0]
-                '●' ➜ rslt[varName] = splt[si]
-                '◯' 
-                    rslt[varName] = line[(splt[0...si].join(' ').length)..]
-                    varName = null
-                    break
+            if cp[0] == '●'
+                rslt[varName] = splt[si]
+            else
+                rslt[varName] = line[(splt[0...si].join(' ').length)..]
+                varName = null
+                break
             si++
             ci++
             continue
