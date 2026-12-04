@@ -24,6 +24,7 @@ use             ◆ replacerfile searcher
         @replaceInput.setColor 'bg_blur' @color.bg
         @replaceInput.on 'action' @onReplaceInputAction
         
+        @setColor 'focus'    theme.replacer.focus
         @setColor 'included' theme.replacer.included
         @setColor 'excluded' theme.replacer.excluded
         
@@ -133,7 +134,7 @@ use             ◆ replacerfile searcher
 
         ⮐ if @cells.cols < 2
         
-        outer = input.hasFocus() ? color.brighten(@color.bg) : @color.bg
+        outer = input.hasFocus() ? (@color.focus ? color.brighten(@color.bg)) : @color.bg
         inner = input.hasFocus() ? input.color.bg_focus : input.color.bg_blur
         
         @cells.draw_rounded_border x1 0 x2 2 fg:outer

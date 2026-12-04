@@ -1,6 +1,7 @@
 
 use ../../../kxk    ▪ post kseg kstr slash
 use ../../edit/tool ◆ belt
+use ../../theme     ◆ theme
 use ../../index     ◆ prjcts kacher
 use ../../util      ◆ config
 use ../base         ◆ view
@@ -13,7 +14,9 @@ use                 ◆ finder searcherfile
     @: @screen @editor @name='searcher' ->
 
         super @screen @editor @name
-        
+
+        @setColor 'focus' theme.searcher.focus
+
         if @name == 'searcher'
             post.on 'searcher.show' @show
             post.on 'file.loaded'   @onFileLoaded

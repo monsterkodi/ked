@@ -111,7 +111,7 @@ scroll
                                               
 finder
     bg                                      #202020
-    focus                                   #226   
+    focus                                   #444
     frame                                   #202020
 
 clippo
@@ -121,12 +121,13 @@ clippo
 
 searcher    
     bg                                      #1f1f1f
-    frame                                   #222   
-    focus                                   #333   
-    divider                                 #333   
+    frame                                   #222
+    focus                                   #226
+    divider                                 #333
 
 replacer
-    included                                #0c0   
+    focus                                   #522
+    included                               #0c0   
     excluded                                #c00   
 
 unype
