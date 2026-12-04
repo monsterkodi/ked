@@ -63,7 +63,7 @@ test_ked = null
             s.setView       o.view       if o?.view
             if o?.cursors
                 curs = o.cursors
-                curs = [curs] if curs[0] is arr and curs[0][0] is num # plain list of positions
+                curs = [curs] if curs[0] is arr and curs[0][0] is num # plain list open positions
                 s.setCursors curs…
             s.setMainCursor o.mc         if o?.mc
             s.stepScales    o.stepScales if o?.stepScales
@@ -99,10 +99,10 @@ test_ked = null
                 
     @attachFuncs: k ->
     
-        lf = k.loadFile
-        k.loadFile  = args… ◯-> if args[0].startsWith(util.testDir()) ➜ ◯ lf(args…) else error 'refusing to operate outside testDir!'
-        of = k.openFile
-        k.openFile  = args… ◯-> if args[0].startsWith(util.testDir()) ➜ ◯ of(args…) else error 'refusing to operate outside testDir!'
+        load = k.loadFile
+        open = k.openFile
+        k.loadFile  = args… ◯-> if args[0].startsWith(util.testDir()) ➜ ◯ load(args…) else error 'refusing to operate outside testDir!'
+        k.openFile  = args… ◯-> if args[0].startsWith(util.testDir()) ➜ ◯ open(args…) else error 'refusing to operate outside testDir!'
         k.load      = p ◯-> ◯ k.openFile k.testFile(p)
         k.testFile  = p='' -> util.testFile p
         k.testPath  = p='' -> util.testPath p
