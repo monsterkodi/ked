@@ -233,7 +233,7 @@ use ◆ png
         csz = ked.t.cellsz
         ⮐ if empty csz
         
-        key = name+fg+scale
+        key = name+fg+bg+scale
         img = @cache[key]
         
         if empty img
