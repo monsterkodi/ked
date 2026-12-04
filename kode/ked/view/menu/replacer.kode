@@ -20,10 +20,6 @@ use             ◆ replacerfile searcher
         @excludedPaths = {}
         @applying = false
         
-        @replaceInput = new input @screen "#{@name}_replace_input"
-        @replaceInput.setColor 'bg_blur' @color.bg
-        @replaceInput.on 'action' @onReplaceInputAction
-        
         @setColor 'focus'    theme.replacer.focus
         @setColor 'included' theme.replacer.included
         @setColor 'excluded' theme.replacer.excluded
@@ -42,7 +38,7 @@ use             ◆ replacerfile searcher
         
         searching = @search text files
         
-        @replaceInput.grabFocus() if not empty @input.current()
+        @input2.grabFocus() if not empty @input.current()
         
         ◯ searching
 
@@ -91,63 +87,14 @@ use             ◆ replacerfile searcher
         
         post.emit 'redraw'
 
-    setColor: key clr =>
-
-        super key clr
-        
-        if key == 'bg'
-            @replaceInput?.setColor 'bg_blur' @color.bg
-
-    arrange: =>
-
-        super()
-        
-        [x y w h] = @arrangeRect()
-        
-        mid = int w/2
-        
-        @input.layout        x+2     y+1  mid-4   1
-        @replaceInput.layout x+mid+1 y+1  w-mid-3 1
-
-    drawChoices: =>
-
-        @input.draw()
-        @replaceInput.draw()
-        @choices.draw()
-
-    drawFrame: =>
-
-        sy = 0
-        
-        if @input.visible()
-        
-            mid = int @cells.cols/2
-            
-            @drawInputFrame @input        0   mid-1
-            @drawInputFrame @replaceInput mid-1 -1
-            
-            sy = 2
-        
-        @cells.draw_rounded_border 0 sy -1 -1 fg:@color.bg zLayer: 1001
-
-    drawInputFrame: input x1 x2 =>
-
-        ⮐ if @cells.cols < 2
-        
-        outer = input.hasFocus() ? (@color.focus ? color.brighten(@color.bg)) : @color.bg
-        inner = input.hasFocus() ? input.color.bg_focus : input.color.bg_blur
-        
-        @cells.draw_rounded_border x1 0 x2 2 fg:outer flat:true
-        
-        @cells.draw_vertical_padding x1+1 1 outer inner
-        @cells.draw_vertical_padding x2-1 1 inner outer
+    subText: => ''
 
     moveFocus: =>
 
         if @input.hasFocus()
-            @replaceInput.grabFocus()
-            @replaceInput.selectAll()
-        else if @replaceInput.hasFocus()
+            @input2.grabFocus()
+            @input2.selectAll()
+        else if @input2.hasFocus()
             @input.grabFocus()
             @input.selectAll()
         else
@@ -162,8 +109,8 @@ use             ◆ replacerfile searcher
             'tab' 'shift+tab' ➜ ⮐ @moveFocus()
             'esc' ➜ ⮐ @onEscape()
 
-        if @replaceInput.hasFocus()
-            if result = @replaceInput.onKey key event
+        if @input2.hasFocus()
+            if result = @input2.onKey key event
                 @autoHide()
                 ⮐ result
             if event.combo in ['up' 'down']
@@ -173,15 +120,6 @@ use             ◆ replacerfile searcher
             ⮐ true
 
         ⮐ super key event
-
-    onMouse: event =>
-
-        ⮐ if @hidden()
-
-        ret = @replaceInput.onMouse event
-        ⮐ ret if ret?.redraw
-
-        super event
 
     onChoicesAction: action choice =>
 
@@ -219,7 +157,7 @@ use             ◆ replacerfile searcher
         
         post.emit 'redraw'
 
-    onReplaceInputAction: action text =>
+    onInput2Action: action text =>
 
         switch action
             'submit' ➜ ⮐ @applyReplacement text

@@ -7,9 +7,12 @@ let post = kxk.post
 let kseg = kxk.kseg
 let kutil = kxk.kutil
 
+import color from "../../theme/color.js"
 import theme from "../../theme/theme.js"
 
 import belt from "../../edit/tool/belt.js"
+
+import input from "../base/input.js"
 
 import inputchoice from "./inputchoice.js"
 
@@ -22,7 +25,20 @@ finder = (function ()
         this.screen = screen
         this.editor = editor
     
+        this["onInput2Action"] = this["onInput2Action"].bind(this)
+        this["selectPrevSub"] = this["selectPrevSub"].bind(this)
+        this["selectNextSub"] = this["selectNextSub"].bind(this)
+        this["selectSubRow"] = this["selectSubRow"].bind(this)
+        this["subRows"] = this["subRows"].bind(this)
+        this["highlightResults"] = this["highlightResults"].bind(this)
+        this["mainText"] = this["mainText"].bind(this)
+        this["subText"] = this["subText"].bind(this)
         this["show"] = this["show"].bind(this)
+        this["onKey"] = this["onKey"].bind(this)
+        this["moveFocus"] = this["moveFocus"].bind(this)
+        this["drawInputFrame"] = this["drawInputFrame"].bind(this)
+        this["drawFrame"] = this["drawFrame"].bind(this)
+        this["drawChoices"] = this["drawChoices"].bind(this)
         this["arrange"] = this["arrange"].bind(this)
         this["arrangeRect"] = this["arrangeRect"].bind(this)
         this["lineno"] = this["lineno"].bind(this)
@@ -37,6 +53,11 @@ finder = (function ()
         this.setColor('frame',theme.finder.frame)
         this.setColor('focus',theme.finder.focus)
         this.input.opt.history = 'up'
+        this.input2 = new input(this.screen,`${this.name}_input2`)
+        this.input2.setColor('bg_blur',this.color.bg)
+        this.input2.on('action',this.onInput2Action)
+        this.input2.show()
+        this.mouseItems = [this.input,this.input2,this.choices]
         this.choices.state.skipAdjustViewForMainCursor = true
         this.choices.state.syntax.setExt('kode')
         this.choices.gutter.lineno = this.lineno
@@ -81,18 +102,116 @@ finder = (function ()
 
     finder.prototype["arrange"] = function ()
     {
-        var cs, h, w, x, y
+        var cs, h, mid, w, x, y
 
         ;[x,y,w,h] = this.arrangeRect()
         cs = _k_.min(h - 1,this.choices.numFiltered())
-        this.input.layout(x + 2,y + 1,w - 4,1)
+        mid = parseInt(w / 2)
+        this.input.layout(x + 2,y + 1,mid - 4,1)
+        this.input2.layout(x + mid + 1,y + 1,w - mid - 3,1)
         this.choices.layout(x + 1,y + 3,w - 2,cs)
         return this.cells.layout(x,y,w,cs + 4)
     }
 
+    finder.prototype["setColor"] = function (key, clr)
+    {
+        finder.__super__.setColor.call(this,key,clr)
+    
+        if (key === 'bg')
+        {
+            return (this.input2 != null ? this.input2.setColor('bg_blur',this.color.bg) : undefined)
+        }
+    }
+
+    finder.prototype["drawChoices"] = function ()
+    {
+        this.input.draw()
+        this.input2.draw()
+        return this.choices.draw()
+    }
+
+    finder.prototype["drawFrame"] = function ()
+    {
+        var mid, sy
+
+        sy = 0
+        if (this.input.visible())
+        {
+            mid = parseInt(this.cells.cols / 2)
+            this.drawInputFrame(this.input,0,mid - 1)
+            this.drawInputFrame(this.input2,mid - 1,-1)
+            sy = 2
+        }
+        return this.cells.draw_rounded_border(0,sy,-1,-1,{fg:this.color.bg,zLayer:1001})
+    }
+
+    finder.prototype["drawInputFrame"] = function (input, x1, x2)
+    {
+        var inner, outer, _107_49_
+
+        if (this.cells.cols < 2)
+        {
+            return
+        }
+        outer = (input.hasFocus() ? (((_107_49_=this.color.focus) != null ? _107_49_ : color.brighten(this.color.bg))) : this.color.bg)
+        inner = (input.hasFocus() ? input.color.bg_focus : input.color.bg_blur)
+        this.cells.draw_rounded_border(x1,0,x2,2,{fg:outer,flat:true})
+        this.cells.draw_vertical_padding(x1 + 1,1,outer,inner)
+        return this.cells.draw_vertical_padding(x2 - 1,1,inner,outer)
+    }
+
+    finder.prototype["moveFocus"] = function ()
+    {
+        if (this.input.hasFocus())
+        {
+            this.input2.grabFocus()
+            return this.input2.selectAll()
+        }
+        else if (this.input2.hasFocus())
+        {
+            this.choices.grabFocus()
+            return this.autoHide()
+        }
+        else
+        {
+            this.input.grabFocus()
+            return this.input.selectAll()
+        }
+    }
+
+    finder.prototype["onKey"] = function (key, event)
+    {
+        var result
+
+        if (this.hidden())
+        {
+            return
+        }
+        if (this.input2.hasFocus())
+        {
+            switch (event.combo)
+            {
+                case 'tab':
+                case 'shift+tab':
+                    return this.moveFocus()
+
+                case 'esc':
+                    return this.onEscape()
+
+            }
+
+            if (result = this.input2.onKey(key,event))
+            {
+                return result
+            }
+            return true
+        }
+        return finder.__super__.onKey.call(this,key,event)
+    }
+
     finder.prototype["show"] = function (text)
     {
-        var cursorLine, front, span, _94_87_
+        var cursorLine, front, span, _172_87_
 
         if (_k_.empty(text))
         {
@@ -118,13 +237,13 @@ finder = (function ()
             }
             this.choices.add({ext:'kode',line:' ' + kseg.str(this.state.s.lines[span[1]]),row:span[1],col:span[2]})
         }
-        this.choices.state.highlightText(text)
+        this.highlightResults(text)
         if (cursorLine)
         {
-            this.choices.select(((_94_87_=kutil.findIndex(this.choices.items,function (l)
+            this.choices.select(((_172_87_=kutil.findIndex(this.choices.items,function (l)
             {
                 return l.row === cursorLine
-            })) != null ? _94_87_ : 0))
+            })) != null ? _172_87_ : 0))
         }
         else
         {
@@ -164,6 +283,123 @@ finder = (function ()
             this.input.state.moveCursors('eol')
         }
         return text
+    }
+
+    finder.prototype["subText"] = function ()
+    {
+        return this.input2.current()
+    }
+
+    finder.prototype["mainText"] = function ()
+    {
+        return this.input.current()
+    }
+
+    finder.prototype["highlightResults"] = function (text)
+    {
+        var sub
+
+        sub = this.subText()
+        if (!_k_.empty(sub))
+        {
+            text = sub
+        }
+        if (_k_.empty(text))
+        {
+            return this.choices.state.clearHighlights()
+        }
+        else
+        {
+            return this.choices.state.highlightText(text)
+        }
+    }
+
+    finder.prototype["subRows"] = function ()
+    {
+        var rows, span
+
+        rows = []
+        var list = _k_.list(this.choices.state.s.highlights)
+        for (var _a_ = 0; _a_ < list.length; _a_++)
+        {
+            span = list[_a_]
+            if (!(_k_.in(span[1],rows)))
+            {
+                rows.push(span[1])
+            }
+        }
+        rows.sort(function (a, b)
+        {
+            return a - b
+        })
+        return rows
+    }
+
+    finder.prototype["selectSubRow"] = function (row)
+    {
+        if (!(row != null))
+        {
+            return
+        }
+        this.choices.select(row)
+        this.choices.state.setCursors([[0,row]],{adjust:'topBotDelta'})
+        this.input2.grabFocus()
+        return post.emit('redraw')
+    }
+
+    finder.prototype["selectNextSub"] = function ()
+    {
+        var current
+
+        current = this.choices.currentIndex()
+        return this.selectSubRow(this.subRows().find(function (r)
+        {
+            return r > current
+        }))
+    }
+
+    finder.prototype["selectPrevSub"] = function ()
+    {
+        var current, rows
+
+        current = this.choices.currentIndex()
+        rows = this.subRows().filter(function (r)
+        {
+            return r < current
+        })
+        return this.selectSubRow(rows.slice(-1)[0])
+    }
+
+    finder.prototype["onInput2Action"] = function (action, text)
+    {
+        var current, rows, _259_66_
+
+        switch (action)
+        {
+            case 'submit':
+                return this.apply(this.choices.current())
+
+            case 'up':
+                return this.selectPrevSub()
+
+            case 'down':
+                return this.selectNextSub()
+
+            case 'change':
+                this.highlightResults(this.mainText())
+                if (!_k_.empty(text))
+                {
+                    rows = this.subRows()
+                    current = this.choices.currentIndex()
+                    this.selectSubRow((((_259_66_=rows.find(function (r)
+                    {
+                        return r >= current
+                    })) != null ? _259_66_ : rows[0])))
+                }
+                return post.emit('redraw')
+
+        }
+
     }
 
     finder.prototype["apply"] = function (choice)
@@ -227,5 +463,5 @@ finder = (function ()
 
 export default finder;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZmluZGVyLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi8uLi9rb2RlL2tlZC92aWV3L21lbnUvZmluZGVyLmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7T0FDYSxVQUFBO0lBQVM7SUFBSztJQUFLOztPQUNWLFlBQVo7O09BQ1ksV0FBUDs7T0FDTyxrQkFBQTs7O0FBQ3JCLFVBQUQ7O3VCQUFRO2FBR0osUUFBSSxRQUFRLFFBQU8sT0FBSzs7UUFBckI7UUFBUTs7Ozs7O1FBRVAsS0FBQyxRQUFRLEtBQUMsT0FBTzsrQ0FFWCxLQUFDLE9BQU8sTUFBTSxTQUFTO1FBRTdCLEtBQUMsZ0JBQWdCO1lBQ2MsS0FBQyxTQUFROztZQUF4QyxLQUFLLEdBQUcsY0FBYyxLQUFDOztRQUV2QixLQUFDLFNBQVMsS0FBUSxNQUFNLE9BQU87UUFDL0IsS0FBQyxTQUFTLFFBQVEsTUFBTSxPQUFPO1FBQy9CLEtBQUMsU0FBUyxRQUFRLE1BQU0sT0FBTztRQUUvQixLQUFDLE1BQU0sSUFBSSxVQUFVO1FBRXJCLEtBQUMsUUFBUSxNQUFNLDhCQUE4QjtRQUM3QyxLQUFDLFFBQVEsTUFBTSxPQUFPLE9BQU87UUFDN0IsS0FBQyxRQUFRLE9BQU8sU0FBUyxLQUFDO1FBRTFCLEtBQUMsUUFBUSxPQUFPLFNBQVMsWUFBb0IsTUFBTSxPQUFPO1FBQzFELEtBQUMsUUFBUSxPQUFPLFNBQVMsb0JBQW9CLE1BQU0sT0FBTzs7O3NCQUU5RCxxQkFBUTs7OztRQUVKLE1BQU0sS0FBQyxRQUFRLE9BQU8sTUFBTSxPQUFLO2FBQzlCLEtBQUssS0FBQSxJQUFJLEtBQUMsUUFBUSxRQUFROztnQkFDdEIsS0FBQyxRQUFRLFFBQVEsR0FBRyxTQUFROztxQkFDeEIsS0FBQyxRQUFRLFFBQVEsR0FBRzs7b0NBQ1osSUFBSSxLQUFDLFFBQVEsUUFBUSxHQUFHLFFBQVE7Ozs7b0NBRWhDLElBQUksT0FBTzs7O2dCQUNJLFVBQTNCLEtBQUMsUUFBUSxRQUFRLEdBQUc7O29CQUNoQixLQUFDLFFBQVEsUUFBUSxHQUFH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
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZmluZGVyLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi8uLi9rb2RlL2tlZC92aWV3L21lbnUvZmluZGVyLmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7T0FDYSxVQUFBO0lBQVM7SUFBSztJQUFLOztPQUNWLFlBQVo7T0FBa0IsWUFBbEI7O09BQ1ksV0FBUDs7T0FDTyxZQUFmOztPQUNlLGtCQUFBOzs7QUFDckIsVUFBRDs7dUJBQVE7YUFHSixRQUFJLFFBQVEsUUFBTyxPQUFLOztRQUFyQjtRQUFROzs7Ozs7Ozs7Ozs7Ozs7Ozs7O1FBRVAsS0FBQyxRQUFRLEtBQUMsT0FBTzsrQ0FFWCxLQUFDLE9BQU8sTUFBTSxTQUFTO1FBRTdCLEtBQUMsZ0JBQWdCO1lBQ2MsS0FBQyxTQUFROztZQUF4QyxLQUFLLEdBQUcsY0FBYyxLQUFDOztRQUV2QixLQUFDLFNBQVMsS0FBUSxNQUFNLE9BQU87UUFDL0IsS0FBQyxTQUFTLFFBQVEsTUFBTSxPQUFPO1FBQy9CLEtBQUMsU0FBUyxRQUFRLE1BQU0sT0FBTztRQUUvQixLQUFDLE1BQU0sSUFBSSxVQUFVO1FBRXJCLEtBQUMsYUFBYSxNQUFNLEtBQUMsVUFBVSxLQUFDO1FBQ2hDLEtBQUMsT0FBTyxTQUFTLFVBQVUsS0FBQyxNQUFNO1FBQ2xDLEtBQUMsT0FBTyxHQUFHLFNBQVMsS0FBQztRQUNyQixLQUFDLE9BQU87UUFFUixLQUFDLGNBQWMsS0FBQyxNQUFNLEtBQUMsT0FBTyxLQUFDO1FBRS9CLEtBQUMsUUFBUSxNQUFNLDhCQUE4QjtRQUM3QyxLQUFDLFFBQVEsTUFBTSxPQUFPLE9BQU87UUFDN0IsS0FBQyxRQUFRLE9BQU8sU0FBUyxLQUFDO1FBRTFCLEtBQUMsUUFBUSxPQUFPLFNBQVMsWUFBb0IsTUFBTSxPQUFPO1FBQzFELEtBQUMsUUFBUSxPQUFPLFNBQVMsb0JBQW9CLE1BQU0sT0FBTzs7O3NCQUU5RCxxQkFBUTs7OztRQUVKLE1BQU0sS0FBQyxRQUFRLE9BQU8sTUFBTSxPQUFLO2FBQzlCLEtBQUssS0FBQSxJQUFJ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
 //# sourceURL=../../../../kode/ked/view/menu/finder.kode

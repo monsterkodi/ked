@@ -265,9 +265,11 @@ use                 ◆ finder searcherfile
         
         post.emit 'file.open' choice.path choice.row choice.col
         
+    mainText: -> @lastSearchText ? @input.current()
+
     highlightTextAndEmitRedraw: text ->
     
-        @choices.state.highlightText text
+        @highlightResults text
         post.emit 'redraw'
     
     sortFiles: files ->

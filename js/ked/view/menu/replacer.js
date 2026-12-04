@@ -29,18 +29,13 @@ replacer = (function ()
         this["onFileLoaded"] = this["onFileLoaded"].bind(this)
         this["runReplacement"] = this["runReplacement"].bind(this)
         this["applyReplacement"] = this["applyReplacement"].bind(this)
-        this["onReplaceInputAction"] = this["onReplaceInputAction"].bind(this)
+        this["onInput2Action"] = this["onInput2Action"].bind(this)
         this["toggleLine"] = this["toggleLine"].bind(this)
         this["toggleFile"] = this["toggleFile"].bind(this)
         this["onChoicesAction"] = this["onChoicesAction"].bind(this)
-        this["onMouse"] = this["onMouse"].bind(this)
         this["onKey"] = this["onKey"].bind(this)
         this["moveFocus"] = this["moveFocus"].bind(this)
-        this["drawInputFrame"] = this["drawInputFrame"].bind(this)
-        this["drawFrame"] = this["drawFrame"].bind(this)
-        this["drawChoices"] = this["drawChoices"].bind(this)
-        this["arrange"] = this["arrange"].bind(this)
-        this["setColor"] = this["setColor"].bind(this)
+        this["subText"] = this["subText"].bind(this)
         this["onFileToggled"] = this["onFileToggled"].bind(this)
         this["show"] = this["show"].bind(this)
         replacer.__super__.constructor.call(this,this.screen,this.editor,this.name)
@@ -53,9 +48,6 @@ replacer = (function ()
         this.searchId = 0
         this.excludedPaths = {}
         this.applying = false
-        this.replaceInput = new input(this.screen,`${this.name}_replace_input`)
-        this.replaceInput.setColor('bg_blur',this.color.bg)
-        this.replaceInput.on('action',this.onReplaceInputAction)
         this.setColor('focus',theme.replacer.focus)
         this.setColor('included',theme.replacer.included)
         this.setColor('excluded',theme.replacer.excluded)
@@ -82,7 +74,7 @@ replacer = (function ()
         searching = this.search(text,files)
         if (!_k_.empty(this.input.current()))
         {
-            this.replaceInput.grabFocus()
+            this.input2.grabFocus()
         }
         return await searching
     }
@@ -96,9 +88,9 @@ replacer = (function ()
 
     replacer.prototype["isExcluded"] = function (path)
     {
-        var _53_45_
+        var _49_45_
 
-        return ((_53_45_=this.excludedPaths[path]) != null ? _53_45_ : false)
+        return ((_49_45_=this.excludedPaths[path]) != null ? _49_45_ : false)
     }
 
     replacer.prototype["onFileToggled"] = function (path)
@@ -156,73 +148,19 @@ replacer = (function ()
         return post.emit('redraw')
     }
 
-    replacer.prototype["setColor"] = function (key, clr)
+    replacer.prototype["subText"] = function ()
     {
-        replacer.__super__.setColor.call(this,key,clr)
-    
-        if (key === 'bg')
-        {
-            return (this.replaceInput != null ? this.replaceInput.setColor('bg_blur',this.color.bg) : undefined)
-        }
-    }
-
-    replacer.prototype["arrange"] = function ()
-    {
-        replacer.__super__.arrange.call(this)
-    
-        var h, mid, w, x, y
-
-        ;[x,y,w,h] = this.arrangeRect()
-        mid = parseInt(w / 2)
-        this.input.layout(x + 2,y + 1,mid - 4,1)
-        return this.replaceInput.layout(x + mid + 1,y + 1,w - mid - 3,1)
-    }
-
-    replacer.prototype["drawChoices"] = function ()
-    {
-        this.input.draw()
-        this.replaceInput.draw()
-        return this.choices.draw()
-    }
-
-    replacer.prototype["drawFrame"] = function ()
-    {
-        var mid, sy
-
-        sy = 0
-        if (this.input.visible())
-        {
-            mid = parseInt(this.cells.cols / 2)
-            this.drawInputFrame(this.input,0,mid - 1)
-            this.drawInputFrame(this.replaceInput,mid - 1,-1)
-            sy = 2
-        }
-        return this.cells.draw_rounded_border(0,sy,-1,-1,{fg:this.color.bg,zLayer:1001})
-    }
-
-    replacer.prototype["drawInputFrame"] = function (input, x1, x2)
-    {
-        var inner, outer, _137_49_
-
-        if (this.cells.cols < 2)
-        {
-            return
-        }
-        outer = (input.hasFocus() ? (((_137_49_=this.color.focus) != null ? _137_49_ : color.brighten(this.color.bg))) : this.color.bg)
-        inner = (input.hasFocus() ? input.color.bg_focus : input.color.bg_blur)
-        this.cells.draw_rounded_border(x1,0,x2,2,{fg:outer,flat:true})
-        this.cells.draw_vertical_padding(x1 + 1,1,outer,inner)
-        return this.cells.draw_vertical_padding(x2 - 1,1,inner,outer)
+        return ''
     }
 
     replacer.prototype["moveFocus"] = function ()
     {
         if (this.input.hasFocus())
         {
-            this.replaceInput.grabFocus()
-            return this.replaceInput.selectAll()
+            this.input2.grabFocus()
+            return this.input2.selectAll()
         }
-        else if (this.replaceInput.hasFocus())
+        else if (this.input2.hasFocus())
         {
             this.input.grabFocus()
             return this.input.selectAll()
@@ -253,9 +191,9 @@ replacer = (function ()
 
         }
 
-        if (this.replaceInput.hasFocus())
+        if (this.input2.hasFocus())
         {
-            if (result = this.replaceInput.onKey(key,event))
+            if (result = this.input2.onKey(key,event))
             {
                 this.autoHide()
                 return result
@@ -272,22 +210,6 @@ replacer = (function ()
             return true
         }
         return replacer.__super__.onKey.call(this,key,event)
-    }
-
-    replacer.prototype["onMouse"] = function (event)
-    {
-        var ret
-
-        if (this.hidden())
-        {
-            return
-        }
-        ret = this.replaceInput.onMouse(event)
-        if ((ret != null ? ret.redraw : undefined))
-        {
-            return ret
-        }
-        return replacer.__super__.onMouse.call(this,event)
     }
 
     replacer.prototype["onChoicesAction"] = function (action, choice)
@@ -352,7 +274,7 @@ replacer = (function ()
         return post.emit('redraw')
     }
 
-    replacer.prototype["onReplaceInputAction"] = function (action, text)
+    replacer.prototype["onInput2Action"] = function (action, text)
     {
         switch (action)
         {
@@ -386,9 +308,9 @@ replacer = (function ()
 
     replacer.prototype["runReplacement"] = async function (replacement)
     {
-        var applied, change, changed, changedLines, changes, err, errors, file, item, line, lines, newText, parts, replaced, result, search, sfil, text, _242_33_
+        var applied, change, changed, changedLines, changes, err, errors, file, item, line, lines, newText, parts, replaced, result, search, sfil, text, _180_33_
 
-        search = ((_242_33_=this.lastSearchText) != null ? _242_33_ : this.input.current())
+        search = ((_180_33_=this.lastSearchText) != null ? _180_33_ : this.input.current())
         if (_k_.empty(search))
         {
             return
@@ -497,5 +419,5 @@ replacer = (function ()
 
 export default replacer;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoicmVwbGFjZXIuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL3ZpZXcvbWVudS9yZXBsYWNlci5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ2EsVUFBQTtJQUFNO0lBQUs7O09BQ04sWUFBUjtPQUFjLFlBQWQ7O09BQ1EsYUFBUDs7T0FDTyxZQUFYOztPQUNXLG1CQUFBO09BQWEsZUFBQTs7O0FBQzlCLFlBQUQ7O3lCQUFVO2FBR04sVUFBSSxRQUFRLFFBQVE7O1FBQWpCO1FBQVE7UUFBUTs7Ozs7Ozs7Ozs7Ozs7Ozs7OztpREFFVCxLQUFDLE9BQU8sS0FBQyxPQUFPLEtBQUM7WUFFcEIsS0FBQyxTQUFROztZQUNSLEtBQUssR0FBRyxnQkFBZ0IsS0FBQztZQUN6QixLQUFLLEdBQUcsY0FBZ0IsS0FBQzs7UUFFN0IsS0FBQztRQUNELEtBQUMsV0FBVztRQUNaLEtBQUM7UUFDRCxLQUFDLFdBQVc7UUFFWixLQUFDLG1CQUFtQixNQUFNLEtBQUMsVUFBVSxLQUFDO1FBQ3RDLEtBQUMsYUFBYSxTQUFTLFVBQVUsS0FBQyxNQUFNO1FBQ3hDLEtBQUMsYUFBYSxHQUFHLFNBQVMsS0FBQztRQUUzQixLQUFDLFNBQVMsUUFBVyxNQUFNLFNBQVM7UUFDcEMsS0FBQyxTQUFTLFdBQVcsTUFBTSxTQUFTO1FBQ3BDLEtBQUMsU0FBUyxXQUFXLE1BQU0sU0FBUztRQUVwQyxLQUFDLFFBQVEsT0FBTyxxQkFBVyxHQUFFLEdBQUU7O2dCQUN4QixNQUFLOzt1QkFDRixLQUFDLE1BQU07O2dCQUNWLE1BQUs7O3VCQUNGLEtBQUMsTUFBTTs7Ozs7d0JBRXJCLHlCQUFNLE1BQUs7Ozs7UUFFUCxLQUFDLFlBQVk7UUFDYixLQUFDO1FBQ0QsS0FBQztRQUVELFlBQVksS0FBQyxPQUFPLEtBQUs7dUJBRWMsS0FBQyxNQUFNOztZQUE5QyxLQUFDLGFBQWE7O3FCQUVaOzs7d0JBRU4sZ0NBQW9CLFFBQU87O1FBQVI7O21CQUVYLGFBQWEsS0FBQyxPQUFPLEtBQUs7Ozt3QkFFbEMseUJBQVk7Ozs7eUJBQVEsS0FBQyxjQUFjLDJCQUFROzs7d0JBRTNDLDRCQUFlOzs7O1FBRVgsVUFBVTs0QkFDRSxLQUFDOzs7WUFBVDtnQkFDRyxLQUFLLFNBQVE7O2dCQUNaLFVBQVU7Z0JBQ1Y7OzthQUVDOzs7O1FBRVQsS0FBQyxjQUFjLFFBQVEsUUFBUTtRQUUvQixRQUFRLFdBQVcsT0FBTyxRQUFRO1FBRWxDLFFBQVEsS0FBQyxRQUFRO1FBQ2pCLE1BQVEsUUFBUTtRQUNoQixRQUFRLFFBQVEsWUFBWTtZQUV6QixRQUFROztZQUNQLE1BQVEsTUFBTSxJQUFJO1lBQ2xCLFFBQVEsWUFBTSxHQUFJLE1BQUksR0FBRyxPQUFPLFlBQU07Ozs7WUFFdEMsUUFBUSxZQUFNLEdBQUksTUFBSSxHQUFHLE9BQU8sUUFBUSxhQUFhLE9BQU8sWUFBTSxNQUFJOztRQUUxRSxLQUFDLFFBQVEsUUFBUztRQUNsQixLQUFDLFFBQVEsVUFBVTtRQUVuQixRQUFRLE1BQU0sY0FBSzs7bUJBQVMsS0FBSzs7UUFDakMsS0FBQyxRQUFRLE1BQU0sU0FBUzs2QkFFWixLQUFDOzs7WUFBVDtZQUNBLE9BQU8sTUFBTSxRQUFRLEtBQUs7Z0JBQ0QsUUFBUTs7Z0JBQWpDLEtBQUssWUFBWTs7O1FBRXJCLEtBQUMsUUFBUSxPQUFPLFFBQVE7UUFDeEIsS0FBQyxRQUFRLE1BQU0sY0FBYyxLQUFDLE1BQU07ZUFFcEMsS0FBSyxLQUFLOzs7d0JBRWQsdUJBQVUsS0FBSTs7OENBRUosSUFBSTs7WUFFUCxRQUFPOztvQkFDTixLQUFDLHVCQUFELEtBQUMsYUFBYyxTQUFTLFVBQVUsS0FBQyxNQUFNOzs7O3dCQUVqRDs7Ozs7O1VBSUssRUFBRSxFQUFFLEVBQUUsS0FBSyxLQUFDO1FBRWIsZUFBVSxJQUFFO1FBRVosS0FBQyxNQUFNLE9BQWMsSUFBRSxFQUFNLElBQUUsRUFBRyxNQUFJLEVBQUk7ZUFDMUMsS0FBQyxhQUFhLE9BQU8sSUFBRSxNQUFJLEVBQUUsSUFBRSxFQUFHLElBQUUsTUFBSSxFQUFFOzs7d0JBRTlDOztRQUVJLEtBQUMsTUFBTTtRQUNQLEtBQUMsYUFBYTtlQUNkLEtBQUMsUUFBUTs7O3dCQUViOzs7O1FBRUksS0FBSztZQUVGLEtBQUMsTUFBTTs7WUFFTixlQUFVLEtBQUMsTUFBTSxPQUFLO1lBRXRCLEtBQUMsZUFBZSxLQUFDLE1BQWEsRUFBSSxNQUFJO1lBQ3RDLEtBQUMsZUFBZSxLQUFDLGFBQWEsTUFBSSxFQUFFO1lBRXBDLEtBQUs7O2VBRVQsS0FBQyxNQUFNLG9CQUFvQixFQUFFLEdBQUcsR0FBRyxJQUFHLEdBQUcsS0FBQyxNQUFNLEdBQUcsT0FBUTs7O3dCQUUvRCw2QkFBZ0IsT0FBTSxJQUFHOzs7O1lBRWhCLEtBQUMsTUFBTSxPQUFPOzs7O1FBRW5CLFNBQVEsTUFBTSx5QkFBYyxLQUFDLE1BQU0sNEJBQVEsTUFBTSxTQUFTLEtBQUMsTUFBTSxRQUFPLEtBQUMsTUFBTTtRQUMvRSxTQUFRLE1BQU0sYUFBYSxNQUFNLE1BQU0sV0FBVyxNQUFNLE1BQU07UUFFOUQsS0FBQyxNQUFNLG9CQUFvQixHQUFHLEVBQUUsR0FBRyxHQUFFLEdBQUcsTUFBTSxLQUFLO1FBRW5ELEtBQUMsTUFBTSxzQkFBc0IsS0FBRyxFQUFFLEVBQUUsTUFBTTtlQUMxQyxLQUFDLE1BQU0sc0JBQXNCLEtBQUcsRUFBRSxFQUFFLE1BQU07Ozt3QkFFOUM7O1lBRU8sS0FBQyxNQUFNOztZQUNOLEtBQUMsYUFBYTttQkFDZCxLQUFDLGFBQWE7O2lCQUNWLEtBQUMsYUFBYTs7WUFDbEIsS0FBQyxNQUFNO21CQUNQLEtBQUMsTUFBTTs7OztZQUVQLEtBQUMsTUFBTTttQkFDUCxLQUFDLE1BQU07Ozs7d0JBRWYsb0JBQU8sS0FBSTs7OztZQUVGLEtBQUM7Ozs7Z0JBRUMsTUFBTTs7aUJBQ1Q7aUJBQU07dUJBQWdCLEtBQUM7O2lCQUN2Qjt1QkFBVSxLQUFDOzs7O1lBRVosS0FBQyxhQUFhOztnQkFDVixTQUFTLEtBQUMsYUFBYSxNQUFNLElBQUk7O2dCQUNoQyxLQUFDO3VCQUNDOzt1QkFDSCxNQUFNLE9BQVUsS0FBSzs7b0JBQ0ksTUFBTSxVQUFTOztvQkFBdkMsS0FBQyxRQUFROztnQkFDVCxLQUFDO3VCQUNDOzttQkFDSjs7a0RBRUUsSUFBSTs7O3dCQUVoQixzQkFBUzs7OztZQUVBLEtBQUM7Ozs7UUFFTixNQUFNLEtBQUMsYUFBYSxRQUFRO2FBQ25CLGNBQUEsSUFBSzs7bUJBQVo7O29EQUVJOzs7d0JBRVYsOEJBQWlCLFFBQU87O21CQUVqQixRQUFXLFFBQVE7O2lCQUNmLGlCQUFBLE9BQVEsc0JBQVE7O3VCQUNiLEtBQUMsV0FBVyxPQUFPOztnQkFDUCxXQUFmLGlCQUFBLE9BQVE7O3VCQUNMLEtBQUMsV0FBVyxRQUFRLFdBQVU7O2dCQUMvQixXQUFVOzs7Ozs0REFFYixPQUFPOzs7d0JBRWpCLHlCQUFZOzs7OzRCQUVJLEtBQUM7OztZQUFUO2dCQUNHLEtBQUssU0FBUTs7dUJBQ1YsS0FBSzs7Ozs7d0JBRW5CLHlCQUFZLE1BQUs7Ozs7UUFFYixLQUFLLFlBQWUsS0FBSztZQUV0Qjs7WUFFQyxNQUFPLEtBQUMsUUFBUSxNQUFNLFFBQVE7WUFDOUIsT0FBTyxNQUFNO21CQUVQLE9BQU8sS0FBQyxRQUFRLE1BQU07O2dCQUN4QixXQUFXLEtBQUMsUUFBUSxNQUFNO29CQUNqQixTQUFTLFNBQVE7O29CQUExQjs7b0JBQ21CLFVBQWhCLFNBQVM7O29CQUNSLEtBQUMsUUFBUSxPQUFPO29CQUNoQjs7Z0JBQ0osUUFBUTs7O2VBRWhCLEtBQUssS0FBSzs7O3dCQUVkLG1DQUFzQixRQUFPOztnQkFFbEI7O2lCQUNIO3VCQUFhLEtBQUMsaUJBQWlCOztpQkFDL0I7aUJBQ0E7dUJBQVcsS0FBQyxRQUFRLGNBQWM7Ozs7Ozt3QkFFMUMscUNBQWtCOztZQUVULEtBQUM7Ozs7UUFFTixLQUFDLFdBQVc7Ozt5QkFHTixLQUFDLGVBQWU7Ozs7bUJBRWxCLEtBQUMsV0FBVzs7Ozt3QkFFcEIsbUNBQWdCOzs7O1FBRVosb0JBQVMsS0FBQyxxQ0FBaUIsS0FBQyxNQUFNO3NCQUV2Qjs7OztRQUVYLGVBQWU7UUFDZjtRQUNBOzRCQUVZLEtBQUM7OztZQUFUO2dCQUVZLEtBQUs7O2dCQUFqQjs7WUFFQSxhQUFRLE9BQU8sUUFBUSxLQUFLOzBCQUVWOztnQkFBbEI7O1lBRUEsUUFBVSxLQUFLLE1BQU07WUFDckI7WUFDQSxVQUFVO2lDQUVFLEtBQUs7OztnQkFBYjtzQkFFNEIsVUFBWixLQUFLOztvQkFBckI7O29CQUNZLEtBQUs7O29CQUFqQjs7b0JBQ1ksS0FBSyxPQUFPLE1BQU07O29CQUE5Qjs7Z0JBRUEsT0FBUSxNQUFNLEtBQUs7Z0JBQ25CLFFBQVEsS0FBSyxNQUFNO2dCQUVuQixXQUFXLE1BQU0sS0FBSztvQkFFVixhQUFZOztvQkFBeEI7O2dCQUVBLE1BQU0sS0FBSyxPQUFPO2dCQUNsQixRQUFRLE1BQUssS0FBSyxLQUFLLElBQUksS0FBSyxLQUFLLEdBQUc7Z0JBQ3hDLFVBQVU7Z0JBQ1YsZ0JBQWdCOztpQkFFSjs7Z0JBQWhCOztZQUVBLFVBQVUsTUFBTSxLQUFLO1lBQ3JCLGVBQVcsSUFBSSxNQUFNLEtBQUssS0FBSztpQkFFNUIsaUJBQUEsT0FBUTs7Z0JBQ1AsT0FBTyxLQUFLLE9BQU87Z0JBQ25COztZQUVKLFFBQVEsTUFBSyxLQUFLLEtBQUssS0FBSyxRQUFROzs2QkFFN0I7OztZQUFQO1lBQ0EsWUFBSTs7dUJBRU87Ozs7UUFFZiw0QkFBb0IsaUJBQWlCLG1CQUFtQixRQUFRLGlCQUFpQjs2QkFFckU7OztZQUFSO1lBRUEsbUJBQVcsS0FBSztpQ0FFRixLQUFLOzs7Z0JBQWY7Z0JBQ0EsZUFBTyxPQUFPLE9BQUs7Z0JBQ25CLFlBQUksT0FBTztnQkFDWCxZQUFJLE9BQU87OztRQUVuQiwwQkFBa0IsUUFBUSxpQkFBaUI7UUFFM0MsS0FBQztlQUNELEtBQUssS0FBSyxRQUFROzs7d0JBRXRCLDJCQUFjOztZQUVMLEtBQUM7Ozs7UUFFTiw2Q0FBcUM7OztXQXJUNUM7OztlQXdUTSJ9
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoicmVwbGFjZXIuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL3ZpZXcvbWVudS9yZXBsYWNlci5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ2EsVUFBQTtJQUFNO0lBQUs7O09BQ04sWUFBUjtPQUFjLFlBQWQ7O09BQ1EsYUFBUDs7T0FDTyxZQUFYOztPQUNXLG1CQUFBO09BQWEsZUFBQTs7O0FBQzlCLFlBQUQ7O3lCQUFVO2FBR04sVUFBSSxRQUFRLFFBQVE7O1FBQWpCO1FBQVE7UUFBUTs7Ozs7Ozs7Ozs7Ozs7aURBRVQsS0FBQyxPQUFPLEtBQUMsT0FBTyxLQUFDO1lBRXBCLEtBQUMsU0FBUTs7WUFDUixLQUFLLEdBQUcsZ0JBQWdCLEtBQUM7WUFDekIsS0FBSyxHQUFHLGNBQWdCLEtBQUM7O1FBRTdCLEtBQUM7UUFDRCxLQUFDLFdBQVc7UUFDWixLQUFDO1FBQ0QsS0FBQyxXQUFXO1FBRVosS0FBQyxTQUFTLFFBQVcsTUFBTSxTQUFTO1FBQ3BDLEtBQUMsU0FBUyxXQUFXLE1BQU0sU0FBUztRQUNwQyxLQUFDLFNBQVMsV0FBVyxNQUFNLFNBQVM7UUFFcEMsS0FBQyxRQUFRLE9BQU8scUJBQVcsR0FBRSxHQUFFOztnQkFDeEIsTUFBSzs7dUJBQ0YsS0FBQyxNQUFNOztnQkFDVixNQUFLOzt1QkFDRixLQUFDLE1BQU07Ozs7O3dCQUVyQix5QkFBTSxNQUFLOzs7O1FBRVAsS0FBQyxZQUFZO1FBQ2IsS0FBQztRQUNELEtBQUM7UUFFRCxZQUFZLEtBQUMsT0FBTyxLQUFLO3VCQUVRLEtBQUMsTUFBTTs7WUFBeEMsS0FBQyxPQUFPOztxQkFFTjs7O3dCQUVOLGdDQUFvQixRQUFPOztRQUFSOzttQkFFWCxhQUFhLEtBQUMsT0FBTyxLQUFLOzs7d0JBRWxDLHlCQUFZOzs7O3lCQUFRLEtBQUMsY0FBYywyQkFBUTs7O3dCQUUzQyw0QkFBZTs7OztRQUVYLFVBQVU7NEJBQ0UsS0FBQzs7O1lBQVQ7Z0JBQ0csS0FBSyxTQUFROztnQkFDWixVQUFVO2dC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
 //# sourceURL=../../../../kode/ked/view/menu/replacer.kode

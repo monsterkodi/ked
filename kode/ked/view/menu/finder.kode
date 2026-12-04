@@ -1,7 +1,8 @@
 
 use ../../../kxk    ▪ post kseg kutil
-use ../../theme     ◆ theme
+use ../../theme     ◆ color theme
 use ../../edit/tool ◆ belt
+use ../base         ◆ input
 use                 ◆ inputchoice
 ■finder□inputchoice
     # searches and highlights in the current fileeditor file 
@@ -20,7 +21,14 @@ use                 ◆ inputchoice
         @setColor 'focus' theme.finder.focus
         
         @input.opt.history = 'up'
-        
+
+        @input2 = new input @screen "#{@name}_input2"
+        @input2.setColor 'bg_blur' @color.bg
+        @input2.on 'action' @onInput2Action
+        @input2.show()
+
+        @mouseItems = [@input @input2 @choices]
+
         @choices.state.skipAdjustViewForMainCursor = true
         @choices.state.syntax.setExt 'kode'
         @choices.gutter.lineno = @lineno
@@ -56,12 +64,82 @@ use                 ◆ inputchoice
 
         [x y w h] = @arrangeRect()
 
-        cs = min h-1 @choices.numFiltered()
-        
-        @input.layout    x+2   y+1  w-4  1
-        @choices.layout  x+1   y+3  w-2  cs
-        @cells.layout    x     y    w    cs+4
-        
+        cs  = min h-1 @choices.numFiltered()
+        mid = int w/2
+
+        @input.layout    x+2     y+1  mid-4   1
+        @input2.layout   x+mid+1 y+1  w-mid-3 1
+        @choices.layout  x+1     y+3  w-2     cs
+        @cells.layout    x       y    w       cs+4
+
+    setColor: key clr ->
+
+        super key clr
+
+        if key == 'bg'
+            @input2?.setColor 'bg_blur' @color.bg
+
+    drawChoices: =>
+
+        @input.draw()
+        @input2.draw()
+        @choices.draw()
+
+    drawFrame: =>
+
+        sy = 0
+
+        if @input.visible()
+
+            mid = int @cells.cols/2
+
+            @drawInputFrame @input  0     mid-1
+            @drawInputFrame @input2 mid-1 -1
+
+            sy = 2
+
+        @cells.draw_rounded_border 0 sy -1 -1 fg:@color.bg zLayer: 1001
+
+    drawInputFrame: input x1 x2 =>
+
+        ⮐ if @cells.cols < 2
+
+        outer = input.hasFocus() ? (@color.focus ? color.brighten(@color.bg)) : @color.bg
+        inner = input.hasFocus() ? input.color.bg_focus : input.color.bg_blur
+
+        @cells.draw_rounded_border x1 0 x2 2 fg:outer flat:true
+
+        @cells.draw_vertical_padding x1+1 1 outer inner
+        @cells.draw_vertical_padding x2-1 1 inner outer
+
+    moveFocus: =>
+
+        if @input.hasFocus()
+            @input2.grabFocus()
+            @input2.selectAll()
+        else if @input2.hasFocus()
+            @choices.grabFocus()
+            @autoHide()
+        else
+            @input.grabFocus()
+            @input.selectAll()
+
+    onKey: key event =>
+
+        ⮐ if @hidden()
+
+        if @input2.hasFocus()
+
+            switch event.combo
+                'tab' 'shift+tab' ➜ ⮐ @moveFocus()
+                'esc'             ➜ ⮐ @onEscape()
+
+            if result = @input2.onKey key event
+                ⮐ result
+            ⮐ true
+
+        super key event
+
     show: text =>
         
         if empty text 
@@ -88,8 +166,8 @@ use                 ◆ inputchoice
                 row:  span[1]
                 col:  span[2]
             
-        @choices.state.highlightText text
-        
+        @highlightResults text
+
         if cursorLine
             @choices.select kutil.findIndex(@choices.items (l) -> l.row == cursorLine) ? 0
         else
@@ -120,6 +198,68 @@ use                 ◆ inputchoice
                 
         text
                 
+    subText: => @input2.current()
+
+    mainText: => @input.current()
+
+    highlightResults: text =>
+
+        sub  = @subText()
+        text = sub if valid sub
+
+        if empty text
+            @choices.state.clearHighlights()
+        else
+            @choices.state.highlightText text
+
+    subRows: =>
+
+        rows = []
+        for span in @choices.state.s.highlights
+            rows.push span[1] if span[1] not in rows
+        rows.sort (a b) -> a - b
+        rows
+
+    selectSubRow: row =>
+
+        ⮐ if not row?
+
+        @choices.select row
+        @choices.state.setCursors [[0 row]] adjust:'topBotDelta'
+        @input2.grabFocus()
+        post.emit 'redraw'
+
+    selectNextSub: =>
+
+        current = @choices.currentIndex()
+        @selectSubRow @subRows().find((r) -> r > current)
+
+    selectPrevSub: =>
+
+        current = @choices.currentIndex()
+        rows = @subRows().filter (r) -> r < current
+        @selectSubRow rows[-1]
+
+    onInput2Action: action text =>
+
+        switch action
+
+            'submit' ➜ ⮐ @apply @choices.current()
+
+            'up'     ➜ ⮐ @selectPrevSub()
+            'down'   ➜ ⮐ @selectNextSub()
+
+            'change'
+
+                @highlightResults @mainText()
+
+                if valid text
+                    rows = @subRows()
+                    current = @choices.currentIndex()
+                    @selectSubRow (rows.find((r) -> r >= current) ? rows[0])
+
+                post.emit 'redraw'
+
     apply: choice ->
         
         if valid choice

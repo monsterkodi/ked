@@ -144,6 +144,48 @@ fixture = name files opt={} ◯->
         searcher.choices.currentIndex() ▸ 1
         searcher.choices.state.s.view[1] ▸ 1
 
+  ▸ a second input searches inside the results
+
+        [main] = ◯ fixture 'ked-searcher-sub' {'main.kode':'if alpha\nif beta\nif alpha two\n' 'other.kode':'if gamma\n'}
+
+        skey = (combo char='') -> searcher.onKey combo type:'press' combo:combo char:char
+
+        ◯ searcher.show 'if'
+
+        textAt = (i) -> searcher.choices.items[i].line
+
+        searcher.input.hasFocus() ▸ true
+        skey 'tab'
+        searcher.input2.hasFocus() ▸ true
+
+        skey ch ch for ch in ['b' 'e']
+
+        searcher.input2.current() ▸ 'be'
+        searcher.subRows().map((r) -> textAt(r).trim()) ▸ ['if beta']
+        textAt(searcher.choices.currentIndex()).trim() ▸ 'if beta'
+        searcher.input2.hasFocus() ▸ true
+
+        skey 'delete'
+        skey 'delete'
+        skey 'a' 'a'
+        skey 'l' 'l'
+
+        searcher.subRows().map((r) -> textAt(r).trim()) ▸ ['if alpha' 'if alpha two']
+        textAt(searcher.choices.currentIndex()).trim() ▸ 'if alpha two'
+
+        skey 'down'
+        textAt(searcher.choices.currentIndex()).trim() ▸ 'if alpha two'
+        searcher.input2.hasFocus() ▸ true
+
+        skey 'up'
+        textAt(searcher.choices.currentIndex()).trim() ▸ 'if alpha'
+
+        skey 'down'
+        textAt(searcher.choices.currentIndex()).trim() ▸ 'if alpha two'
+
+        skey 'tab'
+        searcher.choices.hasFocus() ▸ true
+
 ▸ replacer
 
   ▸ the input is split into search and replacement
@@ -156,11 +198,11 @@ fixture = name files opt={} ◯->
         mid = int w/2
 
         replacer.input.cells.x           ▸ x+2
-        replacer.replaceInput.cells.x    ▸ x+mid+1
+        replacer.input2.cells.x    ▸ x+mid+1
         replacer.input.cells.y           ▸ y+1
-        replacer.replaceInput.cells.y    ▸ y+1
+        replacer.input2.cells.y    ▸ y+1
         replacer.input.cells.cols        ▸ mid-4
-        replacer.replaceInput.cells.cols ▸ w-mid-3
+        replacer.input2.cells.cols ▸ w-mid-3
 
   ▸ starting with a search text focuses the replacer
 
@@ -168,7 +210,7 @@ fixture = name files opt={} ◯->
 
         ◯ replacer.show 'if'
 
-        replacer.replaceInput.hasFocus() ▸ true
+        replacer.input2.hasFocus() ▸ true
         replacer.input.hasFocus()        ▸ false
 
   ▸ starting without a search text focuses the search
@@ -179,7 +221,7 @@ fixture = name files opt={} ◯->
         ◯ replacer.show ''
 
         replacer.input.hasFocus()        ▸ true
-        replacer.replaceInput.hasFocus() ▸ false
+        replacer.input2.hasFocus() ▸ false
 
   ▸ tab switches between search and replacement
 
@@ -187,23 +229,23 @@ fixture = name files opt={} ◯->
 
         ◯ replacer.show 'if'
 
-        replacer.replaceInput.hasFocus() ▸ true
+        replacer.input2.hasFocus() ▸ true
 
         key 'tab'
         replacer.input.hasFocus()        ▸ true
-        replacer.replaceInput.hasFocus() ▸ false
+        replacer.input2.hasFocus() ▸ false
 
         key 'tab'
         replacer.input.hasFocus()        ▸ false
-        replacer.replaceInput.hasFocus() ▸ true
+        replacer.input2.hasFocus() ▸ true
 
         key 'shift+tab'
         replacer.input.hasFocus()        ▸ true
-        replacer.replaceInput.hasFocus() ▸ false
+        replacer.input2.hasFocus() ▸ false
 
         key 'shift+tab'
         replacer.input.hasFocus()        ▸ false
-        replacer.replaceInput.hasFocus() ▸ true
+        replacer.input2.hasFocus() ▸ true
 
   ▸ typing goes into the focused replacement field
 
@@ -213,7 +255,7 @@ fixture = name files opt={} ◯->
 
         key ch ch for ch in ['x' 'x']
 
-        replacer.replaceInput.current() ▸ 'xx'
+        replacer.input2.current() ▸ 'xx'
         replacer.input.current()        ▸ 'if'
 
   ▸ file separators are laid out and drawn
@@ -309,7 +351,7 @@ fixture = name files opt={} ◯->
         keep     = console.log
         console.log = (args...) -> logLines.push args.join(' ')
 
-        ◯ replacer.onReplaceInputAction 'submit' 'X'
+        ◯ replacer.onInput2Action 'submit' 'X'
 
         console.log = keep
 
