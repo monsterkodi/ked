@@ -202,6 +202,13 @@ use ../screen    ◆ cells
         
     layout: x y w h -> @cells.layout x y w h 
     
+    relayout: =>
+
+        ⮐ if @hidden() or @collapsed()
+
+        @layout @cells.x @cells.y @cells.cols @cells.rows
+        post.emit 'redraw'
+    
     layout_vbox: x y w h items opt={} ->
 
         padding = opt.padding ? 1

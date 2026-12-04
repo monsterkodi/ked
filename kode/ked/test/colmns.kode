@@ -1,6 +1,6 @@
 use fs
 use ../../kxk      ▪ kseg watcher util post slash
-use ../util        ◆ harness git
+use ../util        ◆ harness git config
 use ../index       ◆ indexer
 
 
@@ -8,6 +8,14 @@ use ../index       ◆ indexer
 editor  = ked.editor
 dircol  = ked.dircol
 dirtree = ked.dircol.dirtree
+shelf   = ked.dircol.shelf
+
+resetShelf = ->
+    shelf.entries = []
+    shelf.setActive false
+    shelf.rebuild()
+    ked.session.set 'shelf▸items' []
+    ked.session.set 'shelf▸active' false
 funcol  = ked.funcol
 funtree = ked.funcol.funtree
 
@@ -167,6 +175,119 @@ indexed = files ◯->
         dircol.hidden() ▸ true
 
         post.emit = orig
+
+  ▸ shelf
+
+    ▸ items
+
+        resetShelf()
+        dirA = util.testDir 'shelf-a'
+        dirB = util.testDir 'shelf-b'
+        fileA = slash.path dirA 'a.txt'
+        fs.writeFileSync fileA 'a'
+
+        shelf.rows() ▸ 0
+
+        shelf.open()
+        shelf.rows() ▸ 1
+        shelf.items.length ▸ 1
+        shelf.items[0].placeholder ▸ true
+
+        shelf.add fileA 'file'
+        shelf.add dirA 'dir'
+        shelf.add dirB 'dir'
+        shelf.add dirB 'dir'
+
+        shelf.items.map((i) -> i.path) ▸ [dirA dirB fileA]
+        shelf.rows() ▸ 3
+        ked.session.get('shelf▸items').map((e) -> e.type) ▸ ['file' 'dir' 'dir']
+        ked.session.get('shelf▸active') ▸ true
+
+        shelf.removeAt 0
+        shelf.items.map((i) -> i.path) ▸ [dirB fileA]
+
+        shelf.reAdd 0
+        shelf.items.map((i) -> i.path) ▸ [dirB fileA]
+        shelf.entries.map((e) -> e.type) ▸ ['file' 'dir']
+
+        shelf.collapse()
+        shelf.rows() ▸ 0
+        ked.session.get('shelf▸active') ▸ false
+
+        resetShelf()
+
+    ▸ height
+
+        resetShelf()
+        dir = util.testDir 'shelf-rows'
+        shelf.open()
+
+        for i in 0...14
+            shelf.add slash.path(dir "d#{i}") 'dir'
+
+        shelf.rows() ▸ 10
+
+        saved = config.data
+        config.data = shelf:{maxRows:4}
+        shelf.rows() ▸ 4
+        config.data = saved
+
+        resetShelf()
+
+    ▸ layout
+
+        resetShelf()
+        dircol.layout 0 0 40 30
+        dircol.crumbs.cells.y ▸ 0
+        dirtree.cells.y ▸ 1
+
+        shelf.open()
+        shelf.add util.testDir('shelf-l') 'dir'
+        shelf.add util.testDir('shelf-m') 'dir'
+        dircol.layout 0 0 40 30
+
+        shelf.cells.y ▸ 0
+        shelf.cells.rows ▸ 2
+        dircol.crumbs.cells.y ▸ 2
+        dirtree.cells.y ▸ 3
+
+        resetShelf()
+        dircol.layout 0 0 40 30
+        shelf.cells.rows ▸ 0
+
+    ▸ keys
+
+        resetShelf()
+        dir = util.testDir 'shelf-keys'
+        fileA = slash.path dir 'k.txt'
+        fs.writeFileSync fileA 'k'
+        [sent orig] = capture()
+
+        shelf.open()
+        shelf.add dir 'dir'
+        shelf.add fileA 'file'
+        shelf.state.setMainCursor 0 0
+        shelf.state.selectLine 0
+        shelf.emitAction 'return' shelf.current()
+        sent.filter((s) -> s[0] == 'dircol.root')[0][1] ▸ dir
+
+        shelf.state.setMainCursor 0 1
+        shelf.state.selectLine 1
+        shelf.emitAction 'return' shelf.current()
+        sent.filter((s) -> s[0] == 'file.open')[0][1] ▸ fileA
+
+        shelf.emitAction 'right' shelf.current()
+        sent.filter((s) -> s[0] == 'quicky')[0][1] ▸ fileA
+
+        shelf.prevFocus = 'editor'
+        shelf.emitAction 'esc' shelf.current()
+        sent.filter((s) -> s[0] == 'focus' and s[1] == 'editor').length ▸ 1
+
+        shelf.emitAction 'delete' shelf.current()
+        shelf.items.map((i) -> i.path) ▸ [dir]
+
+        post.emit = orig
+        resetShelf()
 
   ▸ funcol
 

@@ -7,8 +7,11 @@ use ../../../kxk ▪ slash
         switch item.type
             'dir' ➜ ⮐ item.open ? icons.dir_open : icons.dir_close
 
+        ext = slash.ext item.path
         if @isTest item.path
-            ⮐ slash.ext(item.path) == 'js' ? '▷' : '▸'
+            switch ext
+                'js'   ➜ ⮐ '▸'
+                'kode' ➜ ⮐ '▷'
 
         ⮐ icons[slash.ext(item.path)] ? icons.file
                 

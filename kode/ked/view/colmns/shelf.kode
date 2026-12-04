@@ -1,0 +1,273 @@
+use ../../../kxk ▪ post slash
+use ../../theme  ◆ theme
+use ../../util   ◆ config
+use ../base      ◆ crumbs
+use ../menu      ◆ choices
+use              ◆ diritem
+
+import rgxs from './quicky.json' with { type: "json" }
+
+■shelf□choices
+###
+    a collapsible list of folders and files above the dirtree
+    state is kept in the session: shelf▸items shelf▸active
+###
+    @: @screen @name='shelf' ->
+
+        super @screen @name ['scroll']
+
+        @state.syntax.setRgxs rgxs
+
+        @crumbs     = new crumbs screen "#{@name}_crumbs"
+        @entries    = []
+        @prevFocus  = null
+        @hoverRow   = -1
+        @hoverSplit = -1
+
+        @loadSession ked.session.get('shelf')
+
+        post.on 'session.merge' @onSessionMerge
+
+    stop: => post.removeListener 'session.merge' @onSessionMerge
+
+    onSessionMerge: recent =>
+
+        ⮐ if empty recent.shelf
+
+        ked.session.set 'shelf' recent.shelf
+        @loadSession recent.shelf
+        post.emit 'dircol.relayout'
+
+    loadSession: data =>
+
+        @entries = (data?.items ? []).filter((e) -> valid e?.path and e.type in ['dir' 'file']).map (e) -> path:e.path type:e.type
+        @setActive data?.active == true
+        @rebuild()
+
+    saveItems: => ked.session.set 'shelf▸items' @entries
+
+    saveActive: => ked.session.set 'shelf▸active' @active
+
+    rows: =>
+
+        ⮐ 0 if not @active
+
+        clamp 1 config.get('shelf.maxRows' 10) max(1 @items.length)
+
+    setColors: bg =>
+
+        @setColor 'bg'           bg
+        @setColor 'empty'        bg
+        @setColor 'cursor_main'  bg
+        @setColor 'cursor_empty' bg
+        @scroll.setColor 'bg'    bg
+        @crumbs.setColor 'empty' bg
+
+    layout: x y w h =>
+
+        if h > 0
+            super x y w h
+        else
+            @cells.layout x y w 0
+
+#!items
+
+    itemForEntry: entry =>
+
+        path = slash.absolute slash.untilde(entry.path)
+        item = path:path type:entry.type
+        item.tilde = entry.type == 'dir' ? '' : ' ' + diritem.symbolName(item)
+        item
+
+    rebuild: =>
+
+        dirs  = @entries.filter (e) -> e.type == 'dir'
+        files = @entries.filter (e) -> e.type != 'dir'
+        items = dirs.concat(files).map @itemForEntry
+
+        @placeholder = empty items
+        items = [path:slash.untilde('~') type:'dir' tilde:'' placeholder:true] if @placeholder
+
+        index = @items.length ? clamp(0 items.length-1 @currentIndex()) : 0
+
+        @set items 'tilde'
+
+        @state.selectLine index
+        @state.setMainCursor 0 index
+
+    indexOfPath: path =>
+
+        for item,i in @items
+            ⮐ i if not item.placeholder and slash.samePath item.path path
+        -1
+
+    add: path type =>
+
+        ⮐ if empty path
+        ⮐ if type not in ['dir' 'file']
+
+        path = slash.tilde slash.absolute(slash.untilde(path))
+
+        ⮐ if @entries.find (e) -> slash.samePath slash.untilde(e.path) slash.untilde(path)
+
+        @entries.push path:path type:type
+        @saveItems()
+        @rebuild()
+
+        index = @indexOfPath slash.untilde(path)
+        @state.selectLine index
+        @state.setMainCursor 0 index
+
+        post.emit 'dircol.relayout'
+
+    removeAt: index =>
+
+        item = @items[index]
+
+        ⮐ if empty item or item.placeholder
+
+        @entries = @entries.filter (e) -> not slash.samePath(slash.untilde(e.path) item.path)
+        @saveItems()
+        @rebuild()
+
+        post.emit 'dircol.relayout'
+
+    reAdd: index =>
+
+        item = @items[index]
+
+        ⮐ if empty item or item.placeholder
+
+        @removeAt index
+        @add item.path item.type
+
+#!active
+
+    open: =>
+
+        @prevFocus = ked.focusName if not @hasFocus()
+        @setActive true
+        @saveActive()
+        @rebuild()
+
+    collapse: =>
+
+        @setActive false
+        @saveActive()
+
+#!crumbs
+
+    crumbsForItem: item =>
+
+        @crumbs.set slash.tilde(item.path)
+        @crumbs.layout @cells.x @cells.y @cells.cols 1
+        @crumbs
+
+    splitAtCol: item col =>
+
+        crumbs = @crumbsForItem item
+        si = crumbs.splitIndexAtCol col
+        [si crumbs.pathAtSplitIndex(si)]
+
+    draw: =>
+
+        ⮐ if @hidden() or @collapsed() or not @active
+
+        super()
+
+        selected = @hasFocus() ? @currentIndex() : -1
+
+        for row in 0...@cells.rows
+
+            index = row + @state.s.view[1]
+            item  = @fuzzied[index]
+
+            break if not item
+            continue if item.type != 'dir'
+
+            @crumbs.setColor 'bg' (index == selected ? @color.hover.bg : theme.crumbs.bg)
+            @crumbs.set slash.tilde(item.path)
+            @crumbs.layout @cells.x @cells.y+row @cells.cols 1
+            @crumbs.hoverIndex = index == @hoverRow ? @hoverSplit : null
+            @crumbs.draw()
+
+#!mouse
+
+    onMouse: event =>
+
+        ret = super event
+
+        if not @hover
+            if @hoverRow >= 0
+                @hoverRow   = -1
+                @hoverSplit = -1
+                ⮐ redraw:true
+            ⮐ ret
+
+        if event.type == 'move'
+
+            [col row] = @eventPos event
+
+            index = row + @state.s.view[1]
+            item  = @fuzzied[index]
+            split = item?.type == 'dir' ? @splitAtCol(item col)[0] : -1
+
+            if index != @hoverRow or split != @hoverSplit
+                @hoverRow   = index
+                @hoverSplit = split
+                ⮐ redraw:true
+
+        ret
+
+#!actions
+
+    focusPrevious: =>
+
+        post.emit 'focus' (@prevFocus ? 'editor')
+
+    openDir:   path => post.emit 'dircol.root' path
+    browseDir: path => @openDir(path) ; post.emit 'dircol.focus'
+    
+    emitAction: action choice event =>
+
+        ⮐ if empty choice
+
+        if action == 'hover'
+            @grabFocus()
+            ⮐
+
+        switch action
+
+            'esc' ➜ ⮐ @focusPrevious()
+
+            'delete'
+            'backspace' ➜ ⮐ @removeAt @currentIndex()
+
+        if choice.type == 'dir'
+
+            switch action
+
+                'click'
+                    ⮐ if event?.button == 'right'
+                    [si path] = @splitAtCol choice @eventPos(event)[0]
+                    ⮐ @openDir path
+
+                'doubleclick'
+                'return' ➜ ⮐ @browseDir choice.path
+                'space'
+                'right'  ➜ ⮐ @openDir choice.path
+
+        else
+
+            switch action
+
+                'click'
+                    ⮐ if event?.button == 'right'
+                    ⮐ post.emit 'file.open' choice.path
+
+                'return' ➜ ⮐ post.emit 'file.open' choice.path
+
+                'space'
+                'right' ➜ ⮐ post.emit 'quicky' choice.path
+
+export shelf

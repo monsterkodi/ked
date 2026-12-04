@@ -5,7 +5,7 @@ use ../../theme     ◆ color theme icons
 use ../../util      ◆ config
 use ../base         ◆ view knob crumbs input
 use ../menu         ◆ context
-use                 ◆ dirtree
+use                 ◆ dirtree shelf
 
 ■dircol□view
 
@@ -21,9 +21,10 @@ use                 ◆ dirtree
         @knob    = new knob    screen "#{@name}_knob"
         @crumbs  = new crumbs  screen "#{@name}_crumbs"
         @dirtree = new dirtree screen "#{@name}_dirtree" ['scroll']
+        @shelf   = new shelf   screen "#{@name}_shelf"
 
-        @mouseItems = [@knob @crumbs @dirtree]
-        @wheelItems = [@dirtree]
+        @mouseItems = [@knob @shelf @crumbs @dirtree]
+        @wheelItems = [@shelf @dirtree]
         
         @crumbs.on 'action' @onCrumbsAction
         
@@ -35,34 +36,45 @@ use                 ◆ dirtree
         @dirtree.setColor 'cursor_empty'  bg
         
         @dirtree.scroll.setColor 'bg'     bg
-        
+
+        @shelf.setColors bg
+
         @knob   .setColor 'bg'            bg
         
         @crumbs .setColor 'empty'         theme.gutter.bg
         
-        post.on 'dircol.reveal' @onReveal
-        post.on 'dircol.resize' @onResize
-        post.on 'dircol.toggle' @onToggle
-        post.on 'dircol.show'   @onShow
-        post.on 'dircol.root'   @setRoot
-        post.on 'dircol.focus'  @focusTree
-        
+        post.on 'dircol.reveal'     @onReveal
+        post.on 'dircol.resize'     @onResize
+        post.on 'dircol.toggle'     @onToggle
+        post.on 'dircol.show'       @onShow
+        post.on 'dircol.root'       @setRoot
+        post.on 'dircol.focus'      @focusTree
+        post.on 'dircol.relayout'   @relayout
+        post.on 'shelf.show'        @onShelfShow
+        post.on 'shelf.hide'        @onShelfHide
+        post.on 'shelf.add'         @onShelfAdd
+
         post.on 'session.merge' @onSessionMerge
-        
+
         root = ked.session.get 'dircol▸root' process.cwd()
 
         @setRoot root
 
     stop: =>
 
-        post.removeListener 'dircol.reveal' @onReveal
-        post.removeListener 'dircol.resize' @onResize
-        post.removeListener 'dircol.toggle' @onToggle
-        post.removeListener 'dircol.show'   @onShow
-        post.removeListener 'dircol.root'   @setRoot
-        post.removeListener 'dircol.focus'  @focusTree
-        post.removeListener 'session.merge' @onSessionMerge
+        post.removeListener 'dircol.reveal'   @onReveal
+        post.removeListener 'dircol.resize'   @onResize
+        post.removeListener 'dircol.toggle'   @onToggle
+        post.removeListener 'dircol.show'     @onShow
+        post.removeListener 'dircol.root'     @setRoot
+        post.removeListener 'dircol.focus'    @focusTree
+        post.removeListener 'dircol.relayout' @relayout
+        post.removeListener 'shelf.show'      @onShelfShow
+        post.removeListener 'shelf.hide'      @onShelfHide
+        post.removeListener 'shelf.add'       @onShelfAdd
+        post.removeListener 'session.merge'   @onSessionMerge
 
+        @shelf.stop()
         @dirtree.stop()
 
     @isParentItem: item -> valid item?.tilde and item.tilde.endsWith '..'
@@ -146,20 +158,27 @@ use                 ◆ dirtree
         ked.session.set 'dircol▸root' path
         
     layout: x y w h =>
-        
-        @crumbs.layout  x     y   w   1
-        @dirtree.layout x     y+1 w h-1
-        @knob.layout    x+w-1 y+1 1 h-1
-        
+
+        sr = min @shelf.rows() h-2
+        sr = max 0 sr
+
+        @shelf.layout   x     y      w   sr
+        @crumbs.layout  x     y+sr   w   1
+        @dirtree.layout x     y+sr+1 w h-sr-1
+        @knob.layout    x+w-1 y+sr+1 1 h-sr-1
+
         super x y w h
-        
+
     draw: =>
-        
+
         ⮐ if @hidden() or @collapsed() or not @active
-        
-        @cells.fill_rect 0 1 -1 -1 ' ' null @dirtree.color.bg
-        @cells.fill_rect 0 0 -1  0 ' ' null @crumbs.color.empty
-        
+
+        sr = @shelf.cells.rows
+
+        @cells.fill_rect 0 0  -1 -1 ' ' null @dirtree.color.bg
+        @cells.fill_rect 0 sr -1 sr ' ' null @crumbs.color.empty
+
+        @shelf.draw()
         @crumbs.draw()
         @dirtree.draw()
         @knob.draw()
@@ -238,8 +257,40 @@ use                 ◆ dirtree
         if @hidden() ➜ @onToggle()
                      ➜ @focusTree()
         
+    onShelfShow: =>
+
+        if @hidden() ➜ @onToggle()
+
+        @shelf.open()
+        @relayout()
+        @shelf.grabFocus()
+
+    onShelfHide: =>
+
+        ⮐ if not @shelf.active
+
+        hadFocus = @shelf.hasFocus()
+        @shelf.collapse()
+        @relayout()
+        @focusTree() if hadFocus
+
+    onShelfAdd: =>
+
+        if @shelf.hasFocus()
+            ⮐ @shelf.reAdd @shelf.currentIndex()
+
+        item = @dirtree.hasFocus() ? @dirtree.current() : null
+
+        if valid(item) and not dircol.isParentItem(item)
+            ⮐ @shelf.add item.path item.type
+
+        if ked.currentFile
+            @shelf.add ked.currentFile 'file'
+
     onKey: key event =>
-        
+
+        ⮐ @shelf.onKey(key event) if @shelf.hasFocus()
+
         ⮐ if not @dirtree.hasFocus()
         
         switch key

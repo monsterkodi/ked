@@ -875,6 +875,9 @@ FRAME_MS = 16
             "alt+cmd+["                  ➜ ⮐ post.emit 'dircol.toggle'
             "alt+cmd+]"                  ➜ ⮐ post.emit 'funcol.toggle'
             'shift+cmd+['                ➜ ⮐ post.emit 'dircol.reveal' @currentFile
+            'cmd+\\' 'ctrl+\\'           ➜ ⮐ post.emit 'shelf.show'
+            'shift+cmd+\\'               ➜ ⮐ post.emit 'shelf.hide'
+            'alt+cmd+\\'                 ➜ ⮐ post.emit 'shelf.add'
             'alt+q' 'ctrl+q' 'cmd+q'     ➜ ⮐ @quit() 
             'ctrl+s' 'cmd+s'             ➜ ⮐ @saveFile() if not @funcol.colorpicker.hasFocus()
             'shift+cmd+s' 'shift+ctrl+s' ➜ ⮐ @saveAs()

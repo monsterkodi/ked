@@ -15,7 +15,7 @@ diritem = (function ()
 
     diritem["symbol"] = function (item)
     {
-        var _13_38_
+        var ext, _16_38_
 
         switch (item.type)
         {
@@ -24,11 +24,21 @@ diritem = (function ()
 
         }
 
+        ext = slash.ext(item.path)
         if (this.isTest(item.path))
         {
-            return (slash.ext(item.path) === 'js' ? '▷' : '▸')
+            switch (ext)
+            {
+                case 'js':
+                    return '▸'
+
+                case 'kode':
+                    return '▷'
+
+            }
+
         }
-        return ((_13_38_=icons[slash.ext(item.path)]) != null ? _13_38_ : icons.file)
+        return ((_16_38_=icons[slash.ext(item.path)]) != null ? _16_38_ : icons.file)
     }
 
     diritem["isTest"] = function (path)
@@ -80,5 +90,5 @@ diritem = (function ()
 
 export default diritem;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZGlyaXRlbS5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4va29kZS9rZWQvdmlldy9jb2xtbnMvZGlyaXRlbS5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ21CLFlBQVQ7O09BQ0csVUFBQTtJQUFNOzs7QUFDbEIsV0FBRDs7Ozs7SUFDSSxTQUFDLHFCQUFROzs7O2dCQUVFLEtBQUs7O2lCQUNSO3dCQUFVLEtBQUssT0FBTyxNQUFNLFdBQVcsTUFBTTs7OztZQUU5QyxLQUFDLE9BQU8sS0FBSzs7b0JBQ1YsTUFBTSxJQUFJLEtBQUssVUFBUyxPQUFPLE1BQU07O3lCQUV6QyxNQUFNLE1BQU0sSUFBSSxLQUFLLDRCQUFTLE1BQU07OztJQUUxQyxTQUFDLHFCQUFROzthQUVVOzttQkFBYjs7c0JBQ0YsT0FBVSxNQUFNLE1BQU0sTUFBTSxJQUFJOzs7SUFFcEMsU0FBQyx5QkFBWTs7OztnQkFFRixNQUFNLElBQUksS0FBSzs7aUJBQ2xCO2lCQUNBO2lCQUNBO2lCQUNBO2lCQUNBO2lCQUNBO2lCQUNBO2lCQUNBO2lCQUNBO2lCQUNBO2lCQUNBO2lCQUNBO2dCQUNJLE9BQU8sTUFBTSxLQUFLLEtBQUs7OztnQkFFdkIsT0FBTyxNQUFNLEtBQUssS0FBSzs7O1lBRWYsS0FBSzs7WUFBckIsUUFBUTs7WUFDUSxLQUFLOztZQUFyQixRQUFROztlQUdSLEtBQUMsT0FBTyxRQUFRLFdBQVc7OztXQXZDbEM7OztlQXlDTSJ9
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZGlyaXRlbS5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4va29kZS9rZWQvdmlldy9jb2xtbnMvZGlyaXRlbS5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ21CLFlBQVQ7O09BQ0csVUFBQTtJQUFNOzs7QUFDbEIsV0FBRDs7Ozs7SUFDSSxTQUFDLHFCQUFROzs7O2dCQUVFLEtBQUs7O2lCQUNSO3dCQUFVLEtBQUssT0FBTyxNQUFNLFdBQVcsTUFBTTs7OztRQUVqRCxNQUFNLE1BQU0sSUFBSSxLQUFLO1lBQ2xCLEtBQUMsT0FBTyxLQUFLOztvQkFDTDs7cUJBQ0g7MkJBQVc7O3FCQUNYOzJCQUFXOzs7Ozt5QkFFakIsTUFBTSxNQUFNLElBQUksS0FBSyw0QkFBUyxNQUFNOzs7SUFFMUMsU0FBQyxxQkFBUTs7YUFFVTs7bUJBQWI7O3NCQUNGLE9BQVUsTUFBTSxNQUFNLE1BQU0sSUFBSTs7O0lBRXBDLFNBQUMseUJBQVk7Ozs7Z0JBRUYsTUFBTSxJQUFJLEtBQUs7O2lCQUNsQjtpQkFDQTtpQkFDQTtpQkFDQTtpQkFDQTtpQkFDQTtpQkFDQTtpQkFDQTtpQkFDQTtpQkFDQTtpQkFDQTtpQkFDQTtnQkFDSSxPQUFPLE1BQU0sS0FBSyxLQUFLOzs7Z0JBRXZCLE9BQU8sTUFBTSxLQUFLLEtBQUs7OztZQUVmLEtBQUs7O1lBQXJCLFFBQVE7O1lBQ1EsS0FBSzs7WUFBckIsUUFBUTs7ZUFHUixLQUFDLE9BQU8sUUFBUSxXQUFXOzs7V0ExQ2xDOzs7ZUE0Q00ifQ==
 //# sourceURL=../../../../kode/ked/view/colmns/diritem.kode
