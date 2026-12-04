@@ -37,7 +37,7 @@ use                 ◆ dirtree shelf
         
         @dirtree.scroll.setColor 'bg'     bg
 
-        @shelf.setColors bg
+        @shelf.setColors theme.shelf.bg
 
         @knob   .setColor 'bg'            bg
         
