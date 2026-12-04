@@ -89,6 +89,8 @@ use             ◆ replacerfile searcher
 
     subText: => ''
 
+    subInfo: => []
+
     moveFocus: =>
 
         if @input.hasFocus()

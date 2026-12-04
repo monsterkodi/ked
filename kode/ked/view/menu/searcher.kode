@@ -29,7 +29,9 @@ use                 ◆ finder searcherfile
         ◯ @search text files
 
     search: text files focus=true ◯=>
-    
+
+        @clearInput2OnShow()
+
         @choices.state.gutterWidth = null
         @gutterMaxLine = 0
         
@@ -266,6 +268,14 @@ use                 ◆ finder searcherfile
         post.emit 'file.open' choice.path choice.row choice.col
         
     mainText: -> @lastSearchText ? @input.current()
+
+    mainInfo: =>
+
+        info = super()
+        ⮐ info if empty info
+
+        n = @sfils.length
+        [text:"#{n} #{n == 1 ? 'file' : 'files'}" fg:theme.inputinfo.files_fg bg:theme.inputinfo.files_bg].concat info
 
     highlightTextAndEmitRedraw: text ->
     

@@ -27,6 +27,9 @@ use                 ◆ inputchoice
         @input2.on 'action' @onInput2Action
         @input2.show()
 
+        @input.feats.focusCursor  = true
+        @input2.feats.focusCursor = true
+
         @mouseItems = [@input @input2 @choices]
 
         @choices.state.skipAdjustViewForMainCursor = true
@@ -79,8 +82,46 @@ use                 ◆ inputchoice
         if key == 'bg'
             @input2?.setColor 'bg_blur' @color.bg
 
+    isResult: item => item? and item.row is num and item.type != 'file'
+
+    resultCount: => @choices.items.filter(@isResult).length
+
+    resultIndex: =>
+
+        current = @choices.currentIndex()
+        ⮐ 0 if not @isResult @choices.items[current]
+
+        count = 0
+        for item,i in @choices.items
+            count += 1 if @isResult item
+            ⮐ count if i == current
+        0
+
+    infoBubble: kind index total =>
+
+        text = total > 0 ? (index > 0 ? "#{index}/#{total}" : "#{total}") : '0'
+        text:text fg:theme.inputinfo["#{kind}_fg"] bg:theme.inputinfo["#{kind}_bg"]
+
+    mainInfo: =>
+
+        ⮐ [] if empty @mainText()
+        [@infoBubble('index' @resultIndex() @resultCount())]
+
+    subInfo: =>
+
+        ⮐ [] if empty @subText()
+
+        rows = @subRows()
+        [@infoBubble('index' rows.indexOf(@choices.currentIndex())+1 rows.length)]
+
+    updateInfo: =>
+
+        @input.setInfo  @mainInfo()
+        @input2.setInfo @subInfo()
+
     drawChoices: =>
 
+        @updateInfo()
         @input.draw()
         @input2.draw()
         @choices.draw()
@@ -140,9 +181,13 @@ use                 ◆ inputchoice
 
         super key event
 
+    clearInput2OnShow: => @input2.set '' if @hidden()
+
     show: text =>
-        
-        if empty text 
+
+        @clearInput2OnShow()
+
+        if empty text
             cursorLine = @state.mainCursor()[1]
         
         text = @searchText text

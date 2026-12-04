@@ -3,6 +3,7 @@ use ../../../kxk ▪ kseg
 use ../../theme  ◆ theme
 use ../../edit   ◆ editor
 use ../../util   ◆ history
+use              ◆ bubbles
 ■input□editor
 ###
     simple text and number input field
@@ -24,9 +25,29 @@ use ../../util   ◆ history
         @setColor 'bg_focus'        theme.editor.bg
         
     drawCursors: =>
-    
+
         if @drawUnfocusedCursors or @hasFocus()
             super()
+
+    setInfo: items => @infoItems = items ? []
+
+    drawInfo: =>
+
+        items = @infoItems
+        ⮐ if empty items
+
+        free  = @cells.cols - kseg.width(@current()) - 3
+        items = items[1..] while items.length and bubbles.width(items) > free
+        ⮐ if empty items
+
+        @info ?= new bubbles @screen "#{@name}_info"
+        @info.pointRight = true
+
+        w = bubbles.width items
+        @info.layout @cells.x+@cells.cols-w @cells.y w 1
+        @info.setColor 'empty' @color.bg
+        @info.set items
+        @info.draw()
                 
     onMouseLeave: event => 
     
@@ -197,7 +218,9 @@ use ../../util   ◆ history
 
         @setColor 'bg' @hasFocus() ? @color.bg_focus : @color.bg_blur
         @setColor 'empty' @color.bg
-        
+
         super()
+
+        @drawInfo()
 
 export input

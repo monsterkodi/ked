@@ -72,8 +72,14 @@ uniko
     hex                                     #111   
     hex_fg                                  #335   
 
-knob                            
-    fg                                      #222   
+inputinfo
+    index_bg                                #222
+    index_fg                                #aaf
+    files_bg                                #181818
+    files_fg                                #77b
+
+knob
+    fg                                      #222
     bg                                      #111   
     
 gutter 

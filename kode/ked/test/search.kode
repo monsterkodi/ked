@@ -155,10 +155,20 @@ fixture = name files opt={} ◯->
         textAt = (i) -> searcher.choices.items[i].line
 
         searcher.input.hasFocus() ▸ true
+
+        infos = (input) -> (input.infoItems ? []).map (i) -> i.text
+
+        searcher.updateInfo()
+        infos(searcher.input)  ▸ ['2 files' '4']
+        infos(searcher.input2) ▸ []
+
         skey 'tab'
         searcher.input2.hasFocus() ▸ true
 
         skey ch ch for ch in ['b' 'e']
+
+        searcher.updateInfo()
+        infos(searcher.input2) ▸ ['1/1']
 
         searcher.input2.current() ▸ 'be'
         searcher.subRows().map((r) -> textAt(r).trim()) ▸ ['if beta']
@@ -185,6 +195,18 @@ fixture = name files opt={} ◯->
 
         skey 'tab'
         searcher.choices.hasFocus() ▸ true
+
+        searcher.input.feats.focusCursor  ▸ true
+        searcher.input2.feats.focusCursor ▸ true
+
+        searcher.hide()
+        ◯ searcher.show 'if'
+        searcher.input2.current() ▸ ''
+
+        skey 'tab'
+        skey 'x' 'x'
+        ◯ searcher.show 'if'
+        searcher.input2.current() ▸ 'x'
 
 ▸ replacer
 
