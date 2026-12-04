@@ -161,6 +161,8 @@ use           ◆ specs
         
     hide: -> 
         ⮐ if not @visible
+        @scaleLines = null
+        @editor.state.syntax.scaleOverride = null
         @editor.state.syntax.setSegls @editor.state.s.lines
         @visible = false
         
@@ -241,11 +243,25 @@ use           ◆ specs
     
         ⮐ lines if @hidden() or empty @words
 
-        word  = @currentWord()
+        word   = @currentWord()
+        syntax = @editor.state.syntax
+        real   = @editor.state.s.lines
+
+        if @scaleLines != real
+            @scaleLines = real
+            syntax.scaleOverride = null
+            syntax.setSegls real
+            override = {}
+            for pos in @editor.state.s.cursors
+                override[pos[1]] = syntax.scaleOfLine @editor.state.scales @editor.state.scaling pos[1]
+            @scaleOverride = override
+
+        syntax.scaleOverride = @scaleOverride
+
         lines = lines.asMutable()
         for pos in @editor.state.s.cursors
             kutil.replace lines[pos[1]] pos[0] 0 kseg(word[@turd.length..])
-        @editor.state.syntax.setSegls kseg.segls(lines)
+        syntax.setSegls kseg.segls(lines)
         lines
 #!draw        
     drawCompletion: ->
