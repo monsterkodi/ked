@@ -146,7 +146,7 @@ use ../menu      ◆ choices
             outer = @input.hasFocus() ? focus : @color.bg
             inner = @input.hasFocus() ? @input.color.bg_focus : @input.color.bg_blur
             
-            @cells.draw_rounded_border 0 0 -1 2 fg:outer
+            @cells.draw_rounded_border 0 0 -1 2 fg:outer flat:true
             
             # add left and right half-width padding to input
             @cells.draw_vertical_padding 1 1 outer inner

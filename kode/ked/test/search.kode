@@ -156,11 +156,11 @@ fixture = name files opt={} ◯->
         mid = int w/2
 
         replacer.input.cells.x           ▸ x+2
-        replacer.replaceInput.cells.x    ▸ x+mid+2
+        replacer.replaceInput.cells.x    ▸ x+mid+1
         replacer.input.cells.y           ▸ y+1
         replacer.replaceInput.cells.y    ▸ y+1
         replacer.input.cells.cols        ▸ mid-4
-        replacer.replaceInput.cells.cols ▸ w-mid-4
+        replacer.replaceInput.cells.cols ▸ w-mid-3
 
   ▸ starting with a search text focuses the replacer
 

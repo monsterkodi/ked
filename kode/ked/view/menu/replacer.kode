@@ -107,7 +107,7 @@ use             ◆ replacerfile searcher
         mid = int w/2
         
         @input.layout        x+2     y+1  mid-4   1
-        @replaceInput.layout x+mid+2 y+1  w-mid-4 1
+        @replaceInput.layout x+mid+1 y+1  w-mid-3 1
 
     drawChoices: =>
 
@@ -124,7 +124,7 @@ use             ◆ replacerfile searcher
             mid = int @cells.cols/2
             
             @drawInputFrame @input        0   mid-1
-            @drawInputFrame @replaceInput mid -1
+            @drawInputFrame @replaceInput mid-1 -1
             
             sy = 2
         
@@ -137,7 +137,7 @@ use             ◆ replacerfile searcher
         outer = input.hasFocus() ? (@color.focus ? color.brighten(@color.bg)) : @color.bg
         inner = input.hasFocus() ? input.color.bg_focus : input.color.bg_blur
         
-        @cells.draw_rounded_border x1 0 x2 2 fg:outer
+        @cells.draw_rounded_border x1 0 x2 2 fg:outer flat:true
         
         @cells.draw_vertical_padding x1+1 1 outer inner
         @cells.draw_vertical_padding x2-1 1 inner outer

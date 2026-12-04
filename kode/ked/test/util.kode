@@ -5,6 +5,7 @@ use ../view/screen ◆ screen
 use ../../kxk      ◆ kseg nfs watcher slash util
 use ../../kxk      ▪ sleep
 use ../edit        ◆ mode
+use ../util/img    ◆ rounded
 
 editor  = ked.editor
 crumbs  = ked.dircol.crumbs
@@ -388,3 +389,14 @@ greet   = ked.menu.greet
         s.diss.length ▸ 3
 
         same s next
+
+▸ rounded
+
+    ▸ flat borders have no shadow
+
+        opaque = img -> Array.from(new Uint8Array(img.buff)).filter((v i) -> i % 4 == 3 and v > 0).length
+
+        for name in ['borderBottomRight' 'borderBottom' 'borderLeftBottom' 'borderRight' 'borderRightTop']
+            shadowed = rounded[name] 8 16 [255 0 0 255] false
+            flat     = rounded[name] 8 16 [255 0 0 255] true
+            (opaque(flat) < opaque(shadowed)) ▸ true
