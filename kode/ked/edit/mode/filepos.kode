@@ -20,7 +20,7 @@ use ../../../kxk ▪ post kutil slash
         # since this is a mode, it gets loaded late.
         # but the editor loads recent files immediately.
         # fake file loaded here to re-apply view and cursor positions of earlier session.
-        # this shoudn't be a problem as long mode loading is fast enough.
+        # this shoudn't be a problem as long as mode loading is fast enough.
         
         @fileLoaded ked.currentFile
         
@@ -66,8 +66,7 @@ use ../../../kxk ▪ post kutil slash
                 @state.setView posview[2..]
                 @restoring = false
 
-    # files from the command line that the editor has not opened yet
-    @addFiles: files =>
+    @addFiles: files => # files from the command line that the editor has not opened yet
 
         ⮐ if empty files
 

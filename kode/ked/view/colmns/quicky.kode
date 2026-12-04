@@ -3,6 +3,7 @@ use ../../../kxk    ▪ kstr slash post kutil nfs
 use ../../index     ◆ prjcts
 use ../../util      ◆ fileutil frecent config
 use ../../edit/tool ◆ belt
+use ../../edit/mode ◆ filepos
 use ../../theme     ◆ icons
 use ../base         ◆ crumbs 
 use ../menu         ◆ inputchoice
@@ -82,8 +83,11 @@ import rgxs from './quicky.json' with { type: "json" }
         
     showRecentFiles: =>
     
-        @showFiles frecent.list('file')
-        
+        visited = filepos.fileposl.map((fp) -> fp[0]).reverse()
+        visited = visited.filter (f) -> f != ked.currentFile
+
+        @showFiles kutil.uniq(visited.concat(frecent.list('file')).filter((f) -> f != ked.currentFile))
+
     gotoDirOrOpenFile: =>
     
     showProjectFiles: =>
