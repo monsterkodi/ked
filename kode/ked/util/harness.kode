@@ -101,10 +101,12 @@ test_ked = null
                 
     @attachFuncs: k ->
     
-        k.load  = p ◯-> ◯ k.loadFile k.files(p)
-        k.files = p='' -> util.testPath slash.path('files' p)
-        k.check = @checkFixture
-        k.reset = ◯=> 
+        k.load      = p ◯-> ◯ k.loadFile k.testFiles(p)
+        k.testFiles = p='' -> util.testPath slash.path('files' p)
+        k.testPath  = p='' -> util.testPath p
+        k.testDir   = p='' -> util.testDir p
+        k.check     = @checkFixture
+        k.reset     = ◯=> 
             ◯ nfs.remove k.files()
             ◯ copyFixture()
             

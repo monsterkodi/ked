@@ -1,7 +1,20 @@
-use ../util ◆ harness
+use ../util      ◆ harness config
+use ../edit/tool ◆ sue
+use ../../kxk    ◆ util
+use child_process fs
 
 editor = ked.editor
 state  = editor.state
+
+makeImage = path ->
+    img = ked.testDir path
+    log 'img' img
+    child_process.spawnSync 'magick' ['-size' '40x20' 'xc:red' img]
+    img
+
+imagePlacements = ->
+    ked.draw()
+    Object.keys(ked.t.lastplImgs).filter((id) -> ked.t.imgNames[id]?.endsWith 'red.png').length
 
 ▸ files
 
@@ -16,5 +29,35 @@ state  = editor.state
         
         state.getText() ▸ ''
         ked.currentFile ▸ undefined
-        
-        
+
+    ▸ images
+
+        path  = makeImage 'files/image/red.png'
+        saved = config.data
+        config.data = mapScroll:{enable:true}
+        editor.gutter.show()
+        editor.mapscr.show()
+        log 'load' path
+        ◯ ked.load path
+
+        state.readOnly           ▸ true
+        state.s.sue[0].value[0]  ▸ sue.IMAGE
+        state.getText()          ▸ ''
+        editor.gutter.visible()  ▸ false
+        editor.mapscr.visible()  ▸ false
+        imagePlacements()        ▸ 1
+
+        ked.quicky.show()
+        imagePlacements()        ▸ 0
+
+        ked.quicky.hide()
+        imagePlacements()        ▸ 1
+
+        ◯ ked.load 'text/ipsum.txt'
+
+        state.readOnly           ▸ false
+        editor.gutter.visible()  ▸ true
+        editor.mapscr.visible()  ▸ true
+        imagePlacements()        ▸ 0
+
+        config.data = saved

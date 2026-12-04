@@ -609,6 +609,7 @@ FRAME_MS = 16
         if text == undefined
             text = '◯ binary ◯'
 
+        @editor.state.readOnly = isImage
         @editor.state.clearSheet()
 
         if slash.ext(@currentFile) == 'sheet'
@@ -634,7 +635,6 @@ FRAME_MS = 16
         mapsc?.suspend()
         
         @editor.state.loadSegls segls
-        @editor.state.readOnly = isImage
 
         if isImage
             @editor.hideChrome()
