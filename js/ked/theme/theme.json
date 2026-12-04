@@ -208,6 +208,8 @@
     "punct comment": "#222",
     "section top": "#ccf",
     "section": "#aaf",
+    "test_icon": "#99f",
+    "test_name": "#ccf",
     "argument": "#bbf",
     "punct argument": "#668",
     "number hex": "#aaf",

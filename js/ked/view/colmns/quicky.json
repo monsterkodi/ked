@@ -110,6 +110,11 @@
   "\\/": [
     "dir_punct"
   ],
+  "([▸▷])(\\s?[^\\/\\s]*)(\\s?[✔✚]?)": [
+    "test_icon",
+    "test_name",
+    "test_icon"
+  ],
   "()(\\s?[^\\/\\s]*)(\\s?[✔✚]?)": [
     "file_icon_noon",
     "file_noon",

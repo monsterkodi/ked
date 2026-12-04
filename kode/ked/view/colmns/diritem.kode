@@ -6,9 +6,18 @@ use ../../../kxk ▪ slash
                           
         switch item.type
             'dir' ➜ ⮐ item.open ? icons.dir_open : icons.dir_close
-                  ➜ ⮐ icons[slash.ext(item.path)] ? icons.file
+
+        if @isTest item.path
+            ⮐ slash.ext(item.path) == 'js' ? '▷' : '▸'
+
+        ⮐ icons[slash.ext(item.path)] ? icons.file
                 
-    @symbolName: item -> 
+    @isTest: path ->
+
+        ⮐ false if not path
+        'test' in slash.split(slash.dir(path))
+
+    @symbolName: item ->
         
         switch slash.ext item.path
             'kode'
