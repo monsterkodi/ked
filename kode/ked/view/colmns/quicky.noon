@@ -1,6 +1,7 @@
 
 ([^\/\s]+)(\.noon)          . file_noon   . file_ext_noon
 ([^\/\s]+)(\.kode)          . file_kode   . file_ext_kode
+([^\/\s]*)(\.todo)          . file_todo   . file_ext_todo
 ([^\/\s]+)(\.kim)           . file_kim    . file_ext_kim
 ([^\/\s]+)(\.nim)           . file_nim    . file_ext_nim
 ([^\/\s]+)(\.kua)           . file_kua    . file_ext_kua
@@ -37,7 +38,8 @@
 
 ()(\s?[^\/\s]*)(\s?[✔✚]?)  . file_icon_noon  . file_noon . file_icon_noon  
 ()(\s?[^\/\s]*)(\s?[✔✚]?)  . file_icon_kode  . file_kode . file_icon_kode  
-()(\s?[^\/\s]*)(\s?[✔✚]?)  . file_icon_md    . file_md   . file_icon_md   
+()(\s?[^\/\s]*)(\s?[✔✚]?)  . file_icon_md    . file_md   . file_icon_md
+()(\s?[^\/\s]*)(\s?[✔✚]?)  . file_icon_todo  . file_todo . file_icon_todo
 ()(\s?[^\/\s]*)(\s?[✔✚]?)  . file_icon_styl  . file_styl . file_icon_styl  
 ()(\s?[^\/\s]*)(\s?[✔✚]?)  . file_icon_json  . file_json . file_icon_json  
 ()(\s?[^\/\s]*)(\s?[✔✚]?)  . file_icon_js    . file_js   . file_icon_js   

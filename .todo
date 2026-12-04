@@ -4,13 +4,13 @@
 4. [ ] config ui
 5. [ ] clickable file links (sue) 
 6. [ ] pretty path rendering
-7. [ ] fix/test history input
+7. [✔] fix/test history input
 8. [ ] config for sheet esc -> novim or focus
 9. [ ] uniko matrix colors
 10. [◆] novim
   1. [ ] fix cw swallowing newline
   2. [ ] novim inside popo editors
-11. [ ] searchable search results
+11. [✔] searchable search results
 #### popo
 1. [ ] clippo and novim should target editors
 2. [ ] image node

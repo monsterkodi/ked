@@ -7,6 +7,10 @@
     "file_kode",
     "file_ext_kode"
   ],
+  "([^\\/\\s]*)(\\.todo)": [
+    "file_todo",
+    "file_ext_todo"
+  ],
   "([^\\/\\s]+)(\\.kim)": [
     "file_kim",
     "file_ext_kim"
@@ -129,6 +133,11 @@
     "file_icon_md",
     "file_md",
     "file_icon_md"
+  ],
+  "()(\\s?[^\\/\\s]*)(\\s?[✔✚]?)": [
+    "file_icon_todo",
+    "file_todo",
+    "file_icon_todo"
   ],
   "()(\\s?[^\\/\\s]*)(\\s?[✔✚]?)": [
     "file_icon_styl",

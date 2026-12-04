@@ -410,6 +410,7 @@ syntax
     file_toml                               #909   
     file_kode                               #dc0   
     file_noon                               #f3a   
+    file_todo                               #ff0   
     file_cpp                                #cbb   
     file_nim                                #cbb   
     file_lua                                #baa   
