@@ -52,4 +52,18 @@ colors = [
         diss[1].length      ▸ 2
         diss[1][1].match    ▸ '  '
         diss[1][1].start    ▸ 2
+
+    ▸ fg bg
+
+        ansi.fg '#ff0000'           ▸ '\x1b[38;2;255;0;0m'
+        ansi.bg '#00ff00'           ▸ '\x1b[48;2;0;255;0m'
+        ansi.fg '#ff0000' 'x'       ▸ '\x1b[38;2;255;0;0mx\x1b[39m'
+        ansi.bg '#00ff00' 'x'       ▸ '\x1b[48;2;0;255;0mx\x1b[49m'
+
+    ▸ reset
+
+        ansi.reset 'fg'             ▸ '\x1b[39m'
+        ansi.reset 'bg'             ▸ '\x1b[49m'
+        ansi.reset 'fg' 'bg'        ▸ '\x1b[39m\x1b[49m'
+        ansi.reset()                ▸ '\x1b[0m'
     

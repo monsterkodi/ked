@@ -120,15 +120,22 @@ initStyles = ->
         
         hex
         
-    @bg: c -> # background
-    
-        [r g b] = kstr.hexColor c
-        "\x1b[48;2;#{r};#{g};#{b}m" 
+    @bg: c s -> # background
 
-    @fg: c -> # foreground (text) 
-        
         [r g b] = kstr.hexColor c
-        "\x1b[38;2;#{r};#{g};#{b}m" 
+        m = "\x1b[48;2;#{r};#{g};#{b}m"
+        s? ? m + s + Ansi.reset('bg') : m
+
+    @fg: c s -> # foreground (text)
+
+        [r g b] = kstr.hexColor c
+        m = "\x1b[38;2;#{r};#{g};#{b}m"
+        s? ? m + s + Ansi.reset('fg') : m
+
+    @reset: kinds… ->
+
+        ⮐ "\x1b[0m" if empty kinds
+        kinds.map((k) -> k == 'fg' ? "\x1b[39m" : k == 'bg' ? "\x1b[49m" : '').join ''
         
     @bg256: c -> 
         
