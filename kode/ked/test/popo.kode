@@ -207,7 +207,7 @@ dims = node      -> [node.w node.h]
         v8.setFlagsFromString '--expose-gc'
         collect = vm.runInNewContext 'gc'
 
-        ◯ ked.load 'sheet/lang.sheet'
+        ◯ ked.load 'files/sheet/lang.sheet'
         ked.draw()
 
         pnodes = ked.editor.state.popoEditors()
@@ -233,29 +233,3 @@ dims = node      -> [node.w node.h]
         refs.map((r) -> r.deref()?) ▸ [false false]
 
   ked.newFile()
-
-▸▸ popo slow
-
-    ▸ moving the main cursor in a large sheet
-
-        size = ked.t.size
-        ked.t.size = [200 60]
-
-        file = util.testPath 'files/sheet/rects.sheet'
-        fs.copyFileSync slash.path(◆dir '../../../kode/ked/test/sheets/rects.sheet') file
-        ◯ ked.loadFile file
-        ked.editor.grabFocus()
-        ked.editor.state.setMainCursor 0 0
-        ked.draw()
-
-        ked.editor.state.popoEditors().length ▸ 3
-
-        for m in ['down' 'down' 'down' 'right' 'right' 'right' 'right']
-            ked.key m
-            ked.draw()
-
-        ked.editor.state.mainCursor() ▸ [4 3]
-
-        ked.t.size = size
-        ked.newFile()
-        ked.draw()

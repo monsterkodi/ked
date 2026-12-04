@@ -136,7 +136,30 @@ use fs
         @emit 'loaded'
         post.emit 'session.loaded' @
         @resolveLoaded()
-    
+
+        @pruneMissing()
+
+    missingFiles: files ◯=>
+
+        found =◯ Promise.all files.map((f) -> nfs.fileExists f)
+        files.filter (f i) -> not found[i]
+
+    pruneMissing: ◯=>
+
+        recent = Object.keys frecent.buckets['file']
+        missing =◯ @missingFiles recent
+        for file in missing
+            # log " frecent #{file}"
+            delete frecent.buckets['file'][file]
+        if valid missing
+            @set 'files▸recent' frecent.store('file')
+
+        posfiles = Object.keys @get('editor▸filepos' {})
+        missing =◯ @missingFiles posfiles
+        for file in missing
+            # log " filepos #{file}"
+            @del "editor▸filepos▸#{file}"
+
     newestSessionFile: ◯=>
         
         files =◯ @listSessions()

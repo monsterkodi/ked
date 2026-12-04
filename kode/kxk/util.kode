@@ -230,6 +230,10 @@ util =
                 fs.mkdirSync dir recursive:true
         dir
         
+    testFile: path ->
+        
+        slash.path util.testDir(slash.dir(path)) slash.file(path) 
+        
     testDirName: -> slash.file util.testDir()
 
     testPath: path -> slash.path util.testDir() path

@@ -7,8 +7,7 @@ editor = ked.editor
 state  = editor.state
 
 makeImage = path ->
-    img = ked.testDir path
-    log 'img' img
+    img = ked.testFile path
     child_process.spawnSync 'magick' ['-size' '40x20' 'xc:red' img]
     img
 
@@ -20,7 +19,7 @@ imagePlacements = ->
 
     ▸ load and new
 
-        ◯ ked.load 'text/ipsum.txt'
+        ◯ ked.load 'files/text/ipsum.txt'
         
         state.getText().startsWith 'Lorem ipsum' ▸ true
         ked.currentFile.endsWith 'ipsum.txt'     ▸ true
@@ -37,11 +36,11 @@ imagePlacements = ->
         config.data = mapScroll:{enable:true}
         editor.gutter.show()
         editor.mapscr.show()
-        log 'load' path
-        ◯ ked.load path
+
+        ◯ ked.load 'files/image/red.png'
 
         state.readOnly           ▸ true
-        state.s.sue[0].value[0]  ▸ sue.IMAGE
+        state.s.sue[0]?.value[0] ▸ sue.IMAGE
         state.getText()          ▸ ''
         editor.gutter.visible()  ▸ false
         editor.mapscr.visible()  ▸ false
@@ -53,7 +52,7 @@ imagePlacements = ->
         ked.quicky.hide()
         imagePlacements()        ▸ 1
 
-        ◯ ked.load 'text/ipsum.txt'
+        ◯ ked.load 'files/text/ipsum.txt'
 
         state.readOnly           ▸ false
         editor.gutter.visible()  ▸ true
