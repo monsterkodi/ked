@@ -35,26 +35,29 @@ use ../../../kxk ▪ post kutil slash
         ⮐ if @restoring
         
         if file = ked.currentFile
-        
+
             curview = @state.mainCursor().concat(@state.s.view)
-            
-            fposl = filepos.fileposl
-            
-            if empty fposl
-                fposl.push [file curview]
-            else
-                
-                if filepos.offset and fposl.length > 1 and fposl[fposl.length-1-filepos.offset][0] == file
-                    fposl[fposl.length-1-filepos.offset][1] = curview
-                else    
-                    if filepos.offset and fposl[fposl.length-1-filepos.offset][0] != file
-                        filepos.offset = 0
-                    kutil.pullIf fposl (fp) -> fp[0] == file
-                    fposl.push [file curview]
-                
-            post.emit 'title.filepos' fposl filepos.offset
+            filepos.visit file curview
             ked.session.set "editor▸filepos▸#{file}" curview
-            
+
+    @visit: file curview ->
+
+        fposl = filepos.fileposl
+
+        if empty fposl
+            fposl.push [file curview]
+        else
+
+            if filepos.offset and fposl.length > 1 and fposl[fposl.length-1-filepos.offset][0] == file
+                fposl[fposl.length-1-filepos.offset][1] = curview
+            else
+                if filepos.offset and fposl[fposl.length-1-filepos.offset][0] != file
+                    filepos.offset = 0
+                kutil.pullIf fposl (fp) -> fp[0] == file
+                fposl.push [file curview]
+
+        post.emit 'title.filepos' fposl filepos.offset
+
     fileLoaded: file row col view ->
         
         if row?

@@ -507,10 +507,14 @@ FRAME_MS = 16
         ◯ @loadFile file
         ⮐ true
             
-    openFile: path row col view =>
-        
+    openFile: path row col view ◯=>
+
         @currentLoad = @loadFile path row col view
         @editor.grabFocus()
+        ◯ @currentLoad
+
+        if @currentFile
+            filepos.visit @currentFile @editor.state.mainCursor().concat(@editor.state.s.view)
         
     onQuicky: path ◯=>
         

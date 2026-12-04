@@ -171,8 +171,7 @@ import rgxs from './quicky.json' with { type: "json" }
     openFileInEditor: file =>
         
         @hide()
-        post.emit 'quicky' file
-        post.emit 'focus' 'editor'
+        post.emit 'file.open' file
         redraw:true
                              
     moveSelection: dir =>
