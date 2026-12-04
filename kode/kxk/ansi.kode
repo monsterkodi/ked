@@ -132,6 +132,11 @@ initStyles = ->
         m = "\x1b[38;2;#{r};#{g};#{b}m"
         s? ? m + s + Ansi.reset('fg') : m
 
+    @scale: size s ->
+
+        ⮐ s if size < 2
+        "\x1b]66;s=#{min(size 7)};#{s}\x07"
+
     @reset: kinds… ->
 
         ⮐ "\x1b[0m" if empty kinds

@@ -66,4 +66,13 @@ colors = [
         ansi.reset 'bg'             ▸ '\x1b[49m'
         ansi.reset 'fg' 'bg'        ▸ '\x1b[39m\x1b[49m'
         ansi.reset()                ▸ '\x1b[0m'
+
+    ▸ scale
+
+        ansi.scale 2 'ab'           ▸ '\x1b]66;s=2;ab\x07'
+        ansi.scale 7 'ab'           ▸ '\x1b]66;s=7;ab\x07'
+        ansi.scale 9 'ab'           ▸ '\x1b]66;s=7;ab\x07'
+        ansi.scale 1 'ab'           ▸ 'ab'
+        ansi.scale 0 'ab'           ▸ 'ab'
+        ansi.scale -3 'ab'          ▸ 'ab'
     
