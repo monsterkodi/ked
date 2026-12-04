@@ -255,6 +255,25 @@ indexed = files ◯->
         dircol.layout 0 0 40 30
         shelf.cells.rows ▸ 0
 
+    ▸ navigation
+
+        resetShelf()
+        shelf.open()
+        shelf.add util.testDir('shelf-n1') 'dir'
+        shelf.add util.testDir('shelf-n2') 'dir'
+        shelf.add util.testDir('shelf-n3') 'dir'
+        shelf.state.setMainCursor 0 0
+
+        shelf.moveSelection 'down'
+        shelf.currentIndex() ▸ 1
+        shelf.moveSelection 'down'
+        shelf.moveSelection 'down'
+        shelf.currentIndex() ▸ 2
+        shelf.moveSelection 'up'
+        shelf.currentIndex() ▸ 1
+
+        resetShelf()
+
     ▸ keys
 
         resetShelf()

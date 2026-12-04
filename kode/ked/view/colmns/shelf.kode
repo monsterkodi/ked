@@ -70,6 +70,20 @@ import rgxs from './quicky.json' with { type: "json" }
         else
             @cells.layout x y w 0
 
+    nextRow: =>
+
+        y = @currentIndex() + 1
+        y < @items.length ? y : null
+
+    prevRow: =>
+
+        y = @currentIndex() - 1
+        y >= 0 ? y : null
+
+    pageUpRow: => max 0 @currentIndex()-@cells.rows+1
+
+    pageDownRow: => min @items.length-1 @currentIndex()+@cells.rows-1
+
 #!items
 
     itemForEntry: entry =>
@@ -160,13 +174,13 @@ import rgxs from './quicky.json' with { type: "json" }
     crumbsForItem: item =>
 
         @crumbs.set slash.tilde(item.path)
-        @crumbs.layout @cells.x @cells.y @cells.cols 1
+        @crumbs.layout @cells.x-1 @cells.y @cells.cols+1 1
         @crumbs
 
     splitAtCol: item col =>
 
         crumbs = @crumbsForItem item
-        si = crumbs.splitIndexAtCol col
+        si = crumbs.splitIndexAtCol col+1
         [si crumbs.pathAtSplitIndex(si)]
 
     draw: =>
@@ -187,7 +201,7 @@ import rgxs from './quicky.json' with { type: "json" }
 
             @crumbs.setColor 'bg' (index == selected ? @color.hover.bg : theme.crumbs.bg)
             @crumbs.set slash.tilde(item.path)
-            @crumbs.layout @cells.x @cells.y+row @cells.cols 1
+            @crumbs.layout @cells.x-1 @cells.y+row @cells.cols+1 1
             @crumbs.hoverIndex = index == @hoverRow ? @hoverSplit : null
             @crumbs.draw()
 
