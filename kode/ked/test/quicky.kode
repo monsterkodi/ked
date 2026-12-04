@@ -1,6 +1,7 @@
 use fs
 use ../../kxk ▪ slash util kseg
 use ../util   ◆ config
+use ../edit/mode ◆ filepos
 
 quicky = ked.quicky
 map    = quicky.choices.mapscr
@@ -21,33 +22,52 @@ watchLoads = ->
 
 ▸ quicky
 
-  saved = config.data
-  config.data = sourceFileExtensions:['kode']
+    saved = config.data
+    config.data = sourceFileExtensions:['kode']
+    
+    ▸ preview
+    
+        ▸ only the latest selection is loaded
+        
+            [a b c] = items()
+            loads = watchLoads()
+        
+            ◯ Promise.all [quicky.preview(a) quicky.preview(b) quicky.preview(c)]
+        
+            loads.restore()
+            loads                   ▸ ['c = 1']
+            kseg.str map.segls[0]   ▸ 'c = 1'
+            map.hidden()            ▸ false
+        
+            ◯ quicky.preview b
+            kseg.str map.segls[0]   ▸ 'b = 1'
+        
+        ▸ a directory after a file hides the map
+        
+            [a] = items()
+        
+            ◯ Promise.all [quicky.preview(a) quicky.preview(path:slash.dir(a.path) type:'dir')]
+        
+            map.hidden() ▸ true
+    
+    ▸ recent files
 
-  ▸ preview
+        ▸ visited files come first without the current one
 
-    ▸ only the latest selection is loaded
+            savedPosl = filepos.fileposl.splice 0
+            filepos.offset = 0
 
-        [a b c] = items()
-        loads = watchLoads()
+            ◯ ked.openFile ked.testFile('files/text/ipsum.txt')
+            ◯ ked.openFile ked.testFile('files/text/multi.txt')
+            ◯ ked.openFile ked.testFile('files/text/single.txt')
 
-        ◯ Promise.all [quicky.preview(a) quicky.preview(b) quicky.preview(c)]
+            ked.key 'alt+cmd+p'
 
-        loads.restore()
-        loads                   ▸ ['c = 1']
-        kseg.str map.segls[0]   ▸ 'c = 1'
-        map.hidden()            ▸ false
+            quicky.choices.items.slice(0 2).map((i) -> slash.file i.path) ▸ ['multi.txt' 'ipsum.txt']
+            quicky.choices.items.map((i) -> slash.file i.path).includes('single.txt') ▸ false
 
-        ◯ quicky.preview b
-        kseg.str map.segls[0]   ▸ 'b = 1'
+            filepos.fileposl.splice 0 filepos.fileposl.length ...savedPosl
 
-    ▸ a directory after a file hides the map
-
-        [a] = items()
-
-        ◯ Promise.all [quicky.preview(a) quicky.preview(path:slash.dir(a.path) type:'dir')]
-
-        map.hidden() ▸ true
-
-  quicky.hide()
-  config.data = saved
+    quicky.hide()
+    config.data = saved
+    
