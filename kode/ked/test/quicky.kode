@@ -57,9 +57,9 @@ watchLoads = ->
             savedPosl = filepos.fileposl.splice 0
             filepos.offset = 0
 
-            ◯ ked.openFile ked.testFile('files/text/ipsum.txt')
-            ◯ ked.openFile ked.testFile('files/text/multi.txt')
-            ◯ ked.openFile ked.testFile('files/text/single.txt')
+            ◯ ked.load 'files/text/ipsum.txt'
+            ◯ ked.load 'files/text/multi.txt'
+            ◯ ked.load 'files/text/single.txt'
 
             ked.key 'alt+cmd+p'
 

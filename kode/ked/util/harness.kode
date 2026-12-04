@@ -101,7 +101,9 @@ test_ked = null
     
         lf = k.loadFile
         k.loadFile  = args… ◯-> if args[0].startsWith(util.testDir()) ➜ ◯ lf(args…) else error 'refusing to operate outside testDir!'
-        k.load      = p ◯-> ◯ k.loadFile k.testFile(p)
+        of = k.openFile
+        k.openFile  = args… ◯-> if args[0].startsWith(util.testDir()) ➜ ◯ of(args…) else error 'refusing to operate outside testDir!'
+        k.load      = p ◯-> ◯ k.openFile k.testFile(p)
         k.testFile  = p='' -> util.testFile p
         k.testPath  = p='' -> util.testPath p
         k.testDir   = p='' -> util.testDir  p
