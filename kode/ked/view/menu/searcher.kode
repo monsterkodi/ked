@@ -274,8 +274,14 @@ use                 ◆ finder searcherfile
         info = super()
         ⮐ info if empty info
 
-        n = @sfils.length
-        [text:"#{n} #{n == 1 ? 'file' : 'files'}" fg:theme.inputinfo.files_fg bg:theme.inputinfo.files_bg].concat info
+        n       = @sfils.length
+        current = @choices.currentIndex()
+        index   = @sfils.filter((s) -> s.lineIndex <= current).length
+
+        text = "#{n} #{n == 1 ? 'file' : 'files'}"
+        text = "#{index}/#{text}" if index > 0
+
+        [text:text fg:theme.inputinfo.files_fg bg:theme.inputinfo.files_bg].concat info
 
     highlightTextAndEmitRedraw: text ->
     

@@ -2,6 +2,7 @@
 use ../../../kxk    ▪ post kseg kutil
 use ../../theme     ◆ color theme
 use ../../edit/tool ◆ belt
+use ../../util      ◆ history
 use ../base         ◆ input
 use                 ◆ inputchoice
 ■finder□inputchoice
@@ -240,6 +241,9 @@ use                 ◆ inputchoice
             @input.set text
             @input.selectAll()
             @input.state.moveCursors 'eol'
+
+        if valid text
+            history.add @input.name @input.current()
                 
         text
                 
@@ -284,7 +288,7 @@ use                 ◆ inputchoice
         current = @choices.currentIndex()
         rows = @subRows().filter (r) -> r < current
         @selectSubRow rows[-1]
-
+        
     onInput2Action: action text =>
 
         switch action
@@ -328,6 +332,7 @@ use                 ◆ inputchoice
             'left' 
                 @input.grabFocus()
                 ⮐ true
+            'boundary' ➜ ⮐ true
     
         super action choice
         

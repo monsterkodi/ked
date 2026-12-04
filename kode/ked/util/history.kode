@@ -8,36 +8,34 @@
         ⮐ if empty entry
         ⮐ if empty name
         
-        entries = ked.session.get name []
+        entries = @list name
 
-        old = entries.indexOf(entry)
-        entries.splice old 1 if old >= 0
-        entries.push entry
+        if entry not in entries
+            entries.unshift entry
 
         limit = 10
-        entries.splice 0 entries.length-limit if entries.length > limit
+        entries = entries[...limit]
 
         ked.session.set name entries
-        # log "history #{name} add #{entry}" entries
-        
-        delete @index[name]
         
         true
         
+    @list: name -> ked.session.get name []
+        
     @prev: name entry ->
             
-        entries = ked.session.get name []
+        entries = @list name
         
         ⮐ if empty entries
 
-        index = @index[name] ? 0
+        index = @index[name] ? -1
         index = (index+1) % entries.length
         
-        if entries[entries.length-index] == entry
+        if entries[index] == entry
             index = (index+1) % entries.length
         
         @index[name] = index
-        # log "history.prev #{name} #{index} #{entries[entries.length-index]}"
-        entries[entries.length-index] if index != 0
+
+        entries[index]
     
 export history

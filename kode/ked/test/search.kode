@@ -4,8 +4,6 @@ use ../util   ◆ harness config
 use ../theme  ◆ theme
 use ../index  ◆ kacher prjcts
 
-
-
 editor   = ked.editor
 setup    = editor.setup
 searcher = ked.searcher
@@ -161,6 +159,14 @@ fixture = name files opt={} ◯->
         searcher.updateInfo()
         infos(searcher.input)  ▸ ['2 files' '4']
         infos(searcher.input2) ▸ []
+
+        searcher.choices.select 3
+        searcher.input.grabFocus()
+        searcher.updateInfo()
+        infos(searcher.input) ▸ ['1/2 files' '1/4']
+
+        searcher.choices.select 0
+        searcher.input.grabFocus()
 
         skey 'tab'
         searcher.input2.hasFocus() ▸ true
