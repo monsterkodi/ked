@@ -42,17 +42,17 @@ srcForFile = file ->
         srcFile = slash.path process.cwd() srcFile
     srcFile
     
-tgtForSrc = srcFile rule ->
-    
-    slash.swapExt srcFile.replace(bundlePath(rule.srcDir) bundlePath(rule.tgtDir)) rule.tgtExt
-    
-bundlePath = p='' -> slash.path bundleDir() p
-    
+tgtForSrc = srcFile rule root ->
+
+    slash.swapExt srcFile.replace(bundlePath(rule.srcDir, root) bundlePath(rule.tgtDir, root)) rule.tgtExt
+
+bundlePath = (p='', root=bundleDir()) -> slash.path root p
+
 bundleDir = -> process.cwd()
-  
-gatherFiles = ◯->
-    
-    list  =◯ nfs.list(bundlePath('kode'))
+
+gatherFiles = root ◯->
+
+    list  =◯ nfs.list(bundlePath('kode', root))
     list  = list.filter (item) -> item.type == 'file'
     
     files = list.map (item) -> item.path
@@ -92,7 +92,7 @@ reconcile = dirs opt={} ◯->
 
     srcDir = opt.srcDir
     if not srcDir
-        srcDir = bundlePath 'kode'
+        srcDir = bundlePath 'kode', opt.root
 
     removed = []
 
@@ -448,19 +448,21 @@ knrd = files=[] opt={} ◯->
         
     opt.verbose        ?= opt.debug
     opt.map            ?= true
+    opt.root           ?= bundleDir()
+    root               = opt.root
     log 'opt'    opt   if opt.verbose
     log 'files'  files if opt.debug
     
     # ● 🔨
             
     whole = empty files
-    files =◯ gatherFiles() if whole
+    files =◯ gatherFiles(root) if whole
     
     icon = opt.dryrun ? w4(' ') : '🔨'
         
-    log icon w5(slash.name(bundleDir())) b5(files.length) if not opt.quiet
+    log icon w5(slash.name(root)) b5(files.length) if not opt.quiet
     
-    kpath  = cachePath()
+    kpath  = cachePath root
     loaded = ◯ loadCache kpath
     fp     = ◯ compilerFingerprint()
     cache  = if usable loaded, fp, opt.map then loaded else null
@@ -487,7 +489,7 @@ knrd = files=[] opt={} ◯->
         if rule = rules[slash.ext file]
             
             srcFile  = srcForFile file
-            tgtFile  = tgtForSrc  srcFile, rule
+            tgtFile  = tgtForSrc  srcFile, rule, root
             
             dir = slash.dir tgtFile
             dirs.push dir if dir not in dirs
@@ -495,7 +497,7 @@ knrd = files=[] opt={} ◯->
             srcText  =◯ nfs.read srcFile
             srcText  = kstr.stripTags srcText
             
-            if ◯ isCurrent cache, srcFile, tgtFile, srcText
+            if ◯ isCurrent cache, srcFile, tgtFile, srcText, root
                 log g2('▸') m3(slash.tilde(tgtFile)) w4('cached') if opt.verbose
                 continue
             
@@ -514,12 +516,12 @@ knrd = files=[] opt={} ◯->
                 if tgtText != compText
                     transpiled++
                     ◯ nfs.write tgtFile, compText if not opt.dryrun
-                    log b5('✔ ') g5(slash.tilde(tgtFile))
+                    log b5('✔ ') g5(slash.tilde(tgtFile)) if not opt.silent
                 
-                if slash.ext(srcFile) == 'kode' and not slash.contains(rel(srcFile) 'test')
+                if slash.ext(srcFile) == 'kode' and not slash.contains(rel(srcFile, root) 'test')
                     indexing.push srcFile
-                srcs[rel srcFile] = hash srcText
-                tgts[rel tgtFile] = hash compText
+                srcs[rel srcFile, root] = hash srcText
+                tgts[rel tgtFile, root] = hash compText
                     
     if not opt.dryrun
         ◯ saveCache kpath, loaded, fp, opt.map, srcs, tgts, whole

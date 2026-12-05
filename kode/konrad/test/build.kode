@@ -1,0 +1,109 @@
+
+use ../knrd
+use ../../kxk ◆ nfs slash util noon
+use ../../ked/edit/tool ◆ sue
+
+sources =
+    'a.kode':     'a = -> 1\n'
+    'c.kode':     'c = -> 3\n'
+    'data.noon':  'x  1\n'
+    'sub/b.kode': 'b = -> 2\n'
+
+bundle = name ◯->
+
+    root = util.testDir "knrdbuild/#{name}"
+    for file,text of sources
+        ◯ nfs.write slash.path(root 'kode' file) text
+    root
+
+build = root files=[] ◯-> ◯ knrd files, root:root quiet:true silent:true
+src   = root file -> slash.path root 'kode' file
+tgt   = root file -> slash.path root 'js' file
+
+isFile = p ◯-> f =◯ nfs.isFile p ; f?
+
+has = file text ◯->
+
+    content =◯ nfs.read file
+    content.includes text
+
+index = root dir='' ◯->
+
+    text =◯ nfs.read slash.path(root 'kode' dir 'index.noon')
+    ⮐ {} if not text
+    noon.parse sue.desue(text).text
+
+▸ build
+
+    ▸ kode and noon are transpiled into js
+
+        root  =◯ bundle 'first'
+        count =◯ build root
+        kache =◯ knrd.loadCache knrd.cachePath(root)
+
+        count                                ▸ 4
+        has tgt(root 'a.js') 'return 1'     ◯▸ true
+        has tgt(root 'sub/b.js') 'return 2' ◯▸ true
+        has tgt(root 'data.json') '"x": 1'  ◯▸ true
+        Object.keys(kache.source).sort()     ▸ ['kode/a.kode' 'kode/c.kode' 'kode/data.noon' 'kode/sub/b.kode']
+
+    ▸ the sources are indexed
+
+        root =◯ bundle 'indexed'
+        ◯ build root
+        top =◯ index root
+        sub =◯ index root 'sub'
+
+        Object.keys(top)  ▸ ['a' 'c']
+        sub.b             ▸ ['1 b']
+
+    ▸ a second build transpiles nothing
+
+        root =◯ bundle 'again'
+        ◯ build root
+
+        build root  ◯▸ 0
+
+    ▸ a changed source or target is transpiled again
+
+        root =◯ bundle 'changed'
+        ◯ build root
+        ◯ nfs.write src(root 'a.kode') 'a = -> 5\n'
+        ◯ nfs.write tgt(root 'c.js') 'junk\n'
+        count =◯ build root
+
+        count  ▸ 2
+        has tgt(root 'a.js') 'return 5'  ◯▸ true
+        has tgt(root 'c.js') 'return 3'  ◯▸ true
+
+    ▸ a single file is built on its own
+
+        root =◯ bundle 'single'
+        ◯ build root
+        ◯ nfs.write src(root 'a.kode') 'a = -> 5\n'
+        ◯ nfs.write src(root 'c.kode') 'c = -> 6\n'
+
+        build root [src(root 'a.kode')]  ◯▸ 1
+        has tgt(root 'c.js') 'return 3'  ◯▸ true
+
+    ▸ a deleted source takes its js and its index entry along
+
+        root =◯ bundle 'deleted'
+        ◯ build root
+        ◯ nfs.remove src(root 'c.kode')
+        ◯ build root
+        top =◯ index root
+
+        isFile tgt(root 'c.js')  ◯▸ false
+        isFile tgt(root 'a.js')  ◯▸ true
+        Object.keys(top)          ▸ ['a']
+
+    ▸ the last source of a folder takes its js along
+
+        root =◯ bundle 'emptied'
+        ◯ build root
+        ◯ nfs.remove src(root 'sub/b.kode')
+        ◯ build root
+
+        isFile tgt(root 'sub/b.js')                        ◯▸ false
+        isFile slash.path(root 'kode' 'sub' 'index.noon')  ◯▸ false
