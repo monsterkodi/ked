@@ -833,8 +833,11 @@ noonIndexEntry = chunks s e ->
     if chunks[i].match == '❖'
         chunks[i].clss = 'punct type index'
         i++
-        if i < e
-            chunks[i].clss = 'type index'
+        while i < e
+            c = chunks[i]
+            p = chunks[i-1]
+            break if c.start != p.start + p.length
+            c.clss = c.match == '.' ? 'punct type index' : 'type index'
             i++
         while i < e
             c = chunks[i]

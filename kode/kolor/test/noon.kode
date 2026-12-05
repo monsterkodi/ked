@@ -197,6 +197,18 @@ lang 'noon'
         inc dss[1], 54 '@'          ▸ 'punct method class index'
         inc dss[1], 55 'sum'        ▸ 'method class index'
 
+        dss = dissect "belt\n 29 ❖lines.changed diff 30 ❖wrap.changed"
+
+        inc dss[1], 4 '❖'           ▸ 'punct type index'
+        inc dss[1], 5 'lines'       ▸ 'type index'
+        inc dss[1], 10 '.'          ▸ 'punct type index'
+        inc dss[1], 11 'changed'    ▸ 'type index'
+        inc dss[1], 19 'diff'       ▸ 'type value index'
+        inc dss[1], 24 '30'         ▸ 'number index'
+        inc dss[1], 28 'wrap'       ▸ 'type index'
+        inc dss[1], 32 '.'          ▸ 'punct type index'
+        inc dss[1], 33 'changed'    ▸ 'type index'
+
         dss = dissect "belt\n 8 ❖wrow number 9 ❖line string or segl 10 ❖ok boolean"
 
         inc dss[1], 4 'wrow'        ▸ 'type index'

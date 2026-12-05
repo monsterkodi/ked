@@ -244,7 +244,7 @@ syntax
     punct mixin                             #425   
     punct keyword extends                   #220   
     punct keyword extends index             #860   
-    punct type index                        #020   
+    punct type index                        #040   
     type index                              #060   
     type number index                       #66f   
     type string index                       #0a0   

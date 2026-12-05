@@ -1,5 +1,6 @@
 use ../../kxk ▪ kseg
 use ../edit/tool ◆ sue
+use ../theme ◆ theme
 
 editor = ked.editor
 setup  = editor.setup
@@ -94,6 +95,11 @@ roundTripPositions = (l) ->
         state.lineLayout(0).starts ▸ [0]
         state.lineLayout(1).starts ▸ [0 8 15]
         state.lineLayout(2).starts ▸ [0 9]
+
+        setup ext:'noon' layout:[0 0 40 8] hide:'mapscr' lines:[' 4 ■box 8 ❖pos [x y] 9 ❖n number']
+        screen.get_fg gx+10 0  ▸ theme.syntax['punct type index']
+        screen.get_fg gx+11 0  ▸ theme.syntax['type index']
+        screen.get_fg gx+16 0  ▸ theme.syntax['type value index']
 
         setup ext:'noon' layout:[0 0 40 8] hide:'mapscr' wrap:true word:false lines:[' 4 ■box 8 @a x 12 ◯go z']
         state.lineLayout(0).starts ▸ [0 8 15]
