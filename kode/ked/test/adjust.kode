@@ -10,121 +10,72 @@ lines = ["line #{i}" for i in 0...100]
 
 saved = null
 
-start = top ->
+adjst = cursors opt ->
+    s.setCursors cursors adjust:opt.adjust
+    s.viewTopRow()
+
+start = cursors opt ->
     saved ?= config.data
     config.data = cursor:{topOffset:3 bottomOffset:4}
+    top = opt.view ? 0
     s.loadLines belt.linesForText(lines.join('\n'))
     s.setView [0 top]
     s.setCursors [[0 top]] adjust:false
-
-top = -> s.viewTopRow()
+    adjst cursors opt
 
 ▸ adjust
 
     ▸ jump scrolls only outside the margins
 
-        # start [[0 10]] adjust:{policy:'jump'} ▸ 0
-        # adjst [[0 50]] adjust:{policy:'jump'} ▸ 35
-        
-        start 0
-        s.setCursors [[0 10]] adjust:{policy:'jump'}
-        top() ▸ 0
-
-        s.setCursors [[0 50]] adjust:{policy:'jump'}
-        top() ▸ 35
-
-        s.setCursors [[0 30]] adjust:{policy:'jump'}
-        top() ▸ 27
-
-        s.setCursors [[0 40]] adjust:{policy:'jump'}
-        top() ▸ 27
+        start [[0 10]] adjust:{policy:'jump'} ▸ 0
+        adjst [[0 50]] adjust:{policy:'jump'} ▸ 35
+        adjst [[0 30]] adjust:{policy:'jump'} ▸ 27
+        adjst [[0 40]] adjust:{policy:'jump'} ▸ 27
 
     ▸ jump without margins only reveals
 
-        start 0
-        s.setCursors [[0 19]] adjust:{policy:'jump' margin:false}
-        top() ▸ 0
-
-        s.setCursors [[0 20]] adjust:{policy:'jump' margin:false}
-        top() ▸ 1
-
-        s.setCursors [[0 50]] adjust:{policy:'jump' margin:false}
-        top() ▸ 31
+        start [[0 19]] adjust:{policy:'jump' margin:false} ▸ 0
+        adjst [[0 20]] adjust:{policy:'jump' margin:false} ▸ 1
+        adjst [[0 50]] adjust:{policy:'jump' margin:false} ▸ 31
 
     ▸ move follows the cursor in single steps
 
-        start 0
-        s.setCursors [[0 16]] adjust:{policy:'move' mc:[0 15]}
-        top() ▸ 1
-
-        s.setCursors [[0 17]] adjust:{policy:'move' mc:[0 16]}
-        top() ▸ 2
-
-        start 40
-        s.setCursors [[0 42]] adjust:{policy:'move' mc:[0 43]}
-        top() ▸ 39
+        start [[0 16]] adjust:{policy:'move' mc:[0 15]} ▸ 1
+        adjst [[0 17]] adjust:{policy:'move' mc:[0 16]} ▸ 2
+        start [[0 42]] adjust:{policy:'move' mc:[0 43]} view:40 ▸ 39
 
     ▸ move keeps a far cursor visible
 
-        start 0
-        s.setCursors [[0 60]] adjust:{policy:'move' mc:[0 15]}
-        top() ▸ 41
+        start [[0 60]] adjust:{policy:'move' mc:[0 15]} ▸ 41
 
     ▸ move without a previous cursor acts like jump
 
-        start 0
-        s.setCursors [[0 50]] adjust:{policy:'move'}
-        top() ▸ 35
+        start [[0 50]] adjust:{policy:'move'} ▸ 35
 
     ▸ force places the cursor row
 
-        start 40
-        s.setCursors [[0 45]] adjust:{policy:'force' at:'top'}
-        top() ▸ 42
-
-        start 40
-        s.setCursors [[0 45]] adjust:{policy:'force' at:'bottom'}
-        top() ▸ 30
-
-        start 40
-        s.setCursors [[0 45]] adjust:{policy:'force' at:'center'}
-        top() ▸ 36
+        start [[0 45]] adjust:{policy:'force' at:'top'}    view:40 ▸ 42
+        start [[0 45]] adjust:{policy:'force' at:'bottom'} view:40 ▸ 30
+        start [[0 45]] adjust:{policy:'force' at:'center'} view:40 ▸ 36
 
     ▸ force takes an explicit offset
 
-        start 40
-        s.setCursors [[0 45]] adjust:{policy:'force' at:'top' offset:0}
-        top() ▸ 45
-
-        start 40
-        s.setCursors [[0 45]] adjust:{policy:'force' at:'bottom' offset:0}
-        top() ▸ 26
+        start [[0 45]] adjust:{policy:'force' at:'top'    offset:0} view:40 ▸ 45
+        start [[0 45]] adjust:{policy:'force' at:'bottom' offset:0} view:40 ▸ 26
 
     ▸ force stays inside the buffer
 
-        start 0
-        s.setCursors [[0 2]] adjust:{policy:'force' at:'top'}
-        top() ▸ 0
+        start [[0 2]] adjust:{policy:'force' at:'top'} ▸ 0
 
     ▸ a policy name alone is enough
 
-        start 0
-        s.setCursors [[0 50]] adjust:'jump'
-        top() ▸ 35
-
-        start 40
-        s.setCursors [[0 45]] adjust:'force'
-        top() ▸ 42
+        start [[0 50]] adjust:'jump'              ▸ 35
+        start [[0 45]] adjust:'force' view:40     ▸ 42
 
     ▸ true reveals without margins, false keeps the view
 
-        start 0
-        s.setCursors [[0 50]] adjust:true
-        top() ▸ 31
-
-        start 0
-        s.setCursors [[0 50]] adjust:false
-        top() ▸ 0
+        start [[0 50]] adjust:true  ▸ 31
+        start [[0 50]] adjust:false ▸ 0
 
     ▸ config restored
 
