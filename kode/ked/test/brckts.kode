@@ -1,5 +1,4 @@
 use fs
-use ../../kxk ▪ slash
 use ../util   ◆ harness
 use ../edit/tool ◆ belt
 
@@ -7,7 +6,7 @@ editor = ked.editor
 setup  = editor.setup
 state  = editor.state
 
-multi = -> belt.linesForText fs.readFileSync(slash.path(◆dir '../../../kode/ked/test/files/text/multi.txt') 'utf8')
+multi = -> belt.linesForText fs.readFileSync(ked.testPath('files/text/multi.txt') 'utf8')
 
 column = y n=40 -> [0...n].map (i) -> [10+i*55 y]
 
