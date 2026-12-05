@@ -791,6 +791,8 @@ noonWord = ->
     noonProp()
 
 
+TYPEWORDS = number:'type number index' string:'type string index' boolean:'type boolean index' bool:'type boolean index'
+
 noonIndexStart = chunks ci ->
 
     c = chunks[ci]
@@ -829,14 +831,15 @@ noonIndexEntry = chunks s e ->
 
     i = s + 1
     if chunks[i].match == '❖'
-        chunks[i].clss = 'punct keyword extends index'
+        chunks[i].clss = 'punct type index'
         i++
         if i < e
-            chunks[i].clss = 'class'
+            chunks[i].clss = 'type index'
             i++
         while i < e
             c = chunks[i]
-            c.clss = 'function argument index' if c.clss == 'text'
+            if c.clss == 'text'
+                c.clss = Object.hasOwn(TYPEWORDS c.match) ? TYPEWORDS[c.match] : 'function argument index'
             i++
     else if chunks[i].match == '■'
         noonIndexClass = true

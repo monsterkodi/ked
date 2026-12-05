@@ -183,17 +183,26 @@ lang 'noon'
         dss = dissect "belt\n 8 ❖pos [x y] 9 ❖cursor [x y] [x y dx dy] 12 ■belt 14 @sum a"
 
         inc dss[1], 1 '8'           ▸ 'number index'
-        inc dss[1], 3 '❖'           ▸ 'punct keyword extends index'
-        inc dss[1], 4 'pos'         ▸ 'class'
+        inc dss[1], 3 '❖'           ▸ 'punct type index'
+        inc dss[1], 4 'pos'         ▸ 'type index'
         inc dss[1], 9 'x'           ▸ 'function argument index'
         inc dss[1], 11 'y'          ▸ 'function argument index'
         inc dss[1], 14 '9'          ▸ 'number index'
-        inc dss[1], 16 '❖'          ▸ 'punct keyword extends index'
-        inc dss[1], 17 'cursor'     ▸ 'class'
+        inc dss[1], 16 '❖'          ▸ 'punct type index'
+        inc dss[1], 17 'cursor'     ▸ 'type index'
         inc dss[1], 35 'dx'         ▸ 'function argument index'
         inc dss[1], 42 '12'         ▸ 'number index'
         inc dss[1], 45 '■'          ▸ 'punct function class index'
         inc dss[1], 51 '14'         ▸ 'number index'
         inc dss[1], 54 '@'          ▸ 'punct method class index'
         inc dss[1], 55 'sum'        ▸ 'method class index'
+
+        dss = dissect "belt\n 8 ❖wrow number 9 ❖line string or segl 10 ❖ok boolean"
+
+        inc dss[1], 4 'wrow'        ▸ 'type index'
+        inc dss[1], 9 'number'      ▸ 'type number index'
+        inc dss[1], 24 'string'     ▸ 'type string index'
+        inc dss[1], 31 'or'         ▸ 'function argument index'
+        inc dss[1], 34 'segl'       ▸ 'function argument index'
+        inc dss[1], 46 'boolean'    ▸ 'type boolean index'
         
