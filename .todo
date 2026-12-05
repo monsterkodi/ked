@@ -14,6 +14,7 @@
 12. [ ] add new quicky colors to searcher/status result crumbs
 13. [ ] investigate fontmap.noon loading slowness
 14. [ ] funtree should indent nested functions
+15. [ ] fix index.noon pos and emit argument colors
 #### popo
 1. [ ] clippo and novim should target editors
 2. [ ] image node

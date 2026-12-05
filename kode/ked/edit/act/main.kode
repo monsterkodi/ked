@@ -1,5 +1,5 @@
 
-use ../../../kxk ▪ kseg post
+use ../../../kxk ▪ kseg slash post nfs
 use ../tool      ◆ belt
 #!main
 export ->
@@ -88,9 +88,42 @@ export ->
                    
     jumpToWordAtCursor: =>
     
+        if slash.file(ked.currentFile) == 'index.noon'
+            ⮐ @jumpToIndexLine()
         if word = @wordAtCursor()
             post.emit 'jumpToWord' word
                                     
+    jumpToIndexLine: ◯=>
+
+        [x y] = @mainCursor()
+
+        text = kseg.str @s.lines[y]
+        col  = kseg.str(@s.lines[y].slice(0 x)).length
+
+        line = 0
+        if text[0] == ' '
+            hit = null
+            for m in Array.from(text.matchAll(/(?<=^|\s)\d+(?=\s)/g))
+                break if m.index > col and hit
+                hit = m
+            ⮐ if not hit
+            line = parseInt(hit[0]) - 1
+
+        key = y
+        while key > 0 and @s.lines[key].length and kseg.str(@s.lines[key])[0] == ' '
+            key--
+
+        name = kseg.str(@s.lines[key]).replace(/[^\x21-\x7e]/g '')
+        ⮐ if empty name
+
+        dir   = slash.dir ked.currentFile
+        items =◯ nfs.list dir recursive:false
+        files = items.filter (i) -> i.type == 'file' and slash.name(i.path) == name and slash.ext(i.path) != 'noon'
+        ⮐ if empty files
+
+        file = files.find((i) -> slash.ext(i.path) == 'kode') ? files[0]
+        post.emit 'file.open' file.path line
+
     wordAtCursor:      => belt.wordAtPos      @s.lines @mainCursor()
     chunkBeforeCursor: => belt.chunkBeforePos @s.lines @mainCursor()
     chunkAfterCursor:  => belt.chunkAfterPos  @s.lines @mainCursor()
