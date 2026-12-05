@@ -873,7 +873,7 @@ plain = c ->
 
   ▸ a tab ahead of the column counts as printed
 
-        plain('a\t= [1').split('\n')[2]  ▸ (' '.repeat(12)) + '^'
+        plain('a\t= [1').split('\n')[2]  ▸ (' '.repeat(10)) + '^'
 
   ▸ every report carries a location
 

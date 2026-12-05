@@ -1,0 +1,7 @@
+obj = null
+
+read = o ->
+
+    o.value
+
+read obj

@@ -1,0 +1,13 @@
+###
+    throws two functions deep
+###
+
+boom = ->
+
+    throw new Error 'boom'
+
+call = ->
+
+    boom()
+
+call()

@@ -168,10 +168,7 @@ NodeSourceMap = module.SourceMap
     jscode: (v3Map) ->
         
         encoded = @base64encode JSON.stringify(v3Map)
-        dataURL = "//# sourceMappingURL=data:application/json;base64,#{encoded}"
-        
-        sourceURL = if @name then "//# sourceURL=#{@name}" else "//# sourceURL=file://#{@source}"
-        "\n\n#{dataURL}\n#{sourceURL}\n"
+        "\n\n//# sourceMappingURL=data:application/json;base64,#{encoded}\n"
         
     decodejs: (encoded) ->
         

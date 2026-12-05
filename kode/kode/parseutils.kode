@@ -49,16 +49,19 @@ listFuncs = ['first' 'last']
     
     # rules in parser should use this instead of calling shiftNewline directly
     
-    shiftClose: rule text tokens ->
-        
+    shiftClose: rule text tokens open ->
+
         if tokens[0]?.text == text
-            return tokens.shift() 
+            return tokens.shift()
 
         if tokens[0]?.type == 'nl' and tokens[1]?.text == text
             @shiftNewline rule, tokens
             return tokens.shift()
-            
-        @onError "#{rule} is missing closing #{text}" tokens:tokens
+
+        if open
+            @onError "#{rule} is missing closing #{text}" tok:open
+        else
+            @onError "#{rule} is missing closing #{text}" tokens:tokens
         null
         
 #!shiftnewline

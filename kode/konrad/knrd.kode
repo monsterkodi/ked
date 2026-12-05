@@ -53,7 +53,7 @@ tgtForSrc = srcFile rule root ->
 
     slash.swapExt srcFile.replace(bundlePath(rule.srcDir, root) bundlePath(rule.tgtDir, root)) rule.tgtExt
 
-bundlePath = (p='', root=bundleDir()) -> slash.path root p
+bundlePath = (p='' root=bundleDir()) -> slash.path root p
 
 bundleDir = -> process.cwd()
 
@@ -61,7 +61,6 @@ gatherFiles = root ◯->
 
     list  =◯ nfs.list(bundlePath('kode', root))
     list  = list.filter (item) -> item.type == 'file'
-    
     files = list.map (item) -> item.path
     files.filter (file) -> not ignored(file)
 ##stamp
@@ -92,7 +91,7 @@ stampSource = text file root =>
     map = JSON.parse b64.toString('utf8')
     if not (valid map.sources and valid map.sources[0]) ➜ ⮐ ''
 
-    slash.absolute map.sources[0], slash.dir(file)
+    slash.absolute map.sources[0] slash.dir(file)
 
 reconcile = dirs opt={} ◯->
 

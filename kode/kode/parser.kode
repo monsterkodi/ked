@@ -839,7 +839,7 @@ use ./utils ▪ firstLineCol lastLineCol
 
         items = @exps '[' tokens ']'
 
-        close = @shiftClose 'array' ']' tokens
+        close = @shiftClose 'array' ']' tokens open
 
         @pop '['
         
@@ -919,7 +919,7 @@ use ./utils ▪ firstLineCol lastLineCol
         else
             slice = @exp tokens
 
-        close = @shiftClose 'index' ']' tokens
+        close = @shiftClose 'index' ']' tokens open
         
         @pop 'idx'
 
@@ -943,7 +943,7 @@ use ./utils ▪ firstLineCol lastLineCol
 
         exps = @exps '(' tokens ')'
 
-        close = @shiftClose 'parens' ')' tokens
+        close = @shiftClose 'parens' ')' tokens open
         
         @pop '('
 
@@ -1000,7 +1000,7 @@ use ./utils ▪ firstLineCol lastLineCol
         if exps.length and @unusableKey tokens
             @onError "malformed object value" tokens: tokens
 
-        close = @shiftClose 'curly' '}' tokens
+        close = @shiftClose 'curly' '}' tokens open
 
         @pop '{'
 

@@ -279,7 +279,7 @@ jsOnly =
 
             after = text.length
             if before == after
-                @onError "stray character #{text[0]} at column #{col}" tok:last(tokens)
+                @onError "stray character #{text[0]} at column #{col}" tok:{type:'stray' text:text[0] line:line col:col}
                 ⮐ 
         tokens
         

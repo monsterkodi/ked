@@ -1,0 +1,7 @@
+■helper
+
+    @fail: msg ->
+
+        throw new Error msg
+
+export helper

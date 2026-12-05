@@ -1,0 +1,87 @@
+
+use child_process fs
+use ../knrd
+use ../../kxk ◆ slash util kstr
+
+kk = slash.path knrd.compilerDir() '..' 'kk'
+
+plain = text -> kstr.stripAnsi(text).replace /\x1b\]8;;[^\x1b]*\x1b\\/g ''
+
+run = cwd args… ◯->
+
+    ◯ new Promise (resolve) ->
+        child_process.execFile process.execPath args {cwd:cwd} (err stdout stderr) -> resolve plain(stdout + stderr)
+
+project = null
+output  = null
+
+built = ◯->
+
+    if not project
+        project = util.testDir 'srcmap'
+        fs.cpSync util.testPath('files/srcmap') slash.path(project 'kode') recursive:true
+        fs.writeFileSync slash.path(project 'package.json') '{"type":"module"}\n'
+        output =◯ run project kk '-k'
+    output
+
+compileError = name ◯->
+
+    lines = (◯ built()).split '\n'
+    for line,i in lines
+        if line.endsWith("/kode/#{name}.kode:#{line.split(':').pop()}")
+            ⮐ [parseInt(line.split(':').pop()) lines[i+2].indexOf('^')+1 lines[i+3]]
+    null
+
+where = p -> p.replace(/^.*\//, '')
+
+crash = name ◯->
+
+    ◯ built()
+    text  =◯ run project '--enable-source-maps' "js/#{name}.js"
+    lines = text.split '\n'
+    frames = []
+    for line in lines
+        if m = /^\s+at\s(?:.*\s\()?(\S+?\.kode):(\d+):\d+\)?$/.exec line
+            frames.push "#{where m[1]}:#{m[2]}"
+    head: where(lines[0]) source: lines[1].trim() frames: frames
+
+▸ srcmap
+
+    ▸ compile errors point to the kode line
+
+        compileError 'array'    ◯▸ [3 5 'array is missing closing ]']
+        compileError 'bracket'  ◯▸ [3 9 'unmatched closing bracket']
+        compileError 'string'   ◯▸ [2 5 'stray character " at column 4']
+        compileError 'lonely'   ◯▸ [4 3 'unexpected nl token in exp!']
+
+    ▸ a thrown error points to the kode line
+
+        boom =◯ crash 'throw'
+
+        boom.head              ▸ 'throw.kode:7'
+        boom.source            ▸ "throw new Error 'boom'"
+        boom.frames.slice 0 3  ▸ ['throw.kode:7' 'throw.kode:11' 'throw.kode:13']
+
+    ▸ a type error points to the kode line
+
+        bad =◯ crash 'type'
+
+        bad.head               ▸ 'type.kode:5'
+        bad.source             ▸ 'o.value'
+        bad.frames.slice 0 2   ▸ ['type.kode:5' 'type.kode:7']
+
+    ▸ an error after an await points to the kode line
+
+        late =◯ crash 'later'
+
+        late.head              ▸ 'later.kode:5'
+        late.source            ▸ "throw new Error 'later'"
+        late.frames[0]         ▸ 'later.kode:5'
+
+    ▸ the stack crosses modules
+
+        deep =◯ crash 'main'
+
+        deep.head              ▸ 'helper.kode:5'
+        deep.source            ▸ 'throw new Error msg'
+        deep.frames.slice 0 2  ▸ ['helper.kode:5' 'main.kode:3']
