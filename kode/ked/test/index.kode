@@ -1,7 +1,7 @@
 use fs
 use ../../kxk ▪ nfs sleep post util slash 
 use ../index ◆ index_kode index_hpp index_noon index_json index_utils indexer
-use ../util  ◆ fileutil walker
+use ../util  ◆ fileutil walker harness
 use ../../kode ◆ srcmap
 
 parsed = klass text ->
@@ -401,9 +401,8 @@ indexed = name content ext='kode' ◯->
 
   ▸ code files
 
-        dir      = slash.path ◆dir '../../../kode/ked/test/files/code'
-        kodeFile = slash.path dir 'shape.kode'
-        jsFile   = slash.path dir 'shape.js'
+        kodeFile = ked.testPath 'files/kode/shape.kode'
+        jsFile   = ked.testPath 'files/js/shape.js'
 
         idx = new indexer
         ◯ idx.index kodeFile
