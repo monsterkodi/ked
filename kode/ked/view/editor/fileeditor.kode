@@ -169,7 +169,7 @@ use                 ◆ mapscr
                 ⮐ true
             false
         
-        if clss = indexer.singleton.classes[word]
+        if clss = indexer.singleton.classInfo word slash.ext(currentFile)
             post.emit 'file.open' clss.file clss.line-1
             ⮐ true
             

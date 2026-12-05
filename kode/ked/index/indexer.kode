@@ -1,5 +1,5 @@
 
-use ../../kxk ▪ pickBy pullIf deleteBy kstr sds matchr slash post nfs
+use ../../kxk ▪ pickBy pullIf kstr matchr slash post nfs
 use ../util   ◆ fileutil
 use           ◆ prjcts index_utils index_kode index_noon index_json index_styl index_js index_hpp index_mm index_md index_nim index_kim index_lua index_kua
 
@@ -43,25 +43,44 @@ use           ◆ prjcts index_utils index_kode index_noon index_json index_styl
                 
     @file: file -> @singleton.files[file]
     
-    classInfo: className -> @classes[className]
-    
-    methodsOfClass: className ->
-        
-        clss = @classInfo className
+    classEntry: className file ->
+
+        list = @classes[className] ? []
+        @classes[className] = list
+
+        entry = list.find (c) -> c.file == file
+
+        if not entry
+            entry = name:className file:file methods:{}
+            list.push entry
+
+        entry
+
+    classInfo: className ext ->
+
+        list = @classes[className]
+        ⮐ if empty list
+        ⮐ list[0] if not ext
+
+        list.find (c) -> slash.ext(c.file) == ext
+
+    methodsOfClass: className ext ->
+
+        clss = @classInfo className ext
         ⮐ [] if empty clss?.methods
         
         methods = Object.values clss.methods
         methods.sort (a b) -> a.line - b.line
         methods
         
-    baseClassesOf: className ->
-        
+    baseClassesOf: className ext ->
+
         classes = []
         seen = {}
-        
+
         while className and not seen[className]
             seen[className] = true
-            clss = @classInfo className
+            clss = @classInfo className ext
             ⮐ classes if empty clss
             classes.push clss
             className = clss.base
@@ -95,8 +114,8 @@ use           ◆ prjcts index_utils index_kode index_noon index_json index_styl
             bound:  bound
             static: statik
 
-        sds.set @classes "#{className}.methods.#{funcInfo.name}" funcInfo
-        
+        @classEntry(className file).methods[funcInfo.name] = funcInfo
+
         funcInfo
 
     removeFile: file ->
@@ -107,8 +126,10 @@ use           ◆ prjcts index_utils index_kode index_noon index_json index_styl
             pullIf infos (v) -> v.file == file
             delete @funcs[name] if not infos.length
                     
-        deleteBy @classes (k v) -> v.file == file
-        
+        for name,list of @classes
+            pullIf list (c) -> c.file == file
+            delete @classes[name] if not list.length
+
         for word,files of @words
             files.delete file
             delete @words[word] if not files.size
@@ -158,11 +179,10 @@ use           ◆ prjcts index_utils index_kode index_noon index_json index_styl
         
         for clss in parsed.classes
             
-            sds.set @classes "#{clss.name}.name" clss.name
-            sds.set @classes "#{clss.name}.file" file
-            sds.set @classes "#{clss.name}.line" clss.line+1
-            sds.set @classes "#{clss.name}.base" clss.base
-            
+            entry = @classEntry clss.name file
+            entry.line = clss.line+1
+            entry.base = clss.base
+
             fileInfo.classes.push # 𝕎𝖍𝛾 𝕒ɼϵ ⟒ϵ ⊂⊚𝔭𝛾𝚒∩𝚐 𝜏𝖍ϵ ϝ𝚒ϵ⟅𝒹𝖘 𝖍ϵɼϵ? 𝜏𝖍𝕒𝜏 𝖘𝓊⊂𝛋𝖘 𝕒 ⟅𝚒𝜏⟙⎣ϵ!
                 clss: true
                 name: clss.name

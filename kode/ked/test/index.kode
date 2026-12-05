@@ -7,16 +7,19 @@ parsed = klass text ->
     idx = new klass
     idx.parse text
 
-indexed = name content ext='kode' ◯->
+indexedIn = idx name content ext ◯->
     root = util.testDir "ked-index-#{name}"
     file = slash.path root "index.#{ext}"
     fs.rmSync root recursive:true force:true
     fs.mkdirSync root recursive:true
     fs.writeFileSync file content
-    idx = new indexer
     ◯ idx.index file
     fs.rmSync root recursive:true force:true
     [idx idx.files[file] file]
+
+indexed = name content ext='kode' ◯->
+    idx = new indexer
+    ◯ indexedIn idx name content ext
 
 ▸ index
 
@@ -366,6 +369,34 @@ indexed = name content ext='kode' ◯->
         idx.methodsOfClass('Nope').length ▸ 0
 
         idx.baseClassesOf('Child').map((c) -> c.name) ▸ ['Child' 'Base' 'Root']
+
+  ▸ classes per extension
+
+        [idx info kodeFile] = ◯ indexed 'twin_kode' """
+            ■Twin
+                alpha: -> 1
+            """
+
+        [idx info jsFile] = ◯ indexedIn idx 'twin_js' """
+            class Twin
+            {
+                beta ()
+                {}
+            }
+            """ 'js'
+
+        idx.classInfo('Twin' 'kode').file ▸ kodeFile
+        idx.classInfo('Twin' 'js').file   ▸ jsFile
+        idx.classInfo('Twin' 'md')        ▸ undefined
+        idx.classInfo('Twin').file        ▸ kodeFile
+
+        idx.methodsOfClass('Twin' 'kode').map((f) -> f.name) ▸ ['alpha']
+        idx.methodsOfClass('Twin' 'js').map((f) -> f.name)   ▸ ['beta']
+
+        idx.removeFile jsFile
+
+        idx.classInfo('Twin' 'js')        ▸ undefined
+        idx.classInfo('Twin' 'kode').file ▸ kodeFile
 
 ▸ walker
 

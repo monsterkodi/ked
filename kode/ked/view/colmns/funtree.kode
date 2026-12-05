@@ -208,7 +208,9 @@ SYMBOL =
         
         items = []
         
-        for clss in indexer.singleton.baseClassesOf supr.base
+        ext = slash.ext supr.file ? ked.currentFile
+
+        for clss in indexer.singleton.baseClassesOf supr.base ext
             
             items.push
                 clss:       true
@@ -217,7 +219,7 @@ SYMBOL =
                 file:       clss.file
                 inherited:  true
                 
-            funcs = clone indexer.singleton.methodsOfClass clss.name
+            funcs = clone indexer.singleton.methodsOfClass clss.name ext
             
             for func in funcs
                 if func.test
