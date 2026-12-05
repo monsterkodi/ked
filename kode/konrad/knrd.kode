@@ -233,9 +233,17 @@ isCurrent = (kache, srcFile, tgtFile, srcText, root) ◯->
     tgtText = ◯ nfs.read tgtFile
     ⮐ hash(tgtText) == t
 
-saveCache = (path, kache, fp, srcmap, srcs, tgts, whole=no) ◯->
+saveCache = (path, kache, fp, srcmap, srcs, tgts, whole=no, known=null) ◯->
 
-    ⮐ false if empty srcs
+    pruned = no
+    if whole and known? and usable(kache, fp, srcmap)
+        for map in [kache.source, kache.target]
+            for k,v of map
+                if not known.has k
+                    delete map[k]
+                    pruned = yes
+
+    ⮐ false if empty(srcs) and not pruned
 
     ⮐ false if not whole and shaped(kache) and not (usable(kache, fp, srcmap))
 
@@ -474,6 +482,7 @@ knrd = files=[] opt={} ◯->
     srcs      = {}
     tgts      = {}
     indexing  = []
+    known     = new Set()
         
     for file in files
         
@@ -493,6 +502,8 @@ knrd = files=[] opt={} ◯->
             
             dir = slash.dir tgtFile
             dirs.push dir if dir not in dirs
+            known.add rel(srcFile, root)
+            known.add rel(tgtFile, root)
             
             srcText  =◯ nfs.read srcFile
             srcText  = kstr.stripTags srcText
@@ -524,7 +535,7 @@ knrd = files=[] opt={} ◯->
                 tgts[rel tgtFile, root] = hash compText
                     
     if not opt.dryrun
-        ◯ saveCache kpath, loaded, fp, opt.map, srcs, tgts, whole
+        ◯ saveCache kpath, loaded, fp, opt.map, srcs, tgts, whole, known
     
     opt.reconcile ?= true
     if opt.reconcile and not opt.dryrun

@@ -92,11 +92,14 @@ index = root dir='' ◯->
         ◯ build root
         ◯ nfs.remove src(root 'c.kode')
         ◯ build root
-        top =◯ index root
+        top   =◯ index root
+        kache =◯ knrd.loadCache knrd.cachePath(root)
 
         isFile tgt(root 'c.js')  ◯▸ false
         isFile tgt(root 'a.js')  ◯▸ true
         Object.keys(top)          ▸ ['a']
+        Object.keys(kache.source).sort()  ▸ ['kode/a.kode' 'kode/data.noon' 'kode/sub/b.kode']
+        Object.keys(kache.target).sort()  ▸ ['js/a.js' 'js/data.json' 'js/sub/b.js']
 
     ▸ the last source of a folder takes its js along
 
