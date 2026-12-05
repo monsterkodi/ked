@@ -21,6 +21,8 @@ use ../menu      ◆ choices
         @hoverRow   = -1
         @hoverSplit = -1
 
+        @crumbs.setColor 'hover' theme.dirtree.crumbs.hover
+
         @loadSession ked.session.get('shelf')
 
         post.on 'session.merge' @onSessionMerge

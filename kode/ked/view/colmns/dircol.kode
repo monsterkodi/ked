@@ -55,6 +55,7 @@ use                 ◆ dirtree shelf
         post.on 'shelf.show'        @onShelfShow
         post.on 'shelf.hide'        @onShelfHide
         post.on 'shelf.add'         @onShelfAdd
+        post.on 'focus'             @onFocus
 
         post.on 'session.merge' @onSessionMerge
 
@@ -75,14 +76,20 @@ use                 ◆ dirtree shelf
         post.removeListener 'shelf.hide'      @onShelfHide
         post.removeListener 'shelf.add'       @onShelfAdd
         post.removeListener 'session.merge'   @onSessionMerge
+        post.removeListener 'focus'           @onFocus
 
         @shelf.stop()
         @dirtree.stop()
+        
+    onFocus: name =>
+
+        if name == 'dircol_shelf'
+            @crumbs.setColor 'bg'    theme.crumbs.bg
+        else
+            @crumbs.setColor 'bg'    theme.dirtree.crumbs.bg
 
     @isParentItem: item -> item?.parent == true
-    
-    @isRootItem: item root -> valid item and slash.samePath(item.path root)
-    
+    @isRootItem: item root -> valid item and slash.samePath(item.path root)    
     @isInSystemRoot: item -> valid item and slash.samePath(slash.dir(item.path), '/')
     
     @isAllowedPath: path ->
