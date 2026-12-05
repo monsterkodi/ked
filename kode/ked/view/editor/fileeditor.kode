@@ -108,8 +108,8 @@ use                 ◆ mapscr
         ###        
         sets the main cursor:
             ◆ row       zero based line index to move the main cursor to
-            ◆ col       optional column for the main cursor
-            ◆ view      optional view offset
+            ◆ col       optional column for the main cursor, 'ind' for the indent of the row
+            ◆ view      optional view offset [x y], or an adjust word like 'topDelta' that the cursor move uses to scroll
         ###
     onGotoLine: row col view =>
         

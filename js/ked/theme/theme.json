@@ -257,6 +257,8 @@
     "emit index": "#c60",
     "punct emit index": "#820",
     "post index": "#f80",
+    "punct recv index": "#a60",
+    "punct method index": "#773",
     "punct post index": "#840",
     "url domain": "#d00",
     "url subdomain": "#a00",

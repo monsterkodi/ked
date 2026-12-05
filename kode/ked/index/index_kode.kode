@@ -23,6 +23,7 @@ maskStrings = (text) ->
             classes: [] 
             funcs:   []
             mixins:  []
+            posts:   []
             words:   new Set()
             lines:   lines.length
             
@@ -57,6 +58,23 @@ maskStrings = (text) ->
             wasBlock = inBlock
             if trimmed == '###'
                 inBlock = not inBlock
+
+            if code.includes('post.') and not (wasBlock or inBlock)
+                comment = code.indexOf '#'
+                comment = code.length if comment < 0
+                sites   = []
+                postRegExp = /post\.(emit|on)[ (]+(['"])([^'"]*)\2/g
+                while pm = postRegExp.exec line
+                    sites.push pm
+                for pm,si in sites
+                    continue if pm.index >= comment
+                    continue if not code.startsWith "post.#{pm[1]}" pm.index
+                    site = line: li kind: pm[1] name: pm[3]
+                    if pm[1] == 'on'
+                        rest = line.slice pm.index+pm[0].length (sites[si+1]?.index ? line.length)
+                        if hm = rest.match /^\s+(@?[A-Za-z_][\w.]*)\s*$/
+                            site.handler = hm[1]
+                    result.posts.push site
 
             if indent == 0 and not wasBlock and not inBlock and not trimmed.startsWith('#')
                 currentClass = null

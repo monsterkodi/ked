@@ -791,7 +791,7 @@ noonWord = ->
     noonProp()
 
 
-TYPEMARKS = '❖':'type' '☎':'emit' '✉':'post'
+TYPEMARKS = '❖':['type' 'type'] '☎':['emit' 'emit'] '✉':['post' 'post'] '⊞':['recv' 'post']
 TYPEWORDS = number:'type number index' string:'type string index' boolean:'type boolean index' bool:'type boolean index'
 
 noonIndexStart = chunks ci ->
@@ -832,7 +832,8 @@ noonIndexEntry = chunks s e ->
 
     i = s + 1
     if Object.hasOwn TYPEMARKS chunks[i].match
-        kind = TYPEMARKS[chunks[i].match]
+        mark = chunks[i].match
+        [kind named] = TYPEMARKS[mark]
         chunks[i].clss = "punct #{kind} index"
         i++
         spaced = kind != 'type'
@@ -840,9 +841,18 @@ noonIndexEntry = chunks s e ->
             c = chunks[i]
             p = chunks[i-1]
             break if not spaced and c.start != p.start + p.length
-            c.clss = c.match == '.' ? "punct #{kind} index" : "#{kind} index"
+            c.clss = c.match == '.' ? "punct #{kind} index" : "#{named} index"
             spaced = false
             i++
+        if mark == '⊞'
+            spaced = true
+            while i < e
+                c = chunks[i]
+                p = chunks[i-1]
+                break if not spaced and c.start != p.start + p.length
+                c.clss = c.match == '.' ? 'punct method index' : 'method index'
+                spaced = false
+                i++
         while i < e
             c = chunks[i]
             if c.clss == 'text'

@@ -31,12 +31,12 @@ index_kode = (function ()
 
     index_kode.prototype["parse"] = function (text)
     {
-        var addFuncInfo, ahead, async, base, bound, boundIndex, className, code, codeLines, currentClass, firstClass, funcInfo, funcName, funcStack, inBlock, indent, li, line, lines, m, methodName, mixinRegExp, mm, result, target, trimmed, unbndIndex, wasBlock, word, words, _143_27_
+        var addFuncInfo, ahead, async, base, bound, boundIndex, className, code, codeLines, comment, currentClass, firstClass, funcInfo, funcName, funcStack, hm, inBlock, indent, li, line, lines, m, methodName, mixinRegExp, mm, pm, postRegExp, rest, result, si, site, sites, target, trimmed, unbndIndex, wasBlock, word, words, _161_27_, _74_84_
 
         lines = kstr.lines(text)
         codeLines = kstr.lines(maskStrings(text))
         bound = {}
-        result = {classes:[],funcs:[],mixins:[],words:new Set(),lines:lines.length}
+        result = {classes:[],funcs:[],mixins:[],posts:[],words:new Set(),lines:lines.length}
         funcStack = []
         inBlock = false
         currentClass = null
@@ -75,6 +75,43 @@ index_kode = (function ()
             if (trimmed === '###')
             {
                 inBlock = !inBlock
+            }
+            if (code.includes('post.') && !(wasBlock || inBlock))
+            {
+                comment = code.indexOf('#')
+                if (comment < 0)
+                {
+                    comment = code.length
+                }
+                sites = []
+                postRegExp = /post\.(emit|on)[ (]+(['"])([^'"]*)\2/g
+                while (pm = postRegExp.exec(line))
+                {
+                    sites.push(pm)
+                }
+                var list1 = _k_.list(sites)
+                for (si = 0; si < list1.length; si++)
+                {
+                    pm = list1[si]
+                    if (pm.index >= comment)
+                    {
+                        continue
+                    }
+                    if (!code.startsWith(`post.${pm[1]}`,pm.index))
+                    {
+                        continue
+                    }
+                    site = {line:li,kind:pm[1],name:pm[3]}
+                    if (pm[1] === 'on')
+                    {
+                        rest = line.slice(pm.index + pm[0].length,(((_74_84_=(sites[si + 1] != null ? sites[si + 1].index : undefined)) != null ? _74_84_ : line.length)))
+                        if (hm = rest.match(/^\s+(@?[A-Za-z_][\w.]*)\s*$/))
+                        {
+                            site.handler = hm[1]
+                        }
+                    }
+                    result.posts.push(site)
+                }
             }
             if (indent === 0 && !wasBlock && !inBlock && !trimmed.startsWith('#'))
             {
@@ -152,10 +189,10 @@ index_kode = (function ()
                 }
             }
             words = code.split(index_utils.splitRegExp)
-            var list1 = _k_.list(words)
-            for (var _b_ = 0; _b_ < list1.length; _b_++)
+            var list2 = _k_.list(words)
+            for (var _c_ = 0; _c_ < list2.length; _c_++)
             {
-                word = list1[_b_]
+                word = list2[_c_]
                 result.words.add(word)
             }
         }
@@ -163,7 +200,7 @@ index_kode = (function ()
         {
             _k_.last(funcStack)[1].last = li - 1
             funcInfo = funcStack.pop()[1]
-            funcInfo.class = ((_143_27_=funcInfo.class) != null ? _143_27_ : firstClass)
+            funcInfo.class = ((_161_27_=funcInfo.class) != null ? _161_27_ : firstClass)
             result.funcs.push(funcInfo)
         }
         result.words = Array.from(result.words)
@@ -191,5 +228,5 @@ index_kode = (function ()
 
 export default index_kode;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiaW5kZXhfa29kZS5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4va29kZS9rZWQvaW5kZXgvaW5kZXhfa29kZS5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ1UsVUFBQTtJQUFNO0lBQUs7O09BQ0wsa0JBQUE7O0FBRWhCLGtCQUFrQjs7QUFFbEIsd0JBQWU7O1dBQ1gsS0FBSyxRQUFRLDBCQUFrQjs7WUFDcEIsRUFBRSxPQUFNOzttQkFBYjs7ZUFDRixFQUFFLFFBQVEsU0FBVTs7OztBQUUzQixjQUFEOzthQUVJOzs7OzswQkFFQSxvQkFBTzs7OztRQUVILFFBQVEsS0FBSyxNQUFNO1FBQ25CLFlBQVksS0FBSyxNQUFNLFlBQVk7UUFFbkM7UUFDQSxVQUNJLFdBQ0EsU0FDQSxVQUNBLFVBQWEsTUFDYixNQUFTLE1BQU07UUFFbkI7UUFDQSxVQUFVO1FBQ1YsZUFBZTtRQUVmLHdCQUFjLFVBQVM7O2lCQUVWOzs7O2dCQUVOLFNBQVMsU0FBUyxLQUFNLFNBQVMsV0FBVzs7Z0JBQzNDLFdBQVcsU0FBUyxNQUFNO2dCQUMxQixTQUFTLFNBQVM7O1lBRXRCLFNBQVMsT0FBTzttQkFDaEI7OzRCQUVXO2FBQU47O1lBQUw7WUFFQSxPQUFPLFVBQVU7bUNBQ007O2dCQUF2Qjs7WUFFQSxTQUFTLEtBQUssT0FBTzttQkFFZixVQUFVLFVBQVcsbUJBQWUsV0FBVzs7eUJBQzVDLFdBQVcsR0FBRyxPQUFPLEtBQUs7Z0JBQy9CLFdBQVcsVUFBVSxNQUFNO2dCQUMzQixPQUFPLE1BQU0sS0FBSzs7WUFFdEIsbUJBQWdCO1lBQ2hCLFdBQVc7Z0JBQ1IsWUFBVzs7Z0JBQ1YsV0FBYzs7Z0JBRWYsV0FBVSxNQUFVLGFBQWlCLFlBQWdCLFFBQVEsV0FBVzs7Z0JBQ3ZFLGVBQWU7O2dCQUVoQixJQUFJLEtBQUssTUFBTTs7Z0JBQ2QsUUFBUSxVQUFVLE1BQU0sS0FBRyxFQUFFLEtBQUcsR0FBRyxLQUFLO2dCQUN4QyxrQkFBa0IsNENBQTRDLEVBQUU7b0JBQzdELEtBQUssTUFBTSxNQUFNOztvQkFDaEIsU0FBUyxHQUFHO3dCQUNhLFdBQVU7O3dCQUFuQyxTQUFTOzt3QkFDTjs7d0JBQ0MsT0FBTyxPQUFPLE1BQUssS0FBSyxHQUFHLE9BQU8sT0FBTyxLQUFLLEVBQUUsR0FBRyxPQUFPLE1BQU07Ozs7aUJBRXpFOztvQkFFSSxLQUFLLFNBQVMsU0FBUyxLQUFLLFNBQVM7O3dCQUVqQyxhQUFhLFlBQVksaUJBQWlCOzt3QkFDekMsYUFBYSxLQUFLLFFBQVE7d0JBQzFCLGFBQWEsS0FBSyxRQUFRO3dCQUMxQixRQUFRLGFBQWEsTUFBTyxhQUFhLEtBQUssYUFBYTt3QkFDM0QsUUFBUSxLQUFLLFFBQVEsUUFBTTt3QkFFM0IsWUFDSSxLQUFRLEdBQ1IsS0FBUSxXQUNSLE9BQVEsV0FDUixNQUFRLGFBQ1IsTUFBUSxNQUNSLE1BQVEsTUFDUixLQUFRLFlBQVksV0FBVzt3QkFFbkMsVUFBVSxNQUFNLE9BQU87Ozs7OztvQkFHUixTQUFTOztvQkFBaEMsZUFBZTs7b0JBRVosV0FBVyxZQUFZLGVBQWU7O29CQUNyQyxXQUFXLFlBQVksVUFDbkIsS0FBTSxHQUNOLE1BQU8sS0FBSyxRQUFRLFFBQU0sRUFDMUIsS0FBTSxZQUFZLFdBQVc7b0JBRWpDLFVBQVUsTUFBTSxPQUFPOzt5QkFFbkIsS0FBSyxTQUFTOzt3QkFFZixXQUFXLFlBQVksZUFBZTs7d0JBQ3JDLFdBQVcsWUFBWSxVQUNuQixLQUFNLEdBQ04sS0FBTTt3QkFFVixVQUFVLE1BQU0sT0FBTzs7Ozs7b0JBRzNCLElBQUksS0FBSyxNQUFNLFlBQVk7MEJBQ3hCLFlBQUEsRUFBRzs7d0JBRUYsV0FBVyxZQUFZLEVBQUUsSUFDckIsS0FBTSxHQUNOLEtBQU07d0JBRVYsVUFBVSxNQUFNLE9BQU87Ozs7Z0JBRWhDLFlBQVksWUFBWSxnQkFBZ0I7O2dCQUV2QyxjQUFBLHFCQUFBLGFBQWU7Z0JBQ2YsZUFBZTtnQkFFZixPQUFPLFFBQVEsTUFDWCxLQUFNLFVBQ04sS0FBTTtvQkFFUCxPQUFPLEtBQUMsS0FBSzs7b0JBQ1osT0FBTyxxQkFBWSxPQUFPOzs7WUFFbEMsUUFBUSxLQUFLLE1BQU0sWUFBWTtpQ0FDbkI7OztnQkFBUjtnQkFDQSxPQUFPLE1BQU0sSUFBSTs7O2VBRW5CLFVBQVU7O3FCQUNQLFdBQVcsR0FBRyxPQUFPLEtBQUs7WUFDL0IsV0FBVyxVQUFVLE1BQU07WUFDM0IsU0FBUyxtQkFBVCxTQUFTLDRCQUFTO1lBQ2xCLE9BQU8sTUFBTSxLQUFLOztRQUV0QixPQUFPLFFBQVEsTUFBTSxLQUFLLE9BQU87ZUFFakM7OzswQkFFSixtQkFBTTs7OztvQkFDUSxZQUFZOzs7WUFBbEI7WUFDQSxPQUFPLEtBQUssTUFBTTtnQkFDZixLQUFLLFdBQVU7O2dDQUNQLEtBQUs7Ozs7O1dBOUkzQjs7O2VBZ0pNIn0=
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiaW5kZXhfa29kZS5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4va29kZS9rZWQvaW5kZXgvaW5kZXhfa29kZS5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ1UsVUFBQTtJQUFNO0lBQUs7O09BQ0wsa0JBQUE7O0FBRWhCLGtCQUFrQjs7QUFFbEIsd0JBQWU7O1dBQ1gsS0FBSyxRQUFRLDBCQUFrQjs7WUFDcEIsRUFBRSxPQUFNOzttQkFBYjs7ZUFDRixFQUFFLFFBQVEsU0FBVTs7OztBQUUzQixjQUFEOzthQUVJOzs7OzswQkFFQSxvQkFBTzs7OztRQUVILFFBQVEsS0FBSyxNQUFNO1FBQ25CLFlBQVksS0FBSyxNQUFNLFlBQVk7UUFFbkM7UUFDQSxVQUNJLFdBQ0EsU0FDQSxVQUNBLFNBQ0EsVUFBYSxNQUNiLE1BQVMsTUFBTTtRQUVuQjtRQUNBLFVBQVU7UUFDVixlQUFlO1FBRWYsd0JBQWMsVUFBUzs7aUJBRVY7Ozs7Z0JBRU4sU0FBUyxTQUFTLEtBQU0sU0FBUyxXQUFXOztnQkFDM0MsV0FBVyxTQUFTLE1BQU07Z0JBQzFCLFNBQVMsU0FBUzs7WUFFdEIsU0FBUyxPQUFPO21CQUNoQjs7NEJBRVc7YUFBTjs7WUFBTDtZQUVBLE9BQU8sVUFBVTttQ0FDTTs7Z0JBQXZCOztZQUVBLFNBQVMsS0FBSyxPQUFPO21CQUVmLFVBQVUsVUFBVyxtQkFBZSxXQUFXOzt5QkFDNUMsV0FBVyxHQUFHLE9BQU8sS0FBSztnQkFDL0IsV0FBVyxVQUFVLE1BQU07Z0JBQzNCLE9BQU8sTUFBTSxLQUFLOztZQUV0QixtQkFBZ0I7WUFDaEIsV0FBVztnQkFDUixZQUFXOztnQkFDVixXQUFjOztnQkFFZixLQUFLLFNBQVMsY0FBa0IsWUFBWTs7Z0JBQzNDLFVBQVUsS0FBSyxRQUFRO29CQUNFLFVBQVU7O29CQUFuQyxVQUFVLEtBQUs7O2dCQUNmO2dCQUNBLGFBQWE7dUJBQ1AsS0FBSyxXQUFXLEtBQUs7O29CQUN2QixNQUFNLEtBQUs7O3FDQUNGO3FCQUFOOztvQkFBSDt3QkFDWSxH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
 //# sourceURL=../../../kode/ked/index/index_kode.kode

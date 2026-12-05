@@ -351,6 +351,10 @@ use fs
             if recursive and dirent.isDirectory()
                 @walkPaths p into true
 
+    ###
+    ❖ fileinfo  {path change watcher oldPath}   # the file.change payload: change is 'modify', 'rename', 'delete' or 'create', oldPath is only set for 'rename'
+    ###
+
     @emitChange: change path opt ->
 
         opt ?= {}

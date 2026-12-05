@@ -93,6 +93,49 @@ indexed = name content ext='kode' ◯->
         result.funcs.length ▸ 1
         result.funcs[0].name ▸ '▸ bad'
 
+  ▸ posts
+
+        text = [
+            "use x"
+            ""
+            "post.on 'quit' @quit"
+            "post.on 'file.change' (info) ◯=>"
+            "    post.emit 'redraw'"
+            "post.on 'config.toggle' config.onConfigToggle"
+            "post.on 'late' => @late 1"
+            ""
+            "■box"
+            "    @: ->"
+            "        post.on 'file.open' @openFile"
+            "    go: ->"
+            "        post.emit 'file.open' file 6 'eol'"
+            "        @hide(); post.emit 'redraw'"
+            "        # post.emit 'commented'"
+            "        log 'post.emit \"inString\"'"
+            "        post.emit \"double\" 1"
+            "    ###"
+            "    post.emit 'inBlock'"
+            "    ###"
+            ""
+            ].join '\n'
+
+        result = parsed index_kode text
+
+        result.posts.map((p) -> "#{p.line} #{p.kind} #{p.name} #{p.handler ? '-'}") ▸ [
+            '2 on quit @quit'
+            '3 on file.change -'
+            '4 emit redraw -'
+            '5 on config.toggle config.onConfigToggle'
+            '6 on late -'
+            '10 on file.open @openFile'
+            '12 emit file.open -'
+            '13 emit redraw -'
+            '16 emit double -'
+            ]
+
+        result = parsed index_kode "x = 1"
+        result.posts ▸ []
+
   ▸ kode callbacks
 
         result = parsed index_kode """

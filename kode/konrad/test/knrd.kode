@@ -505,7 +505,7 @@ cached = fp ◯->
     ▸ events are listed like types
 
         file5  = slash.path idir 'evented.kode'
-        evented = ['■ev' '    ###' '    ❖ pos [x y] # a position' '    ☎ lines.changed diff # after the lines changed' '    ☎ wrap.changed # no payload' '    ✉ file.open path # on the bus' '    ###' '' '    f: ->' '        1' '']
+        evented = ['■ev' '    ###' '    ❖ pos [x y] # a position' '    ☎ lines.changed diff # after the lines changed' '    ☎ wrap.changed # no payload' '    ###' '' '    f: ->' '        1' '']
 
         ◯ nfs.write file5 evented.join('\n')
         ◯ knrd.index [file5] quiet:true
@@ -513,7 +513,20 @@ cached = fp ◯->
         text   =◯ nfs.read slash.path(idir 'index.noon')
         parsed = noon.parse sue.desue(text).text
 
-        parsed.evented ▸ ['1 ■ev 3 ❖pos [x y] 4 ☎ lines.changed diff 5 ☎ wrap.changed 6 ✉ file.open path 9 f']
+        parsed.evented ▸ ['1 ■ev 3 ❖pos [x y] 4 ☎ lines.changed diff 5 ☎ wrap.changed 8 f']
+
+    ▸ posts are listed with every site
+
+        file6   = slash.path idir 'posted.kode'
+        posted  = ["post.on 'quit' @quit" '' 'one = z ->' "    post.emit 'redraw'" '' '■box' '    go: a ->' "        post.emit 'file.open' a" "        post.emit 'redraw'" '    @stat: q ->' "        post.on 'x' @h" '']
+
+        ◯ nfs.write file6 posted.join('\n')
+        ◯ knrd.index [file6] quiet:true
+
+        text   =◯ nfs.read slash.path(idir 'index.noon')
+        parsed = noon.parse sue.desue(text).text
+
+        parsed.posted ▸ ['1 ⊞ quit quit' '3 one z 4 ✉ redraw' '6 ■box 7 go a 8 ✉ file.open 9 ✉ redraw 10 @stat q 11 ⊞ x h']
 
     ▸ inside a class they follow the class entry
 

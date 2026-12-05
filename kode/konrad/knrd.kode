@@ -377,21 +377,32 @@ indexSection = file ◯->
                 entries[clss.line+1] += ' ⊕ ' + mixin.mods.join(' ')
 
     for tl,ti in text.split('\n')
-        m = /^\s*([❖☎✉])\s+(\S+)\s*([^#]*)/.exec tl
+        m = /^\s*([❖☎])\s+(\S+)\s*([^#]*)/.exec tl
         continue if not m
         shape = m[3].trim()
         gap = m[1] == '❖' ? '' : ' '
         entries[ti+1] = "#{m[1]}#{gap}#{m[2]}#{valid(shape) ? ' ' + shape : ''}"
         kinds[ti+1]   = 'type'
 
+    items = Object.keys(entries).map(Number).map (line) -> line:line kind:kinds[line] text:entries[line]
+
+    for site in parsed.posts
+        if site.kind == 'emit'
+            text = "✉ #{site.name}"
+        else
+            text = "⊞ #{site.name}#{site.handler ? ' ' + site.handler.replace(/^@/ '') : ''}"
+        items.push line:site.line+1 kind:'post' text:text
+
+    items.sort (a b) -> a.line - b.line
+
     groups = []
     group  = null
-    for line in Object.keys(entries).map(Number).sort((a b) -> a - b)
-        kind = kinds[line]
+    for item in items
+        kind = item.kind
         if kind == 'class' or not group or (kind == 'func' and group.kind != 'func') or (kind == 'type' and group.kind == 'func')
             group = kind:kind items:[]
             groups.push group
-        group.items.push "#{line} #{entries[line]}"
+        group.items.push "#{item.line} #{item.text}"
 
     ⮐ name:name entries:groups.map((g) -> g.items.join(' '))
 
