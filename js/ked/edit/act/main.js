@@ -166,7 +166,7 @@ export default function ()
         {
             return slash.ext(i.path) === 'kode'
         })) != null ? _124_62_ : files[0])
-        return post.emit('file.open',file.path,line,'ind','jump')
+        return post.emit('file.open',file.path,line,'ind','force')
     },wordAtCursor:(function ()
     {
         return belt.wordAtPos(this.s.lines,this.mainCursor())

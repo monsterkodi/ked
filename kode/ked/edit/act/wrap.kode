@@ -1,22 +1,15 @@
-󠀡󠀰󠀰󠀱󠀱󠁛󠀴󠀲󠀬󠀭󠀱󠀬󠀸󠀳󠀶󠁝use ../../../kxk ▪ kseg
+use ../../../kxk ▪ kseg
 use ../tool ◆ belt sue
-###
-  //
-###
 #!wrap
 
-BREAKCLASS = 'number index'
+###
+    ❖ wrow     int                        # the index of a row inside a wrapped line, 0 is the first row
+    ❖ layout   {starts cells indent len}  # starts: the grapheme index every row begins at. cells: the cell col of every     grapheme boundary, cells[len] is the width. indent: cells of the continuation rows. len: graphemes of the line
+    ❖ cell     [col wrow]                 # a visual position inside a line, wrapCell and wrapPos map it to and from a     pos. col counts cells, scaled graphemes count their scale
+    ❖ offset   [dx dy]                    # the virtual part of a cursor, see cursor in belt
+     cursorOffsets  {cursors offs}       # on the state, outside the immutable: offs[i] is the offset of cursors[i],     valid only while s.cursors is the identical array
+     wrap     {ranges word}              # on the state: the lineRanges of the wrapped lines, word true breaks after     blanks and false breaks anywhere
 
-###
-❖ wrow     number                     # the index of a row inside a wrapped line, 0 is the first row
-❖ layout   {starts cells indent len}  # starts: the grapheme index every row begins at. cells: the cell col of every grapheme boundary, cells[len] is the width. indent: cells of the continuation rows. len: graphemes of the line
-❖ cell     [col wrow]                 # a visual position inside a line, wrapCell and wrapPos map it to and from a pos. col counts cells, scaled graphemes count their scale
-❖ offset   [dx dy]                    # the virtual part of a cursor, see cursor in belt
- cursorOffsets  {cursors offs}       # on the state, outside the immutable: offs[i] is the offset of cursors[i], valid only while s.cursors is the identical array
- wrap     {ranges word}              # on the state: the lineRanges of the wrapped lines, word true breaks after blanks and false breaks anywhere
-###
-
-###
     @rowCache               ▸ state.rowPrefix: the first screen row of every line, summed lineHeights, cleared when lines, scales or wrap ranges change
     @rowCacheExt            ▸ the syntax ext @rowCache was built for, scales depend on it
     @rowCacheCols           ▸ the cells.cols @rowCache was built for, the row count of wrapped lines depends on it
@@ -46,8 +39,9 @@ BREAKCLASS = 'number index'
            - drawLine shifts the row and clears the indent cells
            - the minimap's imageRows
            - rowMove for the bol toggle
-        
 ###
+
+BREAKCLASS = 'number index'
 
 export ->
 
