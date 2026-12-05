@@ -66,7 +66,7 @@ decode = (code) ->
 
     for line, li in sm.mappings.split ';'
         gc = 0
-        for seg in line.split ''
+        for seg in line.split ','
             continue if not seg
             f = decodeSegment seg
             gc += f[0]
@@ -206,43 +206,43 @@ writeJs = c file=JS_FILE ◯->
         version = json.version
         version ▸ 3
 
-#     ▸ names its source from where it is written
-# 
-#         dir = slash.path ◆dir '..' '..'
-#         tgt = slash.path dir 'probe.js'
-# 
-#         out = (new kode header:false map:true).compile 'a = 1' SRCFILE tgt
-# 
-#         name = jsonOf(out).sources[0]
-#         back = slash.absolute name slash.dir(tgt)
-# 
-#         back ▸ SRCFILE
+    ▸ names its source from where it is written
 
-#     ▸ and the sourceURL is relative to where it is written
-# 
-#         dir = slash.path ◆dir '..' '..'
-#         tgt = slash.path dir 'probe.js'
-# 
-#         out = (new kode header:false).compile 'a = 1' SRCFILE tgt
-#         url = out.split('\n').find (l) -> l.startsWith '//# sourceURL='
-#         url = url.replace '//# sourceURL=' ''
-# 
-#         slash.isAbsolute url                 ▸ false
-#         slash.absolute(url, slash.dir(tgt))  ▸ SRCFILE
+        dir = slash.path ◆dir '..' '..'
+        tgt = slash.path dir 'probe.js'
 
-#     ▸ asserts name their source relative to the cwd
-# 
-#         src = slash.path process.cwd() 'kode' 'probe.kode'
-#         out = (new kode header:false).compile '▴ a' src, slash.path(process.cwd() 'js' 'probe.js')
-#         out.includes '_k_.assert("kode/probe.kode", 1, 0,' ▸ true
+        out = (new kode header:false map:true).compile 'a = 1' SRCFILE tgt
 
-#     ▸ assert messages keep no markers
-# 
-#         src = slash.path process.cwd() 'kode' 'probe.kode'
-#         out = (new kode header:false map:true).compile '▴ @a.b == "x"' src slash.path(process.cwd() 'js' 'probe.js')
-#         out.includes '"assert failed!" + " this.a.b === \\"x\\""' ▸ true
-#         out.includes '\u0001' ▸ false
-#         out.includes '\\u0001' ▸ false
+        name = jsonOf(out).sources[0]
+        back = slash.absolute name slash.dir(tgt)
+
+        back ▸ SRCFILE
+
+    ▸ and the sourceURL is relative to where it is written
+
+        dir = slash.path ◆dir '..' '..'
+        tgt = slash.path dir 'probe.js'
+
+        out = (new kode header:false).compile 'a = 1' SRCFILE tgt
+        url = out.split('\n').find (l) -> l.startsWith '//# sourceURL='
+        url = url.replace '//# sourceURL=' ''
+
+        slash.isAbsolute url                 ▸ false
+        slash.absolute(url, slash.dir(tgt))  ▸ SRCFILE
+
+    ▸ asserts name their source relative to the cwd
+
+        src = slash.path process.cwd() 'kode' 'probe.kode'
+        out = (new kode header:false).compile '▴ a' src, slash.path(process.cwd() 'js' 'probe.js')
+        out.includes '_k_.assert("kode/probe.kode", 1, 0,' ▸ true
+
+    ▸ assert messages keep no markers
+
+        src = slash.path process.cwd() 'kode' 'probe.kode'
+        out = (new kode header:false map:true).compile '▴ @a.b == "x"' src slash.path(process.cwd() 'js' 'probe.js')
+        out.includes '"assert failed!" + " this.a.b === \\"x\\""' ▸ true
+        out.includes '\u0001' ▸ false
+        out.includes '\\u0001' ▸ false
 
     ▸ writes the same js either way
 
@@ -294,118 +294,118 @@ writeJs = c file=JS_FILE ◯->
 
         report ▸ ''
 
-#     ▸ maps every line it can
-# 
-#         snips = [
-#             'a = 1\nb = a + 2\nc = b + 3\nlog c\n'
-#             'f = ->\n    a = 1\n    b = a + 2\n    log b\nf()\n'
-#             ]
-# 
-#         for c in snips
-# 
-#             sl = c.split('\n').map((l, i) -> if trim l then i+1 else 0).filter (l) -> l
-# 
-#             ms = mapsOf kmap(c)
-#             got = ms.map (t) -> t[2]
-# 
-#             missed = sl.filter (l) -> l not in got
-#             missed ▸ []
+    ▸ maps every line it can
 
-#     ▸ maps every name
-# 
-#         snips = [
-#             'a = 1\nb = a + 2\nlog b\n'
-#             'f = (a, b) -> a + b\nf 1 2\n'
-#             'g = (x) -> x * 2\n'
-#             'class Foo\n    @: (a) ->\n        @a = a\n    mthd: (b) -> @a + b\n'
-#             'function Bar\n    @: (x) ->\n        @x = x\n    mthd: (y) -> @x + y\n'
-#             'class Members\n    @value: 1\n    @method: (x) -> @value + x\n'
-#             'function Old\n    @value: 1\n'
-#             'for i in 0...10 ➜ log i\n'
-#             'for a,b in [1 2] ➜ log a b\n'
-#             'for a,b of {x:1} ➜ log a b\n'
-#             '[a b] = f()\n'
-#             'a = 1\nb = a is num\n'
-#             'f = (@x) -> @x\n'
-#             'f = (@x=1) -> @x\n'
-#             'f = (c=klor.y5, d=@dir) -> c\n'
-#             'f = ([l,c]) -> l + c\n'
-#             'x = ◆dir\ny = ◆file\n'
-#             '◆main\n    log "hi"\n'
-#             'log r5("red")\nlog R3(y5("x"))\n'
-#             'use ./snippet ▪ alpha beta\n'
-#             'l = [1 2 3]\nl.map (i) -> i * 2\n'
-#             'try\n    f()\ncatch e\n    log e\n'
-#             'switch a\n    when 1 ➜ log "one"\n    else ➜ log "other"\n'
-#             ]
-# 
-#         for c in snips
-# 
-#             names = (new kode header:false).lexer.tokenize(c).filter (t) -> t.type in ['var' 'this']
-# 
-#             got = mapsOf(kmap(c)).map (t) -> "#{t[2]}:#{t[3]}"
-# 
-#             missed = names.filter (t) -> "#{t.line}:#{t.col}" not in got
-#             report = missed.map((t) -> "#{t.text} at #{t.line}:#{t.col}").join ' '
-# 
-#             report ▸ ''
+        snips = [
+            'a = 1\nb = a + 2\nc = b + 3\nlog c\n'
+            'f = ->\n    a = 1\n    b = a + 2\n    log b\nf()\n'
+            ]
 
-#     ▸ a class maps its head and its body
-# 
-#         code = kmap 'class Foo\n    @: ->\n        @a = 1\n    mthd: -> @a\n'
-# 
-#         out = mapsOf code
-#         lines = out.map (t) -> t[2]
-# 
-#         lines ▸ [1 1 2 3 3 3 4 4 4]
-# 
-#     ▸ finds column zero
-# 
-#         out = mapsOf kmap('a = 1\nb = a + 2\nlog b\n')
-# 
-#         zero = out.filter((t) -> t[1] == 0).map((t) -> t[0])
-#         zero ▸ [3 4 5]
-# 
-#     ▸ maps a call
-# 
-#         out = mapsOf kmap('log b\n')
-# 
-#         out[0] ▸ [1 0 1 0]
-#         out[1] ▸ [1 12 1 4]
-# 
-#     ▸ maps a nested body
-# 
-#         c = 'f = ->\n    a = 1\n    b = a + 2\nf()\n'
-# 
-#         out = mapsOf kmap(c)
-#         gl = linesOf kmap(c)
-# 
-#         gen = out.map (t) -> t[0]
-#         gen ▸ [4 8 8 9 9 9 11]
-# 
-#         src = out.map (t) -> t[2]
-#         src ▸ [1 2 2 3 3 3 4]
-# 
-#         cols = out.filter((t) -> t[2] == 3).map (t) -> t[1]
-#         cols ▸ [11 15 19]
-# 
-#         text = gl[8][11..]
-#         text ▸ 'b = a + 2'
-# 
-#     ▸ maps a triple string
-# 
-#         out = mapsOf kmap('x = """\n    abc\n    def\n    """\n')
-# 
-#         out[0] ▸ [3 0 1 0]
-#         out[1] ▸ [3 4 1 4]
-# 
-#     ▸ maps an interpolation
-# 
-#         out = mapsOf kmap('x = "a #{b + 1} c"\n')
-# 
-#         out[0] ▸ [3 0 1 0]
-#         out[1] ▸ [3 9 1 9]
-#         out[2] ▸ [3 13 1 13]
+        for c in snips
+
+            sl = c.split('\n').map((l, i) -> if trim l then i+1 else 0).filter (l) -> l
+
+            ms = mapsOf kmap(c)
+            got = ms.map (t) -> t[2]
+
+            missed = sl.filter (l) -> l not in got
+            missed ▸ []
+
+    ▸ maps every name
+
+        snips = [
+            'a = 1\nb = a + 2\nlog b\n'
+            'f = (a, b) -> a + b\nf 1 2\n'
+            'g = (x) -> x * 2\n'
+            'class Foo\n    @: (a) ->\n        @a = a\n    mthd: (b) -> @a + b\n'
+            'function Bar\n    @: (x) ->\n        @x = x\n    mthd: (y) -> @x + y\n'
+            'class Members\n    @value: 1\n    @method: (x) -> @value + x\n'
+            'function Old\n    @value: 1\n'
+            'for i in 0...10 ➜ log i\n'
+            'for a,b in [1 2] ➜ log a b\n'
+            'for a,b of {x:1} ➜ log a b\n'
+            '[a b] = f()\n'
+            'a = 1\nb = a is num\n'
+            'f = (@x) -> @x\n'
+            'f = (@x=1) -> @x\n'
+            'f = (c=klor.y5, d=@dir) -> c\n'
+            'f = ([l,c]) -> l + c\n'
+            'x = ◆dir\ny = ◆file\n'
+            '◆main\n    log "hi"\n'
+            'log r5("red")\nlog R3(y5("x"))\n'
+            'use ./snippet ▪ alpha beta\n'
+            'l = [1 2 3]\nl.map (i) -> i * 2\n'
+            'try\n    f()\ncatch e\n    log e\n'
+            'switch a\n    when 1 ➜ log "one"\n    else ➜ log "other"\n'
+            ]
+
+        for c in snips
+
+            names = (new kode header:false).lexer.tokenize(c).filter (t) -> t.type in ['var' 'this']
+
+            got = mapsOf(kmap(c)).map (t) -> "#{t[2]}:#{t[3]}"
+
+            missed = names.filter (t) -> "#{t.line}:#{t.col}" not in got
+            report = missed.map((t) -> "#{t.text} at #{t.line}:#{t.col}").join ' '
+
+            report ▸ ''
+
+    ▸ a class maps its head and its body
+
+        code = kmap 'class Foo\n    @: ->\n        @a = 1\n    mthd: -> @a\n'
+
+        out = mapsOf code
+        lines = out.map (t) -> t[2]
+
+        lines ▸ [1 1 2 3 3 3 4 4 4]
+
+    ▸ finds column zero
+
+        out = mapsOf kmap('a = 1\nb = a + 2\nlog b\n')
+
+        zero = out.filter((t) -> t[1] == 0).map((t) -> t[0])
+        zero ▸ [3 4 5]
+
+    ▸ maps a call
+
+        out = mapsOf kmap('log b\n')
+
+        out[0] ▸ [1 0 1 0]
+        out[1] ▸ [1 12 1 4]
+
+    ▸ maps a nested body
+
+        c = 'f = ->\n    a = 1\n    b = a + 2\nf()\n'
+
+        out = mapsOf kmap(c)
+        gl = linesOf kmap(c)
+
+        gen = out.map (t) -> t[0]
+        gen ▸ [4 8 8 9 9 9 11]
+
+        src = out.map (t) -> t[2]
+        src ▸ [1 2 2 3 3 3 4]
+
+        cols = out.filter((t) -> t[2] == 3).map (t) -> t[1]
+        cols ▸ [11 15 19]
+
+        text = gl[8][11..]
+        text ▸ 'b = a + 2'
+
+    ▸ maps a triple string
+
+        out = mapsOf kmap('x = """\n    abc\n    def\n    """\n')
+
+        out[0] ▸ [3 0 1 0]
+        out[1] ▸ [3 4 1 4]
+
+    ▸ maps an interpolation
+
+        out = mapsOf kmap('x = "a #{b + 1} c"\n')
+
+        out[0] ▸ [3 0 1 0]
+        out[1] ▸ [3 9 1 9]
+        out[2] ▸ [3 13 1 13]
 
     ▸ ordered and monotonic
 
@@ -496,16 +496,16 @@ writeJs = c file=JS_FILE ◯->
         pos.line ▸ 2
         pos.col  ▸ 0
         
-#     ▸ sourcePosition names the source from the map
-# 
-#         out = (new kode header:false map:true).compile 'a = 1\n' SRCFILE JS_FILE
-#         ◯ nfs.write JS_FILE out
-# 
-#         pos = ◯ smap.sourcePosition JS_FILE 3 0
-# 
-#         pos.file ▸ SRCFILE
-#         pos.line ▸ 1
-#         pos.col  ▸ 0
+    ▸ sourcePosition names the source from the map
+
+        out = (new kode header:false map:true).compile 'a = 1\n' SRCFILE JS_FILE
+        ◯ nfs.write JS_FILE out
+
+        pos = ◯ smap.sourcePosition JS_FILE 3 0
+
+        pos.file ▸ SRCFILE
+        pos.line ▸ 1
+        pos.col  ▸ 0
 
 ▸▸ the whole compiler
 
