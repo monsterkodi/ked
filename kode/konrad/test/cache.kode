@@ -4,17 +4,17 @@ use ../../kxk ◆ nfs slash util
 
 root = util.testDir 'knrdcache'
 
-key = p -> knrd.rel p, root
+key = p -> knrd.rel p root
 
-cache = slash.path root, 'cache'
+cache = slash.path root 'cache'
 
-ckfile = slash.path cache, 'x.kode'
-cjfile = slash.path cache, 'x.js'
+ckfile = slash.path cache 'x.kode'
+cjfile = slash.path cache 'x.js'
 
-ckfile2 = slash.path cache, 'y.kode'
-cjfile2 = slash.path cache, 'y.js'
+ckfile2 = slash.path cache 'y.kode'
+cjfile2 = slash.path cache 'y.js'
 
-ckache = slash.path cache, '.kkache'
+ckache = slash.path cache '.kkache'
 
 cktext = 'x = 1\n'
 cjtext = 'var x = 1;\n'
@@ -25,11 +25,11 @@ fpA = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
 fpB = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
 
 cksrc = {}
-cksrc[key ckfile] = knrd.hash cktext
+cksrc[key ckfile]  = knrd.hash cktext
 cksrc[key ckfile2] = knrd.hash cktext2
 
 cktgt = {}
-cktgt[key cjfile] = knrd.hash cjtext
+cktgt[key cjfile]  = knrd.hash cjtext
 cktgt[key cjfile2] = knrd.hash cjtext2
 
 more = {}
@@ -54,14 +54,14 @@ setupCache = ◯->
 built = fp srcs tgts whole ◯->
 
     back = ◯ knrd.loadCache ckache
-    ok = ◯ knrd.saveCache ckache, back, fp, true, srcs, tgts, whole
+    ok = ◯ knrd.saveCache ckache back fp true srcs tgts whole
 
-    ⮐ {ok: ok, cache: ◯ knrd.loadCache(ckache)}
+    ⮐ {ok: ok cache: ◯ knrd.loadCache(ckache)}
 
 cached = fp ◯->
 
     ◯ setupCache()
-    ◯ knrd.saveCache ckache, null, fp, true, cksrc, cktgt, no
+    ◯ knrd.saveCache ckache null fp true cksrc cktgt no
 
     ⮐ ◯ knrd.loadCache ckache
 
@@ -70,7 +70,7 @@ cached = fp ◯->
     ▸ it round trips through noon
 
         ◯ setupCache()
-        wrote = ◯ knrd.saveCache ckache, null, fpA, true, cksrc, cktgt
+        wrote = ◯ knrd.saveCache ckache null fpA true cksrc cktgt
         back = ◯ knrd.loadCache ckache
 
         wrote        ▸ true
@@ -81,87 +81,87 @@ cached = fp ◯->
 
     ▸ a file that is not there is not a cache
 
-        knrd.loadCache slash.path(cache,'nowhere')  ◯▸ null
+        knrd.loadCache slash.path(cache 'nowhere')  ◯▸ null
 
     ▸ rubbish is not a cache and gets replaced
 
         ◯ setupCache()
 
-        ◯ nfs.write ckache, 'kode   not\n\tsource\n'
+        ◯ nfs.write ckache 'kode   not\n\tsource\n'
         junkMap  = ◯ knrd.loadCache ckache
 
-        ◯ nfs.write ckache, '- not a cache at all\n'
+        ◯ nfs.write ckache '- not a cache at all\n'
         junkList = ◯ knrd.loadCache ckache
 
-        healedOk = ◯ knrd.saveCache ckache, junkList, fpA, true, cksrc, cktgt
+        healedOk = ◯ knrd.saveCache ckache junkList fpA true cksrc cktgt
         healed   = ◯ knrd.loadCache ckache
 
-        knrd.shaped junkList  ▸ false
-        knrd.shaped junkMap   ▸ false
-        knrd.usable junkMap, fpA, true  ▸ false
-        healedOk  ▸ true
-        healed.kode  ▸ fpA
-        healed.source[key ckfile]  ▸ knrd.hash cktext
+        knrd.shaped junkList          ▸ false
+        knrd.shaped junkMap           ▸ false
+        knrd.usable junkMap fpA true  ▸ false
+        healedOk                      ▸ true
+        healed.kode                   ▸ fpA
+        healed.source[key ckfile]     ▸ knrd.hash cktext
 
     ▸ the header needs both compiler and sourcemap
 
         back = ◯ cached fpA
 
-        knrd.usable back, fpA, true   ▸ true
-        knrd.usable back, fpB, true   ▸ false
-        knrd.usable back, fpA, false  ▸ false
-        knrd.usable null,  fpA, true   ▸ false
-        knrd.usable {},   fpA, true   ▸ false
+        knrd.usable back fpA true   ▸ true
+        knrd.usable back fpB true   ▸ false
+        knrd.usable back fpA false  ▸ false
+        knrd.usable null fpA true   ▸ false
+        knrd.usable {}   fpA true   ▸ false
 
     ▸ current means source and target both still match
 
         back = ◯ cached fpA
 
-        knrd.isCurrent back, ckfile, cjfile, cktext, root      ◯▸ true
-        knrd.isCurrent back, ckfile, cjfile, 'x = 2\n', root  ◯▸ false
-        knrd.isCurrent null, ckfile, cjfile, cktext, root      ◯▸ false
+        knrd.isCurrent back ckfile cjfile cktext root      ◯▸ true
+        knrd.isCurrent back ckfile cjfile 'x = 2\n' root  ◯▸ false
+        knrd.isCurrent null ckfile cjfile cktext root      ◯▸ false
 
-        ◯ nfs.write cjfile, 'var x = 2;\n'
-        knrd.isCurrent back, ckfile, cjfile, cktext, root  ◯▸ false
+        ◯ nfs.write cjfile 'var x = 2;\n'
+        knrd.isCurrent back ckfile cjfile cktext root  ◯▸ false
 
         ◯ nfs.remove cjfile
-        knrd.isCurrent back, ckfile, cjfile, cktext, root  ◯▸ false
+        knrd.isCurrent back ckfile cjfile cktext root  ◯▸ false
 
     ▸ builds by two compilers
 
         ◯ setupCache()
 
-        once   = ◯ built fpA, cksrc, cktgt, no
+        once   = ◯ built fpA cksrc cktgt no
         before = ◯ nfs.read ckache
-        none   = ◯ knrd.saveCache ckache, once.cache, fpA, true, {}, {}
+        none   = ◯ knrd.saveCache ckache once.cache fpA true {} {}
         after  = ◯ nfs.read ckache
 
         none   ▸ false
         after  ▸ before
 
-        other = ◯ built fpB, cksrc, cktgt, no
+        other = ◯ built fpB cksrc cktgt no
 
         other.ok          ▸ false
         other.cache.kode  ▸ fpA
 
-        merged = ◯ built fpA, more, cktgt, no
+        merged = ◯ built fpA more cktgt no
 
         merged.ok  ▸ true
         merged.cache.source[key ckfile]  ▸ more[key ckfile]
         merged.cache.target[key cjfile]  ▸ knrd.hash cjtext
 
-        whole = ◯ built fpB, cksrc, cktgt, yes
+        whole = ◯ built fpB cksrc cktgt yes
 
         whole.ok  ▸ true
         whole.cache.kode  ▸ fpB
         whole.cache.source[key ckfile]  ▸ knrd.hash cktext
 
-        still = ◯ built fpA, cksrc, cktgt, no
+        still = ◯ built fpA cksrc cktgt no
 
         still.ok  ▸ false
         still.cache.kode  ▸ fpB
 
-        kept = ◯ built fpB, oneSrc, oneTgt, yes
+        kept = ◯ built fpB oneSrc oneTgt yes
 
         kept.ok  ▸ true
         kept.cache.source[key ckfile]  ▸ cksrc[key ckfile]
@@ -171,17 +171,17 @@ cached = fp ◯->
 
     ▸ the cache lives beside the sources it describes
 
-        knrd.cachePath(root)  ▸ slash.path(root, 'kode/.kkache')
+        knrd.cachePath(root)  ▸ slash.path(root 'kode/.kkache')
 
     ▸ a cache from another compiler is stale
 
         knrd.stale root  ◯▸ false
 
         loaded =◯ knrd.compilerFingerprint()
-        ◯ knrd.saveCache knrd.cachePath(root), null, loaded, true, cksrc, cktgt
+        ◯ knrd.saveCache knrd.cachePath(root) null loaded true cksrc cktgt
         fresh =◯ knrd.stale root
 
-        ◯ knrd.saveCache knrd.cachePath(root), null, fpA, true, cksrc, cktgt, yes
+        ◯ knrd.saveCache knrd.cachePath(root) null fpA true cksrc cktgt yes
         other =◯ knrd.stale root
 
         fresh  ▸ false

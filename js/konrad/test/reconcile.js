@@ -27,34 +27,34 @@ mapped = function (src)
     return `var a\n\n//# sourceMappingURL=data:application/json;base64,${b64}\n`
 }
 root = util.testDir('kodeknrd')
-jdir = slash.path(root,'js')
-kdir = slash.path(root,'kode')
 
 jp = function (name)
 {
-    return slash.path(jdir,name)
+    return slash.path(root,'js',name)
 }
 
 kp = function (name)
 {
-    return slash.path(kdir,name)
+    return slash.path(root,'kode',name)
 }
+jdir = jp('')
+kdir = kp('')
 
 isFile = async function (p)
 {
-    var found
+    var f
 
-    found = await nfs.isFile(p)
-    return (found ? true : false)
+    f = await nfs.isFile(p)
+    return (f != null)
 }
 
 fromCwd = function (p)
 {
     return slash.relative(p,process.cwd())
 }
-hereText = stamped((fromCwd(kp('here.kode'))))
-goneJsText = stamped((fromCwd(kp('gone.kode'))))
-goneNoText = stamped((fromCwd(kp('gone.noon'))))
+hereText = stamped(fromCwd(kp('here.kode')))
+goneJsText = stamped(fromCwd(kp('gone.kode')))
+goneNoText = stamped(fromCwd(kp('gone.noon')))
 mapHereText = mapped('../kode/here.kode')
 
 write = function (src, text)
@@ -79,43 +79,16 @@ setup = async function ()
 }
 toExport["stampSource"] = async function ()
 {
-    await section("a file kode did not write has no source", async function ()
-    {
-        compare(knrd.stampSource('var a = 1\n',jdir),'')
-    })
-    await section("a hand written file is not a candidate", async function ()
-    {
-        compare(knrd.stampSource('export default {}\n',jdir),'')
-    })
-    await section("the sourceURL is enough on its own", async function ()
-    {
-        compare(knrd.stampSource(hereText,jdir),kp('here.kode'))
-    })
-    await section("an absolute sourceURL is taken as it stands", async function ()
-    {
-        compare(knrd.stampSource(stamped(kp('here.kode')),jdir),kp('here.kode'))
-    })
-    await section("a relative sourceURL is read from the js folder", async function ()
-    {
-        compare(knrd.stampSource(relURL('../kode/here.kode'),jp('x.js')),kp('here.kode'))
-    })
-    await section("and the sourcemap still works on its own", async function ()
-    {
-        compare(knrd.stampSource(mapHereText,jp('x.js')),kp('here.kode'))
-    })
-    await section("and a sourcemap naming an absolute source", async function ()
-    {
-        compare(knrd.stampSource(mapped(kp('here.kode')),jp('x.js')),kp('here.kode'))
-    })
-    await section("a sourcemap that is not base64 is not a stamp", async function ()
-    {
-        compare(knrd.stampSource('//# sourceMappingURL=data:application/json;base64,!!!\n',jdir),'')
-    })
-    await section("a map with no sources is not a stamp", async function ()
-    {
-        bad = '//# sourceMappingURL=data:application/json;base64,eyJmb28iOiJiYXIifQ==\n'
-        compare(knrd.stampSource(bad,jdir),'')
-    })
+    compare(knrd.stampSource('var a = 1\n',jdir),'')
+    compare(knrd.stampSource('export default {}\n',jdir),'')
+    compare(knrd.stampSource(hereText,jdir),kp('here.kode'))
+    compare(knrd.stampSource(stamped(kp('here.kode')),jdir),kp('here.kode'))
+    compare(knrd.stampSource(relURL('../kode/here.kode'),jp('x.js')),kp('here.kode'))
+    compare(knrd.stampSource(mapHereText,jp('x.js')),kp('here.kode'))
+    compare(knrd.stampSource(mapped(kp('here.kode')),jp('x.js')),kp('here.kode'))
+    compare(knrd.stampSource('//# sourceMappingURL=data:application/json;base64,!!!\n',jdir),'')
+    bad = '//# sourceMappingURL=data:application/json;base64,eyJmb28iOiJiYXIifQ==\n'
+    compare(knrd.stampSource(bad,jdir),'')
 }
 toExport["stampSource"]._section_ = true
 toExport["reconcile"] = async function ()
@@ -151,5 +124,5 @@ toExport._test_ = true
 export default toExport
 
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoicmVjb25jaWxlLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi9rb2RlL2tvbnJhZC90ZXN0L3JlY29uY2lsZS5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7T0FDTyxXQUFBOztPQUNTLFVBQU47T0FBVSxZQUFWO09BQWdCLFdBQWhCOzs7QUFFVixvQkFBVTs7NENBQXdDOzs7QUFDbEQsbUJBQVU7O3FDQUFpQzs7O0FBRTNDLG1CQUFTOzs7O0lBRUwsT0FBTyxLQUFLLFdBQVcsU0FBUyxLQUFLLFNBQVM7SUFDOUMsTUFBTyxPQUFPLEtBQUssS0FBSyxRQUFRLFNBQVM7eUVBQ3FCOztBQUVsRSxPQUFPLEtBQUssUUFBUTtBQUVwQixPQUFPLE1BQU0sS0FBSyxLQUFNO0FBQ3hCLE9BQU8sTUFBTSxLQUFLLEtBQU07O0FBRXhCLGVBQUs7O1dBQVEsTUFBTSxLQUFLLEtBQU07OztBQUM5QixlQUFLOztXQUFRLE1BQU0sS0FBSyxLQUFNOzs7QUFFOUIseUJBQVM7Ozs7SUFFTCxjQUFVLElBQUksT0FBTztZQUNyQixRQUFRLE9BQU87OztBQUVuQixvQkFBVTs7V0FBSyxNQUFNLFNBQVMsRUFBRyxRQUFROztBQUV6QyxXQUFhLFNBQVMsUUFBUSxHQUFHO0FBQ2pDLGFBQWEsU0FBUyxRQUFRLEdBQUc7QUFDakMsYUFBYSxTQUFTLFFBQVEsR0FBRztBQUVqQyxjQUFjLE9BQU87O0FBRXJCLGtCQUFRLEtBQUk7O1dBQVEsSUFBSSxNQUFNLEdBQUcsS0FBSzs7QUFFdEMsT0FBUSxPQUFPLEtBQUssTUFBTTtBQUMxQixRQUFROztBQUVSOztVQUVNLElBQUksT0FBTztVQUNYLElBQUksTUFBTztVQUNYLElBQUksTUFBTztVQUNYLElBQUksTUFBTyxHQUFHLGFBQWE7VUFFM0IsTUFBTSxVQUFVO1VBQ2hCLE1BQU0sV0FBVztVQUNqQixNQUFNLFVBQVU7VUFDaEIsTUFBTSxhQUFhO1VBQ25CLE1BQU0sU0FBUyxRQUFRLEdBQUc7aUJBQzFCLE1BQU0sU0FBUyxPQUFPOzs7Ozs7UUFNa0IsUUFBdEMsS0FBSyxZQUFZLGNBQWUsTUFBUTs7OztRQUlNLFFBQTlDLEtBQUssWUFBWSxzQkFBdUIsTUFBUTs7OztRQUlmLFFBQWpDLEtBQUssWUFBWSxTQUFVLE1BQVEsR0FBRzs7OztRQUlZLFFBQWxELEtBQUssWUFBWSxRQUFRLEdBQUcsY0FBZSxNQUFTLEdBQUc7Ozs7UUFJSSxRQUEzRCxLQUFLLFlBQVksT0FBTyxxQkFBc0IsR0FBRyxTQUFZLEdBQUc7Ozs7UUFJdEIsUUFBMUMsS0FBSyxZQUFZLFlBQWEsR0FBRyxTQUFXLEdBQUc7Ozs7UUFJUSxRQUF2RCxLQUFLLFlBQVksT0FBTyxHQUFHLGNBQWUsR0FBRyxTQUFZLEdBQUc7Ozs7UUFJc0IsUUFBbEYsS0FBSyxZQUFZLDBEQUEyRCxNQUFROzs7O1FBSXBGLE1BQU07UUFDc0IsUUFBNUIsS0FBSyxZQUFZLElBQUssTUFBUTs7Ozs7Ozs7Y0FNNUI7UUFDRixhQUFXLEtBQUssVUFBVSxLQUFLO1FBQy9CLGdCQUFXLEtBQUssVUFBVSxLQUFLO1FBRXpCLFFBQU4sTUFBUyxHQUFHLFVBQVUsR0FBRyxVQUFVLEdBQUcsWUFBWSxHQUFHO1FBQ2hDLGVBQXJCLE9BQU8sR0FBRyxvQkFBYztRQUNILGVBQXJCLE9BQU8sR0FBRyxvQkFBYztRQUNmLFFBQVQ7Ozs7UUFJQSxnQkFBWSxLQUFLLFdBQVcsTUFBTSxLQUFLLEtBQUssWUFBWTtRQUUvQyxRQUFUOzs7O2NBSUU7UUFFRixPQUFPLE1BQU0sS0FBSyxLQUFLLFlBQVk7Y0FDakMsTUFBTSxXQUFXLFFBQVEsUUFBUTtjQUNqQyxNQUFNLFlBQVksUUFBUSxRQUFRO2NBQ2xDLEtBQUssVUFBVSxLQUFLO1FBRUMsZUFBdkIsT0FBTyxHQUFHLHFCQUFnQjtRQUNILGVBQXZCLE9BQU8sR0FBRyxzQkFBZ0IifQ==
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoicmVjb25jaWxlLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi9rb2RlL2tvbnJhZC90ZXN0L3JlY29uY2lsZS5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7T0FDTyxXQUFBOztPQUNTLFVBQU47T0FBVSxZQUFWO09BQWdCLFdBQWhCOzs7QUFFVixvQkFBVTs7NENBQXdDOzs7QUFDbEQsbUJBQVU7O3FDQUFpQzs7O0FBQzNDLG1CQUFVOzs7O0lBQ04sT0FBTyxLQUFLLFdBQVcsU0FBUyxLQUFLLFNBQVM7SUFDOUMsTUFBTyxPQUFPLEtBQUssS0FBSyxRQUFRLFNBQVM7eUVBQ3FCOztBQUVsRSxPQUFPLEtBQUssUUFBUTs7QUFDcEIsZUFBSzs7V0FBUSxNQUFNLEtBQUssS0FBSyxLQUFPOzs7QUFDcEMsZUFBSzs7V0FBUSxNQUFNLEtBQUssS0FBSyxPQUFPOztBQUNwQyxPQUFPLEdBQUc7QUFDVixPQUFPLEdBQUc7O0FBRVYseUJBQVU7Ozs7SUFBTSxVQUFNLElBQUksT0FBTztZQUFJOzs7QUFDckMsb0JBQVU7O1dBQUssTUFBTSxTQUFTLEVBQUUsUUFBUTs7QUFFeEMsV0FBYyxRQUFRLFFBQVEsR0FBRztBQUNqQyxhQUFjLFFBQVEsUUFBUSxHQUFHO0FBQ2pDLGFBQWMsUUFBUSxRQUFRLEdBQUc7QUFDakMsY0FBYyxPQUFPOztBQUVyQixrQkFBUSxLQUFJOztXQUFRLElBQUksTUFBTSxHQUFHLEtBQUs7O0FBRXRDLE9BQVEsT0FBTyxLQUFLLE1BQU07QUFDMUIsUUFBUTs7QUFFUjs7VUFFTSxJQUFJLE9BQU87VUFDWCxJQUFJLE1BQU87VUFDWCxJQUFJLE1BQU87VUFDWCxJQUFJLE1BQU8sR0FBRyxhQUFhO1VBRTNCLE1BQU0sVUFBVTtVQUNoQixNQUFNLFdBQVc7VUFDakIsTUFBTSxVQUFVO1VBQ2hCLE1BQU0sYUFBYTtVQUNuQixNQUFNLFNBQVMsUUFBUSxHQUFHO2lCQUMxQixNQUFNLFNBQVMsT0FBTzs7OztJQUlrQixRQUF0QyxLQUFLLFlBQVksY0FBZSxNQUFRO0lBQ00sUUFBOUMsS0FBSyxZQUFZLHNCQUF1QixNQUFRO0lBQ2YsUUFBakMsS0FBSyxZQUFZLFNBQVUsTUFBUSxHQUFHO0lBQ1UsUUFBaEQsS0FBSyxZQUFZLFFBQVEsR0FBRyxjQUFjLE1BQVEsR0FBRztJQUNJLFFBQXpELEtBQUssWUFBWSxPQUFPLHFCQUFxQixHQUFHLFNBQVcsR0FBRztJQUNyQixRQUF6QyxLQUFLLFlBQVksWUFBWSxHQUFHLFNBQVcsR0FBRztJQUNPLFFBQXJELEtBQUssWUFBWSxPQUFPLEdBQUcsY0FBYyxHQUFHLFNBQVcsR0FBRztJQUN1QixRQUFqRixLQUFLLFlBQVksMERBQTBELE1BQVE7SUFDbkYsTUFBTTtJQUNzQixRQUE1QixLQUFLLFlBQVksSUFBSyxNQUFROzs7Ozs7O2NBTTVCO1FBQ0YsYUFBVyxLQUFLLFVBQVUsS0FBSztRQUMvQixnQkFBVyxLQUFLLFVBQVUsS0FBSztRQUV6QixRQUFOLE1BQVMsR0FBRyxVQUFVLEdBQUcsVUFBVSxHQUFHLFlBQVksR0FBRztRQUNoQyxlQUFyQixPQUFPLEdBQUcsb0JBQWM7UUFDSCxlQUFyQixPQUFPLEdBQUcsb0JBQWM7UUFDZixRQUFUOzs7O1FBSUEsZ0JBQVksS0FBSyxXQUFXLE1BQU0sS0FBSyxLQUFLLFlBQVk7UUFFL0MsUUFBVDs7OztjQUlFO1FBRUYsT0FBTyxNQUFNLEtBQUssS0FBSyxZQUFZO2NBQ2pDLE1BQU0sV0FBVyxRQUFRLFFBQVE7Y0FDakMsTUFBTSxZQUFZLFFBQVEsUUFBUTtjQUNsQyxLQUFLLFVBQVUsS0FBSztRQUVDLGVBQXZCLE9BQU8sR0FBRyxxQkFBZ0I7UUFDSCxlQUF2QixPQUFPLEdBQUcsc0JBQWdCIn0=
 //# sourceURL=../../../kode/konrad/test/reconcile.kode

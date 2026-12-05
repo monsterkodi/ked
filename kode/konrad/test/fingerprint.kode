@@ -9,7 +9,7 @@ copyCompiler = name ◯->
     to = util.testDir name
     for f in ◯ knrd.fingerprintFiles compiler
         text =◯ nfs.read f
-        ◯ nfs.write slash.path(to, slash.relative(f, compiler)), text
+        ◯ nfs.write slash.path(to slash.relative(f compiler)) text
     to
 
 ▸ fingerprint
@@ -18,7 +18,7 @@ copyCompiler = name ◯->
 
         files =◯ knrd.fingerprintFiles compiler
 
-        files.map((f) -> slash.relative f, compiler) ▸ ['kode/kode.js' 'kolor/kolor.js' 'kxk/kxk.js']
+        files.map((f) -> slash.relative f compiler) ▸ ['kode/kode.js' 'kolor/kolor.js' 'kxk/kxk.js']
 
     ▸ a stable digest of the compiler
 
@@ -38,13 +38,13 @@ copyCompiler = name ◯->
 
         copied ▸ original
 
-    ▸ a changed compiler has moved, the loaded one stays
+    ▸ a changed compiler has moved the loaded one stays
 
         loaded =◯ knrd.compilerFingerprint()
         probe  =◯ copyCompiler 'compilerProbe'
         before =◯ knrd.fingerprint probe
 
-        ◯ nfs.write slash.path(probe, 'kode', 'probe.js'), '// probe\n'
+        ◯ nfs.write slash.path(probe 'kode' 'probe.js') '// probe\n'
 
         after =◯ knrd.fingerprint probe
 
