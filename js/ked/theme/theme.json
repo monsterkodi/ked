@@ -32,7 +32,11 @@
     "string_ul": "#050"
   },
   "dirtree": {
-    "bg": "#111"
+    "bg": "#111",
+    "crumbs": {
+      "bg": "#44a",
+      "hover": "#88f"
+    }
   },
   "shelf": {
     "bg": "#0e0e0e"

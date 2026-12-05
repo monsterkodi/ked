@@ -27,6 +27,8 @@ use                 ◆ dirtree shelf
         @wheelItems = [@shelf @dirtree]
         
         @crumbs.on 'action' @onCrumbsAction
+        @crumbs.setColor 'bg'    theme.dirtree.crumbs.bg
+        @crumbs.setColor 'hover' theme.dirtree.crumbs.hover
         
         bg = theme.dirtree.bg
         

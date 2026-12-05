@@ -33,6 +33,9 @@ highlight
                                                   
 dirtree
     bg                                      #111   
+    crumbs
+        bg                                  #44a   
+        hover                               #88f   
 
 shelf
     bg                                      #0e0e0e

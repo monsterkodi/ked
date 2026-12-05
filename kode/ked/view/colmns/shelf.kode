@@ -15,7 +15,7 @@ use ../menu      ◆ choices
 
         @useSpans()
 
-        @crumbs     = new crumbs screen "#{@name}_crumbs"
+        @crumbs     = new crumbs @screen "#{@name}_crumbs"
         @entries    = []
         @prevFocus  = null
         @hoverRow   = -1
