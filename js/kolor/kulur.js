@@ -1294,7 +1294,7 @@ noonIndexEntry = function (chunks, s, e)
             c = chunks[i]
             if (c.clss === 'text')
             {
-                c.clss = (Object.hasOwn(TYPEWORDS,c.match) ? TYPEWORDS[c.match] : 'function argument index')
+                c.clss = (Object.hasOwn(TYPEWORDS,c.match) ? TYPEWORDS[c.match] : 'type value index')
             }
             i++
         }

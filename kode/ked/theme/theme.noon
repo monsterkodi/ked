@@ -243,12 +243,13 @@ syntax
     punct function class index              #860   
     punct mixin                             #425   
     punct keyword extends                   #220   
-    punct keyword extends index             #860
-    punct type index                        #860
-    type index                              #060
-    type number index                       #66f
-    type string index                       #0a0
-    type boolean index                      #99f
+    punct keyword extends index             #860   
+    punct type index                        #020   
+    type index                              #060   
+    type number index                       #66f   
+    type string index                       #0a0   
+    type boolean index                      #99f   
+    type value index                        #aaf   
     url domain                              #d00   
     url subdomain                           #a00   
     url tld                                 #900   
