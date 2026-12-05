@@ -1,0 +1,170 @@
+
+use ../knrd
+use ../../kxk ◆ nfs slash util
+
+stamped = src -> "var a\n\n//# sourceURL=file://#{src}\n"
+relURL  = src -> "var a\n\n//# sourceURL=#{src}\n"
+
+mapped = src ->
+
+    json = JSON.stringify {sources:[src] mappings:''}
+    b64  = Buffer.from(json,'utf8').toString('base64')
+    "var a\n\n//# sourceMappingURL=data:application/json;base64,#{b64}\n"
+
+root = util.testDir 'kodeknrd'
+
+jdir = slash.path(root, 'js')
+kdir = slash.path(root, 'kode')
+
+jp = name -> slash.path(jdir, name)
+kp = name -> slash.path(kdir, name)
+
+isFile = p ◯->
+
+    found = ◯ nfs.isFile p
+    found ? true : false
+
+fromCwd = p -> slash.relative p, process.cwd()
+
+hereText   = stamped (fromCwd(kp('here.kode')))
+goneJsText = stamped (fromCwd(kp('gone.kode')))
+goneNoText = stamped (fromCwd(kp('gone.noon')))
+
+mapHereText = mapped '../kode/here.kode'
+
+write = src text -> nfs.write jp(src) text
+
+opt  = {srcDir:kdir quiet:true}
+dirs = [jdir]
+
+setup = ◯->
+
+    ◯ nfs.remove root
+    ◯ nfs.mkdir  jdir
+    ◯ nfs.mkdir  kdir
+    ◯ nfs.write  kp('here.kode') 'x = 1\n'
+
+    ◯ write 'kept.js' hereText
+    ◯ write 'stale.js' goneJsText
+    ◯ write 'hand.js' 'export default {}\n'
+    ◯ write 'stale.json' goneNoText
+
+▸ stampSource
+
+    ▸ a file kode did not write has no source
+
+        knrd.stampSource 'var a = 1\n', jdir  ▸ ''
+
+    ▸ a hand written file is not a candidate
+
+        knrd.stampSource 'export default {}\n', jdir  ▸ ''
+
+    ▸ the sourceURL is enough on its own
+
+        knrd.stampSource hereText, jdir  ▸ kp('here.kode')
+
+    ▸ an absolute sourceURL is taken as it stands
+
+        knrd.stampSource(stamped(kp('here.kode')), jdir)  ▸ kp('here.kode')
+
+    ▸ a relative sourceURL is read from the js folder
+
+        knrd.stampSource(relURL('../kode/here.kode'), jp('x.js'))  ▸ kp('here.kode')
+
+    ▸ and the sourcemap still works on its own
+
+        knrd.stampSource mapHereText, jp('x.js')  ▸ kp('here.kode')
+
+    ▸ and a sourcemap naming an absolute source
+
+        knrd.stampSource(mapped(kp('here.kode')), jp('x.js'))  ▸ kp('here.kode')
+
+    ▸ a sourcemap that is not base64 is not a stamp
+
+        knrd.stampSource '//# sourceMappingURL=data:application/json;base64,!!!\n', jdir  ▸ ''
+
+    ▸ a map with no sources is not a stamp
+
+        bad = '//# sourceMappingURL=data:application/json;base64,eyJmb28iOiJiYXIifQ==\n'
+        knrd.stampSource bad, jdir  ▸ ''
+
+▸ reconcile
+
+    ▸ what has lost its source goes, and only that
+
+        ◯ setup()
+        gone = ◯ knrd.reconcile dirs opt
+
+        gone.length  ▸ 2
+
+    ▸ and a file stamped with an absolute path goes too
+
+        ◯ setup()
+        ◯ nfs.write(jp('abs.js'), stamped(kp('gone.kode')))
+        ◯ knrd.reconcile dirs opt
+
+        isFile jp('abs.js') ◯▸ false
+
+    ▸ and a file stamped with a relative path goes too
+
+        ◯ setup()
+        ◯ nfs.write(jp('rel.js'), relURL('../kode/gone.kode'))
+        ◯ knrd.reconcile dirs opt
+
+        isFile jp('rel.js') ◯▸ false
+
+    ▸ and it is the right two
+
+        ◯ setup()
+        gone = ◯ knrd.reconcile dirs opt
+
+        gone.join ' '  ▸ "#{jp('stale.js')} #{jp('stale.json')}"
+
+    ▸ a generated file whose source is still there stays
+
+        ◯ setup()
+        ◯ knrd.reconcile dirs opt
+
+        isFile jp('kept.js') ◯▸ true
+
+    ▸ a file nobody generated stays
+
+        ◯ setup()
+        ◯ knrd.reconcile dirs opt
+
+        isFile jp('hand.js') ◯▸ true
+
+    ▸ a second pass has nothing to do
+
+        ◯ setup()
+        ◯ knrd.reconcile dirs opt
+        nothing = ◯ knrd.reconcile dirs opt
+
+        nothing  ▸ []
+
+    ▸ a directory that is not there is not an error
+
+        nowhere = ◯ knrd.reconcile [slash.path(root,'nowhere')] opt
+
+        nowhere  ▸ []
+
+    ▸ the source is resolved, not guessed
+
+        ◯ setup()
+        ◯ knrd.reconcile dirs opt
+
+        away = slash.path root 'elsewhere' 'here.kode'
+        ◯ nfs.write(jp('stray.js'), stamped(fromCwd(away)))
+        ◯ knrd.reconcile dirs opt
+
+        isFile jp('stray.js') ◯▸ true
+
+    ▸ a stamp naming a directory is not a source
+
+        ◯ setup()
+        ◯ knrd.reconcile dirs opt
+
+        ◯ nfs.write(jp('dirish.js'), stamped(fromCwd(kdir)))
+        ◯ knrd.reconcile dirs opt
+
+        isFile jp('dirish.js') ◯▸ true

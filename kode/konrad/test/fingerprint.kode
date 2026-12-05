@@ -1,0 +1,71 @@
+
+use ../knrd
+use ../../kxk ◆ nfs slash util
+
+▸▸ fingerprint
+
+    ▸ the fingerprint leaves out test files
+
+        files = ◯ knrd.fingerprintFiles()
+
+        files.length > 0 ▸ true
+        files.filter((f) -> f.includes '/test/').length ▸ 0
+
+    ▸ the fingerprint is a stable digest of the compiler
+
+        fpOne = ◯ knrd.fingerprint()
+        fpTwo = ◯ knrd.fingerprint()
+
+        fpOne == fpTwo  ▸ true
+        fpOne.length  ▸ 40
+
+        fpOne != knrd.hash('')  ▸ true
+
+    ▸ a faithful copy has the same fingerprint
+
+        copyA = util.testDir 'compilerA'
+        copyB = util.testDir 'compilerB'
+
+        copyCompiler = from to ◯->
+            files =◯ knrd.fingerprintFiles from
+            for f in files
+                text =◯ nfs.read f
+                ◯ nfs.write slash.path(to, slash.relative(f, from)), text
+
+        ◯ copyCompiler knrd.compilerDir(), copyA
+        ◯ copyCompiler copyA, copyB
+
+        copyFpA = ◯ knrd.fingerprint copyA
+        copyFpB = ◯ knrd.fingerprint copyB
+
+        copied = ◯ knrd.fingerprintFiles copyA
+        live   = ◯ knrd.fingerprintFiles()
+
+        copyFpA.length  ▸ 40
+        copyFpA         ▸ copyFpB
+        copied.length   ▸ live.length
+
+    ▸ the compiler fingerprint is taken when knrd loads
+
+        loaded = ◯ knrd.compilerFingerprint()
+        was    = ◯ knrd.stale()
+        calm   = ◯ knrd.compilerMoved()
+
+        ◯ nfs.write slash.path(copyA, 'kode', 'zz_fingerprint_probe.js'), '// probe\n'
+
+        disk  = ◯ knrd.fingerprint copyA
+        after = ◯ knrd.compilerFingerprint()
+        still = ◯ knrd.stale()
+        moved = ◯ knrd.compilerMoved copyA
+
+        loaded.length  ▸ 40
+        disk != copyFpA ▸ true
+        disk != loaded ▸ true
+        after          ▸ loaded
+        still          ▸ was
+
+    ▸ it detects a compiler changed on disk
+
+        calm           ▸ false
+        moved          ▸ true
+        knrd.compilerMoved() ◯▸ false

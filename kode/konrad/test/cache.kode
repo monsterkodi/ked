@@ -1,0 +1,221 @@
+
+use ../knrd
+use ../../kxk ◆ nfs slash util
+
+root = util.testDir 'knrdcache'
+
+cache = slash.path root, 'cache'
+
+ckfile = slash.path cache, 'x.kode'
+cjfile = slash.path cache, 'x.js'
+
+ckfile2 = slash.path cache, 'y.kode'
+cjfile2 = slash.path cache, 'y.js'
+
+ckache = slash.path cache, '.kkache'
+
+cktext = 'x = 1\n'
+cjtext = 'var x = 1;\n'
+cktext2 = 'y = 2\n'
+cjtext2 = 'var y = 2;\n'
+
+fpA = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+fpB = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
+
+cksrc = {}
+cksrc[knrd.rel ckfile] = knrd.hash cktext
+cksrc[knrd.rel ckfile2] = knrd.hash cktext2
+
+cktgt = {}
+cktgt[knrd.rel cjfile] = knrd.hash cjtext
+cktgt[knrd.rel cjfile2] = knrd.hash cjtext2
+
+more = {}
+more[knrd.rel ckfile] = 'cccccccccccccccccccccccccccccccccccccccc'
+
+oneSrc = {}
+oneSrc[knrd.rel ckfile] = cksrc[knrd.rel ckfile]
+
+oneTgt = {}
+oneTgt[knrd.rel cjfile] = cktgt[knrd.rel cjfile]
+
+setupCache = ◯->
+
+    ◯ nfs.remove cache
+    ◯ nfs.mkdir  cache
+    ◯ nfs.write  ckfile cktext
+    ◯ nfs.write  cjfile cjtext
+    ◯ nfs.write  ckfile2 cktext2
+    ◯ nfs.write  cjfile2 cjtext2
+    ◯ nfs.remove ckache
+
+built = fp srcs tgts whole ◯->
+
+    back = ◯ knrd.loadCache ckache
+    ok = ◯ knrd.saveCache ckache, back, fp, true, srcs, tgts, whole
+
+    ⮐ {ok: ok, cache: ◯ knrd.loadCache(ckache)}
+
+cached = fp ◯->
+
+    ◯ setupCache()
+    ◯ knrd.saveCache ckache, null, fp, true, cksrc, cktgt, no
+
+    ⮐ ◯ knrd.loadCache ckache
+
+▸ cache
+
+    ▸ it round trips through noon
+
+        ◯ setupCache()
+        wrote = ◯ knrd.saveCache ckache, null, fpA, true, cksrc, cktgt
+        back = ◯ knrd.loadCache ckache
+
+        wrote        ▸ true
+        back.kode    ▸ fpA
+        back.srcmap  ▸ true
+        back.source[knrd.rel ckfile] ▸ knrd.hash cktext
+        back.target[knrd.rel cjfile] ▸ knrd.hash cjtext
+
+    ▸ a file that is not there is not a cache
+
+        knrd.loadCache slash.path(cache,'nowhere')  ◯▸ null
+
+    ▸ rubbish that still parses is not a cache either
+
+        ◯ setupCache()
+
+        ◯ nfs.write ckache, '- not a cache at all\n'
+        junkList = ◯ knrd.loadCache ckache
+
+        ◯ nfs.write ckache, 'kode   not\n\tsource\n'
+        junkMap  = ◯ knrd.loadCache ckache
+
+        knrd.shaped junkList  ▸ false
+        knrd.shaped junkMap   ▸ false
+        knrd.usable junkMap, fpA, true  ▸ false
+
+    ▸ the header needs both compiler and sourcemap
+
+        back = ◯ cached fpA
+
+        knrd.usable back, fpA, true   ▸ true
+        knrd.usable back, fpB, true   ▸ false
+        knrd.usable back, fpA, false  ▸ false
+        knrd.usable null,  fpA, true   ▸ false
+        knrd.usable {},   fpA, true   ▸ false
+
+    ▸ current means source and disk both still match
+
+        # the four ways a file can fail to be current
+
+        back = ◯ cached fpA
+
+        knrd.isCurrent back, ckfile, cjfile, cktext  ◯▸ true
+
+    ▸ a source that has moved is a miss
+
+        back = ◯ cached fpA
+
+        knrd.isCurrent back, ckfile, cjfile, 'x = 2\n'  ◯▸ false
+
+    ▸ a target that has moved is a miss
+
+        back = ◯ cached fpA
+        ◯ nfs.write cjfile, 'var x = 2;\n'
+
+        knrd.isCurrent back, ckfile, cjfile, cktext  ◯▸ false
+
+    ▸ a target that is not there is a miss
+
+        back = ◯ cached fpA
+        ◯ nfs.remove cjfile
+
+        knrd.isCurrent back, ckfile, cjfile, cktext  ◯▸ false
+
+    ▸ and no cache at all is a miss
+
+        knrd.isCurrent null, ckfile, cjfile, cktext  ◯▸ false
+
+    ▸ a build that compiled nothing writes nothing
+
+        once = ◯ built fpA, cksrc, cktgt, no
+        before = ◯ nfs.read ckache
+        compiledNo = ◯ knrd.saveCache ckache, once.cache, fpA, true, {}, {}
+        afterNo = ◯ nfs.read ckache
+
+        compiledNo  ▸ false
+        afterNo     ▸ before
+
+    ▸ a partial build keeps a cache from another compiler
+
+        ◯ built fpA, cksrc, cktgt, no
+        other = ◯ built fpB, cksrc, cktgt, no
+
+        other.ok          ▸ false
+        other.cache.kode  ▸ fpA
+
+    ▸ and one that can, merges rather than replaces
+
+        ◯ built fpA, cksrc, cktgt, no
+        merged = ◯ built fpA, more, cktgt, no
+
+        merged.ok  ▸ true
+        merged.cache.source[knrd.rel ckfile]  ▸ more[knrd.rel ckfile]
+        merged.cache.target[knrd.rel cjfile] ▸ knrd.hash cjtext
+
+    ▸ a whole build replaces another compiler's cache
+
+        ◯ built fpA, cksrc, cktgt, no
+        ◯ built fpA, more, cktgt, no
+        whole = ◯ built fpB, cksrc, cktgt, yes
+
+        whole.ok  ▸ true
+        whole.cache.kode  ▸ fpB
+        whole.cache.source[knrd.rel ckfile]  ▸ knrd.hash cktext
+
+    ▸ a partial build cannot mark unseen files current
+
+        ◯ built fpA, cksrc, cktgt, no
+        ◯ built fpA, more, cktgt, no
+        ◯ built fpB, cksrc, cktgt, yes
+        still = ◯ built fpA, cksrc, cktgt, no
+
+        still.ok  ▸ false
+        still.cache.kode  ▸ fpB
+
+    ▸ a whole build keeps entries of uncompiled files
+
+        once = ◯ built fpA, cksrc, cktgt, no
+        merged = ◯ built fpA, more, cktgt, no
+        whole = ◯ built fpB, cksrc, cktgt, yes
+        still = ◯ built fpA, cksrc, cktgt, no
+        kept = ◯ built fpB, oneSrc, oneTgt, yes
+
+        kept.ok  ▸ true
+        kept.cache.source[knrd.rel ckfile]  ▸ cksrc[knrd.rel ckfile]
+        kept.cache.source[knrd.rel ckfile2] ▸ cksrc[knrd.rel ckfile2]
+        kept.cache.target[knrd.rel cjfile]  ▸ cktgt[knrd.rel cjfile]
+        kept.cache.target[knrd.rel cjfile2] ▸ cktgt[knrd.rel cjfile2]
+
+    ▸ rubbish is replaced so it cannot wedge the build
+
+        ◯ setupCache()
+        ◯ nfs.write ckache, '- not a cache at all\n'
+        junk = ◯ knrd.loadCache ckache
+        healedOk = ◯ knrd.saveCache ckache, junk, fpA, true, cksrc, cktgt
+        healed = ◯ knrd.loadCache ckache
+
+        healedOk  ▸ true
+        healed.kode  ▸ fpA
+        healed.source[knrd.rel ckfile]  ▸ knrd.hash cktext
+
+    ▸ the cache lives beside the sources it describes
+
+        knrd.cachePath().endsWith 'kode/.kkache'  ▸ true
+
+    ▸ hashing is hashing
+
+        knrd.hash('x') == knrd.hash('x')  ▸ true
+        knrd.hash('x') == knrd.hash('y')  ▸ false
+        knrd.hash('').length  ▸ 40
