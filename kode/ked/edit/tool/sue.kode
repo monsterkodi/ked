@@ -29,6 +29,13 @@ use ◆ colorspans
     style areas carry flags, a string of b i u s. flags are joined, so styles stack
     ###
 
+    ###
+    ❖ area   {x y value}              # x: grapheme index, y: line index, both of the text after the payload. value starts with the code
+    ❖ value  [code cols lines data…]  # code is one of the constants above, cols and lines the box of the area in graphemes and rows, data depends on the code
+    ❖ run    [x1 x2 scale]            # a scaled part of a line from runsForLine: x1 inclusive, x2 exclusive, graphemes
+    ❖ cells  [cell…]                  # cellPositionsForLine: the cell col of every grapheme boundary, length is the graphemes plus one
+    ###
+
     @TAG:   0xE0000
     @MAGIC: 0x21
     @DIGIT: 0x30
