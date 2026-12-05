@@ -1,4 +1,4 @@
-# KED
+󠀡󠀰󠀰󠀱󠀱󠁛󠀴󠀲󠀬󠀭󠀱󠀬󠀱󠀵󠀱󠁝# KED
 
       crumbs  crumbs file infos novim status
     ┏━━━━━━━━┳━━━━┳━━━━┳━━━━┳━━━━┳━━━━┳━━━━━┓
@@ -98,3 +98,53 @@ The keyscripts are a list of key combos or text chunks:
 `cmd+o shift+cmd+s cmd+down hello space world`.                            
 
 `kode/ked/util/keyscript.kode` turns such a script into the bytes a terminal sends
+
+## adjustViewForMainCursor
+
+`state.adjustViewForMainCursor` (`edit/state.kode`) scrolls the view so that the main cursor is visible. It is never called by name from outside, except in two places listed below. Everything else gets there through `state.setCursors cursors opt`, which calls it with its own `opt`. Only `opt.adjust` is read.
+
+`adjust` is a policy, a string or an object:
+
+- `'move'` or `{policy:'move' mc:[x y]}`: a step of the cursor. It follows the direction from `mc` to the cursor, margins apply, at most one row per call. Without `mc` it acts as `jump`.
+- `'jump'` or `{policy:'jump'}`: scroll only if the cursor is off screen or inside a margin, no step limit.
+- `{policy:'jump' margin:false}`: the same, but only until the cursor is visible, margins are ignored.
+- `'force'` or `{policy:'force' at:'top' offset:n}`: the cursor row goes to that edge, `offset` rows away. `at` is `'top'` (the default), `'bottom'` or `'center'`. `offset` defaults to the configured margin (`cursor.topOffset`, `cursor.bottomOffset`).
+- `undefined` or `true`: `{policy:'jump' margin:false}`.
+- `false`: the view is not touched.
+
+The final clamps (`maxTopRow`, cursor row visible) apply to every policy, so `force` near the start or end of the buffer cannot be exact.
+
+#### direct calls
+
+- `setMain` (`act/main.kode`), when the main cursor switches to another cursor: `{policy:'move' mc}` with the previous main cursor.
+- `editor.wrapLines` (`edit/editor.kode`), after wrap and unwrap: no adjust, so `jump` without margins.
+
+#### through setCursors
+
+- Typing, deleting, undo, mouse, `setMainCursor`, `moveMainCursor`, `singleCursor*` and every other `setCursors` without `adjust`: `jump` without margins.
+- `moveCursors` with `up` `down` `left` `right` (`act/multi.kode`): `{policy:'move' mc}` with the main cursor before the move.
+- `moveCursors` with any other direction (`eol` `bol` `bof` `eof` `ind`, words): the `opt.adjust` of the caller, else `'jump'`.
+- Adding a cursor row above or below, extending selections by rows (`act/multi.kode`): `'jump'`.
+- Wrap row selections (`act/wrap.kode`): `'jump'`.
+- `setMainCursorAndSelect` (`act/main.kode`): `'jump'`.
+- `filterchoice` and `finder` selecting an entry: `'jump'`.
+- The funtree loaded, the current function entry: `'jump'`.
+- Restoring the position of a file (`mode/filepos`), reload in `ked.loadFile`, `mapscr`: `false`.
+
+#### goto.line
+
+`post.emit 'goto.line' row col view` is handled by `fileeditor.onGotoLine`. It sets the main cursor to `[col row]`, `col` can be `'ind'` for the indent. What `view` does:
+
+- `view` is an array `[x y]`: `state.setView view`, then `setCursors` without adjust, so `jump` without margins.
+- `view` is a policy: it becomes the adjust of `setCursors`.
+- No `view`: `'jump'`.
+
+The emitters and the `view` they pass:
+
+- Funtree return, `goto.func`, the previous and next function keys in `ked`, `gotoFuncOnLoad`: `'force'`.
+- `jumpToIndexLine` for index.noon (`file.open` file line 'ind' view): `'force'`.
+- The `filepos` history (`goBackward`, `goForward`, `swapPrevious`, via `file.open`): the stored `[x y]` view array.
+- Any other `file.open` with a row and no view, like `jumpToWord`: none, so `'jump'`.
+- Finder choice, macro goto line, sheetree: none, so `'jump'`.
+
+`file.open path row col view` reaches `goto.line` through `ked.loadFile` and `mode.fileLoaded`, with `view` passed on unchanged.

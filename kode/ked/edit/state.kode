@@ -112,8 +112,7 @@ import suact from './act/sue.js'
     setCursors: cursors opt =>
         
         opt ?= {}
-        opt.mc ?= @mainCursor()
-        
+
         main = opt.main
 
         if not opt.keepAnchors
