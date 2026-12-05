@@ -43,6 +43,18 @@ kodeFile = ked.testPath 'files/kode/shape.kode'
 
 To add a fixture, put the file under `kode/ked/test/files/<kind>/`. Generated fixtures sit next to their source in their own kind folder, like `files/kode/shape.kode` and `files/js/shape.js`.
 
+### konrad fixtures
+
+konrad's fixtures live in `kode/konrad/test/files/<kind>/`. `knrd.setupTestFixture` merges them into the same `files/` of the testDir before the konrad tests run, so a konrad kind must not reuse a kind name of ked.
+
+```kode
+compiler = util.testPath 'files/compiler'
+fp =◯ knrd.fingerprint compiler
+```
+
+- `files/compiler` is a fake compiler for `fingerprint`, `fingerprintFiles` and `compilerMoved`.
+- `rel`, `cachePath`, `isCurrent` and `stale` take a root, pass a testDir instead of using the repo.
+
 ### don't
 
 - Don't read repo files in a test: no `◆dir`, no `../../..` paths, no absolute paths into the project.
