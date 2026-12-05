@@ -122,7 +122,7 @@ export ->
         ⮐ if empty files
 
         file = files.find((i) -> slash.ext(i.path) == 'kode') ? files[0]
-        post.emit 'file.open' file.path line
+        post.emit 'file.open' file.path line 'ind' 'topBotDelta'
 
     wordAtCursor:      => belt.wordAtPos      @s.lines @mainCursor()
     chunkBeforeCursor: => belt.chunkBeforePos @s.lines @mainCursor()
