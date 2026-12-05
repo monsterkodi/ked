@@ -502,6 +502,19 @@ cached = fp ◯->
 
         parsed.typed ▸ ['2 ❖pos [x y] 3 ❖cursor [x y] [x y dx dy] 4 ❖bare [a b] 5 ❖lone' '8 one a']
 
+    ▸ events are listed like types
+
+        file5  = slash.path idir 'evented.kode'
+        evented = ['■ev' '    ###' '    ❖ pos [x y] # a position' '    ☎ lines.changed diff # after the lines changed' '    ☎ wrap.changed # no payload' '    ✉ file.open path # on the bus' '    ###' '' '    f: ->' '        1' '']
+
+        ◯ nfs.write file5 evented.join('\n')
+        ◯ knrd.index [file5] quiet:true
+
+        text   =◯ nfs.read slash.path(idir 'index.noon')
+        parsed = noon.parse sue.desue(text).text
+
+        parsed.evented ▸ ['1 ■ev 3 ❖pos [x y] 4 ☎lines.changed diff 5 ☎wrap.changed 6 ✉file.open path 9 f']
+
     ▸ inside a class they follow the class entry
 
         file4  = slash.path idir 'boxed.kode'

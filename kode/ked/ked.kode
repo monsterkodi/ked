@@ -19,6 +19,20 @@ FRAME_MS = 16
 
 ■KED
 
+    ###
+    ✉ file.open       path row col view     # open path. row, col and view are optional and passed on to mode.fileLoaded, see goto.line. heard by openFile
+    ✉ file.loaded     path                  # the current file is loaded, path is null for a new empty buffer. heard by funcol, funtree, searcher, replacer, complete, sheeditor
+    ✉ file.change     info                  # info is {path change watcher oldPath}, change is 'modify', 'rename' or 'delete', oldPath only for 'rename'. emitted by the watcher, heard by KED, config, git, indexer, prjcts, kacher, dirtree
+    ✉ file.indexed    file fileInfo         # the indexer has a new fileInfo for file. heard by funtree
+    ✉ file.trash      path                  # move path to the trash. heard by fileutil
+    ✉ file.saveAndQuit  file                # heard by saveAndQuit
+    ✉ goto.line       row col view          # row is a line index, col a grapheme index or 'ind' for the indent of the row. view is [x y], which sets the view, or an adjust word like 'topDelta' that the cursor move uses to scroll. heard by fileeditor
+    ✉ config.loaded   data                  # the config was read, data is the config object. heard by KED, mapview, mapscr, fileeditor
+    ✉ config.toggle   path                  # flip the boolean at path in the config, like 'zen.enable'. heard by config
+    ✉ view.size       name side delta       # resize the view name at side 'left' or 'right' by delta cells. heard by onViewSize
+    ✉ browse.dir      dir select            # show dir in the browser, select is an optional file in it. heard by browse
+    ###
+
     @: argv ->
 
         global.ked = @

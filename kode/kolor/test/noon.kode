@@ -209,6 +209,19 @@ lang 'noon'
         inc dss[1], 32 '.'          ▸ 'punct type index'
         inc dss[1], 33 'changed'    ▸ 'type index'
 
+        dss = dissect "belt\n 29 ☎lines.changed diff 30 ✉file.open path"
+
+        inc dss[1], 4 '☎'           ▸ 'punct emit index'
+        inc dss[1], 5 'lines'       ▸ 'emit index'
+        inc dss[1], 10 '.'          ▸ 'punct emit index'
+        inc dss[1], 11 'changed'    ▸ 'emit index'
+        inc dss[1], 19 'diff'       ▸ 'type value index'
+        inc dss[1], 27 '✉'          ▸ 'punct post index'
+        inc dss[1], 28 'file'       ▸ 'post index'
+        inc dss[1], 32 '.'          ▸ 'punct post index'
+        inc dss[1], 33 'open'       ▸ 'post index'
+        inc dss[1], 38 'path'       ▸ 'type value index'
+
         dss = dissect "belt\n 8 ❖wrow number 9 ❖line string or segl 10 ❖ok boolean"
 
         inc dss[1], 4 'wrow'        ▸ 'type index'

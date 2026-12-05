@@ -26,12 +26,12 @@ import suact from './act/sue.js'
     ❖ colors      {fg bg}                # two lists of colorspans [x1 y x2 color], x2 exclusive
     ❖ sue         [area…]                # the sue areas without the wrap markers, which are in wrap.ranges
     ❖ diff        {chg ins del}          # line indices: chg and ins in the new lines, del in the old ones
-    ❖ lines.changed  diff                # emitted after every change of the lines
-    ❖ view.changed   [x y]               # the new view
-    ❖ colors.changed                     # no payload
-    ❖ cursorsSet                         # no payload
-    ❖ wrap.changed                       # no payload, the wrap ranges or the mode changed
-    ❖ sue.changed                        # no payload
+    ☎ lines.changed  diff                # emitted after every change of the lines
+    ☎ view.changed   [x y]               # the new view
+    ☎ colors.changed                     # no payload
+    ☎ cursorsSet                         # no payload
+    ☎ wrap.changed                       # no payload, the wrap ranges or the mode changed
+    ☎ sue.changed                        # no payload
     ###
 
     @: @cells name ->

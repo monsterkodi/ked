@@ -377,10 +377,10 @@ indexSection = file ◯->
                 entries[clss.line+1] += ' ⊕ ' + mixin.mods.join(' ')
 
     for tl,ti in text.split('\n')
-        m = /^\s*❖\s+(\S+)\s*([^#]*)/.exec tl
+        m = /^\s*([❖☎✉])\s+(\S+)\s*([^#]*)/.exec tl
         continue if not m
-        shape = m[2].trim()
-        entries[ti+1] = "❖#{m[1]}#{valid(shape) ? ' ' + shape : ''}"
+        shape = m[3].trim()
+        entries[ti+1] = "#{m[1]}#{m[2]}#{valid(shape) ? ' ' + shape : ''}"
         kinds[ti+1]   = 'type'
 
     groups = []

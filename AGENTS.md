@@ -42,7 +42,10 @@ diritem
  4 ■diritem□base ⊕ mixin 8 @staticMethod item 18 method a b 26 ◯asyncMethod
  40 func arg1 arg2 44 ◯asyncFunc
 ```
-Type comments in the source (`❖ name shape # description`) are listed as `line ❖name shape` in line order, so inside a class they follow the class entry and its mixins. The description stays in the source, read it at that line.
+Comments in the source with a marker (`❖ name shape # description`) are listed as `line ❖name shape` in line order, so inside a class they follow the class entry and its mixins. The description stays in the source, read it at that line.
+- `❖` a type: the shape of a value (`[x y]`, `{start length clss}`)
+- `☎` an event an object emits to its own listeners (`@emit`), the shape is the payload
+- `✉` an event on the global bus (`post.emit`), the shape is the payload
 The file starts with an invisible sue wrap marker (tag characters), so ked opens it wrapped, one entry per row.
 
 Read a folder's `index.noon` first when you start working in it: it is a cheap map of where things are handled.
