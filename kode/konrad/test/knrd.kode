@@ -1,6 +1,7 @@
 
 use ../knrd
 use ../../kxk ◆ nfs slash util noon
+use ../../ked/edit/tool ◆ sue
 
 stamped = src -> "var a\n\n//# sourceURL=file://#{src}\n"
 relURL  = src -> "var a\n\n//# sourceURL=#{src}\n"
@@ -466,4 +467,25 @@ cached = fp ◯->
         ◯ knrd.index [file] quiet:true
 
         text =◯ nfs.read slash.path(idir 'index.noon')
-        noon.parse(text).sample ▸ ['3 one a b 6 two' '9 ■box□base 10 @ x 11 ◯run a 12 @stat q' '14 go z' '17 ■solo 18 f']
+        noon.parse(sue.desue(text).text).sample ▸ ['3 one a b 6 two' '9 ■box□base 10 @ x 11 ◯run a 12 @stat q' '14 go z' '17 ■solo 18 f']
+
+    ▸ the index is wrapped as a whole file
+
+        text  =◯ nfs.read slash.path(idir 'index.noon')
+        count = sue.desue(text).text.split('\n').length
+
+        sue.desue(text).sue ▸ [{x:0 y:0 value:[sue.WRAP -1 count]}]
+
+    ▸ a second file keeps the first one and the marker
+
+        file2 = slash.path idir 'other.kode'
+        ◯ nfs.write file2 'zed = a ->\n    1\n'
+        ◯ knrd.index [file2] quiet:true
+
+        text  =◯ nfs.read slash.path(idir 'index.noon')
+        clean = sue.desue text
+        parsed = noon.parse clean.text
+
+        Object.keys(parsed) ▸ ['other' 'sample']
+        parsed.sample.length ▸ 4
+        clean.sue            ▸ [{x:0 y:0 value:[sue.WRAP -1 clean.text.split('\n').length]}]

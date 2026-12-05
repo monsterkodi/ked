@@ -42,6 +42,7 @@ diritem
  4 ■diritem□base ⊕ mixin 8 @staticMethod item 18 method a b 26 ◯asyncMethod
  40 func arg1 arg2 44 ◯asyncFunc
 ```
+The file starts with an invisible sue wrap marker (tag characters), so ked opens it wrapped, one entry per row.
 
 Read a folder's `index.noon` first when you start working in it: it is a cheap map of where things are handled.
 

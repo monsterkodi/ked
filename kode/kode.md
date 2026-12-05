@@ -1,4 +1,4 @@
-<img src="./img/kode.svg" />
+󠀡󠀰󠀰󠀱󠀱󠁛󠀴󠀲󠀬󠀭󠀱󠀬󠀵󠀵󠀷󠁝<img src="./img/kode.svg" />
 
 **kode** is a programming language that transpiles to JavaScript.
 

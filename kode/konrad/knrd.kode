@@ -1,6 +1,7 @@
 use ../kode ◆ kode
 use ../kxk  ◆ nfs slash noon kstr
 use ../ked/index ◆ index_kode
+use ../ked/edit/tool ◆ sue
 use crypto
 #!knrd
 ###
@@ -305,7 +306,7 @@ indexSections = dir ◯->
     ⮐ [] if not ◯ nfs.exists file
     text =◯ nfs.read file
     sections = []
-    for name,entries of noon.parse(text)
+    for name,entries of noon.parse(sue.desue(text).text)
         sections.push name:name entries:entries
     sections
 
@@ -344,6 +345,7 @@ indexWrite = dir sections opt ◯->
     for s in sections
         obj[s.name] = s.entries if valid s.entries
     out = noon.stringify obj indent:1 align:false
+    out = sue.ensue out [{x:0 y:0 value:[sue.WRAP -1 out.split('\n').length]}]
     file = indexPath dir
     old = ''
     old =◯ nfs.read file if ◯ nfs.exists file
