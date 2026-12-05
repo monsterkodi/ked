@@ -328,6 +328,30 @@ greet   = ked.menu.greet
         hole ?= 'text'
         hole ▸ 'text'
 
+  ▸ spans
+
+        rows = [[{start:0 length:2 clss:'a'} {start:3 length:1 clss:'b'}] undefined]
+
+        s = new syntax 'test'
+        s.setSpans (y) -> rows[y]
+        s.setLines ['xx y' 'zz']
+
+        s.getClass(0 0) ▸ 'a'
+        s.getClass(1 0) ▸ 'a'
+        s.getClass(2 0) ▸ 'text'
+        s.getClass(3 0) ▸ 'b'
+        s.getClass(0 1) ▸ 'text'
+        s.getClasses(0)[3] ▸ 'b'
+
+        rows[1] = [start:0 length:2 clss:'c']
+        s.setLines ['xx y' 'zz']
+        s.getClass(1 1) ▸ 'c'
+
+        rows[2] = [start:1 length:1 clss:'d']
+        s.addSegl kseg('qq') 'txt'
+        s.getClass(1 2) ▸ 'd'
+        s.getClass(0 2) ▸ 'text'
+
   ▸ wide characters
 
         s = new syntax 'test'

@@ -1,5 +1,5 @@
 
-use ../../kxk   ◆ matchr kstr kseg
+use ../../kxk   ◆ kseg
 use ../../kolor ◆ kulur
 use ../theme    ◆ theme
 
@@ -42,23 +42,17 @@ toIndices = segl dss -> # kulur chunks count display columns, ked indexes graphe
         @ansi = false
         @scaleOverride = null
     
-    setRgxs: rgxs => @config = matchr.config rgxs 'u'
-    
-    setLines: lines => @setSegls kseg.segls(lines) 
-    
+    setSpans: @spans =>
+
+    setLines: lines => @setSegls kseg.segls(lines)
+
     setColors: @colors => @ansi = true
-        
+
     setSegls: segls =>
-        
-        if valid @config
+
+        if @spans
             @clear()
-            @diss = []
-            for segs in segls
-                dss = matchr.ranges(@config kseg.str(segs) 'u')
-                for ds in dss
-                    if ds.clss is arr
-                        ds.clss = trim ds.clss.map(kstr.trim).join(' ') 
-                @diss.push dss
+            @diss = segls.map (segs y) => @spans(y) ? []
         else
             ⮐ if @partialUpdate segls
         
@@ -101,8 +95,12 @@ toIndices = segl dss -> # kulur chunks count display columns, ked indexes graphe
         @lineDiss = keep
             
     addSegl: segl ext =>
-    
-        dss = toIndices segl, kulur.dissect([segl] ext)[0]
+
+        if @spans
+            @diss.push @spans(@diss.length) ? []
+            ⮐
+
+        dss =toIndices segl, kulur.dissect([segl] ext)[0]
         @diss = @diss.concat [dss]
         @lineDiss.set segl dss
         

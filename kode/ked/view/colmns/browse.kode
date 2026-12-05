@@ -5,8 +5,6 @@ use ../../edit/tool ◆ belt
 use ../../theme     ◆ color theme icons
 use                 ◆ quicky brocol
 
-import rgxs from './quicky.json' with { type: "json" }
-
 ■browse□quicky
 
     @: @screen @name='browse' ->
@@ -140,7 +138,7 @@ import rgxs from './quicky.json' with { type: "json" }
         
             @hideMap()
         
-            if not item.tilde.endsWith '..'
+            if not item.parent
                 @brocol.show item.path
                 @choices.hoverForSubmenu = true
             else

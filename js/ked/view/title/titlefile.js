@@ -28,7 +28,10 @@ titlefile = (function ()
         this.setColor('hover',theme.hover.bg)
         this.pointerType = 'pointer'
         this.syntax = new syntax
-        this.syntax.setExt('noon')
+        this.syntax.setSpans((function (y)
+        {
+            return (this.row != null ? this.row.spans : undefined)
+        }).bind(this))
         this.rounded = ''
     }
 
@@ -52,7 +55,7 @@ titlefile = (function ()
             }
             else
             {
-                fg = this.charColor(x)
+                fg = this.syntax.getColor(x - 1,0)
                 this.cells.set(x,0,ch,fg,bg)
                 if (this.hover)
                 {
@@ -62,47 +65,15 @@ titlefile = (function ()
         }
     }
 
-    titlefile.prototype["symbol"] = function ()
-    {
-        return diritem.symbol({path:this.file})
-    }
-
-    titlefile.prototype["charColor"] = function (x)
-    {
-        var dot, ext, fg, syn
-
-        ext = slash.ext(this.file)
-        syn = theme.syntax
-        if (diritem.isTest(this.file) && syn.test_icon)
-        {
-            return (x === 1 ? syn.test_icon : syn.test_name)
-        }
-        if (!syn['file_' + ext])
-        {
-            fg = this.syntax.getColor(x - 2,0)
-            return (x === 1 ? color.darken(fg,0.6) : fg)
-        }
-        if (x === 1)
-        {
-            return syn['file_icon_' + ext]
-        }
-        dot = this.pars.file.lastIndexOf('.')
-        if (dot >= 0 && x - 3 >= dot)
-        {
-            return syn['file_ext_' + ext]
-        }
-        return syn['file_' + ext]
-    }
-
     titlefile.prototype["adjustText"] = function ()
     {
-        var _65_14_
+        var item, _42_14_
 
-        this.file = ((_65_14_=this.file) != null ? _65_14_ : '')
-        this.pars = slash.parse(this.file)
-        this.syntax.clear()
-        this.syntax.setLines(['/' + this.pars.file])
-        return this.rounded = '' + diritem.iconSpace(this.symbol()) + this.pars.file + ''
+        this.file = ((_42_14_=this.file) != null ? _42_14_ : '')
+        item = {path:this.file,type:'file'}
+        this.row = diritem.row(item,true)
+        this.syntax.setLines([this.row.text])
+        return this.rounded = '' + this.row.text + ''
     }
 
     titlefile.prototype["set"] = function (file)
@@ -144,5 +115,5 @@ titlefile = (function ()
 
 export default titlefile;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoidGl0bGVmaWxlLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi8uLi9rb2RlL2tlZC92aWV3L3RpdGxlL3RpdGxlZmlsZS5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ2EsVUFBQTtJQUFNO0lBQU07O09BQ04sWUFBVDtPQUFlLFlBQWY7O09BQ1MsYUFBUjtPQUFlLGNBQWY7O09BQ1EsV0FBWjs7O0FBRU4sYUFBRDs7MEJBQVc7YUFHUCxXQUFHLFFBQU87Ozs7a0RBRUEsT0FBTztRQUViLEtBQUMsU0FBUyxLQUFTLE1BQU0sTUFBTTtRQUMvQixLQUFDLFNBQVMsUUFBUyxNQUFNLE1BQU07UUFDL0IsS0FBQyxTQUFTLFFBQVMsTUFBTSxNQUFNO1FBRS9CLEtBQUMsY0FBYztRQUNmLEtBQUMsYUFBYTtRQUNkLEtBQUMsT0FBTyxPQUFPO1FBRWYsS0FBQyxVQUFVOzs7eUJBRWY7Ozs7WUFFUyxLQUFDOzs7OztRQUlOLE1BQUssS0FBQyxRQUFRLEtBQUMsTUFBTSxRQUFRLEtBQUMsTUFBTTs0QkFFeEIsS0FBQzthQUFOOztZQUFIO3VCQUNHLEdBQU07O2dCQUNMLEtBQUMsTUFBTSxJQUFJLEVBQUUsRUFBRSxHQUFHLEdBQUcsS0FBQyxNQUFNOzs7O2dCQUU1QixLQUFLLEtBQUMsVUFBVTtnQkFDaEIsS0FBQyxNQUFNLElBQUksRUFBRSxFQUFFLEdBQUcsR0FBRztvQkFDdUIsS0FBQzs7b0JBQTdDLEtBQUMsTUFBTSwyQkFBMkIsRUFBRSxFQUFFOzs7Ozs7eUJBRWxEOztlQUFXLFFBQVEsUUFBTyxLQUFLLEtBQUM7Ozt5QkFFaEMsd0JBQVc7Ozs7UUFFUCxNQUFNLE1BQU0sSUFBSSxLQUFDO1FBQ2pCLE1BQU0sTUFBTTtZQUVULFFBQVEsT0FBTyxLQUFDLFNBQVUsSUFBSTs7b0JBQzNCLE1BQUssSUFBSSxJQUFJLFlBQVksSUFBSTs7YUFFNUIsSUFBSSxVQUFROztZQUNmLEtBQUssS0FBQyxPQUFPLFNBQVMsSUFBRSxFQUFFO29CQUN4QixNQUFLLElBQUksTUFBTSxPQUFPLEdBQUcsT0FBTzs7WUFFbkMsTUFBSzs7bUJBQ0YsSUFBSSxlQUFhOztRQUV2QixNQUFNLEtBQUMsS0FBSyxLQUFLLFlBQVk7WUFDMUIsT0FBTyxLQUFNLElBQUUsS0FBSzs7bUJBQ2pCLElBQUksY0FBWTs7ZUFFdEIsSUFBSSxVQUFROzs7eUJBRWhCOzs7O1FBRUksS0FBQyxpQkFBRCxLQUFDLDBCQUFRO1FBQ1QsS0FBQyxPQUFPLE1BQU0sTUFBTSxLQUFDO1FBQ3JCLEtBQUMsT0FBTztRQUNSLEtBQUMsT0FBTyxVQUFVLE1BQUksS0FBQyxLQUFLO2VBQzVCLEtBQUMsVUFBVSxNQUFNLFFBQVEsVUFBVSxLQUFDLFlBQVksS0FBQyxLQUFLLE9BQU87Ozt5QkFFakUsa0JBQUs7O1lBRUksS0FBQyxrQkFBYTs7OztRQUVuQixLQUFDLGdCQUFZO2VBQ2IsS0FBQzs7O3lCQUVMLG1CQUFNOztRQUFRLEtBQUMsSUFBSTtlQUFNLEtBQUMsTUFBTSxPQUFPOzs7eUJBRXZDLHNCQUFTOzs4Q0FFQzs7Z0JBRUMsTUFBTTs7aUJBRVQ7b0JBRU8sS0FBQzs7b0JBQ0EsS0FBQyxLQUFLLFNBQVMsUUFBUSxLQUFDOzRCQUN0QixPQUFPOzs7OztlQUNyQixLQUFDOzs7V0FwRlI7OztlQXNGTSJ9
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoidGl0bGVmaWxlLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi8uLi9rb2RlL2tlZC92aWV3L3RpdGxlL3RpdGxlZmlsZS5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ2EsVUFBQTtJQUFNO0lBQU07O09BQ04sWUFBVDtPQUFlLFlBQWY7O09BQ1MsYUFBUjtPQUFlLGNBQWY7O09BQ1EsV0FBWjs7O0FBRU4sYUFBRDs7MEJBQVc7YUFHUCxXQUFHLFFBQU87Ozs7a0RBRUEsT0FBTztRQUViLEtBQUMsU0FBUyxLQUFTLE1BQU0sTUFBTTtRQUMvQixLQUFDLFNBQVMsUUFBUyxNQUFNLE1BQU07UUFDL0IsS0FBQyxTQUFTLFFBQVMsTUFBTSxNQUFNO1FBRS9CLEtBQUMsY0FBYztRQUNmLEtBQUMsYUFBYTtRQUNkLEtBQUMsT0FBTyxvQkFBVTs7b0JBQU0sS0FBQyxjQUFELEtBQUMsSUFBSzs7UUFFOUIsS0FBQyxVQUFVOzs7eUJBRWY7Ozs7WUFFUyxLQUFDOzs7OztRQUlOLE1BQUssS0FBQyxRQUFRLEtBQUMsTUFBTSxRQUFRLEtBQUMsTUFBTTs0QkFFeEIsS0FBQzthQUFOOztZQUFIO3VCQUNHLEdBQU07O2dCQUNMLEtBQUMsTUFBTSxJQUFJLEVBQUUsRUFBRSxHQUFHLEdBQUcsS0FBQyxNQUFNOzs7O2dCQUU1QixLQUFLLEtBQUMsT0FBTyxTQUFTLElBQUUsRUFBRTtnQkFDMUIsS0FBQyxNQUFNLElBQUksRUFBRSxFQUFFLEdBQUcsR0FBRztvQkFDdUIsS0FBQzs7b0JBQTdDLEtBQUMsTUFBTSwyQkFBMkIsRUFBRSxFQUFFOzs7Ozs7eUJBRWxEOzs7O1FBRUksS0FBQyxpQkFBRCxLQUFDLDBCQUFRO1FBQ1QsUUFBTyxLQUFLLEtBQUMsS0FBSyxLQUFLO1FBQ3ZCLEtBQUMsTUFBTSxRQUFRLElBQUksS0FBSztRQUN4QixLQUFDLE9BQU8sVUFBVSxLQUFDLElBQUk7ZUFDdkIsS0FBQyxVQUFVLE1BQU0sS0FBQyxJQUFJLE9BQU87Ozt5QkFFakMsa0JBQUs7O1lBRUksS0FBQyxrQkFBYTs7OztRQUVuQixLQUFDLGdCQUFZO2VBQ2IsS0FBQzs7O3lCQUVMLG1CQUFNOztRQUFRLEtBQUMsSUFBSTtlQUFNLEtBQUMsTUFBTSxPQUFPOzs7eUJBRXZDLHNCQUFTOzs4Q0FFQzs7Z0JBRUMsTUFBTTs7aUJBRVQ7b0JBRU8sS0FBQzs7b0JBQ0EsS0FBQyxLQUFLLFNBQVMsUUFBUSxLQUFDOzRCQUN0QixPQUFPOzs7OztlQUNyQixLQUFDOzs7V0E3RFI7OztlQStETSJ9
 //# sourceURL=../../../../kode/ked/view/title/titlefile.kode

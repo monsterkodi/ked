@@ -33,7 +33,7 @@ use                 ◆ quicky
             items = d.files
 
         for item in items
-            item.tilde = ' '+diritem.symbolName(item)
+            diritem.tilde item ' '
             
         lines = items.map (i) -> i.tilde
         @choicesWidth = belt.widthOfLines lines

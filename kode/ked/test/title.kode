@@ -2,6 +2,7 @@ use fs
 use ../../kxk     ▪ kseg util
 use ../edit       ◆ mode
 use ../edit/tool  ◆ belt
+use ../theme      ◆ theme
 use ../util       ◆ harness
 
 editor = ked.editor
@@ -74,6 +75,26 @@ loadText = text x=0 y=0 ->
         row.includes '~'           ▸ true
         row.includes 'kode'        ▸ true
         row.includes 'doesntexist' ▸ true
+
+    ▸ the title file has an icon and file colors
+
+        titlefile = title.titlefile
+
+        titlefile.set '~/s/ked/kode/foo.kode'
+        titlefile.rounded.includes(' foo.kode') ▸ true
+        titlefile.syntax.getClass(0 0) ▸ 'file_icon_kode'
+        titlefile.syntax.getClass(2 0) ▸ 'file_kode'
+        titlefile.syntax.getClass(5 0) ▸ 'file_ext_kode'
+
+        titlefile.layout 0 0 20 1
+        ked.screen.init()
+        titlefile.draw()
+        ked.screen.get_fg(1 0) ▸ theme.syntax.file_icon_kode
+        ked.screen.get_fg(3 0) ▸ theme.syntax.file_kode
+        ked.screen.get_fg(8 0) ▸ theme.syntax.file_ext_kode
+
+        titlefile.set '~/s/ked/.todo'
+        titlefile.syntax.getClass(2 0) ▸ 'file_todo'
 
     ▸ the novim command line is a text input
 

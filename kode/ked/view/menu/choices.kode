@@ -42,7 +42,11 @@ use ../../edit      ◆ editor
             @scroll?.setColor 'bg'    @color.bg
 
     extract: item => @key and item is obj ? item[@key] : kseg.str(item)
-        
+
+    spansOfRow: row => @fuzzied[row]?.spans
+
+    useSpans: => @state.syntax.setSpans @spansOfRow
+
     clear: => @set []
     
     clearEmpty: ->

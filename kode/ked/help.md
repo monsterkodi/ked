@@ -303,8 +303,7 @@
     │   ├── droop                   file list used by file history and title crumbs
     │   ├── funcol                  column at right edge:
     │   ├── funtree                    list of functions
-    │   ├── quicky                  quick file opener (cmd+p)
-    │   └── quicky.noon
+    │   └── quicky                  quick file opener (cmd+p)
     ├── editor
     │   ├── fileeditor
     │   ├── gutter

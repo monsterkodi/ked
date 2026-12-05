@@ -10,18 +10,17 @@ use           ◆ diritem
         items =◯ nfs.list dir recursive:false
         
         for item in items
-            item.tilde = diritem.symbolName(item)
-        
+            diritem.tilde item
+
         items.sort (a b) -> dirlist.weight(a) - dirlist.weight(b)
-        
+
         parent = slash.dir dir
-        
-        items.unshift
-            type: 'dir'
-            file: slash.name(parent)
-            path: parent
-            tilde: parent ? (diritem.iconSpace(icons.dir) + '..') : ''
-        
+
+        if parent
+            items.unshift diritem.tilde(diritem.parentItem(parent))
+        else
+            items.unshift type:'dir' file:'' path:parent tilde:''
+
         items
     
     @weight: item =>

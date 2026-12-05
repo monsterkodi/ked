@@ -77,7 +77,7 @@ use                 ◆ dirtree shelf
         @shelf.stop()
         @dirtree.stop()
 
-    @isParentItem: item -> valid item?.tilde and item.tilde.endsWith '..'
+    @isParentItem: item -> item?.parent == true
     
     @isRootItem: item root -> valid item and slash.samePath item.path root
     

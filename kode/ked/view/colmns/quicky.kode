@@ -7,9 +7,7 @@ use ../../edit/mode ◆ filepos
 use ../../theme     ◆ icons
 use ../base         ◆ crumbs 
 use ../menu         ◆ inputchoice
-               
-import rgxs from './quicky.json' with { type: "json" }
-
+  
 ■quicky□inputchoice
 
     @: @screen @name='quicky'->
@@ -21,7 +19,7 @@ import rgxs from './quicky.json' with { type: "json" }
         @crumbs.padLast = true
         @crumbs.setColor 'empty' @color.bg
 
-        @choices.state.syntax.setRgxs rgxs
+        @choices.useSpans()
         @choices.on 'select' @preview
         
         @choices.mapscr.rowOffset = 0
@@ -76,7 +74,7 @@ import rgxs from './quicky.json' with { type: "json" }
     
         items = files.map (path) -> path:path type:'file' 
         for item in items
-            item.tilde = ' ' + diritem.symbolName(item)
+            diritem.tilde item ' '
         @crumbs.hide()
         @calcWidthAndShowPathItems items
         
@@ -126,7 +124,7 @@ import rgxs from './quicky.json' with { type: "json" }
                 rel = slash.join slash.split(prs.dir)[-2..] prs.file
             
             item = type:'file' path:path 
-            item.tilde = ' ' + diritem.symbolName(item)
+            diritem.tilde item ' '
             item
             
         items.sort (a b) -> weight(a) - weight(b)            

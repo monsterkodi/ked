@@ -1,20 +1,28 @@
 
-use ../theme  ◆ icons
-use ../../kxk ▪ slash
+use ../theme  ◆ icons theme
+use ../../kxk ▪ kseg slash
 ■diritem
+
+    @hiddenExts: ['kode' 'noon' 'json' 'pug' 'styl' 'html' 'kim' 'nim' 'kua' 'lua' 'js' 'md']
+
     @symbol: item ->
 
         switch item.type
             'dir' ➜ ⮐ item.open ? icons.dir_open : icons.dir_close
 
-        ext = slash.ext item.path
-        if @isTest item.path
-            switch ext
-                'js'   ➜ ⮐ '▸'
-                'kode' ➜ ⮐ '▷'
+        if sym = @testSymbol item
+            ⮐ sym
 
         ⮐ icons[slash.ext(item.path)] ? icons.file
-        
+
+    @testSymbol: item ->
+
+        ⮐ if not @isTest item.path
+
+        switch slash.ext item.path
+            'js'   ➜ ⮐ '▸'
+            'kode' ➜ ⮐ '▷'
+
     @iconSpace: symbol -> symbol + ' ' # \u00A0 would keep icons small
 
     @isTest: path ->
@@ -22,28 +30,68 @@ use ../../kxk ▪ slash
         ⮐ false if not path
         'test' in slash.split(slash.dir(path))
 
-    @symbolName: item ->
+    @parentItem: path -> type:'dir' file:slash.name(path) path:path parent:true depth:0
 
-        switch slash.ext item.path
-            'kode'
-            'noon'
-            'json'
-            'pug'
-            'styl'
-            'html'
-            'kim'
-            'nim'
-            'kua'
-            'lua'
-            'js'
-            'md'
-                name = slash.name item.path
-            else
-                name = slash.file item.path
-        # ✔✚
-        name += ' ✔' if item.modified
-        name += ' ✚' if item.added
+    @themed: key fallback ->
 
-        @iconSpace(@symbol(item)) + name
+        ⮐ key if theme.syntax[key]
+        fallback
+
+    @classes: item ->
+
+        if item.type == 'dir'
+            ⮐ icon:'dir' name:'dir_leaf' ext:'dir_leaf' mark:'dir'
+
+        if @testSymbol item
+            ⮐ icon:'test_icon' name:'test_name' ext:'test_name' mark:'test_icon'
+
+        ext  = slash.ext item.path
+        icon = @themed "file_icon_#{ext}" 'file_icon_text'
+
+        icon:icon name:@themed("file_#{ext}" 'file') ext:@themed("file_ext_#{ext}" 'ext') mark:icon
+
+    @nameParts: item showExt ->
+
+        ⮐ ['..' ''] if item.parent
+        ⮐ [slash.file(item.path) ''] if item.type == 'dir'
+
+        if not showExt and slash.ext(item.path) in @hiddenExts
+            ⮐ [slash.name(item.path) '']
+
+        file = slash.file item.path
+        dot  = file.lastIndexOf '.'
+
+        ⮐ [file ''] if dot < 1
+        [file[0...dot] file[dot..]]
+
+    @row: item showExt ->
+
+        cls    = @classes item
+        symbol = @symbol item
+        text   = @iconSpace symbol
+        pos    = kseg(text).length
+        spans  = [start:0 length:kseg(symbol).length clss:cls.icon]
+
+        [name ext] = @nameParts item showExt
+
+        mark  = ''
+        mark += ' ✔' if item.modified
+        mark += ' ✚' if item.added
+
+        for [part clss] in [[name cls.name] [ext cls.ext] [mark cls.mark]]
+            continue if empty part
+            n = kseg(part).length
+            spans.push start:pos length:n clss:clss
+            text += part
+            pos  += n
+
+        text:text spans:spans
+
+    @tilde: item indent='' ->
+
+        row = @row item
+        item.tilde = indent + row.text
+        item.spans = row.spans.map (s) -> start:s.start+indent.length length:s.length clss:s.clss
+        item
 
 export diritem

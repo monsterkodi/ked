@@ -1,19 +1,17 @@
 
 use ../../../kxk ▪ kutil kseg kstr slash post nfs watcher
 use ../../index  ◆ prjcts 
-use ../../theme  ◆ theme icons
+use ../../theme  ◆ theme
 use ../../util   ◆ git diritem
 use ../menu      ◆ filterchoice
-
-import rgxs from './quicky.json' with { type: "json" }
 
 ■dirtree□filterchoice
 
     @: screen name features ->
-        
+
         super screen name features
-                        
-        @state.syntax.setRgxs rgxs
+
+        @useSpans()
         
         post.on 'session.merge' @onSessionMerge
         post.on 'file.change'   @onFileChange
@@ -43,8 +41,8 @@ import rgxs from './quicky.json' with { type: "json" }
             inRepo = status.gitDir == '/' or slash.samePath(item.path, status.gitDir) or item.path.startsWith(status.gitDir + '/')
             if not inRepo ➜ continue
 
-            if item.tilde.endsWith '..' ➜ continue
-            
+            if item.parent ➜ continue
+
             else if item.type == 'dir'
             
                 foundChange = false
@@ -181,12 +179,10 @@ import rgxs from './quicky.json' with { type: "json" }
 
         parent = slash.dir dir
         if parent
-            items.unshift 
-                type: 'dir'
-                file: slash.name(parent)
-                path: parent
-                tilde: ' ' + diritem.iconSpace(icons.dir) + '..' 
-        
+            parentItem = diritem.parentItem parent
+            @tilde parentItem
+            items.unshift parentItem
+
         @set items opt.index ? 0
         @applyGitStatusCache()
         
@@ -230,8 +226,8 @@ import rgxs from './quicky.json' with { type: "json" }
         
         items =◯ @dirItems dirItem.path 'dirtree.openDir'
         
-        dirItem.tilde = dirItem.tilde.replace icons.dir_close icons.dir_open 
-            
+        @tilde dirItem
+
         state = ked.session.get @name {}
         
         depth = dirItem.depth + 1
@@ -319,7 +315,7 @@ import rgxs from './quicky.json' with { type: "json" }
                     'click'
                     'space'
                         ⮐ if event.button == 'right'
-                        if action == 'click' and event.mods or choice.tilde.endsWith('..')
+                        if action == 'click' and event.mods or choice.parent
                             ⮐ post.emit 'dircol.root' choice.path
                         
                         if not choice.open ➜ @openDir(choice redraw:true) 
@@ -327,20 +323,20 @@ import rgxs from './quicky.json' with { type: "json" }
                         ⮐ 
                         
                     'right'
-                        if choice.tilde.endsWith('..') ➜ ⮐ @moveSelection 'down'
+                        if choice.parent ➜ ⮐ @moveSelection 'down'
                         if not choice.open ➜ @openDir(choice redraw:true)
                         else @selectNextKeepOffset()
                         ⮐ 
 
                     'left'
-                        if choice.tilde.endsWith '..' ➜ ⮐ 
+                        if choice.parent ➜ ⮐
                         if choice.open ➜ @closeDir(choice redraw:true)
                         else @selectPrevKeepOffset()
                         ⮐ 
                         
                     'delete'
                     'esc'
-                        if choice.tilde.endsWith '..' ➜ ⮐ 
+                        if choice.parent ➜ ⮐
                         @selectOpenSiblingAboveOrParent() if not choice.open
                         @closeDir(choice redraw:true) if choice.open
                         ⮐ 
@@ -376,8 +372,8 @@ import rgxs from './quicky.json' with { type: "json" }
         
         dirItem.open = false
         
-        dirItem.tilde = dirItem.tilde.replace icons.dir_open icons.dir_close
-        
+        @tilde dirItem
+
         index = @items.indexOf dirItem
         
         numChildren = 0
@@ -475,7 +471,7 @@ import rgxs from './quicky.json' with { type: "json" }
         log "itemAtEvent #{row} #{@state.s.view[1]} #{item?.path}"
         item
 
-    tilde: item -> item.tilde = lpad(item.depth*2+1) + diritem.symbolName(item)
+    tilde: item -> diritem.tilde item lpad(item.depth*2+1)
             
     weight: item ->
 

@@ -4,8 +4,6 @@ use ../../util   ◆ config diritem
 use ../base      ◆ crumbs
 use ../menu      ◆ choices
 
-import rgxs from './quicky.json' with { type: "json" }
-
 ■shelf□choices
 ###
     a collapsible list of folders and files above the dirtree
@@ -15,7 +13,7 @@ import rgxs from './quicky.json' with { type: "json" }
 
         super @screen @name ['scroll']
 
-        @state.syntax.setRgxs rgxs
+        @useSpans()
 
         @crumbs     = new crumbs screen "#{@name}_crumbs"
         @entries    = []
@@ -89,7 +87,10 @@ import rgxs from './quicky.json' with { type: "json" }
 
         path = slash.absolute slash.untilde(entry.path)
         item = path:path type:entry.type
-        item.tilde = entry.type == 'dir' ? '' : ' ' + diritem.symbolName(item)
+        if entry.type == 'dir'
+            item.tilde = ''
+        else
+            diritem.tilde item ' '
         item
 
     rebuild: =>

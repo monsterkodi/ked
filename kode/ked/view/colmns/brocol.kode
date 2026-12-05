@@ -4,16 +4,14 @@ use ../../theme  ◆ icons
 use ../../util   ◆ diritem
 use ../menu      ◆ choices
 
-import rgxs from './quicky.json' with { type: "json" }
-
 ■brocol□choices
 
     @: screen name ->
-        
+
         super screen name ['scrllr']
-        
+
         @frontRoundOffset = 2
-        @state.syntax.setRgxs rgxs
+        @useSpans()
         
     isCursorVisible: -> false
     
@@ -45,7 +43,7 @@ import rgxs from './quicky.json' with { type: "json" }
             ⮐ 
 
         for item in items
-            item.tilde = ' ' + diritem.symbolName(item)
+            diritem.tilde item ' '
 
         weight = item =>
 

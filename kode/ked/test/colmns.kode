@@ -1,6 +1,7 @@
 use fs
 use ../../kxk      ▪ kseg watcher util post slash
-use ../util        ◆ harness git config
+use ../util        ◆ harness git config diritem
+use ../theme       ◆ icons
 use ../index       ◆ indexer
 
 
@@ -22,6 +23,8 @@ funtree = ked.funcol.funtree
 lined = lines col ->
     editor.state.loadLines lines
     editor.state.setMainCursor col 0
+
+spanl = row -> row.spans.map (s) -> [s.start s.length s.clss]
 
 capture = ->
     sent = []
@@ -47,6 +50,100 @@ indexed = files ◯->
     paths
 
 ▸ colmns
+
+  ▸ diritem
+
+    ▸ file rows
+
+        row = diritem.row path:'/a/foo.kode' type:'file'
+        row.text ▸ "#{icons.kode} foo"
+        spanl(row) ▸ [[0 1 'file_icon_kode'] [2 3 'file_kode']]
+
+        row = diritem.row path:'/a/b.py' type:'file'
+        row.text ▸ "#{icons.py} b.py"
+        spanl(row) ▸ [[0 1 'file_icon_py'] [2 1 'file_py'] [3 3 'file_ext_py']]
+
+        item = path:'/a/foo.kode' type:'file'
+        row  = diritem.row item true
+        row.text ▸ "#{icons.kode} foo.kode"
+        spanl(row) ▸ [[0 1 'file_icon_kode'] [2 3 'file_kode'] [5 5 'file_ext_kode']]
+
+    ▸ unknown extensions use the generic classes
+
+        row = diritem.row path:'/a/x.ts' type:'file'
+        row.text ▸ "#{icons.ts} x.ts"
+        spanl(row) ▸ [[0 1 'file_icon_text'] [2 1 'file'] [3 3 'ext']]
+
+        row = diritem.row path:'/a/Makefile' type:'file'
+        row.text ▸ "#{icons.file} Makefile"
+        spanl(row) ▸ [[0 1 'file_icon_text'] [2 8 'file']]
+
+    ▸ dotfiles
+
+        row = diritem.row path:'/a/.todo' type:'file'
+        row.text ▸ "#{icons.todo} .todo"
+        spanl(row) ▸ [[0 1 'file_icon_todo'] [2 5 'file_todo']]
+
+        row = diritem.row path:'/a/.gitignore' type:'file'
+        row.text ▸ "#{icons.file} .gitignore"
+        spanl(row) ▸ [[0 1 'file_icon_text'] [2 10 'file']]
+
+    ▸ git markers
+
+        row = diritem.row path:'/a/foo.kode' type:'file' modified:true
+        row.text ▸ "#{icons.kode} foo ✔"
+        spanl(row) ▸ [[0 1 'file_icon_kode'] [2 3 'file_kode'] [5 2 'file_icon_kode']]
+
+        row = diritem.row path:'/a/b.py' type:'file' added:true
+        row.text ▸ "#{icons.py} b.py ✚"
+        spanl(row) ▸ [[0 1 'file_icon_py'] [2 1 'file_py'] [3 3 'file_ext_py'] [6 2 'file_icon_py']]
+
+        row = diritem.row path:'/a/src' type:'dir' modified:true
+        row.text ▸ "#{icons.dir_close} src ✔"
+        spanl(row) ▸ [[0 1 'dir'] [2 3 'dir_leaf'] [5 2 'dir']]
+
+    ▸ test files
+
+        row = diritem.row path:'/a/test/foo.kode' type:'file'
+        row.text ▸ '▷ foo'
+        spanl(row) ▸ [[0 1 'test_icon'] [2 3 'test_name']]
+
+        row = diritem.row path:'/a/test/foo.js' type:'file' modified:true
+        row.text ▸ '▸ foo ✔'
+        spanl(row) ▸ [[0 1 'test_icon'] [2 3 'test_name'] [5 2 'test_icon']]
+
+        row = diritem.row path:'/a/test/data.json' type:'file'
+        row.text ▸ "#{icons.json} data"
+        spanl(row) ▸ [[0 1 'file_icon_json'] [2 4 'file_json']]
+
+    ▸ folder rows
+
+        row = diritem.row path:'/a/src' type:'dir'
+        row.text ▸ "#{icons.dir_close} src"
+        spanl(row) ▸ [[0 1 'dir'] [2 3 'dir_leaf']]
+
+        row = diritem.row path:'/a/.git' type:'dir' open:true
+        row.text ▸ "#{icons.dir_open} .git"
+        spanl(row) ▸ [[0 1 'dir'] [2 4 'dir_leaf']]
+
+        item = diritem.parentItem '/a'
+        item.parent ▸ true
+        item.path   ▸ '/a'
+        row = diritem.row item
+        row.text ▸ "#{icons.dir} .."
+        spanl(row) ▸ [[0 1 'dir'] [2 2 'dir_leaf']]
+
+    ▸ tilde
+
+        item = path:'/a/foo.kode' type:'file'
+        diritem.tilde item '  '
+
+        item.tilde ▸ "  #{icons.kode} foo"
+        item.spans.map((s) -> [s.start s.length s.clss]) ▸ [[2 1 'file_icon_kode'] [4 3 'file_kode']]
+
+        diritem.tilde item
+        item.tilde ▸ "#{icons.kode} foo"
+        item.spans[0].start ▸ 0
 
   ▸ dircol
 
@@ -144,6 +241,59 @@ indexed = files ◯->
         child.modified ▸ true
         child.tilde.endsWith(' ✔') ▸ true
         childLineMarked ▸ true
+
+    ▸ row colors
+
+        dirA  = type:'dir'  path:'/x/src'        depth:0
+        fileA = type:'file' path:'/x/src/a.kode' depth:1
+        fileB = type:'file' path:'/x/src/b.py'   depth:1
+        items = [dirA fileA fileB]
+
+        dirtree.tilde item for item in items
+        dirtree.set items
+
+        syntax = dirtree.state.syntax
+
+        syntax.getClass(1 0) ▸ 'dir'
+        syntax.getClass(3 0) ▸ 'dir_leaf'
+        syntax.getClass(3 1) ▸ 'file_icon_kode'
+        syntax.getClass(5 1) ▸ 'file_kode'
+        syntax.getClass(5 2) ▸ 'file_py'
+        syntax.getClass(6 2) ▸ 'file_ext_py'
+
+        dirtree.filter 'b.py'
+        dirtree.state.s.lines.length ▸ 1
+        syntax.getClass(3 0) ▸ 'file_icon_py'
+        syntax.getClass(5 0) ▸ 'file_py'
+
+        dirtree.set items
+
+    ▸ open and close rebuild the row
+
+        dirA = type:'dir' path:'/x/src' depth:0
+        dirtree.tilde dirA
+        dirtree.set [dirA]
+
+        kseg.str(dirtree.state.s.lines[0]).includes(icons.dir_close) ▸ true
+
+        origWatch  = watcher.watch
+        origStatus = git.status
+        origItems  = dirtree.dirItems
+        watcher.watch    = ->
+        git.status       = ->
+        dirtree.dirItems = -> []
+
+        ◯ dirtree.openDir dirA
+        kseg.str(dirtree.state.s.lines[0]).includes(icons.dir_open) ▸ true
+        dirtree.state.syntax.getClass(1 0) ▸ 'dir'
+
+        dirtree.closeDir dirA
+        kseg.str(dirtree.state.s.lines[0]).includes(icons.dir_close) ▸ true
+
+        watcher.watch    = origWatch
+        git.status       = origStatus
+        dirtree.dirItems = origItems
+        ked.session.del "#{dirtree.name}▸open▸#{dirA.path}"
 
     ▸ active
 
