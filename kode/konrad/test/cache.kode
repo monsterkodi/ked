@@ -2,110 +2,95 @@
 use ../knrd
 use ../../kxk ◆ nfs slash util
 
-root = util.testDir 'knrdcache'
-
-key = p -> knrd.rel p root
-
+root  = util.testDir 'knrdcache'
 cache = slash.path root 'cache'
+kache = slash.path cache '.kkache'
 
-ckfile = slash.path cache 'x.kode'
-cjfile = slash.path cache 'x.js'
+texts =
+    'x.kode': 'x = 1\n'
+    'x.js':   'var x = 1;\n'
+    'y.kode': 'y = 2\n'
+    'y.js':   'var y = 2;\n'
 
-ckfile2 = slash.path cache 'y.kode'
-cjfile2 = slash.path cache 'y.js'
+file = name -> slash.path cache name
+key  = name -> knrd.rel file(name) root
 
-ckache = slash.path cache '.kkache'
+hashes = names… ->
 
-cktext = 'x = 1\n'
-cjtext = 'var x = 1;\n'
-cktext2 = 'y = 2\n'
-cjtext2 = 'var y = 2;\n'
+    out = {}
+    for name in names ➜ out[key name] = knrd.hash texts[name]
+    out
 
-fpA = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
-fpB = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
+fpA = 'a'.repeat 40
+fpB = 'b'.repeat 40
 
-cksrc = {}
-cksrc[key ckfile]  = knrd.hash cktext
-cksrc[key ckfile2] = knrd.hash cktext2
+srcs = hashes 'x.kode' 'y.kode'
+tgts = hashes 'x.js' 'y.js'
 
-cktgt = {}
-cktgt[key cjfile]  = knrd.hash cjtext
-cktgt[key cjfile2] = knrd.hash cjtext2
-
-more = {}
-more[key ckfile] = 'cccccccccccccccccccccccccccccccccccccccc'
-
-oneSrc = {}
-oneSrc[key ckfile] = cksrc[key ckfile]
-
-oneTgt = {}
-oneTgt[key cjfile] = cktgt[key cjfile]
+changed = {}
+changed[key 'x.kode'] = 'c'.repeat 40
 
 setupCache = ◯->
 
     ◯ nfs.remove cache
-    ◯ nfs.mkdir  cache
-    ◯ nfs.write  ckfile cktext
-    ◯ nfs.write  cjfile cjtext
-    ◯ nfs.write  ckfile2 cktext2
-    ◯ nfs.write  cjfile2 cjtext2
-    ◯ nfs.remove ckache
+    for name,text of texts ➜ ◯ nfs.write file(name) text
 
-built = fp srcs tgts whole ◯->
+built = fp s t whole ◯->
 
-    back = ◯ knrd.loadCache ckache
-    ok = ◯ knrd.saveCache ckache back fp true srcs tgts whole
+    back =◯ knrd.loadCache kache
+    ok   =◯ knrd.saveCache kache back fp true s t whole
 
-    ⮐ {ok: ok cache: ◯ knrd.loadCache(ckache)}
+    ⮐ {ok: ok cache: ◯ knrd.loadCache(kache)}
 
 cached = fp ◯->
 
     ◯ setupCache()
-    ◯ knrd.saveCache ckache null fp true cksrc cktgt no
+    ◯ knrd.saveCache kache null fp true srcs tgts no
+    ⮐ ◯ knrd.loadCache kache
 
-    ⮐ ◯ knrd.loadCache ckache
+current = (back, text=texts['x.kode']) ◯-> ◯ knrd.isCurrent back file('x.kode') file('x.js') text root
 
 ▸ cache
 
     ▸ it round trips through noon
 
         ◯ setupCache()
-        wrote = ◯ knrd.saveCache ckache null fpA true cksrc cktgt
-        back = ◯ knrd.loadCache ckache
+        wrote =◯ knrd.saveCache kache null fpA true srcs tgts
+        back  =◯ knrd.loadCache kache
 
         wrote        ▸ true
         back.kode    ▸ fpA
         back.srcmap  ▸ true
-        back.source[key ckfile] ▸ knrd.hash cktext
-        back.target[key cjfile] ▸ knrd.hash cjtext
+        back.source  ▸ srcs
+        back.target  ▸ tgts
 
     ▸ a file that is not there is not a cache
 
-        knrd.loadCache slash.path(cache 'nowhere')  ◯▸ null
+        knrd.loadCache file('nowhere')  ◯▸ null
 
     ▸ rubbish is not a cache and gets replaced
 
         ◯ setupCache()
 
-        ◯ nfs.write ckache 'kode   not\n\tsource\n'
-        junkMap  = ◯ knrd.loadCache ckache
+        ◯ nfs.write kache 'kode   not\n\tsource\n'
+        junkMap  =◯ knrd.loadCache kache
 
-        ◯ nfs.write ckache '- not a cache at all\n'
-        junkList = ◯ knrd.loadCache ckache
+        ◯ nfs.write kache '- not a cache at all\n'
+        junkList =◯ knrd.loadCache kache
 
-        healedOk = ◯ knrd.saveCache ckache junkList fpA true cksrc cktgt
-        healed   = ◯ knrd.loadCache ckache
+        healedOk =◯ knrd.saveCache kache junkList fpA true srcs tgts
+        healed   =◯ knrd.loadCache kache
 
         knrd.shaped junkList          ▸ false
         knrd.shaped junkMap           ▸ false
         knrd.usable junkMap fpA true  ▸ false
         healedOk                      ▸ true
         healed.kode                   ▸ fpA
-        healed.source[key ckfile]     ▸ knrd.hash cktext
+        healed.source                 ▸ srcs
 
     ▸ the header needs both compiler and sourcemap
 
-        back = ◯ cached fpA
+        back =◯ cached fpA
 
         knrd.usable back fpA true   ▸ true
         knrd.usable back fpB true   ▸ false
@@ -115,59 +100,57 @@ cached = fp ◯->
 
     ▸ current means source and target both still match
 
-        back = ◯ cached fpA
+        back =◯ cached fpA
 
-        knrd.isCurrent back ckfile cjfile cktext root      ◯▸ true
-        knrd.isCurrent back ckfile cjfile 'x = 2\n' root  ◯▸ false
-        knrd.isCurrent null ckfile cjfile cktext root      ◯▸ false
+        current back             ◯▸ true
+        current back 'x = 2\n'   ◯▸ false
+        current null             ◯▸ false
 
-        ◯ nfs.write cjfile 'var x = 2;\n'
-        knrd.isCurrent back ckfile cjfile cktext root  ◯▸ false
+        ◯ nfs.write file('x.js') 'var x = 2;\n'
+        current back  ◯▸ false
 
-        ◯ nfs.remove cjfile
-        knrd.isCurrent back ckfile cjfile cktext root  ◯▸ false
+        ◯ nfs.remove file('x.js')
+        current back  ◯▸ false
 
     ▸ builds by two compilers
 
         ◯ setupCache()
 
-        once   = ◯ built fpA cksrc cktgt no
-        before = ◯ nfs.read ckache
-        none   = ◯ knrd.saveCache ckache once.cache fpA true {} {}
-        after  = ◯ nfs.read ckache
+        once   =◯ built fpA srcs tgts no
+        before =◯ nfs.read kache
+        none   =◯ knrd.saveCache kache once.cache fpA true {} {}
+        after  =◯ nfs.read kache
 
         none   ▸ false
         after  ▸ before
 
-        other = ◯ built fpB cksrc cktgt no
+        other =◯ built fpB srcs tgts no
 
         other.ok          ▸ false
         other.cache.kode  ▸ fpA
 
-        merged = ◯ built fpA more cktgt no
+        merged =◯ built fpA changed tgts no
 
         merged.ok  ▸ true
-        merged.cache.source[key ckfile]  ▸ more[key ckfile]
-        merged.cache.target[key cjfile]  ▸ knrd.hash cjtext
+        merged.cache.source[key 'x.kode']  ▸ changed[key 'x.kode']
+        merged.cache.target                ▸ tgts
 
-        whole = ◯ built fpB cksrc cktgt yes
+        whole =◯ built fpB srcs tgts yes
 
-        whole.ok  ▸ true
+        whole.ok          ▸ true
         whole.cache.kode  ▸ fpB
-        whole.cache.source[key ckfile]  ▸ knrd.hash cktext
+        whole.cache.source  ▸ srcs
 
-        still = ◯ built fpA cksrc cktgt no
+        still =◯ built fpA srcs tgts no
 
-        still.ok  ▸ false
+        still.ok          ▸ false
         still.cache.kode  ▸ fpB
 
-        kept = ◯ built fpB oneSrc oneTgt yes
+        kept =◯ built fpB hashes('x.kode') hashes('x.js') yes
 
-        kept.ok  ▸ true
-        kept.cache.source[key ckfile]  ▸ cksrc[key ckfile]
-        kept.cache.source[key ckfile2] ▸ cksrc[key ckfile2]
-        kept.cache.target[key cjfile]  ▸ cktgt[key cjfile]
-        kept.cache.target[key cjfile2] ▸ cktgt[key cjfile2]
+        kept.ok            ▸ true
+        kept.cache.source  ▸ srcs
+        kept.cache.target  ▸ tgts
 
     ▸ the cache lives beside the sources it describes
 
@@ -178,10 +161,10 @@ cached = fp ◯->
         knrd.stale root  ◯▸ false
 
         loaded =◯ knrd.compilerFingerprint()
-        ◯ knrd.saveCache knrd.cachePath(root) null loaded true cksrc cktgt
+        ◯ knrd.saveCache knrd.cachePath(root) null loaded true srcs tgts
         fresh =◯ knrd.stale root
 
-        ◯ knrd.saveCache knrd.cachePath(root) null fpA true cksrc cktgt yes
+        ◯ knrd.saveCache knrd.cachePath(root) null fpA true srcs tgts yes
         other =◯ knrd.stale root
 
         fresh  ▸ false
