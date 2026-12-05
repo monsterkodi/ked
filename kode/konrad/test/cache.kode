@@ -4,6 +4,8 @@ use ../../kxk ◆ nfs slash util
 
 root = util.testDir 'knrdcache'
 
+key = p -> knrd.rel p, root
+
 cache = slash.path root, 'cache'
 
 ckfile = slash.path cache, 'x.kode'
@@ -23,21 +25,21 @@ fpA = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
 fpB = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
 
 cksrc = {}
-cksrc[knrd.rel ckfile] = knrd.hash cktext
-cksrc[knrd.rel ckfile2] = knrd.hash cktext2
+cksrc[key ckfile] = knrd.hash cktext
+cksrc[key ckfile2] = knrd.hash cktext2
 
 cktgt = {}
-cktgt[knrd.rel cjfile] = knrd.hash cjtext
-cktgt[knrd.rel cjfile2] = knrd.hash cjtext2
+cktgt[key cjfile] = knrd.hash cjtext
+cktgt[key cjfile2] = knrd.hash cjtext2
 
 more = {}
-more[knrd.rel ckfile] = 'cccccccccccccccccccccccccccccccccccccccc'
+more[key ckfile] = 'cccccccccccccccccccccccccccccccccccccccc'
 
 oneSrc = {}
-oneSrc[knrd.rel ckfile] = cksrc[knrd.rel ckfile]
+oneSrc[key ckfile] = cksrc[key ckfile]
 
 oneTgt = {}
-oneTgt[knrd.rel cjfile] = cktgt[knrd.rel cjfile]
+oneTgt[key cjfile] = cktgt[key cjfile]
 
 setupCache = ◯->
 
@@ -74,8 +76,8 @@ cached = fp ◯->
         wrote        ▸ true
         back.kode    ▸ fpA
         back.srcmap  ▸ true
-        back.source[knrd.rel ckfile] ▸ knrd.hash cktext
-        back.target[knrd.rel cjfile] ▸ knrd.hash cjtext
+        back.source[key ckfile] ▸ knrd.hash cktext
+        back.target[key cjfile] ▸ knrd.hash cjtext
 
     ▸ a file that is not there is not a cache
 
@@ -111,31 +113,31 @@ cached = fp ◯->
 
         back = ◯ cached fpA
 
-        knrd.isCurrent back, ckfile, cjfile, cktext  ◯▸ true
+        knrd.isCurrent back, ckfile, cjfile, cktext, root  ◯▸ true
 
     ▸ a source that has moved is a miss
 
         back = ◯ cached fpA
 
-        knrd.isCurrent back, ckfile, cjfile, 'x = 2\n'  ◯▸ false
+        knrd.isCurrent back, ckfile, cjfile, 'x = 2\n', root  ◯▸ false
 
     ▸ a target that has moved is a miss
 
         back = ◯ cached fpA
         ◯ nfs.write cjfile, 'var x = 2;\n'
 
-        knrd.isCurrent back, ckfile, cjfile, cktext  ◯▸ false
+        knrd.isCurrent back, ckfile, cjfile, cktext, root  ◯▸ false
 
     ▸ a target that is not there is a miss
 
         back = ◯ cached fpA
         ◯ nfs.remove cjfile
 
-        knrd.isCurrent back, ckfile, cjfile, cktext  ◯▸ false
+        knrd.isCurrent back, ckfile, cjfile, cktext, root  ◯▸ false
 
     ▸ and no cache at all is a miss
 
-        knrd.isCurrent null, ckfile, cjfile, cktext  ◯▸ false
+        knrd.isCurrent null, ckfile, cjfile, cktext, root  ◯▸ false
 
     ▸ a build that compiled nothing writes nothing
 
@@ -161,8 +163,8 @@ cached = fp ◯->
         merged = ◯ built fpA, more, cktgt, no
 
         merged.ok  ▸ true
-        merged.cache.source[knrd.rel ckfile]  ▸ more[knrd.rel ckfile]
-        merged.cache.target[knrd.rel cjfile] ▸ knrd.hash cjtext
+        merged.cache.source[key ckfile]  ▸ more[key ckfile]
+        merged.cache.target[key cjfile] ▸ knrd.hash cjtext
 
     ▸ a whole build replaces another compiler's cache
 
@@ -172,7 +174,7 @@ cached = fp ◯->
 
         whole.ok  ▸ true
         whole.cache.kode  ▸ fpB
-        whole.cache.source[knrd.rel ckfile]  ▸ knrd.hash cktext
+        whole.cache.source[key ckfile]  ▸ knrd.hash cktext
 
     ▸ a partial build cannot mark unseen files current
 
@@ -193,10 +195,10 @@ cached = fp ◯->
         kept = ◯ built fpB, oneSrc, oneTgt, yes
 
         kept.ok  ▸ true
-        kept.cache.source[knrd.rel ckfile]  ▸ cksrc[knrd.rel ckfile]
-        kept.cache.source[knrd.rel ckfile2] ▸ cksrc[knrd.rel ckfile2]
-        kept.cache.target[knrd.rel cjfile]  ▸ cktgt[knrd.rel cjfile]
-        kept.cache.target[knrd.rel cjfile2] ▸ cktgt[knrd.rel cjfile2]
+        kept.cache.source[key ckfile]  ▸ cksrc[key ckfile]
+        kept.cache.source[key ckfile2] ▸ cksrc[key ckfile2]
+        kept.cache.target[key cjfile]  ▸ cktgt[key cjfile]
+        kept.cache.target[key cjfile2] ▸ cktgt[key cjfile2]
 
     ▸ rubbish is replaced so it cannot wedge the build
 
@@ -208,11 +210,25 @@ cached = fp ◯->
 
         healedOk  ▸ true
         healed.kode  ▸ fpA
-        healed.source[knrd.rel ckfile]  ▸ knrd.hash cktext
+        healed.source[key ckfile]  ▸ knrd.hash cktext
 
     ▸ the cache lives beside the sources it describes
 
-        knrd.cachePath().endsWith 'kode/.kkache'  ▸ true
+        knrd.cachePath(root)  ▸ slash.path(root, 'kode/.kkache')
+
+    ▸ a cache from another compiler is stale
+
+        knrd.stale root  ◯▸ false
+
+        loaded =◯ knrd.compilerFingerprint()
+        ◯ knrd.saveCache knrd.cachePath(root), null, loaded, true, cksrc, cktgt
+        fresh =◯ knrd.stale root
+
+        ◯ knrd.saveCache knrd.cachePath(root), null, fpA, true, cksrc, cktgt, yes
+        other =◯ knrd.stale root
+
+        fresh  ▸ false
+        other  ▸ true
 
     ▸ hashing is hashing
 

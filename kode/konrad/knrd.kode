@@ -128,9 +128,9 @@ reconcile = dirs opt={} ◯->
 
 cacheFile = 'kode/.kkache'
 
-cachePath = -> bundlePath cacheFile
+cachePath = (root=bundleDir()) -> slash.path root, cacheFile
 
-rel = p -> slash.relative p, bundleDir()
+rel = (p, root=bundleDir()) -> slash.relative p, root
 
 hash = text -> crypto.createHash('sha1').update(text).digest('hex')
 
@@ -208,9 +208,9 @@ usable = (kache, fp, srcmap) ->
 
     shaped(kache) and (kache.kode == fp) and (kache.srcmap == srcmap)
 
-stale = ◯->
+stale = root ◯->
 
-    path = cachePath()
+    path = cachePath root
     here = ◯ nfs.isFile path
     ⮐ false if not here
 
@@ -220,12 +220,12 @@ stale = ◯->
 
     kache.kode != (◯ compilerFingerprint())
 
-isCurrent = (kache, srcFile, tgtFile, srcText) ◯->
+isCurrent = (kache, srcFile, tgtFile, srcText, root) ◯->
 
     ⮐ false if empty kache
 
-    s = kache.source?[rel srcFile]
-    t = kache.target?[rel tgtFile]
+    s = kache.source?[rel srcFile, root]
+    t = kache.target?[rel tgtFile, root]
 
     ⮐ false if not (s? and t?)
     ⮐ false if s != hash(srcText)
