@@ -14,6 +14,8 @@ use ../../kxk ▪ slash
                 'kode' ➜ ⮐ '▷'
 
         ⮐ icons[slash.ext(item.path)] ? icons.file
+        
+    @iconSpace: symbol -> symbol + ' ' # \u00A0 would keep icons small
 
     @isTest: path ->
 
@@ -42,6 +44,6 @@ use ../../kxk ▪ slash
         name += ' ✔' if item.modified
         name += ' ✚' if item.added
 
-        @symbol(item) + ' ' + name # \u00A0 would keep icons small
+        @iconSpace(@symbol(item)) + name
 
 export diritem

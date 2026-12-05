@@ -20,7 +20,7 @@ use           ◆ diritem
             type: 'dir'
             file: slash.name(parent)
             path: parent
-            tilde: parent ? (icons.dir + ' ..') : '' # \u00A0 would keep icons small
+            tilde: parent ? (diritem.iconSpace(icons.dir) + '..') : ''
         
         items
     

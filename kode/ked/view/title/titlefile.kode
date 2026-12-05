@@ -66,7 +66,7 @@ use ../base      ◆ view
         @pars = slash.parse @file
         @syntax.clear()
         @syntax.setLines ['/'+@pars.file]
-        @rounded = '' + @symbol() + ' ' + @pars.file + '' # \u00A0 would keep icons small
+        @rounded = '' + diritem.iconSpace(@symbol()) + @pars.file + ''
             
     set: file ->
     
