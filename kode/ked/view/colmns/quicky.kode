@@ -1,13 +1,12 @@
 
 use ../../../kxk    ▪ kstr slash post kutil nfs
 use ../../index     ◆ prjcts
-use ../../util      ◆ fileutil frecent config
+use ../../util      ◆ fileutil frecent config diritem
 use ../../edit/tool ◆ belt
 use ../../edit/mode ◆ filepos
 use ../../theme     ◆ icons
 use ../base         ◆ crumbs 
 use ../menu         ◆ inputchoice
-use                 ◆ diritem
                
 import rgxs from './quicky.json' with { type: "json" }
 

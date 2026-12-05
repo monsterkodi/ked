@@ -1,8 +1,8 @@
 
 use ../../../kxk ▪ slash post kstr nfs
 use ../../theme  ◆ icons 
+use ../../util   ◆ diritem
 use ../menu      ◆ choices
-use              ◆ diritem
 
 import rgxs from './quicky.json' with { type: "json" }
 

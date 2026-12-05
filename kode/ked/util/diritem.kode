@@ -1,6 +1,6 @@
 
-use ../../theme  ◆ icons
-use ../../../kxk ▪ slash
+use ../theme  ◆ icons
+use ../../kxk ▪ slash
 ■diritem
     @symbol: item ->
                           

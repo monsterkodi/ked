@@ -1,9 +1,8 @@
 
 use ../../../kxk ▪ slash post
 use ../../theme  ◆ color theme 
-use ../../util   ◆ syntax
+use ../../util   ◆ syntax diritem
 use ../base      ◆ view
-use ../colmns    ◆ diritem
 
 ■titlefile□view
     # used by title to display the currently edited file in the fileeditor

@@ -3,8 +3,9 @@ use ../../../kxk    ▪ post slash
 use ../../edit/tool ◆ belt
 use ../../theme     ◆ color theme
 use ../../util/img  ◆ rounded
+use ../../util      ◆ diritem
 use ../menu         ◆ inputchoice
-use                 ◆ quicky diritem
+use                 ◆ quicky
 ■droop□quicky
     @: @screen @editor ->
 

@@ -2,9 +2,8 @@
 use ../../../kxk ▪ kutil kseg kstr slash post nfs watcher
 use ../../index  ◆ prjcts 
 use ../../theme  ◆ theme icons
-use ../../util   ◆ git
+use ../../util   ◆ git diritem
 use ../menu      ◆ filterchoice
-use              ◆ diritem
 
 import rgxs from './quicky.json' with { type: "json" }
 

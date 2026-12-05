@@ -1,9 +1,9 @@
 
 use ../../../kxk    ▪ kstr slash post nfs
-use ../../util      ◆ config
+use ../../util      ◆ config diritem dirlist
 use ../../edit/tool ◆ belt
 use ../../theme     ◆ color theme icons
-use                 ◆ quicky brocol diritem dirlist
+use                 ◆ quicky brocol
 
 import rgxs from './quicky.json' with { type: "json" }
 

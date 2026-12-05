@@ -1,9 +1,8 @@
 use ../../../kxk ▪ post slash
 use ../../theme  ◆ theme
-use ../../util   ◆ config
+use ../../util   ◆ config diritem
 use ../base      ◆ crumbs
 use ../menu      ◆ choices
-use              ◆ diritem
 
 import rgxs from './quicky.json' with { type: "json" }
 
