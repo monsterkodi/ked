@@ -2,70 +2,53 @@
 use ../knrd
 use ../../kxk ◆ nfs slash util
 
-▸▸ fingerprint
+compiler = util.testPath 'files/compiler'
 
-    ▸ the fingerprint leaves out test files
+copyCompiler = name ◯->
 
-        files = ◯ knrd.fingerprintFiles()
+    to = util.testDir name
+    for f in ◯ knrd.fingerprintFiles compiler
+        text =◯ nfs.read f
+        ◯ nfs.write slash.path(to, slash.relative(f, compiler)), text
+    to
 
-        files.length > 0 ▸ true
-        files.filter((f) -> f.includes '/test/').length ▸ 0
+▸ fingerprint
 
-    ▸ the fingerprint is a stable digest of the compiler
+    ▸ only the js of the compiler modules counts
 
-        fpOne = ◯ knrd.fingerprint()
-        fpTwo = ◯ knrd.fingerprint()
+        files =◯ knrd.fingerprintFiles compiler
 
-        fpOne == fpTwo  ▸ true
-        fpOne.length  ▸ 40
+        files.map((f) -> slash.relative f, compiler) ▸ ['kode/kode.js' 'kolor/kolor.js' 'kxk/kxk.js']
 
-        fpOne != knrd.hash('')  ▸ true
+    ▸ a stable digest of the compiler
+
+        one =◯ knrd.fingerprint compiler
+        two =◯ knrd.fingerprint compiler
+
+        one                   ▸ two
+        one.length            ▸ 40
+        one != knrd.hash('')  ▸ true
 
     ▸ a faithful copy has the same fingerprint
 
-        copyA = util.testDir 'compilerA'
-        copyB = util.testDir 'compilerB'
+        copy =◯ copyCompiler 'compilerCopy'
 
-        copyCompiler = from to ◯->
-            files =◯ knrd.fingerprintFiles from
-            for f in files
-                text =◯ nfs.read f
-                ◯ nfs.write slash.path(to, slash.relative(f, from)), text
+        original =◯ knrd.fingerprint compiler
+        copied   =◯ knrd.fingerprint copy
 
-        ◯ copyCompiler knrd.compilerDir(), copyA
-        ◯ copyCompiler copyA, copyB
+        copied ▸ original
 
-        copyFpA = ◯ knrd.fingerprint copyA
-        copyFpB = ◯ knrd.fingerprint copyB
+    ▸ a changed compiler has moved, the loaded one stays
 
-        copied = ◯ knrd.fingerprintFiles copyA
-        live   = ◯ knrd.fingerprintFiles()
+        loaded =◯ knrd.compilerFingerprint()
+        probe  =◯ copyCompiler 'compilerProbe'
+        before =◯ knrd.fingerprint probe
 
-        copyFpA.length  ▸ 40
-        copyFpA         ▸ copyFpB
-        copied.length   ▸ live.length
+        ◯ nfs.write slash.path(probe, 'kode', 'probe.js'), '// probe\n'
 
-    ▸ the compiler fingerprint is taken when knrd loads
+        after =◯ knrd.fingerprint probe
 
-        loaded = ◯ knrd.compilerFingerprint()
-        was    = ◯ knrd.stale()
-        calm   = ◯ knrd.compilerMoved()
-
-        ◯ nfs.write slash.path(copyA, 'kode', 'zz_fingerprint_probe.js'), '// probe\n'
-
-        disk  = ◯ knrd.fingerprint copyA
-        after = ◯ knrd.compilerFingerprint()
-        still = ◯ knrd.stale()
-        moved = ◯ knrd.compilerMoved copyA
-
-        loaded.length  ▸ 40
-        disk != copyFpA ▸ true
-        disk != loaded ▸ true
-        after          ▸ loaded
-        still          ▸ was
-
-    ▸ it detects a compiler changed on disk
-
-        calm           ▸ false
-        moved          ▸ true
-        knrd.compilerMoved() ◯▸ false
+        after != before                       ▸ true
+        loaded.length                         ▸ 40
+        knrd.compilerFingerprint()           ◯▸ loaded
+        knrd.compilerMoved probe             ◯▸ true

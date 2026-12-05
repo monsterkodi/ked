@@ -1,8 +1,8 @@
 use ../kode ◆ kode
-use ../kxk  ◆ nfs slash noon kstr
+use ../kxk  ◆ nfs slash noon kstr util
 use ../ked/index ◆ index_kode
 use ../ked/edit/tool ◆ sue
-use crypto
+use crypto fs
 #!knrd
 ###
     transpiles kode and noon files
@@ -420,6 +420,16 @@ indexSection = file ◯->
         head.concat emits rest
 
     ⮐ name:name entries:groups.map((g) -> ordered(g).map((i) -> "#{i.line} #{i.text}").join(' '))
+    
+#!self test
+
+fixtureCopied = false
+
+setupTestFixture = ->
+
+    ⮐ if fixtureCopied
+    fixtureCopied = true
+    fs.cpSync slash.path(◆dir '../../kode/konrad/test/files') util.testPath('files') recursive:true
 
 #!knrd
 
@@ -541,5 +551,6 @@ knrd.shaped              = shaped
 knrd.loadCache           = loadCache
 knrd.saveCache           = saveCache
 knrd.isCurrent           = isCurrent
+knrd.setupTestFixture    = setupTestFixture
     
 export knrd

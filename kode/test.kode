@@ -1,6 +1,7 @@
-use ./kxk  ▪ karg
-use ./kxk  ◆ nfs slash kstr
-use ./kode ◆ tester
+use ./kxk    ▪ karg
+use ./kxk    ◆ nfs slash kstr
+use ./kode   ◆ tester
+use ./konrad ◆ knrd
 #!test
 
 mods = ['kxk' 'kode' 'kolor' 'ked' 'konrad']
@@ -55,6 +56,8 @@ setup = mod ◯->
     if mod == 'ked'
         harness =◯ import(slash.path(◆dir 'ked' 'util' 'harness.js'))
         ◯ harness.default.ked()
+    if mod == 'konrad'
+        ◯ knrd.setupTestFixture()
 
 for f in files
 
