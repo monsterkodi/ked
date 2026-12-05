@@ -33,8 +33,15 @@ rules =
         'kolor/lang.noon'
         'kode/.kkache'
         '/index.noon'
+        '/test/files/'
         ]
-        
+
+ignored = file ->
+
+    for ignore in rules.ignore
+        ⮐ true if file.endsWith(ignore) or (ignore.endsWith('/') and file.includes(ignore))
+    false
+
 srcForFile = file ->
     
     srcFile = file
@@ -56,12 +63,9 @@ gatherFiles = root ◯->
     list  = list.filter (item) -> item.type == 'file'
     
     files = list.map (item) -> item.path
-    files = files.filter (file) -> 
-        for ignore in rules.ignore
-            ⮐ false if file.endsWith ignore
-        true
+    files.filter (file) -> not ignored(file)
 ##stamp
-stampSource = (text, file) =>
+stampSource = text file =>
 
     lines = text.split '\n'
     from  = ''
@@ -486,14 +490,9 @@ knrd = files=[] opt={} ◯->
         
     for file in files
         
-        skip = false
-        for ignore in rules.ignore
-            if file.endsWith ignore
-                log w2('✘  ') w3(slash.tilde(file)) if opt.verbose
-                skip = true
-                break
-                
-        if skip ➜ continue
+        if ignored file
+            log w2('✘  ') w3(slash.tilde(file)) if opt.verbose
+            continue
         
         if rule = rules[slash.ext file]
             

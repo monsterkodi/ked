@@ -8,6 +8,7 @@ sources =
     'c.kode':     'c = -> 3\n'
     'data.noon':  'x  1\n'
     'sub/b.kode': 'b = -> 2\n'
+    'mod/test/files/fix.kode': 'f = -> 4\n'
 
 bundle = name ◯->
 
@@ -46,6 +47,16 @@ index = root dir='' ◯->
         has tgt(root 'sub/b.js') 'return 2' ◯▸ true
         has tgt(root 'data.json') '"x": 1'  ◯▸ true
         Object.keys(kache.source).sort()     ▸ ['kode/a.kode' 'kode/c.kode' 'kode/data.noon' 'kode/sub/b.kode']
+
+    ▸ test fixtures are not sources
+
+        root =◯ bundle 'fixtures'
+        ◯ build root
+        fix = src(root 'mod/test/files/fix.kode')
+
+        isFile tgt(root 'mod/test/files/fix.js')  ◯▸ false
+        build root [fix]                         ◯▸ 0
+        isFile tgt(root 'mod/test/files/fix.js')  ◯▸ false
 
     ▸ the sources are indexed
 
