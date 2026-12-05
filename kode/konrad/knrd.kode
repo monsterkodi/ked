@@ -388,7 +388,8 @@ indexSection = file ◯->
 
     for site in parsed.posts
         if site.kind == 'emit'
-            text = "✉ #{site.name}"
+            args = (site.args ? []).map (a) -> /^@?[A-Za-z_]\w*(\.[A-Za-z_]\w*)*$/.test(a) ? a : '…'
+            text = "✉ #{site.name}#{valid(args) ? ' ' + args.join(' ') : ''}"
         else
             text = "⊞ #{site.name}#{site.handler ? ' ' + site.handler.replace(/^@/ '') : ''}"
         items.push line:site.line+1 kind:'post' text:text

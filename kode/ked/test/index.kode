@@ -116,21 +116,31 @@ indexed = name content ext='kode' ◯->
             "    ###"
             "    post.emit 'inBlock'"
             "    ###"
+            "        post.emit 'b' slash.dir(file) file"
+            "        post.emit('c' x y)"
+            "        post.emit 'd' files:files pos:[x y]"
+            "        post.emit 'e' x if y"
+            "        post.emit 'f' kstr.trim(c[4..-2]) 'z z'; @g()"
             ""
             ].join '\n'
 
         result = parsed index_kode text
 
-        result.posts.map((p) -> "#{p.line} #{p.kind} #{p.name} #{p.handler ? '-'}") ▸ [
-            '2 on quit @quit'
-            '3 on file.change -'
-            '4 emit redraw -'
-            '5 on config.toggle config.onConfigToggle'
-            '6 on late -'
-            '10 on file.open @openFile'
-            '12 emit file.open -'
-            '13 emit redraw -'
-            '16 emit double -'
+        result.posts.map((p) -> "#{p.line} #{p.kind} #{p.name} #{p.handler ? '-'} [#{(p.args ? []).join('|')}]") ▸ [
+            '2 on quit @quit []'
+            '3 on file.change - []'
+            '4 emit redraw - []'
+            '5 on config.toggle config.onConfigToggle []'
+            '6 on late - []'
+            '10 on file.open @openFile []'
+            "12 emit file.open - [file|6|'eol']"
+            '13 emit redraw - []'
+            '16 emit double - [1]'
+            '20 emit b - [slash.dir(file)|file]'
+            '21 emit c - [x|y]'
+            '22 emit d - [files:files pos:[x y]]'
+            '23 emit e - [x]'
+            "24 emit f - [kstr.trim(c[4..-2])|'z z']"
             ]
 
         result = parsed index_kode "x = 1"

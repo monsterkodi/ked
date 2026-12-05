@@ -221,7 +221,7 @@ lang 'noon'
         inc dss[1], 30 'file'       ▸ 'post index'
         inc dss[1], 34 '.'          ▸ 'punct post index'
         inc dss[1], 35 'open'       ▸ 'post index'
-        inc dss[1], 40 'path'       ▸ 'type value index'
+        inc dss[1], 40 'path'       ▸ 'function argument index'
 
         dss = dissect "belt\n 29 ⊞ file.open openFile 30 ⊞ config.toggle config.onConfigToggle 31 ✉ redraw"
 
@@ -239,6 +239,14 @@ lang 'noon'
         inc dss[1], 51 'onConfigToggle' ▸ 'method index'
         inc dss[1], 69 '✉'          ▸ 'punct post index'
         inc dss[1], 71 'redraw'     ▸ 'post index'
+
+        dss = dissect "belt\n 5 ✉ file.open choice.path … 6 ✉ q"
+
+        inc dss[1], 5 'file'        ▸ 'post index'
+        inc dss[1], 15 'choice'     ▸ 'function argument index'
+        inc dss[1], 22 'path'       ▸ 'function argument index'
+        inc dss[1], 27 '…'          ▸ 'text unicode kode'
+        inc dss[1], 29 '6'          ▸ 'number index'
 
         dss = dissect "belt\n 8  box {w h} 9 ❖pos"
 

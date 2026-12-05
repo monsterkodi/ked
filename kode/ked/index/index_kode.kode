@@ -4,10 +4,43 @@ use           ◆ index_utils
 
 stringOrComment = /###[\s\S]*?###|#.*|"""[\s\S]*?"""|"(?:\\.|\#\{[^\}]*}|[^\n\\"])*"|'(?:\\['\\]|[^\n'])*'/g
 
-maskStrings = (text) ->
+maskStrings = (text fill=' ') ->
     text.replace stringOrComment, (m) ->
         ⮐ m if m[0] == '#'
-        m.replace /[^\n]/g, ' '
+        m.replace /[^\n]/g, fill
+
+postTail = /^\s(if|unless|and|or)\s/
+
+postArgs = (line solid from) ->
+
+    args  = []
+    depth = 0
+    start = -1
+    i     = from
+
+    while i < solid.length
+        c = solid[i]
+        break if depth == 0 and c == ';'
+        break if depth == 0 and c == ' ' and postTail.test solid.slice(i i+8)
+        if '([{'.includes c
+            depth += 1
+        else if ')]}'.includes c
+            depth -= 1
+            break if depth < 0
+        if c == ' ' and depth == 0
+            if start >= 0
+                args.push line.slice(start i)
+                start = -1
+        else if start < 0
+            start = i
+        i++
+
+    args.push line.slice(start i) if start >= 0
+
+    for arg,k in args
+        if /^\w+:/.test arg
+            ⮐ args.slice(0 k).concat [args.slice(k).join(' ')]
+    args
 
 ■index_kode
 
@@ -17,6 +50,7 @@ maskStrings = (text) ->
         
         lines = kstr.lines text
         codeLines = kstr.lines(maskStrings(text))
+        solidLines = kstr.lines(maskStrings(text 'x'))
 
         bound = {}
         result = 
@@ -70,10 +104,14 @@ maskStrings = (text) ->
                     continue if pm.index >= comment
                     continue if not code.startsWith "post.#{pm[1]}" pm.index
                     site = line: li kind: pm[1] name: pm[3]
+                    after = pm.index + pm[0].length
                     if pm[1] == 'on'
-                        rest = line.slice pm.index+pm[0].length (sites[si+1]?.index ? line.length)
+                        rest = line.slice after (sites[si+1]?.index ? line.length)
                         if hm = rest.match /^\s+(@?[A-Za-z_][\w.]*)\s*$/
                             site.handler = hm[1]
+                    else
+                        solid = solidLines[li].slice 0 (sites[si+1]?.index ? line.length)
+                        site.args = postArgs line, solid, after
                     result.posts.push site
 
             if indent == 0 and not wasBlock and not inBlock and not trimmed.startsWith('#')

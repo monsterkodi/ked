@@ -43,12 +43,12 @@ diritem
  40 func arg1 arg2 44 ◯asyncFunc
 ```
 Comments in the source with a marker (`❖ name shape # description`) are listed as `line ❖name shape` in line order, so inside a class they follow the class entry and its mixins. The description stays in the source, read it at that line.
-- `❖` a type: the shape of a value (`[x y]`, `[first last]`)
-- `` a struct: the fields of an object (`{start length clss}`), written with the nerd font package icon (U+F487) that looks like a box
+- `❖` a type: a shape shared by many functions, usually recognizable by the argument name (`pos` is `[x y]`, `item` is `{type file path}`)
+- `` a struct: one concrete object with an owner and a place (`s` of the state, the `fileChange` payload of the watcher), written with the nerd font package icon (U+F487) that looks like a box. A struct is named like the variable that holds it, so grep finds it.
 - `☎` an event an object emits to its own listeners (`@emit`), the shape is the payload
 
 Sites on the global bus are not written by hand, the indexer finds them, every one, in line order:
-- `✉ name` a `post.emit 'name'`
+- `✉ name args` a `post.emit 'name' args`, each argument is shown when it is a plain (dotted) name and as `…` otherwise
 - `⊞ name handler` a `post.on 'name' handler`, the handler is the method that gets the payload, see its own entry for the parameters. An inline handler has no name.
 The file starts with an invisible sue wrap marker (tag characters), so ked opens it wrapped, one entry per row.
 

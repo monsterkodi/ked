@@ -526,12 +526,12 @@ cached = fp ◯->
         text   =◯ nfs.read slash.path(idir 'index.noon')
         parsed = noon.parse sue.desue(text).text
 
-        parsed.posted ▸ ['1 ⊞ quit quit' '3 one z 4 ✉ redraw' '6 ■box 8 ✉ file.open 9 ✉ redraw 7 go a 10 @stat q 11 ⊞ x h']
+        parsed.posted ▸ ['1 ⊞ quit quit' '3 one z 4 ✉ redraw' '6 ■box 8 ✉ file.open a 9 ✉ redraw 7 go a 10 @stat q 11 ⊞ x h']
 
     ▸ the emits of a class come right after its entry and its comments
 
         file7   = slash.path idir 'grouped.kode'
-        grouped = ['■box''    ###' '    ❖ pos [x y]' '    ###' '' '    go: a ->' "        post.emit 'file.open' a" '    stop: ->' "        post.emit 'quit'" '']
+        grouped = ['■box''    ###' '    ❖ pos [x y]' '    ###' '' '    go: a ->' "        post.emit 'file.open' a" '    stop: ->' "        post.emit 'quit' 6 'x' y.z @w foo(1) k:v" '']
 
         ◯ nfs.write file7 grouped.join('\n')
         ◯ knrd.index [file7] quiet:true
@@ -539,7 +539,7 @@ cached = fp ◯->
         text   =◯ nfs.read slash.path(idir 'index.noon')
         parsed = noon.parse sue.desue(text).text
 
-        parsed.grouped ▸ ['1 ■box 3 ❖pos [x y] 7 ✉ file.open 9 ✉ quit 6 go a 8 stop']
+        parsed.grouped ▸ ['1 ■box 3 ❖pos [x y] 7 ✉ file.open a 9 ✉ quit … … y.z @w … … 6 go a 8 stop']
 
     ▸ inside a class they follow the class entry
 

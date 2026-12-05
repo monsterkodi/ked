@@ -3,9 +3,12 @@ use ◆ slash post nfs
 use fs
 
 ■watcher
+    ###
+    watches for file system changes and posts normalized notifications
+    one event per operation: create, delete, rename, modify
 
-    # watches for file system changes and posts normalized notifications
-    # one event per operation: create, delete, rename, modify
+     fileChange  {path change watcher oldPath}   # the file.change payload: change is 'modify', 'rename', 'delete' or 'create', oldPath is only set for 'rename'
+    ###
 
     @watchers: {}
     @recurse: {}
@@ -351,17 +354,13 @@ use fs
             if recursive and dirent.isDirectory()
                 @walkPaths p into true
 
-    ###
-     fileinfo  {path change watcher oldPath}   # the file.change payload: change is 'modify', 'rename', 'delete' or 'create', oldPath is only set for 'rename'
-    ###
-
     @emitChange: change path opt ->
 
         opt ?= {}
 
-        info = path:path change:change watcher:@
-        info.oldPath = opt.oldPath if opt.oldPath?
+        fileChange = path:path change:change watcher:@
+        fileChange.oldPath = opt.oldPath if opt.oldPath?
 
-        post.emit 'file.change' info
+        post.emit 'file.change' fileChange
 
 export watcher
