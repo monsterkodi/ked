@@ -60,6 +60,7 @@ wrapping is the editor feature `wrap`, it sets `state.wrappable`.
 - the leading blanks of a line are no break: if the first word doesn't fit after them, it breaks anywhere
 - leading blanks wider than the row give a blank first row, that's accepted
 - continuation rows are indented by `wrapIndent`: leading whitespace plus bullets, headings and comment markers, at most half the row
+- a syntax class can force a row break: a run of the class `number index` (the line numbers of `index.noon`) always starts a row, `lineBreaks` collects them and `wrapStarts` takes them as `breaks`. leading blanks never break
 - the layout of a line is cached per line array, keyed by cols, mode, indent and runs, never by the view
 
 ## mapping

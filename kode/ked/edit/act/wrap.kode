@@ -5,6 +5,8 @@ use ../tool ◆ belt sue
 ###
 #!wrap
 
+BREAKCLASS = 'number index'
+
 ###
     @rowCache               ▸ state.rowPrefix: the first screen row of every line, summed lineHeights, cleared when lines, scales or wrap ranges change
     @rowCacheExt            ▸ the syntax ext @rowCache was built for, scales depend on it
@@ -124,7 +126,8 @@ export ->
         scale   = @lineScale li
         cols    = max 1 int(@cells.cols / scale)
         indent  = wrapped ? @lineWrapIndent(li line cols) : 0
-        key     = wrapped ? "#{cols} #{@wrap.word} #{indent} #{runs.join ' '}" : "- #{runs.join ' '}"
+        ext     = @syntax?.ext
+        key     = wrapped ? "#{cols} #{@wrap.word} #{indent} #{ext} #{runs.join ' '}" : "- #{runs.join ' '}"
 
         @wrapLayouts ?= new WeakMap()
 
@@ -135,7 +138,7 @@ export ->
         cells = sue.cellPositionsForLine [line] 0 runs
 
         if wrapped
-            layout = @wrapLayout line cells cols @wrap.word indent
+            layout = @wrapLayout line cells cols @wrap.word indent @lineBreaks(li line)
         else
             layout = starts:[0] cells:cells indent:0 len:line.length
 
@@ -147,6 +150,17 @@ export ->
         same = line == @s.lines[li]
         clss = (gi) => same ? @syntax?.getClass(gi li) : null
         @wrapIndent line cols clss
+
+    lineBreaks: li line =>
+
+        ⮐ [] if line != @s.lines[li] or not @syntax?
+        breaks = []
+        prev   = false
+        for gi in 0...line.length
+            hit = @syntax.getClass(gi li) == BREAKCLASS
+            breaks.push gi if hit and not prev
+            prev = hit
+        breaks
 
     lineRows: li => @lineLayout(li).starts.length
 
@@ -682,7 +696,7 @@ export ->
 
         @setWrapRanges areas.map((a) -> [a.y a.y + max(1 a.value[2] ? 1) - 1])
 
-    wrapStarts: line cells cols word indent=0 =>
+    wrapStarts: line cells cols word indent=0 breaks=[] =>
 
         starts = [0]
         brk    = -1
@@ -692,6 +706,11 @@ export ->
         for gi in 0...line.length
 
             hang = word and line[gi] in [' ' '\t']
+
+            if gi > lead and gi > starts[-1] and gi in breaks
+                limit = max 1 cols-indent
+                starts.push gi
+                brk = -1
 
             if not hang and cells[gi+1] - cells[starts[-1]] > limit and gi > starts[-1]
 
@@ -707,11 +726,11 @@ export ->
 
         starts
 
-    wrapLayout: line cells cols word indent=0 =>
+    wrapLayout: line cells cols word indent=0 breaks=[] =>
 
         indent = min indent int(cols/2)
 
-        starts: @wrapStarts(line cells cols word indent)
+        starts: @wrapStarts(line cells cols word indent breaks)
         cells:  cells
         indent: indent
         len:    line.length

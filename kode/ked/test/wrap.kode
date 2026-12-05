@@ -29,12 +29,12 @@ mapPixel = y px py ->
     i = (py*m.imageWidth() + px)*3
     [data[i] data[i+1] data[i+2]] eql m.color.bg
 
-layout = (text cols word=true indent=0 runs=[]) ->
+layout = (text cols word=true indent=0 runs=[] breaks=[]) ->
     line = kseg text
-    state.wrapLayout line sue.cellPositionsForLine([line] 0 runs) cols word indent
+    state.wrapLayout line sue.cellPositionsForLine([line] 0 runs) cols word indent breaks
 
-rows = (text cols word=true indent=0 runs=[]) ->
-    l = layout text cols word indent runs
+rows = (text cols word=true indent=0 runs=[] breaks=[]) ->
+    l = layout text cols word indent runs breaks
     line = kseg text
     l.starts.map (s wrow) -> kseg.str line.slice(s state.wrapRowEnd(l wrow))
 
@@ -74,6 +74,35 @@ roundTripPositions = (l) ->
         rows '      abcdefgh' 10 true 5 ▸ ['      abcd' 'efgh']
         rows '    abcd ef' 6 true 3     ▸ ['    ab' 'cd ' 'ef']
         rows '  ab  cd' 4 true 2        ▸ ['  ab  ' 'cd']
+
+    ▸ forced breaks
+
+        rows 'aa bb cc' 20 true 0 [] [3]      ▸ ['aa ' 'bb cc']
+        rows 'aa bb cc' 20 true 0 [] [3 6]    ▸ ['aa ' 'bb ' 'cc']
+        rows 'aa bb cc' 20 true 0 [] [0 8 99] ▸ ['aa bb cc']
+        rows 'aa bbbb cc' 4 true 0 [] [3]     ▸ ['aa ' 'bbbb ' 'cc']
+        rows 'aa bb cc' 4 true 0 [] [6]       ▸ ['aa ' 'bb ' 'cc']
+        rows '  aa bb' 20 true 0 [] [2]       ▸ ['  aa bb']
+        rows '  aa bb' 20 true 0 [] [5]       ▸ ['  aa ' 'bb']
+
+        l = layout 'aa bb cc' 20 true 0 [] [3 6]
+        roundTripPositions l     ▸ []
+
+    ▸ index lines break before every entry
+
+        setup ext:'noon' layout:[0 0 40 8] hide:'mapscr' wrap:true lines:['dir' ' 4 ■box 8 @a x 12 ◯go z' ' 40 func 44 other a b']
+        state.lineLayout(0).starts ▸ [0]
+        state.lineLayout(1).starts ▸ [0 8 15]
+        state.lineLayout(2).starts ▸ [0 9]
+
+        setup ext:'noon' layout:[0 0 40 8] hide:'mapscr' wrap:true word:false lines:[' 4 ■box 8 @a x 12 ◯go z']
+        state.lineLayout(0).starts ▸ [0 8 15]
+
+        setup ext:'noon' layout:[0 0 40 8] hide:'mapscr' lines:[' 4 ■box 8 @a x 12 ◯go z']
+        state.lineLayout(0).starts ▸ [0]
+
+        setup ext:'txt' layout:[0 0 40 8] hide:'mapscr' wrap:true lines:[' 4 ■box 8 @a x 12 ◯go z']
+        state.lineLayout(0).starts ▸ [0]
 
     ▸ position to cell
 
