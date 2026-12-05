@@ -601,7 +601,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
             lines[9] = '# h'
 
             setup ext:'md' scales:{md:{h1:7}} layout:[0 0 25 20] hide:'mapscr' lines:lines view:[0 0] \
-                  cursors:[[[0 9]] main:0 adjust:'topBotDeltaGrow' mc:[0 8]]
+                  cursors:[[[0 9]] main:0 adjust:{policy:'move' mc:[0 8]}]
 
             state.viewTopRow()           ▸ 1
             state.s.view[1]              ▸ 1
@@ -618,7 +618,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
             setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 25 10] hide:'mapscr' view:[0 0] \
                   lines:['# h' 'a' 'b' 'c' 'd' 'e' 'f' 'g' 'h' 'i' 'j'] \
-                  cursors:[[[0 7]] main:0 adjust:'topBotDeltaGrow' mc:[0 6]]
+                  cursors:[[[0 7]] main:0 adjust:{policy:'move' mc:[0 6]}]
 
             state.s.view[1]       ▸ 0
             state.s.scrollOffset  ▸ 1

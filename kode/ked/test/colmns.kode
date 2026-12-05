@@ -607,9 +607,9 @@ indexed = files ◯->
 
         post.emit = orig
 
-        sent[0] ▸ ['goto.line' 0 'ind' 'topDelta']
+        sent[0] ▸ ['goto.line' 0 'ind' 'force']
         sent[1] ▸ ['focus' 'editor']
-        sent[2] ▸ ['file.open' baseFile 1 'ind' 'topDelta']
+        sent[2] ▸ ['file.open' baseFile 1 'ind' 'force']
         sent[3] ▸ ['focus' 'editor']
 
     ▸ cpp

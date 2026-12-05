@@ -1302,7 +1302,7 @@ ked [file...]
         {
             return this.replacer.selectPrevFileHeader()
         }
-        return post.emit('goto.line',this.funcol.funtree.lineIndexOfPrevFunc(),'ind','topDelta')
+        return post.emit('goto.line',this.funcol.funtree.lineIndexOfPrevFunc(),'ind','force')
     }
 
     KED.prototype["goToNextFunc"] = function ()
@@ -1319,7 +1319,7 @@ ked [file...]
         }
         if (nextFuncLine = this.funcol.funtree.lineIndexOfNextFunc())
         {
-            return post.emit('goto.line',nextFuncLine,'ind','topDelta')
+            return post.emit('goto.line',nextFuncLine,'ind','force')
         }
     }
 

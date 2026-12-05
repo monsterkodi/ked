@@ -483,11 +483,11 @@ funtree = (function ()
     {
         if (choice.inherited && !slash.samePath(choice.file,ked.currentFile))
         {
-            return post.emit('file.open',choice.file,choice.line - 1,'ind','topDelta')
+            return post.emit('file.open',choice.file,choice.line - 1,'ind','force')
         }
         else
         {
-            return post.emit('goto.line',choice.line - 1,'ind','topDelta')
+            return post.emit('goto.line',choice.line - 1,'ind','force')
         }
     }
 

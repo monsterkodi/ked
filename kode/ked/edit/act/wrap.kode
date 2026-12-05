@@ -490,7 +490,7 @@ export ->
         sels = @anchorSelections.concat @anchors.map((a i) -> belt.rangeFromStartToEnd([a[0] a[1]] [cursors[i][0] cursors[i][1]]))
 
         @setSelections sels
-        @setCursors cursors adjust:'topBotDelta' keepAnchors:true
+        @setCursors cursors adjust:'jump' keepAnchors:true
 
     selectMoreRows: =>
 

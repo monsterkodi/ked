@@ -24,7 +24,7 @@ export ->
         while (next = @rowStep mc dy) and keys.has(@cursorKey(next)) and @cursorKey(next) != @cursorKey(mc)
             mc = next
 
-        @setCursors newCursors main:mc adjust:'topBotDelta'
+        @setCursors newCursors main:mc adjust:'jump'
 
     contractCursors: dir =>
 
@@ -133,7 +133,7 @@ export ->
                     c[1] = r[1]
 
         main   = @s.main
-        adjust = opt.adjust ? 'topBotDelta'
+        adjust = opt.adjust ? 'jump'
         
         switch dir
             'up' 'down' 'left' 'right' 
@@ -141,7 +141,7 @@ export ->
                     main = @indexOfExtremeCursorInDirection cursors dir main
                 else
                     main = belt.indexOfExtremePositionInDirection cursors dir main
-                adjust = 'topBotDeltaGrow'
+                adjust = policy:'move' mc:@mainCursor()
 
         @setCursors cursors main:main adjust:adjust
 
@@ -200,5 +200,5 @@ export ->
         [selections cursors] = belt.extendLineRangesByMovingPositionsInDirection @s.lines @s.selections @s.cursors dir opt @anchors
         
         @setSelections selections
-        @setCursors cursors adjust:'topBotDelta' keepAnchors:true
+        @setCursors cursors adjust:'jump' keepAnchors:true
         

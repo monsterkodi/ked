@@ -439,7 +439,7 @@ finder = (function ()
             return
         }
         this.choices.select(row)
-        this.choices.state.setCursors([[0,row]],{adjust:'topBotDelta'})
+        this.choices.state.setCursors([[0,row]],{adjust:'jump'})
         this.input2.grabFocus()
         return post.emit('redraw')
     }

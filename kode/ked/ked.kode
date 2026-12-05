@@ -926,7 +926,7 @@ FRAME_MS = 16
         if @searcher.visible() ➜ ⮐ @searcher.selectPrevFileHeader()
         if @replacer.visible() ➜ ⮐ @replacer.selectPrevFileHeader()
             
-        post.emit 'goto.line' @funcol.funtree.lineIndexOfPrevFunc() 'ind' 'topDelta'
+        post.emit 'goto.line' @funcol.funtree.lineIndexOfPrevFunc() 'ind' 'force'
         
     goToNextFunc: =>
     
@@ -934,7 +934,7 @@ FRAME_MS = 16
         if @replacer.visible() ➜ ⮐ @replacer.selectNextFileHeader()
             
         if nextFuncLine = @funcol.funtree.lineIndexOfNextFunc()
-            post.emit 'goto.line' nextFuncLine 'ind' 'topDelta'
+            post.emit 'goto.line' nextFuncLine 'ind' 'force'
         
     onViewSize: name side delta =>
         

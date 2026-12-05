@@ -66,7 +66,7 @@ use ../../edit/tool ◆ belt
     selectLineAndAdjust: li =>
         
         @state.setSelections [belt.rangeOfLine(@state.s.lines li)]
-        @state.setCursors [[0 li]] adjust:'topBotDelta'
+        @state.setCursors [[0 li]] adjust:'jump'
         true
         
     hasFocus: => super() or @input.hasFocus()

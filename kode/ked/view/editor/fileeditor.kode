@@ -109,7 +109,7 @@ use                 ◆ mapscr
         sets the main cursor:
             ◆ row       zero based line index to move the main cursor to
             ◆ col       optional column for the main cursor, 'ind' for the indent of the row
-            ◆ view      optional view offset [x y], or an adjust word like 'topDelta' that the cursor move uses to scroll
+            ◆ view      optional view offset [x y], or an adjust policy like 'force' that the cursor move uses to scroll
         ###
     onGotoLine: row col view =>
         
@@ -124,7 +124,7 @@ use                 ◆ mapscr
             @state.setView view
             @state.setCursors [[col row]]
         else
-            adjust = view ? 'topBotDeltaGrow'
+            adjust = view ? 'jump'
             @state.setCursors [[col row]] adjust:adjust
             
     onGotoBof: => @state.moveCursors 'bof'
@@ -133,7 +133,7 @@ use                 ◆ mapscr
     onGotoFunc: func => 
     
         if li = @funtree.lineIndexForFunc(func)
-            @onGotoLine li 'ind' 'topDelta'
+            @onGotoLine li 'ind' 'force'
             
     onContext: event =>
     
@@ -206,7 +206,7 @@ use                 ◆ mapscr
     
         ⮐ if empty li
     
-        @state.setCursors [[0 li]] main:'ind' adjust:'topBotDelta'
+        @state.setCursors [[0 li]] main:'ind' adjust:'jump'
         
         post.emit 'redraw'
             

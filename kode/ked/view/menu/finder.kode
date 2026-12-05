@@ -274,7 +274,7 @@ use                 ◆ inputchoice
         ⮐ if not row?
 
         @choices.select row
-        @choices.state.setCursors [[0 row]] adjust:'topBotDelta'
+        @choices.state.setCursors [[0 row]] adjust:'jump'
         @input2.grabFocus()
         post.emit 'redraw'
 

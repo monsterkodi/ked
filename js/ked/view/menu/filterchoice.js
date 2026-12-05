@@ -110,7 +110,7 @@ filterchoice = (function ()
     filterchoice.prototype["selectLineAndAdjust"] = function (li)
     {
         this.state.setSelections([belt.rangeOfLine(this.state.s.lines,li)])
-        this.state.setCursors([[0,li]],{adjust:'topBotDelta'})
+        this.state.setCursors([[0,li]],{adjust:'jump'})
         return true
     }
 

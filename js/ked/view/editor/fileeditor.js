@@ -202,7 +202,7 @@ fileeditor = (function ()
         }
         else
         {
-            adjust = (view != null ? view : 'topBotDeltaGrow')
+            adjust = (view != null ? view : 'jump')
             return this.state.setCursors([[col,row]],{adjust:adjust})
         }
     }
@@ -223,7 +223,7 @@ fileeditor = (function ()
 
         if (li = this.funtree.lineIndexForFunc(func))
         {
-            return this.onGotoLine(li,'ind','topDelta')
+            return this.onGotoLine(li,'ind','force')
         }
     }
 
@@ -339,7 +339,7 @@ fileeditor = (function ()
         {
             return
         }
-        this.state.setCursors([[0,li]],{main:'ind',adjust:'topBotDelta'})
+        this.state.setCursors([[0,li]],{main:'ind',adjust:'jump'})
         return post.emit('redraw')
     }
 

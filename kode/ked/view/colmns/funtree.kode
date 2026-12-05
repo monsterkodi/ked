@@ -277,9 +277,9 @@ SYMBOL =
     jumpTo: choice =>
         
         if choice.inherited and not slash.samePath(choice.file ked.currentFile)
-            post.emit 'file.open' choice.file choice.line-1 'ind' 'topDelta'
+            post.emit 'file.open' choice.file choice.line-1 'ind' 'force'
         else
-            post.emit 'goto.line' choice.line-1 'ind' 'topDelta'
+            post.emit 'goto.line' choice.line-1 'ind' 'force'
         
     emitAction: action choice event  ->
     

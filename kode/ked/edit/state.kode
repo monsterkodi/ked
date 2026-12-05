@@ -13,17 +13,17 @@ import suact from './act/sue.js'
     wraps text and editor state like cursors and selections in an immutable to simplify undo
     delegates almost all text manipulation to pure functions in tool▸belt to simplify testing
 
-     s           {lines selections highlights cursors main view scrollOffset colors sue rectree}  # the immutable: undoable state only. the wrap ranges, cursor offsets and the caches on the state are outside of it and not undone
-     diff        {chg ins del}          # line indices: chg and ins in the new lines, del in the old ones
-    ❖ colors      {fg bg}                # two lists of colorspans [x1 y x2 color], x2 exclusive
+     s           {lines selections highlights cursors main view scrollOffset colors sue rectree}  # the immutable: undoable state only.
     ❖ lines       [segl…]                # the text, one segl per line
     ❖ selections  [range…]               # merged by setSelections
     ❖ highlights  [span…]                # normalized by setHighlights
     ❖ cursors     [[x y]…]               # without offsets, they live in cursorOffsets
     ❖ main        int                    # index of the main cursor in cursors
     ❖ view        [x y]                  # x: the horizontal scroll in cells, y: the line index at the top of the view
-    ❖ scrollOffset  int                  # the rows of the top line that are scrolled out of view
+    ❖ colors      {fg bg}                # two lists of colorspans [x1 y x2 color], x2 exclusive
     ❖ sue         [area…]                # the sue areas without the wrap markers, which are in wrap.ranges
+    ❖ rectree     {node… children}       # the popo sheet tree
+    ❖ diff        {chg ins del}          # line indices: chg and ins in the new lines, del in the old ones
     ☎ lines.changed  diff                # emitted after every change of the lines
     ☎ view.changed   [x y]               # the new view
     ☎ colors.changed                     # 
@@ -600,80 +600,107 @@ import suact from './act/sue.js'
 
 #!adjust
     
+    ###
+    ❖ adjust {policy margin mc at offset}  # how setCursors fixes the view. policy: move (small step, follows mc→cursor, one row at a time), jump (scroll only if off screen or inside a margin, margin:false ignores the margins) or force (cursor row goes at:'top' 'bottom' or 'center', offset rows from that edge, default the configured margin). a plain policy name is enough, true means jump without margins, false leaves the view alone
+    ###
+
+    normalizeAdjust: adjust =>
+
+        if adjust is str
+            ⮐ policy:adjust
+        if adjust is obj
+            ⮐ adjust
+        policy:'jump' margin:false
+
+    adjustGeometry: y =>
+
+        rows      = @cells.rows
+        topMargin = @viewMargin 'topOffset' 7
+        botMargin = @viewMargin 'bottomOffset' int(rows/2)
+        dr        = @cursorCell(@s.main)[1]
+
+        ⮐ topMargin:clamp(0 rows topMargin) botMargin:clamp(0 rows botMargin) row:@rowOfLine(y)+dr height:@lineScale(y) blockTop:@rowsBeforeLine(y)+dr
+
+    adjustMove: g adjust y =>
+
+        topRow = @viewTopRow()
+        rows   = @cells.rows
+
+        if g.row < 0
+            topRow = g.blockTop - g.topMargin
+        else if g.row + g.height > rows
+            topRow = g.blockTop - (rows - g.botMargin - g.height)
+        else
+            dir = y - adjust.mc[1]
+            if g.row < g.topMargin and dir < 0
+                topRow = g.blockTop - g.topMargin
+            else if g.row + g.height > rows - g.botMargin and dir > 0
+                topRow = g.blockTop - (rows - g.botMargin - g.height)
+
+        current = @viewTopRow()
+        delta   = topRow - current
+
+        if delta > 1
+            current + 1
+        else if delta < -1
+            current - 1
+        else
+            topRow
+
+    adjustJump: g adjust =>
+
+        topRow   = @viewTopRow()
+        rows     = @cells.rows
+        topDelta = adjust.margin == false ? 0 : g.topMargin
+        botDelta = adjust.margin == false ? 0 : g.botMargin
+
+        if g.row + g.height > rows - botDelta
+            g.blockTop - (rows - botDelta - g.height)
+        else if g.row < topDelta
+            g.blockTop - topDelta
+        else
+            topRow
+
+    adjustForce: g adjust =>
+
+        rows = @cells.rows
+
+        switch adjust.at
+            'bottom'
+                g.blockTop - (rows - (adjust.offset ? g.botMargin) - g.height)
+            'center'
+                g.blockTop - int((rows - g.height)/2)
+            else
+                g.blockTop - (adjust.offset ? g.topMargin)
+
     adjustViewForMainCursor: opt =>
-        
+
         opt ?= {}
-        
+
         ⮐ if @cells.cols <= 0 or @cells.rows <= 0
 
         ⮐ if opt.adjust == false
         ⮐ if @rectree?
 
+        adjust = @normalizeAdjust opt.adjust
+        adjust = policy:'jump' if adjust.policy == 'move' and not adjust.mc
+
         [x y] = @mainCursor()
 
         view = @s.view.asMutable()
+        g    = @adjustGeometry y
 
-        topFallback = 7
-        botFallback = max topMargin int(@cells.rows/2)
-
-        topMargin = @viewMargin 'topOffset' topFallback
-        botMargin = @viewMargin 'bottomOffset' botFallback
-
-        topMargin = clamp 0 @cells.rows topMargin
-        botMargin = clamp 0 @cells.rows botMargin
-
-        dr       = @cursorCell(@s.main)[1]
-        row      = @rowOfLine(y) + dr
-        height   = @lineScale y
-        topRow   = @viewTopRow()
-        blockTop = @rowsBeforeLine(y) + dr
-
-        if opt.adjust == 'topDelta'
-
-            topRow = blockTop - topMargin
-
-        else if opt.adjust == 'topBotDeltaGrow' and opt.mc
-
-            if row < 0
-                topRow = blockTop - topMargin
-            else if row + height > @cells.rows
-                topRow = blockTop - (@cells.rows - botMargin - height)
-            else
-                dir = y - opt.mc[1]
-                if row < topMargin and dir < 0
-                    topRow = blockTop - topMargin
-                else if row + height > @cells.rows - botMargin and dir > 0
-                    topRow = blockTop - (@cells.rows - botMargin - height)
-
-        else
-
-            topDelta = 0
-            botDelta = 0
-
-            if opt.adjust == 'topBotDelta'
-                topDelta = topMargin
-                botDelta = botMargin
-
-            if row + height > @cells.rows - botDelta
-                topRow = blockTop - (@cells.rows - botDelta - height)
-            else if row < topDelta
-                topRow = blockTop - topDelta
-
-        if opt.adjust in ['topBotDeltaGrow' 'topBotDelta']
-            current = @viewTopRow()
-            delta = topRow - current
-
-            if delta > 1
-                topRow = current + 1
-            else if delta < -1
-                topRow = current - 1
+        topRow = switch adjust.policy
+            'move'  ➜ @adjustMove  g adjust y
+            'force' ➜ @adjustForce g adjust
+            else    ➜ @adjustJump  g adjust
 
         topRow = clamp 0 @maxTopRow() topRow
 
-        visibleTop = blockTop + height - @cells.rows
+        visibleTop = g.blockTop + g.height - @cells.rows
 
         topRow = max visibleTop topRow
-        topRow = min blockTop topRow
+        topRow = min g.blockTop topRow
         topRow = clamp 0 @maxTopRow() topRow
 
         view[1] = @lineAtAbsoluteRow topRow
@@ -707,7 +734,7 @@ import suact from './act/sue.js'
 
         @setView view (topRow - @rowsBeforeLine(view[1]))
 
-    setView: view scrollOffset=0 =>
+    setView: view scrollOffset=0 => # scrollOffset: the rows of the top line that are scrolled out of view
 
         scrollOffset ?= 0
 
