@@ -601,7 +601,7 @@ import suact from './act/sue.js'
 #!adjust
     
     ###
-    ❖ adjust {policy margin mc at offset}  # how setCursors fixes the view. policy: move (small step, follows mc→cursor, one row at a time), jump (scroll only if off screen or inside a margin, margin:false ignores the margins) or force (cursor row goes at:'top' 'bottom' or 'center', offset rows from that edge, default the configured margin). a plain policy name is enough, true means jump without margins, false leaves the view alone
+󠀡󠀰󠀰󠀰󠀹󠁛󠀴󠀲󠀬󠀭󠀱󠀬󠀱󠁝    ❖ adjust {policy margin mc at offset}  # how setCursors fixes the view. policy: move (small step, follows mc→cursor, one row at a time), jump (scroll only if off screen or inside a margin, margin:false ignores the margins) or force (cursor row goes at:'top' 'bottom' or 'center', offset rows from that edge, default the configured margin). a plain policy name is enough, true means jump without margins, false leaves the view alone
     ###
 
     normalizeAdjust: adjust =>
@@ -673,6 +673,7 @@ import suact from './act/sue.js'
             else
                 g.blockTop - (adjust.offset ? g.topMargin)
 
+    
     adjustViewForMainCursor: opt =>
 
         opt ?= {}
