@@ -3,6 +3,7 @@ use ../../../kxk ▪ slash post
 use ../../theme  ◆ color theme 
 use ../../util   ◆ syntax
 use ../base      ◆ view
+use ../colmns    ◆ diritem
 
 ■titlefile□view
     # used by title to display the currently edited file in the fileeditor
@@ -33,17 +34,40 @@ use ../base      ◆ view
             if ch in ''
                 @cells.set x 0 ch bg @color.empty
             else
-                fg = @syntax.getColor x 0
-                @cells.set x 0 ch fg bg 
+                fg = @charColor x
+                @cells.set x 0 ch fg bg
                 @cells.adjustContrastForHighlight x 0 bg if @hover
                 
+    symbol: -> diritem.symbol path:@file
+
+    charColor: x ->
+
+        ext = slash.ext @file
+        syn = theme.syntax
+
+        if diritem.isTest(@file) and syn.test_icon
+            ⮐ x == 1 ? syn.test_icon : syn.test_name
+
+        if not syn['file_'+ext]
+            fg = @syntax.getColor x-2 0
+            ⮐ x == 1 ? color.darken(fg 0.6) : fg
+
+        if x == 1
+            ⮐ syn['file_icon_'+ext]
+
+        dot = @pars.file.lastIndexOf '.'
+        if dot >= 0 and x-3 >= dot
+            ⮐ syn['file_ext_'+ext]
+
+        syn['file_'+ext]
+
     adjustText: ->
     
         @file ?= ''
         @pars = slash.parse @file
         @syntax.clear()
         @syntax.setLines ['/'+@pars.file]
-        @rounded = '' + @pars.file + ''
+        @rounded = '' + @symbol() + ' ' + @pars.file + ''
             
     set: file ->
     

@@ -13,6 +13,8 @@ import syntax from "../../util/syntax.js"
 
 import view from "../base/view.js"
 
+import diritem from "../colmns/diritem.js"
+
 
 titlefile = (function ()
 {
@@ -51,7 +53,7 @@ titlefile = (function ()
             }
             else
             {
-                fg = this.syntax.getColor(x,0)
+                fg = this.charColor(x)
                 this.cells.set(x,0,ch,fg,bg)
                 if (this.hover)
                 {
@@ -61,15 +63,47 @@ titlefile = (function ()
         }
     }
 
+    titlefile.prototype["symbol"] = function ()
+    {
+        return diritem.symbol({path:this.file})
+    }
+
+    titlefile.prototype["charColor"] = function (x)
+    {
+        var dot, ext, fg, syn
+
+        ext = slash.ext(this.file)
+        syn = theme.syntax
+        if (diritem.isTest(this.file) && syn.test_icon)
+        {
+            return (x === 1 ? syn.test_icon : syn.test_name)
+        }
+        if (!syn['file_' + ext])
+        {
+            fg = this.syntax.getColor(x - 2,0)
+            return (x === 1 ? color.darken(fg,0.6) : fg)
+        }
+        if (x === 1)
+        {
+            return syn['file_icon_' + ext]
+        }
+        dot = this.pars.file.lastIndexOf('.')
+        if (dot >= 0 && x - 3 >= dot)
+        {
+            return syn['file_ext_' + ext]
+        }
+        return syn['file_' + ext]
+    }
+
     titlefile.prototype["adjustText"] = function ()
     {
-        var _42_14_
+        var _66_14_
 
-        this.file = ((_42_14_=this.file) != null ? _42_14_ : '')
+        this.file = ((_66_14_=this.file) != null ? _66_14_ : '')
         this.pars = slash.parse(this.file)
         this.syntax.clear()
         this.syntax.setLines(['/' + this.pars.file])
-        return this.rounded = '' + this.pars.file + ''
+        return this.rounded = '' + this.symbol() + ' ' + this.pars.file + ''
     }
 
     titlefile.prototype["set"] = function (file)
@@ -111,5 +145,5 @@ titlefile = (function ()
 
 export default titlefile;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoidGl0bGVmaWxlLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi8uLi9rb2RlL2tlZC92aWV3L3RpdGxlL3RpdGxlZmlsZS5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ2EsVUFBQTtJQUFNO0lBQU07O09BQ04sWUFBVDtPQUFlLFlBQWY7O09BQ1MsYUFBUjs7T0FDUSxXQUFaOzs7QUFFTixhQUFEOzswQkFBVzthQUdQLFdBQUcsUUFBTzs7OztrREFFQSxPQUFPO1FBRWIsS0FBQyxTQUFTLEtBQVMsTUFBTSxNQUFNO1FBQy9CLEtBQUMsU0FBUyxRQUFTLE1BQU0sTUFBTTtRQUMvQixLQUFDLFNBQVMsUUFBUyxNQUFNLE1BQU07UUFFL0IsS0FBQyxjQUFjO1FBQ2YsS0FBQyxhQUFhO1FBQ2QsS0FBQyxPQUFPLE9BQU87UUFFZixLQUFDLFVBQVU7Ozt5QkFFZjs7OztZQUVTLEtBQUM7Ozs7O1FBSU4sTUFBSyxLQUFDLFFBQVEsS0FBQyxNQUFNLFFBQVEsS0FBQyxNQUFNOzRCQUV4QixLQUFDO2FBQU47O1lBQUg7dUJBQ0csR0FBTTs7Z0JBQ0wsS0FBQyxNQUFNLElBQUksRUFBRSxFQUFFLEdBQUcsR0FBRyxLQUFDLE1BQU07Ozs7Z0JBRTVCLEtBQUssS0FBQyxPQUFPLFNBQVMsRUFBRTtnQkFDeEIsS0FBQyxNQUFNLElBQUksRUFBRSxFQUFFLEdBQUcsR0FBRztvQkFDdUIsS0FBQzs7b0JBQTdDLEtBQUMsTUFBTSwyQkFBMkIsRUFBRSxFQUFFOzs7Ozs7eUJBRWxEOzs7O1FBRUksS0FBQyxpQkFBRCxLQUFDLDBCQUFRO1FBQ1QsS0FBQyxPQUFPLE1BQU0sTUFBTSxLQUFDO1FBQ3JCLEtBQUMsT0FBTztRQUNSLEtBQUMsT0FBTyxVQUFVLE1BQUksS0FBQyxLQUFLO2VBQzVCLEtBQUMsVUFBVSxNQUFNLEtBQUMsS0FBSyxPQUFPOzs7eUJBRWxDLGtCQUFLOztZQUVJLEtBQUMsa0JBQWE7Ozs7UUFFbkIsS0FBQyxnQkFBWTtlQUNiLEtBQUM7Ozt5QkFFTCxtQkFBTTs7UUFBUSxLQUFDLElBQUk7ZUFBTSxLQUFDLE1BQU0sT0FBTzs7O3lCQUV2QyxzQkFBUzs7OENBRUM7O2dCQUVDLE1BQU07O2lCQUVUO29CQUVPLEtBQUM7O29CQUNBLEtBQUMsS0FBSyxTQUFTLFFBQVEsS0FBQzs0QkFDdEIsT0FBTzs7Ozs7ZUFDckIsS0FBQzs7O1dBN0RSOzs7ZUErRE0ifQ==
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoidGl0bGVmaWxlLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi8uLi9rb2RlL2tlZC92aWV3L3RpdGxlL3RpdGxlZmlsZS5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ2EsVUFBQTtJQUFNO0lBQU07O09BQ04sWUFBVDtPQUFlLFlBQWY7O09BQ1MsYUFBUjs7T0FDUSxXQUFaOztPQUNZLGNBQVo7OztBQUVOLGFBQUQ7OzBCQUFXO2FBR1AsV0FBRyxRQUFPOzs7O2tEQUVBLE9BQU87UUFFYixLQUFDLFNBQVMsS0FBUyxNQUFNLE1BQU07UUFDL0IsS0FBQyxTQUFTLFFBQVMsTUFBTSxNQUFNO1FBQy9CLEtBQUMsU0FBUyxRQUFTLE1BQU0sTUFBTTtRQUUvQixLQUFDLGNBQWM7UUFDZixLQUFDLGFBQWE7UUFDZCxLQUFDLE9BQU8sT0FBTztRQUVmLEtBQUMsVUFBVTs7O3lCQUVmOzs7O1lBRVMsS0FBQzs7Ozs7UUFJTixNQUFLLEtBQUMsUUFBUSxLQUFDLE1BQU0sUUFBUSxLQUFDLE1BQU07NEJBRXhCLEtBQUM7YUFBTjs7WUFBSDt1QkFDRyxHQUFNOztnQkFDTCxLQUFDLE1BQU0sSUFBSSxFQUFFLEVBQUUsR0FBRyxHQUFHLEtBQUMsTUFBTTs7OztnQkFFNUIsS0FBSyxLQUFDLFVBQVU7Z0JBQ2hCLEtBQUMsTUFBTSxJQUFJLEVBQUUsRUFBRSxHQUFHLEdBQUc7b0JBQ3VCLEtBQUM7O29CQUE3QyxLQUFDLE1BQU0sMkJBQTJCLEVBQUUsRUFBRTs7Ozs7O3lCQUVsRDs7ZUFBVyxRQUFRLFFBQU8sS0FBSyxLQUFDOzs7eUJBRWhDLHdCQUFXOzs7O1FBRVAsTUFBTSxNQUFNLElBQUksS0FBQztRQUNqQixNQUFNLE1BQU07WUFFVCxRQUFRLE9BQU8sS0FBQyxTQUFVLElBQUk7O29CQUMzQixNQUFLLElBQUksSUFBSSxZQUFZLElBQUk7O2FBRTVCLElBQUksVUFBUTs7WUFDZixLQUFLLEtBQUMsT0FBTyxTQUFTLElBQUUsRUFBRTtvQkFDeEIsTUFBSyxJQUFJLE1BQU0sT0FBTyxHQUFHLE9BQU87O1lBRW5DLE1BQUs7O21CQUNGLElBQUksZUFBYTs7UUFFdkIsTUFBTSxLQUFDLEtBQUssS0FBSyxZQUFZO1lBQzFCLE9BQU8sS0FBTSxJQUFFLEtBQUs7O21CQUNqQixJQUFJLGNBQVk7O2VBRXRCLElBQUksVUFBUTs7O3lCQUVoQjs7OztRQUVJLEtBQUMsaUJBQUQsS0FBQywwQkFBUTtRQUNULEtBQUMsT0FBTyxNQUFNLE1BQU0sS0FBQztRQUNyQixLQUFDLE9BQU87UUFDUixLQUFDLE9BQU8sVUFBVSxNQUFJLEtBQUMsS0FBSztlQUM1QixLQUFDLFVBQVUsTUFBTSxLQUFDLFdBQVcsTUFBTSxLQUFDLEtBQUssT0FBTzs7O3lCQUVwRCxrQkFBSzs7WUFFSSxLQUFDLGtCQUFhOzs7O1FBRW5CLEtBQUMsZ0JBQVk7ZUFDYixLQUFDOzs7eUJBRUwsbUJBQU07O1FBQVEsS0FBQyxJQUFJO2VBQU0sS0FBQyxNQUFNLE9BQU87Ozt5QkFFdkMsc0JBQVM7OzhDQUVDOztnQkFFQyxNQUFNOztpQkFFVDtvQkFFTyxLQUFDOztvQkFDQSxLQUFDLEtBQUssU0FBUyxRQUFRLEtBQUM7NEJBQ3RCLE9BQU87Ozs7O2VBQ3JCLEtBQUM7OztXQXBGUjs7O2VBc0ZNIn0=
 //# sourceURL=../../../../kode/ked/view/title/titlefile.kode
