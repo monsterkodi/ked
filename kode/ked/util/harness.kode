@@ -1,5 +1,6 @@
 
-use ../../kxk      ▪ post sleep keyinfo slash nfs util
+use fs
+use ../../kxk      ▪ post sleep keyinfo slash util
 use ../view/screen ◆ screen ttio vterm
 use ../edit        ◆ mode
 use ../edit/tool   ◆ belt
@@ -108,16 +109,13 @@ test_ked = null
         k.testPath  = p='' -> util.testPath p
         k.testDir   = p='' -> util.testDir  p
         k.check     = @checkFixture
-        k.reset     = ◯=> 
-            ◯ nfs.remove k.files()
-            ◯ copyFixture()
-            
+
     @checkFixture: -> true
 
     @copyFixture: ◯->
 
         src = slash.path ◆dir '../../../kode/ked/test/files'
         dst = util.testPath 'files'
-        ◯ nfs.copy src dst
+        fs.cpSync src dst recursive:true
 
 export harness
