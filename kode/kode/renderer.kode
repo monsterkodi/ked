@@ -1281,7 +1281,7 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
         else
             error "# comment token expected"
             ''
-
+            
 #!operation
 
     operation: op ->

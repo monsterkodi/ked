@@ -107,7 +107,7 @@ handleKey = key event -> # will be bound to state
         'cmd+/'         'ctrl+/'            ➜ ⮐ @toggleCommentAtSelectionOrCursorLines()
         'alt+cmd+/'     'ctrl+alt+/'        ➜ ⮐ @toggleCommentTypeAtSelectionOrCursorLines()
         
-        'ctrl+return'                       ➜ ⮐ @jumpToWordAtCursor()
+        'cmd+return'    'ctrl+return'       ➜ ⮐ @jumpToWordAtCursor()
                                                  
         'esc' 
             @finishNovimInsert()
