@@ -1,0 +1,20 @@
+■shape
+
+    @: @name ->
+
+    area: => 0
+
+    describe: ->
+
+        "#{@name} #{@area()}"
+
+■square□shape
+
+    @: side ->
+
+        super 'square'
+        @side = side
+
+    area: => @side * @side
+
+export square

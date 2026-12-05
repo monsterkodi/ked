@@ -2,6 +2,7 @@ use fs
 use ../../kxk ▪ nfs sleep post util slash 
 use ../index ◆ index_kode index_hpp index_noon index_json index_utils indexer
 use ../util  ◆ fileutil walker
+use ../../kode ◆ srcmap
 
 parsed = klass text ->
     idx = new klass
@@ -397,6 +398,33 @@ indexed = name content ext='kode' ◯->
 
         idx.classInfo('Twin' 'js')        ▸ undefined
         idx.classInfo('Twin' 'kode').file ▸ kodeFile
+
+  ▸ code files
+
+        dir      = slash.path ◆dir '../../../kode/ked/test/files/code'
+        kodeFile = slash.path dir 'shape.kode'
+        jsFile   = slash.path dir 'shape.js'
+
+        idx = new indexer
+        ◯ idx.index kodeFile
+        ◯ idx.index jsFile
+
+        idx.classInfo('shape'  'kode').file ▸ kodeFile
+        idx.classInfo('shape'  'js').file   ▸ jsFile
+        idx.classInfo('square' 'kode').base ▸ 'shape'
+        idx.classInfo('shape'  'kode').line ▸ 1
+        idx.classInfo('square' 'kode').line ▸ 11
+
+        idx.methodsOfClass('square' 'kode').map((f) -> f.name) ▸ ['@' 'area']
+        idx.baseClassesOf('square' 'kode').map((c) -> c.name)  ▸ ['square' 'shape']
+
+        map = new srcmap()
+
+        for name in ['shape' 'square']
+            clss = idx.classInfo name 'js'
+            src  =◯ map.sourcePosition clss.file clss.line Infinity
+            src.file ▸ kodeFile
+            src.line ▸ idx.classInfo(name 'kode').line
 
 ▸ walker
 
