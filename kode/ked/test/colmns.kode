@@ -145,6 +145,19 @@ indexed = files ◯->
         item.tilde ▸ "#{icons.kode} foo"
         item.spans[0].start ▸ 0
 
+  ▸ browse
+
+    ▸ right on the parent row selects the next row
+
+        browse = ked.browse
+        parent = diritem.tilde diritem.parentItem('/a')
+        file   = diritem.tilde path:'/a/b/x.kode' type:'file'
+
+        browse.choices.set [parent file] 'tilde'
+        browse.choices.select 0
+        browse.onChoicesAction 'right' parent
+        browse.choices.currentIndex() ▸ 1
+
   ▸ dircol
 
     ▸ roots

@@ -261,8 +261,6 @@ use ../menu         ◆ inputchoice
             'right' 
                 
                 if choice?.path
-                    if choice.tilde == ' ..'
-                        ⮐ @moveSelection 'down'
                     if choice.type == 'file'
                         ⮐ post.emit 'quicky' choice.path
                     else
