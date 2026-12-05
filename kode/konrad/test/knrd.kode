@@ -1,6 +1,6 @@
 
 use ../knrd
-use ../../kxk ◆ nfs slash util
+use ../../kxk ◆ nfs slash util noon
 
 stamped = src -> "var a\n\n//# sourceURL=file://#{src}\n"
 relURL  = src -> "var a\n\n//# sourceURL=#{src}\n"
@@ -452,3 +452,18 @@ cached = fp ◯->
         calm           ▸ false
         moved          ▸ true
         knrd.compilerMoved() ◯▸ false
+
+▸ index
+
+    ▸ a class and a run of functions are one string each
+
+        idir   = slash.path root 'indexed'
+        file   = slash.path idir 'sample.kode'
+        sample = ['use x ◆ y' '' 'one = a b ->' '    1' '' 'two = ->' '    2' '' '■box□base' '    @: x ->' '    run: a ◯=>' '    @stat: q ->' '' 'go = z ->' '    3' '' '■solo' '    f: ->' '']
+
+        ◯ nfs.mkdir idir
+        ◯ nfs.write file sample.join('\n')
+        ◯ knrd.index [file] quiet:true
+
+        text =◯ nfs.read slash.path(idir 'index.noon')
+        noon.parse(text).sample ▸ ['3 one a b 6 two' '9 ■box□base 10 @ x 11 ◯run a 12 @stat q' '14 go z' '17 ■solo 18 f']

@@ -358,20 +358,32 @@ indexSection = file ◯->
     name = slash.name file
 
     entries = {}
+    kinds   = {}
     for clss in parsed.classes
         entries[clss.line+1] = clss.base ? "■#{clss.name}□#{clss.base}" : "■#{clss.name}"
+        kinds[clss.line+1]   = 'class'
     for func in parsed.funcs
         continue if func.test
         label = func.async ? '◯' + func.name : func.name
         label += ' ' + func.args.join(' ') if valid func.args
         entries[func.line+1] = func.post ? "post #{func.name}" : label
+        kinds[func.line+1]   = func.class ? 'method' : 'func'
 
     for mixin in parsed.mixins
         for clss in parsed.classes
             if clss.name == mixin.target
                 entries[clss.line+1] += ' ⊕ ' + mixin.mods.join(' ')
 
-    ⮐ name:name entries:entries
+    groups = []
+    group  = null
+    for line in Object.keys(entries).map(Number).sort((a b) -> a - b)
+        kind = kinds[line]
+        if kind == 'class' or not group or (kind == 'func' and group.kind != 'func')
+            group = kind:kind items:[]
+            groups.push group
+        group.items.push "#{line} #{entries[line]}"
+
+    ⮐ name:name entries:groups.map((g) -> g.items.join(' '))
 
 #!knrd
 

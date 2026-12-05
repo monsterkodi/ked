@@ -791,24 +791,49 @@ noonWord = ->
     noonProp()
 
 
-noonIndex = -> # index.noon entry: 'line  name args', 'line  ■Class□Base ⊕ mixins'
+noonIndexStart = chunks ci ->
+
+    c = chunks[ci]
+    n = chunks[ci+1]
+
+    ⮐ false if not n or not NUMBER.test c.match
+    ⮐ false if n.start - (c.start + c.length) < 1
+    ⮐ true if ci == 0
+
+    p = chunks[ci-1]
+    c.start - (p.start + p.length) >= 1
+
+noonIndex = -> # index.noon line: 'line name args line name args', 'line ■Class□Base ⊕ mixins line method args'
 
     ⮐ if chunkIndex != 0 or chunk.start == 0 or not NUMBER.test chunk.match
 
     chunks = line.chunks
 
     ⮐ if chunks.length < 2
-    ⮐ if chunks[1].start - (chunk.start + chunk.length) < 2
+    ⮐ if not noonIndexStart chunks 0
 
-    chunk.clss = 'number index'
+    noonIndexClass = false
 
-    i = 1
+    starts = []
+    for ci in 0...chunks.length
+        starts.push ci if noonIndexStart chunks ci
+
+    for si in 0...starts.length
+        noonIndexEntry chunks starts[si] (starts[si+1] ? chunks.length)
+
+    ⮐ chunks.length
+
+noonIndexEntry = chunks s e ->
+
+    chunks[s].clss = 'number index'
+
+    i = s + 1
     if chunks[i].match == '■'
         noonIndexClass = true
         chunks[i].clss = 'punct function class index'
         mode = 'class'
         i++
-        while i < chunks.length
+        while i < e
             c = chunks[i]
             if c.match == '□'
                 c.clss = 'punct keyword extends index'
@@ -833,18 +858,16 @@ noonIndex = -> # index.noon entry: 'line  name args', 'line  ■Class□Base ⊕
         else if chunks[i]?.match == '@'
             chunks[i].clss = 'constructor index'
             i++
-        else if chunks[i]
+        else if i < e
             chunks[i].clss = async ? 'function async index' : noonIndexClass ? 'method index' : 'function index'
             i++
 
-        while i < chunks.length
+        while i < e
             c = chunks[i]
-            if 
+            if
                c.match == '@'    ➜ c.clss = 'punct function argument index'
                c.clss  == 'text' ➜ c.clss = 'function argument index'
             i++
-
-    ⮐ chunks.length
 
 ##url
 MDSPAN = /(code|bold|italic)$/ # md inline styles that may contain file paths
