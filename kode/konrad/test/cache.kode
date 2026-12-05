@@ -83,19 +83,25 @@ cached = fp ◯->
 
         knrd.loadCache slash.path(cache,'nowhere')  ◯▸ null
 
-    ▸ rubbish that still parses is not a cache either
+    ▸ rubbish is not a cache and gets replaced
 
         ◯ setupCache()
-
-        ◯ nfs.write ckache, '- not a cache at all\n'
-        junkList = ◯ knrd.loadCache ckache
 
         ◯ nfs.write ckache, 'kode   not\n\tsource\n'
         junkMap  = ◯ knrd.loadCache ckache
 
+        ◯ nfs.write ckache, '- not a cache at all\n'
+        junkList = ◯ knrd.loadCache ckache
+
+        healedOk = ◯ knrd.saveCache ckache, junkList, fpA, true, cksrc, cktgt
+        healed   = ◯ knrd.loadCache ckache
+
         knrd.shaped junkList  ▸ false
         knrd.shaped junkMap   ▸ false
         knrd.usable junkMap, fpA, true  ▸ false
+        healedOk  ▸ true
+        healed.kode  ▸ fpA
+        healed.source[key ckfile]  ▸ knrd.hash cktext
 
     ▸ the header needs both compiler and sourcemap
 
@@ -107,91 +113,54 @@ cached = fp ◯->
         knrd.usable null,  fpA, true   ▸ false
         knrd.usable {},   fpA, true   ▸ false
 
-    ▸ current means source and disk both still match
-
-        # the four ways a file can fail to be current
+    ▸ current means source and target both still match
 
         back = ◯ cached fpA
 
-        knrd.isCurrent back, ckfile, cjfile, cktext, root  ◯▸ true
-
-    ▸ a source that has moved is a miss
-
-        back = ◯ cached fpA
-
+        knrd.isCurrent back, ckfile, cjfile, cktext, root      ◯▸ true
         knrd.isCurrent back, ckfile, cjfile, 'x = 2\n', root  ◯▸ false
+        knrd.isCurrent null, ckfile, cjfile, cktext, root      ◯▸ false
 
-    ▸ a target that has moved is a miss
-
-        back = ◯ cached fpA
         ◯ nfs.write cjfile, 'var x = 2;\n'
-
         knrd.isCurrent back, ckfile, cjfile, cktext, root  ◯▸ false
 
-    ▸ a target that is not there is a miss
-
-        back = ◯ cached fpA
         ◯ nfs.remove cjfile
-
         knrd.isCurrent back, ckfile, cjfile, cktext, root  ◯▸ false
 
-    ▸ and no cache at all is a miss
+    ▸ builds by two compilers
 
-        knrd.isCurrent null, ckfile, cjfile, cktext, root  ◯▸ false
+        ◯ setupCache()
 
-    ▸ a build that compiled nothing writes nothing
-
-        once = ◯ built fpA, cksrc, cktgt, no
+        once   = ◯ built fpA, cksrc, cktgt, no
         before = ◯ nfs.read ckache
-        compiledNo = ◯ knrd.saveCache ckache, once.cache, fpA, true, {}, {}
-        afterNo = ◯ nfs.read ckache
+        none   = ◯ knrd.saveCache ckache, once.cache, fpA, true, {}, {}
+        after  = ◯ nfs.read ckache
 
-        compiledNo  ▸ false
-        afterNo     ▸ before
+        none   ▸ false
+        after  ▸ before
 
-    ▸ a partial build keeps a cache from another compiler
-
-        ◯ built fpA, cksrc, cktgt, no
         other = ◯ built fpB, cksrc, cktgt, no
 
         other.ok          ▸ false
         other.cache.kode  ▸ fpA
 
-    ▸ and one that can, merges rather than replaces
-
-        ◯ built fpA, cksrc, cktgt, no
         merged = ◯ built fpA, more, cktgt, no
 
         merged.ok  ▸ true
         merged.cache.source[key ckfile]  ▸ more[key ckfile]
-        merged.cache.target[key cjfile] ▸ knrd.hash cjtext
+        merged.cache.target[key cjfile]  ▸ knrd.hash cjtext
 
-    ▸ a whole build replaces another compiler's cache
-
-        ◯ built fpA, cksrc, cktgt, no
-        ◯ built fpA, more, cktgt, no
         whole = ◯ built fpB, cksrc, cktgt, yes
 
         whole.ok  ▸ true
         whole.cache.kode  ▸ fpB
         whole.cache.source[key ckfile]  ▸ knrd.hash cktext
 
-    ▸ a partial build cannot mark unseen files current
-
-        ◯ built fpA, cksrc, cktgt, no
-        ◯ built fpA, more, cktgt, no
-        ◯ built fpB, cksrc, cktgt, yes
         still = ◯ built fpA, cksrc, cktgt, no
 
         still.ok  ▸ false
         still.cache.kode  ▸ fpB
 
-    ▸ a whole build keeps entries of uncompiled files
-
-        once = ◯ built fpA, cksrc, cktgt, no
-        merged = ◯ built fpA, more, cktgt, no
-        whole = ◯ built fpB, cksrc, cktgt, yes
-        still = ◯ built fpA, cksrc, cktgt, no
         kept = ◯ built fpB, oneSrc, oneTgt, yes
 
         kept.ok  ▸ true
@@ -199,18 +168,6 @@ cached = fp ◯->
         kept.cache.source[key ckfile2] ▸ cksrc[key ckfile2]
         kept.cache.target[key cjfile]  ▸ cktgt[key cjfile]
         kept.cache.target[key cjfile2] ▸ cktgt[key cjfile2]
-
-    ▸ rubbish is replaced so it cannot wedge the build
-
-        ◯ setupCache()
-        ◯ nfs.write ckache, '- not a cache at all\n'
-        junk = ◯ knrd.loadCache ckache
-        healedOk = ◯ knrd.saveCache ckache, junk, fpA, true, cksrc, cktgt
-        healed = ◯ knrd.loadCache ckache
-
-        healedOk  ▸ true
-        healed.kode  ▸ fpA
-        healed.source[key ckfile]  ▸ knrd.hash cktext
 
     ▸ the cache lives beside the sources it describes
 

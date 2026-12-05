@@ -79,7 +79,7 @@ root = util.testDir 'knrdindex'
 
         parsed.posted ▸ ['1 ⊞ quit quit' '3 one z 4 ✉ redraw' '6 ■box 8 ✉ file.open a 9 ✉ redraw 7 go a 10 @stat q 11 ⊞ x h']
 
-    ▸ the emits of a class come right after its entry and its comments
+    ▸ class emits follow its entry and its comments
 
         file7   = slash.path idir 'grouped.kode'
         grouped = ['■box''    ###' '    ❖ pos [x y]' '    ###' '' '    go: a ->' "        post.emit 'file.open' a" '    stop: ->' "        post.emit 'quit' 6 'x' y.z @w foo(1) k:v" '']
@@ -101,7 +101,8 @@ root = util.testDir 'knrdindex'
         ◯ knrd.index [file4] quiet:true
 
         text   =◯ nfs.read slash.path(idir 'index.noon')
-        parsed = noon.parse sue.desue(text).text
+        clean  = sue.desue text
+        parsed = noon.parse clean.text
 
         parsed.boxed ▸ ['1 ■box 3 ❖pos [x y] 6 @stat q 9 run a']
-        clean.sue            ▸ [{x:0 y:0 value:[sue.WRAP -1 clean.text.split('\n').length]}]
+        clean.sue    ▸ [{x:0 y:0 value:[sue.WRAP -1 clean.text.split('\n').length]}]

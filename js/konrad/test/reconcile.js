@@ -73,7 +73,9 @@ setup = async function ()
     await write('kept.js',hereText)
     await write('stale.js',goneJsText)
     await write('hand.js','export default {}\n')
-    return await write('stale.json',goneNoText)
+    await write('stale.json',goneNoText)
+    await write('abs.js',stamped(kp('gone.kode')))
+    return await write('rel.js',relURL('../kode/gone.kode'))
 }
 toExport["stampSource"] = async function ()
 {
@@ -122,45 +124,10 @@ toExport["reconcile"] = async function ()
     {
         await setup()
         gone = await knrd.reconcile(dirs,opt)
-        compare(gone.length,2)
-    })
-    await section("and a file stamped with an absolute path goes too", async function ()
-    {
-        await setup()
-        await nfs.write(jp('abs.js'),stamped(kp('gone.kode')))
-        await knrd.reconcile(dirs,opt)
-        compare(await (isFile(jp('abs.js'))),await (false))
-    })
-    await section("and a file stamped with a relative path goes too", async function ()
-    {
-        await setup()
-        await nfs.write(jp('rel.js'),relURL('../kode/gone.kode'))
-        await knrd.reconcile(dirs,opt)
-        compare(await (isFile(jp('rel.js'))),await (false))
-    })
-    await section("and it is the right two", async function ()
-    {
-        await setup()
-        gone = await knrd.reconcile(dirs,opt)
-        compare(gone.join(' '),`${jp('stale.js')} ${jp('stale.json')}`)
-    })
-    await section("a generated file whose source is still there stays", async function ()
-    {
-        await setup()
-        await knrd.reconcile(dirs,opt)
-        compare(await (isFile(jp('kept.js'))),await (true))
-    })
-    await section("a file nobody generated stays", async function ()
-    {
-        await setup()
-        await knrd.reconcile(dirs,opt)
-        compare(await (isFile(jp('hand.js'))),await (true))
-    })
-    await section("a second pass has nothing to do", async function ()
-    {
-        await setup()
-        await knrd.reconcile(dirs,opt)
         nothing = await knrd.reconcile(dirs,opt)
+        compare(gone,[jp('abs.js'),jp('rel.js'),jp('stale.js'),jp('stale.json')])
+        compare(await (isFile(jp('kept.js'))),await (true))
+        compare(await (isFile(jp('hand.js'))),await (true))
         compare(nothing,[])
     })
     await section("a directory that is not there is not an error", async function ()
@@ -171,18 +138,11 @@ toExport["reconcile"] = async function ()
     await section("the source is resolved, not guessed", async function ()
     {
         await setup()
-        await knrd.reconcile(dirs,opt)
         away = slash.path(root,'elsewhere','here.kode')
-        await nfs.write(jp('stray.js'),stamped(fromCwd(away)))
+        await write('stray.js',stamped(fromCwd(away)))
+        await write('dirish.js',stamped(fromCwd(kdir)))
         await knrd.reconcile(dirs,opt)
         compare(await (isFile(jp('stray.js'))),await (true))
-    })
-    await section("a stamp naming a directory is not a source", async function ()
-    {
-        await setup()
-        await knrd.reconcile(dirs,opt)
-        await nfs.write(jp('dirish.js'),stamped(fromCwd(kdir)))
-        await knrd.reconcile(dirs,opt)
         compare(await (isFile(jp('dirish.js'))),await (true))
     })
 }
@@ -191,5 +151,5 @@ toExport._test_ = true
 export default toExport
 
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoicmVjb25jaWxlLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi9rb2RlL2tvbnJhZC90ZXN0L3JlY29uY2lsZS5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7T0FDTyxXQUFBOztPQUNTLFVBQU47T0FBVSxZQUFWO09BQWdCLFdBQWhCOzs7QUFFVixvQkFBVTs7NENBQXdDOzs7QUFDbEQsbUJBQVU7O3FDQUFpQzs7O0FBRTNDLG1CQUFTOzs7O0lBRUwsT0FBTyxLQUFLLFdBQVcsU0FBUyxLQUFLLFNBQVM7SUFDOUMsTUFBTyxPQUFPLEtBQUssS0FBSyxRQUFRLFNBQVM7eUVBQ3FCOztBQUVsRSxPQUFPLEtBQUssUUFBUTtBQUVwQixPQUFPLE1BQU0sS0FBSyxLQUFNO0FBQ3hCLE9BQU8sTUFBTSxLQUFLLEtBQU07O0FBRXhCLGVBQUs7O1dBQVEsTUFBTSxLQUFLLEtBQU07OztBQUM5QixlQUFLOztXQUFRLE1BQU0sS0FBSyxLQUFNOzs7QUFFOUIseUJBQVM7Ozs7SUFFTCxjQUFVLElBQUksT0FBTztZQUNyQixRQUFRLE9BQU87OztBQUVuQixvQkFBVTs7V0FBSyxNQUFNLFNBQVMsRUFBRyxRQUFROztBQUV6QyxXQUFhLFNBQVMsUUFBUSxHQUFHO0FBQ2pDLGFBQWEsU0FBUyxRQUFRLEdBQUc7QUFDakMsYUFBYSxTQUFTLFFBQVEsR0FBRztBQUVqQyxjQUFjLE9BQU87O0FBRXJCLGtCQUFRLEtBQUk7O1dBQVEsSUFBSSxNQUFNLEdBQUcsS0FBSzs7QUFFdEMsT0FBUSxPQUFPLEtBQUssTUFBTTtBQUMxQixRQUFROztBQUVSOztVQUVNLElBQUksT0FBTztVQUNYLElBQUksTUFBTztVQUNYLElBQUksTUFBTztVQUNYLElBQUksTUFBTyxHQUFHLGFBQWE7VUFFM0IsTUFBTSxVQUFVO1VBQ2hCLE1BQU0sV0FBVztVQUNqQixNQUFNLFVBQVU7aUJBQ2hCLE1BQU0sYUFBYTs7Ozs7O1FBTXFCLFFBQXRDLEtBQUssWUFBWSxjQUFlLE1BQVE7Ozs7UUFJTSxRQUE5QyxLQUFLLFlBQVksc0JBQXVCLE1BQVE7Ozs7UUFJZixRQUFqQyxLQUFLLFlBQVksU0FBVSxNQUFRLEdBQUc7Ozs7UUFJWSxRQUFsRCxLQUFLLFlBQVksUUFBUSxHQUFHLGNBQWUsTUFBUyxHQUFHOzs7O1FBSUksUUFBM0QsS0FBSyxZQUFZLE9BQU8scUJBQXNCLEdBQUcsU0FBWSxHQUFHOzs7O1FBSXRCLFFBQTFDLEtBQUssWUFBWSxZQUFhLEdBQUcsU0FBVyxHQUFHOzs7O1FBSVEsUUFBdkQsS0FBSyxZQUFZLE9BQU8sR0FBRyxjQUFlLEdBQUcsU0FBWSxHQUFHOzs7O1FBSXNCLFFBQWxGLEtBQUssWUFBWSwwREFBMkQsTUFBUTs7OztRQUlwRixNQUFNO1FBQ3NCLFFBQTVCLEtBQUssWUFBWSxJQUFLLE1BQVE7Ozs7Ozs7O2NBTTVCO1FBQ0YsYUFBUyxLQUFLLFVBQVUsS0FBSztRQUVoQixRQUFiLEtBQUssT0FBVTs7OztjQUliO2NBQ0EsSUFBSSxNQUFNLEdBQUcsVUFBVyxRQUFRLEdBQUc7Y0FDbkMsS0FBSyxVQUFVLEtBQUs7UUFFRixlQUFwQixPQUFPLEdBQUcsbUJBQWE7Ozs7Y0FJckI7Y0FDQSxJQUFJLE1BQU0sR0FBRyxVQUFXLE9BQU87Y0FDL0IsS0FBSyxVQUFVLEtBQUs7UUFFRixlQUFwQixPQUFPLEdBQUcsbUJBQWE7Ozs7Y0FJckI7UUFDRixhQUFTLEtBQUssVUFBVSxLQUFLO1FBRWQsUUFBZixLQUFLLEtBQUssUUFBVSxHQUFHLGVBQWUsR0FBRzs7OztjQUl2QztjQUNBLEtBQUssVUFBVSxLQUFLO1FBRUQsZUFBckIsT0FBTyxHQUFHLG9CQUFjOzs7O2NBSXRCO2NBQ0EsS0FBSyxVQUFVLEtBQUs7UUFFRCxlQUFyQixPQUFPLEdBQUcsb0JBQWM7Ozs7Y0FJdEI7Y0FDQSxLQUFLLFVBQVUsS0FBSztRQUN0QixnQkFBWSxLQUFLLFVBQVUsS0FBSztRQUV2QixRQUFUOzs7O1FBSUEsZ0JBQVksS0FBSyxXQUFXLE1BQU0sS0FBSyxLQUFLLFlBQVk7UUFFL0MsUUFBVDs7OztjQUlFO2NBQ0EsS0FBSyxVQUFVLEtBQUs7UUFFdEIsT0FBTyxNQUFNLEtBQUssS0FBSyxZQUFZO2NBQ2pDLElBQUksTUFBTSxHQUFHLFlBQWEsUUFBUSxRQUFRO2NBQzFDLEtBQUssVUFBVSxLQUFLO1FBRUEsZUFBdEIsT0FBTyxHQUFHLHFCQUFlOzs7O2NBSXZCO2NBQ0EsS0FBSyxVQUFVLEtBQUs7Y0FFcEIsSUFBSSxNQUFNLEdBQUcsYUFBYyxRQUFRLFFBQVE7Y0FDM0MsS0FBSyxVQUFVLEtBQUs7UUFFQyxlQUF2QixPQUFPLEdBQUcsc0JBQWdCIn0=
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoicmVjb25jaWxlLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi9rb2RlL2tvbnJhZC90ZXN0L3JlY29uY2lsZS5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7T0FDTyxXQUFBOztPQUNTLFVBQU47T0FBVSxZQUFWO09BQWdCLFdBQWhCOzs7QUFFVixvQkFBVTs7NENBQXdDOzs7QUFDbEQsbUJBQVU7O3FDQUFpQzs7O0FBRTNDLG1CQUFTOzs7O0lBRUwsT0FBTyxLQUFLLFdBQVcsU0FBUyxLQUFLLFNBQVM7SUFDOUMsTUFBTyxPQUFPLEtBQUssS0FBSyxRQUFRLFNBQVM7eUVBQ3FCOztBQUVsRSxPQUFPLEtBQUssUUFBUTtBQUVwQixPQUFPLE1BQU0sS0FBSyxLQUFNO0FBQ3hCLE9BQU8sTUFBTSxLQUFLLEtBQU07O0FBRXhCLGVBQUs7O1dBQVEsTUFBTSxLQUFLLEtBQU07OztBQUM5QixlQUFLOztXQUFRLE1BQU0sS0FBSyxLQUFNOzs7QUFFOUIseUJBQVM7Ozs7SUFFTCxjQUFVLElBQUksT0FBTztZQUNyQixRQUFRLE9BQU87OztBQUVuQixvQkFBVTs7V0FBSyxNQUFNLFNBQVMsRUFBRyxRQUFROztBQUV6QyxXQUFhLFNBQVMsUUFBUSxHQUFHO0FBQ2pDLGFBQWEsU0FBUyxRQUFRLEdBQUc7QUFDakMsYUFBYSxTQUFTLFFBQVEsR0FBRztBQUVqQyxjQUFjLE9BQU87O0FBRXJCLGtCQUFRLEtBQUk7O1dBQVEsSUFBSSxNQUFNLEdBQUcsS0FBSzs7QUFFdEMsT0FBUSxPQUFPLEtBQUssTUFBTTtBQUMxQixRQUFROztBQUVSOztVQUVNLElBQUksT0FBTztVQUNYLElBQUksTUFBTztVQUNYLElBQUksTUFBTztVQUNYLElBQUksTUFBTyxHQUFHLGFBQWE7VUFFM0IsTUFBTSxVQUFVO1VBQ2hCLE1BQU0sV0FBVztVQUNqQixNQUFNLFVBQVU7VUFDaEIsTUFBTSxhQUFhO1VBQ25CLE1BQU0sU0FBUyxRQUFRLEdBQUc7aUJBQzFCLE1BQU0sU0FBUyxPQUFPOzs7Ozs7UUFNa0IsUUFBdEMsS0FBSyxZQUFZLGNBQWUsTUFBUTs7OztRQUlNLFFBQTlDLEtBQUssWUFBWSxzQkFBdUIsTUFBUTs7OztRQUlmLFFBQWpDLEtBQUssWUFBWSxTQUFVLE1BQVEsR0FBRzs7OztRQUlZLFFBQWxELEtBQUssWUFBWSxRQUFRLEdBQUcsY0FBZSxNQUFTLEdBQUc7Ozs7UUFJSSxRQUEzRCxLQUFLLFlBQVksT0FBTyxxQkFBc0IsR0FBRyxTQUFZLEdBQUc7Ozs7UUFJdEIsUUFBMUMsS0FBSyxZQUFZLFlBQWEsR0FBRyxTQUFXLEdBQUc7Ozs7UUFJUSxRQUF2RCxLQUFLLFlBQVksT0FBTyxHQUFHLGNBQWUsR0FBRyxTQUFZLEdBQUc7Ozs7UUFJc0IsUUFBbEYsS0FBSyxZQUFZLDBEQUEyRCxNQUFROzs7O1FBSXBGLE1BQU07UUFDc0IsUUFBNUIsS0FBSyxZQUFZLElBQUssTUFBUTs7Ozs7Ozs7Y0FNNUI7UUFDRixhQUFXLEtBQUssVUFBVSxLQUFLO1FBQy9CLGdCQUFXLEtBQUssVUFBVSxLQUFLO1FBRXpCLFFBQU4sTUFBUyxHQUFHLFVBQVUsR0FBRyxVQUFVLEdBQUcsWUFBWSxHQUFHO1FBQ2hDLGVBQXJCLE9BQU8sR0FBRyxvQkFBYztRQUNILGVBQXJCLE9BQU8sR0FBRyxvQkFBYztRQUNmLFFBQVQ7Ozs7UUFJQSxnQkFBWSxLQUFLLFdBQVcsTUFBTSxLQUFLLEtBQUssWUFBWTtRQUUvQyxRQUFUOzs7O2NBSUU7UUFFRixPQUFPLE1BQU0sS0FBSyxLQUFLLFlBQVk7Y0FDakMsTUFBTSxXQUFXLFFBQVEsUUFBUTtjQUNqQyxNQUFNLFlBQVksUUFBUSxRQUFRO2NBQ2xDLEtBQUssVUFBVSxLQUFLO1FBRUMsZUFBdkIsT0FBTyxHQUFHLHFCQUFnQjtRQUNILGVBQXZCLE9BQU8sR0FBRyxzQkFBZ0IifQ==
 //# sourceURL=../../../kode/konrad/test/reconcile.kode
