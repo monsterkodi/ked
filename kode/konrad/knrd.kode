@@ -65,7 +65,9 @@ gatherFiles = root ◯->
     files = list.map (item) -> item.path
     files.filter (file) -> not ignored(file)
 ##stamp
-stampSource = text file =>
+stampSource = text file root =>
+
+    root ?= bundleDir()
 
     lines = text.split '\n'
     from  = ''
@@ -76,9 +78,9 @@ stampSource = text file =>
         src = line['//# sourceURL='.length..]
 
         if src.startsWith 'file://'
-            from = slash.absolute src['file://'.length..], process.cwd()
+            from = slash.absolute src['file://'.length..] root
         else
-            from = slash.absolute src, slash.dir(file)
+            from = slash.absolute src slash.dir(file)
 
     if from
         ⮐ from
@@ -113,7 +115,7 @@ reconcile = dirs opt={} ◯->
 
             file = item.path
             text = ◯ nfs.read file
-            from = stampSource text, file
+            from = stampSource text file opt.root
             if not from ➜ continue
 
             if not from.startsWith srcDir + '/' ➜ continue

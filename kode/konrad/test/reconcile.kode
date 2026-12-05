@@ -16,16 +16,15 @@ jdir = jp ''
 kdir = kp ''
 
 isFile  = p ◯-> f = ◯ nfs.isFile p ; f?
-fromCwd = p -> slash.relative p process.cwd()
 
-hereText    = stamped fromCwd(kp('here.kode'))
-goneJsText  = stamped fromCwd(kp('gone.kode'))
-goneNoText  = stamped fromCwd(kp('gone.noon'))
+hereText    = stamped 'kode/here.kode'
+goneJsText  = stamped 'kode/gone.kode'
+goneNoText  = stamped 'kode/gone.noon'
 mapHereText = mapped '../kode/here.kode'
 
 write = src text -> nfs.write jp(src) text
 
-opt  = {srcDir:kdir quiet:true}
+opt  = {srcDir:kdir quiet:true root:root}
 dirs = [jdir]
 
 setup = ◯->
@@ -44,16 +43,16 @@ setup = ◯->
 
 ▸ stampSource
 
-        knrd.stampSource 'var a = 1\n', jdir  ▸ '' # a file kode did not write has no source
-        knrd.stampSource 'export default {}\n', jdir  ▸ '' # a hand written file is not a candidate
-        knrd.stampSource hereText, jdir  ▸ kp('here.kode') # the sourceURL is enough on its own
+        knrd.stampSource 'var a = 1\n' jdir  ▸ '' # a file kode did not write has no source
+        knrd.stampSource 'export default {}\n' jdir  ▸ '' # a hand written file is not a candidate
+        knrd.stampSource hereText jdir root  ▸ kp('here.kode') # the sourceURL is enough on its own
         knrd.stampSource stamped(kp('here.kode')) jdir  ▸ kp('here.kode') # an absolute sourceURL is taken as it stands
         knrd.stampSource relURL('../kode/here.kode') jp('x.js')  ▸ kp('here.kode') # a relative sourceURL is read from the js folder
         knrd.stampSource mapHereText jp('x.js')  ▸ kp('here.kode') # and the sourcemap still works on its own
         knrd.stampSource mapped(kp('here.kode')) jp('x.js')  ▸ kp('here.kode') # and a sourcemap naming an absolute source
         knrd.stampSource '//# sourceMappingURL=data:application/json;base64,!!!\n' jdir  ▸ '' # a sourcemap that is not base64 is not a stamp
         bad = '//# sourceMappingURL=data:application/json;base64,eyJmb28iOiJiYXIifQ==\n'
-        knrd.stampSource bad, jdir  ▸ '' # a map with no sources is not a stamp
+        knrd.stampSource bad jdir  ▸ '' # a map with no sources is not a stamp
 
 ▸ reconcile
 
@@ -79,8 +78,8 @@ setup = ◯->
         ◯ setup()
 
         away = slash.path root 'elsewhere' 'here.kode'
-        ◯ write 'stray.js' stamped(fromCwd(away))
-        ◯ write 'dirish.js' stamped(fromCwd(kdir))
+        ◯ write 'stray.js' stamped(slash.relative(away root))
+        ◯ write 'dirish.js' stamped('kode')
         ◯ knrd.reconcile dirs opt
 
         isFile jp('stray.js')  ◯▸ true
