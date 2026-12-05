@@ -1,6 +1,5 @@
 
 use ../../kxk ▪ kstr slash nfs
-use ../theme  ◆ icons
 use           ◆ diritem
 
 ■dirlist
@@ -29,8 +28,7 @@ use           ◆ diritem
         
         w = 0
         w += 10000 if item.type == 'file'
-        w += 1000  if item.tilde.startsWith icons.dir + ' .'
-        w += 1     if slash.ext(item.tilde) in ['js' 'json']
+        w += 1000  if item.type == 'dir' and p.file.startsWith '.'
         w += kstr.weight(p.file)
         w
 

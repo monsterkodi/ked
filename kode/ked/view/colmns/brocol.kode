@@ -1,7 +1,6 @@
 
-use ../../../kxk ▪ slash post kstr nfs
-use ../../theme  ◆ icons 
-use ../../util   ◆ diritem
+use ../../../kxk ▪ slash post nfs
+use ../../util   ◆ diritem dirlist
 use ../menu      ◆ choices
 
 ■brocol□choices
@@ -45,18 +44,7 @@ use ../menu      ◆ choices
         for item in items
             diritem.tilde item ' '
 
-        weight = item =>
-
-            p = slash.parse item.path
-
-            w = 0
-            w += 10000 if item.type == 'file'
-            w += 1000  if item.tilde.startsWith icons.dir + ' .'
-            w += 1     if slash.ext(item.tilde) in ['js' 'json']
-            w += kstr.weight(p.file)
-            w
-            
-        items.sort (a b) -> weight(a) - weight(b)
+        items.sort (a b) -> dirlist.weight(a) - dirlist.weight(b)
         
         items.unshift(tilde:'')
             

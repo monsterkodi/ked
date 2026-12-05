@@ -1,16 +1,14 @@
-var _k_ = {extend: function (c,p) {for (var k in p) { if (Object.hasOwn(p, k)) c[k] = p[k] } function ctor() { this.constructor = c; } ctor.prototype = p.prototype; c.prototype = new ctor(); c.__super__ = p.prototype; return c;}, list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, in: function (a,l) {return (typeof l === 'string' && typeof a === 'string' && a.length ? '' : []).indexOf.call(l,a) >= 0}}
+var _k_ = {extend: function (c,p) {for (var k in p) { if (Object.hasOwn(p, k)) c[k] = p[k] } function ctor() { this.constructor = c; } ctor.prototype = p.prototype; c.prototype = new ctor(); c.__super__ = p.prototype; return c;}, list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}}
 
 var brocol
 
 import kxk from "../../../kxk.js"
 let slash = kxk.slash
 let post = kxk.post
-let kstr = kxk.kstr
 let nfs = kxk.nfs
 
-import icons from "../../theme/icons.js"
-
 import diritem from "../../util/diritem.js"
+import dirlist from "../../util/dirlist.js"
 
 import choices from "../menu/choices.js"
 
@@ -57,7 +55,7 @@ brocol = (function ()
 
     brocol.prototype["listDir"] = async function (dir)
     {
-        var item, items, weight
+        var item, items
 
         try
         {
@@ -75,30 +73,9 @@ brocol = (function ()
             item = list[_a_]
             diritem.tilde(item,' ')
         }
-        weight = (function (item)
-        {
-            var p, w
-
-            p = slash.parse(item.path)
-            w = 0
-            if (item.type === 'file')
-            {
-                w += 10000
-            }
-            if (item.tilde.startsWith(icons.dir + ' .'))
-            {
-                w += 1000
-            }
-            if (_k_.in(slash.ext(item.tilde),['js','json']))
-            {
-                w += 1
-            }
-            w += kstr.weight(p.file)
-            return w
-        }).bind(this)
         items.sort(function (a, b)
         {
-            return weight(a) - weight(b)
+            return dirlist.weight(a) - dirlist.weight(b)
         })
         items.unshift({tilde:''})
         this.set(items,'tilde')
@@ -111,5 +88,5 @@ brocol = (function ()
 
 export default brocol;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiYnJvY29sLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi8uLi9rb2RlL2tlZC92aWV3L2NvbG1ucy9icm9jb2wua29kZSJdLCJtYXBwaW5ncyI6Ijs7OztPQUNhLFVBQUE7SUFBTTtJQUFNO0lBQUs7SUFBSzs7T0FDaEIsWUFBVDs7T0FDUyxjQUFSOztPQUNRLGNBQVo7OztBQUVOLFVBQUQ7O3VCQUFRO2FBRUosUUFBRyxRQUFPOzs7OytDQUVBLE9BQU8sTUFBTTtRQUVuQixLQUFDLG1CQUFtQjtRQUNwQixLQUFDOzs7c0JBRUw7O2VBQW9COzs7c0JBRXBCLG1CQUFNOztRQUVGLEtBQUMsUUFBUTs7OztzQkFHYixzQkFBUzs7OztZQUVBLEtBQUM7Ozs7VUFFTCxJQUFJLE9BQU8sS0FBQyxTQUFTO1FBRXRCLHlDQUFZO1lBRVQsS0FBQyxjQUFjLFFBQVcsS0FBQyxVQUFVLEtBQUMsTUFBTSxtQkFBbUI7O21CQUM1RCxLQUFDOztlQUVQOzs7c0JBRUosNEJBQVM7Ozs7OztZQUdELGNBQVMsSUFBSSxLQUFLLEtBQUksVUFBVTs7ZUFDOUI7O1lBQ0YsS0FBQztZQUNELEtBQUM7Ozs0QkFHTzs7O1lBQVI7WUFDQSxRQUFRLE1BQU0sS0FBSzs7UUFFdkIsb0JBQVM7Ozs7WUFFTCxJQUFJLE1BQU0sTUFBTSxLQUFLO1lBRXJCLElBQUk7Z0JBQ1UsS0FBSyxTQUFROztnQkFBM0IsS0FBSzs7Z0JBQ1MsS0FBSyxNQUFNLFdBQVcsTUFBTSxNQUFNOztnQkFBaEQsS0FBSzs7dUJBQ1MsTUFBTSxJQUFJLEtBQUssUUFBVyxLQUFLOztnQkFBN0MsS0FBSzs7WUFDTCxLQUFLLEtBQUssT0FBTyxFQUFFO21CQUNuQjs7UUFFSixNQUFNLGVBQU0sR0FBRTs7bUJBQU0sT0FBTyxLQUFLLE9BQU87O1FBRXZDLE1BQU0sU0FBUSxNQUFNO1FBRXBCLEtBQUMsSUFBSSxNQUFNO1FBQ1gsS0FBQyxNQUFNLFNBQVMsRUFBRTtlQUVsQixLQUFDOzs7V0EzRFI7OztlQTZETSJ9
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiYnJvY29sLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi8uLi9rb2RlL2tlZC92aWV3L2NvbG1ucy9icm9jb2wua29kZSJdLCJtYXBwaW5ncyI6Ijs7OztPQUNhLFVBQUE7SUFBTTtJQUFNO0lBQUs7O09BQ1gsY0FBUjtPQUFnQixjQUFoQjs7T0FDUSxjQUFaOzs7QUFFTixVQUFEOzt1QkFBUTthQUVKLFFBQUcsUUFBTzs7OzsrQ0FFQSxPQUFPLE1BQU07UUFFbkIsS0FBQyxtQkFBbUI7UUFDcEIsS0FBQzs7O3NCQUVMOztlQUFvQjs7O3NCQUVwQixtQkFBTTs7UUFFRixLQUFDLFFBQVE7Ozs7c0JBR2Isc0JBQVM7Ozs7WUFFQSxLQUFDOzs7O1VBRUwsSUFBSSxPQUFPLEtBQUMsU0FBUztRQUV0Qix5Q0FBWTtZQUVULEtBQUMsY0FBYyxRQUFXLEtBQUMsVUFBVSxLQUFDLE1BQU0sbUJBQW1COzttQkFDNUQsS0FBQzs7ZUFFUDs7O3NCQUVKLDRCQUFTOzs7Ozs7WUFHRCxjQUFTLElBQUksS0FBSyxLQUFJLFVBQVU7O2VBQzlCOztZQUNGLEtBQUM7WUFDRCxLQUFDOzs7NEJBR087OztZQUFSO1lBQ0EsUUFBUSxNQUFNLEtBQUs7O1FBRXZCLE1BQU0sZUFBTSxHQUFFOzttQkFBTSxRQUFRLE9BQU8sS0FBSyxRQUFRLE9BQU87O1FBRXZELE1BQU0sU0FBUSxNQUFNO1FBRXBCLEtBQUMsSUFBSSxNQUFNO1FBQ1gsS0FBQyxNQUFNLFNBQVMsRUFBRTtlQUVsQixLQUFDOzs7V0FoRFI7OztlQWtETSJ9
 //# sourceURL=../../../../kode/ked/view/colmns/brocol.kode

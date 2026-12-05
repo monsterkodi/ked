@@ -1,4 +1,4 @@
-var _k_ = {list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, in: function (a,l) {return (typeof l === 'string' && typeof a === 'string' && a.length ? '' : []).indexOf.call(l,a) >= 0}}
+var _k_ = {list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}}
 
 var dirlist
 
@@ -6,8 +6,6 @@ import kxk from "../../kxk.js"
 let kstr = kxk.kstr
 let slash = kxk.slash
 let nfs = kxk.nfs
-
-import icons from "../theme/icons.js"
 
 import diritem from "./diritem.js"
 
@@ -54,13 +52,9 @@ dirlist = (function ()
         {
             w += 10000
         }
-        if (item.tilde.startsWith(icons.dir + ' .'))
+        if (item.type === 'dir' && p.file.startsWith('.'))
         {
             w += 1000
-        }
-        if (_k_.in(slash.ext(item.tilde),['js','json']))
-        {
-            w += 1
         }
         w += kstr.weight(p.file)
         return w
@@ -71,5 +65,5 @@ dirlist = (function ()
 
 export default dirlist;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZGlybGlzdC5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4va29kZS9rZWQvdXRpbC9kaXJsaXN0LmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7T0FDVSxVQUFBO0lBQU07SUFBSztJQUFNOztPQUNYLFlBQVQ7O09BQ1MsY0FBQTs7O0FBRWYsV0FBRDs7Ozs7SUFFSSxTQUFDLDBCQUFPOzs7O1FBRUosY0FBUyxJQUFJLEtBQUssS0FBSSxVQUFVOzRCQUVwQjs7O1lBQVI7WUFDQSxRQUFRLE1BQU07O1FBRWxCLE1BQU0sZUFBTSxHQUFFOzttQkFBTSxRQUFRLE9BQU8sS0FBSyxRQUFRLE9BQU87O1FBRXZELFNBQVMsTUFBTSxJQUFJO1lBRWhCOztZQUNDLE1BQU0sUUFBUSxRQUFRLE1BQU0sUUFBUSxXQUFXOzs7O1lBRS9DLE1BQU0sU0FBUSxLQUFLLE1BQU0sS0FBSyxHQUFHLEtBQUssT0FBTyxNQUFNOztlQUV2RDs7O0lBRUosU0FBQyxxQkFBUTs7OztRQUVMLElBQUksTUFBTSxNQUFNLEtBQUs7UUFFckIsSUFBSTtZQUNVLEtBQUssU0FBUTs7WUFBM0IsS0FBSzs7WUFDUyxLQUFLLE1BQU0sV0FBVyxNQUFNLE1BQU07O1lBQWhELEtBQUs7O21CQUNTLE1BQU0sSUFBSSxLQUFLLFFBQVcsS0FBSzs7WUFBN0MsS0FBSzs7UUFDTCxLQUFLLEtBQUssT0FBTyxFQUFFO2VBQ25COzs7V0E3QlA7OztlQStCTSJ9
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZGlybGlzdC5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4va29kZS9rZWQvdXRpbC9kaXJsaXN0LmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7T0FDVSxVQUFBO0lBQU07SUFBSztJQUFNOztPQUNYLGNBQUE7OztBQUVmLFdBQUQ7Ozs7O0lBRUksU0FBQywwQkFBTzs7OztRQUVKLGNBQVMsSUFBSSxLQUFLLEtBQUksVUFBVTs0QkFFcEI7OztZQUFSO1lBQ0EsUUFBUSxNQUFNOztRQUVsQixNQUFNLGVBQU0sR0FBRTs7bUJBQU0sUUFBUSxPQUFPLEtBQUssUUFBUSxPQUFPOztRQUV2RCxTQUFTLE1BQU0sSUFBSTtZQUVoQjs7WUFDQyxNQUFNLFFBQVEsUUFBUSxNQUFNLFFBQVEsV0FBVzs7OztZQUUvQyxNQUFNLFNBQVEsS0FBSyxNQUFNLEtBQUssR0FBRyxLQUFLLE9BQU8sTUFBTTs7ZUFFdkQ7OztJQUVKLFNBQUMscUJBQVE7Ozs7UUFFTCxJQUFJLE1BQU0sTUFBTSxLQUFLO1FBRXJCLElBQUk7WUFDVSxLQUFLLFNBQVE7O1lBQTNCLEtBQUs7O1lBQ1MsS0FBSyxTQUFRLFNBQVUsRUFBRSxLQUFLLFdBQVc7O1lBQXZELEtBQUs7O1FBQ0wsS0FBSyxLQUFLLE9BQU8sRUFBRTtlQUNuQjs7O1dBNUJQOzs7ZUE4Qk0ifQ==
 //# sourceURL=../../../kode/ked/util/dirlist.kode

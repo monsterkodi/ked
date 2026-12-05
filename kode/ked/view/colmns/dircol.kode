@@ -229,7 +229,7 @@ use                 ◆ dirtree shelf
     rename: =>
     
         current = @dirtree.current()
-        ox = belt.numIndent(current.tilde) + 2
+        ox = current.spans[0].start + 2
         x  = @dirtree.cells.x + ox
         y  = @dirtree.cells.y + @dirtree.currentIndex()
         w  = @dirtree.cells.cols - ox

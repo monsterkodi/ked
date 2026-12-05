@@ -34,7 +34,7 @@ for (key in theme.syntax)
     {
         ext = key.slice(5)
         theme.syntax['file_ext_' + ext] = color.darken(value,0.4)
-        theme.syntax['file_icon_' + ext] = color.darken(value,0.6)
+        theme.syntax['file_icon_' + ext] = color.darken(value,0.5)
         theme.syntax['file_punct_' + ext] = color.darken(value,0.3)
     }
 }
