@@ -1256,21 +1256,14 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
         
     token: tok ->
 
-        s = 
-            if tok.type == 'comment'
-                @comment tok
-            else if tok.type == 'this'
-                'this'
-            else if tok.type == 'triple'
-                '`' + tok.text[3..-4] + '`'
-            else if tok.type == 'bool' and tok.text == 'yes'
-                'true'
-            else if tok.type == 'bool' and tok.text == 'no'
-                'false'
-            else if tok.type?.startsWith 'prof'
-                @prof tok
-            else
-                tok.text
+        if 
+            tok.type == 'comment'                    ➜ @comment tok
+            tok.type == 'this'                       ➜ 'this'
+            tok.type == 'triple'                     ➜ '`' + tok.text[3..-4] + '`'
+            tok.type == 'bool' and tok.text == 'yes' ➜ 'true'
+            tok.type == 'bool' and tok.text == 'no'  ➜ 'false'
+            tok.type?.startsWith 'prof'              ➜ @prof tok
+                                                     ➜ tok.text
                 
     comment: tok ->
 
