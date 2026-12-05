@@ -376,11 +376,18 @@ indexSection = file ◯->
             if clss.name == mixin.target
                 entries[clss.line+1] += ' ⊕ ' + mixin.mods.join(' ')
 
+    for tl,ti in text.split('\n')
+        m = /^\s*❖\s+(\S+)\s*([^#]*)/.exec tl
+        continue if not m
+        shape = m[2].trim()
+        entries[ti+1] = "❖#{m[1]}#{valid(shape) ? ' ' + shape : ''}"
+        kinds[ti+1]   = 'type'
+
     groups = []
     group  = null
     for line in Object.keys(entries).map(Number).sort((a b) -> a - b)
         kind = kinds[line]
-        if kind == 'class' or not group or (kind == 'func' and group.kind != 'func')
+        if kind == 'class' or not group or (kind == 'func' and group.kind != 'func') or (kind == 'type' and group.kind == 'func')
             group = kind:kind items:[]
             groups.push group
         group.items.push "#{line} #{entries[line]}"

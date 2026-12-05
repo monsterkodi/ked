@@ -4,7 +4,15 @@ use ◆ text cell edit misc pair salt ex fill sue
 
 ■belt
 
-    @sum: arrays -> 
+    ###
+    ❖ pos        [x y]               # x: grapheme index in the line, or a cell col. y: line index, or a cell row
+    ❖ cursor     [x y] [x y dx dy]   # a pos. in wrapped lines it may carry an offset: dx virtual cells right of the row text (negative in the indent area), dy -1 is the affinity to the end of the previous row. [x y 0 0] clears an offset
+    ❖ range      [x1 y1 x2 y2]       # from the start pos to the end pos, the end is after the last grapheme. normalizeRanges puts start before end
+    ❖ span       [x1 y x2]           # a range inside the single line y
+    ❖ lineRange  [first last]        # line indices, both inclusive. wrap ranges are lineRanges, mergeLineRanges merges touching ones
+    ###
+
+    @sum: arrays ->
         
         sum = []
         for n in 0...arrays[0].length ➜ sum.push 0

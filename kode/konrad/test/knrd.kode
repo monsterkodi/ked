@@ -488,4 +488,30 @@ cached = fp ◯->
 
         Object.keys(parsed) ▸ ['other' 'sample']
         parsed.sample.length ▸ 4
+
+    ▸ type comments are listed by name and shape
+
+        file3  = slash.path idir 'typed.kode'
+        typed  = ['###' '❖ pos [x y] # a position' '❖ cursor [x y] [x y dx dy] # with offsets' '❖ bare [a b]' '❖ lone' '###' '' 'one = a ->' '    1' '']
+
+        ◯ nfs.write file3 typed.join('\n')
+        ◯ knrd.index [file3] quiet:true
+
+        text   =◯ nfs.read slash.path(idir 'index.noon')
+        parsed = noon.parse sue.desue(text).text
+
+        parsed.typed ▸ ['2 ❖pos [x y] 3 ❖cursor [x y] [x y dx dy] 4 ❖bare [a b] 5 ❖lone' '8 one a']
+
+    ▸ inside a class they follow the class entry
+
+        file4  = slash.path idir 'boxed.kode'
+        boxed  = ['■box' '    ###' '    ❖ pos [x y] # a position' '    ###' '' '    @stat: q ->' '        1' '' '    run: a ->' '        2' '']
+
+        ◯ nfs.write file4 boxed.join('\n')
+        ◯ knrd.index [file4] quiet:true
+
+        text   =◯ nfs.read slash.path(idir 'index.noon')
+        parsed = noon.parse sue.desue(text).text
+
+        parsed.boxed ▸ ['1 ■box 3 ❖pos [x y] 6 @stat q 9 run a']
         clean.sue            ▸ [{x:0 y:0 value:[sue.WRAP -1 clean.text.split('\n').length]}]

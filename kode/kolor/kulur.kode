@@ -828,7 +828,17 @@ noonIndexEntry = chunks s e ->
     chunks[s].clss = 'number index'
 
     i = s + 1
-    if chunks[i].match == '■'
+    if chunks[i].match == '❖'
+        chunks[i].clss = 'punct keyword extends index'
+        i++
+        if i < e
+            chunks[i].clss = 'class'
+            i++
+        while i < e
+            c = chunks[i]
+            c.clss = 'function argument index' if c.clss == 'text'
+            i++
+    else if chunks[i].match == '■'
         noonIndexClass = true
         chunks[i].clss = 'punct function class index'
         mode = 'class'
