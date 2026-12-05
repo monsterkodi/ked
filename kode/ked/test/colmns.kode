@@ -350,11 +350,9 @@ indexed = files ◯->
         fs.writeFileSync fileA 'a'
 
         shelf.rows() ▸ 0
-
         shelf.open()
         shelf.rows() ▸ 1
-        shelf.items.length ▸ 1
-        shelf.items[0].placeholder ▸ true
+        shelf.items.length ▸ 0
 
         shelf.add fileA 'file'
         shelf.add dirA 'dir'

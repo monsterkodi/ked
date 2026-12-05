@@ -41,8 +41,7 @@ use ../menu      ◆ choices
         @setActive data?.active == true
         @rebuild()
 
-    saveItems: => ked.session.set 'shelf▸items' @entries
-
+    saveItems:  => ked.session.set 'shelf▸items' @entries
     saveActive: => ked.session.set 'shelf▸active' @active
 
     rows: =>
@@ -99,9 +98,6 @@ use ../menu      ◆ choices
         files = @entries.filter (e) -> e.type != 'dir'
         items = dirs.concat(files).map @itemForEntry
 
-        @placeholder = empty items
-        items = [path:slash.untilde('~') type:'dir' tilde:'' placeholder:true] if @placeholder
-
         index = @items.length ? clamp(0 items.length-1 @currentIndex()) : 0
 
         @set items 'tilde'
@@ -112,7 +108,7 @@ use ../menu      ◆ choices
     indexOfPath: path =>
 
         for item,i in @items
-            ⮐ i if not item.placeholder and slash.samePath item.path path
+            ⮐ i if slash.samePath item.path path
         -1
 
     add: path type =>
@@ -138,7 +134,7 @@ use ../menu      ◆ choices
 
         item = @items[index]
 
-        ⮐ if empty item or item.placeholder
+        ⮐ if empty item
 
         @entries = @entries.filter (e) -> not slash.samePath(slash.untilde(e.path) item.path)
         @saveItems()
@@ -150,7 +146,7 @@ use ../menu      ◆ choices
 
         item = @items[index]
 
-        ⮐ if empty item or item.placeholder
+        ⮐ if empty item
 
         @removeAt index
         @add item.path item.type

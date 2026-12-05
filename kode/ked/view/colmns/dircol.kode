@@ -79,7 +79,7 @@ use                 ◆ dirtree shelf
 
     @isParentItem: item -> item?.parent == true
     
-    @isRootItem: item root -> valid item and slash.samePath item.path root
+    @isRootItem: item root -> valid item and slash.samePath(item.path root)
     
     @isInSystemRoot: item -> valid item and slash.samePath(slash.dir(item.path), '/')
     
@@ -131,10 +131,8 @@ use                 ◆ dirtree shelf
         
         args = ked.session.get 'ked▸args' {}
         if valid args.options
-            # log "dircol.onSessionMerge - use first options dir #{slash.dir args.options[0]}"
             root = slash.dir args.options[0]
         else
-            # log "dircol.onSessionMerge - use last session dir #{recent.dircol.root}"
             root = recent.dircol.root
         
         if root
@@ -249,7 +247,7 @@ use                 ◆ dirtree shelf
         ked.session.set 'dircol▸active' @active
         cols = max 16 int(@cells.screen.cols / 6)
         post.emit 'view.size' @name 'right' (@hidden() ? -@cells.cols : cols-@cells.cols )
-        if @hidden() ➜ post.emit 'focus' 'editor' #; @redraw()
+        if @hidden() ➜ post.emit 'focus' 'editor'
                      ➜ @focusTree()
         
     onShow: =>
@@ -263,7 +261,7 @@ use                 ◆ dirtree shelf
 
         @shelf.open()
         @relayout()
-        @shelf.grabFocus()
+        @shelf.grabFocus() if valid @shelf.items
 
     onShelfHide: =>
 
@@ -280,8 +278,11 @@ use                 ◆ dirtree shelf
             ⮐ @shelf.reAdd @shelf.currentIndex()
 
         item = @dirtree.hasFocus() ? @dirtree.current() : null
+        
+        if dircol.isParentItem item
+            ⮐ @shelf.add @dirtree.currentRoot 'dir'
 
-        if valid(item) and not dircol.isParentItem(item)
+        if valid item
             ⮐ @shelf.add item.path item.type
 
         if ked.currentFile
