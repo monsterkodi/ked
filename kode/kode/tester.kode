@@ -31,6 +31,10 @@ flush = ->
         @prof   = false
         @filter = []
 
+    ###
+    ☎ teardown  # the tests are done, heard by the ked test harness
+    ###
+
     teardown: => @emit 'teardown'
 
     timeText: ms ->

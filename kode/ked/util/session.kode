@@ -17,6 +17,10 @@ use fs
         - main cursor position and view offset per file
         - recent file history
 ###
+    ###
+    ☎ loaded  # the session file was read, no listener found
+    ###
+
     @: opt ->
 
         @name = sessionId()

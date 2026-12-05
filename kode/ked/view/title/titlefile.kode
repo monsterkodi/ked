@@ -7,6 +7,10 @@ use ../base      ◆ view
 ■titlefile□view
     # used by title to display the currently edited file in the fileeditor
     
+    ###
+    ☎ action  action file           # action is 'click', file the current file
+    ###
+
     @: screen name ->
 
         super screen name

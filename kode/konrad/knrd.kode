@@ -380,7 +380,8 @@ indexSection = file ◯->
         m = /^\s*([❖☎✉])\s+(\S+)\s*([^#]*)/.exec tl
         continue if not m
         shape = m[3].trim()
-        entries[ti+1] = "#{m[1]}#{m[2]}#{valid(shape) ? ' ' + shape : ''}"
+        gap = m[1] == '❖' ? '' : ' '
+        entries[ti+1] = "#{m[1]}#{gap}#{m[2]}#{valid(shape) ? ' ' + shape : ''}"
         kinds[ti+1]   = 'type'
 
     groups = []

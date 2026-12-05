@@ -8,6 +8,10 @@ use ./tool       ◆ belt colorspans sue
 use              ◆ mode
 ■draw□view
 
+    ###
+    ☎ draw  name                    # the view name was drawn, no listener found
+    ###
+
     @: @screen @name features ->
         
         super @screen @name features

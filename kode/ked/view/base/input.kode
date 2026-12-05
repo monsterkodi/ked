@@ -13,6 +13,11 @@ use              ◆ bubbles
         - sheenode
         - uniko
 ###
+    ###
+    ☎ action       what value           # what is 'change' or 'submit' with the current text, 'cancel', 'right', or the combo of a key the input doesn't handle
+    ☎ valueChange  value name           # the text changed, name is the name of this input
+    ###
+
     @: @screen @name @opt={} ->
         
         super @screen @name ['brckts' 'replex' 'unype']

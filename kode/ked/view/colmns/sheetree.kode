@@ -8,6 +8,10 @@ use ../menu         ◆ filterchoice
 
 ■sheetree□filterchoice
 
+    ###
+    ☎ tree.node  node               # the current node changed, heard by sheenode
+    ###
+
     @: @editor @name features ->
         
         super @editor.screen @name features

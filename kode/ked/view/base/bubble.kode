@@ -10,6 +10,10 @@ use ../base      ◆ view
         ◆ searcher and replacer to display file headings
         ◆ status to display filepos status
 ###
+    ###
+    ☎ action  action item           # action is 'enter', or 'click' with the clicked item
+    ###
+
     @: screen name ->
 
         super screen name

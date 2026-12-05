@@ -7,6 +7,10 @@ use              ◆ bubbles
     clickable sequence of path segments with half-circles inbetween
     used in the status, dircol, browse and searcher file headings
 ###
+    ###
+    ☎ action  action path extra     # action is 'click' with the clicked path and the mouse event, or 'enter' and 'leave' with the path at a split and extra {index cols}
+    ###
+
     @: screen name ->
 
         super screen name

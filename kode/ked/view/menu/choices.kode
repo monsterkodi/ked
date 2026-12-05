@@ -15,6 +15,11 @@ use ../../edit      ◆ editor
     supports filtering of the items
 ###
 
+    ###
+    ☎ action  action choice event   # action is 'hover', 'drag', 'click', 'doubleclick' or 'boundary', choice the item of the row or null, event the mouse event. dirtree, shelf, funtree and sheetree override emitAction
+    ☎ select  choice                # the selection moved to choice
+    ###
+
     @: @screen @name features=[] ->
 
         super @screen @name features

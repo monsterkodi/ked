@@ -5,6 +5,10 @@ use                 ◆ view
 ■matrix□view
     # a grid of characters
     
+    ###
+    ☎ submit  # a cell was picked. heard by uniko
+    ###
+
     @: screen name ->
 
         super screen name

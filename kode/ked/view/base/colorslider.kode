@@ -3,6 +3,10 @@ use ../../../kxk ▪ post
 use ../../theme  ◆ color theme
 use              ◆ view
 ■colorslider□view
+    ###
+    ☎ valueChange  slider           # the value changed, slider is this colorslider
+    ###
+
     @: @screen @name @max @gradient ->
 
         super @screen @name

@@ -503,7 +503,7 @@ toExport["index"] = async function ()
         await knrd.index([file5],{quiet:true})
         text = await nfs.read(slash.path(idir,'index.noon'))
         parsed = noon.parse(sue.desue(text).text)
-        compare(parsed.evented,['1 ■ev 3 ❖pos [x y] 4 ☎lines.changed diff 5 ☎wrap.changed 6 ✉file.open path 9 f'])
+        compare(parsed.evented,['1 ■ev 3 ❖pos [x y] 4 ☎ lines.changed diff 5 ☎ wrap.changed 6 ✉ file.open path 9 f'])
     })
     await section("inside a class they follow the class entry", async function ()
     {

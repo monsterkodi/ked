@@ -7,6 +7,10 @@ use ../../edit/tool ◆ layout
 ■sheenode□view
     # editor for a single sheetree node
     
+    ###
+    ☎ shee.node  node               # the node was edited here, heard by sheetree
+    ###
+
     @: @editor @name @funcol ->
 
         super @editor.screen @name

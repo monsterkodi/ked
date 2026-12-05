@@ -8,6 +8,16 @@ use ../../util/img ◆ rounded
     handles mouse and keyboard input and
     kitty image display
 ###
+    ###
+    ☎ key        combo event          # a key was pressed, combo is the normalized key like 'ctrl+s'
+    ☎ release    combo event          # a key was released
+    ☎ mouse      event                # a mouse event with its pixel, cell, delta and modifiers
+    ☎ paste      # text was pasted
+    ☎ resize     cols rows pixels cellsz   # the terminal size changed, pixels and cellsz are the sizes in pixels
+    ☎ preResize  # right before the terminal size changes, mapscr clears its images
+    ☎ end        # stdin ended
+    ###
+
     @: opt ->
         
         opt ?= {}

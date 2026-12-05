@@ -2,6 +2,10 @@
 use ../../theme ◆ color theme
 use             ◆ view
 ■radio□view
+    ###
+    ☎ selected  index               # the selected option changed
+    ###
+
     @: screen name ->
 
         super screen name

@@ -6,6 +6,11 @@ use ../base      ◆ view input
 ■titlenovim□view
     # used by title to display the novim status
     
+    ###
+    ☎ action  action text           # an action of the command line input
+    ☎ vinder  action text           # an action of the search input. text is the current choice for the actions that pick one
+    ###
+
     @: screen name stateName ->
         
         super screen name
