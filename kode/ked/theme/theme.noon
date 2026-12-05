@@ -249,7 +249,9 @@ syntax
     type number index                       #66f   
     type string index                       #0a0   
     type boolean index                      #99f   
-    type value index                        #aaf   
+    punct struct index                      #064
+    struct index                            #0a6
+    type value index                       #aaf   
     emit index                              #c60   
     punct emit index                        #820   
     post index                              #f80   

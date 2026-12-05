@@ -377,7 +377,7 @@ indexSection = file ◯->
                 entries[clss.line+1] += ' ⊕ ' + mixin.mods.join(' ')
 
     for tl,ti in text.split('\n')
-        m = /^\s*([❖☎])\s+(\S+)\s*([^#]*)/.exec tl
+        m = /^\s*([❖☎])\s+(\S+)\s*([^#]*)/.exec tl
         continue if not m
         shape = m[3].trim()
         gap = m[1] == '❖' ? '' : ' '
@@ -402,9 +402,23 @@ indexSection = file ◯->
         if kind == 'class' or not group or (kind == 'func' and group.kind != 'func') or (kind == 'type' and group.kind == 'func')
             group = kind:kind items:[]
             groups.push group
-        group.items.push "#{item.line} #{item.text}"
+        group.items.push item
 
-    ⮐ name:name entries:groups.map((g) -> g.items.join(' '))
+    ordered = (g) ->
+        ⮐ g.items if g.kind != 'class'
+        head  = []
+        emits = []
+        rest  = []
+        for item,i in g.items
+            if i == 0 or (head.length == i and item.kind == 'type')
+                head.push item
+            else if item.kind == 'post' and item.text.startsWith '✉'
+                emits.push item
+            else
+                rest.push item
+        head.concat emits rest
+
+    ⮐ name:name entries:groups.map((g) -> ordered(g).map((i) -> "#{i.line} #{i.text}").join(' '))
 
 #!knrd
 

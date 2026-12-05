@@ -505,7 +505,7 @@ cached = fp ◯->
     ▸ events are listed like types
 
         file5  = slash.path idir 'evented.kode'
-        evented = ['■ev' '    ###' '    ❖ pos [x y] # a position' '    ☎ lines.changed diff # after the lines changed' '    ☎ wrap.changed # no payload' '    ###' '' '    f: ->' '        1' '']
+        evented = ['■ev' '    ###' '    ❖ pos [x y] # a position' '     box {w h} # a struct' '    ☎ lines.changed diff # after the lines changed' '    ☎ wrap.changed # no payload' '    ###' '' '    f: ->' '        1' '']
 
         ◯ nfs.write file5 evented.join('\n')
         ◯ knrd.index [file5] quiet:true
@@ -513,7 +513,7 @@ cached = fp ◯->
         text   =◯ nfs.read slash.path(idir 'index.noon')
         parsed = noon.parse sue.desue(text).text
 
-        parsed.evented ▸ ['1 ■ev 3 ❖pos [x y] 4 ☎ lines.changed diff 5 ☎ wrap.changed 8 f']
+        parsed.evented ▸ ['1 ■ev 3 ❖pos [x y] 4  box {w h} 5 ☎ lines.changed diff 6 ☎ wrap.changed 9 f']
 
     ▸ posts are listed with every site
 
@@ -526,7 +526,20 @@ cached = fp ◯->
         text   =◯ nfs.read slash.path(idir 'index.noon')
         parsed = noon.parse sue.desue(text).text
 
-        parsed.posted ▸ ['1 ⊞ quit quit' '3 one z 4 ✉ redraw' '6 ■box 7 go a 8 ✉ file.open 9 ✉ redraw 10 @stat q 11 ⊞ x h']
+        parsed.posted ▸ ['1 ⊞ quit quit' '3 one z 4 ✉ redraw' '6 ■box 8 ✉ file.open 9 ✉ redraw 7 go a 10 @stat q 11 ⊞ x h']
+
+    ▸ the emits of a class come right after its entry and its comments
+
+        file7   = slash.path idir 'grouped.kode'
+        grouped = ['■box''    ###' '    ❖ pos [x y]' '    ###' '' '    go: a ->' "        post.emit 'file.open' a" '    stop: ->' "        post.emit 'quit'" '']
+
+        ◯ nfs.write file7 grouped.join('\n')
+        ◯ knrd.index [file7] quiet:true
+
+        text   =◯ nfs.read slash.path(idir 'index.noon')
+        parsed = noon.parse sue.desue(text).text
+
+        parsed.grouped ▸ ['1 ■box 3 ❖pos [x y] 7 ✉ file.open 9 ✉ quit 6 go a 8 stop']
 
     ▸ inside a class they follow the class entry
 

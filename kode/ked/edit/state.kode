@@ -15,17 +15,17 @@ import suact from './act/sue.js'
     ###
 
     ###
-    ❖ s           {lines selections highlights cursors main view scrollOffset colors sue rectree}  # the immutable: undoable state only. the wrap ranges, cursor offsets and the caches on the state are outside of it and not undone
+     s           {lines selections highlights cursors main view scrollOffset colors sue rectree}  # the immutable: undoable state only. the wrap ranges, cursor offsets and the caches on the state are outside of it and not undone
+     colors      {fg bg}                # two lists of colorspans [x1 y x2 color], x2 exclusive
+     diff        {chg ins del}          # line indices: chg and ins in the new lines, del in the old ones
     ❖ lines       [segl…]                # the text, one segl per line
     ❖ selections  [range…]               # merged by setSelections
     ❖ highlights  [span…]                # normalized by setHighlights
     ❖ cursors     [[x y]…]               # without offsets, they live in cursorOffsets
-    ❖ main        number                 # index of the main cursor in cursors
+    ❖ main        int                    # index of the main cursor in cursors
     ❖ view        [x y]                  # x: the horizontal scroll in cells, y: the line index at the top of the view
-    ❖ scrollOffset  number               # the rows of the top line that are scrolled out of view
-    ❖ colors      {fg bg}                # two lists of colorspans [x1 y x2 color], x2 exclusive
+    ❖ scrollOffset  int                  # the rows of the top line that are scrolled out of view
     ❖ sue         [area…]                # the sue areas without the wrap markers, which are in wrap.ranges
-    ❖ diff        {chg ins del}          # line indices: chg and ins in the new lines, del in the old ones
     ☎ lines.changed  diff                # emitted after every change of the lines
     ☎ view.changed   [x y]               # the new view
     ☎ colors.changed                     # no payload

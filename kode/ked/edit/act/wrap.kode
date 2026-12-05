@@ -9,11 +9,11 @@ BREAKCLASS = 'number index'
 
 ###
 ❖ wrow     number                     # the index of a row inside a wrapped line, 0 is the first row
-❖ layout   {starts cells indent len}  # starts: the grapheme index every row begins at. cells: the cell col of every grapheme boundary, cells[len] is the width. indent: cells of the continuation rows. len: graphemes of the line
+ layout   {starts cells indent len}  # starts: the grapheme index every row begins at. cells: the cell col of every grapheme boundary, cells[len] is the width. indent: cells of the continuation rows. len: graphemes of the line
 ❖ cell     [col wrow]                 # a visual position inside a line, wrapCell and wrapPos map it to and from a pos. col counts cells, scaled graphemes count their scale
 ❖ offset   [dx dy]                    # the virtual part of a cursor, see cursor in belt
-❖ cursorOffsets  {cursors offs}       # on the state, outside the immutable: offs[i] is the offset of cursors[i], valid only while s.cursors is the identical array
-❖ wrap     {ranges word}              # on the state: the lineRanges of the wrapped lines, word true breaks after blanks and false breaks anywhere
+ cursorOffsets  {cursors offs}       # on the state, outside the immutable: offs[i] is the offset of cursors[i], valid only while s.cursors is the identical array
+ wrap     {ranges word}              # on the state: the lineRanges of the wrapped lines, word true breaks after blanks and false breaks anywhere
 ###
 
 ###

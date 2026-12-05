@@ -19,10 +19,6 @@ FRAME_MS = 16
 
 ■KED
 
-    ###
-    ❖ popupopt  {text x y w cb}     # the input.popup payload: ask for a text at x y, w wide, cb gets the result
-    ###
-
     @: argv ->
 
         global.ked = @

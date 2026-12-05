@@ -240,6 +240,13 @@ lang 'noon'
         inc dss[1], 69 '✉'          ▸ 'punct post index'
         inc dss[1], 71 'redraw'     ▸ 'post index'
 
+        dss = dissect "belt\n 8  box {w h} 9 ❖pos"
+
+        inc dss[1], 3 ''      ▸ 'punct struct index'
+        inc dss[1], 5 'box'         ▸ 'struct index'
+        inc dss[1], 10 'w'          ▸ 'type value index'
+        inc dss[1], 12 'h'          ▸ 'type value index'
+
         dss = dissect "belt\n 8 ❖wrow number 9 ❖line string or segl 10 ❖ok boolean"
 
         inc dss[1], 4 'wrow'        ▸ 'type index'

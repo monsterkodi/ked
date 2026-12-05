@@ -791,7 +791,7 @@ noonWord = ->
     noonProp()
 
 
-TYPEMARKS = '❖':['type' 'type'] '☎':['emit' 'emit'] '✉':['post' 'post'] '⊞':['recv' 'post']
+TYPEMARKS = '':['struct' 'struct'] '❖':['type' 'type']'☎':['emit' 'emit'] '✉':['post' 'post'] '⊞':['recv' 'post']
 TYPEWORDS = number:'type number index' string:'type string index' boolean:'type boolean index' bool:'type boolean index'
 
 noonIndexStart = chunks ci ->

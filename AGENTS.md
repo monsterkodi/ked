@@ -43,7 +43,8 @@ diritem
  40 func arg1 arg2 44 ◯asyncFunc
 ```
 Comments in the source with a marker (`❖ name shape # description`) are listed as `line ❖name shape` in line order, so inside a class they follow the class entry and its mixins. The description stays in the source, read it at that line.
-- `❖` a type: the shape of a value (`[x y]`, `{start length clss}`)
+- `❖` a type: the shape of a value (`[x y]`, `[first last]`)
+- `` a struct: the fields of an object (`{start length clss}`), written with the nerd font package icon (U+F487) that looks like a box
 - `☎` an event an object emits to its own listeners (`@emit`), the shape is the payload
 
 Sites on the global bus are not written by hand, the indexer finds them, every one, in line order:

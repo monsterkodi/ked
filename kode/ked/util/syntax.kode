@@ -32,7 +32,7 @@ toIndices = segl dss -> # kulur chunks count display columns, ked indexes graphe
     ❖ marker  word of clss         # list, number, todo and quote markers: the wrap indent follows them
     ❖ section word of clss         # the title after a ▸ that starts a line, with the word top added when the ▸ is in column 0
     ❖ index   word of clss         # entries of index.noon, 'number index' is the line number that starts a row when wrapped
-    ❖ dss     {start length clss}  # one dissected chunk of a line, start and length in graphemes
+     dss     {start length clss}  # one dissected chunk of a line, start and length in graphemes
     ###
 
     clear: =>

@@ -4,9 +4,9 @@ use ../../kxk ▪ kseg slash
 ■diritem
 
     ###
-    ❖ item  {type file path}      # type is 'dir' or 'file', file the name and path the absolute path, as listed by nfs.list. the dirtree adds open, depth, modified and added, parentItem sets parent:true, tilde sets tilde and spans
-    ❖ rowspan  {start length clss}   # a colored run of a row in graphemes of the row text, clss is a syntax class that the theme colors
-    ❖ row   {text spans}          # the display of one item: icon, a space, name, extension and marks, with the spans that cover them
+     item  {type file path}      # type is 'dir' or 'file', file the name and path the absolute path, as listed by nfs.list. the dirtree adds open, depth, modified and added, parentItem sets parent:true, tilde sets tilde and spans
+     rowspan  {start length clss}   # a colored run of a row in graphemes of the row text, clss is a syntax class that the theme colors
+     row   {text spans}          # the display of one item: icon, a space, name, extension and marks, with the spans that cover them
     ###
 
     @hiddenExts: ['kode' 'noon' 'json' 'pug' 'styl' 'html' 'kim' 'nim' 'kua' 'lua' 'js' 'md']
