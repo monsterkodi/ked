@@ -12,8 +12,38 @@ Work test-first, **within a single turn**. The failing run is a check, not a sto
 
 ## file handling
 
-  ```kode
-  use ../../kxk ◆ testdir          
+The testDir is the root of the filesystem for a test run. Tests read and write only inside it and never copy anything into it from outside.
 
-  dir = testdir 'testcase'  # below a mkdtemp root, unique per process and removed when the process exits
-  ```
+- `util.testDir name` is a directory below the testDir, created if missing.
+- `util.testPath name` is a path below the testDir, nothing is created.
+- `util.testFile path` is a file path below the testDir, its directory is created.
+- The testDir is a `mkdtemp` directory, unique per process and removed when the process exits.
+
+```kode
+use ../../kxk ▪ slash util
+
+dir  = util.testDir 'mytest'
+file = slash.path dir 'out.txt'
+```
+
+### fixtures
+
+Fixture files live in `kode/ked/test/files/<kind>/` and are committed. The harness copies that whole folder to `files/` in the testDir once, when it starts. Tests only ever see the copy, so they can change it freely.
+
+```kode
+use ../util ◆ harness
+
+kodeFile = ked.testPath 'files/kode/shape.kode'
+◯ ked.load 'files/text/ipsum.txt'
+```
+
+- `ked.testDir`, `ked.testPath` and `ked.testFile` do the same as the `util` ones.
+- `ked.load path` opens a file of the testDir in the editor.
+- `ked.loadFile` and `ked.openFile` refuse paths outside of the testDir.
+
+To add a fixture, put the file under `kode/ked/test/files/<kind>/`. Generated fixtures sit next to their source in their own kind folder, like `files/kode/shape.kode` and `files/js/shape.js`.
+
+### don't
+
+- Don't read repo files in a test: no `◆dir`, no `../../..` paths, no absolute paths into the project.
+- Don't copy files into the testDir from outside, no `nfs.copy` or `fs.copyFileSync` from the repo. Add a fixture instead.
