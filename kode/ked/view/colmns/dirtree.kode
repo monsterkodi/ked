@@ -185,7 +185,7 @@ import rgxs from './quicky.json' with { type: "json" }
                 type: 'dir'
                 file: slash.name(parent)
                 path: parent
-                tilde: ' ' + icons.dir + '\u00A0..'
+                tilde: ' ' + icons.dir + ' ..' # \u00A0 would keep icons small
         
         @set items opt.index ? 0
         @applyGitStatusCache()

@@ -102,7 +102,7 @@ titlefile = (function ()
         this.pars = slash.parse(this.file)
         this.syntax.clear()
         this.syntax.setLines(['/' + this.pars.file])
-        return this.rounded = '' + this.symbol() + ' ' + this.pars.file + ''
+        return this.rounded = '' + this.symbol() + ' ' + this.pars.file + ''
     }
 
     titlefile.prototype["set"] = function (file)

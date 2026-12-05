@@ -317,7 +317,7 @@ dirtree = (function ()
         parent = slash.dir(dir)
         if (parent)
         {
-            items.unshift({type:'dir',file:slash.name(parent),path:parent,tilde:' ' + icons.dir + '\u00A0..'})
+            items.unshift({type:'dir',file:slash.name(parent),path:parent,tilde:' ' + icons.dir + ' ..'})
         }
         this.set(items,((_190_29_=opt.index) != null ? _190_29_ : 0))
         this.applyGitStatusCache()
