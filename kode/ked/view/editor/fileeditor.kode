@@ -170,6 +170,10 @@ use                 ◆ mapscr
             false
         
         if clss = indexer.singleton.classInfo word slash.ext(currentFile)
+            if slash.ext(clss.file) == 'js'
+                map = new srcmap()
+                src =◯ map.sourcePosition clss.file clss.line Infinity
+                clss = src if valid src
             post.emit 'file.open' clss.file clss.line-1
             ⮐ true
             
