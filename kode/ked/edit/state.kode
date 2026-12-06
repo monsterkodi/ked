@@ -327,6 +327,8 @@ import suact from './act/sue.js'
             ⮐ @syntax.scaleOfLine @scales @scaling li
         1
 
+    indentUnit: li => config.get('indent.scaled' false) ? belt.indentUnit(@lineScale(li)) : 4
+
     lineHeight: li => @lineScale(li) * @lineRows(li)
 
     rowPrefix: =>

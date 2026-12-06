@@ -6,15 +6,15 @@ use ../../util   ◆ prof
     
 #!insert
 
-    @insertTextAtPositions: lines text posl ->
-                          
+    @insertTextAtPositions: lines text posl unit=4 ->
+
         # prof.start 'insert'
-        
+
         ⮐ [lines posl] if empty text
-        
+
         if text == '\t'
             pos  = posl[0]
-            text = lpad 4-pos[0]%4 ' '
+            text = lpad unit-pos[0]%unit ' '
             
         # log y5("insert text ▸#{text}◂")
             
@@ -376,21 +376,21 @@ use ../../util   ◆ prof
         
 #!deindent
 
-    @deindentLineRangesAndPositionsAtIndices: lines rngs posl indices ->
-        
-        ⮐ [lines rngs posl] if empty indices  
-        
+    @deindentLineRangesAndPositionsAtIndices: lines rngs posl indices unitOf ->
+
+        ⮐ [lines rngs posl] if empty indices
+
         newLines = lines.map (l) -> l
         newRngs  = rngs.asMutable()
         newPosl  = posl.asMutable()
-        
+
         for index in indices
-            
+
             [indent line] = @splitLineIndent newLines[index]
-        
+
             if indent.length
-                
-                sc = min 4 indent.length
+
+                sc = min (unitOf?(index) ? 4) indent.length
                 newLines.splice index 1 kseg.join(indent[sc..] line)
                 
                 for pos in newPosl
@@ -406,28 +406,28 @@ use ../../util   ◆ prof
 
 #!indent
 
-    @indentLineRangesAndPositionsAtIndices: lines rngs posl indices ->
-        
-        ⮐ [lines rngs posl] if empty indices  
-        
+    @indentLineRangesAndPositionsAtIndices: lines rngs posl indices unitOf ->
+
+        ⮐ [lines rngs posl] if empty indices
+
         newLines = lines.map (l) -> l
         newRngs  = rngs.asMutable()
         newPosl  = posl.asMutable()
-        
+
         for index in indices
-            
-            [indent line] = @splitLineIndent newLines[index]
-        
-            newLines[index] = kseg.join kseg.repeat(4) newLines[index]
-            
+
+            unit = unitOf?(index) ? 4
+
+            newLines[index] = kseg.join kseg.repeat(unit) newLines[index]
+
             for pos in newPosl
-                if pos[1] == index 
-                    pos[0] += 4
-                    
+                if pos[1] == index
+                    pos[0] += unit
+
             for rng in newRngs
-                if rng[1] == index 
-                    rng[0] += 4
-                    rng[2] += 4
+                if rng[1] == index
+                    rng[0] += unit
+                    rng[2] += unit
         
         [newLines newRngs newPosl]
         

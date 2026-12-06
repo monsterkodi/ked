@@ -16,7 +16,7 @@ export ->
             @deleteSelection()
             
         [lines cursors] = @linesAndCursorsWithoutGaps text
-        [lines cursors] = belt.insertTextAtPositions lines text cursors
+        [lines cursors] = belt.insertTextAtPositions lines text cursors @indentUnit(cursors[0][1])
 
         @recordNovimInsert text
 

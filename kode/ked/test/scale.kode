@@ -938,6 +938,60 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
                 screen.get_bg gx+2 0 ▸ [0 255 0]
                 screen.get_bg gx+3 0 ▸ editor.color.empty
 
+▸ scaled indent
+
+    text = li -> kseg.str state.s.lines[li]
+
+    savedConfig = null
+
+    scaledSetup = on lines=['a' 'b'] ->
+        savedConfig ?= config.data
+        config.data = indent:{scaled:on}
+        setup lines:lines mc:[0 0] hide:'mapscr'
+        state.stepScales 1
+
+    ▸ tab indents by the scaled unit
+
+        scaledSetup true
+        state.lineScale 0 ▸ 2
+        state.insertTab()
+        text 0 ▸ '  a'
+        state.insertTab()
+        text 0 ▸ '    a'
+
+        state.setCursors [[0 1]]
+        state.insertTab()
+        text 1 ▸ '    b'
+
+    ▸ tab keeps four without the toggle
+
+        scaledSetup false
+        state.insertTab()
+        text 0 ▸ '    a'
+
+    ▸ tab on a selection indents the lines by their unit
+
+        scaledSetup true ['a' 'b']
+        state.setSelections [[0 0 1 1]]
+        state.insertTab()
+        text 0 ▸ '  a'
+        text 1 ▸ '    b'
+
+    ▸ shift tab removes the scaled unit
+
+        scaledSetup true ['    a' '    b']
+        state.setCursors [[4 0]]
+        state.shiftTab()
+        text 0 ▸ '  a'
+        state.shiftTab()
+        text 0 ▸ 'a'
+        text 1 ▸ '    b'
+
+    ▸ the config is restored
+
+        config.data = savedConfig
+        savedConfig = null
+
 ▸▸ scale slow
     
     ▸ completion

@@ -240,6 +240,10 @@ use ../../theme  ◆ color
         
         lpad(parseInt(indent.length*newIndent/oldIndent)) + rest
         
+    @indentUnit: scale -> max 1 Math.round(4/(scale ? 1))
+
+    @scaledIndent: indent from to -> Math.round indent*from/to
+
     @numIndentOfLines: lines ->
         
         for line in lines

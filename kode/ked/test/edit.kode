@@ -487,7 +487,45 @@ typed = keys ->
         posl = immutable [[0 1 1 2]] 
         rngs = immutable [[0 1] [1 2]]
         belt.deindentLineRangesAndPositionsAtIndices lines posl rngs [1 2] ▸ [[kseg('◆1') kseg('◆2') kseg('    ◆3')] [[0 1 0 2]] [[0 1] [0 2]]]
-        
+
+  ▸ scaled indent helpers
+
+    ▸ indentUnit
+
+        belt.indentUnit 1 ▸ 4
+        belt.indentUnit 2 ▸ 2
+        belt.indentUnit 3 ▸ 1
+        belt.indentUnit 4 ▸ 1
+        belt.indentUnit 7 ▸ 1
+
+    ▸ scaledIndent
+
+        belt.scaledIndent 8 1 2 ▸ 4
+        belt.scaledIndent 4 2 1 ▸ 8
+        belt.scaledIndent 5 1 2 ▸ 3
+        belt.scaledIndent 6 1 4 ▸ 2
+        belt.scaledIndent 4 3 3 ▸ 4
+        belt.scaledIndent 0 1 3 ▸ 0
+
+    ▸ tab with a unit
+
+        lines = belt.seglsForText 'line'
+
+        belt.insertTextAtPositions lines '\t' [[0 0]] 2 ▸ [kseg.segls('  line') [[2 0]]]
+        belt.insertTextAtPositions lines '\t' [[1 0]] 2 ▸ [kseg.segls('l ine') [[2 0]]]
+        belt.insertTextAtPositions lines '\t' [[0 0]] 1 ▸ [kseg.segls(' line') [[1 0]]]
+        belt.insertTextAtPositions lines '\t' [[0 0]]   ▸ [kseg.segls('    line') [[4 0]]]
+
+    ▸ indent with a unit per line
+
+        lines  = belt.seglsForText 'a\nb'
+        unitOf = i -> i == 0 ? 2 : 1
+        belt.indentLineRangesAndPositionsAtIndices lines immutable([]) immutable([[0 1]]) [0 1] unitOf ▸ [[kseg('  a') kseg(' b')] [] [[1 1]]]
+
+        lines  = belt.seglsForText '◆1\n  ◆2'
+        unitOf = i -> 2
+        belt.deindentLineRangesAndPositionsAtIndices lines immutable([]) immutable([[2 1]]) [1] unitOf ▸ [[kseg('◆1') kseg('◆2')] [] [[0 1]]]
+
      
 ▸ syntaxColorAtMainCursor
 
