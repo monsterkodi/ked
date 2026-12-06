@@ -10,7 +10,7 @@ use ../base      ◆ view
 
         super screen name
 
-        @text = ''
+        @text = undefined
 
         post.on 'message' @onMessage
 
@@ -47,15 +47,17 @@ use ../base      ◆ view
     clear: =>
 
         clearTimeout @timer
-        @text = ''
+        delete @text
         post.emit 'redraw'
 
-    want:     => empty(@text) ? 0 : @text.length + 4
-    minWidth: => empty(@text) ? 0 : 4
+    noText:     => not @text is str
+    want:       => @noText() ? 0 : @symbolText().length + 2
+    minWidth:   => @noText() ? 0 : 3
+    symbolText: => trim "#{@symbol} #{@text}"
 
     onMouse: event =>
 
-        ⮐ false if empty(@text) or not @cells.isInsideEvent event
+        ⮐ false if @noText() or not @cells.isInsideEvent event
         @clear() if event.type == 'press'
         true
 
@@ -63,11 +65,12 @@ use ../base      ◆ view
 
         @layout x y w 1
 
-        ⮐ if empty(@text) or w < 4
+        ⮐ if @noText() or w < 3
 
         colors  = theme.message[@level]
-        content = "#{@symbol} #{@text}"
-        content = content[0...w-3] + '…' if content.length > w-2
+        content = @symbolText()
+        if content.length > w-2
+            content = w > 3 ? content[0...w-3] + '…' : content[0]
 
         @cells.set 0 0 '' colors.bg theme.title.dark
         for ch,i in content

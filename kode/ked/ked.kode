@@ -118,6 +118,7 @@ FRAME_MS = 16
         
         @session.set 'ked▸args' @args
         # post.emit 'message' info:'restarted' if restarted
+        post.emit 'message' info:'' symbol:'✔' fg:'#0f0' if restarted
         
         if valid @args.options
             @currentLoad = @openArguments()

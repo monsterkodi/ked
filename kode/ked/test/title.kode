@@ -435,19 +435,36 @@ titleRow = w ->
         want = Object.assign {} title.widths
 
         bad = []
-        for w in 30..120
+        for w in 30..ked.screen.cols
             row = titleRow w
             ws  = title.widths
-            bad.push [w 'message below 4']          if ws.message < 4
+            bad.push [w 'message below 3']          if ws.message < 3
             bad.push [w 'message before novim']     if ws.message < want.message and ws.novim > 0
-            bad.push [w 'crumbs before message']    if ws.crumbs < want.crumbs and ws.message > 4
+            bad.push [w 'crumbs before message']    if ws.crumbs < want.crumbs and ws.message > 3
             bad.push [w 'file name']                if not row.includes 'foo.kode'
+            bad.push [w 'symbol']                   if not row.includes '⦿'
+            bad.push [w 'ellipsis']                 if 3 < ws.message < want.message and not row.includes '…'
         bad ▸ []
 
-        titleRow(30).includes('…') ▸ true
+        row = titleRow 30
+        title.widths.message ▸ 3
+        row.includes('⦿') ▸ true
+        row.includes('…') ▸ false
 
         title.titlemsg.clear()
         mode.stop state 'novim'
+
+    ▸ a message without text shows only its symbol
+
+        title.setFile '~/s/ked/kode/foo.kode'
+        post.emit 'message' info:'' symbol:'✔' fg:'#0f0'
+
+        row = titleRow 80
+        title.widths.message                  ▸ 3
+        row.includes('✔')                     ▸ true
+        ked.screen.get_fg(row.indexOf('✔') 0) ▸ [0 255 0]
+
+        title.titlemsg.clear()
 
     ▸ ked errors are messages
 
