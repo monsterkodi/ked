@@ -18,13 +18,13 @@ rules =
         smell:  items commas -> between items commas
         floss:  hit line -> line:hit.line col:hit.col len:1 text:(line[hit.col+1] == ' ' ? '' : ' ')
 
-isToken = n -> n and typeof n == 'object' and Number.isInteger(n.line) and Number.isInteger(n.col) and typeof n.text == 'string'
+isToken = n -> n? and n is obj and n.line is num and n.col is num and n.text is str
 
 leaves = node out=[] ->
 
-    if Array.isArray node
+    if node is arr
         for n in node ➜ leaves n out
-    else if node and typeof node == 'object'
+    else if node and node is obj
         if isToken node
             out.push node
         else
@@ -63,10 +63,10 @@ between = items commas ->
 
 lists = node visit ->
 
-    if Array.isArray node
+    if node is arr
         for n in node ➜ lists n visit
         ⮐
-    ⮐ if not (node and typeof node == 'object') or isToken(node)
+    ⮐ if not (node and node is obj) or isToken(node)
 
     visit 'args'    node.call.args              if node.call?.args
     visit 'params'  node.func.args.parens.exps  if node.func?.args?.parens?.exps
@@ -106,7 +106,7 @@ diff = a b ->
     la = a.split '\n'
     lb = b.split '\n'
     out = []
-    for i in 0...Math.max(la.length lb.length)
+    for i in 0...max(la.length lb.length)
         out.push line:i+1 before:la[i] after:lb[i] if la[i] != lb[i]
     out
 
