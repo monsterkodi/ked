@@ -450,6 +450,7 @@ FRAME_MS = 16
 
     newSheet: => @newFile children:[{bg:'#111' children:[{text:'md' lines:[''] x:2 y:1 r:2 b:1}]}]
 
+    
     onFileChange: event =>
 
         if event.change == 'rename' and event.oldPath? and slash.samePath(event.oldPath @currentFile)
@@ -466,7 +467,7 @@ FRAME_MS = 16
         ⮐ if @args.headless
         ⮐ if event.path != @currentFile
         ⮐ if event.change not in ['modify' 'rename' 'create']
-        ⮐ if slash.ext(event.path) != 'kode'
+        ⮐ if slash.ext(event.path) not in ['kode''noon']
         ⮐ if not event.path.startsWith slash.path(◆dir '../../kode/')
 
         @rebuild()
@@ -481,9 +482,11 @@ FRAME_MS = 16
         @buildAgain = false
 
         root = slash.path ◆dir '../..'
-        log "ked rebuild"
+        kk   = slash.path root 'kk'
+        cmd  = "#{kk} -k && #{kk} -tP ked"
+        log "ked rebuild: #{cmd}"
 
-        exec "#{slash.path root 'kk'} -kt ked -P" {cwd:root} (err stdout stderr) =>
+        exec cmd {cwd:root} (err stdout stderr) =>
 
             @building = false
 

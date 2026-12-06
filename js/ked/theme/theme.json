@@ -4,8 +4,8 @@
     "blur": "#222"
   },
   "editor": {
-    "bg": "#000",
-    "empty": "#000",
+    "bg": "#0f0f0f",
+    "empty": "#0f0f0f",
     "mapscr": "#060606",
     "cellrect": "#ff0"
   },
@@ -32,7 +32,7 @@
     "string_ul": "#050"
   },
   "fishy": {
-    "sul": "#e00"
+    "sul": "#f00"
   },
   "dirtree": {
     "bg": "#111",
@@ -42,7 +42,7 @@
     }
   },
   "shelf": {
-    "bg": "#0e0e0e"
+    "bg": "#181818"
   },
   "funtree": {
     "bg": "#0a0a0a",

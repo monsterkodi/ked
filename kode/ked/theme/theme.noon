@@ -4,8 +4,8 @@ hover
     blur                                    #222   
 
 editor
-    bg                                      #000   
-    empty                                   #000   
+    bg                                      #0f0f0f   
+    empty                                   #0f0f0f   
     mapscr                                  #060606
     cellrect                                #ff0   
     
@@ -29,10 +29,10 @@ highlight
     bracket                                 #339   
     bracket_ul                              #44a   
     string                                  #040   
-    string_ul                               #050
+    string_ul                               #050   
 
 fishy
-    sul                                     #e00
+    sul                                     #f00   
 
 dirtree
     bg                                      #111   
@@ -41,7 +41,7 @@ dirtree
         hover                               #88f   
 
 shelf
-    bg                                      #0e0e0e
+    bg                                      #181818
 
 funtree
     bg                                      #0a0a0a
@@ -123,7 +123,7 @@ scroll
                                               
 finder
     bg                                      #202020
-    focus                                   #444
+    focus                                   #444   
     frame                                   #202020
 
 clippo
@@ -133,13 +133,13 @@ clippo
 
 searcher    
     bg                                      #1f1f1f
-    frame                                   #222
-    focus                                   #226
-    divider                                 #333
+    frame                                   #222   
+    focus                                   #226   
+    divider                                 #333   
 
 replacer
-    focus                                   #522
-    included                               #0c0   
+    focus                                   #522   
+    included                                #0c0   
     excluded                                #c00   
 
 unype
