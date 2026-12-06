@@ -145,7 +145,17 @@ replacer
 unype
     cursor
         multi                               #800   
-        main                                #f00   
+        main                                #f00
+
+message
+    error
+        bg                                  #a00
+        fg                                  #fdd
+        symbol                              #ff0
+    info
+        bg                                  #236
+        fg                                  #cdf
+        symbol                              #8cf
 
 novim
     bg                                      #444   

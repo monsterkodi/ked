@@ -266,7 +266,18 @@ use ../screen    ◆ cells
             if fi < rest ➜ wi += 1
             fi += 1
             min wi maxsize
-    
+
+    hbox_shrink: items w ->
+
+        widths = items.map (item) -> item.want
+        over   = widths.reduce(((a b) -> a+b) 0) - w
+        for item,i in items
+            break if over <= 0
+            cut = min over max(0 item.want-(item.min ? 0))
+            widths[i] -= cut
+            over -= cut
+        widths
+
     erase: => @cells.erase_scaled 0 0 -1 -1
     
     draw: => 

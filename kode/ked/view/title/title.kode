@@ -5,7 +5,7 @@ use ../../edit/mode ◆ filepos
 use ../../edit      ◆ mode
 use ../../theme     ◆ color theme
 use ../base         ◆ view crumbs bubble 
-use                 ◆ titlefile titlenovim
+use                 ◆ titlefile titlenovim titlemsg
 ■fileposSyntax
     @: ->
     
@@ -45,6 +45,7 @@ use                 ◆ titlefile titlenovim
         @crumbs     = new crumbs      @screen 'title_crumbs'
         @titlefile  = new titlefile   @screen 'title_file'
         @titlenovim = new titlenovim  @screen 'title_novim' @state.name
+        @titlemsg   = new titlemsg    @screen 'title_msg'
         @filepos    = new bubble      @screen "title_bubble"
 
         @titlenovim.on 'action' @onNovimAction
@@ -68,6 +69,7 @@ use                 ◆ titlefile titlenovim
         delete @droopTimer
 
         post.removeListener 'title.filepos' @onTitleFilepos
+        @titlemsg.stop()
 
     onTitleFilepos: @fileposl @fileoffs => 
     
@@ -170,6 +172,8 @@ use                 ◆ titlefile titlenovim
 
     onMouse: event =>
 
+        ⮐ redraw:true if @titlemsg.onMouse event
+
         cret = @crumbs    .onMouse event
         sret = @titlefile .onMouse event
         fret = @filepos   .onMouse event
@@ -204,40 +208,63 @@ use                 ◆ titlefile titlenovim
         @titlefile.set @file
         
     layout: x y w h =>
-        
+
         super x y w h
-        
-        cw = int w/2
-        
-        x += @gutter+1
-        
-        @crumbs.layout x y cw 1                     # 𝜏𝖍𝚒𝖘 ⟅◯⊚𝛋𝖘 ϝ𝚒𝖘𝖍𝛾 
-        @crumbs.layout x y @crumbs.rounded.length 1 # ⟒𝖍𝛾 𝜏⟒⊚ ⟅𝕒𝛾◯𝓊𝜏𝖘?
-    
+        @fit()
+
+    fit: =>
+
+        marks = @marks()
+        x     = @cells.x + @gutter + 1
+        y     = @cells.y
+
+        @crumbs.layout x y 9999 1
+        crumbsWant = @crumbs.rounded.length
+        crumbsMin  = crumbsWant ? min(crumbsWant @crumbs.split[-1].length+2) : 0
+        novimWant  = mode.isActive(@state 'novim') ? @titlenovim.want() : 0
+
+        fixed = @gutter + 1 + @titlefile.rounded.length + @filepos.rounded.length + marks.length + 2
+        items = [{want:novimWant} {want:@titlemsg.want() min:@titlemsg.minWidth()} {want:crumbsWant min:crumbsMin}]
+
+        [nw mw cw] = @hbox_shrink items @cells.cols-fixed
+        @widths = novim:nw message:mw crumbs:cw
+
+        @crumbs.layout x y cw 1
+        @crumbs.layout x y @crumbs.rounded.length 1
         x += @crumbs.rounded.length
-        
         @titlefile.layout x y @titlefile.rounded.length 1
-        
         x += @titlefile.rounded.length
-        
         @filepos.layout x y @filepos.rounded.length 1
-        
-        x += @filepos.rounded.length
-        x += 12
-        @titlenovim.layout x y w-x 1
-                
+        marks
+
+    marks: ->
+
+        m = [['' 'dark' 'empty']]
+        m = m.concat [['<' 'dirty' 'dark'] [' ' 'dirty' 'dark']] if @state.isDirty()
+        m.push ['>' 'redo' 'dark'] if @state.hasRedo()
+        m.push [' ' 'dark' 'dark']
+        m = m.concat [['●' 'dirty' 'dark'] [' ' 'dark' 'dark']] if @profiling
+
+        counter = n sym cls ->
+            t = "#{n}#{sym}"
+            for i in 0...t.length
+                m.push [t[i] (i < t.length-1 ? cls : color.darken(theme.title[cls])) 'dark']
+
+        counter @state.s.cursors.length    '♦' 'cur' if @state.s.cursors.length > 1
+        counter @state.s.selections.length '≡' 'sel' if @state.s.selections.length
+        counter @state.s.highlights.length '❇' 'hil' if @state.s.highlights.length
+        m
+
     draw: =>
         
         ⮐ if @hidden() or empty @file
-                
+
+        marks  = @fit()
         x      = 0
         y      = 0
         cursor = @state.mainCursor()
         cols   = @cells.cols
-        fnl    = @file.length
-        rdo    = @state.hasRedo()
-        dty    = @state.isDirty()
-        
+
         set = x char fg bg => 
             if fg is str ➜ fg = theme.title[fg]
             if bg is str ➜ bg = theme.title[bg]
@@ -261,44 +288,22 @@ use                 ◆ titlefile titlenovim
         x += @titlefile.rounded.length
         x += @filepos.rounded.length
         
-        # dirty and redo indicators
-        add '' 'dark'  'empty'
-        add '<' 'dirty' 'dark' if dty
-        add ' ' 'dirty' 'dark' if dty
-        add '>' 'redo'  'dark' if rdo
-        add ' ' 'dark'  'dark'
-        add '●' 'dirty' 'dark' if @profiling
-        add ' ' 'dark'  'dark' if @profiling
-        
-        if @state.s.cursors.length > 1
+        for [ch fg bg] in marks
+            add ch fg bg
 
-            cur = "#{@state.s.cursors.length}♦"
-             
-            for i in 0...cur.length
-                add cur[i] (i<cur.length-1) ? 'cur' : color.darken(theme.title.cur) 'dark'
-                
-        if @state.s.selections.length
-
-            sel = "#{@state.s.selections.length}≡"
-             
-            for i in 0...sel.length
-                add sel[i] (i<sel.length-1) ? 'sel' : color.darken(theme.title.sel) 'dark'
-
-        if @state.s.highlights.length
-
-            hil = "#{@state.s.highlights.length}❇"
-             
-            for i in 0...hil.length
-                add hil[i] (i<hil.length-1) ? 'hil' : color.darken(theme.title.hil) 'dark'
-        
         novimX = x + 1
-        
+        msgW   = @widths.message
+        msgX   = cols - 1 - msgW
+
         for ci in x...cols-1
             add ' ' null 'dark'
         add '' 'dark' @color.gutter
-         
-        if mode.isActive @state 'novim'
-            @titlenovim.draw @cells.x+novimX @cells.cols-novimX
+
+        @titlemsg.draw @cells.x+msgX @cells.y msgW
+
+        novimEnd = msgW ? msgX : cols
+        if mode.isActive(@state 'novim') and novimEnd - novimX > 2
+            @titlenovim.draw @cells.x+novimX novimEnd-novimX
              
         if false   
             ci = clamp 0 3 int((@time/(1000*1000)-8)/8)

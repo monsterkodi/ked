@@ -1,0 +1,70 @@
+
+use ../../../kxk ▪ post
+use ../../theme  ◆ color theme
+use ../base      ◆ view
+
+■titlemsg□view
+    # used by title to display the newest message
+
+    @: screen name ->
+
+        super screen name
+
+        @text = ''
+
+        post.on 'message' @onMessage
+
+    stop: =>
+
+        clearTimeout @timer
+        post.removeListener 'message' @onMessage
+
+    onMessage: text opt =>
+
+        opt ?= {}
+
+        @text   = text
+        @level  = opt.level ? 'error'
+        @symbol = opt.symbol ? (@level == 'info' ? 'ℹ' : '⚠')
+        @fg     = opt.fg is str ? color.values(opt.fg) : opt.fg
+
+        ked?.logfile?.write "#{@symbol} #{text}"
+
+        clearTimeout @timer
+        timeout = opt.timeout ? (@level == 'info' ? 4000 : 0)
+        @timer = setTimeout @clear timeout if timeout
+
+        post.emit 'redraw'
+
+    clear: =>
+
+        clearTimeout @timer
+        @text = ''
+        post.emit 'redraw'
+
+    want:     => empty(@text) ? 0 : @text.length + 4
+    minWidth: => empty(@text) ? 0 : 4
+
+    onMouse: event =>
+
+        ⮐ false if empty(@text) or not @cells.isInsideEvent event
+        @clear() if event.type == 'press'
+        true
+
+    draw: x y w ->
+
+        @layout x y w 1
+
+        ⮐ if empty(@text) or w < 4
+
+        colors  = theme.message[@level]
+        content = "#{@symbol} #{@text}"
+        content = content[0...w-3] + '…' if content.length > w-2
+
+        @cells.set 0 0 '' colors.bg theme.title.dark
+        for ch,i in content
+            fg = i == 0 ? (@fg ? colors.symbol) : colors.fg
+            @cells.set i+1 0 ch fg colors.bg
+        @cells.set w-1 0 '' colors.bg theme.title.dark
+
+export titlemsg

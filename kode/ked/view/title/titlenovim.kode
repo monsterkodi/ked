@@ -221,6 +221,8 @@ use ../base      ◆ view input
         @layoutInput @input
         @layoutInput @vinder
 
+    want: => (@input.visible() or @vinder.visible()) ? 24 : @novimText.length + 2
+
     layoutInput: input ->
 
         input.layout @cells.x+1 @cells.y max(0 @cells.cols-2) 1

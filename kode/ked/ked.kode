@@ -117,6 +117,7 @@ FRAME_MS = 16
         # log 'ked args:' @args
         
         @session.set 'ked▸args' @args
+        post.emit 'message' 'restarted' level:'info' if restarted
         
         if valid @args.options
             @currentLoad = @openArguments()
@@ -237,7 +238,7 @@ FRAME_MS = 16
         ⮐ if @args.headless
 
         if @editor.state.isDirty()
-            log "ked restart refused: unsaved changes"
+            post.emit 'message' 'restart refused: unsaved changes'
             ⮐
 
         ◯ @shutdown()
@@ -486,7 +487,7 @@ FRAME_MS = 16
         root = slash.path ◆dir '../..'
         kk   = slash.path root 'kk'
         cmd  = "#{kk} -k && #{kk} -tP ked"
-        log "ked rebuild: #{cmd}"
+        post.emit 'message' 'rebuilding' level:'info' timeout:0
 
         exec cmd {cwd:root} (err stdout stderr) =>
 
@@ -496,7 +497,7 @@ FRAME_MS = 16
             ⮐ @rebuild() if @buildAgain
 
             if err or stdout.includes 'failed to transpile'
-                log "ked rebuild failed"
+                post.emit 'message' 'rebuild failed, see ked.log'
                 log stdout if valid stdout
                 log stderr if valid stderr
                 ⮐
@@ -523,7 +524,7 @@ FRAME_MS = 16
 
         if empty file
             if not valid @currentFile
-                post.emit 'novim.error' 'no file name'
+                post.emit 'message' 'no file name'
                 ⮐ false
             ◯ @reloadFile()
             ⮐ true
@@ -755,7 +756,7 @@ FRAME_MS = 16
         path = file ? @currentFile
 
         if empty path
-            post.emit 'novim.error' 'no file name'
+            post.emit 'message' 'no file name'
             ⮐ false
 
         text = @textForSave path text
@@ -763,7 +764,7 @@ FRAME_MS = 16
         result = ◯ nfs.write path text
         
         if result?.error
-            post.emit 'novim.error' "can't open file for writing: #{path}"
+            post.emit 'message' "can't open file for writing: #{path}"
             ⮐ false
         
         if path == @currentFile

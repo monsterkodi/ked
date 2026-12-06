@@ -1,5 +1,5 @@
 use fs
-use ../../kxk     ▪ kseg util
+use ../../kxk     ▪ kseg util post sleep
 use ../edit       ◆ mode
 use ../edit/tool  ◆ belt
 use ../theme      ◆ theme
@@ -19,6 +19,12 @@ press = c ->
 loadText = text x=0 y=0 ->
     setup text:text mc:[x y] mode:'novim'
     editor.grabFocus()
+
+titleRow = w ->
+    title.layout 0 0 w 1
+    ked.screen.init()
+    title.draw()
+    ked.screen.row 0
 
 ▸ title
 
@@ -357,3 +363,97 @@ loadText = text x=0 y=0 ->
         ked.session.clear()
 
         mode.stop state 'novim'
+
+▸ messages
+
+    ▸ the width budget shrinks in order
+
+        items = [{want:10} {want:10 min:4} {want:10 min:3}]
+
+        title.hbox_shrink(items 30) ▸ [10 10 10]
+        title.hbox_shrink(items 25) ▸ [5 10 10]
+        title.hbox_shrink(items 12) ▸ [0 4 8]
+        title.hbox_shrink(items 5)  ▸ [0 4 3]
+
+    ▸ a message sits at the right end until it is clicked
+
+        title.setFile '~/s/ked/kode/foo.kode'
+        post.emit 'message' 'no file name'
+
+        row = titleRow 80
+        row.includes('⚠ no file name') ▸ true
+        row.indexOf('⚠')               ▸ 80-1-('no file name'.length+4)+1
+
+        funcolHidden = ked.funcol.hidden()
+        title.onMouse type:'press' cell:[75 0] button:'left' count:1
+        ked.funcol.hidden() ▸ funcolHidden
+
+        titleRow(80).includes('⚠') ▸ false
+
+    ▸ an info message disappears after its timeout
+
+        title.setFile '~/s/ked/kode/foo.kode'
+        post.emit 'message' 'restarted' level:'info' timeout:20
+
+        titleRow(80).includes('ℹ restarted') ▸ true
+        ◯ sleep 60
+        titleRow(80).includes('restarted')   ▸ false
+
+    ▸ an error message stays and the newest one wins
+
+        title.setFile '~/s/ked/kode/foo.kode'
+        post.emit 'message' 'first'
+        post.emit 'message' 'second'
+        ◯ sleep 60
+
+        row = titleRow 80
+        row.includes('⚠ second') ▸ true
+        row.includes('first')    ▸ false
+
+        title.titlemsg.clear()
+
+    ▸ the call site sets the symbol and its color
+
+        title.setFile '~/s/ked/kode/foo.kode'
+        post.emit 'message' 'built' symbol:'✔' fg:'#0f0'
+
+        row = titleRow 80
+        row.includes('✔ built')              ▸ true
+        ked.screen.get_fg(row.indexOf('✔') 0) ▸ [0 255 0]
+
+        title.titlemsg.clear()
+
+    ▸ novim shrinks first, then the message, then the crumbs
+
+        loadText 'one'
+        title.setFile '~/s/ked/kode/foo.kode'
+        novim.novimText = 'a long novim status'
+        post.emit 'message' 'a long message text'
+
+        titleRow 200
+        want = Object.assign {} title.widths
+
+        bad = []
+        for w in 30..120
+            row = titleRow w
+            ws  = title.widths
+            bad.push [w 'message below 4']          if ws.message < 4
+            bad.push [w 'message before novim']     if ws.message < want.message and ws.novim > 0
+            bad.push [w 'crumbs before message']    if ws.crumbs < want.crumbs and ws.message > 4
+            bad.push [w 'file name']                if not row.includes 'foo.kode'
+        bad ▸ []
+
+        titleRow(30).includes('⚠…') ▸ true
+
+        title.titlemsg.clear()
+        mode.stop state 'novim'
+
+    ▸ ked errors are messages
+
+        file = ked.currentFile
+        ked.currentFile = null
+        ◯ ked.saveFile()
+        title.titlemsg.text ▸ 'no file name'
+        ked.currentFile = file
+
+        title.titlemsg.clear()
