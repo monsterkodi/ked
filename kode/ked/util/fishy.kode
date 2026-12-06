@@ -59,6 +59,9 @@ bracketSmell = parsed rule ->
         body = (node.class ? node.function)?.body
         for exp in (body is arr ? body : [])
             defs.push exp.keyval.val if exp.keyval?.val?
+        for exp in node.export?.args?.func?.body?.exps ? []
+            for kv in exp.object?.keyvals ? []
+                defs.push kv.keyval.val if kv.keyval?.val?
 
     found = []
     for def in defs

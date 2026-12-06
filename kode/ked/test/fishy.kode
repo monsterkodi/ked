@@ -125,12 +125,15 @@ lists = """
         spans(fishy.smell(method).hits)  ▸ [[[11 1] [15 1]]]
         fishy.floss(method).text         ▸ "■C\n    @func: a b ->\n        a"
 
-        spans(fishy.smell("class C\n    m: (a) -> a").hits)  ▸ [[[7 1] [9 1]]]
+        spans(fishy.smell("class C\n    m: (a) -> a").hits)          ▸ [[[7 1] [9 1]]]
+        spans(fishy.smell("export ->\n    m: (a) => a").hits)        ▸ [[[7 1] [9 1]]]
+        fishy.floss("export ->\n    m: (a b) =>\n        a").text  ▸ "export ->\n    m: a b =>\n        a"
 
     ▸ brackets of functions in dictionaries are kept
 
         fishy.smell("post.emit 'p' text:f cb: (res) => res" rules:['bracket']).hits  ▸ []
-        fishy.smell("export ->\n    m: (a) => a" rules:['bracket']).hits          ▸ []
+        fishy.smell("export ->\n    m: x =>\n        f cb: (r) -> r" rules:['bracket']).hits  ▸ []
+        fishy.smell("export ->\n    x = 1\n    o = m: (a) -> a" rules:['bracket']).hits  ▸ []
 
     ▸ brackets and commas floss together
 
