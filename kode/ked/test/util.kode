@@ -88,6 +88,37 @@ greet   = ked.menu.greet
 
         ◯ nfs.remove dir
 
+  ▸ restart keeps its own session
+
+        dir = util.testDir 'ked-session-restart-test'
+
+        own = new session fresh:true
+        own.file = slash.path dir 'a.noon'
+        own.set 'editor▸file' 'own.kode'
+        ◯ own.save()
+
+        other = new session fresh:true
+        other.file = slash.path dir 'b.noon'
+        other.set 'editor▸file' 'other.kode'
+        ◯ other.save()
+
+        s = new session fresh:true name:'a'
+        s.name ▸ 'a'
+        s.dir  = dir
+        s.file = slash.path dir 'a.noon'
+        ◯ s.loadAndMerge()
+        s.get('editor▸file') ▸ 'own.kode'
+        s.clear()
+
+        s = new session fresh:true
+        s.dir  = dir
+        s.file = slash.path dir 'c.noon'
+        ◯ s.loadAndMerge()
+        s.get('editor▸file') ▸ 'other.kode'
+        s.clear()
+
+        ◯ nfs.remove dir
+
 #!redraw
 ▸ redraw
 

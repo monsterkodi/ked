@@ -23,9 +23,9 @@ use fs
 
     @: opt ->
 
-        @name = sessionId()
-
         opt ?= {}
+
+        @name = opt.name ? sessionId()
 
         @timeout = opt.timeout ? 1000
         
@@ -125,8 +125,11 @@ use fs
     
     loadAndMerge: ◯=>
         
-        file =◯ @newestSessionFile()
-        
+        if ◯ nfs.fileExists @file
+            file = @file
+        else
+            file =◯ @newestSessionFile()
+
         if valid file
             
             recent =◯ noon.read file

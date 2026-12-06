@@ -44,7 +44,10 @@ FRAME_MS = 16
         if not @args.test
             process.on 'uncaughtException' @quit
 
-        @session = new session @args
+        restarted = process.env.KED_SESSION
+        delete process.env.KED_SESSION
+
+        @session = new session Object.assign({} @args {name:restarted})
         @logfile = new logfile @session.name @args
 
         log w2("┏━━━━━━━━━━━━━━━━━━━━━━━━━━ #{b8 @session.name} ━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓") if not @args.headless
@@ -244,7 +247,8 @@ FRAME_MS = 16
         ◯ @shutdown()
 
         args = [process.execPath].concat process.execArgv [process.argv[1]]
-        process.execve process.execPath args process.env
+        env  = Object.assign {} process.env {KED_SESSION:@session.name}
+        process.execve process.execPath args env
         
 #!headless
     
