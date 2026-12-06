@@ -137,7 +137,9 @@ use                 ◆ dirtree shelf
     onSessionMerge: recent =>
         
         ⮐ if empty recent.dircol
-        
+
+        ked.session.set 'dircol' recent.dircol
+
         args = ked.session.get 'ked▸args' {}
         if valid args.options
             root = slash.dir args.options[0]
@@ -150,9 +152,7 @@ use                 ◆ dirtree shelf
         if recent.dircol.active            
             @setActive true
             @show()
-            
-        ked.session.set 'dircol' recent.dircol
-            
+
     setRoot: path =>
     
         ⮐ if empty path

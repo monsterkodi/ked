@@ -13,7 +13,7 @@ use ./view/editor ◆ fileeditor
 use ./view/screen ◆ screen ttio vterm
 use ./view/menu   ◆ context menu macro finder searcher replacer clippo differ
 use ./view/colmns ◆ browse dircol funcol quicky droop saveas
-use child_process ▪ spawn exec
+use child_process ▪ exec
 
 FRAME_MS = 16
 
@@ -233,12 +233,14 @@ FRAME_MS = 16
             @redraw()
             @profiling =◯ profile.cpuStart()
 
-    restart: =>
+    restart: ◯=>
 
-        cmd  = slash.path ◆dir '../../bin/ked_restart'
-        args = [process.pid process.execPath].concat process.argv.slice(1)
-        proc = spawn cmd args {stdio:"inherit" detached:true shell:true}
-        proc.unref()
+        ⮐ if @args.headless
+
+        ◯ @shutdown()
+
+        args = [process.execPath].concat process.execArgv [process.argv[1]]
+        process.execve process.execPath args process.env
         
 #!headless
     
@@ -890,6 +892,7 @@ FRAME_MS = 16
             'cmd+1' 'ctrl+1'             ➜ ⮐ post.emit 'filepos.swapPrevious'
             'alt+h'                      ➜ ⮐ @showFileposHistory()
             'ctrl+r' 'cmd+r'             ➜ ⮐ @reloadFile()
+            'shift+alt+r'                ➜ ⮐ @restart()
             'cmd+n' 'ctrl+n'             ➜ ⮐ @newFile()
             'shift+cmd+n' 'shift+ctrl+n' ➜ ⮐ @newSheet()
             'alt+m'                      ➜ ⮐ @menu.show()
