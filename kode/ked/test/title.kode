@@ -390,12 +390,13 @@ titleRow = w ->
 
         titleRow(80).includes('⚠') ▸ false
 
+    
     ▸ an info message disappears after its timeout
 
         title.setFile '~/s/ked/kode/foo.kode'
         post.emit 'message' 'restarted' level:'info' timeout:20
 
-        titleRow(80).includes('ℹ restarted') ▸ true
+        titleRow(80).includes('⦿ restarted') ▸ true
         ◯ sleep 60
         titleRow(80).includes('restarted')   ▸ false
 

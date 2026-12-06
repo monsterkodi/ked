@@ -25,7 +25,7 @@ use ../base      ◆ view
 
         @text   = text
         @level  = opt.level ? 'error'
-        @symbol = opt.symbol ? (@level == 'info' ? 'ℹ' : '⚠')
+        @symbol = opt.symbol ? (@level == 'info' ? '⦿' : '⚠')
         @fg     = opt.fg is str ? color.values(opt.fg) : opt.fg
 
         ked?.logfile?.write "#{@symbol} #{text}"

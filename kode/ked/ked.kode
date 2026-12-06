@@ -497,7 +497,7 @@ FRAME_MS = 16
             ⮐ @rebuild() if @buildAgain
 
             if err or stdout.includes 'failed to transpile'
-                post.emit 'message' 'rebuild failed, see ked.log'
+                post.emit 'message' 'rebuild failed'
                 log stdout if valid stdout
                 log stderr if valid stderr
                 ⮐

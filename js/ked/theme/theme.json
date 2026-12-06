@@ -152,12 +152,12 @@
   "message": {
     "error": {
       "bg": "#a00",
-      "fg": "#fdd",
+      "fg": "#f80",
       "symbol": "#ff0"
     },
     "info": {
-      "bg": "#236",
-      "fg": "#cdf",
+      "bg": "#333",
+      "fg": "#888",
       "symbol": "#8cf"
     }
   },

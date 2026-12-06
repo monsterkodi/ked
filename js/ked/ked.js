@@ -717,7 +717,7 @@ ked [file...]
             }
             if (err || stdout.includes('failed to transpile'))
             {
-                post.emit('message','rebuild failed, see ked.log')
+                post.emit('message','rebuild failed')
                 if (!_k_.empty(stdout))
                 {
                     console.log(stdout)

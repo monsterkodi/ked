@@ -40,7 +40,7 @@ titlemsg = (function ()
         opt = (opt != null ? opt : {})
         this.text = text
         this.level = ((_27_28_=opt.level) != null ? _27_28_ : 'error')
-        this.symbol = ((_28_29_=opt.symbol) != null ? _28_29_ : ((this.level === 'info' ? 'ℹ' : '⚠')))
+        this.symbol = ((_28_29_=opt.symbol) != null ? _28_29_ : ((this.level === 'info' ? '⦿' : '⚠')))
         this.fg = (_k_.isStr(opt.fg) ? color.values(opt.fg) : opt.fg)
         ;(ked != null ? (_31_20_=ked.logfile) != null ? _31_20_.write(`${this.symbol} ${text}`) : undefined : undefined)
         clearTimeout(this.timer)
