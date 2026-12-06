@@ -101,8 +101,9 @@ export ->
 
         ⮐ if @rectree?
 
-        areas = @s.sue ? []
-        next  = areas
+        areas   = @s.sue ? []
+        next    = areas
+        indices = []
 
         if empty @s.selections
             indices = belt.lineIndicesForPositions @s.cursors
@@ -117,10 +118,37 @@ export ->
                 else
                     runs.push piece
 
+            indices = lines
             next = sue.areasWithSteppedLineScales(next lines delta @lineScale)
             next = sue.areasWithSteppedRunsInLines(next runs delta @s.lines)
 
+        @applyScaledAreas next indices
+
+    applyScaledAreas: next indices =>
+
+        olds = indices.map (y) => @lineScale y
+
+        @begin()
         @applySueAreas next
+        @reindentScaledLines indices olds
+        @end()
+
+    reindentScaledLines: indices olds =>
+
+        ⮐ if not @indentScaled()
+
+        shifts = []
+        for y,i in indices
+            scale = @lineScale y
+            shifts.push [y olds[i] scale] if scale != olds[i]
+
+        ⮐ if empty shifts
+
+        [lines selections cursors] = belt.reindentLinesAtIndices @s.lines @s.selections @s.cursors shifts
+
+        @setLines lines
+        @setSelections selections
+        @setCursors cursors main:@s.main
 
     clearScales: =>
 
@@ -138,7 +166,7 @@ export ->
                     next = sue.areasWithoutRun(next piece[1] run[0] run[1])
                     break
 
-        @applySueAreas next
+        @applyScaledAreas next indices
 
     lineCells: li line => @lineLayout(li line).cells
 

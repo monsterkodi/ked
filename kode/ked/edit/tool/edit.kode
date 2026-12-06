@@ -431,6 +431,34 @@ use ../../util   ◆ prof
         
         [newLines newRngs newPosl]
         
+    @reindentLinesAtIndices: lines rngs posl shifts ->
+
+        newLines = lines.map (l) -> l
+        newRngs  = rngs.asMutable()
+        newPosl  = posl.asMutable()
+
+        for [y a b] in shifts
+
+            [indent line] = @splitLineIndent newLines[y]
+
+            n = indent.length
+            m = @scaledIndent n a b
+
+            continue if m == n
+
+            newLines[y] = kseg.join kseg.repeat(m) line
+
+            shift = (x) -> x >= n ? x+m-n : min(x m)
+
+            for pos in newPosl
+                pos[0] = shift pos[0] if pos[1] == y
+
+            for rng in newRngs
+                rng[0] = shift rng[0] if rng[1] == y
+                rng[2] = shift rng[2] if rng[3] == y
+
+        [newLines newRngs newPosl]
+
 #!extend
 
     @extendLineRangesFromPositionToPosition: lines rngs start pos ->

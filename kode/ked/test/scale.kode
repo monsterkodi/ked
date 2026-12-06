@@ -950,6 +950,82 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
         setup lines:lines mc:[0 0] hide:'mapscr'
         state.stepScales 1
 
+    plainSetup = on lines mc=[0 0] ->
+        savedConfig ?= config.data
+        config.data = indent:{scaled:on}
+        setup lines:lines mc:mc hide:'mapscr'
+
+    ▸ stepping a line scale rescales its indent
+
+        plainSetup true ['        a' 'b'] [8 0]
+        state.stepScales 1
+        text 0                  ▸ '    a'
+        state.mainCursor()      ▸ [4 0]
+        state.lineScale 0       ▸ 2
+
+        state.stepScales -1
+        text 0                  ▸ '        a'
+        state.mainCursor()      ▸ [8 0]
+        state.lineScale 0       ▸ 1
+
+    ▸ stepping keeps the indent without the toggle
+
+        plainSetup false ['        a' 'b'] [8 0]
+        state.stepScales 1
+        text 0                  ▸ '        a'
+
+    ▸ stepping rounds the indent
+
+        plainSetup true ['     a' '      b']
+        state.stepScales 1
+        text 0                  ▸ '   a'
+        state.setCursors [[0 1]]
+        state.stepScales 2
+        text 1                  ▸ '  b'
+        state.lineScale 1       ▸ 3
+
+    ▸ stepping reaches every selected full line
+
+        plainSetup true ['        a' '        b' '        c']
+        state.setSelections [[0 0 9 1]]
+        state.stepScales 1
+        text 0                  ▸ '    a'
+        text 1                  ▸ '    b'
+        text 2                  ▸ '        c'
+
+    ▸ a scaled run leaves the indent alone
+
+        plainSetup true ['        abc' 'b']
+        state.setSelections [[8 0 9 0]]
+        state.stepScales 1
+        text 0                  ▸ '        abc'
+
+    ▸ stepping is one undo step
+
+        plainSetup true ['        a' 'b']
+        state.stepScales 1
+        state.undo()
+        text 0                  ▸ '        a'
+        state.lineScale 0       ▸ 1
+
+    ▸ stepping moves the areas of the line
+
+        plainSetup true ['        abc' 'b']
+        state.setSue 8 0 [32 3 1 '#00ff00']
+        state.stepScales 1
+        text 0                  ▸ '    abc'
+        state.s.sue.filter((a) -> a.value[0] == 32)[0].x ▸ 4
+        state.lineScale 0       ▸ 2
+
+    ▸ clearing a scale restores the indent
+
+        plainSetup true ['        a' 'b'] [8 0]
+        state.stepScales 1
+        state.clearScales()
+        text 0                  ▸ '        a'
+        state.mainCursor()      ▸ [8 0]
+        state.lineScale 0       ▸ 1
+
     ▸ tab indents by the scaled unit
 
         scaledSetup true
@@ -979,7 +1055,8 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
     ▸ shift tab removes the scaled unit
 
-        scaledSetup true ['    a' '    b']
+        scaledSetup true ['        a' '    b']
+        text 0 ▸ '    a'
         state.setCursors [[4 0]]
         state.shiftTab()
         text 0 ▸ '  a'
