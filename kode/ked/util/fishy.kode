@@ -1,5 +1,5 @@
 use ../../kode   ◆ kode
-use ../../kxk    ◆ nfs kseg
+use ../../kxk    ◆ nfs kseg slash post
 use ../edit      ◆ state
 use ../edit/tool ◆ belt
 
@@ -60,7 +60,7 @@ rules =
 
     @smell: text opt={} ->
     
-        smelled = file:opt.file score:0 hits:[]
+        smelled = score:0 hits:[]
     
         try
             parsed = @parse text opt.file
@@ -81,7 +81,7 @@ rules =
                 smelled.hits.push hit if @inRange hit opt.lines
     
         smelled.hits.sort (a b) -> a.line - b.line or a.col - b.col
-        for h in smelled.hits ➜ smelled.score += h.weight
+        for h in smelled.hits ➜ smelled.score += h.weight        
         smelled
     
     @floss: text opt={} ->
@@ -130,8 +130,6 @@ rules =
         flossed.changed = current != text
         flossed.diff    = @diff text current
         flossed
-    
-    @report: smelled -> smelled.hits.map((h) -> "#{smelled.file ? ''}:#{h.line}:#{h.col+1} #{h.rule} #{h.msg}").join '\n'
     
     @smellFile: file opt={} ◯->
     
@@ -187,5 +185,22 @@ rules =
     
     @inRange: hit range -> not range or (hit.line >= range[0] and hit.line <= range[1])
     @isToken: n -> n? and n is obj and n.line is num and n.col is num and n.text is str
+
+post.on 'fishy.highlight' ->
+
+    state = ked.editor.state
+    smell = fishy.smell state.getText()
+    posl  = smell.hits.map (h) -> [h.col h.line-1]
+    state.highlightLinesForPositions posl
+    post.emit 'goto.line' posl[0][1] 'eol' 'force'
+    post.emit 'redraw'
+
+post.on 'fishy.log' ->    
+    
+    smell = fishy.smell ked.editor.state.getText()
+    ⮐ if not smell.score
+    posl  = smell.hits.map (h) -> [h.col h.line-1]
+    lindx = belt.lineIndicesForPositions posl
+    log "smell: #{smell.score} lines: #{lindx.length} #{slash.file ked.currentFile}"
 
 export fishy

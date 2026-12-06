@@ -1162,12 +1162,9 @@ use ..           ◆ mode
             
         switch char       
 
-            'H'
-                ⮐ @execute { operator: 'move', motion: { kind: 'windowTop',    count: @countNumber() } }
-            'M'
-                ⮐ @execute { operator: 'move', motion: { kind: 'windowMiddle', count: @countNumber() } }
-            'L'
-                ⮐ @execute { operator: 'move', motion: { kind: 'windowBottom', count: @countNumber() } }
+            'H' ➜ ⮐ @execute { operator: 'move', motion: { kind: 'windowTop',    count: @countNumber() } }
+            'M' ➜ ⮐ @execute { operator: 'move', motion: { kind: 'windowMiddle', count: @countNumber() } }
+            'L' ➜ ⮐ @execute { operator: 'move', motion: { kind: 'windowBottom', count: @countNumber() } }
     
             'i' ➜ ⮐ @state.startNovimInsert kind:'insert'
             'a' ➜ ⮐ @state.startNovimInsert kind:'append'

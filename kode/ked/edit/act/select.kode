@@ -111,6 +111,11 @@ export ->
         
         @setHighlights spans
         
+    highlightLinesForPositions: posl =>
+        
+        spans = belt.lineRangesForPositions @s.lines posl
+        @setHighlights spans
+        
     highlightText: text =>
         
         ⮐ if empty text

@@ -1,7 +1,7 @@
 
 use ../kxk        ▪ keyinfo kstr slash post kseg karg nfs sleep watcher noon profile
 use ./index       ◆ prjcts indexer
-use ./util        ◆ logfile session help frecent git config dumpstate leak fileutil
+use ./util        ◆ logfile session help frecent git config dumpstate leak fileutil fishy
 use ./util/img    ◆ rounded squares sircels
 use ./edit/tool   ◆ belt
 use ./edit        ◆ mode susan
@@ -663,6 +663,9 @@ FRAME_MS = 16
         if config.get 'novim.autoStart'
             if not mode.isActive @editor.state 'novim'
                 @editor.state.toggleMode 'novim'
+                
+        if ext == 'kode' and config.get 'fishy.log'
+            post.emit 'fishy.log'
         
         @showEditor()
         @redraw()
@@ -864,6 +867,7 @@ FRAME_MS = 16
                 
 #!key
     
+    
     onKey: key event =>
     
         # log 'ked.onKey' event
@@ -904,6 +908,7 @@ FRAME_MS = 16
             'alt+c'                      ➜ ⮐ post.emit 'colorpicker.show'
             'alt+u'                      ➜ ⮐ post.emit 'uniko.show'
             'alt+p'                      ➜ ⮐ @toggleProfile()
+            'alt+f'                      ➜ ⮐ post.emit 'fishy.highlight'
          
         for handler in @keyHandlers
             continue if handler.hidden() or handler.collapsed()

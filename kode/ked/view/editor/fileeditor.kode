@@ -119,6 +119,7 @@ use                 ◆ mapscr
         if col is str
             switch col
                 'ind' ➜ col = belt.numIndent @state.s.lines[row]
+                'eol' ➜ col = belt.lineLength @state.s.lines[row]
         
         if valid view and view is arr
             @state.setView view

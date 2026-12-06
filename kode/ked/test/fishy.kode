@@ -88,10 +88,6 @@ lists = """
         broken.hits      ▸ []
         broken.error?    ▸ true
 
-    ▸ a report names file, line and column
-
-        fishy.report(fishy.smell('f a, b' file:'x.kode'))  ▸ 'x.kode:1:4 comma separator comma'
-
     ▸ files are smelled and flossed in place
 
         file = util.testFile 'fishy/a.kode'
@@ -105,4 +101,4 @@ lists = """
 
         dry.changed   ▸ true
         done.file     ▸ file
-        fishy.smellFile(file)  ◯▸ {file:file score:0 hits:[]}
+        fishy.smellFile(file)  ◯▸ score:0 hits:[]

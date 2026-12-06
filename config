@@ -28,6 +28,8 @@ scale
                             obj     2
 zen
                         enable  false
+fishy
+                        log     true
 novim
                         autoStart           false
                         autoEnableOnEscape  true
