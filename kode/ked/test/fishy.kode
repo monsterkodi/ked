@@ -238,6 +238,25 @@ lists = """
         setup lines:['f a, b']
         state.s.sul  ▸ []
 
+    ▸ sul jumps through the hits after the main cursor
+
+        setup lines:['f a, b, c' 'g 1, 2'] ext:'kode' cursors:[[0 0]]
+
+        jumps = []
+        for i in 0...4
+            post.emit 'fishy.sul'
+            jumps.push state.mainCursor()
+
+        jumps  ▸ [[4 0] [7 0] [4 1] [4 0]]
+
+        state.setCursors [[5 0]]
+        post.emit 'fishy.sul'
+        state.mainCursor()  ▸ [7 0]
+
+        state.setCursors [[6 0]]
+        post.emit 'fishy.sul'
+        state.mainCursor()  ▸ [7 0]
+
     ▸ floss fixes the hit at the main cursor or moves to the next
 
         setup lines:['f a, b, c' 'g 1, 2'] ext:'kode' cursors:[[0 0]]

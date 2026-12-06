@@ -325,7 +325,7 @@ rules =
     @nextHit: hits pos ->
 
         for h in hits
-            ⮐ h if h.y > pos[1] or (h.y == pos[1] and h.x > pos[0])
+            ⮐ h if h.y > pos[1] or (h.y == pos[1] and h.x >= pos[0])
         hits[0]
 
     @flossAt: state pos ->
@@ -349,7 +349,7 @@ post.on 'fishy.sul' ->
     smell = fishy.smell state.getText()
     ⮐ if smell.error?
     state.setSul fishy.sul(smell.hits)
-    fishy.gotoEnd smell.hits[0] if valid smell.hits
+    fishy.gotoEnd fishy.nextHit(smell.hits state.mainCursor()) if valid smell.hits
     post.emit 'redraw'
 
 post.on 'fishy.floss' ->
