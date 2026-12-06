@@ -176,9 +176,14 @@ rules =
     @js: text file ->
     
         try
-            (new kode header:false).compile text file
+            js = (new kode header:false).compile text file
         catch err
-            null
+            ⮐ null
+
+        temps = new Map
+        js.replace /\b_\d+_\d+_\b/g (name) ->
+            temps.set name "_t#{temps.size}_" if not temps.has name
+            temps.get name
     
     @diff: a b ->
     

@@ -85,6 +85,12 @@ lists = """
         kept.changed         ▸ false
         where(kept.refused)  ▸ [['comma' 3 0]]
 
+    ▸ temp names that follow the columns don't count as a change
+
+        fishy.floss('f = (a) -> a.b ? 1').text                 ▸ 'f = a -> a.b ? 1'
+        fishy.floss('f = (a, b) -> (a.b ? 1) + (b.c ? 2)').text  ▸ 'f = a b -> (a.b ? 1) + (b.c ? 2)'
+        fishy.js('x = a ? b\ny = c ? d') == fishy.js('x = c ? d\ny = a ? b')  ▸ false
+
     ▸ floss stays inside the line range
 
         fishy.floss(lists lines:[2 2]).text  ▸ """
