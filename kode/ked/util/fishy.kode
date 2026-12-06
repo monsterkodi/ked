@@ -26,14 +26,15 @@ commaSmell = parsed rule ->
         item.array?[side] ? item.object?[side]
 
     kept = []
-    fishy.lists parsed.ast (kind items) ->
+    fishy.lists parsed.ast (kind nodes) ->
         ⮐ if kind not in rule.keep
-        for i in 1...items.length
-            from = edge items[i-1] 'close'
-            till = edge items[i] 'open'
-            kept.push [[from.line from.col] [till.line till.col]] if from and till
+        for i in 1...nodes.length
+            ts = edge nodes[i-1] 'close'
+            te = edge nodes[i] 'open'
+            kept.push [ts te] if ts and te
 
-    outside = pos -> kept.every (k) -> belt.isPosBeforePos(pos k[0]) or not belt.isPosBeforePos(pos k[1])
+    before  = pos tok -> belt.isPosBeforePos pos [tok.line tok.col]
+    outside = pos -> kept.every (k) -> before(pos k[0]) or not before(pos k[1])
 
     parsed.tokens.filter (t) -> t.type == 'punct' and t.text == ',' and outside([t.line t.col])
 
