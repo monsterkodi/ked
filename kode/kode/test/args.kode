@@ -49,6 +49,17 @@ use ./utils ▪ kc ke kd
             }
             """
 
+        # kc  """
+        #     s = 1 ; cmp = a b -> a > b
+        #     """ ▸
+        #     """
+        #     s = 1
+        #     cmp = function (a, b)
+        #     {
+        #         return a > b
+        #     }
+        #     """ # TODO
+
         kc  """
             x = a=g(-> 1)
             """ ▸
