@@ -60,6 +60,16 @@ use ./utils ▪ kc ke kd
         #     }
         #     """ # TODO
 
+        # kc  """
+        #     f a cb: res -> res
+        #     """ ▸
+        #     """
+        #     f(a,{cb:function (res)
+        #     {
+        #         return res
+        #     }})
+        #     """ # TODO
+
         kc  """
             x = a=g(-> 1)
             """ ▸
