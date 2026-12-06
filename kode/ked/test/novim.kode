@@ -3135,7 +3135,7 @@ windowReset = (state) ->
         clean = -> state.clearHistory()
         dirty = ->
             state.clearHistory()
-            state.pushState()
+            state.insert 'x'
     
         post.on 'novim.ex.start' (start) -> starts.push start
         post.on 'novim.error'    (err)   -> errors.push err
@@ -3480,7 +3480,7 @@ windowReset = (state) ->
         edits[-1] ▸ [other false]
         ◯ ked.settle()
 
-        state.pushState()
+        state.insert 'x'
         count = edits.length
 
         novim.runEx 'e'

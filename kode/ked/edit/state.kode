@@ -536,7 +536,13 @@ import suact from './act/sue.js'
     pushState: => @h.push @s ; @
     swapState: => @h.pop() ; @pushState()
 
-    isDirty: => @h.length > 1
+    isDirty: =>
+
+        ⮐ false if empty @h
+        clean = @h[0]
+        for key in ['lines' 'sue' 'colors' 'rectree']
+            ⮐ true if @s[key] != clean[key]
+        false
     hasRedo: => @r.length > 0
 
     gutterCols: => 

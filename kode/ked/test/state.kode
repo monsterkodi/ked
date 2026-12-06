@@ -923,7 +923,7 @@ sel = r... -> s.allSelections() ▸ r
 
         s = new state cells 'dirty'
         s.clearHistory()
-        s.pushState()
+        s.insert 'x'
 
         dumpstate.tags(s, tmpx) ▸ "[dirty] [undo 1] [file: #{tmpx}]"
         dumpstate.tags(s, tmpx, 'editor') ▸ "[focus: editor] [dirty] [undo 1] [file: #{tmpx}]"
@@ -1023,4 +1023,36 @@ sel = r... -> s.allSelections() ▸ r
         st.setCursors [[2 2]] silent:true
         count ▸ 1
         st.mainCursor() ▸ [2 2]
+
+  ▸ dirty
+
+        st = new state {cols:20 rows:6} 'dirty_state'
+        st.loadLines ['abc' 'def' 'ghi']
+        st.isDirty() ▸ false
+
+        st.setSelections [[0 0 2 1]]
+        st.clearCursorsHighlightsAndSelections()
+        st.isDirty() ▸ false
+
+        st.setSelections [[0 0 2 1]]
+        st.deleteSelection()
+        st.isDirty() ▸ true
+        st.undo()
+        kseg.str(st.s.lines) ▸ 'abc\ndef\nghi'
+        st.isDirty() ▸ false
+
+        st.insert 'x'
+        st.isDirty() ▸ true
+        st.undo()
+        st.isDirty() ▸ false
+        st.redo()
+        st.isDirty() ▸ true
+
+        st.clearHistory()
+        st.isDirty() ▸ false
+
+        st.changeSue [{x:0 y:0 value:'a'}]
+        st.isDirty() ▸ true
+        st.undo()
+        st.isDirty() ▸ false
 
