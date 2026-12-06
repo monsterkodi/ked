@@ -722,7 +722,7 @@ use ./utils ▪ firstLineCol lastLineCol
 
         @pop 'call'
 
-        @checkGlued tok, args[0] if not open and valid args
+        @kode.errors.glued tok, args[0] if not open and valid args
 
         @kode.errors.boolArg tok, args
         @kode.errors.assertArgs tok, args
@@ -951,7 +951,7 @@ use ./utils ▪ firstLineCol lastLineCol
                 close: close
 
         if tokens[0]?.type != 'func' # (a b) -> are params
-            @juxta.push p if @juxtaposed(exps)
+            @kode.errors.group p
             @kode.errors.parens p.parens
         p
 
