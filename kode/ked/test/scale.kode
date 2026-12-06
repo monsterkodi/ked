@@ -1064,6 +1064,36 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
         text 0 ▸ 'a'
         text 1 ▸ '    b'
 
+    ▸ backspace removes the scaled unit
+
+        scaledSetup true ['        a' 'b']
+        state.setCursors [[4 0]]
+        state.delete 'back'
+        text 0 ▸ '  a'
+        state.delete 'back'
+        text 0 ▸ 'a'
+
+    ▸ backspace stops at the scaled tab stop
+
+        scaledSetup true ['        a' 'b']
+        state.setCursors [[3 0]]
+        state.delete 'back'
+        text 0 ▸ '   a'
+
+    ▸ backspace removes four without the toggle
+
+        plainSetup false ['        a' 'b'] [8 0]
+        state.delete 'back'
+        text 0 ▸ '    a'
+
+    ▸ backspace uses the unit of every cursor line
+
+        scaledSetup true ['        a' '        b']
+        state.setCursors [[4 0] [8 1]]
+        state.delete 'back'
+        text 0 ▸ '  a'
+        text 1 ▸ '    b'
+
     ▸ the config is restored
 
         config.data = savedConfig
