@@ -3,12 +3,6 @@ use ./print
 
 argOps = ['op|' 'op&' 'op^' 'op+' 'op-' 'op*' 'op/' 'op%' 'op**' 'op<<' 'op>>' 'op>>>' 'op<' 'op>' 'op<=' 'op>=' 'op==' 'op!=']
 
-needsLeft = ['*' '/' '%' '^' '&' '|' '<' '>' '=' '==' 'and' 'or' '**' '<<' '>>' '>>>' '<=' '>=' '!=' 'is' 'instanceof' 'eql' '+=' '-=' '*=' '/=' '%=' '&=' '|=' '^=' '?=']
-
-numberFuncs = ['floor' 'ceil' 'round' 'abs' 'random' 'int' 'float' 'min' 'max' 'clamp']
-
-listFuncs = ['first' 'last']
-
 ■ParseUtils
 
     prepareCallAssign: rhs ->
@@ -267,36 +261,6 @@ listFuncs = ['first' 'last']
         while i > 0 and @stack[i-1] in argOps ➜ i--
         i < @stack.length and @stack[i-1] in ['▸args' 'args(' '(' 'call' ':' '{']
 
-    leftOperandError: tok nxt ->
-
-        ⮐ if tok?.type != 'op' or tok.text not in needsLeft
-        ⮐ if not nxt or nxt.type == 'nl' or nxt.line != tok.line or nxt.text in [')' ']' '}' ';' ',' ':']
-        @onError "#{tok.text} is missing a left operand" tok:tok
-
-    returnError: tok ->
-
-        isValue = (s) -> s in ['▸args' '▸return'] or (s is str and s.startsWith('op'))
-        stack = @stack[..].reverse()
-
-        for s,i in stack
-            ⮐ if s == 'func'
-            if s == 'switch'
-                for b in stack[i+1..]
-                    break if b == 'func'
-                    ⮐ @onError '⮐ in an assigned switch is ambiguous' tok:tok if isValue b
-            if isValue s
-                ⮐ @onError '⮐ must start a statement' tok:tok
-
-    loopError: tok tokens ->
-
-        for s in @stack[..].reverse()
-            ⮐ if s in ['for' 'while'] or (s == 'switch' and tok.text == 'break')
-            break if s in ['func' 'class']
-        for t in tokens
-            break if t.type in ['nl' 'block']
-            ⮐ if t.type == 'keyword' and t.text in ['for' 'while']
-        @onError "#{tok.text} outside of a loop" tok:tok
-
     noThenAhead: tokens ->
         
         ⮐ false if tokens[1]?.type == 'block'
@@ -335,37 +299,6 @@ listFuncs = ['first' 'last']
             @onError "#{nxt.text} is missing a variable to increment" tok:nxt
 
         true
-
-    assertError: tok tokens ->
-
-        nxt = tokens[0]
-        if nxt?.type == 'op' and nxt.text in needsLeft and nxt.line == tok.line
-            ⮐ @onError "#{nxt.text} is missing a left operand" tok:nxt
-        top = @stack[-1]
-        if @stmtTok != tok or top in ['▸args' '▸return' 'args(' '(' '[' '{' ':' 'call'] or (top is str and top.startsWith('op'))
-            @onError '▴ must start a statement' tok:tok
-
-    assertArgsError: tok args ->
-
-        ⮐ if tok?.type != 'assert' or empty args
-        isStr = (a) -> a?.type in ['single' 'double' 'triple']
-        if args.length > 1 and isStr(args[0]) and isStr(args[-1])
-            ⮐ @onError '▴ needs a value to check, not two strings' tok:args[-1]
-        values = args.length
-        values-- if isStr(args[0]) or isStr(args[-1])
-        if values > 1
-            @onError '▴ checks one value' tok:tok
-
-    boolArgError: tok args ->
-
-        ⮐ if not tok?.text
-        kind = 'a number' if tok.text in numberFuncs
-        kind = 'a list'   if tok.text in listFuncs
-        ⮐ if not kind
-        for a in args
-            a = a.parens.exps[0] if a?.parens?.exps?.length == 1
-            if a?.assert
-                ⮐ @onError "#{tok.text} needs #{kind}, not a boolean" tok:a.assert.qmrk
 
     bothSidesGlued: op nxt ->
 

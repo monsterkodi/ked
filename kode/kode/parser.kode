@@ -418,7 +418,7 @@ use ./utils ▪ firstLineCol lastLineCol
                 target = tokens.shift()
                 if not isName(target) ➜ nameError target or key
 
-            @firstLastError target if target.text in ['first' 'last'] and target.type == 'keyword'
+            @kode.errors.firstLast target if target.text in ['first' 'last'] and target.type == 'keyword'
             @nameIsReserved target
 
             keys.push key:key target:target
@@ -495,7 +495,7 @@ use ./utils ▪ firstLineCol lastLineCol
                     token = tokens.shift()
                     item += token.text
 
-                @firstLastError itemTok if item in ['first' 'last']
+                @kode.errors.firstLast itemTok if item in ['first' 'last']
 
                 items.push
                     type: 'var'
@@ -724,8 +724,8 @@ use ./utils ▪ firstLineCol lastLineCol
 
         @checkGlued tok, args[0] if not open and valid args
 
-        @boolArgError tok, args
-        @assertArgsError tok, args
+        @kode.errors.boolArg tok, args
+        @kode.errors.assertArgs tok, args
 
         args[0] = @prepareCallAssign(args[0]) if valid args
                 
@@ -759,7 +759,7 @@ use ./utils ▪ firstLineCol lastLineCol
 
         @prefixOperand = wasPrefix
 
-        @boolArgError op, [rhs] if not lhs and op.text in ['first' 'last']
+        @kode.errors.boolArg op, [rhs] if not lhs and op.text in ['first' 'last']
 
         if op.text in ['++' '--'] and not lhs and rhs and rhs.type != 'op'
             arg = rhs
@@ -881,7 +881,7 @@ use ./utils ▪ firstLineCol lastLineCol
 
         if not nxt or nxt.type in ['nl' 'block'] or nxt.text in [']' ')' '}' ';' ',']
             if @stack[-1] != 'idx'
-                @rangeEndError from dots
+                @kode.errors.rangeEnd from dots
             else if nxt?.text != ']'
                 @onError "slice is missing the end" tok:dots
             upto = null
@@ -894,21 +894,12 @@ use ./utils ▪ firstLineCol lastLineCol
                 if @stack[-1] == 'idx'
                     @onError "slice is missing the end" tok:dots
                 else
-                    @rangeEndError from dots
+                    @kode.errors.rangeEnd from dots
 
         slice:
             from: from
             dots: dots
             upto: upto
-
-    rangeEndError: from dots ->
-
-        msg = 'range is missing the end'
-        if dots.text == '...' and from and (from.type == 'var' or from.prop or from.index or from.call)
-            e = lastLineCol from
-            if e.line == dots.line and e.col == dots.col
-                msg += ". did you mean #{@srcText firstLineCol(from), dots}…?"
-        @onError msg tok:dots
 
 #!index
 
@@ -979,57 +970,10 @@ use ./utils ▪ firstLineCol lastLineCol
                 close: type: 'paren' text:')'
 
         if tokens[0]?.type == 'func'
-            @paramError e for e in exps
+            @kode.errors.param e for e in exps
         else
             @kode.errors.parens p.parens
         p
-
-    thisProp: e -> e?.prop?.obj?.type == 'this'
-
-    paramError: e ->
-
-        ⮐ if e.type in ['var' 'keyword' 'dots'] or e.spread or @thisProp(e)
-
-        op = e.operation
-        if op?.operator.text == '=' and (op.lhs.type in ['var' 'keyword'] or @thisProp(op.lhs))
-            @onError 'a default value that is a call needs ( )' tok:op.operator if op.rhs?.call
-            ⮐
-
-        @onError "#{@srcText firstLineCol(e), lastLineCol(e)} is not a parameter" firstLineCol(e)
-
-    defaultCallError: tok tokens ->
-
-        ⮐ if tok.type != 'var' or tokens[0]?.text != '=' or tokens[0].type != 'op'
-
-        call  = no
-        depth = 0
-        for t,i in tokens
-            ⮐ if t.type in ['nl' 'block']
-            if t.text in ['(' '[' '{']
-                p = tokens[i-1]
-                call = yes if t.text == '(' and p.type not in ['op' 'punct'] and p.line == t.line and p.col + p.text.length == t.col
-                depth++
-            else if t.text in [')' ']' '}']
-                depth--
-            else if t.type == 'func' and depth == 0
-                @onError 'a default value that is a call needs ( )' tok:tokens[0] if call
-                ⮐
-
-    bracketParamError: open tokens ->
-
-        ⮐ if open.text not in ['[' '{']
-
-        depth = 1
-        for t,i in tokens
-            ⮐ if t.type in ['nl' 'block']
-            if t.text in ['(' '[' '{']
-                depth++
-            else if t.text in [')' ']' '}']
-                depth--
-                if depth == 0
-                    if tokens[i+1]?.type == 'func'
-                        @onError "#{@srcText open, line:t.line col:t.col+1} is not a parameter" tok:open
-                    ⮐
 
 #!lcomp
     
@@ -1061,7 +1005,7 @@ use ./utils ▪ firstLineCol lastLineCol
 
         @pop '{'
 
-        @keyError exps
+        @kode.errors.key exps
 
         object:
             open:    open
@@ -1110,12 +1054,6 @@ use ./utils ▪ firstLineCol lastLineCol
 
         true
 
-    keyError: exps ->
-
-        for e in exps
-            if e?.call
-                @onError "#{@srcText firstLineCol(e), lastLineCol(e)} is not a key" firstLineCol(e)
-
     object: key tokens ->
 
         @push '{'
@@ -1163,7 +1101,7 @@ use ./utils ▪ firstLineCol lastLineCol
 
         @pop '{'
 
-        @keyError exps
+        @kode.errors.key exps
 
         object:
             keyvals: exps

@@ -15,26 +15,12 @@
       └────────────────────────────────────────┘
 ###
 
-use ./utils ▪ firstLineCol lastLineCol
+use ./utils ▪ firstLineCol lastLineCol reserved
 use         ◆ print parseutils
 
 wantsOperand = ['else' 'catch' 'finally' 'throw' 'super' 'extends' 'when' 'in' 'await' 'typeof']
 
-# javascript's reserved words
-
-reserved = [
-    'await'     'break'         'case'      'catch'     'class'      'const'
-    'continue'  'debugger'      'default'   'delete'    'do'         'else'
-    'enum'      'export'        'extends'   'finally'   'for'        'function'
-    'if'        'implements'    'import'    'in'        'instanceof' 'interface'
-    'let'       'new'           'package'   'private'   'protected'  'public'
-    'return'    'static'        'super'     'switch'    'throw'      'try'
-    'typeof'    'var'           'void'      'while'     'with'       'yield'
-    ]
-
 # the reserved words that javascript will still have as a property name.
-
-assignOps = ['=' '+=' '-=' '*=' '/=' '%=' '&=' '|=' '^=' '?=' '**=' '<<=' '>>=' '>>>=']
 
 nameable = ['await' 'enum' 'implements' 'interface' 'let' 'package' 'private' 'protected' 'public' 'static' 'yield']
 
@@ -84,18 +70,6 @@ closers = '(':')' '[':']' '{':'}'
         true
 
     inParams: -> @stack[-1] == '(' or '◯rgs' in @stack
-
-    nameError: tok tokens ->
-
-        nxt = tokens[0]
-        if nxt?.type == 'op' and nxt.text in assignOps and nxt.line == tok.line
-            ⮐ @onError "can't assign to @" tok:tok if tok.type == 'this'
-            ⮐ @onError "can't assign to #{tok.text}" tok:tok if tok.type in ['keyword' 'op'] and tok.text in reserved
-        if tok.text == 'new' and tok.type == 'op'
-            if nxt?.text == '(' and tokens[1]?.text == ')' or nxt?.text == '.' and tokens[1]?.text != 'target'
-                @onError 'new is missing a right operand' tok:tok
-        if tok.text == 'super' and tok.type == 'keyword' and 'class' not in @stack
-            @onError 'super is only allowed in a method' tok:tok
 
     parse: block -> # convert block tree to abstract syntax tree
 
@@ -391,7 +365,7 @@ closers = '(':')' '[':']' '{':'}'
 
             if alone
                 if tok.text in ['first' 'last'] and tok.type == 'keyword'
-                    @firstLastError tok
+                    @kode.errors.firstLast tok
                 if m = needsPair[tok.text]
                     @onError m tok:tok
                 if tok.text in ['++' '--']
@@ -402,14 +376,14 @@ closers = '(':')' '[':']' '{':'}'
                     if not (tok.text == '...' and @inParams())
                         @onError "#{tok.text} is missing an operand" tok:tok
 
-        @leftOperandError tok tokens[0]
-        if tok.text in ['not' '+' '-' '~'] ➜ @leftOperandError tokens[0] tokens[1]
+        @kode.errors.leftOperand tok tokens[0]
+        if tok.text in ['not' '+' '-' '~'] ➜ @kode.errors.leftOperand tokens[0] tokens[1]
 
         if tok.type == 'spread'
             @onError "… goes after what it spreads (a…)" tok:tok
 
-        @nameError tok tokens
-        @assertError tok tokens if tok.type == 'assert'
+        @kode.errors.name tok tokens
+        @kode.errors.assert tok tokens if tok.type == 'assert'
 
         if tok.type == 'dots' and @stack[-1] != 'idx' and not @inParams()
             @onError 'range is missing the start' tok:tok
@@ -434,8 +408,8 @@ closers = '(':')' '[':']' '{':'}'
                                         break
                                 
                                 switch tok.text
-                                    'return'   ➜ @returnError tok; ⮐ @return tok tokens
-                                    'break' 'continue' ➜ @loopError tok tokens
+                                    'return'   ➜ @kode.errors.returnError tok; ⮐ @return tok tokens
+                                    'break' 'continue' ➜ @kode.errors.loop tok tokens
                                     'switch'   ➜ ⮐ @switch   tok tokens
                                     'class'    ➜ ⮐ @class(   tok tokens)
                                     'function' ➜ ⮐ @function(tok tokens)
@@ -482,9 +456,9 @@ closers = '(':')' '[':']' '{':'}'
                @stack[-1] == ':' and @stack[-2] == '{' and not '▸args' in @stack # object m: a b ->
 
                 if tok.type == 'paren'
-                    @bracketParamError tok tokens
+                    @kode.errors.bracketParam tok tokens
                 else
-                    @defaultCallError tok tokens
+                    @kode.errors.defaultCall tok tokens
 
                 if tok.type != 'paren' and @funcAhead tokens
                     
@@ -630,7 +604,7 @@ closers = '(':')' '[':']' '{':'}'
                             if @firstLastOperand e nxt, unspaced
                                 e = @operation(null, e, tokens)
                             else
-                                @firstLastError e
+                                @kode.errors.firstLast e
                         e.text in ['++''--'] and unspaced
                             @verb 'rhs increment'
                             e = @operation null e tokens
@@ -674,7 +648,7 @@ closers = '(':')' '[':']' '{':'}'
                 @verb 'rhs no token consumed, break!'
                 break
 
-        @firstLastError e if e?.text in ['first''last'] and e.type == 'keyword' # alone at the end
+        @kode.errors.firstLast e if e?.text in ['first''last'] and e.type == 'keyword' # alone at the end
 
         @sheapPop 'rhs' 'rhs'
         e
@@ -688,10 +662,6 @@ closers = '(':')' '[':']' '{':'}'
         ⮐ false if nxt.text[0] in ',.}])?=:;'
         nxt.text not in ['in' 'of' 'if' 'then' 'else' 'for' 'while' 'when' '➜' '▸']
 
-    firstLastError: tok ->
-
-        @onError "'#{tok.text}' is an operator (#{tok.text} [1 2 3] ▸ #{tok.text == 'first' ? 1 : 3}) and can't be a variable name" tok:tok
-        
 #!lhs
     
     # recursively build up stuff that can be identified by looking at the next token *and* what was just parsed

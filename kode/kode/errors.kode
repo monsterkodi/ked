@@ -1,5 +1,13 @@
 
-use ./utils ▪ firstLineCol negativeIndex containsAssert
+use ./utils ▪ firstLineCol lastLineCol negativeIndex containsAssert reserved
+
+assignOps = ['=' '+=' '-=' '*=' '/=' '%=' '&=' '|=' '^=' '?=' '**=' '<<=' '>>=' '>>>=']
+
+needsLeft = ['*' '/' '%' '^' '&' '|' '<' '>' '=' '==' 'and' 'or' '**' '<<' '>>' '>>>' '<=' '>=' '!=' 'is' 'instanceof' 'eql' '+=' '-=' '*=' '/=' '%=' '&=' '|=' '^=' '?=']
+
+numberFuncs = ['floor' 'ceil' 'round' 'abs' 'random' 'int' 'float' 'min' 'max' 'clamp']
+
+listFuncs = ['first' 'last']
 
 ■Errors
 ###
@@ -13,6 +21,10 @@ use ./utils ▪ firstLineCol negativeIndex containsAssert
         @debug   = @kode.args.debug
 
     onError: msg info -> @kode.onError msg info
+
+    stack: -> @kode.parser.stack
+
+    srcText: from to -> @kode.parser.srcText from to
 
     step: step ->
 
@@ -77,5 +89,144 @@ use ./utils ▪ firstLineCol negativeIndex containsAssert
         ⮐ @plainChain e.prop.obj if e.prop
         ⮐ @plainChain(e.index.idxee) and @plainChain(e.index.slidx) if e.index
         false
+
+    name: tok tokens ->
+
+        nxt = tokens[0]
+        if nxt?.type == 'op' and nxt.text in assignOps and nxt.line == tok.line
+            ⮐ @onError "can't assign to @" tok:tok if tok.type == 'this'
+            ⮐ @onError "can't assign to #{tok.text}" tok:tok if tok.type in ['keyword' 'op'] and tok.text in reserved
+        if tok.text == 'new' and tok.type == 'op'
+            if nxt?.text == '(' and tokens[1]?.text == ')' or nxt?.text == '.' and tokens[1]?.text != 'target'
+                @onError 'new is missing a right operand' tok:tok
+        if tok.text == 'super' and tok.type == 'keyword' and 'class' not in @stack()
+            @onError 'super is only allowed in a method' tok:tok
+
+    firstLast: tok ->
+
+        @onError "'#{tok.text}' is an operator (#{tok.text} [1 2 3] ▸ #{tok.text == 'first' ? 1 : 3}) and can't be a variable name" tok:tok
+
+    leftOperand: tok nxt ->
+
+        ⮐ if tok?.type != 'op' or tok.text not in needsLeft
+        ⮐ if not nxt or nxt.type == 'nl' or nxt.line != tok.line or nxt.text in [')' ']' '}' ';' ',' ':']
+        @onError "#{tok.text} is missing a left operand" tok:tok
+
+    returnError: tok ->
+
+        isValue = (s) -> s in ['▸args' '▸return'] or (s is str and s.startsWith('op'))
+        stack = @stack()[..].reverse()
+
+        for s,i in stack
+            ⮐ if s == 'func'
+            if s == 'switch'
+                for b in stack[i+1..]
+                    break if b == 'func'
+                    ⮐ @onError '⮐ in an assigned switch is ambiguous' tok:tok if isValue b
+            if isValue s
+                ⮐ @onError '⮐ must start a statement' tok:tok
+
+    loop: tok tokens ->
+
+        for s in @stack()[..].reverse()
+            ⮐ if s in ['for' 'while'] or (s == 'switch' and tok.text == 'break')
+            break if s in ['func' 'class']
+        for t in tokens
+            break if t.type in ['nl' 'block']
+            ⮐ if t.type == 'keyword' and t.text in ['for' 'while']
+        @onError "#{tok.text} outside of a loop" tok:tok
+
+    assert: tok tokens ->
+
+        nxt = tokens[0]
+        if nxt?.type == 'op' and nxt.text in needsLeft and nxt.line == tok.line
+            ⮐ @onError "#{nxt.text} is missing a left operand" tok:nxt
+        top = @stack()[-1]
+        if @kode.parser.stmtTok != tok or top in ['▸args' '▸return' 'args(' '(' '[' '{' ':' 'call'] or (top is str and top.startsWith('op'))
+            @onError '▴ must start a statement' tok:tok
+
+    assertArgs: tok args ->
+
+        ⮐ if tok?.type != 'assert' or empty args
+        isStr = (a) -> a?.type in ['single' 'double' 'triple']
+        if args.length > 1 and isStr(args[0]) and isStr(args[-1])
+            ⮐ @onError '▴ needs a value to check, not two strings' tok:args[-1]
+        values = args.length
+        values-- if isStr(args[0]) or isStr(args[-1])
+        if values > 1
+            @onError '▴ checks one value' tok:tok
+
+    boolArg: tok args ->
+
+        ⮐ if not tok?.text
+        kind = 'a number' if tok.text in numberFuncs
+        kind = 'a list'   if tok.text in listFuncs
+        ⮐ if not kind
+        for a in args
+            a = a.parens.exps[0] if a?.parens?.exps?.length == 1
+            if a?.assert
+                ⮐ @onError "#{tok.text} needs #{kind}, not a boolean" tok:a.assert.qmrk
+
+    rangeEnd: from dots ->
+
+        msg = 'range is missing the end'
+        if dots.text == '...' and from and (from.type == 'var' or from.prop or from.index or from.call)
+            e = lastLineCol from
+            if e.line == dots.line and e.col == dots.col
+                msg += ". did you mean #{@srcText firstLineCol(from), dots}…?"
+        @onError msg tok:dots
+
+    thisProp: e -> e?.prop?.obj?.type == 'this'
+
+    param: e ->
+
+        ⮐ if e.type in ['var' 'keyword' 'dots'] or e.spread or @thisProp(e)
+
+        op = e.operation
+        if op?.operator.text == '=' and (op.lhs.type in ['var' 'keyword'] or @thisProp(op.lhs))
+            @onError 'a default value that is a call needs ( )' tok:op.operator if op.rhs?.call
+            ⮐
+
+        @onError "#{@srcText firstLineCol(e), lastLineCol(e)} is not a parameter" firstLineCol(e)
+
+    defaultCall: tok tokens ->
+
+        ⮐ if tok.type != 'var' or tokens[0]?.text != '=' or tokens[0].type != 'op'
+
+        call  = no
+        depth = 0
+        for t,i in tokens
+            ⮐ if t.type in ['nl' 'block']
+            if t.text in ['(' '[' '{']
+                p = tokens[i-1]
+                call = yes if t.text == '(' and p.type not in ['op' 'punct'] and p.line == t.line and p.col + p.text.length == t.col
+                depth++
+            else if t.text in [')' ']' '}']
+                depth--
+            else if t.type == 'func' and depth == 0
+                @onError 'a default value that is a call needs ( )' tok:tokens[0] if call
+                ⮐
+
+    bracketParam: open tokens ->
+
+        ⮐ if open.text not in ['[' '{']
+
+        depth = 1
+        for t,i in tokens
+            ⮐ if t.type in ['nl' 'block']
+            if t.text in ['(' '[' '{']
+                depth++
+            else if t.text in [')' ']' '}']
+                depth--
+                if depth == 0
+                    if tokens[i+1]?.type == 'func'
+                        @onError "#{@srcText open, line:t.line col:t.col+1} is not a parameter" tok:open
+                    ⮐
+
+    key: exps ->
+
+        for e in exps
+            if e?.call
+                @onError "#{@srcText firstLineCol(e), lastLineCol(e)} is not a key" firstLineCol(e)
 
 export Errors

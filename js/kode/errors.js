@@ -1,12 +1,18 @@
-var _k_ = {list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, in: function (a,l) {return (typeof l === 'string' && typeof a === 'string' && a.length ? '' : []).indexOf.call(l,a) >= 0}}
+var _k_ = {list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, in: function (a,l) {return (typeof l === 'string' && typeof a === 'string' && a.length ? '' : []).indexOf.call(l,a) >= 0}, isStr: function (o) {return typeof o === 'string' || o instanceof String}, empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}}
 
-var Errors
+var assignOps, Errors, listFuncs, needsLeft, numberFuncs
 
 import utils from "./utils.js"
 let firstLineCol = utils.firstLineCol
+let lastLineCol = utils.lastLineCol
 let negativeIndex = utils.negativeIndex
 let containsAssert = utils.containsAssert
+let reserved = utils.reserved
 
+assignOps = ['=','+=','-=','*=','/=','%=','&=','|=','^=','?=','**=','<<=','>>=','>>>=']
+needsLeft = ['*','/','%','^','&','|','<','>','=','==','and','or','**','<<','>>','>>>','<=','>=','!=','is','instanceof','eql','+=','-=','*=','/=','%=','&=','|=','^=','?=']
+numberFuncs = ['floor','ceil','round','abs','random','int','float','min','max','clamp']
+listFuncs = ['first','last']
 
 Errors = (function ()
 {
@@ -23,6 +29,16 @@ Errors = (function ()
         return this.kode.onError(msg,info)
     }
 
+    Errors.prototype["stack"] = function ()
+    {
+        return this.kode.parser.stack
+    }
+
+    Errors.prototype["srcText"] = function (from, to)
+    {
+        return this.kode.parser.srcText(from,to)
+    }
+
     Errors.prototype["step"] = function (step)
     {
         if (this.zero(step))
@@ -33,9 +49,9 @@ Errors = (function ()
 
     Errors.prototype["zero"] = function (e)
     {
-        var _24_43_
+        var _36_43_
 
-        if ((e != null ? (_24_43_=e.operation) != null ? _24_43_.operator.text : undefined : undefined) === '-' && !e.operation.lhs)
+        if ((e != null ? (_36_43_=e.operation) != null ? _36_43_.operator.text : undefined : undefined) === '-' && !e.operation.lhs)
         {
             e = e.operation.rhs
         }
@@ -44,7 +60,7 @@ Errors = (function ()
 
     Errors.prototype["params"] = function (args)
     {
-        var a, atEnd, i, _33_96_
+        var a, atEnd, i, _45_96_
 
         var list = _k_.list(args)
         for (i = 0; i < list.length; i++)
@@ -53,7 +69,7 @@ Errors = (function ()
             atEnd = i === args.length - 1
             if (a.spread && !atEnd || a.text === '...' && (!atEnd || i === 0 || args[i - 1].type !== 'var'))
             {
-                this.onError("rest parameters are written (a b…) -> and go last",((_33_96_=(a.spread != null ? a.spread.dots : undefined)) != null ? _33_96_ : a))
+                this.onError("rest parameters are written (a b…) -> and go last",((_45_96_=(a.spread != null ? a.spread.dots : undefined)) != null ? _45_96_ : a))
             }
         }
     }
@@ -159,9 +175,343 @@ Errors = (function ()
         return false
     }
 
+    Errors.prototype["name"] = function (tok, tokens)
+    {
+        var nxt
+
+        nxt = tokens[0]
+        if ((nxt != null ? nxt.type : undefined) === 'op' && _k_.in(nxt.text,assignOps) && nxt.line === tok.line)
+        {
+            if (tok.type === 'this')
+            {
+                return this.onError("can't assign to @",{tok:tok})
+            }
+            if (_k_.in(tok.type,['keyword','op']) && _k_.in(tok.text,reserved))
+            {
+                return this.onError(`can't assign to ${tok.text}`,{tok:tok})
+            }
+        }
+        if (tok.text === 'new' && tok.type === 'op')
+        {
+            if ((nxt != null ? nxt.text : undefined) === '(' && (tokens[1] != null ? tokens[1].text : undefined) === ')' || (nxt != null ? nxt.text : undefined) === '.' && (tokens[1] != null ? tokens[1].text : undefined) !== 'target')
+            {
+                this.onError('new is missing a right operand',{tok:tok})
+            }
+        }
+        if (tok.text === 'super' && tok.type === 'keyword' && !(_k_.in('class',this.stack())))
+        {
+            return this.onError('super is only allowed in a method',{tok:tok})
+        }
+    }
+
+    Errors.prototype["firstLast"] = function (tok)
+    {
+        return this.onError(`'${tok.text}' is an operator (${tok.text} [1 2 3] ▸ ${(tok.text === 'first' ? 1 : 3)}) and can't be a variable name`,{tok:tok})
+    }
+
+    Errors.prototype["leftOperand"] = function (tok, nxt)
+    {
+        if ((tok != null ? tok.type : undefined) !== 'op' || !(_k_.in(tok.text,needsLeft)))
+        {
+            return
+        }
+        if (!nxt || nxt.type === 'nl' || nxt.line !== tok.line || _k_.in(nxt.text,[')',']','}',';',',',':']))
+        {
+            return
+        }
+        return this.onError(`${tok.text} is missing a left operand`,{tok:tok})
+    }
+
+    Errors.prototype["returnError"] = function (tok)
+    {
+        var b, i, isValue, s, stack
+
+        isValue = function (s)
+        {
+            return _k_.in(s,['▸args','▸return']) || (_k_.isStr(s) && s.startsWith('op'))
+        }
+        stack = this.stack().slice(0).reverse()
+        var list = _k_.list(stack)
+        for (i = 0; i < list.length; i++)
+        {
+            s = list[i]
+            if (s === 'func')
+            {
+                return
+            }
+            if (s === 'switch')
+            {
+                var list1 = _k_.list(stack.slice(i + 1))
+                for (var _b_ = 0; _b_ < list1.length; _b_++)
+                {
+                    b = list1[_b_]
+                    if (b === 'func')
+                    {
+                        break
+                    }
+                    if (isValue(b))
+                    {
+                        return this.onError('⮐ in an assigned switch is ambiguous',{tok:tok})
+                    }
+                }
+            }
+            if (isValue(s))
+            {
+                return this.onError('⮐ must start a statement',{tok:tok})
+            }
+        }
+    }
+
+    Errors.prototype["loop"] = function (tok, tokens)
+    {
+        var s, t
+
+        var list = _k_.list(this.stack().slice(0).reverse())
+        for (var _a_ = 0; _a_ < list.length; _a_++)
+        {
+            s = list[_a_]
+            if (_k_.in(s,['for','while']) || (s === 'switch' && tok.text === 'break'))
+            {
+                return
+            }
+            if (_k_.in(s,['func','class']))
+            {
+                break
+            }
+        }
+        var list1 = _k_.list(tokens)
+        for (var _b_ = 0; _b_ < list1.length; _b_++)
+        {
+            t = list1[_b_]
+            if (_k_.in(t.type,['nl','block']))
+            {
+                break
+            }
+            if (t.type === 'keyword' && _k_.in(t.text,['for','while']))
+            {
+                return
+            }
+        }
+        return this.onError(`${tok.text} outside of a loop`,{tok:tok})
+    }
+
+    Errors.prototype["assert"] = function (tok, tokens)
+    {
+        var nxt, top
+
+        nxt = tokens[0]
+        if ((nxt != null ? nxt.type : undefined) === 'op' && _k_.in(nxt.text,needsLeft) && nxt.line === tok.line)
+        {
+            return this.onError(`${nxt.text} is missing a left operand`,{tok:nxt})
+        }
+        top = this.stack().slice(-1)[0]
+        if (this.kode.parser.stmtTok !== tok || _k_.in(top,['▸args','▸return','args(','(','[','{',':','call']) || (_k_.isStr(top) && top.startsWith('op')))
+        {
+            return this.onError('▴ must start a statement',{tok:tok})
+        }
+    }
+
+    Errors.prototype["assertArgs"] = function (tok, args)
+    {
+        var isStr, values
+
+        if ((tok != null ? tok.type : undefined) !== 'assert' || _k_.empty(args))
+        {
+            return
+        }
+        isStr = function (a)
+        {
+            return _k_.in((a != null ? a.type : undefined),['single','double','triple'])
+        }
+        if (args.length > 1 && isStr(args[0]) && isStr(args.slice(-1)[0]))
+        {
+            return this.onError('▴ needs a value to check, not two strings',{tok:args.slice(-1)[0]})
+        }
+        values = args.length
+        if (isStr(args[0]) || isStr(args.slice(-1)[0]))
+        {
+            values--
+        }
+        if (values > 1)
+        {
+            return this.onError('▴ checks one value',{tok:tok})
+        }
+    }
+
+    Errors.prototype["boolArg"] = function (tok, args)
+    {
+        var a, kind, _166_45_, _166_51_
+
+        if (!(tok != null ? tok.text : undefined))
+        {
+            return
+        }
+        if (_k_.in(tok.text,numberFuncs))
+        {
+            kind = 'a number'
+        }
+        if (_k_.in(tok.text,listFuncs))
+        {
+            kind = 'a list'
+        }
+        if (!kind)
+        {
+            return
+        }
+        var list = _k_.list(args)
+        for (var _a_ = 0; _a_ < list.length; _a_++)
+        {
+            a = list[_a_]
+            if ((a != null ? (_166_45_=a.parens) != null ? (_166_51_=_166_45_.exps) != null ? _166_51_.length : undefined : undefined : undefined) === 1)
+            {
+                a = a.parens.exps[0]
+            }
+            if ((a != null ? a.assert : undefined))
+            {
+                return this.onError(`${tok.text} needs ${kind}, not a boolean`,{tok:a.assert.qmrk})
+            }
+        }
+    }
+
+    Errors.prototype["rangeEnd"] = function (from, dots)
+    {
+        var e, msg
+
+        msg = 'range is missing the end'
+        if (dots.text === '...' && from && (from.type === 'var' || from.prop || from.index || from.call))
+        {
+            e = lastLineCol(from)
+            if (e.line === dots.line && e.col === dots.col)
+            {
+                msg += `. did you mean ${this.srcText(firstLineCol(from),dots)}…?`
+            }
+        }
+        return this.onError(msg,{tok:dots})
+    }
+
+    Errors.prototype["thisProp"] = function (e)
+    {
+        var _179_26_, _179_31_
+
+        return (e != null ? (_179_26_=e.prop) != null ? (_179_31_=_179_26_.obj) != null ? _179_31_.type : undefined : undefined : undefined) === 'this'
+    }
+
+    Errors.prototype["param"] = function (e)
+    {
+        var op
+
+        if (_k_.in(e.type,['var','keyword','dots']) || e.spread || this.thisProp(e))
+        {
+            return
+        }
+        op = e.operation
+        if ((op != null ? op.operator.text : undefined) === '=' && (_k_.in(op.lhs.type,['var','keyword']) || this.thisProp(op.lhs)))
+        {
+            if ((op.rhs != null ? op.rhs.call : undefined))
+            {
+                this.onError('a default value that is a call needs ( )',{tok:op.operator})
+            }
+            return
+        }
+        return this.onError(`${this.srcText(firstLineCol(e),lastLineCol(e))} is not a parameter`,firstLineCol(e))
+    }
+
+    Errors.prototype["defaultCall"] = function (tok, tokens)
+    {
+        var call, depth, i, p, t
+
+        if (tok.type !== 'var' || (tokens[0] != null ? tokens[0].text : undefined) !== '=' || tokens[0].type !== 'op')
+        {
+            return
+        }
+        call = false
+        depth = 0
+        var list = _k_.list(tokens)
+        for (i = 0; i < list.length; i++)
+        {
+            t = list[i]
+            if (_k_.in(t.type,['nl','block']))
+            {
+                return
+            }
+            if (_k_.in(t.text,['(','[','{']))
+            {
+                p = tokens[i - 1]
+                if (t.text === '(' && !(_k_.in(p.type,['op','punct'])) && p.line === t.line && p.col + p.text.length === t.col)
+                {
+                    call = true
+                }
+                depth++
+            }
+            else if (_k_.in(t.text,[')',']','}']))
+            {
+                depth--
+            }
+            else if (t.type === 'func' && depth === 0)
+            {
+                if (call)
+                {
+                    this.onError('a default value that is a call needs ( )',{tok:tokens[0]})
+                }
+                return
+            }
+        }
+    }
+
+    Errors.prototype["bracketParam"] = function (open, tokens)
+    {
+        var depth, i, t
+
+        if (!(_k_.in(open.text,['[','{'])))
+        {
+            return
+        }
+        depth = 1
+        var list = _k_.list(tokens)
+        for (i = 0; i < list.length; i++)
+        {
+            t = list[i]
+            if (_k_.in(t.type,['nl','block']))
+            {
+                return
+            }
+            if (_k_.in(t.text,['(','[','{']))
+            {
+                depth++
+            }
+            else if (_k_.in(t.text,[')',']','}']))
+            {
+                depth--
+                if (depth === 0)
+                {
+                    if ((tokens[i + 1] != null ? tokens[i + 1].type : undefined) === 'func')
+                    {
+                        this.onError(`${this.srcText(open,{line:t.line,col:t.col + 1})} is not a parameter`,{tok:open})
+                    }
+                    return
+                }
+            }
+        }
+    }
+
+    Errors.prototype["key"] = function (exps)
+    {
+        var e
+
+        var list = _k_.list(exps)
+        for (var _a_ = 0; _a_ < list.length; _a_++)
+        {
+            e = list[_a_]
+            if ((e != null ? e.call : undefined))
+            {
+                this.onError(`${this.srcText(firstLineCol(e),lastLineCol(e))} is not a key`,firstLineCol(e))
+            }
+        }
+    }
+
     return Errors
 })()
 
 export default Errors;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZXJyb3JzLmpzIiwic291cmNlcyI6WyIuLi8uLi9rb2RlL2tvZGUvZXJyb3JzLmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7T0FDTSxZQUFBO0lBQVE7SUFBYTtJQUFjOzs7QUFFeEMsVUFBRDs7YUFNSSxRQUFJOztRQUFEOztRQUVDLEtBQUMsVUFBVSxLQUFDLEtBQUssS0FBSztRQUN0QixLQUFDLFFBQVUsS0FBQyxLQUFLLEtBQUs7OztzQkFFMUIsc0JBQVMsS0FBSTs7ZUFBUSxLQUFDLEtBQUssUUFBUSxJQUFJOzs7c0JBRXZDLG1CQUFNOztZQUVDLEtBQUMsS0FBSzs7bUJBQ0wsS0FBQyxRQUFRLHVCQUF1QixhQUFhOzs7O3NCQUVyRCxtQkFBTTs7OzthQUVxQixxQkFBQSxFQUFHLDZCQUFXLFNBQVMsa0NBQVEsUUFBWSxFQUFFLFVBQVU7O1lBQTlFLElBQUksRUFBRSxVQUFVOztnQkFDaEIsWUFBQSxFQUFHLHNCQUFRLFNBQVUsT0FBTyxFQUFFLFVBQVM7OztzQkFFM0MscUJBQVE7Ozs7NEJBRU87YUFBTDs7WUFBRjtZQUNBLFFBQVEsTUFBSyxLQUFLLFNBQU87Z0JBQ3JCLEVBQUUsV0FBZSxTQUNqQixFQUFFLFNBQVEsV0FBZSxTQUFTLE1BQUssS0FBSyxLQUFLLElBQUUsR0FBRyxTQUFROztnQkFDMUQsS0FBQyxRQUFRLCtEQUFvRCxFQUFFLGlCQUFGLEVBQUUsT0FBUSx1Q0FBTzs7Ozs7c0JBRTlGLHFCQUFROzs7OzRCQUVLLEVBQUU7OztZQUFQO2dCQUNHLEVBQUU7O2dCQUFTLEtBQUMsUUFBUSxnREFBZ0QsRUFBRSxPQUFPOzs7OztzQkFFeEYscUJBQVE7O1lBRUQsR0FBRyxTQUFTLFNBQVEsVUFBVSxHQUFHLGNBQUgsR0FBRyxJQUFLLDJCQUFhLEdBQUcsY0FBSCxHQUFHLElBQUs7O21CQUMxRCxLQUFDLFFBQVEsNERBQTJELElBQUksR0FBRzs7OztzQkFFbkYscUJBQVE7Ozs7UUFFSixJQUFJLEdBQUcsU0FBUztZQUViLE1BQUssUUFBUSxHQUFHLGNBQUgsR0FBRyxJQUFLOztnQ0FDVyxHQUFHLElBQUksTUFBTTs7O2dCQUFwQjtnQkFBeEIsS0FBQyxlQUFlOzs7O2FBR1gsRUFBRSxTQUFTLGVBQVEsR0FBTSxLQUFLLEtBQUssS0FBSzs7OztZQUM1QyxNQUFLLE9BQVEsZUFBZSxHQUFHOzs7O1lBRWpDLGNBQWMsR0FBRyxTQUFhLEtBQUMsV0FBVyxHQUFHLElBQUksTUFBTTs7bUJBQ3RELEtBQUMsUUFBUSxnRkFBZ0YsYUFBYSxHQUFHOzs7O3NCQUVqSCw2QkFBZ0I7Ozs7bUJBRVAsSUFBSSxNQUFTLE1BQU07Ozs7WUFFckIsSUFBSTs7Z0NBQ3dCLElBQUksTUFBTTs7O2dCQUFmO2dCQUF0QixLQUFDLGVBQWU7Ozs7WUFHakIsY0FBYzs7WUFDYixLQUFDLFFBQVEsOENBQThDLGFBQWE7O2NBRWhFLElBQUksUUFBUSxJQUFJLFVBQVUsZUFBZTs7bUJBQzdDLEtBQUMsUUFBUSx3RkFBd0YsYUFBYTs7OztzQkFFdEgseUJBQVk7O2FBRU87O21CQUFiOzttQkFDUyxFQUFFLE1BQVMsTUFBTSxVQUFVLE9BQU8sTUFBTSxTQUFTOzttQkFBMUQ7O1lBQzBCLEVBQUU7O21CQUE1QixLQUFDLFdBQVcsRUFBRSxLQUFLOztZQUMwQyxFQUFFOzttQkFBL0QsS0FBQyxXQUFXLEVBQUUsTUFBTSxVQUFXLEtBQUMsV0FBVyxFQUFFLE1BQU07O2VBQ3JEOzs7V0EzRVA7OztlQTZFTSJ9
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZXJyb3JzLmpzIiwic291cmNlcyI6WyIuLi8uLi9rb2RlL2tvZGUvZXJyb3JzLmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7T0FDTSxZQUFBO0lBQVE7SUFBYTtJQUFZO0lBQWM7SUFBZTs7QUFFcEUsYUFBYSxJQUFJLEtBQUssS0FBSyxLQUFLLEtBQUssS0FBSyxLQUFLLEtBQUssS0FBSyxLQUFLLE1BQU0sTUFBTSxNQUFNO0FBRWhGLGFBQWEsSUFBSSxJQUFJLElBQUksSUFBSSxJQUFJLElBQUksSUFBSSxJQUFJLElBQUksS0FBSyxNQUFNLEtBQUssS0FBSyxLQUFLLEtBQUssTUFBTSxLQUFLLEtBQUssS0FBSyxLQUFLLGFBQWEsTUFBTSxLQUFLLEtBQUssS0FBSyxLQUFLLEtBQUssS0FBSyxLQUFLLEtBQUs7QUFFckssZUFBZSxRQUFRLE9BQU8sUUFBUSxNQUFNLFNBQVMsTUFBTSxRQUFRLE1BQU0sTUFBTTtBQUUvRSxhQUFhLFFBQVE7O0FBRXBCLFVBQUQ7O2FBTUksUUFBSTs7UUFBRDs7UUFFQyxLQUFDLFVBQVUsS0FBQyxLQUFLLEtBQUs7UUFDdEIsS0FBQyxRQUFVLEtBQUMsS0FBSyxLQUFLOzs7c0JBRTFCLHNCQUFTLEtBQUk7O2VBQVEsS0FBQyxLQUFLLFFBQVEsSUFBSTs7O3NCQUV2Qzs7ZUFBVSxLQUFDLEtBQUssT0FBTzs7O3NCQUV2QixzQkFBUyxNQUFLOztlQUFNLEtBQUMsS0FBSyxPQUFPLFFBQVEsS0FBSzs7O3NCQUU5QyxtQkFBTTs7WUFFQyxLQUFDLEtBQUs7O21CQUNMLEtBQUMsUUFBUSx1QkFBdUIsYUFBYTs7OztzQkFFckQsbUJBQU07Ozs7YUFFcUIscUJBQUEsRUFBRyw2QkFBVyxTQUFTLGtDQUFRLFFBQVksRUFBRSxVQUFVOztZQUE5RSxJQUFJLEVBQUUsVUFBVTs7Z0JBQ2hCLFlBQUEsRUFBRyxzQkFBUSxTQUFVLE9BQU8sRUFBRSxVQUFTOzs7c0JBRTNDLHFCQUFROzs7OzRCQUVPO2FBQUw7O1lBQUY7WUFDQSxRQUFRLE1BQUssS0FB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

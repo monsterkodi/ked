@@ -1,5 +1,17 @@
 #!utils
 
+# javascript's reserved words
+
+reserved = [
+    'await'     'break'         'case'      'catch'     'class'      'const'
+    'continue'  'debugger'      'default'   'delete'    'do'         'else'
+    'enum'      'export'        'extends'   'finally'   'for'        'function'
+    'if'        'implements'    'import'    'in'        'instanceof' 'interface'
+    'let'       'new'           'package'   'private'   'protected'  'public'
+    'return'    'static'        'super'     'switch'    'throw'      'try'
+    'typeof'    'var'           'void'      'while'     'with'       'yield'
+    ]
+
 walkLast = (out, e) ->
     
     if e?.col?
@@ -76,4 +88,5 @@ export
     lastLineCol:lastLineCol
     negativeIndex:negativeIndex
     containsAssert:containsAssert
+    reserved:reserved
     
