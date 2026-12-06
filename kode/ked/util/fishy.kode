@@ -7,6 +7,13 @@ use ../../kxk  ◆ nfs
 ❖ opt {file rules lines dry} # lines [first last] from 1, rules a list of rule names
 ❖ smelled {file score hits error}
 ❖ flossed {file text changed hits applied refused diff error}
+
+ lists:
+ 'args'     call.args              f a, b       
+ 'params'   func.args.parens.exps  (a, b) ->    
+ 'items'    array.items            [1, 2]       
+ 'keyvals'  object.keyvals         {a:1, b:2}   
+ 'vals'     for.vals               for k,v of o 
 ###
 
 rules =
@@ -124,7 +131,7 @@ smell = text opt={} ->
     names  = opt.rules ? Object.keys(rules)
     seen   = {}
 
-    lists parsed.ast, (kind items) ->
+    lists parsed.ast (kind items) ->
         ⮐ if items.length < 2
         for name in names
             rule = rules[name]
