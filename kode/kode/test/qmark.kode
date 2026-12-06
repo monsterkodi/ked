@@ -127,7 +127,8 @@ use ./utils ▪ kc ke
         ke  "true or false ? a:'b' : 666" ▸
             {a:'b'}
             
-        # kc  "stop = k+1 < starts.length ? 1 : 3" ▸ "???" #TODO
+        # kc  "stop = k+1 < starts.length ? 1 : 3" ▸ "???" # TODO
+        # kc  "e = y+1 < n ? a : b" ▸ '???' # TODO
             
   ▸ assert
         

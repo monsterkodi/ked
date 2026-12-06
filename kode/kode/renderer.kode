@@ -27,15 +27,15 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
         @where  = null
         if source and globalThis.process
             cwd     = globalThis.process.cwd()
-            @source = slash.absolute source, cwd
+            @source = slash.absolute source cwd
             @where  = if @source.startsWith(cwd + '/') then @source[cwd.length+1..] else @source
-            @name   = slash.relative(source, slash.dir(target)) if target
+            @name   = slash.relative(source slash.dir(target)) if target
 
         @srcmap = null
 
         if @kode.args.map and @source
 
-            @srcmap = new srcmap @source, @name
+            @srcmap = new srcmap @source @name
             @srcmap.verbose = @trace
         
         @ast = ast
@@ -57,7 +57,7 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
             vl = @sortVars ast.vars
             s += "var #{vl}\n\n"
 
-        s += @nodes ast.exps, '\n' true
+        s += @nodes ast.exps '\n' true
         
         if @hint.section
             s  = 'var toExport = {}\n' + s
@@ -91,7 +91,7 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
         for t in (s.match(/\b_\d+_\d+_\b/g) ? []) ➜ counts[t] = (counts[t] ? 0) + 1
         unused = Object.keys(counts).filter (t) -> counts[t] == 1
         ⮐ s if empty unused
-        s.replace /^([ \t]*)var\s([^\n=]+)\n(\n?)/gm, (m, ind, list, nl) ->
+        s.replace /^([ \t]*)var\s([^\n=]+)\n(\n?)/gm (m ind list nl) ->
             names = list.split(', ').filter (n) -> n not in unused
             ⮐ m if names.length == list.split(', ').length
             ⮐ '' if empty names
@@ -99,7 +99,7 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
 
     mark: s tok =>
     
-        if @srcmap and tok and valid tok.line then @srcmap.mark s, tok else s
+        if @srcmap and tok and valid tok.line then @srcmap.mark(s tok) else s
     
     plain: s =>
     
@@ -195,7 +195,7 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
         if @hint._k_.rtrim  ➜ @hint._k_.in    = true
         if @hint._k_.dbg    ➜ @hint._k_.noon  = true
                 
-        hr = @hint._k_ each (k,v) -> if kf[k] then [k, "#{k}: #{kf[k]}"]
+        hr = @hint._k_ each (k v) -> if kf[k] then [k "#{k}: #{kf[k]}"]
         ks = Object.values(hr).join ', '
         ps = ''
         
@@ -218,7 +218,7 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
     nodes: nodes sep=',' tl ->
 
         if not nodes?
-            log 'no nodes?!?' @stack, @sheap if @debug
+            log 'no nodes?!?' @stack @sheap if @debug
             print.ast 'no nodes' @ast if @debug
             return ''
         
@@ -241,7 +241,7 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
 
         ⮐ '' if not exp
 
-        if exp.type? and exp.text? ➜ ⮐ @mark @token(exp), exp
+        if exp.type? and exp.text? ➜ ⮐ @mark @token(exp) exp
 
         if exp is Array ➜ ⮐ (@node(a) for a in exp).join ';\n'
 
@@ -351,7 +351,7 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
 
         s = ''
 
-        path = (m, text) => @mark text, (m.base ? m.base : m)
+        path = (m text) => @mark text (m.base ? m.base : m)
         
         if valid n.items
             
@@ -363,16 +363,16 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
             ⮐ s if not mod
             
             name = slash.name mod
-            s += 'import ' + @mark(name, m)
+            s += 'import ' + @mark(name m)
 
             if mod[0] == '.'
-                s += " from \"" + path(m, slash.swapExt(mod, 'js')) + "\"\n"
+                s += " from \"" + path(m slash.swapExt(mod 'js')) + "\"\n"
             else
-                s += " from \"" + path(m, mod) + "\"\n"
+                s += " from \"" + path(m mod) + "\"\n"
                 
             for item in n.items
                 it = item.text
-                s += "let " + @mark(it, item) + " = #{name}.#{it}\n"
+                s += "let " + @mark(it item) + " = #{name}.#{it}\n"
                 
         else if valid n.name
 
@@ -385,12 +385,12 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
             
             name = slash.name mod
             nm = n.name.text
-            s += 'import ' + @mark(nm, n.name)
+            s += 'import ' + @mark(nm n.name)
 
             if mod[0] == '.'
-                s += " from \"" + path(m, slash.swapExt(mod, 'js')) + "\"\n"
+                s += " from \"" + path(m slash.swapExt(mod 'js')) + "\"\n"
             else
-                s += " from \"" + path(m, mod) + "\"\n"
+                s += " from \"" + path(m mod) + "\"\n"
                 
         else
         
