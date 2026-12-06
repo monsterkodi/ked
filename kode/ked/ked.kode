@@ -361,7 +361,9 @@ FRAME_MS = 16
         ◯ @session.loaded
         
         leak.start @args if config.get('log.memory')
-        
+
+        watcher.watch slash.path(◆dir '../../kode') if not @args.headless
+
         ⮐ if @args.fresh
         ⮐ if @args.new
         
@@ -465,9 +467,9 @@ FRAME_MS = 16
                 'rename' ➜ @reloadFile()
                 
         ⮐ if @args.headless
-        ⮐ if event.path != @currentFile
         ⮐ if event.change not in ['modify' 'rename' 'create']
         ⮐ if slash.ext(event.path) not in ['kode''noon']
+        ⮐ if slash.file(event.path) == 'index.noon'
         ⮐ if not event.path.startsWith slash.path(◆dir '../../kode/')
 
         @rebuild()
