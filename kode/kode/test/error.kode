@@ -977,6 +977,9 @@ plain = c ->
   ▸ a call is not a key
 
         codemsg 'f c:2 d 3'             'd 3 is not a key'
+        codemsg 'x = {a b}'             'a b is not a key'
+        codemsg 'x = {c:1 d e}'         'd e is not a key'
+        codemsg 'x = c:1\n    d e'      'd e is not a key'
 
   ▸ the message is the last line
 

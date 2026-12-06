@@ -39,7 +39,28 @@ use ./utils ▪ kc ke kd
             """
             
         kc  """
-            f = a.map -> 
+            f = from to -> from
+            """ ▸
+            """
+
+            f = function (from, to)
+            {
+                return from
+            }
+            """
+
+        kc  """
+            x = a=g(-> 1)
+            """ ▸
+            """
+            x = a = g(function ()
+            {
+                return 1
+            })
+            """
+
+        kc  """
+            f = a.map ->
             """ ▸
             """
             f = a.map(function ()
@@ -256,7 +277,18 @@ use ./utils ▪ kc ke kd
             """
     
     ▸ default
-            
+
+        kc  """
+            f = a=[1 2] b -> a
+            """ ▸
+            """
+
+            f = function (a = [1,2], b)
+            {
+                return a
+            }
+            """
+
         kc  """
             class D
                 d: a=1 -> a

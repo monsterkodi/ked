@@ -298,6 +298,7 @@ use ./utils ▪ kc ke
             ke  "a = [1,2] each -> 'a'"                         ▸   ['a''a']
             ke  "a = [1,2] each ->"                             ▸   []
             ke  "a = [1,2,3] each (v) -> v"                     ▸   [1,2,3]
+            ke  "a = [1 2] each v -> v * 2"                     ▸   [2,4]
             ke  "a = {a:1,b:2} each (v) -> v*3"                 ▸   {a:3,b:6}
             
             ke  "[0,1,2] each (v) -> v"                         ▸   [0,1,2]
