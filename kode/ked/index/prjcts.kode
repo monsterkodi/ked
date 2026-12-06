@@ -1,6 +1,6 @@
 
 use ../../kxk ▪ post slash nfs pullIf
-use ../util   ◆ walker config
+use ../util   ◆ walker config fileutil
 
 ■prjcts
         
@@ -32,7 +32,7 @@ use ../util   ◆ walker config
         file = slash.absolute file process.cwd()
         
         extensions = config.get 'sourceFileExtensions' []
-        ⮐ if extensions and slash.ext(file) not in extensions
+        ⮐ if extensions and slash.ext(file) not in extensions and slash.file(file) not in fileutil.sourceFileNames
         
         prjPath =◯ nfs.prj file
         prjPath = null if prjPath == '/'
@@ -127,6 +127,7 @@ use ../util   ◆ walker config
             root:       prjPath
             maxDepth:   config.get('project.maxDepth'     4 )
             ignore:     config.get('project.ignore'       [])
+            include:    fileutil.sourceFileNames.concat(['.gitignore' '.npmignore'])
             includeExt: config.get('sourceFileExtensions' [])
             maxFiles:   10000
             # file:     (f) => post.emit 'prjcts.file.indexed' f

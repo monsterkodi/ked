@@ -46,7 +46,7 @@ use           ◆ fileutil config
                     file in @cfg.ignore ➜ @ignore p; continue
                     file in @cfg.include ➜ @cfg.files.push item.path
                     file.startsWith '.'
-                        if @cfg.dotFiles
+                        if @cfg.dotFiles or ext in @cfg.includeExt
                             @cfg.files.push item.path
                         else
                             @ignore p; continue
