@@ -334,6 +334,10 @@ rules =
         flossed = @floss text at:pos
 
         if valid flossed.applied
+            marks = []
+            for hit in flossed.applied ➜ marks = marks.concat hit.marks
+            kept = state.s.sul.filter (a) -> not marks.some (m) -> a.x == m.x and a.y == m.y and a.value[1] == m.w
+            state.setSul kept
             @apply flossed.applied state
             ⮐
 

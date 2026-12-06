@@ -310,6 +310,17 @@ lists = """
         state.setCursors [[20 0]]
         post.emit 'fishy.floss'
         state.getText()       ▸ "f { kind: (after ? 'a' : 'b') }"
+        state.s.sul           ▸ []
 
         state.undo()
         state.getText()       ▸ "f { kind: after ? 'a' : 'b' }"
+
+        setup lines:["f { k: a ? 1 : 2 m: b ? 3 : 4 }"] cursors:[[7 0]]
+
+        post.emit 'fishy.sul'
+        state.s.sul           ▸ [sul(7 0 9) sul(20 0 9)]
+
+        state.setCursors [[7 0]]
+        post.emit 'fishy.floss'
+        state.getText()       ▸ "f { k: (a ? 1 : 2) m: b ? 3 : 4 }"
+        state.s.sul           ▸ [sul(22 0 9)]
