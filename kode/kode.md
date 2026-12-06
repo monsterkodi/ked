@@ -235,6 +235,42 @@ f a b and c   ▸ f(a, b && c)
 ```kode
 f('op') and b != 'op='   ▸ f('op') && b !== 'op='
 ```
+
+#### parameters without parens
+
+Directly after `=`, and after a `key:` in objects and classes, the words before `->` are parameters:
+
+```kode
+f = a b -> a + b        ▸ f = function (a, b) { return a + b }
+f = a=1 b... -> b       ▸ f = function (a = 1, ...b) { return b }
+@m = a b => a           ▸ this.m = (function (a, b) { return a }).bind(this)
+o = k: a b -> a         ▸ o = {k:function (a, b) { return a }}
+class C
+    m: a b -> a         ▸ m (a, b) { return a }
+```
+
+Everywhere else the words are a call, and the `->` is its last argument, a function without parameters:
+
+```kode
+a b c -> d              ▸ a(b, c, function () { return d })
+g x a b -> a            ▸ g(x, a, b, function () { return a })
+x = [a b -> a]          ▸ x = [a, b, function () { return a }]
+```
+
+So a call that takes a callback can't follow `=` without parens around the callback's parameters:
+
+```kode
+x = g a -> a            ▸ x = function (g, a) { return a }
+x = g (a) -> a          ▸ x = g(function (a) { return a })
+x = g a (b) -> b        ▸ x = g(a, function (b) { return b })
+```
+
+A default value that is a call needs the parens and has to be the last parameter:
+
+```kode
+f = (b a=g(1)) -> a     ▸ f = function (b, a = g(1)) { return a }
+```
+
 #### operators
 
 Operators - unlike calls - take only one argument:
@@ -530,7 +566,7 @@ In **kode**, `( )` has only these uses:
 g(b)              # a call, glued to the callee
 (a + b) * 2       # grouping operators
 max 1 (count ? 1) # also as an argument, when it holds an operator expression
-(a b) ->          # function parameters
+(a b) ->          # function parameters, optional after = and key: (see parameters without parens)
 ```
 
 and list comprehensions, which are rarely used.

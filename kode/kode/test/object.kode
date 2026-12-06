@@ -2,7 +2,12 @@
 use ./utils ▪ kc ke
 
 ▸ object
-        
+
+    ▸ a string after key:value pairs ends the object
+
+        # kc  "new state cols:80 rows:20 'fishy'"  ▸  "new state({cols:80,rows:20},'fishy')" # TODO
+        # kc  "a = b:[ c:2 'd' 3 ]"                ▸  "a = {b:[{c:2},'d',3]}" # TODO
+
     ▸ object
 
         kc  'a:1'               ▸   '{a:1}'
