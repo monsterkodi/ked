@@ -53,11 +53,17 @@ bracketSmell = parsed rule ->
     before = a b -> belt.isPosBeforePos [a.line a.col] [b.line b.col]
     nested = parens -> parsed.tokens.some (t) -> t.type == 'paren' and before(parens.open t) and before(t parens.close)
 
-    found = []
+    defs = []
     fishy.walk parsed.ast (node) ->
-        parens = node.operation.rhs.func?.args?.parens if node.operation?.operator?.text == '='
-        parens = node.keyval.val.func?.args?.parens if node.keyval?.val?
-        ⮐ if not fishy.isToken(parens?.open) or empty(parens.exps) or nested(parens)
+        defs.push node.operation.rhs if node.operation?.operator?.text == '='
+        body = (node.class ? node.function)?.body
+        for exp in (body is arr ? body : [])
+            defs.push exp.keyval.val if exp.keyval?.val?
+
+    found = []
+    for def in defs
+        parens = def.func?.args?.parens
+        continue if not fishy.isToken(parens?.open) or empty(parens.exps) or nested(parens)
         found.push [parens.open parens.close]
     found
 

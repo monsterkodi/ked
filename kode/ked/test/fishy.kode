@@ -109,11 +109,11 @@ lists = """
 
     ▸ brackets around definition parameters
 
-        spans(fishy.smell(defs rules:['bracket']).hits)  ▸ [[[4 0] [6 0]] [[9 1] [13 1]] [[4 5] [6 5]]]
+        spans(fishy.smell(defs rules:['bracket']).hits)  ▸ [[[4 0] [6 0]] [[4 5] [6 5]]]
 
         fishy.floss(defs).text  ▸ """
             f = x -> x
-            o = foo: a b -> a
+            o = foo: (a b) -> a
             x.map (t) -> t
             g = () -> 1
             h = (r=f()) -> r
@@ -125,11 +125,18 @@ lists = """
         spans(fishy.smell(method).hits)  ▸ [[[11 1] [15 1]]]
         fishy.floss(method).text         ▸ "■C\n    @func: a b ->\n        a"
 
+        spans(fishy.smell("class C\n    m: (a) -> a").hits)  ▸ [[[7 1] [9 1]]]
+
+    ▸ brackets of functions in dictionaries are kept
+
+        fishy.smell("post.emit 'p' text:f cb: (res) => res" rules:['bracket']).hits  ▸ []
+        fishy.smell("export ->\n    m: (a) => a" rules:['bracket']).hits          ▸ []
+
     ▸ brackets and commas floss together
 
-        where(fishy.smell('o = foo: (a, b) -> a').hits)  ▸ [['bracket' 9 0] ['comma' 11 0]]
-        fishy.floss('o = foo: (a, b) -> a').text        ▸ 'o = foo: a b -> a'
-        fishy.floss('o = foo: (a,b) -> a').text         ▸ 'o = foo: a b -> a'
+        where(fishy.smell("■C\n    foo: (a, b) -> a").hits)  ▸ [['bracket' 9 1] ['comma' 11 1]]
+        fishy.floss("■C\n    foo: (a, b) -> a").text        ▸ "■C\n    foo: a b -> a"
+        fishy.floss("■C\n    foo: (a,b) -> a").text         ▸ "■C\n    foo: a b -> a"
 
     ▸ every span of a hit squiggles and is found
 
