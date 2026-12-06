@@ -131,8 +131,11 @@ use ../../util/img ◆ rounded
         process.stdin.removeListener  'data'   @onData
         process.stdin.removeListener  'data'   @onInputData
         process.stdin.removeListener  'end'    @onEnd
-        
+        post.removeListener           'pointer' @onPointer
+
         @clear()
+        @write '\x1b_Gq=2,a=d,d=A\x1b\\'
+        @write '\x1b]22;default\x1b\\'
         @write '\x1b[>0s'    # end sending shift in mouse press
         @write '\x1b[<u'     # end kitty keyboard protocol
         @write '\x1b[?1000l' # end mouse events
@@ -144,9 +147,12 @@ use ../../util/img ◆ rounded
         @write '\x1b[?1049l' # end alternate screen buffer
         @write '\x1b[?7h'    # autowrap back on
         @write '\x1b[?2004l' # end bracketed paste mode
-        @write '\x1b[?1049l' # end scrollback screen buffer
         @showCursor()
         @restore()
+
+        if not @headless and process.stdin.isTTY
+            process.stdin.setRawMode false
+            process.stdin.pause()
         
     clear: =>
         @syncEnd()
