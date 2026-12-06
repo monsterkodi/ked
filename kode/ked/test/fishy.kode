@@ -9,7 +9,17 @@ setup  = editor.setup
 state  = editor.state
 
 where = hits -> hits.map (h) -> [h.rule h.x h.y]
+spans = hits -> hits.map (h) -> h.spans.map (s) -> [s.x s.y]
 sul   = x y w=1 -> {x:x y:y value:[sue.STYLE w 1 theme.fishy.sul '~']}
+
+defs = """
+    f = (x) -> x
+    o = foo: (a b) -> a
+    x.map (t) -> t
+    g = () -> 1
+    h = (r=f()) -> r
+    k = (a) -> (b) -> b
+    """
 
 lists = """
     f a, 'x,y' b
@@ -21,7 +31,7 @@ lists = """
 
     ▸ smell finds separator commas
 
-        smelly = fishy.smell lists
+        smelly = fishy.smell lists rules:['comma']
 
         where(smelly.hits)  ▸ [['comma' 3 0] ['comma' 6 1] ['comma' 6 2] ['comma' 11 2]]
         smelly.score        ▸ 4
@@ -56,7 +66,7 @@ lists = """
 
     ▸ a line range limits the hits
 
-        where(fishy.smell(lists lines:[1 1]).hits)  ▸ [['comma' 6 1]]
+        where(fishy.smell(lists lines:[1 1] rules:['comma']).hits)  ▸ [['comma' 6 1]]
 
     ▸ floss removes them and the js stays the same
 
@@ -90,6 +100,39 @@ lists = """
         where(fishy.smell(wide).hits)           ▸ [['comma' 5 0] ['comma' 8 0] ['comma' 14 0]]
         fishy.smell(wide).hits.map((h) -> h.w)  ▸ [1 1 1]
         fishy.floss(wide).text                  ▸ "f '😀' 1 '漢字' 2"
+
+    ▸ brackets around definition parameters
+
+        spans(fishy.smell(defs rules:['bracket']).hits)  ▸ [[[4 0] [6 0]] [[9 1] [13 1]] [[4 5] [6 5]]]
+
+        fishy.floss(defs).text  ▸ """
+            f = x -> x
+            o = foo: a b -> a
+            x.map (t) -> t
+            g = () -> 1
+            h = (r=f()) -> r
+            k = a -> (b) -> b
+            """
+
+        method = "■C\n    @func: (a b) ->\n        a"
+
+        spans(fishy.smell(method).hits)  ▸ [[[11 1] [15 1]]]
+        fishy.floss(method).text         ▸ "■C\n    @func: a b ->\n        a"
+
+    ▸ brackets and commas floss together
+
+        where(fishy.smell('o = foo: (a, b) -> a').hits)  ▸ [['bracket' 9 0] ['comma' 11 0]]
+        fishy.floss('o = foo: (a, b) -> a').text        ▸ 'o = foo: a b -> a'
+        fishy.floss('o = foo: (a,b) -> a').text         ▸ 'o = foo: a b -> a'
+
+    ▸ every span of a hit squiggles and is found
+
+        hits = fishy.smell('f = (x) -> x').hits
+
+        fishy.sul(hits)  ▸ [sul(4 0) sul(6 0)]
+        fishy.smell('f = (x) -> x' at:[7 0]).hits.length  ▸ 1
+        fishy.smell('f = (x) -> x' at:[5 0]).hits.length  ▸ 1
+        fishy.smell('f = (x) -> x' at:[3 0]).hits.length  ▸ 0
 
     ▸ broken kode smells of nothing and stays as it is
 
@@ -195,3 +238,19 @@ lists = """
         state.getText()       ▸ 'f a, (b)'
         fishy.smell('f a, (b)' at:[3 0]).hits.length  ▸ 1
         fishy.smell('f a, (b)' at:[0 0]).hits.length  ▸ 0
+
+    ▸ floss removes both brackets in one step
+
+        setup lines:['f = (x, y) -> x'] ext:'kode' cursors:[[10 0]]
+
+        post.emit 'fishy.floss'
+        state.getText()       ▸ 'f = x, y -> x'
+
+        post.emit 'fishy.floss'
+        post.emit 'fishy.floss'
+        state.getText()       ▸ 'f = x y -> x'
+
+        state.undo()
+        state.getText()       ▸ 'f = x, y -> x'
+        state.undo()
+        state.getText()       ▸ 'f = (x, y) -> x'
