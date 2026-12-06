@@ -475,13 +475,18 @@ closers = '(':')' '[':']' '{':'}'
 
         @sheapPush 'exp' tok.text ? tok.type
         
-        if tok.type != 'paren' and '◯rgs' not in @stack # treat methods and funcs with minimal args
-            
-            if @stack[-1] == ':' and @stack[-2] == 'class' or # class/function  m: a b -> 
+        if '◯rgs' not in @stack # treat methods and funcs with minimal args
+
+            if @stack[-1] == ':' and @stack[-2] == 'class' or # class/function  m: a b ->
                @stack[-1] == 'op=' and not @blockAssign or  # f = a b ->
-               @stack[-1] == ':' and @stack[-2] == '{' and not '▸args' in @stack # object m: a b -> 
-                
-                if @funcAhead tokens
+               @stack[-1] == ':' and @stack[-2] == '{' and not '▸args' in @stack # object m: a b ->
+
+                if tok.type == 'paren'
+                    @bracketParamError tok tokens
+                else
+                    @defaultCallError tok tokens
+
+                if tok.type != 'paren' and @funcAhead tokens
                     
                     paren = @argsWithoutParens tok, tokens
                     @sheapPop 'exp' tok.text ? tok.type

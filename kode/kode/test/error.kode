@@ -968,15 +968,15 @@ plain = c ->
 
   ▸ parameters without parens are names
 
-        # codemsg 'x = y or a b -> a'     'y or a is not a parameter' # TODO
-        # codemsg 'x = y ? a b -> a'      'y ? a is not a parameter' # TODO
-        # codemsg 'f = [a b] -> a'        '[a b] is not a parameter' # TODO
-        # codemsg 'f = {a b} -> a'        '{a b} is not a parameter' # TODO
-        # codemsg 'f = a=g(1) b -> a'     'a default value that is a call needs ( )' # TODO
+        codemsg 'x = y or a b -> a'     'y or a is not a parameter'
+        codemsg 'x = y ? a b -> a'      'y ? a is not a parameter'
+        codemsg 'f = [a b] -> a'        '[a b] is not a parameter'
+        codemsg 'f = {a b} -> a'        '{a b} is not a parameter'
+        codemsg 'f = a=g(1) b -> a'     'a default value that is a call needs ( )'
 
   ▸ a call is not a key
 
-        # codemsg 'f c:2 d 3'             'd 3 is not a key' # TODO
+        codemsg 'f c:2 d 3'             'd 3 is not a key'
 
   ▸ the message is the last line
 

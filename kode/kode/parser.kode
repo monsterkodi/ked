@@ -966,13 +966,61 @@ use ./utils ▪ firstLineCol lastLineCol
         tokens.unshift firstArg
         exps = @exps '◯rgs' tokens
         @pop '◯rgs'
-        
-        # log '◯rgs exps' noon exps
-        
+
+        if tokens[0]?.type == 'func'
+            @paramError e for e in exps
+
         parens:
             open:  type: 'paren' text:'('
             exps:  exps
             close: type: 'paren' text:')'
+
+    thisProp: e -> e?.prop?.obj?.type == 'this'
+
+    paramError: e ->
+
+        ⮐ if e.type in ['var' 'keyword' 'dots'] or e.spread or @thisProp(e)
+
+        op = e.operation
+        if op?.operator.text == '=' and (op.lhs.type in ['var' 'keyword'] or @thisProp(op.lhs))
+            @onError 'a default value that is a call needs ( )' tok:op.operator if op.rhs?.call
+            ⮐
+
+        @onError "#{@srcText firstLineCol(e), lastLineCol(e)} is not a parameter" firstLineCol(e)
+
+    defaultCallError: tok tokens ->
+
+        ⮐ if tok.type != 'var' or tokens[0]?.text != '=' or tokens[0].type != 'op'
+
+        call  = no
+        depth = 0
+        for t,i in tokens
+            ⮐ if t.type in ['nl' 'block']
+            if t.text in ['(' '[' '{']
+                p = tokens[i-1]
+                call = yes if t.text == '(' and p.type not in ['op' 'punct'] and p.line == t.line and p.col + p.text.length == t.col
+                depth++
+            else if t.text in [')' ']' '}']
+                depth--
+            else if t.type == 'func' and depth == 0
+                @onError 'a default value that is a call needs ( )' tok:tokens[0] if call
+                ⮐
+
+    bracketParamError: open tokens ->
+
+        ⮐ if open.text not in ['[' '{']
+
+        depth = 1
+        for t,i in tokens
+            ⮐ if t.type in ['nl' 'block']
+            if t.text in ['(' '[' '{']
+                depth++
+            else if t.text in [')' ']' '}']
+                depth--
+                if depth == 0
+                    if tokens[i+1]?.type == 'func'
+                        @onError "#{@srcText open, line:t.line col:t.col+1} is not a parameter" tok:open
+                    ⮐
 
 #!lcomp
     
@@ -1003,6 +1051,8 @@ use ./utils ▪ firstLineCol lastLineCol
         close = @shiftClose 'curly' '}' tokens open
 
         @pop '{'
+
+        @keyError exps
 
         object:
             open:    open
@@ -1051,6 +1101,12 @@ use ./utils ▪ firstLineCol lastLineCol
 
         true
 
+    keyError: exps ->
+
+        for e in exps
+            if e?.call
+                @onError "#{@srcText firstLineCol(e), lastLineCol(e)} is not a key" firstLineCol(e)
+
     object: key tokens ->
 
         @push '{'
@@ -1095,8 +1151,10 @@ use ./utils ▪ firstLineCol lastLineCol
                 
                 log 'object ... exps?' key tokens if @debug
                 break
-                
+
         @pop '{'
+
+        @keyError exps
 
         object:
             keyvals: exps
