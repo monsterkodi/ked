@@ -645,6 +645,8 @@ use ./utils ▪ firstLineCol lastLineCol
 
     func: args arrow tokens ->
 
+        @kode.errors.params args.parens.exps if args?.parens
+
         @push 'func'
         
         body = @scope @block('body' tokens)

@@ -28,9 +28,7 @@ use ./utils ▪ firstLineCol negativeIndex containsAssert
             ⮐
 
         if e.func
-            params = e.func.args?.parens?.exps
-            @params params if params
-            @exp params
+            @exp e.func.args?.parens?.exps
             @exp e.func.body
             ⮐
 
