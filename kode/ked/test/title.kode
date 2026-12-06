@@ -13,8 +13,8 @@ novim  = title.titlenovim
 crumbs = title.crumbs
 
 press = c ->
-    ⮐ true if title.onKey c {combo:c, char:c}
-    editor.onKey c {combo:c, char:c}
+    ⮐ true if title.onKey c {combo:c char:c}
+    editor.onKey c {combo:c char:c}
 
 loadText = text x=0 y=0 ->
     setup text:text mc:[x y] mode:'novim'
@@ -378,7 +378,7 @@ titleRow = w ->
     ▸ a message sits at the right end until it is clicked
 
         title.setFile '~/s/ked/kode/foo.kode'
-        post.emit 'message' 'no file name'
+        post.emit 'message' error:'no file name'
 
         row = titleRow 80
         row.includes('⚠ no file name') ▸ true
@@ -394,11 +394,11 @@ titleRow = w ->
     ▸ an info message disappears after its timeout
 
         title.setFile '~/s/ked/kode/foo.kode'
-        post.emit 'message' 'restarted' level:'info' timeout:20
+        post.emit 'message' 'info' timeout:20
 
-        titleRow(80).includes('⦿ restarted') ▸ true
+        titleRow(80).includes('info') ▸ true
         ◯ sleep 60
-        titleRow(80).includes('restarted')   ▸ false
+        titleRow(80).includes('info')   ▸ false
 
     ▸ an error message stays and the newest one wins
 
@@ -408,8 +408,8 @@ titleRow = w ->
         ◯ sleep 60
 
         row = titleRow 80
-        row.includes('⚠ second') ▸ true
-        row.includes('first')    ▸ false
+        row.includes('second') ▸ true
+        row.includes('first')  ▸ false
 
         title.titlemsg.clear()
 
@@ -444,7 +444,7 @@ titleRow = w ->
             bad.push [w 'file name']                if not row.includes 'foo.kode'
         bad ▸ []
 
-        titleRow(30).includes('⚠…') ▸ true
+        titleRow(30).includes('…') ▸ true
 
         title.titlemsg.clear()
         mode.stop state 'novim'

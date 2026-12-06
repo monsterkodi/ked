@@ -21,10 +21,18 @@ use ../base      ◆ view
 
     onMessage: text opt =>
 
+        if text is obj
+            for k in ['error''info']
+                if text[k]? 
+                    opt = text if not opt?
+                    opt.level = k
+                    text = text[k]
+                    break
+                    
         opt ?= {}
 
         @text   = text
-        @level  = opt.level ? 'error'
+        @level  = opt.level ? 'info'
         @symbol = opt.symbol ? (@level == 'info' ? '⦿' : '⚠')
         @fg     = opt.fg is str ? color.values(opt.fg) : opt.fg
 

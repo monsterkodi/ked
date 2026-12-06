@@ -117,7 +117,7 @@ FRAME_MS = 16
         # log 'ked args:' @args
         
         @session.set 'ked▸args' @args
-        post.emit 'message' 'restarted' level:'info' if restarted
+        # post.emit 'message' info:'restarted' if restarted
         
         if valid @args.options
             @currentLoad = @openArguments()
@@ -238,7 +238,7 @@ FRAME_MS = 16
         ⮐ if @args.headless
 
         if @editor.state.isDirty()
-            post.emit 'message' 'restart refused: unsaved changes'
+            post.emit 'message' error:'restart refused: unsaved changes' 
             ⮐
 
         ◯ @shutdown()
@@ -487,7 +487,7 @@ FRAME_MS = 16
         root = slash.path ◆dir '../..'
         kk   = slash.path root 'kk'
         cmd  = "#{kk} -k && #{kk} -tP ked"
-        post.emit 'message' 'rebuilding' level:'info' timeout:0
+        post.emit 'message' info:'rebuilding' timeout:0
 
         exec cmd {cwd:root} (err stdout stderr) =>
 
@@ -497,7 +497,7 @@ FRAME_MS = 16
             ⮐ @rebuild() if @buildAgain
 
             if err or stdout.includes 'failed to transpile'
-                post.emit 'message' 'rebuild failed'
+                post.emit 'message' error:'rebuild failed'
                 log stdout if valid stdout
                 log stderr if valid stderr
                 ⮐
@@ -524,7 +524,7 @@ FRAME_MS = 16
 
         if empty file
             if not valid @currentFile
-                post.emit 'message' 'no file name'
+                post.emit 'message' error:'no file name'
                 ⮐ false
             ◯ @reloadFile()
             ⮐ true
@@ -756,7 +756,7 @@ FRAME_MS = 16
         path = file ? @currentFile
 
         if empty path
-            post.emit 'message' 'no file name'
+            post.emit 'message' error:'no file name'
             ⮐ false
 
         text = @textForSave path text
@@ -764,7 +764,7 @@ FRAME_MS = 16
         result = ◯ nfs.write path text
         
         if result?.error
-            post.emit 'message' "can't open file for writing: #{path}"
+            post.emit 'message' error:"can't write: #{path}"
             ⮐ false
         
         if path == @currentFile
