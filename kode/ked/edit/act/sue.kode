@@ -143,18 +143,24 @@ export ->
 
         ⮐ if not @indentScaled()
 
-        shifts = []
+        shifts     = []
+        remembered = []
         for y,i in indices
             scale = @lineScale y
-            shifts.push [y olds[i] scale bases[i]] if scale != olds[i]
+            if scale != olds[i]
+                shifts.push [y olds[i] scale bases[i]]
+            else if bases[i]?
+                remembered.push [y bases[i]]
 
-        ⮐ if empty shifts
+        if valid shifts
+            [lines selections cursors bases] = belt.reindentLinesAtIndices @s.lines @s.selections @s.cursors shifts
+            remembered = remembered.concat bases
+            @setLines lines
+            @setSelections selections
+            @setCursors cursors main:@s.main
 
-        [lines selections cursors remembered] = belt.reindentLinesAtIndices @s.lines @s.selections @s.cursors shifts
+        ⮐ if empty remembered
 
-        @setLines lines
-        @setSelections selections
-        @setCursors cursors main:@s.main
         @applySueAreas sue.areasWithLineBases(@s.sue remembered)
 
     clearScales: =>

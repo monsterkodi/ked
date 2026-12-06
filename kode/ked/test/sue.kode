@@ -155,6 +155,14 @@ adjusted = before after areas -> sue.adjust areas before.map((l) -> kseg l) afte
 
         sue.ensue(back.text back.sue) ▸ text
 
+  ▸ a line scale with a remembered indent round trips
+
+        areas = [{x: 0 y: 0 value: [40 -1 1 3 8]}]
+
+        back = sue.desue sue.ensue('a' areas)
+
+        back.sue ▸ areas
+
   ▸ two payloads at the same anchor keep their order
 
         rects = [{x: 1 y: 0 value: 1} {x: 1 y: 0 value: 2}]

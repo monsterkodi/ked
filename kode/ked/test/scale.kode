@@ -992,6 +992,162 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
         indents.map((n) -> upAndBack n 4 0 'clear') ▸ indents.map((n) -> upAndBack n 4 4)
         indents.map((n) -> upAndBack n 5 2 'clear') ▸ indents
 
+    kodeLines = ['class Foo' '    bar: ->' '        if x' '            y = 1' '                z = 2' '        w = 3']
+    kodeScales = {enable:true kode:{class:7 section:{top:2} bang:7}}
+
+    press = combo ->
+        editor.grabFocus()
+        editor.onKey combo type:'press' combo:combo char:''
+        editor.draw()
+
+    keyRoundTrip = li x ups downs ->
+        plainSetup true kodeLines [x li]
+        press 'shift+alt+=' for i in 0...ups
+        press 'shift+alt+-' for i in 0...downs
+        kodeLines.map((l i) -> text(i))
+
+    ▸ the keys scale the line
+
+        plainSetup true kodeLines [8 2]
+        press 'shift+alt+=' for i in 0...6
+        state.lineScale 2 ▸ 7
+        text 2 ▸ ' if x'
+        press 'shift+alt+-' for i in 0...6
+        state.lineScale 2 ▸ 1
+
+    ▸ kode lines return to their indent through the keys
+
+        keyRoundTrip(2 0 6 6) ▸ kodeLines
+        keyRoundTrip(2 9 6 6) ▸ kodeLines
+        keyRoundTrip(3 12 6 6) ▸ kodeLines
+        keyRoundTrip(4 16 6 6) ▸ kodeLines
+        keyRoundTrip(5 8 6 6) ▸ kodeLines
+
+    ▸ kode lines return to their indent with the kode scales
+
+        plainSetup true kodeLines [8 2]
+        state.applyScales kodeScales
+        press 'shift+alt+=' for i in 0...6
+        press 'shift+alt+-' for i in 0...6
+        kodeLines.map((l i) -> text(i)) ▸ kodeLines
+
+    ▸ a loaded kode file returns to its indent
+
+        savedConfig ?= config.data
+        config.data = indent:{scaled:true}
+        ◯ ked.load 'files/kode/shape.kode'
+        before = state.s.lines.map (l) -> kseg.str l
+        li = before.findIndex (l) -> l.includes "super 'square'"
+        state.setCursors [[10 li]]
+        press 'shift+alt+=' for i in 0...6
+        press 'shift+alt+-' for i in 0...6
+        state.s.lines.map((l) -> kseg.str l) ▸ before
+
+    ▸ the reset key restores every indent from every scale
+
+        back = (n ups) ->
+            plainSetup true [lpad(n)+'x' 'b'] [n 0]
+            press 'shift+alt+=' for i in 0...ups
+            press 'shift+alt+0'
+            text(0).length - 1
+        results = []
+        wanted  = []
+        for n in 0..20
+            for ups in 1..6
+                results.push back(n ups)
+                wanted.push n
+        results ▸ wanted
+
+    ▸ every up and down count restores every indent
+
+        back = (n ups downs) ->
+            plainSetup true [lpad(n)+'x' 'b'] [n 0]
+            press 'shift+alt+=' for i in 0...ups
+            press 'shift+alt+-' for i in 0...downs
+            text(0).length - 1
+        results = []
+        wanted  = []
+        for n in 0..20
+            for ups in 1..8
+                results.push back(n ups ups)
+                wanted.push n
+        results ▸ wanted
+
+    ▸ a cursor in the text returns to its column
+
+        plainSetup true ['        abc' 'b'] [10 0]
+        state.stepScales 1 for i in 0...6
+        state.stepScales -1 for i in 0...6
+        state.mainCursor() ▸ [10 0]
+
+    ▸ a full line selection returns to its range
+
+        plainSetup true ['        abc' 'b']
+        state.setSelections [[0 0 11 0]]
+        state.stepScales 1 for i in 0...6
+        state.stepScales -1 for i in 0...6
+        state.s.selections ▸ [[0 0 11 0]]
+
+    ▸ several selected lines return to their own indents
+
+        plainSetup true ['        a' '      b' '    c' 'd']
+        state.setSelections [[0 0 9 0] [0 1 7 1] [0 2 5 2]]
+        state.stepScales 1 for i in 0...6
+        state.stepScales -1 for i in 0...6
+        [text(0) text(1) text(2) text(3)] ▸ ['        a' '      b' '    c' 'd']
+
+    ▸ undo and redo keep the remembered indent
+
+        plainSetup true ['     a' 'b']
+        state.stepScales 1
+        state.stepScales 1
+        text 0 ▸ '  a'
+        state.undo()
+        text 0 ▸ '   a'
+        state.redo()
+        text 0 ▸ '  a'
+        state.undo()
+        state.stepScales -1
+        text 0 ▸ '     a'
+
+    ▸ a line pushed down keeps its remembered indent
+
+        plainSetup true ['     a' 'b']
+        state.stepScales 1
+        state.setLines ['x'].concat(state.s.lines.map((l) -> kseg.str l))
+        state.setCursors [[0 1]]
+        state.lineScale 1 ▸ 2
+        state.stepScales -1
+        text 1 ▸ '     a'
+
+    ▸ stepping past the largest scale changes nothing
+
+        plainSetup true ['       a' 'b']
+        state.stepScales 1 for i in 0...9
+        state.lineScale 0 ▸ 7
+        state.stepScales -1 for i in 0...6
+        text 0 ▸ '       a'
+
+    ▸ a blank indented line returns to its indent
+
+        plainSetup true ['        ' 'b']
+        state.stepScales 1 for i in 0...6
+        state.stepScales -1 for i in 0...6
+        text 0 ▸ '        '
+
+    ▸ deleting indent while scaled is remembered
+
+        plainSetup true ['        a' 'b'] [8 0]
+        state.stepScales 1
+        state.setCursors [[4 0]]
+        state.delete 'back'
+        text 0 ▸ '  a'
+        state.stepScales 1
+        state.stepScales -1
+        text 0 ▸ '  a'
+        state.stepScales -1
+        text 0 ▸ '    a'
+
     ▸ an edited indent becomes the new base
 
         plainSetup true ['        a' 'b'] [8 0]
