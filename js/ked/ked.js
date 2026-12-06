@@ -1256,7 +1256,7 @@ ked [file...]
                 return this.toggleProfile()
 
             case 'alt+f':
-                return post.emit('fishy.highlight')
+                return post.emit('fishy.sul')
 
         }
 

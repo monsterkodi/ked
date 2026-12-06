@@ -225,6 +225,7 @@ import suact from './act/sue.js'
             scrollOffset: 0
             colors:      {fg: [], bg: []}
             sue:         []
+            sul:         []
             rectree:     null
             
         @syntax.clear()
@@ -297,6 +298,9 @@ import suact from './act/sue.js'
 
             if not empty areas
                 @s = @s.set 'sue' sue.adjust(areas oldLines @s.lines)
+
+            if not empty @s.sul
+                @s = @s.set 'sul' sue.adjust(@s.sul oldLines @s.lines)
 
             @adjustWrap oldLines @s.lines
 

@@ -29,8 +29,11 @@ highlight
     bracket                                 #339   
     bracket_ul                              #44a   
     string                                  #040   
-    string_ul                               #050   
-                                                  
+    string_ul                               #050
+
+fishy
+    sul                                     #e00
+
 dirtree
     bg                                      #111   
     crumbs

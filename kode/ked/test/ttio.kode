@@ -250,6 +250,16 @@ cell = ->
         out.split('38;2;9;9;9m').length - 1 ▸ 2
         out ▸ '\x1b[H\x1b[48;2;1;2;3m\x1b[38;2;9;9;9mab\x1b[48;2;1;2;4mc\x1b[0m\x1b[1m\x1b[48;2;1;2;3m\x1b[38;2;9;9;9md\x1b[0m\x1b[48;2;1;2;3m\x1b[39me\x1b[49m '
 
+  ▸ render squiggles a ~ underline
+
+        t = new ttio headless:true input:false cols:2 rows:1
+        s = new screen t
+
+        s.set 0 0 ',' null null
+        s.set_attr 0 0 '~' [255 0 0]
+
+        s.renderString().includes('\x1b[4:3m\x1b[58:2::255:0:0m') ▸ true
+
   ▸ init makes a new grid when the size changes
 
         t = new ttio headless:true input:false cols:20 rows:6

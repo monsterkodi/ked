@@ -1,18 +1,32 @@
 var toExport = {}
-var broken, done, dry, file, flossed, kept, lists, smelly, where
+var broken, cr, cx, done, dry, editor, file, flossed, kept, lists, setup, smelly, state, sul, where, wide
 
 import fishy from "../util/fishy.js"
 
 import nfs from "../../kxk/nfs.js"
 import util from "../../kxk/util.js"
+import post from "../../kxk/post.js"
 
+import sue from "../edit/tool/sue.js"
+
+import theme from "../theme/theme.js"
+import color from "../theme/color.js"
+
+editor = ked.editor
+setup = editor.setup
+state = editor.state
 
 where = function (hits)
 {
     return hits.map(function (h)
     {
-        return [h.rule,h.line,h.col]
+        return [h.rule,h.x,h.y]
     })
+}
+
+sul = function (x, y, w = 1)
+{
+    return {x:x,y:y,value:[sue.STYLE,w,1,theme.fishy.sul,'~']}
 }
 lists = `f a, 'x,y' b
 g = (a, b=1) -> a
@@ -22,7 +36,7 @@ toExport["fishy"] = async function ()
     await section("smell finds separator commas", async function ()
     {
         smelly = fishy.smell(lists)
-        compare(where(smelly.hits),[['comma',1,3],['comma',2,6],['comma',3,6],['comma',3,11]])
+        compare(where(smelly.hits),[['comma',3,0],['comma',6,1],['comma',6,2],['comma',11,2]])
         compare(smelly.score,4)
     })
     await section("commas that separate nothing are not smelly", async function ()
@@ -41,7 +55,7 @@ for [a b], i in x ➜ log a`).hits,[])
     {
         compare(where(fishy.smell(`for [a, b], i in x ➜ log a
 for [key,reg] in regs ➜ log key
-for x in xs ➜ f x, 1`).hits),[['comma',1,6],['comma',2,8],['comma',3,17]])
+for x in xs ➜ f x, 1`).hits),[['comma',6,0],['comma',8,1],['comma',17,2]])
     })
     await section("commas outside of lists are smelly too", async function ()
     {
@@ -49,7 +63,7 @@ for x in xs ➜ f x, 1`).hits),[['comma',1,6],['comma',2,8],['comma',3,17]])
     })
     await section("a line range limits the hits", async function ()
     {
-        compare(where(fishy.smell(lists,{lines:[2,2]}).hits),[['comma',2,6]])
+        compare(where(fishy.smell(lists,{lines:[1,1]}).hits),[['comma',6,1]])
     })
     await section("floss removes them and the js stays the same", async function ()
     {
@@ -64,17 +78,23 @@ for x in xs ➜ f x, 1`).hits),[['comma',1,6],['comma',2,8],['comma',3,17]])
         kept = fishy.floss('f a, (b)')
         compare(kept.text,'f a, (b)')
         compare(kept.changed,false)
-        compare(where(kept.refused),[['comma',1,3]])
+        compare(where(kept.refused),[['comma',3,0]])
     })
     await section("floss stays inside the line range", async function ()
     {
-        compare(fishy.floss(lists,{lines:[3,3]}).text,`f a, 'x,y' b
+        compare(fishy.floss(lists,{lines:[2,2]}).text,`f a, 'x,y' b
 g = (a, b=1) -> a
 l = [1 f(2 3)]`)
     })
-    await section("floss finds commas behind emoji and wide characters", async function ()
+    await section("commas behind emoji and wide characters", async function ()
     {
-        compare(fishy.floss("f '😀', 1, '漢字', 2").text,"f '😀' 1 '漢字' 2")
+        wide = "f '😀', 1, '漢字', 2"
+        compare(where(fishy.smell(wide).hits),[['comma',5,0],['comma',8,0],['comma',14,0]])
+        compare(fishy.smell(wide).hits.map(function (h)
+        {
+            return h.w
+        }),[1,1,1])
+        compare(fishy.floss(wide).text,"f '😀' 1 '漢字' 2")
     })
     await section("broken kode smells of nothing and stays as it is", async function ()
     {
@@ -95,10 +115,36 @@ l = [1 f(2 3)]`)
         compare(done.file,file)
         compare(await (fishy.smellFile(file)),await ({score:0,hits:[]}))
     })
+    await section("sul squiggles the smells of the editor", async function ()
+    {
+        setup({lines:['f a, b','g c'],ext:'kode'})
+        compare(state.s.sul,[])
+        post.emit('fishy.sul')
+        compare(state.s.sul,[sul(3,0)])
+        editor.draw()
+        ;[cx,cr] = editor.linePosCell(0)(3)
+        compare(editor.cells.get_attr(cx,cr),['~',color.values(theme.fishy.sul)])
+        state.setCursors([[0,0]])
+        state.insert('x')
+        compare(state.s.sul,[sul(4,0)])
+        compare(ked.textForSave('a.kode',state.getText()),'xf a, b\ng c')
+        state.setCursors([[0,1]])
+        state.insert('[')
+        post.emit('fishy.sul')
+        compare(state.s.sul,[sul(4,0)])
+        state.undo()
+        state.deleteRanges([[4,0,5,0]])
+        post.emit('fishy.sul')
+        compare(state.s.sul,[])
+        setup({lines:['f a, b']})
+        post.emit('fishy.sul')
+        setup({lines:['f a, b']})
+        compare(state.s.sul,[])
+    })
 }
 toExport["fishy"]._section_ = true
 toExport._test_ = true
 export default toExport
 
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZmlzaHkuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uL2tvZGUva2VkL3Rlc3QvZmlzaHkua29kZSJdLCJtYXBwaW5ncyI6Ijs7O09BQ2dCLFlBQVQ7O09BQ1MsVUFBTjtPQUFVLFdBQVY7OztBQUVWLGtCQUFROztXQUFRLEtBQUssY0FBSzs7Z0JBQU8sRUFBRSxLQUFLLEVBQUUsS0FBSyxFQUFFOzs7QUFFakQsUUFBUTs7Ozs7OztRQVVBLFNBQVMsTUFBTSxNQUFNO1FBRUQsUUFBcEIsTUFBTSxPQUFPLFFBQVcsUUFBUSxFQUFFLElBQUksUUFBUSxFQUFFLElBQUksUUFBUSxFQUFFLElBQUksUUFBUSxFQUFFO1FBQ3hELFFBQXBCLE9BQU8sTUFBZTs7OztRQVFQLFFBSmYsTUFBTSxNQUFNOzt1QkFJSDs7OztRQVFNLFFBSmYsTUFBTSxNQUFNOzs0QkFJSDs7OztRQVFPLFFBSmhCLE1BQU0sTUFBTSxNQUFNOzt1QkFJVCxRQUFXLFFBQVEsRUFBRSxJQUFJLFFBQVEsRUFBRSxJQUFJLFFBQVEsRUFBRTs7OztRQUlqQixRQUF6QyxNQUFNLE1BQU0sdUJBQXVCLEtBQVE7Ozs7UUFJQyxRQUE1QyxNQUFNLE1BQU0sTUFBTSxPQUFNLE9BQU8sRUFBRSxLQUFJLFFBQVcsUUFBUSxFQUFFOzs7O1FBSTFELFVBQVUsTUFBTSxNQUFNO1FBRUwsUUFBakIsUUFBUSxLQUFXO1FBQ0YsUUFBakIsUUFBUSxRQUFXO1FBQ0YsUUFBakIsUUFBUTtRQUNTLFFBQWpCLFFBQVEsT0FBYSxLQUFLLEVBQUUsT0FBTyxlQUFlLE1BQU0sZ0JBQWdCLEtBQUssRUFBRSxPQUFPLFlBQVksTUFBTTs7OztRQUl4RyxPQUFPLE1BQU0sTUFBTTtRQUVFLFFBQXJCLEtBQUssS0FBa0I7UUFDRixRQUFyQixLQUFLLFFBQWtCO1FBQ0YsUUFBckIsTUFBTSxLQUFLLFdBQWMsUUFBUSxFQUFFOzs7O1FBSUUsUUFBckMsTUFBTSxNQUFNLE9BQU0sT0FBTyxFQUFFLEtBQUksS0FBUTs7Ozs7O1FBUUMsUUFBeEMsTUFBTSxNQUFNLHNCQUFzQixLQUFROzs7O1FBSTFDLFNBQVMsTUFBTSxNQUFNO1FBRUosUUFBakIsT0FBTyxLQUFZO1FBQ0YsUUFBakIsT0FBTztRQUNVLFNBQWpCLE9BQU8sZUFBWTs7OztRQUluQixPQUFPLEtBQUssU0FBUztjQUNuQixJQUFJLE1BQU0sS0FBSztRQUVqQixZQUFPLE1BQU0sVUFBVSxNQUFLLElBQUk7UUFDakIsZUFBZixJQUFJLEtBQUssY0FBUztRQUVsQixhQUFRLE1BQU0sVUFBVTtRQUNULGVBQWYsSUFBSSxLQUFLLGNBQVM7UUFFSixRQUFkLElBQUksUUFBWTtRQUNGLFFBQWQsS0FBSyxLQUFXO1FBQ08sZUFBdkIsTUFBTSxVQUFVLGVBQVUsTUFBTSxFQUFFIn0=
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZmlzaHkuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uL2tvZGUva2VkL3Rlc3QvZmlzaHkua29kZSJdLCJtYXBwaW5ncyI6Ijs7O09BQ21CLFlBQVo7O09BQ1ksVUFBVDtPQUFhLFdBQWI7T0FBa0IsV0FBbEI7O09BQ1MsVUFBUDs7T0FDTyxZQUFaO09BQWtCLFlBQWxCOztBQUVQLFNBQVMsSUFBSTtBQUNiLFFBQVMsT0FBTztBQUNoQixRQUFTLE9BQU87O0FBRWhCLGtCQUFROztXQUFRLEtBQUssY0FBSzs7Z0JBQU8sRUFBRSxLQUFLLEVBQUUsRUFBRSxFQUFFOzs7O0FBQzlDLGdCQUFRLEdBQUUsR0FBRSxJQUFFOztZQUFNLEVBQUUsRUFBRSxFQUFFLEVBQUUsT0FBTyxJQUFJLE1BQU0sRUFBRSxFQUFFLE1BQU0sTUFBTSxJQUFJOztBQUVqRSxRQUFROzs7Ozs7O1FBVUEsU0FBUyxNQUFNLE1BQU07UUFFRCxRQUFwQixNQUFNLE9BQU8sUUFBVyxRQUFRLEVBQUUsSUFBSSxRQUFRLEVBQUUsSUFBSSxRQUFRLEVBQUUsSUFBSSxRQUFRLEdBQUc7UUFDekQsUUFBcEIsT0FBTyxNQUFlOzs7O1FBUVAsUUFKZixNQUFNLE1BQU07O3VCQUlIOzs7O1FBUU0sUUFKZixNQUFNLE1BQU07OzRCQUlIOzs7O1FBUU8sUUFKaEIsTUFBTSxNQUFNLE1BQU07O3VCQUlULFFBQVcsUUFBUSxFQUFFLElBQUksUUFBUSxFQUFFLElBQUksUUFBUSxHQUFHOzs7O1FBSWxCLFFBQXpDLE1BQU0sTUFBTSx1QkFBdUIsS0FBUTs7OztRQUlDLFFBQTVDLE1BQU0sTUFBTSxNQUFNLE9BQU0sT0FBTyxFQUFFLEtBQUksUUFBVyxRQUFRLEVBQUU7Ozs7UUFJMUQsVUFBVSxNQUFNLE1BQU07UUFFTCxRQUFqQixRQUFRLEtBQVc7UUFDRixRQUFqQixRQUFRLFFBQVc7UUFDRixRQUFqQixRQUFRO1FBQ1MsUUFBakIsUUFBUSxPQUFhLEtBQUssRUFBRSxPQUFPLGVBQWUsTUFBTSxnQkFBZ0IsS0FBSyxFQUFFLE9BQU8sWUFBWSxNQUFNOzs7O1FBSXhHLE9BQU8sTUFBTSxNQUFNO1FBRUUsUUFBckIsS0FBSyxLQUFrQjtRQUNGLFFBQXJCLEtBQUssUUFBa0I7UUFDRixRQUFyQixNQUFNLEtBQUssV0FBYyxRQUFRLEVBQUU7Ozs7UUFJRSxRQUFyQyxNQUFNLE1BQU0sT0FBTSxPQUFPLEVBQUUsS0FBSSxLQUFROzs7Ozs7UUFRdkMsT0FBTztRQUVpQyxRQUF4QyxNQUFNLE1BQU0sTUFBTSxNQUFNLFFBQW9CLFFBQVEsRUFBRSxJQUFJLFFBQVEsRUFBRSxJQUFJLFFBQVEsR0FBRztRQUMzQyxRQUF4QyxNQUFNLE1BQU0sTUFBTSxLQUFLLGNBQUs7O21CQUFNLEVBQUU7WUFBTyxFQUFFLEVBQUU7UUFDUCxRQUF4QyxNQUFNLE1BQU0sTUFBTSxLQUF3Qjs7OztRQUkxQyxTQUFTLE1BQU0sTUFBTTtRQUVKLFFBQWpCLE9BQU8sS0FBWTtRQUNGLFFBQWpCLE9BQU87UUFDVSxTQUFqQixPQUFPLGVBQVk7Ozs7UUFJbkIsT0FBTyxLQUFLLFNBQVM7Y0FDbkIsSUFBSSxNQUFNLEtBQUs7UUFFakIsWUFBTyxNQUFNLFVBQVUsTUFBSyxJQUFJO1FBQ2pCLGVBQWYsSUFBSSxLQUFLLGNBQVM7UUFFbEIsYUFBUSxNQUFNLFVBQVU7UUFDVCxlQUFmLElBQUksS0FBSyxjQUFTO1FBRUosUUFBZCxJQUFJLFFBQVk7UUFDRixRQUFkLEtBQUssS0FBVztRQUNPLGVBQXZCLE1BQU0sVUFBVSxlQUFVLE1BQU0sRUFBRTs7OztRQUlsQyxPQUFNLE9BQU8sU0FBUyxPQUFPLElBQUk7UUFDcEIsUUFBYixNQUFNLEVBQUU7UUFFUixLQUFLLEtBQUs7UUFDRyxRQUFiLE1BQU0sRUFBRSxLQUFRLElBQUksRUFBRTtRQUV0QixPQUFPO1VBQ04sR0FBRyxNQUFNLE9BQU8sWUFBWSxHQUFHO1FBQ0YsUUFBOUIsT0FBTyxNQUFNLFNBQVMsR0FBRyxLQUFRLElBQUksTUFBTSxPQUFPLE1BQU0sTUFBTTtRQUU5RCxNQUFNLGFBQWEsRUFBRTtRQUNyQixNQUFNLE9BQU87UUFDQSxRQUFiLE1BQU0sRUFBRSxLQUFRLElBQUksRUFBRTtRQUVxQixRQUEzQyxJQUFJLFlBQVksU0FBUyxNQUFNLFdBQWM7UUFFN0MsTUFBTSxhQUFhLEVBQUU7UUFDckIsTUFBTSxPQUFPO1FBQ2IsS0FBSyxLQUFLO1FBQ0csUUFBYixNQUFNLEVBQUUsS0FBUSxJQUFJLEVBQUU7UUFFdEIsTUFBTTtRQUNOLE1BQU0sZUFBZSxFQUFFLEVBQUUsRUFBRTtRQUMzQixLQUFLLEtBQUs7UUFDRyxRQUFiLE1BQU0sRUFBRTtRQUVSLE9BQU0sT0FBTztRQUNiLEtBQUssS0FBSztRQUNWLE9BQU0sT0FBTztRQUNBLFFBQWIsTUFBTSxFQUFFIn0=

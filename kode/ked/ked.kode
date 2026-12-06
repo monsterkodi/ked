@@ -908,7 +908,7 @@ FRAME_MS = 16
             'alt+c'                      ➜ ⮐ post.emit 'colorpicker.show'
             'alt+u'                      ➜ ⮐ post.emit 'uniko.show'
             'alt+p'                      ➜ ⮐ @toggleProfile()
-            'alt+f'                      ➜ ⮐ post.emit 'fishy.highlight'
+            'alt+f'                      ➜ ⮐ post.emit 'fishy.sul'
          
         for handler in @keyHandlers
             continue if handler.hidden() or handler.collapsed()

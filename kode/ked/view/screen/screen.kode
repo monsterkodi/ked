@@ -456,6 +456,7 @@ attrCodes = (attr ul) -> # escape codes for the attributes of a cell
         codes += '\x1b[1m' if attr.includes 'b' # bold
         codes += '\x1b[3m' if attr.includes 'i' # italic
         codes += '\x1b[4m' if attr.includes 'u' # underline
+        codes += '\x1b[4:3m' if attr.includes '~' # curly underline
         codes += '\x1b[9m' if attr.includes 's' # strikethrough
 
     if valid ul

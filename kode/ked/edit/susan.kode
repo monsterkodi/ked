@@ -20,7 +20,7 @@ use ../view/base ◆ view
 
     draw: =>
 
-        areas = @state.s.sue ? []
+        areas = (@state.s.sue ? []).concat(@state.s.sul ? [])
         ⮐ if empty areas
 
         lines = @state.s.lines

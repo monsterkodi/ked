@@ -26,7 +26,7 @@ use ◆ colorspans
         sueEncode value     -> symbols
     a sue area is { x, y, value } where x is the grapheme index inside the line and y the line index, both counted in the text that follows the payload. 
     value is [code, cols, lines, data...]: the code says which feature the area belongs to, cols and lines are its box in graphemes and rows, and data is whatever that feature needs.
-    style areas carry flags, a string of b i u s. flags are joined, so styles stack
+    style areas carry flags, a string of b i u s ~ (bold italic underline strikethrough curly underline). flags are joined, so styles stack
     ###
 
     ###
