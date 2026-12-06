@@ -8,6 +8,27 @@ use ./utils ▪ kc ke
         # kc  "new state cols:80 rows:20 'fishy'"  ▸  "new state({cols:80,rows:20},'fishy')" # TODO
         # kc  "a = b:[ c:2 'd' 3 ]"                ▸  "a = {b:[{c:2},'d',3]}" # TODO
 
+    ▸ new with a callback is a call
+
+        # kc  'x = new P a b -> a'  ▸ # TODO
+        #     """
+        #     x = new P(a,b,function ()
+        #     {
+        #         return a
+        #     })
+        #     """
+
+    ▸ a default call is followed by more parameters
+
+        # kc  'f = (a=g(1) b) -> a'  ▸ # TODO
+        #     """
+        #
+        #     f = function (a = g(1), b)
+        #     {
+        #         return a
+        #     }
+        #     """
+
     ▸ object
 
         kc  'a:1'               ▸   '{a:1}'
