@@ -145,7 +145,7 @@ closers = '(':')' '[':']' '{':'}'
                 if m = needsPair[tok.text]
                     @onError m tok:tok
                 if tok.text in ['++' '--']
-                    @onError "#{tok.text} is missing a variable to increment" tok:tok
+                    @increment null tok
                 if tok.text in wantsRight and not (tok.text in ['not' 'new' 'delete'] and @stack()[-1] == ':')
                     @onError "#{tok.text} is missing a right operand" tok:tok
                 if tok.text in wantsLeft or tok.text in wantsSlice or tok.text in wantsOperand
@@ -181,6 +181,27 @@ closers = '(':')' '[':']' '{':'}'
 
         if tok.text in ['▪' '▸']
             @onError "#{tok.text} is missing what it goes with" tok:tok
+
+#!increment
+
+    postfix: e op nxt ->
+
+        @increment e op
+        @bothSidesGlued op nxt
+
+    increment: e op ->
+
+        if e?.type != 'var' and not (e?.prop or e?.index)
+            @onError "#{op.text} is missing a variable to increment" tok:op
+
+    unglued: op ->
+
+        @onError "#{op.text} must be glued to its variable" tok:op
+
+    bothSidesGlued: op nxt ->
+
+        if nxt and nxt.type in ['var' 'num'] and nxt.line == op.line and nxt.col == op.col + op.text.length
+            @onError "#{op.text} can't be glued to both sides" tok:op
 
 #!checks
 

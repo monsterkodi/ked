@@ -764,7 +764,7 @@ use ./utils ▪ firstLineCol lastLineCol
         if op.text in ['++' '--'] and not lhs and rhs and rhs.type != 'op'
             arg = rhs
             arg = arg.operation.lhs while arg.operation?.lhs
-            @checkPostfix arg, op
+            @kode.errors.increment arg, op
 
         if not (op.text in ['++' '--'] and lhs)
 

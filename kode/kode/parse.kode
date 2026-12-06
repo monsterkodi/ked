@@ -475,7 +475,7 @@ plusString = op next -> op.text == '+' and next?.type in ['single' 'double' 'tri
                             @verb 'rhs increment'
                             e = @operation null e tokens
                         e.text in ['++''--'] and e.type == 'op' and (nxt.type == 'var' or nxt.text == '@')
-                            @onError "#{e.text} must be glued to its variable" tok:e
+                            @kode.errors.unglued e
                         e.text in ['+''-'] and unspaced
                             if nxt.type == 'num'
                                 @verb 'rhs +- num'
@@ -490,9 +490,7 @@ plusString = op next -> op.text == '+' and next?.type in ['single' 'double' 'tri
                             @verb 'rhs spaced +- operation'
                             e = @operation null e tokens
                         nxt.text in ['++''--'] and unspaced
-                            if e.type not in ['var']
-                                @onError "#{nxt.text} is missing a variable to increment" tok:nxt
-                            @bothSidesGlued nxt tokens[1]
+                            @kode.errors.postfix e nxt tokens[1]
                             e = @operation e tokens.shift()
                         ➜
                             print.tokens "rhs no nxt match? break! stack:#{@stack} nxt:" [nxt] if @debug
@@ -501,7 +499,7 @@ plusString = op next -> op.text == '+' and next?.type in ['single' 'double' 'tri
                 ➜ # e is not a token anymore
                 
                     if
-                        nxt.text in ['++''--']  and unspaced        ➜ @checkPostfix e nxt; @bothSidesGlued nxt tokens[1]; e = @operation e tokens.shift();  break
+                        nxt.text in ['++''--']  and unspaced        ➜ @kode.errors.postfix e nxt tokens[1]; e = @operation e tokens.shift();  break
                         @stack[-1] == 'call'    and nxt.text == ']' ➜ @verb 'rhs call array end';       break
                         @stack[-1] == '{'       and nxt.text == '}' ➜ @verb 'rhs curly end';            break                    
                         @stack[-1] == '['       and nxt.text == ']' ➜ @verb 'rhs array end';            break
@@ -573,7 +571,7 @@ plusString = op next -> op.text == '+' and next?.type in ['single' 'double' 'tri
                 
             if
                 nxt.text in ['++' '--'] and spaced and e.type == 'var' and not (tokens[1]?.line == nxt.line and tokens[1].col == nxt.col + 2)
-                    @onError "#{nxt.text} must be glued to its variable" tok:nxt
+                    @kode.errors.unglued nxt
                     break
                 nxt.text == '.'    ➜ e = @prop(e tokens)
                 nxt.type == 'spread' ➜ e = @spread(e tokens)

@@ -292,18 +292,6 @@ argOps = ['op|' 'op&' 'op^' 'op+' 'op-' 'op*' 'op/' 'op%' 'op**' 'op<<' 'op>>' '
                 else
                     ⮐ false
         false
-        
-    checkPostfix: e nxt ->
-
-        if e.type != 'var' and not (e.prop or e.index)
-            @onError "#{nxt.text} is missing a variable to increment" tok:nxt
-
-        true
-
-    bothSidesGlued: op nxt ->
-
-        if nxt and nxt.type in ['var' 'num'] and nxt.line == op.line and nxt.col == op.col + op.text.length
-            @onError "#{op.text} can't be glued to both sides" tok:op
 
     sheapPush: type text ->
         
