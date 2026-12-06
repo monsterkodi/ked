@@ -112,7 +112,7 @@ listFuncs = ['first' 'last']
         ⮐ if not nxt or nxt.type == 'nl' or nxt.line != tok.line or nxt.text in [')' ']' '}' ';' ',' ':']
         @onError "#{tok.text} is missing a left operand" tok:tok
 
-    returnError: tok ->
+    return: tok ->
 
         isValue = (s) -> s in ['▸args' '▸return'] or (s is str and s.startsWith('op'))
         stack = @stack()[..].reverse()

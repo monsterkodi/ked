@@ -408,7 +408,7 @@ closers = '(':')' '[':']' '{':'}'
                                         break
                                 
                                 switch tok.text
-                                    'return'   ➜ @kode.errors.returnError tok; ⮐ @return tok tokens
+                                    'return'   ➜ @kode.errors.return tok; ⮐ @return tok tokens
                                     'break' 'continue' ➜ @kode.errors.loop tok tokens
                                     'switch'   ➜ ⮐ @switch   tok tokens
                                     'class'    ➜ ⮐ @class(   tok tokens)
