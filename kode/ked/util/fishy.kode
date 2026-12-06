@@ -33,9 +33,9 @@ commaSmell = parsed rule ->
             till = edge items[i] 'open'
             kept.push [[from.line from.col] [till.line till.col]] if from and till
 
-    inside = pos -> kept.some (k) -> not belt.isPosBeforePos(pos k[0]) and belt.isPosBeforePos(pos k[1])
+    outside = pos -> kept.every (k) -> belt.isPosBeforePos(pos k[0]) or not belt.isPosBeforePos(pos k[1])
 
-    parsed.tokens.filter (t) -> t.type == 'punct' and t.text == ',' and not inside([t.line t.col])
+    parsed.tokens.filter (t) -> t.type == 'punct' and t.text == ',' and outside([t.line t.col])
 
 commaFloss = hit state ->
     
