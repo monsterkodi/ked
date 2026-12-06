@@ -4,21 +4,24 @@ var _k_ = {dir: function () { let url = import.meta.url.substring(7); let si = u
     var pretty = function (o, ind, seen) { var k, kl, l, v, mk = 4; if (Object.keys(o).length > 1) { for (k in o) { if (Object.hasOwn(o,k)) { kl = parseInt(Math.ceil((k.length + 2) / 4) * 4); mk = Math.max(mk,kl); if (mk > 32) { mk = 32; break } } } }; l = []; var keyValue = function (k, v) { var i, ks, s, vs; s = ind; k = esc(k,true); if (k.indexOf('  ') > 0 && k[0] !== '|') { k = '|'+k+'|' } else if (k[0] !== '|' && k[k.length - 1] === '|') { k = '|' + k } else if (k[0] === '|' && k[k.length - 1] !== '|') { k += '|' }; ks = pad(k,Math.max(mk,k.length + 2)); i = pad(ind + '    ',mk); s += ks; vs = toStr(v,i,false,seen); if (vs[0] === '\n') { while (s[s.length - 1] === ' ') { s = s.substr(0,s.length - 1) } }; s += vs; while (s[s.length - 1] === ' ') { s = s.substr(0,s.length - 1) }; return s }; for (k in o) { if (Object.hasOwn(o,k)) { l.push(keyValue(k,o[k])) } }; return l.join('\n') }; 
     var toStr = function (o, ind = '', arry = false, seen = []) { var s, t, v; if (!(o != null)) { if (o === null) { return 'null' }; if (o === undefined) { return 'undefined' }; return '<?>' }; switch (t = typeof(o)) { case 'string': {return esc(o,arry)}; case 'object': { if (_k_.in(o,seen)) { return '<v>' }; seen.push(o); if ((o.constructor != null ? o.constructor.name : undefined) === 'Array') { s = ind !== '' && arry && '.' || ''; if (o.length && ind !== '') { s += '\n' }; s += (function () { var result = []; var list = _k_.list(o); for (var li = 0; li < list.length; li++)  { v = list[li];result.push(ind + toStr(v,ind + '    ',true,seen))  } return result }).bind(this)().join('\n') } else if ((o.constructor != null ? o.constructor.name : undefined) === 'RegExp') { return o.source } else { s = (arry && '.\n') || ((ind !== '') && '\n' || ''); s += pretty(o,ind,seen) }; return s } default: return String(o) }; return '<???>' }; 
     return toStr(obj);
-}, empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}, in: function (a,l) {return (typeof l === 'string' && typeof a === 'string' && a.length ? '' : []).indexOf.call(l,a) >= 0}, list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}};_k_.r4=_k_.k.F256(_k_.k.r(4));_k_.r5=_k_.k.F256(_k_.k.r(5));_k_.m6=_k_.k.F256(_k_.k.m(6));_k_.y8=_k_.k.F256(_k_.k.y(8));_k_.w2=_k_.k.F256(_k_.k.w(2))
+}, empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}, list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, min: function (x,y) { if (arguments.length === 2 && typeof x === 'number' && typeof y === 'number' && x === x && y === y) {return (y < x ? y : x) + 0}; var m = Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.min.apply(_k_.min,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n < m ? n : m}}}; return m }, in: function (a,l) {return (typeof l === 'string' && typeof a === 'string' && a.length ? '' : []).indexOf.call(l,a) >= 0}};_k_.r5=_k_.k.F256(_k_.k.r(5));_k_.b8=_k_.k.F256(_k_.k.b(8));_k_.m6=_k_.k.F256(_k_.k.m(6));_k_.y8=_k_.k.F256(_k_.k.y(8));_k_.w2=_k_.k.F256(_k_.k.w(2))
 
 var logfile
 
 import fs from "fs"
 
+import kxk from "../../kxk.js"
+let slash = kxk.slash
+
 
 logfile = (function ()
 {
+    logfile["max"] = 2000000
+    logfile["keep"] = 1000000
     function logfile (name, args)
     {
         this.name = name
     
-        var logfile
-
         this.headless = args.headless
         this.lines = []
         if (args.test)
@@ -41,8 +44,8 @@ logfile = (function ()
             }).bind(this)
             return
         }
-        logfile = _k_.dir() + '/../../../ked.log'
-        this.stream = fs.createWriteStream(logfile,{flags:'w',autoClose:false})
+        this.file = slash.path(_k_.dir(),'../../../ked.log')
+        logfile.pruneFile(this.file)
         console.log = (function (...args)
         {
             var obj
@@ -82,6 +85,7 @@ logfile = (function ()
                 return _k_.r5("▴ ") + _k_.noon((a))
             }).join(' ')))
         }).bind(this)
+        this.write(logfile.marker('start',this.name))
     }
 
     logfile.prototype["capture"] = function (args)
@@ -110,11 +114,18 @@ logfile = (function ()
 
     logfile.prototype["write"] = function (txt)
     {
-        if (this.headless || this.stream.closed || !this.stream.writable)
+        if (this.headless || !this.file || this.closed)
         {
             return
         }
-        return this.stream.write(txt + '\n')
+        try
+        {
+            return fs.appendFileSync(this.file,txt + '\n')
+        }
+        catch (err)
+        {
+            return null
+        }
     }
 
     logfile.prototype["close"] = function (cb)
@@ -134,8 +145,134 @@ logfile = (function ()
             cb()
             return
         }
-        ;(this.stream != null ? this.stream.end(_k_.r4('▪\n')) : undefined)
-        return (this.stream != null ? this.stream.close(cb) : undefined)
+        if (this.file)
+        {
+            this.write(logfile.marker('end',this.name))
+        }
+        this.closed = true
+        return cb()
+    }
+
+    logfile["marker"] = function (kind, name)
+    {
+        var l, r
+
+        ;[l,r] = (kind === 'start' ? ['┏','┓'] : ['┗','┛'])
+        return _k_.w2(`${l}${'━'.repeat(26)} ${_k_.b8(name)} ${'━'.repeat(28)}${r}`)
+    }
+
+    logfile["parseMarker"] = function (line)
+    {
+        var parts
+
+        parts = line.replace(/\x1b\[[0-9;]*m/g,'').split(' ')
+        if (parts.length !== 3 || parts[0][1] !== '━')
+        {
+            return
+        }
+        switch (parts[0][0])
+        {
+            case '┏':
+                return {kind:'start',name:parts[1]}
+
+            case '┗':
+                return {kind:'end',name:parts[1]}
+
+        }
+
+    }
+
+    logfile["alive"] = function (pid)
+    {
+        if (!pid)
+        {
+            return false
+        }
+        try
+        {
+            process.kill(pid,0)
+            return true
+        }
+        catch (err)
+        {
+            return err.code === 'EPERM'
+        }
+    }
+
+    logfile["prune"] = function (text, opt)
+    {
+        var alive, cut, index, keep, latest, line, marker, name, start, starts, _112_27_, _113_27_
+
+        keep = ((_112_27_=(opt != null ? opt.keep : undefined)) != null ? _112_27_ : logfile.keep)
+        alive = ((_113_27_=(opt != null ? opt.alive : undefined)) != null ? _113_27_ : logfile.alive)
+        starts = []
+        latest = {}
+        index = 0
+        var list = _k_.list(text.split('\n'))
+        for (var _a_ = 0; _a_ < list.length; _a_++)
+        {
+            line = list[_a_]
+            if (marker = logfile.parseMarker(line))
+            {
+                latest[marker.name] = {kind:marker.kind,index:index}
+                if (marker.kind === 'start')
+                {
+                    starts.push(index)
+                }
+            }
+            index += line.length + 1
+        }
+        cut = 0
+        var list1 = _k_.list(starts)
+        for (var _b_ = 0; _b_ < list1.length; _b_++)
+        {
+            start = list1[_b_]
+            if (start <= text.length - keep)
+            {
+                cut = start
+            }
+        }
+        for (name in latest)
+        {
+            marker = latest[name]
+            if (marker.kind === 'start' && alive(parseInt(name.split('-')[1])))
+            {
+                cut = _k_.min(cut,marker.index)
+            }
+        }
+        return text.slice(cut)
+    }
+
+    logfile["pruneFile"] = function (file, opt)
+    {
+        var grown, kept, max, text, tmp, _137_23_
+
+        max = ((_137_23_=(opt != null ? opt.max : undefined)) != null ? _137_23_ : logfile.max)
+        try
+        {
+            if (fs.statSync(file).size <= max)
+            {
+                return
+            }
+            text = fs.readFileSync(file,'utf8')
+            kept = logfile.prune(text,opt)
+            if (kept.length === text.length)
+            {
+                return
+            }
+            tmp = slash.tmpsib(file)
+            fs.writeFileSync(tmp,kept)
+            grown = fs.readFileSync(file,'utf8').slice(text.length)
+            if (!_k_.empty(grown))
+            {
+                fs.appendFileSync(tmp,grown)
+            }
+            return fs.renameSync(tmp,file)
+        }
+        catch (err)
+        {
+            return null
+        }
     }
 
     return logfile
@@ -143,4 +280,4 @@ logfile = (function ()
 
 export default logfile;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoibG9nZmlsZS5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4va29kZS9rZWQvdXRpbC9sb2dmaWxlLmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7Ozs7Ozs7T0FDSSxTQUFBOzs7QUFFSCxXQUFEOzthQUVJLFNBQUksTUFBSzs7UUFBTjs7OztRQUVDLEtBQUMsV0FBVyxLQUFLO1FBQ2pCLEtBQUM7WUFFSSxLQUFLOzs7O1lBS1AsS0FBQzs7WUFDQSxRQUFRLGlCQUFROzt1QkFBVyxLQUFDLFFBQVE7O1lBQ3BDLFFBQVEsa0JBQVE7O3VCQUFXLEtBQUMsUUFBUTs7WUFDcEMsUUFBUSxtQkFBUTs7dUJBQVcsS0FBQyxRQUFROzs7O1FBR3hDLFVBQVcsWUFBTTtRQUVqQixLQUFDLFNBQVMsR0FBRyxrQkFBa0IsU0FBUSxNQUFNLElBQUksVUFBVTtRQUMzRCxRQUFRLGlCQUFNOzs7O2dCQUVQLEtBQUssVUFBc0IsVUFBWCxLQUFLOztvQkFDakIsS0FBSyxTQUFTOztvQkFDYixNQUFNLFdBQUs7O3lCQUNQLEtBQUssV0FBVTs7b0JBQ25CLE1BQU0sS0FBSzs7Z0JBQ2YsS0FBQyxNQUFNLE9BQUcsUUFBUSxPQUFHLEtBQUs7b0JBQ04sS0FBSyxTQUFTOzsyQkFBbEMsS0FBQyxnQkFBVzs7Ozs7dUJBRVosS0FBQyxNQUFNLGtCQUFXOzs7UUFFMUIsUUFBUSxrQkFBTzs7bUJBRVgsS0FBQyxNQUFNLE9BQUcsS0FBSyxjQUFLOzt1QkFBTSxPQUFHLGtCQUFXO2VBQUksS0FBSzs7UUFFckQsUUFBUSxtQkFBUTs7bUJBRVosS0FBQyxNQUFNLE9BQUcsS0FBSyxjQUFLOzt1QkFBTSxPQUFHLGtCQUFXO2VBQUksS0FBSzs7Ozt1QkFFekQsc0JBQVM7Ozs7UUFFTCxNQUFNLEtBQUssY0FBSzs7b0JBQVcsVUFBTCxLQUFXLGNBQVM7V0FBSSxLQUFLO1FBQ25ELE1BQU0sSUFBSSxRQUFRLGtCQUFrQjtlQUNwQyxLQUFDLFFBQVEsS0FBQyxNQUFNLE9BQU8sSUFBSSxNQUFNLE1BQU0saUJBQVE7O21CQUFNLEVBQUUsT0FBTzs7Ozt1QkFFbEU7Ozs7UUFFSSxRQUFRLEtBQUM7UUFDVCxLQUFDO2VBQ0Q7Ozt1QkFFSixvQkFBTzs7WUFFRSxLQUFDLFlBQVksS0FBQyxPQUFPLFdBQWMsS0FBQyxPQUFPOzs7O2VBRWhELEtBQUMsT0FBTyxNQUFNLE1BQU07Ozt1QkFFeEIsb0JBQU87Ozs7WUFFQSxLQUFDOztZQUNBLFFBQVEsS0FBQzsyQkFDQTs7Z0JBQ0wsUUFBUSxHQUFHOzsyQkFBVSxRQUFRLE9BQU8sTUFBTSxNQUFNLEtBQUssUUFBUTs7O1lBQ2pFOzs7VUFHSixLQUFDLGlCQUFELEtBQUMsT0FBUSxJQUFJLE9BQUc7Z0JBQ2hCLEtBQUMsaUJBQUQsS0FBQyxPQUFRLE1BQU07OztXQXJFdEI7OztlQXVFTSJ9
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoibG9nZmlsZS5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4va29kZS9rZWQvdXRpbC9sb2dmaWxlLmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7Ozs7Ozs7T0FDSSxTQUFBOztPQUNNLFVBQUE7SUFBTTs7O0FBRWYsV0FBRDs7SUFFSSxTQUFDLFFBQU07SUFDUCxTQUFDLFNBQU07YUFFUCxTQUFJLE1BQUs7O1FBQU47O1FBRUMsS0FBQyxXQUFXLEtBQUs7UUFDakIsS0FBQztZQUVJLEtBQUs7Ozs7WUFLUCxLQUFDOztZQUNBLFFBQVEsaUJBQVE7O3VCQUFXLEtBQUMsUUFBUTs7WUFDcEMsUUFBUSxrQkFBUTs7dUJBQVcsS0FBQyxRQUFROztZQUNwQyxRQUFRLG1CQUFROzt1QkFBVyxLQUFDLFFBQVE7Ozs7UUFHeEMsS0FBQyxPQUFPLE1BQU0sS0FBTSxVQUFJO1FBRXhCLFFBQVEsVUFBVSxLQUFDO1FBRW5CLFFBQVEsaUJBQU07Ozs7Z0JBRVAsS0FBSyxVQUFzQixVQUFYLEtBQUs7O29CQUNqQixLQUFLLFNBQVM7O29CQUNiLE1BQU0sV0FBSzs7eUJBQ1AsS0FBSyxXQUFVOztvQkFDbkIsTUFBTSxLQUFLOztnQkFDZixLQUFDLE1BQU0sT0FBRyxRQUFRLE9BQUcsS0FBSztvQkFDTixLQUFLLFNBQVM7OzJCQUFsQyxLQUFDLGdCQUFXOzs7Ozt1QkFFWixLQUFDLE1BQU0sa0JBQVc7OztRQUUxQixRQUFRLGtCQUFPOzttQkFFWCxLQUFDLE1BQU0sT0FBRyxLQUFLLGNBQUs7O3VCQUFNLE9BQUcsa0JBQVc7ZUFBSSxLQUFLOztRQUVyRCxRQUFRLG1CQUFROzttQkFFWixLQUFDLE1BQU0sT0FBRyxLQUFLLGNBQUs7O3VCQUFNLE9BQUcsa0JBQVc7ZUFBSSxLQUFLOztRQUVyRCxLQUFDLE1BQU0sUUFBUSxPQUFPLFFBQVEsS0FBQzs7O3VCQUVuQyxzQkFBUzs7OztRQUVMLE1BQU0sS0FBSyxjQUFLOztvQkFBVyxVQUFMLEtBQVcsY0FBUztXQUFJLEtBQUs7UUFDbkQsTUFBTSxJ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

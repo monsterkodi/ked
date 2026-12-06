@@ -6,12 +6,16 @@ use ../../kxk      ◆ kseg nfs watcher slash util
 use ../../kxk      ▪ sleep
 use ../edit        ◆ mode
 use ../util/img    ◆ rounded
+use fs
 
 editor  = ked.editor
 crumbs  = ked.dircol.crumbs
 choices = ked.quicky.choices
 input   = ked.input
 greet   = ked.menu.greet
+
+logText = items... -> items.map((i) -> i is str ? i : logfile.marker(i[0] i[1])).join('\n') + '\n'
+alive   = pids... -> (pid) -> pid in pids
 
 #!startup
 ▸ startup
@@ -118,6 +122,62 @@ greet   = ked.menu.greet
         s.clear()
 
         ◯ nfs.remove dir
+
+▸ logfile
+
+  ▸ prune cuts finished sessions
+
+        a = logText ['start' 'a-1'] 'aaa' ['end' 'a-1']
+        b = logText ['start' 'b-2'] 'bbb' ['end' 'b-2']
+        c = logText ['start' 'c-3'] 'ccc' ['end' 'c-3']
+
+        logfile.prune(a+b+c keep:0 alive:alive())         ▸ c
+        logfile.prune(a+b+c keep:c.length alive:alive())  ▸ c
+        logfile.prune(a+b+c keep:c.length+1 alive:alive()) ▸ b+c
+        logfile.prune(c keep:0 alive:alive())             ▸ c
+
+  ▸ prune keeps running sessions
+
+        a = logText ['start' 'a-1'] 'aaa'
+        b = logText ['start' 'b-2'] 'bbb' ['end' 'b-2']
+        c = logText ['start' 'c-3'] 'ccc'
+
+        logfile.prune(a+b+c keep:0 alive:alive(1))   ▸ a+b+c
+        logfile.prune(a+b+c keep:0 alive:alive(3))   ▸ c
+        logfile.prune(a+b+c keep:0 alive:alive())    ▸ c
+
+  ▸ prune treats a restarted session by its last marker
+
+        a = logText ['start' 'a-1'] 'aaa' ['end' 'a-1']
+        r = logText ['start' 'a-1'] 'rrr'
+        e = logText ['end' 'a-1']
+        b = logText ['start' 'b-2'] 'bbb' ['end' 'b-2']
+
+        logfile.prune(a+r+b keep:0 alive:alive(1))   ▸ r+b
+        logfile.prune(a+r+e+b keep:0 alive:alive(1)) ▸ b
+
+  ▸ prune keeps interleaved lines after the cut
+
+        text = logText ['start' 'a-1'] 'a1' ['start' 'b-2'] 'a2' ['end' 'a-1'] 'b1'
+        rest = logText ['start' 'b-2'] 'a2' ['end' 'a-1'] 'b1'
+
+        logfile.prune(text keep:0 alive:alive(2)) ▸ rest
+
+  ▸ pruneFile rewrites only above max
+
+        file = util.testFile 'logfile/ked.log'
+        a = logText ['start' 'a-1'] 'aaa' ['end' 'a-1']
+        b = logText ['start' 'b-2'] 'bbb' ['end' 'b-2']
+
+        fs.writeFileSync file a+b
+        logfile.pruneFile file max:Buffer.byteLength(a+b) keep:0 alive:alive()
+        fs.readFileSync(file 'utf8') ▸ a+b
+
+        logfile.pruneFile file max:10 keep:0 alive:alive()
+        fs.readFileSync(file 'utf8') ▸ b
+
+        logfile.pruneFile util.testPath('logfile/missing.log') max:10 keep:0 alive:alive()
+        fs.existsSync(util.testPath('logfile/missing.log')) ▸ false
 
 #!redraw
 ▸ redraw

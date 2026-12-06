@@ -172,4 +172,12 @@ use os fs child_process
         dir = util.testDir 'some-name'
         dir                 ▸ slash.path util.testDir() 'some-name'
         fs.existsSync(dir)  ▸ true
+
+    ▸ sessionId
+
+        [time pid] = util.sessionId().split '-'
+
+        time.length ▸ 6
+        pid         ▸ String(process.pid)
+        (util.sessionId() > '1') ▸ true
     

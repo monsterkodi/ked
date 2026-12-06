@@ -50,8 +50,6 @@ FRAME_MS = 16
         @session = new session Object.assign({} @args {name:restarted})
         @logfile = new logfile @session.name @args
 
-        log w2("┏━━━━━━━━━━━━━━━━━━━━━━━━━━ #{b8 @session.name} ━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓") if not @args.headless
-
         config.load() if not @args.test
 
         @t = new ttio headless:@args.headless input:(not @args.test) textSizing:true live:@args.live reserve:dumpstate.ROWS
@@ -171,8 +169,6 @@ FRAME_MS = 16
         leak.stop()
 
         ◯ @session.close()
-
-        log w2("┗━━━━━━━━━━━━━━━━━━━━━━━━━━ #{b8 @session.name} ━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛") if not @logfile.headless
 
         if msg?
             error msg.stack if msg.stack

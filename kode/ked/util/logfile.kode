@@ -1,7 +1,11 @@
 
 use fs
+use ../../kxk ▪ slash
 
 ■logfile
+
+    @max:  2000000
+    @keep: 1000000
 
     @: @name args ->
 
@@ -18,12 +22,13 @@ use fs
             console.warn  = args... => @capture args
             console.error = args... => @capture args
             ⮐
-        
-        logfile = ◆dir + '/../../../ked.log'
 
-        @stream = fs.createWriteStream logfile flags:'w' autoClose:false
-        console.log = args... => 
-            
+        @file = slash.path ◆dir '../../../ked.log'
+
+        logfile.pruneFile @file
+
+        console.log = args... =>
+
             if args.length and args[0] is str
                 if args.length > 2
                     obj = args[1..]
@@ -31,17 +36,19 @@ use fs
                     obj = args[1]
                 @write w2("▸ ") + y8(args[0])
                 @write noon(obj) if args.length > 1
-            else        
+            else
                 @write "▾\n"+noon(args)
 
-        console.warn = args... => 
-            
+        console.warn = args... =>
+
             @write m6(args.map((a) -> r5("▴ ")+noon(a)).join(' '))
-                
-        console.error = args... => 
-            
+
+        console.error = args... =>
+
             @write r5(args.map((a) -> r5("▴ ")+noon(a)).join(' '))
-        
+
+        @write logfile.marker('start' @name)
+
     capture: args ->
 
         txt = args.map((a) -> a is str ? a : noon(a)).join ' '
@@ -55,21 +62,91 @@ use fs
         lines
 
     write: txt ->
-        
-        ⮐ if @headless or @stream.closed or not @stream.writable
 
-        @stream.write txt + '\n'
-        
+        ⮐ if @headless or not @file or @closed
+
+        try
+            fs.appendFileSync @file txt + '\n'
+        catch err
+            null
+
     close: cb ->
-        
+
         if @headless
             lines = @take()
             if valid lines
                 process.on 'exit' -> process.stderr.write lines.join('\n') + '\n'
             cb()
             ⮐
-        
-        @stream?.end r4('▪\n')
-        @stream?.close cb
-        
+
+        @write logfile.marker('end' @name) if @file
+        @closed = true
+        cb()
+
+#!prune
+
+    @marker: kind name ->
+
+        [l r] = kind == 'start' ? ['┏' '┓'] : ['┗' '┛']
+        w2("#{l}#{'━'.repeat 26} #{b8 name} #{'━'.repeat 28}#{r}")
+
+    @parseMarker: line ->
+
+        parts = line.replace(/\x1b\[[0-9;]*m/g '').split ' '
+        ⮐ if parts.length != 3 or parts[0][1] != '━'
+        switch parts[0][0]
+            '┏' ➜ kind:'start' name:parts[1]
+            '┗' ➜ kind:'end'   name:parts[1]
+
+    @alive: pid ->
+
+        ⮐ false if not pid
+        try
+            process.kill pid 0
+            true
+        catch err
+            err.code == 'EPERM'
+
+    @prune: text opt ->
+
+        keep  = opt?.keep  ? logfile.keep
+        alive = opt?.alive ? logfile.alive
+
+        starts = []
+        latest = {}
+        index  = 0
+
+        for line in text.split '\n'
+            if marker = logfile.parseMarker line
+                latest[marker.name] = kind:marker.kind index:index
+                starts.push index if marker.kind == 'start'
+            index += line.length + 1
+
+        cut = 0
+        for start in starts
+            cut = start if start <= text.length - keep
+
+        for name,marker of latest
+            if marker.kind == 'start' and alive(int(name.split('-')[1]))
+                cut = min cut marker.index
+
+        text[cut..]
+
+    @pruneFile: file opt ->
+
+        max = opt?.max ? logfile.max
+
+        try
+            ⮐ if fs.statSync(file).size <= max
+            text = fs.readFileSync file 'utf8'
+            kept = logfile.prune text opt
+            ⮐ if kept.length == text.length
+            tmp = slash.tmpsib file
+            fs.writeFileSync tmp kept
+            grown = fs.readFileSync(file 'utf8')[text.length..]
+            fs.appendFileSync tmp grown if valid grown
+            fs.renameSync tmp file
+        catch err
+            null
+
 export logfile
