@@ -436,13 +436,17 @@ use ../../util   ◆ prof
         newLines = lines.map (l) -> l
         newRngs  = rngs.asMutable()
         newPosl  = posl.asMutable()
+        bases    = []
 
-        for [y a b] in shifts
+        for [y a b stored] in shifts
 
             [indent line] = @splitLineIndent newLines[y]
 
-            n = indent.length
-            m = @scaledIndent n a b
+            n    = indent.length
+            base = stored? and @scaledIndent(stored 1 a) == n ? stored : n*a
+            m    = @scaledIndent base 1 b
+
+            bases.push [y base]
 
             continue if m == n
 
@@ -457,7 +461,7 @@ use ../../util   ◆ prof
                 rng[0] = shift rng[0] if rng[1] == y
                 rng[2] = shift rng[2] if rng[3] == y
 
-        [newLines newRngs newPosl]
+        [newLines newRngs newPosl bases]
 
 #!extend
 

@@ -611,6 +611,18 @@ use ◆ colorspans
 
         areas
         
+    @areasWithLineBases: areas bases ->
+
+        byLine = {}
+        for [y base] in bases
+            byLine[y] = base
+
+        areas.map (area) ->
+            if area.value[0] == sue.LINE_SCALE and byLine[area.y]?
+                {x: area.x y: area.y value: area.value.slice(0 4).concat([byLine[area.y]])}
+            else
+                area
+
     @areasWithSteppedLineScales: areas indices delta lineHeight ->
 
         ⮐ areas if empty indices

@@ -126,29 +126,36 @@ export ->
 
     applyScaledAreas: next indices =>
 
-        olds = indices.map (y) => @lineScale y
+        olds  = indices.map (y) => @lineScale y
+        bases = indices.map (y) => @lineBase y
 
         @begin()
         @applySueAreas next
-        @reindentScaledLines indices olds
+        @reindentScaledLines indices olds bases
         @end()
 
-    reindentScaledLines: indices olds =>
+    lineBase: li =>
+
+        for area in @sueOnLine(li)
+            ⮐ area.value[4] if area.value[0] == sue.LINE_SCALE
+
+    reindentScaledLines: indices olds bases =>
 
         ⮐ if not @indentScaled()
 
         shifts = []
         for y,i in indices
             scale = @lineScale y
-            shifts.push [y olds[i] scale] if scale != olds[i]
+            shifts.push [y olds[i] scale bases[i]] if scale != olds[i]
 
         ⮐ if empty shifts
 
-        [lines selections cursors] = belt.reindentLinesAtIndices @s.lines @s.selections @s.cursors shifts
+        [lines selections cursors remembered] = belt.reindentLinesAtIndices @s.lines @s.selections @s.cursors shifts
 
         @setLines lines
         @setSelections selections
         @setCursors cursors main:@s.main
+        @applySueAreas sue.areasWithLineBases(@s.sue remembered)
 
     clearScales: =>
 

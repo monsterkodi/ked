@@ -519,9 +519,16 @@ typed = keys ->
     ▸ reindentLinesAtIndices
 
         lines = belt.seglsForText '        a\n    b\nc'
-        belt.reindentLinesAtIndices lines immutable([[0 0 8 0]]) immutable([[8 0] [6 1] [1 2]]) [[0 1 2] [1 2 1]] ▸ [[kseg('    a') kseg('        b') kseg('c')] [[0 0 4 0]] [[4 0] [10 1] [1 2]]]
-        belt.reindentLinesAtIndices lines immutable([]) immutable([[2 0]]) [[0 1 2]] ▸ [[kseg('    a') kseg('    b') kseg('c')] [] [[2 0]]]
-        belt.reindentLinesAtIndices lines immutable([]) immutable([[0 2]]) [[2 1 3]] ▸ [lines [] [[0 2]]]
+        belt.reindentLinesAtIndices lines immutable([[0 0 8 0]]) immutable([[8 0] [6 1] [1 2]]) [[0 1 2] [1 2 1]] ▸ [[kseg('    a') kseg('        b') kseg('c')] [[0 0 4 0]] [[4 0] [10 1] [1 2]] [[0 8] [1 8]]]
+        belt.reindentLinesAtIndices lines immutable([]) immutable([[2 0]]) [[0 1 2]] ▸ [[kseg('    a') kseg('    b') kseg('c')] [] [[2 0]] [[0 8]]]
+        belt.reindentLinesAtIndices lines immutable([]) immutable([[0 2]]) [[2 1 3]] ▸ [lines [] [[0 2]] [[2 0]]]
+
+    ▸ reindentLinesAtIndices with a remembered base
+
+        lines = belt.seglsForText '    a'
+        belt.reindentLinesAtIndices lines immutable([]) immutable([[4 0]]) [[0 2 3 7]]  ▸ [[kseg('  a')] [] [[2 0]] [[0 7]]]
+        belt.reindentLinesAtIndices lines immutable([]) immutable([[4 0]]) [[0 2 3 20]] ▸ [[kseg('   a')] [] [[3 0]] [[0 8]]]
+        belt.reindentLinesAtIndices lines immutable([]) immutable([[4 0]]) [[0 2 1 7]]  ▸ [[kseg('       a')] [] [[7 0]] [[0 7]]]
 
     ▸ indent with a unit per line
 

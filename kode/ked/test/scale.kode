@@ -968,6 +968,39 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
         state.mainCursor()      ▸ [8 0]
         state.lineScale 0       ▸ 1
 
+    indents = [0 1 2 3 5 6 7 9 11 13]
+
+    upAndBack = n ups downs how ->
+        plainSetup true [lpad(n)+'a' 'b']
+        state.stepScales 1  for i in 0...ups
+        state.stepScales -1 for i in 0...downs
+        state.clearScales() if how == 'clear'
+        text(0).length - 1
+
+    ▸ six upscales and six downscales return to the start
+
+        indents.map((n) -> upAndBack n 6 6) ▸ indents
+
+    ▸ any partial way up and down returns to the start
+
+        indents.map((n) -> upAndBack n 3 3) ▸ indents
+        indents.map((n) -> upAndBack n 5 2) ▸ indents.map((n) -> upAndBack n 3 0)
+
+    ▸ clearing equals stepping down
+
+        indents.map((n) -> upAndBack n 6 0 'clear') ▸ indents
+        indents.map((n) -> upAndBack n 4 0 'clear') ▸ indents.map((n) -> upAndBack n 4 4)
+        indents.map((n) -> upAndBack n 5 2 'clear') ▸ indents
+
+    ▸ an edited indent becomes the new base
+
+        plainSetup true ['        a' 'b'] [8 0]
+        state.stepScales 1
+        state.insertTab()
+        text 0 ▸ '      a'
+        state.stepScales -1
+        text 0 ▸ '            a'
+
     ▸ stepping keeps the indent without the toggle
 
         plainSetup false ['        a' 'b'] [8 0]
