@@ -20,7 +20,7 @@ rules =
 
 isToken = n -> n and typeof n == 'object' and Number.isInteger(n.line) and Number.isInteger(n.col) and typeof n.text == 'string'
 
-leaves = (node out=[]) ->
+leaves = node out=[] ->
 
     if Array.isArray node
         for n in node ➜ leaves n out
@@ -110,7 +110,7 @@ diff = a b ->
         out.push line:i+1 before:la[i] after:lb[i] if la[i] != lb[i]
     out
 
-smell = (text opt={}) ->
+smell = text opt={} ->
 
     smelled = file:opt.file score:0 hits:[]
 
@@ -140,7 +140,7 @@ smell = (text opt={}) ->
     for h in smelled.hits ➜ smelled.score += h.weight
     smelled
 
-floss = (text opt={}) ->
+floss = text opt={} ->
 
     smelled = smell text opt
     flossed = file:opt.file text:text changed:false hits:smelled.hits applied:[] refused:[] diff:[]
@@ -177,12 +177,12 @@ floss = (text opt={}) ->
 
 report = smelled -> smelled.hits.map((h) -> "#{smelled.file ? ''}:#{h.line}:#{h.col+1} #{h.rule} #{h.msg}").join '\n'
 
-smellFile = (file opt={}) ◯->
+smellFile = file opt={} ◯->
 
     text =◯ nfs.read file
     smell text Object.assign({} opt file:file)
 
-flossFile = (file opt={}) ◯->
+flossFile = file opt={} ◯->
 
     text =◯ nfs.read file
     flossed = floss text Object.assign({} opt file:file)
