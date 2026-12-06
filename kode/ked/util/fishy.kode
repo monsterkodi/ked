@@ -1,0 +1,199 @@
+use ../../kode ◆ kode
+use ../../kxk  ◆ nfs
+
+###
+❖ hit {rule line col len msg weight} # line from 1, col from 0
+❖ edit {line col len text} # replaces len characters at line:col with text
+❖ opt {file rules lines dry} # lines [first last] from 1, rules a list of rule names
+❖ smelled {file score hits error}
+❖ flossed {file text changed hits applied refused diff error}
+###
+
+rules =
+
+    comma:
+        weight: 1
+        msg:    'separator comma'
+        lists:  ['args' 'params' 'items' 'keyvals']
+        smell:  items commas -> between items commas
+        floss:  hit line -> line:hit.line col:hit.col len:1 text:(line[hit.col+1] == ' ' ? '' : ' ')
+
+isToken = n -> n and typeof n == 'object' and Number.isInteger(n.line) and Number.isInteger(n.col) and typeof n.text == 'string'
+
+leaves = (node out=[]) ->
+
+    if Array.isArray node
+        for n in node ➜ leaves n out
+    else if node and typeof node == 'object'
+        if isToken node
+            out.push node
+        else
+            for k,v of node ➜ leaves v out if k != 'parent'
+    out
+
+endOf = t ->
+
+    rows = t.text.split '\n'
+    if rows.length > 1 then [t.line+rows.length-1 rows[-1].length] else [t.line t.col+t.text.length]
+
+before = a b -> a[0] < b[0] or (a[0] == b[0] and a[1] < b[1])
+
+span = node ->
+
+    start = null
+    end   = null
+    for t in leaves node
+        p = [t.line t.col]
+        e = endOf t
+        start = p if not start or before p start
+        end   = e if not end or before end e
+    start:start end:end
+
+between = items commas ->
+
+    hits = []
+    for i in 1...items.length
+        lo = span(items[i-1]).end
+        hi = span(items[i]).start
+        continue if not (lo and hi)
+        for c in commas
+            p = [c.line c.col]
+            hits.push c if not before(p lo) and before(p hi)
+    hits
+
+lists = node visit ->
+
+    if Array.isArray node
+        for n in node ➜ lists n visit
+        ⮐
+    ⮐ if not (node and typeof node == 'object') or isToken(node)
+
+    visit 'args'    node.call.args              if node.call?.args
+    visit 'params'  node.func.args.parens.exps  if node.func?.args?.parens?.exps
+    visit 'items'   node.array.items            if node.array?.items
+    visit 'keyvals' node.object.keyvals         if node.object?.keyvals
+    visit 'vals'    node.for.vals               if node.for?.vals
+
+    for k,v of node ➜ lists v visit if k != 'parent'
+
+inRange = hit range -> not range or (hit.line >= range[0] and hit.line <= range[1])
+
+parse = text file ->
+
+    k = new kode header:false
+    k.text = text
+    k.file = file ? ''
+    tokens: k.lexer.tokenize(text)
+    ast:    k.parser.parse(k.lexer.blockify(k.lexer.tokenize(text)))
+
+js = text file ->
+
+    try
+        (new kode header:false).compile text file
+    catch err
+        null
+
+apply = text edits ->
+
+    lines = text.split '\n'
+    for e in edits.slice().sort((a b) -> b.line - a.line or b.col - a.col)
+        l = lines[e.line-1]
+        lines[e.line-1] = l.slice(0 e.col) + e.text + l.slice(e.col+e.len)
+    lines.join '\n'
+
+diff = a b ->
+
+    la = a.split '\n'
+    lb = b.split '\n'
+    out = []
+    for i in 0...Math.max(la.length lb.length)
+        out.push line:i+1 before:la[i] after:lb[i] if la[i] != lb[i]
+    out
+
+smell = (text opt={}) ->
+
+    smelled = file:opt.file score:0 hits:[]
+
+    try
+        parsed = parse text opt.file
+    catch err
+        smelled.error = err
+        ⮐ smelled
+
+    commas = parsed.tokens.filter (t) -> t.type == 'punct' and t.text == ','
+    names  = opt.rules ? Object.keys(rules)
+    seen   = {}
+
+    lists parsed.ast, (kind items) ->
+        ⮐ if items.length < 2
+        for name in names
+            rule = rules[name]
+            continue if kind not in rule.lists
+            for t in rule.smell items commas
+                key = "#{name} #{t.line} #{t.col}"
+                continue if seen[key]
+                seen[key] = true
+                hit = rule:name line:t.line col:t.col len:t.text.length msg:rule.msg weight:rule.weight
+                smelled.hits.push hit if inRange hit opt.lines
+
+    smelled.hits.sort (a b) -> a.line - b.line or a.col - b.col
+    for h in smelled.hits ➜ smelled.score += h.weight
+    smelled
+
+floss = (text opt={}) ->
+
+    smelled = smell text opt
+    flossed = file:opt.file text:text changed:false hits:smelled.hits applied:[] refused:[] diff:[]
+    flossed.error = smelled.error if smelled.error?
+    ⮐ flossed if empty smelled.hits
+
+    lines = text.split '\n'
+    edit  = hit -> rules[hit.rule].floss hit lines[hit.line-1]
+    goal  = js text opt.file
+
+    if not goal?
+        flossed.refused = smelled.hits
+        ⮐ flossed
+
+    all = apply text smelled.hits.map(edit)
+
+    if js(all opt.file) == goal
+        current = all
+        flossed.applied = smelled.hits
+    else
+        current = text
+        for hit in smelled.hits.slice().reverse()
+            candidate = apply current [edit(hit)]
+            if js(candidate opt.file) == goal
+                current = candidate
+                flossed.applied.unshift hit
+            else
+                flossed.refused.unshift hit
+
+    flossed.text    = current
+    flossed.changed = current != text
+    flossed.diff    = diff text current
+    flossed
+
+report = smelled -> smelled.hits.map((h) -> "#{smelled.file ? ''}:#{h.line}:#{h.col+1} #{h.rule} #{h.msg}").join '\n'
+
+smellFile = (file opt={}) ◯->
+
+    text =◯ nfs.read file
+    smell text Object.assign({} opt file:file)
+
+flossFile = (file opt={}) ◯->
+
+    text =◯ nfs.read file
+    flossed = floss text Object.assign({} opt file:file)
+    ◯ nfs.write file flossed.text if flossed.changed and not opt.dry
+    flossed
+
+export 
+    rules:      rules 
+    smell:      smell 
+    floss:      floss 
+    report:     report 
+    diff:       diff 
+    smellFile:  smellFile 
+    flossFile:  flossFile
