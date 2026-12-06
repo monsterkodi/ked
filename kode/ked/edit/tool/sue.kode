@@ -333,19 +333,28 @@ use ◆ colorspans
             oldLine = oldLines[area.y] ? []
             newLine = newLines[ny] ? []
 
-            x = area.x
+            x     = area.x
+            value = area.value
 
             if not (oldLine eql newLine)
-                if area.value[0] == @SCALE and @insertionIndex(oldLine newLine) == area.x
-                    result.push {x: x y: ny value: area.value}
+                if value[0] == @SCALE and @insertionIndex(oldLine newLine) == area.x
+                    result.push {x: x y: ny value: value}
                     continue
-                adj = colorspans.adjustSegment [area.x area.y area.x+1 area] oldLine newLine
-                continue if not adj?
-                x = adj[0]
+                if @spansLine value
+                    adj = colorspans.adjustSegment [area.x area.y area.x+value[1] area] oldLine newLine
+                    continue if not adj? or adj[2] <= adj[0]
+                    x     = adj[0]
+                    value = [value[0] adj[2]-adj[0]].concat value.slice(2)
+                else
+                    adj = colorspans.adjustSegment [area.x area.y area.x+1 area] oldLine newLine
+                    continue if not adj?
+                    x = adj[0]
 
-            result.push {x: x y: ny value: area.value}
+            result.push {x: x y: ny value: value}
 
         result
+
+    @spansLine: value -> not @isMark(value) and value[1] is num and value[1] > 0 and (value[2] ? 1) == 1
         
     @boxForAreaAndLines: area lines ->
 

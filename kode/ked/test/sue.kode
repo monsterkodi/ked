@@ -1,6 +1,10 @@
 use ../edit/tool ◆ sue
+use ../../kxk    ◆ kseg
 
 sym = (ascii) -> Array.from(ascii).map((c) -> String.fromCodePoint(0xE0000 + c.codePointAt(0))).join ''
+
+style    = x w y=0 -> {x:x y:y value:[34 w 1 'i']}
+adjusted = before after areas -> sue.adjust areas before.map((l) -> kseg l) after.map((l) -> kseg l)
 
 ▸ sue
 
@@ -327,3 +331,25 @@ sym = (ascii) -> Array.from(ascii).map((c) -> String.fromCodePoint(0xE0000 + c.c
         ranges = [[0 0 3 0]]
 
         sue.rangesWithToggledFlag(ranges areas lines 'b') ▸ [{x: 0 y: 0 value: [34 3 1 '#ff0' 'ub']}]
+
+  ▸ an area vanishes with the text it marks
+
+        adjusted(['abcdef'] ['abef'] [style(2 2)])            ▸ []
+        adjusted(['abcdef'] ['af'] [style(2 2)])              ▸ []
+        adjusted(['abcdef'] ['abXYf'] [style(2 2)])           ▸ []
+        adjusted(['a, b'] ['a b'] [{x:1 y:0 value:[34 1 1 '#e00' '~']}])  ▸ []
+        adjusted(['a' 'bc'] ['a'] [style(0 2 1)])             ▸ []
+
+  ▸ an area shrinks and grows with the text it marks
+
+        adjusted(['abcdef'] ['abdef'] [style(2 2)])    ▸ [style(2 1)]
+        adjusted(['abcdef'] ['abcxdef'] [style(2 2)])  ▸ [style(2 3)]
+        adjusted(['abcdef'] ['abXf'] [style(2 3)])     ▸ [style(2 1)]
+        adjusted(['abcdef'] ['aXdef'] [style(2 2)])    ▸ [style(2 1)]
+
+  ▸ an area moves with the text before it
+
+        adjusted(['abcdef'] ['bcdef'] [style(2 2)])    ▸ [style(1 2)]
+        adjusted(['abcdef'] ['xxabcdef'] [style(2 2)]) ▸ [style(4 2)]
+        adjusted(['abcdef'] ['abcdf'] [style(2 2)])    ▸ [style(2 2)]
+        adjusted(['abcdef'] ['bcdef'] [{x:2 y:0 value:[34 -1 1 'i']}])  ▸ [{x:1 y:0 value:[34 -1 1 'i']}]

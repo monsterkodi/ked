@@ -139,6 +139,7 @@ lists = """
 
         state.undo()
         state.deleteRanges [[4 0 5 0]]
+        state.s.sul  ▸ []
         post.emit 'fishy.sul'
         state.s.sul  ▸ []
 
