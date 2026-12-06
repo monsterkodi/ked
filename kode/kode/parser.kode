@@ -137,10 +137,10 @@ use ./utils ▪ firstLineCol lastLineCol
         vals = vals[0] if vals.length == 1
 
         inof = tokens.shift()
-        
-        if not inof
+
+        if inof?.text not in ['in' 'of']
             @onError "for is missing 'in' or 'of'" tok:tok
-            
+
         list = @exp tokens
 
         if not list
@@ -169,6 +169,7 @@ use ./utils ▪ firstLineCol lastLineCol
         step = @exp tokens
         if not step
             @onError "'by' is missing the step" tok:by
+        @kode.errors.step step
         step
             
 #!each
@@ -196,10 +197,10 @@ use ./utils ▪ firstLineCol lastLineCol
         vals = vals[0] if vals.length == 1
 
         inof = tokens.shift()
-        
-        if not inof
+
+        if inof?.text not in ['in' 'of']
             @onError "for is missing 'in' or 'of'" tok:tok
-            
+
         list = @exp tokens
 
         if not list

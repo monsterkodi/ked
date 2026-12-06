@@ -61,6 +61,7 @@ assign = ['=''+=''-=''*=''/=''%=''^=''&=''|=''&&=''||=']
             e.operation
                 @op e
                 if e.operation
+                    @kode.errors.isType e.operation
                     @exp e.operation.lhs
                     @exp e.operation.rhs
                 else if e.qmrkcolon

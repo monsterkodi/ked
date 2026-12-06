@@ -3,8 +3,8 @@ use ./utils ▪ firstLineCol negativeIndex containsAssert
 
 ■Errors
 ###
-    walks the abstract syntax tree after the operator pass
-    and reports what can't be turned into javascript
+    checks that the parser and the operator pass hand over
+    when a node is built and reporting its errors takes more than a line
 ###
 
     @: @kode ->
@@ -14,37 +14,10 @@ use ./utils ▪ firstLineCol negativeIndex containsAssert
 
     onError: msg info -> @kode.onError msg info
 
-    collect: tl ->
+    step: step ->
 
-        @exp tl
-        tl
-
-    exp: e ->
-
-        ⮐ if not (e is Object) or e.type?
-
-        if e is Array
-            @exp x for x in e
-            ⮐
-
-        @export    e.export    if e.export
-        @for       e.for       if e.for
-        @operation e.operation if e.operation
-
-        @exp v for v in Object.values e
-
-    export: n ->
-
-        if n.args is arr and empty n.args
-            @onError "export is missing what to export" n
-
-    for: n ->
-
-        if n.inof?.text not in ['in' 'of']
-            @onError "for expected either 'in' or 'of' but got '#{n.inof?.text}'" n.inof
-
-        if @zero n.step
-            @onError "'by' step can't be 0" firstLineCol(n.step)
+        if @zero step
+            @onError "'by' step can't be 0" firstLineCol(step)
 
     zero: e ->
 
@@ -64,7 +37,7 @@ use ./utils ▪ firstLineCol negativeIndex containsAssert
         for e in p.exps
             if e.spread ➜ @onError "… only spreads into call arguments and arrays" e.spread.dots
 
-    operation: op ->
+    isType: op ->
 
         if op.operator.text == 'is' and (op.rhs?.operation or op.rhs?.qmrkcolon)
             @onError "'is' expects a type on its right side, not an expression" tok:op.operator

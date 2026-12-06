@@ -130,7 +130,6 @@ use ◆ lexer print parser scoper stripol returner operator renderer errors
         ast = @scoper.collect   ast # collect variables in scopes
         ast = @returner.collect ast # insert return statements for last expressions in blocks
         ast = @operator.collect ast # sort operation chains by precedence
-        ast = @errors.collect   ast # report what can't be rendered
 
     astr: text scopes -> print.astr @ast(text) scopes
 
