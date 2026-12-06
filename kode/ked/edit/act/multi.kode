@@ -112,8 +112,8 @@ export ->
                 'ind'       ➜ c[0] = belt.numIndent(line)
                 'ind_eol'   ➜ ind  = belt.numIndent(line); c[0] = c[0] < ind ? ind : belt.lineLength(line)
                 'ind_bol'   ➜ ind  = belt.numIndent(line); c[0] = c[0] > ind ? ind : 0
-                'lineFirstDown' ➜ c[1] = min(c[1]+opt.count, lines.length-1); c[0] = belt.numIndent(lines[c[1]])
-                'lineFirstUp'   ➜ c[1] = max(c[1]-opt.count, 0); c[0] = belt.numIndent(lines[c[1]])
+                'lineFirstDown' ➜ c[1] = min(c[1]+opt.count lines.length-1); c[0] = belt.numIndent(lines[c[1]])
+                'lineFirstUp'   ➜ c[1] = max(c[1]-opt.count 0); c[0] = belt.numIndent(lines[c[1]])
                 'paragraph'     ➜ pos = motion.paragraphPositionAfter  lines c 1; c[0] = pos[0]; c[1] = pos[1]
                 'paragraphBack' ➜ pos = motion.paragraphPositionBefore lines c 1; c[0] = pos[0]; c[1] = pos[1]
                 'sentence' 'sentenceBack'

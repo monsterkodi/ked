@@ -42,7 +42,7 @@ export ->
 
         moved
 
-    jumpNewer: (count=1) =>
+    jumpNewer: count=1 =>
 
         n = max 1 (count ? 1)
         moved = false
@@ -68,7 +68,7 @@ export ->
 
         true
 
-    jumpChangeOlder: (count=1) =>
+    jumpChangeOlder: count=1 =>
 
         n = max 1 (count ? 1)
         moved = false
@@ -83,7 +83,7 @@ export ->
 
         moved
 
-    jumpChangeNewer: (count=1) =>
+    jumpChangeNewer: count=1 =>
 
         n = max 1 (count ? 1)
         moved = false
@@ -100,7 +100,7 @@ export ->
 
     #  sheets jump into the named text node, or on the page without a node
 
-    jumpTo: (x y node) =>
+    jumpTo: x y node =>
 
         page = @sheetPage ? @
 

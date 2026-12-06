@@ -90,7 +90,7 @@ use                 ◆ dirtree shelf
 
     @isParentItem: item -> item?.parent == true
     @isRootItem: item root -> valid item and slash.samePath(item.path root)    
-    @isInSystemRoot: item -> valid item and slash.samePath(slash.dir(item.path), '/')
+    @isInSystemRoot: item -> valid item and slash.samePath(slash.dir(item.path) '/')
     
     @isAllowedPath: path ->
         
@@ -108,7 +108,7 @@ use                 ◆ dirtree shelf
         ⮐ [] if empty item
         ⮐ [] if not @isAllowedPath(item.path)
         ⮐ [] if @isParentItem item
-        ⮐ [icons.dir_open + ' '] if @isRootItem(item root) or slash.samePath(item.path, '/')
+        ⮐ [icons.dir_open + ' '] if @isRootItem(item root) or slash.samePath(item.path '/')
         ⮐ [] if @isInSystemRoot item
 
         [
@@ -125,7 +125,7 @@ use                 ◆ dirtree shelf
         ⮐ false if @isParentItem item
         ⮐ false if @isInSystemRoot item
         
-        if @isRootItem(item root) or slash.samePath(item.path, '/')
+        if @isRootItem(item root) or slash.samePath(item.path '/')
             ⮐ choice == icons.dir_open
         true
         
@@ -210,7 +210,7 @@ use                 ◆ dirtree shelf
     
         if current = @contextItem
             
-            ⮐ if not dircol.contextActionAllowed(current, @dirtree.currentRoot, choice)
+            ⮐ if not dircol.contextActionAllowed(current @dirtree.currentRoot choice)
             
             switch choice
             

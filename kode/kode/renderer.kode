@@ -351,7 +351,7 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
 
         s = ''
 
-        path = (m text) => @mark text (m.base ? m.base : m)
+        path = m text => @mark text (m.base ? m.base : m)
         
         if valid n.items
             
@@ -399,12 +399,12 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
                 mod = m.text
                 continue if not mod
                 name = slash.name mod
-                s += 'import ' + @mark(name, m)
+                s += 'import ' + @mark(name m)
     
                 if mod[0] == '.'
-                    s += " from \"" + path(m, slash.swapExt(mod, 'js')) + "\"\n"
+                    s += " from \"" + path(m slash.swapExt(mod 'js')) + "\"\n"
                 else
-                    s += " from \"" + path(m, mod) + "\"\n"
+                    s += " from \"" + path(m mod) + "\"\n"
         s
         
     import: n ->
@@ -443,12 +443,12 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
         if name == 'file'
             @hint._k_.file = true
             s = "_k_.file()"
-        @mark s, n
+        @mark s n
         
     main: n ->
         
         idt = rpad 4
-        s = @mark('if', n.token) + ' (((globalThis.process != null ? globalThis.process.argv : undefined) != null) && import.meta.filename === process.argv[1])'
+        s = @mark('if' n.token) + ' (((globalThis.process != null ? globalThis.process.argv : undefined) != null) && import.meta.filename === process.argv[1])'
         s += '\n{\n'
         s += idt + @nodes(n.exps '\n' + idt)
         s += '\n}'
@@ -459,7 +459,7 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
     class: n ->
 
         s = ''
-        s += @mark('class', n.keyword) + ' ' + @mark(n.name.text, n.name)
+        s += @mark('class' n.keyword) + ' ' + @mark(n.name.text n.name)
 
         if n.extends
             s += " extends " + n.extends.map((e) => @node e).join(', ')
@@ -469,13 +469,13 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
         mthds = n.body
 
         if mthds?.length
-            [con, bind] = @prepareMethods mthds
+            [con bind] = @prepareMethods mthds
             
             if bind.length
                 
                 for e in con.keyval.val.func.body.exps
                     if e.call?.callee.text == 'super'
-                        superCall = con.keyval.val.func.body.exps.splice(con.keyval.val.func.body.exps.indexOf(e), 1)[0]
+                        superCall = con.keyval.val.func.body.exps.splice(con.keyval.val.func.body.exps.indexOf(e) 1)[0]
                         break
                 
                 for b in bind
@@ -521,8 +521,8 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
                 if n.keyval.key.text.startsWith '@'
                     key = n.keyval.key
                     member = key.text[1..]
-                    memberTok = type:'var', text:member, line:key.line, col:key.col+1
-                    s += @indent + @mark('static', key) + ' ' + @mark(member, memberTok) + ' = ' + @node(n.keyval.val)
+                    memberTok = type:'var' text:member line:key.line col:key.col+1
+                    s += @indent + @mark('static' key) + ' ' + @mark(member memberTok) + ' = ' + @node(n.keyval.val)
                 else
                     log 'what is this?' n if @debug
         s
@@ -535,7 +535,7 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
         
         s = '\n'
         s += "#{@mark @fncnName, n.name} = ("
-        s += @mark 'function', n.keyword
+        s += @mark 'function' n.keyword
         s += " ()\n"
         s += '{\n'
 
@@ -549,7 +549,7 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
 
         if mthds?.length
             
-            [con, bind] = @prepareMethods mthds
+            [con bind] = @prepareMethods mthds
             
             if con
                 if bind.length
@@ -573,7 +573,7 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
                         
             @indent = '    '
             for mi in 0...mthds.length
-                s += @funcs mthds[mi], n.name.text
+                s += @funcs mthds[mi] n.name.text
                 s += '\n'
             @indent = ''
             
@@ -593,24 +593,24 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
                 # the class, but in the source it is the @ key
                 name = 'function ' + className
                 at = name.lastIndexOf className
-                name = name[...at] + @mark(className, f.name) + name[(at + className.length)..]
-                s = @indent + @func(f, name)
+                name = name[...at] + @mark(className f.name) + name[(at + className.length)..]
+                s = @indent + @func(f name)
                 s += '\n'
             else if f.name.text.startsWith 'static'
                 @fncsName = f.name.text[7..]
-                s = @indent + @func(f, "#{@mark className, f.name}[\"#{@fncsName}\"] = function")
+                s = @indent + @func(f "#{@mark className, f.name}[\"#{@fncsName}\"] = function")
                 s += '\n'
             else
                 @fncsName = f.name.text
-                s = @indent + @func(f, "#{className}.prototype[\"#{@fncsName}\"] = function")
+                s = @indent + @func(f "#{className}.prototype[\"#{@fncsName}\"] = function")
                 s += '\n'
             delete @fncsName
         else
             if n.keyval?.key?.text?[0] == '@'
                 key = n.keyval.key
                 member = key.text[1..]
-                memberTok = type:'var', text:member, line:key.line, col:key.col+1
-                s = @indent + @mark(className, key) + "[\"" + @mark(member, memberTok) + "\"] = " + @node(n.keyval.val)
+                memberTok = type:'var' text:member line:key.line col:key.col+1
+                s = @indent + @mark(className key) + "[\"" + @mark(member memberTok) + "\"] = " + @node(n.keyval.val)
         s
         
     prepareMethods: mthds ->
@@ -640,7 +640,7 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
             con.keyval.val.func.name = type:'name' text:'constructor'
             mthds.unshift con
 
-        [con, bind]
+        [con bind]
         
     func: n name ->
 

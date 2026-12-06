@@ -111,7 +111,7 @@ export ->
 
         true
 
-    recordMacroKey: (key event) =>
+    recordMacroKey: key event =>
 
         ⮐ false if @sheetPage?
 
@@ -126,7 +126,7 @@ export ->
 
         true
 
-    feedKey: (key event) =>
+    feedKey: key event =>
 
         result = @handleKey key event
 
