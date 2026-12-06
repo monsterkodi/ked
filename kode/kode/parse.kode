@@ -15,7 +15,7 @@
       └────────────────────────────────────────┘
 ###
 
-use ./utils ▪ firstLineCol lastLineCol reserved
+use ./utils ▪ firstLineCol lastLineCol
 use         ◆ print parseutils
 
 # a + in front of a string is never a unary +, even without a space after it:
@@ -31,13 +31,6 @@ plusString = op next -> op.text == '+' and next?.type in ['single' 'double' 'tri
         @verbose  = @kode.args.verbose
         
     onError: msg info -> @kode.onError msg info
-
-    nameIsReserved: name ->
-
-        if name.text in reserved
-            @onError "#{name.text} is a javascript reserved word" tok:name
-
-        true
 
     inParams: -> @stack[-1] == '(' or '◯rgs' in @stack
 

@@ -403,28 +403,22 @@ use ./utils ▪ firstLineCol lastLineCol
 
         keys = []
 
-        nameError = tok => @onError "only names and renames can be destructured from an object" tok:tok
-        isName    = tok -> tok?.type in ['var' 'keyword' 'op'] and /^[A-Za-z_$][\w$]*$/.test(tok.text) # noon is an op
-
         while tokens[0]?.text != '}'
 
             key = tokens.shift()
             continue if key.text == ','
-            nameError key if not isName(key)
 
             target = key
             if tokens[0]?.text == ':'
                 tokens.shift()
                 target = tokens.shift()
-                if not isName(target) ➜ nameError target or key
 
-            @kode.errors.firstLast target if target.text in ['first' 'last'] and target.type == 'keyword'
-            @nameIsReserved target
+            @kode.errors.destructKey key target
 
             keys.push key:key target:target
 
         close = tokens.shift()
-        nameError close if empty keys
+        @kode.errors.destructName close if empty keys
         tokens.shift() # =
 
         rhs = @exp tokens
@@ -618,7 +612,7 @@ use ./utils ▪ firstLineCol lastLineCol
         if not name or name.type not in ['var' 'keyword' 'op']
             @onError 'class is missing a name' tok:tok
 
-        @nameIsReserved name
+        @kode.errors.reservedName name
 
         e = {}
         e[type] = name:name
@@ -998,8 +992,7 @@ use ./utils ▪ firstLineCol lastLineCol
 
         exps = @exps '{' tokens '}'
 
-        if exps.length and @unusableKey tokens
-            @onError "malformed object value" tokens: tokens
+        @kode.errors.objectValue tokens if exps.length
 
         close = @shiftClose 'curly' '}' tokens open
 
@@ -1012,47 +1005,7 @@ use ./utils ▪ firstLineCol lastLineCol
             keyvals: exps
             close:   close
 
-    arrowAhead: tokens ->
-
-        depth  = 0
-        closed = no
-
-        for t in tokens
-
-            ⮐ false if t.type in ['nl' 'block']
-
-            if not closed
-                if t.text in ['(' '[' '{']
-                    depth++
-                else if t.text in [')' ']' '}']
-                    depth--
-                    closed = yes if depth == 0
-                continue
-
-            ⮐ t.text in ['->' '=>' '◯->' '◯=>']
-
-        false
-
 #!object
-
-    # a bracket sitting where an object has to go on. a close is fine -
-    # that is how one ends - and an arrow a group later is a lambda's
-    # parameter list, which is a key. anything else is the start of
-    # something that cannot be one: 'k: f (a)', 'k: f [m]' and 'k: f {m}'
-    # each leave one of these behind, and each used to carry on into
-    # whatever came next instead of saying so
-
-    unusableKey: tokens ->
-
-        ⮐ false if empty tokens
-
-        t = tokens[0]
-
-        ⮐ false if t.type != 'paren'
-        ⮐ false if t.text in [')' ']' '}']
-        ⮐ false if @arrowAhead tokens
-
-        true
 
     object: key tokens ->
 
@@ -1088,8 +1041,7 @@ use ./utils ▪ firstLineCol lastLineCol
                 rest = tokens.length
                 exps = exps.concat @exps('object' tokens, ';')
                 
-                if tokens.length == rest and @unusableKey tokens
-                    @onError "malformed object value" tokens: tokens
+                @kode.errors.objectValue tokens if tokens.length == rest
                     
                 break
             else

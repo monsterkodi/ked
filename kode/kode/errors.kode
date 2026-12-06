@@ -39,6 +39,8 @@ needsPair =
 
 closers = '(':')' '[':']' '{':'}'
 
+isName = tok -> tok?.type in ['var' 'keyword' 'op'] and /^[A-Za-z_$][\w$]*$/.test(tok.text) # noon is an op
+
 ■Errors
 ###
     checks that the parser and the operator pass hand over
@@ -181,6 +183,70 @@ closers = '(':')' '[':']' '{':'}'
 
         if tok.text in ['▪' '▸']
             @onError "#{tok.text} is missing what it goes with" tok:tok
+
+#!names
+
+    reservedName: name ->
+
+        if name.text in reserved
+            @onError "#{name.text} is a javascript reserved word" tok:name
+
+    destructKey: key target ->
+
+        @destructName key if not isName(key)
+        @destructName target ? key if target != key and not isName(target)
+        @firstLast target if target.text in ['first' 'last'] and target.type == 'keyword'
+        @reservedName target
+
+    destructName: tok ->
+
+        @onError "only names and renames can be destructured from an object" tok:tok
+
+#!object
+
+    objectValue: tokens ->
+
+        @onError "malformed object value" tokens:tokens if @unusableKey tokens
+
+    # a bracket sitting where an object has to go on. a close is fine -
+    # that is how one ends - and an arrow a group later is a lambda's
+    # parameter list, which is a key. anything else is the start of
+    # something that cannot be one: 'k: f (a)', 'k: f [m]' and 'k: f {m}'
+    # each leave one of these behind, and each used to carry on into
+    # whatever came next instead of saying so
+
+    unusableKey: tokens ->
+
+        ⮐ false if empty tokens
+
+        t = tokens[0]
+
+        ⮐ false if t.type != 'paren'
+        ⮐ false if t.text in [')' ']' '}']
+        ⮐ false if @arrowAhead tokens
+
+        true
+
+    arrowAhead: tokens ->
+
+        depth  = 0
+        closed = no
+
+        for t in tokens
+
+            ⮐ false if t.type in ['nl' 'block']
+
+            if not closed
+                if t.text in ['(' '[' '{']
+                    depth++
+                else if t.text in [')' ']' '}']
+                    depth--
+                    closed = yes if depth == 0
+                continue
+
+            ⮐ t.text in ['->' '=>' '◯->' '◯=>']
+
+        false
 
 #!increment
 
