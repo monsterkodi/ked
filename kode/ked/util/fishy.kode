@@ -4,12 +4,12 @@ use ../edit      ◆ state
 use ../edit/tool ◆ belt
 
 ###
-❖ rule {weight msg lists smell floss} # smell: items parsed -> tokens, floss: hit state parsed -> drives the state
+❖ rule {weight msg keep smell floss} # smell: parsed rule -> tokens, floss: hit state parsed -> drives the state
 ❖ hit {rule line col len msg weight} # line from 1, col from 0 in characters of the line string
 ❖ opt {file rules lines dry} # lines [first last] from 1, rules a list of rule names
 ❖ smelled {file score hits error}
 ❖ flossed {file text changed hits applied refused diff error}
-❖ parsed {text tokens ast} # what every rule.smell gets next to the items of a list
+❖ parsed {text tokens ast} # what every rule.smell gets, once per file
 
  lists:
  'args'     call.args              f a, b       
@@ -19,46 +19,23 @@ use ../edit/tool ◆ belt
  'vals'     for.vals               for k,v of o 
 ###
 
-commaSmell = items parsed ->
+commaSmell = parsed rule ->
 
-    leaves = node out=[] ->
-        
-        if node is arr
-            for n in node ➜ leaves n out
-        else if node and node is obj
-            if fishy.isToken node
-                out.push node
-            else
-                for k,v of node ➜ leaves v out if k != 'parent'
-        out
-    
-    endOf = t ->
-    
-        rows = t.text.split '\n'
-        rl = rows.length
-        if rl > 1  ➜ [t.line+rl-1 rows[-1].length] 
-                   ➜ [t.line t.col+t.text.length]
-        
-    span = node ->
-    
-        for t in leaves node
-            p = [t.line t.col]
-            e = endOf t
-            start = p if not start or belt.isPosBeforePos(p start)
-            end   = e if not end or belt.isPosBeforePos(end e)
-        start:start end:end
+    edge = item side ->
+        ⮐ item if fishy.isToken item
+        item.array?[side] ? item.object?[side]
 
-    commas = parsed.tokens.filter (t) -> t.type == 'punct' and t.text == ','
+    kept = []
+    fishy.lists parsed.ast (kind items) ->
+        ⮐ if kind not in rule.keep
+        for i in 1...items.length
+            from = edge items[i-1] 'close'
+            till = edge items[i] 'open'
+            kept.push [[from.line from.col] [till.line till.col]] if from and till
 
-    hits = []
-    for i in 1...items.length
-        lo = span(items[i-1]).end
-        hi = span(items[i]).start
-        continue if not (lo and hi)
-        for c in commas
-            p = [c.line c.col]
-            hits.push c if not belt.isPosBeforePos(p lo) and belt.isPosBeforePos(p hi)
-    hits
+    inside = pos -> kept.some (k) -> not belt.isPosBeforePos(pos k[0]) and belt.isPosBeforePos(pos k[1])
+
+    parsed.tokens.filter (t) -> t.type == 'punct' and t.text == ',' and not inside([t.line t.col])
 
 commaFloss = hit state ->
     
@@ -74,7 +51,7 @@ rules =
     comma:
         weight: 1
         msg:    'separator comma'
-        lists:  ['args' 'params' 'items' 'keyvals']
+        keep:   ['vals']
         smell:  commaSmell
         floss:  commaFloss    
         
@@ -93,16 +70,14 @@ rules =
         names = opt.rules ? Object.keys(rules)
         seen  = {}
     
-        @lists parsed.ast (kind items) =>
-            for name in names
-                rule = rules[name]
-                continue if kind not in rule.lists
-                for t in rule.smell items parsed
-                    key = "#{name} #{t.line} #{t.col}"
-                    continue if seen[key]
-                    seen[key] = true
-                    hit = rule:name line:t.line col:t.col len:t.text.length msg:rule.msg weight:rule.weight
-                    smelled.hits.push hit if @inRange hit opt.lines
+        for name in names
+            rule = rules[name]
+            for t in rule.smell parsed rule
+                key = "#{name} #{t.line} #{t.col}"
+                continue if seen[key]
+                seen[key] = true
+                hit = rule:name line:t.line col:t.col len:t.text.length msg:rule.msg weight:rule.weight
+                smelled.hits.push hit if @inRange hit opt.lines
     
         smelled.hits.sort (a b) -> a.line - b.line or a.col - b.col
         for h in smelled.hits ➜ smelled.score += h.weight
@@ -205,7 +180,7 @@ rules =
         visit 'params'  node.func.args.parens.exps  if node.func?.args?.parens?.exps
         visit 'items'   node.array.items            if node.array?.items
         visit 'keyvals' node.object.keyvals         if node.object?.keyvals
-        visit 'vals'    node.for.vals               if node.for?.vals
+        visit 'vals'    node.for.vals               if node.for?.vals is arr
     
         for k,v of node ➜ @lists v visit if k != 'parent'
     

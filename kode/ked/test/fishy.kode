@@ -27,6 +27,26 @@ lists = """
             for k,v of o ➜ log k
             """).hits  ▸ []
 
+    ▸ commas in for headers are kept
+
+        fishy.smell("""
+            @exp v for k,v of val
+            x = (v for k,v of o)
+            for [a b], i in x ➜ log a
+            """).hits  ▸ []
+
+    ▸ commas inside a loop variable or the loop body are smelly
+
+        where(fishy.smell("""
+            for [a, b], i in x ➜ log a
+            for [key,reg] in regs ➜ log key
+            for x in xs ➜ f x, 1
+            """).hits)  ▸ [['comma' 1 6] ['comma' 2 8] ['comma' 3 17]]
+
+    ▸ commas outside of lists are smelly too
+
+        fishy.floss('{line, col} = f key').text  ▸ '{line col} = f key'
+
     ▸ a line range limits the hits
 
         where(fishy.smell(lists lines:[2 2]).hits)  ▸ [['comma' 2 6]]
