@@ -366,5 +366,6 @@ post.on 'fishy.log' ->
     posl  = smell.hits.map (h) -> [h.x h.y]
     lindx = belt.lineIndicesForPositions posl
     log "smell: #{smell.score} lines: #{lindx.length} #{slash.file ked.currentFile}"
+    # log "smell" smell
 
 export fishy

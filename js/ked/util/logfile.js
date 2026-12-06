@@ -19,8 +19,8 @@ let pidAlive = util.pidAlive
 
 logfile = (function ()
 {
-    logfile["max"] = 2000000
-    logfile["keep"] = 1000000
+    logfile["max"] = 500000
+    logfile["keep"] = 100000
     function logfile (name, args)
     {
         this.name = name

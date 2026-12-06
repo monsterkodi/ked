@@ -5,8 +5,8 @@ use ../../kxk/util ▪ pidAlive
 
 ■logfile
 
-    @max:  2000000
-    @keep: 1000000
+    @max:  500000 # prune when larger than @max bytes
+    @keep: 100000 # how many bytes to @keep
 
     @: @name args ->
 

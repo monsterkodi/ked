@@ -47,6 +47,17 @@
 ╋      frame straight heavy cross
 ┫      frame straight heavy t-right
 ┻      frame straight heavy t-down
+║      frame straight double vertical
+═      frame straight double horizontal
+╔      frame straight double top left
+╗      frame straight double top right
+╚      frame straight double bottom left
+╝      frame straight double bottom right
+╦      frame straight double t-up
+╠      frame straight double t-left
+╬      frame straight double cross
+╣      frame straight double t-right
+╩      frame straight double t-down
 ╭      frame rounded top left
       frame rounded notch left
 ╰      frame rounded bottom left
