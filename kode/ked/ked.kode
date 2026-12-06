@@ -909,6 +909,7 @@ FRAME_MS = 16
             'alt+u'                      ➜ ⮐ post.emit 'uniko.show'
             'alt+p'                      ➜ ⮐ @toggleProfile()
             'alt+f'                      ➜ ⮐ post.emit 'fishy.sul'
+            'shift+alt+f'                ➜ ⮐ post.emit 'fishy.floss'
          
         for handler in @keyHandlers
             continue if handler.hidden() or handler.collapsed()

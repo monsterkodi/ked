@@ -156,3 +156,42 @@ lists = """
         post.emit 'fishy.sul'
         setup lines:['f a, b']
         state.s.sul  ▸ []
+
+    ▸ floss fixes the hit at the main cursor or moves to the next
+
+        setup lines:['f a, b, c' 'g 1, 2'] ext:'kode' cursors:[[0 0]]
+
+        post.emit 'fishy.floss'
+        state.getText()       ▸ 'f a, b, c\ng 1, 2'
+        state.mainCursor()    ▸ [4 0]
+
+        post.emit 'fishy.floss'
+        state.getText()       ▸ 'f a b, c\ng 1, 2'
+
+        post.emit 'fishy.floss'
+        state.mainCursor()    ▸ [6 0]
+
+        state.setCursors [[5 0]]
+        post.emit 'fishy.floss'
+        state.getText()       ▸ 'f a b c\ng 1, 2'
+
+        state.setCursors [[0 1]]
+        post.emit 'fishy.floss'
+        post.emit 'fishy.floss'
+        state.getText()       ▸ 'f a b c\ng 1 2'
+
+        state.undo()
+        state.getText()       ▸ 'f a b c\ng 1, 2'
+
+        state.setCursors [[5 1]]
+        post.emit 'fishy.floss'
+        state.mainCursor()    ▸ [4 1]
+
+    ▸ floss leaves a hit alone that would change the js
+
+        setup lines:['f a, (b)'] ext:'kode' cursors:[[3 0]]
+
+        post.emit 'fishy.floss'
+        state.getText()       ▸ 'f a, (b)'
+        fishy.smell('f a, (b)' at:[3 0]).hits.length  ▸ 1
+        fishy.smell('f a, (b)' at:[0 0]).hits.length  ▸ 0

@@ -7,7 +7,7 @@ use ../theme     ◆ theme
 ###
 ❖ rule {weight msg keep smell floss} # smell: parsed rule -> tokens, floss: hit state parsed -> drives the state
 ❖ hit {rule x y w msg weight} # x and w in graphemes, y the line index, both from 0
-❖ opt {file rules lines dry} # lines [first last] line indices from 0, rules a list of rule names
+❖ opt {file rules lines at dry} # lines [first last] line indices from 0, at [x y] only the hit there, rules a list of rule names
 ❖ smelled {file score hits error}
 ❖ flossed {file text changed hits applied refused diff error}
 ❖ parsed {text tokens ast} # what every rule.smell gets, once per file
@@ -81,7 +81,7 @@ rules =
                 y   = t.line-1
                 x   = kseg(lines[y].slice(0 t.col)).length
                 hit = rule:name x:x y:y w:kseg(t.text).length msg:rule.msg weight:rule.weight
-                smelled.hits.push hit if @inRange hit opt.lines
+                smelled.hits.push hit if @inRange(hit opt.lines) and @isAt(hit opt.at)
 
         smelled.hits.sort (a b) -> a.y - b.y or a.x - b.x
         for h in smelled.hits ➜ smelled.score += h.weight        
@@ -187,9 +187,29 @@ rules =
         for k,v of node ➜ @lists v visit if k != 'parent'
     
     @inRange: hit range -> not range or (hit.y >= range[0] and hit.y <= range[1])
+    @isAt:    hit pos   -> not pos or (hit.y == pos[1] and hit.x <= pos[0] <= hit.x+hit.w)
     @isToken: n -> n? and n is obj and n.line is num and n.col is num and n.text is str
 
     @sul: hits -> hits.map (h) -> x:h.x y:h.y value:[sue.STYLE h.w 1 theme.fishy.sul '~']
+
+    @nextHit: hits pos ->
+
+        for h in hits
+            ⮐ h if h.y > pos[1] or (h.y == pos[1] and h.x > pos[0])
+        hits[0]
+
+    @flossAt: state pos ->
+
+        text    = state.getText()
+        flossed = @floss text at:pos
+
+        if valid flossed.applied
+            state.begin()
+            for hit in flossed.applied.slice().reverse() ➜ rules[hit.rule].floss hit state
+            state.end()
+            ⮐
+
+        @nextHit(@smell(text).hits pos)
 
 post.on 'fishy.sul' ->
 
@@ -197,7 +217,14 @@ post.on 'fishy.sul' ->
     smell = fishy.smell state.getText()
     ⮐ if smell.error?
     state.setSul fishy.sul(smell.hits)
-    post.emit 'goto.line' smell.hits[0].y 'eol' 'force' if valid smell.hits
+    post.emit 'goto.line' smell.hits[0].y smell.hits[0].x+1 'force' if valid smell.hits
+    post.emit 'redraw'
+
+post.on 'fishy.floss' ->
+
+    state = ked.editor.state
+    if next = fishy.flossAt state state.mainCursor()
+        post.emit 'goto.line' next.y next.x+1 'force'
     post.emit 'redraw'
 
 post.on 'fishy.log' ->
