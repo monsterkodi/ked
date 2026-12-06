@@ -1,6 +1,7 @@
 
 use fs
-use ../../kxk ▪ slash
+use ../../kxk      ▪ slash
+use ../../kxk/util ▪ pidAlive
 
 ■logfile
 
@@ -88,7 +89,7 @@ use ../../kxk ▪ slash
     @marker: kind name ->
 
         [l r] = kind == 'start' ? ['┏' '┓'] : ['┗' '┛']
-        w2("#{l}#{'━'.repeat 26} #{b8 name} #{'━'.repeat 28}#{r}")
+        w2("#{l}#{'━'.repeat 24} #{b8 name} #{'━'.repeat 24}#{r}")
 
     @parseMarker: line ->
 
@@ -98,19 +99,10 @@ use ../../kxk ▪ slash
             '┏' ➜ kind:'start' name:parts[1]
             '┗' ➜ kind:'end'   name:parts[1]
 
-    @alive: pid ->
-
-        ⮐ false if not pid
-        try
-            process.kill pid 0
-            true
-        catch err
-            err.code == 'EPERM'
-
     @prune: text opt ->
 
         keep  = opt?.keep  ? logfile.keep
-        alive = opt?.alive ? logfile.alive
+        alive = opt?.alive ? pidAlive
 
         starts = []
         latest = {}

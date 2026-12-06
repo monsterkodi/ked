@@ -25,19 +25,22 @@
 ◼      symbol square medium filled 
 ■      symbol square black
 □      symbol square open
-│      frame straight
-─      frame straight
-┬      frame straight
-├      frame straight
-┼      frame straight
-┤      frame straight
-┴      frame straight
-╭      frame rounded
-      frame rounded
-╰      frame rounded
-╮      frame rounded
-      frame rounded
-╯      frame rounded
+┏      frame straight heavy top left corner
+┛      frame straight heavy bottom right corner
+━      frame straight heavy horizontal
+│      frame straight vertical
+─      frame straight horizontal
+┬      frame straight t-up
+├      frame straight t-left
+┼      frame straight cross
+┤      frame straight t-right
+┴      frame straight t-down
+╭      frame rounded top left
+      frame rounded notch left
+╰      frame rounded bottom left
+╮      frame rounded top right
+      frame rounded notch right
+╯      frame rounded bottom right
 ⮐      arrow return 
 ➜      arrow then 
 ◖      circle half filled left  

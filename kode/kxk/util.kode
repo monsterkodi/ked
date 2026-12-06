@@ -204,6 +204,15 @@ util =
         yearStart = new Date(year 0 1)
         seconds   = Math.floor((now.getTime() - yearStart.getTime()) / 522).toString(36)
         (year-2025).toString(36) + lpad(5 seconds '0') + '-' + process.pid
+
+    pidAlive: pid ->
+
+        ⮐ false if not pid
+        try
+            process.kill pid 0
+            true
+        catch err
+            err.code == 'EPERM'
         
 ##math
     

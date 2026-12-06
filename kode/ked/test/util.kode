@@ -123,6 +123,28 @@ alive   = pids... -> (pid) -> pid in pids
 
         ◯ nfs.remove dir
 
+  ▸ cleanOldSessions keeps the newest and the running
+
+        dir = util.testDir 'ked-session-clean-test'
+
+        running = "1xa000-#{process.pid}.noon"
+        old     = ("1xa01#{i.toString(36)}.noon" for i in 0...13)
+        temp    = '.1xa010.noon.123'
+
+        for name in [running temp].concat old
+            fs.writeFileSync slash.path(dir name) ''
+
+        s = new session fresh:true
+        s.dir = dir
+        ◯ s.cleanOldSessions()
+
+        fs.readdirSync(dir).sort() ▸ [temp running].concat old[2..]
+
+        ◯ s.cleanOldSessions 20
+        fs.readdirSync(dir).length ▸ 13
+
+        ◯ nfs.remove dir
+
 ▸ logfile
 
   ▸ prune cuts finished sessions

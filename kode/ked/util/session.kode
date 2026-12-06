@@ -1,6 +1,6 @@
 
 use ../../kxk ◆ noon events slash post nfs sds
-use ../../kxk/util ▪ isEqual defaults sessionId testDir
+use ../../kxk/util ▪ isEqual defaults sessionId testDir pidAlive
 use ◆ frecent
 use fs
 ■session□events
@@ -16,10 +16,9 @@ use fs
     
         - main cursor position and view offset per file
         - recent file history
-###
-    ###
+
     ☎ loaded  # the session file was read, no listener found
-    ###
+###
 
     @: opt ->
 
@@ -42,7 +41,7 @@ use fs
         
         if not opt.fresh
             @loadAndMerge()
-            @cleanSessions()
+            @cleanOldSessions()
         else
             @resolveLoaded()
         
@@ -175,13 +174,15 @@ use fs
     listSessions: ◯=>
         
         files =◯ nfs.list @dir
+        files = files.filter (f) -> slash.ext(f.path) == 'noon' and not slash.file(f.path).startsWith('.')
         [f.path for f in files]
-        
-    cleanSessions: ◯=>
-        
-        maxFiles = 100
+
+    cleanOldSessions: max=12 ◯=>
+
         files =◯ @listSessions()
-        for file in files[0...files.length-maxFiles]
+        ⮐ if files.length <= max
+        dead  = files.filter (f) -> not pidAlive(int(slash.name(f).split('-')[1]))
+        for file in dead[0...files.length-max]
             ◯ nfs.remove file
                     
 export session
