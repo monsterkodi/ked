@@ -7,6 +7,7 @@ use ../../kxk  ◆ nfs
 ❖ opt {file rules lines dry} # lines [first last] from 1, rules a list of rule names
 ❖ smelled {file score hits error}
 ❖ flossed {file text changed hits applied refused diff error}
+❖ parsed {text tokens ast} # what every rule.smell gets next to the items of a list
 
  lists:
  'args'     call.args              f a, b       
@@ -22,7 +23,7 @@ rules =
         weight: 1
         msg:    'separator comma'
         lists:  ['args' 'params' 'items' 'keyvals']
-        smell:  items commas -> between items commas
+        smell:  items parsed -> between items punct(parsed ',')
         floss:  hit line -> line:hit.line col:hit.col len:1 text:(line[hit.col+1] == ' ' ? '' : ' ')
 
 isToken = n -> n? and n is obj and n.line is num and n.col is num and n.text is str
@@ -55,6 +56,8 @@ span = node ->
         start = p if not start or before p start
         end   = e if not end or before end e
     start:start end:end
+
+punct = parsed text -> parsed.tokens.filter (t) -> t.type == 'punct' and t.text == text
 
 between = items commas ->
 
@@ -90,6 +93,7 @@ parse = text file ->
     k = new kode header:false
     k.text = text
     k.file = file ? ''
+    text:   text
     tokens: k.lexer.tokenize(text)
     ast:    k.parser.parse(k.lexer.blockify(k.lexer.tokenize(text)))
 
@@ -127,16 +131,14 @@ smell = text opt={} ->
         smelled.error = err
         ⮐ smelled
 
-    commas = parsed.tokens.filter (t) -> t.type == 'punct' and t.text == ','
-    names  = opt.rules ? Object.keys(rules)
-    seen   = {}
+    names = opt.rules ? Object.keys(rules)
+    seen  = {}
 
     lists parsed.ast (kind items) ->
-        ⮐ if items.length < 2
         for name in names
             rule = rules[name]
             continue if kind not in rule.lists
-            for t in rule.smell items commas
+            for t in rule.smell items parsed
                 key = "#{name} #{t.line} #{t.col}"
                 continue if seen[key]
                 seen[key] = true
