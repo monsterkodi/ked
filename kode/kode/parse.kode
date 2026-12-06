@@ -18,40 +18,10 @@
 use ./utils ▪ firstLineCol lastLineCol reserved
 use         ◆ print parseutils
 
-wantsOperand = ['else' 'catch' 'finally' 'throw' 'super' 'extends' 'when' 'in' 'await' 'typeof']
-
-# the reserved words that javascript will still have as a property name.
-
-nameable = ['await' 'enum' 'implements' 'interface' 'let' 'package' 'private' 'protected' 'public' 'static' 'yield']
-
-# operators that can go in front of a value. what is missing is the value and
-# not whatever would have been to their left
-
-wantsRight = ['+' '-' '~' 'not' 'new' 'delete']
-
-# operators that only ever sit between two values. 
-
-wantsLeft = ['*' '/' '%' '^' '&' '|' '<' '>' '=' '==']
-
-wantsSlice = ['..' '...']
-
 # a + in front of a string is never a unary +, even without a space after it:
 # 'a +"b"' is 'a + "b"' and not 'a(+"b")'
 
 plusString = op next -> op.text == '+' and next?.type in ['single' 'double' 'triple']
-
-needsPair =
-    '(':  'parens is missing closing )'
-    '[':  'array is missing closing ]'
-    '{':  'curly is missing closing }'
-    ',':  "missing expression after ','"
-    '.':  'property access is missing property name'
-    ':':  ': is missing a key and a value'
-    '▴':  'assert is missing what to assert'
-    '◯':  'await is missing an operand'
-    '◆':  '◆ is missing what it calls'
-
-closers = '(':')' '[':']' '{':'}'
 
 ■Parse□parseutils
 
@@ -296,42 +266,7 @@ closers = '(':')' '[':']' '{':'}'
 
         log Y5(w1(tok?.text)) if @debug
 
-        if tok.type in ['keyword' 'op' 'punct' 'paren' 'dots' 'assert' 'await' 'diamond'] and not @prefixOperand
-
-            nxt = tokens[0]
-
-            alone = not nxt or nxt.type == 'nl' or nxt.text in [')' ']' '}' ';' ',']
-
-            if nxt and nxt.text == closers[tok.text]
-                alone = false
-
-            if alone and tok.text in ['(' '[' '{'] and nxt?.text == ','
-                @onError "missing expression before ','" tok:nxt
-
-            if alone
-                if tok.text in ['first' 'last'] and tok.type == 'keyword'
-                    @kode.errors.firstLast tok
-                if m = needsPair[tok.text]
-                    @onError m tok:tok
-                if tok.text in ['++' '--']
-                    @onError "#{tok.text} is missing a variable to increment" tok:tok
-                if tok.text in wantsRight and not (tok.text in ['not' 'new' 'delete'] and @stack[-1] == ':')
-                    @onError "#{tok.text} is missing a right operand" tok:tok
-                if tok.text in wantsLeft or tok.text in wantsSlice or tok.text in wantsOperand
-                    if not (tok.text == '...' and @inParams())
-                        @onError "#{tok.text} is missing an operand" tok:tok
-
-        @kode.errors.leftOperand tok tokens[0]
-        if tok.text in ['not' '+' '-' '~'] ➜ @kode.errors.leftOperand tokens[0] tokens[1]
-
-        if tok.type == 'spread'
-            @onError "… goes after what it spreads (a…)" tok:tok
-
-        @kode.errors.name tok tokens
-        @kode.errors.assert tok tokens if tok.type == 'assert'
-
-        if tok.type == 'dots' and @stack[-1] != 'idx' and not @inParams()
-            @onError 'range is missing the start' tok:tok
+        @kode.errors.expStart tok tokens
 
         if tok.text == '{' and not @stack[-1]?.startsWith('op') and @destructAhead(tokens)
             ⮐ @destruct tok tokens
@@ -376,21 +311,7 @@ closers = '(':')' '[':']' '{':'}'
                                     if @stack[-1] not in ['{']
                                         ⮐ @func null tok tokens
 
-        if (tok.type == 'var' or tok.text == 'in') and tok.text in reserved
-            key = tokens[0]?.text == ':' and (tok.type == 'keyword' or tok.text in nameable)
-            if not key
-                @onError "#{tok.text} is a javascript reserved word" tok:tok
-
-        nxt = tokens[0]
-
-        if tok.text == '?' and not (nxt?.text == '.' and tokens[1]?.type != 'var')
-            @onError '? is missing a left operand' tok:tok
-
-        # if tok.text == '■'
-        #     @onError '■ is not a kode character' tok:tok
-
-        if tok.text in ['▪' '▸']
-            @onError "#{tok.text} is missing what it goes with" tok:tok
+        @kode.errors.expToken tok tokens
 
         @sheapPush 'exp' tok.text ? tok.type
         
