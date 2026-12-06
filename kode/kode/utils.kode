@@ -59,8 +59,21 @@ firstLineCol = e ->
         ⮐ line:Infinity col:Infinity
     
     ⮐ line:out.line col:out.col
-            
+
+negativeIndex = e -> e?.index and not e.index.slidx.slice and e.index.slidx.text?[0] == '-'
+
+containsAssert = e ->
+
+    ⮐ false if not e
+    if e.assert  ➜ ⮐ true
+    if e.prop    ➜ ⮐ containsAssert e.prop.obj
+    if e.index   ➜ ⮐ containsAssert e.index.idxee
+    if e.call    ➜ ⮐ containsAssert e.call.callee
+    false
+
 export
     firstLineCol:firstLineCol
     lastLineCol:lastLineCol
+    negativeIndex:negativeIndex
+    containsAssert:containsAssert
     

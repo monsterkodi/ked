@@ -1,7 +1,7 @@
 
 use ../kxk  ◆ kstr slash
-use ./utils ▪ firstLineCol lastLineCol
-use ◆ print 
+use ./utils ▪ firstLineCol lastLineCol negativeIndex containsAssert
+use ◆ print
 use ./srcmap
 
 kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
@@ -16,7 +16,7 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
         @varstack = []
         @trace    = @verbose or @kode.args?.tokens or @kode.args?.block or @kode.args?.parse
         
-    onError: msg info -> @kode.onError msg info        
+    # onError: msg info -> @kode.onError msg info        
         
     render: ast source target ->
 
@@ -420,9 +420,6 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
         s += 'export '
         if n.args is arr
 
-            if empty n.args
-                @onError "export is missing what to export" n
-
             if n.args[0].object
                 a = @object n.args[0].object ',\n' true
             else
@@ -731,12 +728,6 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
         ths  = []
         used = {}
 
-        for a,i in args
-            atEnd = i == args.length-1
-            if  a.spread and not atEnd or
-                a.text == '...' and (not atEnd or i == 0 or args[i-1].type != 'var')
-                    @onError "rest parameters are written (a b…) -> and go last" a.spread?.dots ? a
-
         if args.length > 1 and args[-1].text == '...' and args[-2].type == 'var'
             args.pop()
             args[-1].text = '...' + args[-1].text
@@ -1008,7 +999,6 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
         switch n.inof.text
             'in' ➜ @for_in n
             'of' ➜ @for_of n
-                 ➜ @onError "renderer.for expected either 'in' or 'of' but got '#{n.inof.text}'" n.inof
 
     for_in: n varPrefix='' lastPrefix='' lastPostfix='' lineBreak ->
 
@@ -1093,7 +1083,6 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
 
             if literal iterStep
                 step = Number @plain(iterStep)
-                if step == 0 ➜ @onError "'by' step can't be 0" firstLineCol(n.step)
                 iterCmp    = if step > 0 then upCmp else dnCmp
                 loopUpdate = if
                     step ==  1 ➜ "#{iterVar}++"
@@ -1308,7 +1297,7 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
                 if op.lhs.array # lhs is aray, eg. [x,y] = require ''
                     ⮐ @arrayPattern(op.lhs.array.items) + ' = ' + @atom(op.rhs)
                     
-                if op.lhs and @containsAssert op.lhs
+                if op.lhs and containsAssert op.lhs
                     # dbg op.lhs
                     s = "if (" + @atom(@pruneAssert(op.lhs)) + ") { #{@node(@clearAsserts(op.lhs))} = " + @atom(op.rhs) + " }"
                     ⮐ s
@@ -1393,9 +1382,7 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
                             lhs = @atom op.lhs
                             @hint._k_.isElem = true
                             ⮐ "#{@mark '_k_.isElem', op.rhs}(#{lhs})"
-                            
-                        op.rhs?.operation or op.rhs?.qmrkcolon
-                            @onError "'is' expects a type on its right side, not an expression" tok:op.operator
+
                         else
                             ⮐ "#{@atom op.lhs} instanceof #{@atom op.rhs}"
             
@@ -1424,11 +1411,7 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
         @hint._k_.in = true
         "_k_.in(#{@atom p.lhs},#{@atom p.rhs})"
 
-    parens: p ->
-
-        for e in p.exps
-            if e.spread ➜ @onError "… only spreads into call arguments and arrays" e.spread.dots
-        "(#{@nodes p.exps})"
+    parens: p -> "(#{@nodes p.exps})"
 
     spread: p -> '...' + @atom(p.exp)
 
@@ -1586,40 +1569,15 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
 
         if val.type in ['var' 'keyword'] ➜ ⮐ @mark val.text, val
         if val.array ➜ ⮐ @arrayPattern val.array.items
-        if @negativeIndex val
-            @onError "negative indices can't be destructured into" firstLineCol(val)
-        if (val.prop or val.index) and not @containsAssert(val)
-            ⮐ @node val
-        @onError "invalid destructuring target: only names, members, indices and arrays can be assigned" firstLineCol(val)
+        @node val
 
-    negativeIndex: e -> e?.index and not e.index.slidx.slice and e.index.slidx.text?[0] == '-'
-
-    # a[-1] = v ▸ a[a.length-1] = v, the receiver is rendered twice, so it must be free of side effects
+    # a[-1] = v ▸ a[a.length-1] = v, the receiver is rendered twice
     assignee: e ->
 
-        ⮐ @atom e if not @negativeIndex e
-        if not @plainChain e.index.idxee
-            @onError "negative index assignment needs a plain receiver (names, members and indices)" firstLineCol(e)
+        ⮐ @atom e if not negativeIndex e
         obj = @node e.index.idxee
         "#{obj}[#{obj}.length#{e.index.slidx.text}]"
 
-    plainChain: e ->
-
-        ⮐ false if not e
-        ⮐ true  if e.type in ['var' 'keyword' 'this' 'num' 'single' 'double']
-        ⮐ @plainChain e.prop.obj if e.prop
-        ⮐ @plainChain(e.index.idxee) and @plainChain(e.index.slidx) if e.index
-        false
-
-    containsAssert: e ->
-        
-        ⮐ false if not e
-        if e.assert  ➜ ⮐ true
-        if e.prop    ➜ ⮐ @containsAssert e.prop.obj
-        if e.index   ➜ ⮐ @containsAssert e.index.idxee
-        if e.call    ➜ ⮐ @containsAssert e.call.callee
-        false
-        
     pruneAssert: e ->
   
         ⮐ e if not e
