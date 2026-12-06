@@ -966,6 +966,18 @@ plain = c ->
         codemsg 'f = (a… b) -> 1'   'rest parameters are written (a b…) -> and go last'
         codemsg 'f = (a ...b) -> 1' 'rest parameters are written (a b…) -> and go last'
 
+  ▸ parameters without parens are names
+
+        # codemsg 'x = y or a b -> a'     'y or a is not a parameter' # TODO
+        # codemsg 'x = y ? a b -> a'      'y ? a is not a parameter' # TODO
+        # codemsg 'f = [a b] -> a'        '[a b] is not a parameter' # TODO
+        # codemsg 'f = {a b} -> a'        '{a b} is not a parameter' # TODO
+        # codemsg 'f = a=g(1) b -> a'     'a default value that is a call needs ( )' # TODO
+
+  ▸ a call is not a key
+
+        # codemsg 'f c:2 d 3'             'd 3 is not a key' # TODO
+
   ▸ the message is the last line
 
         plain('a = [1, 2').split('\n')[-1]  ▸ 'array is missing closing ]'
