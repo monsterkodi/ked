@@ -279,7 +279,10 @@ lists = """
 
     ▸ floss removes both brackets in one step
 
-        setup lines:['f = (x, y) -> x'] ext:'kode' cursors:[[10 0]]
+        setup lines:['f = (x, y) -> x'] ext:'kode' cursors:[[0 0]]
+
+        post.emit 'fishy.floss'
+        state.mainCursor()    ▸ [10 0]
 
         post.emit 'fishy.floss'
         state.getText()       ▸ 'f = x, y -> x'
@@ -295,8 +298,16 @@ lists = """
 
     ▸ floss brackets the ternary around the cursor
 
-        setup lines:["f { kind: after ? 'a' : 'b' }"] ext:'kode' cursors:[[20 0]]
+        setup lines:["f { kind: after ? 'a' : 'b' }"] ext:'kode' cursors:[[0 0]]
 
+        post.emit 'fishy.sul'
+        state.mainCursor()    ▸ [27 0]
+
+        state.setCursors [[0 0]]
+        post.emit 'fishy.floss'
+        state.mainCursor()    ▸ [27 0]
+
+        state.setCursors [[20 0]]
         post.emit 'fishy.floss'
         state.getText()       ▸ "f { kind: (after ? 'a' : 'b') }"
 

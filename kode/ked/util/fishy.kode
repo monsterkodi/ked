@@ -317,6 +317,11 @@ rules =
         for e in edits ➜ e.floss e.span state
         state.end()
 
+    @gotoEnd: hit ->
+
+        m = hit.marks[-1]
+        post.emit 'goto.line' m.y m.x+m.w 'force'
+
     @nextHit: hits pos ->
 
         for h in hits
@@ -340,14 +345,14 @@ post.on 'fishy.sul' ->
     smell = fishy.smell state.getText()
     ⮐ if smell.error?
     state.setSul fishy.sul(smell.hits)
-    post.emit 'goto.line' smell.hits[0].y smell.hits[0].x+1 'force' if valid smell.hits
+    fishy.gotoEnd smell.hits[0] if valid smell.hits
     post.emit 'redraw'
 
 post.on 'fishy.floss' ->
 
     state = ked.editor.state
     if next = fishy.flossAt state state.mainCursor()
-        post.emit 'goto.line' next.y next.x+1 'force'
+        fishy.gotoEnd next
     post.emit 'redraw'
 
 post.on 'fishy.log' ->
