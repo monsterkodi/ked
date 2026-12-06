@@ -14,14 +14,14 @@ lists = """
 
     ▸ smell finds separator commas
 
-        smelly = fishy.smellWalk lists
+        smelly = fishy.smell lists
 
         where(smelly.hits)  ▸ [['comma' 1 3] ['comma' 2 6] ['comma' 3 6] ['comma' 3 11]]
         smelly.score        ▸ 4
 
     ▸ commas that separate nothing are not smelly
 
-        fishy.smellWalk("""
+        fishy.smell("""
             line.split ','
             r = /a,b/
             for k,v of o ➜ log k
@@ -29,11 +29,11 @@ lists = """
 
     ▸ a line range limits the hits
 
-        where(fishy.smellWalk(lists lines:[2 2]).hits)  ▸ [['comma' 2 6]]
+        where(fishy.smell(lists lines:[2 2]).hits)  ▸ [['comma' 2 6]]
 
     ▸ floss removes them and the js stays the same
 
-        flossed = fishy.flossWalk "f a, 'x,y' b\nl = [1,2]"
+        flossed = fishy.floss "f a, 'x,y' b\nl = [1,2]"
 
         flossed.text     ▸ "f a 'x,y' b\nl = [1 2]"
         flossed.changed  ▸ true
@@ -42,7 +42,7 @@ lists = """
 
     ▸ floss refuses what would change the js
 
-        kept = fishy.flossWalk 'f a, (b)'
+        kept = fishy.floss 'f a, (b)'
 
         kept.text            ▸ 'f a, (b)'
         kept.changed         ▸ false
@@ -50,7 +50,7 @@ lists = """
 
     ▸ floss stays inside the line range
 
-        fishy.flossWalk(lists lines:[3 3]).text  ▸ """
+        fishy.floss(lists lines:[3 3]).text  ▸ """
             f a, 'x,y' b
             g = (a, b=1) -> a
             l = [1 f(2 3)]
@@ -58,11 +58,11 @@ lists = """
 
     ▸ floss finds commas behind emoji and wide characters
 
-        fishy.flossWalk("f '😀', 1, '漢字', 2").text  ▸ "f '😀' 1 '漢字' 2"
+        fishy.floss("f '😀', 1, '漢字', 2").text  ▸ "f '😀' 1 '漢字' 2"
 
     ▸ broken kode smells of nothing and stays as it is
 
-        broken = fishy.flossWalk 'a = [1, 2'
+        broken = fishy.floss 'a = [1, 2'
 
         broken.text      ▸ 'a = [1, 2'
         broken.hits      ▸ []
@@ -70,7 +70,7 @@ lists = """
 
     ▸ a report names file, line and column
 
-        fishy.report(fishy.smellWalk('f a, b' file:'x.kode'))  ▸ 'x.kode:1:4 comma separator comma'
+        fishy.report(fishy.smell('f a, b' file:'x.kode'))  ▸ 'x.kode:1:4 comma separator comma'
 
     ▸ files are smelled and flossed in place
 

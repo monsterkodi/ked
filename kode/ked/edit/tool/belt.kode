@@ -165,6 +165,10 @@ use ◆ text cell edit misc pair salt ex fill sue
     
         pos[1] < rng[1] or (pos[1] == rng[1] and pos[0] < rng[0])
     
+    @isPosBeforePos: pos end ->    
+        
+        pos[0] < end[0] or (pos[0] == end[0] and pos[1] < end[1])
+    
     @isPosAfterRange: pos rng ->
     
         pos[1] > rng[3] or (pos[1] == rng[3] and pos[0] > rng[2])
