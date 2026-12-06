@@ -353,3 +353,17 @@ adjusted = before after areas -> sue.adjust areas before.map((l) -> kseg l) afte
         adjusted(['abcdef'] ['xxabcdef'] [style(2 2)]) ▸ [style(4 2)]
         adjusted(['abcdef'] ['abcdf'] [style(2 2)])    ▸ [style(2 2)]
         adjusted(['abcdef'] ['bcdef'] [{x:2 y:0 value:[34 -1 1 'i']}])  ▸ [{x:1 y:0 value:[34 -1 1 'i']}]
+
+  ▸ areas move when lines join
+
+        adjusted(['ab' 'cd'] ['abcd'] [style(0 2) style(0 1 1)])          ▸ [style(0 2) style(2 1)]
+        adjusted(['x' 'ab' 'cd' 'y'] ['x' 'abcd' 'y'] [style(1 1 2) style(0 1 3)])  ▸ [style(3 1 1) style(0 1 2)]
+        adjusted(['abc' 'def'] ['af'] [style(2 1 1) style(1 1)])          ▸ [style(1 1)]
+        adjusted(['ab' '' 'cd'] ['abcd'] [style(0 2 2)])                  ▸ [style(2 2)]
+
+  ▸ areas move and split when lines split
+
+        adjusted(['abcd'] ['ab' 'cd'] [style(2 2)])                       ▸ [style(0 2 1)]
+        adjusted(['abcd'] ['ab' 'cd'] [style(1 2)])                       ▸ [style(1 1) style(0 1 1)]
+        adjusted(['abcd'] ['ab' 'cd'] [style(0 2)])                       ▸ [style(0 2)]
+        adjusted(['ab' 'x' 'cd'] ['a' 'b' 'x' 'c' 'd'] [style(0 1 1) style(1 1 2)])  ▸ [style(0 1 2) style(0 1 4)]

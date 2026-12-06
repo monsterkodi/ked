@@ -143,6 +143,15 @@ lists = """
         post.emit 'fishy.sul'
         state.s.sul  ▸ []
 
+        setup lines:['g c' 'f a, b']
+        post.emit 'fishy.sul'
+        state.s.sul  ▸ [sul(3 1)]
+        state.setCursors [[3 0]]
+        state.delete 'next'
+        state.s.sul  ▸ [sul(6 0)]
+        state.insert '\n'
+        state.s.sul  ▸ [sul(3 1)]
+
         setup lines:['f a, b']
         post.emit 'fishy.sul'
         setup lines:['f a, b']

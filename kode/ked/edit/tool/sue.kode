@@ -322,37 +322,121 @@ use ◆ colorspans
     @adjust: areas oldLines newLines ->
         ⮐ areas if empty areas
 
-        map = colorspans.lineMap oldLines newLines
+        map    = colorspans.lineMap oldLines newLines
+        blocks = @changedBlocks map newLines.length
         result = []
 
         for area in areas
 
             ny = map[area.y]
-            continue if not valid ny or ny < 0
 
-            oldLine = oldLines[area.y] ? []
-            newLine = newLines[ny] ? []
-
-            x     = area.x
-            value = area.value
-
-            if not (oldLine eql newLine)
-                if value[0] == @SCALE and @insertionIndex(oldLine newLine) == area.x
-                    result.push {x: x y: ny value: value}
-                    continue
-                if @spansLine value
-                    adj = colorspans.adjustSegment [area.x area.y area.x+value[1] area] oldLine newLine
-                    continue if not adj? or adj[2] <= adj[0]
-                    x     = adj[0]
-                    value = [value[0] adj[2]-adj[0]].concat value.slice(2)
-                else
-                    adj = colorspans.adjustSegment [area.x area.y area.x+1 area] oldLine newLine
-                    continue if not adj?
-                    x = adj[0]
-
-            result.push {x: x y: ny value: value}
+            if ny? and ny >= 0
+                result = result.concat @adjustInLine(area ny oldLines[area.y] ? [] newLines[ny] ? [])
+            else if blocks[area.y]?
+                result = result.concat @adjustInBlock(area blocks[area.y] oldLines newLines)
 
         result
+
+    @adjustInLine: area ny oldLine newLine ->
+
+        x     = area.x
+        value = area.value
+
+        if not (oldLine eql newLine)
+            if value[0] == @SCALE and @insertionIndex(oldLine newLine) == area.x
+                ⮐ [{x: x y: ny value: value}]
+            if @spansLine value
+                adj = colorspans.adjustSegment [area.x area.y area.x+value[1] area] oldLine newLine
+                ⮐ [] if not adj? or adj[2] <= adj[0]
+                x     = adj[0]
+                value = @withWidth value adj[2]-adj[0]
+            else
+                adj = colorspans.adjustSegment [area.x area.y area.x+1 area] oldLine newLine
+                ⮐ [] if not adj?
+                x = adj[0]
+
+        [{x: x y: ny value: value}]
+
+    @changedBlocks: map newLen ->
+
+        blocks = []
+        y = 0
+
+        while y < map.length
+
+            if map[y] >= 0
+                y += 1
+                continue
+
+            o1 = y
+            y += 1 while y < map.length and map[y] < 0
+
+            block =
+                o1: o1
+                o2: y
+                n1: o1 > 0 ? map[o1-1]+1 : 0
+                n2: y < map.length ? map[y] : newLen
+
+            for i in o1...y ➜ blocks[i] = block
+
+        blocks
+
+    @adjustInBlock: area block oldLines newLines ->
+
+        block.old ?= @flatLines oldLines block.o1 block.o2
+        block.new ?= @flatLines newLines block.n1 block.n2
+
+        value = area.value
+        a     = block.old.starts[area.y-block.o1] + area.x
+
+        if @spansLine value
+            adj = colorspans.adjustSegment [a 0 a+value[1] area] block.old.flat block.new.flat
+            ⮐ [] if not adj?
+            ⮐ @piecesInFlat(block.new adj[0] adj[2]).map (p) =>
+                x: p[0] y: block.n1+p[1] value: @withWidth(value p[2]-p[0])
+
+        ⮐ [] if empty block.new.starts
+
+        adj = colorspans.adjustSegment [a 0 a+1 area] block.old.flat block.new.flat
+        ⮐ [] if not adj?
+
+        [x y] = @posInFlat block.new adj[0]
+        ⮐ [] if value[0] == @LINE_SCALE and x != 0
+
+        [{x: x y: block.n1+y value: value}]
+
+    @flatLines: lines y1 y2 ->
+
+        flat   = []
+        starts = []
+
+        for y in y1...y2
+            flat.push '\n' if y > y1
+            starts.push flat.length
+            for g in (lines[y] ? []) ➜ flat.push g
+
+        flat: flat starts: starts
+
+    @posInFlat: fl idx ->
+
+        y = fl.starts.length-1
+        y -= 1 while y > 0 and fl.starts[y] > idx
+        [idx-fl.starts[y] y]
+
+    @piecesInFlat: fl a b ->
+
+        pieces = []
+
+        for start,y in fl.starts
+            end = fl.flat.length
+            end = fl.starts[y+1]-1 if fl.starts[y+1]?
+            x1  = max a start
+            x2  = min b end
+            pieces.push [x1-start y x2-start] if x2 > x1
+
+        pieces
+
+    @withWidth: value w -> [value[0] w].concat value.slice(2)
 
     @spansLine: value -> not @isMark(value) and value[1] is num and value[1] > 0 and (value[2] ? 1) == 1
         
