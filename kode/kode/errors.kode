@@ -27,15 +27,9 @@ use ./utils ▪ firstLineCol negativeIndex containsAssert
             @exp x for x in e
             ⮐
 
-        if e.func
-            @exp e.func.args?.parens?.exps
-            @exp e.func.body
-            ⮐
-
         @export    e.export    if e.export
         @for       e.for       if e.for
         @operation e.operation if e.operation
-        @parens    e.parens    if e.parens
 
         @exp v for v in Object.values e
 
@@ -72,10 +66,12 @@ use ./utils ▪ firstLineCol negativeIndex containsAssert
 
     operation: op ->
 
-        o = op.operator.text
-
-        if o == 'is' and (op.rhs?.operation or op.rhs?.qmrkcolon)
+        if op.operator.text == 'is' and (op.rhs?.operation or op.rhs?.qmrkcolon)
             @onError "'is' expects a type on its right side, not an expression" tok:op.operator
+
+    assign: op ->
+
+        o = op.operator.text
 
         if o == '=' and op.lhs?.array
             @destructTarget val for val in op.lhs.array.items

@@ -807,8 +807,9 @@ use ./utils ▪ firstLineCol lastLineCol
         e.operation.lhs      = lhs if lhs
         e.operation.operator = op
         e.operation.rhs      = rhs if rhs
+        @kode.errors.assign e.operation
         e
-            
+
 #!incond
     
     incond: lhs tokens ->
@@ -957,7 +958,9 @@ use ./utils ▪ firstLineCol lastLineCol
                 exps:  exps
                 close: close
 
-        @juxta.push p if tokens[0]?.type != 'func' and @juxtaposed(exps) # (a b) -> are params
+        if tokens[0]?.type != 'func' # (a b) -> are params
+            @juxta.push p if @juxtaposed(exps)
+            @kode.errors.parens p.parens
         p
 
 #!no parens
@@ -969,13 +972,16 @@ use ./utils ▪ firstLineCol lastLineCol
         exps = @exps '◯rgs' tokens
         @pop '◯rgs'
 
+        p = parens:
+                open:  type: 'paren' text:'('
+                exps:  exps
+                close: type: 'paren' text:')'
+
         if tokens[0]?.type == 'func'
             @paramError e for e in exps
-
-        parens:
-            open:  type: 'paren' text:'('
-            exps:  exps
-            close: type: 'paren' text:')'
+        else
+            @kode.errors.parens p.parens
+        p
 
     thisProp: e -> e?.prop?.obj?.type == 'this'
 
