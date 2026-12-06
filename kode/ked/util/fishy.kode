@@ -1,9 +1,10 @@
 use ../../kode ◆ kode
-use ../../kxk  ◆ nfs
+use ../../kxk  ◆ nfs kseg
+use ../edit    ◆ state
 
 ###
-❖ hit {rule line col len msg weight} # line from 1, col from 0
-❖ edit {line col len text} # replaces len characters at line:col with text
+❖ rule {weight msg lists smell floss} # smell: items parsed -> tokens, floss: hit state parsed -> drives the state
+❖ hit {rule line col len msg weight} # line from 1, col from 0 in characters of the line string
 ❖ opt {file rules lines dry} # lines [first last] from 1, rules a list of rule names
 ❖ smelled {file score hits error}
 ❖ flossed {file text changed hits applied refused diff error}
@@ -24,7 +25,16 @@ rules =
         msg:    'separator comma'
         lists:  ['args' 'params' 'items' 'keyvals']
         smell:  items parsed -> between items punct(parsed ',')
-        floss:  hit line -> line:hit.line col:hit.col len:1 text:(line[hit.col+1] == ' ' ? '' : ' ')
+        floss:  hit state ->
+                    [x y] = cursor state hit
+                    state.setCursors [[x y]]
+                    state.deleteRanges [[x y x+1 y]]
+                    state.insert ' ' if kseg.str(state.s.lines[y])[hit.col] != ' '
+
+cursor = state hit ->
+
+    y = hit.line-1
+    [kseg(kseg.str(state.s.lines[y]).slice(0 hit.col)).length y]
 
 isToken = n -> n? and n is obj and n.line is num and n.col is num and n.text is str
 
@@ -104,14 +114,6 @@ js = text file ->
     catch err
         null
 
-apply = text edits ->
-
-    lines = text.split '\n'
-    for e in edits.slice().sort((a b) -> b.line - a.line or b.col - a.col)
-        l = lines[e.line-1]
-        lines[e.line-1] = l.slice(0 e.col) + e.text + l.slice(e.col+e.len)
-    lines.join '\n'
-
 diff = a b ->
 
     la = a.split '\n'
@@ -121,7 +123,7 @@ diff = a b ->
         out.push line:i+1 before:la[i] after:lb[i] if la[i] != lb[i]
     out
 
-smell = text opt={} ->
+smellWalk = text opt={} ->
 
     smelled = file:opt.file score:0 hits:[]
 
@@ -149,35 +151,47 @@ smell = text opt={} ->
     for h in smelled.hits ➜ smelled.score += h.weight
     smelled
 
-floss = text opt={} ->
+flossWalk = text opt={} ->
 
-    smelled = smell text opt
+    smelled = smellWalk text opt
     flossed = file:opt.file text:text changed:false hits:smelled.hits applied:[] refused:[] diff:[]
     flossed.error = smelled.error if smelled.error?
     ⮐ flossed if empty smelled.hits
 
-    lines = text.split '\n'
-    edit  = hit -> rules[hit.rule].floss hit lines[hit.line-1]
-    goal  = js text opt.file
+    goal = js text opt.file
 
     if not goal?
         flossed.refused = smelled.hits
         ⮐ flossed
 
-    all = apply text smelled.hits.map(edit)
+    parsed  = parse text opt.file
+    upwards = smelled.hits.slice().reverse()
+    cells   = cols:80 rows:20
+    scratch = new state cells 'fishy'
+    scratch.loadLines text.split('\n')
 
-    if js(all opt.file) == goal
-        current = all
+    attempt = hits ->
+        steps = scratch.h.length
+        scratch.begin()
+        for hit in hits ➜ rules[hit.rule].floss hit scratch parsed
+        scratch.end()
+        -> scratch.undo() if scratch.h.length > steps
+
+    revert = attempt upwards
+
+    if js(scratch.getText() opt.file) == goal
         flossed.applied = smelled.hits
     else
-        current = text
-        for hit in smelled.hits.slice().reverse()
-            candidate = apply current [edit(hit)]
-            if js(candidate opt.file) == goal
-                current = candidate
+        revert()
+        for hit in upwards
+            revert = attempt [hit]
+            if js(scratch.getText() opt.file) == goal
                 flossed.applied.unshift hit
             else
+                revert()
                 flossed.refused.unshift hit
+
+    current = scratch.getText()
 
     flossed.text    = current
     flossed.changed = current != text
@@ -189,19 +203,19 @@ report = smelled -> smelled.hits.map((h) -> "#{smelled.file ? ''}:#{h.line}:#{h.
 smellFile = file opt={} ◯->
 
     text =◯ nfs.read file
-    smell text Object.assign({} opt file:file)
+    smellWalk text Object.assign({} opt file:file)
 
 flossFile = file opt={} ◯->
 
     text =◯ nfs.read file
-    flossed = floss text Object.assign({} opt file:file)
+    flossed = flossWalk text Object.assign({} opt file:file)
     ◯ nfs.write file flossed.text if flossed.changed and not opt.dry
     flossed
 
 export 
     rules:      rules 
-    smell:      smell 
-    floss:      floss 
+    smellWalk:  smellWalk
+    flossWalk:  flossWalk
     report:     report 
     diff:       diff 
     smellFile:  smellFile 
