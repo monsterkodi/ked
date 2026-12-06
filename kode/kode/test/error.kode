@@ -966,6 +966,10 @@ plain = c ->
         codemsg 'f = (a… b) -> 1'   'rest parameters are written (a b…) -> and go last'
         codemsg 'f = (a ...b) -> 1' 'rest parameters are written (a b…) -> and go last'
 
+  ▸ a string is not a shorthand key
+
+        # codemsg "x = new state cols:80 rows:20 'fishy'"  "'fishy' has no key in the object" # TODO
+
   ▸ the message is the last line
 
         plain('a = [1, 2').split('\n')[-1]  ▸ 'array is missing closing ]'
