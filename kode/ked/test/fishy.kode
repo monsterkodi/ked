@@ -91,6 +91,12 @@ lists = """
         fishy.floss('f = (a, b) -> (a.b ? 1) + (b.c ? 2)').text  ▸ 'f = a b -> (a.b ? 1) + (b.c ? 2)'
         fishy.js('x = a ? b\ny = c ? d') == fishy.js('x = c ? d\ny = a ? b')  ▸ false
 
+    ▸ doubled brackets don't count as a change
+
+        fishy.js('x = (a ? b : c)') == fishy.js('x = a ? b : c')  ▸ true
+        fishy.js('x = (a + b) * c') == fishy.js('x = a + b * c')  ▸ false
+        fishy.js("x = '((a))'") == fishy.js("x = '(a)'")          ▸ false
+
     ▸ floss stays inside the line range
 
         fishy.floss(lists lines:[2 2]).text  ▸ """
@@ -134,6 +140,22 @@ lists = """
         fishy.smell("post.emit 'p' text:f cb: (res) => res" rules:['bracket']).hits  ▸ []
         fishy.smell("export ->\n    m: x =>\n        f cb: (r) -> r" rules:['bracket']).hits  ▸ []
         fishy.smell("export ->\n    x = 1\n    o = m: (a) -> a" rules:['bracket']).hits  ▸ []
+
+    ▸ ternaries in dictionary values get brackets
+
+        tern = "f { kind: after ? 'a' : 'b' shapes: g() }"
+        hits = fishy.smell(tern).hits
+
+        where(hits)         ▸ [['ternary' 10 0]]
+        fishy.sul(hits)     ▸ [sul(10 0 17)]
+        fishy.floss(tern).text  ▸ "f { kind: (after ? 'a' : 'b') shapes: g() }"
+
+        fishy.floss("o = kind: a ? 1 : 2 s: 1").text       ▸ "o = kind: (a ? 1 : 2) s: 1"
+        fishy.floss("f { kind: a ? g(1, 2) : 3 }").text    ▸ "f { kind: (a ? g(1 2) : 3) }"
+
+        fishy.smell("f { kind: (after ? 'a' : 'b') }").hits  ▸ []
+        fishy.smell("x = after ? 'a' : 'b'").hits            ▸ []
+        fishy.smell("f after ? 'a' : 'b'").hits              ▸ []
 
     ▸ brackets and commas floss together
 
@@ -270,3 +292,13 @@ lists = """
         state.getText()       ▸ 'f = x, y -> x'
         state.undo()
         state.getText()       ▸ 'f = (x, y) -> x'
+
+    ▸ floss brackets the ternary around the cursor
+
+        setup lines:["f { kind: after ? 'a' : 'b' }"] ext:'kode' cursors:[[20 0]]
+
+        post.emit 'fishy.floss'
+        state.getText()       ▸ "f { kind: (after ? 'a' : 'b') }"
+
+        state.undo()
+        state.getText()       ▸ "f { kind: after ? 'a' : 'b' }"

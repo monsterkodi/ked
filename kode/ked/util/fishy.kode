@@ -5,9 +5,9 @@ use ../edit/tool ◆ belt sue
 use ../theme     ◆ theme
 
 ###
-❖ rule {weight msg keep smell floss} # smell: parsed rule -> tokens or lists of tokens, floss: span state -> drives the state
-❖ hit {rule x y w spans msg weight} # x y w of the first span
-❖ span {x y w} # x and w in graphemes, y the line index, both from 0
+❖ rule {weight msg keep smell floss} # smell: parsed rule -> tokens, lists of tokens or {spans marks}, floss: span state -> drives the state
+❖ hit {rule x y w spans marks msg weight} # spans are edited by floss, marks are squiggled and found at the cursor, x y w of the first mark
+❖ span {x y w insert} # x and w in graphemes, y the line index, both from 0, insert the text a zero width span inserts
 ❖ opt {file rules lines at dry} # lines [first last] line indices from 0, at [x y] only the hit there, rules a list of rule names
 ❖ smelled {file score hits error}
 ❖ flossed {file text changed hits applied refused diff error}
@@ -77,6 +77,31 @@ bracketFloss = span state ->
     state.setCursors [[x y]]
     state.deleteRanges [[x y x+w y]]
 
+ternarySmell = parsed rule ->
+
+    lines = parsed.text.split '\n'
+    found = []
+
+    fishy.walk parsed.ast (node) ->
+        for kv in node.object?.keyvals ? []
+            val = kv.keyval?.val
+            continue if not val?.qmrkcolon?
+            toks  = fishy.tokensOf(val).sort (a b) -> a.line - b.line or a.col - b.col
+            lo    = toks[0]
+            hi    = toks[-1]
+            continue if lo.line != hi.line
+            end  = hi.col + hi.text.length
+            text = lines[lo.line-1].slice lo.col end
+            found.push
+                spans: [{line:lo.line col:lo.col text:'' insert:'('} {line:hi.line col:end text:'' insert:')'}]
+                marks: [{line:lo.line col:lo.col text:text}]
+    found
+
+ternaryFloss = span state ->
+
+    state.setCursors [[span.x span.y]]
+    state.insert span.insert
+
 rules =
 
     comma:
@@ -91,7 +116,13 @@ rules =
         msg:    'brackets around parameters'
         smell:  bracketSmell
         floss:  bracketFloss
-        
+
+    ternary:
+        weight: 1
+        msg:    'ternary without brackets in a dictionary value'
+        smell:  ternarySmell
+        floss:  ternaryFloss
+
 ■fishy
 
     @smell: text opt={} ->
@@ -108,15 +139,21 @@ rules =
         lines = text.split '\n'
         seen  = {}
 
+        span = t ->
+            s = x:kseg(lines[t.line-1].slice(0 t.col)).length y:t.line-1 w:kseg(t.text).length
+            s.insert = t.insert if t.insert?
+            s
+
         for name in names
             rule = rules[name]
             for found in rule.smell parsed rule
-                toks = found is arr ? found : [found]
-                key  = "#{name} #{toks[0].line} #{toks[0].col}"
+                found = spans:[].concat(found) if not found.spans?
+                spans = found.spans.map span
+                marks = (found.marks ? found.spans).map span
+                key   = "#{name} #{marks[0].y} #{marks[0].x}"
                 continue if seen[key]
                 seen[key] = true
-                spans = toks.map (t) -> x:kseg(lines[t.line-1].slice(0 t.col)).length y:t.line-1 w:kseg(t.text).length
-                hit = rule:name x:spans[0].x y:spans[0].y w:spans[0].w spans:spans msg:rule.msg weight:rule.weight
+                hit = rule:name x:marks[0].x y:marks[0].y w:marks[0].w spans:spans marks:marks msg:rule.msg weight:rule.weight
                 smelled.hits.push hit if @inRange(hit opt.lines) and @isAt(hit opt.at)
 
         smelled.hits.sort (a b) -> a.y - b.y or a.x - b.x
@@ -190,10 +227,37 @@ rules =
             ⮐ null
 
         temps = new Map
-        js.replace /\b_\d+_\d+_\b/g (name) ->
+        js = js.replace /\b_\d+_\d+_\b/g (name) ->
             temps.set name "_t#{temps.size}_" if not temps.has name
             temps.get name
-    
+        @undouble js
+
+    @undouble: js ->
+
+        close = []
+        stack = []
+        i = 0
+        while i < js.length
+            c = js[i]
+            if c in ['"' "'" '`']
+                i += 1
+                while i < js.length and js[i] != c
+                    i += 1 if js[i] == '\\'
+                    i += 1
+            else if c == '('
+                stack.push i
+            else if c == ')' and stack.length
+                close[stack.pop()] = i
+            i += 1
+
+        drop = new Set
+        for o in 0...js.length
+            if close[o]? and close[o+1]? and close[o+1] == close[o]-1
+                drop.add o
+                drop.add close[o]
+
+        js.split('').filter((c i) -> not drop.has i).join ''
+
     @diff: a b ->
     
         la = a.split '\n'
@@ -222,14 +286,24 @@ rules =
             visit 'vals'    n.for.vals               if n.for?.vals is arr
 
     @inRange: hit range -> not range or (hit.y >= range[0] and hit.y <= range[1])
-    @isAt:    hit pos   -> not pos or hit.spans.some (s) -> s.y == pos[1] and s.x <= pos[0] <= s.x+s.w
+    @isAt:    hit pos   -> not pos or hit.marks.some (s) -> s.y == pos[1] and s.x <= pos[0] <= s.x+s.w
     @isToken: n -> n? and n is obj and n.line is num and n.col is num and n.text is str
+
+    @tokensOf: node out=[] ->
+
+        if node is arr
+            for n in node ➜ @tokensOf n out
+        else if @isToken node
+            out.push node
+        else if node and node is obj
+            for k,v of node ➜ @tokensOf v out if k != 'parent'
+        out
 
     @sul: hits ->
 
         areas = []
         for h in hits
-            for s in h.spans ➜ areas.push x:s.x y:s.y value:[sue.STYLE s.w 1 theme.fishy.sul '~']
+            for s in h.marks ➜ areas.push x:s.x y:s.y value:[sue.STYLE s.w 1 theme.fishy.sul '~']
         areas
 
     @apply: hits state ->
