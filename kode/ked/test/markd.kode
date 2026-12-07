@@ -81,6 +81,13 @@ press = key ->
         row 5                       ▸ '--      '
         row 6                       ▸ '-- x    '
 
+        rule = clss -> state.syntax.getColor 0 0 clss
+
+        screen.get_fg(gx 1)         ▸ rule('punct rule dash')
+        screen.get_fg(gx+cols-1 2)  ▸ rule('punct rule star')
+        screen.get_fg(gx+5 3)       ▸ rule('punct rule dash')
+        screen.get_fg(gx 4)         ▸ rule('punct rule under')
+
         md lines:['a' '---' 'end'] cursors:[[0 1]]
 
         row 1                       ▸ '---     '

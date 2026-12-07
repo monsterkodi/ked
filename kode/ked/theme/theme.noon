@@ -410,8 +410,11 @@ syntax
     punct ol4 marker                        #006   
     punct ol5 marker                        #004   
     punct quote marker                      #f89   
-    punct todo marker                       #440   
-    todo marker                             #aa0   
+    punct todo marker                       #440
+    todo marker                             #aa0
+    punct rule dash                         #448
+    punct rule star                         #a60
+    punct rule under                        #484
             
 ##files
     

@@ -54,7 +54,7 @@ Underscores like _this_ and __that__ are not handled yet.
 
 ## Rules
 
-Three or more dashes, stars or underscores make a rule:
+Three or more dashes, stars or underscores make a rule, each kind in its own color:
 
 ---
 

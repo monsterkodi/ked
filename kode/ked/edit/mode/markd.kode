@@ -1,11 +1,9 @@
 
-use ../../../kxk ▪ kseg
 use ../tool ◆ belt sue
 
 HEADING = /^punct\sh\d$/
 BULLET  = /^li(\d)$/
 BULLETS = ['•' '◦' '▪']
-RULE    = /^\s*([-*_])(\s*\1){2,}\s*$/
 
 ■markd
     @autoStart: true
@@ -59,12 +57,13 @@ RULE    = /^\s*([-*_])(\s*\1){2,}\s*$/
         cached = @cache.get line
         ⮐ cached.markup if cached?.diss == diss
 
-        if RULE.test kseg.str(line)
-            markup = rule:true
+        classes = syntax.getClasses li
+
+        if rule = @rule line classes
+            markup = rule:rule
             @cache.set line {diss:diss markup:markup}
             ⮐ markup
 
-        classes = syntax.getClasses li
         hide    = @heading(line classes) ? []
         attrs   = []
         glyphs  = @glyphs line classes
@@ -75,6 +74,12 @@ RULE    = /^\s*([-*_])(\s*\1){2,}\s*$/
         markup = (valid hide or valid attrs or valid glyphs) ? {hide:hide attrs:attrs glyphs:glyphs} : null
         @cache.set line {diss:diss markup:markup}
         markup
+
+    rule: line classes ->
+
+        gi = 0
+        gi += 1 while gi < line.length and blank(line[gi])
+        classes[gi] if classes[gi]?.startsWith 'punct rule '
 
     heading: line classes ->
 

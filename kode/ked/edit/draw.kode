@@ -220,7 +220,7 @@ use              ◆ mode
                 si += 1
 
             @drawRowBackground y pr linel scale
-            @drawRule y pr if markup?.rule
+            @drawRule y pr markup.rule if markup?.rule
 
         @drawColorPills  line tail[0] tail[1] scale    if checkColor and tail
         @drawAsciiHeader line row headerClass y scale if headerClass
@@ -251,9 +251,9 @@ use              ◆ mode
                 @cells.bg_rect 0 r linel r @color.bg
             @cells.bg_fill max(0 linel) r -1 r @color.empty
             
-    drawRule: y row ->
+    drawRule: y row clss ->
 
-        fg = @state.syntax.getColor 0 y 'punct'
+        fg = @state.syntax.getColor 0 y clss
         for x in 0...@cells.cols
             @cells.set_ch_fg x row '─' fg
 

@@ -374,26 +374,39 @@ lang 'md'
             ---
             - - -
             word
+            ___
+            _ _ _
+            --- ---
         """
-        inc dss[0] 0 '*'        ▸ 'punct'
-        inc dss[0] 2 '*'        ▸ 'punct'
+        inc dss[0] 0 '*'        ▸ 'punct rule star'
+        inc dss[0] 2 '*'        ▸ 'punct rule star'
         inc dss[1] 0 'after'    ▸ 'text'
-        inc dss[2] 0 '*'        ▸ 'punct'
-        inc dss[2] 4 '*'        ▸ 'punct'
+        inc dss[2] 0 '*'        ▸ 'punct rule star'
+        inc dss[2] 4 '*'        ▸ 'punct rule star'
         inc dss[3] 0 'text'     ▸ 'text'
-        inc dss[4] 0 '-'        ▸ 'punct'
-        inc dss[5] 0 '-'        ▸ 'punct'
-        inc dss[5] 4 '-'        ▸ 'punct'
+        inc dss[4] 0 '-'        ▸ 'punct rule dash'
+        inc dss[5] 0 '-'        ▸ 'punct rule dash'
+        inc dss[5] 4 '-'        ▸ 'punct rule dash'
         inc dss[6] 0 'word'     ▸ 'text'
+        inc dss[7] 0 '___'      ▸ 'punct rule under'
+        inc dss[8] 0 '_'        ▸ 'punct rule under'
+        inc dss[8] 4 '_'        ▸ 'punct rule under'
+        inc dss[9] 4 '-'        ▸ 'punct rule dash'
 
         dss = dissect """
             ** b **
             * i
             ***x***
+            __
+            _x_
+            -- -*-
         """
         inc dss[0] 0 '*'        ▸ 'punct'
         inc dss[1] 0 '*'        ▸ 'punct li1 marker'
         inc dss[2] 3 'x'        ▸ 'text bold italic'
+        inc dss[3] 0 '__'       ▸ 'text'
+        inc dss[4] 0 '_x_'      ▸ 'text'
+        inc dss[5] 0 '-'        ▸ 'punct'
 
     ▸ spans end
 

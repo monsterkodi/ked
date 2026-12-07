@@ -1361,13 +1361,24 @@ todoBox = i ->
     close.clss = 'punct todo marker'
     n
 
-mdRule = -> # a line of three or more - or * is a rule, neither a list nor emphasis
+RULES = '-':'dash' '*':'star' '_':'under'
+
+mdRule = -> # a line of three or more - * or _ is a rule, neither a list nor emphasis
+
+    ⮐ 0 if chunkIndex != 0
+    ch   = chunk.match[0]
+    kind = RULES[ch]
+    ⮐ 0 if not kind
 
     chunks = line.chunks
-    ⮐ 0 if chunkIndex != 0 or chunks.length < 3 or chunk.match not in ['-' '*']
-    ⮐ 0 if not chunks.every (c) -> c.match == chunk.match
+    count  = 0
     for c in chunks
-        c.clss = 'punct'
+        ⮐ 0 if c.match != ch.repeat(c.match.length)
+        count += c.match.length
+    ⮐ 0 if count < 3
+
+    for c in chunks
+        c.clss = 'punct rule ' + kind
     chunks.length
 
 mdPunct = ->
@@ -1712,7 +1723,7 @@ handlers =
     yml:    punct:[ hashComment  simpleString urlPunct shPunct dict                         ] word:[ keyword jsonWord urlWord number property ]
     yaml:   punct:[ hashComment  simpleString urlPunct shPunct dict                         ] word:[ keyword jsonWord urlWord number property ]
     log:    punct:[              simpleString urlPunct dict                                 ] word:[ urlWord number                 ]
-    md:     punct:[                   mdPunct urlPunct xmlPunct                             ] word:[ mdOrdered urlWord number       ]
+    md:     punct:[                   mdPunct urlPunct xmlPunct                             ] word:[ mdRule mdOrdered urlWord number ]
     fish:   punct:[              hashComment simpleString                                   ] word:[ keyword number                 ]
     py:     punct:[              hashComment simpleString                                   ] word:[ keyword number                 ]
 
