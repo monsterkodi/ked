@@ -35,15 +35,16 @@ everything is read from the syntax classes kulur already gives, no second markdo
 - code: the backticks are hidden, the text keeps its code color, `` `` `` pairs like `` ` ``
 - delimiters are hidden in pairs: an opening run has no blank after it, a closing run no blank before it and the same length and char as an open run. unpaired runs like `2 * 3 * 4` or `a ** b` stay, even where kulur colors them
 - `_` and `__` stay, kulur doesn't know them
+- kulur closes a `***` after bold italic as italic first, and a blank line ends the bold, italic and code spans that are still open
+- kulur still opens a span at a `*` with a blank after it, so `a ** b` colors the rest of its paragraph, markd doesn't hide or style it
 - the attributes are only set on markd lines, revealed lines look like without markd
 - bullets: `-` `*` `+` are drawn as `•` `◦` `▪`, by the depth of the `li1-5` class, li4 and li5 start over
 - ordered lists stay as they are
 - todo boxes `[ ]` `[x]` stay as they are, the bullet before them too
 - quotes: every `>` of the leading markers is drawn as `▎`, `> > a` gives `▎ ▎ a`
 - links: to be discussed
-- rules: a line of three or more `-`, `*` or `_`, blanks between them allowed, is drawn as a rule of `─` across the whole row in the `punct` color. kulur has no class for rules, markd matches the text
+- rules: a line of three or more `-`, `*` or `_`, blanks between them allowed, is drawn as a rule of `─` across the whole row in the `punct` color. markd matches the text, kulur's `mdRule` gives the `-` and `*` of a rule plain `punct`, so they open no list or emphasis
 - a `---` under a paragraph line is a rule too, setext headings are not handled
-- kulur opens bold italic at a `***` rule and keeps it on the following lines, their colors are wrong, the markd attributes are not affected
 
 ### later
 

@@ -349,4 +349,56 @@ lang 'md'
             \`\`\`
         """
         inc dss[1], 0 '`' ▸ 'punct code triple'
-        
+
+    ▸ rules
+
+        dss = dissect """
+            ***
+            after
+            * * *
+            text
+            ---
+            - - -
+            word
+        """
+        inc dss[0] 0 '*'        ▸ 'punct'
+        inc dss[0] 2 '*'        ▸ 'punct'
+        inc dss[1] 0 'after'    ▸ 'text'
+        inc dss[2] 0 '*'        ▸ 'punct'
+        inc dss[2] 4 '*'        ▸ 'punct'
+        inc dss[3] 0 'text'     ▸ 'text'
+        inc dss[4] 0 '-'        ▸ 'punct'
+        inc dss[5] 0 '-'        ▸ 'punct'
+        inc dss[5] 4 '-'        ▸ 'punct'
+        inc dss[6] 0 'word'     ▸ 'text'
+
+        dss = dissect """
+            ** b **
+            * i
+            ***x***
+        """
+        inc dss[0] 0 '*'        ▸ 'punct bold'
+        inc dss[1] 0 '*'        ▸ 'punct li1 marker'
+        inc dss[2] 3 'x'        ▸ 'text bold italic'
+
+    ▸ spans end
+
+        dss = dissect """
+            ***both***
+            after
+            *open
+            still
+
+            clean
+            a ** b
+
+            plain
+        """
+        inc dss[0] 3 'both'     ▸ 'text bold italic'
+        inc dss[0] 7 '*'        ▸ 'punct bold italic'
+        inc dss[0] 8 '*'        ▸ 'punct bold'
+        inc dss[1] 0 'after'    ▸ 'text'
+        inc dss[2] 1 'open'     ▸ 'text italic'
+        inc dss[3] 0 'still'    ▸ 'text italic'
+        inc dss[5] 0 'clean'    ▸ 'text'
+        inc dss[8] 0 'plain'    ▸ 'text'

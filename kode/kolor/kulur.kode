@@ -1356,7 +1356,19 @@ todoBox = i ->
     close.clss = 'punct todo marker'
     n
 
+mdRule = -> # a line of three or more - or * is a rule, neither a list nor emphasis
+
+    chunks = line.chunks
+    ⮐ 0 if chunkIndex != 0 or chunks.length < 3 or chunk.match not in ['-' '*']
+    ⮐ 0 if not chunks.every (c) -> c.match == chunk.match
+    for c in chunks
+        c.clss = 'punct'
+    chunks.length
+
 mdPunct = ->
+
+    adv = mdRule()
+    ⮐ adv if adv
 
     if chunkIndex == 0
 
@@ -1403,7 +1415,7 @@ mdPunct = ->
 
     if chunk.match == '*' and not topType?.endsWith('code') # code spans are literal
 
-        if chunk.turd?[..1] == '**'
+        if chunk.turd?[..1] == '**' and not (chunk.turd[..2] == '***' and topType?.endsWith('italic')) # ***, closing bold italic, ends the italic first
 
             type = 'bold'
             if topType?.endsWith type
@@ -1766,6 +1778,9 @@ blocked = lines ->
                     continue
 
             if stackTop.fill then popStack()
+
+        if line.ext == 'md' and empty line.chunks # a blank line ends the paragraph and its open md spans
+            popStack() while stackTop and MDSPAN.test(topType)
 
         if extTop
             if extTop.switch.indent and line.chunks[0]?.start <= extTop.start.chunks[0].start

@@ -59,7 +59,11 @@ Three or more dashes, stars or underscores make a rule:
 
 - - -
 
+***
+
 ___
+
+The text after a rule looks like any other text.
 
 Two dashes are not enough:
 
