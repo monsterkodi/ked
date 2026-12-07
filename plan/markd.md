@@ -1,0 +1,68 @@
+# markd
+
+markdown files that read like normal text: the markup is hidden, its effect stays
+
+## principle
+
+markd is display only. the lines, the undo history, copy, search and save see the raw markdown.
+
+a line is drawn as markd unless it contains a cursor or touches a selection.
+revealed lines show the raw markdown, exactly as without markd.
+highlights don't reveal, they are drawn on the visible graphemes of markd lines.
+
+text and cursor columns jump when a line is revealed or hidden, that's expected.
+a wrapped line can change its row count when it is revealed, the rows below move.
+
+## hiding
+
+nothing is removed from a line. a hidden grapheme keeps its index and gets zero cell width.
+
+- `lineLayout` builds the cells of a markd line with zero width for the hidden graphemes
+- every mapping goes through the layout, so cursors, mouse, highlights, selections and wrap stay correct without knowing about markd
+- `drawLine` skips the hidden graphemes
+- a cell that several graphemes share maps back to the first visible one
+- moving a cursor vertically into a markd line picks the grapheme under the visual column, then the line is revealed
+- some graphemes are drawn as another glyph of the same width, like `getChar` draws headers as `█`
+- some get terminal attributes on top of their syntax color, through `cells.set_attr` and the sue flags
+
+## constructs
+
+everything is read from the syntax classes kulur already gives, no second markdown parser.
+
+- headings: `#` … `#####` and the blank after them are hidden, the line keeps its `h1` `h2` scale
+- bold: the `**` delimiters are hidden, the text gets the bold attribute
+- italic: the `*` or `_` delimiters are hidden, the text gets the italic attribute
+- code: the backticks are hidden, the text keeps its code color
+- bullets: `-` `*` `+` are drawn as `•` `◦` `▪`, by the depth of the `li1-5` class
+- ordered lists stay as they are
+- todo boxes `[ ]` `[x]` stay as they are
+- quotes: `>` is drawn as `▎`
+- links: `[text](url)` shows `text` underlined, the brackets and the url are hidden. kulur gets classes for the parts of a link
+- rules: a line of `---`, `***` or `___` is drawn as a rule across the whole row
+
+### later
+
+tables, code fences, html tags, `<!-- -->` comments, escapes like `\*`
+
+## code
+
+- `edit/mode/markd.kode`, a mode like the others in `edit/mode`
+- on start it sets `state.markd` to itself, on stop it clears it. the state and draw ask `@markd?`, never the mode registry
+- it is only in effect when `syntax.ext` is `md`, in other files it is active but changes nothing
+- the per line result (hidden graphemes, glyphs, attributes) is cached per syntax diss of the line, like `getClasses`
+- the revealed lines are the lines of the cursors and selections, collected in `cursorsSet`
+
+## layout
+
+- the `lineLayout` cache key includes whether the line is drawn as markd
+- `cellPositionsForLine` takes the hidden graphemes along with the runs
+- `wrapIndent` measures the skipped markers with the markd cells, a hidden `#` adds no indent
+- the row cache is cleared when the set of revealed lines changes and one of the changed lines is wrapped
+- the minimap draws the raw lines
+
+## feature
+
+markd is the editor feature `markd`, the `fileeditor` has it. the popo node editors get it later.
+
+- `shift+alt+m` toggles markd
+- the config key `markd.autoStart` starts it for every editor with the feature
