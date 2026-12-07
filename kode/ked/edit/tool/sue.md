@@ -39,6 +39,27 @@
 | 99   | close run   | `[99, -1, 1, 41]`                | closes a 41                   |
 ||
 
+#### api
+
+||
+| function                    | arguments               | return            |
+|-----------------------------|-------------------------|-------------------|
+| `desue`                     | text                    | -> { text, sue }  |
+| `ensue`                     | text sue                | -> text           |
+| `sueEncode`                 | value                   | -> symbols        |
+| `sueDecode`                 | symbols                 | -> value          |
+| `sueAscii`                  | symbols                 | -> ascii          |
+| `dataOf`                    | value                   | -> data           |
+| `boxForAreaAndLines`        | area lines              | -> box            |
+| `boxMinusRange`             | box range               | -> boxes          |
+| `rangesCutFromAreasInLines` | ranges areas lines      | -> areas          |
+| `rangesWithToggledFlag`     | ranges areas lines flag | -> areas          |
+| `cellPositionsForLine`      | lines y runs            | -> cells          |
+| `runsForLine`               | areas lines y           | -> runs           |
+| `areasForColors`            | colours                 | -> areas          |
+| `adjust`                    | areas old new           | -> areas          |
+||
+
 #### geometry
 
     a value always starts with the code, then the explicit geometry:
@@ -65,24 +86,6 @@
 
     a pure insertion at an open marker does not move the marker, so text
     typed at the left edge of a run joins the run and it grows there.
-
-#### api
-
-    desue        text       -> { text, sue }
-    ensue        text sue   -> text
-    sueEncode    value      -> symbols
-    sueDecode    symbols    -> value
-    sueAscii     symbols    -> ascii
-    dataOf       value      -> data
-
-    boxForAreaAndLines        area lines        -> box
-    boxMinusRange             box range         -> boxes
-    rangesCutFromAreasInLines ranges areas lines -> areas
-    rangesWithToggledFlag     ranges areas lines flag -> areas
-    cellPositionsForLine      lines y runs      -> cells
-    runsForLine               areas lines y     -> runs
-    areasForColors            colours           -> areas
-    adjust                    areas old new     -> areas
 
 #### rules
 
