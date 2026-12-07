@@ -93,3 +93,139 @@ The text after a rule looks like any other text.
 Two dashes are not enough:
 
 --
+
+## Tables
+
+A simple table, a header row, a delimiter row and body rows:
+
+| name  | kind   | size |
+|-------|--------|------|
+| ked   | editor | 1200 |
+| kode  | lang   | 900  |
+| kolor | syntax | 300  |
+
+Alignment is set in the delimiter row: default, left, center and right:
+
+| default | left    | center  | right   |
+|---------|:--------|:-------:|--------:|
+| a       | a       | a       | a       |
+| longer  | longer  | longer  | longer  |
+| the longest | the longest | the longest | the longest |
+
+The pipes at the start and end of a row are optional:
+
+name | kind
+---- | ----
+ked  | editor
+kode | lang
+
+The columns don't need to line up in the source, one dash per column is enough:
+
+| a | b | c |
+|-|-|-|
+| one | two | three |
+| a much longer cell | x | y |
+
+Cells can hold inline markup:
+
+| style     | example                       |
+|-----------|-------------------------------|
+| bold      | **bold** and __bold__         |
+| italic    | *italic* and _italic_         |
+| both      | ***both***                    |
+| code      | `code` and ``code``           |
+| strike    | ~~strike~~                    |
+| underline | <u>underline</u>              |
+| mixed     | **bold `code` inside** text   |
+
+A pipe inside a cell has to be escaped, in code spans too:
+
+| expression | meaning        |
+|------------|----------------|
+| `a \| b`   | a or b         |
+| x \| y     | escaped pipe   |
+| `a || b`   | broken by pipes |
+
+Empty cells and rows with too few or too many cells:
+
+| a   | b   | c   |
+|-----|-----|-----|
+|     | b   |     |
+| a   |     |
+| a   | b   | c   | d   |
+|||
+
+Wide characters and emoji:
+
+| char | name   |
+|------|--------|
+| 🐈   | cat    |
+| 漢字  | kanji  |
+| ★    | star   |
+| é    | accent |
+
+Numbers look best right aligned:
+
+| item   |  count |   price |
+|:-------|-------:|--------:|
+| apples |      3 |    1.20 |
+| pears  |     12 |   14.95 |
+| total  |     15 |   16.15 |
+
+A single column:
+
+| list  |
+|-------|
+| one   |
+| two   |
+
+A header without body rows:
+
+| only | a | header |
+|------|---|--------|
+
+A long cell that is wider than the window, to see how the table wraps or gets cut off at the right edge of the screen:
+
+| short | long |
+|-------|------|
+| a     | Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. |
+| b     | ok |
+
+A table right after a paragraph line, without a blank line between them:
+| a | b |
+|---|---|
+| 1 | 2 |
+
+A line without pipes right after a table still belongs to the table:
+
+| a | b |
+|---|---|
+| 1 | 2 |
+this line becomes a row
+
+A table ends at the first blank line.
+
+Tables in other blocks, in a list and in a quote:
+
+- a list item with a table:
+
+  | a | b |
+  |---|---|
+  | 1 | 2 |
+
+> a quote with a table:
+>
+> | a | b |
+> |---|---|
+> | 1 | 2 |
+
+Not a table, the delimiter row is missing:
+
+| a | b |
+| 1 | 2 |
+
+Not a table, the delimiter row has a different number of cells:
+
+| a | b | c |
+|---|---|
+| 1 | 2 | 3 |
