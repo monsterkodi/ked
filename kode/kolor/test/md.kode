@@ -554,11 +554,21 @@ lang 'md'
 
         dss = dissect """
             ~~open
+            next
 
             after
         """
-        inc dss[0] 2 'open'     ▸ 'text strike'
-        inc dss[2] 0 'after'    ▸ 'text'
+        inc dss[0] 2 'open'     ▸ 'text'
+        inc dss[1] 0 'next'     ▸ 'text'
+        inc dss[3] 0 'after'    ▸ 'text'
+
+        dss = dissect """
+            ~~over
+            two~~ x
+        """
+        inc dss[0] 2 'over'     ▸ 'text strike'
+        inc dss[1] 0 'two'      ▸ 'text strike'
+        inc dss[1] 6 'x'        ▸ 'text'
 
     ▸ flanking stars
 

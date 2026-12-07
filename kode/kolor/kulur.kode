@@ -1532,7 +1532,7 @@ mdPunct = ->
             popStack()
             ⮐ 2
 
-        if getChunk(2)?.start == chunk.start+2
+        if getChunk(2)?.start == chunk.start+2 and mdCloses(2)
             type = stackTop?.merge ? stackTop.type + ' strike' : 'strike'
             pushStack merge:true type:type
             ⮐ addValues 2 type

@@ -40,7 +40,7 @@ everything is read from the syntax classes kulur already gives, no second markdo
 - underline: `<u>text</u>` on one line hides the tags and sets the underline attribute, the `u` of a tag must have kulur's `keyword` class, so tags in code spans stay
 - kulur closes a `***` after bold italic as italic first, and a blank line ends the bold, italic and code spans that are still open
 - kulur pairs stars like markd: a run opens a span only with text right after it and closes one only with text right before it, so `2 * 3 * 4` and `a ** b` are plain punct
-- kulur looks ahead before it opens a span: a star run opens only if a closing run follows in the paragraph, a backtick run only if a run of the same length follows on the same line. an unclosed `*word` or a lone backtick stays plain and can't bleed into the following lines
+- kulur looks ahead before it opens a span: a star or tilde run opens only if a closing run follows in the paragraph, a backtick run only if a run of the same length follows on the same line. an unclosed `*word` or a lone backtick stays plain and can't bleed into the following lines
 - the attributes are only set on markd lines, revealed lines look like without markd
 - bullets: `-` and `+` are drawn as `•` `◦` `▪`, by the depth of the `li1-5` class, li4 and li5 start over. `*` is drawn as `★` at every depth
 - ordered lists stay as they are
