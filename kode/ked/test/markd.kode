@@ -66,6 +66,25 @@ press = key ->
         row 0 4                     ▸ '- a '
         row 1 4                     ▸ '> q '
 
+    ▸ rules
+
+        md lines:['a' '---' '***' '  - - -' '___' '--' '-- x' 'end'] cursors:[[0 7]] layout:[0 0 30 12]
+
+        cols = editor.cells.cols
+
+        row 0 2                     ▸ 'a '
+        row 1                       ▸ '────────'
+        row 1 cols                  ▸ '─'.repeat(cols)
+        row 2                       ▸ '────────'
+        row 3                       ▸ '────────'
+        row 4                       ▸ '────────'
+        row 5                       ▸ '--      '
+        row 6                       ▸ '-- x    '
+
+        md lines:['a' '---' 'end'] cursors:[[0 1]]
+
+        row 1                       ▸ '---     '
+
     ▸ unpaired stars stay
 
         md lines:['2 * 3 * 4' 'a ** b' '```' '*a*b' 'end'] cursors:[[0 4]]

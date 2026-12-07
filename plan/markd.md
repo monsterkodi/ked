@@ -40,8 +40,10 @@ everything is read from the syntax classes kulur already gives, no second markdo
 - ordered lists stay as they are
 - todo boxes `[ ]` `[x]` stay as they are, the bullet before them too
 - quotes: every `>` of the leading markers is drawn as `▎`, `> > a` gives `▎ ▎ a`
-- links: `[text](url)` shows `text` underlined, the brackets and the url are hidden. kulur gets classes for the parts of a link
-- rules: a line of `---`, `***` or `___` is drawn as a rule across the whole row
+- links: to be discussed
+- rules: a line of three or more `-`, `*` or `_`, blanks between them allowed, is drawn as a rule of `─` across the whole row in the `punct` color. kulur has no class for rules, markd matches the text
+- a `---` under a paragraph line is a rule too, setext headings are not handled
+- kulur opens bold italic at a `***` rule and keeps it on the following lines, their colors are wrong, the markd attributes are not affected
 
 ### later
 

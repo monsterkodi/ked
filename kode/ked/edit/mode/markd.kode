@@ -1,11 +1,14 @@
 
+use ../../../kxk ▪ kseg
 use ../tool ◆ belt sue
 
 HEADING = /^punct\sh\d$/
 BULLET  = /^li(\d)$/
 BULLETS = ['•' '◦' '▪']
+RULE    = /^\s*([-*_])(\s*\1){2,}\s*$/
 
 ■markd
+    @autoStart: true
 
     @: @state ->
 
@@ -55,6 +58,11 @@ BULLETS = ['•' '◦' '▪']
 
         cached = @cache.get line
         ⮐ cached.markup if cached?.diss == diss
+
+        if RULE.test kseg.str(line)
+            markup = rule:true
+            @cache.set line {diss:diss markup:markup}
+            ⮐ markup
 
         classes = syntax.getClasses li
         hide    = @heading(line classes) ? []
