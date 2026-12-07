@@ -46,7 +46,7 @@ everything is read from the syntax classes kulur already gives, no second markdo
 - ordered lists stay as they are
 - todo boxes `[ ]` `[x]` stay as they are, the bullet before them too
 - quotes: every `>` of the leading markers is drawn as `▎`, `> > a` gives `▎ ▎ a`, in the color of `punct quote marker`
-- links: to be discussed
+- links: see plan/link.md, markd hides `[` and `](url)`, wraps the text with a kitty hyperlink for real schemes and answers `linkAt` for its lines
 - rules: a line of three or more `-`, `*` or `_`, blanks between them allowed, is drawn as a rule of `─` across the whole row
 - kulur's `mdRule` finds them and gives every chunk of the line `punct rule dash`, `punct rule star` or `punct rule under`, so they open no list or emphasis. markd draws the rule in the theme color of that class
 - a `---` under a paragraph line is a rule too, setext headings are not handled
