@@ -1,0 +1,70 @@
+
+use ../tool ◆ belt
+
+HEADING = /^punct\sh\d$/
+
+■markd
+
+    @: @state ->
+
+        @name     = 'markd'
+        @revealed = {}
+        @cache    = new WeakMap()
+
+    start: ->
+
+        @state.markd    = @
+        @state.rowCache = null
+        @cursors        = null
+
+    stop: ->
+
+        delete @state.markd
+        @state.rowCache = null
+
+    refresh: ->
+
+        s = @state.s
+        ⮐ if s.cursors == @cursors and s.selections == @selections
+
+        @cursors    = s.cursors
+        @selections = s.selections
+
+        revealed = {}
+        for li in belt.lineIndicesForRangesAndPositions s.selections s.cursors
+            revealed[li] = true
+
+        @state.rowCache = null if valid(@state.wrap.ranges) and not (revealed eql @revealed)
+        @revealed = revealed
+
+    hidden: li ->
+
+        syntax = @state.syntax
+        ⮐ if syntax?.ext != 'md'
+
+        @refresh()
+        ⮐ if @revealed[li]
+
+        line = @state.s.lines[li]
+        diss = syntax.diss[li]
+        ⮐ if not line or not diss
+
+        cached = @cache.get line
+        ⮐ cached.hide if cached?.diss == diss
+
+        hide = @heading line syntax.getClasses(li)
+        hide = null if empty hide
+        @cache.set line {diss:diss hide:hide}
+        hide
+
+    heading: line classes ->
+
+        gi = 0
+        gi += 1 while gi < line.length and line[gi] in [' ' '\t']
+        s  = gi
+        gi += 1 while gi < line.length and line[gi] == '#' and HEADING.test(classes[gi])
+        ⮐ if gi == s
+        gi += 1 while gi < line.length and line[gi] in [' ' '\t']
+        [s...gi]
+
+export markd

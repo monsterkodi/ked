@@ -10,11 +10,11 @@ use ../tool ◆ belt sue
      cursorOffsets  {cursors offs}       # on the state, outside the immutable: offs[i] is the offset of cursors[i],     valid only while s.cursors is the identical array
      wrap     {ranges word}              # on the state: the lineRanges of the wrapped lines, word true breaks after     blanks and false breaks anywhere
 
-    @rowCache               ▸ state.rowPrefix: the first screen row of every line, summed lineHeights, cleared when lines, scales or wrap ranges change
+    @rowCache               ▸ state.rowPrefix: the first screen row of every line, summed lineHeights, cleared when lines, scales, wrap ranges or the lines markd reveals change
     @rowCacheExt            ▸ the syntax ext @rowCache was built for, scales depend on it
     @rowCacheCols           ▸ the cells.cols @rowCache was built for, the row count of wrapped lines depends on it
                             
-    @lineLayout li line     ▸ {starts cells indent len}: the grapheme index each row starts at, the cell of each grapheme, the indent of the continuation rows. cached per line array
+    @lineLayout li line     ▸ {starts cells indent len}: the grapheme index each row starts at, the cell of each grapheme, the indent of the continuation rows. cached per line array. the graphemes markd hides get no cells
     @posInRow   li wrow col ▸ the grapheme index of line li at wrow col
     @rowMapX    remap oldX  ▸ the grapheme at oldX, where is it in the new line rebuilt by rebuildRows?
     
@@ -27,7 +27,7 @@ use ../tool ◆ belt sue
         3. wrapIndent line cols clss - walks from the line start:
            - skips the blanks
            - skips markers and the blanks after them
-           - the indent is the cell width of everything skipped, capped at cols/2
+           - the indent is the cell width of everything skipped, capped at cols/2, markers markd hides add nothing
         4. wrapIndentLength line gi clss
            - a run of graphemes with the class marker: kulur's li1-5, ol1-5, todo and quote markers
            - graphemes of class punct plus comment or h1–h5. A run of graphemes with the same class counts as one marker, so ## and // count as one.
@@ -124,13 +124,15 @@ export ->
     lineLayout: li line =>
 
         line   ?= @s.lines[li] ? []
+        hide    = line == @s.lines[li] ? @markd?.hidden(li) : null
         runs    = @lineRuns li
         wrapped = @isWrapped li
         scale   = @lineScale li
         cols    = max 1 int(@cells.cols / scale)
-        indent  = wrapped ? @lineWrapIndent(li line cols) : 0
+        indent  = wrapped ? @lineWrapIndent(li line cols hide) : 0
         ext     = @syntax?.ext
         key     = wrapped ? "#{cols} #{@wrap.word} #{indent} #{ext} #{runs.join ' '}" : "- #{runs.join ' '}"
+        key    += " ▪ #{hide.join ' '}" if hide
 
         @wrapLayouts ?= new WeakMap()
 
@@ -138,7 +140,7 @@ export ->
             cached = @wrapLayouts.get line
             ⮐ cached.layout if cached?.key == key
 
-        cells = sue.cellPositionsForLine [line] 0 runs
+        cells = sue.cellPositionsForLine [line] 0 runs hide
 
         if wrapped
             layout = @wrapLayout line cells cols @wrap.word indent @lineBreaks(li line)
@@ -148,11 +150,11 @@ export ->
         @wrapLayouts.set line {key:key layout:layout} if line is arr
         layout
 
-    lineWrapIndent: li line cols =>
+    lineWrapIndent: li line cols hide =>
 
         same = line == @s.lines[li]
         clss = (gi) => same ? @syntax?.getClass(gi li) : null
-        @wrapIndent line cols clss
+        @wrapIndent line cols clss hide
 
     lineBreaks: li line =>
 
@@ -782,7 +784,7 @@ export ->
 
         [e c-cells[e] -1]
 
-    wrapIndent: line cols clss =>
+    wrapIndent: line cols clss hide =>
 
         gi = @skipBlanks line 0
 
@@ -794,6 +796,7 @@ export ->
 
         indent = 0
         for i in 0...gi
+            continue if hide?.includes i
             indent += max(1 kseg.segWidth(line[i]))
         ⮐ indent if not cols?
         min indent int(cols/2)

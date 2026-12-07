@@ -27,7 +27,8 @@ use                 ◆ mapscr
             
             'unype'   # temporary modes
             'novim' 
-            'salter' 
+            'salter'
+            'markd'
             ]
         
         super screen name features

@@ -50,14 +50,15 @@ tables, code fences, html tags, `<!-- -->` comments, escapes like `\*`
 - on start it sets `state.markd` to itself, on stop it clears it. the state and draw ask `@markd?`, never the mode registry
 - it is only in effect when `syntax.ext` is `md`, in other files it is active but changes nothing
 - the per line result (hidden graphemes, glyphs, attributes) is cached per syntax diss of the line, like `getClasses`
-- the revealed lines are the lines of the cursors and selections, collected in `cursorsSet`
+- the revealed lines are the lines of the cursors and selections, `refresh` collects them again when `s.cursors` or `s.selections` is another array
 
 ## layout
 
 - the `lineLayout` cache key includes whether the line is drawn as markd
 - `cellPositionsForLine` takes the hidden graphemes along with the runs
 - `wrapIndent` measures the skipped markers with the markd cells, a hidden `#` adds no indent
-- the row cache is cleared when the set of revealed lines changes and one of the changed lines is wrapped
+- the row cache is cleared when the set of revealed lines changes and the buffer has wrapped lines, `rowPrefix` refreshes markd first
+- hidden graphemes have the same cell as the grapheme after them, `drawLine`, `drawHighlights` and `drawRange` skip them, `wrapPos` maps the cell to the visible one
 - the minimap draws the raw lines
 
 ## feature

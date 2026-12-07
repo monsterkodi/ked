@@ -162,6 +162,8 @@ use              ◆ mode
 
                     for gi in si...stop
 
+                        continue if cells[gi+1] == cells[gi]
+
                         px = indent + cells[gi] - cells[start] - vx
 
                         if top >= 0 and px >= 0 and px < @cells.cols
@@ -177,6 +179,10 @@ use              ◆ mode
                             @cells.add_scaled px top ch fg (selbg ? bg) rs y
 
                     si = stop
+                    continue
+
+                if cells[si+1] == cells[si]
+                    si += 1
                     continue
 
                 cw = max 1 kseg.segWidth(line[si])
@@ -278,6 +284,8 @@ use              ◆ mode
 
             for x in xs...xe
 
+                continue if cells[x+1] == cells[x]
+
                 [cx cr] = pos min(x lastIndex)
                 continue if cx < 0
                 continue if cx+scale > @cells.cols
@@ -357,6 +365,8 @@ use              ◆ mode
             pos = @linePosCell li
 
             for x in xs...xe
+
+                continue if cells[x+1] == cells[x]
 
                 [cx cr] = pos min(x lastIndex)
 

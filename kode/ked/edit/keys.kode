@@ -100,6 +100,7 @@ handleKey = key event -> # will be bound to state
         'alt+n'         'alt+z'             ➜ ⮐ @toggleMode 'novim'
         'alt+3'                             ➜ ⮐ @toggleMode 'salter'
         'alt+b'                             ➜ ⮐ @toggleMode 'brckts'
+        'shift+alt+m'                       ➜ ⮐ @toggleMode 'markd'
 
         'cmd+3'         'ctrl+3'            ➜ ⮐ @insertAsciiHeaderForSelectionOrWordAtCursor()
         'alt+cmd+d'     'alt+ctrl+d'        ➜ ⮐ @selectWordAtCursor_highlightSelection_selectAllHighlights()

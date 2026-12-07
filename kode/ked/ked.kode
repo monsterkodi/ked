@@ -689,7 +689,11 @@ FRAME_MS = 16
         if config.get 'novim.autoStart'
             if not mode.isActive @editor.state 'novim'
                 @editor.state.toggleMode 'novim'
-                
+
+        if config.get 'markd.autoStart'
+            if not mode.isActive @editor.state 'markd'
+                @editor.state.toggleMode 'markd'
+
         if ext == 'kode' and config.get 'fishy.log'
             post.emit 'fishy.log'
         

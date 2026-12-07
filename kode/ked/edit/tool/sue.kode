@@ -269,13 +269,14 @@ use ◆ colorspans
 
         runs
 
-    @cellPositionsForLine: lines y runs ->
+    @cellPositionsForLine: lines y runs hide ->
 
         line  = lines[y] ? []
         cells = [0]
         cell  = 0
         scale = 1
         ri    = 0
+        hi    = 0
 
         for gi in 0...line.length
 
@@ -284,6 +285,10 @@ use ◆ colorspans
 
             cw = kseg.segWidth(line[gi])
             cw = 1 if not (cw >= 1)
+
+            if hide?[hi] == gi
+                cw  = 0
+                hi += 1
 
             cell += cw*scale
             cells.push cell

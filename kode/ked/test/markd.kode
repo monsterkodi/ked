@@ -1,0 +1,83 @@
+use ../edit ◆ mode
+
+editor = ked.editor
+setup  = editor.setup
+state  = editor.state
+screen = ked.screen
+gx     = editor.cells.x
+
+md = o ->
+    setup Object.assign({layout:[0 0 30 8] hide:'mapscr' ext:'md' mode:'markd'} o)
+
+row = r n=8 -> (screen.get_char(gx+i r) for i in 0...n).join('').replace /\x1b\[[\d;:]*m/g ''
+
+press = key ->
+    ked.key key editor
+    editor.draw()
+
+▸ markd
+
+    ▸ headings
+
+        md lines:['## Title' '# One' '  ### sub' 'text # not' 'end'] cursors:[[0 4]]
+
+        row 0                       ▸ 'Title   '
+        row 1                       ▸ 'One     '
+        row 2                       ▸ '  sub   '
+        row 3                       ▸ 'text # n'
+        state.posForCell 0 0        ▸ [3 0]
+        state.posForCell 2 2        ▸ [6 2]
+
+    ▸ cursors and selections reveal
+
+        md lines:['## Title' '# One' '## Two'] cursors:[[0 0]] selections:[[1 1 2 1]]
+
+        row 0                       ▸ '## Title'
+        row 1                       ▸ '# One   '
+        row 2                       ▸ 'Two     '
+
+        md lines:['## Title' '# One' '## Two'] cursors:[[0 2]]
+        row 0                       ▸ 'Title   '
+        row 2                       ▸ '## Two  '
+
+    ▸ highlights don't reveal
+
+        md lines:['## Title' 'x'] cursors:[[0 1]] highlights:[[0 0 8]]
+
+        row 0                       ▸ 'Title   '
+
+    ▸ only md and only when active
+
+        md lines:['## Title' 'x'] cursors:[[0 1]] mode:[]
+        row 0                       ▸ '## Title'
+
+        md lines:['## Title' 'x'] cursors:[[0 1]] ext:'txt'
+        row 0                       ▸ '## Title'
+
+    ▸ wrapped headings
+
+        md layout:[0 0 15 8] lines:['## aaaa bbbb' 'x'] cursors:[[0 1]] wrap:true
+
+        editor.cells.cols           ▸ 10
+        state.lineLayout(0).indent  ▸ 0
+        state.lineHeight 0          ▸ 1
+        state.rowOfLine 1           ▸ 1
+
+        state.setCursors [[0 0]]
+        state.lineHeight 0          ▸ 2
+        state.rowOfLine 1           ▸ 2
+
+        state.setCursors [[0 1]]
+        state.rowOfLine 1           ▸ 1
+
+    ▸ toggle
+
+        md lines:['## Title' 'x'] cursors:[[0 1]] mode:[]
+
+        press 'shift+alt+m'
+        mode.isActive state 'markd' ▸ true
+        row 0                       ▸ 'Title   '
+
+        press 'shift+alt+m'
+        mode.isActive state 'markd' ▸ false
+        row 0                       ▸ '## Title'

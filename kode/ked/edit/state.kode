@@ -335,6 +335,8 @@ import suact from './act/sue.js'
 
     rowPrefix: =>
 
+        @markd?.refresh()
+
         ⮐ @rowCache if @rowCache and @rowCacheExt == @syntax.ext and @rowCacheCols == @cells.cols
 
         @lineWidths ?= new WeakMap()
