@@ -1,5 +1,6 @@
 use ../edit ◆ mode
 use ../theme ◆ theme
+use ../util  ◆ config
 
 editor = ked.editor
 setup  = editor.setup
@@ -177,6 +178,9 @@ press = key ->
 
     ▸ tables
 
+        saved = config.data
+        config.data = markd:{frame:'┌─┬┐│ ││├─┼┤└─┴┘'}
+
         md lines:['|||' '| a | bb |' '|---|:-:|' '| 1 | 2 |' '|||' '' 'end'] cursors:[[0 6]] layout:[0 0 60 10]
 
         row 0 17                    ▸ '┌──────┬────────┐'
@@ -208,6 +212,8 @@ press = key ->
         md lines:['| a | b |' '| 1 | 2 |' 'end'] cursors:[[0 2]]
 
         row 0 9                     ▸ '| a | b |'
+
+        config.data = saved
 
     ▸ unpaired stars stay
 
