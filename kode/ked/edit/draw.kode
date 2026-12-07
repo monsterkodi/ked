@@ -120,7 +120,9 @@ use              ◆ mode
         layout = @state.lineLayout y line
         cells  = layout.cells
         tail   = null
-        attrs  = (line == @state.s.lines[y]) ? @state.markd?.markup(y)?.attrs : null
+        markup = (line == @state.s.lines[y]) ? @state.markd?.markup(y) : null
+        attrs  = markup?.attrs
+        glyphs = markup?.glyphs
 
         for start,wrow in layout.starts
 
@@ -175,7 +177,7 @@ use              ◆ mode
                                 if span[0] <= gi < span[1]
                                     fg = span[2]
                                     break
-                            ch = syntax.getChar gi y line[gi] clss
+                            ch = glyphs?[gi] ? syntax.getChar(gi y line[gi] clss)
                             selbg = @selectionBackgroundFor(gi y)
                             @cells.add_scaled px top ch fg (selbg ? bg) rs y
                             @cells.set_attr px top attrs[gi] null if attrs?[gi]
@@ -204,7 +206,7 @@ use              ◆ mode
                             fg = span[2]
                             break
 
-                    ch = syntax.getChar si y line[si] clss
+                    ch = glyphs?[si] ? syntax.getChar(si y line[si] clss)
                     if ch == "#" ➜ checkColor = true
                     else if ch in '0█'
                         if clss.endsWith('header') ➜ headerClass = clss

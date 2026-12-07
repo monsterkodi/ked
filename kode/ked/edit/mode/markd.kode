@@ -2,6 +2,8 @@
 use ../tool ◆ belt sue
 
 HEADING = /^punct\sh\d$/
+BULLET  = /^li(\d)$/
+BULLETS = ['•' '◦' '▪']
 
 ■markd
 
@@ -57,11 +59,12 @@ HEADING = /^punct\sh\d$/
         classes = syntax.getClasses li
         hide    = @heading(line classes) ? []
         attrs   = []
+        glyphs  = @glyphs line classes
 
         @emphasis line classes hide attrs
 
         hide.sort (a b) -> a - b
-        markup = (valid hide or valid attrs) ? {hide:hide attrs:attrs} : null
+        markup = (valid hide or valid attrs or valid glyphs) ? {hide:hide attrs:attrs glyphs:glyphs} : null
         @cache.set line {diss:diss markup:markup}
         markup
 
@@ -74,6 +77,29 @@ HEADING = /^punct\sh\d$/
         ⮐ if gi == s
         gi += 1 while gi < line.length and blank(line[gi])
         [s...gi]
+
+    glyphs: line classes ->
+
+        glyphs = []
+        gi = 0
+        gi += 1 while gi < line.length and blank(line[gi])
+
+        while gi < line.length
+
+            words = (classes[gi] ? '').split ' '
+            break if words[0] != 'punct' or words[2] != 'marker'
+
+            if words[1] == 'quote'
+                glyphs[gi] = '▎'
+            else if m = BULLET.exec words[1]
+                glyphs[gi] = BULLETS[(parseInt(m[1]) - 1) % BULLETS.length]
+            else
+                break
+
+            gi += 1
+            gi += 1 while gi < line.length and blank(line[gi])
+
+        glyphs
 
     emphasis: line classes hide attrs ->
 
