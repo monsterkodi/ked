@@ -2,8 +2,13 @@
 use ../../../kxk ▪ kseg
 use ../../theme  ◆ theme
 use ../tool      ◆ belt sue
+use ../../util   ◆ config
 
 HEADING = /^punct\sh\d$/
+DELIM   = /^:?-+:?$/
+FRAME   = '┌─┬┐│ ││├─┼┤└─┴┘'
+        # '╭─┬╮│ ││─┼╰─┴╯'
+SIZES   = [9 17 33 65 97 129]
 LANGS   = javascript:'js' coffeescript:'coffee' bash:'sh' shell:'sh' python:'py' markdown:'md'
 BULLET  = /^li(\d)$/
 BULLETS = ['•' '◦' '▪']
@@ -15,7 +20,8 @@ BULLETS = ['•' '◦' '▪']
 
         @name     = 'markd'
         @revealed = {}
-        @cache    = new WeakMap()
+        @cache      = new WeakMap()
+        @tableCache = new WeakMap()
 
     start: ->
 
@@ -43,7 +49,10 @@ BULLETS = ['•' '◦' '▪']
         @state.rowCache = null if valid(@state.wrap.ranges) and not (revealed eql @revealed)
         @revealed = revealed
 
-    hidden: li -> @markup(li)?.hide
+    shape: li raw ->
+
+        markup = raw ? @tableMarkup(li true) : @markup(li)
+        markup and hide:markup.hide pads:markup.pads
 
     markup: li ->
 
@@ -51,6 +60,7 @@ BULLETS = ['•' '◦' '▪']
         ⮐ if syntax?.ext != 'md'
 
         @refresh()
+        ⮐ @tableMarkup li @revealed[li] if @tables()[li]
         ⮐ if @revealed[li]
 
         line = @state.s.lines[li]
@@ -119,6 +129,190 @@ BULLETS = ['•' '◦' '▪']
         theme.markd["code #{block.lang}"] ? theme.markd.code
 
     fence: line block -> [block.at...line.length]
+
+    tables: ->
+
+        lines = @state.s.lines
+        cols  = @state.cells.cols
+        ⮐ @tableInfo if @tableLines == lines and @tableCols == cols
+
+        @tableLines = lines
+        @tableCols  = cols
+        @tableInfo  = []
+
+        blocks = @blocks()
+        li = 0
+        while li < lines.length - 1
+            table = not blocks[li] and not blocks[li+1] and @scanTable(lines li cols blocks)
+            if table
+                for ri in table.y1..table.y2
+                    @tableInfo[ri] = table
+                li = table.y2 + 1
+            else
+                li += 1
+
+        @tableInfo
+
+    scanTable: lines li cols blocks ->
+
+        ⮐ if not rowLike lines[li]
+        head = parseRow lines[li]
+        ⮐ if head.frame
+        delim = parseRow lines[li+1]
+        ⮐ if empty(delim.pipes) or delim.cells.length != head.cells.length
+
+        aligns = []
+        for cell in delim.cells
+            text = kseg.str(lines[li+1].slice(cell[0] cell[1])).trim()
+            ⮐ if not DELIM.test text
+            aligns.push text.endsWith(':') ? (text.startsWith(':') ? 'center' : 'right') : 'left'
+
+        rows  = {}
+        y1    = li
+        y2    = li + 1
+        rows[li]   = kind:'head'  row:head
+        rows[li+1] = kind:'delim' row:delim
+
+        if li > 0 and not @tableInfo[li-1] and not blocks[li-1]
+            top = parseRow lines[li-1]
+            if top.frame
+                rows[li-1] = kind:'top' row:top
+                y1 = li - 1
+
+        ri = li + 2
+        while ri < lines.length and not blocks[ri] and rowLike(lines[ri])
+            rows[ri] = kind:'body' row:parseRow(lines[ri])
+            y2 = ri
+            ri += 1
+
+        rows[y2].kind = 'bottom' if y2 > li + 1 and rows[y2].row.frame
+
+        n = head.cells.length
+        W = Array(n).fill 1
+        for ri,r of rows
+            continue if r.kind not in ['head' 'body']
+            line = lines[ri]
+            for cell,c in r.row.cells
+                break if c >= n
+                [a b] = strip line cell
+                W[c] = max W[c] width(line a b)
+
+        total = 1
+        for w in W
+            total += w + 3
+
+        indent = head.indent
+        size   = SIZES.find (s) -> s >= total
+        size   = total if not size or size > cols - indent
+        extra  = size - total
+        for c in 0...n
+            W[c] += int(extra / n)
+            W[c] += 1 if c >= n - (extra % n)
+
+        b = [indent]
+        for c in 0...n
+            b.push b[c] + W[c] + 3
+
+        y1:y1 y2:y2 n:n aligns:aligns W:W b:b rows:rows
+
+    tableMarkup: li revealed ->
+
+        ⮐ if @state.syntax?.ext != 'md'
+        table = @tables()[li]
+        ⮐ if not table
+
+        line = @state.s.lines[li]
+        diss = @state.syntax.diss[li]
+        key  = revealed ? 'raw' : 'md'
+
+        cached = @tableCache.get line
+        if cached?.table != table or cached.diss != diss
+            cached = table:table diss:diss
+            @tableCache.set line cached
+
+        cached[key] ?= @tableRow(line li table.rows[li] table revealed) ? false
+        cached[key] or null
+
+    tableRow: line li r table revealed ->
+
+        row  = r.row
+        tbl  = table:table kind:r.kind lead:row.lead trail:row.trail
+
+        if r.kind in ['top' 'delim' 'bottom']
+            ⮐ null if revealed
+            ⮐ hide:[0...line.length] table:tbl
+
+        hide    = []
+        attrs   = []
+        pads    = []
+        classes = @state.syntax.getClasses li
+
+        if not revealed
+            @emphasis  line classes hide attrs
+            @underline line classes hide attrs
+
+        pending = row.lead ? 0 : 1
+        pad     = revealed ? 0 : 1
+        kept    = min table.n row.cells.length
+
+        for c in 0...kept
+
+            [a b] = row.cells[c]
+
+            if not revealed
+                [ta tb] = strip line row.cells[c]
+                for i in a...ta
+                    hide.push i
+                for i in tb...b
+                    hide.push i
+                for i in ta...tb
+                    hide.push i if line[i] == '\\' and line[i+1] == '|'
+                a = ta
+                b = tb
+
+            hid = new Set hide
+            v   = 0
+            fv  = -1
+            for i in a...b
+                continue if hid.has i
+                fv = i if fv < 0
+                v += wid line[i]
+
+            free = (revealed ? table.W[c] + 2 : table.W[c]) - v
+            ⮐ null if free < 0 and revealed
+            free = max 0 free
+            lf   = switch table.aligns[c]
+                'right'  ➜ free
+                'center' ➜ int(free / 2)
+                         ➜ 0
+
+            if c > 0 or row.lead
+                pads[row.bounds[c]] = [pending pad+lf]
+                pending = 0
+            else
+                pending += pad + lf
+
+            if fv >= 0 and pending > 0
+                pads[fv] = [pending 0]
+                pending = 0
+
+            pending += free - lf + pad
+
+        close = row.bounds[kept]
+        if kept < row.cells.length or row.trail
+            pads[close] = [pending 0]
+            if not revealed
+                for i in close+1...line.length
+                    hide.push i
+
+        hide = Array.from(new Set(hide)).sort (a b) -> a - b
+        hide:hide attrs:attrs pads:pads fills:@fill(classes attrs) table:tbl
+
+    frame: ->
+
+        chars = Array.from(config.data and config.get('markd.frame') or FRAME)
+        chars = Array.from(FRAME) if chars.length != 16
+        chars
 
     rule: line classes ->
 
@@ -237,5 +431,57 @@ BULLETS = ['•' '◦' '▪']
                 @style o+3 gi 'u' attrs
 
 blank = ch -> ch in [' ' '\t']
+
+wid = ch ->
+    w = kseg.segWidth ch
+    w >= 1 ? w : 1
+
+width = line a b ->
+    w = 0
+    for i in a...b
+        w += wid line[i]
+    w
+
+strip = line cell ->
+    a = cell[0]
+    b = cell[1]
+    a += 1 while a < b and blank(line[a])
+    b -= 1 while b > a and blank(line[b-1])
+    [a b]
+
+rowLike = line ->
+    gi = 0
+    gi += 1 while gi < line.length and blank(line[gi])
+    gi < line.length and line[gi] not in ['>' '#']
+
+parseRow = line ->
+
+    gi = 0
+    gi += 1 while gi < line.length and blank(line[gi])
+    indent = gi
+    e = line.length
+    e -= 1 while e > indent and blank(line[e-1])
+
+    pipes = []
+    for i in indent...e
+        pipes.push i if line[i] == '|' and (i == 0 or line[i-1] != '\\')
+
+    lead  = pipes.length > 0 and pipes[0] == indent
+    trail = pipes.length > 0 and pipes[pipes.length-1] == e-1 and not (lead and pipes.length == 1)
+
+    bounds = []
+    bounds.push indent-1 if not lead
+    bounds = bounds.concat pipes
+    bounds.push e if not trail
+
+    cells = []
+    for k in 0...bounds.length-1
+        cells.push [bounds[k]+1 bounds[k+1]]
+
+    frame = pipes.length >= 2
+    for i in indent...e
+        frame = false if line[i] != '|' and not blank(line[i])
+
+    indent:indent pipes:pipes bounds:bounds cells:cells lead:lead trail:trail frame:frame
 
 export markd

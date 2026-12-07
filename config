@@ -34,6 +34,11 @@ fishy
                         log  true
 markd
                         autostart  true
+                       #frame      ┌─┬┐│ ││├─┼┤└─┴┘
+                       # frame      |                |
+                        frame      ╭─┬╮│ ││─┼╰─┴╯
+                       # frame      ╭──╮│  │──╰──╯
+                       #frame      ╭──╮│  ││  │╰──╯
 novim
                         autoStart           false
                         autoEnableOnEscape  true

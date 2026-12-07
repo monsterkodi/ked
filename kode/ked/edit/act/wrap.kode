@@ -14,7 +14,7 @@ use ../tool ◆ belt sue
     @rowCacheExt            ▸ the syntax ext @rowCache was built for, scales depend on it
     @rowCacheCols           ▸ the cells.cols @rowCache was built for, the row count of wrapped lines depends on it
                             
-    @lineLayout li line     ▸ {starts cells indent len}: the grapheme index each row starts at, the cell of each grapheme, the indent of the continuation rows. cached per line array. the graphemes markd hides get no cells, unless raw asks for the line as it looks revealed
+    @lineLayout li line     ▸ {starts cells indent len}: the grapheme index each row starts at, the cell of each grapheme, the indent of the continuation rows. cached per line array. the graphemes markd hides get no cells, its table pads get extra cells, raw asks for the line as it looks revealed
     @posInRow   li wrow col ▸ the grapheme index of line li at wrow col
     @rowMapX    remap oldX  ▸ the grapheme at oldX, where is it in the new line rebuilt by rebuildRows?
     
@@ -124,7 +124,9 @@ export ->
     lineLayout: li line raw =>
 
         line   ?= @s.lines[li] ? []
-        hide    = (not raw and line == @s.lines[li]) ? @markd?.hidden(li) : null
+        shape   = (line == @s.lines[li]) ? @markd?.shape(li raw) : null
+        hide    = shape?.hide
+        pads    = shape?.pads
         runs    = @lineRuns li
         wrapped = @isWrapped li
         scale   = @lineScale li
@@ -133,6 +135,7 @@ export ->
         ext     = @syntax?.ext
         key     = wrapped ? "#{cols} #{@wrap.word} #{indent} #{ext} #{runs.join ' '}" : "- #{runs.join ' '}"
         key    += " ▪ #{hide.join ' '}" if hide
+        key    += " ▫ #{JSON.stringify pads}" if pads
 
         @wrapLayouts ?= new WeakMap()
 
@@ -140,7 +143,7 @@ export ->
             cached = @wrapLayouts.get line
             ⮐ cached.layout if cached?.key == key
 
-        cells = sue.cellPositionsForLine [line] 0 runs hide
+        cells = sue.cellPositionsForLine [line] 0 runs hide pads
 
         if wrapped
             layout = @wrapLayout line cells cols @wrap.word indent @lineBreaks(li line)

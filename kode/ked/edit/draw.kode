@@ -125,6 +125,7 @@ use              ◆ mode
         attrs  = markup?.attrs
         glyphs = markup?.glyphs
         fills  = markup?.fills
+        pads   = markup?.pads
 
         for start,wrow in layout.starts
 
@@ -169,7 +170,7 @@ use              ◆ mode
 
                         continue if cells[gi+1] == cells[gi]
 
-                        px = indent + cells[gi] - cells[start] - vx
+                        px = indent + cells[gi] - cells[start] + (pads?[gi]?[0] ? 0) - vx
 
                         if top >= 0 and px >= 0 and px < @cells.cols
                             clss = classes[gi]
@@ -192,7 +193,7 @@ use              ◆ mode
                     continue
 
                 cw = max 1 kseg.segWidth(line[si])
-                px = (indent + cells[si] - cells[start])*scale - vx
+                px = (indent + cells[si] - cells[start] + (pads?[si]?[0] ? 0))*scale - vx
 
                 break if px >= @cells.cols
 
@@ -223,6 +224,7 @@ use              ◆ mode
 
             @drawRowBackground y pr linel scale block
             @drawRule y pr markup.rule if markup?.rule
+            @drawTable pr markup.table if markup?.table
 
         @drawColorPills  line tail[0] tail[1] scale    if checkColor and tail
         @drawAsciiHeader line row headerClass y scale if headerClass
@@ -253,6 +255,28 @@ use              ◆ mode
                 @cells.bg_rect 0 r linel r (block ? @color.bg)
             @cells.bg_fill max(0 linel) r -1 r (block ? @color.empty)
             
+    drawTable: row tbl ->
+
+        frame = @state.markd.frame()
+        k     = {top:0 head:1 body:1 delim:2 bottom:3}[tbl.kind]
+        [left fill inner right] = frame[k*4...k*4+4]
+        b     = tbl.table.b
+        n     = tbl.table.n
+        vx    = @state.s.view[0]
+        fg    = theme.markd['table line']
+        fbg   = theme.markd['table frame'] ? @color.bg
+        cbg   = {head:theme.markd['table header'] body:theme.markd['table row']}[tbl.kind] ? fbg
+
+        for c in 0..n
+            x  = b[c] - vx
+            ch = c == 0 ? (tbl.lead ? left : ' ') : (c == n ? (tbl.trail ? right : ' ') : inner)
+            @cells.set_ch_fg x row ch fg
+            @cells.set_bg    x row fbg
+            continue if c == n
+            for cx in b[c]+1...b[c+1]
+                @cells.set_ch_fg cx-vx row fill fg if k != 1
+                @cells.set_bg    cx-vx row cbg
+
     drawRule: y row clss ->
 
         fg = @state.syntax.getColor 0 y clss

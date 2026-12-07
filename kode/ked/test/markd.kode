@@ -175,6 +175,40 @@ press = key ->
         row 0 5                     ▸ '```js'
         screen.get_bg(gx 0)         ▸ code('js')
 
+    ▸ tables
+
+        md lines:['|||' '| a | bb |' '|---|:-:|' '| 1 | 2 |' '|||' '' 'end'] cursors:[[0 6]] layout:[0 0 60 10]
+
+        row 0 17                    ▸ '┌──────┬────────┐'
+        row 1 17                    ▸ '│ a    │   bb   │'
+        row 2 17                    ▸ '├──────┼────────┤'
+        row 3 17                    ▸ '│ 1    │   2    │'
+        row 4 17                    ▸ '└──────┴────────┘'
+        row 4 18                    ▸ '└──────┴────────┘ '
+        screen.get_bg(gx+2 1)       ▸ theme.markd['table header']
+        screen.get_bg(gx+16 3)      ▸ editor.color.bg
+        screen.get_bg(gx+2 3)       ▸ theme.markd['table row']
+        screen.get_fg(gx 1)         ▸ theme.markd['table line']
+        state.posForCell 2 3        ▸ [2 3]
+        state.posForCell 11 3       ▸ [6 3]
+
+        md lines:['a | b' '--|--' '1 | 2' '' 'end'] cursors:[[0 4]] layout:[0 0 60 10]
+
+        row 0 9                     ▸ '  a │ b  '
+        row 1 9                     ▸ ' ───┼─── '
+        row 2 9                     ▸ '  1 │ 2  '
+
+        md lines:['| a | **b** |' '|---|---:|' '| 1 | 2 | 3 |' '| x |' '' 'end'] cursors:[[0 0]] layout:[0 0 60 10]
+
+        row 0 17                    ▸ '│ a   │   **b** │'
+        row 1 17                    ▸ '├─────┼─────────┤'
+        row 2 17                    ▸ '│ 1   │       2 │'
+        row 3 17                    ▸ '│ x   │         │'
+
+        md lines:['| a | b |' '| 1 | 2 |' 'end'] cursors:[[0 2]]
+
+        row 0 9                     ▸ '| a | b |'
+
     ▸ unpaired stars stay
 
         md lines:['2 * 3 * 4' 'a ** b' '*a*b' 'end'] cursors:[[0 3]]

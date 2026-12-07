@@ -55,9 +55,19 @@ everything is read from the syntax classes kulur already gives, no second markdo
 - every row of a block gets the background `code <lang>` of the `markd` section in the theme, across the whole row, `code` when the language has no key. `javascript` `coffeescript` `bash` `shell` `python` `markdown` are mapped to their exts. the background stays on revealed lines
 - `blocks` finds the fences with a scan of the lines, once per lines array
 
+- tables: a header row, a delimiter row with as many cells, and the body rows up to the next blank line, quote or heading. `scanTable` finds them once per lines array and window width, tables in quotes stay raw
+- the column widths come from the raw cell text, so a revealed row fits its cells. the spare width of the table, frames included, is snapped up to the next of 9 17 33 65 97 129 and shared evenly by the columns, the last ones get the remainder. a table that doesn't fit the window keeps its natural width
+- the cells are aligned by the colons of the delimiter row, with one blank of padding on each side
+- the padding is not hidden markup but extra cells: `pads` gives a grapheme cells before and after its glyph. a pipe takes the gap before it and the gap after it, so a cursor before a pipe sits after the cell text and a cursor after it at the start of the next cell text
+- `drawTable` draws the frame over the row from `markd.frame` in the config, 4 rows of left fill inner right: top, cells, delimiter, bottom, `┌─┬┐│ ││├─┼┤└─┴┘`. the outer frame is only drawn where the line has an outer pipe, its column stays
+- a line of nothing but pipes right above the header is the top frame, the last body row of nothing but pipes and blanks is the bottom frame
+- the backgrounds are `table header` and `table row` of the `markd` theme section, the frame columns use `table frame` or the editor background, the frame glyphs `table line`
+- a revealed header or body row keeps its place in the grid with its raw text, a revealed delimiter or frame line is raw. a revealed row with a cell wider than its column is raw
+- cells beyond the header's count are hidden, missing cells are drawn empty
+
 ### later
 
-tables, html tags, `<!-- -->` comments, escapes like `\*`, `~~~` fences
+table cells too wide for the window cut with `…`, html tags, `<!-- -->` comments, escapes like `\*`, `~~~` fences
 
 ## code
 

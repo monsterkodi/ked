@@ -50,7 +50,10 @@
     "code cpp": "#122",
     "code lua": "#112",
     "code nim": "#121",
-    "code txt": "#113"
+    "code txt": "#113",
+    "table line": "#333",
+    "table header": "#222",
+    "table row": "#111"
   },
   "dirtree": {
     "bg": "#111",

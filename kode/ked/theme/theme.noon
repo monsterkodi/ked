@@ -51,6 +51,11 @@ markd
     code lua                                #112
     code nim                                #121
     code txt                                #113
+    table line                              #333
+    table header                            #222
+    # table row                               #141414
+    # table header                            #0f0f0f   
+    table row                               #111   
 
 dirtree
     bg                                      #111   
