@@ -26,8 +26,10 @@ Stars that don't pair up stay as they are:
 
 2 * 3 * 4 is twelve, a ** b is not bold, and *this is not closed.
 
-Underscores work too: _italic_, __bold__ and ___both___,
+Underscores work too: <u>_italic_</u>, <u>__bold__</u> and <u>___both___</u>, in colors of their own,
 but the underscores inside snake_case_names stay where they are.
+
+Two tildes ~~strike text through~~ and the html tag <u>underlines it</u>.
 
 ## Lists
 

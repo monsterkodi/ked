@@ -34,6 +34,9 @@ everything is read from the syntax classes kulur already gives, no second markdo
 - code: the backticks are hidden, the text keeps its code color, `` `` `` pairs like `` ` ``
 - delimiters are hidden in pairs: an opening run has no blank after it, a closing run no blank before it and the same length and char as an open run. unpaired runs like `2 * 3 * 4` or `a ** b` stay, even where kulur colors them
 - `_it_`, `__bold__` and `___both___` work like the stars. kulur's `mdUnderscore` splits the `_` runs off the ends of a word into punct chunks: a leading run opens, a trailing run only closes and is only split off when it closes something. underscores inside a word like `snake_case_name` stay text
+- the underscore spans have classes of their own, `bold under` and `italic under`, so the theme can tell them from the star spans. a `**` doesn't close a `__`
+- strike: `~~text~~` hides the tildes and sets the strike attribute. kulur pairs them like stars as `strike`, `~~~` stays
+- underline: `<u>text</u>` on one line hides the tags and sets the underline attribute, the `u` of a tag must have kulur's `keyword` class, so tags in code spans stay
 - kulur closes a `***` after bold italic as italic first, and a blank line ends the bold, italic and code spans that are still open
 - kulur pairs stars like markd: a run opens a span only with text right after it and closes one only with text right before it, so `2 * 3 * 4` and `a ** b` are plain punct
 - an unclosed `*word` still colors the rest of its paragraph in kulur, it has no lookahead for the closing run, markd leaves it as it is

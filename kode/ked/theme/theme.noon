@@ -408,8 +408,71 @@ syntax
     punct h3 italic                         #2a2a54
     punct h4 italic                         #1d1d3b
     punct h5 italic                         #1a1a33
+    text h1 bold under                      #ffcc66
+    text h2 bold under                      #cca352
+    text h3 bold under                      #997a3d
+    text h4 bold under                      #806633
+    text h5 bold under                      #4d3d1f
+    punct h1 bold under                     #553300
+    punct h2 bold under                     #4f2f00
+    punct h3 bold under                     #442900
+    punct h4 bold under                     #392200
+    punct h5 bold under                     #331f00
+    text h1 italic under                    #88ccff
+    text h2 italic under                    #6da3cc
+    text h3 italic under                    #527a99
+    text h4 italic under                    #446680
+    text h5 italic under                    #293d4d
+    punct h1 italic under                   #224466
+    punct h2 italic under                   #1f3f5e
+    punct h3 italic under                   #1b3652
+    punct h4 italic under                   #172e45
+    punct h5 italic under                   #14293d
+    text h1 strike                          #aa8888
+    text h2 strike                          #886d6d
+    text h3 strike                          #665252
+    text h4 strike                          #554444
+    text h5 strike                          #332929
+    punct h1 strike                         #664444
+    punct h2 strike                         #5e3f3f
+    punct h3 strike                         #523636
+    punct h4 strike                         #452e2e
+    punct h5 strike                         #3d2929
 
-    text bold italic                        #f0f   
+    text bold under                         #fc6
+    punct bold under                        #530
+    punct minor bold under                  #530
+    text italic under                       #8cf
+    punct italic under                      #246
+    punct minor italic under                #246
+    punct minor italic                      #448
+    text bold under italic under            #f9c
+    punct bold under italic under           #535
+    punct minor bold under italic under     #535
+    text bold italic under                  #f9c
+    punct bold italic under                 #535
+    punct minor bold italic under           #535
+    text italic bold under                  #f9c
+    punct italic bold under                 #535
+    punct minor italic bold under           #535
+
+    text strike                             #a88
+    punct strike                            #644
+    punct minor strike                      #644
+    text bold strike                        #cc8
+    punct bold strike                       #644
+    text strike bold                        #cc8
+    punct strike bold                       #644
+    text italic strike                      #aac
+    punct italic strike                     #644
+    text strike italic                      #aac
+    punct strike italic                     #644
+    text strike italic under                #aac
+    punct strike italic under               #644
+    text strike code                        #a86
+    punct strike code                       #644
+
+    text bold italic                        #f0f
     punct bold italic                       #544   
     punct minor bold italic                 #544   
     punct bold                              #440   

@@ -134,6 +134,18 @@ press = key ->
         attrs 3 2                   ▸ ['bi' 'bi']
         row 4 5                     ▸ 'x_. y'
 
+    ▸ strike and underline
+
+        md lines:['a ~~gone~~ b' 'a <u>under</u> b' '`<u>x</u>`' 'a ~~ b' '<u>open' 'end'] cursors:[[0 5]]
+
+        row 0                       ▸ 'a gone b'
+        attrs 0 4                   ▸ ['-' '-' 's' 's']
+        row 1 9                     ▸ 'a under b'
+        attrs 1 8                   ▸ ['-' '-' 'u' 'u' 'u' 'u' 'u' '-']
+        row 2                       ▸ '<u>x</u>'
+        row 3 6                     ▸ 'a ~~ b'
+        row 4 7                     ▸ '<u>open'
+
     ▸ unpaired stars stay
 
         md lines:['2 * 3 * 4' 'a ** b' '```' '*a*b' 'end'] cursors:[[0 4]]

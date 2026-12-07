@@ -903,7 +903,7 @@ noonIndexEntry = chunks s e ->
             i++
 
 ##url
-MDSPAN = /(code|bold|italic)$/ # md inline styles that may contain file paths
+MDSPAN = /(code|bold|italic|under|strike)$/ # md inline styles that may contain file paths
 FILEXT = exts.concat ['png' 'gif' 'jpg' 'jpeg' 'bmp' 'tiff' 'icns' 'mov' 'toml' 'cast' 'text'] # known file extensions
 
 urlPunct = ->
@@ -1361,7 +1361,7 @@ todoBox = i ->
     close.clss = 'punct todo marker'
     n
 
-mdUnderscore = -> # _ and __ at the start of a word open italic and bold, at its end they only close them, mdPunct does that
+mdUnderscore = -> # _ and __ at the start of a word open italic under and bold under, at its end they only close them, mdPunct does that
 
     ⮐ 0 if topType?.endsWith('code')
 
@@ -1373,8 +1373,8 @@ mdUnderscore = -> # _ and __ at the start of a word open italic and bold, at its
     t += 1 while s[s.length-1-t] == '_'
     l = 0 if l > 3
     t = 0 if t > 3
-    top = l == 0 ? (topType ? '') : (l == 2 ? 'bold' : 'italic')
-    t = 0 if not top.endsWith(t == 2 ? 'bold' : 'italic') # a trailing run that closes nothing stays in the word
+    top = l == 0 ? (topType ? '') : (l == 2 ? 'bold under' : 'italic under')
+    t = 0 if not top.endsWith(t == 2 ? 'bold under' : 'italic under') # a trailing run that closes nothing stays in the word
     ⮐ 0 if l == 0 and t == 0
 
     under = (start n) -> ({start:start+i length:1 match:'_' text:'_' turd:'_'.repeat(n-i) clss:'punct'} for i in 0...n)
@@ -1386,10 +1386,10 @@ mdUnderscore = -> # _ and __ at the start of a word open italic and bold, at its
     ⮐ 0 if l == 0
 
     pi = 0
-    for kind in (l == 3 ? ['bold' 'italic'] : l == 2 ? ['bold'] : ['italic'])
+    for kind in (l == 3 ? ['bold under' 'italic under'] : l == 2 ? ['bold under'] : ['italic under'])
         type = stackTop?.merge ? stackTop.type + ' ' + kind : kind
         pushStack merge:true type:type
-        for j in 0...(kind == 'bold' ? 2 : 1)
+        for j in 0...(kind == 'bold under' ? 2 : 1)
             lead[pi].clss = 'punct ' + type
             pi += 1
     l
@@ -1469,10 +1469,11 @@ mdPunct = ->
         opens  = chunk.match == '*'
         after  = n -> opens and getChunk(n)?.start == chunk.start+n
         two    = chunk.match.repeat 2
+        under  = opens ? '' : ' under'
 
-        if chunk.turd?[..1] == two and not (chunk.turd[..2] == two+chunk.match and topType?.endsWith('italic')) # ***, closing bold italic, ends the italic first
+        if chunk.turd?[..1] == two and not (chunk.turd[..2] == two+chunk.match and topType?.endsWith('italic' + under)) # ***, closing bold italic, ends the italic first
 
-            type = 'bold'
+            type = 'bold' + under
             if topType?.endsWith(type) and before
                 addValues 2 topType
                 popStack()
@@ -1485,7 +1486,7 @@ mdPunct = ->
             pushStack merge:true type:type
             ⮐ addValues 2 type
 
-        type = 'italic'
+        type = 'italic' + under
         if topType?.endsWith(type) and before
             addValue 0 topType
             popStack()
@@ -1496,6 +1497,19 @@ mdPunct = ->
             pushStack merge:true type:type
             addValue 0 type
             ⮐ 1
+
+    if chunk.match == '~' and chunk.turd?[..1] == '~~' and chunk.turd[2] != '~' and not topType?.endsWith('code') # ~~strike~~, ~~~ fences stay
+
+        prv = getChunk -1
+        if topType?.endsWith('strike') and prv? and prv.start+prv.length == chunk.start
+            addValues 2 topType
+            popStack()
+            ⮐ 2
+
+        if getChunk(2)?.start == chunk.start+2
+            type = stackTop?.merge ? stackTop.type + ' strike' : 'strike'
+            pushStack merge:true type:type
+            ⮐ addValues 2 type
 
     if chunk.match == '`'
 

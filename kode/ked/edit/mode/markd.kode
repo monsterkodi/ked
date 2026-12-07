@@ -68,7 +68,8 @@ BULLETS = ['•' '◦' '▪']
         attrs   = []
         glyphs  = @glyphs line classes
 
-        @emphasis line classes hide attrs
+        @emphasis  line classes hide attrs
+        @underline line classes hide attrs
 
         hide.sort (a b) -> a - b
         markup = (valid hide or valid attrs or valid glyphs) ? {hide:hide attrs:attrs glyphs:glyphs} : null
@@ -119,9 +120,9 @@ BULLETS = ['•' '◦' '▪']
     emphasis: line classes hide attrs ->
 
         isDelim = gi ->
-            ⮐ false if line[gi] not in ['*' '_' '`']
+            ⮐ false if line[gi] not in ['*' '_' '`' '~']
             words = (classes[gi] ? '').split ' '
-            words[0] == 'punct' and 'triple' not in words and words.some((w) -> w in ['bold' 'italic' 'code'])
+            words[0] == 'punct' and 'triple' not in words and words.some((w) -> w in ['bold' 'italic' 'code' 'strike'])
 
         stack = []
         gi    = 0
@@ -155,9 +156,33 @@ BULLETS = ['•' '◦' '▪']
 
         ⮐ if open[2] == '`'
 
-        flag = ['' 'i' 'b' 'bi'][min(3 open[1]-open[0])]
-        for gi in open[1]...close[0]
+        flag = open[2] == '~' ? 's' : ['' 'i' 'b' 'bi'][min(3 open[1]-open[0])]
+        @style open[1] close[0] flag attrs
+
+    style: x1 x2 flag attrs ->
+
+        for gi in x1...x2
             attrs[gi] = sue.addFlags attrs[gi] flag
+
+    underline: line classes hide attrs ->
+
+        tag = gi close ->
+            parts = close ? ['<' '/' 'u' '>'] : ['<' 'u' '>']
+            for p,i in parts
+                ⮐ false if line[gi+i] != p
+            classes[gi+parts.length-2] == 'keyword'
+
+        opens = []
+        for gi in 0...line.length
+            if tag gi false
+                opens.push gi
+            else if valid(opens) and tag(gi true)
+                o = opens.pop()
+                for i in o...o+3
+                    hide.push i
+                for i in gi...gi+4
+                    hide.push i
+                @style o+3 gi 'u' attrs
 
 blank = ch -> ch in [' ' '\t']
 
