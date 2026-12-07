@@ -72,7 +72,7 @@ BULLETS = ['•' '◦' '▪']
         @underline line classes hide attrs
 
         hide.sort (a b) -> a - b
-        markup = (valid hide or valid attrs or valid glyphs) ? {hide:hide attrs:attrs glyphs:glyphs} : null
+        markup = (valid hide or valid attrs or valid glyphs) ? {hide:hide attrs:attrs glyphs:glyphs fills:@fill(classes attrs)} : null
         @cache.set line {diss:diss markup:markup}
         markup
 
@@ -163,6 +163,14 @@ BULLETS = ['•' '◦' '▪']
 
         for gi in x1...x2
             attrs[gi] = sue.addFlags attrs[gi] flag
+
+    fill: classes attrs ->
+
+        fills = []
+        for gi in 0...attrs.length
+            if attrs[gi] and not classes[gi] and gi > 0
+                fills[gi] = classes[gi-1] ? fills[gi-1]
+        fills
 
     underline: line classes hide attrs ->
 

@@ -123,6 +123,7 @@ use              ◆ mode
         markup = (line == @state.s.lines[y]) ? @state.markd?.markup(y) : null
         attrs  = markup?.attrs
         glyphs = markup?.glyphs
+        fills  = markup?.fills
 
         for start,wrow in layout.starts
 
@@ -171,7 +172,7 @@ use              ◆ mode
 
                         if top >= 0 and px >= 0 and px < @cells.cols
                             clss = classes[gi]
-                            clss ?= 'text'
+                            clss ?= fills?[gi] ? 'text'
                             fg = @textFg ? syntax.getColor(gi y clss)
                             for span in fgSpans
                                 if span[0] <= gi < span[1]
@@ -197,7 +198,7 @@ use              ◆ mode
                 if px >= 0 and px+cw*scale <= @cells.cols
 
                     clss = classes[si]
-                    clss ?= 'text'
+                    clss ?= fills?[si] ? 'text'
 
                     fg = @textFg ? syntax.getColor(si y clss)
 

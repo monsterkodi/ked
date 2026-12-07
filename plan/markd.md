@@ -23,6 +23,7 @@ nothing is removed from a line. a hidden grapheme keeps its index and gets zero 
 - a cell that several graphemes share maps back to the first visible one
 - some graphemes are drawn as another glyph of the same width, like `getChar` draws headers as `█`
 - some get terminal attributes on top of their syntax color, through `cells.set_attr` and the sue flags
+- blanks have no syntax class, inside a styled span they take the class of the grapheme before them (`fills`), so a strike or underline through a blank has the color of the span
 
 ## constructs
 

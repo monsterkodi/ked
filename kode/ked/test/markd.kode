@@ -136,10 +136,13 @@ press = key ->
 
     ▸ strike and underline
 
-        md lines:['a ~~gone~~ b' 'a <u>under</u> b' '`<u>x</u>`' 'a ~~ b' '<u>open' 'end'] cursors:[[0 5]]
+        md lines:['a ~~gone too~~ b' 'a <u>under</u> b' '`<u>x</u>`' 'a ~~ b' '<u>open' 'end'] cursors:[[0 5]]
 
-        row 0                       ▸ 'a gone b'
+        row 0 12                    ▸ 'a gone too b'
         attrs 0 4                   ▸ ['-' '-' 's' 's']
+        attrs(0 12)[6]              ▸ 's'
+        screen.get_fg(gx+6 0)       ▸ state.syntax.getColor(0 0 'text strike')
+        screen.get_fg(gx+11 0)      ▸ state.syntax.getColor(0 0 'text')
         row 1 9                     ▸ 'a under b'
         attrs 1 8                   ▸ ['-' '-' 'u' 'u' 'u' 'u' 'u' '-']
         row 2                       ▸ '<u>x</u>'
