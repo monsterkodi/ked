@@ -31,8 +31,11 @@ everything is read from the syntax classes kulur already gives, no second markdo
 
 - headings: `#` … `#####` and the blank after them are hidden, the line keeps its `h1` `h2` scale
 - bold: the `**` delimiters are hidden, the text gets the bold attribute
-- italic: the `*` or `_` delimiters are hidden, the text gets the italic attribute
-- code: the backticks are hidden, the text keeps its code color
+- italic: the `*` delimiters are hidden, the text gets the italic attribute, `***` gives both
+- code: the backticks are hidden, the text keeps its code color, `` `` `` pairs like `` ` ``
+- delimiters are hidden in pairs: an opening run has no blank after it, a closing run no blank before it and the same length and char as an open run. unpaired runs like `2 * 3 * 4` or `a ** b` stay, even where kulur colors them
+- `_` and `__` stay, kulur doesn't know them
+- the attributes are only set on markd lines, revealed lines look like without markd
 - bullets: `-` `*` `+` are drawn as `•` `◦` `▪`, by the depth of the `li1-5` class
 - ordered lists stay as they are
 - todo boxes `[ ]` `[x]` stay as they are

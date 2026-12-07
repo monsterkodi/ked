@@ -1,5 +1,5 @@
 
-use ../tool ◆ belt
+use ../tool ◆ belt sue
 
 HEADING = /^punct\sh\d$/
 
@@ -37,7 +37,9 @@ HEADING = /^punct\sh\d$/
         @state.rowCache = null if valid(@state.wrap.ranges) and not (revealed eql @revealed)
         @revealed = revealed
 
-    hidden: li ->
+    hidden: li -> @markup(li)?.hide
+
+    markup: li ->
 
         syntax = @state.syntax
         ⮐ if syntax?.ext != 'md'
@@ -50,21 +52,72 @@ HEADING = /^punct\sh\d$/
         ⮐ if not line or not diss
 
         cached = @cache.get line
-        ⮐ cached.hide if cached?.diss == diss
+        ⮐ cached.markup if cached?.diss == diss
 
-        hide = @heading line syntax.getClasses(li)
-        hide = null if empty hide
-        @cache.set line {diss:diss hide:hide}
-        hide
+        classes = syntax.getClasses li
+        hide    = @heading(line classes) ? []
+        attrs   = []
+
+        @emphasis line classes hide attrs
+
+        hide.sort (a b) -> a - b
+        markup = (valid hide or valid attrs) ? {hide:hide attrs:attrs} : null
+        @cache.set line {diss:diss markup:markup}
+        markup
 
     heading: line classes ->
 
         gi = 0
-        gi += 1 while gi < line.length and line[gi] in [' ' '\t']
+        gi += 1 while gi < line.length and blank(line[gi])
         s  = gi
         gi += 1 while gi < line.length and line[gi] == '#' and HEADING.test(classes[gi])
         ⮐ if gi == s
-        gi += 1 while gi < line.length and line[gi] in [' ' '\t']
+        gi += 1 while gi < line.length and blank(line[gi])
         [s...gi]
+
+    emphasis: line classes hide attrs ->
+
+        isDelim = gi ->
+            ⮐ false if line[gi] not in ['*' '`']
+            words = (classes[gi] ? '').split ' '
+            words[0] == 'punct' and 'triple' not in words and words.some((w) -> w in ['bold' 'italic' 'code'])
+
+        stack = []
+        gi    = 0
+
+        while gi < line.length
+
+            if not isDelim gi
+                gi += 1
+                continue
+
+            s  = gi
+            gi += 1 while gi < line.length and line[gi] == line[s] and isDelim(gi)
+            run = [s gi line[s]]
+
+            if s > 0 and not blank(line[s-1])
+                k = stack.length - 1
+                k -= 1 while k >= 0 and not (stack[k][2] == run[2] and stack[k][1]-stack[k][0] == gi-s)
+                if k >= 0
+                    @pair stack[k] run hide attrs
+                    stack.splice k
+                    continue
+
+            stack.push run if gi < line.length and not blank(line[gi])
+
+    pair: open close hide attrs ->
+
+        for i in open[0]...open[1]
+            hide.push i
+        for i in close[0]...close[1]
+            hide.push i
+
+        ⮐ if open[2] == '`'
+
+        flag = ['' 'i' 'b' 'bi'][min(3 open[1]-open[0])]
+        for gi in open[1]...close[0]
+            attrs[gi] = sue.addFlags attrs[gi] flag
+
+blank = ch -> ch in [' ' '\t']
 
 export markd

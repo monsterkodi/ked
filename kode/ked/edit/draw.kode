@@ -120,6 +120,7 @@ use              ◆ mode
         layout = @state.lineLayout y line
         cells  = layout.cells
         tail   = null
+        attrs  = (line == @state.s.lines[y]) ? @state.markd?.markup(y)?.attrs : null
 
         for start,wrow in layout.starts
 
@@ -177,6 +178,7 @@ use              ◆ mode
                             ch = syntax.getChar gi y line[gi] clss
                             selbg = @selectionBackgroundFor(gi y)
                             @cells.add_scaled px top ch fg (selbg ? bg) rs y
+                            @cells.set_attr px top attrs[gi] null if attrs?[gi]
 
                     si = stop
                     continue
@@ -208,6 +210,7 @@ use              ◆ mode
                         if clss.endsWith('header') ➜ headerClass = clss
 
                     @cells.add_scaled px pr ch fg bg scale y
+                    @cells.set_attr px pr attrs[si] null if attrs?[si]
 
                     if clss == 'invert_bg'
                         bg = @color.bg
