@@ -1,0 +1,66 @@
+# markd
+
+markd hides the markup of markdown files and keeps its effect.
+Move the cursor onto a line, or select it, to see the raw markdown.
+Toggle it with `shift+alt+m`.
+
+## Headings
+
+The hashes and the blank after them disappear, the heading keeps its size.
+
+### A third level heading
+#### A fourth level heading
+##### A fifth level heading
+
+  ### An indented heading keeps its indent
+
+# Headings with **bold** and `code`
+
+## Emphasis
+
+Text can be **bold**, *italic* or ***both at once***.
+Inline `code` keeps its color, ``double backticks`` work too.
+Styles **can contain *italic* text** and mix with `code` in one line.
+
+Stars that don't pair up stay as they are:
+
+2 * 3 * 4 is twelve, a ** b is not bold, and *this is not closed.
+Underscores like _this_ and __that__ are not handled yet.
+
+## Lists
+
+- a bullet
+- another bullet with **bold** and *italic* text
+    * a nested bullet
+    * written with stars
+        + a third level
+        + written with plus signs
+            - the fourth level starts over
+- back at the top
+
+1. ordered lists
+2. stay as they are
+    1. nested ones too
+
+- [ ] todo boxes stay as they are
+- [x] even when they are checked
+
+## Quotes
+
+> a quote has a bar in front of it
+> > and a nested quote has two
+>> no matter how the markers are spaced
+
+## Rules
+
+Three or more dashes, stars or underscores make a rule:
+
+---
+
+- - -
+
+___
+
+Two dashes are not enough:
+
+--
