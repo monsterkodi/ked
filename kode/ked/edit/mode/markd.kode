@@ -119,7 +119,7 @@ BULLETS = ['•' '◦' '▪']
     emphasis: line classes hide attrs ->
 
         isDelim = gi ->
-            ⮐ false if line[gi] not in ['*' '`']
+            ⮐ false if line[gi] not in ['*' '_' '`']
             words = (classes[gi] ? '').split ' '
             words[0] == 'punct' and 'triple' not in words and words.some((w) -> w in ['bold' 'italic' 'code'])
 

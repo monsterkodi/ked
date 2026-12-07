@@ -405,7 +405,7 @@ lang 'md'
         inc dss[1] 0 '*'        ▸ 'punct li1 marker'
         inc dss[2] 3 'x'        ▸ 'text bold italic'
         inc dss[3] 0 '__'       ▸ 'text'
-        inc dss[4] 0 '_x_'      ▸ 'text'
+        inc dss[4] 1 'x'        ▸ 'text italic'
         inc dss[5] 0 '-'        ▸ 'punct'
 
     ▸ spans end
@@ -429,6 +429,48 @@ lang 'md'
         inc dss[3] 0 'still'    ▸ 'text italic'
         inc dss[5] 0 'clean'    ▸ 'text'
         inc dss[8] 0 'plain'    ▸ 'text'
+
+    ▸ underscores
+
+        rgs = ranges "a _it_ b"
+        inc rgs 2 '_'           ▸ 'punct italic'
+        inc rgs 3 'it'          ▸ 'text italic'
+        inc rgs 5 '_'           ▸ 'punct italic'
+        inc rgs 7 'b'           ▸ 'text'
+
+        rgs = ranges "__bold__"
+        inc rgs 0 '_'           ▸ 'punct bold'
+        inc rgs 1 '_'           ▸ 'punct bold'
+        inc rgs 2 'bold'        ▸ 'text bold'
+        inc rgs 6 '_'           ▸ 'punct bold'
+        inc rgs 7 '_'           ▸ 'punct bold'
+
+        rgs = ranges "___both___"
+        inc rgs 2 '_'           ▸ 'punct bold italic'
+        inc rgs 3 'both'        ▸ 'text bold italic'
+        inc rgs 7 '_'           ▸ 'punct bold italic'
+        inc rgs 8 '_'           ▸ 'punct bold'
+
+        rgs = ranges "_two words_ x"
+        inc rgs 1 'two'         ▸ 'text italic'
+        inc rgs 5 'words'       ▸ 'text italic'
+        inc rgs 10 '_'          ▸ 'punct italic'
+        inc rgs 12 'x'          ▸ 'text'
+
+        rgs = ranges "snake_case_name"
+        inc rgs 0 'snake_case_name' ▸ 'text'
+
+        rgs = ranges "x_. y"
+        inc rgs 4 'y'           ▸ 'text'
+
+        rgs = ranges "index_..."
+        inc rgs 0 'index_'      ▸ 'text'
+
+        rgs = ranges "`_x_`"
+        inc rgs 1 '_x_'         ▸ 'text code'
+
+        rgs = ranges "# h _i_"
+        inc rgs 5 'i'           ▸ 'text h1 italic'
 
     ▸ flanking stars
 

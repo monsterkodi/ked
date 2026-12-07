@@ -26,7 +26,8 @@ Stars that don't pair up stay as they are:
 
 2 * 3 * 4 is twelve, a ** b is not bold, and *this is not closed.
 
-Underscores like _this_ and __that__ are not handled yet.
+Underscores work too: _italic_, __bold__ and ___both___,
+but the underscores inside snake_case_names stay where they are.
 
 ## Lists
 

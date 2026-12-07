@@ -121,6 +121,19 @@ press = key ->
         state.moveCursors 'up' count:2
         state.s.cursors             ▸ [[0 0]]
 
+    ▸ underscores
+
+        md lines:['a _it_ b' '__bold__ x' 'snake_case' '___both___' 'x_. y' 'end'] cursors:[[0 5]]
+
+        row 0                       ▸ 'a it b  '
+        attrs 0 4                   ▸ ['-' '-' 'i' 'i']
+        row 1                       ▸ 'bold x  '
+        attrs 1 5                   ▸ ['b' 'b' 'b' 'b' '-']
+        row 2 10                    ▸ 'snake_case'
+        row 3 5                     ▸ 'both '
+        attrs 3 2                   ▸ ['bi' 'bi']
+        row 4 5                     ▸ 'x_. y'
+
     ▸ unpaired stars stay
 
         md lines:['2 * 3 * 4' 'a ** b' '```' '*a*b' 'end'] cursors:[[0 4]]

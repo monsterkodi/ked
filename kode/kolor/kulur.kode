@@ -1361,6 +1361,39 @@ todoBox = i ->
     close.clss = 'punct todo marker'
     n
 
+mdUnderscore = -> # _ and __ at the start of a word open italic and bold, at its end they only close them, mdPunct does that
+
+    ⮐ 0 if topType?.endsWith('code')
+
+    s = chunk.match
+    l = 0
+    l += 1 while s[l] == '_'
+    ⮐ 0 if l == s.length
+    t = 0
+    t += 1 while s[s.length-1-t] == '_'
+    l = 0 if l > 3
+    t = 0 if t > 3
+    top = l == 0 ? (topType ? '') : (l == 2 ? 'bold' : 'italic')
+    t = 0 if not top.endsWith(t == 2 ? 'bold' : 'italic') # a trailing run that closes nothing stays in the word
+    ⮐ 0 if l == 0 and t == 0
+
+    under = (start n) -> ({start:start+i length:1 match:'_' text:'_' turd:'_'.repeat(n-i) clss:'punct'} for i in 0...n)
+    body  = start:chunk.start+l length:chunk.length-l-t match:s[l...s.length-t] text:s[l...s.length-t] clss:chunk.clss
+    lead  = under chunk.start, l
+    line.chunks.splice chunkIndex, 1, lead…, body, under(body.start+body.length, t)…
+    chunk = line.chunks[chunkIndex]
+
+    ⮐ 0 if l == 0
+
+    pi = 0
+    for kind in (l == 3 ? ['bold' 'italic'] : l == 2 ? ['bold'] : ['italic'])
+        type = stackTop?.merge ? stackTop.type + ' ' + kind : kind
+        pushStack merge:true type:type
+        for j in 0...(kind == 'bold' ? 2 : 1)
+            lead[pi].clss = 'punct ' + type
+            pi += 1
+    l
+
 RULES = '-':'dash' '*':'star' '_':'under'
 
 mdRule = -> # a line of three or more - * or _ is a rule, neither a list nor emphasis
@@ -1429,13 +1462,15 @@ mdPunct = ->
     adv = mdString()
     ⮐ adv if adv
 
-    if chunk.match == '*' and not topType?.endsWith('code') # code spans are literal, stars close with text before them and open with text after them
+    if chunk.match in ['*' '_'] and not topType?.endsWith('code') # code spans are literal, stars close with text before them and open with text after them, the _ mdUnderscore splits off a word's end only close
 
         prv    = getChunk -1
         before = prv? and prv.start+prv.length == chunk.start
-        after  = n -> getChunk(n)?.start == chunk.start+n
+        opens  = chunk.match == '*'
+        after  = n -> opens and getChunk(n)?.start == chunk.start+n
+        two    = chunk.match.repeat 2
 
-        if chunk.turd?[..1] == '**' and not (chunk.turd[..2] == '***' and topType?.endsWith('italic')) # ***, closing bold italic, ends the italic first
+        if chunk.turd?[..1] == two and not (chunk.turd[..2] == two+chunk.match and topType?.endsWith('italic')) # ***, closing bold italic, ends the italic first
 
             type = 'bold'
             if topType?.endsWith(type) and before
@@ -1723,7 +1758,7 @@ handlers =
     yml:    punct:[ hashComment  simpleString urlPunct shPunct dict                         ] word:[ keyword jsonWord urlWord number property ]
     yaml:   punct:[ hashComment  simpleString urlPunct shPunct dict                         ] word:[ keyword jsonWord urlWord number property ]
     log:    punct:[              simpleString urlPunct dict                                 ] word:[ urlWord number                 ]
-    md:     punct:[                   mdPunct urlPunct xmlPunct                             ] word:[ mdRule mdOrdered urlWord number ]
+    md:     punct:[                   mdPunct urlPunct xmlPunct                             ] word:[ mdRule mdUnderscore mdOrdered urlWord number ]
     fish:   punct:[              hashComment simpleString                                   ] word:[ keyword number                 ]
     py:     punct:[              hashComment simpleString                                   ] word:[ keyword number                 ]
 
