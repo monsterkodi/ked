@@ -1,7 +1,10 @@
 
-use ../tool ◆ belt sue
+use ../../../kxk ▪ kseg
+use ../../theme  ◆ theme
+use ../tool      ◆ belt sue
 
 HEADING = /^punct\sh\d$/
+LANGS   = javascript:'js' coffeescript:'coffee' bash:'sh' shell:'sh' python:'py' markdown:'md'
 BULLET  = /^li(\d)$/
 BULLETS = ['•' '◦' '▪']
 
@@ -54,10 +57,16 @@ BULLETS = ['•' '◦' '▪']
         diss = syntax.diss[li]
         ⮐ if not line or not diss
 
+        block  = @blocks()[li]
         cached = @cache.get line
-        ⮐ cached.markup if cached?.diss == diss
+        ⮐ cached.markup if cached?.diss == diss and cached.block == block
 
         classes = syntax.getClasses li
+
+        if block
+            markup = block.fence ? {hide:@fence(line block)} : null
+            @cache.set line {diss:diss block:block markup:markup}
+            ⮐ markup
 
         if rule = @rule line classes
             markup = rule:rule
@@ -75,6 +84,41 @@ BULLETS = ['•' '◦' '▪']
         markup = (valid hide or valid attrs or valid glyphs) ? {hide:hide attrs:attrs glyphs:glyphs fills:@fill(classes attrs)} : null
         @cache.set line {diss:diss markup:markup}
         markup
+
+    blocks: ->
+
+        lines = @state.s.lines
+        ⮐ @blockInfo if @blockLines == lines
+
+        @blockLines = lines
+        @blockInfo  = []
+        open = null
+
+        for line,li in lines
+            gi = 0
+            gi += 1 while gi < line.length and blank(line[gi])
+            fence = line[gi] == '`' and line[gi+1] == '`' and line[gi+2] == '`'
+            rest  = fence ? kseg.str(line.slice(gi+3)).trim() : ''
+            if open?
+                if fence and empty rest
+                    @blockInfo[li] = lang:open fence:'close' at:gi
+                    open = null
+                else
+                    @blockInfo[li] = lang:open
+            else if fence
+                open = LANGS[rest] ? rest
+                @blockInfo[li] = lang:open fence:'open' at:gi
+
+        @blockInfo
+
+    codeBg: li ->
+
+        ⮐ if @state.syntax?.ext != 'md'
+        block = @blocks()[li]
+        ⮐ if not block
+        theme.markd["code #{block.lang}"] ? theme.markd.code
+
+    fence: line block -> [block.at...line.length]
 
     rule: line classes ->
 

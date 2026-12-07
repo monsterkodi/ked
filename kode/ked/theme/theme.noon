@@ -32,7 +32,25 @@ highlight
     string_ul                               #050   
 
 fishy
-    sul                                     #f00   
+    sul                                     #f00
+
+markd
+    code                                    #333
+    code kode                               #220
+    code js                                 #202
+    code coffee                             #210
+    code noon                               #201
+    code json                               #102
+    code sh                                 #020
+    code py                                 #012
+    code md                                 #212
+    code css                                #200
+    code styl                               #102
+    code html                               #112
+    code cpp                                #122
+    code lua                                #112
+    code nim                                #121
+    code txt                                #113
 
 dirtree
     bg                                      #111   

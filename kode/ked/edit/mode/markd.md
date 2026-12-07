@@ -55,6 +55,27 @@ Two tildes ~~strike text through~~ and the html tag <u>underlines it</u>.
 > > and a nested quote has two
 >> no matter how the markers are spaced
 
+## Code blocks
+
+The fences disappear, the language name too,
+and every language has its own background:
+
+```kode
+markd = (line) -> line.hide '**'
+```
+
+```js
+const markd = line => line.hide('**')
+```
+
+```sh
+ked markd.md
+```
+
+```
+no language, the default background
+```
+
 ## Rules
 
 Three or more dashes, stars or underscores make a rule, each kind in its own color:

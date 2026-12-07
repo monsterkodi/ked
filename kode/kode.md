@@ -1,4 +1,4 @@
-󠀡󠀰󠀰󠀱󠀱󠁛󠀴󠀲󠀬󠀭󠀱󠀬󠀴󠀸󠀷󠁝<img src="./img/kode.svg" />
+󠀡󠀰󠀰󠀱󠀱󠁛󠀴󠀲󠀬󠀭󠀱󠀬󠀴󠀸󠀳󠁝<img src="./img/kode.svg" />
 
 **kode** is a programming language that transpiles to JavaScript.
 
@@ -13,7 +13,6 @@ if
       ➜ Z
 ```
 is a shortcut for
-
 ```kode
 if      a then X
 else if b then Y
@@ -30,7 +29,6 @@ switch x
           ➜ Z      
 ```
 is a shortcut for
-
 ```kode
 switch x
     when 1,2,3 then X
@@ -111,7 +109,6 @@ function ES5
     @: ->
     f: -> 1
 ```
-
 ```js
 ES5 = (function ()
 {
@@ -333,16 +330,15 @@ Builtins that want a number or a list reject a bare `a?`:
 
 ### copy & clone
 
-```
+```kode
 a = copy b      # shallow copy of b
 a = clone b     # deep copy of b
-                
 ```
 Only plain Objects, Arrays and Strings are copied. Functions, Maps, Sets, etc. are not copied.
-```
+
 ### eql
 
-```
+```kode
 a eql b        # deep comparison
 ```
 
@@ -451,7 +447,7 @@ f = (a) -> ▴ a ; a              ▸ file.kode:1:11 ▴ assert failed! a
 ```
 
 Logs file position, message and condition code if condition isn't truthy. 
-If message is omitted, 'assert failed!' will be used.
+If message is omitted, 'assert failed' will be used.
 The message is a string literal and can come first or last.
 `▴` checks one value and starts a statement: `▴ f a` is two values and an error, write `▴ f(a)`.
 It only logs, it doesn't throw.
@@ -478,7 +474,7 @@ Logs time difference between matching `●▸` `●▪` pairs.
 
 **kode** comes with its own testing framework
 
-```
+```kode
 ▸ test
     ▸ sub test
         something      ▸ result

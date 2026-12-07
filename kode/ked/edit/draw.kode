@@ -96,8 +96,9 @@ use              ◆ mode
     
         row   ?= @state.rowOfLine y
         scale ?= @state.lineScale y
-        bg = @color.bg
-        
+        block  = @state.markd?.codeBg y
+        bg     = block ? @color.bg
+
         checkColor = false
         headerClass = null
         
@@ -216,11 +217,11 @@ use              ◆ mode
                     @cells.set_attr px pr attrs[si] null if attrs?[si]
 
                     if clss == 'invert_bg'
-                        bg = @color.bg
+                        bg = block ? @color.bg
 
                 si += 1
 
-            @drawRowBackground y pr linel scale
+            @drawRowBackground y pr linel scale block
             @drawRule y pr markup.rule if markup?.rule
 
         @drawColorPills  line tail[0] tail[1] scale    if checkColor and tail
@@ -245,12 +246,12 @@ use              ◆ mode
                 for r in cr...cr+scale
                     @cells.bg_rect x1 r (x2-1) r span[2]
         
-    drawRowBackground: y row linel scale=1 ->
-        
+    drawRowBackground: y row linel scale=1 block=null ->
+
         for r in row...min(@cells.rows, row+scale)
             if linel > 0
-                @cells.bg_rect 0 r linel r @color.bg
-            @cells.bg_fill max(0 linel) r -1 r @color.empty
+                @cells.bg_rect 0 r linel r (block ? @color.bg)
+            @cells.bg_fill max(0 linel) r -1 r (block ? @color.empty)
             
     drawRule: y row clss ->
 

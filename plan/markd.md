@@ -51,9 +51,13 @@ everything is read from the syntax classes kulur already gives, no second markdo
 - kulur's `mdRule` finds them and gives every chunk of the line `punct rule dash`, `punct rule star` or `punct rule under`, so they open no list or emphasis. markd draws the rule in the theme color of that class
 - a `---` under a paragraph line is a rule too, setext headings are not handled
 
+- code blocks: the lines from a ```` ``` ```` fence to the next bare ```` ``` ````, or to the end of the file, are a block. both fence lines are hidden from their backticks on, the language too, they show as rows of the block background. inside a block markd leaves the lines alone
+- every row of a block gets the background `code <lang>` of the `markd` section in the theme, across the whole row, `code` when the language has no key. `javascript` `coffeescript` `bash` `shell` `python` `markdown` are mapped to their exts. the background stays on revealed lines
+- `blocks` finds the fences with a scan of the lines, once per lines array
+
 ### later
 
-tables, code fences, html tags, `<!-- -->` comments, escapes like `\*`
+tables, html tags, `<!-- -->` comments, escapes like `\*`, `~~~` fences
 
 ## code
 
