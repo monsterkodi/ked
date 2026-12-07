@@ -25,15 +25,19 @@
 
 #### codes
 
-    31  fg colour     [31, 10, 2, "#ff8"]
-    32  bg colour     [32, -1, 1, "#0f0f0f"]
-    33  fg and bg     [33, 5, 1, "#ff0", "#00f"]
-    34  style         [34, 5, 1, "u"]                flags b i u s
-                      [34, 3, 1, "#ff0", "u"]       coloured underline
-    40  line scale    [40, -1, 1, 3]                the line at 3x
-    41  open run      [41, -1, 1, 3]                text after it at 3x
-    42  wrap          [42, -1, 1]                   the line wraps, only at x 0
-    99  close run     [99, -1, 1, 41]               closes a 41
+||
+| code | encodes     | example                          |                               |
+|------|-------------|----------------------------------|-------------------------------|
+| 31   | fg colour   | `[31, 10, 2, "#ff8"]`            |                               |
+| 32   | bg colour   | `[32, -1, 1, "#0f0f0f"]`         |                               |
+| 33   | fg and bg   | `[33, 5, 1, "#ff0", "#00f"]`     |                               |
+| 34   | style       | `[34, 5, 1, "u"]`                | flags: __b i u s__            |
+| 34   | style       | `[34, 3, 1, "#ff0", "u"]`        | coloured underline            |
+| 40   | line scale  | `[40, -1, 1, 3]`                 | the line at 3x                |
+| 41   | open run    | `[41, -1, 1, 3]`                 | text after it at 3x           |
+| 42   | wrap        | `[42, -1, 1]`                    | the line wraps, only at x 0   |
+| 99   | close run   | `[99, -1, 1, 41]`                | closes a 41                   |
+||
 
 #### geometry
 
