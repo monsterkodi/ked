@@ -471,19 +471,46 @@ export ->
         
         indices = belt.lineIndicesForRangesOrPositions @s.selections @s.cursors
         
-        [lines selections cursors] = belt.indentLineRangesAndPositionsAtIndices @s.lines @s.selections @s.cursors indices @indentUnit
+        @applyIndent indices false
 
-        @setLines lines
-        @setSelections selections
-        @setCursors cursors
-        
     deindentSelectedOrCursorLines: =>
-        
-        indices = belt.lineIndicesForRangesOrPositions @s.selections @s.cursors
-        
-        [lines selections cursors] = belt.deindentLineRangesAndPositionsAtIndices @s.lines @s.selections @s.cursors indices @indentUnit
 
+        indices = belt.lineIndicesForRangesOrPositions @s.selections @s.cursors
+
+        @applyIndent indices true
+
+    applyIndent: indices deindent =>
+
+        [lines selections cursors bases] = @indentedLines indices deindent
+
+        @begin()
         @setLines lines
         @setSelections selections
         @setCursors cursors
+        @rememberBases bases
+        @end()
+
+    indentedLines: indices deindent =>
+
+        plain   = []
+        targets = []
+        bases   = []
+
+        for y in indices
+            info = @scaledIndentOf y
+            if info
+                base = belt.baseStop info.base (deindent ? 'deindent' : 'indent')
+                targets.push [y belt.scaledIndent(base 1 info.scale)]
+                bases.push [y base]
+            else
+                plain.push y
+
+        if deindent
+            [lines selections cursors] = belt.deindentLineRangesAndPositionsAtIndices @s.lines @s.selections @s.cursors plain @indentUnit
+        else
+            [lines selections cursors] = belt.indentLineRangesAndPositionsAtIndices @s.lines @s.selections @s.cursors plain @indentUnit
+
+        [lines selections cursors] = belt.setIndentAtIndices lines selections cursors targets
+
+        [lines selections cursors bases]
             

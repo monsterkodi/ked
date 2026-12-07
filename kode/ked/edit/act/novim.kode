@@ -678,14 +678,12 @@ export ->
 
         for i in 0...n
 
-            if deindent
-                [lines selections cursors] = belt.deindentLineRangesAndPositionsAtIndices @s.lines @s.selections @s.cursors indices @indentUnit
-            else
-                [lines selections cursors] = belt.indentLineRangesAndPositionsAtIndices @s.lines @s.selections @s.cursors indices @indentUnit
+            [lines selections cursors bases] = @indentedLines indices deindent
 
             @setLines lines
             @setSelections selections
             @setCursors cursors main:@mainCursor()
+            @rememberBases bases
 
         @end()
 

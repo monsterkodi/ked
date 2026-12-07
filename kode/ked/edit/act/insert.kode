@@ -1,5 +1,5 @@
 
-use ../../../kxk ▪ kseg
+use ../../../kxk ▪ kseg kutil
 use ../tool      ◆ belt
 use ..           ◆ mode
 #!insert
@@ -29,7 +29,49 @@ export ->
     insertTab: =>
 
         ⮐ @popoTab 1 if @rectree?
+        ⮐ if @scaledTab()
         @insert '\t'
+
+    scaledTab: =>
+
+        ⮐ false if valid @s.selections
+        ⮐ false if not @indentScaled()
+        ⮐ false if mode.insert(@ '\t') != '\t'
+
+        [lines cursors] = @linesAndCursorsWithoutGaps '\t'
+
+        infos = cursors.map (c) =>
+            info = @scaledIndentOf c[1]
+            info and c[0] <= info.n ? info : null
+
+        ⮐ false if not infos.some((i) -> i)
+        ⮐ false if kutil.uniq(cursors.map((c) -> c[1])).length < cursors.length
+
+        counts = []
+        bases  = []
+
+        for c,i in cursors
+            if infos[i]
+                base = belt.baseStop infos[i].base 'tab'
+                counts.push belt.scaledIndent(base 1 infos[i].scale) - infos[i].n
+                bases.push [c[1] base]
+            else
+                unit = @indentUnit c[1]
+                counts.push unit - c[0] % unit
+
+        [lines cursors] = belt.insertSpacesAtPositions lines cursors counts
+
+        @recordNovimInsert '\t'
+        @clearHighlights()
+        @begin()
+        @setLines   lines
+        @setCursors @cursorsWithAffinity(cursors)
+        @rememberBases bases
+        @end()
+
+        mode.postInsert @
+
+        true
 
     shiftTab: =>
 

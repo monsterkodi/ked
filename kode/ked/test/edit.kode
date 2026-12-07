@@ -516,6 +516,28 @@ typed = keys ->
         belt.insertTextAtPositions lines '\t' [[0 0]] 1 ▸ [kseg.segls(' line') [[1 0]]]
         belt.insertTextAtPositions lines '\t' [[0 0]]   ▸ [kseg.segls('    line') [[4 0]]]
 
+    ▸ baseStop
+
+        belt.baseStop 0  'tab'      ▸ 4
+        belt.baseStop 3  'tab'      ▸ 4
+        belt.baseStop 4  'tab'      ▸ 8
+        belt.baseStop 11 'tab'      ▸ 12
+        belt.baseStop 5  'indent'   ▸ 9
+        belt.baseStop 8  'indent'   ▸ 12
+        belt.baseStop 9  'deindent' ▸ 5
+        belt.baseStop 3  'deindent' ▸ 0
+        belt.baseStop 0  'deindent' ▸ 0
+        belt.baseStop 8  'back'     ▸ 4
+        belt.baseStop 7  'back'     ▸ 4
+        belt.baseStop 3  'back'     ▸ 0
+        belt.baseStop 0  'back'     ▸ 0
+
+    ▸ setIndentAtIndices
+
+        lines = belt.seglsForText '        a\n    b\nc'
+        belt.setIndentAtIndices lines immutable([[0 0 8 0]]) immutable([[8 0] [6 1] [3 0]]) [[0 4] [1 6]] ▸ [[kseg('    a') kseg('      b') kseg('c')] [[0 0 4 0]] [[4 0] [8 1] [3 0]]]
+        belt.setIndentAtIndices lines immutable([]) immutable([[2 0]]) [[0 8]] ▸ [[kseg('        a') kseg('    b') kseg('c')] [] [[2 0]]]
+
     ▸ reindentLinesAtIndices
 
         lines = belt.seglsForText '        a\n    b\nc'

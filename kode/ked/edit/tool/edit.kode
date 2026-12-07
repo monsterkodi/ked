@@ -431,22 +431,17 @@ use ../../util   ◆ prof
         
         [newLines newRngs newPosl]
         
-    @reindentLinesAtIndices: lines rngs posl shifts ->
+    @setIndentAtIndices: lines rngs posl targets ->
 
         newLines = lines.map (l) -> l
-        newRngs  = rngs.asMutable()
-        newPosl  = posl.asMutable()
-        bases    = []
+        newRngs  = Array.from(rngs  (r) -> Array.from r)
+        newPosl  = Array.from(posl  (p) -> Array.from p)
 
-        for [y a b stored] in shifts
+        for [y m] in targets
 
             [indent line] = @splitLineIndent newLines[y]
 
-            n    = indent.length
-            base = stored? and @scaledIndent(stored 1 a) == n ? stored : n*a
-            m    = @scaledIndent base 1 b
-
-            bases.push [y base]
+            n = indent.length
 
             continue if m == n
 
@@ -461,7 +456,48 @@ use ../../util   ◆ prof
                 rng[0] = shift rng[0] if rng[1] == y
                 rng[2] = shift rng[2] if rng[3] == y
 
+        [newLines newRngs newPosl]
+
+    @reindentLinesAtIndices: lines rngs posl shifts ->
+
+        targets = []
+        bases   = []
+
+        for [y a b stored] in shifts
+
+            n    = @numIndent lines[y]
+            base = stored? and @scaledIndent(stored 1 a) == n ? stored : n*a
+
+            bases.push [y base]
+            targets.push [y @scaledIndent(base 1 b)]
+
+        [newLines newRngs newPosl] = @setIndentAtIndices lines rngs posl targets
+
         [newLines newRngs newPosl bases]
+
+    @insertSpacesAtPositions: lines posl counts ->
+
+        newLines = lines.map (l) -> l
+        newPosl  = Array.from(posl (p) -> Array.from p)
+        order    = (i for i in 0...posl.length)
+        order.sort (a b) -> (posl[a][1] - posl[b][1]) or (posl[a][0] - posl[b][0])
+        shifted  = {}
+
+        for i in order
+
+            [x y] = posl[i]
+
+            off = shifted[y] ? 0
+            at  = x + off
+
+            if counts[i] > 0
+                line = newLines[y]
+                newLines[y] = kseg.join line[0...at] kseg.repeat(counts[i]) line[at..]
+
+            newPosl[i] = [at+counts[i] y]
+            shifted[y] = off + counts[i]
+
+        [newLines newPosl]
 
 #!extend
 

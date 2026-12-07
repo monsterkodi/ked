@@ -139,6 +139,29 @@ export ->
         for area in @sueOnLine(li)
             ⮐ area.value[4] if area.value[0] == sue.LINE_SCALE
 
+    scaledIndentOf: y =>
+
+        ⮐ if not @indentScaled() or @rectree?
+
+        explicit = false
+        for area in @sueOnLine(y)
+            explicit = true if area.value[0] == sue.LINE_SCALE
+
+        ⮐ if not explicit
+
+        scale  = @lineScale y
+        n      = belt.numIndent @s.lines[y]
+        stored = @lineBase y
+        base   = stored? and belt.scaledIndent(stored 1 scale) == n ? stored : n*scale
+
+        {scale:scale n:n base:base}
+
+    rememberBases: bases =>
+
+        ⮐ if empty bases
+
+        @applySueAreas sue.areasWithLineBases(@s.sue bases)
+
     reindentScaledLines: indices olds bases =>
 
         ⮐ if not @indentScaled()

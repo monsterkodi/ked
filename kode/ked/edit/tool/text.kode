@@ -244,6 +244,19 @@ use ../../theme  ◆ color
 
     @scaledIndent: indent from to -> Math.round indent*from/to
 
+    @baseStop: base kind ->
+
+        ⮐ (floor(base/4)+1)*4 if kind == 'tab'
+        ⮐ base + 4            if kind == 'indent'
+        ⮐ base - min(4 base)  if kind == 'deindent'
+
+        if kind == 'back'
+            rest = base % 4
+            ⮐ max(0 base-4) if rest == 0
+            ⮐ base - rest
+
+        base
+
     @numIndentOfLines: lines ->
         
         for line in lines

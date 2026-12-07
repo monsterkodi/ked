@@ -1267,7 +1267,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
         scaledSetup true ['        a' 'b']
         state.setCursors [[3 0]]
         state.delete 'back'
-        text 0 ▸ '   a'
+        text 0 ▸ '  a'
 
     ▸ backspace removes four without the toggle
 
@@ -1282,6 +1282,151 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
         state.delete 'back'
         text 0 ▸ '  a'
         text 1 ▸ '    b'
+
+    indentOf = li -> text(li).length - text(li).trimStart().length
+
+    scaledLine = base scale ->
+        plainSetup true [lpad(base)+'x' 'b']
+        state.stepScales 1 for i in 0...scale-1
+        state.setCursors [[indentOf(0) 0]]
+
+    baseAfter = base scale op times ->
+        scaledLine base scale
+        for i in 0...times
+            state.setCursors [[indentOf(0) 0]]
+            switch op
+                'tab'      ➜ state.insertTab()
+                'shiftTab' ➜ state.shiftTab()
+                'back'     ➜ state.delete 'back'
+        state.stepScales -1 for i in 0...scale-1
+        indentOf 0
+
+    bases  = [0 4 8 12 16 20 24]
+    scales = [2 3 4 5 6 7]
+
+    ▸ tab moves the unit scale indent by four at scale two
+
+        scaledLine 8 2
+        text 0 ▸ '    x'
+        state.insertTab()
+        text 0 ▸ '      x'
+        state.insertTab()
+        text 0 ▸ '        x'
+        state.stepScales -1
+        text 0 ▸ '                x'
+
+    ▸ tab moves the unit scale indent by four at scale three
+
+        scaledLine 8 3
+        text 0 ▸ '   x'
+        state.insertTab()
+        text 0 ▸ '    x'
+        state.insertTab()
+        text 0 ▸ '     x'
+        state.insertTab()
+        text 0 ▸ '       x'
+        state.stepScales -2
+        text 0 ▸ '                    x'
+
+    ▸ a tab can have no visible effect at scale five
+
+        scaledLine 8 5
+        text 0 ▸ '  x'
+        state.insertTab()
+        text 0 ▸ '  x'
+        state.insertTab()
+        text 0 ▸ '   x'
+        state.stepScales -4
+        text 0 ▸ '                x'
+
+    ▸ shift tab moves the unit scale indent by four
+
+        scaledLine 16 3
+        text 0 ▸ '     x'
+        state.shiftTab()
+        text 0 ▸ '    x'
+        state.stepScales -2
+        text 0 ▸ '            x'
+
+    ▸ backspace moves the unit scale indent to the previous stop
+
+        scaledLine 12 3
+        text 0 ▸ '    x'
+        state.delete 'back'
+        text 0 ▸ '   x'
+        state.delete 'back'
+        text 0 ▸ ' x'
+        state.stepScales -2
+        text 0 ▸ '    x'
+
+    ▸ tab and shift tab keep the indent a multiple of four
+
+        results = []
+        wanted  = []
+        for scale in scales
+            for base in bases
+                results.push baseAfter(base scale 'tab' 3)
+                wanted.push base+12
+                results.push baseAfter(base scale 'shiftTab' 3)
+                wanted.push max(0 base-12)
+                results.push baseAfter(base scale 'back' 3)
+                wanted.push max(0 base-12)
+        results ▸ wanted
+
+    ▸ tab and shift tab round trip at every scale
+
+        results = []
+        wanted  = []
+        for scale in scales
+            for base in bases
+                scaledLine base scale
+                state.insertTab() for i in 0...2
+                state.setCursors [[indentOf(0) 0]]
+                state.shiftTab() for i in 0...2
+                state.stepScales -1 for i in 0...scale-1
+                results.push indentOf(0)
+                wanted.push base
+        results ▸ wanted
+
+    ▸ selected lines use the base of each line
+
+        plainSetup true ['        a' 'b']
+        state.stepScales 1
+        state.setSelections [[0 0 5 0] [0 1 1 1]]
+        state.insertTab()
+        text 0 ▸ '      a'
+        text 1 ▸ '    b'
+        state.shiftTab()
+        text 0 ▸ '    a'
+        text 1 ▸ 'b'
+
+    ▸ every cursor uses the base of its line
+
+        plainSetup true ['        a' '        b']
+        state.stepScales 1
+        state.setCursors [[4 0] [8 1]]
+        state.insertTab()
+        text 0 ▸ '      a'
+        text 1 ▸ '            b'
+
+    ▸ a tab in the text leaves the base alone
+
+        plainSetup true ['        abc' 'b']
+        state.stepScales 1
+        state.setCursors [[5 0]]
+        state.insertTab()
+        text 0 ▸ '    a bc'
+        state.stepScales -1
+        text 0 ▸ '        a bc'
+
+    ▸ tab and shift tab are one undo step
+
+        scaledLine 8 3
+        state.insertTab()
+        state.undo()
+        text 0 ▸ '   x'
+        state.stepScales -2
+        text 0 ▸ '        x'
 
     ▸ the config is restored
 
