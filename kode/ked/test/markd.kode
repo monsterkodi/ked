@@ -50,16 +50,18 @@ press = key ->
 
     ▸ bullets and quotes
 
-        md lines:['- a' '  * b' '    + c' '        - d' '> q' '> > n' '- [ ] t' '-not' 'end'] cursors:[[0 8]] layout:[0 0 30 12]
+        md lines:['- a' '  * b' '    + c' '        - d' '> q' '> > n' '- [ ] t' '-not' '    * s' 'end'] cursors:[[0 9]] layout:[0 0 30 12]
 
         row 0 4                     ▸ '• a '
-        row 1 6                     ▸ '  • b '
+        row 1 6                     ▸ '  ★ b '
         row 2 8                     ▸ '    ◦ c '
         row 3 12                    ▸ '        ▪ d '
         row 4 4                     ▸ '▎ q '
         row 5 6                     ▸ '▎ ▎ n '
         row 6 8                     ▸ '- [ ] t '
         row 7 5                     ▸ '-not '
+        row 8 8                     ▸ '    ★ s '
+        screen.get_fg(gx 4)         ▸ state.syntax.getColor(0 0 'punct quote marker')
 
         md lines:['- a' '> q' 'end'] cursors:[[0 0]] selections:[[0 1 3 1]]
 

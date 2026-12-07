@@ -39,10 +39,10 @@ everything is read from the syntax classes kulur already gives, no second markdo
 - kulur pairs stars like markd: a run opens a span only with text right after it and closes one only with text right before it, so `2 * 3 * 4` and `a ** b` are plain punct
 - an unclosed `*word` still colors the rest of its paragraph in kulur, it has no lookahead for the closing run, markd leaves it as it is
 - the attributes are only set on markd lines, revealed lines look like without markd
-- bullets: `-` `*` `+` are drawn as `•` `◦` `▪`, by the depth of the `li1-5` class, li4 and li5 start over
+- bullets: `-` and `+` are drawn as `•` `◦` `▪`, by the depth of the `li1-5` class, li4 and li5 start over. `*` is drawn as `★` at every depth
 - ordered lists stay as they are
 - todo boxes `[ ]` `[x]` stay as they are, the bullet before them too
-- quotes: every `>` of the leading markers is drawn as `▎`, `> > a` gives `▎ ▎ a`
+- quotes: every `>` of the leading markers is drawn as `▎`, `> > a` gives `▎ ▎ a`, in the color of `punct quote marker`
 - links: to be discussed
 - rules: a line of three or more `-`, `*` or `_`, blanks between them allowed, is drawn as a rule of `─` across the whole row
 - kulur's `mdRule` finds them and gives every chunk of the line `punct rule dash`, `punct rule star` or `punct rule under`, so they open no list or emphasis. markd draws the rule in the theme color of that class

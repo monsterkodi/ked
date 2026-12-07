@@ -104,6 +104,8 @@ BULLETS = ['•' '◦' '▪']
 
             if words[1] == 'quote'
                 glyphs[gi] = '▎'
+            else if line[gi] == '*' and BULLET.test words[1]
+                glyphs[gi] = '★'
             else if m = BULLET.exec words[1]
                 glyphs[gi] = BULLETS[(parseInt(m[1]) - 1) % BULLETS.length]
             else

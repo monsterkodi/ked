@@ -33,7 +33,7 @@ Underscores like _this_ and __that__ are not handled yet.
 - a bullet
 - another bullet with **bold** and *italic* text
     * a nested bullet
-    * written with stars
+    * written with stars, they get a star
         + a third level
         + written with plus signs
             - the fourth level starts over
