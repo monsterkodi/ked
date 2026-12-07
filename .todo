@@ -1,28 +1,23 @@
-1. [✔] dircol shelf
-2. [✔] give .todo files a syntax color and icon
-3. [✔] fix/test history input
-4. [✔] searchable search results
-5. [ ] fix upscaled indents somehow
-6. [ ] config ui
-7. [ ] clickable file links (sue) 
-8. [ ] pretty path rendering
-9. [ ] config for sheet esc -> novim or focus
-10. [ ] uniko matrix colors
-11. [◆] novim
-  1. [ ] fix cw swallowing newline
-  2. [ ] novim inside popo editors
+6. [ ] glow like md display
+7. [ ] finder and searcher results should wrap
+8. [ ] config ui
+9. [ ] clickable file links (sue) 
+10. [ ] config for sheet esc -> novim or focus
+11. [ ] uniko matrix colors
 12. [ ] add new quicky colors to searcher/status result crumbs
 13. [ ] investigate fontmap.noon loading slowness
 14. [ ] funtree should indent nested functions
-15. [ ] fix index.noon pos and emit argument colors
-16. [ ] finder and searcher results should wrap
-17. [ ] glow like md display
-18. [ ] mcp/skill?
-19. [ ] birds eye view of posts/calls?
+15. [ ] syntax: fix index.noon pos and emit argument colors
+16. [ ] mcp/skill?
+17. [ ] pretty path rendering
+18. [ ] birds eye view of posts/calls?
+#### novim
+1. [ ] fix cw swallowing newline
+2. [ ] novim inside popo editors
 #### popo
 1. [ ] clippo and novim should target editors
-2. [ ] image node
-3. [●] sheetree
+2. [ ] striped cellrects
+3. [ ] image node
+4. [●] sheetree
   1. [ ] node colors
   2. [ ] node names
-4. [ ] striped cellrects

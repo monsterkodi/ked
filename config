@@ -9,6 +9,8 @@ mouse
 mapScroll
                         enable          true
                         clickOffset     5
+indent
+                        scaled          true
 scale
                         enable  true
                         md
@@ -106,3 +108,4 @@ sourceFileExtensions
                         conf
                         gitignore
                         plist
+                        todo
