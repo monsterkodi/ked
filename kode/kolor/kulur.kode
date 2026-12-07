@@ -248,6 +248,7 @@ ext        = ''
 line       = null
 chunk      = null
 chunkIndex = 0
+allLines   = []
 
 ##comment
 fillComment = n ->
@@ -1414,6 +1415,31 @@ mdRule = -> # a line of three or more - * or _ is a rule, neither a list nor emp
         c.clss = 'punct rule ' + kind
     chunks.length
 
+mdCloses = n exact=false -> # a run of n with text right before it (stars, in the paragraph) or of exactly n (backticks, on the line) follows
+
+    ci = chunkIndex + n
+    ln = line
+    while ln
+        cs = ln.chunks
+        while ci < cs.length
+            c = cs[ci]
+            if c.match == chunk.match
+                r = 1
+                r += 1 while cs[ci+r]?.match == c.match and cs[ci+r].start == c.start+r
+                p = cs[ci-1]
+                if exact
+                    ⮐ true if r == n
+                else
+                    ⮐ true if r >= n and p and p.start+p.length == c.start and p.match != c.match
+                ci += r
+            else
+                ci += 1
+        break if exact
+        ln = allLines[ln.index+1]
+        break if not ln or empty ln.chunks
+        ci = 0
+    false
+
 mdPunct = ->
 
     adv = mdRule()
@@ -1467,7 +1493,7 @@ mdPunct = ->
         prv    = getChunk -1
         before = prv? and prv.start+prv.length == chunk.start
         opens  = chunk.match == '*'
-        after  = n -> opens and getChunk(n)?.start == chunk.start+n
+        after  = n -> opens and getChunk(n)?.start == chunk.start+n and (under != '' or mdCloses(n))
         two    = chunk.match.repeat 2
         under  = opens ? '' : ' under'
 
@@ -1526,16 +1552,22 @@ mdPunct = ->
             pushStack weak:true type:type
             ⮐ addValues 3 type
 
+        ticks = 1
+        ticks += 1 while getChunk(ticks)?.match == '`' and getChunk(ticks).start == chunk.start+ticks
+
         type = 'code'
         if topType?.endsWith type
-            addValue 0 topType
+            ⮐ addValues(ticks topType) if (stackTop.ticks ? 1) != ticks
+            addValues ticks topType
             popStack()
-            ⮐ 1
+            ⮐ ticks
+
+        ⮐ ticks if not mdCloses ticks true
 
         type = stackTop.type + ' ' + type if stackTop?.merge
 
-        pushStack merge:true type:type
-        ⮐ addValue 0 type
+        pushStack merge:true type:type ticks:ticks
+        ⮐ addValues ticks type
 
 interpolation = ->
 
@@ -1833,7 +1865,8 @@ blocked = lines ->
     line       = null
     chunk      = null
     chunkIndex = 0
-    
+    allLines   = lines
+
     for line in lines
 
         if stackTop
