@@ -14,7 +14,7 @@ The hashes and the blank after them disappear, the heading keeps its size.
 
   ### An indented heading keeps its indent
 
-# Headings with **bold** and `code`
+### Headings with **bold** and `code`
 
 ## Emphasis
 
