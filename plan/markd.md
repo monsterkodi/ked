@@ -21,7 +21,6 @@ nothing is removed from a line. a hidden grapheme keeps its index and gets zero 
 - every mapping goes through the layout, so cursors, mouse, highlights, selections and wrap stay correct without knowing about markd
 - `drawLine` skips the hidden graphemes
 - a cell that several graphemes share maps back to the first visible one
-- moving a cursor vertically into a markd line picks the grapheme under the visual column, then the line is revealed
 - some graphemes are drawn as another glyph of the same width, like `getChar` draws headers as `█`
 - some get terminal attributes on top of their syntax color, through `cells.set_attr` and the sue flags
 
@@ -68,6 +67,13 @@ tables, code fences, html tags, `<!-- -->` comments, escapes like `\*`
 - the row cache is cleared when the set of revealed lines changes and the buffer has wrapped lines, `rowPrefix` refreshes markd first
 - hidden graphemes have the same cell as the grapheme after them, `drawLine`, `drawHighlights` and `drawRange` skip them, `wrapPos` maps the cell to the visible one
 - the minimap draws the raw lines
+
+## navigation
+
+- a click maps the cell through the markd layout, the cursor lands between the graphemes that were drawn there
+- up and down keep the screen column, like they do for scaled lines: `rowStep` maps the column with the raw layout of the line it lands on, the line is revealed as soon as the cursor is there
+- the lines a counted move steps over keep their markd rows, the line it lands on counts its raw rows
+- page up and down keep x, which is the same screen column on two revealed lines
 
 ## feature
 

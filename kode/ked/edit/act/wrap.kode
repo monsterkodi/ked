@@ -14,7 +14,7 @@ use ../tool ◆ belt sue
     @rowCacheExt            ▸ the syntax ext @rowCache was built for, scales depend on it
     @rowCacheCols           ▸ the cells.cols @rowCache was built for, the row count of wrapped lines depends on it
                             
-    @lineLayout li line     ▸ {starts cells indent len}: the grapheme index each row starts at, the cell of each grapheme, the indent of the continuation rows. cached per line array. the graphemes markd hides get no cells
+    @lineLayout li line     ▸ {starts cells indent len}: the grapheme index each row starts at, the cell of each grapheme, the indent of the continuation rows. cached per line array. the graphemes markd hides get no cells, unless raw asks for the line as it looks revealed
     @posInRow   li wrow col ▸ the grapheme index of line li at wrow col
     @rowMapX    remap oldX  ▸ the grapheme at oldX, where is it in the new line rebuilt by rebuildRows?
     
@@ -121,10 +121,10 @@ export ->
         n = @s.lines.length
         n > 0 and not @rectree? and @wrap.ranges eql [[0 n-1]]
 
-    lineLayout: li line =>
+    lineLayout: li line raw =>
 
         line   ?= @s.lines[li] ? []
-        hide    = line == @s.lines[li] ? @markd?.hidden(li) : null
+        hide    = (not raw and line == @s.lines[li]) ? @markd?.hidden(li) : null
         runs    = @lineRuns li
         wrapped = @isWrapped li
         scale   = @lineScale li
@@ -343,7 +343,7 @@ export ->
                     wrow -= 1
                 else if li > 0
                     li -= 1
-                    wrow = @lineRows(li)-1
+                    wrow = @lineLayout(li null i == count-1).starts.length-1
             else
                 if wrow < @lineRows(li)-1
                     wrow += 1
@@ -354,7 +354,7 @@ export ->
         col = int(sc / @lineScale(li))
         col = min col @wrapCols(li) if @wrapsAll()
 
-        [nx ndx ndy] = @wrapPos @lineLayout(li) wrow col
+        [nx ndx ndy] = @wrapPos @lineLayout(li null true) wrow col
         [nx li ndx ndy]
 
     rowSide: c dir =>

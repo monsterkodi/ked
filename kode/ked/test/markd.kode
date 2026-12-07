@@ -94,6 +94,33 @@ press = key ->
 
         row 1                       ▸ '---     '
 
+    ▸ vertical moves
+
+        md lines:['abcdefgh' '## Title here' 'abcdefgh' '- **bold** text' 'abcdefgh'] cursors:[[2 4]]
+
+        press 'up'
+        state.s.cursors             ▸ [[2 3]]
+        press 'up'
+        state.s.cursors             ▸ [[2 2]]
+        press 'up'
+        state.s.cursors             ▸ [[2 1]]
+        press 'up'
+        state.s.cursors             ▸ [[2 0]]
+        press 'down'
+        press 'down'
+        press 'down'
+        state.s.cursors             ▸ [[2 3]]
+
+        md layout:[0 0 15 8] lines:['## aaaa bbbb' 'x'] cursors:[[0 1]] wrap:true
+
+        press 'up'
+        state.s.cursors             ▸ [[8 0]]
+
+        md layout:[0 0 15 8] lines:['abc' '## aaaa bbbb' 'x'] cursors:[[0 2]] wrap:true
+
+        state.moveCursors 'up' count:2
+        state.s.cursors             ▸ [[0 0]]
+
     ▸ unpaired stars stay
 
         md lines:['2 * 3 * 4' 'a ** b' '```' '*a*b' 'end'] cursors:[[0 4]]

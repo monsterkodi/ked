@@ -10,7 +10,7 @@ mapScroll
                         enable          true
                         clickOffset     5
 indent
-                        scaled          true
+                        scaled  true
 scale
                         enable  true
                         md
@@ -31,9 +31,9 @@ scale
 zen
                         enable  false
 fishy
-                        log     true
+                        log  true
 markd
-                        autostart           true
+                        autostart  true
 novim
                         autoStart           false
                         autoEnableOnEscape  true
