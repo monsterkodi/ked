@@ -25,6 +25,7 @@ Styles **can contain *italic* text** and mix with `code` in one line.
 Stars that don't pair up stay as they are:
 
 2 * 3 * 4 is twelve, a ** b is not bold, and *this is not closed.
+
 Underscores like _this_ and __that__ are not handled yet.
 
 ## Lists

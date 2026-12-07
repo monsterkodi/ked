@@ -1226,7 +1226,7 @@ number = ->
                 setValue  0 'number float'
                 ⮐ 1
                 
-        if prev == '#'
+        if hashed()
             chunk.clss = 'number hex'
         else
             chunk.clss = 'number'
@@ -1236,11 +1236,16 @@ number = ->
 
         chunk.clss = 'number hex'
         ⮐ 1
-        
+
     if HEX.test chunk.match
-        if getmatch(-1) == '#'
+        if hashed()
             chunk.clss = 'number hex'
             ⮐ 1
+
+hashed = -> # a # right before the chunk, like in #fa8
+
+    prv = getChunk -1
+    prv?.match == '#' and prv.start+prv.length == chunk.start
 
 float = ->
 
@@ -1413,30 +1418,38 @@ mdPunct = ->
     adv = mdString()
     ⮐ adv if adv
 
-    if chunk.match == '*' and not topType?.endsWith('code') # code spans are literal
+    if chunk.match == '*' and not topType?.endsWith('code') # code spans are literal, stars close with text before them and open with text after them
+
+        prv    = getChunk -1
+        before = prv? and prv.start+prv.length == chunk.start
+        after  = n -> getChunk(n)?.start == chunk.start+n
 
         if chunk.turd?[..1] == '**' and not (chunk.turd[..2] == '***' and topType?.endsWith('italic')) # ***, closing bold italic, ends the italic first
 
             type = 'bold'
-            if topType?.endsWith type
+            if topType?.endsWith(type) and before
                 addValues 2 topType
                 popStack()
                 ⮐ 2
+
+            if not after(2)
+                ⮐ topType ? addValues(2 topType) : 2
 
             type = stackTop.type + ' ' + type if stackTop?.merge
             pushStack merge:true type:type
             ⮐ addValues 2 type
 
         type = 'italic'
-        if topType?.endsWith type
+        if topType?.endsWith(type) and before
             addValue 0 topType
             popStack()
             ⮐ 1
 
-        type = stackTop.type + ' ' + type if stackTop?.merge
-        pushStack merge:true type:type
-        addValue 0 type
-        ⮐ 1
+        if after(1)
+            type = stackTop.type + ' ' + type if stackTop?.merge
+            pushStack merge:true type:type
+            addValue 0 type
+            ⮐ 1
 
     if chunk.match == '`'
 

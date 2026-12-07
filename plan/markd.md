@@ -36,7 +36,8 @@ everything is read from the syntax classes kulur already gives, no second markdo
 - delimiters are hidden in pairs: an opening run has no blank after it, a closing run no blank before it and the same length and char as an open run. unpaired runs like `2 * 3 * 4` or `a ** b` stay, even where kulur colors them
 - `_` and `__` stay, kulur doesn't know them
 - kulur closes a `***` after bold italic as italic first, and a blank line ends the bold, italic and code spans that are still open
-- kulur still opens a span at a `*` with a blank after it, so `a ** b` colors the rest of its paragraph, markd doesn't hide or style it
+- kulur pairs stars like markd: a run opens a span only with text right after it and closes one only with text right before it, so `2 * 3 * 4` and `a ** b` are plain punct
+- an unclosed `*word` still colors the rest of its paragraph in kulur, it has no lookahead for the closing run, markd leaves it as it is
 - the attributes are only set on markd lines, revealed lines look like without markd
 - bullets: `-` `*` `+` are drawn as `•` `◦` `▪`, by the depth of the `li1-5` class, li4 and li5 start over
 - ordered lists stay as they are

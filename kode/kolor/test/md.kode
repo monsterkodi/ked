@@ -339,6 +339,20 @@ lang 'md'
     inc dss[4], 0  "#"    ▸ 'punct h5'
     inc dss[4], 6  "h5"   ▸ 'text h5'
 
+    ▸ hex after hash
+
+        rgs = ranges "### A b"
+        inc rgs 4 'A'           ▸ 'text h3'
+
+        rgs = ranges "# 12 b"
+        inc rgs 2 '12'          ▸ 'number'
+
+        rgs = ranges "a #fa8 b"
+        inc rgs 3 'fa8'         ▸ 'number hex'
+
+        rgs = ranges "a #123 b"
+        inc rgs 3 '123'         ▸ 'number hex'
+
     dss = dissect """
         \`\`\`js
         \`\`\`
@@ -377,7 +391,7 @@ lang 'md'
             * i
             ***x***
         """
-        inc dss[0] 0 '*'        ▸ 'punct bold'
+        inc dss[0] 0 '*'        ▸ 'punct'
         inc dss[1] 0 '*'        ▸ 'punct li1 marker'
         inc dss[2] 3 'x'        ▸ 'text bold italic'
 
@@ -402,3 +416,36 @@ lang 'md'
         inc dss[3] 0 'still'    ▸ 'text italic'
         inc dss[5] 0 'clean'    ▸ 'text'
         inc dss[8] 0 'plain'    ▸ 'text'
+
+    ▸ flanking stars
+
+        rgs = ranges "2 * 3 * 4"
+        inc rgs 2 '*'           ▸ 'punct'
+        inc rgs 4 '3'           ▸ 'number'
+        inc rgs 6 '*'           ▸ 'punct'
+
+        rgs = ranges "a ** b *c*"
+        inc rgs 2 '*'           ▸ 'punct'
+        inc rgs 5 'b'           ▸ 'text'
+        inc rgs 7 '*'           ▸ 'punct italic'
+        inc rgs 8 'c'           ▸ 'text italic'
+
+        rgs = ranges "*a * b*"
+        inc rgs 1 'a'           ▸ 'text italic'
+        inc rgs 3 '*'           ▸ 'punct italic'
+        inc rgs 5 'b'           ▸ 'text italic'
+        inc rgs 6 '*'           ▸ 'punct italic'
+
+        rgs = ranges "**a ** b**"
+        inc rgs 4 '*'           ▸ 'punct bold'
+        inc rgs 7 'b'           ▸ 'text bold'
+        inc rgs 8 '*'           ▸ 'punct bold'
+
+        dss = dissect """
+            a ** b
+            next *x
+            more
+        """
+        inc dss[1] 0 'next'     ▸ 'text'
+        inc dss[1] 6 'x'        ▸ 'text italic'
+        inc dss[2] 0 'more'     ▸ 'text italic'
