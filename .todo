@@ -1,16 +1,16 @@
-6. [ ] glow like md display
-7. [ ] finder and searcher results should wrap
-8. [ ] config ui
-9. [ ] clickable file links (sue) 
-10. [ ] config for sheet esc -> novim or focus
-11. [ ] uniko matrix colors
-12. [ ] add new quicky colors to searcher/status result crumbs
-13. [ ] investigate fontmap.noon loading slowness
-14. [ ] funtree should indent nested functions
-15. [ ] syntax: fix index.noon pos and emit argument colors
-16. [ ] mcp/skill?
-17. [ ] pretty path rendering
-18. [ ] birds eye view of posts/calls?
+1. [✔] glow like md display
+2. [ ] finder and searcher results should wrap
+3. [ ] config ui
+4. [ ] clickable file links (sue) 
+5. [ ] config for sheet esc -> novim or focus
+6. [ ] uniko matrix colors
+7. [ ] add new quicky colors to searcher/status result crumbs
+8. [ ] investigate fontmap.noon loading slowness
+9. [ ] funtree should indent nested functions
+10. [ ] syntax: fix index.noon pos and emit argument colors
+11. [ ] mcp/skill?
+12. [ ] pretty path rendering
+13. [ ] birds eye view of posts/calls?
 #### novim
 1. [ ] fix cw swallowing newline
 2. [ ] novim inside popo editors
@@ -21,3 +21,8 @@
 4. [●] sheetree
   1. [ ] node colors
   2. [ ] node names
+## markd
+1. [ ] add links
+2. [ ] add img
+3. [ ] table wrap
+4. [ ] search highlights
