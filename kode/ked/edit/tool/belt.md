@@ -6,6 +6,7 @@
     
     belt          basics: ranges, postions, etc 
         ◆ cell            screen cell utilities
+        ◆ diff            git diff output to patch data and the rows of the diff panes
         ◆ edit            complex text editing
         ◆ misc            completion, comments, etc
         ◆ pair            string delimiters and brackets

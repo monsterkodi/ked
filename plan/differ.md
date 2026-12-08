@@ -108,10 +108,25 @@ a couple is a deleted line and the added line it became, the two lines that diff
 - a run of deleted lines and the run of added lines after it are aligned like delta does it:
   the order is kept, but a line may stay single when no line on the other side is similar enough
 - coupling in plain order would pair unrelated lines as soon as one line was removed and another one added
-- the rows of the dual pane mode follow the couples: a couple shares a row, a single line faces a filler
-- the word diff of a couple uses the belt tokens: word, turd, chunk
+- the rows of the dual pane mode follow the couples: a couple shares a row.
+  the single lines between two couples share rows too, the shorter side gets fillers
 - the changed parts get the emph background
-- a couple whose lines are too different gets no emphasis, like delta
+
+### word diff
+
+- a line is split into tokens: runs of blanks, runs of word characters, every other grapheme on its own
+- the common head and tail of the tokens are kept, the rest is diffed by a longest common subsequence.
+  without the trimming `a.b.c` ▸ `a.x.y.c` would emphasize `.x` and `y` instead of `x.y`
+- the changed tokens of a line are its xspans, touching ones merged
+
+### similarity
+
+- the similarity of two lines is 1 minus the share of changed graphemes, blanks not counted. two blank lines are similar
+- two lines are coupled when their similarity is at least the config value `diff.similarity`, default 0.4
+- that is delta's default `max-line-distance` of 0.6, turned around
+- a pair of runs is aligned by a dynamic program that maximizes the summed similarity of the couples.
+  runs with more than 10000 line pairs are coupled in plain order instead
+- tool/diff takes the threshold as an argument, the caller reads the config
 
 ## colors
 
@@ -204,8 +219,8 @@ line numbers are 0-based line indices like every `y` in belt, the gutter adds 1.
 ||
 | function                        | result                                                                          |
 |---------------------------------|---------------------------------------------------------------------------------|
-| `patchForGitDiff text`          | patch, couples included                                                         |
-| `couplesForGhunk ghunk`         | the couples of the ghunk, the aligned runs of deleted and added lines           |
+| `patchForGitDiff text similarity` | patch, couples included                                                       |
+| `couplesForGhunk ghunk similarity` | the couples of the ghunk, the aligned runs of deleted and added lines        |
 | `emphSpansForCouple ghunk couple` | `{old new}`, two lists of xspans: the parts that changed in the deleted and the added line |
 | `dualRowsForPatch patch`        | `{left right}`, two equally long lists of drows                                 |
 | `singleRowsForPatch patch deleted` | the drows of the right pane alone, without fillers, with the deleted lines as `del` rows if `deleted` is true |
@@ -276,7 +291,8 @@ plain order would have coupled `log 'key' key` with `@handle key event`.
 
 `singleRowsForPatch patch false`: rows 0 1 2 3 4 6 7 8 9 of the right pane, the filler is gone.
 
-`singleRowsForPatch patch true`: the right pane with del 12 and del 13 where the filler was, before add 12 and add 13.
+`singleRowsForPatch patch true`: the dlines in git's order, del 12 and del 13 before add 12 and add 13.
+a `del` row of the single pane has no `num`, the line doesn't exist in the new file, `di` leads to its old index.
 
 ## git
 
@@ -288,6 +304,4 @@ plain order would have coupled `log 'key' key` with `@handle key event`.
 ## open
 
 - focus switching between the panes: which key, and how `gamma`'s editor joins the `focus` events
-- the similarity measure of a couple and its threshold
-- the names `fpatch` `dline` `drow` `xspan`
 - unify `git.diff`, `gitblock` and the gutter with tool/diff, later, without influencing this feature

@@ -59,6 +59,8 @@ dirtree
 searcher
                         exclude
                             js
+diff
+                        similarity  0.4
 filetypes
                         config          noon
                         .kkache         noon

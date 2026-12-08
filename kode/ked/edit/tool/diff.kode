@@ -1,0 +1,448 @@
+
+use ../../../kxk ▪ kseg
+
+SIMILARITY = 0.4
+
+ops = ' ':'ctx' '-':'del' '+':'add'
+
+■diff
+
+    ###
+    ❖ patch   [fpatch…]                                              # the parsed output of one git diff, in the order git prints the files
+    ❖ fpatch  {status oldPath newPath binary ghunks}                 # one file. status: added deleted modified renamed. a path is null on the side the file doesn't exist
+    ❖ ghunk   {oldStart oldCount newStart newCount header dlines couples}   # one @@ block of a file. starts are 0-based line indices, header is the text after the second @@
+    ❖ dline   {op text old new noeol}                                # one line of a ghunk. op: ' ' '-' '+'. old and new: line indices, null on the side the line doesn't exist
+    ❖ couple  [d a]                                                  # indices into dlines: the deleted line d and the added line a it became
+    ❖ xspan   [x1 x2]                                                # a part of a line text, grapheme indices, x2 exclusive
+    ❖ drow    {kind text num fi gi di emph}                          # one row of one pane. kind: file ghunk ctx del add fill. num: line index in the file of the pane. fi gi di: indices into the patch data. emph: xspans of a couple
+    ###
+
+#!patch
+
+    @patchForGitDiff: text similarity=SIMILARITY ->
+
+        patch  = []
+        fpatch = null
+        lines  = text.split '\n'
+        li     = 0
+
+        while li < lines.length
+
+            line = lines[li]
+
+            if line.startsWith 'diff --git '
+                [oldPath newPath] = @pathsForDiffGit line[11..]
+                fpatch = status:'modified' oldPath:oldPath newPath:newPath binary:false ghunks:[]
+                patch.push fpatch
+                li += 1
+                continue
+
+            if not fpatch
+                li += 1
+                continue
+
+            if line.startsWith '@@ '
+                [ghunk li] = @ghunkForLines lines li
+                if ghunk
+                    ghunk.couples = @couplesForGhunk ghunk similarity
+                    fpatch.ghunks.push ghunk
+                continue
+
+            if line.startsWith 'new file mode'
+                fpatch.status  = 'added'
+                fpatch.oldPath = null
+            else if line.startsWith 'deleted file mode'
+                fpatch.status  = 'deleted'
+                fpatch.newPath = null
+            else if line.startsWith 'rename from '
+                fpatch.status  = 'renamed'
+                fpatch.oldPath = @unquoteDiffPath line[12..]
+            else if line.startsWith 'rename to '
+                fpatch.status  = 'renamed'
+                fpatch.newPath = @unquoteDiffPath line[10..]
+            else if line.startsWith '--- '
+                fpatch.oldPath = @pathForDiffSide line[4..] 'a/'
+            else if line.startsWith '+++ '
+                fpatch.newPath = @pathForDiffSide line[4..] 'b/'
+            else if line.startsWith('Binary files ') or line == 'GIT binary patch'
+                fpatch.binary = true
+
+            li += 1
+
+        patch
+
+    @ghunkForLines: lines li ->
+
+        m = lines[li].match /^@@\x20-(\d+)(?:,(\d+))?\x20\+(\d+)(?:,(\d+))?\x20@@\x20?(.*)$/
+        ⮐ [null li+1] if not m
+
+        oldStart = parseInt m[1]
+        oldCount = parseInt m[2] ? '1'
+        newStart = parseInt m[3]
+        newCount = parseInt m[4] ? '1'
+
+        oldStart -= 1 if oldCount
+        newStart -= 1 if newCount
+
+        ghunk = oldStart:oldStart oldCount:oldCount newStart:newStart newCount:newCount header:m[5] dlines:[] couples:[]
+        dlines = ghunk.dlines
+
+        ol = oldCount
+        nl = newCount
+        oy = oldStart
+        ny = newStart
+
+        li += 1
+        while li < lines.length
+            line = lines[li]
+            if line[0] == '\\'
+                dlines[dlines.length-1].noeol = true if dlines.length
+                li += 1
+                continue
+            break if ol <= 0 and nl <= 0
+            op = line[0] ? ' '
+            if op == ' '
+                dlines.push op:op text:line[1..] old:oy new:ny noeol:false
+                oy += 1
+                ny += 1
+                ol -= 1
+                nl -= 1
+            else if op == '-'
+                dlines.push op:op text:line[1..] old:oy new:null noeol:false
+                oy += 1
+                ol -= 1
+            else if op == '+'
+                dlines.push op:op text:line[1..] old:null new:ny noeol:false
+                ny += 1
+                nl -= 1
+            else
+                break
+            li += 1
+
+        [ghunk li]
+
+    @pathsForDiffGit: rest ->
+
+        if rest[0] == '"' or rest[-1] == '"'
+            parts = @quotedPartsOfDiffGit rest
+            if parts.length == 2
+                ⮐ [@pathForDiffSide(parts[0] 'a/') @pathForDiffSide(parts[1] 'b/')]
+
+        half = (rest.length - 1) / 2
+        if Number.isInteger(half) and rest[half] == ' '
+            a = rest[...half]
+            b = rest[half+1..]
+            if a.startsWith('a/') and b.startsWith('b/') and a[2..] == b[2..]
+                ⮐ [a[2..] b[2..]]
+
+        m = rest.match /^a\/(.*)\x20b\/(.*)$/
+        ⮐ [m[1] m[2]] if m
+        [rest rest]
+
+    @quotedPartsOfDiffGit: rest ->
+
+        parts = []
+        i = 0
+        while i < rest.length
+            start = i
+            if rest[i] == '"'
+                i += 1
+                while i < rest.length and rest[i] != '"'
+                    i += 1 if rest[i] == '\\'
+                    i += 1
+                i += 1
+            else
+                i += 1 while i < rest.length and rest[i] != ' '
+            parts.push rest[start...i]
+            i += 1
+        parts
+
+    @pathForDiffSide: s prefix ->
+
+        s = s.replace /\t$/ ''
+        ⮐ null if s == '/dev/null'
+        s = @unquoteDiffPath s
+        s.startsWith(prefix) ? s[prefix.length..] : s
+
+    @unquoteDiffPath: s ->
+
+        ⮐ s if not (s.length > 1 and s[0] == '"' and s[-1] == '"')
+
+        escapes = n:'\n' t:'\t' r:'\r' a:'\x07' b:'\b' f:'\f' v:'\v'
+
+        chars = Array.from s.slice(1 -1)
+        bytes = []
+        i = 0
+        while i < chars.length
+            c = chars[i]
+            if c == '\\' and i+1 < chars.length
+                nx = chars[i+1]
+                if /[0-7]/.test nx
+                    bytes.push parseInt(chars.slice(i+1 i+4).join('') 8)
+                    i += 4
+                else
+                    bytes.push Buffer.from(escapes[nx] ? nx)…
+                    i += 2
+            else
+                bytes.push Buffer.from(c)…
+                i += 1
+        Buffer.from(bytes).toString 'utf8'
+
+#!couple
+
+    @couplesForGhunk: ghunk similarity=SIMILARITY ->
+
+        couples = []
+        for block in @changeBlocksOfGhunk(ghunk)
+            continue if block.ctx?
+            couples = couples.concat @couplesForRuns(ghunk.dlines block.ds block.ads similarity)
+        couples
+
+    @changeBlocksOfGhunk: ghunk ->
+
+        dlines = ghunk.dlines
+        blocks = []
+        i = 0
+        while i < dlines.length
+            if dlines[i].op == ' '
+                blocks.push ctx:i
+                i += 1
+                continue
+            ds  = []
+            ads = []
+            while i < dlines.length and dlines[i].op == '-'
+                ds.push i
+                i += 1
+            while i < dlines.length and dlines[i].op == '+'
+                ads.push i
+                i += 1
+            blocks.push ds:ds ads:ads
+        blocks
+
+    @couplesForRuns: dlines ds ads similarity ->
+
+        n = ds.length
+        m = ads.length
+
+        ⮐ [] if n == 0 or m == 0
+
+        simOf = i j => @similarityOfDiffTexts dlines[ds[i]].text dlines[ads[j]].text
+
+        if n * m > 10000
+            couples = []
+            for k in 0...min(n m)
+                couples.push [ds[k] ads[k]] if simOf(k k) >= similarity
+            ⮐ couples
+
+        score = []
+        pick  = []
+        for i in 0..n
+            score.push new Array(m+1).fill(0)
+            pick.push  new Array(m+1).fill(0)
+
+        for i in 1..n
+            for j in 1..m
+                up   = score[i-1][j]
+                left = score[i][j-1]
+                best = max up left
+                how  = up >= left ? 'up' : 'left'
+                s = simOf i-1 j-1
+                if s >= similarity and score[i-1][j-1] + s >= best
+                    best = score[i-1][j-1] + s
+                    how  = 'couple'
+                score[i][j] = best
+                pick[i][j]  = how
+
+        couples = []
+        i = n
+        j = m
+        while i > 0 and j > 0
+            if pick[i][j] == 'couple'
+                couples.unshift [ds[i-1] ads[j-1]]
+                i -= 1
+                j -= 1
+            else if pick[i][j] == 'up'
+                i -= 1
+            else
+                j -= 1
+        couples
+
+    @similarityOfDiffTexts: oldText newText ->
+
+        a = @diffTokensForText oldText
+        b = @diffTokensForText newText
+        [ac bc] = @changedDiffTokens a b
+
+        total   = 0
+        changed = 0
+        for [tokens flags] in [[a ac] [b bc]]
+            for t,k in tokens
+                continue if t.kind == 'blank'
+                total   += t.len
+                changed += t.len if flags[k]
+
+        ⮐ 1 if total == 0
+        1 - changed / total
+
+    @emphSpansForCouple: ghunk couple ->
+
+        a = @diffTokensForText ghunk.dlines[couple[0]].text
+        b = @diffTokensForText ghunk.dlines[couple[1]].text
+        [ac bc] = @changedDiffTokens a b
+
+        old: @xspansForDiffTokens(a ac)
+        new: @xspansForDiffTokens(b bc)
+
+    @diffTokensForText: text ->
+
+        tokens = []
+        for g,i in kseg.segl(text)
+            kind = /^\s$/.test(g) ? 'blank' : /^\w$/.test(g) ? 'word' : 'turd'
+            prev = last tokens
+            if prev and kind != 'turd' and prev.kind == kind
+                prev.text += g
+                prev.len  += 1
+            else
+                tokens.push kind:kind text:g index:i len:1
+        tokens
+
+    @changedDiffTokens: a b ->
+
+        ac = a.map (t) -> true
+        bc = b.map (t) -> true
+
+        p = 0
+        while p < a.length and p < b.length and a[p].text == b[p].text
+            ac[p] = false
+            bc[p] = false
+            p += 1
+
+        s = 0
+        while s < a.length-p and s < b.length-p and a[a.length-1-s].text == b[b.length-1-s].text
+            ac[a.length-1-s] = false
+            bc[b.length-1-s] = false
+            s += 1
+
+        n = a.length - p - s
+        m = b.length - p - s
+
+        ⮐ [ac bc] if n * m > 40000
+
+        dp = []
+        for i in 0..n
+            dp.push new Array(m+1).fill(0)
+
+        for i in 1..n
+            for j in 1..m
+                if a[p+i-1].text == b[p+j-1].text
+                    dp[i][j] = dp[i-1][j-1] + 1
+                else
+                    dp[i][j] = max dp[i-1][j] dp[i][j-1]
+
+        i = n
+        j = m
+        while i > 0 and j > 0
+            if a[p+i-1].text == b[p+j-1].text
+                ac[p+i-1] = false
+                bc[p+j-1] = false
+                i -= 1
+                j -= 1
+            else if dp[i-1][j] >= dp[i][j-1]
+                i -= 1
+            else
+                j -= 1
+
+        [ac bc]
+
+    @xspansForDiffTokens: tokens changed ->
+
+        xspans = []
+        for t,k in tokens
+            continue if not changed[k]
+            if xspans.length and xspans[xspans.length-1][1] == t.index
+                xspans[xspans.length-1][1] = t.index + t.len
+            else
+                xspans.push [t.index t.index+t.len]
+        xspans
+
+#!rows
+
+    @dualRowsForPatch: patch ->
+
+        left  = []
+        right = []
+
+        for fpatch,fi in patch
+
+            left.push  kind:'file' text:(fpatch.oldPath ? fpatch.newPath) num:null fi:fi
+            right.push kind:'file' text:(fpatch.newPath ? fpatch.oldPath) num:null fi:fi
+
+            for ghunk,gi in fpatch.ghunks
+
+                left.push  kind:'ghunk' text:ghunk.header num:null fi:fi gi:gi
+                right.push kind:'ghunk' text:ghunk.header num:null fi:fi gi:gi
+
+                for [ld rd couple] in @slotsForGhunk(ghunk)
+                    emph = couple ? @emphSpansForCouple(ghunk [ld rd]) : {}
+                    if ld? ➜ left.push  @drowForDline(ghunk fi gi ld 'old' emph.old) else left.push  kind:'fill' text:'' num:null fi:fi gi:gi
+                    if rd? ➜ right.push @drowForDline(ghunk fi gi rd 'new' emph.new) else right.push kind:'fill' text:'' num:null fi:fi gi:gi
+
+        left:left right:right
+
+    @singleRowsForPatch: patch deleted=false ->
+
+        drows = []
+
+        for fpatch,fi in patch
+
+            drows.push kind:'file' text:(fpatch.newPath ? fpatch.oldPath) num:null fi:fi
+
+            for ghunk,gi in fpatch.ghunks
+
+                drows.push kind:'ghunk' text:ghunk.header num:null fi:fi gi:gi
+
+                emphs = {}
+                for couple in ghunk.couples
+                    emph = @emphSpansForCouple ghunk couple
+                    emphs[couple[0]] = emph.old
+                    emphs[couple[1]] = emph.new
+
+                for dline,di in ghunk.dlines
+                    continue if dline.op == '-' and not deleted
+                    drows.push @drowForDline(ghunk fi gi di 'new' emphs[di])
+
+        drows
+
+    @slotsForGhunk: ghunk ->
+
+        slots = []
+        for block in @changeBlocksOfGhunk(ghunk)
+            if block.ctx?
+                slots.push [block.ctx block.ctx]
+                continue
+            {ds ads} = block
+            couples = ghunk.couples.filter((c) -> c[0] in ds).concat [[null null]]
+            pd = 0
+            pa = 0
+            for c in couples
+                ed = c[0]? ? ds.indexOf(c[0])  : ds.length
+                ea = c[1]? ? ads.indexOf(c[1]) : ads.length
+                gd = ds[pd...ed]
+                ga = ads[pa...ea]
+                for k in 0...max(gd.length ga.length)
+                    ld = gd[k] ? null
+                    rd = ga[k] ? null
+                    slots.push [ld rd]
+                slots.push [c[0] c[1] true] if c[0]?
+                pd = ed + 1
+                pa = ea + 1
+        slots
+
+    @drowForDline: ghunk fi gi di side emph ->
+
+        dline = ghunk.dlines[di]
+        drow  = kind:ops[dline.op] text:dline.text num:dline[side] fi:fi gi:gi di:di
+        drow.emph = emph if emph
+        drow
+
+export diff

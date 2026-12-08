@@ -1,6 +1,6 @@
 
 use ../../../kxk ▪ kseg
-use ◆ text cell edit misc pair salt ex fill sue
+use ◆ text cell edit misc pair salt ex fill sue diff
 
 ■belt
 
@@ -433,7 +433,7 @@ use ◆ text cell edit misc pair salt ex fill sue
 
 # merge methods of sibling modules into tool/belt 
         
-for mod in [text cell edit misc pair salt ex fill sue]
+for mod in [text cell edit misc pair salt ex fill sue diff]
     for key,val of mod
         belt[key] = val
 
