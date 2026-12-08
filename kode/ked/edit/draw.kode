@@ -72,7 +72,7 @@ use              ◆ mode
         
     drawLinkDecor: =>
 
-        link = @linkDecorated
+        link = mode.get(@state 'links')?.decorated
         ⮐ if not link?
         found = @state.linkAt [link.x link.y]
         ⮐ if not found? or not (found eql link)

@@ -2,7 +2,7 @@
 use ../../../kode   ◆ srcmap
 use ../../../kxk    ▪ post kstr slash nfs
 use ../../edit/tool ◆ belt
-use ../../edit      ◆ editor 
+use ../../edit      ◆ editor mode
 use ../../util      ◆ fileutil
 use ../../index     ◆ indexer
 use ../base         ◆ view 
@@ -360,7 +360,7 @@ use                 ◆ mapscr
                     if not @hasAnyFocus() and empty view.currentPopup
                         @grabFocus()
                     
-                    post.emit 'pointer' 'text' if not @hoverLink
+                    post.emit 'pointer' 'text' if not mode.get(@state 'links')?.hoverLink
                     
                 else if @gutter?.cells.isInsideEvent event
                     

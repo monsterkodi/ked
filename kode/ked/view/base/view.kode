@@ -131,36 +131,6 @@ use ../screen    ◆ cells
 
         @hover
 
-    updateLinkAtPos: pos =>
-
-        link = @linkAtPos pos
-        ⮐ if link == @hoverLink or (link? and @hoverLink? and link eql @hoverLink)
-        @setLink link
-
-    dropLink: => @setLink() if @hoverLink?
-
-    setLink: link =>
-
-        @hoverLink = link
-        @linkDecor   link
-        @linkPointer link
-        @linkHint    link
-
-    linkAtPos: pos =>
-
-    linkDecor: link =>
-
-        @linkDecorated = link
-        @redraw()
-
-    linkPointer: link => post.emit 'pointer' (link ? 'pointer' : @pointerType ? 'default')
-
-    linkHint: link =>
-
-        post.emit 'message.clear' @linkHintText if @linkHintText
-        @linkHintText = link?.target
-        post.emit 'message' info:link.target symbol:'➜' timeout:0 if link
-
     setFocusable: f=true ->
      
         if f and not @focusable

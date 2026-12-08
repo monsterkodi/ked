@@ -152,7 +152,7 @@ opened = ->
 
         moveTo 3 1
 
-        editor.hoverLink.target  ▸ 'alpha.kode:3'
+        links().hoverLink.target  ▸ 'alpha.kode:3'
         ked.title.titlemsg.text  ▸ 'alpha.kode:3'
         pointers[-1]             ▸ 'pointer'
 
@@ -162,7 +162,7 @@ opened = ->
 
         moveTo 9 1
 
-        editor.hoverLink         ▸ undefined
+        links().hoverLink         ▸ undefined
         ked.title.titlemsg.text  ▸ undefined
         pointers[-1]             ▸ 'text'
         underlined 3 1           ▸ false
@@ -173,18 +173,18 @@ opened = ->
 
         ◯ loadIndex slash.path(indexDir('linkscell') 'index.noon')
 
-        editor.updateLinkAtPos editor.posCell(3 1)
-        editor.hoverLink.target  ▸ 'alpha.kode:3'
+        links().updateLinkAtPos editor.posCell(3 1)
+        links().hoverLink.target  ▸ 'alpha.kode:3'
         ked.title.titlemsg.text  ▸ 'alpha.kode:3'
 
-        editor.updateLinkAtPos editor.posCell(9 1)
-        editor.hoverLink         ▸ undefined
+        links().updateLinkAtPos editor.posCell(9 1)
+        links().hoverLink         ▸ undefined
 
-        editor.updateLinkAtPos editor.posCell(2 3)
-        editor.hoverLink.target  ▸ 'beta.kode'
+        links().updateLinkAtPos editor.posCell(2 3)
+        links().hoverLink.target  ▸ 'beta.kode'
 
-        editor.updateLinkAtPos()
-        editor.hoverLink         ▸ undefined
+        links().updateLinkAtPos()
+        links().hoverLink         ▸ undefined
         ked.title.titlemsg.text  ▸ undefined
 
     ▸ hovering a scrolled index
@@ -194,7 +194,7 @@ opened = ->
         state.setView [0 1]
         moveTo 3 1
 
-        editor.hoverLink.target  ▸ 'alpha.kode:3'
+        links().hoverLink.target  ▸ 'alpha.kode:3'
 
     ▸ opening a file drops the hover
 
@@ -206,7 +206,7 @@ opened = ->
 
         ◯ ked.loadFile slash.path(dir 'alpha.kode')
 
-        editor.hoverLink         ▸ undefined
+        links().hoverLink         ▸ undefined
         ked.title.titlemsg.text  ▸ undefined
 
     ▸ reloading an index keeps its links
@@ -220,7 +220,7 @@ opened = ->
 
         state.s.sul.length       ▸ 5
         state.linkAt([3 1]).target ▸ 'alpha.kode:3'
-        editor.hoverLink.target  ▸ 'alpha.kode:3'
+        links().hoverLink.target  ▸ 'alpha.kode:3'
         ked.title.titlemsg.text  ▸ 'alpha.kode:3'
 
     ▸ saving a file keeps its links
@@ -240,7 +240,7 @@ opened = ->
         ◯ ked.reloadFile()
 
         state.linkAt([9 0]).target ▸ 'https://ked.dev'
-        editor.hoverLink.target  ▸ 'https://ked.dev'
+        links().hoverLink.target  ▸ 'https://ked.dev'
         ked.title.titlemsg.text  ▸ 'https://ked.dev'
 
     ▸ link targets

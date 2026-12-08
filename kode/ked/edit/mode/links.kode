@@ -46,18 +46,43 @@ use ../../edit/tool ◆ sue
 
     unlinked: areas -> areas.filter (a) -> a.value[0] != sue.LINK
     
-    mouseHover: pos -> ked.editor.updateLinkAtPos pos
+    stop: -> @dropLink()
 
-    cursorsSet: -> ked.editor.updateLinkAtPos @state.mainCursor()
+    mouseHover: pos -> @updateLinkAtPos pos
+
+    cursorsSet: -> @updateLinkAtPos @state.mainCursor()
 
     textLoaded: file ->
 
         if @isIndex file
             @state.setSul @unlinked(@state.s.sul ? []).concat(@areas(@state.s.lines @parseIndexFiles()))
 
-        ked.editor.dropLink()
-        link = ked.editor.linkAtPos @state.mainCursor()
-        ked.editor.setLink link if link
+        @dropLink()
+        link = @linkAtPos @state.mainCursor()
+        @setLink link if link
+
+    linkAtPos: pos ->
+
+        ⮐ if empty(@state.s.sue) and empty(@state.s.sul)
+        @state.linkAt pos
+
+    updateLinkAtPos: pos ->
+
+        link = @linkAtPos pos
+        ⮐ if link == @hoverLink or (link? and @hoverLink? and link eql @hoverLink)
+        @setLink link
+
+    dropLink: -> @setLink() if @hoverLink?
+
+    setLink: link ->
+
+        @hoverLink = link
+        @decorated = link
+        ked.editor.redraw()
+        post.emit 'pointer' (link ? 'pointer' : ked.editor.pointerType ? 'default')
+        post.emit 'message.clear' @hintText if @hintText
+        @hintText = link?.target
+        post.emit 'message' info:link.target symbol:'➜' timeout:0 if link
 
     parseIndexFiles: ->
 

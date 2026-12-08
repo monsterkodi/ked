@@ -150,11 +150,6 @@ use                ◆ state draw complete mode susan keys
             mode.mouseHover @state @eventPos(event)
         hover
 
-    linkAtPos: pos =>
-
-        ⮐ if empty(@state.s.sue) and empty(@state.s.sul)
-        @state.linkAt pos
-
     isCursorInEmpty: cursor =>
         
         cursor ?= @state.mainCursor()
