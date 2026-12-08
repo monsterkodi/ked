@@ -17,7 +17,7 @@ the scheme decides what following a link does:
 
 - `file://` urls are local paths, decoded, they open in ked
 - every other url with a scheme and `mailto:` open with `xdg-open`
-- `sue.resolveLink target dir` turns a target into `{url}` or `{file row col}`, `followLink` only acts on it
+- `sue.resolveLink target dir` turns a target into `{url}` or `{file row col}`, `links.openLinkTarget` only acts on it
 - a file path, relative to the file the link is in, with an optional `:line:col`, opens in ked
 - `#heading` jumps to the heading in the same file
 
@@ -38,41 +38,51 @@ the first use: links into the sources from the folder index.
 
 - every entry `227 name args` gets a sue link to its line in the source file, `complete.kode:227`
 - every file header gets a link to the top of its file
-- a header is the bare name, the file is found from the folder listing, `.kode` first
-- self-contained in `index/indexlinks.kode`: it listens to `file.loaded` and puts the links into `s.sul`, so they are not saved, don't dirty the file and add no undo step. ked.kode only imports it
-- the links arrive a few milliseconds after the load, when the folder listing is done
-- kk rewrites the file, a reload builds the links again
-- `jumpToIndexLine` and its special case in `jumpToWordAtCursor` are gone, cmd+enter follows the link like anywhere else
+- a header is the bare name of a `.kode` file next to the index, `knrd` only indexes those. the file is `name.kode`, derived from the index text itself, no folder listing and no check that it exists
+- an entry outside a section gets no link: before the first header, or after a blank line
+- the links mode (`edit/mode/links.kode`) builds them in `textLoaded` and puts them into `s.sul`, so they are not saved, don't dirty the file and add no undo step
+- `textLoaded` runs after every load, a reload after a save included, so the links are built again each time and appear with the load
+- offsets of the regex matches are string offsets, `belt.segiForCodeunitIndex` turns them into grapheme positions
+- cmd+enter follows the link like anywhere else
 
 ## following
 
 one lookup for everything: `linkAt` finds the link at a position, in the shared editor state, so every editor has it. it looks at the sue link areas first, then asks markd if it is active.
 
-- cmd+enter: if the main cursor is on a link, `jumpToWordAtCursor` follows the link, otherwise it jumps to the word as before
-- cmd+click: the same for the clicked position
+the links mode acts on it, an editor without the mode follows no links:
+
+- cmd+enter and ctrl+enter: `links.handleKey` follows the link under the main cursor, otherwise the key stays unhandled and `jumpToWordAtCursor` jumps to the word as before
+- cmd+click and ctrl+click: `mode.mousePress` asks the modes, `links.mousePress` follows the link at the clicked position, otherwise the editor jumps to the word
 - the titlemsg shows the target while the main cursor is on a link
 
 ## hover
 
-the base view (`view/base/view.kode`) owns hover, it gets every mouse move already (`?1003h`).
-on a move it calls `updateLinkAtPos @hoverPos(event)`. `hoverPos` is the cell in the base view, the editor maps it to a text position. `linkAtPos` is empty in the base view, the editor answers with `state.linkAt` and returns right away when it has no sue areas.
-with `feats.cursorLinks` the editor also calls `updateLinkAtPos` with the main cursor whenever the cursors are set.
-other mouse events keep the hovered link, leaving the view drops it.
-when the link under the mouse changes it calls three hooks, each with a default a subclass can override:
+the links mode owns the hover state and all the feedback, the base view and the editor have no link code. the editor only passes events on to the modes.
+
+the mode learns about the editor through these callbacks:
 
 ||
-| hook          | default                                     |
-|---------------|---------------------------------------------|
-| `linkDecor`   | underline                                   |
-| `linkPointer` | hand pointer, through `post.emit 'pointer'` |
-| `linkHint`    | the target in the titlemsg                  |
+| callback                   | when                                                        |
+|----------------------------|-------------------------------------------------------------|
+| `mouseHover pos`           | a mouse move inside the editor, `pos` is a text position    |
+| `mouseHover`               | the mouse is not over the editor, drops the link            |
+| `cursorsSet`               | the cursors changed, looks at the main cursor               |
+| `textLoaded file`          | a text was loaded, a reload included                        |
+| `postDraw`                 | the editor finished drawing, the underline is drawn here    |
+| `mousePress pos event`     | a press, cmd or ctrl follows the link                       |
+| `handleKey key event`      | a key, cmd+enter and ctrl+enter follow the link             |
 ||
 
-- `linkDecor` stores the link in `linkDecorated`, the editor's draw underlines it with a temporary style area through `susan.drawArea` in the fixed color `link ul` of the theme, only while the link is still at its place
-- loading a file drops the hovered link (`dropLink` on `file.loaded` in the fileeditor), so the hint goes as soon as the followed file opens
-- `linkHint` shows the target without a timeout and takes it back with `message.clear`, which only clears the titlemsg if it still shows that text
+`editor.handleHover` calls `mode.mouseHover`, `linkAtPos` returns right away when the state has no sue or sul areas. other mouse events keep the hovered link.
+when the link under the mouse or the cursor changes, `setLink` sets `hoverLink` and `decorated`, asks for a redraw and updates the pointer and the hint:
 
-how a link looks is up to the view: underlined, decorated differently, or not at all.
+- the pointer is the hand for a link, otherwise the pointer type of the editor. `mouseHover` updates it on every move, also when the link didn't change
+- the underline is drawn by `postDraw` with a temporary style area through `susan.drawArea` in the fixed color `link ul` of the theme, only while the link is still at its place
+- `textLoaded` drops the hovered link and looks at the main cursor again, so the hint goes as soon as a followed file opens and is back after a save
+- the hint shows the target without a timeout and takes it back with `message.clear`, which only clears the titlemsg if it still shows that text
+- stopping the mode drops the link
+
+how a link looks is up to the mode.
 
 ## creating and editing
 

@@ -99,7 +99,7 @@ use child_process   ▪ spawn
         ⮐ if link == @hoverLink or (link? and @hoverLink? and link eql @hoverLink)
         @setLink link
 
-    linkPointer: -> post.emit 'pointer' (@hoverLink ? 'pointer' : ked.editor.pointerType ? 'default')
+    linkPointer: -> post.emit 'pointer' (@hoverLink ? 'pointer' : (ked.editor.pointerType ? 'default'))
 
     stop: -> @dropLink()
 
