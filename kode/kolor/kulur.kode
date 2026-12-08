@@ -827,6 +827,11 @@ noonIndex = -> # index.noon line: 'line name args line name args', 'line ■Clas
 
     ⮐ chunks.length
 
+argClass = mark c ->
+
+    ⮐ 'function argument index' if mark == '✉'
+    Object.hasOwn(TYPEWORDS c.match) ? TYPEWORDS[c.match] : 'type value index'
+
 noonIndexEntry = chunks s e ->
 
     chunks[s].clss = 'number index'
@@ -857,10 +862,9 @@ noonIndexEntry = chunks s e ->
         while i < e
             c = chunks[i]
             if c.clss == 'text'
-                if mark == '✉'
-                    c.clss = 'function argument index'
-                else
-                    c.clss = Object.hasOwn(TYPEWORDS c.match) ? TYPEWORDS[c.match] : 'type value index'
+                c.clss = argClass mark c
+            else if c.match == '@' and i+1 < e and chunks[i+1].clss == 'text' and chunks[i+1].start == c.start + 1
+                c.clss = 'punct ' + argClass(mark chunks[i+1])
             i++
     else if chunks[i].match == '■'
         noonIndexClass = true

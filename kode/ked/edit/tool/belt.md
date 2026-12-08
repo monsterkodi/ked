@@ -17,7 +17,7 @@
     
     - static, no state, no side-effects
     - operate on plain old data-structures only
-    - don't modify arguments (at least i hope that is the case ;)
+    - don't modify arguments
 
 #### glossary
 
