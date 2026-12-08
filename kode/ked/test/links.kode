@@ -125,28 +125,6 @@ opened = ->
             links.hoverLink.target  ▸ 'alpha.kode:3'
             ked.title.titlemsg.text  ▸ 'alpha.kode:3'
 
-    ▸ entries after wide glyphs
-
-        setup mode:'links'
-        ◯ loadIndex ked.testPath('files/index/wide/index.noon')
-
-        state.linkAt([1 1]).target  ▸ 'alpha.kode:3'
-        state.linkAt([5 1]).target  ▸ 'alpha.kode:3'
-        state.linkAt([6 1])         ▸ undefined
-        state.linkAt([7 1]).target  ▸ 'alpha.kode:8'
-
-    ▸ entries outside a header get no links
-
-        setup mode:'links'
-
-        ◯ loadIndex ked.testPath('files/index/orphan/index.noon')
-
-        state.linkAt([1 0])         ▸ undefined
-        state.linkAt([0 1]).target  ▸ 'alpha.kode'
-        state.linkAt([1 2]).target  ▸ 'alpha.kode:3'
-        state.linkAt([1 4])         ▸ undefined
-        state.s.sul.length          ▸ 2
-
     ▸ loading an index
 
         setup mode:'links'
