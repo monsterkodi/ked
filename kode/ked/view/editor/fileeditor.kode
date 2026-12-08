@@ -310,9 +310,7 @@ use                 ◆ mapscr
                     [[x y] off] = @state.posAndOffsetForCell col row
 
                     if event.cmd or event.ctrl
-                        if link = @state.linkAt [x y]
-                            @state.followLink link.target
-                            ⮐
+                        ⮐ if mode.mousePress @state [x y] event
                         if word = belt.wordAtPos @state.s.lines [x y]
                             ⮐ if @jumpToWord word
 
@@ -359,9 +357,7 @@ use                 ◆ mapscr
                     
                     if not @hasAnyFocus() and empty view.currentPopup
                         @grabFocus()
-                    
-                    post.emit 'pointer' 'text' if not mode.get(@state 'links')?.hoverLink
-                    
+
                 else if @gutter?.cells.isInsideEvent event
                     
                     post.emit 'pointer' 'vertical-text'

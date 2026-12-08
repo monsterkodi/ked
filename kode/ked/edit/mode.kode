@@ -179,6 +179,13 @@ use ../theme  ◆ theme
             if m.mouseHover is func
                 m.mouseHover pos
 
+    @mousePress: state pos event -> # true if a mode handled the press
+
+        for m in @active[state.name]
+            if m.mousePress is func
+                ⮐ true if m.mousePress pos event
+        false
+
     @textLoaded: state file ->
 
         for m in @active[state.name]

@@ -1,7 +1,8 @@
 
 use ../../../kxk    ▪ kseg post slash
-use ../../edit/tool ◆ sue
+use ../../edit/tool ◆ sue belt
 use ../../theme     ◆ theme
+use child_process   ▪ spawn
 
 ■links
 
@@ -10,18 +11,17 @@ use ../../theme     ◆ theme
     @: @state ->
 
         @name = 'links'
+        
+    openLinkTarget: target ->
 
-    is󠀡󠀰󠀰󠀶󠀳󠁛󠀶󠀰󠀬󠀵󠀬󠀱󠀬󠀢󠁦󠁩󠁬󠁥󠀺󠀯󠀯󠀯󠁨󠁯󠁭󠁥󠀯󠁫󠁯󠁤󠁩󠀯󠁳󠀯󠁫󠁥󠁤󠀯󠁫󠁯󠁤󠁥󠀯󠁫󠁥󠁤󠀯󠁥󠁤󠁩󠁴󠀯󠁡󠁣󠁴󠀯󠁩󠁮󠁤󠁥󠁸󠀮󠁮󠁯󠁯󠁮󠀢󠁝Index: file -> slash.file(file ? '') == 'index.noon'
+        dest = sue.resolveLink target slash.dir(ked.currentFile)
 
-    graphemeAt: line idx ->
+        if dest?.url
+            spawn('xdg-open' [dest.url] detached:true stdio:'ignore').unref()
+        else if dest?.file
+            post.emit 'file.open' dest.file dest.row dest.col 'force'
 
-        n = 0
-        for seg,i in line
-            ⮐ i if n >= idx
-            n += seg.length
-        line.length
-
-    areas: lines files ->
+    linkAreasForLinesAndFiles: lines files ->
 
         areas = []
         file  = null
@@ -40,15 +40,13 @@ use ../../theme     ◆ theme
                 for m,i in entries
                     next = entries[i+1]
                     end  = next ? next.index-1 : text.trimEnd().length
-                    x1   = @graphemeAt line m.index
-                    x2   = @graphemeAt line end
+                    x1   = belt.segiForCodeunitIndex line m.index
+                    x2   = belt.segiForCodeunitIndex line end
                     areas.push x:x1 y:y value:[sue.LINK x2-x1 1 "#{file}:#{m[0]}"]
         areas
 
-    unlinked: areas -> areas.filter (a) -> a.value[0] != sue.LINK
+    unlinkedAreas: areas -> areas.filter (a) -> a.value[0] != sue.LINK
     
-    stop: -> @dropLink()
-
     postDraw: ->
 
         link = @decorated
@@ -57,14 +55,34 @@ use ../../theme     ◆ theme
         ⮐ if not found? or not (found eql link)
         ked.editor.susan?.drawArea x:link.x y:link.y value:[sue.STYLE link.w link.h theme.link.ul '~']
 
-    mouseHover: pos -> @updateLinkAtPos pos
+    handleKey: key event ->
+
+        if key in ['cmd+return' 'ctrl+return']
+            if link = @state.linkAt @state.mainCursor()
+                @openLinkTarget link.target
+                ⮐
+        'unhandled'
+
+    mousePress: pos event ->
+
+        ⮐ false if not (event.cmd or event.ctrl)
+        if link = @state.linkAt pos
+            @openLinkTarget link.target
+            ⮐ true
+        false
+
+    mouseHover: pos ->
+
+        @updateLinkAtPos pos
+        @linkPointer() if pos
 
     cursorsSet: -> @updateLinkAtPos @state.mainCursor()
 
     textLoaded: file ->
 
         if @isIndex file
-            @state.setSul @unlinked(@state.s.sul ? []).concat(@areas(@state.s.lines @parseIndexFiles()))
+            linkedAreas = @linkAreasForLinesAndFiles @state.s.lines @parseIndexFiles()
+            @state.setSul @unlinkedAreas(@state.s.sul ? []).concat(linkedAreas)
 
         @dropLink()
         link = @linkAtPos @state.mainCursor()
@@ -81,6 +99,10 @@ use ../../theme     ◆ theme
         ⮐ if link == @hoverLink or (link? and @hoverLink? and link eql @hoverLink)
         @setLink link
 
+    linkPointer: -> post.emit 'pointer' (@hoverLink ? 'pointer' : ked.editor.pointerType ? 'default')
+
+    stop: -> @dropLink()
+
     dropLink: -> @setLink() if @hoverLink?
 
     setLink: link ->
@@ -88,10 +110,12 @@ use ../../theme     ◆ theme
         @hoverLink = link
         @decorated = link
         ked.editor.redraw()
-        post.emit 'pointer' (link ? 'pointer' : ked.editor.pointerType ? 'default')
+        @linkPointer()
         post.emit 'message.clear' @hintText if @hintText
         @hintText = link?.target
         post.emit 'message' info:link.target symbol:'➜' timeout:0 if link
+## index.noon
+    isIndex: file -> slash.file(file ? '') == 'index.noon'
 
     parseIndexFiles: ->
 

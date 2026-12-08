@@ -1,7 +1,6 @@
 
 use ../../../kxk ▪ slash post
 use ../tool      ◆ belt sue
-use child_process
 #!main
 export ->
     
@@ -89,19 +88,8 @@ export ->
                    
     jumpToWordAtCursor: =>
     
-        if link = @linkAt @mainCursor()
-            ⮐ @followLink link.target
         if word = @wordAtCursor()
             post.emit 'jumpToWord' word
-
-    followLink: target =>
-
-        dest = sue.resolveLink target slash.dir(ked.currentFile)
-
-        if dest?.url
-            child_process.spawn('xdg-open' [dest.url] detached:true stdio:'ignore').unref()
-        else if dest?.file
-            post.emit 'file.open' dest.file dest.row dest.col 'force'
 
     wordAtCursor:      => belt.wordAtPos      @s.lines @mainCursor()
     chunkBeforeCursor: => belt.chunkBeforePos @s.lines @mainCursor()

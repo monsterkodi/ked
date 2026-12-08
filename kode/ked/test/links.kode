@@ -66,29 +66,48 @@ opened = ->
 
         setup mode:'links'
         links = mode.get state 'links'
-        areas = links.areas kseg.segls(INDEX) {alpha:'alpha.kode' beta:'beta.md'}
 
-        areas ▸ [
-            {x:0  y:0 value:[60 5 1 'alpha.kode']}
-            {x:1  y:1 value:[60 8 1 'alpha.kode:3']}
-            {x:10 y:1 value:[60 12 1 'alpha.kode:8']}
-            {x:0  y:3 value:[60 4 1 'beta.md']}
-            {x:1  y:4 value:[60 9 1 'beta.md:12']}
-            ]
+        ◯ loadIndex slash.path(indexDir('linksareas') 'index.noon')
 
-    ▸ unknown files get no links
+        state.linkAt([0 0]).target  ▸ 'alpha.kode'
+        state.linkAt([4 0]).target  ▸ 'alpha.kode'
+        state.linkAt([0 1])         ▸ undefined
+        state.linkAt([1 1]).target  ▸ 'alpha.kode:3'
+        state.linkAt([8 1]).target  ▸ 'alpha.kode:3'
+        state.linkAt([9 1])         ▸ undefined
+        state.linkAt([10 1]).target ▸ 'alpha.kode:8'
+        state.linkAt([21 1]).target ▸ 'alpha.kode:8'
+        state.linkAt([0 3]).target  ▸ 'beta.kode'
+        state.linkAt([3 3]).target  ▸ 'beta.kode'
+        state.linkAt([1 4]).target  ▸ 'beta.kode:12'
+        state.linkAt([9 4]).target  ▸ 'beta.kode:12'
 
-        links.areas(kseg.segls(INDEX) {beta:'beta.md'}).length ▸ 2
+    ▸ entries after wide glyphs
 
-    ▸ headers name kode files
+        setup mode:'links'
 
-        setup text:INDEX
+        dir = ked.testDir 'linkswide'
+        write dir 'index.noon' 'alpha\n 3 ■a😀 8 m\n'
+        ◯ loadIndex slash.path(dir 'index.noon')
 
-        links.parseIndexFiles() ▸ {alpha:'alpha.kode' beta:'beta.kode'}
+        state.linkAt([1 1]).target  ▸ 'alpha.kode:3'
+        state.linkAt([5 1]).target  ▸ 'alpha.kode:3'
+        state.linkAt([6 1])         ▸ undefined
+        state.linkAt([7 1]).target  ▸ 'alpha.kode:8'
 
-        setup text:'\n  1 x\n'
+    ▸ entries outside a header get no links
 
-        links.parseIndexFiles() ▸ {}
+        setup mode:'links'
+
+        dir = ked.testDir 'linksorphan'
+        write dir 'index.noon' ' 1 a\nalpha\n 3 f\n\n 5 orphan\n'
+        ◯ loadIndex slash.path(dir 'index.noon')
+
+        state.linkAt([1 0])         ▸ undefined
+        state.linkAt([0 1]).target  ▸ 'alpha.kode'
+        state.linkAt([1 2]).target  ▸ 'alpha.kode:3'
+        state.linkAt([1 4])         ▸ undefined
+        state.s.sul.length          ▸ 2
 
     ▸ loading an index
 
@@ -117,6 +136,23 @@ opened = ->
         opens.stop()
 
         opens ▸ [['alpha.kode' 7 'ind'] ['beta.kode' 0 'ind']]
+
+    ▸ cmd+click follows a link
+
+        setup mode:'links'
+
+        ◯ loadIndex slash.path(indexDir('linksclick') 'index.noon')
+
+        click = mods ->
+            [cx cr] = editor.linePosCell(1)(3)
+            editor.onMouse Object.assign({type:'press' button:'left' count:1 cell:editor.cells.screenForCell(cx cr)} mods)
+
+        opens = opened()
+        click {}
+        click cmd:true
+        opens.stop()
+
+        opens ▸ [['alpha.kode' 2 'ind']]
 
     ▸ a stopped mode adds no links
 

@@ -1,4 +1,4 @@
-var _k_ = {list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}, eql: function (a,b,s) { var i, k, v; s = (s != null ? s : []); if (Object.is(a,b)) { return true }; if (typeof(a) !== typeof(b)) { return false }; if (!(Array.isArray(a)) && !(typeof(a) === 'object')) { return false }; if (Array.isArray(a)) { if (a.length !== b.length) { return false }; var list = _k_.list(a); for (i = 0; i < list.length; i++) { v = list[i]; s.push(i); if (!_k_.eql(v,b[i],s)) { s.splice(0,s.length); return false }; if (_k_.empty(s)) { return false }; s.pop() } } else if (_k_.isStr(a)) { return a === b } else { if (!_k_.eql(Object.keys(a),Object.keys(b))) { return false }; for (k in a) { v = a[k]; s.push(k); if (!_k_.eql(v,b[k],s)) { s.splice(0,s.length); return false }; if (_k_.empty(s)) { return false }; s.pop() } }; return true }, isStr: function (o) {return typeof o === 'string' || o instanceof String}}
+var _k_ = {list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}, eql: function (a,b,s) { var i, k, v; s = (s != null ? s : []); if (Object.is(a,b)) { return true }; if (typeof(a) !== typeof(b)) { return false }; if (!(Array.isArray(a)) && !(typeof(a) === 'object')) { return false }; if (Array.isArray(a)) { if (a.length !== b.length) { return false }; var list = _k_.list(a); for (i = 0; i < list.length; i++) { v = list[i]; s.push(i); if (!_k_.eql(v,b[i],s)) { s.splice(0,s.length); return false }; if (_k_.empty(s)) { return false }; s.pop() } } else if (_k_.isStr(a)) { return a === b } else { if (!_k_.eql(Object.keys(a),Object.keys(b))) { return false }; for (k in a) { v = a[k]; s.push(k); if (!_k_.eql(v,b[k],s)) { s.splice(0,s.length); return false }; if (_k_.empty(s)) { return false }; s.pop() } }; return true }, in: function (a,l) {return (typeof l === 'string' && typeof a === 'string' && a.length ? '' : []).indexOf.call(l,a) >= 0}, isStr: function (o) {return typeof o === 'string' || o instanceof String}}
 
 var links
 
@@ -8,8 +8,12 @@ let post = kxk.post
 let slash = kxk.slash
 
 import sue from "../../edit/tool/sue.js"
+import belt from "../../edit/tool/belt.js"
 
 import theme from "../../theme/theme.js"
+
+import child_process from "child_process"
+let spawn = child_process.spawn
 
 
 links = (function ()
@@ -22,30 +26,22 @@ links = (function ()
         this.name = 'links'
     }
 
-    links.prototype["isIndex"] = function (file)
+    links.prototype["openLinkTarget"] = function (target)
     {
-        return slash.file((file != null ? file : '')) === 'index.noon'
-    }
+        var dest
 
-    links.prototype["graphemeAt"] = function (line, idx)
-    {
-        var i, n, seg
-
-        n = 0
-        var list = _k_.list(line)
-        for (i = 0; i < list.length; i++)
+        dest = sue.resolveLink(target,slash.dir(ked.currentFile))
+        if ((dest != null ? dest.url : undefined))
         {
-            seg = list[i]
-            if (n >= idx)
-            {
-                return i
-            }
-            n += seg.length
+            return spawn('xdg-open',[dest.url],{detached:true,stdio:'ignore'}).unref()
         }
-        return line.length
+        else if ((dest != null ? dest.file : undefined))
+        {
+            return post.emit('file.open',dest.file,dest.row,dest.col,'force')
+        }
     }
 
-    links.prototype["areas"] = function (lines, files)
+    links.prototype["linkAreasForLinesAndFiles"] = function (lines, files)
     {
         var areas, end, entries, file, i, line, m, next, text, x1, x2, y
 
@@ -77,8 +73,8 @@ links = (function ()
                     m = list1[i]
                     next = entries[i + 1]
                     end = (next ? next.index - 1 : text.trimEnd().length)
-                    x1 = this.graphemeAt(line,m.index)
-                    x2 = this.graphemeAt(line,end)
+                    x1 = belt.segiForCodeunitIndex(line,m.index)
+                    x2 = belt.segiForCodeunitIndex(line,end)
                     areas.push({x:x1,y:y,value:[sue.LINK,x2 - x1,1,`${file}:${m[0]}`]})
                 }
             }
@@ -86,17 +82,12 @@ links = (function ()
         return areas
     }
 
-    links.prototype["unlinked"] = function (areas)
+    links.prototype["unlinkedAreas"] = function (areas)
     {
         return areas.filter(function (a)
         {
             return a.value[0] !== sue.LINK
         })
-    }
-
-    links.prototype["stop"] = function ()
-    {
-        return this.dropLink()
     }
 
     links.prototype["postDraw"] = function ()
@@ -116,9 +107,44 @@ links = (function ()
         return (ked.editor.susan != null ? ked.editor.susan.drawArea({x:link.x,y:link.y,value:[sue.STYLE,link.w,link.h,theme.link.ul,'~']}) : undefined)
     }
 
+    links.prototype["handleKey"] = function (key, event)
+    {
+        var link
+
+        if (_k_.in(key,['cmd+return','ctrl+return']))
+        {
+            if (link = this.state.linkAt(this.state.mainCursor()))
+            {
+                this.openLinkTarget(link.target)
+                return
+            }
+        }
+        return 'unhandled'
+    }
+
+    links.prototype["mousePress"] = function (pos, event)
+    {
+        var link
+
+        if (!(event.cmd || event.ctrl))
+        {
+            return false
+        }
+        if (link = this.state.linkAt(pos))
+        {
+            this.openLinkTarget(link.target)
+            return true
+        }
+        return false
+    }
+
     links.prototype["mouseHover"] = function (pos)
     {
-        return this.updateLinkAtPos(pos)
+        this.updateLinkAtPos(pos)
+        if (pos)
+        {
+            return this.linkPointer()
+        }
     }
 
     links.prototype["cursorsSet"] = function ()
@@ -128,11 +154,12 @@ links = (function ()
 
     links.prototype["textLoaded"] = function (file)
     {
-        var link, _67_49_
+        var link, linkedAreas, _85_54_
 
         if (this.isIndex(file))
         {
-            this.state.setSul(this.unlinked(((_67_49_=this.state.s.sul) != null ? _67_49_ : [])).concat(this.areas(this.state.s.lines,this.parseIndexFiles())))
+            linkedAreas = this.linkAreasForLinesAndFiles(this.state.s.lines,this.parseIndexFiles())
+            this.state.setSul(this.unlinkedAreas(((_85_54_=this.state.s.sul) != null ? _85_54_ : [])).concat(linkedAreas))
         }
         this.dropLink()
         link = this.linkAtPos(this.state.mainCursor())
@@ -163,6 +190,18 @@ links = (function ()
         return this.setLink(link)
     }
 
+    links.prototype["linkPointer"] = function ()
+    {
+        var _102_89_
+
+        return post.emit('pointer',((this.hoverLink ? 'pointer' : ((_102_89_=ked.editor.pointerType) != null ? _102_89_ : 'default'))))
+    }
+
+    links.prototype["stop"] = function ()
+    {
+        return this.dropLink()
+    }
+
     links.prototype["dropLink"] = function ()
     {
         if ((this.hoverLink != null))
@@ -173,12 +212,10 @@ links = (function ()
 
     links.prototype["setLink"] = function (link)
     {
-        var _91_71_
-
         this.hoverLink = link
         this.decorated = link
         ked.editor.redraw()
-        post.emit('pointer',((link ? 'pointer' : ((_91_71_=ked.editor.pointerType) != null ? _91_71_ : 'default'))))
+        this.linkPointer()
         if (this.hintText)
         {
             post.emit('message.clear',this.hintText)
@@ -188,6 +225,11 @@ links = (function ()
         {
             return post.emit('message',{info:link.target,symbol:'➜',timeout:0})
         }
+    }
+
+    links.prototype["isIndex"] = function (file)
+    {
+        return slash.file((file != null ? file : '')) === 'index.noon'
     }
 
     links.prototype["parseIndexFiles"] = function ()
@@ -215,4 +257,4 @@ links = (function ()
 
 export default links;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoibGlua3MuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL2VkaXQvbW9kZS9saW5rcy5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ2EsVUFBQTtJQUFTO0lBQUs7SUFBSzs7T0FDVixVQUFQOztPQUNPLFlBQVo7OztBQUVULFNBQUQ7O0lBRUksT0FBQyxjQUFXO2FBRVosT0FBSTs7UUFBRDs7UUFFQyxLQUFDLE9BQU87OztxQkFFWixzQkFBUzs7ZUFBUSxNQUFNLE1BQUssZUFBQSxPQUFPLFNBQU87OztxQkFFMUMseUJBQVksTUFBSzs7OztRQUViLElBQUk7NEJBQ1M7YUFBTDs7WUFBSjtnQkFDTyxLQUFLOzt1QkFBVjs7WUFDRixLQUFLLElBQUk7O2VBQ2IsS0FBSzs7O3FCQUVULG9CQUFPLE9BQU07Ozs7UUFFVDtRQUNBLE9BQVE7NEJBRU07YUFBTDs7WUFBTDtZQUVBLE9BQU8sS0FBSyxJQUFJOzBCQUVQLEtBQUs7O2dCQUNWLE9BQU87O3FCQUNILEtBQUssT0FBTTs7Z0JBQ2YsT0FBTyxNQUFNLEtBQUs7b0JBQ3dDOztvQkFBMUQsTUFBTSxNQUFLLEVBQUUsRUFBRSxFQUFFLEVBQUUsT0FBTyxJQUFJLEtBQUssS0FBSyxPQUFPLEVBQUU7OztxQkFDN0M7O2dCQUNKLFVBQVUsTUFBTSxLQUFLLEtBQUssU0FBUztxQ0FDeEI7cUJBQUw7O29CQUFGO29CQUNBLE9BQU8sUUFBUSxJQUFFO29CQUNqQixPQUFPLE9BQU8sS0FBSyxRQUFNLElBQUksS0FBSyxVQUFVO29CQUM1QyxLQUFPLEtBQUMsV0FBVyxLQUFLLEVBQUU7b0JBQzFCLEtBQU8sS0FBQyxXQUFXLEtBQUs7b0JBQ3hCLE1BQU0sTUFBSyxFQUFFLEdBQUcsRUFBRSxFQUFFLE9BQU8sSUFBSSxLQUFLLEtBQUcsR0FBRyxLQUFLLFFBQVEsRUFBRTs7OztlQUNyRTs7O3FCQUVKLHVCQUFVOztlQUFTLE1BQU0saUJBQVE7O21CQUFNLEVBQUUsTUFBTSxPQUFNLElBQUk7Ozs7cUJBRXpEOztlQUFTLEtBQUM7OztxQkFFVjs7OztRQUVJLE9BQU8sS0FBQztjQUNDOzs7O1FBQ1QsUUFBUSxLQUFDLE1BQU0sUUFBUSxLQUFLLEVBQUUsS0FBSztjQUMxQiw0QkFBZSxPQUFVOzs7O2dCQUNsQyxJQUFJLE9BQU8sZ0JBQVgsSUFBSSxPQUFPLE1BQU8sVUFBUyxFQUFFLEtBQUssRUFBRSxFQUFFLEtBQUssRUFBRSxPQUFPLElBQUksTUFBTSxLQUFLLEVBQUUsS0FBSyxFQUFFLE1BQU0sS0FBSyxHQUFHOzs7cUJBRTlGLHlCQUFZOztlQUFPLEtBQUMsZ0JBQWdCOzs7cUJBRXBDOztlQUFlLEtBQUMsZ0JBQWdCLEtBQUMsTUFBTTs7O3FCQUV2Qyx5QkFBWTs7OztZQUVMLEtBQUMsUUFBUTs7WUFDUixLQUFDLE1BQU0sT0FBTyxLQUFDLG1CQUFTLEtBQUMsTUFBTSxFQUFFLDhCQUFVLE9BQU8sS0FBQyxNQUFNLEtBQUMsTUFBTSxFQUFFLE1BQU0sS0FBQzs7UUFFN0UsS0FBQztRQUNELE9BQU8sS0FBQyxVQUFVLEtBQUMsTUFBTTtZQUNSOzttQkFBakIsS0FBQyxRQUFROzs7O3FCQUViLHdCQUFXOzt1QkFFSSxLQUFDLE1BQU0sRUFBRSxvQkFBZSxLQUFDLE1BQU0sRUFBRTs7OztlQUM1QyxLQUFDLE1BQU0sT0FBTzs7O3FCQUVsQiw4QkFBaUI7Ozs7UUFFYixPQUFPLEtBQUMsVUFBVTtZQUNiLFNBQVEsS0FBQyxlQUFjLGtCQUFVLEtBQUMsOEJBQWUsTUFBUyxLQUFDOzs7O2VBQ2hFLEtBQUMsUUFBUTs7O3FCQUViOzthQUEyQixLQUFDOzttQkFBZixLQUFDOzs7O3FCQUVkLHNCQUFTOzs7O1FBRUwsS0FBQyxZQUFZO1FBQ2IsS0FBQyxZQUFZO1FBQ2IsSUFBSSxPQUFPO1FBQ1gsS0FBSyxLQUFLLFlBQVcsT0FBTyxzQkFBWSxJQUFJLE9BQU8saUNBQWM7WUFDMUIsS0FBQzs7WUFBeEMsS0FBSyxLQUFLLGdCQUFnQixLQUFDOztRQUMzQixLQUFDLFlBQVcsZUFBQSxLQUFNO1lBQzJDOzttQkFBN0QsS0FBSyxLQUFLLFdBQVUsS0FBSyxLQUFLLE9BQU8sT0FBTyxJQUFJLFFBQVE7Ozs7cUJBRTVEOzs7O1FBRUk7NEJBQ1ksS0FBQyxNQUFNLEVBQUU7OztZQUFqQjtZQUNBLE9BQU8sS0FBSyxJQUFJOzJCQUNFLEtBQUssWUFBVyxLQUFLLE9BQU07O2dCQUE3Qzs7WUFDQSxPQUFPLEtBQUs7WUFDWixNQUFNLFFBQVEsT0FBTzs7ZUFDekI7OztXQWxHUDs7O2VBb0dNIn0=
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoibGlua3MuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL2VkaXQvbW9kZS9saW5rcy5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ2EsVUFBQTtJQUFTO0lBQUs7SUFBSzs7T0FDVixVQUFQO09BQVcsV0FBWDs7T0FDTyxZQUFaOztPQUNOLG9CQUFBO0lBQWtCOzs7QUFFckIsU0FBRDs7SUFFSSxPQUFDLGNBQVc7YUFFWixPQUFJOztRQUFEOztRQUVDLEtBQUMsT0FBTzs7O3FCQUVaLDZCQUFnQjs7OztRQUVaLE9BQU8sSUFBSSxZQUFZLE9BQU8sTUFBTSxJQUFJLElBQUk7YUFFekMsZUFBQSxLQUFNOzttQkFDTCxNQUFNLFlBQVksS0FBSyxNQUFLLFNBQVMsS0FBSyxNQUFNLFdBQVU7O2tCQUN0RCxlQUFBLEtBQU07O21CQUNWLEtBQUssS0FBSyxZQUFZLEtBQUssS0FBSyxLQUFLLElBQUksS0FBSyxJQUFJOzs7O3FCQUUxRCx3Q0FBMkIsT0FBTTs7OztRQUU3QjtRQUNBLE9BQVE7NEJBRU07YUFBTDs7WUFBTDtZQUVBLE9BQU8sS0FBSyxJQUFJOzBCQUVQLEtBQUs7O2dCQUNWLE9BQU87O3FCQUNILEtBQUssT0FBTTs7Z0JBQ2YsT0FBTyxNQUFNLEtBQUs7b0JBQ3dDOztvQkFBMUQsTUFBTSxNQUFLLEVBQUUsRUFBRSxFQUFFLEVBQUUsT0FBTyxJQUFJLEtBQUssS0FBSyxPQUFPLEVBQUU7OztxQkFDN0M7O2dCQUNKLFVBQVUsTUFBTSxLQUFLLEtBQUssU0FBUztxQ0FDeEI7cUJBQUw7O29CQUFGO29CQUNBLE9BQU8sUUFBUSxJQUFFO29CQUNqQixPQUFPLE9BQU8sS0FBSyxRQUFNLElBQUksS0FBSyxVQUFVO29CQUM1QyxLQUFPLEtBQUsscUJBQXFCLEtBQUssRUFBRTtvQkFDeEMsS0FBTyxLQUFLLHFCQUFxQixLQUFLO29CQUN0QyxNQUFNLE1BQUssRUFBRSxHQUFHLEVBQUUsRUFBRSxPQUFPLElBQUksS0FBSyxLQUFHLEdBQUcsS0FBSyxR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
