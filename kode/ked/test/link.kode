@@ -134,12 +134,30 @@ opened = ->
 
         moveTo 9 1
 
-        editor.hoverLink         ▸ null
+        editor.hoverLink         ▸ undefined
         ked.title.titlemsg.text  ▸ undefined
         pointers[-1]             ▸ 'text'
         underlined 3 1           ▸ false
 
         post.removeListener 'pointer' onPointer
+
+    ▸ a cell finds its link
+
+        ◯ loadIndex slash.path(indexDir('linkcell') 'index.noon')
+
+        editor.updateLinkAtPos editor.posCell(3 1)
+        editor.hoverLink.target  ▸ 'alpha.kode:3'
+        ked.title.titlemsg.text  ▸ 'alpha.kode:3'
+
+        editor.updateLinkAtPos editor.posCell(9 1)
+        editor.hoverLink         ▸ undefined
+
+        editor.updateLinkAtPos editor.posCell(2 3)
+        editor.hoverLink.target  ▸ 'beta.md'
+
+        editor.updateLinkAtPos()
+        editor.hoverLink         ▸ undefined
+        ked.title.titlemsg.text  ▸ undefined
 
     ▸ opening a file drops the hover
 

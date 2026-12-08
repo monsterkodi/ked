@@ -13,12 +13,10 @@ use ../../edit      ◆ editor
     
     takes list of items as input and extracts text to display from them    
     supports filtering of the items
-###
 
-    ###
     ☎ action  action choice event   # action is 'hover', 'drag', 'click', 'doubleclick' or 'boundary', choice the item of the row or null, event the mouse event. dirtree, shelf, funtree and sheetree override emitAction
     ☎ select  choice                # the selection moved to choice
-    ###
+###
 
     @: @screen @name features=[] ->
 

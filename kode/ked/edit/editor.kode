@@ -22,7 +22,9 @@ use                ◆ state draw complete mode susan keys
         
         @state = new state @cells @name
         @state.wrappable = @feats.wrap == true
-        # @state.on 'cursorsSet' @onCursorsSet
+        
+        if @feats.cursorLinks
+            @state.on 'cursorsSet' @onStateCursorsSet
                 
         if @feats.scrllr   ➜ @scroll   = new scroll   @screen @state 'right'
         if @feats.scroll   ➜ @scroll   = new scroll   @screen @state 'left'
@@ -136,16 +138,14 @@ use                ◆ state draw complete mode susan keys
             
         redraw:true
             
-    linkForEvent: event =>
+    linkAtPos: pos =>
 
         ⮐ if empty(@state.s.sue) and empty(@state.s.sul)
-        [col row] = @eventPos event
-        @state.linkAt @state.posForCell(col row)
+        @state.linkAt pos
+
+    onStateCursorsSet: =>
         
-    onCursorsSet: => 
-        
-        if @feats.cursorLinks
-            @state.linkAt @state.mainCursor()
+        @updateLinkAtPos @state.mainCursor()
 
     isCursorInEmpty: cursor =>
         

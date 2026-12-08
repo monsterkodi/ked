@@ -22,6 +22,8 @@ export ->
 
     linkAt: pos =>
 
+        ⮐ if empty pos
+        
         [x y] = pos
 
         for area in @sueOnLine(y).concat(@areasOnLine(@s.sul y))

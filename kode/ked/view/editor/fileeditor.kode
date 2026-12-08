@@ -29,6 +29,8 @@ use                 ◆ mapscr
             'novim' 
             'salter'
             'markd'
+            
+            'cursorLinks'
             ]
         
         super screen name features
