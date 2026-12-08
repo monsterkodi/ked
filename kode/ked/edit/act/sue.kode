@@ -33,10 +33,16 @@ export ->
             rs     = layout.starts[wrow]
             re     = @wrapRowEnd layout wrow
 
-        for area in @sueOnLine(y)
-            continue if area.value[0] != sue.LINK
+        sueAreas = @sueOnLine(y).filter (a) -> a.value[0] == sue.LINK
+
+        for area in sueAreas
             box = sue.boxForAreaAndLines area @s.lines
             continue if not box? or x < box.x or x >= box.x+box.w
+            ⮐ x:box.x y:box.y w:box.w h:box.h target:box.values[0]
+
+        for area in sueAreas
+            box = sue.boxForAreaAndLines area @s.lines
+            continue if not box? or x != box.x+box.w
             ⮐ x:box.x y:box.y w:box.w h:box.h target:box.values[0]
 
         sulAreas = @areasOnLine(@s.sul y).filter (a) -> a.value[0] == sue.LINK

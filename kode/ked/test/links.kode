@@ -286,6 +286,35 @@ opened = ->
         state.undo()
         state.linkAt([9 0])         ▸ undefined
 
+    ▸ the cursor behind a link
+
+        setup mode:'links' text:'see the docs here' selections:[[8 0 12 0]]
+        links = mode.get state 'links'
+        pasteText 'https://ked.dev'
+        state.deselect()
+
+        state.linkAt([12 0]).target         ▸ 'https://ked.dev'
+        state.linkAt([13 0])                ▸ undefined
+        state.linkAt([7 0])                 ▸ undefined
+
+        state.setMainCursor 12 0
+        links.hoverLink.target              ▸ 'https://ked.dev'
+        ked.title.titlemsg.text             ▸ 'https://ked.dev'
+
+        state.setMainCursor 13 0
+        links.hoverLink                     ▸ undefined
+
+        moveTo 12 0
+        links.hoverLink.target              ▸ 'https://ked.dev'
+
+        moveTo 13 0
+        links.hoverLink                     ▸ undefined
+
+        state.setMainCursor 12 0
+        state.insert 'x'
+        state.linkAt([13 0]).target         ▸ 'https://ked.dev'
+        links.hoverLink.target              ▸ 'https://ked.dev'
+
     ▸ relinking replaces the old link
 
         setup text:'see the docs here' selections:[[8 0 12 0]]
@@ -305,7 +334,8 @@ opened = ->
         state.linkAt([2 0]).target  ▸ '/tmp/x.txt'
         state.linkAt([0 1]).target  ▸ '/tmp/x.txt'
         state.linkAt([0 0])         ▸ undefined
-        state.linkAt([2 1])         ▸ undefined
+        state.linkAt([2 1]).target  ▸ '/tmp/x.txt'
+        state.linkAt([3 1])         ▸ undefined
 
     ▸ plain paste still replaces
 
