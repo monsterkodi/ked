@@ -23,9 +23,6 @@ use                ◆ state draw complete mode susan keys
         @state = new state @cells @name
         @state.wrappable = @feats.wrap == true
         
-        if @feats.cursorLinks
-            @state.on 'cursorsSet' @onStateCursorsSet
-                
         if @feats.scrllr   ➜ @scroll   = new scroll   @screen @state 'right'
         if @feats.scroll   ➜ @scroll   = new scroll   @screen @state 'left'
         if @feats.mapview  ➜ @mapscr   = new mapview  @screen @state
@@ -157,10 +154,6 @@ use                ◆ state draw complete mode susan keys
 
         ⮐ if empty(@state.s.sue) and empty(@state.s.sul)
         @state.linkAt pos
-
-    onStateCursorsSet: =>
-        
-        @updateLinkAtPos @state.mainCursor()
 
     isCursorInEmpty: cursor =>
         

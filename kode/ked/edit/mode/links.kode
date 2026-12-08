@@ -48,6 +48,8 @@ use ../../edit/tool ◆ sue
     
     mouseHover: pos -> ked.editor.updateLinkAtPos pos
 
+    cursorsSet: -> ked.editor.updateLinkAtPos @state.mainCursor()
+
     textLoaded: file ->
 
         if @isIndex file
