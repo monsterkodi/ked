@@ -29,6 +29,10 @@ underColor = x y ->
     [cx cr] = editor.linePosCell(y)(x)
     editor.cells.get_attr(cx cr)[1]
 
+click = x y mods ->
+    [cx cr] = editor.linePosCell(y)(x)
+    editor.onMouse Object.assign({type:'press' button:'left' count:1 cell:editor.cells.screenForCell(cx cr)} mods)
+
 pasteText = text ->
     saved = clip.paste
     clip.paste = -> text
@@ -125,59 +129,50 @@ opened = ->
             links.hoverLink.target  ▸ 'alpha.kode:3'
             ked.title.titlemsg.text  ▸ 'alpha.kode:3'
 
-    ▸ loading an index
+        ▸ loading keeps the text
 
-        setup mode:'links'
-        ◯ loadIndex()
+            state.s.sul.length ▸ 5
+            state.isDirty()    ▸ false
 
-        state.s.sul.length          ▸ 5
-        state.isDirty()             ▸ false
-        state.linkAt([0 0]).target  ▸ 'alpha.kode'
-        state.linkAt([3 1]).target  ▸ 'alpha.kode:3'
-        state.linkAt([20 1]).target ▸ 'alpha.kode:8'
-        state.linkAt([0 2])         ▸ undefined
-        state.linkAt([9 1])         ▸ undefined
+            ked.textForSave(INDEXFILE state.getText()) ▸ INDEX
 
-        ked.textForSave(INDEXFILE state.getText()) ▸ INDEX
+        ▸ cmd+return follows a link
 
-        opens = opened()
-        state.setMainCursor 14 1
-        ked.key 'cmd+return' editor
-        ◯ ked.currentLoad
+            opens = opened()
+            state.setMainCursor 14 1
+            ked.key 'cmd+return' editor
+            ◯ ked.currentLoad
+            opens.stop()
 
-        ◯ loadIndex()
-        state.setMainCursor 2 3
-        ked.key 'cmd+return' editor
-        ◯ ked.currentLoad
-        opens.stop()
+            opens ▸ [['alpha.kode' 7 'ind']]
 
-        opens ▸ [['alpha.kode' 7 'ind'] ['beta.kode' 0 'ind']]
+        ▸ cmd+click follows a link and drops the hover
 
-    ▸ cmd+click follows a link
+            ◯ loadIndex()
+            moveTo 2 3
+            ked.title.titlemsg.text ▸ 'beta.kode'
 
-        setup mode:'links'
-        ◯ loadIndex()
+            opens = opened()
+            click 2 3 {}
+            opens ▸ []
 
-        click = mods ->
-            [cx cr] = editor.linePosCell(1)(3)
-            editor.onMouse Object.assign({type:'press' button:'left' count:1 cell:editor.cells.screenForCell(cx cr)} mods)
+            click 2 3 cmd:true
+            ◯ ked.currentLoad
+            opens.stop()
 
-        opens = opened()
-        click {}
-        click cmd:true
-        ◯ ked.currentLoad
-        opens.stop()
+            opens ▸ [['beta.kode' 0 'ind']]
 
-        opens ▸ [['alpha.kode' 2 'ind']]
+            links.hoverLink         ▸ undefined
+            ked.title.titlemsg.text ▸ undefined
 
-    ▸ a stopped mode adds no links
+        ▸ a stopped mode adds no links
 
-        setup()
-        ◯ loadIndex()
+            mode.stop state 'links'
+            ◯ loadIndex()
 
-        empty state.s.sul  ▸ true
+            empty state.s.sul ▸ true
 
-        mode.start state 'links'
+            mode.start state 'links'
 
     ▸ an index keeps its wrap marker
 
@@ -192,19 +187,6 @@ opened = ->
 
         state.linkAt([3 1]).target            ▸ 'alpha.kode:3'
         ked.textForSave(file state.getText()) ▸ text
-
-    ▸ opening a file drops the hover
-
-        setup mode:'links'
-        ◯ loadIndex()
-
-        moveTo 3 1
-        ked.title.titlemsg.text  ▸ 'alpha.kode:3'
-
-        ◯ ked.loadFile ked.testPath('files/index/alpha.kode')
-
-        links.hoverLink         ▸ undefined
-        ked.title.titlemsg.text  ▸ undefined
 
     ▸ saving a file keeps its links
 
