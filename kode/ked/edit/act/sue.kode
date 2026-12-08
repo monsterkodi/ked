@@ -31,6 +31,19 @@ export ->
             box = sue.boxForAreaAndLines area @s.lines
             continue if not box? or x < box.x or x >= box.x+box.w
             ⮐ x:box.x y:box.y w:box.w h:box.h target:box.values[0]
+    
+    # file:///home/kodi/s/ked/kode/ked/edit/act/󠀡󠀰󠀰󠀶󠀳󠁛󠀶󠀰󠀬󠀵󠀬󠀱󠀬󠀢󠁦󠁩󠁬󠁥󠀺󠀯󠀯󠀯󠁨󠁯󠁭󠁥󠀯󠁫󠁯󠁤󠁩󠀯󠁳󠀯󠁫󠁥󠁤󠀯󠁫󠁯󠁤󠁥󠀯󠁫󠁥󠁤󠀯󠁥󠁤󠁩󠁴󠀯󠁡󠁣󠁴󠀯󠁩󠁮󠁤󠁥󠁸󠀮󠁮󠁯󠁯󠁮󠀢󠁝index.noon
+    
+    󠀡󠀰󠀰󠀴󠀱󠁛󠀶󠀰󠀬󠀱󠀱󠀬󠀱󠀬󠀢󠁨󠁴󠁴󠁰󠀺󠀯󠀯󠁧󠁩󠁴󠁨󠁵󠁢󠀮󠁣󠁯󠁭󠀯󠁭󠁯󠁮󠁳󠁴󠁥󠁲󠁫󠁯󠁤󠁩󠀢󠁝isLinkPaste: text =>
+
+        ⮐ false if @rectree? or empty(@s.selections) or not sue.linkTarget(text)
+        not sue.linkTarget(@textOfSelection())
+
+    linkSelections: text =>
+
+        ranges = belt.splitLineRanges @s.lines @s.selections false
+        next   = sue.rangesWithLink ranges (@s.sue ? []) @s.lines sue.linkTarget(text)
+        @changeSue next if not (next eql @s.sue)
 
     sueOnLine: li => @areasOnLine @s.sue li
 

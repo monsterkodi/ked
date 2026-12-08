@@ -1,4 +1,4 @@
-use ../../kxk    ▪ slash post kseg sleep
+use ../../kxk    ▪ slash post kseg sleep clip
 use ../edit/tool ◆ sue
 use ../index     ◆ indexlinks
 use ../theme     ◆ theme color
@@ -44,6 +44,14 @@ underColor = x y ->
     ked.draw()
     [cx cr] = editor.linePosCell(y)(x)
     editor.cells.get_attr(cx cr)[1]
+
+setup = editor.setup
+
+pasteText = text ->
+    saved = clip.paste
+    clip.paste = -> text
+    state.paste()
+    clip.paste = saved
 
 opened = ->
     opens = []
@@ -180,3 +188,67 @@ opened = ->
 
         editor.hoverLink         ▸ null
         ked.title.titlemsg.text  ▸ undefined
+
+    ▸ link targets
+
+        sue.linkTarget 'https://ked.dev/a?b=1'   ▸ 'https://ked.dev/a?b=1'
+        sue.linkTarget ' mailto:me@x.org\n'      ▸ 'mailto:me@x.org'
+        sue.linkTarget '/tmp/a.txt'              ▸ '/tmp/a.txt'
+        sue.linkTarget '~/s/ked/kk'              ▸ '~/s/ked/kk'
+        sue.linkTarget '../plan/link.md'         ▸ '../plan/link.md'
+        sue.linkTarget 'kode/ked/ked.kode:12:3'  ▸ 'kode/ked/ked.kode:12:3'
+        sue.linkTarget 'ked.kode:12'             ▸ 'ked.kode:12'
+        sue.linkTarget 'ked.kode'                ▸ undefined
+        sue.linkTarget 'a.b'                     ▸ undefined
+        sue.linkTarget 'a/b'                     ▸ undefined
+        sue.linkTarget 'two words'               ▸ undefined
+        sue.linkTarget 'https://a.dev\nb'        ▸ undefined
+
+    ▸ pasting a target over a selection
+
+        setup text:'see the docs here' selections:[[8 0 12 0]]
+        pasteText 'https://ked.dev'
+
+        state.getText()             ▸ 'see the docs here'
+        state.linkAt([9 0]).target  ▸ 'https://ked.dev'
+        state.linkAt([7 0])         ▸ undefined
+        sue.desue(ked.textForSave('a.txt' state.getText())).sue ▸ [{x:8 y:0 value:[60 4 1 'https://ked.dev']}]
+
+        state.undo()
+        state.linkAt([9 0])         ▸ undefined
+
+    ▸ relinking replaces the old link
+
+        setup text:'see the docs here' selections:[[8 0 12 0]]
+        pasteText 'https://a.dev'
+        state.setSelections [[4 0 12 0]]
+        pasteText 'https://b.dev'
+
+        state.linkAt([5 0]).target  ▸ 'https://b.dev'
+        state.linkAt([9 0]).target  ▸ 'https://b.dev'
+        state.s.sue.length          ▸ 1
+
+    ▸ a link per selected line
+
+        setup text:'one\ntwo' selections:[[1 0 2 1]]
+        pasteText '/tmp/x.txt'
+
+        state.linkAt([2 0]).target  ▸ '/tmp/x.txt'
+        state.linkAt([0 1]).target  ▸ '/tmp/x.txt'
+        state.linkAt([0 0])         ▸ undefined
+        state.linkAt([2 1])         ▸ undefined
+
+    ▸ plain paste still replaces
+
+        setup text:'see the docs here' mc:[12 0] selections:[[8 0 12 0]]
+        pasteText 'words'
+        state.getText()             ▸ 'see the words here'
+
+        setup text:'go https://a.dev now' mc:[16 0] selections:[[3 0 16 0]]
+        pasteText 'https://b.dev'
+        state.getText()             ▸ 'go https://b.dev now'
+        empty state.s.sue           ▸ true
+
+        setup text:'ab' mc:[1 0]
+        pasteText 'https://b.dev'
+        state.getText()             ▸ 'ahttps://b.devb'

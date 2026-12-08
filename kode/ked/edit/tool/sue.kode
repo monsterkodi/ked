@@ -186,6 +186,32 @@ use ◆ colorspans
 
         [flags ul]
 
+    @linkTarget: text ->
+
+        text = text?.trim?()
+        ⮐ if empty(text) or /\s/.test(text)
+        ⮐ text if /^([a-z][\w+.-]*:\/\/|mailto:)\S+$/i.test text
+        ⮐ text if /^(~|\.\.?)?\/\S*$/.test text
+        ⮐ text if /^[^:]+\/[^:\/]+\.\w+(:\d+){0,2}$/.test text
+        ⮐ text if /^[^:\/]+\.\w+:\d+(:\d+)?$/.test text
+
+    @rangesWithLink: ranges areas lines target ->
+
+        links = []
+        keep  = []
+
+        for area in areas
+            if area.value[0] == @LINK then links.push area else keep.push area
+
+        links = @rangesCutFromAreasInLines(ranges links lines)
+
+        add = []
+        for rng in ranges
+            w = rng[2] - rng[0]
+            add.push {x: rng[0] y: rng[1] value: [@LINK w 1 target]} if w > 0
+
+        keep.concat(links).concat(add)
+
     @rangesWithToggledFlag: ranges areas lines flag ->
 
         styles = []

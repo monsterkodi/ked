@@ -74,7 +74,11 @@ how a link looks is up to the view: underlined, decorated differently, or not at
 
 ## creating and editing
 
-- pasting a url or path over a selection makes the selection a sue link, in every file type
+- pasting a url or path over a selection makes the selection a sue link, in every file type. the text stays, one undo step, saved with the file
+- `sue.linkTarget` decides what is a target: a url with a scheme or `mailto:`, a path starting with `/` `~/` `./` `../`, a relative path with a `/` and a file extension, or `file.ext:line[:col]`. one line, no blanks
+- the selected text must not be a target itself, so pasting a new url over an old one still replaces the text
+- every selected line gets its own link, an older link in the selection is cut first
+- novim's `p` doesn't link yet
 - a command edits or removes the link at the main cursor
 
 ## copy

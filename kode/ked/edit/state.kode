@@ -577,7 +577,9 @@ import suact from './act/sue.js'
 
     paste: opt =>
 
-        @insert clip.paste()
+        text = clip.paste()
+        ⮐ @linkSelections(text) if @isLinkPaste text
+        @insert text
 
 #!scroll
 
