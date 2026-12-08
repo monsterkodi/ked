@@ -1,4 +1,4 @@
-use ../../kxk    ◆ slash post kseg
+use ../../kxk    ▪ slash post kseg sleep
 use ../edit/tool ◆ sue
 use ../index     ◆ indexlinks
 use fs
@@ -23,6 +23,12 @@ indexDir = name ->
     write dir 'alpha.js'   'a\n'
     write dir 'beta.md'    'b\n'
     dir
+
+loadIndex = file ◯->
+    ◯ ked.loadFile file
+    for i in 0...100
+        ⮐ if valid state.s.sul
+        ◯ sleep 5
 
 opened = ->
     opens = []
@@ -60,8 +66,10 @@ opened = ->
         dir  = indexDir 'linkload'
         file = slash.path dir 'index.noon'
 
-        ◯ ked.loadFile file
+        ◯ loadIndex file
 
+        state.s.sul.length          ▸ 5
+        state.isDirty()             ▸ false
         state.linkAt([0 0]).target  ▸ 'alpha.kode'
         state.linkAt([3 1]).target  ▸ 'alpha.kode:3'
         state.linkAt([20 1]).target ▸ 'alpha.kode:8'
@@ -86,7 +94,7 @@ opened = ->
         text = sue.ensue INDEX [{x:0 y:0 value:[sue.WRAP -1 1]}]
         write dir 'index.noon' text
 
-        ◯ ked.loadFile file
+        ◯ loadIndex file
 
         state.linkAt([3 1]).target            ▸ 'alpha.kode:3'
         ked.textForSave(file state.getText()) ▸ text

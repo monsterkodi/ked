@@ -34,12 +34,13 @@ the scheme decides what following a link does:
 
 the first use: links into the sources from the folder index.
 
-- on load every line number gets a sue link to its line in the source file, `complete.kode:227`
+- every entry `227 name args` gets a sue link to its line in the source file, `complete.kode:227`
 - every file header gets a link to the top of its file
-- a header is the bare name, the file is found once per load from the folder listing, `.kode` first, like `jumpToIndexLine` does now
-- the links are not saved: in an index.noon all links come from the load, `textForSave` drops every LINK area there, the wrap marker stays
+- a header is the bare name, the file is found from the folder listing, `.kode` first
+- self-contained in `index/indexlinks.kode`: it listens to `file.loaded` and puts the links into `s.sul`, so they are not saved, don't dirty the file and add no undo step. ked.kode only imports it
+- the links arrive a few milliseconds after the load, when the folder listing is done
 - kk rewrites the file, a reload builds the links again
-- `jumpToIndexLine` and its special case in `jumpToWordAtCursor` go, cmd+enter follows the link like anywhere else
+- `jumpToIndexLine` and its special case in `jumpToWordAtCursor` are gone, cmd+enter follows the link like anywhere else
 
 ## following
 

@@ -624,9 +624,6 @@ FRAME_MS = 16
 
         text = isImage ? '' : ◯ nfs.readText(@loadingFile)
 
-        if indexlinks.isIndex @loadingFile
-            indexFiles =◯ indexlinks.files slash.dir(@loadingFile)
-
         if @loadingFile != readingFile
             # warn 'another file started loading, skip editor update'
             ⮐ 
@@ -672,9 +669,6 @@ FRAME_MS = 16
         if isImage
             @editor.hideChrome()
             sueData.sue =[{x:0 y:0 value:[sue.IMAGE 0 0 slash.tilde(@currentFile) {}]}]
-
-        if indexFiles
-            sueData.sue = (sueData.sue ? []).concat indexlinks.areas(segls indexFiles)
 
         @editor.state.loadSue sueData.sue
 
@@ -791,7 +785,6 @@ FRAME_MS = 16
         ⮐ layout.sourceOf(@editor.state.rectree) if @editor.state.rectree? and slash.ext(path) == 'sheet'
 
         areas = @editor.state.s.sue ? []
-        areas = indexlinks.unlinked areas if indexlinks.isIndex path
         areas = areas.concat(sue.areasForColors(@editor.state.s.colors))
         areas = areas.concat(@editor.state.wrapAreas())
 

@@ -1,4 +1,4 @@
-use ../../kxk    ▪ slash nfs kseg
+use ../../kxk    ▪ slash nfs kseg post
 use ../edit/tool ◆ sue
 
 ■indexlinks
@@ -49,5 +49,15 @@ use ../edit/tool ◆ sue
         areas
 
     @unlinked: areas -> areas.filter (a) -> a.value[0] != sue.LINK
+
+    @onFileLoaded: file ◯->
+
+        ⮐ if not @isIndex file
+        files =◯ @files slash.dir(file)
+        ⮐ if ked.currentFile != file
+        state = ked.editor.state
+        state.setSul @unlinked(state.s.sul ? []).concat(@areas(state.s.lines files))
+
+post.on 'file.loaded' (file) -> indexlinks.onFileLoaded file
 
 export indexlinks
