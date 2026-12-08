@@ -78,6 +78,8 @@ use child_process   ▪ spawn
 
     cursorsSet: -> @updateLinkAtPos @state.cursorAt(@state.s.main)
 
+    sueChanged: -> @updateLinkAtPos @state.cursorAt(@state.s.main)
+
     textLoaded: file ->
 
         if @isIndex file

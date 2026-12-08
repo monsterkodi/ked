@@ -70,6 +70,7 @@ the mode learns about the editor through these callbacks:
 | `mouseHover`               | the mouse is not over the editor, drops the link            |
 | `cursorsSet`               | the cursors changed, looks at the main cursor               |
 | `textLoaded file`          | a text was loaded, a reload included                        |
+| `sueChanged`               | the sue areas changed: paste, clear, undo, redo, looks at the main cursor |
 | `postDraw`                 | the editor finished drawing, the underline is drawn here    |
 | `mousePress pos event`     | a press, cmd or ctrl follows the link                       |
 | `handleKey key event`      | a key, cmd+enter and ctrl+enter follow the link             |

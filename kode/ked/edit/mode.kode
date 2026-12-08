@@ -186,6 +186,12 @@ use ../theme  ◆ theme
                 ⮐ true if m.mousePress pos event
         false
 
+    @sueChanged: state -> # the sue areas changed: edits of links, undo, redo
+
+        for m in @active[state.name]
+            if m.sueChanged is func
+                m.sueChanged()
+
     @textLoaded: state file ->
 
         for m in @active[state.name]

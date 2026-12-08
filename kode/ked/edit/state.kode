@@ -498,6 +498,7 @@ import suact from './act/sue.js'
 
         ⮐ if @h.length <= 1
         oldLines = @s.lines
+        oldSue   = @s.sue
         @r.push @h.pop()
         @s = @h[-1]
         @adjustWrap oldLines @s.lines
@@ -506,11 +507,13 @@ import suact from './act/sue.js'
         @syntax.setSegls @s.lines
         @restoreSheet()
         @emit 'colors.changed'
+        mode.sueChanged @ if @s.sue != oldSue
 
     redo: =>
 
         ⮐ if empty @r
         oldLines = @s.lines
+        oldSue   = @s.sue
         @h.push @r.pop()
         @s = @h[-1]
         @adjustWrap oldLines @s.lines
@@ -519,6 +522,7 @@ import suact from './act/sue.js'
         @syntax.setSegls @s.lines
         @restoreSheet()
         @emit 'colors.changed'
+        mode.sueChanged @ if @s.sue != oldSue
 
     begin: =>
         @beginIndices ?= []

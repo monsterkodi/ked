@@ -1,5 +1,6 @@
 
 use ../tool ◆ belt sue
+use ..      ◆ mode
 
 #!sue
 ###
@@ -100,6 +101,7 @@ export ->
         @r = []
         @pushState()
         @emit 'sue.changed'
+        mode.sueChanged @
 
     setSul: areas => 
     
