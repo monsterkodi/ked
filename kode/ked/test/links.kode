@@ -17,10 +17,6 @@ INDEX = """
 
 write = dir file text -> fs.writeFileSync slash.path(dir file) text
 
-links = ->
-    mode.start state 'links'
-    mode.get state 'links'
-
 indexDir = name ->
     dir = ked.testDir name
     write dir 'index.noon' INDEX
@@ -65,10 +61,12 @@ opened = ->
     opens
 
 ▸ links
-
+    
     ▸ index entries and headers
 
-        areas = links().areas kseg.segls(INDEX) {alpha:'alpha.kode' beta:'beta.md'}
+        setup mode:'links'
+        links = mode.get state 'links'
+        areas = links.areas kseg.segls(INDEX) {alpha:'alpha.kode' beta:'beta.md'}
 
         areas ▸ [
             {x:0  y:0 value:[60 5 1 'alpha.kode']}
@@ -80,19 +78,21 @@ opened = ->
 
     ▸ unknown files get no links
 
-        links().areas(kseg.segls(INDEX) {beta:'beta.md'}).length ▸ 2
+        links.areas(kseg.segls(INDEX) {beta:'beta.md'}).length ▸ 2
 
     ▸ headers name kode files
 
         setup text:INDEX
 
-        links().parseIndexFiles() ▸ {alpha:'alpha.kode' beta:'beta.kode'}
+        links.parseIndexFiles() ▸ {alpha:'alpha.kode' beta:'beta.kode'}
 
         setup text:'\n  1 x\n'
 
-        links().parseIndexFiles() ▸ {}
+        links.parseIndexFiles() ▸ {}
 
     ▸ loading an index
+
+        setup mode:'links'
 
         dir  = indexDir 'linksload'
         file = slash.path dir 'index.noon'
@@ -120,7 +120,6 @@ opened = ->
 
     ▸ a stopped mode adds no links
 
-        links()
         mode.stop state 'links'
 
         ◯ ked.loadFile slash.path(indexDir('linksstopped') 'index.noon')
@@ -131,6 +130,8 @@ opened = ->
         mode.start state 'links'
 
     ▸ an index keeps its wrap marker
+
+        setup mode:'links'
 
         dir  = indexDir 'linkswrap'
         file = slash.path dir 'index.noon'
@@ -144,6 +145,8 @@ opened = ->
 
     ▸ hovering a link
 
+        setup mode:'links'
+
         ◯ loadIndex slash.path(indexDir('linkshover') 'index.noon')
 
         pointers = []
@@ -152,7 +155,7 @@ opened = ->
 
         moveTo 3 1
 
-        links().hoverLink.target  ▸ 'alpha.kode:3'
+        links.hoverLink.target  ▸ 'alpha.kode:3'
         ked.title.titlemsg.text  ▸ 'alpha.kode:3'
         pointers[-1]             ▸ 'pointer'
 
@@ -162,7 +165,7 @@ opened = ->
 
         moveTo 9 1
 
-        links().hoverLink         ▸ undefined
+        links.hoverLink         ▸ undefined
         ked.title.titlemsg.text  ▸ undefined
         pointers[-1]             ▸ 'text'
         underlined 3 1           ▸ false
@@ -171,32 +174,38 @@ opened = ->
 
     ▸ a cell finds its link
 
+        setup mode:'links'
+
         ◯ loadIndex slash.path(indexDir('linkscell') 'index.noon')
 
-        links().updateLinkAtPos editor.posCell(3 1)
-        links().hoverLink.target  ▸ 'alpha.kode:3'
+        links.updateLinkAtPos editor.posCell(3 1)
+        links.hoverLink.target  ▸ 'alpha.kode:3'
         ked.title.titlemsg.text  ▸ 'alpha.kode:3'
 
-        links().updateLinkAtPos editor.posCell(9 1)
-        links().hoverLink         ▸ undefined
+        links.updateLinkAtPos editor.posCell(9 1)
+        links.hoverLink         ▸ undefined
 
-        links().updateLinkAtPos editor.posCell(2 3)
-        links().hoverLink.target  ▸ 'beta.kode'
+        links.updateLinkAtPos editor.posCell(2 3)
+        links.hoverLink.target  ▸ 'beta.kode'
 
-        links().updateLinkAtPos()
-        links().hoverLink         ▸ undefined
+        links.updateLinkAtPos()
+        links.hoverLink         ▸ undefined
         ked.title.titlemsg.text  ▸ undefined
 
     ▸ hovering a scrolled index
+
+        setup mode:'links'
 
         ◯ loadIndex slash.path(indexDir('linksscroll') 'index.noon')
 
         state.setView [0 1]
         moveTo 3 1
 
-        links().hoverLink.target  ▸ 'alpha.kode:3'
+        links.hoverLink.target  ▸ 'alpha.kode:3'
 
     ▸ opening a file drops the hover
+
+        setup mode:'links'
 
         dir = indexDir 'linksdrop'
         ◯ loadIndex slash.path(dir 'index.noon')
@@ -206,10 +215,12 @@ opened = ->
 
         ◯ ked.loadFile slash.path(dir 'alpha.kode')
 
-        links().hoverLink         ▸ undefined
+        links.hoverLink         ▸ undefined
         ked.title.titlemsg.text  ▸ undefined
 
     ▸ reloading an index keeps its links
+
+        setup mode:'links'
 
         ◯ loadIndex slash.path(indexDir('linksreload') 'index.noon')
 
@@ -220,10 +231,12 @@ opened = ->
 
         state.s.sul.length       ▸ 5
         state.linkAt([3 1]).target ▸ 'alpha.kode:3'
-        links().hoverLink.target  ▸ 'alpha.kode:3'
+        links.hoverLink.target  ▸ 'alpha.kode:3'
         ked.title.titlemsg.text  ▸ 'alpha.kode:3'
 
     ▸ saving a file keeps its links
+
+        setup mode:'links'
 
         dir  = ked.testDir 'linkssave'
         file = slash.path dir 'a.txt'
@@ -240,7 +253,7 @@ opened = ->
         ◯ ked.reloadFile()
 
         state.linkAt([9 0]).target ▸ 'https://ked.dev'
-        links().hoverLink.target  ▸ 'https://ked.dev'
+        links.hoverLink.target  ▸ 'https://ked.dev'
         ked.title.titlemsg.text  ▸ 'https://ked.dev'
 
     ▸ link targets
