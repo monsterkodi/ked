@@ -1,18 +1,19 @@
 1. [✔] glow like md display
-2. [ ] finder and searcher results should wrap
-3. [ ] config ui
-4. [✔] clickable file links (sue) 
-5. [ ] config for sheet esc -> novim or focus
-6. [ ] uniko matrix colors
-7. [ ] add new quicky colors to searcher/status result crumbs
-8. [ ] investigate fontmap.noon loading slowness
-9. [ ] funtree should indent nested functions
-10. [ ] syntax: fix index.noon pos and emit argument colors
-11. [ ] mcp/skill?
-12. [ ] pretty path rendering
-13. [ ] birds eye view of posts/calls?
-14. [ ] cmd+\ in the shelf should close it
-15. [ ] config toggle that links dircol to currentFile
+2. [✔] clickable file links (sue) 
+3. [ ] better history and differ
+4. [ ] finder and searcher results should wrap
+5. [ ] config ui
+6. [ ] config for sheet esc -> novim or focus
+7. [ ] uniko matrix colors
+8. [ ] add new quicky colors to searcher/status result crumbs
+9. [ ] investigate fontmap.noon loading slowness
+10. [ ] funtree should indent nested functions
+11. [ ] syntax: fix index.noon pos and emit argument colors
+12. [ ] mcp/skill?
+13. [ ] pretty path rendering
+14. [ ] birds eye view of posts/calls?
+15. [ ] cmd+\ in the shelf should close it
+16. [ ] config toggle that links dircol to currentFile
 #### novim
 1. [ ] fix cw swallowing newline
 2. [ ] novim inside popo editors
