@@ -12,12 +12,16 @@ use ../base      ◆ view
 
         @text = undefined
 
-        post.on 'message' @onMessage
+        post.on 'message'       @onMessage
+        post.on 'message.clear' @onMessageClear
 
     stop: =>
 
         clearTimeout @timer
-        post.removeListener 'message' @onMessage
+        post.removeListener 'message'       @onMessage
+        post.removeListener 'message.clear' @onMessageClear
+
+    onMessageClear: text => @clear() if @text == text
 
     onMessage: text opt =>
 

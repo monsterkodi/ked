@@ -53,6 +53,8 @@ one lookup for everything: `linkAt` finds the link at a position, in the shared 
 ## hover
 
 the base view (`view/base/view.kode`) owns hover, it gets every mouse move already (`?1003h`).
+on a move it asks `linkForEvent`, null in the base view, the editor answers with `state.linkAt` and returns right away when it has no sue areas.
+other mouse events keep the hovered link, leaving the view drops it.
 when the link under the mouse changes it calls three hooks, each with a default a subclass can override:
 
 ||
@@ -62,6 +64,10 @@ when the link under the mouse changes it calls three hooks, each with a default 
 | `linkPointer` | hand pointer, through `post.emit 'pointer'` |
 | `linkHint`    | the target in the titlemsg                  |
 ||
+
+- `linkDecor` stores the link in `linkDecorated`, the editor's draw underlines it with a temporary style area through `susan.drawArea` in the fixed color `link ul` of the theme, only while the link is still at its place
+- loading a file drops the hovered link (`dropLink` on `file.loaded` in the fileeditor), so the hint goes as soon as the followed file opens
+- `linkHint` shows the target without a timeout and takes it back with `message.clear`, which only clears the titlemsg if it still shows that text
 
 how a link looks is up to the view: underlined, decorated differently, or not at all.
 

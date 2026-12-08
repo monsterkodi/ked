@@ -503,7 +503,7 @@ FRAME_MS = 16
                 log stderr if valid stderr
                 ⮐
 
-            @restart()
+            # @restart()
             
     onGitStatus: => git.diff @currentFile
     

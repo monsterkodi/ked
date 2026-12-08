@@ -32,7 +32,10 @@ use                 ◆ mapscr
             ]
         
         super screen name features
-        
+
+        @pointerType = 'text'
+
+        post.on 'file.loaded'      @dropLink
         post.on 'editor.highlight' @state.highlightText
         post.on 'goto.line'        @onGotoLine
         post.on 'goto.bof'         @onGotoBof
@@ -357,7 +360,7 @@ use                 ◆ mapscr
                     if not @hasAnyFocus() and empty view.currentPopup
                         @grabFocus()
                     
-                    post.emit 'pointer' 'text'
+                    post.emit 'pointer' 'text' if not @hoverLink
                     
                 else if @gutter?.cells.isInsideEvent event
                     

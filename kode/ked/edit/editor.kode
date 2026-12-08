@@ -136,6 +136,12 @@ use                ◆ state draw complete mode susan keys
             
         redraw:true
             
+    linkForEvent: event =>
+
+        ⮐ if empty(@state.s.sue) and empty(@state.s.sul)
+        [col row] = @eventPos event
+        @state.linkAt @state.posForCell(col row)
+
     isCursorInEmpty: cursor =>
         
         cursor ?= @state.mainCursor()

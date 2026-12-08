@@ -34,6 +34,9 @@
   "fishy": {
     "sul": "#f00"
   },
+  "link": {
+    "ul": "#48f"
+  },
   "markd": {
     "code": "#333",
     "code kode": "#220",

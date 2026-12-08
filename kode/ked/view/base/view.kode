@@ -127,7 +127,41 @@ use ../screen    ◆ cells
         else if inside and not @hover
             @hover = true
             @onMouseEnter event
+        @updateLink event
         @hover
+
+    updateLink: event =>
+
+        ⮐ if @hover and event.type != 'move'
+        link = @hover ? @linkForEvent(event) : null
+        link ?= null
+        ⮐ if link == @hoverLink or (link? and @hoverLink? and link eql @hoverLink)
+
+        @setLink link
+
+    dropLink: => @setLink null if @hoverLink?
+
+    setLink: link =>
+
+        @hoverLink = link
+        @linkDecor   link
+        @linkPointer link
+        @linkHint    link
+
+    linkForEvent: event => null
+
+    linkDecor: link =>
+
+        @linkDecorated = link
+        @redraw()
+
+    linkPointer: link => post.emit 'pointer' (link ? 'pointer' : @pointerType ? 'default')
+
+    linkHint: link =>
+
+        post.emit 'message.clear' @linkHintText if @linkHintText
+        @linkHintText = link?.target
+        post.emit 'message' info:link.target symbol:'➜' timeout:0 if link
 
     setFocusable: f=true ->
      
