@@ -42,22 +42,22 @@
 | **eos**      |               | end of selections                                                         |
 | `screen`     |               | the whole area of the terminal buffer, consists of cells                  |
 | *cell*       | [col row]     | single terminal character slot, counted from the top left of the view     |
-|              |               | ◆    screen cell: counted from the top left of the terminal (event.cell)  |
-|              |               | ◆    eventCell is the cell of a mouse event, eventPos its text position   |
+|              |               | - screen cell: counted from the top left of the terminal (event.cell)  |
+|              |               | - eventCell is the cell of a mouse event, eventPos its text position   |
 | **grid**     | [col row]     | text laid out in cells, not scrolled: cell = grid - view offset           |
-|              |               | ◆    col: cells from the line start, widths and scale counted             |
-|              |               | ◆    row: rows from the top, wrapped and scaled rows counted              |
-|              |               | ◆    pos ▸ layout ▸ grid ▸ scroll ▸ cell ▸ view offset ▸ screen cell      |
-|              |               | ◆    in a sheet grid and position coincide: one grapheme per cell         |
-| *cells*      |               | 2 dimensional area of cells, list of rows                                 |
-|              |               | ◆    x y         offset in screen cells                                   |
-|              |               | ◆    cols rows   number of cells in x and y direction                     |
+|              |               | - col: cells from the line start, widths and scale counted             |
+|              |               | - row: rows from the top, wrapped and scaled rows counted              |
+|              |               | - pos ▸ layout ▸ grid ▸ scroll ▸ cell ▸ view offset ▸ screen cell      |
+|              |               | - in a sheet grid and position coincide: one grapheme per cell         |
+| *cells*      |               | 2-dimensional area of cells, list of rows                                 |
+|              |               | - x y         offset in screen cells                                   |
+|              |               | - cols rows   number of cells in x and y direction                     |
 | **row**      |               | y coordinate, mostly used in the context of cells and lines               |
 | **col**      |               | x coordinate, mostly used in the context of cells and strings             |
 | `grapheme`   |               | string that is displayed as a single symbol but may occupy multiple cells |
 | *width*      |               | how many cells a grapheme occupies                                        |
-|              |               | ◆    ascii:      always 1                                                 |
-|              |               | ◆    unicode:    between 1 and 2                                          |
+|              |               | - ascii:      always 1                                                 |
+|              |               | - unicode:    between 1 and 2                                          |
 | **length**   |               | number of graphemes for grapheme lists                                    |
 |              |               | number of bytes for strings                                               |
 | `list`       |               | array                                                                     |

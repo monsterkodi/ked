@@ -187,24 +187,6 @@ use               ◆ belt sue
 
         out
 
-#     @dumpRegions: rectree ->
-# 
-#         grid = @gridOf rectree
-# 
-#         ⮐ '' if not grid?
-# 
-#         lines = []
-#         for row in grid
-#             chars = []
-#             for cell in row
-#                 if cell.char == ''
-#                     chars.push ' '
-#                 else
-#                     chars.push cell.char
-#             lines.push(chars.join(''))
-# 
-#         lines.join '\n'
-
     @pageOf: tree ->
 
         ⮐ tree if not tree?
