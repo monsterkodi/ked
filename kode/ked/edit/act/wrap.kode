@@ -172,17 +172,6 @@ export ->
 
     lineRows: li => @lineLayout(li).starts.length
 
-    lineCell: x li =>
-
-        scale = @lineScale li
-        [wrow cx] = @rowCol x li
-        [cx*scale wrow*scale]
-
-    rowCol: x li =>
-
-        [col wrow] = @wrapCell @lineLayout(li) x
-        [wrow col]
-
     posInRow: li wrow col =>
 
         @wrapPos(@lineLayout(li) wrow max(0 col))[0]

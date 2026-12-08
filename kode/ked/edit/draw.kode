@@ -444,10 +444,7 @@ use              ◆ mode
         else
             [row linescale]
 
-    posCell: x y ->
-
-        [cx dr] = @state.lineCell x y
-        [cx - @state.s.view[0] @state.rowOfLine(y) + dr]
+    posCell: x y -> @cursorCell [x y]
 
     screenCells: y xs xe ->
 
