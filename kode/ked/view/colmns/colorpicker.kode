@@ -269,7 +269,8 @@ use ../base         ◆ view colorslider rgbinput radio palette
                 @colorDecorate = ranges:clone(@editor.state.s.selections)
                 
                 @setHex (@colorAtSelection('fg') ? '#ff0000') 0 
-                @setHex (@colorAtSelection('bg') ? '#000000') 1 
+                @setHex (@colorAtSelection('bg') ? '#000000') 1
+                @bgChanged = false
                 
             else if syntax = @editor.syntaxColorAtMainCursor()
                 @setHex syntax

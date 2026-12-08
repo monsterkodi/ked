@@ -33,6 +33,23 @@ radio   = picker.radio
 
         picker.onMouse type:'release' cell:[15 5] button:'left' count:1
 
+  ▸ decorate
+
+        editor.setup text:'xyz uvw' selections:[[0 0 3 0]]
+        funcol.showColorpicker()
+        picker.setHex '#00ff00' 0
+        picker.submit()
+
+        editor.state.s.sue ▸ [{x:0 y:0 value:[31 3 1 '#00ff00']}]
+
+        editor.setup text:'xyz uvw' selections:[[0 0 3 0]]
+        funcol.showColorpicker()
+        picker.setHex '#00ff00' 0
+        picker.setHex '#112233' 1
+        picker.submit()
+
+        editor.state.s.sue ▸ [{x:0 y:0 value:[33 3 1 '#00ff00' '#112233']}]
+
 ▸ colorpicker palette
 
   ▸ palette
