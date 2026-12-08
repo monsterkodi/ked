@@ -234,16 +234,11 @@ use              ◆ mode
 
         ⮐ if empty spans
 
-        cells = @cellsForLine y
-        len   = cells.length-1
-        pos   = @linePosCell y
-
         for span in spans
-            for x in span[0]...min(span[1] len)
-                [cx cr] = pos x
+            for [cx cr cw] in @screenCells y span[0] span[1]
                 continue if not @rowFits cr scale
                 x1 = max 0 cx
-                x2 = min @cells.cols cx+(cells[x+1]-cells[x])*scale
+                x2 = min @cells.cols cx+cw
                 continue if x1 >= x2
                 for r in cr...cr+scale
                     @cells.bg_rect x1 r (x2-1) r span[2]
@@ -316,15 +311,8 @@ use              ◆ mode
 
             continue if xs >= xe
 
-            cells = @cellsForLine li
-            lastIndex = cells.length-1
-            pos = @linePosCell li
+            for [cx cr] in @screenCells li xs xe
 
-            for x in xs...xe
-
-                continue if cells[x+1] == cells[x]
-
-                [cx cr] = pos min(x lastIndex)
                 continue if cx < 0
                 continue if cx+scale > @cells.cols
                 continue if not @rowFits cr scale
@@ -398,15 +386,8 @@ use              ◆ mode
             continue if xs >= xe
 
             scale = @state.lineScale li
-            cells = @cellsForLine li
-            lastIndex = cells.length-1
-            pos = @linePosCell li
 
-            for x in xs...xe
-
-                continue if cells[x+1] == cells[x]
-
-                [cx cr] = pos min(x lastIndex)
+            for [cx cr] in @screenCells li xs xe
 
                 continue if cx < 0
                 continue if cx+scale > @cells.cols
@@ -463,18 +444,27 @@ use              ◆ mode
         else
             [row linescale]
 
-    posCell: x y -> @linePosCell(y)(x)
+    posCell: x y ->
 
-    linePosCell: y ->
+        [cx dr] = @state.lineCell x y
+        [cx - @state.s.view[0] @state.rowOfLine(y) + dr]
+
+    screenCells: y xs xe ->
 
         scale  = @state.lineScale y
         layout = @state.lineLayout y
+        cells  = layout.cells
         row    = @state.rowOfLine y
         vx     = @state.s.view[0]
+        list   = []
 
-        (x) =>
+        for x in max(0 xs)...min(xe layout.len)
+            cw = (cells[x+1] - cells[x])*scale
+            continue if cw == 0
             [col wrow] = @state.wrapCell layout x
-            [col*scale - vx row + wrow*scale]
+            list.push [col*scale - vx row + wrow*scale cw]
+
+        list
 
     cursorCell: c ->
 

@@ -16,21 +16,21 @@ write = dir file text -> fs.writeFileSync slash.path(dir file) text
 loadIndex = file=INDEXFILE ◯-> ◯ ked.loadFile file
 
 moveTo = x y ->
-    [cx cr] = editor.linePosCell(y)(x)
+    [cx cr] = editor.posCell x y
     editor.onMouse type:'move' cell:editor.cells.screenForCell(cx cr)
 
 underlined = x y ->
     ked.draw()
-    [cx cr] = editor.linePosCell(y)(x)
+    [cx cr] = editor.posCell x y
     (editor.cells.get_attr(cx cr)[0] ? '') in 'ubis~'
 
 underColor = x y ->
     ked.draw()
-    [cx cr] = editor.linePosCell(y)(x)
+    [cx cr] = editor.posCell x y
     editor.cells.get_attr(cx cr)[1]
 
 click = x y mods ->
-    [cx cr] = editor.linePosCell(y)(x)
+    [cx cr] = editor.posCell x y
     editor.onMouse Object.assign({type:'press' button:'left' count:1 cell:editor.cells.screenForCell(cx cr)} mods)
 
 pasteText = text ->

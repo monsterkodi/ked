@@ -189,7 +189,7 @@ lists = """
         state.s.sul  ▸ [sul(3 0)]
 
         editor.draw()
-        [cx cr] = editor.linePosCell(0) 3
+        [cx cr] = editor.posCell 3 0
         editor.cells.get_attr(cx cr)  ▸ ['~' color.values(theme.fishy.sul)]
 
         state.setCursors [[0 0]]

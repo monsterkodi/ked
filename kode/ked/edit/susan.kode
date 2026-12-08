@@ -69,14 +69,13 @@ use ../view/base ◆ view
 
             scale = @state.lineScale li
             cells = @state.lineCells li
-            pos   = @editor.linePosCell li
             style.y = li
 
             gxe = min(box.x+box.w cells.length-1)
             continue if gxe <= box.x
 
             if scale == 1 and @state.lineRows(li) == 1
-                [cx cr] = pos box.x
+                [cx cr] = @editor.posCell box.x li
                 x0 = max 0 cx
                 x1 = min cols cx+cells[gxe]-cells[box.x]
                 continue if x1 <= x0 or not @editor.rowFits cr 1
@@ -84,11 +83,10 @@ use ../view/base ◆ view
                     @styleSpan x0 x1 cr style
                     continue
 
-            for gx in box.x...gxe
-                [cx cr] = pos gx
+            for [cx cr cw] in @editor.screenCells li box.x gxe
                 continue if not @editor.rowFits cr scale
                 for r in cr...cr+scale
-                    for x in max(0 cx)...min(cols cx+(cells[gx+1]-cells[gx])*scale)
+                    for x in max(0 cx)...min(cols cx+cw)
                         @styleCell x r style
 
     drawImage: area ->
@@ -107,7 +105,7 @@ use ../view/base ◆ view
 
         ⮐ if not t.cellsz?
 
-        [cx cr] = @editor.linePosCell(y) area.x
+        [cx cr] = @editor.posCell area.x y
 
         box  = x:cx y:cr w:cells.cols-cx h:cells.rows-cr
         spec = spec ? {}
