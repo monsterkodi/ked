@@ -46,6 +46,8 @@ use ../../edit/tool ◆ sue
 
     unlinked: areas -> areas.filter (a) -> a.value[0] != sue.LINK
     
+    mouseHover: pos -> ked.editor.updateLinkAtPos pos
+
     textLoaded: file ->
 
         if @isIndex file

@@ -128,11 +128,7 @@ use ../screen    ◆ cells
         else if inside and not @hover
             @hover = true
             @onMouseEnter event
-            
-        if not @hover
-            @updateLinkAtPos()
-        else if event.type == 'move'
-            @updateLinkAtPos @eventPos(event)
+
         @hover
 
     updateLinkAtPos: pos =>

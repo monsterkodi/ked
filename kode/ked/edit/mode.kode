@@ -173,6 +173,12 @@ use ../theme  ◆ theme
             if m.fileLoaded is func
                 m.fileLoaded file row col view
             
+    @mouseHover: state pos -> # pos is undefined when the mouse is not over the editor
+
+        for m in @active[state.name]
+            if m.mouseHover is func
+                m.mouseHover pos
+
     @textLoaded: state file ->
 
         for m in @active[state.name]

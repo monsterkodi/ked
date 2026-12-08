@@ -143,6 +143,16 @@ use                ◆ state draw complete mode susan keys
         [col row] = @eventCell event
         @state.posForCell col row
 
+    handleHover: event =>
+
+        hover = super event
+
+        if not hover
+            mode.mouseHover @state
+        else if event.type == 'move'
+            mode.mouseHover @state @eventPos(event)
+        hover
+
     linkAtPos: pos =>
 
         ⮐ if empty(@state.s.sue) and empty(@state.s.sul)
