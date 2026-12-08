@@ -1,5 +1,5 @@
 
-use ../../../kxk    ▪ nfs kseg post slash
+use ../../../kxk    ▪ kseg post slash
 use ../../edit/tool ◆ sue
 
 ■links
@@ -10,21 +10,7 @@ use ../../edit/tool ◆ sue
 
         @name = 'links'
 
-    start: -> post.on 'file.loaded' @onFileLoaded
-    stop:  -> post.removeListener 'file.loaded' @onFileLoaded
-
     is󠀡󠀰󠀰󠀶󠀳󠁛󠀶󠀰󠀬󠀵󠀬󠀱󠀬󠀢󠁦󠁩󠁬󠁥󠀺󠀯󠀯󠀯󠁨󠁯󠁭󠁥󠀯󠁫󠁯󠁤󠁩󠀯󠁳󠀯󠁫󠁥󠁤󠀯󠁫󠁯󠁤󠁥󠀯󠁫󠁥󠁤󠀯󠁥󠁤󠁩󠁴󠀯󠁡󠁣󠁴󠀯󠁩󠁮󠁤󠁥󠁸󠀮󠁮󠁯󠁯󠁮󠀢󠁝Index: file -> slash.file(file ? '') == 'index.noon'
-
-    files: dir ◯->
-
-        items =◯ nfs.list dir recursive:false
-        files = {}
-        for item in items ? []
-            continue if item.type != 'file' or @isIndex(item.path)
-            name = slash.name item.path
-            if not files[name] or slash.ext(item.path) == 'kode'
-                files[name] = slash.file item.path
-        files
 
     graphemeAt: line idx ->
 
@@ -59,14 +45,15 @@ use ../../edit/tool ◆ sue
         areas
 
     unlinked: areas -> areas.filter (a) -> a.value[0] != sue.LINK
+    
+    fileLoaded: file ->
 
-    onFileLoaded: file ◯=>
-
-        ⮐ if not @isIndex file
-        files =◯ @files slash.dir(file)
         ⮐ if ked.currentFile != file
-        state = ked.editor.state
-        state.setSul @unlinked(state.s.sul ? []).concat(@areas(state.s.lines files))
+        ⮐ if not @isIndex file
+        links = @parseIndexFiles file
+        @state.setSul @unlinked(@state.s.sul ? []).concat(@areas(@state.s.lines links))
         post.emit 'sue.links'
+
+    parseIndexFiles: file -> []
 
 export links
