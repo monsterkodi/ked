@@ -57,6 +57,14 @@ the links mode acts on it, an editor without the mode follows no links:
 - cmd+click and ctrl+click: `mode.mousePress` asks the modes, `links.mousePress` follows the link at the clicked position, otherwise the editor jumps to the word
 - the titlemsg shows the target while the main cursor is on a link
 
+## preview
+
+sue links get a background (`link.bg` of the theme) even without hover or cursor, `s.sul` links (index.noon) don't.
+
+- `susan.draw` paints them before all other areas, so sue colors on the same text win, and highlights and selections are drawn later and win too
+- only while the links mode is active and the config `links.preview` is not false (default true), checked on every draw
+- the hover underline is drawn on top by the links mode
+
 ## hover
 
 the links mode owns the hover state and all the feedback, the base view and the editor have no link code. the editor only passes events on to the modes.

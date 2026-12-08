@@ -2,6 +2,7 @@ use ../../kxk    ▪ slash post kseg clip
 use ../edit      ◆ mode
 use ../edit/tool ◆ sue
 use ../theme     ◆ theme color
+use ../util      ◆ config
 use fs
 
 editor = ked.editor
@@ -21,6 +22,13 @@ moveTo = x y ->
 
 moveToCell = col row ->
     editor.onMouse type:'move' cell:editor.cells.screenForCell(col row)
+
+bgAt = x y ->
+    ked.draw()
+    [cx cr] = editor.posCell x y
+    editor.cells.get_bg cx cr
+
+previewed = x y -> bgAt(x y) eql color.values(theme.link.bg)
 
 underlined = x y ->
     ked.draw()
@@ -285,6 +293,51 @@ opened = ->
 
         state.undo()
         state.linkAt([9 0])         ▸ undefined
+
+    ▸ previewing links
+
+        setup mode:'links' text:'see the docs here' selections:[[8 0 12 0]]
+        pasteText 'https://ked.dev'
+        state.setCursors [[0 0]]
+        state.deselect()
+
+        previewed(8 0)  ▸ true
+        previewed(9 0)  ▸ true
+        previewed(11 0) ▸ true
+        previewed(7 0)  ▸ false
+        previewed(12 0) ▸ false
+
+        state.setSelections [[10 0 14 0]]
+        previewed(9 0)  ▸ true
+        previewed(10 0) ▸ false
+        state.deselect()
+
+        state.setHighlights [[9 0 11 0]]
+        previewed(9 0)  ▸ false
+        previewed(8 0)  ▸ true
+        state.setHighlights []
+
+        state.setSue 8 0 [sue.BG_COLOR 2 1 '#123456']
+        previewed(8 0)  ▸ false
+        bgAt(8 0)       ▸ color.values('#123456')
+        previewed(10 0) ▸ true
+
+        saved = config.data
+        config.data = links:{preview:false}
+        previewed(10 0) ▸ false
+        config.data = saved
+
+        mode.stop state 'links'
+        previewed(10 0) ▸ false
+        mode.start state 'links'
+        previewed(10 0) ▸ true
+
+    ▸ previewing index links
+
+        setup mode:'links'
+        ◯ loadIndex()
+
+        previewed(3 1) ▸ false
 
     ▸ the cursor behind a link
 

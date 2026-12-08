@@ -1,5 +1,7 @@
-use ../theme ◆ color
+use ../theme ◆ color theme
+use ../util  ◆ config
 use ./tool  ◆ sue layout
+use         ◆ mode
 use ../util/img ◆ loader
 use ../view/base ◆ view
 
@@ -20,10 +22,22 @@ use ../view/base ◆ view
 
     draw: =>
 
-        areas = (@state.s.sue ? []).concat(@state.s.sul ? [])
+        sues  = @state.s.sue ? []
+        areas = sues.concat(@state.s.sul ? [])
         ⮐ if empty areas
 
+        @drawLinkPreviews sues if @previewsLinks()
         @drawArea area for area in areas
+
+    previewsLinks: =>
+
+        mode.isActive(@state 'links') and config.get('links.preview' true)
+
+    drawLinkPreviews: areas =>
+
+        for area in areas
+            continue if area.value[0] != sue.LINK
+            @drawArea x:area.x y:area.y value:[sue.BG_COLOR area.value[1] area.value[2] theme.link.bg]
 
     drawArea: area =>
 

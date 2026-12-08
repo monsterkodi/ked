@@ -3,13 +3,13 @@
 ### heading 3 4567890abcdefghijklm
 #### heading 4 567890abcdefghijklmnopq
 ##### heading 5 67890abcdefghijklmnopqrstuvwxyz
-text heal heeee
+text heal heeee ./fancy.kode  
 text heading
+text heal 󠀡󠀰󠀰󠀲󠀴󠁛󠀶󠀰󠀬󠀱󠀰󠀬󠀱󠀬󠀢󠀮󠀯󠁦󠁡󠁮󠁣󠁹󠀮󠁫󠁯󠁤󠁥󠀢󠁝fancy.kode
 text heal heeee
-text heal heeee
-text heading
-text heal heeee
-text heading
+󠀡󠀰󠀰󠀲󠀹󠁛󠀳󠀳󠀬󠀱󠀲󠀬󠀱󠀬󠀢󠀣󠁦󠁦󠀱󠀴󠀱󠀴󠀢󠀬󠀢󠀣󠀰󠀰󠀰󠀰󠀰󠀰󠀢󠁝text heading
+󠀡󠀰󠀰󠀲󠀹󠁛󠀳󠀳󠀬󠀱󠀵󠀬󠀱󠀬󠀢󠀣󠁦󠁦󠀱󠀴󠀱󠀴󠀢󠀬󠀢󠀣󠀰󠀰󠀰󠀰󠀰󠀰󠀢󠁝text 󠀡󠀰󠀰󠀲󠀳󠁛󠀶󠀰󠀬󠀴󠀬󠀱󠀬󠀢󠀮󠀯󠁦󠁡󠁮󠁣󠁹󠀮󠁫󠁯󠁤󠁥󠀢󠁝heal heeee
+󠀡󠀰󠀰󠀲󠀹󠁛󠀳󠀳󠀬󠀱󠀲󠀬󠀱󠀬󠀢󠀣󠁦󠁦󠀱󠀴󠀱󠀴󠀢󠀬󠀢󠀣󠀰󠀰󠀰󠀰󠀰󠀰󠀢󠁝text heading
 - text li1 hodingg heeee
     - hullo li2
         - li 3
