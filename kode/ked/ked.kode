@@ -683,6 +683,8 @@ FRAME_MS = 16
         else
             mode.fileLoaded @editor.state @currentFile row col view
         
+        mode.textLoaded @editor.state @currentFile
+
         mapsc?.resume()
         
         post.emit 'file.loaded' @currentFile

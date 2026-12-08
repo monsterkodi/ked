@@ -206,8 +206,42 @@ opened = ->
 
         ◯ ked.loadFile slash.path(dir 'alpha.kode')
 
-        editor.hoverLink         ▸ null
+        editor.hoverLink         ▸ undefined
         ked.title.titlemsg.text  ▸ undefined
+
+    ▸ reloading an index keeps its links
+
+        ◯ loadIndex slash.path(indexDir('linksreload') 'index.noon')
+
+        state.setMainCursor 3 1
+        ked.title.titlemsg.text  ▸ 'alpha.kode:3'
+
+        ◯ ked.reloadFile()
+
+        state.s.sul.length       ▸ 5
+        state.linkAt([3 1]).target ▸ 'alpha.kode:3'
+        editor.hoverLink.target  ▸ 'alpha.kode:3'
+        ked.title.titlemsg.text  ▸ 'alpha.kode:3'
+
+    ▸ saving a file keeps its links
+
+        dir  = ked.testDir 'linkssave'
+        file = slash.path dir 'a.txt'
+        write dir 'a.txt' 'see the docs here\n'
+        ◯ ked.loadFile file
+
+        state.setSelections [[8 0 12 0]]
+        pasteText 'https://ked.dev'
+        state.deselect()
+        state.setMainCursor 9 0
+        ked.title.titlemsg.text  ▸ 'https://ked.dev'
+
+        ◯ ked.saveFile()
+        ◯ ked.reloadFile()
+
+        state.linkAt([9 0]).target ▸ 'https://ked.dev'
+        editor.hoverLink.target  ▸ 'https://ked.dev'
+        ked.title.titlemsg.text  ▸ 'https://ked.dev'
 
     ▸ link targets
 

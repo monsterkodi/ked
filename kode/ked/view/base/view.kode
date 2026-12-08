@@ -141,7 +141,7 @@ use ../screen    ◆ cells
         ⮐ if link == @hoverLink or (link? and @hoverLink? and link eql @hoverLink)
         @setLink link
 
-    dropLink: => @setLink null if @hoverLink?
+    dropLink: => @setLink() if @hoverLink?
 
     setLink: link =>
 

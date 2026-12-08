@@ -38,7 +38,6 @@ use                 ◆ mapscr
 
         @pointerType = 'text'
 
-        post.on 'file.loaded'      @dropLink
         post.on 'editor.highlight' @state.highlightText
         post.on 'goto.line'        @onGotoLine
         post.on 'goto.bof'         @onGotoBof

@@ -46,12 +46,14 @@ use ../../edit/tool ◆ sue
 
     unlinked: areas -> areas.filter (a) -> a.value[0] != sue.LINK
     
-    fileLoaded: file ->
+    textLoaded: file ->
 
-        ⮐ if ked.currentFile != file
-        ⮐ if not @isIndex file
-        @state.setSul @unlinked(@state.s.sul ? []).concat(@areas(@state.s.lines @parseIndexFiles()))
-        post.emit 'sue.links'
+        if @isIndex file
+            @state.setSul @unlinked(@state.s.sul ? []).concat(@areas(@state.s.lines @parseIndexFiles()))
+
+        ked.editor.dropLink()
+        link = ked.editor.linkAtPos @state.mainCursor()
+        ked.editor.setLink link if link
 
     parseIndexFiles: ->
 

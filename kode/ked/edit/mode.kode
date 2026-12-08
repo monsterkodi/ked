@@ -173,6 +173,12 @@ use ../theme  ◆ theme
             if m.fileLoaded is func
                 m.fileLoaded file row col view
             
+    @textLoaded: state file ->
+
+        for m in @active[state.name]
+            if m.textLoaded is func
+                m.textLoaded file
+
 mode.loaded = mode.loadModules()
     
 export mode
