@@ -32,32 +32,30 @@ highlight
     string_ul                               #050   
 
 fishy
-    sul                                     #f00
+    sul                                     #f00   
 
 link
-    ul                                      #48f
+    ul                                      #f84   
 
 markd
-    code                                    #333
-    code kode                               #220
-    code js                                 #202
-    code coffee                             #210
-    code noon                               #201
-    code json                               #102
-    code sh                                 #020
-    code py                                 #012
-    code md                                 #212
-    code css                                #200
-    code styl                               #102
-    code html                               #112
-    code cpp                                #122
-    code lua                                #112
-    code nim                                #121
-    code txt                                #113
-    table line                              #333
-    table header                            #222
-    # table row                               #141414
-    # table header                            #0f0f0f   
+    code                                    #333   
+    code kode                               #220   
+    code js                                 #202   
+    code coffee                             #210   
+    code noon                               #201   
+    code json                               #102   
+    code sh                                 #020   
+    code py                                 #012   
+    code md                                 #212   
+    code css                                #200   
+    code styl                               #102   
+    code html                               #112   
+    code cpp                                #122   
+    code lua                                #112   
+    code nim                                #121   
+    code txt                                #113   
+    table line                              #333   
+    table header                            #222   
     table row                               #111   
 
 dirtree

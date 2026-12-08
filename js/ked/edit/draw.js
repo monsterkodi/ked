@@ -102,7 +102,7 @@ draw = (function ()
         {
             return
         }
-        return (this.susan != null ? this.susan.drawArea({x:link.x,y:link.y,value:[sue.STYLE,link.w,link.h,theme.link.ul,'u']}) : undefined)
+        return (this.susan != null ? this.susan.drawArea({x:link.x,y:link.y,value:[sue.STYLE,link.w,link.h,theme.link.ul,'~']}) : undefined)
     }
 
     draw.prototype["runsForLine"] = function (y)

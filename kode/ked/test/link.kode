@@ -38,7 +38,7 @@ moveTo = x y ->
 underlined = x y ->
     ked.draw()
     [cx cr] = editor.linePosCell(y)(x)
-    (editor.cells.get_attr(cx cr)[0] ? '').includes 'u'
+    (editor.cells.get_attr(cx cr)[0] ? '') in 'ubis~'
 
 underColor = x y ->
     ked.draw()
@@ -127,6 +127,7 @@ opened = ->
         editor.hoverLink.target  ▸ 'alpha.kode:3'
         ked.title.titlemsg.text  ▸ 'alpha.kode:3'
         pointers[-1]             ▸ 'pointer'
+        
         underlined 3 1           ▸ true
         underColor 3 1           ▸ color.values(theme.link.ul)
         underlined 10 1          ▸ false

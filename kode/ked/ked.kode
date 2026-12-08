@@ -488,7 +488,7 @@ FRAME_MS = 16
         root = slash.path ◆dir '../..'
         kk   = slash.path root 'kk'
         cmd  = "#{kk} -k && #{kk} -tP ked"
-        post.emit 'message' info:'rebuilding' timeout:0
+        post.emit 'message' info:'building…' timeout:0
 
         exec cmd {cwd:root} (err stdout stderr) =>
 
@@ -498,11 +498,12 @@ FRAME_MS = 16
             ⮐ @rebuild() if @buildAgain
 
             if err or stdout.includes 'failed to transpile'
-                post.emit 'message' error:'rebuild failed'
+                post.emit 'message' error:'build failed'
                 log stdout if valid stdout
                 log stderr if valid stderr
                 ⮐
 
+            post.emit 'message' info:'alt+R' timeout:0 symbol:'↻'
             # @restart()
             
     onGitStatus: => git.diff @currentFile

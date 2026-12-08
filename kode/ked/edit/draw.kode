@@ -76,7 +76,7 @@ use              ◆ mode
         ⮐ if not link?
         found = @state.linkAt [link.x link.y]
         ⮐ if not found? or not (found eql link)
-        @susan?.drawArea x:link.x y:link.y value:[sue.STYLE link.w link.h theme.link.ul 'u']
+        @susan?.drawArea x:link.x y:link.y value:[sue.STYLE link.w link.h theme.link.ul '~']
 
 #!line
 
