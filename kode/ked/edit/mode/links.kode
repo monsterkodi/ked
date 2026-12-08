@@ -9,12 +9,10 @@ use ../../edit/tool ◆ sue
     @: @state ->
 
         @name = 'links'
-        
-        post.on 'file.loaded' @onFileLoaded
 
-    start: ->
-    stop: ->
-    
+    start: -> post.on 'file.loaded' @onFileLoaded
+    stop:  -> post.removeListener 'file.loaded' @onFileLoaded
+
     is󠀡󠀰󠀰󠀶󠀳󠁛󠀶󠀰󠀬󠀵󠀬󠀱󠀬󠀢󠁦󠁩󠁬󠁥󠀺󠀯󠀯󠀯󠁨󠁯󠁭󠁥󠀯󠁫󠁯󠁤󠁩󠀯󠁳󠀯󠁫󠁥󠁤󠀯󠁫󠁯󠁤󠁥󠀯󠁫󠁥󠁤󠀯󠁥󠁤󠁩󠁴󠀯󠁡󠁣󠁴󠀯󠁩󠁮󠁤󠁥󠁸󠀮󠁮󠁯󠁯󠁮󠀢󠁝Index: file -> slash.file(file ? '') == 'index.noon'
 
     files: dir ◯->

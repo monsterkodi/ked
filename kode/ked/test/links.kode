@@ -114,6 +114,18 @@ opened = ->
 
         opens ▸ [['alpha.kode' 7 'ind'] ['beta.md' 0 'ind']]
 
+    ▸ a stopped mode adds no links
+
+        links()
+        mode.stop state 'links'
+
+        ◯ ked.loadFile slash.path(indexDir('linksstopped') 'index.noon')
+        ◯ sleep 50
+
+        empty state.s.sul  ▸ true
+
+        mode.start state 'links'
+
     ▸ an index keeps its wrap marker
 
         dir  = indexDir 'linkswrap'
