@@ -11,6 +11,8 @@
 11. [ ] mcp/skill?
 12. [ ] pretty path rendering
 13. [ ] birds eye view of posts/calls?
+14. [ ] cmd+\ in the shelf should close it
+15. [ ] config toggle that links dircol to currentFile
 #### novim
 1. [ ] fix cw swallowing newline
 2. [ ] novim inside popo editors
