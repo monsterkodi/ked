@@ -253,6 +253,11 @@ lang 'noon'
         inc dss[1], 19 '@'          ▸ 'punct function argument index'
         inc dss[1], 20 'currentFile' ▸ 'function argument index'
 
+        dss = dissect "belt\n 61 ✉ config.loaded config.data"
+
+        inc dss[1], 26 '.'          ▸ 'punct function argument index'
+        inc dss[1], 27 'data'       ▸ 'function argument index'
+
         dss = dissect "belt\n 8  box {w h} 9 ❖pos"
 
         inc dss[1], 3 ''      ▸ 'punct struct index'
