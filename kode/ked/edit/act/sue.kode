@@ -32,7 +32,7 @@ export ->
             continue if not box? or x < box.x or x >= box.x+box.w
             ⮐ x:box.x y:box.y w:box.w h:box.h target:box.values[0]
     
-    # file:///home/kodi/s/ked/kode/ked/edit/act/󠀡󠀰󠀰󠀶󠀳󠁛󠀶󠀰󠀬󠀵󠀬󠀱󠀬󠀢󠁦󠁩󠁬󠁥󠀺󠀯󠀯󠀯󠁨󠁯󠁭󠁥󠀯󠁫󠁯󠁤󠁩󠀯󠁳󠀯󠁫󠁥󠁤󠀯󠁫󠁯󠁤󠁥󠀯󠁫󠁥󠁤󠀯󠁥󠁤󠁩󠁴󠀯󠁡󠁣󠁴󠀯󠁩󠁮󠁤󠁥󠁸󠀮󠁮󠁯󠁯󠁮󠀢󠁝index.noon
+    # 󠀡󠀰󠀰󠀶󠀳󠁛󠀶󠀰󠀬󠀵󠀬󠀱󠀬󠀢󠁦󠁩󠁬󠁥󠀺󠀯󠀯󠀯󠁨󠁯󠁭󠁥󠀯󠁫󠁯󠁤󠁩󠀯󠁳󠀯󠁫󠁥󠁤󠀯󠁫󠁯󠁤󠁥󠀯󠁫󠁥󠁤󠀯󠁥󠁤󠁩󠁴󠀯󠁡󠁣󠁴󠀯󠁩󠁮󠁤󠁥󠁸󠀮󠁮󠁯󠁯󠁮󠀢󠁝index.noon
     
     󠀡󠀰󠀰󠀴󠀱󠁛󠀶󠀰󠀬󠀱󠀱󠀬󠀱󠀬󠀢󠁨󠁴󠁴󠁰󠀺󠀯󠀯󠁧󠁩󠁴󠁨󠁵󠁢󠀮󠁣󠁯󠁭󠀯󠁭󠁯󠁮󠁳󠁴󠁥󠁲󠁫󠁯󠁤󠁩󠀢󠁝isLinkPaste: text =>
 

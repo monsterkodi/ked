@@ -1,6 +1,6 @@
 
 use ../../../kxk ▪ slash post
-use ../tool      ◆ belt
+use ../tool      ◆ belt sue
 use child_process
 #!main
 export ->
@@ -96,16 +96,12 @@ export ->
 
     followLink: target =>
 
-        if /^(https?|mailto):/.test target
-            child_process.spawn('xdg-open' [target] detached:true stdio:'ignore').unref()
-            ⮐
+        dest = sue.resolveLink target slash.dir(ked.currentFile)
 
-        [all file line col] = /^(.*?)(?::(\d+))?(?::(\d+))?$/.exec target
-        ⮐ if empty file
-
-        row = line ? parseInt(line)-1 : 0
-        col = col  ? parseInt(col)-1  : 'ind'
-        post.emit 'file.open' slash.absolute(file slash.dir(ked.currentFile)) row col 'force'
+        if dest?.url
+            child_process.spawn('xdg-open' [dest.url] detached:true stdio:'ignore').unref()
+        else if dest?.file
+            post.emit 'file.open' dest.file dest.row dest.col 'force'
 
     wordAtCursor:      => belt.wordAtPos      @s.lines @mainCursor()
     chunkBeforeCursor: => belt.chunkBeforePos @s.lines @mainCursor()

@@ -15,7 +15,9 @@ sue stores what a link points to, never how it looks. sue links are saved with t
 
 the scheme decides what following a link does:
 
-- `http:` `https:` `mailto:` open with `xdg-open`
+- `file://` urls are local paths, decoded, they open in ked
+- every other url with a scheme and `mailto:` open with `xdg-open`
+- `sue.resolveLink target dir` turns a target into `{url}` or `{file row col}`, `followLink` only acts on it
 - a file path, relative to the file the link is in, with an optional `:line:col`, opens in ked
 - `#heading` jumps to the heading in the same file
 

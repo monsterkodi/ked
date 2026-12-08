@@ -1,5 +1,5 @@
 
-use ../../../kxk ▪ kseg
+use ../../../kxk ▪ kseg slash
 use ◆ colorspans
 
 ■sue
@@ -194,6 +194,20 @@ use ◆ colorspans
         ⮐ text if /^(~|\.\.?)?\/\S*$/.test text
         ⮐ text if /^[^:]+\/[^:\/]+\.\w+(:\d+){0,2}$/.test text
         ⮐ text if /^[^:\/]+\.\w+:\d+(:\d+)?$/.test text
+
+    @resolveLink: target dir ->
+
+        if target.startsWith 'file://'
+            target = decodeURI target[7..]
+        else if /^([a-z][\w+.-]*:\/\/|mailto:)/i.test target
+            ⮐ url:target
+
+        [all file line col] = /^(.*?)(?::(\d+))?(?::(\d+))?$/.exec target
+        ⮐ if empty file
+
+        file: slash.absolute(file dir)
+        row:  line ? parseInt(line)-1 : 0
+        col:  col  ? parseInt(col)-1  : 'ind'
 
     @rangesWithLink: ranges areas lines target ->
 

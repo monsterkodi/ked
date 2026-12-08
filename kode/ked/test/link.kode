@@ -204,6 +204,16 @@ opened = ->
         sue.linkTarget 'two words'               ▸ undefined
         sue.linkTarget 'https://a.dev\nb'        ▸ undefined
 
+    ▸ resolving targets
+
+        sue.resolveLink 'https://ked.dev'            '/d'  ▸ url:'https://ked.dev'
+        sue.resolveLink 'ftp://ked.dev/x'            '/d'  ▸ url:'ftp://ked.dev/x'
+        sue.resolveLink 'mailto:me@x.org'            '/d'  ▸ url:'mailto:me@x.org'
+        sue.resolveLink 'file:///tmp/a%20b.txt'      '/d'  ▸ file:'/tmp/a b.txt' row:0 col:'ind'
+        sue.resolveLink 'file:///tmp/a.kode:12'      '/d'  ▸ file:'/tmp/a.kode' row:11 col:'ind'
+        sue.resolveLink 'a.kode:3:5'                 '/d'  ▸ file:'/d/a.kode' row:2 col:4
+        sue.resolveLink '/e/b.md'                    '/d'  ▸ file:'/e/b.md' row:0 col:'ind'
+
     ▸ pasting a target over a selection
 
         setup text:'see the docs here' selections:[[8 0 12 0]]
