@@ -5,6 +5,7 @@ use ../theme     ◆ theme color
 use fs
 
 editor = ked.editor
+setup  = editor.setup
 state  = editor.state
 
 INDEXFILE = ked.testPath 'files/index/index.noon'
@@ -28,8 +29,6 @@ underColor = x y ->
     [cx cr] = editor.linePosCell(y)(x)
     editor.cells.get_attr(cx cr)[1]
 
-setup = editor.setup
-
 pasteText = text ->
     saved = clip.paste
     clip.paste = -> text
@@ -45,30 +44,90 @@ opened = ->
 
 ▸ links
     
-    ▸ index entries and headers
-
+    ▸ index.noon
+        
         setup mode:'links'
         links = mode.get state 'links'
-
         ◯ loadIndex()
-
-        state.linkAt([0 0]).target  ▸ 'alpha.kode'
-        state.linkAt([4 0]).target  ▸ 'alpha.kode'
-        state.linkAt([0 1])         ▸ undefined
-        state.linkAt([1 1]).target  ▸ 'alpha.kode:3'
-        state.linkAt([8 1]).target  ▸ 'alpha.kode:3'
-        state.linkAt([9 1])         ▸ undefined
-        state.linkAt([10 1]).target ▸ 'alpha.kode:8'
-        state.linkAt([21 1]).target ▸ 'alpha.kode:8'
-        state.linkAt([0 3]).target  ▸ 'beta.kode'
-        state.linkAt([3 3]).target  ▸ 'beta.kode'
-        state.linkAt([1 4]).target  ▸ 'beta.kode:12'
-        state.linkAt([9 4]).target  ▸ 'beta.kode:12'
+        
+        ▸ a cell finds its link
+    
+            links.updateLinkAtPos editor.posCell(3 1)
+            links.hoverLink.target  ▸ 'alpha.kode:3'
+            ked.title.titlemsg.text ▸ 'alpha.kode:3'
+    
+            links.updateLinkAtPos editor.posCell(9 1)
+            links.hoverLink         ▸ undefined
+    
+            links.updateLinkAtPos editor.posCell(2 3)
+            links.hoverLink.target  ▸ 'beta.kode'
+    
+            links.updateLinkAtPos()
+            links.hoverLink         ▸ undefined
+            ked.title.titlemsg.text ▸ undefined
+        
+        ▸ index entries and headers
+    
+            state.linkAt([0 0]).target  ▸ 'alpha.kode'
+            state.linkAt([4 0]).target  ▸ 'alpha.kode'
+            state.linkAt([0 1])         ▸ undefined
+            state.linkAt([1 1]).target  ▸ 'alpha.kode:3'
+            state.linkAt([8 1]).target  ▸ 'alpha.kode:3'
+            state.linkAt([9 1])         ▸ undefined
+            state.linkAt([10 1]).target ▸ 'alpha.kode:8'
+            state.linkAt([21 1]).target ▸ 'alpha.kode:8'
+            state.linkAt([0 3]).target  ▸ 'beta.kode'
+            state.linkAt([3 3]).target  ▸ 'beta.kode'
+            state.linkAt([1 4]).target  ▸ 'beta.kode:12'
+            state.linkAt([9 4]).target  ▸ 'beta.kode:12'
+            
+        ▸ hovering a link
+    
+            pointers = []
+            onPointer = (p) -> pointers.push p
+            post.on 'pointer' onPointer
+    
+            moveTo 3 1
+    
+            links.hoverLink.target   ▸ 'alpha.kode:3'
+            ked.title.titlemsg.text  ▸ 'alpha.kode:3'
+            pointers[-1]             ▸ 'pointer'
+    
+            underlined 3 1           ▸ true
+            underColor 3 1           ▸ color.values(theme.link.ul)
+            underlined 10 1          ▸ false
+    
+            moveTo 9 1
+    
+            links.hoverLink          ▸ undefined
+            ked.title.titlemsg.text  ▸ undefined
+            pointers[-1]             ▸ 'text'
+            underlined 3 1           ▸ false
+    
+            post.removeListener 'pointer' onPointer
+    
+        ▸ hovering a scrolled index
+    
+            state.setView [0 1]
+            moveTo 3 1
+    
+            links.hoverLink.target  ▸ 'alpha.kode:3'
+    
+        ▸ reloading an index keeps its links
+    
+            state.setMainCursor 3 1
+            ked.title.titlemsg.text  ▸ 'alpha.kode:3'
+    
+            ◯ ked.reloadFile()
+    
+            state.s.sul.length       ▸ 5
+            state.linkAt([3 1]).target ▸ 'alpha.kode:3'
+            links.hoverLink.target  ▸ 'alpha.kode:3'
+            ked.title.titlemsg.text  ▸ 'alpha.kode:3'
 
     ▸ entries after wide glyphs
 
         setup mode:'links'
-
         ◯ loadIndex ked.testPath('files/index/wide/index.noon')
 
         state.linkAt([1 1]).target  ▸ 'alpha.kode:3'
@@ -91,7 +150,6 @@ opened = ->
     ▸ loading an index
 
         setup mode:'links'
-
         ◯ loadIndex()
 
         state.s.sul.length          ▸ 5
@@ -120,7 +178,6 @@ opened = ->
     ▸ cmd+click follows a link
 
         setup mode:'links'
-
         ◯ loadIndex()
 
         click = mods ->
@@ -137,8 +194,7 @@ opened = ->
 
     ▸ a stopped mode adds no links
 
-        mode.stop state 'links'
-
+        setup()
         ◯ loadIndex()
 
         empty state.s.sul  ▸ true
@@ -159,70 +215,9 @@ opened = ->
         state.linkAt([3 1]).target            ▸ 'alpha.kode:3'
         ked.textForSave(file state.getText()) ▸ text
 
-    ▸ hovering a link
-
-        setup mode:'links'
-
-        ◯ loadIndex()
-
-        pointers = []
-        onPointer = (p) -> pointers.push p
-        post.on 'pointer' onPointer
-
-        moveTo 3 1
-
-        links.hoverLink.target  ▸ 'alpha.kode:3'
-        ked.title.titlemsg.text  ▸ 'alpha.kode:3'
-        pointers[-1]             ▸ 'pointer'
-
-        underlined 3 1           ▸ true
-        underColor 3 1           ▸ color.values(theme.link.ul)
-        underlined 10 1          ▸ false
-
-        moveTo 9 1
-
-        links.hoverLink         ▸ undefined
-        ked.title.titlemsg.text  ▸ undefined
-        pointers[-1]             ▸ 'text'
-        underlined 3 1           ▸ false
-
-        post.removeListener 'pointer' onPointer
-
-    ▸ a cell finds its link
-
-        setup mode:'links'
-
-        ◯ loadIndex()
-
-        links.updateLinkAtPos editor.posCell(3 1)
-        links.hoverLink.target  ▸ 'alpha.kode:3'
-        ked.title.titlemsg.text  ▸ 'alpha.kode:3'
-
-        links.updateLinkAtPos editor.posCell(9 1)
-        links.hoverLink         ▸ undefined
-
-        links.updateLinkAtPos editor.posCell(2 3)
-        links.hoverLink.target  ▸ 'beta.kode'
-
-        links.updateLinkAtPos()
-        links.hoverLink         ▸ undefined
-        ked.title.titlemsg.text  ▸ undefined
-
-    ▸ hovering a scrolled index
-
-        setup mode:'links'
-
-        ◯ loadIndex()
-
-        state.setView [0 1]
-        moveTo 3 1
-
-        links.hoverLink.target  ▸ 'alpha.kode:3'
-
     ▸ opening a file drops the hover
 
         setup mode:'links'
-
         ◯ loadIndex()
 
         moveTo 3 1
@@ -232,22 +227,6 @@ opened = ->
 
         links.hoverLink         ▸ undefined
         ked.title.titlemsg.text  ▸ undefined
-
-    ▸ reloading an index keeps its links
-
-        setup mode:'links'
-
-        ◯ loadIndex()
-
-        state.setMainCursor 3 1
-        ked.title.titlemsg.text  ▸ 'alpha.kode:3'
-
-        ◯ ked.reloadFile()
-
-        state.s.sul.length       ▸ 5
-        state.linkAt([3 1]).target ▸ 'alpha.kode:3'
-        links.hoverLink.target  ▸ 'alpha.kode:3'
-        ked.title.titlemsg.text  ▸ 'alpha.kode:3'
 
     ▸ saving a file keeps its links
 

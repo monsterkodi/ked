@@ -30,6 +30,7 @@ test_ked = null
         e = k.editor
         s = e.state
         
+#!setup
         e.setup = o ->
             
             if o?.cols or o?.rows
@@ -50,7 +51,6 @@ test_ked = null
                 s.clearHistory()
 
             k.setCurrentFile o.file if o?.file
-
             e.complete.hide()
             e.gutter.clearChanges()
             e.layout layout…             if valid layout
