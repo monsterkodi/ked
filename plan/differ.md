@@ -1,0 +1,293 @@
+# differ
+
+a more beautiful history and a fancy diff view: an editor that shows patches the way the delta tool does
+
+in this plan `delta` in backticks is the mode, delta without them the tool, the reference
+
+## aim
+
+- history: commits and their files, drawn with crumbs
+- patch: a commit, the working tree or a single file as one scrolling, readonly, syntax colored view
+- the mapping from git output to lines, cells and spans is reusable for other features, not only for the differ
+
+## today
+
+- `view/menu/differ` is a searcher: a choices list over the editor
+- `differ.status` (cmd+i) lists the added and modified lines of changed files, with searcherfile headers
+- `differ.history` lists commits and their files as plain text lines
+- `differ.patch` shows the raw `+`/`-` lines of a commit
+- `util/git` parses `git diff -U0` itself (`git.diff`, used by the gutter and `gitblock`) and parses patches with kermit (`git.patch`)
+
+## layers
+
+### tool/diff
+
+pure functions, added to belt, following the belt rules: static, no state, plain data, arguments untouched.
+
+- git text ▸ patch data: files, ghunks, lines
+- patch data ▸ rows for the two sides
+- rows ▸ spans: line numbers, add and del backgrounds, emphasized words inside couples
+- pairing of deleted and added lines into couples, word diff of a couple
+
+nothing in tool/diff knows about views, git processes or the theme.
+the only source is the output of `git diff`, there is no differ of our own.
+
+### diff modes
+
+the diff view is a fully fledged editor: a feature of the editor, so every editor can display diffs, the popo editors included.
+
+two editors side by side, from the outside it is one:
+
+- `delta` is the master mode, it runs in the editor that has the feature: the right pane, the new side
+- `delta` creates a second editor for the left pane, the old side, from the screen of its state cells
+- `gamma` runs in the left editor, left of `delta`
+- the right pane is the main one: cmd+return, scroll sync, and it is the one shown alone
+- both panes are readonly for now (`state.readOnly`)
+
+almost everything lives outside the editor. the modes may change the layout of their editor,
+but the editor knows nothing about diffs: it only calls generic mode hooks, which any mode could use.
+
+modes get no reference to their editor, that invites bad feature separation.
+`delta` knows `gamma` because it creates it. a link back from `gamma` to `delta`, or from `delta` to its host editor,
+is only added when a need arises, and then it is decided if the need warrants it.
+
+the generic mode hooks the editor calls, all with the state, none of them about diffs:
+
+||
+| hook                        | what a mode can do with it                                                |
+|-----------------------------|---------------------------------------------------------------------------|
+| `layout state x y w h`      | take part of the editor rect, returns the rect left for the editor cells  |
+| `postDraw state`            | exists, draws the views the mode owns                                     |
+| `onMouse state event`       | handles mouse events in the views the mode owns                           |
+| `onWheel state event`       | handles wheel events in the views the mode owns                           |
+| `onKey state key event`     | called before the focus check, routes keys to a focused view of the mode  |
+| `stop`                      | exists, removes the owned views and gives the space back                  |
+||
+
+`onKey` is needed because the host editor drops every key when it has no focus,
+and `ked` only sends keys to its own key handlers, which don't include `gamma`'s editor.
+
+- both sides have the same number of rows, from tool/diff: a line missing on one side is an empty filler row without a line number
+- nothing wraps, so aligned rows stay aligned
+- vertical scroll and the cursor row are synced through `view.changed` and `cursorsSet`
+- syntax comes as precomputed spans per row, filler rows don't disturb it
+- file and ghunk headers are aligned rows in both panes, the differfile header is laid over the full width
+- the gutter shows the file line numbers from the rows, blank for fillers
+
+### differ
+
+the menu: status, history, patch. it runs git, hands the text to tool/diff and the result to a diff editor.
+
+- the history popup shows the diffs in the overlay
+- later maybe a shortcut that loads a diff into the fileeditor
+
+## layout
+
+side by side only, there is no unified view.
+
+- the right pane is the new side, the left pane the old side
+- when there is not enough space, the panes scroll horizontally and the left pane can be dropped
+- overlong lines are reached by horizontal scrolling, nothing wraps or is cut off
+
+## context
+
+`git diff -U3`, like delta: three unchanged lines around each change, so a change is seen in its surroundings.
+
+## syntax
+
+the full old and new files are highlighted, the rows take their spans from there, so multi-line strings and comments are right.
+
+- the new file is the file on disk for the working tree, `git show rev:path` for a commit
+- the old file is `git show rev^:path`, or `HEAD:path` for the working tree
+- ghunk-only highlighting is the fallback for huge or binary files
+
+## couples
+
+a couple is a deleted line and the added line it became, the two lines that diff against each other.
+
+- a run of deleted lines and the run of added lines after it are aligned like delta does it:
+  the order is kept, but a line may stay single when no line on the other side is similar enough
+- coupling in plain order would pair unrelated lines as soon as one line was removed and another one added
+- the rows of the dual pane mode follow the couples: a couple shares a row, a single line faces a filler
+- the word diff of a couple uses the belt tokens: word, turd, chunk
+- the changed parts get the emph background
+- a couple whose lines are too different gets no emphasis, like delta
+
+## colors
+
+a new `diff` section in theme.noon: add and del backgrounds, emph backgrounds, line numbers, ghunk header.
+seeded from the `kodi` delta palette in `~/.config/delta/themes.gitconfig`. `bg_git_*` stays for the gutter.
+
+## headers
+
+- file headers are a clone of searcherfile: crumbs and a bubble
+- added, deleted and renamed are encoded in the color palette of the crumbs and the bubble, no icon for now
+- ghunk headers: line number and the function text git puts after `@@`
+
+## actions
+
+- in the history, enter and click on a file show its diff, on a commit header the whole commit
+- in the diff editor cmd+return jumps to the line of the cursor in the fileeditor
+
+## status
+
+cmd+i becomes the diff editor for the working tree, `git diff HEAD`.
+by default it shows only the right pane, a shortcut switches the left pane on.
+
+the single pane mode might get more complex than the right pane alone:
+
+- the filler rows that stand for deleted lines in dual pane mode are filtered out
+- if that feels disorienting, the deleted lines are shown instead, with a very different rendering
+- so the rows for one pane are not simply the rows of the dual pane mode, tool/diff has to allow both
+
+## tests
+
+- every pure function in tool/diff gets tests, written with the function
+- the modes, views and the differ are not tested while they are built, the design will change on the way
+- ui and usability tests come at the end
+
+## history
+
+- a commit row is its message, no date
+- files and folders are drawn with crumbs
+- usability is planned from a high level only, details come from using it
+
+## vocabulary
+
+belt is one flat namespace. names follow the belt style `resultForInput` (`linesForText`, `rangeForSpan`)
+and need no prefix: a name contains a diff word (`diff` `patch` `ghunk` `couple` …), so it is clear it belongs to tool/diff.
+a function without such a word probably belongs into another part of belt.
+
+arguments are short, without prefix, and the same shape has the same name in every function.
+the shapes get `❖` markers in tool/diff, so they show up in the index.
+
+`hunk` alone would be found by every grep for `chunk`, a belt word for non-whitespace characters.
+
+## shapes
+
+two layers: the neutral patch data, the same whatever the layout, and the rows of a layout.
+
+line numbers are 0-based line indices like every `y` in belt, the gutter adds 1.
+`x` values are grapheme indices into the line text, like everywhere in belt.
+
+### patch data
+
+    ❖ patch   [fpatch…]                                    # the parsed output of one git diff, in the order git prints the files
+    ❖ fpatch  {status oldPath newPath binary ghunks}       # the part of a patch for one file
+    ❖ ghunk   {oldStart oldCount newStart newCount header dlines couples}   # one @@ block of a file
+    ❖ dline   {op text old new noeol}                      # one line of a ghunk
+    ❖ couple  [d a]                                        # indices into dlines: the deleted line d and the added line a it became
+    ❖ xspan   [x1 x2]                                      # an emphasized part of a line text, x2 exclusive
+
+- `status` is `added` `deleted` `modified` `renamed`, it picks the color palette of the header
+- `oldPath` is null for an added file, `newPath` null for a deleted one
+- a pure rename and a binary file have no ghunks
+- `header` is the text git puts after the second `@@`, empty if there is none
+- `op` is ` ` `-` `+`, `text` the line without the op
+- `old` and `new` are the line indices in the old and the new file, null on the side the line doesn't exist
+- `noeol` marks the last line of a side that has no newline, the `\ No newline at end of file` that follows it in git's output
+
+### rows
+
+    ❖ drow    {kind text num fi gi di emph}                # one row of one pane
+
+- `kind` is `file` `ghunk` `ctx` `del` `add` `fill`
+- `text` is the line text, the file path for `file`, the header for `ghunk`, empty for `fill`
+- `num` is the line index in the file of this pane, null for everything that is not a line
+- `fi` `gi` `di` lead back into the patch data: the fpatch, the ghunk, the dline. a row has as many of them as it needs
+- `emph` is a list of xspans, only on the rows of a couple
+
+`drow` holds no colors: the mode maps the kinds to theme colors and takes the syntax spans from the highlighted full file at `num`.
+
+### functions
+
+||
+| function                        | result                                                                          |
+|---------------------------------|---------------------------------------------------------------------------------|
+| `patchForGitDiff text`          | patch, couples included                                                         |
+| `couplesForGhunk ghunk`         | the couples of the ghunk, the aligned runs of deleted and added lines           |
+| `emphSpansForCouple ghunk couple` | `{old new}`, two lists of xspans: the parts that changed in the deleted and the added line |
+| `dualRowsForPatch patch`        | `{left right}`, two equally long lists of drows                                 |
+| `singleRowsForPatch patch deleted` | the drows of the right pane alone, without fillers, with the deleted lines as `del` rows if `deleted` is true |
+||
+
+## worked ghunk
+
+git prints:
+
+    diff --git a/kode/ked/edit/editor.kode b/kode/ked/edit/editor.kode
+    index 1a2b3c4..5d6e7f8 100644
+    --- a/kode/ked/edit/editor.kode
+    +++ b/kode/ked/edit/editor.kode
+    @@ -10,7 +10,7 @@ ■editor□draw
+         onKey: key event ->
+     
+             ⮐ if not @hasFocus()
+    -        log 'key' key
+    -        @handle key
+    +        @handle key event
+    +        @redraw()
+     
+         onBlur: =>
+
+`patchForGitDiff` makes one fpatch:
+
+    status:  'modified'
+    oldPath: 'kode/ked/edit/editor.kode'
+    newPath: 'kode/ked/edit/editor.kode'
+    ghunks:  [ oldStart:9 oldCount:7 newStart:9 newCount:7 header:'■editor□draw' dlines:… couples:[[4 5]] ]
+
+||
+| di | op  | old  | new  | text                          |
+|----|-----|------|------|-------------------------------|
+| 0  | ` ` | 9    | 9    | `    onKey: key event ->`     |
+| 1  | ` ` | 10   | 10   |                               |
+| 2  | ` ` | 11   | 11   | `        ⮐ if not @hasFocus()` |
+| 3  | `-` | 12   | null | `        log 'key' key`       |
+| 4  | `-` | 13   | null | `        @handle key`         |
+| 5  | `+` | null | 12   | `        @handle key event`   |
+| 6  | `+` | null | 13   | `        @redraw()`           |
+| 7  | ` ` | 14   | 14   |                               |
+| 8  | ` ` | 15   | 15   | `    onBlur: =>`              |
+||
+
+the deleted run is 3 4, the added run 5 6. `@handle key` and `@handle key event` are similar, they become the couple `[4 5]`.
+`log 'key' key` and `@redraw()` have nothing to do with each other and stay single.
+plain order would have coupled `log 'key' key` with `@handle key event`.
+
+`emphSpansForCouple ghunk [4 5]` ▸ `old:[] new:[[19 25]]`, the ` event` that was added.
+
+`dualRowsForPatch`, a row of the left and the right pane side by side:
+
+||
+| row | left                        | right                              |
+|-----|-----------------------------|------------------------------------|
+| 0   | file                        | file                               |
+| 1   | ghunk `■editor□draw`        | ghunk `■editor□draw`               |
+| 2   | ctx 9 `onKey: key event ->` | ctx 9 `onKey: key event ->`        |
+| 3   | ctx 10                      | ctx 10                             |
+| 4   | ctx 11 `⮐ if not @hasFocus()` | ctx 11 `⮐ if not @hasFocus()`   |
+| 5   | del 12 `log 'key' key`      | fill                               |
+| 6   | del 13 `@handle key`        | add 12 `@handle key event`, emph `[[19 25]]` |
+| 7   | fill                        | add 13 `@redraw()`                 |
+| 8   | ctx 14                      | ctx 14                             |
+| 9   | ctx 15 `onBlur: =>`         | ctx 15 `onBlur: =>`                |
+||
+
+`singleRowsForPatch patch false`: rows 0 1 2 3 4 6 7 8 9 of the right pane, the filler is gone.
+
+`singleRowsForPatch patch true`: the right pane with del 12 and del 13 where the filler was, before add 12 and add 13.
+
+## git
+
+- the text comes from `git --no-pager diff --no-color --no-ext-diff -U3 -M`, the pager is delta and has to be skipped
+- a commit is `git show --format= rev`, `rev^..rev` fails for the first commit
+- the paths are read from `---` `+++` and `rename from` `rename to`, the `diff --git` line is ambiguous for paths with blanks. a binary file without those lines is the exception
+- `@@ -0,0 +1 @@`: a missing count is 1, a start with count 0 is the line after which the lines were added or removed
+
+## open
+
+- focus switching between the panes: which key, and how `gamma`'s editor joins the `focus` events
+- the similarity measure of a couple and its threshold
+- the names `fpatch` `dline` `drow` `xspan`
+- unify `git.diff`, `gitblock` and the gutter with tool/diff, later, without influencing this feature
