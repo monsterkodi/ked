@@ -81,7 +81,8 @@ how a link looks is up to the view: underlined, decorated differently, or not at
 - the selected text must not be a target itself, so pasting a new url over an old one still replaces the text
 - every selected line gets its own link, an older link in the selection is cut first
 - novim's `p` doesn't link yet
-- a command edits or removes the link at the main cursor
+- `shift+alt+c` (clearDecoration) removes links with the other sue decoration: a selection cuts the links inside it, a cursor without a selection removes the whole link it is on. links in `s.sul` (index.noon) are not touched
+- editing a link's target: not yet
 
 ## copy
 

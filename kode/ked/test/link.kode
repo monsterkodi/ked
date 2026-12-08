@@ -262,3 +262,25 @@ opened = ->
         setup text:'ab' mc:[1 0]
         pasteText 'https://b.dev'
         state.getText()             ▸ 'ahttps://b.devb'
+
+    ▸ shift+alt+c removes links
+
+        setup text:'see the docs here' selections:[[4 0 12 0]]
+        pasteText 'https://ked.dev'
+
+        state.deselect()
+        state.setMainCursor 5 0
+        ked.key 'shift+alt+c' editor
+
+        state.linkAt([9 0])         ▸ undefined
+        empty state.s.sue           ▸ true
+
+        state.undo()
+        state.linkAt([9 0]).target  ▸ 'https://ked.dev'
+
+        state.setSelections [[8 0 12 0]]
+        ked.key 'shift+alt+c' editor
+
+        state.linkAt([5 0]).target  ▸ 'https://ked.dev'
+        state.linkAt([9 0])         ▸ undefined
+        state.getText()             ▸ 'see the docs here'

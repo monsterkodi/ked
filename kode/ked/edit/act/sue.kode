@@ -248,8 +248,12 @@ export ->
 
     clearSueAtCursorOrSelection: =>
 
-        if ranges = @selectionsOrCursorWordRanges()
-            @clearSueForRanges ranges
+        ranges = @selectionsOrCursorWordRanges() ? []
+        if empty @s.selections
+            for cursor in @allCursors()
+                if link = @linkAt cursor
+                    ranges = ranges.concat [[link.x link.y link.x+link.w link.y]]
+        @clearSueForRanges ranges
 
     sueColorAtSelection: layer =>
 
