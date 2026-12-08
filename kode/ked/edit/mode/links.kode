@@ -1,6 +1,7 @@
 
 use ../../../kxk    ▪ kseg post slash
 use ../../edit/tool ◆ sue
+use ../../theme     ◆ theme
 
 ■links
 
@@ -47,6 +48,14 @@ use ../../edit/tool ◆ sue
     unlinked: areas -> areas.filter (a) -> a.value[0] != sue.LINK
     
     stop: -> @dropLink()
+
+    postDraw: ->
+
+        link = @decorated
+        ⮐ if not link?
+        found = @state.linkAt [link.x link.y]
+        ⮐ if not found? or not (found eql link)
+        ked.editor.susan?.drawArea x:link.x y:link.y value:[sue.STYLE link.w link.h theme.link.ul '~']
 
     mouseHover: pos -> @updateLinkAtPos pos
 

@@ -50,7 +50,6 @@ use              ◆ mode
         @drawTrailingRows row        
 
         @susan?.draw()
-        @drawLinkDecor()
 
         @drawHighlights()
         @drawSelections()
@@ -70,14 +69,6 @@ use              ◆ mode
         @emit 'draw' @name
         super()
         
-    drawLinkDecor: =>
-
-        link = mode.get(@state 'links')?.decorated
-        ⮐ if not link?
-        found = @state.linkAt [link.x link.y]
-        ⮐ if not found? or not (found eql link)
-        @susan?.drawArea x:link.x y:link.y value:[sue.STYLE link.w link.h theme.link.ul '~']
-
 #!line
 
     runsForLine: y => @state.lineRuns y
