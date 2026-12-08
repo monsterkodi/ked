@@ -23,7 +23,7 @@
     cmd+.           ctrl+.              browse: go to directory
     alt+,                               cursor to previous function
     alt+.                               cursor to next function
-    alt+r                               reveal file in dir column
+    shift+cmd+[                         reveal file in dir column
     cmd+i                               differ: status
     cmd+m   cmd+;   ctrl+;              macro
     cmd+\           ctrl+\              toggle dir column

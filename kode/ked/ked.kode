@@ -239,7 +239,7 @@ FRAME_MS = 16
         ⮐ if @args.headless
 
         if @editor.state.isDirty()
-            post.emit 'message' error:'restart refused: unsaved changes' 
+            post.emit 'message' error:'unsaved changes' 
             ⮐
 
         ◯ @shutdown()
@@ -923,7 +923,7 @@ FRAME_MS = 16
             'cmd+1' 'ctrl+1'             ➜ ⮐ post.emit 'filepos.swapPrevious'
             'alt+h'                      ➜ ⮐ @showFileposHistory()
             'ctrl+r' 'cmd+r'             ➜ ⮐ @reloadFile()
-            'shift+alt+r'                ➜ ⮐ @restart()
+            'alt+r''alt+cmd+r''alt+cmd+k' ➜ ⮐ @restart()
             'cmd+n' 'ctrl+n'             ➜ ⮐ @newFile()
             'shift+cmd+n' 'shift+ctrl+n' ➜ ⮐ @newSheet()
             'alt+m'                      ➜ ⮐ @menu.show()

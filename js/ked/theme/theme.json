@@ -6,8 +6,21 @@
   "editor": {
     "bg": "#0f0f0f",
     "empty": "#0f0f0f",
-    "mapscr": "#060606",
+    "mapscr": "#0e0e0e",
     "cellrect": "#ff0"
+  },
+  "gutter": {
+    "fg": "#2a2a2a",
+    "bg": "#0e0e0e",
+    "bg_fully_selected": "#161616",
+    "bg_selected": "#228",
+    "bg_git_mod": "#030",
+    "bg_git_add": "#001a00",
+    "bg_git_del": "#400",
+    "bg_git_revert_mod": "#026",
+    "bg_git_revert_add": "#014",
+    "bg_git_revert_del": "#403",
+    "bg_git_hover": "#333"
   },
   "cursor": {
     "multi": "#f00",
@@ -113,19 +126,6 @@
     "fg": "#222",
     "bg": "#111"
   },
-  "gutter": {
-    "fg": "#2a2a2a",
-    "bg": "#0a0a0a",
-    "bg_fully_selected": "#161616",
-    "bg_selected": "#228",
-    "bg_git_mod": "#030",
-    "bg_git_add": "#001a00",
-    "bg_git_del": "#400",
-    "bg_git_revert_mod": "#026",
-    "bg_git_revert_add": "#014",
-    "bg_git_revert_del": "#403",
-    "bg_git_hover": "#333"
-  },
   "title": {
     "bg": "#222",
     "col": "#111",
@@ -208,7 +208,7 @@
   },
   "quicky": {
     "bg": "#111",
-    "frame": "#000"
+    "frame": "#f00"
   },
   "filter": {
     "frame": {
