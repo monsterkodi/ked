@@ -40,7 +40,8 @@ use ../base      ◆ view
         @symbol = opt.symbol ? (@level == 'info' ? '⦿' : '⚠')
         @fg     = opt.fg is str ? color.values(opt.fg) : opt.fg
 
-        ked?.logfile?.write "#{@symbol} #{text}"
+        if @level == 'error'
+            ked?.logfile?.write "#{@symbol} #{text}"
 
         clearTimeout @timer
         timeout = opt.timeout ? (@level == 'info' ? 4000 : 0)

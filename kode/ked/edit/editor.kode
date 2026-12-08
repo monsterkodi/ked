@@ -20,10 +20,9 @@ use                ◆ state draw complete mode susan keys
         
         @focusable = true
         
-        @state  = new state @cells @name
+        @state = new state @cells @name
         @state.wrappable = @feats.wrap == true
-        
-        post.on 'focus' @onFocus
+        # @state.on 'cursorsSet' @onCursorsSet
                 
         if @feats.scrllr   ➜ @scroll   = new scroll   @screen @state 'right'
         if @feats.scroll   ➜ @scroll   = new scroll   @screen @state 'left'
@@ -37,6 +36,7 @@ use                ◆ state draw complete mode susan keys
             
         mode.autoStartForEditor @
         
+        post.on 'focus' @onFocus
         post.on 'modes.loaded' @onModesLoaded
         @onModesLoaded()
         
@@ -141,6 +141,11 @@ use                ◆ state draw complete mode susan keys
         ⮐ if empty(@state.s.sue) and empty(@state.s.sul)
         [col row] = @eventPos event
         @state.linkAt @state.posForCell(col row)
+        
+    onCursorsSet: => 
+        
+        if @feats.cursorLinks
+            @state.linkAt @state.mainCursor()
 
     isCursorInEmpty: cursor =>
         
