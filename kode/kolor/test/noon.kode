@@ -245,7 +245,7 @@ lang 'noon'
         inc dss[1], 5 'file'        ▸ 'post index'
         inc dss[1], 15 'choice'     ▸ 'function argument index'
         inc dss[1], 22 'path'       ▸ 'function argument index'
-        inc dss[1], 27 '…'          ▸ 'text unicode kode'
+        inc dss[1], 27 '…'          ▸ 'punct function argument index'
         inc dss[1], 29 '6'          ▸ 'number index'
 
         dss = dissect "belt\n 690 ✉ file.loaded @currentFile"

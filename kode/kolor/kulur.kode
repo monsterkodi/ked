@@ -863,6 +863,8 @@ noonIndexEntry = chunks s e ->
             c = chunks[i]
             if c.clss == 'text'
                 c.clss = argClass mark c
+            else if mark == '✉' and c.match == '…'
+                c.clss = 'punct function argument index'
             else if c.match == '@' and i+1 < e and chunks[i+1].clss == 'text' and chunks[i+1].start == c.start + 1
                 c.clss = 'punct ' + argClass(mark chunks[i+1])
             i++
