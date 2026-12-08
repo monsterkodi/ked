@@ -259,7 +259,7 @@ use ../edit/tool ◆ belt
         
         for row,y in cells
             for cell,x in row
-                nbcs = belt.cellNeighborsAtPos cells x y 6 3
+                nbcs = belt.cellNeighborsAtCell cells x y 6 3
                 continue if empty nbcs
                 
                 sum = [0 0 0]

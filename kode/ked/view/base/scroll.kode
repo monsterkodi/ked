@@ -22,7 +22,7 @@ use                ◆ view
             
     onMouse: event =>
         
-        [col row] = @eventPos event
+        [col row] = @eventCell event
         
         super event
         

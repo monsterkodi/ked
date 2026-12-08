@@ -138,9 +138,9 @@ use                ◆ state draw complete mode susan keys
             
         redraw:true
             
-    hoverPos: event =>
+    eventPos: event =>
 
-        [col row] = @eventPos event
+        [col row] = @eventCell event
         @state.posForCell col row
 
     linkAtPos: pos =>

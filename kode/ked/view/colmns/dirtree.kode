@@ -464,7 +464,7 @@ use ../menu      ◆ filterchoice
             
     itemAtEvent: event =>
         
-        [col row] = @eventPos event
+        [col row] = @eventCell event
         if not @cells.inside(col, row)
             ⮐ 
         item = @choiceAtRow row + @state.s.view[1]

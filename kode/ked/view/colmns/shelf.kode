@@ -218,7 +218,7 @@ use ../menu      ◆ choices
 
         if event.type == 'move'
 
-            [col row] = @eventPos event
+            [col row] = @eventCell event
 
             index = row + @state.s.view[1]
             item  = @fuzzied[index]
@@ -261,7 +261,7 @@ use ../menu      ◆ choices
 
                 'click'
                     ⮐ if event?.button == 'right'
-                    [si path] = @splitAtCol choice @eventPos(event)[0]
+                    [si path] = @splitAtCol choice @eventCell(event)[0]
                     ⮐ @openDir path
 
                 'doubleclick'

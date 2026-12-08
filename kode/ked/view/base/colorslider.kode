@@ -36,7 +36,7 @@ use              ◆ view
 
     setFromEvent: event =>
 
-        [col row] = @eventPos event
+        [col row] = @eventCell event
 
         col  = clamp 0 (@cells.cols-1) col
         span = max 1 @cells.cols-1

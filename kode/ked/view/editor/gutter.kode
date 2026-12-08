@@ -218,8 +218,8 @@ use ../base        ◆ view
                 ⮐ redraw:true
             ⮐ 
 
-        pos  = @eventPos event
-        idx  = @state.lineAtRow pos[1]
+        cell = @eventCell event
+        idx  = @state.lineAtRow cell[1]
         mark = @lineMarks[idx]
 
         if event.type == 'press'

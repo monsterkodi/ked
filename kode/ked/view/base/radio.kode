@@ -52,7 +52,7 @@ use             ◆ view
 
         if event.type == 'press' and @hover and @focusable
 
-            @select @optionAt(@eventPos(event)[0])
+            @select @optionAt(@eventCell(event)[0])
             ⮐ redraw:true
 
         @hover

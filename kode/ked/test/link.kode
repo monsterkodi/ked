@@ -33,7 +33,7 @@ loadIndex = file ◯->
 
 moveTo = x y ->
     [cx cr] = editor.linePosCell(y)(x)
-    editor.onMouse type:'move' cell:editor.cells.screenForPos(cx cr)
+    editor.onMouse type:'move' cell:editor.cells.screenForCell(cx cr)
 
 underlined = x y ->
     ked.draw()

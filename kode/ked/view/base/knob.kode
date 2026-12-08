@@ -37,7 +37,7 @@ use              ◆ view
                 if @doDrag
                     @hover = true
                     
-                    [col row] = @eventPos event
+                    [col row] = @eventCell event
                     
                     delta = switch @frameSide
                         'left'  ➜ -col

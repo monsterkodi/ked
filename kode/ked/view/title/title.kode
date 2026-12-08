@@ -183,7 +183,7 @@ use                 ◆ titlefile titlenovim titlemsg
 
         super event
         
-        [col row] = @eventPos event
+        [col row] = @eventCell event
         
         post.emit 'pointer' @pointerType if @hover
         

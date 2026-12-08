@@ -26,7 +26,7 @@
 |--------------|---------------|---------------------------------------------------------------------------|
 | **range**    | [x1 y1 x2 y2] | x1 & x2 grapheme indices or cell cols, y1 & y2 lines or cell rows         |
 | **span**     | [x1 y x2]     | as above for a single line or row                                         |
-| **position** | [x y]         | almost always cell coordinates                                            |
+| **position** | [x y]         | text position: x grapheme index, y line index, independent of the view    |
 | `word`       |               | word characters                                                           |
 | `turd`       |               | non-whitespace and non-word-characters (punctuation)                      |
 | `chunk`      |               | non-whitespace-characters (turd or word)                                  |
@@ -41,7 +41,14 @@
 | **bos**      |               | begin of selections                                                       |
 | **eos**      |               | end of selections                                                         |
 | `screen`     |               | the whole area of the terminal buffer, consists of cells                  |
-| *cell*       |               | single terminal character slot                                            |
+| *cell*       | [col row]     | single terminal character slot, counted from the top left of the view     |
+|              |               | ◆    screen cell: counted from the top left of the terminal (event.cell)  |
+|              |               | ◆    eventCell is the cell of a mouse event, eventPos its text position   |
+| **grid**     | [col row]     | text laid out in cells, not scrolled: cell = grid - view offset           |
+|              |               | ◆    col: cells from the line start, widths and scale counted             |
+|              |               | ◆    row: rows from the top, wrapped and scaled rows counted              |
+|              |               | ◆    pos ▸ layout ▸ grid ▸ scroll ▸ cell ▸ view offset ▸ screen cell      |
+|              |               | ◆    in a sheet grid and position coincide: one grapheme per cell         |
 | *cells*      |               | 2 dimensional area of cells, list of rows                                 |
 |              |               | ◆    x y         offset in screen cells                                   |
 |              |               | ◆    cols rows   number of cells in x and y direction                     |

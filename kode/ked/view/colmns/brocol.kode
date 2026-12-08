@@ -23,7 +23,7 @@ use ../menu      ◆ choices
         
         ⮐ if @hidden()
         
-        [col row] = @eventPos event
+        [col row] = @eventCell event
         
         ret = super event
         

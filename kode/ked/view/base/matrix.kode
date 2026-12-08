@@ -141,7 +141,7 @@ use                 ◆ view
         
         if @cells.isInsideEvent event
         
-            [x y] = @cells.posForEvent event
+            [x y] = @cells.cellForEvent event
             [col row] = @cellAtPos x y
 
             # log "selectAt #{col} #{row}"

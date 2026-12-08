@@ -270,7 +270,7 @@ use                 ◆ mapscr
         if not (@dragStart or @cells.isInsideEvent(event) or (@gutter?.cells.isInsideEvent(event)))
             ⮐ @hover 
         
-        [col row] = @eventPos event
+        [col row] = @eventCell event
 
         if @state.rectree? and event.type in ['press' 'drag' 'release']
             if @onChildMouse event
@@ -380,8 +380,8 @@ use                 ◆ mapscr
                 ⮐ false if not node?
                 child = node.editor
 
-                pos   = child.eventPos event
-                [[x y] off] = child.state.posAndOffsetForCell pos[0] pos[1]
+                cell  = child.eventCell event
+                [[x y] off] = child.state.posAndOffsetForCell cell[0] cell[1]
                 count = event.count ? 1
 
                 child.grabFocus()
@@ -404,8 +404,7 @@ use                 ◆ mapscr
 
                 ⮐ false if not @childDrag?
                 child = @childDrag.child
-                pos   = child.eventPos event
-                child.state.select @childDrag.start child.state.posForCell(pos[0] pos[1])
+                child.state.select @childDrag.start child.eventPos(event)
                 ⮐ true
 
             'release'

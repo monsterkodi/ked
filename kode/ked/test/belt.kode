@@ -30,7 +30,7 @@ use ../edit/tool ◆ belt
         belt.cellsInRect(cells 0 0 2 0).map((n) -> n.cell.char) ▸ ['0' '1' '2']
         belt.cellsInRect(cells 1 2 2 2).map((n) -> n.cell.char) ▸ ['Y' 'Z']
         
-        belt.cellNeighborsAtPos(cells 0 0).map((n) -> n.cell.char) ▸ ['0' '1' 'a' 'b']
+        belt.cellNeighborsAtCell(cells 0 0).map((n) -> n.cell.char) ▸ ['0' '1' 'a' 'b']
 
   ▸ extendLineRangesToPosition 
     

@@ -290,7 +290,7 @@ use ../../edit      ◆ editor
         
         if @hover
         
-            [col row] = @eventPos event
+            [col row] = @eventCell event
             
             if @state.isValidLineIndex(row)
                 
