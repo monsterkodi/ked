@@ -50,10 +50,17 @@ use ../../edit/tool ◆ sue
 
         ⮐ if ked.currentFile != file
         ⮐ if not @isIndex file
-        links = @parseIndexFiles file
-        @state.setSul @unlinked(@state.s.sul ? []).concat(@areas(@state.s.lines links))
+        @state.setSul @unlinked(@state.s.sul ? []).concat(@areas(@state.s.lines @parseIndexFiles()))
         post.emit 'sue.links'
 
-    parseIndexFiles: file -> []
+    parseIndexFiles: ->
+
+        files = {}
+        for line in @state.s.lines
+            text = kseg.str line
+            continue if empty(text.trim()) or text[0] == ' '
+            name = text.trim()
+            files[name] = name + '.kode'
+        files
 
 export links
