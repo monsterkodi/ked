@@ -266,6 +266,11 @@ use                 ◆ dirtree shelf
         
     onShelfShow: =>
 
+        if @shelf.active and @shelf.hasFocus() # 𝜏𝖍𝚒𝖘 ⫙𝕒𝛋ϵ𝖘 𝚒𝜏 onShelfToggle ∩⊚𝕎, 𝒹⊚ϵ𝖘𝓝'𝜏 𝚒𝜏?
+            @shelf.focusPrevious()
+            @onShelfHide()
+            ⮐ 
+        
         if @hidden() ➜ @onToggle()
 
         @shelf.open()

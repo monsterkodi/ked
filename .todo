@@ -1,7 +1,7 @@
 1. [✔] glow like md display
 2. [ ] finder and searcher results should wrap
 3. [ ] config ui
-4. [ ] clickable file links (sue) 
+4. [✔] clickable file links (sue) 
 5. [ ] config for sheet esc -> novim or focus
 6. [ ] uniko matrix colors
 7. [ ] add new quicky colors to searcher/status result crumbs

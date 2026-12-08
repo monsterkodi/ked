@@ -241,7 +241,7 @@ use ../menu      ◆ choices
     browseDir: path => @openDir(path) ; post.emit 'dircol.focus'
     
     emitAction: action choice event =>
-
+        
         ⮐ if empty choice
 
         if action == 'hover'
