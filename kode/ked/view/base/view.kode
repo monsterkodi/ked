@@ -82,6 +82,7 @@ use ../screen    ◆ cells
     collapsed: -> @cells.rows <= 0 or @cells.cols <= 0
     
     eventPos: event -> @cells.posForEvent event
+    hoverPos: event => @eventPos event
     
     onMouse: event => 
         
@@ -131,7 +132,7 @@ use ../screen    ◆ cells
         if not @hover
             @updateLinkAtPos()
         else if event.type == 'move'
-            @updateLinkAtPos @eventPos(event)
+            @updateLinkAtPos @hoverPos(event)
         @hover
 
     updateLinkAtPos: pos =>

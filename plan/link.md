@@ -53,7 +53,8 @@ one lookup for everything: `linkAt` finds the link at a position, in the shared 
 ## hover
 
 the base view (`view/base/view.kode`) owns hover, it gets every mouse move already (`?1003h`).
-on a move it asks `linkForEvent`, null in the base view, the editor answers with `state.linkAt` and returns right away when it has no sue areas.
+on a move it calls `updateLinkAtPos @hoverPos(event)`. `hoverPos` is the cell in the base view, the editor maps it to a text position. `linkAtPos` is empty in the base view, the editor answers with `state.linkAt` and returns right away when it has no sue areas.
+with `feats.cursorLinks` the editor also calls `updateLinkAtPos` with the main cursor whenever the cursors are set.
 other mouse events keep the hovered link, leaving the view drops it.
 when the link under the mouse changes it calls three hooks, each with a default a subclass can override:
 

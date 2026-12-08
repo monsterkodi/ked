@@ -159,6 +159,15 @@ opened = ->
         editor.hoverLink         ▸ undefined
         ked.title.titlemsg.text  ▸ undefined
 
+    ▸ hovering a scrolled index
+
+        ◯ loadIndex slash.path(indexDir('linkscroll') 'index.noon')
+
+        state.setView [0 1]
+        moveTo 3 1
+
+        editor.hoverLink.target  ▸ 'alpha.kode:3'
+
     ▸ opening a file drops the hover
 
         dir = indexDir 'linkdrop'

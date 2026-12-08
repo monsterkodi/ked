@@ -138,6 +138,11 @@ use                ◆ state draw complete mode susan keys
             
         redraw:true
             
+    hoverPos: event =>
+
+        [col row] = @eventPos event
+        @state.posForCell col row
+
     linkAtPos: pos =>
 
         ⮐ if empty(@state.s.sue) and empty(@state.s.sul)
