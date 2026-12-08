@@ -1,6 +1,6 @@
 use ../../kxk    ▪ slash post kseg sleep clip
+use ../edit      ◆ mode
 use ../edit/tool ◆ sue
-use ../index     ◆ indexlinks
 use ../theme     ◆ theme color
 use fs
 
@@ -16,6 +16,10 @@ INDEX = """
     """
 
 write = dir file text -> fs.writeFileSync slash.path(dir file) text
+
+links = ->
+    mode.start state 'links'
+    mode.get state 'links'
 
 indexDir = name ->
     dir = ked.testDir name
@@ -60,11 +64,11 @@ opened = ->
     opens.stop = -> post.removeListener 'file.open' onOpen
     opens
 
-▸ link
+▸ links
 
     ▸ index entries and headers
 
-        areas = indexlinks.areas kseg.segls(INDEX) {alpha:'alpha.kode' beta:'beta.md'}
+        areas = links().areas kseg.segls(INDEX) {alpha:'alpha.kode' beta:'beta.md'}
 
         areas ▸ [
             {x:0  y:0 value:[60 5 1 'alpha.kode']}
@@ -76,17 +80,17 @@ opened = ->
 
     ▸ unknown files get no links
 
-        indexlinks.areas(kseg.segls(INDEX) {beta:'beta.md'}).length ▸ 2
+        links().areas(kseg.segls(INDEX) {beta:'beta.md'}).length ▸ 2
 
     ▸ index files prefer kode
 
-        files =◯ indexlinks.files indexDir('linkfiles')
+        files =◯ links().files indexDir('linksfiles')
 
         files ▸ {alpha:'alpha.kode' beta:'beta.md'}
 
     ▸ loading an index
 
-        dir  = indexDir 'linkload'
+        dir  = indexDir 'linksload'
         file = slash.path dir 'index.noon'
 
         ◯ loadIndex file
@@ -112,7 +116,7 @@ opened = ->
 
     ▸ an index keeps its wrap marker
 
-        dir  = indexDir 'linkwrap'
+        dir  = indexDir 'linkswrap'
         file = slash.path dir 'index.noon'
         text = sue.ensue INDEX [{x:0 y:0 value:[sue.WRAP -1 1]}]
         write dir 'index.noon' text
@@ -124,7 +128,7 @@ opened = ->
 
     ▸ hovering a link
 
-        ◯ loadIndex slash.path(indexDir('linkhover') 'index.noon')
+        ◯ loadIndex slash.path(indexDir('linkshover') 'index.noon')
 
         pointers = []
         onPointer = (p) -> pointers.push p
@@ -135,7 +139,7 @@ opened = ->
         editor.hoverLink.target  ▸ 'alpha.kode:3'
         ked.title.titlemsg.text  ▸ 'alpha.kode:3'
         pointers[-1]             ▸ 'pointer'
-        
+
         underlined 3 1           ▸ true
         underColor 3 1           ▸ color.values(theme.link.ul)
         underlined 10 1          ▸ false
@@ -151,7 +155,7 @@ opened = ->
 
     ▸ a cell finds its link
 
-        ◯ loadIndex slash.path(indexDir('linkcell') 'index.noon')
+        ◯ loadIndex slash.path(indexDir('linkscell') 'index.noon')
 
         editor.updateLinkAtPos editor.posCell(3 1)
         editor.hoverLink.target  ▸ 'alpha.kode:3'
@@ -169,7 +173,7 @@ opened = ->
 
     ▸ hovering a scrolled index
 
-        ◯ loadIndex slash.path(indexDir('linkscroll') 'index.noon')
+        ◯ loadIndex slash.path(indexDir('linksscroll') 'index.noon')
 
         state.setView [0 1]
         moveTo 3 1
@@ -178,7 +182,7 @@ opened = ->
 
     ▸ opening a file drops the hover
 
-        dir = indexDir 'linkdrop'
+        dir = indexDir 'linksdrop'
         ◯ loadIndex slash.path(dir 'index.noon')
 
         moveTo 3 1
