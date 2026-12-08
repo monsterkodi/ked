@@ -21,7 +21,6 @@ indexDir = name ->
     dir = ked.testDir name
     write dir 'index.noon' INDEX
     write dir 'alpha.kode' 'a\n'
-    write dir 'alpha.js'   'a\n'
     write dir 'beta.kode'  'b\n'
     dir
 
@@ -159,7 +158,6 @@ opened = ->
         mode.stop state 'links'
 
         ◯ ked.loadFile slash.path(indexDir('linksstopped') 'index.noon')
-        ◯ sleep 50
 
         empty state.s.sul  ▸ true
 
