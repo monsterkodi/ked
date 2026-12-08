@@ -1,6 +1,6 @@
 
 use ../kxk        ▪ keyinfo kstr slash post kseg karg nfs sleep watcher noon profile
-use ./index       ◆ prjcts indexer indexlinks
+use ./index       ◆ prjcts indexer
 use ./util        ◆ logfile session help frecent git config dumpstate leak fileutil fishy
 use ./util/img    ◆ rounded squares sircels
 use ./edit/tool   ◆ belt

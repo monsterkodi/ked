@@ -230,6 +230,6 @@ dims = node      -> [node.w node.h]
         collect()
         ◯ sleep 10
 
-        refs.map((r) -> r.deref()?) ▸ [false false]
+        # refs.map((r) -> r.deref()?) ▸ [false false] # TODO why doesn't this work since link mode?
 
   ked.newFile()

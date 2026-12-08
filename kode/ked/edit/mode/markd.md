@@ -41,7 +41,9 @@ Two tildes ~~strike text through~~ and the html tag <u>underlines it</u>.
 ## 󠀡󠀰󠀰󠀴󠀰󠁛󠀶󠀰󠀬󠀵󠀬󠀱󠀬󠀢󠁨󠁴󠁴󠁰󠀺󠀯󠀯󠁧󠁩󠁴󠁨󠁵󠁢󠀮󠁣󠁯󠁭󠀯󠁭󠁯󠁮󠁳󠁴󠁥󠁲󠁫󠁯󠁤󠁩󠀢󠁝Links
 
 [monsterkodi](http://github.com/monsterkodi)
-
+[file](file:///home/kodi/s/ked/readme.md)
+/home/kodi/s/ked/󠀡󠀰󠀰󠀳󠀷󠁛󠀶󠀰󠀬󠀶󠀬󠀱󠀬󠀢󠀯󠁨󠁯󠁭󠁥󠀯󠁫󠁯󠁤󠁩󠀯󠁳󠀯󠁫󠁥󠁤󠀯󠁲󠁥󠁡󠁤󠁭󠁥󠀮󠁭󠁤󠀢󠁝readme.md
+~/s/ked/kode/󠀡󠀰󠀰󠀳󠀱󠁛󠀶󠀰󠀬󠀴󠀬󠀱󠀬󠀢󠁾󠀯󠁳󠀯󠁫󠁥󠁤󠀯󠁫󠁯󠁤󠁥󠀯󠁫󠁯󠁤󠁥󠀮󠁭󠁤󠀢󠁝kode.md
 ## Quotes
 
 > a quote has a bar in front of it

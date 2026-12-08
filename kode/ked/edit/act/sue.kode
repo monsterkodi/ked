@@ -74,7 +74,9 @@ export ->
         @pushState()
         @emit 'sue.changed'
 
-    setSul: areas => @set 'sul' areas
+    setSul: areas => 
+    
+        @set 'sul' areas
 
     loadSue: areas =>
 

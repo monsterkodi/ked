@@ -6,17 +6,17 @@ use ../../util   ◆ config
 
 HEADING = /^punct\sh\d$/
 DELIM   = /^:?-+:?$/
+BULLET  = /^li(\d)$/
+                       
+LANGS   = javascript:'js' coffeescript:'coffee' bash:'sh' shell:'sh' python:'py' markdown:'md'
+SIZES   = [9 17 33 65 97 129]
+BULLETS = ['•' '◦' '▪']
 FRAME   = '╭─┬╮│ ││─┼╰─┴╯'
         # '                ' # no frames at all
         # '┌─┬┐│ ││├─┼┤└─┴┘' # sharp corners
         # '╭─┬╮│ ││─┼╰─┴╯' # round corners
         # '╭──╮│  │──╰──╯' # round corners no vertical divider
         # '╭──╮│  ││  │╰──╯' # round corners no divider
-                       
-SIZES   = [9 17 33 65 97 129]
-LANGS   = javascript:'js' coffeescript:'coffee' bash:'sh' shell:'sh' python:'py' markdown:'md'
-BULLET  = /^li(\d)$/
-BULLETS = ['•' '◦' '▪']
 
 ■markd
     @autoStart: true

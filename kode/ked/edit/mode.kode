@@ -14,11 +14,11 @@ use ../theme  ◆ theme
     unype    unicode type writer
 ###
 
-    @active:  {} # maps editor state names to active mode instances
+    @active:  {}            # maps editor state names to active mode instances
     @states:  new WeakMap() # maps editor states to all their mode instances ever started, by mode name
-    @modes:   {} # maps mode names to mode classes
-    @pending: [] # list of editors that requested autostart before modes were loaded
-    @loaded:  null # resolves when the mode modules are in @modes
+    @modes:   {}            # maps mode names to mode classes
+    @pending: []            # list of editors that requested autostart before modes were loaded
+    @loaded:  null          # resolves when the mode modules are in @modes
     
     @names: -> Object.keys mode.modes
     

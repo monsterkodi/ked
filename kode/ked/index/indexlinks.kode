@@ -3,7 +3,7 @@ use ../edit/tool ◆ sue
 
 ■indexlinks
 
-    @isIndex: file -> slash.file(file ? '') == 'index.noon'
+    @is󠀡󠀰󠀰󠀶󠀳󠁛󠀶󠀰󠀬󠀵󠀬󠀱󠀬󠀢󠁦󠁩󠁬󠁥󠀺󠀯󠀯󠀯󠁨󠁯󠁭󠁥󠀯󠁫󠁯󠁤󠁩󠀯󠁳󠀯󠁫󠁥󠁤󠀯󠁫󠁯󠁤󠁥󠀯󠁫󠁥󠁤󠀯󠁥󠁤󠁩󠁴󠀯󠁡󠁣󠁴󠀯󠁩󠁮󠁤󠁥󠁸󠀮󠁮󠁯󠁯󠁮󠀢󠁝Index: file -> slash.file(file ? '') == 'index.noon'
 
     @files: dir ◯->
 
@@ -57,7 +57,8 @@ use ../edit/tool ◆ sue
         ⮐ if ked.currentFile != file
         state = ked.editor.state
         state.setSul @unlinked(state.s.sul ? []).concat(@areas(state.s.lines files))
+        post.emit 'sue.links'
 
-post.on 'file.loaded' (file) -> indexlinks.onFileLoaded file
+# post.on 'file.loaded' (file) -> indexlinks.onFileLoaded file
 
 export indexlinks

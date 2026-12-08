@@ -40,6 +40,7 @@ use                ◆ state draw complete mode susan keys
         
         post.on 'focus' @onFocus
         post.on 'modes.loaded' @onModesLoaded
+        post.on 'sue.links'    @onSueLinks
         @onModesLoaded()
         
     del: => # call when the editor is going away
@@ -148,6 +149,8 @@ use                ◆ state draw complete mode susan keys
         ⮐ if empty(@state.s.sue) and empty(@state.s.sul)
         @state.linkAt pos
 
+    onSueLinks: =>
+    
     onStateCursorsSet: =>
         
         @updateLinkAtPos @state.mainCursor()
