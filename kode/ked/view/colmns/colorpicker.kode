@@ -458,8 +458,8 @@ use ../base         ◆ view colorslider rgbinput radio palette
             'up''shift+tab'  ➜ ⮐ @focusPrev()
             'esc'            ➜ ⮐ @onEsc()
             'return'         ➜ ⮐ @onReturn()
-            'cmd+delete'     
-            'cmd+backspace'  ➜ ⮐ @onDelete()
+            'delete'     
+            'backspace'      ➜ ⮐ @onDelete()
             'cmd+left'       
             'cmd+right'      ➜ ⮐ @swapColors()
             'ctrl+c' 'cmd+c' ➜   clip.copy @hex() ; ⮐ true
@@ -475,9 +475,10 @@ use ../base         ◆ view colorslider rgbinput radio palette
         @submit()
 
     onDelete: =>
-
+        
         ⮐ @removePaletteColor() if @paletteFocused()
-
+        for input in @inputs
+            ⮐ if input.hasFocus()
         @voidSelectedColor()
 
     layout: x y w h =>

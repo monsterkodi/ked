@@ -903,7 +903,7 @@ FRAME_MS = 16
     
     onKey: key event =>
     
-        # log 'ked.onKey' event
+        # log "ked.onKey #{key}" #event
 
         switch key
 
