@@ -124,6 +124,7 @@ toExport["srcmap"] = async function ()
     })
 }
 toExport["srcmap"]._section_ = true
+toExport["srcmap"]._slow_ = true
 toExport._test_ = true
 export default toExport
 

@@ -45,7 +45,7 @@ crash = name ◯->
             frames.push "#{where m[1]}:#{m[2]}"
     head: where(lines[0]) source: lines[1].trim() frames: frames
 
-▸ srcmap
+▸▸ srcmap
 
     ▸ compile errors point to the kode line
 

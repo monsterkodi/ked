@@ -1,8 +1,8 @@
 use child_process
 
-run = (args…) -> child_process.spawnSync 'node' ['js/kode/kode.js' args…], encoding:'utf8'
+run = args… -> child_process.spawnSync 'node' ['js/kode/kode.js' args…], encoding:'utf8'
 
-▸ cli
+▸▸ cli
 
     ▸ compile
 
