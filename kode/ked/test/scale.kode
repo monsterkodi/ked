@@ -938,7 +938,7 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
                 screen.get_bg gx+2 0 ▸ [0 255 0]
                 screen.get_bg gx+3 0 ▸ editor.color.empty
 
-▸ scaled indent
+▸▸ scaled indent
 
     text = li -> kseg.str state.s.lines[li]
 

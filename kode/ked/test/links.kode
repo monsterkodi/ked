@@ -1,4 +1,4 @@
-use ../../kxk    ▪ slash post kseg sleep clip
+use ../../kxk    ▪ slash post kseg clip
 use ../edit      ◆ mode
 use ../edit/tool ◆ sue
 use ../theme     ◆ theme color
@@ -7,28 +7,12 @@ use fs
 editor = ked.editor
 state  = editor.state
 
-INDEX = """
-    alpha
-     3 ■alpha 8 method a b
-
-    beta
-     12 func x
-    """
+INDEXFILE = ked.testPath 'files/index/index.noon'
+INDEX     = fs.readFileSync INDEXFILE 'utf8'
 
 write = dir file text -> fs.writeFileSync slash.path(dir file) text
 
-indexDir = name ->
-    dir = ked.testDir name
-    write dir 'index.noon' INDEX
-    write dir 'alpha.kode' 'a\n'
-    write dir 'beta.kode'  'b\n'
-    dir
-
-loadIndex = file ◯->
-    ◯ ked.loadFile file
-    for i in 0...100
-        ⮐ if valid state.s.sul
-        ◯ sleep 5
+loadIndex = file=INDEXFILE ◯-> ◯ ked.loadFile file
 
 moveTo = x y ->
     [cx cr] = editor.linePosCell(y)(x)
@@ -66,7 +50,7 @@ opened = ->
         setup mode:'links'
         links = mode.get state 'links'
 
-        ◯ loadIndex slash.path(indexDir('linksareas') 'index.noon')
+        ◯ loadIndex()
 
         state.linkAt([0 0]).target  ▸ 'alpha.kode'
         state.linkAt([4 0]).target  ▸ 'alpha.kode'
@@ -85,9 +69,7 @@ opened = ->
 
         setup mode:'links'
 
-        dir = ked.testDir 'linkswide'
-        write dir 'index.noon' 'alpha\n 3 ■a😀 8 m\n'
-        ◯ loadIndex slash.path(dir 'index.noon')
+        ◯ loadIndex ked.testPath('files/index/wide/index.noon')
 
         state.linkAt([1 1]).target  ▸ 'alpha.kode:3'
         state.linkAt([5 1]).target  ▸ 'alpha.kode:3'
@@ -98,9 +80,7 @@ opened = ->
 
         setup mode:'links'
 
-        dir = ked.testDir 'linksorphan'
-        write dir 'index.noon' ' 1 a\nalpha\n 3 f\n\n 5 orphan\n'
-        ◯ loadIndex slash.path(dir 'index.noon')
+        ◯ loadIndex ked.testPath('files/index/orphan/index.noon')
 
         state.linkAt([1 0])         ▸ undefined
         state.linkAt([0 1]).target  ▸ 'alpha.kode'
@@ -112,10 +92,7 @@ opened = ->
 
         setup mode:'links'
 
-        dir  = indexDir 'linksload'
-        file = slash.path dir 'index.noon'
-
-        ◯ loadIndex file
+        ◯ loadIndex()
 
         state.s.sul.length          ▸ 5
         state.isDirty()             ▸ false
@@ -125,13 +102,17 @@ opened = ->
         state.linkAt([0 2])         ▸ undefined
         state.linkAt([9 1])         ▸ undefined
 
-        ked.textForSave(file state.getText()) ▸ INDEX
+        ked.textForSave(INDEXFILE state.getText()) ▸ INDEX
 
         opens = opened()
         state.setMainCursor 14 1
         ked.key 'cmd+return' editor
+        ◯ ked.currentLoad
+
+        ◯ loadIndex()
         state.setMainCursor 2 3
         ked.key 'cmd+return' editor
+        ◯ ked.currentLoad
         opens.stop()
 
         opens ▸ [['alpha.kode' 7 'ind'] ['beta.kode' 0 'ind']]
@@ -140,7 +121,7 @@ opened = ->
 
         setup mode:'links'
 
-        ◯ loadIndex slash.path(indexDir('linksclick') 'index.noon')
+        ◯ loadIndex()
 
         click = mods ->
             [cx cr] = editor.linePosCell(1)(3)
@@ -149,6 +130,7 @@ opened = ->
         opens = opened()
         click {}
         click cmd:true
+        ◯ ked.currentLoad
         opens.stop()
 
         opens ▸ [['alpha.kode' 2 'ind']]
@@ -157,7 +139,7 @@ opened = ->
 
         mode.stop state 'links'
 
-        ◯ ked.loadFile slash.path(indexDir('linksstopped') 'index.noon')
+        ◯ loadIndex()
 
         empty state.s.sul  ▸ true
 
@@ -167,7 +149,7 @@ opened = ->
 
         setup mode:'links'
 
-        dir  = indexDir 'linkswrap'
+        dir  = ked.testDir 'linkswrap'
         file = slash.path dir 'index.noon'
         text = sue.ensue INDEX [{x:0 y:0 value:[sue.WRAP -1 1]}]
         write dir 'index.noon' text
@@ -181,7 +163,7 @@ opened = ->
 
         setup mode:'links'
 
-        ◯ loadIndex slash.path(indexDir('linkshover') 'index.noon')
+        ◯ loadIndex()
 
         pointers = []
         onPointer = (p) -> pointers.push p
@@ -210,7 +192,7 @@ opened = ->
 
         setup mode:'links'
 
-        ◯ loadIndex slash.path(indexDir('linkscell') 'index.noon')
+        ◯ loadIndex()
 
         links.updateLinkAtPos editor.posCell(3 1)
         links.hoverLink.target  ▸ 'alpha.kode:3'
@@ -230,7 +212,7 @@ opened = ->
 
         setup mode:'links'
 
-        ◯ loadIndex slash.path(indexDir('linksscroll') 'index.noon')
+        ◯ loadIndex()
 
         state.setView [0 1]
         moveTo 3 1
@@ -241,13 +223,12 @@ opened = ->
 
         setup mode:'links'
 
-        dir = indexDir 'linksdrop'
-        ◯ loadIndex slash.path(dir 'index.noon')
+        ◯ loadIndex()
 
         moveTo 3 1
         ked.title.titlemsg.text  ▸ 'alpha.kode:3'
 
-        ◯ ked.loadFile slash.path(dir 'alpha.kode')
+        ◯ ked.loadFile ked.testPath('files/index/alpha.kode')
 
         links.hoverLink         ▸ undefined
         ked.title.titlemsg.text  ▸ undefined
@@ -256,7 +237,7 @@ opened = ->
 
         setup mode:'links'
 
-        ◯ loadIndex slash.path(indexDir('linksreload') 'index.noon')
+        ◯ loadIndex()
 
         state.setMainCursor 3 1
         ked.title.titlemsg.text  ▸ 'alpha.kode:3'

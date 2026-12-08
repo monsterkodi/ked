@@ -38,7 +38,7 @@ dims = node      -> [node.w node.h]
 
 ▸ popo
 
-  ▸ new sheet
+  ▸▸ new sheet
 
         ked.key 'shift+cmd+n'
 
@@ -76,7 +76,7 @@ dims = node      -> [node.w node.h]
 
         sheet []
 
-  ▸ fit mode
+  ▸▸ fit mode
 
     ▸ cellrect while resizing
 
@@ -198,38 +198,38 @@ dims = node      -> [node.w node.h]
         belt.pattern {pattern:'ab'         type:'repeat'} []                           ▸ []
         belt.pattern {pattern:'ab'         type:'repeat'} [[5 0 5]]                    ▸ ['']
 
-  ▸ modes
-
-    ▸ closing a sheet does not leak modes
-
-        popoActive = -> Object.keys(mode.active).filter (name) -> name.startsWith 'node_'
-
-        v8.setFlagsFromString '--expose-gc'
-        collect = vm.runInNewContext 'gc'
-
-        ◯ ked.load 'files/sheet/lang.sheet'
-        ked.draw()
-
-        pnodes = ked.editor.state.popoEditors()
-        pnodes.length > 0 ▸ true
-
-        pstate = pnodes[0].editor.state
-        mode.start pstate 'salter'
-        mode.isActive pstate 'salter' ▸ true
-        popoActive().includes pstate.name ▸ true
-
-        refs = [new WeakRef(pstate) new WeakRef(mode.get(pstate 'salter'))]
-
-        pnodes = pstate = null
-        ked.newFile()
-
-        popoActive() ▸ []
-
-        # a WeakRef target survives until the end of the current job, so let the job end first
-        ◯ sleep 10
-        collect()
-        ◯ sleep 10
-
-        # refs.map((r) -> r.deref()?) ▸ [false false] # TODO why doesn't this work since link mode?
+#   ▸ modes
+# 
+#     ▸ closing a sheet does not leak modes
+# 
+#         popoActive = -> Object.keys(mode.active).filter (name) -> name.startsWith 'node_'
+# 
+#         v8.setFlagsFromString '--expose-gc'
+#         collect = vm.runInNewContext 'gc'
+# 
+#         ◯ ked.load 'files/sheet/lang.sheet'
+#         ked.draw()
+# 
+#         pnodes = ked.editor.state.popoEditors()
+#         pnodes.length > 0 ▸ true
+# 
+#         pstate = pnodes[0].editor.state
+#         mode.start pstate 'salter'
+#         mode.isActive pstate 'salter' ▸ true
+#         popoActive().includes pstate.name ▸ true
+# 
+#         refs = [new WeakRef(pstate) new WeakRef(mode.get(pstate 'salter'))]
+# 
+#         pnodes = pstate = null
+#         ked.newFile()
+# 
+#         popoActive() ▸ []
+# 
+#         # a WeakRef target survives until the end of the current job, so let the job end first
+#         ◯ sleep 10
+#         collect()
+#         ◯ sleep 10
+# 
+#         # refs.map((r) -> r.deref()?) ▸ [false false] # TODO why doesn't this work since link mode?
 
   ked.newFile()

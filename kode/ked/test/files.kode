@@ -29,7 +29,7 @@ imagePlacements = ->
         state.getText() ▸ ''
         ked.currentFile ▸ undefined
 
-    ▸ images
+    ▸▸ images
 
         path  = makeImage 'files/image/red.png'
         saved = config.data

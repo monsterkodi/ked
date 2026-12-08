@@ -679,7 +679,7 @@ windowReset = (state) ->
         keys 'fc~' 7 0
         txt "字字 Ab 字C"
 
-▸ novim slow
+▸▸ novim slow
 
     segls = kseg.segls "one two three\nfour five"
 

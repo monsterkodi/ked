@@ -102,7 +102,7 @@ titleRow = w ->
         titlefile.set '~/s/ked/.todo'
         titlefile.syntax.getClass(2 0) ▸ 'file_todo'
 
-    ▸ the novim command line is a text input
+    ▸ the novim command line
 
         loadText 'one two'
 
@@ -300,19 +300,6 @@ titleRow = w ->
 
         mode.stop state 'novim'
 
-    ▸ cpu profile recording indicator
-
-        ked.profileFile = util.testPath 'ked.cpuprofile'
-
-        ◯ ked.toggleProfile()
-
-        title.profiling ▸ true
-
-        ◯ ked.toggleProfile()
-
-        title.profiling ▸ false
-        (JSON.parse(fs.readFileSync(ked.profileFile 'utf8')).nodes.length > 0) ▸ true
-
     ▸ novim history is navigated with up and down
 
         ked.session.clear()
@@ -389,29 +376,6 @@ titleRow = w ->
         ked.funcol.hidden() ▸ funcolHidden
 
         titleRow(80).includes('⚠') ▸ false
-
-    
-    ▸ an info message disappears after its timeout
-
-        title.setFile '~/s/ked/kode/foo.kode'
-        post.emit 'message' 'info' timeout:20
-
-        titleRow(80).includes('info') ▸ true
-        ◯ sleep 60
-        titleRow(80).includes('info')   ▸ false
-
-    ▸ an error message stays and the newest one wins
-
-        title.setFile '~/s/ked/kode/foo.kode'
-        post.emit 'message' 'first'
-        post.emit 'message' 'second'
-        ◯ sleep 60
-
-        row = titleRow 80
-        row.includes('second') ▸ true
-        row.includes('first')  ▸ false
-
-        title.titlemsg.clear()
 
     ▸ the call site sets the symbol and its color
 

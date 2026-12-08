@@ -93,7 +93,7 @@ pasteKeys = (chunks) ->
 
         t.written().includes('a=p') ▸ false
 
-  ▸ overlay colors
+  ▸▸ overlay colors
 
         t = new ttio headless:true input:false
         t.cellsz = [10 20]

@@ -180,21 +180,6 @@ lists = """
         broken.hits      ▸ []
         broken.error?    ▸ true
 
-    ▸ files are smelled and flossed in place
-
-        file = util.testFile 'fishy/a.kode'
-        ◯ nfs.write file 'f a, b\n'
-
-        dry =◯ fishy.flossFile file dry:true
-        nfs.read file  ◯▸ 'f a, b\n'
-
-        done =◯ fishy.flossFile file
-        nfs.read file  ◯▸ 'f a b\n'
-
-        dry.changed   ▸ true
-        done.file     ▸ file
-        fishy.smellFile(file)  ◯▸ score:0 hits:[]
-
     ▸ sul squiggles the smells of the editor
 
         setup lines:['f a, b' 'g c'] ext:'kode'

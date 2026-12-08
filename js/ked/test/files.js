@@ -66,7 +66,7 @@ toExport["files"] = async function ()
         compare(editor.mapscr.visible(),true)
         compare(imagePlacements(),0)
         config.data = saved
-    })
+    }, true)
 }
 toExport["files"]._section_ = true
 toExport._test_ = true

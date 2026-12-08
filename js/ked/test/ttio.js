@@ -101,7 +101,7 @@ toExport["ttio"] = async function ()
         written = t.written()
         compare(written.includes(`a=p,i=${t.overlayID},p=1`),true)
         compare(written.includes(`a=p,i=${t.cellRectOverlayID},p=2`),true)
-    })
+    }, true)
     await section("keys", async function ()
     {
         t = new ttio({headless:true,input:false})

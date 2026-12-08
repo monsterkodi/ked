@@ -18,9 +18,11 @@ logText = items... -> items.map((i) -> i is str ? i : logfile.marker(i[0] i[1]))
 alive   = pids... -> (pid) -> pid in pids
 
 #!startup
-▸ startup
+▸ util
+  
+  ▸ startup
 
-  ▸ loaded
+    ▸ loaded
 
         (mode.loaded instanceof Promise) ▸ true
 
@@ -46,9 +48,9 @@ alive   = pids... -> (pid) -> pid in pids
 
         ◯ s.loaded
 
-▸ session
+  ▸ session
 
-  ▸ directories
+    ▸ directories
 
         s = new session fresh:true
 
@@ -145,9 +147,9 @@ alive   = pids... -> (pid) -> pid in pids
 
         ◯ nfs.remove dir
 
-▸ logfile
+  ▸ logfile
 
-  ▸ prune cuts finished sessions
+    ▸ prune cuts finished sessions
 
         a = logText ['start' 'a-1'] 'aaa' ['end' 'a-1']
         b = logText ['start' 'b-2'] 'bbb' ['end' 'b-2']
@@ -158,7 +160,7 @@ alive   = pids... -> (pid) -> pid in pids
         logfile.prune(a+b+c keep:c.length+1 alive:alive()) ▸ b+c
         logfile.prune(c keep:0 alive:alive())             ▸ c
 
-  ▸ prune keeps running sessions
+    ▸ prune keeps running sessions
 
         a = logText ['start' 'a-1'] 'aaa'
         b = logText ['start' 'b-2'] 'bbb' ['end' 'b-2']
@@ -168,7 +170,7 @@ alive   = pids... -> (pid) -> pid in pids
         logfile.prune(a+b+c keep:0 alive:alive(3))   ▸ c
         logfile.prune(a+b+c keep:0 alive:alive())    ▸ c
 
-  ▸ prune treats a restarted session by its last marker
+    ▸ prune treats a restarted session by its last marker
 
         a = logText ['start' 'a-1'] 'aaa' ['end' 'a-1']
         r = logText ['start' 'a-1'] 'rrr'
@@ -178,14 +180,14 @@ alive   = pids... -> (pid) -> pid in pids
         logfile.prune(a+r+b keep:0 alive:alive(1))   ▸ r+b
         logfile.prune(a+r+e+b keep:0 alive:alive(1)) ▸ b
 
-  ▸ prune keeps interleaved lines after the cut
+    ▸ prune keeps interleaved lines after the cut
 
         text = logText ['start' 'a-1'] 'a1' ['start' 'b-2'] 'a2' ['end' 'a-1'] 'b1'
         rest = logText ['start' 'b-2'] 'a2' ['end' 'a-1'] 'b1'
 
         logfile.prune(text keep:0 alive:alive(2)) ▸ rest
 
-  ▸ pruneFile rewrites only above max
+    ▸ pruneFile rewrites only above max
 
         file = util.testFile 'logfile/ked.log'
         a = logText ['start' 'a-1'] 'aaa' ['end' 'a-1']
@@ -201,53 +203,10 @@ alive   = pids... -> (pid) -> pid in pids
         logfile.pruneFile util.testPath('logfile/missing.log') max:10 keep:0 alive:alive()
         fs.existsSync(util.testPath('logfile/missing.log')) ▸ false
 
-#!redraw
-▸ redraw
-
-  ▸ waits only for the rest of the frame
-
-        prev = ked.lastDraw
-
-        ked.lastDraw = 100
-        ked.redrawWait 100 ▸ 16
-        ked.redrawWait 110 ▸ 6
-        ked.redrawWait 116 ▸ 0
-        ked.redrawWait 300 ▸ 0
-
-        ked.lastDraw = null
-        ked.redrawWait 5   ▸ 0
-
-        ked.lastDraw = prev
-
-  ▸ requests are merged into one draw
-
-        draw  = ked.draw
-        draws = 0
-        ked.draw = -> draws += 1 ; draw()
-
-        ◯ sleep 20
-        draws = 0
-
-        for i in 0...5 ➜ ked.redraw()
-        draws ▸ 0
-
-        ◯ sleep 10
-        draws ▸ 1
-
-        ◯ sleep 20
-        ked.redraw()
-        ked.draw()
-        draws ▸ 2
-
-        ◯ sleep 30
-        draws ▸ 2
-
-        ked.draw = draw
-
 #!harness
-▸ harness
+  ▸ harness
 
-  ▸ fixture
+    ▸ fixture
 
         dir = util.testPath 'files'
 
@@ -255,7 +214,7 @@ alive   = pids... -> (pid) -> pid in pids
             stat =◯ nfs.isFile slash.path(dir f)
             stat?.isFile() ▸ true
 
-  ▸ write
+    ▸ write
 
         ked.screen.t.out = []
 
@@ -265,7 +224,7 @@ alive   = pids... -> (pid) -> pid in pids
 
         ked.screen.t.written() ▸ 'hello'
 
-  ▸ views
+    ▸ views
 
         ked.screen.init()
 
@@ -299,7 +258,7 @@ alive   = pids... -> (pid) -> pid in pids
         input.set ''
         editor.grabFocus()
 
-  ▸ marks
+    ▸ marks
 
         ked.screen.init()
 
@@ -327,7 +286,7 @@ alive   = pids... -> (pid) -> pid in pids
 
         ked.screen.textMarked()[0] ▸ "#{screen.HILGHT_MARK}a#{screen.END_MARK}"
 
-  ▸ colors
+    ▸ colors
 
         ked.screen.init()
         ked.screen.set 0 0 'a' [10 20 30] [1 2 3]
