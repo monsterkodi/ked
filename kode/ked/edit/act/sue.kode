@@ -20,6 +20,16 @@ export ->
             if area.y == y and area.x <= x
                 ⮐ area
 
+    linkAt: pos =>
+
+        [x y] = pos
+
+        for area in @sueOnLine(y)
+            continue if area.value[0] != sue.LINK
+            box = sue.boxForAreaAndLines area @s.lines
+            continue if not box? or x < box.x or x >= box.x+box.w
+            ⮐ x:box.x y:box.y w:box.w h:box.h target:box.values[0]
+
     sueOnLine: li =>
 
         areas = @s.sue

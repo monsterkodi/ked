@@ -307,6 +307,9 @@ use                 ◆ mapscr
                     [[x y] off] = @state.posAndOffsetForCell col row
 
                     if event.cmd or event.ctrl
+                        if link = @state.linkAt [x y]
+                            @state.followLink link.target
+                            ⮐
                         if word = belt.wordAtPos @state.s.lines [x y]
                             ⮐ if @jumpToWord word
 

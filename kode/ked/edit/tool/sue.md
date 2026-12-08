@@ -36,6 +36,7 @@
 | 40   | line scale  | `[40, -1, 1, 3]`                 | the line at 3x                |
 | 41   | open run    | `[41, -1, 1, 3]`                 | text after it at 3x           |
 | 42   | wrap        | `[42, -1, 1]`                    | the line wraps, only at x 0   |
+| 60   | link        | `[60, 8, 1, "alpha.kode:3"]`     | target, relative to the file  |
 | 99   | close run   | `[99, -1, 1, 41]`                | closes a 41                   |
 ||
 

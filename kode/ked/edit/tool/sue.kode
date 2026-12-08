@@ -12,6 +12,7 @@ use ◆ colorspans
     @SCALE:       41
     @WRAP:        42
     @IMAGE:       50
+    @LINK:        60
     @CLOSE:       99
 
     ###

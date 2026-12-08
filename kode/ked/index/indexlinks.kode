@@ -1,0 +1,53 @@
+use ../../kxk    ▪ slash nfs kseg
+use ../edit/tool ◆ sue
+
+■indexlinks
+
+    @isIndex: file -> slash.file(file ? '') == 'index.noon'
+
+    @files: dir ◯->
+
+        items =◯ nfs.list dir recursive:false
+        files = {}
+        for item in items ? []
+            continue if item.type != 'file' or @isIndex(item.path)
+            name = slash.name item.path
+            if not files[name] or slash.ext(item.path) == 'kode'
+                files[name] = slash.file item.path
+        files
+
+    @graphemeAt: line idx ->
+
+        n = 0
+        for seg,i in line
+            ⮐ i if n >= idx
+            n += seg.length
+        line.length
+
+    @areas: lines files ->
+
+        areas = []
+        file  = null
+
+        for line,y in lines
+
+            text = kseg.str line
+
+            if empty text.trim()
+                file = null
+            else if text[0] != ' '
+                file = files[text.trim()]
+                areas.push x:0 y:y value:[sue.LINK line.length 1 file] if file
+            else if file
+                entries = Array.from text.matchAll(/(?<=^|\s)\d+(?=\s|$)/g)
+                for m,i in entries
+                    next = entries[i+1]
+                    end  = next ? next.index-1 : text.trimEnd().length
+                    x1   = @graphemeAt line m.index
+                    x2   = @graphemeAt line end
+                    areas.push x:x1 y:y value:[sue.LINK x2-x1 1 "#{file}:#{m[0]}"]
+        areas
+
+    @unlinked: areas -> areas.filter (a) -> a.value[0] != sue.LINK
+
+export indexlinks

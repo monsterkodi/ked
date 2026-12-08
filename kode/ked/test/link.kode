@@ -1,0 +1,92 @@
+use ../../kxk    ◆ slash post kseg
+use ../edit/tool ◆ sue
+use ../index     ◆ indexlinks
+use fs
+
+editor = ked.editor
+state  = editor.state
+
+INDEX = """
+    alpha
+     3 ■alpha 8 method a b
+
+    beta
+     12 func x
+    """
+
+write = dir file text -> fs.writeFileSync slash.path(dir file) text
+
+indexDir = name ->
+    dir = ked.testDir name
+    write dir 'index.noon' INDEX
+    write dir 'alpha.kode' 'a\n'
+    write dir 'alpha.js'   'a\n'
+    write dir 'beta.md'    'b\n'
+    dir
+
+opened = ->
+    opens = []
+    onOpen = (file row col) -> opens.push [slash.file(file) row col]
+    post.on 'file.open' onOpen
+    opens.stop = -> post.removeListener 'file.open' onOpen
+    opens
+
+▸ link
+
+    ▸ index entries and headers
+
+        areas = indexlinks.areas kseg.segls(INDEX) {alpha:'alpha.kode' beta:'beta.md'}
+
+        areas ▸ [
+            {x:0  y:0 value:[60 5 1 'alpha.kode']}
+            {x:1  y:1 value:[60 8 1 'alpha.kode:3']}
+            {x:10 y:1 value:[60 12 1 'alpha.kode:8']}
+            {x:0  y:3 value:[60 4 1 'beta.md']}
+            {x:1  y:4 value:[60 9 1 'beta.md:12']}
+            ]
+
+    ▸ unknown files get no links
+
+        indexlinks.areas(kseg.segls(INDEX) {beta:'beta.md'}).length ▸ 2
+
+    ▸ index files prefer kode
+
+        files =◯ indexlinks.files indexDir('linkfiles')
+
+        files ▸ {alpha:'alpha.kode' beta:'beta.md'}
+
+    ▸ loading an index
+
+        dir  = indexDir 'linkload'
+        file = slash.path dir 'index.noon'
+
+        ◯ ked.loadFile file
+
+        state.linkAt([0 0]).target  ▸ 'alpha.kode'
+        state.linkAt([3 1]).target  ▸ 'alpha.kode:3'
+        state.linkAt([20 1]).target ▸ 'alpha.kode:8'
+        state.linkAt([0 2])         ▸ undefined
+        state.linkAt([9 1])         ▸ undefined
+
+        ked.textForSave(file state.getText()) ▸ INDEX
+
+        opens = opened()
+        state.setMainCursor 14 1
+        ked.key 'cmd+return' editor
+        state.setMainCursor 2 3
+        ked.key 'cmd+return' editor
+        opens.stop()
+
+        opens ▸ [['alpha.kode' 7 'ind'] ['beta.md' 0 'ind']]
+
+    ▸ an index keeps its wrap marker
+
+        dir  = indexDir 'linkwrap'
+        file = slash.path dir 'index.noon'
+        text = sue.ensue INDEX [{x:0 y:0 value:[sue.WRAP -1 1]}]
+        write dir 'index.noon' text
+
+        ◯ ked.loadFile file
+
+        state.linkAt([3 1]).target            ▸ 'alpha.kode:3'
+        ked.textForSave(file state.getText()) ▸ text
