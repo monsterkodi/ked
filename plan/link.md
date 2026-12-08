@@ -44,6 +44,7 @@ the first use: links into the sources from the folder index.
 - `textLoaded` runs after every load, a reload after a save included, so the links are built again each time and appear with the load
 - offsets of the regex matches are string offsets, `belt.segiForCodeunitIndex` turns them into grapheme positions
 - cmd+enter follows the link like anywhere else
+- in a wrapped line, a position outside of every link belongs to the link on the same wrapped row: the blanks behind an entry, the empty cells right of a row, the indent of a continuation row. `linkAt` takes `[x y dx dy]` for that, the offset says on which row a position at a row end sits. hover, press and the cursor pass their offsets along. only the `sul` links have this fallback
 
 ## following
 

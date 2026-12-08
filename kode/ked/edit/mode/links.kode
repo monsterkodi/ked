@@ -58,7 +58,7 @@ use child_process   ▪ spawn
     handleKey: key event ->
 
         if key in ['cmd+return' 'ctrl+return']
-            if link = @state.linkAt @state.mainCursor()
+            if link = @state.linkAt @state.cursorAt(@state.s.main)
                 @openLinkTarget link.target
                 ⮐
         'unhandled'
@@ -76,7 +76,7 @@ use child_process   ▪ spawn
         @updateLinkAtPos pos
         @linkPointer() if pos
 
-    cursorsSet: -> @updateLinkAtPos @state.mainCursor()
+    cursorsSet: -> @updateLinkAtPos @state.cursorAt(@state.s.main)
 
     textLoaded: file ->
 
@@ -85,7 +85,7 @@ use child_process   ▪ spawn
             @state.setSul @unlinkedAreas(@state.s.sul ? []).concat(linkedAreas)
 
         @dropLink()
-        link = @linkAtPos @state.mainCursor()
+        link = @linkAtPos @state.cursorAt(@state.s.main)
         @setLink link if link
 
     linkAtPos: pos ->

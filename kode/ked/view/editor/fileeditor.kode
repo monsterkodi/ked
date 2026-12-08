@@ -310,7 +310,7 @@ use                 ◆ mapscr
                     [[x y] off] = @state.posAndOffsetForCell col row
 
                     if event.cmd or event.ctrl
-                        ⮐ if mode.mousePress @state [x y] event
+                        ⮐ if mode.mousePress @state [x y off[0] off[1]] event
                         if word = belt.wordAtPos @state.s.lines [x y]
                             ⮐ if @jumpToWord word
 

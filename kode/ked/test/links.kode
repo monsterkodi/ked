@@ -19,6 +19,9 @@ moveTo = x y ->
     [cx cr] = editor.posCell x y
     editor.onMouse type:'move' cell:editor.cells.screenForCell(cx cr)
 
+moveToCell = col row ->
+    editor.onMouse type:'move' cell:editor.cells.screenForCell(col row)
+
 underlined = x y ->
     ked.draw()
     [cx cr] = editor.posCell x y
@@ -187,6 +190,41 @@ opened = ->
 
         state.linkAt([3 1]).target            ▸ 'alpha.kode:3'
         ked.textForSave(file state.getText()) ▸ text
+
+    ▸ hovering a wrapped index
+
+        setup mode:'links'
+        links = mode.get state 'links'
+
+        dir  = ked.testDir 'linkswraphover'
+        file = slash.path dir 'index.noon'
+        write dir 'index.noon' sue.ensue(INDEX [{x:0 y:0 value:[sue.WRAP -1 5]}])
+        ◯ loadIndex file
+
+        state.posForCell(15 1) ▸ [10 1]
+
+        state.linkAt([10 1 5 -1]).target ▸ 'alpha.kode:3'
+        state.linkAt([9 1 0 0]).target   ▸ 'alpha.kode:3'
+        state.linkAt([10 1 0 0]).target  ▸ 'alpha.kode:8'
+        state.linkAt([40 1 18 0]).target ▸ 'alpha.kode:8'
+
+        moveToCell 15 1
+        links.hoverLink.target ▸ 'alpha.kode:3'
+
+        moveToCell 9 1
+        links.hoverLink.target ▸ 'alpha.kode:3'
+
+        moveToCell 3 2
+        links.hoverLink.target ▸ 'alpha.kode:8'
+
+        moveToCell 15 2
+        links.hoverLink.target ▸ 'alpha.kode:8'
+
+        state.setMainCursorAtCell 15 1
+        links.hoverLink.target ▸ 'alpha.kode:3'
+
+        state.setMainCursorAtCell 0 2
+        links.hoverLink.target ▸ 'alpha.kode:8'
 
     ▸ saving a file keeps its links
 

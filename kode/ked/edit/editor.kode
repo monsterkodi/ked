@@ -147,7 +147,9 @@ use                ◆ state draw complete mode susan keys
         if not hover
             mode.mouseHover @state
         else if event.type == 'move'
-            mode.mouseHover @state @eventPos(event)
+            [col row] = @eventCell event
+            [[x y] [dx dy]] = @state.posAndOffsetForCell col row
+            mode.mouseHover @state [x y dx dy]
         hover
 
     isCursorInEmpty: cursor =>

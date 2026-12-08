@@ -24,13 +24,34 @@ export ->
 
         ⮐ if empty pos
         
-        [x y] = pos
+        [x y dx dy] = pos
 
-        for area in @sueOnLine(y).concat(@areasOnLine(@s.sul y))
+        wrapped = @isWrapped y
+        if wrapped
+            layout = @lineLayout y
+            wrow   = @wrapRowOf layout x dy
+            rs     = layout.starts[wrow]
+            re     = @wrapRowEnd layout wrow
+
+        for area in @sueOnLine(y)
             continue if area.value[0] != sue.LINK
             box = sue.boxForAreaAndLines area @s.lines
             continue if not box? or x < box.x or x >= box.x+box.w
             ⮐ x:box.x y:box.y w:box.w h:box.h target:box.values[0]
+
+        sulAreas = @areasOnLine(@s.sul y).filter (a) -> a.value[0] == sue.LINK
+        rowLink  = null
+
+        for area in sulAreas
+            box = sue.boxForAreaAndLines area @s.lines
+            continue if not box?
+            link = x:box.x y:box.y w:box.w h:box.h target:box.values[0]
+            ⮐ link if x >= box.x and x < box.x+box.w and (not wrapped or rs <= x < re)
+            if wrapped and not rowLink? and box.x < re and box.x+box.w > rs
+                rowLink = link
+
+        ⮐ rowLink if rowLink?
+        undefined
     
     # 󠀡󠀰󠀰󠀶󠀳󠁛󠀶󠀰󠀬󠀵󠀬󠀱󠀬󠀢󠁦󠁩󠁬󠁥󠀺󠀯󠀯󠀯󠁨󠁯󠁭󠁥󠀯󠁫󠁯󠁤󠁩󠀯󠁳󠀯󠁫󠁥󠁤󠀯󠁫󠁯󠁤󠁥󠀯󠁫󠁥󠁤󠀯󠁥󠁤󠁩󠁴󠀯󠁡󠁣󠁴󠀯󠁩󠁮󠁤󠁥󠁸󠀮󠁮󠁯󠁯󠁮󠀢󠁝index.noon
     
