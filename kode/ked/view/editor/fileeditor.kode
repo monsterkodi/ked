@@ -23,8 +23,9 @@ use                 ◆ mapscr
             
             'filepos' # autostart modes
             'replex' 
-            'brckts' 
-            
+            'brckts'
+            'links'
+
             'unype'   # temporary modes
             'novim' 
             'salter'
