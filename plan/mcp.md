@@ -130,6 +130,16 @@ a taken port falls back to a random one, the token stays.
 
 ## openDiff in ked
 
+seen in a claude in the default permission mode, editing a file:
+
+- right after connecting the cli calls `closeAllDiffTabs`
+- an edit calls `openDiff {old_file_path new_file_path new_file_contents tab_name}`, both paths are the file,
+  `new_file_contents` is the whole new text, `tab_name` looks like `✻ [Claude Code] coco-edit.txt (7bdfe7) ⧉`
+- the terminal says `Opened changes in ked ⧉` and still shows its own yes/no prompt, both decide
+- when openDiff fails the cli calls `close_tab` and the terminal prompt alone decides
+- `openFile`, `checkDocumentDirty` and `saveDocument` were not called
+- in auto mode and accept edits mode edits are not asked for, so openDiff is never called
+
 - `git diff --no-index -U3 <old> <tmp new>` through `util/git`, the text goes to tool/diff, the patch to a `delta` editor
 - the sources are the old file on disk and `new_file_contents`, so syntax is right on both sides
 - where it shows: a popup like the differ's diff, over the editor, focused, the header names the file and `claude`
@@ -158,7 +168,7 @@ a taken port falls back to a random one, the token stays.
 
 1. ✔ spike: wsock, lock file, initialize, an empty tools/list, every message into the log. claude's `/ide` lists ked and connects
 2. ✔ selection: `selection_changed`, `getCurrentSelection`, `getLatestSelection`, `getOpenEditors`, `getWorkspaceFolders`
-3. files: `openFile`, `checkDocumentDirty`, `saveDocument`
+3. ✔ files: `openFile`, `checkDocumentDirty`, `saveDocument`. `track state host` gets ked as the host, its `openFile` and `saveFile` are awaited
 4. diffs: `openDiff` in delta, `close_tab`, `closeAllDiffTabs`
 5. ✔ `at_mentioned`
 6. starting claude from ked, a key that types the selection into claude's prompt with `kitty @ send-text`

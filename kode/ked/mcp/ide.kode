@@ -1,5 +1,5 @@
 
-use ../../kxk    ◆ slash wsock post
+use ../../kxk    ◆ slash wsock post kseg
 use ../edit/tool ◆ belt
 use ◆ mcp
 use crypto fs os url
@@ -8,9 +8,26 @@ SELECTION_MS = 50
 
 json = obj -> content:[{type:'text' text:JSON.stringify(obj)}]
 
-tool = description handler -> description:description inputSchema:{type:'object' properties:{}} handler:handler
+textResult = text -> content:[{type:'text' text:text}]
+
+tool = description handler properties required ->
+    schema = type:'object' properties:(properties ? {})
+    schema.required = required if required
+    description:description inputSchema:schema handler:handler
 
 fileUrl = path -> url.pathToFileURL(path).href
+
+notOpen = path -> json success:false message:"Document not open: #{path}"
+
+filePathProp = filePath:{type:'string' description:'absolute path of the file'}
+
+openFileProps =
+    filePath:          type:'string'  description:'absolute path of the file'
+    preview:           type:'boolean' description:'ignored by ked'
+    startText:         type:'string'  description:'select from the first occurrence of this text'
+    endText:           type:'string'  description:'select up to the end of this text after startText'
+    selectToEndOfLine: type:'boolean' description:'extend the selection to the end of its last line'
+    makeFrontmost:     type:'boolean' description:'answer with the file info when false'
 
 ■ide
 
@@ -28,6 +45,9 @@ fileUrl = path -> url.pathToFileURL(path).href
             getLatestSelection:  tool('the latest selection sent to claude' @getLatestSelection)
             getOpenEditors:      tool('the files open in ked'               @getOpenEditors)
             getWorkspaceFolders: tool('the projects of ked'                 @getWorkspaceFolders)
+            openFile:            tool('open a file in ked'                  @openFile           openFileProps ['filePath'])
+            checkDocumentDirty:  tool('has the file unsaved changes'        @checkDocumentDirty filePathProp  ['filePath'])
+            saveDocument:        tool('save the file in ked'                @saveDocument       filePathProp  ['filePath'])
 
         if @log
             @mcp.on 'received'     (text) -> log 'ide ◂' text
@@ -84,7 +104,7 @@ fileUrl = path -> url.pathToFileURL(path).href
 
 #!selection
 
-    track: @state ->
+    track: @state @host ->
 
         @state.on 'cursorsSet'    @onSelectionChange
         @state.on 'selectionsSet' @onSelectionChange
@@ -189,5 +209,55 @@ fileUrl = path -> url.pathToFileURL(path).href
 
         folders = @folders.map (path) -> name:slash.file(path) uri:fileUrl(path) path:path
         json success:true folders:folders rootPath:@folders[0]
+
+    openFile: args ◯=>
+
+        path = args.filePath
+        ◯ @host.openFile path
+        if args.startText
+            rng = ide.rangeForText @state.s.lines args.startText args.endText args.selectToEndOfLine
+            if rng
+                @state.setSelections [rng]
+                @state.setCursors [[rng[2] rng[3]]]
+        if args.makeFrontmost == false
+            json success:true filePath:path languageId:slash.ext(path) lineCount:@state.s.lines.length
+        else
+            textResult "Opened file: #{path}"
+
+    isOpen: path -> valid(path) and path == @state?.currentFile()
+
+    checkDocumentDirty: args =>
+
+        ⮐ notOpen args.filePath if not @isOpen args.filePath
+        json success:true filePath:args.filePath isDirty:@state.isDirty() isUntitled:false
+
+    saveDocument: args ◯=>
+
+        ⮐ notOpen args.filePath if not @isOpen args.filePath
+        saved =◯ @host.saveFile args.filePath
+        json success:saved filePath:args.filePath saved:saved message:(saved ? 'Document saved' : 'Document not saved')
+
+    @rangeForText: lines startText endText toEol ->
+
+        texts = lines.map (line) -> kseg.str line
+        for text,y in texts
+            idx = text.indexOf startText
+            continue if idx < 0
+            x1 = kseg.segl(text[0...idx]).length
+            from = idx + startText.length
+            y2 = y
+            upto = from
+            if endText
+                y2 = -1
+                for i in y...texts.length
+                    at = texts[i].indexOf endText (i == y ? from : 0)
+                    if at >= 0
+                        y2   = i
+                        upto = at + endText.length
+                        break
+                ⮐ null if y2 < 0
+            x2 = toEol ? kseg.segl(texts[y2]).length : kseg.segl(texts[y2][0...upto]).length
+            ⮐ [x1 y x2 y2]
+        null
 
 export ide

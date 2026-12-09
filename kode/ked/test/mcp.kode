@@ -1,6 +1,6 @@
 
 use ../mcp      ◆ mcp ide
-use ../../kxk   ◆ events slash util post
+use ../../kxk   ◆ events slash util post kseg
 use ../../kxk   ▪ sleep
 use fs url
 
@@ -26,12 +26,16 @@ connect = address headers ->
 tracking = ◯->
     ◯ ked.load 'files/text/ipsum.txt'
     claude = new ide dir:util.testDir('ide') folders:['/work']
-    claude.track ked.editor.state
+    claude.track ked.editor.state ked
     claude
 
-toolText = claude name ◯->
-    reply =◯ claude.mcp.handle request(1 'tools/call' {name:name})
-    JSON.parse reply.result.content[0].text
+toolResult = claude name args ◯->
+    reply =◯ claude.mcp.handle request(1 'tools/call' {name:name arguments:args})
+    reply.result
+
+toolText = claude name args ◯->
+    result =◯ toolResult claude name args
+    JSON.parse result.content[0].text
 
 received = ws ->
     new Promise (resolve) ->
@@ -254,10 +258,64 @@ received = ws ->
         conn.sent[-1].params ▸ filePath:file lineStart:1 lineEnd:2
         claude.untrack()
 
+  ▸ open file
+
+        claude =◯ tracking()
+        state = ked.editor.state
+        file  = ked.testPath 'files/text/ipsum.txt'
+        multi = ked.testPath 'files/text/multi.txt'
+
+        result =◯ toolResult claude 'openFile' {filePath:multi}
+        result ▸ content:[{type:'text' text:"Opened file: #{multi}"}]
+        ked.currentFile ▸ multi
+
+        ◯ toolResult claude 'openFile' {filePath:file startText:'ipsum' endText:'sit'}
+        ked.currentFile ▸ file
+        state.s.selections ▸ [[6 0 21 0]]
+        state.mainCursor() ▸ [21 0]
+
+        ◯ toolResult claude 'openFile' {filePath:file startText:'nostrud' endText:'commodo'}
+        state.s.selections ▸ [[0 2 kseg.str(state.s.lines[2]).indexOf('commodo')+7 2]]
+
+        ◯ toolResult claude 'openFile' {filePath:file startText:'dolor' selectToEndOfLine:true}
+        state.s.selections ▸ [[12 0 kseg.segl(kseg.str(state.s.lines[0])).length 0]]
+
+        opened =◯ toolText claude 'openFile' {filePath:file makeFrontmost:false}
+        opened ▸ success:true filePath:file languageId:'txt' lineCount:state.s.lines.length
+        claude.untrack()
+
+  ▸ dirty and save
+
+        file = ked.testFile 'ide/save.txt'
+        fs.writeFileSync file 'one\ntwo\n'
+        ◯ ked.load 'ide/save.txt'
+        claude = new ide dir:util.testDir('ide') folders:['/work']
+        claude.track ked.editor.state ked
+
+        dirty =◯ toolText claude 'checkDocumentDirty' {filePath:file}
+        dirty ▸ success:true filePath:file isDirty:false isUntitled:false
+
+        ked.editor.state.setText 'changed\n'
+        dirty =◯ toolText claude 'checkDocumentDirty' {filePath:file}
+        dirty.isDirty ▸ true
+
+        saved =◯ toolText claude 'saveDocument' {filePath:file}
+        saved ▸ success:true filePath:file saved:true message:'Document saved'
+        fs.readFileSync(file 'utf8') ▸ 'changed\n'
+        dirty =◯ toolText claude 'checkDocumentDirty' {filePath:file}
+        dirty.isDirty ▸ false
+
+        other = ked.testPath 'files/text/ipsum.txt'
+        missing =◯ toolText claude 'checkDocumentDirty' {filePath:other}
+        missing ▸ success:false message:"Document not open: #{other}"
+        missing =◯ toolText claude 'saveDocument' {filePath:other}
+        missing ▸ success:false message:"Document not open: #{other}"
+        claude.untrack()
+
   ▸ selection tools
 
         claude =◯ tracking()
-        claude.mcp.toolList().map((t) -> t.name) ▸ ['getCurrentSelection' 'getLatestSelection' 'getOpenEditors' 'getWorkspaceFolders']
+        claude.mcp.toolList().map((t) -> t.name) ▸ ['getCurrentSelection' 'getLatestSelection' 'getOpenEditors' 'getWorkspaceFolders' 'openFile' 'checkDocumentDirty' 'saveDocument']
 
         latest =◯ toolText claude 'getLatestSelection'
         latest ▸ success:false message:'No selection available'
