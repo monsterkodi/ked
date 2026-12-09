@@ -48,6 +48,8 @@ outside the state, swapped by hand:
 - `shift+cmd+t` closes the active buffer, the first tab moves in, a fresh newFile if none is left
 - a dirty buffer needs `shift+cmd+t` twice in a row, the first one shows a message.
   any other key disarms it, bare modifier presses don't
+- `shift+alt+cmd+t` closes all parked tabs and keeps the buffer, twice in a row when a tab is dirty.
+  `closeArmed` holds what armed it, so the two close keys don't confirm each other
 - `alt+cmd+=` loads the last tab and parks the buffer first, so repeating it goes round all tabs.
   `alt+cmd+-` loads the first tab and parks the buffer last.
   `alt+2` … `alt+9` load the 1st … 8th bubble (`ked.loadTabAt`), `alt+2` replaced filepos goForward.

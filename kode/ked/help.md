@@ -17,6 +17,7 @@
 
     cmd+t                               new tab
     shift+cmd+t                         close tab, twice when unsaved
+    shift+alt+cmd+t                     close all other tabs, twice when one is unsaved
     alt+cmd+=       alt+=               next tab
     alt+cmd+-       alt+-               previous tab
     alt+2 … alt+9                       load the nth tab bubble

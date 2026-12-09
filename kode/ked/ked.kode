@@ -504,8 +504,8 @@ FRAME_MS = 16
 
     closeTab: =>
 
-        if @editor.state.isDirty() and not @closeArmed
-            @closeArmed = true
+        if @editor.state.isDirty() and @closeArmed != 'closeTab'
+            @closeArmed = 'closeTab'
             post.emit 'message' error:'unsaved, shift+cmd+t again to close'
             ⮐
 
@@ -516,6 +516,18 @@ FRAME_MS = 16
         else
             @title.titletabs.fresh()
             @newFile()
+
+    closeAllTabs: =>
+
+        if @title.titletabs.anyDirty() and @closeArmed != 'closeAllTabs'
+            @closeArmed = 'closeAllTabs'
+            post.emit 'message' error:'unsaved tabs, shift+alt+cmd+t again to close'
+            ⮐
+
+        delete @closeArmed
+
+        @title.titletabs.clear()
+        @redraw()
 
     cycleTab: dir =>
 
@@ -1035,7 +1047,7 @@ FRAME_MS = 16
     
         # log "ked.onKey #{key}" #event
 
-        delete @closeArmed if key != 'shift+cmd+t' and not keyinfo.isModifier(event?.key)
+        delete @closeArmed if key not in ['shift+cmd+t' 'shift+alt+cmd+t'] and not keyinfo.isModifier(event?.key)
 
         for handler in @keyHandlers
             continue if handler.hidden() or handler.collapsed()
@@ -1068,6 +1080,7 @@ FRAME_MS = 16
             'cmd+n' 'ctrl+n'             ➜ ⮐ @newFile()
             'cmd+t'                      ➜ ⮐ @newTab()
             'shift+cmd+t'                ➜ ⮐ @closeTab()
+            'shift+alt+cmd+t'            ➜ ⮐ @closeAllTabs()
             'alt+cmd+-'  'alt+-'         ➜ ⮐ @cycleTab -1
             'alt+cmd+='  'alt+='         ➜ ⮐ @cycleTab 1
             'shift+cmd+n' 'shift+ctrl+n' ➜ ⮐ @newSheet()

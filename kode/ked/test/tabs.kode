@@ -216,6 +216,33 @@ titleRow = w=200 ->
 
         tabs.tabs.length ▸ 1
 
+    ▸ all tabs close at once
+
+        ◯ fresh()
+        ked.newTab()
+        ◯ ked.load 'files/text/single.txt'
+        ked.newTab()
+        ◯ ked.load 'files/text/multi.txt'
+
+        ked.closeAllTabs()
+
+        tabs.tabs.length                     ▸ 0
+        ked.currentFile.endsWith 'multi.txt' ▸ true
+
+        ◯ fresh()
+        state.insert 'x'
+        ked.newTab()
+        ◯ ked.load 'files/text/single.txt'
+
+        ked.closeAllTabs()
+
+        tabs.tabs.length ▸ 1
+
+        ked.closeAllTabs()
+
+        tabs.tabs.length                      ▸ 0
+        ked.currentFile.endsWith 'single.txt' ▸ true
+
     ▸ opening a parked file switches to its tab
 
         ◯ fresh()
