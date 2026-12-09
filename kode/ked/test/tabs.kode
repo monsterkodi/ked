@@ -489,6 +489,13 @@ titleRow = w=200 ->
         ked.currentFile ▸ file
         tabs.tabs.length ▸ 0
 
+        opened =◯ openDiff 'd3' file
+        ked.reloadOrReject()
+        decision =◯ opened.decided
+        decision ▸ 'reject'
+        ked.currentFile ▸ file
+        tabs.tabs.length ▸ 0
+
     ▸ claude closes diff tabs
 
         ◯ fresh()
@@ -517,6 +524,14 @@ titleRow = w=200 ->
         ◯ fresh()
         file = ked.testPath 'files/text/ipsum.txt'
         opened =◯ openDiff '✻ [Claude Code] ipsum.txt (4efcca) ⧉' file
+        tabs.active.label ▸ 'ipsum.txt (4efcca) ⧉'
+        tabs.active.path ▸ file
+        title.file ▸ slash.tilde(file)
+        titleRow()
+        title.titlefile.rounded.includes '(4efcca)' ▸ true
+        ◯ ked.loadTab tabs.tabs[0]
+        ◯ ked.loadTab tabs.tabs[0]
+        title.file ▸ slash.tilde(file)
         tabs.active.label ▸ 'ipsum.txt (4efcca) ⧉'
         ked.newTab()
         tabs.tabs[0].label ▸ 'ipsum.txt (4efcca) ⧉'

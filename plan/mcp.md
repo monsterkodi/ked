@@ -143,14 +143,16 @@ seen in a claude in the default permission mode, editing a file:
 - `git.diffNoIndex file text` writes the text to a temp file and runs `git diff --no-index -U3`, exit 1 is a diff.
   `belt.patchForGitDiff` makes the patch, its paths become the file relative to the root `/`
 - the sources are the file on disk and `new_file_contents`, so syntax is right on both sides
-- a diff tab: `kind:'diff'`, `name` the `tab_name`, `diff` the patch data `{patch root sources}`, `label` `coco`, `decide` the answer.
+- a diff tab: `kind:'diff'`, `name` the `tab_name`, `diff` the patch data `{patch root sources}`, `label`, `path`, `decide` the answer.
   it has no `file`, so `tabFor` never finds it and the session never stores it. it is never dirty
 - `titletabs.active` is the meta of the buffer in the editor, `park` and `load` move it with the tab
 - loading a diff tab starts `delta` and calls `setPatch` with the tab's data, the mode instance only shows it.
   gamma makes the panes readonly
 - `ked.openDiffTab {name file text}` closes a diff tab of the same name, opens the new one at once, parks the buffer,
   and resolves to `{decided}`, a promise of `'accept'` or `'reject'`
-- `cmd+s` accepts ➜ `FILE_SAVED` and the new text, `shift+cmd+t` rejects ➜ `DIFF_REJECTED`.
+- the label is the `tab_name` without `✻ [Claude Code] `: the file name, a hash new for every edit, `⧉`.
+  `path` is the edited file, `title.setDiff` shows its dir in the crumbs and the label in the titlefile
+- `cmd+s` accepts ➜ `FILE_SAVED` and the new text, `shift+cmd+t` or `cmd+r` rejects ➜ `DIFF_REJECTED`.
   the diff tab is dropped, the first tab comes back
 - `close_tab` and `closeAllDiffTabs` reject the pending answers and drop the tabs
 - ked does not write the file, claude does after `FILE_SAVED`, ked's watcher reloads it

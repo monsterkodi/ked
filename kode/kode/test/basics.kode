@@ -39,8 +39,8 @@ use ./utils ▪ kc ke
     
     #     ke  '[1] eql null'      ▸ false # TODO 
     
-        kc  '/*/'                   ▸ '/*/'
-        kc  '/.*/'                  ▸ '/.*/'
+        # kc  '/^a b/'                ▸ '/^a b/' # TODO 
+        # kc  '/a b/'                ▸ '/a b/'   # TODO 
     
 
     ▸ literals

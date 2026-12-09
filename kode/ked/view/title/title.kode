@@ -217,7 +217,12 @@ use                 ◆ titlefile titlenovim titlemsg titletabs
             ⮐
         @crumbs.set slash.dir(@file)
         @titlefile.set @file
-        
+
+    setDiff: @file label =>
+
+        @crumbs.set slash.dir(@file)
+        @titlefile.set label
+
     layout: x y w h =>
 
         super x y w h
