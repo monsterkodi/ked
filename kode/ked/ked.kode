@@ -395,7 +395,7 @@ FRAME_MS = 16
     mentionToClaude: =>
 
         if not @ide?.mention()
-            post.emit 'message' error:'claude is not connected'
+            post.emit 'message' error:ide.NOT_CONNECTED
 
     onProjectIndexed: prjPath =>
 

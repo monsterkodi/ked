@@ -14,6 +14,8 @@ fileUrl = path -> url.pathToFileURL(path).href
 
 ■ide
 
+    @NOT_CONNECTED: 'claude is not connected'
+
     @: opt ->
 
         @dir     = opt?.dir ? slash.path(os.homedir() '.claude/ide')
@@ -64,6 +66,7 @@ fileUrl = path -> url.pathToFileURL(path).href
         log 'ide connected' req.headers if @log
         conn.on 'close' => log 'ide disconnected' if @log
         @mcp.attach conn
+        post.emit 'message.clear' ide.NOT_CONNECTED
 
     lock: -> pid:process.pid workspaceFolders:@folders ideName:'ked' transport:'ws' authToken:@token
 

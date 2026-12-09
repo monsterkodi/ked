@@ -1,6 +1,6 @@
 
 use ../mcp      ◆ mcp ide
-use ../../kxk   ◆ events slash util
+use ../../kxk   ◆ events slash util post
 use ../../kxk   ▪ sleep
 use fs url
 
@@ -118,9 +118,15 @@ received = ws ->
         claude = new ide dir:util.testDir('ide') folders:['/work']
         ◯ claude.start()
         address = "ws://127.0.0.1:#{claude.port}"
+        cleared = []
+        onClear = (text) -> cleared.push text
+        post.on 'message.clear' onClear
         bad =◯ connect address {'x-claude-code-ide-authorization':'wrong'}
         bad ▸ null
+        cleared ▸ []
         ws =◯ connect address {'x-claude-code-ide-authorization':claude.token}
+        post.removeListener 'message.clear' onClear
+        cleared ▸ [ide.NOT_CONNECTED]
         ws.send JSON.stringify(request(1 'initialize' {protocolVersion:'2025-03-26'}))
         reply =◯ received ws
         reply.result.serverInfo.name ▸ 'ked'
