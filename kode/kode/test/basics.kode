@@ -1,5 +1,5 @@
 
-use ./utils ▪ kc
+use ./utils ▪ kc ke
 
 ▸ basics
 
@@ -36,6 +36,9 @@ use ./utils ▪ kc
     #             1
     #         }
     #         """
+    
+    #     ke  '[1] eql null'      ▸ false # TODO 
+    
 
     ▸ literals
 
@@ -88,7 +91,7 @@ use ./utils ▪ kc
             
             kc  'a == b'            ▸ 'a === b'
             kc  'a != b'            ▸ 'a !== b'
-            
+                        
         ▸ brackets
         
             kc  '(1/7)'             ▸ ';(1 / 7)'

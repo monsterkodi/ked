@@ -213,6 +213,49 @@ titleRow = ->
 
         state.mainCursor() ▸ [2 3]
 
+    ▸ the session keeps the clean file tabs
+
+        ◯ fresh()
+        ked.newTab()
+        ◯ ked.load 'files/text/single.txt'
+        state.insert 'x'
+        ked.newTab()
+
+        tabs.paths().map((f) -> f.split('/').pop()) ▸ ['ipsum.txt']
+
+        ked.saveTabs()
+
+        ked.session.get('editor▸tabs').map((f) -> f.split('/').pop()) ▸ ['ipsum.txt']
+
+        tabs.clear()
+        ked.saveTabs()
+
+        ked.session.get('editor▸tabs') ▸ undefined
+
+    ▸ restored tabs load when they are loaded
+
+        ◯ fresh()
+        ked.session.set 'editor▸tabs' [ked.testPath('files/text/multi.txt') ked.testPath('files/text/single.txt')]
+
+        ked.restoreTabs()
+
+        names()                   ▸ ['multi.txt' 'single.txt']
+        tabs.tabs[0].state        ▸ undefined
+        tabs.isDirty tabs.tabs[0] ▸ false
+
+        ◯ ked.loadTab tabs.tabs[1]
+
+        ked.currentFile.endsWith 'single.txt' ▸ true
+        names()                               ▸ ['ipsum.txt' 'multi.txt']
+        state.isDirty()                       ▸ false
+
+        ◯ ked.loadTab tabs.tabs[0]
+
+        ked.currentFile.endsWith 'ipsum.txt' ▸ true
+        names()                              ▸ ['single.txt' 'multi.txt']
+
+        ked.session.del 'editor▸tabs'
+
     ▸ the bubbles show the parked files
 
         ◯ fresh()

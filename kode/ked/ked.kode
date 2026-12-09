@@ -172,6 +172,8 @@ FRAME_MS = 16
 
         ◯ @ide?.stop()
 
+        @saveTabs() if @title and not @args.test
+
         @clippo?.stopWatch()
         @dircol?.stop()
         @title?.stop()
@@ -385,8 +387,11 @@ FRAME_MS = 16
         watcher.watch slash.path(◆dir '../../kode') if not @args.headless
 
         ⮐ if @args.fresh
+
+        @restoreTabs()
+
         ⮐ if @args.new
-        
+
         if empty @currentFile and empty @loadingFile
             if file = @session.get "editor▸file"
                 ◯ @loadFile file
@@ -518,11 +523,18 @@ FRAME_MS = 16
         if dir > 0 ➜ @loadTab tabs[-1] 'first'
                    ➜ @loadTab tabs[0]  'last'
 
+    saveTabs:    => @session.set 'editor▸tabs' @title.titletabs.paths()
+    restoreTabs: => @title.titletabs.restore @session.get('editor▸tabs')
+
     loadTabAt: index => @loadTab @title.titletabs.tabs[index] if @title.titletabs.tabs[index]
 
     loadTab: tab at='first' ◯=>
 
         ⮐ if not @title.titletabs.load tab @currentFile at
+
+        if not tab.state
+            ◯ @loadFile tab.file
+            ⮐
 
         @setCurrentFile tab.file
 

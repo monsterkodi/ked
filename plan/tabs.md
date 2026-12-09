@@ -84,7 +84,10 @@ outside the state, swapped by hand:
 
 - the execve restart keeps every tab, dirty ones and their history too, the way the session state goes
 - until then the restart refuses when the buffer or a tab is dirty (`titletabs.anyDirty`)
-- a normal quit stores the paths of clean file tabs in the session
+- a normal quit stores the paths of clean file tabs in the session: `ked.saveTabs` in shutdown, `editor▸tabs`
+- `ked.restoreTabs` in startup, not with `--fresh`: a restored tab has only a `file`,
+  loading it parks the buffer, gives the state fresh members and runs `loadFile`.
+  `editor▸file` among them is no special case, `loadFile` switches to its tab
 - quit doesn't warn about a dirty active buffer today, so it doesn't warn about dirty tabs either
 - diff tabs are never stored
 
@@ -98,7 +101,9 @@ then: `shift+cmd+t` close, cycling, opening a parked file, `titletabs.isDirty` /
 
 then: the dirty dot, parked files that change, move or go away on disk
 
-next: the session paths, the bubble overflow, sheets
+then: the session paths, restored tabs load lazily
+
+next: the bubble overflow, sheets
 
 learned:
 - the first keep list leaked `wrappable` into a fresh buffer, the wrap tests caught it

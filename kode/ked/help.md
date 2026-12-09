@@ -9,6 +9,7 @@
     ctrl+q   alt+q  cmd+esc             quit
     alt+o                               jump to counterpart
     alt+1                               filepos: previous entry
+    shift+alt+1                         filepos: next entry
     cmd+1           ctrl+1              filepos: swap previous
     alt+h                               show filepos history
 

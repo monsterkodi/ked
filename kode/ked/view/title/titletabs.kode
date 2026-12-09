@@ -10,7 +10,7 @@ use                 ◆ titlefile
 
     ###
     ☎ action  action tab                  # action is 'click', tab the clicked tab
-    ❖ tab     {file modes state stale}    # a parked buffer: its file, the names of its active modes, the members of the editor state, stale when the file changed on disk
+    ❖ tab     {file modes state stale}    # a parked buffer: its file, the names of its active modes, the members of the editor state, stale when the file changed on disk. a restored tab has only a file
     ###
 
     @keep: ['cells' 'name' 'listeners' 'hasFocus' 'allowedModes' 'novim' 'wrappable' 'scaling' 'scales' 'scaledExts']
@@ -66,9 +66,17 @@ use                 ◆ titlefile
         @adjustText()
         tab
 
-    isDirty: tab -> state.prototype.isDirty.call tab.state
+    isDirty: tab -> tab.state? and state.prototype.isDirty.call tab.state
 
     anyDirty: => @tabs.some (tab) => @isDirty tab
+
+    paths: => @tabs.filter((tab) => tab.file and not @isDirty(tab)).map (tab) -> tab.file
+
+    restore: paths =>
+
+        for file in paths ? []
+            @tabs.push file:file if not @tabFor file
+        @adjustText()
 
     fileChanged: event =>
 
@@ -101,6 +109,12 @@ use                 ◆ titlefile
         switch at
             'first' ➜ @tabs.unshift old
             'last'  ➜ @tabs.push old
+
+        if not tab.state
+            @fresh()
+            @adjustText()
+            ⮐ tab
+
         @put tab.state
         @syncModes tab.modes
         @adjustText()
