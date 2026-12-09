@@ -248,7 +248,7 @@ use                 ◆ titlefile titlenovim titlemsg titletabs
         @titlefile.layout x y @titlefile.rounded.length 1
         x += @titlefile.rounded.length
         @filepos.layout x y @filepos.rounded.length 1
-        x += @filepos.rounded.length
+        x += @filepos.rounded.length + marks.length
         @titletabs.layout x y @titletabs.rounded.length 1
         marks
 
@@ -303,10 +303,11 @@ use                 ◆ titlefile titlenovim titlemsg titletabs
         x += @crumbs.rounded.length
         x += @titlefile.rounded.length
         x += @filepos.rounded.length
-        x += @titletabs.rounded.length
 
         for [ch fg bg] in marks
             add ch fg bg
+
+        x += @titletabs.rounded.length
 
         novimX = x + 1
         msgW   = @widths.message

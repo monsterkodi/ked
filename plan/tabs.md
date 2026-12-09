@@ -65,7 +65,8 @@ outside the state, swapped by hand:
 ## bubbles
 
 - one bubble per parked tab, the active buffer has no bubble, it is the titlefile
-- right of filepos, they shrink in `hbox_shrink` before the crumbs do
+- after the marks (undo `<`, redo `>`, the cursor, selection and highlight counters), on the dark bar.
+  the caps' empty color is `theme.title.dark`. they shrink in `hbox_shrink` before the crumbs do
 - too narrow: the first letters and a `+n`
 - label: the file name, `untitled` for a newFile, a `●` in `theme.title.dirty` when dirty.
   titlefile draws the dot, for the current file too: `title.fit` passes `state.isDirty()`

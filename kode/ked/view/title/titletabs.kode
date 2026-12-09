@@ -116,7 +116,8 @@ use                 ◆ titlefile
     fileView: tab =>
 
         tf = new titlefile @screen 'title_tab'
-        tf.setColor 'bg' theme.title.tabs
+        tf.setColor 'bg'    theme.title.tabs
+        tf.setColor 'empty' theme.title.dark
         tf.set (tab.file ? slash.tilde(tab.file) : 'untitled') @isDirty(tab)
         tf.on 'action' (action) => @emit 'action' action tab
         tf

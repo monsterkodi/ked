@@ -1035,6 +1035,7 @@ FRAME_MS = 16
             'ctrl+s' 'cmd+s'             ➜ ⮐ @saveFile() if not @funcol.colorpicker.hasFocus()
             'shift+cmd+s' 'shift+ctrl+s' ➜ ⮐ @saveAs()
             'alt+1'                      ➜ ⮐ post.emit 'filepos.goBackward'  
+            'shift+alt+1'                ➜ ⮐ post.emit 'filepos.goForward'  
             'alt+2' 'alt+3' 'alt+4' 'alt+5'
             'alt+6' 'alt+7' 'alt+8' 'alt+9' ➜ ⮐ @loadTabAt parseInt(key[-1])-2   
             'cmd+1' 'ctrl+1'             ➜ ⮐ post.emit 'filepos.swapPrevious'
