@@ -25,6 +25,8 @@ use ../base        ◆ view
         
         @setColor 'fg'                theme.gutter.fg
         @setColor 'bg'                theme.gutter.bg
+        @setColor 'md_fg'             theme.gutter['md fg']
+        @setColor 'md_bg'             theme.gutter['md bg']
         @setColor 'bg_selected'       theme.gutter.bg_selected
         @setColor 'bg_fully_selected' theme.gutter.bg_fully_selected
         @setColor 'bg_git_mod'        theme.gutter.bg_git_mod
@@ -442,6 +444,7 @@ use ../base        ◆ view
     drawLineno: (text row y sub isMain hasCursor selected highlighted spansel mark rowBg) ->
 
         mainFg  = color.darken(@color.cursor_main @state.hasFocus?1:0.5)
+        markd   = @state.markd? and @state.syntax?.ext == 'md'
 
         if @state.rectree?
             if @state.popoEditorWithFocus()
@@ -463,6 +466,7 @@ use ../base        ◆ view
                     spansel            ➜ @color.selection
                     selected           ➜ @color.selection_line
                     highlighted        ➜ @color.highlight
+                    markd              ➜ @color.md_fg
                                        ➜ @color.fg
 
                 fg = color.darken fg if (selected or hasCursor or highlighted) and not @cells.screen.t.hasFocus
@@ -475,6 +479,7 @@ use ../base        ◆ view
                 spansel        ➜ @color.bg_selected
                 selected       ➜ @color.bg_fully_selected
                 rowBg?         ➜ rowBg
+                markd          ➜ @color.md_bg
                                ➜ @color.bg
 
             bg = color.darken bg if selected and not @cells.screen.t.hasFocus

@@ -102,3 +102,4 @@ markd is the editor feature `markd`, the `fileeditor` has it. the popo node edit
 
 - `shift+alt+m` toggles markd
 - the config key `markd.autoStart` starts it for every editor with the feature
+- while markd is in effect the gutter draws the plain line numbers in `gutter▸md fg` and the rows without a git, selection or mode background in `gutter▸md bg`

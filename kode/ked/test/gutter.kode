@@ -196,6 +196,38 @@ key   = combo   -> editor.grabFocus() ; editor.onKey combo type:'press' combo:co
         gutter.blocks.length  ▸ 1
         text()                ▸ 'aa\nB\ncc\ndd'
 
+  ▸ markd colors
+
+        screen = ked.screen
+        gx     = -> gutter.cells.x + 1
+        md     = o -> setup Object.assign({layout:[0 0 40 10] lines:['aa' 'bb' 'cc' 'dd' 'ee'] cursors:[[0 0]] ext:'md' mode:'markd'} o)
+
+        saved = [gutter.color.md_fg gutter.color.md_bg]
+        gutter.setColor 'md_fg' '#123456'
+        gutter.setColor 'md_bg' '#654321'
+
+        md selections:[[0 2 2 2]] func: -> diff [{line:4 old:['d'] new:['dd']}]
+
+        screen.get_fg(gx() 1) ▸ gutter.color.md_fg
+        screen.get_bg(gx() 1) ▸ gutter.color.md_bg
+        screen.get_bg(gx() 4) ▸ gutter.color.md_bg
+        screen.get_bg(gx() 0) ▸ gutter.color.md_bg
+        screen.get_bg(gx() 2) ▸ gutter.color.bg_fully_selected
+        screen.get_bg(gx() 3) ▸ gutter.color.bg_git_mod
+
+        md mode:[]
+
+        screen.get_fg(gx() 1) ▸ gutter.color.fg
+        screen.get_bg(gx() 1) ▸ gutter.color.bg
+
+        md ext:'txt'
+
+        screen.get_fg(gx() 1) ▸ gutter.color.fg
+        screen.get_bg(gx() 1) ▸ gutter.color.bg
+
+        gutter.setColor 'md_fg' saved[0]
+        gutter.setColor 'md_bg' saved[1]
+
 ▸ gitblock
 
   ▸ fromDiff
