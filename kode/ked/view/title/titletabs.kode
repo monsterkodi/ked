@@ -5,12 +5,27 @@ use ../../theme     ◆ theme
 use ../base         ◆ view
 use                 ◆ titlefile
 
+■tabfile□titlefile
+
+    set: file @dirty -> super file
+
+    adjustText: ->
+
+        super()
+        @rounded = @rounded.slice(0 -1) + ' ●' + @rounded.slice(-1) if @dirty
+
+    draw: ->
+
+        super()
+        if @dirty and not @hidden()
+            @cells.set @rounded.length-2 0 '●' theme.title.dirty (@hover ? @color.hover : @color.bg)
+
 ■titletabs□view
     # used by title to park buffers of the fileeditor, each tab is displayed by a titlefile
 
     ###
     ☎ action  action tab                  # action is 'click', tab the clicked tab
-    ❖ tab     {file modes state}          # a parked buffer: its file, the names of its active modes, the members of the editor state
+    ❖ tab     {file modes state stale}    # a parked buffer: its file, the names of its active modes, the members of the editor state, stale when the file changed on disk
     ###
 
     @keep: ['cells' 'name' 'listeners' 'hasFocus' 'allowedModes' 'novim' 'wrappable' 'scaling' 'scales' 'scaledExts']
@@ -52,16 +67,43 @@ use                 ◆ titlefile
         for n in names
             mode.start st n if not mode.isActive(st n)
 
+    fresh: =>
+
+        st = @editor.state
+        @put @strip(new state(st.cells st.owner()))
+
     park: file =>
 
         st  = @editor.state
         tab = file:file modes:@activeModes() state:@strip(st)
-        @put @strip(new state(st.cells st.owner()))
+        @fresh()
         @tabs.unshift tab
         @adjustText()
         tab
 
-    load: tab file =>
+    isDirty: tab -> state.prototype.isDirty.call tab.state
+
+    anyDirty: => @tabs.some (tab) => @isDirty tab
+
+    fileChanged: event =>
+
+        if event.change == 'rename' and event.oldPath? and tab = @tabFor(event.oldPath)
+            tab.file = event.path
+            @adjustText()
+            ⮐
+
+        ⮐ if not tab = @tabFor(event.path)
+
+        switch event.change
+            'modify' 'rename' ➜ tab.stale = true
+            'delete'
+                if not @isDirty tab
+                    @tabs.splice @tabs.indexOf(tab) 1
+                    @adjustText()
+
+    tabFor: file => @tabs.find (tab) -> tab.file and slash.samePath tab.file file
+
+    load: tab file at='first' => # at: where the old buffer goes, 'first' 'last' or 'drop'
 
         index = @tabs.indexOf tab
         ⮐ if index < 0
@@ -70,7 +112,10 @@ use                 ◆ titlefile
         oldLines = st.s.lines
 
         @tabs.splice index 1
-        @tabs.unshift file:file modes:@activeModes() state:@strip(st)
+        old = file:file modes:@activeModes() state:@strip(st)
+        switch at
+            'first' ➜ @tabs.unshift old
+            'last'  ➜ @tabs.push old
         @put tab.state
         @syncModes tab.modes
         @adjustText()
@@ -85,9 +130,9 @@ use                 ◆ titlefile
 
     fileView: tab =>
 
-        tf = new titlefile @screen 'title_tab'
+        tf = new tabfile @screen 'title_tab'
         tf.setColor 'bg' theme.title.tabs
-        tf.set tab.file ? slash.tilde(tab.file) : 'untitled'
+        tf.set (tab.file ? slash.tilde(tab.file) : 'untitled') @isDirty(tab)
         tf.on 'action' (action) => @emit 'action' action tab
         tf
 

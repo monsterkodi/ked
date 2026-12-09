@@ -251,8 +251,8 @@ FRAME_MS = 16
 
         ⮐ if @args.headless
 
-        if @editor.state.isDirty()
-            post.emit 'message' error:'unsaved changes' 
+        if @editor.state.isDirty() or @title.titletabs.anyDirty()
+            post.emit 'message' error:'unsaved changes'
             ⮐
 
         ◯ @shutdown()
@@ -495,9 +495,32 @@ FRAME_MS = 16
         @title.titletabs.park @currentFile
         @newFile()
 
-    loadTab: tab =>
+    closeTab: =>
 
-        ⮐ if not @title.titletabs.load tab @currentFile
+        if @editor.state.isDirty() and not @closeArmed
+            @closeArmed = true
+            post.emit 'message' error:'unsaved, shift+cmd+t again to close'
+            ⮐
+
+        delete @closeArmed
+
+        if tab = @title.titletabs.tabs[0]
+            @loadTab tab 'drop'
+        else
+            @title.titletabs.fresh()
+            @newFile()
+
+    cycleTab: dir =>
+
+        tabs = @title.titletabs.tabs
+        ⮐ if empty tabs
+
+        if dir > 0 ➜ @loadTab tabs[-1] 'first'
+                   ➜ @loadTab tabs[0]  'last'
+
+    loadTab: tab at='first' ◯=>
+
+        ⮐ if not @title.titletabs.load tab @currentFile at
 
         @setCurrentFile tab.file
 
@@ -523,10 +546,16 @@ FRAME_MS = 16
         @editor.grabFocus()
         @redraw()
 
+        if tab.stale
+            delete tab.stale
+            ◯ @reloadFile() if not @editor.state.isDirty()
+
     newSheet: => @newFile children:[{bg:'#111' children:[{text:'md' lines:[''] x:2 y:1 r:2 b:1}]}]
 
     
     onFileChange: event =>
+
+        @title.titletabs.fileChanged event
 
         if event.change == 'rename' and event.oldPath? and slash.samePath(event.oldPath @currentFile)
             @setCurrentFile event.path
@@ -659,6 +688,11 @@ FRAME_MS = 16
             absFile = slash.absolute p
         else
             absFile = slash.path process.cwd() p
+
+        if tab = @title.titletabs.tabFor absFile
+            ◯ @loadTab tab
+            post.emit 'goto.line' row col view if row?
+            ⮐ @
 
         # a reload keeps what is on screen instead of what was last stored in the session
         reload = valid @currentFile and not row? and slash.samePath absFile @currentFile
@@ -976,6 +1010,8 @@ FRAME_MS = 16
     
         # log "ked.onKey #{key}" #event
 
+        delete @closeArmed if key != 'shift+cmd+t' and not keyinfo.isModifier(event?.key)
+
         for handler in @keyHandlers
             continue if handler.hidden() or handler.collapsed()
             if handler.claimsKey? key
@@ -1004,6 +1040,9 @@ FRAME_MS = 16
             'alt+r''alt+cmd+r''alt+cmd+k' ➜ ⮐ @restart()
             'cmd+n' 'ctrl+n'             ➜ ⮐ @newFile()
             'cmd+t'                      ➜ ⮐ @newTab()
+            'shift+cmd+t'                ➜ ⮐ @closeTab()
+            'alt+cmd+-'  'alt+-'         ➜ ⮐ @cycleTab -1
+            'alt+cmd+='  'alt+='         ➜ ⮐ @cycleTab 1
             'shift+cmd+n' 'shift+ctrl+n' ➜ ⮐ @newSheet()
             'alt+m'                      ➜ ⮐ @menu.show()
             'cmd+p' 'ctrl+p'             ➜ ⮐ @quicky.showProjectFiles()

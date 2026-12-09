@@ -108,7 +108,7 @@
     alt+cmd+b                           select delimiters or brackets
 
 # modes
-    alt+3                               salter mode: ascii art headers
+    alt+t                               salter mode: ascii art headers
     alt+y                               unype mode: unicode type writer
     alt+n           alt+z               novim mode: vi style commands
         

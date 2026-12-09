@@ -1,4 +1,7 @@
-use ../util ◆ harness
+use ../../kxk ▪ post
+use ../util    ◆ harness
+use ../theme   ◆ theme
+use fs
 
 editor = ked.editor
 state  = editor.state
@@ -10,6 +13,20 @@ files = -> tabs.tabs.map (t) -> t.file
 fresh = ◯->
     tabs.clear()
     ◯ ked.load 'files/text/ipsum.txt'
+
+parkDisk = text dirty ◯->
+    tabs.clear()
+    file = ked.testFile 'tabs/disk.txt'
+    fs.writeFileSync file 'before'
+    ◯ ked.load 'tabs/disk.txt'
+    state.insert 'x' if dirty
+    ked.newTab()
+    fs.writeFileSync file text
+    file
+
+press = combo -> ked.onKey combo {combo:combo}
+
+names = -> files().map (f) -> f?.split('/').pop()
 
 titleRow = ->
     title.layout 0 0 200 1
@@ -83,6 +100,118 @@ titleRow = ->
 
         delete state.emit
         events.filter((e) -> e in heard) ▸ events
+
+    ▸ shift+cmd+t closes the buffer
+
+        ◯ fresh()
+        ked.newTab()
+
+        press 'shift+cmd+t'
+
+        ked.currentFile.endsWith 'ipsum.txt' ▸ true
+        tabs.tabs.length                     ▸ 0
+
+        press 'shift+cmd+t'
+
+        ked.currentFile ▸ undefined
+        state.getText() ▸ ''
+
+    ▸ a dirty buffer closes on the second press
+
+        ◯ fresh()
+        ked.newTab()
+        state.insert 'x'
+
+        press 'shift+cmd+t'
+
+        state.getText()   ▸ 'x'
+        tabs.tabs.length  ▸ 1
+
+        press 'right'
+        press 'shift+cmd+t'
+
+        state.getText()   ▸ 'x'
+
+        press 'shift+cmd+t'
+
+        ked.currentFile.endsWith 'ipsum.txt' ▸ true
+        tabs.tabs.length                     ▸ 0
+
+    ▸ a parked tab knows if it is dirty
+
+        ◯ fresh()
+        ked.newTab()
+
+        tabs.isDirty(tabs.tabs[0])        ▸ false
+        tabs.anyDirty()                   ▸ false
+        tabs.files[0].rounded.includes '●' ▸ false
+
+        ked.loadTab tabs.tabs[0]
+        state.insert 'x'
+        ked.loadTab tabs.tabs[0]
+
+        tabs.isDirty(tabs.tabs[0])        ▸ true
+        tabs.anyDirty()                   ▸ true
+
+        tf  = tabs.files[0]
+        row = titleRow()
+        dot = tf.rounded.indexOf '●'
+        row[tf.cells.x+dot]                  ▸ '●'
+        tf.rounded.slice(-1)                 ▸ title.titlefile.rounded.slice(-1)
+        ked.screen.get_fg(tf.cells.x+dot 0)  ▸ theme.title.dirty
+
+    ▸ a parked file that changes on disk
+
+        file =◯ parkDisk 'after'
+        post.emit 'file.change' path:file change:'modify'
+
+        tabs.tabs[0].stale ▸ true
+
+        ◯ ked.loadTab tabs.tabs[0]
+
+        state.getText() ▸ 'after'
+
+        file =◯ parkDisk 'after' true
+        post.emit 'file.change' path:file change:'modify'
+
+        ◯ ked.loadTab tabs.tabs[0]
+
+        state.getText() ▸ 'xbefore'
+
+    ▸ a parked file that moves or goes away
+
+        file  =◯ parkDisk 'before'
+        moved = ked.testPath 'tabs/moved.txt'
+        post.emit 'file.change' path:moved oldPath:file change:'rename'
+
+        tabs.tabs[0].file           ▸ moved
+        tabs.files[0].file.endsWith 'moved.txt' ▸ true
+
+        file =◯ parkDisk 'before'
+        post.emit 'file.change' path:file change:'delete'
+
+        tabs.tabs.length ▸ 0
+
+        file =◯ parkDisk 'before' true
+        post.emit 'file.change' path:file change:'delete'
+
+        tabs.tabs.length ▸ 1
+
+    ▸ opening a parked file switches to its tab
+
+        ◯ fresh()
+        state.insert 'x'
+        ked.newTab()
+
+        ◯ ked.load 'files/text/ipsum.txt'
+
+        state.getText().startsWith 'xLorem' ▸ true
+        names()                             ▸ [undefined]
+
+        ked.newTab()
+        ◯ ked.loadFile ked.testPath('files/text/ipsum.txt') 3 2
+
+        state.mainCursor() ▸ [2 3]
 
     ▸ the bubbles show the parked files
 

@@ -45,15 +45,19 @@ outside the state, swapped by hand:
 ## keys
 
 - `cmd+t` parks the active buffer as a tab and opens a newFile
-- `shift+cmd+t` closes the active buffer, the most recently used tab moves in, a newFile if none is left
-- a dirty buffer needs `shift+cmd+t` twice, the first one shows a message
-- `ctrl+tab` and `ctrl+shift+tab` cycle the tabs, if kitty passes them through
+- `shift+cmd+t` closes the active buffer, the first tab moves in, a fresh newFile if none is left
+- a dirty buffer needs `shift+cmd+t` twice in a row, the first one shows a message.
+  any other key disarms it, bare modifier presses don't
+- `alt+cmd+=` loads the last tab and parks the buffer first, so repeating it goes round all tabs.
+  `alt+cmd+-` loads the first tab and parks the buffer last.
+  `ctrl+tab` doesn't reach ked, kitty probably takes it. no key tests until the keys are settled
+  or there is a way to ask for the right keys
 - `cmd+w` stays the window close
 
 ## loading
 
 - opening a file replaces the active buffer, as today. tabs only come from `cmd+t` and openDiff
-- opening a file that is parked switches to its tab
+- opening a file that is parked switches to its tab, a row and column go through `goto.line`
 - clicking a bubble loads that tab, the old buffer is parked as the first tab
 - `cmd+t` parks the old buffer as the first tab too
 
@@ -62,20 +66,23 @@ outside the state, swapped by hand:
 - one bubble per parked tab, the active buffer has no bubble, it is the titlefile
 - right of filepos, they shrink in `hbox_shrink` before the crumbs do
 - too narrow: the first letters and a `+n`
-- label: the file name, `untitled` for a newFile, a dot when dirty or changed on disk
+- label: the file name, `untitled` for a newFile, a `●` in `theme.title.dirty` when dirty (`tabfile`, a titlefile subclass)
 - a themed background, a `theme.title.tabs` key
 
 ## disk
 
-- the watcher keeps watching every parked file
-- a clean tab reloads silently when it is loaded
-- a dirty tab gets the marker on its bubble, nothing else
+- the watcher keeps watching every parked file, a loaded file is never unwatched
+- `titletabs.fileChanged` gets every `file.change` from `ked.onFileChange`
+- modify: the tab turns stale, a clean stale tab reloads when it is loaded, a dirty one keeps its text
+- rename with an `oldPath`: the tab follows the file
+- delete: a clean tab is dropped, a dirty one stays
 
 ## restart and quit
 
 - the execve restart keeps every tab, dirty ones and their history too, the way the session state goes
+- until then the restart refuses when the buffer or a tab is dirty (`titletabs.anyDirty`)
 - a normal quit stores the paths of clean file tabs in the session
-- quit warns about dirty tabs the way it does for the active buffer
+- quit doesn't warn about a dirty active buffer today, so it doesn't warn about dirty tabs either
 - diff tabs are never stored
 
 ## spike
@@ -83,6 +90,12 @@ outside the state, swapped by hand:
 done: `titletabs` park and load, `ked.newTab` on `cmd+t`, `ked.loadTab` on `tab.load` from a bubble click,
 one `titlefile` per tab right of filepos, its bg `theme.title.tabs`, titletabs only lays them out and draws them.
 title draws when only tabs are there, an empty file shows as `untitled`. tests in `test/tabs.kode`
+
+then: `shift+cmd+t` close, cycling, opening a parked file, `titletabs.isDirty` / `anyDirty`, the restart guard
+
+then: the dirty dot, parked files that change, move or go away on disk
+
+next: the session paths, the bubble overflow, sheets
 
 learned:
 - the first keep list leaked `wrappable` into a fresh buffer, the wrap tests caught it
