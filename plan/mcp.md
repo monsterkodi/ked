@@ -183,6 +183,16 @@ seen in a claude in the default permission mode, editing a file:
 - `alt+cmd+c` sends the selection, or the cursor line without one, and starts the turn. trailing newlines are dropped,
   an empty line sends nothing. `shift+alt+cmd+c` is the `at_mentioned` chip now
 
+## events from claude
+
+- a claude code mod `ked-events` (hooks module, `$.mcp.call('ked' 'showMessage' {title})`), no kitty, no screen reading
+- `prompt.submit` ➜ `claude works on: <first line>`, `tool.call` ➜ `claude: Edit ked.kode`, the tools of ked itself are skipped
+- `session.state` ➜ `claude waits for permission`, `claude waits for your answer`, `claude is done` when a turn ends
+- each message replaces the last in the titlemsg and stays, the same title is not sent twice. errors are swallowed,
+  a missing ked never slows claude
+- written in this session's mods folder `~/.claude/dev-mods/<session>/ked-events`. for every session it needs a home:
+  in the ked repo, loaded with `--plugin-dir` or installed from a marketplace
+
 ## starting claude
 
 dropped: claude and ked run fullscreen on separate desktops, `/ide` once is fine.
