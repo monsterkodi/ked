@@ -71,7 +71,6 @@ the links mode owns the hover state and all the feedback, the base view and the 
 
 the mode learns about the editor through these callbacks:
 
-||
 | callback                   | when                                                        |
 |----------------------------|-------------------------------------------------------------|
 | `mouseHover pos`           | a mouse move inside the editor, `pos` is a text position    |
@@ -82,7 +81,6 @@ the mode learns about the editor through these callbacks:
 | `postDraw`                 | the editor finished drawing, the underline is drawn here    |
 | `mousePress pos event`     | a press, cmd or ctrl follows the link                       |
 | `handleKey key event`      | a key, cmd+enter and ctrl+enter follow the link             |
-||
 
 `editor.handleHover` calls `mode.mouseHover`, `linkAtPos` returns right away when the state has no sue or sul areas. other mouse events keep the hovered link.
 when the link under the mouse or the cursor changes, `setLink` sets `hoverLink` and `decorated`, asks for a redraw and updates the pointer and the hint:

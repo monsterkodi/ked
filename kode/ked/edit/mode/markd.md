@@ -80,53 +80,43 @@ ___
 
 A simple table, a header row, a delimiter row and body rows:
 
-||       
 | list  |
 |-------|
 | one   |
 | two   |
-||       
 
-||
+
 | a | b |
 |---|---|
 | 1 | 2 |
-||
 
 Empty cells and rows with too few or too many cells:
 
-||                          
 | a   | b   | c   |         
 |-----|-----|-----|         
 |     | b   |     |         
 | a   |     |               
 | a   | b   | c   | d   |   
-||                          
 
 Wide characters and emoji:
 
-||
 | char | name   |
 |------|--------|
 | 🐈   | cat    |
 | 漢字 | kanji  |
 | ★    | star   |
 | é    | accent |
-||
 
 Alignement:
 
-||
 | centered    |*count* |`price1` |
 |:-----------:|-------:|--------:|
 | a           | 3      | 1.20    |
 | _slightly_  | 12     | 14.95   |
 | longer text | 15     | 16.15   |
-||
 
 Inline markup:
 
-||
 | style     | example                       |
 |-----------|-------------------------------|
 | bold      | **bold** and __bold__         |
@@ -136,16 +126,13 @@ Inline markup:
 | strike    | ~~strike~~                    |
 | underline | <u>underline</u>              |
 | mixed     | **bold `code` inside** text   |
-||
 
 The columns don't need to line up in the source:
 
-||
 | a | b | c |
 |-|-|-|
 | one | two | three |
 | a much longer cell | x | y |
-||
 
 The pipes at the start and end of a row are optional:
 
@@ -161,25 +148,22 @@ only | a | header
 
 A long cell that is wider than the window, to see how the table wraps or gets cut off at the right edge of the screen:
 
-||
 | short | long |
 |-------|------|
 | a     | Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt adipiscing elit, sed do eiusmod tempor incididunt sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. |
 | b     | ok   |
-||
 
-||
 |lines right after a table still belong to the table| 
 |-|
 this line becomes a row
 this line becomes a row too
 
 - a list item with a table:
-  ||
+
   | a | b |
   |---|---|
   | 1 | 2 |
-  ||
+
 > a quote with a table:
 >
 > | a | b |

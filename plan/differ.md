@@ -55,7 +55,6 @@ so an override in delta never reaches it.
 
 the generic mode hooks the editor calls, all with the state, none of them about diffs:
 
-||
 | hook                        | what a mode can do with it                                                |
 |-----------------------------|---------------------------------------------------------------------------|
 | `layout state x y w h`      | take part of the editor rect, returns the rect left for the editor cells  |
@@ -68,7 +67,6 @@ the generic mode hooks the editor calls, all with the state, none of them about 
 | `bgSpans state y`           | background spans `[x1 x2 color]` for line y, drawn like the color spans   |
 | `lineno state y`            | the line index the gutter shows, null for a blank, undefined keeps the default |
 | `stop`                      | exists, hides the owned views and gives the space back                    |
-||
 
 `onKey` is needed because the host editor drops every key when it has no focus,
 and `ked` only sends keys to its own key handlers, which don't include `gamma`'s editor.
@@ -171,7 +169,6 @@ a couple is a deleted line and the added line it became, the two lines that diff
 `similarityOfDiffTexts` splits both lines into tokens and computes 1 − changed graphemes ÷ all graphemes of both lines.
 1 is the same line apart from blanks, 0 has nothing in common:
 
-||
 | old                 | new                  | similarity |
 |---------------------|----------------------|-----------:|
 | `@handle key`       | `@handle key event`  | 0.80       |
@@ -179,7 +176,6 @@ a couple is a deleted line and the added line it became, the two lines that diff
 | `return foo(bar)`   | `return baz(qux)`    | 0.57       |
 | `if a then b`       | `for x in list`      | 0.00       |
 | `    indent`        | `  indent`           | 1.00       |
-||
 
 a couple shares a row, both sides get the `couple` background and the changed parts the `emph` background.
 a line that stays single gets the plain `add` or `del` background and no emph.
@@ -250,11 +246,11 @@ a deleted line in solo mode lands on its row in gamma, a filler row goes by gamm
 
 keys while a diff is shown, claimed by the differ before ked's global keys (`claimsKey`):
 
-||
+|key combos| |
+|--|--|
 | cmd+[             | focus the left pane. from the left pane, or in solo mode, the commit input of cmd+i |
 | cmd+]             | focus the right pane                                                                  |
 | alt+cmd+[ alt+cmd+] | switch between solo and dual mode                                                   |
-||
 
 ## tests
 
@@ -317,7 +313,6 @@ line numbers are 0-based line indices like every `y` in belt, the gutter adds 1.
 
 ### functions
 
-||
 | function                        | result                                                                          |
 |---------------------------------|---------------------------------------------------------------------------------|
 | `patchForGitDiff text similarity` | patch, couples included                                                       |
@@ -327,7 +322,6 @@ line numbers are 0-based line indices like every `y` in belt, the gutter adds 1.
 | `dualRowsForPatch patch`        | `{left right}`, two equally long lists of drows                                 |
 | `singleRowsForPatch patch deleted` | the drows of solo mode, without fillers, with the deleted lines as `del` rows if `deleted` is true |
 | `drowIndexOfKind drows y dir kind` | the index of the next row of `kind` after `y` in direction `dir` (1 or -1), or null |
-||
 
 ## worked ghunk
 
@@ -355,7 +349,6 @@ git prints:
     newPath: 'kode/ked/edit/editor.kode'
     ghunks:  [ oldStart:9 oldCount:7 newStart:9 newCount:7 header:'■editor□draw' dlines:… couples:[[4 5]] ]
 
-||
 | di | op  | old  | new  | text                          |
 |----|-----|------|------|-------------------------------|
 | 0  | ` ` | 9    | 9    | `    onKey: key event ->`     |
@@ -367,7 +360,6 @@ git prints:
 | 6  | `+` | null | 13   | `        @redraw()`           |
 | 7  | ` ` | 14   | 14   |                               |
 | 8  | ` ` | 15   | 15   | `    onBlur: =>`              |
-||
 
 the deleted run is 3 4, the added run 5 6. `@handle key` and `@handle key event` are similar, they become the couple `[4 5]`.
 `log 'key' key` and `@redraw()` have nothing to do with each other and stay single.
@@ -377,7 +369,6 @@ plain order would have coupled `log 'key' key` with `@handle key event`.
 
 `dualRowsForPatch`, a row of the left and the right pane side by side:
 
-||
 | row | left                        | right                              |
 |-----|-----------------------------|------------------------------------|
 | 0   | file                        | file                               |
@@ -390,7 +381,6 @@ plain order would have coupled `log 'key' key` with `@handle key event`.
 | 7   | fill                        | add 13 `@redraw()`                 |
 | 8   | ctx 14                      | ctx 14                             |
 | 9   | ctx 15 `onBlur: =>`         | ctx 15 `onBlur: =>`                |
-||
 
 `singleRowsForPatch patch false`: rows 0 1 2 3 4 6 7 8 9 of the right pane, the filler is gone.
 

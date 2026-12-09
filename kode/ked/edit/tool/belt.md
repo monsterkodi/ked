@@ -22,7 +22,6 @@
 
 #### glossary
 
-||
 | term         | shape         | meaning                                                                   |
 |--------------|---------------|---------------------------------------------------------------------------|
 | **range**    | [x1 y1 x2 y2] | x1 & x2 grapheme indices or cell cols, y1 & y2 lines or cell rows         |
@@ -62,4 +61,4 @@
 | **length**   |               | number of graphemes for grapheme lists                                    |
 |              |               | number of bytes for strings                                               |
 | `list`       |               | array                                                                     |
-||    
+

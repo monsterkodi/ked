@@ -25,7 +25,6 @@
 
 #### codes
 
-||
 | code | encodes     | example                          |                               |
 |------|-------------|----------------------------------|-------------------------------|
 | 31   | fg colour   | `[31, 10, 2, "#ff8"]`            |                               |
@@ -38,11 +37,9 @@
 | 42   | wrap        | `[42, -1, 1]`                    | the line wraps, only at x 0   |
 | 60   | link        | `[60, 8, 1, "alpha.kode:3"]`     | target, relative to the file  |
 | 99   | close run   | `[99, -1, 1, 41]`                | closes a 41                   |
-||
 
 #### api
 
-||
 | function                    | arguments               | return            |
 |-----------------------------|-------------------------|-------------------|
 | `desue`                     | text                    | -> { text, sue }  |
@@ -59,7 +56,6 @@
 | `runsForLine`               | areas lines y           | -> runs           |
 | `areasForColors`            | colours                 | -> areas          |
 | `adjust`                    | areas old new           | -> areas          |
-||
 
 #### geometry
 

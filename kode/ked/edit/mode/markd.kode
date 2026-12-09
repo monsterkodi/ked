@@ -162,7 +162,6 @@ FRAME   = '╭─┬╮│ ││─┼╰─┴╯'
 
         ⮐ if not rowLike lines[li]
         head = parseRow lines[li]
-        ⮐ if head.frame
         delim = parseRow lines[li+1]
         ⮐ if empty(delim.pipes) or delim.cells.length != head.cells.length
 
@@ -178,11 +177,11 @@ FRAME   = '╭─┬╮│ ││─┼╰─┴╯'
         rows[li]   = kind:'head'  row:head
         rows[li+1] = kind:'delim' row:delim
 
-        if li > 0 and not @tableInfo[li-1] and not blocks[li-1]
-            top = parseRow lines[li-1]
-            if top.frame
-                rows[li-1] = kind:'top' row:top
-                y1 = li - 1
+        framed = head.lead and head.trail
+
+        if framed and li > 0 and not @tableInfo[li-1] and not blocks[li-1] and blankLine(lines[li-1])
+            rows[li-1] = kind:'top' row:head
+            y1 = li - 1
 
         ri = li + 2
         while ri < lines.length and not blocks[ri] and rowLike(lines[ri])
@@ -190,7 +189,9 @@ FRAME   = '╭─┬╮│ ││─┼╰─┴╯'
             y2 = ri
             ri += 1
 
-        rows[y2].kind = 'bottom' if y2 > li + 1 and rows[y2].row.frame
+        if framed and ri < lines.length and not blocks[ri] and blankLine(lines[ri])
+            rows[ri] = kind:'bottom' row:head
+            y2 = ri
 
         n = head.cells.length
         W = Array(n).fill 1
@@ -437,6 +438,11 @@ FRAME   = '╭─┬╮│ ││─┼╰─┴╯'
 
 blank = ch -> ch in [' ' '\t']
 
+blankLine = line ->
+    for ch in line
+        ⮐ false if not blank(ch)
+    true
+
 wid = ch ->
     w = kseg.segWidth ch
     w >= 1 ? w : 1
@@ -483,10 +489,6 @@ parseRow = line ->
     for k in 0...bounds.length-1
         cells.push [bounds[k]+1 bounds[k+1]]
 
-    frame = pipes.length >= 2
-    for i in indent...e
-        frame = false if line[i] != '|' and not blank(line[i])
-
-    indent:indent pipes:pipes bounds:bounds cells:cells lead:lead trail:trail frame:frame
+    indent:indent pipes:pipes bounds:bounds cells:cells lead:lead trail:trail
 
 export markd
