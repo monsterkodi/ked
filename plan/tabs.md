@@ -21,7 +21,7 @@ the fileeditor keeps its one `editor.state`, a tab takes its members:
 
 - parking moves every own non-function field of the state into the tab, loading moves them back
 - `titletabs.keep` stays with the live state:
-  the wiring `cells` `name` `listeners` `hasFocus` `allowedModes`,
+  the wiring `cells` `name` `listeners` `hasFocus` `allowedModes`, the screen's cell rect `cellRectId` `cellRectFg`,
   the editor config `wrappable` `scaling` `scales` `scaledExts`,
   and `novim`: the register and the jump list are shared by all buffers, as they are across file loads
 - references are moved, not copied: `s` `h` `r` `segls` `syntax` `wrap` `readOnly` the caches
@@ -109,14 +109,18 @@ then: the session paths, restored tabs load lazily
 
 then: shortened bubbles end in `…`
 
-next: sheets
+then: the cell rect of a sheet stays with the editor
+
+next: openDiff in a tab, plan/mcp.md step 4
 
 learned:
 - the first keep list leaked `wrappable` into a fresh buffer, the wrap tests caught it
 - `lines.changed` gets `belt.diffLines` from the old buffer to the new one
 
 not tried yet:
-- sheets: the rectree is in `s`, but `setRectree` / `delRectree` and `nodeCount` aren't swapped
+- sheets: the rectree is in `s`, but `setRectree` / `delRectree` and `nodeCount` aren't swapped.
+  the user found them working, except the cell rects piled up: `cellRectId` and `cellRectFg` went with the tab
+  and were never hidden. they are screen state and stay on the live state now (`titletabs.keep`)
 - novim visual and insert state of the old buffer stays on `novim`, `clearSegls` resets it on file loads
 - a mode whose stop or start changes the text (markd) while a tab is loaded
 - in kitty: whether `cmd+t` reaches ked, the hover, the click

@@ -13,7 +13,7 @@ use                 ◆ titlefile
     ❖ tab     {file modes state stale}    # a parked buffer: its file, the names of its active modes, the members of the editor state, stale when the file changed on disk. a restored tab has only a file
     ###
 
-    @keep: ['cells' 'name' 'listeners' 'hasFocus' 'allowedModes' 'novim' 'wrappable' 'scaling' 'scales' 'scaledExts']
+    @keep: ['cells' 'name' 'listeners' 'hasFocus' 'allowedModes' 'novim' 'wrappable' 'scaling' 'scales' 'scaledExts' 'cellRectId' 'cellRectFg']
 
     @: screen name @editor ->
 

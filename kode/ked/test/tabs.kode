@@ -49,6 +49,25 @@ titleRow = w=200 ->
         state.isDirty()                 ▸ false
         ked.currentFile                 ▸ undefined
 
+    ▸ the cell rect stays with the editor
+
+        ◯ fresh()
+        state.setCellRect {x:1 y:1 w:3 h:2} false [255 0 0]
+        id = state.cellRectId
+
+        id? ▸ true
+
+        ked.newTab()
+
+        tabs.tabs[0].state.cellRectId ▸ undefined
+
+        state.setCellRect {x:2 y:1 w:3 h:2} false [255 0 0]
+        ked.loadTab tabs.tabs[0]
+
+        tabs.tabs[0].state.cellRectId ▸ undefined
+
+        state.setCellRect null false [255 0 0]
+
     ▸ loading a tab swaps it in
 
         ◯ fresh()
