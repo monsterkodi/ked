@@ -789,6 +789,19 @@ use ./utils ▪ kc ke
         kc  "if 1 then 2"       ▸   kc  "if 1 then 2"
         kc  "if 1 ➜ 2 else 3"   ▸   kc  "if 1 then 2 else 3"
 
+        # kc  """
+        #     class C
+        #         f: a ->
+        #             if a ➜ 1 ➜ 2
+        #         g: -> 3
+        #     """ ▸ kc """
+        #     class C
+        #         f: a ->
+        #             if a ➜ 1
+        #                  ➜ 2
+        #         g: -> 3
+        #     """ # TODO
+
     ▸ nicer
               
         kc  """
