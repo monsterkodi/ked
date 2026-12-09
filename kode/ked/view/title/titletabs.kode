@@ -11,9 +11,11 @@ use                 ◆ titlefile
     ###
     ☎ action  action tab                  # action is 'click', tab the clicked tab
     ❖ tab     {file modes state stale}    # a parked buffer: its file, the names of its active modes, the members of the editor state, stale when the file changed on disk. a restored tab has only a file
+    ❖ meta    {kind name diff decide label}  # what a diff tab has more: kind 'diff', the tab_name of claude, the patch data for delta, the callback that answers claude, the bubble label
     ###
 
     @keep: ['cells' 'name' 'listeners' 'hasFocus' 'allowedModes' 'novim' 'wrappable' 'scaling' 'scales' 'scaledExts' 'cellRectId' 'cellRectFg']
+    @meta: ['kind' 'name' 'diff' 'decide' 'label']
 
     @: screen name @editor ->
 
@@ -22,6 +24,19 @@ use                 ◆ titlefile
         @tabs    = []
         @files   = []
         @rounded = ''
+        @active  = null # the meta of the buffer in the editor, null for a file
+
+    metaOf: tab ->
+
+        ⮐ null if not tab.kind
+        meta = {}
+        for k in titletabs.meta
+            meta[k] = tab[k] if tab[k]?
+        meta
+
+    diffTabs: => @tabs.filter (tab) -> tab.kind == 'diff'
+
+    diffTab: name => @tabs.find (tab) -> tab.kind == 'diff' and tab.name == name
 
     clear: => @tabs = []; @adjustText()
 
@@ -60,13 +75,14 @@ use                 ◆ titlefile
     park: file =>
 
         st  = @editor.state
-        tab = file:file modes:@activeModes() state:@strip(st)
+        tab = Object.assign {file:file modes:@activeModes() state:@strip(st)} @active
+        @active = null
         @fresh()
         @tabs.unshift tab
         @adjustText()
         tab
 
-    isDirty: tab -> tab.state? and state.prototype.isDirty.call tab.state
+    isDirty: tab -> tab.kind != 'diff' and tab.state? and state.prototype.isDirty.call tab.state
 
     anyDirty: => @tabs.some (tab) => @isDirty tab
 
@@ -105,7 +121,8 @@ use                 ◆ titlefile
         oldLines = st.s.lines
 
         @tabs.splice index 1
-        old = file:file modes:@activeModes() state:@strip(st)
+        old = Object.assign {file:file modes:@activeModes() state:@strip(st)} @active
+        @active = @metaOf tab
         switch at
             'first' ➜ @tabs.unshift old
             'last'  ➜ @tabs.push old
@@ -132,7 +149,7 @@ use                 ◆ titlefile
         tf = new titlefile @screen 'title_tab'
         tf.setColor 'bg'    theme.title.tabs
         tf.setColor 'empty' theme.title.dark
-        tf.set (tab.file ? slash.tilde(tab.file) : 'untitled') @isDirty(tab)
+        tf.set (tab.label ? (tab.file ? slash.tilde(tab.file) : 'untitled')) @isDirty(tab)
         tf.on 'action' (action) => @emit 'action' action tab
         tf
 

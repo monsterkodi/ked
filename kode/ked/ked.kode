@@ -504,6 +504,8 @@ FRAME_MS = 16
 
     closeTab: =>
 
+        ⮐ @decideDiff false if @title.titletabs.active?.kind == 'diff'
+
         if @editor.state.isDirty() and @closeArmed != 'closeTab'
             @closeArmed = 'closeTab'
             post.emit 'message' error:'unsaved, shift+cmd+t again to close'
@@ -537,6 +539,69 @@ FRAME_MS = 16
         if dir > 0 ➜ @loadTab tabs[-1] 'first'
                    ➜ @loadTab tabs[0]  'last'
 
+    openDiffTab: diff ◯=> # diff: {name file text}, resolves to {decided}, a promise of 'accept' or 'reject'
+
+        @closeDiffTab diff.name
+        data =◯ @diffTabData diff
+        tab = kind:'diff' name:diff.name diff:data label:'coco'
+        decided = new Promise (resolve) -> tab.decide = resolve
+        @title.titletabs.tabs.unshift tab
+        ◯ @loadTab tab
+        decided:decided
+
+    diffTabData: diff ◯=>
+
+        text  =◯ git.diffNoIndex diff.file diff.text
+        patch = belt.patchForGitDiff text config.get('diff.similarity' 0.4)
+        rel   = diff.file.replace /^\// ''
+        for fpatch in patch
+            fpatch.oldPath = rel if fpatch.oldPath?
+            fpatch.newPath = rel if fpatch.newPath?
+        old =◯ nfs.read diff.file
+        patch:patch root:'/' sources:[{old:old new:diff.text}]
+
+    saveOrAccept: =>
+
+        if @title.titletabs.active?.kind == 'diff' ➜ @decideDiff true
+                                                    ➜ @saveFile()
+
+    decideDiff: accepted =>
+
+        active = @title.titletabs.active
+        ⮐ if active?.kind != 'diff'
+        active.decide (accepted ? 'accept' : 'reject')
+        @title.titletabs.active = null
+
+        if tab = @title.titletabs.tabs[0]
+            @loadTab tab 'drop'
+        else
+            mode.stop @editor.state 'delta'
+            @title.titletabs.fresh()
+            @newFile()
+
+    closeDiffTab: name =>
+
+        tabs = @title.titletabs
+        if tabs.active?.kind == 'diff' and tabs.active.name == name
+            @decideDiff false
+            ⮐ true
+        if tab = tabs.diffTab name
+            tabs.tabs.splice tabs.tabs.indexOf(tab) 1
+            tab.decide 'reject'
+            tabs.adjustText()
+            @redraw()
+            ⮐ true
+        false
+
+    closeDiffTabs: =>
+
+        closed = 0
+        for tab in @title.titletabs.diffTabs()
+            closed += 1 if @closeDiffTab tab.name
+        if @title.titletabs.active?.kind == 'diff'
+            closed += 1 if @closeDiffTab @title.titletabs.active.name
+        closed
+
     saveTabs:    => @session.set 'editor▸tabs' @title.titletabs.paths()
     restoreTabs: => @title.titletabs.restore @session.get('editor▸tabs')
 
@@ -546,13 +611,16 @@ FRAME_MS = 16
 
         ⮐ if not @title.titletabs.load tab @currentFile at
 
-        if not tab.state
+        if not tab.state and tab.kind != 'diff'
             ◯ @loadFile tab.file
             ⮐
 
         @setCurrentFile tab.file
 
-        if tab.file
+        if tab.kind == 'diff'
+            @title.setFile tab.label
+            @t.setTitle tab.label
+        else if tab.file
             @title.setFile slash.tilde(tab.file)
             @t.setTitle slash.file(tab.file)
         else
@@ -560,9 +628,14 @@ FRAME_MS = 16
             @t.setTitle 'kėd'
 
         @editor.gutter.clearChanges()
-        @editor.mapscr?.reload()
 
-        mode.textLoaded @editor.state tab.file
+        if tab.kind == 'diff'
+            mode.start @editor.state 'delta' if not mode.isActive(@editor.state 'delta')
+            mode.get(@editor.state 'delta').setPatch tab.diff.patch tab.diff.root tab.diff.sources false
+        else
+            mode.textLoaded @editor.state tab.file
+
+        @editor.mapscr?.reload()
 
         post.emit 'file.loaded' tab.file ? null
 
@@ -1067,7 +1140,7 @@ FRAME_MS = 16
             'shift+cmd+\\'               ➜ ⮐ post.emit 'shelf.hide'
             'alt+cmd+\\'                 ➜ ⮐ post.emit 'shelf.add'
             'alt+q' 'ctrl+q' 'cmd+q'     ➜ ⮐ @quit() 
-            'ctrl+s' 'cmd+s'             ➜ ⮐ @saveFile() if not @funcol.colorpicker.hasFocus()
+            'ctrl+s' 'cmd+s'             ➜ ⮐ @saveOrAccept() if not @funcol.colorpicker.hasFocus()
             'shift+cmd+s' 'shift+ctrl+s' ➜ ⮐ @saveAs()
             'alt+1'                      ➜ ⮐ post.emit 'filepos.goBackward'  
             'shift+alt+1'                ➜ ⮐ post.emit 'filepos.goForward'  

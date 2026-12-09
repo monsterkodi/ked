@@ -37,6 +37,12 @@ toolText = claude name args ◯->
     result =◯ toolResult claude name args
     JSON.parse result.content[0].text
 
+diffShown = name ◯->
+    tries = 200
+    while ked.title.titletabs.active?.name != name and tries > 0
+        tries -= 1
+        ◯ sleep 10
+
 received = ws ->
     new Promise (resolve) ->
         ws.onmessage = (event) -> resolve JSON.parse(event.data)
@@ -312,10 +318,35 @@ received = ws ->
         missing ▸ success:false message:"Document not open: #{other}"
         claude.untrack()
 
+  ▸ open diff
+
+        claude =◯ tracking()
+        file = ked.testPath 'files/text/ipsum.txt'
+        text = fs.readFileSync(file 'utf8').replace 'ipsum' 'IPSUM'
+        args = old_file_path:file new_file_path:file new_file_contents:text tab_name:'t1'
+
+        pending = toolResult claude 'openDiff' args
+        ◯ diffShown 't1'
+        ked.decideDiff true
+        result =◯ pending
+        result ▸ content:[{type:'text' text:'FILE_SAVED'} {type:'text' text:text}]
+
+        pending = toolResult claude 'openDiff' Object.assign({} args {tab_name:'t2'})
+        ◯ diffShown 't2'
+        closed =◯ toolResult claude 'close_tab' {tab_name:'t2'}
+        closed ▸ content:[{type:'text' text:'TAB_CLOSED'}]
+        result =◯ pending
+        result ▸ content:[{type:'text' text:'DIFF_REJECTED'}]
+
+        all =◯ toolResult claude 'closeAllDiffTabs' {}
+        all ▸ content:[{type:'text' text:'CLOSED_0_DIFF_TABS'}]
+        ked.title.titletabs.clear()
+        claude.untrack()
+
   ▸ selection tools
 
         claude =◯ tracking()
-        claude.mcp.toolList().map((t) -> t.name) ▸ ['getCurrentSelection' 'getLatestSelection' 'getOpenEditors' 'getWorkspaceFolders' 'openFile' 'checkDocumentDirty' 'saveDocument']
+        claude.mcp.toolList().map((t) -> t.name) ▸ ['getCurrentSelection' 'getLatestSelection' 'getOpenEditors' 'getWorkspaceFolders' 'openFile' 'checkDocumentDirty' 'saveDocument' 'openDiff' 'close_tab' 'closeAllDiffTabs']
 
         latest =◯ toolText claude 'getLatestSelection'
         latest ▸ success:false message:'No selection available'

@@ -1,7 +1,7 @@
 
 use ../../kxk ▪ slash post kermit nfs watcher
 
-use child_process
+use child_process fs os
 ■git
 
     @statusRequests: {}
@@ -90,6 +90,18 @@ use child_process
                 error 'reject2' err
                 # reject err
         
+    @diffNoIndex: file newText ◯->
+
+        tmp = slash.path os.tmpdir() "ked-diff-#{process.pid}-#{Date.now()}-#{slash.file file}"
+        ◯ fs.promises.writeFile tmp newText
+        old  = fs.existsSync(file) ? file : '/dev/null'
+        args = ['diff' '--no-index' '--no-color' '--no-ext-diff' '-U3' '--' old tmp]
+        text =◯ new Promise (resolve) ->
+            child_process.execFile '/usr/bin/git' args {maxBuffer:64*1024*1024} (err stdout) ->
+                resolve (not err or err.code == 1) ? stdout : ''
+        ◯ fs.promises.rm tmp force:true
+        text
+
 #!blobs
 
     @blobs: specs cwd maxSize=1024*1024 ◯->

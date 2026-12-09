@@ -21,6 +21,14 @@ notOpen = path -> json success:false message:"Document not open: #{path}"
 
 filePathProp = filePath:{type:'string' description:'absolute path of the file'}
 
+tabNameProp = tab_name:{type:'string' description:'the name of the diff tab'}
+
+openDiffProps =
+    old_file_path:     type:'string' description:'the file before the change'
+    new_file_path:     type:'string' description:'the file after the change'
+    new_file_contents: type:'string' description:'the whole new text'
+    tab_name:          type:'string' description:'the name of the diff tab'
+
 openFileProps =
     filePath:          type:'string'  description:'absolute path of the file'
     preview:           type:'boolean' description:'ignored by ked'
@@ -48,6 +56,9 @@ openFileProps =
             openFile:            tool('open a file in ked'                  @openFile           openFileProps ['filePath'])
             checkDocumentDirty:  tool('has the file unsaved changes'        @checkDocumentDirty filePathProp  ['filePath'])
             saveDocument:        tool('save the file in ked'                @saveDocument       filePathProp  ['filePath'])
+            openDiff:            tool('show a change in a diff tab, answer when decided' @openDiff openDiffProps Object.keys(openDiffProps))
+            close_tab:           tool('close a diff tab'                    @closeTab           tabNameProp   ['tab_name'])
+            closeAllDiffTabs:    tool('close all diff tabs'                 @closeAllDiffTabs)
 
         if @log
             @mcp.on 'received'     (text) -> log 'ide ◂' text
@@ -236,6 +247,22 @@ openFileProps =
         ⮐ notOpen args.filePath if not @isOpen args.filePath
         saved =◯ @host.saveFile args.filePath
         json success:saved filePath:args.filePath saved:saved message:(saved ? 'Document saved' : 'Document not saved')
+
+    openDiff: args ◯=>
+
+        {decided} =◯ @host.openDiffTab name:args.tab_name file:args.new_file_path text:args.new_file_contents
+        decision =◯ decided
+        if decision == 'accept'
+            content:[{type:'text' text:'FILE_SAVED'} {type:'text' text:args.new_file_contents}]
+        else
+            textResult 'DIFF_REJECTED'
+
+    closeTab: args =>
+
+        @host.closeDiffTab args.tab_name
+        textResult 'TAB_CLOSED'
+
+    closeAllDiffTabs: => textResult "CLOSED_#{@host.closeDiffTabs()}_DIFF_TABS"
 
     @rangeForText: lines startText endText toEol ->
 

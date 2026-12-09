@@ -140,15 +140,23 @@ seen in a claude in the default permission mode, editing a file:
 - `openFile`, `checkDocumentDirty` and `saveDocument` were not called
 - in auto mode and accept edits mode edits are not asked for, so openDiff is never called
 
-- `git diff --no-index -U3 <old> <tmp new>` through `util/git`, the text goes to tool/diff, the patch to a `delta` editor
-- the sources are the old file on disk and `new_file_contents`, so syntax is right on both sides
-- where it shows: in a tab, one tab per `tab_name`, so `close_tab` closes a real tab. ked gets tabs first, in their own plan
-- keys: cmd+s or return accepts ➜ `FILE_SAVED`, esc or cmd+w rejects ➜ `DIFF_REJECTED`, then the popup closes
-- `close_tab` closes it without an answer of its own, the pending openDiff is answered `DIFF_REJECTED`
-- ked does not write the file, claude does after `FILE_SAVED`, ked's watcher reloads it (to verify: vscode may send the contents back)
-- a new file has no old side: solo mode
-- several pending diffs queue, one is shown at a time
-- the panes stay readonly. editing claude's proposal before accepting is a later step
+- `git.diffNoIndex file text` writes the text to a temp file and runs `git diff --no-index -U3`, exit 1 is a diff.
+  `belt.patchForGitDiff` makes the patch, its paths become the file relative to the root `/`
+- the sources are the file on disk and `new_file_contents`, so syntax is right on both sides
+- a diff tab: `kind:'diff'`, `name` the `tab_name`, `diff` the patch data `{patch root sources}`, `label` `coco`, `decide` the answer.
+  it has no `file`, so `tabFor` never finds it and the session never stores it. it is never dirty
+- `titletabs.active` is the meta of the buffer in the editor, `park` and `load` move it with the tab
+- loading a diff tab starts `delta` and calls `setPatch` with the tab's data, the mode instance only shows it.
+  gamma makes the panes readonly
+- `ked.openDiffTab {name file text}` closes a diff tab of the same name, opens the new one at once, parks the buffer,
+  and resolves to `{decided}`, a promise of `'accept'` or `'reject'`
+- `cmd+s` accepts ➜ `FILE_SAVED` and the new text, `shift+cmd+t` rejects ➜ `DIFF_REJECTED`.
+  the diff tab is dropped, the first tab comes back
+- `close_tab` and `closeAllDiffTabs` reject the pending answers and drop the tabs
+- ked does not write the file, claude does after `FILE_SAVED`, ked's watcher reloads it
+- seen live: accept in ked, reject in ked, and yes in the terminal, after which claude's `close_tab` closes the ked tab.
+  claude sends `close_tab` after every decision, twice after an accept in ked
+- not tried: a new file, solo mode for it
 
 ## at_mentioned
 
@@ -169,7 +177,7 @@ seen in a claude in the default permission mode, editing a file:
 1. ✔ spike: wsock, lock file, initialize, an empty tools/list, every message into the log. claude's `/ide` lists ked and connects
 2. ✔ selection: `selection_changed`, `getCurrentSelection`, `getLatestSelection`, `getOpenEditors`, `getWorkspaceFolders`
 3. ✔ files: `openFile`, `checkDocumentDirty`, `saveDocument`. `track state host` gets ked as the host, its `openFile` and `saveFile` are awaited
-4. diffs: `openDiff` in delta, `close_tab`, `closeAllDiffTabs`. waits for tabs in ked
+4. ✔ diffs: `openDiff` in a diff tab with delta, `close_tab`, `closeAllDiffTabs`
 5. ✔ `at_mentioned`
 6. starting claude from ked, a key that types the selection into claude's prompt with `kitty @ send-text`
 7. diagnostics: kode compile errors and fishy smells as `getDiagnostics`

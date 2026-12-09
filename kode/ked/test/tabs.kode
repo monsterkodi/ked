@@ -1,4 +1,6 @@
 use ../../kxk ▪ post slash
+use ../../kxk ◆ kseg
+use ../edit    ◆ mode
 use ../util    ◆ harness
 use ../theme   ◆ theme
 use fs
@@ -25,6 +27,12 @@ parkDisk = text dirty ◯->
     file
 
 press = combo -> ked.onKey combo {combo:combo}
+
+openDiff = name file ◯->
+    text = fs.readFileSync(file 'utf8').replace 'ipsum' 'IPSUM'
+    ◯ ked.openDiffTab name:name file:file text:text
+
+shows = word -> state.s.lines.some (line) -> kseg.str(line).includes word
 
 names = -> files().map (f) -> f?.split('/').pop()
 
@@ -428,4 +436,91 @@ titleRow = w=200 ->
 
         ked.currentFile.endsWith 'ipsum.txt' ▸ true
 
+        tabs.clear()
+
+    ▸ a diff tab shows the patch
+
+        ◯ fresh()
+        file = ked.testPath 'files/text/ipsum.txt'
+        opened =◯ openDiff 'd1' file
+
+        tabs.active.kind ▸ 'diff'
+        tabs.active.name ▸ 'd1'
+        mode.isActive(state 'delta') ▸ true
+        state.readOnly ▸ true
+        ked.currentFile ▸ undefined
+        shows('IPSUM') ▸ true
+        names() ▸ ['ipsum.txt']
+        tabs.anyDirty() ▸ false
+
+        ◯ ked.loadTab tabs.tabs[0]
+
+        ked.currentFile ▸ file
+        mode.isActive(state 'delta') ▸ false
+        state.readOnly ▸ false
+        shows('IPSUM') ▸ false
+        tabs.tabs[0].kind ▸ 'diff'
+        tabs.tabs[0].label ▸ 'coco'
+
+        ◯ ked.loadTab tabs.tabs[0]
+
+        mode.isActive(state 'delta') ▸ true
+        shows('IPSUM') ▸ true
+        ked.decideDiff false
+        tabs.clear()
+
+    ▸ a diff tab is decided
+
+        ◯ fresh()
+        file = ked.testPath 'files/text/ipsum.txt'
+        opened =◯ openDiff 'd1' file
+        ked.decideDiff true
+        decision =◯ opened.decided
+        decision ▸ 'accept'
+        ked.currentFile ▸ file
+        tabs.active ▸ null
+        tabs.tabs.length ▸ 0
+        mode.isActive(state 'delta') ▸ false
+
+        opened =◯ openDiff 'd2' file
+        ked.closeTab()
+        decision =◯ opened.decided
+        decision ▸ 'reject'
+        ked.currentFile ▸ file
+        tabs.tabs.length ▸ 0
+
+    ▸ claude closes diff tabs
+
+        ◯ fresh()
+        file  = ked.testPath 'files/text/ipsum.txt'
+        one   =◯ openDiff 'd1' file
+        two   =◯ openDiff 'd2' file
+        names() ▸ [undefined 'ipsum.txt']
+
+        ked.closeDiffTab 'd1'
+        decision =◯ one.decided
+        decision ▸ 'reject'
+        tabs.active.name ▸ 'd2'
+        names() ▸ ['ipsum.txt']
+
+        three =◯ openDiff 'd3' file
+        ked.closeDiffTabs() ▸ 2
+        decision =◯ two.decided
+        decision ▸ 'reject'
+        decision =◯ three.decided
+        decision ▸ 'reject'
+        ked.currentFile ▸ file
+        tabs.tabs.length ▸ 0
+
+    ▸ a diff tab with the same name replaces it
+
+        ◯ fresh()
+        file = ked.testPath 'files/text/ipsum.txt'
+        one  =◯ openDiff 'd1' file
+        two  =◯ openDiff 'd1' file
+        decision =◯ one.decided
+        decision ▸ 'reject'
+        tabs.active.name ▸ 'd1'
+        names() ▸ ['ipsum.txt']
+        ked.decideDiff false
         tabs.clear()
