@@ -175,6 +175,7 @@ a started claude would get `CLAUDE_CODE_SSE_PORT=<port>` and `ENABLE_IDE_INTEGRA
 
 ## diagnostics
 
+- only offered when the config has `fishy.ipc`, read when the server starts: without it the tool isn't listed
 - `getDiagnostics {uri}` smells a kode file with fishy, one diagnostic per hit:
   `{message source:'fishy' code:rule severity:'Information' range}`, the range is the first mark, 0-based lines and graphemes
 - the text is the editor buffer when the file is open and dirty, else the file on disk:

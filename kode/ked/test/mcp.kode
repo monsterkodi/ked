@@ -348,7 +348,8 @@ received = ws ->
         file = ked.testFile 'ide/smelly.kode'
         fs.writeFileSync file 'f = (a b) -> a\nx = [1, 2]\n'
         uri  = url.pathToFileURL(file).href
-        claude = new ide dir:util.testDir('ide') folders:['/work']
+        claude = new ide dir:util.testDir('ide') folders:['/work'] diagnostics:true
+        claude.mcp.toolList().map((t) -> t.name).includes('getDiagnostics') ▸ true
         claude.track ked.editor.state ked
 
         diags =◯ toolText claude 'getDiagnostics' {uri:uri}
@@ -379,7 +380,7 @@ received = ws ->
   ▸ selection tools
 
         claude =◯ tracking()
-        claude.mcp.toolList().map((t) -> t.name) ▸ ['getCurrentSelection' 'getLatestSelection' 'getOpenEditors' 'getWorkspaceFolders' 'openFile' 'checkDocumentDirty' 'saveDocument' 'openDiff' 'close_tab' 'closeAllDiffTabs' 'getDiagnostics']
+        claude.mcp.toolList().map((t) -> t.name) ▸ ['getCurrentSelection' 'getLatestSelection' 'getOpenEditors' 'getWorkspaceFolders' 'openFile' 'checkDocumentDirty' 'saveDocument' 'openDiff' 'close_tab' 'closeAllDiffTabs']
 
         latest =◯ toolText claude 'getLatestSelection'
         latest ▸ success:false message:'No selection available'

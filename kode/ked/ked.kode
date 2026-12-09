@@ -406,7 +406,7 @@ CLAUDE_TAB = '✻ [Claude Code] '
     startIde: ◯=>
 
         ⮐ if @args.headless or not config.get('ide.enable')
-        @ide = new ide Object.assign({log:true version:@version folders:Object.keys(prjcts.projects)} @ideRestart)
+        @ide = new ide Object.assign({log:true version:@version folders:Object.keys(prjcts.projects) diagnostics:config.get('fishy.ipc')} @ideRestart)
         post.on 'project.indexed' @onProjectIndexed
         @ide.track @editor.state @
         ◯ @ide.start()

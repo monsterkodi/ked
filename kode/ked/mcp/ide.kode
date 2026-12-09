@@ -69,7 +69,7 @@ openFileProps =
             openDiff:            tool('show a change in a diff tab, answer when decided' @openDiff openDiffProps Object.keys(openDiffProps))
             close_tab:           tool('close a diff tab'                    @closeTab           tabNameProp   ['tab_name'])
             closeAllDiffTabs:    tool('close all diff tabs'                 @closeAllDiffTabs)
-            getDiagnostics:      tool('the fishy smells of a kode file'     @getDiagnostics     uriProp)
+        @mcp.tools.getDiagnostics = tool('the fishy smells of a kode file' @getDiagnostics uriProp) if opt?.diagnostics
 
         if @log
             @mcp.on 'received'     (text) -> log 'ide ◂' text
