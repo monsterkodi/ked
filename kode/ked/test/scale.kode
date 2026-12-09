@@ -874,6 +874,17 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
                 screen.get_bg gx+3 0 ▸ editor.color.yank
                 screen.get_bg gx+6 0 ▸ editor.color.yank
 
+            ▸ a highlight reaches them
+
+                setup layout:[0 0 45 10] hide:'mapscr' init:true lines:['aaaa' 'bbbb'] mc:[0 0] \
+                      stepScales: 2 \
+                      func: -> state.setCursors([[0 1]]) ; state.setHighlights [[0 0 2]]
+
+                screen.get_bg gx+0 0 ▸ editor.color.highlight.bg
+                screen.get_bg gx+3 0 ▸ editor.color.highlight.bg
+                screen.get_bg gx+6 0 ▸ editor.color.bg
+                screen.c[0][gx].mark ▸ 'highlight'
+
         ▸ the blocks of a run
 
             ▸ a selection reaches them
@@ -908,6 +919,17 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
                 screen.get_bg gx+4 1 ▸ editor.color.yank
                 screen.get_bg gx+6 1 ▸ editor.color.yank
                 screen.get_bg gx+9 1 ▸ editor.color.yank
+
+            ▸ a highlight reaches them
+
+                setup layout:[0 0 45 10] hide:'mapscr' init:true \
+                      lines:['a' 'b' 'c' 'xx BIG yy'] \
+                      func: -> runScale [[3 3 6 3]] ; state.setCursors([[0 2]]) ; state.setHighlights [[3 3 6]]
+
+                screen.get_bg gx+3 1 ▸ editor.color.highlight.bg
+                screen.get_bg gx+4 1 ▸ editor.color.highlight.bg
+                screen.get_bg gx+6 1 ▸ editor.color.highlight.bg
+                screen.get_bg gx+1 2 ▸ editor.color.bg
 
         
         ▸ the cells of plain lines

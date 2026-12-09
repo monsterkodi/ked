@@ -160,6 +160,15 @@ A long cell that is wider than the window, to see how the table wraps or gets cu
 | b     | ok   ||
 
 
+Several long columns wrap side by side, each inside its own column:
+
+| term     | description | example | notes |
+|----------|:------------|--------:|:-----:|
+| wrap     | soft wrap of long lines, without touching the immutable lines, so the file on disk keeps one line per paragraph | `alt+w` toggles the wrap of the whole buffer, `ctrl+w` only the lines of the cursors and selections | the wrap width is always the width of the window, the cursor margins are ignored |
+| markd    | hides the **markup** of markdown files and keeps its *effect* | `shift+alt+m` | short |
+| grid     | every cell of a table row wraps in its own column, the row grows to the height of its tallest cell | | the frame is drawn on every screen row of the table row, ~~nothing~~ is cut off |
+
+
 |lines right after a table still belong to the table| 
 |-|
 this line becomes a row

@@ -28,7 +28,6 @@
 1. [✔] add links
 2. [ ] add img
 3. [✔] table wrap
-4. [ ] search highlights
+4. [✔] search highlights
 5. [ ] show only cursor line numbers in the gutter
 6. [✔] remove the || wrapping. top and bottom lines get inserted into whitespace automatically instead. 
-7. [ ] markd

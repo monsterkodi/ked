@@ -331,9 +331,16 @@ use              ◆ mode
                 continue if cx+scale > @cells.cols
                 continue if not @rowFits cr scale
 
-                hlc = @cells.get_char cx cr
+                block = @cells.blockAt cx cr
 
-                continue if @cells.isScaled(cx cr)
+                if block?
+                    continue if block[4] != li
+                    @cells.bg_block block bg
+                    @cells.adjustContrastForHighlight block[0] block[1] bg
+                    @cells.set_mark block[0] block[1] 'highlight'
+                    continue
+
+                hlc = @cells.get_char cx cr
 
                 switch hlc
                     '{' '[' '(' ')' ']' '}' ➜ ulc = @color.highlight.bracket_ul ; bgc = @color.highlight.bracket
