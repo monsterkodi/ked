@@ -245,6 +245,28 @@ press = key ->
 
         config.data = saved
 
+    ▸ wrapped tables
+
+        saved = config.data
+        config.data = markd:{frame:'┌─┬┐│ ││├─┼┤└─┴┘'}
+
+        md lines:['| a | long |' '|---|---|' '| 1 | one two three four five six |' '' 'end'] cursors:[[0 4]] layout:[0 0 35 10] wrap:true
+
+        editor.cells.cols           ▸ 30
+        row 0 30                    ▸ '│ a │ ' + 'long'.padEnd(22) + ' │'
+        row 1 30                    ▸ '├───┼' + '─'.repeat(24) + '┤'
+        row 2 30                    ▸ '│ 1 │ ' + 'one two three four'.padEnd(22) + ' │'
+        row 3 30                    ▸ '│   │ ' + 'five six'.padEnd(22) + ' │'
+        row 4 30                    ▸ '└───┴' + '─'.repeat(24) + '┘'
+        state.lineHeight 2          ▸ 2
+        state.posForCell 6 3        ▸ [25 2]
+
+        md lines:['| a | long |' '|---|---|' '| 1 | one two three four five six |' '' 'end'] cursors:[[0 4]] layout:[0 0 45 10]
+
+        row 2 35                   ▸ '│ 1 │ one two three four five six │'
+
+        config.data = saved
+
     ▸ unpaired stars stay
 
         md lines:['2 * 3 * 4' 'a ** b' '*a*b' 'end'] cursors:[[0 3]]

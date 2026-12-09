@@ -65,10 +65,12 @@ everything is read from the syntax classes kulur already gives, no second markdo
 - the backgrounds are `table header` and `table row` of the `markd` theme section, the frame columns use `table frame` or the editor background, the frame glyphs `table line`
 - a revealed header or body row keeps its place in the grid with its raw text, a revealed delimiter or frame line is raw. a revealed row with a cell wider than its column is raw
 - cells beyond the header's count are hidden, missing cells are drawn empty
+- a table whose lines are all wrapped and that is wider than the window fills the window: the last column shrinks to what the other columns leave, at least 8 cells, otherwise the table keeps its natural width. only the last column wraps, so every screen row stays a contiguous run of the line
+- a row whose last cell overflows hides its closing pipe and gives `lineLayout` its own wrap width and indent through `shape.wrap`: `[right left]`, the text edge before the right frame and the text start of the last column. the frame is drawn on every row of the line
 
 ### later
 
-table cells too wide for the window cut with `…`, html tags, `<!-- -->` comments, escapes like `\*`, `~~~` fences
+wrapping of table columns other than the last, html tags, `<!-- -->` comments, escapes like `\*`, `~~~` fences
 
 ## code
 
