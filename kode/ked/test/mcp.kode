@@ -609,3 +609,35 @@ writeLock = dir port lock ->
         post.emit 'coco.prompt' 'untracked'
         ◯ sleep 20
         sentTo(fake.calls).length ▸ 2
+
+  ▸ the selection as the prompt
+
+        ◯ ked.load 'files/text/ipsum.txt'
+        state  = ked.editor.state
+        fake   = fakeKitty 'kitty-22':[kittyWin(5 200 'claude')]
+        claude = new ide dir:util.testDir('ide') folders:['/work'] kitty:fake.kitty
+        claude.track state ked
+        ked.ide = claude
+
+        line = kseg.str state.s.lines[1]
+        state.setSelections [[0 1 5 1]]
+        ked.promptToClaude()
+        ◯ sleep 20
+        sentTo(fake.calls) ▸ [['send-text' '--match' 'id:5' '--stdin' '--bracketed-paste' 'enable' line[0...5]] ['send-key' '--match' 'id:5' 'enter']]
+
+        fake.calls.length = 0
+        state.setSelections []
+        state.setCursors [[2 1]]
+        ked.promptToClaude()
+        ◯ sleep 20
+        sentTo(fake.calls)[0][6] ▸ line
+
+        fake.calls.length = 0
+        state.setCursors [[0 state.s.lines.length-1]]
+        ked.promptToClaude()
+        ◯ sleep 20
+        kseg.str(state.s.lines[-1]) ▸ ''
+        sentTo(fake.calls) ▸ []
+
+        claude.untrack()
+        delete ked.ide

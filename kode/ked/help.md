@@ -35,7 +35,8 @@
     alt+.                               cursor to next function
     shift+cmd+[                         reveal file in dir column
     cmd+i                               differ: status
-    alt+cmd+c       alt+ctrl+c          mention the selected lines to claude
+    alt+cmd+c       alt+ctrl+c          send the selection or the cursor line to claude as the prompt
+    shift+alt+cmd+c shift+alt+ctrl+c    mention the selected lines to claude
     cmd+m   cmd+;   ctrl+;              macro
     cmd+\           ctrl+\              toggle dir column
     cmd+'           ctrl+'              toggle function column

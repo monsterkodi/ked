@@ -413,6 +413,13 @@ CLAUDE_TAB = '✻ [Claude Code] '
         @ide.track @editor.state @
         ◯ @ide.start()
 
+    promptToClaude: =>
+
+        ⮐ post.emit 'message' error:ide.NOT_CONNECTED if not @ide
+        text = @editor.state.textOfSelectionOrCursorLines().replace /\n+$/ ''
+        ⮐ if empty text.trim()
+        post.emit 'coco.prompt' text startTurn:true
+
     mentionToClaude: =>
 
         if not @ide?.mention()
@@ -1222,7 +1229,8 @@ CLAUDE_TAB = '✻ [Claude Code] '
             'cmd+.' 'ctrl+.'             ➜ ⮐ @browse.gotoDir slash.dir(@currentFile)
             'cmd+o' 'ctrl+o'             ➜ ⮐ post.emit 'browse.dir' process.cwd()
             'cmd+i'                      ➜ ⮐ post.emit 'differ.status'
-            'alt+cmd+c' 'alt+ctrl+c'     ➜ ⮐ @mentionToClaude()
+            'alt+cmd+c' 'alt+ctrl+c'     ➜ ⮐ @promptToClaude()
+            'shift+alt+cmd+c' 'shift+alt+ctrl+c' ➜ ⮐ @mentionToClaude()
             'alt+c'                      ➜ ⮐ post.emit 'colorpicker.show'
             'alt+u'                      ➜ ⮐ post.emit 'uniko.show'
             'alt+p'                      ➜ ⮐ @toggleProfile()

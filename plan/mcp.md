@@ -179,7 +179,9 @@ seen in a claude in the default permission mode, editing a file:
   without the pid, the only window running `claude`. none found: the message `claude window not found`
 - `send-text --stdin --bracketed-paste enable`: the text as is, newlines don't submit. `send-key enter` starts the turn,
   claude queues it when a turn is running
-- ide listens while it tracks the editor. the keys are not bound yet
+- ide listens while it tracks the editor
+- `alt+cmd+c` sends the selection, or the cursor line without one, and starts the turn. trailing newlines are dropped,
+  an empty line sends nothing. `shift+alt+cmd+c` is the `at_mentioned` chip now
 
 ## starting claude
 
