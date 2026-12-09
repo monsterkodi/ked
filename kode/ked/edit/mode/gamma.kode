@@ -87,16 +87,27 @@ use ../../view/menu ◆ differfile
                     if part
                         @activate (part.file ? 'file' : 'dir') differfile.pathOfPart(@root drow.text part) drow.fi
                         ⮐ true
-            'alt+,' ➜ ⮐ @jumpToFileRow -1
-            'alt+.' ➜ ⮐ @jumpToFileRow 1
+            'alt+,'    ➜ ⮐ @jumpToFileRow -1
+            'alt+.'    ➜ ⮐ @jumpToFileRow 1
+            'alt+up'   ➜ ⮐ @jumpToGhunkRow -1
+            'alt+down' ➜ ⮐ @jumpToGhunkRow 1
         'unhandled'
 
     jumpToFileRow: dir ->
 
-        y = belt.fileDrowIndex @drows @state.mainCursor()[1] dir
+        y = belt.drowIndexOfKind @drows @state.mainCursor()[1] dir 'file'
         ⮐ true if not y?
         @state.setCursors [[differfile.bubbleCol(@drows[y].text) y]]
         @state.setView [@state.s.view[0] y] 0
+        true
+
+    jumpToGhunkRow: dir ->
+
+        y = belt.drowIndexOfKind @drows @state.mainCursor()[1] dir 'ghunk'
+        ⮐ true if not y?
+        @state.setCursors [[0 y]]
+        top = @drows[y-1]?.kind == 'file' ? y-1 : y
+        @state.setView [@state.s.view[0] top] 0
         true
 
     activate: action path fi ->

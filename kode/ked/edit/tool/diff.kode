@@ -461,11 +461,11 @@ ops = ' ':'ctx' '-':'del' '+':'add'
         drow.emph = emph if emph
         drow
 
-    @fileDrowIndex: drows y dir ->
+    @drowIndexOfKind: drows y dir kind ->
 
         i = y + dir
         while 0 <= i < drows.length
-            ⮐ i if drows[i].kind == 'file'
+            ⮐ i if drows[i].kind == kind
             i += dir
         null
 
