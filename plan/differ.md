@@ -175,6 +175,7 @@ it has the width of the crumbs and the bubble, so a cursor x on the row is a col
 - cmd+return or a click on a crumb shows the dircol and reveals the directory in the dirtree, on the bubble it opens the new file
 - both close the differ, it hides on `file.open` and `dircol.reveal`
 - `dirtree.reveal` now selects the revealed item after opening its parent
+- alt+, and alt+. jump to the previous and next file header in either pane, like the file headers of the searcher. the cursor lands on the bubble, the header row scrolls to the top. with the focus in the commit input of cmd+i they move the diff's cursor
 
 ## status
 
@@ -268,6 +269,7 @@ line numbers are 0-based line indices like every `y` in belt, the gutter adds 1.
 | `emphSpansForCouple ghunk couple` | `{old new}`, two lists of xspans: the parts that changed in the deleted and the added line |
 | `dualRowsForPatch patch`        | `{left right}`, two equally long lists of drows                                 |
 | `singleRowsForPatch patch deleted` | the drows of the right pane alone, without fillers, with the deleted lines as `del` rows if `deleted` is true |
+| `fileDrowIndex drows y dir`     | the index of the next file row after `y` in direction `dir` (1 or -1), or null  |
 ||
 
 ## worked ghunk

@@ -461,4 +461,12 @@ ops = ' ':'ctx' '-':'del' '+':'add'
         drow.emph = emph if emph
         drow
 
+    @fileDrowIndex: drows y dir ->
+
+        i = y + dir
+        while 0 <= i < drows.length
+            ⮐ i if drows[i].kind == 'file'
+            i += dir
+        null
+
 export diff

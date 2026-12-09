@@ -297,6 +297,20 @@ ghunkFor = dels adds ->
         rows[6] ▸ kind:'del' text:'        @handle key' num:null fi:0 gi:0 di:4 emph:[]
         rows[7] ▸ kind:'add' text:'        @handle key event' num:12 fi:0 gi:0 di:5 emph:[[19 25]]
 
+  ▸ fileDrowIndex
+
+        drows = [{kind:'file'} {kind:'ghunk'} {kind:'add'} {kind:'file'} {kind:'ctx'} {kind:'file'}]
+
+        belt.fileDrowIndex(drows 0 1)  ▸ 3
+        belt.fileDrowIndex(drows 2 1)  ▸ 3
+        belt.fileDrowIndex(drows 3 1)  ▸ 5
+        belt.fileDrowIndex(drows 5 1)  ▸ null
+        belt.fileDrowIndex(drows 5 -1) ▸ 3
+        belt.fileDrowIndex(drows 4 -1) ▸ 3
+        belt.fileDrowIndex(drows 3 -1) ▸ 0
+        belt.fileDrowIndex(drows 0 -1) ▸ null
+        belt.fileDrowIndex([] 0 1)     ▸ null
+
   ▸ gitDiffForNewFile
 
         belt.gitDiffForNewFile('n' 'new\n') ▸ ['diff --git a/n b/n' 'new file mode 100644' '--- /dev/null' '+++ b/n' '@@ -0,0 +1 @@' '+new' ''].join('\n')

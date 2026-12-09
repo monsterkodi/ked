@@ -36,6 +36,8 @@ use ../base      ◆ view crumbs bubble
 
     @textForPath: path -> differfile.partsOfPath(path).map((p) -> " #{p} ").join('')
 
+    @bubbleCol: path -> kseg.width(differfile.textForPath(path)) - kseg.width(slash.file(path)) - 1
+
     @partAtCol: path col ->
 
         parts = differfile.partsOfPath path

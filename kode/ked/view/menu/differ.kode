@@ -355,7 +355,7 @@ editorClass = editor
             ⮐ true
 
         if @diffOnly
-            if @input.hasFocus() and not @claimsKey(key)
+            if @input.hasFocus() and not @claimsKey(key) and key not in ['alt+,' 'alt+.']
                 if event.combo == 'down'
                     @diffed.grabFocus()
                     ⮐ true
