@@ -504,7 +504,11 @@ writeLock = dir port lock ->
         title.body ▸ 'one\ntwo'
         post.emit 'message.open' title.text title.body
         ked.editor.state.s.lines.map((l) -> kseg.str l) ▸ ['long' '' 'one' 'two']
+        ked.title.titletabs.active.label ▸ 'long'
         title.clear()
+        ked.newTab()
+        ked.title.titletabs.tabs.map((t) -> t.label)[0] ▸ 'long'
+        ked.closeTab()
         ked.closeTab()
 
         result =◯ bridgeCall b 5 'showDiff' {rev:'HEAD'}

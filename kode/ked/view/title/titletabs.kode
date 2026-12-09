@@ -28,7 +28,7 @@ use                 ◆ titlefile
 
     metaOf: tab ->
 
-        ⮐ null if not tab.kind
+        ⮐ null if not tab.kind and not tab.label
         meta = {}
         for k in titletabs.meta
             meta[k] = tab[k] if tab[k]?
