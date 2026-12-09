@@ -92,10 +92,9 @@ use ../../view/menu ◆ differfile
                 ⮐ true
         @jumpToFile()
 
-    jumpToFile: ->
+    jumpToFile: -> @delta.jumpToFile()
 
-        @state.emit 'jumpToFile'
-        true
+    cursorsSet: -> @delta.followCursor @delta.state @state
 
     jumpToFileRow: dir ->
 

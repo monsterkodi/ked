@@ -23,8 +23,6 @@ delta = (function ()
     {
         this.state = state
     
-        this["onGammaJumpToFile"] = this["onGammaJumpToFile"].bind(this)
-        this["onGammaCursorsSet"] = this["onGammaCursorsSet"].bind(this)
         this["onGammaViewChanged"] = this["onGammaViewChanged"].bind(this)
         this["onViewChanged"] = this["onViewChanged"].bind(this)
         delta.__super__.constructor.call(this,this.state)
@@ -37,34 +35,27 @@ delta = (function ()
     {
         delta.__super__.start.call(this)
     
-        var _22_15_
+        var _22_21_
 
-        this.gamma = ((_22_15_=this.gamma) != null ? _22_15_ : new editor(this.state.cells.screen,`${this.state.name}_gamma`,['scroll','gutter','mouse','gamma','focusCursor']))
+        this.gammaEditor = ((_22_21_=this.gammaEditor) != null ? _22_21_ : new editor(this.state.cells.screen,`${this.state.name}_gamma`,['scroll','gutter','mouse','gamma','focusCursor']))
         if (!this.solo)
         {
-            this.gamma.show()
+            this.gammaEditor.show()
         }
-        mode.start(this.gamma.state,'gamma')
+        mode.start(this.gammaEditor.state,'gamma')
+        this.gamma = mode.get(this.gammaEditor.state,'gamma')
+        this.gamma.delta = this
         this.state.on('view.changed',this.onViewChanged)
-        this.gamma.state.on('view.changed',this.onGammaViewChanged)
-        this.gamma.state.on('cursorsSet',this.onGammaCursorsSet)
-        return this.gamma.state.on('jumpToFile',this.onGammaJumpToFile)
+        return this.gammaEditor.state.on('view.changed',this.onGammaViewChanged)
     }
 
     delta.prototype["stop"] = function ()
     {
         this.state.removeListener('view.changed',this.onViewChanged)
-        this.gamma.state.removeListener('view.changed',this.onGammaViewChanged)
-        this.gamma.state.removeListener('cursorsSet',this.onGammaCursorsSet)
-        this.gamma.state.removeListener('jumpToFile',this.onGammaJumpToFile)
-        mode.stop(this.gamma.state,'gamma')
-        this.gamma.hide()
+        this.gammaEditor.state.removeListener('view.changed',this.onGammaViewChanged)
+        mode.stop(this.gammaEditor.state,'gamma')
+        this.gammaEditor.hide()
         return delta.__super__.stop.call(this)
-    }
-
-    delta.prototype["gammaMode"] = function ()
-    {
-        return mode.get(this.gamma.state,'gamma')
     }
 
     delta.prototype["setPatch"] = function (patch, root, sources, solo = this.solo)
@@ -76,7 +67,7 @@ delta = (function ()
         var deleted, left, right
 
         this.solo = solo
-        this.solo ? this.gamma.hide() : this.gamma.show()
+        this.solo ? this.gammaEditor.hide() : this.gammaEditor.show()
         if (this.solo)
         {
             deleted = config.get('diff.soloShowsDeletedLines',true)
@@ -86,7 +77,7 @@ delta = (function ()
         {
             ;({left, right} = belt.dualRowsForPatch(this.patch))
             this.setRows(right,this.patch,'new',this.sources,this.root)
-            return this.gammaMode().setRows(left,this.patch,'old',this.sources,this.root)
+            return this.gamma.setRows(left,this.patch,'old',this.sources,this.root)
         }
     }
 
@@ -96,9 +87,9 @@ delta = (function ()
 
         ;[x,y] = this.state.mainCursor()
         drow = this.drows[y]
-        if (!this.solo && (this.gamma.hasFocus() || (drow != null ? drow.kind : undefined) === 'fill'))
+        if (!this.solo && (this.gammaEditor.hasFocus() || (drow != null ? drow.kind : undefined) === 'fill'))
         {
-            drow = this.gammaMode().drows[y]
+            drow = this.gamma.drows[y]
         }
         this.setPatch(this.patch,this.root,this.sources,solo)
         if ((drow != null))
@@ -115,7 +106,7 @@ delta = (function ()
     {
         var r, rows, y
 
-        rows = (drow.kind === 'del' && !this.solo ? this.gammaMode().drows : this.drows)
+        rows = (drow.kind === 'del' && !this.solo ? this.gamma.drows : this.drows)
         var list = _k_.list(rows)
         for (y = 0; y < list.length; y++)
         {
@@ -145,7 +136,7 @@ delta = (function ()
             {
                 return true
             }
-            post.emit('focus',this.gamma.name)
+            post.emit('focus',this.gammaEditor.name)
         }
         else
         {
@@ -163,7 +154,7 @@ delta = (function ()
             return [x,y,w,h]
         }
         gw = parseInt(w / 2)
-        this.gamma.layout(x,y,gw,h)
+        this.gammaEditor.layout(x,y,gw,h)
         return [x + gw,y,w - gw,h]
     }
 
@@ -173,7 +164,7 @@ delta = (function ()
     
         if (!this.solo)
         {
-            return this.gamma.draw()
+            return this.gammaEditor.draw()
         }
     }
 
@@ -206,26 +197,21 @@ delta = (function ()
         return this.followCursor(this.gamma.state,this.state)
     }
 
-    delta.prototype["onGammaCursorsSet"] = function ()
-    {
-        return this.followCursor(this.state,this.gamma.state)
-    }
-
     delta.prototype["followCursor"] = function (follower, leader)
     {
-        var x, y, _122_72_
+        var x, y, _115_72_
 
         ;[x,y] = leader.mainCursor()
         if (follower.mainCursor()[1] === y)
         {
             return
         }
-        return follower.setCursors([[_k_.min(x,belt.lineLength(((_122_72_=follower.s.lines[y]) != null ? _122_72_ : ''))),y]])
+        return follower.setCursors([[_k_.min(x,belt.lineLength(((_115_72_=follower.s.lines[y]) != null ? _115_72_ : ''))),y]])
     }
 
     delta.prototype["mouseItems"] = function ()
     {
-        return (this.solo ? delta.__super__.mouseItems.call(this) : delta.__super__.mouseItems.call(this).concat([this.gamma]))
+        return (this.solo ? delta.__super__.mouseItems.call(this) : delta.__super__.mouseItems.call(this).concat([this.gammaEditor]))
     }
 
     delta.prototype["onKey"] = function (key, event)
@@ -245,16 +231,11 @@ delta = (function ()
 
         }
 
-        if (this.solo || !this.gamma.hasFocus())
+        if (this.solo || !this.gammaEditor.hasFocus())
         {
             return
         }
-        return this.gamma.onKey(key,event)
-    }
-
-    delta.prototype["onGammaJumpToFile"] = function ()
-    {
-        return this.jumpToFile()
+        return this.gammaEditor.onKey(key,event)
     }
 
     delta.prototype["jumpToFile"] = function ()
@@ -299,4 +280,4 @@ delta = (function ()
 
 export default delta;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZGVsdGEuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL2VkaXQvbW9kZS9kZWx0YS5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ2EsVUFBQTtJQUFNO0lBQUs7O09BQ0wsYUFBUjs7T0FDUSxXQUFaOztPQUNZLGFBQUE7T0FBTyxXQUFBOztPQUNQLFlBQUE7OztBQUVsQixTQUFEOztzQkFBTzthQUVILE9BQUk7O1FBQUQ7Ozs7Ozs4Q0FFTyxLQUFDO1FBRVAsS0FBQyxPQUFRO1FBQ1QsS0FBQyxPQUFRO1FBQ1QsS0FBQzs7O3FCQUVMOzs7Ozs7UUFJSSxLQUFDLGtCQUFELEtBQUMsK0JBQWEsT0FBTyxLQUFDLE1BQU0sTUFBTSxVQUFVLEtBQUMsTUFBTSxjQUFjLFNBQVMsU0FBUyxRQUFRLFFBQVE7YUFDOUUsS0FBQzs7WUFBdEIsS0FBQyxNQUFNOztRQUNQLEtBQUssTUFBTSxLQUFDLE1BQU0sTUFBTTtRQUV4QixLQUFDLE1BQU0sR0FBUyxlQUFlLEtBQUM7UUFDaEMsS0FBQyxNQUFNLE1BQU0sR0FBRyxlQUFlLEtBQUM7UUFDaEMsS0FBQyxNQUFNLE1BQU0sR0FBRyxhQUFlLEtBQUM7ZUFDaEMsS0FBQyxNQUFNLE1BQU0sR0FBRyxhQUFlLEtBQUM7OztxQkFFcEM7O1FBRUksS0FBQyxNQUFNLGVBQXFCLGVBQWUsS0FBQztRQUM1QyxLQUFDLE1BQU0sTUFBTSxlQUFlLGVBQWUsS0FBQztRQUM1QyxLQUFDLE1BQU0sTUFBTSxlQUFlLGFBQWUsS0FBQztRQUM1QyxLQUFDLE1BQU0sTUFBTSxlQUFlLGFBQWUsS0FBQztRQUU1QyxLQUFLLEtBQUssS0FBQyxNQUFNLE1BQU07UUFDdkIsS0FBQyxNQUFNOzs7O3FCQUlYOztlQUFjLEtBQUssSUFBSSxLQUFDLE1BQU0sTUFBTTs7O3FCQUVwQyx1QkFBVyxPQUFPLE1BQU0sU0FBUSxPQUFLLEtBQUM7O1FBQTVCO1FBQU87UUFBTTs7OztRQUVuQixLQUFDLE9BQU87UUFDTCxLQUFDLE9BQU8sS0FBQyxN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
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZGVsdGEuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL2VkaXQvbW9kZS9kZWx0YS5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ2EsVUFBQTtJQUFNO0lBQUs7O09BQ0wsYUFBUjs7T0FDUSxXQUFaOztPQUNZLGFBQUE7T0FBTyxXQUFBOztPQUNQLFlBQUE7OztBQUVsQixTQUFEOztzQkFBTzthQUVILE9BQUk7O1FBQUQ7Ozs7OENBRU8sS0FBQztRQUVQLEtBQUMsT0FBUTtRQUNULEtBQUMsT0FBUTtRQUNULEtBQUM7OztxQkFFTDs7Ozs7O1FBSUksS0FBQyx3QkFBRCxLQUFDLHFDQUFtQixPQUFPLEtBQUMsTUFBTSxNQUFNLFVBQVUsS0FBQyxNQUFNLGNBQWMsU0FBUyxTQUFTLFFBQVEsUUFBUTthQUM5RSxLQUFDOztZQUE1QixLQUFDLFlBQVk7O1FBQ2IsS0FBSyxNQUFNLEtBQUMsWUFBWSxNQUFNO1FBRTlCLEtBQUMsUUFBUSxLQUFLLElBQUksS0FBQyxZQUFZLE1BQU07UUFDckMsS0FBQyxNQUFNLFFBQVE7UUFFZixLQUFDLE1BQU0sR0FBZSxlQUFlLEtBQUM7ZUFDdEMsS0FBQyxZQUFZLE1BQU0sR0FBRyxlQUFlLEtBQUM7OztxQkFFMUM7O1FBRUksS0FBQyxNQUFNLGVBQTJCLGVBQWUsS0FBQztRQUNsRCxLQUFDLFlBQVksTUFBTSxlQUFlLGVBQWUsS0FBQztRQUVsRCxLQUFLLEtBQUssS0FBQyxZQUFZLE1BQU07UUFDN0IsS0FBQyxZQUFZOzs7O3FCQUlqQix1QkFBVyxPQUFPLE1BQU0sU0FBUSxPQUFLLEtBQUM7O1FBQTVCO1FBQU87UUFBTTs7OztRQUVuQixLQUFDLE9BQU87UUFDTCxLQUFDLE9BQU8sS0FBQyxZQUFZLFNBQVksS0FBQyxZQUFZO1lBRTlDLEtBQUM7O1lBQ0EsVUFBVSxPQUFPLElBQUksNkJBQTZCO21CQUNsRCxLQUFDLFFBQVEsS0FBSyxtQkFBbUIsS0FBQyxNQUFNLFNBQVMsS0FBQyxNQUFNLE1BQU0sS0FBQyxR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

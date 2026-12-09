@@ -363,7 +363,7 @@ editorClass = editor
                 ⮐ true
             if key == 'cmd+['
                 delta = mode.get @diffed.state 'delta'
-                if delta.solo or delta.gamma.hasFocus()
+                if delta.solo or delta.gammaEditor.hasFocus()
                     @input.grabFocus()
                     ⮐ true
 

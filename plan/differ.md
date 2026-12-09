@@ -48,8 +48,10 @@ almost everything lives outside the editor. the modes may change the layout of t
 but the editor knows nothing about diffs: it only calls generic mode hooks, which any mode could use.
 
 modes get no reference to their editor, that invites bad feature separation.
-`delta` knows `gamma` because it creates it. a link back from `gamma` to `delta`, or from `delta` to its host editor,
-is only added when a need arises, and then it is decided if the need warrants it.
+`delta` and `gamma` are a couple with equal knowledge: `delta.gamma` is the gamma mode, `gamma.delta` the delta mode.
+the link back was added for the jump from the left pane. delta extends gamma, but the left pane has its own gamma instance,
+so an override in delta never reaches it.
+`delta.gammaEditor` is gamma's editor, delta creates it. a link from `delta` to its host editor is still only added when a need arises.
 
 the generic mode hooks the editor calls, all with the state, none of them about diffs:
 
@@ -77,14 +79,15 @@ gamma returns its visible file headers, delta adds gamma's editor. a fileeditor 
 ### code
 
 - `edit/mode/gamma.kode` shows drows in one pane: readonly, syntax spans per row (`syntax.setSpans`), row backgrounds, emph spans, gutter numbers
-- `edit/mode/delta.kode` extends gamma: it creates `gamma`'s editor, splits the layout in half, syncs scroll and cursor rows, routes keys
+- `edit/mode/delta.kode` extends gamma: it creates `gamma`'s editor, links the two modes, splits the layout in half, syncs scroll and cursor rows, routes keys
 - `delta` creates `gamma`'s editor once and only hides it when it stops: a gutter registers global listeners it never removes
 - focus follows the mouse like everywhere in ked
 - both editors have the `mouse` feature: the text mouse handling of the editor class, press, multi-click, drag selection and the text pointers. the file headers set the hand or the text pointer themselves
 - `setPatch patch root sources solo` loads the panes, `setSolo` switches between solo and dual mode, see `solo and dual`
 - return and cmd+return open the file at the new line of the cursor row, or the nearest new line of the same file, in both panes.
-  gamma's `handleKey` is the one place for the keys. on a code row gamma's `jumpToFile` emits `jumpToFile` on its state,
-  delta overrides `jumpToFile` for its own pane and listens to gamma's state for the left pane. the cursor rows of the panes are the same, so delta's row is the target
+  gamma's `handleKey` is the one place for the keys. on a code row the left pane's `jumpToFile` calls `delta.jumpToFile`,
+  delta overrides it for its own pane. the cursor rows of the panes are the same, so delta's row is the target
+- the cursor rows follow each other through the `cursorsSet` hook of both modes, the scroll rows through the `view.changed` events of both states, there is no mode hook for the view
 
 - both sides have the same number of rows, from tool/diff: a line missing on one side is an empty filler row without a line number
 - nothing wraps, so aligned rows stay aligned

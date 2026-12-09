@@ -19,33 +19,30 @@ use              ◆ gamma
 
         super()
 
-        @gamma ?= new editor @state.cells.screen "#{@state.name}_gamma" ['scroll' 'gutter' 'mouse' 'gamma' 'focusCursor']
-        @gamma.show() if not @solo
-        mode.start @gamma.state 'gamma'
+        @gammaEditor ?= new editor @state.cells.screen "#{@state.name}_gamma" ['scroll' 'gutter' 'mouse' 'gamma' 'focusCursor']
+        @gammaEditor.show() if not @solo
+        mode.start @gammaEditor.state 'gamma'
 
-        @state.on       'view.changed' @onViewChanged
-        @gamma.state.on 'view.changed' @onGammaViewChanged
-        @gamma.state.on 'cursorsSet'   @onGammaCursorsSet
-        @gamma.state.on 'jumpToFile'   @onGammaJumpToFile
+        @gamma = mode.get @gammaEditor.state 'gamma'
+        @gamma.delta = @
+
+        @state.on             'view.changed' @onViewChanged
+        @gammaEditor.state.on 'view.changed' @onGammaViewChanged
 
     stop: ->
 
-        @state.removeListener       'view.changed' @onViewChanged
-        @gamma.state.removeListener 'view.changed' @onGammaViewChanged
-        @gamma.state.removeListener 'cursorsSet'   @onGammaCursorsSet
-        @gamma.state.removeListener 'jumpToFile'   @onGammaJumpToFile
+        @state.removeListener             'view.changed' @onViewChanged
+        @gammaEditor.state.removeListener 'view.changed' @onGammaViewChanged
 
-        mode.stop @gamma.state 'gamma'
-        @gamma.hide()
+        mode.stop @gammaEditor.state 'gamma'
+        @gammaEditor.hide()
 
         super()
-
-    gammaMode: -> mode.get @gamma.state 'gamma'
 
     setPatch: @patch @root @sources solo=@solo ->
 
         @solo = solo
-        if @solo ➜ @gamma.hide() else @gamma.show()
+        if @solo ➜ @gammaEditor.hide() else @gammaEditor.show()
 
         if @solo
             deleted = config.get 'diff.soloShowsDeletedLines' true
@@ -53,20 +50,20 @@ use              ◆ gamma
         else
             {left right} = belt.dualRowsForPatch @patch
             @setRows right @patch 'new' @sources @root
-            @gammaMode().setRows left @patch 'old' @sources @root
+            @gamma.setRows left @patch 'old' @sources @root
 
     setSolo: solo ->
 
         [x y] = @state.mainCursor()
         drow  = @drows[y]
-        drow  = @gammaMode().drows[y] if not @solo and (@gamma.hasFocus() or drow?.kind == 'fill')
+        drow  = @gamma.drows[y] if not @solo and (@gammaEditor.hasFocus() or drow?.kind == 'fill')
         @setPatch @patch @root @sources solo
         @state.setCursors [[x @rowOfDrow(drow)]] if drow?
         post.emit 'focus' @state.owner() if @solo
 
     rowOfDrow: drow ->
 
-        rows = drow.kind == 'del' and not @solo ? @gammaMode().drows : @drows
+        rows = drow.kind == 'del' and not @solo ? @gamma.drows : @drows
         for r,y in rows
             ⮐ y if r.kind == drow.kind and r.fi == drow.fi and r.gi == drow.gi and r.di == drow.di
         for r,y in @drows
@@ -77,7 +74,7 @@ use              ◆ gamma
 
         if pane == 'gamma'
             ⮐ true if @solo
-            post.emit 'focus' @gamma.name
+            post.emit 'focus' @gammaEditor.name
         else
             post.emit 'focus' @state.owner()
         true
@@ -87,13 +84,13 @@ use              ◆ gamma
         ⮐ [x y w h] if @solo
 
         gw = int w/2
-        @gamma.layout x y gw h
+        @gammaEditor.layout x y gw h
         [x+gw y w-gw h]
 
     postDraw: ->
 
         super()
-        @gamma.draw() if not @solo
+        @gammaEditor.draw() if not @solo
 
     onViewChanged: view =>
 
@@ -111,17 +108,13 @@ use              ◆ gamma
         ⮐ if @solo
         @followCursor @gamma.state @state
 
-    onGammaCursorsSet: =>
-
-        @followCursor @state @gamma.state
-
     followCursor: follower leader ->
 
         [x y] = leader.mainCursor()
         ⮐ if follower.mainCursor()[1] == y
         follower.setCursors [[min(x belt.lineLength(follower.s.lines[y] ? '')) y]]
 
-    mouseItems: -> @solo ? super() : super().concat([@gamma])
+    mouseItems: -> @solo ? super() : super().concat([@gammaEditor])
 
     onKey: key event ->
 
@@ -133,10 +126,8 @@ use              ◆ gamma
                 @setSolo not @solo
                 ⮐ true
 
-        ⮐ if @solo or not @gamma.hasFocus()
-        @gamma.onKey key event
-
-    onGammaJumpToFile: => @jumpToFile()
+        ⮐ if @solo or not @gammaEditor.hasFocus()
+        @gammaEditor.onKey key event
 
     jumpToFile: ->
 
