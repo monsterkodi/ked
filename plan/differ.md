@@ -113,6 +113,7 @@ the menu: status, history, patch. it runs git, hands the text to tool/diff and t
 - the config `diff.ignore` lists extensions a commit leaves out, default `js`: `-- . ':(exclude)*.js'`. a file chosen in the history is always shown
 - esc goes back from the diff to the history list, a file opened from the diff closes the differ
 - a commit or a file of the history shows no inputs: they collapse and the diff editor takes their rows. only cmd+i keeps its commit input above the diff
+- the diff covers the full terminal width, over dircol and funcol. the history list keeps the width of the finder popups
 
 ## layout
 

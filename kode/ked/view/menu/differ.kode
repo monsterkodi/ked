@@ -330,6 +330,12 @@ editorClass = editor
 
         super choice
 
+    arrangeRect: =>
+
+        [x y w h] = super()
+        ⮐ [x y w h] if @diffed.hidden()
+        [0 y @screen.cols h]
+
     arrange: =>
 
         ⮐ super() if @diffed.hidden()
