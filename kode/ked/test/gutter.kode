@@ -238,6 +238,15 @@ key   = combo   -> editor.grabFocus() ; editor.onKey combo type:'press' combo:co
         screen.get_bg(gx() 4)                    ▸ code
         screen.get_bg(gx() 5)                    ▸ gutter.color.md_bg
 
+        digits = r -> (screen.get_char(gutter.cells.x+i r) for i in 0...gutter.cells.cols).join('').trim()
+
+        digits 0                                 ▸ '1'
+        digits 1                                 ▸ ''
+        digits 2                                 ▸ ''
+        digits 3                                 ▸ '4'
+        digits 4                                 ▸ ''
+        digits 5                                 ▸ '6'
+
         md mode:[]
 
         screen.get_fg(gx() 1) ▸ gutter.color.fg

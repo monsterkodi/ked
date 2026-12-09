@@ -102,4 +102,4 @@ markd is the editor feature `markd`, the `fileeditor` has it. the popo node edit
 
 - `shift+alt+m` toggles markd
 - the config key `markd.autoStart` starts it for every editor with the feature
-- while markd is in effect the gutter draws the plain line numbers in `gutter▸md fg` and the rows without a git, selection or mode background in `gutter▸md bg`. the rows of code blocks get the block background, git and selections override it. the gutter is filled with its background before the line numbers are drawn, so the rows below the last line and the rows of a scaled line cut at the bottom get it too
+- while markd is in effect the gutter draws the plain line numbers in `gutter▸md fg` and the rows without a git, selection or mode background in `gutter▸md bg`. the rows of code blocks get the block background, git and selections override it. their line numbers are only drawn on lines with a cursor, selection or highlight. the gutter is filled with its background before the line numbers are drawn, so the rows below the last line and the rows of a scaled line cut at the bottom get it too

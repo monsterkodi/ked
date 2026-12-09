@@ -451,6 +451,7 @@ use ../base        ◆ view
         markd   = @markdColors()
         codeBg  = markd ? @state.markd.codeBg(y) : null
         codeBg  = color.values codeBg if codeBg?
+        hidden  = codeBg? and not (isMain or hasCursor or spansel or selected or highlighted)
 
         if @state.rectree?
             if @state.popoEditorWithFocus()
@@ -491,6 +492,6 @@ use ../base        ◆ view
 
             bg = color.darken bg if selected and not @cells.screen.t.hasFocus
 
-            @cells.set i row (y<@state.s.lines.length) ? c : ' ' fg bg
+            @cells.set i row (y<@state.s.lines.length and not hidden) ? c : ' ' fg bg
 
 export gutter
