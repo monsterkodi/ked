@@ -26,13 +26,7 @@ use              ◆ gamma
         @gamma = mode.get @gammaEditor.state 'gamma'
         @gamma.delta = @
 
-        @state.on             'view.changed' @onViewChanged
-        @gammaEditor.state.on 'view.changed' @onGammaViewChanged
-
     stop: ->
-
-        @state.removeListener             'view.changed' @onViewChanged
-        @gammaEditor.state.removeListener 'view.changed' @onGammaViewChanged
 
         mode.stop @gammaEditor.state 'gamma'
         @gammaEditor.hide()
@@ -92,16 +86,14 @@ use              ◆ gamma
         super()
         @gammaEditor.draw() if not @solo
 
-    onViewChanged: view =>
+    viewChanged: ->
 
         ⮐ if @solo
-        gv = @gamma.state.s.view
-        @gamma.state.setView [gv[0] view[1]] @state.s.scrollOffset
+        @followView @gamma.state @state
 
-    onGammaViewChanged: view =>
+    followView: follower leader ->
 
-        hv = @state.s.view
-        @state.setView [hv[0] view[1]] @gamma.state.s.scrollOffset
+        follower.setView [follower.s.view[0] leader.s.view[1]] leader.s.scrollOffset
 
     cursorsSet: ->
 

@@ -60,6 +60,7 @@ the generic mode hooks the editor calls, all with the state, none of them about 
 |-----------------------------|---------------------------------------------------------------------------|
 | `layout state x y w h`      | take part of the editor rect, returns the rect left for the editor cells  |
 | `postDraw state`            | exists, draws the views the mode owns                                     |
+| `viewChanged state view`    | the view of the state changed, called before its `view.changed` event     |
 | `mouseItems state`          | the views the mode owns that get mouse and wheel events before the editor |
 | `onKey state key event`     | called before the focus check, routes keys to a focused view of the mode  |
 | `rowBg state y`             | a background color for the whole row of line y, after markd's code blocks |
@@ -87,11 +88,11 @@ gamma returns its visible file headers, delta adds gamma's editor. a fileeditor 
 - return and cmd+return open the file at the new line of the cursor row, or the nearest new line of the same file, in both panes.
   gamma's `handleKey` is the one place for the keys. on a code row the left pane's `jumpToFile` calls `delta.jumpToFile`,
   delta overrides it for its own pane. the cursor rows of the panes are the same, so delta's row is the target
-- the cursor rows follow each other through the `cursorsSet` hook of both modes, the scroll rows through the `view.changed` events of both states, there is no mode hook for the view
+- the cursor rows follow each other through the `cursorsSet` hook of both modes, the scroll rows through their `viewChanged` hook: `followCursor` and `followView` in delta, `follower leader`, no listeners
 
 - both sides have the same number of rows, from tool/diff: a line missing on one side is an empty filler row without a line number
 - nothing wraps, so aligned rows stay aligned
-- vertical scroll and the cursor row are synced through `view.changed` and `cursorsSet`
+- vertical scroll and the cursor row are synced through the `viewChanged` and `cursorsSet` mode hooks
 - syntax comes as precomputed spans per row, filler rows don't disturb it
 - file and ghunk headers are aligned rows in both panes, the differfile header is laid over the full width
 - the gutter shows the file line numbers from the rows, blank for fillers

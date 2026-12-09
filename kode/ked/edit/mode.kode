@@ -145,7 +145,13 @@ use ../theme  ◆ theme
                 
         if not @isActive state 'salter'
             mode.modes['salter']?.checkCursorsSet state
-        
+
+    @viewChanged: state view ->
+
+        for m in @active[state.name]
+            if m.viewChanged is func
+                m.viewChanged view
+
     @themeColor: state colorName defaultColor ->
     
         for m in @active[state.name]

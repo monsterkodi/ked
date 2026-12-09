@@ -765,6 +765,7 @@ import suact from './act/sue.js'
         @s = @s.set 'view' view
         @s = @s.set 'scrollOffset' scrollOffset
         @swapState()
+        mode.viewChanged @ @s.view
         @emit 'view.changed' @s.view
         @
 
