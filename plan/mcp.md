@@ -192,7 +192,7 @@ a started claude would get `CLAUDE_CODE_SSE_PORT=<port>` and `ENABLE_IDE_INTEGRA
 
 tools the model calls itself. `/ide` tools never reach the model, a server added with `claude mcp add` does.
 
-- `claude mcp add -s user ked -- node ~/s/ked/js/ked/mcp/stdio.js`: claude starts the bridge, one per claude, and talks mcp over stdio,
+- `claude mcp add -s user ked -- node ~/s/ked/js/ked/mcp/mcpio.js`: claude starts the bridge `mcpio`, one per claude, and talks mcp over stdio,
   one json message per line. the bridge logs to stderr only, stdout is the protocol
 - the bridge answers `initialize` and `tools/list` itself from `ked/mcp/tools`, a table of names, descriptions and schemas.
   the tools are there even when ked runs later. only `tools/call` goes to ked

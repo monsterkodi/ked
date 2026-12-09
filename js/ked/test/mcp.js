@@ -3,7 +3,7 @@ var address, again, all, args, b, bad, before, bridgeCall, bridged, claude, clea
 
 import mcp from "../mcp/mcp.js"
 import ide from "../mcp/ide.js"
-import stdio from "../mcp/stdio.js"
+import mcpio from "../mcp/mcpio.js"
 
 import events from "../../kxk/events.js"
 import slash from "../../kxk/slash.js"
@@ -132,7 +132,7 @@ bridged = function (dir, cwd)
             return queue.push(msg)
         }
     })
-    bridge = new stdio({dir:dir,cwd:cwd,input:input,output:output})
+    bridge = new mcpio({dir:dir,cwd:cwd,input:input,output:output})
     return {send:function (msg)
     {
         return input.write(JSON.stringify(msg) + '\n')
@@ -490,11 +490,11 @@ toExport["ide"] = async function ()
     })
 }
 toExport["ide"]._section_ = true
-toExport["stdio"] = async function ()
+toExport["mcpio"] = async function ()
 {
     await section("finds its ked", async function ()
     {
-        dir = util.testDir('stdio-locks')
+        dir = util.testDir('mcpio-locks')
         writeLock(dir,1111,{workspaceFolders:['/work']})
         writeLock(dir,2222,{workspaceFolders:['/work/deep']})
         writeLock(dir,3333,{workspaceFolders:['/work/deep/x'],pid:2147483646})
@@ -504,7 +504,7 @@ toExport["stdio"] = async function ()
         {
             var bridge
 
-            bridge = new stdio({dir:dir,cwd:cwd,input:new stream.PassThrough})
+            bridge = new mcpio({dir:dir,cwd:cwd,input:new stream.PassThrough})
             return (bridge.findKed() != null ? bridge.findKed().port : undefined)
         }
         compare(find('/work/deep/x'),2222)
@@ -512,11 +512,11 @@ toExport["stdio"] = async function ()
         compare(find('/work/other'),1111)
         compare(find('/workers'),2222)
         compare(find('/elsewhere'),2222)
-        compare(new stdio({dir:slash.path(dir,'none'),input:new stream.PassThrough}).findKed(),null)
+        compare(new mcpio({dir:slash.path(dir,'none'),input:new stream.PassThrough}).findKed(),null)
     })
     await section("lists its tools without ked", async function ()
     {
-        b = bridged(util.testDir('stdio-empty'),'/work')
+        b = bridged(util.testDir('mcpio-empty'),'/work')
         b.send(request(1,'initialize',{protocolVersion:'2025-11-25'}))
         reply = await b.next()
         compare(reply.result.serverInfo.name,'ked')
@@ -533,7 +533,7 @@ toExport["stdio"] = async function ()
     await section("reveals a file in ked", async function ()
     {
         await ked.load('files/text/multi.txt')
-        dir = util.testDir('stdio-ked')
+        dir = util.testDir('mcpio-ked')
         file = ked.testPath('files/text/ipsum.txt')
         claude = new ide({dir:dir,folders:['/work']})
         await claude.start()
@@ -558,7 +558,7 @@ toExport["stdio"] = async function ()
         b.close()
     })
 }
-toExport["stdio"]._section_ = true
+toExport["mcpio"]._section_ = true
 toExport._test_ = true
 export default toExport
 

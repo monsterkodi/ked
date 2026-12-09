@@ -17,7 +17,7 @@ alive = pid ->
     catch err
         err.code == 'EPERM'
 
-■stdio
+■mcpio
 
     @: opt ->
 
@@ -120,6 +120,6 @@ alive = pid ->
         @socket = null
 
 ◆main
-    new stdio()
+    new mcpio()
 
-export stdio
+export mcpio

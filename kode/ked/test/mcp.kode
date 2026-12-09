@@ -1,5 +1,5 @@
 
-use ../mcp      ◆ mcp ide stdio
+use ../mcp      ◆ mcp ide mcpio
 use ../../kxk   ◆ events slash util post kseg
 use ../../kxk   ▪ sleep
 use fs url stream readline
@@ -56,7 +56,7 @@ bridged = dir cwd ->
     replies.on 'line' (line) ->
         msg = JSON.parse line
         if waiting.length ➜ waiting.shift()(msg) else queue.push msg
-    bridge = new stdio dir:dir cwd:cwd input:input output:output
+    bridge = new mcpio dir:dir cwd:cwd input:input output:output
     send:  (msg) -> input.write JSON.stringify(msg) + '\n'
     next:  -> queue.length ? Promise.resolve(queue.shift()) : new Promise((resolve) -> waiting.push resolve)
     close: -> input.end(); bridge.close()
@@ -432,11 +432,11 @@ writeLock = dir port lock ->
         folders ▸ success:true folders:[{name:'work' uri:'file:///work' path:'/work'}] rootPath:'/work'
         claude.untrack()
 
-▸ stdio
+▸ mcpio
 
   ▸ finds its ked
 
-        dir = util.testDir 'stdio-locks'
+        dir = util.testDir 'mcpio-locks'
         writeLock dir 1111 workspaceFolders:['/work']
         writeLock dir 2222 workspaceFolders:['/work/deep']
         writeLock dir 3333 workspaceFolders:['/work/deep/x'] pid:2147483646
@@ -444,18 +444,18 @@ writeLock = dir port lock ->
         fs.utimesSync slash.path(dir '1111.lock') 1000 1000
 
         find = cwd ->
-            bridge = new stdio dir:dir cwd:cwd input:new stream.PassThrough
+            bridge = new mcpio dir:dir cwd:cwd input:new stream.PassThrough
             bridge.findKed()?.port
         find('/work/deep/x') ▸ 2222
         find('/work/deep')   ▸ 2222
         find('/work/other')  ▸ 1111
         find('/workers')     ▸ 2222
         find('/elsewhere')   ▸ 2222
-        new stdio(dir:slash.path(dir 'none') input:new stream.PassThrough).findKed() ▸ null
+        new mcpio(dir:slash.path(dir 'none') input:new stream.PassThrough).findKed() ▸ null
 
   ▸ lists its tools without ked
 
-        b = bridged util.testDir('stdio-empty') '/work'
+        b = bridged util.testDir('mcpio-empty') '/work'
         b.send request(1 'initialize' {protocolVersion:'2025-11-25'})
         reply =◯ b.next()
         reply.result.serverInfo.name ▸ 'ked'
@@ -469,7 +469,7 @@ writeLock = dir port lock ->
   ▸ reveals a file in ked
 
         ◯ ked.load 'files/text/multi.txt'
-        dir    = util.testDir 'stdio-ked'
+        dir    = util.testDir 'mcpio-ked'
         file   = ked.testPath 'files/text/ipsum.txt'
         claude = new ide dir:dir folders:['/work']
         ◯ claude.start()
