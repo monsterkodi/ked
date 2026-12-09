@@ -74,19 +74,28 @@ use ../../view/menu ◆ differfile
     handleKey: key event ->
 
         switch key
-            'cmd+return' 'ctrl+return' 'return'
-                [x y] = @state.mainCursor()
-                drow  = @drows[y]
-                if drow?.kind == 'file'
-                    part = differfile.partAtCol drow.text x
-                    if part
-                        @activate (part.file ? 'file' : 'dir') differfile.pathOfPart(@root drow.text part) drow.fi
-                        ⮐ true
+            'cmd+return' 'ctrl+return' 'return' ➜ ⮐ @jumpTo()
             'alt+,'    ➜ ⮐ @jumpToFileRow -1
             'alt+.'    ➜ ⮐ @jumpToFileRow 1
             'alt+up'   ➜ ⮐ @jumpToGhunkRow -1
             'alt+down' ➜ ⮐ @jumpToGhunkRow 1
         'unhandled'
+
+    jumpTo: ->
+
+        [x y] = @state.mainCursor()
+        drow  = @drows[y]
+        if drow?.kind == 'file'
+            part = differfile.partAtCol drow.text x
+            if part
+                @activate (part.file ? 'file' : 'dir') differfile.pathOfPart(@root drow.text part) drow.fi
+                ⮐ true
+        @jumpToFile()
+
+    jumpToFile: ->
+
+        @state.emit 'jumpToFile'
+        true
 
     jumpToFileRow: dir ->
 

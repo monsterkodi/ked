@@ -26,12 +26,14 @@ use              ◆ gamma
         @state.on       'view.changed' @onViewChanged
         @gamma.state.on 'view.changed' @onGammaViewChanged
         @gamma.state.on 'cursorsSet'   @onGammaCursorsSet
+        @gamma.state.on 'jumpToFile'   @onGammaJumpToFile
 
     stop: ->
 
         @state.removeListener       'view.changed' @onViewChanged
         @gamma.state.removeListener 'view.changed' @onGammaViewChanged
         @gamma.state.removeListener 'cursorsSet'   @onGammaCursorsSet
+        @gamma.state.removeListener 'jumpToFile'   @onGammaJumpToFile
 
         mode.stop @gamma.state 'gamma'
         @gamma.hide()
@@ -134,23 +136,16 @@ use              ◆ gamma
         ⮐ if @solo or not @gamma.hasFocus()
         @gamma.onKey key event
 
-    handleKey: key event ->
-
-        ret = super key event
-        ⮐ ret if ret != 'unhandled'
-
-        switch key
-            'cmd+return' 'ctrl+return' 'return' ➜ ⮐ @jumpToFile()
-        'unhandled'
+    onGammaJumpToFile: => @jumpToFile()
 
     jumpToFile: ->
 
         y    = @state.mainCursor()[1]
         drow = @drows[y]
-        ⮐ 'unhandled' if not drow?
+        ⮐ true if not drow?
 
         path = @patch[drow.fi]?.newPath
-        ⮐ 'unhandled' if not path?
+        ⮐ true if not path?
 
         num = null
         for dy in 0...@drows.length

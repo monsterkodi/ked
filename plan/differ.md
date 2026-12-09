@@ -82,7 +82,9 @@ gamma returns its visible file headers, delta adds gamma's editor. a fileeditor 
 - focus follows the mouse like everywhere in ked
 - both editors have the `mouse` feature: the text mouse handling of the editor class, press, multi-click, drag selection and the text pointers. the file headers set the hand or the text pointer themselves
 - `setPatch patch root sources solo` loads the panes, `setSolo` switches between solo and dual mode, see `solo and dual`
-- cmd+return in the right pane opens the file at the line of the cursor row, or the nearest line of the same file
+- return and cmd+return open the file at the new line of the cursor row, or the nearest new line of the same file, in both panes.
+  gamma's `handleKey` is the one place for the keys. on a code row gamma's `jumpToFile` emits `jumpToFile` on its state,
+  delta overrides `jumpToFile` for its own pane and listens to gamma's state for the left pane. the cursor rows of the panes are the same, so delta's row is the target
 
 - both sides have the same number of rows, from tool/diff: a line missing on one side is an empty filler row without a line number
 - nothing wraps, so aligned rows stay aligned
@@ -200,7 +202,7 @@ it has the width of the crumbs and the bubble, so a cursor x on the row is a col
 ## actions
 
 - in the history, enter and click on a file show its diff, on a commit header the whole commit
-- in the diff editor cmd+return jumps to the line of the cursor in the fileeditor
+- in the diff editor return and cmd+return jump to the line of the cursor in the fileeditor
 - the cursor on a file row highlights the crumb or the bubble under it, like a mouse hover, only in the focused pane
 - cmd+return or a click on a crumb shows the dircol and reveals the directory in the dirtree, on the bubble it opens the new file
 - both close the differ, it hides on `file.open` and `dircol.reveal`
