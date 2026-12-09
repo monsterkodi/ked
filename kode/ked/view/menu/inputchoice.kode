@@ -221,9 +221,9 @@ use ../menu      ◆ choices
 
         ⮐ if @hidden()
 
-        ret = @input.onWheel   event ; ⮐ ret if ret?.redraw
-        ret = @choices.onWheel event ; ⮐ ret if ret?.redraw
-        
+        for item in @mouseItems
+            ret = item.onWheel event ; ⮐ ret if ret?.redraw
+
         inside = @cells.isInsideEvent event
         if inside ➜ ⮐ redraw:false 
         

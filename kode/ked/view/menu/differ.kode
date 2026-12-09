@@ -38,7 +38,8 @@ editorClass = editor
         @choices.pageUpRow   = @pageUpRow
 
         @diffed = new editorClass @screen "#{@name}_diffed" ['scrllr' 'gutter' 'mouse' 'delta' 'focusCursor']
-        @diffed.hide()
+        @listMouseItems = @mouseItems
+        @showDiffed false
 
         post.on 'differ.status'  @status
         post.on 'differ.file'    @file
@@ -48,17 +49,26 @@ editorClass = editor
                 
     onFileOpen: =>
 
-        @diffed.hide()
+        @showDiffed false
         @hide() if @visible()
 
+    showDiffed: visible ->
+
+        if visible
+            @diffed.show()
+            @mouseItems = @diffOnly ? [@input @diffed] : [@diffed]
+        else
+            @diffed.hide()
+            @mouseItems = @listMouseItems
+
     onFileLoaded: file =>
-    
+
     show: =>
-        
+
         view.prototype.show.call @
 
         @diffOnly = false
-        @diffed.hide()
+        @showDiffed false
         @input.grabFocus()
         @choices.clearEmpty()        
         @sfils = []
@@ -253,7 +263,7 @@ editorClass = editor
         mode.start @diffed.state 'delta'
         mode.get(@diffed.state 'delta').setPatch patch gitDir sources solo
 
-        @diffed.show()
+        @showDiffed true
         @diffed.state.setCursors [[0 0]]
         @arrange()
         post.emit 'redraw'
@@ -294,7 +304,7 @@ editorClass = editor
             post.emit 'redraw'
             ⮐
 
-        @diffed.hide()
+        @showDiffed false
         @choices.grabFocus()
         post.emit 'redraw'
 
@@ -369,32 +379,6 @@ editorClass = editor
 
         @diffed.onKey key event
         true
-
-    onMouse: event =>
-
-        ⮐ if @hidden()
-        ⮐ super(event) if @diffed.hidden()
-
-        ret = @diffed.onMouse event
-        ⮐ ret if ret?.redraw
-
-        @handleHover event
-
-        if event.type == 'press' and not @hover
-            post.emit 'focus' 'editor'
-            @hide()
-            ⮐
-
-        @hover
-
-    onWheel: event =>
-
-        ⮐ if @hidden()
-        ⮐ super(event) if @diffed.hidden()
-
-        ret = @diffed.onWheel event
-        ⮐ ret if ret?
-        ⮐ redraw:false if @cells.isInsideEvent event
 
     onInputAction: action text ->
         

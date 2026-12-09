@@ -76,6 +76,11 @@ and `ked` only sends keys to its own key handlers, which don't include `gamma`'s
 the editor routes every mouse and wheel event to its `mouseItemsForEvent` first, the mouse items of its modes by default.
 an item that returns `redraw` ends the routing. an item that returns something else, its hover, marks the event as handled for the editor's own hover check, the way `ked` does it between its handlers. so the editor stops hovering, and enters again with its own pointer, when the mouse leaves the item.
 gamma returns its visible file headers, delta adds gamma's editor. a fileeditor with a sheet adds the editors of the nodes, but not for the wheel or a cmd/ctrl press.
+a hidden editor ignores mouse and wheel events, before its mode items get them.
+
+the differ routes to its diff editor the same way, through the `mouseItems` of the view, no overrides of its own.
+`showDiffed` switches them together with the diff editor: input, input2 and choices for the history list, the diff editor alone for a commit, the commit input and the diff editor for cmd+i.
+`inputchoice.onWheel` loops over the mouse items instead of naming its input and choices.
 
 ### code
 

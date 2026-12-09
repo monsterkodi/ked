@@ -110,6 +110,8 @@ use                ◆ state draw complete mode susan keys
                 
     onMouse: event =>
 
+        ⮐ if @hidden() or @collapsed()
+
         handled = event.handled
         for item in @mouseItemsForEvent event
             ret = item.onMouse event
@@ -218,6 +220,8 @@ use                ◆ state draw complete mode susan keys
         @hover
 
     onWheel: event =>
+
+        ⮐ if @hidden() or @collapsed()
 
         for item in @mouseItemsForEvent event
             ret = item.onWheel event
