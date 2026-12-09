@@ -114,10 +114,17 @@ fileUrl = path -> url.pathToFileURL(path).href
 
         file = @state?.currentFile()
         ⮐ null if empty file
-        pos = @state.mainCursor()
-        rng = ide.rangeAtCursor(@state.s.selections pos) ? [pos[0] pos[1] pos[0] pos[1]]
+        lines = @state.s.lines
+        rngs  = @state.s.selections
+        if rngs.length > 1
+            text = rngs.map((rng) -> ide.labelForRange(rng) + '\n' + ide.textForRange(lines rng)).join '\n\n'
+            rng  = [rngs[0][0] rngs[0][1] (last rngs)[2] (last rngs)[3]]
+        else
+            pos  = @state.mainCursor()
+            rng  = rngs[0] ? [pos[0] pos[1] pos[0] pos[1]]
+            text = belt.textForLineRanges lines [rng]
         bare = rng[0] == rng[2] and rng[1] == rng[3]
-        text:      bare ? '' : belt.textForLineRanges(@state.s.lines [rng])
+        text:      bare ? '' : text
         filePath:  file
         fileUrl:   fileUrl(file)
         selection:
@@ -130,21 +137,24 @@ fileUrl = path -> url.pathToFileURL(path).href
         ⮐ false if @mcp.clients.size == 0
         sel = @selection()
         ⮐ false if not sel
-        from    = sel.selection.start
-        upto    = sel.selection.end
-        lineEnd = upto.line
-        lineEnd -= 1 if upto.character == 0 and upto.line > from.line
-        @mcp.notify 'at_mentioned' filePath:sel.filePath lineStart:from.line lineEnd:lineEnd
+        {start} = sel.selection
+        upto = sel.selection.end
+        [lineStart lineEnd] = ide.lineSpan [start.character start.line upto.character upto.line]
+        @mcp.notify 'at_mentioned' filePath:sel.filePath lineStart:lineStart lineEnd:lineEnd
         true
 
-    @rangeAtCursor: rngs pos ->
+    @lineSpan: rng ->
 
-        [x y] = pos
-        for rng in rngs
-            ⮐ rng if (rng[0] == x and rng[1] == y) or (rng[2] == x and rng[3] == y)
-        for rng in rngs
-            ⮐ rng if rng[1] <= y <= rng[3]
-        rngs[0]
+        lineEnd = rng[3]
+        lineEnd -= 1 if rng[2] == 0 and rng[3] > rng[1]
+        [rng[1] lineEnd]
+
+    @labelForRange: rng ->
+
+        [lineStart lineEnd] = ide.lineSpan rng
+        lineStart == lineEnd ? "line #{lineStart+1}:" : "lines #{lineStart+1}-#{lineEnd+1}:"
+
+    @textForRange: lines rng -> belt.textForLineRanges(lines [rng]).replace /\n$/ ''
 
 #!tools
 

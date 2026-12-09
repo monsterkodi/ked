@@ -175,10 +175,26 @@ received = ws ->
         claude.selection().text ▸ 'ipsum'
         claude.selection().selection ▸ start:{line:0 character:6} end:{line:0 character:11} isEmpty:false
 
-        state.setSelections [[0 0 5 0] [6 1 9 2]]
-        state.setCursors [[6 1]]
-        claude.selection().selection.start ▸ line:1 character:6
-        claude.selection().selection.end ▸ line:2 character:9
+        claude.untrack()
+
+  ▸ multiple selections
+
+        claude =◯ tracking()
+        state = ked.editor.state
+        lines = fs.readFileSync(ked.testPath('files/text/ipsum.txt') 'utf8').split '\n'
+
+        state.setSelections [[0 0 5 0] [0 2 7 2]]
+        state.setCursors [[7 2]]
+        sel = claude.selection()
+        sel.text ▸ 'line 1:\nLorem\n\nline 3:\nnostrud'
+        sel.selection ▸ start:{line:0 character:0} end:{line:2 character:7} isEmpty:false
+
+        state.setSelections [[0 0 5 0] [0 1 0 3] [0 4 3 4]]
+        state.setCursors [[3 4]]
+        sel = claude.selection()
+        sel.text ▸ "line 1:\nLorem\n\nlines 2-3:\n#{lines[1]}\n#{lines[2]}\n\nline 5:\n#{lines[4][0...3]}"
+        sel.selection.start ▸ line:0 character:0
+        sel.selection.end ▸ line:4 character:3
         claude.untrack()
 
   ▸ selection changed

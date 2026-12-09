@@ -112,7 +112,9 @@ the lock file and the bridge to the editor, the only place that knows both sides
 - every message in and out goes into the log for now
 - `track state` listens to `cursorsSet` and `selectionsSet` of the main fileeditor and to `file.loaded` ➜ `selection_changed`,
   debounced by 50ms, the same selection is not sent twice
-- the selection sent is the one the main cursor starts or ends, else the one on its line, else the first, else the bare cursor.
+- one selection is sent as it is, without a selection the bare main cursor.
+  several selections are joined into `text`, each as a 1-based label `line 3:` or `lines 4-6:` and its raw lines,
+  separated by an empty line. the range spans from the first selection to the last.
   `character` is the grapheme index x of ked
 - claude shows `⧉ 3 lines selected` or `⧉ In mcp.md` in its prompt
 - the tool handlers post `file.open`, `file.save` and read the state, they don't reach into views
