@@ -61,7 +61,12 @@ wrapping is the editor feature `wrap`, it sets `state.wrappable`.
 - leading blanks wider than the row give a blank first row, that's accepted
 - continuation rows are indented by `wrapIndent`: leading whitespace plus bullets, headings and comment markers, at most half the row
 - a syntax class can force a row break: a run of the class `number index` (the line numbers of `index.noon`) always starts a row, `lineBreaks` collects them and `wrapStarts` takes them as `breaks`. leading blanks never break
-- a markd table row whose last cell overflows brings its own wrap width and indent (`shape.wrap`), the indent is not capped at half the row
+- a markd table row with overflowing cells brings a `grid` in its shape: per cell the first grapheme and its col, the text range, the col and width of the column. `gridLayout` wraps every cell text in its column
+- in a grid layout `starts` are chunks in line order, one per cell row, and `layout.grid` holds the screen row and col of every chunk. without a grid a chunk is a row
+- chunk based: bol / eol, left / right across chunk ends, affinity, row selections and `nextRow` / `prevRow`. a cell row in a table behaves like a wrapped row
+- screen row based: `wrapCell`, `wrapPos` (via `gridPos`, no virtual offsets), `lineRows`, up / down, drawing, the minimap. the minimap shows the leftmost chunk of every screen row
+- lines with a grid never take part in row move and duplicate, the whole lines move
+- the grid is only seen while no cursor is on the line, a cursor reveals the row and it wraps like any other line
 - the layout of a line is cached per line array, keyed by cols, mode, indent and runs, never by the view
 
 ## mapping

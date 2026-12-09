@@ -58,7 +58,7 @@ FRAME   = '╭─┬╮│ ││─┼╰─┴╯'
     shape: li raw ->
 
         markup = raw ? @tableMarkup(li true) : @markup(li)
-        markup and hide:markup.hide pads:markup.pads wrap:markup.wrap
+        markup and hide:markup.hide pads:markup.pads grid:markup.grid
 
     markup: li ->
 
@@ -218,10 +218,18 @@ FRAME   = '╭─┬╮│ ││─┼╰─┴╯'
         wraps  = false
 
         if total > cols - indent and @wrapsLines(y1 y2)
-            fit = cols - indent - total + W[n-1]
-            if fit >= MINWRAP
-                W[n-1] = fit
-                total  = cols - indent
+            fit = W.slice()
+            sum = total
+            while sum > cols - indent
+                c = 0
+                for w,i in fit
+                    c = i if w > fit[c]
+                break if fit[c] <= MINWRAP
+                fit[c] -= 1
+                sum    -= 1
+            if sum == cols - indent
+                W      = fit
+                total  = sum
                 size   = total
                 wraps  = true
 
@@ -285,6 +293,8 @@ FRAME   = '╭─┬╮│ ││─┼╰─┴╯'
         pending = row.lead ? 0 : 1
         pad     = revealed ? 0 : 1
         kept    = min table.n row.cells.length
+        grid    = []
+        over    = false
         overflow = false
 
         for c in 0...kept
@@ -312,7 +322,8 @@ FRAME   = '╭─┬╮│ ││─┼╰─┴╯'
 
             free = (revealed ? table.W[c] + 2 : table.W[c]) - v
             ⮐ null if free < 0 and revealed
-            overflow = free < 0 and table.wraps and c == table.n - 1
+            overflow = free < 0 and table.wraps
+            over = true if overflow
             free = max 0 free
             lf   = switch table.aligns[c]
                 'right'  ➜ free
@@ -329,6 +340,10 @@ FRAME   = '╭─┬╮│ ││─┼╰─┴╯'
                 pads[fv] = [pending 0]
                 pending = 0
 
+            g0 = c > 0 ? row.bounds[c] : 0
+            x0 = c > 0 ? table.b[c] - pads[g0][0] : 0
+            grid.push g0:g0 x0:x0 ta:a tb:b x1:table.b[c]+2 w:table.W[c]
+
             pending += free - lf + pad
 
         close = row.bounds[kept]
@@ -342,8 +357,8 @@ FRAME   = '╭─┬╮│ ││─┼╰─┴╯'
                     hide.push i
 
         hide = Array.from(new Set(hide)).sort (a b) -> a - b
-        wrap = overflow ? [table.b[table.n]-1 table.b[table.n-1]+2] : undefined
-        hide:hide attrs:attrs pads:pads fills:@fill(classes attrs) table:tbl wrap:wrap
+        grid = over ? grid : undefined
+        hide:hide attrs:attrs pads:pads fills:@fill(classes attrs) table:tbl grid:grid
 
     frame: ->
 

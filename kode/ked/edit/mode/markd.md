@@ -154,6 +154,12 @@ A long cell that is wider than the window, to see how the table wraps or gets cu
 | b     | ok   |
 
 
+| short | long |short|
+|-------|------|-|
+| a     | Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt adipiscing elit, sed do eiusmod tempor incididunt sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. | tiny |
+| b     | ok   ||
+
+
 |lines right after a table still belong to the table| 
 |-|
 this line becomes a row

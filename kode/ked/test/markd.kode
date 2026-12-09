@@ -265,6 +265,24 @@ press = key ->
 
         row 2 35                   ▸ '│ 1 │ one two three four five six │'
 
+        md lines:['| a | long |b|' '|---|---|-|' '| 1 | one two three four five six | x |' '' 'end'] cursors:[[0 4]] layout:[0 0 35 10] wrap:true
+
+        row 0 30                    ▸ '│ a │ ' + 'long'.padEnd(18) + ' │ b │'
+        row 1 30                    ▸ '├───┼' + '─'.repeat(20) + '┼───┤'
+        row 2 30                    ▸ '│ 1 │ ' + 'one two three four'.padEnd(18) + ' │ x │'
+        row 3 30                    ▸ '│   │ ' + 'five six'.padEnd(18) + ' │   │'
+        row 4 30                    ▸ '└───┴' + '─'.repeat(20) + '┴───┘'
+        state.lineHeight 2          ▸ 2
+        state.posForCell 6 3        ▸ [25 2]
+        state.posForCell 27 2       ▸ [36 2]
+        state.cursorCell [25 2]     ▸ [6 1]
+        state.cursorCell [36 2]     ▸ [27 0]
+
+        md lines:['| a | long |b|' '|---|---|-|' '| 1 | one two three four five six | x |' '' 'end'] cursors:[[0 2]] layout:[0 0 35 10] wrap:true
+
+        row 2 9                     ▸ '| 1 | one'
+        row 3 9                     ▸ 'six | x |'
+
         config.data = saved
 
     ▸ unpaired stars stay

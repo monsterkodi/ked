@@ -201,7 +201,13 @@ use                 ◆ mapview
         line = @state.s.lines[y]
         ⮐ [[0 (line?.length ? 0) 0]] if not line? or not @state.isWrapped(y)
         layout = @state.lineLayout y
-        layout.starts.map (s wrow) => [s @state.wrapRowEnd(layout wrow) @state.wrapRowIndent(layout wrow)]
+        chunks = layout.starts.map (s wrow) => [s @state.wrapRowEnd(layout wrow) @state.wrapRowIndent(layout wrow)]
+        ⮐ chunks if not layout.grid
+        rows = []
+        for chunk,k in chunks
+            r = layout.grid.row[k]
+            rows[r] = chunk if not rows[r] or chunk[2] < rows[r][2]
+        rows
 
     lineOffsetPixels: y => @lineOffset y
 
@@ -225,6 +231,7 @@ use                 ◆ mapview
 
         scale  = @lineScale li
         layout = @state.lineLayout li
+        ⮐ [sy sh] if layout.grid
         nrows  = layout.starts.length
         wrow1 = nrows
         wrow2 = -1

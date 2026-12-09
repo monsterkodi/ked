@@ -129,12 +129,18 @@ use              ◆ mode
         glyphs = markup?.glyphs
         fills  = markup?.fills
         pads   = markup?.pads
+        grid   = layout.grid
+
+        if grid
+            gl = markup?.table ? markup.table.table.b[-1]+1-vx : @cells.cols
+            for gr in 0...grid.rows
+                @drawRowBackground y row+gr*scale gl scale block if @rowFits row+gr*scale scale
 
         for start,wrow in layout.starts
 
             end    = @state.wrapRowEnd    layout wrow
             indent = @state.wrapRowIndent layout wrow
-            pr     = row + wrow*scale
+            pr     = row + @state.wrapChunkRow(layout wrow)*scale
             linel  = (indent + cells[end] - cells[start])*scale - vx
 
             if not @rowFits pr scale
@@ -145,7 +151,7 @@ use              ◆ mode
             tail = [pr linel]
             si   = start
 
-            if indent > 0
+            if indent > 0 and not grid
                 ix2 = min(@cells.cols indent*scale - vx) - 1
                 @cells.fill_rect max(0 -vx) max(0 pr) ix2 pr+scale-1 ' ' null bg if ix2 >= 0
             if vx > 0 and runs.length == 0
@@ -225,9 +231,14 @@ use              ◆ mode
 
                 si += 1
 
+            continue if grid
             @drawRowBackground y pr linel scale block
             @drawRule y pr markup.rule if markup?.rule
             @drawTable pr markup.table if markup?.table
+
+        if grid and markup?.table
+            for gr in 0...grid.rows
+                @drawTable row+gr*scale markup.table if @rowFits row+gr*scale scale
 
         @drawColorPills  line tail[0] tail[1] scale    if checkColor and tail
         @drawAsciiHeader line row headerClass y scale if headerClass
