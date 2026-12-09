@@ -20,9 +20,14 @@ needed by the /ide openDiff, one tab per `tab_name`, see plan/mcp.md.
 the fileeditor keeps its one `editor.state`, a tab takes its members:
 
 - parking moves every own non-function field of the state into the tab, loading moves them back
-- a short deny list keeps the wiring: `cells` `name` the event listeners `handleKey` `hasFocus`
-- references are moved, not copied: `s` `h` `r` `syntax` `novim` `wrap` the caches
-- the modes go with it: `mode.active[state.name]` and the instance map in `mode.states`
+- `titletabs.keep` stays with the live state:
+  the wiring `cells` `name` `listeners` `hasFocus` `allowedModes`,
+  the editor config `wrappable` `scaling` `scales` `scaledExts`,
+  and `novim`: the register and the jump list are shared by all buffers, as they are across file loads
+- references are moved, not copied: `s` `h` `r` `segls` `syntax` `wrap` `readOnly` the caches
+- a fresh buffer takes the members of a donor `new state cells owner`
+- the mode instances stay with the live state, as they do across file loads.
+  a tab stores the names of its active modes, loading it stops and starts modes to match, then `mode.textLoaded`
 - nothing is re-wired: the holders keep `@state`, the listeners stay attached, the modes keep their state
 - the listeners don't see the members change, so loading a tab emits
   `lines.changed` `view.changed` `colors.changed` `sue.changed` `cursorsSet` `selectionsSet` once
@@ -72,6 +77,22 @@ outside the state, swapped by hand:
 - a normal quit stores the paths of clean file tabs in the session
 - quit warns about dirty tabs the way it does for the active buffer
 - diff tabs are never stored
+
+## spike
+
+done: `titletabs` park and load, `ked.newTab` on `cmd+t`, `ked.loadTab` on `tab.load` from a bubble click,
+one `titlefile` per tab right of filepos, its bg `theme.title.tabs`, titletabs only lays them out and draws them.
+title draws when only tabs are there, an empty file shows as `untitled`. tests in `test/tabs.kode`
+
+learned:
+- the first keep list leaked `wrappable` into a fresh buffer, the wrap tests caught it
+- `lines.changed` gets `belt.diffLines` from the old buffer to the new one
+
+not tried yet:
+- sheets: the rectree is in `s`, but `setRectree` / `delRectree` and `nodeCount` aren't swapped
+- novim visual and insert state of the old buffer stays on `novim`, `clearSegls` resets it on file loads
+- a mode whose stop or start changes the text (markd) while a tab is loaded
+- in kitty: whether `cmd+t` reaches ked, the hover, the click
 
 ## open
 

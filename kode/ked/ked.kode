@@ -98,6 +98,7 @@ FRAME_MS = 16
         post.on 'view.size'         @onViewSize
         post.on 'quicky'            @onQuicky
         post.on 'file.new'          @newFile
+        post.on 'tab.load'          @loadTab
         post.on 'file.reload'       @reloadFile
         post.on 'file.open'         @openFile
         post.on 'file.save'         @saveFile
@@ -155,6 +156,7 @@ FRAME_MS = 16
         post.removeListener 'view.size'         @onViewSize
         post.removeListener 'quicky'            @onQuicky
         post.removeListener 'file.new'          @newFile
+        post.removeListener 'tab.load'          @loadTab
         post.removeListener 'file.reload'       @reloadFile
         post.removeListener 'file.open'         @openFile
         post.removeListener 'file.save'         @saveFile
@@ -486,6 +488,39 @@ FRAME_MS = 16
 
         @editor.grabFocus()
 
+        @redraw()
+
+    newTab: =>
+
+        @title.titletabs.park @currentFile
+        @newFile()
+
+    loadTab: tab =>
+
+        ⮐ if not @title.titletabs.load tab @currentFile
+
+        @setCurrentFile tab.file
+
+        if tab.file
+            @title.setFile slash.tilde(tab.file)
+            @t.setTitle slash.file(tab.file)
+        else
+            @title.setFile ''
+            @t.setTitle 'kėd'
+
+        @editor.gutter.clearChanges()
+        @editor.mapscr?.reload()
+
+        mode.textLoaded @editor.state tab.file
+
+        post.emit 'file.loaded' tab.file ? null
+
+        if tab.file
+            git.diff      tab.file
+            watcher.watch tab.file
+
+        @showEditor()
+        @editor.grabFocus()
         @redraw()
 
     newSheet: => @newFile children:[{bg:'#111' children:[{text:'md' lines:[''] x:2 y:1 r:2 b:1}]}]
@@ -968,6 +1003,7 @@ FRAME_MS = 16
             'ctrl+r' 'cmd+r'             ➜ ⮐ @reloadFile()
             'alt+r''alt+cmd+r''alt+cmd+k' ➜ ⮐ @restart()
             'cmd+n' 'ctrl+n'             ➜ ⮐ @newFile()
+            'cmd+t'                      ➜ ⮐ @newTab()
             'shift+cmd+n' 'shift+ctrl+n' ➜ ⮐ @newSheet()
             'alt+m'                      ➜ ⮐ @menu.show()
             'cmd+p' 'ctrl+p'             ➜ ⮐ @quicky.showProjectFiles()

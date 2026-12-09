@@ -1,0 +1,121 @@
+use ../../../kxk    ▪ slash
+use ../../edit/tool ◆ belt
+use ../../edit      ◆ mode state
+use ../../theme     ◆ theme
+use ../base         ◆ view
+use                 ◆ titlefile
+
+■titletabs□view
+    # used by title to park buffers of the fileeditor, each tab is displayed by a titlefile
+
+    ###
+    ☎ action  action tab                  # action is 'click', tab the clicked tab
+    ❖ tab     {file modes state}          # a parked buffer: its file, the names of its active modes, the members of the editor state
+    ###
+
+    @keep: ['cells' 'name' 'listeners' 'hasFocus' 'allowedModes' 'novim' 'wrappable' 'scaling' 'scales' 'scaledExts']
+
+    @: screen name @editor ->
+
+        super screen name
+
+        @tabs    = []
+        @files   = []
+        @rounded = ''
+
+    clear: => @tabs = []; @adjustText()
+
+    members: st -> Object.keys(st).filter (k) -> not (st[k] is func) and not (k in titletabs.keep)
+
+    strip: st =>
+
+        members = {}
+        for k in @members st
+            members[k] = st[k]
+            delete st[k]
+        members
+
+    put: members =>
+
+        st = @editor.state
+        for k in @members st
+            delete st[k]
+        Object.assign st members
+
+    activeModes: => (mode.active[@editor.state.name] ? []).map (m) -> m.name
+
+    syncModes: names =>
+
+        st = @editor.state
+        for m in @activeModes()
+            mode.stop st m if not (m in names)
+        for n in names
+            mode.start st n if not mode.isActive(st n)
+
+    park: file =>
+
+        st  = @editor.state
+        tab = file:file modes:@activeModes() state:@strip(st)
+        @put @strip(new state(st.cells st.owner()))
+        @tabs.unshift tab
+        @adjustText()
+        tab
+
+    load: tab file =>
+
+        index = @tabs.indexOf tab
+        ⮐ if index < 0
+
+        st       = @editor.state
+        oldLines = st.s.lines
+
+        @tabs.splice index 1
+        @tabs.unshift file:file modes:@activeModes() state:@strip(st)
+        @put tab.state
+        @syncModes tab.modes
+        @adjustText()
+
+        st.emit 'lines.changed' belt.diffLines(oldLines st.s.lines)
+        st.emit 'view.changed' st.s.view
+        st.emit 'colors.changed'
+        st.emit 'sue.changed'
+        st.emit 'cursorsSet'
+        st.emit 'selectionsSet'
+        tab
+
+    fileView: tab =>
+
+        tf = new titlefile @screen 'title_tab'
+        tf.setColor 'bg' theme.title.tabs
+        tf.set tab.file ? slash.tilde(tab.file) : 'untitled'
+        tf.on 'action' (action) => @emit 'action' action tab
+        tf
+
+    adjustText: =>
+
+        @files   = @tabs.map (tab) => @fileView tab
+        @rounded = @files.map((tf) -> tf.rounded).join ''
+
+    layout: x y w h =>
+
+        super x y w h
+        for tf in @files
+            tf.layout x y tf.rounded.length 1
+            x += tf.rounded.length
+
+    draw: =>
+
+        ⮐ if @hidden()
+
+        for tf in @files
+            tf.draw()
+
+    onMouse: event =>
+
+        result = false
+        for tf in @files
+            ret = tf.onMouse event
+            result = ret if ret
+        result
+
+export titletabs

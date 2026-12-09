@@ -5,7 +5,7 @@ use ../../edit/mode ◆ filepos
 use ../../edit      ◆ mode
 use ../../theme     ◆ color theme
 use ../base         ◆ view crumbs bubble 
-use                 ◆ titlefile titlenovim titlemsg
+use                 ◆ titlefile titlenovim titlemsg titletabs
 ■fileposSyntax
     @: ->
     
@@ -47,6 +47,7 @@ use                 ◆ titlefile titlenovim titlemsg
         @titlenovim = new titlenovim  @screen 'title_novim' @state.name
         @titlemsg   = new titlemsg    @screen 'title_msg'
         @filepos    = new bubble      @screen "title_bubble"
+        @titletabs  = new titletabs   @screen 'title_tabs' @editor
 
         @titlenovim.on 'action' @onNovimAction
         @titlenovim.on 'vinder' @onVinderAction
@@ -60,6 +61,7 @@ use                 ◆ titlefile titlenovim titlemsg
         @crumbs.on     'action' @onCrumbsAction
         @titlefile.on  'action' @onFileAction
         @filepos.on    'action' @onFileposAction
+        @titletabs.on  'action' @onTabsAction
         
         post.on 'title.filepos' @onTitleFilepos
 
@@ -89,6 +91,11 @@ use                 ◆ titlefile titlenovim titlemsg
                     files = files.reverse()
                     files.shift() if filepos.offset == 0
                     post.emit 'droop.show' files:files pos:[@filepos.cells.x+int(@filepos.cells.cols/2) @filepos.cells.y+1]
+
+    onTabsAction: action tab =>
+
+        switch action
+            'click' ➜ post.emit 'tab.load' tab
         
     onCrumbsAction: action path event =>
     
@@ -177,9 +184,10 @@ use                 ◆ titlefile titlenovim titlemsg
         cret = @crumbs    .onMouse event
         sret = @titlefile .onMouse event
         fret = @filepos   .onMouse event
+        tret = @titletabs .onMouse event
         nret = @titlenovim.onMouse event
 
-        ⮐ sret or cret or fret or nret if sret or cret or fret or nret
+        ⮐ sret or cret or fret or tret or nret if sret or cret or fret or tret or nret
 
         super event
         
@@ -201,9 +209,12 @@ use                 ◆ titlefile titlenovim titlemsg
                     
         @hover
         
-    setFile: @file => 
-        
-        ⮐ if empty @file
+    setFile: @file =>
+
+        if empty @file
+            @crumbs.set ''
+            @titlefile.set 'untitled'
+            ⮐
         @crumbs.set slash.dir(@file)
         @titlefile.set @file
         
@@ -223,7 +234,7 @@ use                 ◆ titlefile titlenovim titlemsg
         crumbsMin  = crumbsWant ? min(crumbsWant @crumbs.split[-1].length+2) : 0
         novimWant  = mode.isActive(@state 'novim') ? @titlenovim.want() : 0
 
-        fixed = @gutter + 1 + @titlefile.rounded.length + @filepos.rounded.length + marks.length + 2
+        fixed = @gutter + 1 + @titlefile.rounded.length + @filepos.rounded.length + @titletabs.rounded.length + marks.length + 2
         items = [{want:novimWant} {want:@titlemsg.want() min:@titlemsg.minWidth()} {want:crumbsWant min:crumbsMin}]
 
         [nw mw cw] = @hbox_shrink items @cells.cols-fixed
@@ -235,6 +246,8 @@ use                 ◆ titlefile titlenovim titlemsg
         @titlefile.layout x y @titlefile.rounded.length 1
         x += @titlefile.rounded.length
         @filepos.layout x y @filepos.rounded.length 1
+        x += @filepos.rounded.length
+        @titletabs.layout x y @titletabs.rounded.length 1
         marks
 
     marks: ->
@@ -256,8 +269,8 @@ use                 ◆ titlefile titlenovim titlemsg
         m
 
     draw: =>
-        
-        ⮐ if @hidden() or empty @file
+
+        ⮐ if @hidden() or (empty @file and empty @titletabs.tabs)
 
         marks  = @fit()
         x      = 0
@@ -283,11 +296,13 @@ use                 ◆ titlefile titlenovim titlemsg
         @crumbs.draw() # dir path
         @titlefile.draw() # file        
         @filepos.draw()
-        
+        @titletabs.draw()
+
         x += @crumbs.rounded.length
         x += @titlefile.rounded.length
         x += @filepos.rounded.length
-        
+        x += @titletabs.rounded.length
+
         for [ch fg bg] in marks
             add ch fg bg
 

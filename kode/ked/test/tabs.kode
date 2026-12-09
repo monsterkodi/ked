@@ -1,0 +1,99 @@
+use ../util ◆ harness
+
+editor = ked.editor
+state  = editor.state
+title  = ked.title
+tabs   = title.titletabs
+
+files = -> tabs.tabs.map (t) -> t.file
+
+fresh = ◯->
+    tabs.clear()
+    ◯ ked.load 'files/text/ipsum.txt'
+
+titleRow = ->
+    title.layout 0 0 200 1
+    ked.screen.init()
+    title.draw()
+    ked.screen.row 0
+
+▸ tabs
+
+    ▸ cmd+t parks the buffer
+
+        ◯ fresh()
+        state.insert 'x'
+
+        ked.onKey 'cmd+t' {combo:'cmd+t'}
+
+        tabs.tabs.length                ▸ 1
+        tabs.tabs[0].file.endsWith 'ipsum.txt' ▸ true
+        state.getText()                 ▸ ''
+        state.isDirty()                 ▸ false
+        ked.currentFile                 ▸ undefined
+
+    ▸ loading a tab swaps it in
+
+        ◯ fresh()
+        state.insert 'x'
+        ked.newTab()
+        state.insert 'new'
+
+        ked.loadTab tabs.tabs[0]
+
+        ked.currentFile.endsWith 'ipsum.txt' ▸ true
+        state.getText().startsWith 'xLorem'  ▸ true
+        state.isDirty()                      ▸ true
+        files()                              ▸ [undefined]
+        tabs.tabs[0].state.s.lines.length    ▸ 1
+
+        state.undo()
+        state.getText().startsWith 'Lorem'   ▸ true
+
+        ked.loadTab tabs.tabs[0]
+
+        state.getText() ▸ 'new'
+        ked.currentFile ▸ undefined
+
+    ▸ the parked buffer becomes the first tab
+
+        ◯ fresh()
+        ked.newTab()
+        ◯ ked.load 'files/text/single.txt'
+        ked.newTab()
+
+        files().map((f) -> f?.split('/').pop()) ▸ ['single.txt' 'ipsum.txt']
+
+        ked.loadTab tabs.tabs[1]
+
+        files().map((f) -> f?.split('/').pop()) ▸ [undefined 'single.txt']
+
+    ▸ listeners hear the swap
+
+        ◯ fresh()
+        ked.newTab()
+        heard  = []
+        events = ['lines.changed' 'view.changed' 'colors.changed' 'cursorsSet']
+        emit   = state.emit
+        state.emit = (e args…) ->
+            heard.push e
+            emit.call state e args…
+
+        ked.loadTab tabs.tabs[0]
+
+        delete state.emit
+        events.filter((e) -> e in heard) ▸ events
+
+    ▸ the bubbles show the parked files
+
+        ◯ fresh()
+        ked.newTab()
+        ◯ ked.load 'files/text/single.txt'
+        ked.newTab()
+
+        row = titleRow()
+        tabs.files.map((f) -> f.file.split('/').pop()) ▸ ['single.txt' 'ipsum.txt']
+        tabs.files.map((f) -> row[f.cells.x+2...f.cells.x+f.rounded.length-1].trim()) ▸ ['single.txt' 'ipsum.txt']
+        title.titlefile.file ▸ 'untitled'
+
+        tabs.clear()
