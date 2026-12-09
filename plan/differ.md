@@ -94,6 +94,7 @@ the menu: status, history, patch. it runs git, hands the text to tool/diff and t
 - later maybe a shortcut that loads a diff into the fileeditor
 - the differ owns a plain editor `differ_diffed` with the features `gutter` and `delta`, laid out in the rect of the choices
 - a commit is `git show --format= --no-color --no-ext-diff -U3 -M rev`, a file of a commit adds `-- path`
+- the config `diff.ignore` lists extensions a commit leaves out, default `js`: `-- . ':(exclude)*.js'`. a file chosen in the history is always shown
 - esc goes back from the diff to the history list, a file opened from the diff closes the differ
 
 ## layout
@@ -119,7 +120,7 @@ the full old and new files are highlighted, the rows take their spans from there
 - `setPatch patch root sources` takes `sources[fi] = {old new}` texts, a `del` row takes its spans from the old text, an `add` row from the new one
 - a source is highlighted only up to the last line a pane needs
 - rows without a source fall back: the rows of one file in one pane are highlighted as one block
-- the 490KB commit c05ebc24 takes about 300ms to parse and 800ms to highlight, mostly generated js
+- the 490KB commit c05ebc24 took about 1100ms, mostly generated js. with `diff.ignore` it takes 200ms
 
 ## couples
 
@@ -155,14 +156,24 @@ seeded from the `kodi` delta palette in `~/.config/delta/themes.gitconfig`. `bg_
 
 ## headers
 
-- file headers are a clone of searcherfile: crumbs and a bubble
-- added, deleted and renamed are encoded in the color palette of the crumbs and the bubble, no icon for now
+- file headers are `view/menu/differfile`, a clone of searcherfile: dir crumbs, a file bubble, a divider line to the right edge
+- the crumbs have the blue shades of the dircol crumbs when the shelf is not active (`theme.dirtree.crumbs`)
+- added, deleted, modified and renamed are encoded in the color of the file bubble (`theme.diff.bubble …`), no icon for now
+- the left pane shows the old path, the right pane the new one
 - ghunk headers: line number and the function text git puts after `@@`
+
+gamma keeps a differfile per visible file row and lays it over the row in `postDraw`.
+the text of a file row is the parts of the path, each with a blank on both sides: `" kode  ked  file.kode "`.
+it has the width of the crumbs and the bubble, so a cursor x on the row is a column of the header.
 
 ## actions
 
 - in the history, enter and click on a file show its diff, on a commit header the whole commit
 - in the diff editor cmd+return jumps to the line of the cursor in the fileeditor
+- the cursor on a file row highlights the crumb or the bubble under it, like a mouse hover, only in the focused pane
+- cmd+return or a click on a crumb shows the dircol and reveals the directory in the dirtree, on the bubble it opens the new file
+- both close the differ, it hides on `file.open` and `dircol.reveal`
+- `dirtree.reveal` now selects the revealed item after opening its parent
 
 ## status
 
@@ -325,6 +336,6 @@ a `del` row of the single pane has no `num`, the line doesn't exist in the new f
 
 - a key to switch the focus between the panes, focus follows the mouse for now
 - a key for `setSingle`
-- differfile headers with crumbs over the file rows, the file and ghunk rows are plain text for now
+- horizontal scroll moves a file row's text but not its header, the header stays at the pane's left edge
 - the history list and the status view still have their old look
 - unify `git.diff`, `gitblock` and the gutter with tool/diff, later, without influencing this feature

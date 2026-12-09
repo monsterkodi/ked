@@ -61,6 +61,8 @@ searcher
                             js
 diff
                         similarity  0.4
+                        ignore
+                            js
 filetypes
                         config          noon
                         .kkache         noon

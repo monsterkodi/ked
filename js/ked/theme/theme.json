@@ -48,16 +48,20 @@
     "sul": "#f00"
   },
   "diff": {
-    "add": "#1a5130",
-    "add couple": "#164726",
-    "add emph": "#2a6b42",
-    "del": "#4d1329",
-    "del couple": "#3f0f22",
-    "del emph": "#a83258",
+    "add": "#030",
+    "add couple": "#020",
+    "add emph": "#050",
+    "del": "#400",
+    "del couple": "#500",
+    "del emph": "#900",
     "fill": "#0a0a0a",
-    "file": "#26233a",
-    "ghunk": "#141220",
-    "divider": "#26233a"
+    "file": "#000",
+    "ghunk": "#111",
+    "divider": "#222",
+    "bubble modified": "#444",
+    "bubble added": "#060",
+    "bubble deleted": "#500",
+    "bubble renamed": "#a06"
   },
   "link": {
     "ul": "#f84",

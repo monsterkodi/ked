@@ -1,0 +1,115 @@
+
+use ../../../kxk ▪ slash kseg
+use ../../theme  ◆ theme
+use ../base      ◆ view crumbs bubble
+
+■differfile□view
+
+    ###
+    ☎ action  action path      # action is 'dir' with the path of a crumb or 'file' with the path of the file bubble
+    ###
+
+    @: @screen @name ->
+
+        super @screen @name
+
+        @crumbs = new crumbs @screen "#{@name}_crumbs"
+        @bubble = new bubble @screen "#{@name}_bubble"
+
+        @setColor 'bg' theme.diff.file
+
+        @crumbs.setColor 'bg'    theme.dirtree.crumbs.bg
+        @crumbs.setColor 'hover' theme.dirtree.crumbs.hover
+        @crumbs.setColor 'empty' @color.bg
+        @bubble.setColor 'empty' @color.bg
+
+        @crumbs.dotlessRelative = true
+        @crumbs.on 'action' @onCrumbsAction
+        @bubble.on 'action' @onBubbleAction
+
+        @mouseItems = [@crumbs @bubble]
+        @cursorCol  = null
+        @lit        = false
+        @key        = null
+
+    @partsOfPath: path -> slash.split(slash.dir(path)).concat [slash.file(path)]
+
+    @textForPath: path -> differfile.partsOfPath(path).map((p) -> " #{p} ").join('')
+
+    @partAtCol: path col ->
+
+        parts = differfile.partsOfPath path
+        x = 0
+        for part,i in parts
+            x += 2 + kseg.width(part)
+            if col < x
+                ⮐ file:true if i == parts.length-1
+                ⮐ dir:i
+        null
+
+    @pathOfPart: root path part ->
+
+        ⮐ slash.path root path if part.file
+        slash.path root differfile.partsOfPath(path)[0..part.dir].join('/')
+
+    set: @root @path @status ->
+
+        key = "#{@root} #{@path}"
+        ⮐ if key == @key
+        @key = key
+
+        file = slash.file @path
+
+        @crumbs.set slash.dir(@path)
+        @bubble.set tilde:file path:slash.path(@root @path) segls:kseg.segls('/' + file)
+
+    setCursorCol: @cursorCol ->
+
+    layout: x y w h ->
+
+        dirs = slash.split slash.dir(@path)
+        cw   = 0
+        for d in dirs
+            cw += 2 + kseg.width(d)
+        bw   = 2 + kseg.width(slash.file(@path))
+
+        @crumbs.layout x    y cw 1
+        @bubble.layout x+cw y bw 1
+        @cells.layout  x    y w  1
+
+    applyCursor: ->
+
+        if @cursorCol?
+            part = differfile.partAtCol @path @cursorCol
+            if part?.dir? ➜ @crumbs.hoverIndex = part.dir else delete @crumbs.hoverIndex
+            @bubble.hover = part?.file == true
+            @lit = true
+        else if @lit
+            delete @crumbs.hoverIndex
+            @bubble.hover = false
+            @lit = false
+
+    draw: ->
+
+        ⮐ if @hidden()
+
+        @applyCursor()
+
+        @bubble.setColor 'bg' theme.diff["bubble #{@status}"] ? theme.hover.blur
+
+        @cells.fill_row 0 0 @cells.cols-1 '─' theme.diff.divider @color.bg
+
+        @crumbs.draw()
+        @bubble.draw()
+
+    onCrumbsAction: action path event =>
+
+        ⮐ if action != 'click' or not @crumbs.hoverIndex?
+        @emit 'action' 'dir' differfile.pathOfPart(@root @path dir:@crumbs.hoverIndex)
+
+    onBubbleAction: action item =>
+
+        ⮐ if action != 'click'
+        @emit 'action' 'file' differfile.pathOfPart(@root @path file:true)
+
+export differfile

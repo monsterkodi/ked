@@ -147,6 +147,9 @@ use ../menu      ◆ filterchoice
                 ◯ @setRoot ddd
                 ◯ @openRelPath rel
 
+            if revealed = @itemForPath p
+                @select revealed
+
         if focus ➜ @grabFocus()
                  ➜ @redraw()
     

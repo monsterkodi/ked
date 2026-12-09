@@ -40,11 +40,11 @@ use              ◆ gamma
     setPatch: @patch @root @sources ->
 
         if @single
-            @setRows belt.singleRowsForPatch(@patch) @patch 'new' @sources
+            @setRows belt.singleRowsForPatch(@patch) @patch 'new' @sources @root
         else
             {left right} = belt.dualRowsForPatch @patch
-            @setRows right @patch 'new' @sources
-            mode.get(@gamma.state 'gamma').setRows left @patch 'old' @sources
+            @setRows right @patch 'new' @sources @root
+            mode.get(@gamma.state 'gamma').setRows left @patch 'old' @sources @root
 
     setSingle: @single ->
 
@@ -63,6 +63,7 @@ use              ◆ gamma
 
     postDraw: ->
 
+        super()
         @gamma.draw() if not @single
 
     onViewChanged: view =>
@@ -93,6 +94,9 @@ use              ◆ gamma
 
     onMouse: event ->
 
+        ret = super event
+        ⮐ ret if ret?.redraw
+
         if not @single
             ret = @gamma.onMouse event
             ⮐ ret if ret?.redraw
@@ -118,6 +122,9 @@ use              ◆ gamma
         @gamma.onKey key event
 
     handleKey: key event ->
+
+        ret = super key event
+        ⮐ ret if ret != 'unhandled'
 
         switch key
             'cmd+return' 'ctrl+return' ➜ ⮐ @jumpToFile()

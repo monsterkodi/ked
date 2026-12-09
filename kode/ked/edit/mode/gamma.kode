@@ -1,8 +1,9 @@
 
-use ../../../kxk ▪ slash kseg
-use ../../util   ◆ syntax
-use ../tool      ◆ belt
-use ../../theme  ◆ theme
+use ../../../kxk    ▪ slash kseg post
+use ../../util      ◆ syntax
+use ../tool         ◆ belt
+use ../../theme     ◆ theme
+use ../../view/menu ◆ differfile
 
 ■gamma
 
@@ -11,6 +12,8 @@ use ../../theme  ◆ theme
         @name  = 'gamma'
         @drows = []
         @diss  = []
+        @files = []
+        @patch = []
 
     start: ->
 
@@ -23,17 +26,78 @@ use ../../theme  ◆ theme
         @state.readOnly = false
         @drows = []
         @diss  = []
+        file.hide() for file in @files
 
     dissAt: y => @diss[y]
 
-    setRows: drows patch side sources ->
+    setRows: drows @patch @side sources @root ->
 
         @drows = drows
-        @diss  = @dissForRows drows patch side sources
+        @diss  = @dissForRows drows @patch @side sources
 
-        lines = drows.map (r) -> r.text
+        lines = drows.map (r) -> r.kind == 'file' ? differfile.textForPath(r.text) : r.text
         lines = [''] if empty lines
         @state.loadLines lines
+
+    fileView: index ->
+
+        if not @files[index]
+            dfile = new differfile @state.cells.screen "#{@state.name}_file_#{index}"
+            dfile.on 'action' (action path) => @activate action path dfile.fi
+            @files[index] = dfile
+        @files[index]
+
+    postDraw: ->
+
+        cells = @state.cells
+        top   = @state.s.view[1]
+        [cx cy] = @state.mainCursor()
+        used  = 0
+
+        for y in top...min(@drows.length top+cells.rows)
+            drow = @drows[y]
+            continue if drow.kind != 'file'
+            dfile = @fileView used
+            dfile.fi = drow.fi
+            dfile.set @root drow.text @patch[drow.fi].status
+            dfile.layout cells.x cells.y+y-top cells.cols 1
+            dfile.setCursorCol (@state.hasFocus and cy == y) ? cx : null
+            dfile.show()
+            dfile.draw()
+            used += 1
+
+        for dfile in @files[used..]
+            dfile.hide()
+
+    onMouse: event ->
+
+        for dfile in @files
+            continue if dfile.hidden()
+            ret = dfile.onMouse event
+            ⮐ ret if ret?.redraw
+
+    handleKey: key event ->
+
+        switch key
+            'cmd+return' 'ctrl+return'
+                [x y] = @state.mainCursor()
+                drow  = @drows[y]
+                if drow?.kind == 'file'
+                    part = differfile.partAtCol drow.text x
+                    if part
+                        @activate (part.file ? 'file' : 'dir') differfile.pathOfPart(@root drow.text part) drow.fi
+                        ⮐ true
+        'unhandled'
+
+    activate: action path fi ->
+
+        switch action
+            'dir'
+                post.emit 'dircol.show'
+                post.emit 'dircol.reveal' path
+            'file'
+                newPath = @patch[fi]?.newPath
+                post.emit 'file.open' slash.path(@root newPath) 0 0 if newPath?
 
     dissForRows: drows patch side sources ->
 

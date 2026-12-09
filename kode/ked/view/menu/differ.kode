@@ -44,6 +44,7 @@ editorClass = editor
         post.on 'differ.file'    @file
         post.on 'differ.history' @history
         post.on 'file.open'      @onFileOpen
+        post.on 'dircol.reveal'  @onFileOpen
                 
     onFileOpen: =>
 
@@ -271,7 +272,12 @@ editorClass = editor
         ⮐ if empty gitDir
 
         args  = "--no-pager show --format= --no-color --no-ext-diff -U3 -M #{rev}"
-        args += " -- \"#{path}\"" if path
+
+        if path
+            args += " -- \"#{path}\""
+        else
+            ignore = config.get 'diff.ignore' ['js']
+            args  += " -- ." + ignore.map((ext) -> " ':(exclude)*.#{ext}'").join('') if valid ignore
 
         text =◯ git.exec args cwd:gitDir maxBuffer:64*1024*1024
 
