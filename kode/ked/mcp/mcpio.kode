@@ -47,6 +47,7 @@ alive = pid ->
 
         socket =◯ @connect()
         ⮐ errorResult 'ked is not running' if not socket
+        args = Object.assign {repo:@cwd} args if tools[name].inputSchema.properties.repo? and not args?.repo
         id = @nextId++
         reply =◯ new Promise (resolve) =>
             @pending.set id resolve

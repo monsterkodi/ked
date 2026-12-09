@@ -3,7 +3,7 @@ use ../../kxk ◆ kseg
 use ../edit    ◆ mode
 use ../util    ◆ harness
 use ../theme   ◆ theme
-use fs
+use fs child_process
 
 editor = ked.editor
 state  = editor.state
@@ -33,6 +33,26 @@ openDiff = name file ◯->
     ◯ ked.openDiffTab name:name file:file text:text
 
 shows = word -> state.s.lines.some (line) -> kseg.str(line).includes word
+
+gitRepo = ->
+    dir = ked.testDir 'repo'
+    put = file text -> fs.writeFileSync slash.path(dir file) text
+    sh  = cmd -> child_process.execSync cmd cwd:dir
+    sh 'git init -q && git config user.email t@t && git config user.name t'
+    put 'a.kode' 'a = 1\n'
+    put 'b.txt'  'bee\n'
+    put 'a.js'   'var a = 1\n'
+    sh 'git add -A && git commit -qm one'
+    put 'a.kode' 'a = 2\n'
+    put 'a.js'   'var a = 2\n'
+    sh 'git commit -qam two'
+    put 'b.txt'  'BEE\n'
+    sh 'git commit -qam three'
+    put 'a.kode' 'a = 3\n'
+    put 'c.kode' 'c = 1\n'
+    dir
+
+shownFiles = shown -> shown.files.map (f) -> f.path
 
 names = -> files().map (f) -> f?.split('/').pop()
 
@@ -525,13 +545,13 @@ titleRow = w=200 ->
         file = ked.testPath 'files/text/ipsum.txt'
         opened =◯ openDiff '✻ [Claude Code] ipsum.txt (4efcca) ⧉' file
         tabs.active.label ▸ 'ipsum.txt (4efcca) ⧉'
-        tabs.active.path ▸ file
-        title.file ▸ slash.tilde(file)
+        tabs.active.dir ▸ slash.dir(file)
+        title.file ▸ slash.tilde(slash.dir(file))
         titleRow()
         title.titlefile.rounded.includes '(4efcca)' ▸ true
         ◯ ked.loadTab tabs.tabs[0]
         ◯ ked.loadTab tabs.tabs[0]
-        title.file ▸ slash.tilde(file)
+        title.file ▸ slash.tilde(slash.dir(file))
         tabs.active.label ▸ 'ipsum.txt (4efcca) ⧉'
         ked.newTab()
         tabs.tabs[0].label ▸ 'ipsum.txt (4efcca) ⧉'
@@ -596,7 +616,7 @@ titleRow = w=200 ->
         file   = ked.testPath 'files/text/brandnew.txt'
         opened =◯ ked.openDiffTab name:'n1' file:file text:'fresh\nlines\n'
         tabs.active.kind ▸ 'diff'
-        tabs.active.path ▸ file
+        tabs.active.dir ▸ slash.dir(file)
         mode.isActive(state 'delta') ▸ true
         mode.get(state 'delta').solo ▸ true
         shows('fresh') ▸ true
@@ -627,3 +647,89 @@ titleRow = w=200 ->
         names() ▸ ['ipsum.txt']
         ked.decideDiff false
         tabs.clear()
+
+    ▸ a git diff in a tab
+
+        ◯ fresh()
+        repo = gitRepo()
+
+        shown =◯ ked.showDiffTab rev:'HEAD' repo:repo
+        shownFiles(shown) ▸ ['b.txt']
+        shown.files[0].status ▸ 'modified'
+        tabs.active.kind ▸ 'diff'
+        tabs.active.label ▸ 'HEAD'
+        tabs.active.dir ▸ repo
+        tabs.active.decide ▸ undefined
+        title.file ▸ slash.tilde(repo)
+        mode.isActive(state 'delta') ▸ true
+        shows('BEE') ▸ true
+        names() ▸ ['ipsum.txt']
+
+        shown =◯ ked.showDiffTab rev:'HEAD~2..HEAD' repo:repo
+        shownFiles(shown) ▸ ['a.kode' 'b.txt']
+        tabs.active.label ▸ 'HEAD~2..HEAD'
+        names() ▸ [undefined 'ipsum.txt']
+
+        shown =◯ ked.showDiffTab repo:repo
+        shownFiles(shown) ▸ ['a.kode' 'c.kode']
+        shown.files[1].status ▸ 'added'
+        tabs.active.label ▸ 'changes'
+
+        shown =◯ ked.showDiffTab rev:'HEAD~2..HEAD' paths:['*.kode'] repo:repo
+        shownFiles(shown) ▸ ['a.kode']
+        tabs.active.label ▸ 'HEAD~2..HEAD *.kode'
+
+        shown =◯ ked.showDiffTab paths:['b.txt' 'c.kode'] repo:repo
+        shownFiles(shown) ▸ ['c.kode']
+
+        shown =◯ ked.showDiffTab rev:'HEAD~2..HEAD' paths:['a.js'] repo:repo
+        shownFiles(shown) ▸ ['a.js']
+
+        tabs.tabs.length ▸ 6
+        ked.closeTab()
+        tabs.active.label ▸ 'changes b.txt c.kode'
+        tabs.tabs.length ▸ 5
+        tabs.clear()
+        ked.closeTab()
+        tabs.active ▸ null
+        mode.isActive(state 'delta') ▸ false
+
+    ▸ a git diff tab of the same diff replaces it
+
+        ◯ fresh()
+        repo = gitRepo()
+        ◯ ked.showDiffTab rev:'HEAD' repo:repo
+        ◯ ked.showDiffTab rev:'HEAD' repo:repo
+        names() ▸ ['ipsum.txt']
+        tabs.active.label ▸ 'HEAD'
+        tabs.clear()
+        ked.closeTab()
+
+    ▸ a git diff tab is no review
+
+        ◯ fresh()
+        repo = gitRepo()
+        ◯ ked.showDiffTab rev:'HEAD' repo:repo
+        ked.saveOrAccept()
+        ked.reloadOrReject()
+        tabs.active.label ▸ 'HEAD'
+        ked.closeDiffTabs() ▸ 0
+        tabs.active.label ▸ 'HEAD'
+        ked.closeTab()
+        tabs.active ▸ null
+        ked.currentFile ▸ ked.testPath('files/text/ipsum.txt')
+        mode.isActive(state 'delta') ▸ false
+
+    ▸ a git diff without changes or with a bad revision
+
+        ◯ fresh()
+        repo = gitRepo()
+        shown =◯ ked.showDiffTab rev:'HEAD' paths:['nope.txt'] repo:repo
+        shown ▸ files:[]
+        tabs.active ▸ null
+
+        shown =◯ ked.showDiffTab rev:'nope' repo:repo
+        shown ▸ error:'unknown revision: nope'
+        shown =◯ ked.showDiffTab rev:'HEAD' repo:'/'
+        shown ▸ error:'not in a git repo: /'
+        tabs.active ▸ null

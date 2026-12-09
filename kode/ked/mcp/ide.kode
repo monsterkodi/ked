@@ -73,6 +73,7 @@ openFileProps =
 
         @ked = new mcp name:'ked' version:(opt?.version ? '1.0') tools:
             revealFile: Object.assign({handler:@revealFile} tools.revealFile)
+            showDiff:   Object.assign({handler:@showDiff}   tools.showDiff)
 
         if @log
             @mcp.on 'received'     (text) -> log '◂ ' + text
@@ -315,6 +316,13 @@ openFileProps =
         else
             @state.setSelections []
         textResult "Revealed #{path}:#{y + 1}"
+
+    showDiff: args ◯=>
+
+        shown =◯ @host.showDiffTab rev:args.rev paths:args.paths repo:args.repo
+        ⮐ content:[{type:'text' text:shown.error}] isError:true if shown.error
+        ⮐ textResult 'no changes' if empty shown.files
+        textResult "ked shows #{shown.files.length} files:\n" + shown.files.map((f) -> "#{f.status} #{f.path}").join('\n')
 
     diagnosedText: path ◯=>
 

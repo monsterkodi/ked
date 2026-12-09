@@ -461,7 +461,7 @@ writeLock = dir port lock ->
         reply.result.serverInfo.name ▸ 'ked'
         b.send request(2 'tools/list')
         reply =◯ b.next()
-        reply.result.tools.map((t) -> t.name) ▸ ['revealFile']
+        reply.result.tools.map((t) -> t.name) ▸ ['revealFile' 'showDiff']
         result =◯ bridgeCall b 3 'revealFile' {filePath:'/work/a.kode'}
         result ▸ content:[{type:'text' text:'ked is not running'}] isError:true
         b.close()
@@ -490,6 +490,9 @@ writeLock = dir port lock ->
         result =◯ bridgeCall b 3 'revealFile' {filePath:ked.testPath('files/text/nope.txt')}
         result ▸ content:[{type:'text' text:"no such file: #{ked.testPath('files/text/nope.txt')}"}] isError:true
         ked.currentFile ▸ file
+
+        result =◯ bridgeCall b 5 'showDiff' {rev:'HEAD'}
+        result ▸ content:[{type:'text' text:'not in a git repo: /work'}] isError:true
 
         ◯ claude.stop()
         result =◯ bridgeCall b 4 'revealFile' {filePath:file}

@@ -268,7 +268,40 @@ editorClass = editor
         @arrange()
         post.emit 'redraw'
 
-    sourcesForPatch: patch rev gitDir ◯->
+    patchData: rev paths gitDir ◯-> # resolves to {patch sources} or {error}. rev: a commit, a range base..head or nothing for the working tree
+
+        spec = valid(paths) ? ' -- ' + paths.map((p) -> "'#{p}'").join(' ') : @ignoreSpec()
+        opt  = cwd:gitDir maxBuffer:64*1024*1024 allowFail:true
+
+        if valid rev
+            [base head] = rev.includes('..') ? rev.split('..') : ["#{rev}^" rev]
+            for r in [base or 'HEAD' head or 'HEAD'].map((r) -> r.replace(/\^$/ ''))
+                known =◯ git.exec "rev-parse --verify --quiet \"#{r}^{commit}\"" opt
+                ⮐ error:"unknown revision: #{rev}" if not known
+            if rev.includes '..'
+                text =◯ git.exec "--no-pager diff --no-color --no-ext-diff -U3 -M #{rev}#{spec}" opt
+            else
+                text =◯ git.exec "--no-pager show --format= --no-color --no-ext-diff -U3 -M #{rev}#{spec}" opt
+            sources = base:(base or 'HEAD') head:(head or 'HEAD')
+        else
+            text   =◯ git.exec "--no-pager diff HEAD --no-color --no-ext-diff -U3 -M#{spec}" opt
+            others =◯ git.exec "ls-files --others --exclude-standard#{spec}" opt
+            text  ?= ''
+            for rel in (others ? '').split('\n')
+                continue if empty rel
+                content =◯ nfs.read slash.path(gitDir rel)
+                continue if not content is str or content.length > 1024*1024 or content.includes('\x00')
+                text += belt.gitDiffForNewFile rel content
+            sources = base:'HEAD' head:null
+
+        ⮐ error:"git failed for #{rev}" if not text?
+        patch = belt.patchForGitDiff text config.get('diff.similarity' 0.4)
+        texts =◯ @sourcesBetween patch sources.base sources.head gitDir
+        patch:patch sources:texts
+
+    sourcesForPatch: patch rev gitDir ◯-> ◯ @sourcesBetween patch (rev ? "#{rev}^" : 'HEAD') rev gitDir
+
+    sourcesBetween: patch base head gitDir ◯-> # the old side from base, the new side from head or the files on disk without head
 
         specs = []
         slots = []
@@ -277,11 +310,11 @@ editorClass = editor
         for fpatch,fi in patch
             continue if fpatch.binary or empty fpatch.ghunks
             if fpatch.oldPath?
-                specs.push "#{rev ? 'HEAD'}#{rev ? '^' : ''}:#{fpatch.oldPath}"
+                specs.push "#{base}:#{fpatch.oldPath}"
                 slots.push fi:fi side:'old'
             if fpatch.newPath?
-                if rev
-                    specs.push "#{rev}:#{fpatch.newPath}"
+                if head
+                    specs.push "#{head}:#{fpatch.newPath}"
                     slots.push fi:fi side:'new'
                 else
                     files.push fi:fi path:slash.path(gitDir fpatch.newPath)
