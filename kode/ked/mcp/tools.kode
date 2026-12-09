@@ -1,0 +1,17 @@
+###
+    ❖ tools {name: {description inputSchema}} # the tools of the plain mcp server, the bridge lists them, ked serves them
+###
+
+tools =
+
+    revealFile:
+        description: 'open a file in ked, the editor the user looks at, and show a line. use it to point the user at code'
+        inputSchema:
+            type: 'object'
+            properties:
+                filePath: type:'string'  description:'absolute path of the file'
+                line:     type:'integer' description:'1-based line, the cursor goes there'
+                endLine:  type:'integer' description:'1-based last line, the lines from line to endLine are selected'
+            required: ['filePath']
+
+export tools

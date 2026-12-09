@@ -1,8 +1,8 @@
 
-use ../mcp      ◆ mcp ide
+use ../mcp      ◆ mcp ide stdio
 use ../../kxk   ◆ events slash util post kseg
 use ../../kxk   ▪ sleep
-use fs url
+use fs url stream readline
 
 fakeConn = ->
     conn = new events
@@ -46,6 +46,30 @@ diffShown = name ◯->
 received = ws ->
     new Promise (resolve) ->
         ws.onmessage = (event) -> resolve JSON.parse(event.data)
+
+bridged = dir cwd ->
+    input  = new stream.PassThrough
+    output = new stream.PassThrough
+    replies = readline.createInterface input:output
+    queue = []
+    waiting = []
+    replies.on 'line' (line) ->
+        msg = JSON.parse line
+        if waiting.length ➜ waiting.shift()(msg) else queue.push msg
+    bridge = new stdio dir:dir cwd:cwd input:input output:output
+    send:  (msg) -> input.write JSON.stringify(msg) + '\n'
+    next:  -> queue.length ? Promise.resolve(queue.shift()) : new Promise((resolve) -> waiting.push resolve)
+    close: -> input.end(); bridge.close()
+    bridge: bridge
+
+bridgeCall = b id name args ◯->
+    b.send request(id 'tools/call' {name:name arguments:args})
+    reply =◯ b.next()
+    reply.result
+
+writeLock = dir port lock ->
+    fs.mkdirSync dir recursive:true
+    fs.writeFileSync slash.path(dir "#{port}.lock") JSON.stringify(Object.assign({ideName:'ked' pid:process.pid workspaceFolders:[] authToken:'t'} lock))
 
 ▸ mcp
 
@@ -407,3 +431,68 @@ received = ws ->
         folders =◯ toolText claude 'getWorkspaceFolders'
         folders ▸ success:true folders:[{name:'work' uri:'file:///work' path:'/work'}] rootPath:'/work'
         claude.untrack()
+
+▸ stdio
+
+  ▸ finds its ked
+
+        dir = util.testDir 'stdio-locks'
+        writeLock dir 1111 workspaceFolders:['/work']
+        writeLock dir 2222 workspaceFolders:['/work/deep']
+        writeLock dir 3333 workspaceFolders:['/work/deep/x'] pid:2147483646
+        writeLock dir 4444 workspaceFolders:['/work/deep/x'] ideName:'vscode'
+        fs.utimesSync slash.path(dir '1111.lock') 1000 1000
+
+        find = cwd ->
+            bridge = new stdio dir:dir cwd:cwd input:new stream.PassThrough
+            bridge.findKed()?.port
+        find('/work/deep/x') ▸ 2222
+        find('/work/deep')   ▸ 2222
+        find('/work/other')  ▸ 1111
+        find('/workers')     ▸ 2222
+        find('/elsewhere')   ▸ 2222
+        new stdio(dir:slash.path(dir 'none') input:new stream.PassThrough).findKed() ▸ null
+
+  ▸ lists its tools without ked
+
+        b = bridged util.testDir('stdio-empty') '/work'
+        b.send request(1 'initialize' {protocolVersion:'2025-11-25'})
+        reply =◯ b.next()
+        reply.result.serverInfo.name ▸ 'ked'
+        b.send request(2 'tools/list')
+        reply =◯ b.next()
+        reply.result.tools.map((t) -> t.name) ▸ ['revealFile']
+        result =◯ bridgeCall b 3 'revealFile' {filePath:'/work/a.kode'}
+        result ▸ content:[{type:'text' text:'ked is not running'}] isError:true
+        b.close()
+
+  ▸ reveals a file in ked
+
+        ◯ ked.load 'files/text/multi.txt'
+        dir    = util.testDir 'stdio-ked'
+        file   = ked.testPath 'files/text/ipsum.txt'
+        claude = new ide dir:dir folders:['/work']
+        ◯ claude.start()
+        claude.track ked.editor.state ked
+        b = bridged dir '/work'
+
+        result =◯ bridgeCall b 1 'revealFile' {filePath:file line:3 endLine:4}
+        result ▸ content:[{type:'text' text:"Revealed #{file}:3"}]
+        ked.currentFile ▸ file
+        state = ked.editor.state
+        state.mainCursor() ▸ [0 2]
+        state.s.selections ▸ [[0 2 kseg.str(state.s.lines[3]).length 3]]
+
+        result =◯ bridgeCall b 2 'revealFile' {filePath:file line:99}
+        state.mainCursor() ▸ [0 state.s.lines.length-1]
+        state.s.selections ▸ []
+
+        result =◯ bridgeCall b 3 'revealFile' {filePath:ked.testPath('files/text/nope.txt')}
+        result ▸ content:[{type:'text' text:"no such file: #{ked.testPath('files/text/nope.txt')}"}] isError:true
+        ked.currentFile ▸ file
+
+        ◯ claude.stop()
+        result =◯ bridgeCall b 4 'revealFile' {filePath:file}
+        result.content[0].text ▸ 'ked is not running'
+        claude.untrack()
+        b.close()

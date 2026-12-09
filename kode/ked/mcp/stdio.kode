@@ -1,0 +1,125 @@
+###
+    the plain mcp server: claude starts it, it talks mcp over stdio and sends the tool calls to the running ked
+
+    ❖ lock {pid workspaceFolders ideName authToken port mtime} # a ked found in ~/.claude/ide
+###
+
+use ../../kxk ◆ events slash
+use ◆ mcp tools
+use fs os readline
+
+errorResult = text -> content:[{type:'text' text:text}] isError:true
+
+alive = pid ->
+    try
+        process.kill pid 0
+        true
+    catch err
+        err.code == 'EPERM'
+
+■stdio
+
+    @: opt ->
+
+        @dir     = opt?.dir ? slash.path(os.homedir() '.claude/ide')
+        @cwd     = opt?.cwd ? process.cwd()
+        @input   = opt?.input ? process.stdin
+        @output  = opt?.output ? process.stdout
+        @socket  = null
+        @pending = new Map
+        @nextId  = 1
+
+        table = {}
+        for name in Object.keys(tools)
+            table[name] = Object.assign {handler:@forward(name)} tools[name]
+        @mcp = new mcp name:'ked' version:'1.0' tools:table
+
+        conn = new events
+        conn.send = text => @output.write text + '\n'
+        lines = readline.createInterface input:@input
+        lines.on 'line'  (line) -> conn.emit 'message' line if line.trim()
+        lines.on 'close' => conn.emit 'close'; @close()
+        @mcp.attach conn
+
+    forward: name => (args) => @call name args
+
+    call: name args ◯=>
+
+        socket =◯ @connect()
+        ⮐ errorResult 'ked is not running' if not socket
+        id = @nextId++
+        reply =◯ new Promise (resolve) =>
+            @pending.set id resolve
+            socket.send JSON.stringify(jsonrpc:'2.0' id:id method:'tools/call' params:{name:name arguments:(args ? {})})
+        ⮐ errorResult reply.error.message if reply.error
+        reply.result
+
+    onReply: text =>
+
+        try
+            msg = JSON.parse text
+        catch err
+            ⮐
+        if resolve = @pending.get msg.id
+            @pending.delete msg.id
+            resolve msg
+
+    failPending: =>
+
+        for resolve in Array.from(@pending.values())
+            resolve error:{message:'ked closed the connection'}
+        @pending.clear()
+
+    connect: ◯=>
+
+        ⮐ @socket if @socket?.readyState == WebSocket.OPEN
+        lock = @findKed()
+        ⮐ null if not lock
+        ◯ new Promise (resolve) =>
+            ws = new WebSocket "ws://127.0.0.1:#{lock.port}/ked" protocols:['mcp'] headers:{'x-claude-code-ide-authorization':lock.authToken}
+            ws.onopen    = => @socket = ws; resolve ws
+            ws.onerror   = => resolve null
+            ws.onmessage = event => @onReply event.data
+            ws.onclose   = =>
+                @socket = null if @socket == ws
+                @failPending()
+
+    locks: =>
+
+        ⮐ [] if not fs.existsSync @dir
+        found = []
+        for file in fs.readdirSync(@dir)
+            continue if not file.endsWith '.lock'
+            path = slash.path @dir file
+            try
+                lock = JSON.parse fs.readFileSync(path 'utf8')
+            catch err
+                continue
+            continue if lock.ideName != 'ked' or not alive(lock.pid)
+            lock.port  = parseInt file
+            lock.mtime = fs.statSync(path).mtimeMs
+            found.push lock
+        found
+
+    findKed: =>
+
+        best = null
+        bestDepth = -1
+        for lock in @locks()
+            depth = 0
+            for folder in (lock.workspaceFolders ? [])
+                depth = Math.max(depth folder.length) if @cwd == folder or @cwd.startsWith(folder + '/')
+            if depth > bestDepth or (depth == bestDepth and lock.mtime > best.mtime)
+                best = lock
+                bestDepth = depth
+        best
+
+    close: =>
+
+        @socket?.close()
+        @socket = null
+
+◆main
+    new stdio()
+
+export stdio

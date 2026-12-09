@@ -188,6 +188,38 @@ a started claude would get `CLAUDE_CODE_SSE_PORT=<port>` and `ENABLE_IDE_INTEGRA
   the CLI also calls it by itself around an edit, with the uri before and without one after,
   and tells the model only the new hits: a comma added by an edit came back as a new fishy warning
 
+## the plain mcp server
+
+tools the model calls itself. `/ide` tools never reach the model, a server added with `claude mcp add` does.
+
+- `claude mcp add -s user ked -- node ~/s/ked/js/ked/mcp/stdio.js`: claude starts the bridge, one per claude, and talks mcp over stdio,
+  one json message per line. the bridge logs to stderr only, stdout is the protocol
+- the bridge answers `initialize` and `tools/list` itself from `ked/mcp/tools`, a table of names, descriptions and schemas.
+  the tools are there even when ked runs later. only `tools/call` goes to ked
+- it finds its ked in the lock files of `~/.claude/ide`: `ideName` ked, the pid alive,
+  the longest workspace folder that holds claude's cwd, else the newest lock
+- it connects to ked's websocket on the path `/ked` with the lock's token, the same server as `/ide`.
+  ked attaches a `/ked` connection to a second mcp with the tools of `ked/mcp/tools`, `/ide` connections get the ide tools
+- the connection is made at the first call and again after it closed: a restarted ked keeps its port
+- without a ked the call answers with an error the model reads: `ked is not running`
+- needs `ide.enable`: the server is the one of `/ide`
+- tested in process: the lock dir is injected, the bridge's stdio is a pair of streams
+
+- seen live: the model sees `ked — RevealFile` with ked's description and asks permission for it.
+  with two keds on the same folder the newer lock wins, a ked that owns claude's cwd wins over one that doesn't.
+  the bridge exits with its claude
+- running a single ked test file alone never exits, at HEAD too: a runner quirk, `kk -t` is fine
+
+### tools
+
+- `revealFile {filePath line endLine}`: opens the file in ked, the cursor on the 1-based line clamped to the file,
+  `endLine` selects the lines, without it the selection is cleared. a missing file is an error, ked stays where it is
+
+### steps
+
+1. ✔ spike: the bridge, `tools`, the `/ked` path, `revealFile`
+2. more tools, to decide: reading the buffer with unsaved changes, the open files of ked, a message in ked's title
+
 ## steps
 
 1. ✔ spike: wsock, lock file, initialize, an empty tools/list, every message into the log. claude's `/ide` lists ked and connects
@@ -201,8 +233,5 @@ a started claude would get `CLAUDE_CODE_SSE_PORT=<port>` and `ENABLE_IDE_INTEGRA
 ## open
 
 - the exact `FILE_SAVED` answer: only the text, or the final contents too, so edits in the diff are taken over?
-- tools the model calls itself (reveal a file, read the buffer, show a line) need a plain mcp server:
-  `claude mcp add ked -- node js/ked/mcp/stdio.js`, a stdio bridge to the running ked's socket.
-  the bridge finds its ked by the pid of its claude, which ked gets in `ide_connected`, else by cwd and `workspaceFolders`
 - several keds: each has its own port and lock file, claude picks one. which one should a new claude in a kitty split take?
 - the selection of popo editors and the differ: only the main fileeditor counts for now

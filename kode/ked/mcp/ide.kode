@@ -2,7 +2,7 @@
 use ../../kxk    ◆ slash wsock post kseg
 use ../edit/tool ◆ belt
 use ../util      ◆ fishy
-use ◆ mcp
+use ◆ mcp tools
 use crypto fs os url
 
 SELECTION_MS = 50
@@ -71,10 +71,21 @@ openFileProps =
             closeAllDiffTabs:    tool('close all diff tabs'                 @closeAllDiffTabs)
         @mcp.tools.getDiagnostics = tool('the fishy smells of a kode file' @getDiagnostics uriProp) if opt?.diagnostics
 
+        @ked = new mcp name:'ked' version:(opt?.version ? '1.0') tools:
+            revealFile: Object.assign({handler:@revealFile} tools.revealFile)
+
         if @log
-            @mcp.on 'received'     (text) -> log 'ide ◂' text
-            @mcp.on 'sent'         (text) -> log 'ide ▸' text
-            @mcp.on 'notification' (method params) -> log 'ide notification' method params
+            @mcp.on 'received'     (text) -> log '◂ ' + text
+            @mcp.on 'notification' (method params) -> log 'ide: ' + method params
+            @ked.on 'received'     (text) -> log 'ked ◂ ' + text
+            @ked.on 'sent'         (text) -> log 'ked ▸ ' + text
+            @mcp.on 'sent'         (text) -> 
+                m = JSON.parse text
+                if
+                    m.method == 'selection_changed' ➜ 
+                    m.result is obj
+                        if m.result.tools ➜ log '▸\n'+m.result.tools.map((t) -> t.name ).join('\n')
+                    else log '▸ ' + noon(m)
 
     start: ◯->
 
@@ -111,6 +122,9 @@ openFileProps =
 
     onConnection: conn req =>
 
+        if req.url == '/ked'
+            @ked.attach conn
+            ⮐
         log 'ide connected' req.headers if @log
         conn.on 'close' => log 'ide disconnected' if @log
         @mcp.attach conn
@@ -166,7 +180,7 @@ openFileProps =
             rng  = rngs[0] ? [pos[0] pos[1] pos[0] pos[1]]
             text = belt.textForLineRanges lines [rng]
         bare = rng[0] == rng[2] and rng[1] == rng[3]
-        text:      bare ? '' : text
+        text:      (bare ? '' : text)
         filePath:  file
         fileUrl:   fileUrl(file)
         selection:
@@ -286,6 +300,21 @@ openFileProps =
         ⮐ json [{uri:uri diagnostics:[]}] if not text?
         smelled = fishy.smell text file:path
         json [{uri:uri diagnostics:smelled.hits.map(diagnostic)}]
+
+    revealFile: args ◯=>
+
+        path = args.filePath
+        ⮐ content:[{type:'text' text:"no such file: #{path}"}] isError:true if not fs.existsSync(path)
+        ◯ @host.openFile path
+        lines = @state.s.lines
+        y = Math.min(Math.max((args.line ? 1) - 1 0) lines.length - 1)
+        @state.setCursors [[0 y]] adjust:'jump'
+        if args.endLine?
+            upto = Math.min(Math.max(args.endLine - 1 y) lines.length - 1)
+            @state.setSelections [[0 y belt.lineLength(lines[upto]) upto]]
+        else
+            @state.setSelections []
+        textResult "Revealed #{path}:#{y + 1}"
 
     diagnosedText: path ◯=>
 
