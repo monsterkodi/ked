@@ -55,13 +55,13 @@ diff
     del couple                              #500
     del emph                                #900
     fill                                    #0a0a0a
-    file                                    #000
     ghunk                                   #111
     divider                                 #222
-    bubble modified                         #444
-    bubble added                            #060
-    bubble deleted                          #500
-    bubble renamed                          #a06
+    divider bg                              #000
+    file modified                           #222
+    file added                              #060
+    file deleted                            #500
+    file renamed                            #a06
 
 link
     ul                                      #f84

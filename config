@@ -63,6 +63,7 @@ diff
                         similarity  0.4
                         ignore
                             js
+                            json
 filetypes
                         config          noon
                         .kkache         noon

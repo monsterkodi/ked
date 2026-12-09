@@ -158,7 +158,8 @@ seeded from the `kodi` delta palette in `~/.config/delta/themes.gitconfig`. `bg_
 
 - file headers are `view/menu/differfile`, a clone of searcherfile: dir crumbs, a file bubble, a divider line to the right edge
 - the crumbs have the blue shades of the dircol crumbs when the shelf is not active (`theme.dirtree.crumbs`)
-- added, deleted, modified and renamed are encoded in the color of the file bubble (`theme.diff.bubble …`), no icon for now
+- added, deleted, modified and renamed are encoded in the color of the file bubble (`file modified` `file added` … in the `diff` theme), no icon for now
+- `divider` is the color of the line right of the header, `divider bg` the background of the whole header row
 - the left pane shows the old path, the right pane the new one
 - ghunk headers: line number and the function text git puts after `@@`
 

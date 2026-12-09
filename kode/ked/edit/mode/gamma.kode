@@ -171,7 +171,8 @@ use ../../view/menu ◆ differfile
 
         switch drow.kind
             'add' 'del'           ➜ ⮐ theme.diff[drow.emph ? "#{drow.kind} couple" : drow.kind]
-            'fill' 'file' 'ghunk' ➜ ⮐ theme.diff[drow.kind]
+            'fill' 'ghunk'        ➜ ⮐ theme.diff[drow.kind]
+            'file'                ➜ ⮐ theme.diff['divider bg']
 
     bgSpans: y ->
 

@@ -16,7 +16,7 @@ use ../base      ◆ view crumbs bubble
         @crumbs = new crumbs @screen "#{@name}_crumbs"
         @bubble = new bubble @screen "#{@name}_bubble"
 
-        @setColor 'bg' theme.diff.file
+        @setColor 'bg' theme.diff['divider bg']
 
         @crumbs.setColor 'bg'    theme.dirtree.crumbs.bg
         @crumbs.setColor 'hover' theme.dirtree.crumbs.hover
@@ -95,7 +95,7 @@ use ../base      ◆ view crumbs bubble
 
         @applyCursor()
 
-        @bubble.setColor 'bg' theme.diff["bubble #{@status}"] ? theme.hover.blur
+        @bubble.setColor 'bg' theme.diff["file #{@status}"] ? theme.hover.blur
 
         @cells.fill_row 0 0 @cells.cols-1 '─' theme.diff.divider @color.bg
 
