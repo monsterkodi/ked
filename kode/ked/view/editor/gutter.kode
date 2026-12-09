@@ -329,8 +329,13 @@ use ../base        ◆ view
 #!draw
 
     lineno: y ->
-    
-        mcy = @state.mainCursor()[1] 
+
+        num = mode.lineno @state y
+        if num != undefined
+            ⮐ ' '.repeat(@cells.cols) if num == null
+            ⮐ lpad(@cells.cols-1 num+1) + ' '
+
+        mcy = @state.mainCursor()[1]
         if mode.isActive(@state 'novim') and y != mcy
             y -= mcy + 1
         lineno = lpad @cells.cols-1 y+1

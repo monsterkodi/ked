@@ -47,6 +47,18 @@ highlight
 fishy
     sul                                     #f00   
 
+diff
+    add                                     #1a5130
+    add couple                              #164726
+    add emph                                #2a6b42
+    del                                     #4d1329
+    del couple                              #3f0f22
+    del emph                                #a83258
+    fill                                    #0a0a0a
+    file                                    #26233a
+    ghunk                                   #141220
+    divider                                 #26233a
+
 link
     ul                                      #f84
     bg                                      #210   
@@ -227,9 +239,11 @@ complete
                                             
 ##syntax
 
-syntax 
-    text                                    #fff   
-    text file                               #eee   
+syntax
+    text                                    #fff
+    text file                               #eee
+    diff file                               #c4a7e7
+    diff ghunk                              #9ccfd8
     punct                                   #77b   
     template                                #555   
     define                                  #555   

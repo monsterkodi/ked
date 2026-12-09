@@ -1,0 +1,146 @@
+
+use ../../../kxk ▪ post slash
+use ../tool      ◆ belt
+use ..           ◆ editor mode
+use              ◆ gamma
+
+■delta□gamma
+
+    @: @state ->
+
+        super @state
+
+        @name   = 'delta'
+        @single = false
+        @patch  = []
+
+    start: ->
+
+        super()
+
+        @gamma ?= new editor @state.cells.screen "#{@state.name}_gamma" ['gutter' 'gamma']
+        @gamma.show() if not @single
+        mode.start @gamma.state 'gamma'
+
+        @state.on       'view.changed' @onViewChanged
+        @gamma.state.on 'view.changed' @onGammaViewChanged
+        @gamma.state.on 'cursorsSet'   @onGammaCursorsSet
+
+    stop: ->
+
+        @state.removeListener       'view.changed' @onViewChanged
+        @gamma.state.removeListener 'view.changed' @onGammaViewChanged
+        @gamma.state.removeListener 'cursorsSet'   @onGammaCursorsSet
+
+        mode.stop @gamma.state 'gamma'
+        @gamma.hide()
+
+        super()
+
+    setPatch: @patch @root ->
+
+        if @single
+            @setRows belt.singleRowsForPatch(@patch) @patch 'new'
+        else
+            {left right} = belt.dualRowsForPatch @patch
+            @setRows right @patch 'new'
+            mode.get(@gamma.state 'gamma').setRows left @patch 'old'
+
+    setSingle: @single ->
+
+        if @single ➜ @gamma.hide() else @gamma.show()
+        @setPatch @patch @root
+
+    panes: -> @single ? [@state] : [@state @gamma.state]
+
+    layout: x y w h ->
+
+        ⮐ [x y w h] if @single
+
+        gw = int w/2
+        @gamma.layout x y gw h
+        [x+gw y w-gw h]
+
+    postDraw: ->
+
+        @gamma.draw() if not @single
+
+    onViewChanged: view =>
+
+        ⮐ if @single
+        gv = @gamma.state.s.view
+        @gamma.state.setView [gv[0] view[1]] @state.s.scrollOffset
+
+    onGammaViewChanged: view =>
+
+        hv = @state.s.view
+        @state.setView [hv[0] view[1]] @gamma.state.s.scrollOffset
+
+    cursorsSet: ->
+
+        ⮐ if @single
+        @followCursor @gamma.state @state
+
+    onGammaCursorsSet: =>
+
+        @followCursor @state @gamma.state
+
+    followCursor: follower leader ->
+
+        [x y] = leader.mainCursor()
+        ⮐ if follower.mainCursor()[1] == y
+        follower.setCursors [[min(x belt.lineLength(follower.s.lines[y] ? '')) y]]
+
+    onMouse: event ->
+
+        if not @single
+            ret = @gamma.onMouse event
+            ⮐ ret if ret?.redraw
+
+        ⮐ if event.type != 'press'
+
+        for pane in @panes()
+            if pane.cells.isInsideEvent event
+                [col row] = pane.cells.cellForEvent event
+                pane.setCursors [pane.posForCell(col row)]
+                post.emit 'focus' pane.owner()
+                ⮐ redraw:true
+
+    onWheel: event ->
+
+        ⮐ if @single
+        ⮐ if not @gamma.cells.isInsideEvent event
+        @gamma.wheelScroll event
+
+    onKey: key event ->
+
+        ⮐ if @single or not @gamma.hasFocus()
+        @gamma.onKey key event
+
+    handleKey: key event ->
+
+        switch key
+            'cmd+return' 'ctrl+return' ➜ ⮐ @jumpToFile()
+        'unhandled'
+
+    jumpToFile: ->
+
+        y    = @state.mainCursor()[1]
+        drow = @drows[y]
+        ⮐ 'unhandled' if not drow?
+
+        path = @patch[drow.fi]?.newPath
+        ⮐ 'unhandled' if not path?
+
+        num = null
+        for dy in 0...@drows.length
+            for r in [@drows[y+dy] @drows[y-dy]]
+                if r?.fi == drow.fi and r.num?
+                    num = r.num
+                    break
+            break if num?
+
+        post.emit 'file.open' slash.path(@root path) (num ? 0) 0
+        true
+
+export delta

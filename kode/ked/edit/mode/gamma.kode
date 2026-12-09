@@ -1,0 +1,86 @@
+
+use ../../../kxk ▪ slash kseg
+use ../../util   ◆ syntax
+use ../../theme  ◆ theme
+
+■gamma
+
+    @: @state ->
+
+        @name  = 'gamma'
+        @drows = []
+        @diss  = []
+
+    start: ->
+
+        @state.readOnly = true
+        @state.syntax.setSpans @dissAt
+
+    stop: ->
+
+        @state.syntax.setSpans null
+        @state.readOnly = false
+        @drows = []
+        @diss  = []
+
+    dissAt: y => @diss[y]
+
+    setRows: drows patch side ->
+
+        @drows = drows
+        @diss  = @dissForRows drows patch side
+
+        lines = drows.map (r) -> r.text
+        lines = [''] if empty lines
+        @state.loadLines lines
+
+    dissForRows: drows patch side ->
+
+        diss   = drows.map (r) -> []
+        blocks = {}
+
+        for drow,y in drows
+            switch drow.kind
+                'file' 'ghunk'
+                    diss[y] = [start:0 length:kseg.segl(drow.text).length clss:"diff #{drow.kind}"]
+                'ctx' 'del' 'add'
+                    blocks[drow.fi] ?= []
+                    blocks[drow.fi].push y
+
+        for fi,ys of blocks
+            fpatch = patch[fi]
+            if side == 'old'
+                path = fpatch.oldPath ? fpatch.newPath
+            else
+                path = fpatch.newPath ? fpatch.oldPath
+            hl = new syntax 'gamma'
+            hl.setExt slash.ext(path)
+            hl.setLines ys.map((y) -> drows[y].text)
+            for y,i in ys
+                diss[y] = hl.diss[i] ? []
+        diss
+
+    rowBg: y ->
+
+        drow = @drows[y]
+        ⮐ if not drow?
+
+        switch drow.kind
+            'add' 'del'           ➜ ⮐ theme.diff[drow.emph ? "#{drow.kind} couple" : drow.kind]
+            'fill' 'file' 'ghunk' ➜ ⮐ theme.diff[drow.kind]
+
+    bgSpans: y ->
+
+        drow = @drows[y]
+        ⮐ [] if not drow?.emph
+
+        bg = theme.diff["#{drow.kind} emph"]
+        drow.emph.map (xspan) -> [xspan[0] xspan[1] bg]
+
+    lineno: y ->
+
+        drow = @drows[y]
+        ⮐ undefined if not drow?
+        drow.num
+
+export gamma

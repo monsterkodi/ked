@@ -61,11 +61,23 @@ the generic mode hooks the editor calls, all with the state, none of them about 
 | `onMouse state event`       | handles mouse events in the views the mode owns                           |
 | `onWheel state event`       | handles wheel events in the views the mode owns                           |
 | `onKey state key event`     | called before the focus check, routes keys to a focused view of the mode  |
-| `stop`                      | exists, removes the owned views and gives the space back                  |
+| `rowBg state y`             | a background color for the whole row of line y, after markd's code blocks |
+| `bgSpans state y`           | background spans `[x1 x2 color]` for line y, drawn like the color spans   |
+| `lineno state y`            | the line index the gutter shows, null for a blank, undefined keeps the default |
+| `stop`                      | exists, hides the owned views and gives the space back                    |
 ||
 
 `onKey` is needed because the host editor drops every key when it has no focus,
 and `ked` only sends keys to its own key handlers, which don't include `gamma`'s editor.
+
+### code
+
+- `edit/mode/gamma.kode` shows drows in one pane: readonly, syntax spans per row (`syntax.setSpans`), row backgrounds, emph spans, gutter numbers
+- `edit/mode/delta.kode` extends gamma: it creates `gamma`'s editor, splits the layout in half, syncs scroll and cursor rows, routes mouse, wheel and keys
+- `delta` creates `gamma`'s editor once and only hides it when it stops: a gutter registers global listeners it never removes
+- focus follows the mouse like everywhere in ked, a click places the cursor in the pane under the mouse
+- `setPatch patch root` loads both panes, `setSingle` switches the left pane off and on, no key yet
+- cmd+return in the right pane opens the file at the line of the cursor row, or the nearest line of the same file
 
 - both sides have the same number of rows, from tool/diff: a line missing on one side is an empty filler row without a line number
 - nothing wraps, so aligned rows stay aligned
@@ -80,6 +92,9 @@ the menu: status, history, patch. it runs git, hands the text to tool/diff and t
 
 - the history popup shows the diffs in the overlay
 - later maybe a shortcut that loads a diff into the fileeditor
+- the differ owns a plain editor `differ_diffed` with the features `gutter` and `delta`, laid out in the rect of the choices
+- a commit is `git show --format= --no-color --no-ext-diff -U3 -M rev`, a file of a commit adds `-- path`
+- esc goes back from the diff to the history list, a file opened from the diff closes the differ
 
 ## layout
 
@@ -100,6 +115,7 @@ the full old and new files are highlighted, the rows take their spans from there
 - the new file is the file on disk for the working tree, `git show rev:path` for a commit
 - the old file is `git show rev^:path`, or `HEAD:path` for the working tree
 - ghunk-only highlighting is the fallback for huge or binary files
+- for now only the fallback is built: the rows of one file in one pane are highlighted as one block
 
 ## couples
 
@@ -303,5 +319,9 @@ a `del` row of the single pane has no `num`, the line doesn't exist in the new f
 
 ## open
 
-- focus switching between the panes: which key, and how `gamma`'s editor joins the `focus` events
+- a key to switch the focus between the panes, focus follows the mouse for now
+- a key for `setSingle`
+- syntax from the full old and new files
+- differfile headers with crumbs over the file rows, the file and ghunk rows are plain text for now
+- the history list and the status view still have their old look
 - unify `git.diff`, `gitblock` and the gutter with tool/diff, later, without influencing this feature

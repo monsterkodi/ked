@@ -97,6 +97,7 @@ use              ◆ mode
         row   ?= @state.rowOfLine y
         scale ?= @state.lineScale y
         block  = @state.markd?.codeBg y
+        block ?= mode.rowBg @state y
         bg     = block ? @color.bg
 
         checkColor = false
@@ -113,7 +114,9 @@ use              ◆ mode
                 fgSpans.push [span[0] span[1] color.values(span[2])]
             for span in colorspans.spansForLine (@state.s.colors.bg ? []) y
                 bgSpans.push [span[0] span[1] color.values(span[2])]
-    
+
+        bgSpans = bgSpans.concat mode.bgSpans(@state y)
+
         classes ?= syntax.getClasses y # one scan per line, not per column
 
         vx     = @state.s.view[0]

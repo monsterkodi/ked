@@ -198,6 +198,56 @@ use ../theme  ◆ theme
             if m.textLoaded is func
                 m.textLoaded file
 
+    @layout: state x y w h ->
+
+        for m in @active[state.name]
+            if m.layout is func
+                [x y w h] = m.layout x y w h
+        [x y w h]
+
+    @onMouse: state event ->
+
+        for m in @active[state.name]
+            if m.onMouse is func
+                ret = m.onMouse event
+                ⮐ ret if ret?.redraw
+
+    @onWheel: state event ->
+
+        for m in @active[state.name]
+            if m.onWheel is func
+                ret = m.onWheel event
+                ⮐ ret if ret?
+
+    @onKey: state key event ->
+
+        for m in @active[state.name]
+            if m.onKey is func
+                ret = m.onKey key event
+                ⮐ ret if ret
+
+    @rowBg: state y ->
+
+        for m in @active[state.name]
+            if m.rowBg is func
+                bg = m.rowBg y
+                ⮐ bg if bg?
+
+    @bgSpans: state y ->
+
+        spans = []
+        for m in @active[state.name]
+            if m.bgSpans is func
+                spans = spans.concat m.bgSpans(y) ? []
+        spans
+
+    @lineno: state y ->
+
+        for m in @active[state.name]
+            if m.lineno is func
+                num = m.lineno y
+                ⮐ num if num != undefined
+
 mode.loaded = mode.loadModules()
     
 export mode

@@ -2,9 +2,13 @@
 use ../../../kxk    ▪ post kseg slash nfs
 use ../../edit/tool ◆ belt
 use ../../index     ◆ prjcts
-use ../../util      ◆ git fileutil
+use ../../util      ◆ git fileutil config
+use ../../edit      ◆ editor mode
 use ../base         ◆ view
 use                 ◆ searcher searcherfile
+
+editorClass = editor
+
 ■differ□searcher
     # displays git status, history and diffs
     
@@ -32,17 +36,27 @@ use                 ◆ searcher searcherfile
                 
         @choices.pageDownRow = @pageDownRow
         @choices.pageUpRow   = @pageUpRow
-        
+
+        @diffed = new editorClass @screen "#{@name}_diffed" ['gutter' 'delta']
+        @diffed.hide()
+
         post.on 'differ.status'  @status
         post.on 'differ.file'    @file
         post.on 'differ.history' @history
+        post.on 'file.open'      @onFileOpen
                 
+    onFileOpen: =>
+
+        @diffed.hide()
+        @hide() if @visible()
+
     onFileLoaded: file =>
     
     show: =>
         
         view.prototype.show.call @
-        
+
+        @diffed.hide()
         @input.grabFocus()
         @choices.clearEmpty()        
         @sfils = []
@@ -249,52 +263,118 @@ use                 ◆ searcher searcherfile
         @choices.append items 'md'
         post.emit 'redraw'
         
-    patch: rev ◯=>
-    
-        patch =◯ git.patch rev
-        
-        ⮐ if empty patch
-        
+    showPatch: rev path ◯=>
+
         currentFile = ked.currentFile
         gitDir =◯ git.dir currentFile
-        
-        items = []
-        
-        for p in patch
-        
-            file = slash.path gitDir p.tgtfile[2..]
-        
-            items.push 
-                line:   ' ◆ ' + p.tgtfile[2..]
-                path:   file
-                
-            if p.changes is arr
-                for c in p.changes
-                    for l in c.changedlines
-                        items.push
-                            line:   l.type + ' ' + l.line
-                            path:   file
 
-        @choices.set items 'line'
+        ⮐ if empty gitDir
+
+        args  = "--no-pager show --format= --no-color --no-ext-diff -U3 -M #{rev}"
+        args += " -- \"#{path}\"" if path
+
+        text =◯ git.exec args cwd:gitDir maxBuffer:64*1024*1024
+
+        ⮐ if empty text
+
+        patch = belt.patchForGitDiff text config.get('diff.similarity' 0.4)
+
+        mode.start @diffed.state 'delta'
+        mode.get(@diffed.state 'delta').setPatch patch gitDir
+
+        @diffed.show()
+        @diffed.state.setCursors [[0 0]]
+        @diffed.grabFocus()
+        @arrange()
         post.emit 'redraw'
-    
+
+    hideDiff: =>
+
+        @diffed.hide()
+        @choices.grabFocus()
+        post.emit 'redraw'
+
     emitFileOpen: choice ->
-    
+
         post.emit 'file.open' choice.path choice.row choice.col
-        
+
         @hide()
-    
+
     apply: choice ->
-    
+
         if valid choice
-        
+
+            if choice.commit
+                ⮐ @showPatch choice.commit (choice.type == 'commit' ? null : choice.path)
             ⮐ @emitFileOpen(choice) if choice.path
-            ⮐ @patch(choice.commit) if choice.commit
-        
+
         log "differ.apply?" choice
-        
+
         super choice
-                                            
+
+    arrange: =>
+
+        ⮐ super() if @diffed.hidden()
+
+        [x y w h] = @arrangeRect()
+
+        mid = int w/2
+
+        @input.layout  x+2     y+1  mid-4    1
+        @input2.layout x+mid+1 y+1  w-mid-3  1
+        @diffed.layout x+1     y+3  w-2      h-1
+        @cells.layout  x       y    w        h+3
+
+    draw: =>
+
+        ⮐ if @hidden()
+        ⮐ super() if @diffed.hidden()
+
+        @arrange()
+        @erase()
+        @drawFrame()
+        @input.draw()
+        @input2.draw()
+        @diffed.draw()
+
+    onKey: key event =>
+
+        ⮐ if @hidden()
+        ⮐ super(key event) if @diffed.hidden()
+
+        if event.combo == 'esc'
+            @hideDiff()
+            ⮐ true
+
+        @diffed.onKey key event
+        true
+
+    onMouse: event =>
+
+        ⮐ if @hidden()
+        ⮐ super(event) if @diffed.hidden()
+
+        ret = @diffed.onMouse event
+        ⮐ ret if ret?.redraw
+
+        @handleHover event
+
+        if event.type == 'press' and not @hover
+            post.emit 'focus' 'editor'
+            @hide()
+            ⮐
+
+        @hover
+
+    onWheel: event =>
+
+        ⮐ if @hidden()
+        ⮐ super(event) if @diffed.hidden()
+
+        ret = @diffed.onWheel event
+        ⮐ ret if ret?
+        ⮐ redraw:false if @cells.isInsideEvent event
+
     onInputAction: action text ->
         
         switch action

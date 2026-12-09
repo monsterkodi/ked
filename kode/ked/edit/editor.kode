@@ -71,7 +71,9 @@ use                ◆ state draw complete mode susan keys
             if @feats[m] ➜ @state.allowedModes[m] = true
             
     layout: x y w h =>
-        
+
+        [x y w h] = mode.layout @state x y w h
+
         g = m = s = 0
         sl = sr = 0
         
@@ -105,8 +107,17 @@ use                ◆ state draw complete mode susan keys
         @state.initView()
         @state.fitSheet()
                 
+    onMouse: event =>
+
+        ret = mode.onMouse @state event
+        ⮐ ret if ret?.redraw
+        super event
+
     onWheel: event =>
-        
+
+        ret = mode.onWheel @state event
+        ⮐ ret if ret?
+
         ⮐ if event.cell[1] >= @cells.y + @cells.rows
                 
         inside  = @cells.isInsideEvent(event)
@@ -267,7 +278,10 @@ use                ◆ state draw complete mode susan keys
     onBlur: =>
                             
     onKey: key event =>
-        
+
+        ret = mode.onKey @state key event
+        ⮐ ret if ret
+
         if popoEditor = @state.popoEditorWithFocus()
             if key == 'ctrl+alt+esc'
                 @state.mainCursorFromPopoEditor()
