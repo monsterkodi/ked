@@ -120,8 +120,9 @@ the lock file and the bridge to the editor, the only place that knows both sides
 
 ### restart
 
-ked restarts with execve and keeps its pid. the port and token go into the environment of the new process,
-so the lock file stays valid and claude reconnects to the same address.
+ked restarts with execve and keeps its pid. the port and token go into the environment of the new process
+(`KED_IDE_PORT`, `KED_IDE_TOKEN`), so the lock file stays valid and claude reconnects to the same address by itself.
+a taken port falls back to a random one, the token stays.
 
 ## openDiff in ked
 

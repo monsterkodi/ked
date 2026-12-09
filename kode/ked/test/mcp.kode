@@ -113,6 +113,28 @@ received = ws ->
         ◯ claude.stop()
         fs.existsSync(claude.lockFile) ▸ false
 
+  ▸ restart
+
+        dir   = util.testDir 'ide'
+        before = new ide dir:dir folders:['/work']
+        ◯ before.start()
+        port  = before.port
+        token = before.token
+        ◯ before.stop()
+
+        again = new ide dir:dir folders:['/work'] port:port token:token
+        ◯ again.start()
+        again.port ▸ port
+        again.token ▸ token
+        JSON.parse(fs.readFileSync(again.lockFile 'utf8')).authToken ▸ token
+
+        taken = new ide dir:dir folders:['/work'] port:port token:token
+        ◯ taken.start()
+        (taken.port != port) ▸ true
+        taken.token ▸ token
+        ◯ taken.stop()
+        ◯ again.stop()
+
   ▸ connection
 
         claude = new ide dir:util.testDir('ide') folders:['/work']

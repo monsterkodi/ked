@@ -21,6 +21,8 @@ fileUrl = path -> url.pathToFileURL(path).href
         @dir     = opt?.dir ? slash.path(os.homedir() '.claude/ide')
         @folders = opt?.folders ? [process.cwd()]
         @log     = opt?.log
+        @port    = opt?.port
+        @token   = opt?.token
         @mcp     = new mcp name:'ked' version:(opt?.version ? '1.0') tools:
             getCurrentSelection: tool('the selection of the current file'   @getCurrentSelection)
             getLatestSelection:  tool('the latest selection sent to claude' @getLatestSelection)
@@ -34,10 +36,14 @@ fileUrl = path -> url.pathToFileURL(path).href
 
     start: ◯->
 
-        @token = crypto.randomBytes(16).toString 'hex'
-        @wsock = new wsock authorize:@authorize
+        @token ?= crypto.randomBytes(16).toString 'hex'
+        @wsock  = new wsock authorize:@authorize
         @wsock.on 'connection' @onConnection
-        ◯ @wsock.listen()
+        try
+            ◯ @wsock.listen @port ? 0
+        catch err
+            log 'ide port taken' @port err.code if @log
+            ◯ @wsock.listen 0
         @port     = @wsock.port
         @lockFile = slash.path @dir "#{@port}.lock"
         ◯ @writeLock()

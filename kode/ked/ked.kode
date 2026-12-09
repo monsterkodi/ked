@@ -49,6 +49,11 @@ FRAME_MS = 16
         restarted = process.env.KED_SESSION
         delete process.env.KED_SESSION
 
+        if process.env.KED_IDE_PORT
+            @ideRestart = port:parseInt(process.env.KED_IDE_PORT) token:process.env.KED_IDE_TOKEN
+        delete process.env.KED_IDE_PORT
+        delete process.env.KED_IDE_TOKEN
+
         @session = new session Object.assign({} @args {name:restarted})
         @logfile = new logfile @session.name @args
 
@@ -252,6 +257,9 @@ FRAME_MS = 16
 
         args = [process.execPath].concat process.execArgv [process.argv[1]]
         env  = Object.assign {} process.env {KED_SESSION:@session.name}
+        if @ide?.port
+            env.KED_IDE_PORT  = "#{@ide.port}"
+            env.KED_IDE_TOKEN = @ide.token
         process.execve process.execPath args env
         
 #!headless
@@ -387,7 +395,7 @@ FRAME_MS = 16
     startIde: ◯=>
 
         ⮐ if @args.headless or not config.get('ide.enable')
-        @ide = new ide log:true version:@version folders:Object.keys(prjcts.projects)
+        @ide = new ide Object.assign({log:true version:@version folders:Object.keys(prjcts.projects)} @ideRestart)
         post.on 'project.indexed' @onProjectIndexed
         @ide.track @editor.state
         ◯ @ide.start()
