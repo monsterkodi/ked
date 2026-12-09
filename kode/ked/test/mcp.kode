@@ -343,10 +343,43 @@ received = ws ->
         ked.title.titletabs.clear()
         claude.untrack()
 
+  ▸ diagnostics
+
+        file = ked.testFile 'ide/smelly.kode'
+        fs.writeFileSync file 'f = (a b) -> a\nx = [1, 2]\n'
+        uri  = url.pathToFileURL(file).href
+        claude = new ide dir:util.testDir('ide') folders:['/work']
+        claude.track ked.editor.state ked
+
+        diags =◯ toolText claude 'getDiagnostics' {uri:uri}
+        diags ▸ [
+            uri: uri
+            diagnostics: [
+                {message:'brackets around parameters' source:'fishy' code:'bracket' severity:'Information' range:{start:{line:0 character:4} end:{line:0 character:5}}}
+                {message:'separator comma' source:'fishy' code:'comma' severity:'Information' range:{start:{line:1 character:6} end:{line:1 character:7}}}
+                ]
+            ]
+
+        ◯ ked.load 'ide/smelly.kode'
+        diags =◯ toolText claude 'getDiagnostics' {}
+        diags[0].uri ▸ uri
+        diags[0].diagnostics.length ▸ 2
+
+        ked.editor.state.setText 'f = a b -> a\n'
+        diags =◯ toolText claude 'getDiagnostics' {uri:uri}
+        diags ▸ [{uri:uri diagnostics:[]}]
+
+        ◯ ked.load 'files/text/ipsum.txt'
+        diags =◯ toolText claude 'getDiagnostics' {}
+        diags ▸ []
+        diags =◯ toolText claude 'getDiagnostics' {uri:url.pathToFileURL(ked.testPath('files/text/ipsum.txt')).href}
+        diags ▸ [{uri:url.pathToFileURL(ked.testPath('files/text/ipsum.txt')).href diagnostics:[]}]
+        claude.untrack()
+
   ▸ selection tools
 
         claude =◯ tracking()
-        claude.mcp.toolList().map((t) -> t.name) ▸ ['getCurrentSelection' 'getLatestSelection' 'getOpenEditors' 'getWorkspaceFolders' 'openFile' 'checkDocumentDirty' 'saveDocument' 'openDiff' 'close_tab' 'closeAllDiffTabs']
+        claude.mcp.toolList().map((t) -> t.name) ▸ ['getCurrentSelection' 'getLatestSelection' 'getOpenEditors' 'getWorkspaceFolders' 'openFile' 'checkDocumentDirty' 'saveDocument' 'openDiff' 'close_tab' 'closeAllDiffTabs' 'getDiagnostics']
 
         latest =◯ toolText claude 'getLatestSelection'
         latest ▸ success:false message:'No selection available'

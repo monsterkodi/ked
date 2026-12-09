@@ -1,6 +1,7 @@
 
 use ../../kxk    ◆ slash wsock post kseg
 use ../edit/tool ◆ belt
+use ../util      ◆ fishy
 use ◆ mcp
 use crypto fs os url
 
@@ -22,6 +23,15 @@ notOpen = path -> json success:false message:"Document not open: #{path}"
 filePathProp = filePath:{type:'string' description:'absolute path of the file'}
 
 tabNameProp = tab_name:{type:'string' description:'the name of the diff tab'}
+
+uriProp = uri:{type:'string' description:'file uri, the current file when missing'}
+
+diagnostic = hit ->
+    message:  hit.msg
+    source:   'fishy'
+    code:     hit.rule
+    severity: 'Information'
+    range:    start:{line:hit.y character:hit.x} end:{line:hit.y character:hit.x+hit.w}
 
 openDiffProps =
     old_file_path:     type:'string' description:'the file before the change'
@@ -59,6 +69,7 @@ openFileProps =
             openDiff:            tool('show a change in a diff tab, answer when decided' @openDiff openDiffProps Object.keys(openDiffProps))
             close_tab:           tool('close a diff tab'                    @closeTab           tabNameProp   ['tab_name'])
             closeAllDiffTabs:    tool('close all diff tabs'                 @closeAllDiffTabs)
+            getDiagnostics:      tool('the fishy smells of a kode file'     @getDiagnostics     uriProp)
 
         if @log
             @mcp.on 'received'     (text) -> log 'ide ◂' text
@@ -263,6 +274,26 @@ openFileProps =
         textResult 'TAB_CLOSED'
 
     closeAllDiffTabs: => textResult "CLOSED_#{@host.closeDiffTabs()}_DIFF_TABS"
+
+    getDiagnostics: args ◯=>
+
+        path = args.uri ? url.fileURLToPath(args.uri) : @state?.currentFile()
+        ⮐ json [] if empty path
+        ⮐ json [] if not args.uri and slash.ext(path) != 'kode'
+        uri = fileUrl path
+        ⮐ json [{uri:uri diagnostics:[]}] if slash.ext(path) != 'kode'
+        text =◯ @diagnosedText path
+        ⮐ json [{uri:uri diagnostics:[]}] if not text?
+        smelled = fishy.smell text file:path
+        json [{uri:uri diagnostics:smelled.hits.map(diagnostic)}]
+
+    diagnosedText: path ◯=>
+
+        ⮐ @state.getText() if @isOpen(path) and @state.isDirty()
+        try
+            ◯ fs.promises.readFile path 'utf8'
+        catch err
+            null
 
     @rangeForText: lines startText endText toEol ->
 

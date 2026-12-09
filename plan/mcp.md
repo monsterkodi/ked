@@ -170,9 +170,20 @@ seen in a claude in the default permission mode, editing a file:
 
 ## starting claude
 
-- `kitty @ launch --location vsplit --cwd <root> --env CLAUDE_CODE_SSE_PORT=<port> --env ENABLE_IDE_INTEGRATION=true claude`
-- only when ked runs in kitty with remote control, otherwise a message
-- the window id is remembered, a second press focuses it
+dropped: claude and ked run fullscreen on separate desktops, `/ide` once is fine.
+a started claude would get `CLAUDE_CODE_SSE_PORT=<port>` and `ENABLE_IDE_INTEGRATION=true`, they connect it at once.
+
+## diagnostics
+
+- `getDiagnostics {uri}` smells a kode file with fishy, one diagnostic per hit:
+  `{message source:'fishy' code:rule severity:'Information' range}`, the range is the first mark, 0-based lines and graphemes
+- the text is the editor buffer when the file is open and dirty, else the file on disk:
+  after an edit claude writes the file and ked may not have reloaded it yet
+- without a uri the current file. files that aren't kode have no diagnostics
+- kode compile errors are not reported yet, fishy's parse error has no position
+- seen live: the model sees this tool (as `ide — GetDiagnostics`, with ked's description) and asks permission for it.
+  the CLI also calls it by itself around an edit, with the uri before and without one after,
+  and tells the model only the new hits: a comma added by an edit came back as a new fishy warning
 
 ## steps
 
@@ -181,8 +192,8 @@ seen in a claude in the default permission mode, editing a file:
 3. ✔ files: `openFile`, `checkDocumentDirty`, `saveDocument`. `track state host` gets ked as the host, its `openFile` and `saveFile` are awaited
 4. ✔ diffs: `openDiff` in a diff tab with delta, `close_tab`, `closeAllDiffTabs`
 5. ✔ `at_mentioned`
-6. starting claude from ked, a key that types the selection into claude's prompt with `kitty @ send-text`
-7. diagnostics: kode compile errors and fishy smells as `getDiagnostics`
+6. dropped: starting claude from ked
+7. ✔ diagnostics: fishy smells as `getDiagnostics`
 
 ## open
 
