@@ -373,7 +373,10 @@ editorClass = editor
         ⮐ super(key event) if @diffed.hidden()
 
         if event.combo == 'esc'
-            @hideDiff()
+            if @diffOnly and not @input.hasFocus()
+                @input.grabFocus()
+            else
+                @hideDiff()
             ⮐ true
 
         if @diffOnly
