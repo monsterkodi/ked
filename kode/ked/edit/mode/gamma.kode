@@ -6,6 +6,17 @@ use ../../theme     ◆ theme
 use ../../view/menu ◆ differfile
 
 ■gamma
+###
+    one pane of a diff: shows the rows of one side of a patch in its editor
+    the base of delta, and on its own the old side, the left pane in dual mode
+
+    the editor stays readonly while gamma is active
+    gamma turns rows from tool/diff into text, syntax, backgrounds, emph and line numbers
+    file rows get a differfile header with crumbs and a bubble on top
+    the keys that act on rows live here and work the same in both panes
+
+    gamma knows its delta, and leaves everything that concerns both panes to it
+###
 
     @: @state ->
 

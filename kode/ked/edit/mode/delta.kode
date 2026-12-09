@@ -6,6 +6,24 @@ use ..           ◆ editor mode
 use              ◆ gamma
 
 ■delta□gamma
+###
+    the side by side diff view, the master of the two panes
+
+    delta runs in the editor of the differ and shows the new side, the right pane
+    it creates a second editor for the old side, the left pane, and starts gamma in it
+    the two modes form a couple that know each other, the editors don't know anything about diffs
+
+    in dual mode both panes are shown, the rows of tool/diff line them up row by row
+    in solo mode only the right pane is shown, the deleted lines are left out or shown in place
+
+    delta owns what concerns both panes:
+        loading a patch into the panes and switching between solo and dual
+        splitting the layout and routing mouse, wheel and keys to the left pane
+        keeping the scroll and cursor rows of the panes in sync
+        jumping from a row of either pane to the line in the new file
+
+    gamma does the rest, the work of a single pane, for both of them
+###
 
     @: @state ->
 
