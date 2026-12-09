@@ -75,7 +75,8 @@ and `ked` only sends keys to its own key handlers, which don't include `gamma`'s
 - `edit/mode/gamma.kode` shows drows in one pane: readonly, syntax spans per row (`syntax.setSpans`), row backgrounds, emph spans, gutter numbers
 - `edit/mode/delta.kode` extends gamma: it creates `gamma`'s editor, splits the layout in half, syncs scroll and cursor rows, routes mouse, wheel and keys
 - `delta` creates `gamma`'s editor once and only hides it when it stops: a gutter registers global listeners it never removes
-- focus follows the mouse like everywhere in ked, a click places the cursor in the pane under the mouse
+- focus follows the mouse like everywhere in ked
+- both editors have the `mouse` feature: the text mouse handling of the editor class, press, multi-click, drag selection and the text pointers. delta still forwards the events to gamma's editor by hand, see `mouse routing` in open
 - `setPatch patch root sources single` loads both panes, `setSingle` switches the left pane off and on (alt+cmd+[)
 - cmd+return in the right pane opens the file at the line of the cursor row, or the nearest line of the same file
 
@@ -354,5 +355,7 @@ a `del` row of the single pane has no `num`, the line doesn't exist in the new f
 ## open
 
 - cmd+[ cmd+] alt+cmd+[ shadow the dircol and funcol keys while a diff is shown
+- mouse routing: a mode hook `mouseItems state` lets delta add gamma's editor and gamma its file headers as mouse items of their editor, the onMouse hooks and the pointer code of the modes go away
+- the editors of a sheet could become mouse items of their sheet, `fileeditor.onChildMouse` repeats the text mouse handling
 - the history list still has its old look
 - unify `git.diff`, `gitblock` and the gutter with tool/diff, later, without influencing this feature

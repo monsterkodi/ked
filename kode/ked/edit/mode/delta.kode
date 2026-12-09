@@ -18,7 +18,7 @@ use              ◆ gamma
 
         super()
 
-        @gamma ?= new editor @state.cells.screen "#{@state.name}_gamma" ['scroll' 'gutter' 'gamma' 'focusCursor']
+        @gamma ?= new editor @state.cells.screen "#{@state.name}_gamma" ['scroll' 'gutter' 'mouse' 'gamma' 'focusCursor']
         @gamma.show() if not @single
         mode.start @gamma.state 'gamma'
 
@@ -71,8 +71,6 @@ use              ◆ gamma
             post.emit 'focus' @state.owner()
         true
 
-    panes: -> @single ? [@state] : [@state @gamma.state]
-
     layout: x y w h ->
 
         ⮐ [x y w h] if @single
@@ -120,15 +118,6 @@ use              ◆ gamma
         if not @single
             ret = @gamma.onMouse event
             ⮐ ret if ret?.redraw
-
-        ⮐ if event.type != 'press'
-
-        for pane in @panes()
-            if pane.cells.isInsideEvent event
-                [col row] = pane.cells.cellForEvent event
-                pane.setCursors [pane.posForCell(col row)]
-                post.emit 'focus' pane.owner()
-                ⮐ redraw:true
 
     onWheel: event ->
 

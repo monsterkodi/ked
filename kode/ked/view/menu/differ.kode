@@ -37,7 +37,7 @@ editorClass = editor
         @choices.pageDownRow = @pageDownRow
         @choices.pageUpRow   = @pageUpRow
 
-        @diffed = new editorClass @screen "#{@name}_diffed" ['scrllr' 'gutter' 'delta' 'focusCursor']
+        @diffed = new editorClass @screen "#{@name}_diffed" ['scrllr' 'gutter' 'mouse' 'delta' 'focusCursor']
         @diffed.hide()
 
         post.on 'differ.status'  @status

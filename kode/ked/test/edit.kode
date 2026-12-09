@@ -18,6 +18,10 @@ typed = keys ->
     editor.draw()
     ked.screen.row(state.mainCursor()[1]).slice(gx).trim()
 
+mouse = type x y opt={} ->
+    cell = [editor.cells.x+x editor.cells.y+y]
+    editor.onMouse Object.assign({type:type cell:cell button:'left' count:1} opt)
+
 ▸ edit
 
   ▸ horizontally scrolled long line
@@ -80,6 +84,44 @@ typed = keys ->
 
         key 'shift+up'
         state.mainCursor()    ▸ [0 0]
+
+  ▸ mouse
+
+        setup layout:[0 0 45 10] lines:['alpha beta' 'gamma delta' 'x']
+
+        mouse 'press' 3 1
+        state.mainCursor()  ▸ [3 1]
+        state.s.selections  ▸ []
+
+        mouse 'drag' 8 0
+        mouse 'release' 8 0
+        state.s.selections  ▸ [[8 0 3 1]]
+        state.mainCursor()  ▸ [8 0]
+
+        mouse 'press' 2 0
+        mouse 'press' 7 1 shift:true
+        state.s.selections  ▸ [[2 0 7 1]]
+        state.mainCursor()  ▸ [7 1]
+
+        mouse 'press' 1 0
+        mouse 'press' 4 1 alt:true
+        state.s.cursors.map((c) -> [c[0] c[1]]) ▸ [[1 0] [4 1]]
+
+        mouse 'press' 7 0 count:2
+        state.s.selections  ▸ [[6 0 10 0]]
+
+        mouse 'drag' 2 1
+        mouse 'release' 2 1
+        state.s.selections  ▸ [[6 0 2 1]]
+
+        mouse 'press' 2 1 count:3
+        state.s.selections  ▸ [[0 1 11 1]]
+
+        mouse 'press' 1 2
+        mouse 'drag' 4 1
+        mouse 'release' 4 1
+        mouse 'drag' 0 0
+        state.s.selections  ▸ [[4 1 1 2]]
 
   ▸ ascii header
 
