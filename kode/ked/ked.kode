@@ -511,6 +511,7 @@ CLAUDE_TAB = '✻ [Claude Code] '
         @newTab()
         @editor.state.loadLines "#{title}\n\n#{body}".split('\n')
         @title.titletabs.active = label:title
+        @title.setDiff '' title
         @t.setTitle title
         @t.setCursor 0 0
         @redraw()
@@ -669,9 +670,12 @@ CLAUDE_TAB = '✻ [Claude Code] '
         else if tab.file
             @title.setFile slash.tilde(tab.file)
             @t.setTitle slash.file(tab.file)
+        else if tab.label
+            @title.setDiff '' tab.label
+            @t.setTitle tab.label
         else
             @title.setFile ''
-            @t.setTitle tab.label ? 'kėd'
+            @t.setTitle 'kėd'
 
         @editor.gutter.clearChanges()
 
