@@ -1,5 +1,5 @@
 
-use ../mcp      ◆ mcp ide mcpio
+use ../mcp      ◆ mcp ide mcpio kitty
 use ../../kxk   ◆ events slash util post kseg
 use ../../kxk   ▪ sleep
 use fs url stream readline
@@ -66,6 +66,24 @@ bridgeCall = b id name args ◯->
     b.send request(id 'tools/call' {name:name arguments:args})
     reply =◯ b.next()
     reply.result
+
+kittyWin = id pid cmd -> id:id pid:pid foreground_processes:[{pid:pid cmdline:[cmd]}]
+
+fakeKitty = windows ->
+    dir = util.testDir 'kitty'
+    for name in Object.keys(windows).concat(['other.txt'])
+        fs.writeFileSync slash.path(dir name) ''
+    calls = []
+    run = args input ->
+        calls.push args:args input:input
+        if args[2] == 'ls'
+            wins = windows[slash.file(args[1])]
+            ⮐ Promise.resolve JSON.stringify([{tabs:[{windows:wins}]}])
+        Promise.resolve ''
+    fake = new kitty dir:dir run:run
+    kitty:fake calls:calls dir:dir
+
+sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice(2).concat(c.input ? [c.input] : [])
 
 writeLock = dir port lock ->
     fs.mkdirSync dir recursive:true
@@ -524,3 +542,70 @@ writeLock = dir port lock ->
         result.content[0].text ▸ 'ked is not running'
         claude.untrack()
         b.close()
+
+▸ kitty
+
+  ▸ finds claude's window
+
+        two = fakeKitty
+            'kitty-11': [kittyWin(1 100 'zsh')]
+            'kitty-22': [kittyWin(5 200 'claude') kittyWin(6 300 'claude')]
+        two.kitty.sockets() ▸ ["unix:#{two.dir}/kitty-11" "unix:#{two.dir}/kitty-22"]
+
+        win =◯ two.kitty.findWindow 300
+        win ▸ socket:"unix:#{two.dir}/kitty-22" id:6
+        win =◯ two.kitty.findWindow null
+        win ▸ null
+
+        one = fakeKitty
+            'kitty-11': [kittyWin(1 100 'zsh')]
+            'kitty-33': [kittyWin(7 400 'claude')]
+        win =◯ one.kitty.findWindow 999
+        win ▸ socket:"unix:#{one.dir}/kitty-33" id:7
+
+        none = fakeKitty 'kitty-11':[kittyWin(1 100 'zsh')]
+        win =◯ none.kitty.findWindow 100
+        win ▸ socket:"unix:#{none.dir}/kitty-11" id:1
+        win =◯ none.kitty.findWindow 999
+        win ▸ null
+
+  ▸ fills the prompt
+
+        fake = fakeKitty 'kitty-22':[kittyWin(5 200 'claude')]
+        sent =◯ fake.kitty.prompt 'hello\nworld' pid:200
+        sent ▸ true
+        sentTo(fake.calls) ▸ [['send-text' '--match' 'id:5' '--stdin' '--bracketed-paste' 'enable' 'hello\nworld']]
+
+        fake = fakeKitty 'kitty-22':[kittyWin(5 200 'claude')]
+        sent =◯ fake.kitty.prompt 'go' pid:200 startTurn:true
+        sentTo(fake.calls) ▸ [['send-text' '--match' 'id:5' '--stdin' '--bracketed-paste' 'enable' 'go'] ['send-key' '--match' 'id:5' 'enter']]
+
+        fake = fakeKitty 'kitty-11':[kittyWin(1 100 'zsh')]
+        sent =◯ fake.kitty.prompt 'lost' pid:999
+        sent ▸ false
+        sentTo(fake.calls) ▸ []
+
+  ▸ coco.prompt
+
+        fake   = fakeKitty 'kitty-22':[kittyWin(5 200 'claude') kittyWin(6 300 'claude')]
+        claude = new ide dir:util.testDir('ide') folders:['/work'] kitty:fake.kitty
+        claude.track ked.editor.state ked
+        ◯ claude.mcp.handle jsonrpc:'2.0' method:'ide_connected' params:{pid:300}
+
+        post.emit 'coco.prompt' 'look at this' startTurn:true
+        ◯ sleep 20
+        sentTo(fake.calls) ▸ [['send-text' '--match' 'id:6' '--stdin' '--bracketed-paste' 'enable' 'look at this'] ['send-key' '--match' 'id:6' 'enter']]
+
+        messages = []
+        onMessage = (msg) -> messages.push msg
+        post.on 'message' onMessage
+        claude.claudePid = null
+        post.emit 'coco.prompt' 'nowhere'
+        ◯ sleep 20
+        post.removeListener 'message' onMessage
+        messages.map((m) -> m.error) ▸ ['claude window not found']
+
+        claude.untrack()
+        post.emit 'coco.prompt' 'untracked'
+        ◯ sleep 20
+        sentTo(fake.calls).length ▸ 2

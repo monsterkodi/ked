@@ -170,6 +170,17 @@ seen in a claude in the default permission mode, editing a file:
 - without a connected claude ked shows the message `claude is not connected`
 - the kitty window of claude could get focus with `kitty @ focus-window`, when ked started it
 
+## prompts from ked
+
+- `post.emit 'coco.prompt' msg opt` types msg into claude's prompt, `opt.startTurn` also sends the return key
+- through kitty's remote control, not mcp: mcp can't start a turn, a channel message arrives as untrusted data, not as a prompt
+- `kitty.conf` has `listen_on unix:/tmp/kitty`, every kitty listens on `/tmp/kitty-<pid>`. `mcp/kitty` asks each with `ls`
+  and takes the window with claude's pid in the foreground, the pid comes with `ide_connected`.
+  without the pid, the only window running `claude`. none found: the message `claude window not found`
+- `send-text --stdin --bracketed-paste enable`: the text as is, newlines don't submit. `send-key enter` starts the turn,
+  claude queues it when a turn is running
+- ide listens while it tracks the editor. the keys are not bound yet
+
 ## starting claude
 
 dropped: claude and ked run fullscreen on separate desktops, `/ide` once is fine.

@@ -1,0 +1,58 @@
+###
+    types into claude's terminal with kitty's remote control. every kitty listens on /tmp/kitty-<pid> (listen_on unix:/tmp/kitty)
+
+    ❖ win {socket id} # a kitty window: the socket of its kitty and the window id
+###
+
+use ../../kxk ◆ slash
+use child_process fs
+
+■kitty
+
+    @: opt ->
+
+        @dir = opt?.dir ? '/tmp'
+        @run = opt?.run ? kitty.run
+
+    @run: args input ->
+
+        new Promise (resolve) ->
+            child = child_process.execFile 'kitty' ['@'].concat(args) {timeout:3000} (err stdout) -> resolve (err ? null : stdout)
+            child.stdin.end input ? ''
+
+    sockets: =>
+
+        try
+            names = fs.readdirSync(@dir).filter((name) -> /^kitty-\d+$/.test name).sort()
+            names.map (name) => "unix:#{slash.path(@dir name)}"
+        catch err
+            []
+
+    findWindow: pid ◯=> # the window with claude's pid in the foreground, else the only window running claude
+
+        guesses = []
+        for socket in @sockets()
+            text =◯ @run ['--to' socket 'ls']
+            continue if not text
+            try
+                osWindows = JSON.parse text
+            catch err
+                continue
+            for osWindow in osWindows
+                for tab in osWindow.tabs
+                    for win in tab.windows
+                        procs = win.foreground_processes ? []
+                        ⮐ socket:socket id:win.id if pid and procs.some((p) -> p.pid == pid)
+                        guesses.push socket:socket id:win.id if procs.some((p) -> slash.file(p.cmdline?[0] ? '') == 'claude')
+        guesses.length == 1 ? guesses[0] : null
+
+    prompt: msg opt ◯=> # opt: {pid startTurn}, resolves to true when the text was sent
+
+        win =◯ @findWindow opt?.pid
+        ⮐ false if not win
+        match = "id:#{win.id}"
+        ◯ @run ['--to' win.socket 'send-text' '--match' match '--stdin' '--bracketed-paste' 'enable'] msg
+        ◯ @run ['--to' win.socket 'send-key' '--match' match 'enter'] if opt?.startTurn
+        true
+
+export kitty

@@ -2,7 +2,7 @@
 use ../../kxk    ◆ slash wsock post kseg
 use ../edit/tool ◆ belt
 use ../util      ◆ fishy
-use ◆ mcp tools
+use ◆ mcp tools kitty
 use crypto fs os url
 
 SELECTION_MS = 50
@@ -49,7 +49,7 @@ openFileProps =
 
 ■ide
 
-    @NOT_CONNECTED: 'claude is not connected'
+    @NOT_CONNECTED: '/ide not connected'
 
     @: opt ->
 
@@ -75,6 +75,9 @@ openFileProps =
             revealFile: Object.assign({handler:@revealFile} tools.revealFile)
             showDiff:   Object.assign({handler:@showDiff}   tools.showDiff)
             showMessage: Object.assign({handler:@showMessage} tools.showMessage)
+
+        @kitty = opt?.kitty ? new kitty
+        @mcp.on 'notification' @onNotification
 
         if @log
             @mcp.on 'received'     (text) -> log '◂ ' + text
@@ -147,6 +150,7 @@ openFileProps =
         @state.on 'cursorsSet'    @onSelectionChange
         @state.on 'selectionsSet' @onSelectionChange
         post.on 'file.loaded'     @onSelectionChange
+        post.on 'coco.prompt'     @onPrompt
 
     untrack: ->
 
@@ -154,7 +158,15 @@ openFileProps =
         @state?.removeListener 'cursorsSet'    @onSelectionChange
         @state?.removeListener 'selectionsSet' @onSelectionChange
         post.removeListener 'file.loaded' @onSelectionChange
+        post.removeListener 'coco.prompt' @onPrompt
         @state = null
+
+    onNotification: method params => @claudePid = params?.pid if method == 'ide_connected'
+
+    onPrompt: msg opt ◯=> # opt: {startTurn}, types msg into claude's prompt, the return key starts the turn
+
+        sent =◯ @kitty.prompt msg Object.assign({pid:@claudePid} opt)
+        post.emit 'message' error:'claude window not found' if not sent
 
     onSelectionChange: =>
 
