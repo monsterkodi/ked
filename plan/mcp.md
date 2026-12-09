@@ -41,6 +41,8 @@ the strings of the installed cli (2.1.340) confirm the names: `ws-ide`, `sse-ide
   answers `capabilities: {tools: {listChanged: true}}` and `serverInfo: {name: 'ked' version}`
 - then `notifications/initialized`, the notification `ide_connected {pid}` and `tools/list`
 - with an empty tool list claude calls nothing else, `/ide` shows `Connected to ked.`
+- the cli keeps ide tools to itself: a `revealFile` listed by ked did not reach the model, not even through ToolSearch,
+  and `/mcp` doesn't list the ide connection at all
 - `tools/call` when needed, `ping` is answered
 
 ### notifications ked sends
@@ -165,7 +167,8 @@ a taken port falls back to a random one, the token stays.
 ## open
 
 - the exact `FILE_SAVED` answer: only the text, or the final contents too, so edits in the diff are taken over?
-- does the cli hand unknown ide tools to the model? if not, tools the model calls itself (reveal a file, show a line)
-  need a plain mcp server: `claude mcp add ked -- node js/ked/mcp/stdio.js`, a stdio bridge to the running ked's socket
+- tools the model calls itself (reveal a file, read the buffer, show a line) need a plain mcp server:
+  `claude mcp add ked -- node js/ked/mcp/stdio.js`, a stdio bridge to the running ked's socket.
+  the bridge finds its ked by the pid of its claude, which ked gets in `ide_connected`, else by cwd and `workspaceFolders`
 - several keds: each has its own port and lock file, claude picks one. which one should a new claude in a kitty split take?
 - the selection of popo editors and the differ: only the main fileeditor counts for now
