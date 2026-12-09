@@ -75,11 +75,11 @@ use              ◆ gamma
 
     layout: x y w h ->
 
-        ⮐ [x y w h] if @single
+        ⮐ super(x y w h) if @single
 
         gw = int w/2
         @gamma.layout x y gw h
-        [x+gw y w-gw h]
+        super x+gw y w-gw h
 
     postDraw: ->
 
