@@ -1,5 +1,5 @@
 use fs v8 vm
-use ../../kxk      ▪ sleep slash util
+use ../../kxk      ▪ sleep slash util post
 use ../edit        ◆ mode
 use ../edit/tool   ◆ belt layout
 use ../view/screen ◆ vterm
@@ -181,12 +181,44 @@ dims = node      -> [node.w node.h]
         cy = node.editor.cells.y
 
         node.editor.cells.cols  ▸ 10
-        ked.editor.onChildMouse type:'press' cell:[cx+7 cy] button:'left' count:1
+        ked.editor.onMouse type:'press' cell:[cx+7 cy] button:'left' count:1
         st.mainCursor()         ▸ [5 0]
         node.editor.cursorCell(st.s.main) ▸ [7 0]
 
-        ked.editor.onChildMouse type:'press' cell:[cx+2 cy+1] button:'left' count:3
+        ked.editor.onMouse type:'press' cell:[cx+2 cy+1] button:'left' count:3
         st.s.selections         ▸ [[5 0 13 0]]
+
+    ▸ mouse in nodes
+
+        node = loaded x:1 y:1 w:10 h:2 lines:['alpha beta']
+        ked.draw()
+
+        ed = node.editor
+        st = ed.state
+        cx = ed.cells.x
+        cy = ed.cells.y
+        ked.editor.grabFocus()
+
+        ked.editor.onMouse type:'move' cell:[cx+1 cy]
+        ed.hasFocus()           ▸ false
+
+        focused = []
+        onSheetFocus = (n) -> focused.push n
+        post.on 'sheet.focus' onSheetFocus
+        ked.editor.onMouse type:'press' cell:[cx+1 cy] button:'left' count:1
+        post.removeListener 'sheet.focus' onSheetFocus
+        ed.hasFocus()           ▸ true
+        st.mainCursor()         ▸ [1 0]
+        focused[0] == node      ▸ true
+        focused.length          ▸ 1
+
+        ked.editor.onMouse type:'press' cell:[cx+4 cy] button:'left' count:1 shift:true
+        st.s.selections         ▸ [[1 0 4 0]]
+
+        ked.editor.onMouse type:'press'   cell:[cx+6 cy] button:'left' count:1
+        ked.editor.onMouse type:'drag'    cell:[cx+9 cy] button:'left'
+        ked.editor.onMouse type:'release' cell:[cx+9 cy] button:'left'
+        st.s.selections         ▸ [[6 0 9 0]]
 
   ▸ fill
 

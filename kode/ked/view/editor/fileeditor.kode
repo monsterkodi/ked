@@ -260,11 +260,26 @@ use                 ◆ mapscr
 
         log 'cant find counterpart' currentFile
         
+    mouseItemsForEvent: event ->
+
+        items = super event
+        ⮐ items if not @state.rectree? or event.type == 'wheel'
+        ⮐ items if event.type == 'press' and (event.cmd or event.ctrl)
+        items.concat @state.popoEditors().reverse().map((node) -> node.editor)
+
+    onMouse: event =>
+
+        ret = super event
+
+        if ret?.redraw and event.type == 'press' and @state.rectree?
+            node = @state.popoEditorNodeForEvent event
+            post.emit 'sheet.focus' node if node?.editor.hasFocus()
+
+        ret
+
     onTextMouse: event =>
 
         if @state.rectree? and event.type in ['press' 'drag' 'release']
-            if @onChildMouse event
-                ⮐ redraw:true
             [col row] = @eventCell event
             if @state.sheetMouse event.type @state.posForCell(col row) event
                 if event.type == 'press'
@@ -273,52 +288,6 @@ use                 ◆ mapscr
                 ⮐ redraw:true
 
         super event
-
-    onChildMouse: event =>
-
-        switch event.type
-
-            'press'
-
-                ⮐ false if event.cmd or event.ctrl
-                node = @state.popoEditorNodeForEvent event
-                ⮐ false if not node?
-                child = node.editor
-
-                cell  = child.eventCell event
-                [[x y] off] = child.state.posAndOffsetForCell cell[0] cell[1]
-                count = event.count ? 1
-
-                child.grabFocus()
-                post.emit 'sheet.focus' node
-                child.state.deselect()
-                child.state.clearHighlights()
-
-                if count == 2
-                    child.state.selectWord x y
-                    child.state.highlightSelection()
-                else if count > 2
-                    child.state.selectLine y x
-                else
-                    child.state.setCursors [[x y off[0] off[1]]]
-                    @childDrag = child:child start:[x y]
-
-                ⮐ true
-
-            'drag'
-
-                ⮐ false if not @childDrag?
-                child = @childDrag.child
-                child.state.select @childDrag.start child.eventPos(event)
-                ⮐ true
-
-            'release'
-
-                ⮐ false if not @childDrag?
-                delete @childDrag
-                ⮐ true
-
-        false
 
     onMouseEnter: event =>
 

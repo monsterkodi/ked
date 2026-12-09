@@ -1,5 +1,5 @@
 
-use ../../../kxk ▪ slash kseg
+use ../../../kxk ▪ slash kseg post
 use ../../theme  ◆ theme
 use ../base      ◆ view crumbs bubble
 
@@ -103,6 +103,14 @@ use ../base      ◆ view crumbs bubble
 
         @crumbs.draw()
         @bubble.draw()
+
+    onMouse: event =>
+
+        ret = super event
+        if event.type == 'move' and @hover
+            onPart = @crumbs.cells.isInsideEvent(event) or @bubble.cells.isInsideEvent(event)
+            post.emit 'pointer' (onPart ? 'pointer' : 'text')
+        ret
 
     onCrumbsAction: action path event =>
 

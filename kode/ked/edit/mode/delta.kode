@@ -110,20 +110,7 @@ use              ◆ gamma
         ⮐ if follower.mainCursor()[1] == y
         follower.setCursors [[min(x belt.lineLength(follower.s.lines[y] ? '')) y]]
 
-    onMouse: event ->
-
-        ret = super event
-        ⮐ ret if ret?.redraw
-
-        if not @single
-            ret = @gamma.onMouse event
-            ⮐ ret if ret?.redraw
-
-    onWheel: event ->
-
-        ⮐ if @single
-        ⮐ if not @gamma.cells.isInsideEvent event
-        @gamma.wheelScroll event
+    mouseItems: -> @single ? super() : super().concat([@gamma])
 
     onKey: key event ->
 

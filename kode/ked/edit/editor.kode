@@ -110,16 +110,24 @@ use                ◆ state draw complete mode susan keys
                 
     onMouse: event =>
 
-        ret = mode.onMouse @state event
-        ⮐ ret if ret?.redraw
+        handled = event.handled
+        for item in @mouseItemsForEvent event
+            ret = item.onMouse event
+            if ret?.redraw
+                event.handled = handled
+                ⮐ ret
+            event.handled = true if ret
 
         ret = super event
+        event.handled = handled
         ⮐ ret if ret?.redraw or not @feats.mouse
 
         if not (@dragStart or @cells.isInsideEvent(event) or @gutter?.cells.isInsideEvent(event))
             ⮐ @hover
 
         @onTextMouse event
+
+    mouseItemsForEvent: event -> mode.mouseItems @state
 
     onTextMouse: event =>
 
@@ -201,7 +209,7 @@ use                ◆ state draw complete mode susan keys
 
                 if @hover
 
-                    if not @hasAnyFocus() and empty view.currentPopup
+                    if @focusable and not @hasAnyFocus() and empty view.currentPopup
                         @grabFocus()
 
                 else if @gutter?.cells.isInsideEvent event
@@ -211,8 +219,9 @@ use                ◆ state draw complete mode susan keys
 
     onWheel: event =>
 
-        ret = mode.onWheel @state event
-        ⮐ ret if ret?
+        for item in @mouseItemsForEvent event
+            ret = item.onWheel event
+            ⮐ ret if ret?
 
         ⮐ if event.cell[1] >= @cells.y + @cells.rows
                 

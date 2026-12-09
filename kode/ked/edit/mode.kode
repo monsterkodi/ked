@@ -205,19 +205,13 @@ use ../theme  ◆ theme
                 [x y w h] = m.layout x y w h
         [x y w h]
 
-    @onMouse: state event ->
+    @mouseItems: state ->
 
+        items = []
         for m in @active[state.name]
-            if m.onMouse is func
-                ret = m.onMouse event
-                ⮐ ret if ret?.redraw
-
-    @onWheel: state event ->
-
-        for m in @active[state.name]
-            if m.onWheel is func
-                ret = m.onWheel event
-                ⮐ ret if ret?
+            if m.mouseItems is func
+                items = items.concat m.mouseItems()
+        items
 
     @onKey: state key event ->
 

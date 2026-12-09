@@ -69,29 +69,7 @@ use ../../view/menu ◆ differfile
         for dfile in @files[used..]
             dfile.hide()
 
-    onMouse: event ->
-
-        if event.type == 'move'
-            pointer = @pointerForEvent event
-            post.emit 'pointer' pointer if pointer
-
-        for dfile in @files
-            continue if dfile.hidden()
-            ret = dfile.onMouse event
-            ⮐ ret if ret?.redraw
-
-    pointerForEvent: event ->
-
-        for dfile in @files
-            continue if dfile.hidden()
-            ⮐ 'pointer' if dfile.crumbs.cells.isInsideEvent(event) or dfile.bubble.cells.isInsideEvent(event)
-
-        cells = @state.cells
-        ⮐ 'text' if cells.isInsideEvent event
-
-        [col row] = event.cell
-        gx = cells.x - @state.gutterCols()
-        'vertical-text' if gx <= col < cells.x and cells.y <= row < cells.y+cells.rows
+    mouseItems: -> @files.filter (dfile) -> dfile.visible()
 
     handleKey: key event ->
 

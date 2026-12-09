@@ -58,8 +58,7 @@ the generic mode hooks the editor calls, all with the state, none of them about 
 |-----------------------------|---------------------------------------------------------------------------|
 | `layout state x y w h`      | take part of the editor rect, returns the rect left for the editor cells  |
 | `postDraw state`            | exists, draws the views the mode owns                                     |
-| `onMouse state event`       | handles mouse events in the views the mode owns                           |
-| `onWheel state event`       | handles wheel events in the views the mode owns                           |
+| `mouseItems state`          | the views the mode owns that get mouse and wheel events before the editor |
 | `onKey state key event`     | called before the focus check, routes keys to a focused view of the mode  |
 | `rowBg state y`             | a background color for the whole row of line y, after markd's code blocks |
 | `bgSpans state y`           | background spans `[x1 x2 color]` for line y, drawn like the color spans   |
@@ -70,13 +69,17 @@ the generic mode hooks the editor calls, all with the state, none of them about 
 `onKey` is needed because the host editor drops every key when it has no focus,
 and `ked` only sends keys to its own key handlers, which don't include `gamma`'s editor.
 
+the editor routes every mouse and wheel event to its `mouseItemsForEvent` first, the mouse items of its modes by default.
+an item that returns `redraw` ends the routing. an item that returns something else, its hover, marks the event as handled for the editor's own hover check, the way `ked` does it between its handlers. so the editor stops hovering, and enters again with its own pointer, when the mouse leaves the item.
+gamma returns its visible file headers, delta adds gamma's editor. a fileeditor with a sheet adds the editors of the nodes, but not for the wheel or a cmd/ctrl press.
+
 ### code
 
 - `edit/mode/gamma.kode` shows drows in one pane: readonly, syntax spans per row (`syntax.setSpans`), row backgrounds, emph spans, gutter numbers
-- `edit/mode/delta.kode` extends gamma: it creates `gamma`'s editor, splits the layout in half, syncs scroll and cursor rows, routes mouse, wheel and keys
+- `edit/mode/delta.kode` extends gamma: it creates `gamma`'s editor, splits the layout in half, syncs scroll and cursor rows, routes keys
 - `delta` creates `gamma`'s editor once and only hides it when it stops: a gutter registers global listeners it never removes
 - focus follows the mouse like everywhere in ked
-- both editors have the `mouse` feature: the text mouse handling of the editor class, press, multi-click, drag selection and the text pointers. delta still forwards the events to gamma's editor by hand, see `mouse routing` in open
+- both editors have the `mouse` feature: the text mouse handling of the editor class, press, multi-click, drag selection and the text pointers. the file headers set the hand or the text pointer themselves
 - `setPatch patch root sources single` loads both panes, `setSingle` switches the left pane off and on (alt+cmd+[)
 - cmd+return in the right pane opens the file at the line of the cursor row, or the nearest line of the same file
 
@@ -355,7 +358,6 @@ a `del` row of the single pane has no `num`, the line doesn't exist in the new f
 ## open
 
 - cmd+[ cmd+] alt+cmd+[ shadow the dircol and funcol keys while a diff is shown
-- mouse routing: a mode hook `mouseItems state` lets delta add gamma's editor and gamma its file headers as mouse items of their editor, the onMouse hooks and the pointer code of the modes go away
-- the editors of a sheet could become mouse items of their sheet, `fileeditor.onChildMouse` repeats the text mouse handling
+- the wheel over a sheet still has its own logic in `fileeditor.onWheel`, the focused node scrolls even when the mouse is over another one
 - the history list still has its old look
 - unify `git.diff`, `gitblock` and the gutter with tool/diff, later, without influencing this feature

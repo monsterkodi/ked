@@ -22,6 +22,22 @@
     "bg_git_revert_del": "#403",
     "bg_git_hover": "#333"
   },
+  "diff": {
+    "add": "#030",
+    "del": "#400",
+    "add couple": "#020",
+    "del couple": "#300",
+    "add emph": "#050",
+    "del emph": "#700",
+    "fill": "#0a0a0a",
+    "ghunk": "#111",
+    "divider": "#44f",
+    "divider bg": "#111",
+    "file modified": "#222",
+    "file added": "#060",
+    "file deleted": "#700",
+    "file renamed": "#a06"
+  },
   "cursor": {
     "multi": "#f00",
     "blur": "#666",
@@ -46,22 +62,6 @@
   },
   "fishy": {
     "sul": "#f00"
-  },
-  "diff": {
-    "add": "#030",
-    "add couple": "#020",
-    "add emph": "#050",
-    "del": "#400",
-    "del couple": "#500",
-    "del emph": "#900",
-    "fill": "#0a0a0a",
-    "ghunk": "#111",
-    "divider": "#44f",
-    "divider bg": "#111",
-    "file modified": "#222",
-    "file added": "#060",
-    "file deleted": "#500",
-    "file renamed": "#a06"
   },
   "link": {
     "ul": "#f84",
