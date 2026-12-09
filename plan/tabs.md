@@ -57,7 +57,9 @@ outside the state, swapped by hand:
 
 ## loading
 
-- opening a file replaces the active buffer, as today. tabs only come from `cmd+t` and openDiff
+- opening a file replaces the active buffer, as today. tabs come from `cmd+t`, openDiff
+  and `file.openTab`: cmd+click and cmd+return on a file in the dircol.
+  `ked.openTab` parks the buffer first, unless it is a clean untitled one, a parked file switches to its tab
 - opening a file that is parked switches to its tab, a row and column go through `goto.line`
 - clicking a bubble loads that tab, the old buffer is parked as the first tab
 - `cmd+t` parks the old buffer as the first tab too

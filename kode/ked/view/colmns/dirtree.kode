@@ -360,9 +360,12 @@ use ../menu      ◆ filterchoice
                     'drag'
                     'space'  ➜ ⮐ post.emit 'quicky' choice.path
                     
-                    'click' 
+                    'cmd+return' ➜ ⮐ post.emit 'file.openTab' choice.path
+
+                    'click'
                     'return'
-                        ⮐ if event?.button == 'right' 
+                        ⮐ if event?.button == 'right'
+                        ⮐ post.emit 'file.openTab' choice.path if action == 'click' and event?.cmd
                         ⮐ post.emit 'file.open' choice.path
         
         super action choice event

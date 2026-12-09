@@ -20,6 +20,7 @@
     alt+cmd+=       alt+=               next tab
     alt+cmd+-       alt+-               previous tab
     alt+2 … alt+9                       load the nth tab bubble
+    cmd+click       cmd+return          dircol: open the file in a new tab
 
 ## views
 

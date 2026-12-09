@@ -256,6 +256,46 @@ titleRow = w=200 ->
 
         ked.session.del 'editor▸tabs'
 
+    ▸ dircol opens a file in a tab with cmd
+
+        heard = []
+        hear  = (path) -> heard.push path
+        post.removeListener 'file.openTab' ked.openTab
+        post.on 'file.openTab' hear
+
+        single = ked.testPath 'files/text/single.txt'
+        item   = type:'file' path:single
+        ked.dircol.dirtree.emitAction 'click' item {cmd:true}
+        ked.dircol.dirtree.emitAction 'cmd+return' item {}
+
+        post.removeListener 'file.openTab' hear
+        post.on 'file.openTab' ked.openTab
+        heard ▸ [single single]
+
+    ▸ a file opens in a new tab
+
+        ◯ fresh()
+        state.insert 'x'
+
+        ◯ ked.openTab ked.testPath('files/text/single.txt')
+
+        ked.currentFile.endsWith 'single.txt' ▸ true
+        names()                               ▸ ['ipsum.txt']
+        tabs.isDirty tabs.tabs[0]             ▸ true
+
+        ◯ ked.openTab ked.testPath('files/text/ipsum.txt')
+
+        state.getText().startsWith 'xLorem' ▸ true
+        names()                             ▸ ['single.txt']
+
+        ked.newFile()
+        tabs.clear()
+
+        ◯ ked.openTab ked.testPath('files/text/single.txt')
+
+        ked.currentFile.endsWith 'single.txt' ▸ true
+        tabs.tabs.length                      ▸ 0
+
     ▸ the bubbles show the parked files
 
         ◯ fresh()

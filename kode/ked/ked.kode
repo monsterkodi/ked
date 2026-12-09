@@ -101,6 +101,7 @@ FRAME_MS = 16
         post.on 'tab.load'          @loadTab
         post.on 'file.reload'       @reloadFile
         post.on 'file.open'         @openFile
+        post.on 'file.openTab'      @openTab
         post.on 'file.save'         @saveFile
         post.on 'file.saveAndQuit'  @saveAndQuit
         post.on 'file.edit'         @editFile
@@ -159,6 +160,7 @@ FRAME_MS = 16
         post.removeListener 'tab.load'          @loadTab
         post.removeListener 'file.reload'       @reloadFile
         post.removeListener 'file.open'         @openFile
+        post.removeListener 'file.openTab'      @openTab
         post.removeListener 'file.save'         @saveFile
         post.removeListener 'file.saveAndQuit'  @saveAndQuit
         post.removeListener 'file.edit'         @editFile
@@ -648,6 +650,15 @@ FRAME_MS = 16
         ◯ @loadFile file
         ⮐ true
             
+    openTab: path ◯=>
+
+        ⮐ if @currentFile and slash.samePath path @currentFile
+
+        if not @title.titletabs.tabFor path
+            @newTab() if @currentFile or @editor.state.isDirty()
+
+        ◯ @openFile path
+
     openFile: path row col view ◯=>
 
         @currentLoad = @loadFile path row col view
