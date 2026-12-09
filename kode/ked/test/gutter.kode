@@ -1,5 +1,6 @@
 use ../../kxk ▪ kseg
 use ../util   ◆ harness gitblock
+use ../theme  ◆ color theme
 
 editor = ked.editor
 setup  = editor.setup
@@ -224,6 +225,17 @@ key   = combo   -> editor.grabFocus() ; editor.onKey combo type:'press' combo:co
 
         state.rowOfLine 5                        ▸ 5
         state.lineHeight 5                       ▸ 3
+        screen.get_bg(gx() 5)                    ▸ gutter.color.md_bg
+
+        md lines:['a' '```js' 'x = 1' 'y = 2' '```' 'b'] cursors:[[0 5]] selections:[[0 3 1 3]] func: -> diff [{line:3 old:['x'] new:['x = 1']}]
+
+        code = color.values theme.markd['code js']
+
+        screen.get_bg(gx() 0)                    ▸ gutter.color.md_bg
+        screen.get_bg(gx() 1)                    ▸ code
+        screen.get_bg(gx() 2)                    ▸ gutter.color.bg_git_mod
+        screen.get_bg(gx() 3)                    ▸ gutter.color.bg_selected
+        screen.get_bg(gx() 4)                    ▸ code
         screen.get_bg(gx() 5)                    ▸ gutter.color.md_bg
 
         md mode:[]

@@ -449,6 +449,8 @@ use ../base        ◆ view
 
         mainFg  = color.darken(@color.cursor_main @state.hasFocus?1:0.5)
         markd   = @markdColors()
+        codeBg  = markd ? @state.markd.codeBg(y) : null
+        codeBg  = color.values codeBg if codeBg?
 
         if @state.rectree?
             if @state.popoEditorWithFocus()
@@ -483,6 +485,7 @@ use ../base        ◆ view
                 spansel        ➜ @color.bg_selected
                 selected       ➜ @color.bg_fully_selected
                 rowBg?         ➜ rowBg
+                codeBg?        ➜ codeBg
                 markd          ➜ @color.md_bg
                                ➜ @color.bg
 
