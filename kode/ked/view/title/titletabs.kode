@@ -78,6 +78,7 @@ use                 ◆ titlefile
         tab = Object.assign {file:file modes:@activeModes() state:@strip(st)} @active
         @active = null
         @fresh()
+        mode.stop st 'delta' if tab.kind == 'diff'
         @tabs.unshift tab
         @adjustText()
         tab
@@ -129,6 +130,7 @@ use                 ◆ titlefile
 
         if not tab.state
             @fresh()
+            mode.stop st 'delta' if old.kind == 'diff' and tab.kind != 'diff'
             @adjustText()
             ⮐ tab
 

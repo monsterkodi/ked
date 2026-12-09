@@ -158,7 +158,9 @@ seen in a claude in the default permission mode, editing a file:
 - ked does not write the file, claude does after `FILE_SAVED`, ked's watcher reloads it
 - seen live: accept in ked, reject in ked, and yes in the terminal, after which claude's `close_tab` closes the ked tab.
   claude sends `close_tab` after every decision, twice after an accept in ked
-- not tried: a new file, solo mode for it
+- a new file has no old side, its diff tab shows the new text in solo mode
+- several edits in one turn come one at a time: the CLI waits for each decision before the next openDiff
+- leaving a diff tab undecided (new tab, another tab, opening a file) parks it as a pending bubble and stops delta
 
 ## at_mentioned
 

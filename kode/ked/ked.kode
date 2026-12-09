@@ -560,8 +560,10 @@ CLAUDE_TAB = '✻ [Claude Code] '
         for fpatch in patch
             fpatch.oldPath = rel if fpatch.oldPath?
             fpatch.newPath = rel if fpatch.newPath?
-        old =◯ nfs.read diff.file
-        patch:patch root:'/' sources:[{old:old new:diff.text}]
+        exists =◯ nfs.fileExists diff.file
+        old = ''
+        old =◯ nfs.read diff.file if exists
+        patch:patch root:'/' sources:[{old:old new:diff.text}] solo:not exists
 
     reloadOrReject: =>
 
@@ -639,7 +641,7 @@ CLAUDE_TAB = '✻ [Claude Code] '
 
         if tab.kind == 'diff'
             mode.start @editor.state 'delta' if not mode.isActive(@editor.state 'delta')
-            mode.get(@editor.state 'delta').setPatch tab.diff.patch tab.diff.root tab.diff.sources false
+            mode.get(@editor.state 'delta').setPatch tab.diff.patch tab.diff.root tab.diff.sources tab.diff.solo
         else
             mode.textLoaded @editor.state tab.file
 
@@ -811,6 +813,8 @@ CLAUDE_TAB = '✻ [Claude Code] '
             ◯ @loadTab tab
             post.emit 'goto.line' row col view if row?
             ⮐ @
+
+        @title.titletabs.park @currentFile if @title.titletabs.active?.kind == 'diff'
 
         # a reload keeps what is on screen instead of what was last stored in the session
         reload = valid @currentFile and not row? and slash.samePath absFile @currentFile
