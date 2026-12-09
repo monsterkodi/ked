@@ -18,6 +18,8 @@ use child_process ▪ exec
 
 FRAME_MS = 16
 
+CLAUDE_TAB = '✻ [Claude Code] '
+
 ■KED
 
     @: argv ->
@@ -543,7 +545,8 @@ FRAME_MS = 16
 
         @closeDiffTab diff.name
         data =◯ @diffTabData diff
-        tab = kind:'diff' name:diff.name diff:data label:'coco'
+        label = diff.name.startsWith(CLAUDE_TAB) ? diff.name.slice(CLAUDE_TAB.length) : diff.name
+        tab = kind:'diff' name:diff.name diff:data label:label
         decided = new Promise (resolve) -> tab.decide = resolve
         @title.titletabs.tabs.unshift tab
         ◯ @loadTab tab

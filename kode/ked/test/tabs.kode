@@ -460,7 +460,7 @@ titleRow = w=200 ->
         state.readOnly ▸ false
         shows('IPSUM') ▸ false
         tabs.tabs[0].kind ▸ 'diff'
-        tabs.tabs[0].label ▸ 'coco'
+        tabs.tabs[0].label ▸ 'd1'
 
         ◯ ked.loadTab tabs.tabs[0]
 
@@ -511,6 +511,17 @@ titleRow = w=200 ->
         decision ▸ 'reject'
         ked.currentFile ▸ file
         tabs.tabs.length ▸ 0
+
+    ▸ a diff tab shows its name without claude's prefix
+
+        ◯ fresh()
+        file = ked.testPath 'files/text/ipsum.txt'
+        opened =◯ openDiff '✻ [Claude Code] ipsum.txt (4efcca) ⧉' file
+        tabs.active.label ▸ 'ipsum.txt (4efcca) ⧉'
+        ked.newTab()
+        tabs.tabs[0].label ▸ 'ipsum.txt (4efcca) ⧉'
+        ked.closeDiffTabs()
+        tabs.clear()
 
     ▸ a diff tab with the same name replaces it
 

@@ -39,6 +39,9 @@ use ./utils ▪ kc ke
     
     #     ke  '[1] eql null'      ▸ false # TODO 
     
+        kc  '/*/'                   ▸ '/*/'
+        kc  '/.*/'                  ▸ '/.*/'
+    
 
     ▸ literals
 
@@ -81,7 +84,7 @@ use ./utils ▪ kc ke
         kc  'ESCAPEREGEXP = /[-\\^$*+?.()|[\\]{}\\/]/g' ▸ 'ESCAPEREGEXP = /[-\\^$*+?.()|[\\]{}\\/]/g'
         kc  'ESCAPEREGEXP = /[\-\\\^\$\*\+\?\.\(\)\|\[\]\{\}\/]/g' ▸ 'ESCAPEREGEXP = /[\-\\\^\$\*\+\?\.\(\)\|\[\]\{\}\/]/g'
 
-        # todo: fix the lexers' regex detection
+        # TODO: fix the lexers' regex detection
         
         kc  'f c(@x/v)*v, d(@y/v)*v' ▸ 'f(c(this.x / v) * v,d(this.y / v) * v)'
 
