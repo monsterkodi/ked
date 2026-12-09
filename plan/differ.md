@@ -178,7 +178,8 @@ it has the width of the crumbs and the bubble, so a cursor x on the row is a col
 - alt+, and alt+. jump to the previous and next file header in either pane, like the file headers of the searcher. the cursor lands on the bubble, the header row scrolls to the top
 - alt+up and alt+down jump to the previous and next ghunk header, over file borders. the cursor goes to the start of the row, the ghunk scrolls to the top, with its file header above it if it is the first ghunk of the file. in a normal editor these keys move lines, the panes are read only
 - with the focus in the commit input of cmd+i the jumps move the diff's cursor
-- the mouse pointer is a hand over the crumbs and the bubble, the text beam over the lines and the divider, the vertical-text beam over the line numbers. gamma's `layout` hook keeps the pane rect, the rect without the text cells is the gutter, the editor isn't involved
+- the mouse pointer is a hand over the crumbs and the bubble, the text beam over the lines and the divider, the vertical-text beam over the line numbers, the scroll bar its own hand
+- gamma's editor has a scroll bar on the left (`scroll`), delta's on the right (`scrllr`), the line numbers sit next to the text
 
 ## status
 

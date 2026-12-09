@@ -18,7 +18,7 @@ use              ◆ gamma
 
         super()
 
-        @gamma ?= new editor @state.cells.screen "#{@state.name}_gamma" ['gutter' 'gamma' 'focusCursor']
+        @gamma ?= new editor @state.cells.screen "#{@state.name}_gamma" ['scroll' 'gutter' 'gamma' 'focusCursor']
         @gamma.show() if not @single
         mode.start @gamma.state 'gamma'
 
@@ -75,11 +75,11 @@ use              ◆ gamma
 
     layout: x y w h ->
 
-        ⮐ super(x y w h) if @single
+        ⮐ [x y w h] if @single
 
         gw = int w/2
         @gamma.layout x y gw h
-        super x+gw y w-gw h
+        [x+gw y w-gw h]
 
     postDraw: ->
 

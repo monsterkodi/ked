@@ -69,11 +69,6 @@ use ../../view/menu ◆ differfile
         for dfile in @files[used..]
             dfile.hide()
 
-    layout: x y w h ->
-
-        @rect = [x y w h]
-        @rect
-
     onMouse: event ->
 
         if event.type == 'move'
@@ -91,12 +86,12 @@ use ../../view/menu ◆ differfile
             continue if dfile.hidden()
             ⮐ 'pointer' if dfile.crumbs.cells.isInsideEvent(event) or dfile.bubble.cells.isInsideEvent(event)
 
-        ⮐ 'text' if @state.cells.isInsideEvent event
+        cells = @state.cells
+        ⮐ 'text' if cells.isInsideEvent event
 
-        ⮐ if not @rect
-        [x y w h] = @rect
         [col row] = event.cell
-        'vertical-text' if x <= col < x+w and y <= row < y+h
+        gx = cells.x - @state.gutterCols()
+        'vertical-text' if gx <= col < cells.x and cells.y <= row < cells.y+cells.rows
 
     handleKey: key event ->
 
