@@ -9,9 +9,16 @@
     ctrl+q   alt+q  cmd+esc             quit
     alt+o                               jump to counterpart
     alt+1                               filepos: previous entry
-    alt+2                               filepos: next entry
     cmd+1           ctrl+1              filepos: swap previous
     alt+h                               show filepos history
+
+## tabs
+
+    cmd+t                               new tab
+    shift+cmd+t                         close tab, twice when unsaved
+    alt+cmd+=       alt+=               next tab
+    alt+cmd+-       alt+-               previous tab
+    alt+2 … alt+9                       load the nth tab bubble
 
 ## views
 

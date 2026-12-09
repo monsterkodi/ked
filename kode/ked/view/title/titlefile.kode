@@ -41,19 +41,22 @@ use ../base      ◆ view
                 @cells.set x 0 ch fg bg
                 @cells.adjustContrastForHighlight x 0 bg if @hover
 
+        @cells.set @rounded.length-2 0 '●' theme.title.dirty bg if @dirty
+
     adjustText: ->
 
         @file ?= ''
         item = path:@file type:'file'
         @row = diritem.row item true
         @syntax.setLines [@row.text]
-        @rounded = '' + @row.text + ''
+        @rounded = '' + @row.text + (@dirty ? ' ●' : '') + ''
             
-    set: file ->
-    
-        ⮐ if @file == trim file
-        
-        @file = trim file
+    set: file dirty=false ->
+
+        ⮐ if @file == trim(file) and @dirty == dirty
+
+        @file  = trim file
+        @dirty = dirty
         @adjustText()
         
     show: file => @set file; @cells.rows = 1

@@ -3,11 +3,11 @@ use ../../../kxk    ▪ post
 use ../../util/img  ◆ squares sircels
 use                 ◆ view
 ■matrix□view
-    # a grid of characters
+### 
+    a grid of characters
     
-    ###
     ☎ submit  # a cell was picked. heard by uniko
-    ###
+###
 
     @: screen name ->
 

@@ -225,6 +225,8 @@ use                 ◆ titlefile titlenovim titlemsg titletabs
 
     fit: =>
 
+        @titlefile.set (@titlefile.file ? '') @state.isDirty()
+
         marks = @marks()
         x     = @cells.x + @gutter + 1
         y     = @cells.y

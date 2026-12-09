@@ -5,21 +5,6 @@ use ../../theme     ◆ theme
 use ../base         ◆ view
 use                 ◆ titlefile
 
-■tabfile□titlefile
-
-    set: file @dirty -> super file
-
-    adjustText: ->
-
-        super()
-        @rounded = @rounded.slice(0 -1) + ' ●' + @rounded.slice(-1) if @dirty
-
-    draw: ->
-
-        super()
-        if @dirty and not @hidden()
-            @cells.set @rounded.length-2 0 '●' theme.title.dirty (@hover ? @color.hover : @color.bg)
-
 ■titletabs□view
     # used by title to park buffers of the fileeditor, each tab is displayed by a titlefile
 
@@ -130,7 +115,7 @@ use                 ◆ titlefile
 
     fileView: tab =>
 
-        tf = new tabfile @screen 'title_tab'
+        tf = new titlefile @screen 'title_tab'
         tf.setColor 'bg' theme.title.tabs
         tf.set (tab.file ? slash.tilde(tab.file) : 'untitled') @isDirty(tab)
         tf.on 'action' (action) => @emit 'action' action tab

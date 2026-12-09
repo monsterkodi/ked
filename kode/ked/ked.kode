@@ -518,6 +518,8 @@ FRAME_MS = 16
         if dir > 0 ➜ @loadTab tabs[-1] 'first'
                    ➜ @loadTab tabs[0]  'last'
 
+    loadTabAt: index => @loadTab @title.titletabs.tabs[index] if @title.titletabs.tabs[index]
+
     loadTab: tab at='first' ◯=>
 
         ⮐ if not @title.titletabs.load tab @currentFile at
@@ -1033,7 +1035,8 @@ FRAME_MS = 16
             'ctrl+s' 'cmd+s'             ➜ ⮐ @saveFile() if not @funcol.colorpicker.hasFocus()
             'shift+cmd+s' 'shift+ctrl+s' ➜ ⮐ @saveAs()
             'alt+1'                      ➜ ⮐ post.emit 'filepos.goBackward'  
-            'alt+2'                      ➜ ⮐ post.emit 'filepos.goForward'   
+            'alt+2' 'alt+3' 'alt+4' 'alt+5'
+            'alt+6' 'alt+7' 'alt+8' 'alt+9' ➜ ⮐ @loadTabAt parseInt(key[-1])-2   
             'cmd+1' 'ctrl+1'             ➜ ⮐ post.emit 'filepos.swapPrevious'
             'alt+h'                      ➜ ⮐ @showFileposHistory()
             'ctrl+r' 'cmd+r'             ➜ ⮐ @reloadFile()

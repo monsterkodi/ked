@@ -50,6 +50,7 @@ outside the state, swapped by hand:
   any other key disarms it, bare modifier presses don't
 - `alt+cmd+=` loads the last tab and parks the buffer first, so repeating it goes round all tabs.
   `alt+cmd+-` loads the first tab and parks the buffer last.
+  `alt+2` … `alt+9` load the 1st … 8th bubble (`ked.loadTabAt`), `alt+2` replaced filepos goForward.
   `ctrl+tab` doesn't reach ked, kitty probably takes it. no key tests until the keys are settled
   or there is a way to ask for the right keys
 - `cmd+w` stays the window close
@@ -66,7 +67,8 @@ outside the state, swapped by hand:
 - one bubble per parked tab, the active buffer has no bubble, it is the titlefile
 - right of filepos, they shrink in `hbox_shrink` before the crumbs do
 - too narrow: the first letters and a `+n`
-- label: the file name, `untitled` for a newFile, a `●` in `theme.title.dirty` when dirty (`tabfile`, a titlefile subclass)
+- label: the file name, `untitled` for a newFile, a `●` in `theme.title.dirty` when dirty.
+  titlefile draws the dot, for the current file too: `title.fit` passes `state.isDirty()`
 - a themed background, a `theme.title.tabs` key
 
 ## disk

@@ -225,4 +225,40 @@ titleRow = ->
         tabs.files.map((f) -> row[f.cells.x+2...f.cells.x+f.rounded.length-1].trim()) ▸ ['single.txt' 'ipsum.txt']
         title.titlefile.file ▸ 'untitled'
 
+    ▸ the current file shows the dirty dot
+
+        ◯ fresh()
+
+        titleRow()
+        title.titlefile.rounded.includes '●' ▸ false
+
+        state.insert 'x'
+
+        row = titleRow()
+        tf  = title.titlefile
+        dot = tf.rounded.indexOf '●'
+        row[tf.cells.x+dot]                 ▸ '●'
+        ked.screen.get_fg(tf.cells.x+dot 0) ▸ theme.title.dirty
+
+        state.undo()
+
+        titleRow()
+        title.titlefile.rounded.includes '●' ▸ false
+
+    ▸ a tab loads by its position
+
+        ◯ fresh()
+        ked.newTab()
+        ◯ ked.load 'files/text/single.txt'
+        ked.newTab()
+
+        ked.loadTabAt 1
+
+        ked.currentFile.endsWith 'ipsum.txt' ▸ true
+        names() ▸ [undefined 'single.txt']
+
+        ked.loadTabAt 5
+
+        ked.currentFile.endsWith 'ipsum.txt' ▸ true
+
         tabs.clear()
