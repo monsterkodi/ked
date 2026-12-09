@@ -215,6 +215,17 @@ key   = combo   -> editor.grabFocus() ; editor.onKey combo type:'press' combo:co
         screen.get_bg(gx() 2) ▸ gutter.color.bg_fully_selected
         screen.get_bg(gx() 3) ▸ gutter.color.bg_git_mod
 
+        md lines:['aa' 'bb']
+
+        screen.get_bg(gx() 2)                    ▸ gutter.color.md_bg
+        screen.get_bg(gutter.cells.x 9)          ▸ gutter.color.md_bg
+
+        md layout:[0 0 40 6] lines:['a' 'b' 'c' 'd' 'e' 'f'] cursors:[[0 5]] stepScales:2 view:[0 0]
+
+        state.rowOfLine 5                        ▸ 5
+        state.lineHeight 5                       ▸ 3
+        screen.get_bg(gx() 5)                    ▸ gutter.color.md_bg
+
         md mode:[]
 
         screen.get_fg(gx() 1) ▸ gutter.color.fg

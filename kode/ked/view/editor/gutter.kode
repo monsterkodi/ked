@@ -344,6 +344,8 @@ use ../base        ◆ view
         lineno += ' '
         lineno
         
+    markdColors: => @state.markd? and @state.syntax?.ext == 'md'
+
     fgcolor: x y ->
 
     drawGitScroll: ->
@@ -385,7 +387,9 @@ use ../base        ◆ view
     draw: ->
         
         ⮐ if not @visible()
-        
+
+        @cells.fill_rect 0 0 @cells.cols-1 @cells.rows-1 ' ' null (@markdColors() ? @color.md_bg : @color.bg)
+
         mainCursor = @state.mainCursor()
         
         li  = @state.s.view[1]
@@ -444,7 +448,7 @@ use ../base        ◆ view
     drawLineno: (text row y sub isMain hasCursor selected highlighted spansel mark rowBg) ->
 
         mainFg  = color.darken(@color.cursor_main @state.hasFocus?1:0.5)
-        markd   = @state.markd? and @state.syntax?.ext == 'md'
+        markd   = @markdColors()
 
         if @state.rectree?
             if @state.popoEditorWithFocus()
