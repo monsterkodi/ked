@@ -3,6 +3,40 @@ use ./utils ▪ kc
 
 ▸ basics
 
+    # ▸ compchain with an expression on the left in a condition # TODO
+    #
+    #     kc  'x = a - b <= c < d and e'  ▸ 'x = (a - b <= c && c < d) && e'
+    #
+    #     kc  """
+    #         if a - b <= c < d and e ➜ 1
+    #         """ ▸
+    #         """
+    #         if ((a - b <= c && c < d) && e)
+    #         {
+    #             1
+    #         }
+    #         """
+    #
+    #     kc  """
+    #         1 if a - b <= c < d and e
+    #         """ ▸
+    #         """
+    #         if ((a - b <= c && c < d) && e)
+    #         {
+    #             1
+    #         }
+    #         """
+    #
+    #     kc  """
+    #         while a - b <= c < d and e ➜ 1
+    #         """ ▸
+    #         """
+    #         while ((a - b <= c && c < d) && e)
+    #         {
+    #             1
+    #         }
+    #         """
+
     ▸ literals
 
         kc  ''                ▸ ''
