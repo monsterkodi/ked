@@ -65,7 +65,7 @@ differ = (function ()
         }).bind(this)
         this.choices.pageDownRow = this.pageDownRow
         this.choices.pageUpRow = this.pageUpRow
-        this.diffed = new editorClass(this.screen,`${this.name}_diffed`,['scroll','gutter','mouse','delta','focusCursor'])
+        this.diffed = new editorClass(this.screen,`${this.name}_diffed`,['scrllr','gutter','mouse','delta','focusCursor'])
         this.diffed.hide()
         post.on('differ.status',this.status)
         post.on('differ.file',this.file)

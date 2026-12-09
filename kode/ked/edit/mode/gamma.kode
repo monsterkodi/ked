@@ -190,6 +190,8 @@ use ../../view/menu ◆ differfile
             'fill' 'ghunk' ➜ ⮐ theme.diff[drow.kind]
             'file'         ➜ ⮐ theme.diff['divider bg']
 
+    gutterBg: y -> theme.diff['ghunk gutter'] if @drows[y]?.kind == 'ghunk'
+
     bgSpans: y ->
 
         drow = @drows[y]

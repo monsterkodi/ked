@@ -61,7 +61,7 @@ searcher
                             js
 diff
                         similarity   0.4
-                        soloDeleted  false
+                        soloShowsDeletedLines  true
                         ignore
                             js
                             json

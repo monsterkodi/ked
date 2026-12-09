@@ -227,6 +227,13 @@ use ../theme  ◆ theme
                 bg = m.rowBg y
                 ⮐ bg if bg?
 
+    @gutterBg: state y ->
+
+        for m in @active[state.name]
+            if m.gutterBg is func
+                bg = m.gutterBg y
+                ⮐ bg if bg?
+
     @bgSpans: state y ->
 
         spans = []

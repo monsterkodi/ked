@@ -46,7 +46,7 @@ use              ◆ gamma
         if @solo ➜ @gamma.hide() else @gamma.show()
 
         if @solo
-            deleted = config.get 'diff.soloDeleted' false
+            deleted = config.get 'diff.soloShowsDeletedLines' true
             @setRows belt.singleRowsForPatch(@patch deleted) @patch 'new' @sources @root
         else
             {left right} = belt.dualRowsForPatch @patch

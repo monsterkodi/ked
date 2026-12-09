@@ -61,6 +61,7 @@ the generic mode hooks the editor calls, all with the state, none of them about 
 | `mouseItems state`          | the views the mode owns that get mouse and wheel events before the editor |
 | `onKey state key event`     | called before the focus check, routes keys to a focused view of the mode  |
 | `rowBg state y`             | a background color for the whole row of line y, after markd's code blocks |
+| `gutterBg state y`          | a background color for the gutter of line y, below git marks and selections |
 | `bgSpans state y`           | background spans `[x1 x2 color]` for line y, drawn like the color spans   |
 | `lineno state y`            | the line index the gutter shows, null for a blank, undefined keeps the default |
 | `stop`                      | exists, hides the owned views and gives the space back                    |
@@ -199,7 +200,7 @@ delta has two modes: `dual` shows gamma's pane on the left and its own on the ri
 both the history and cmd+i start in dual mode. `@solo` in delta is the flag, `setSolo` switches, `setPatch` takes it as its last argument.
 the rows keep their own names: `dualRowsForPatch` for dual mode, `singleRowsForPatch` for solo mode.
 
-in solo mode the config `diff.soloDeleted` decides about the deleted lines, default false:
+in solo mode the config `diff.soloShowsDeletedLines` decides about the deleted lines, default false:
 
 - false: they are filtered out, together with the filler rows of dual mode
 - true: they are taken over from gamma, as `del` rows between the other rows, in git's order.

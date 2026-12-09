@@ -408,6 +408,7 @@ use ../base        ◆ view
             spansel     = @state.isSpanSelectedLine y
             
             mark = @lineMarks[y]
+            rowBg = mode.gutterBg @state y
 
             mainRow = (y == mainCursor[1]) ? @state.cursorCell(@state.s.main)[1] : -1
             marker  = lpad(lineno.length-1 '⮐') + ' '
@@ -431,14 +432,14 @@ use ../base        ◆ view
 
                 isMain = rr == mainRow
                 rowCur = hasCursor and (height == scale or curRows.has(rr))
-                @drawLineno text sr y (r>0 and not isMain) isMain rowCur selected highlighted spansel mark
+                @drawLineno text sr y (r>0 and not isMain) isMain rowCur selected highlighted spansel mark rowBg
 
             row += height
             li  += 1
 
         @drawGitScroll()
 
-    drawLineno: (text row y sub isMain hasCursor selected highlighted spansel mark) ->
+    drawLineno: (text row y sub isMain hasCursor selected highlighted spansel mark rowBg) ->
 
         mainFg  = color.darken(@color.cursor_main @state.hasFocus?1:0.5)
 
@@ -473,6 +474,7 @@ use ../base        ◆ view
                 mark?          ➜ @changeColor mark.kind
                 spansel        ➜ @color.bg_selected
                 selected       ➜ @color.bg_fully_selected
+                rowBg?         ➜ rowBg
                                ➜ @color.bg
 
             bg = color.darken bg if selected and not @cells.screen.t.hasFocus
