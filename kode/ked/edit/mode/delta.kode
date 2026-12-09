@@ -140,7 +140,7 @@ use              ◆ gamma
         ⮐ ret if ret != 'unhandled'
 
         switch key
-            'cmd+return' 'ctrl+return' ➜ ⮐ @jumpToFile()
+            'cmd+return' 'ctrl+return' 'return' ➜ ⮐ @jumpToFile()
         'unhandled'
 
     jumpToFile: ->

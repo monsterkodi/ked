@@ -151,8 +151,33 @@ a couple is a deleted line and the added line it became, the two lines that diff
 - two lines are coupled when their similarity is at least the config value `diff.similarity`, default 0.4
 - that is delta's default `max-line-distance` of 0.6, turned around
 - a pair of runs is aligned by a dynamic program that maximizes the summed similarity of the couples.
-  runs with more than 10000 line pairs are coupled in plain order instead
+  runs with more than 10000 line pairs are coupled in plain order instead, each pair still has to reach the threshold
 - tool/diff takes the threshold as an argument, the caller reads the config
+
+`similarityOfDiffTexts` splits both lines into tokens and computes 1 − changed graphemes ÷ all graphemes of both lines.
+1 is the same line apart from blanks, 0 has nothing in common:
+
+||
+| old                 | new                  | similarity |
+|---------------------|----------------------|-----------:|
+| `@handle key`       | `@handle key event`  | 0.80       |
+| `x = a + b`         | `x = a - b`          | 0.80       |
+| `return foo(bar)`   | `return baz(qux)`    | 0.57       |
+| `if a then b`       | `for x in list`      | 0.00       |
+| `    indent`        | `  indent`           | 1.00       |
+||
+
+a couple shares a row, both sides get the `couple` background and the changed parts the `emph` background.
+a line that stays single gets the plain `add` or `del` background and no emph.
+between two couples it shares a row with a single line of the other side without being compared to it, otherwise a filler stands opposite.
+
+the direction of the threshold, higher is stricter:
+
+- towards 1: only nearly identical lines couple, rewritten lines show as blocks, red on one side and green on the other.
+  at 1 only lines that differ in blanks alone are coupled
+- towards 0: more lines couple, even with little in common, and the emph covers most of the line.
+  at 0 every deleted line is coupled with an added line as far as the order allows, `if a then b` and `for x in list` stand side by side, all emph
+- at 0.4 a couple needs a bit more than half of its graphemes in common: `return foo(bar)` ▸ `return baz(qux)` is a couple, a line written anew is not
 
 ## colors
 

@@ -74,7 +74,7 @@ use ../../view/menu ◆ differfile
     handleKey: key event ->
 
         switch key
-            'cmd+return' 'ctrl+return'
+            'cmd+return' 'ctrl+return' 'return'
                 [x y] = @state.mainCursor()
                 drow  = @drows[y]
                 if drow?.kind == 'file'
