@@ -142,7 +142,7 @@ seen in a claude in the default permission mode, editing a file:
 
 - `git diff --no-index -U3 <old> <tmp new>` through `util/git`, the text goes to tool/diff, the patch to a `delta` editor
 - the sources are the old file on disk and `new_file_contents`, so syntax is right on both sides
-- where it shows: a popup like the differ's diff, over the editor, focused, the header names the file and `claude`
+- where it shows: in a tab, one tab per `tab_name`, so `close_tab` closes a real tab. ked gets tabs first, in their own plan
 - keys: cmd+s or return accepts ➜ `FILE_SAVED`, esc or cmd+w rejects ➜ `DIFF_REJECTED`, then the popup closes
 - `close_tab` closes it without an answer of its own, the pending openDiff is answered `DIFF_REJECTED`
 - ked does not write the file, claude does after `FILE_SAVED`, ked's watcher reloads it (to verify: vscode may send the contents back)
@@ -169,7 +169,7 @@ seen in a claude in the default permission mode, editing a file:
 1. ✔ spike: wsock, lock file, initialize, an empty tools/list, every message into the log. claude's `/ide` lists ked and connects
 2. ✔ selection: `selection_changed`, `getCurrentSelection`, `getLatestSelection`, `getOpenEditors`, `getWorkspaceFolders`
 3. ✔ files: `openFile`, `checkDocumentDirty`, `saveDocument`. `track state host` gets ked as the host, its `openFile` and `saveFile` are awaited
-4. diffs: `openDiff` in delta, `close_tab`, `closeAllDiffTabs`
+4. diffs: `openDiff` in delta, `close_tab`, `closeAllDiffTabs`. waits for tabs in ked
 5. ✔ `at_mentioned`
 6. starting claude from ked, a key that types the selection into claude's prompt with `kitty @ send-text`
 7. diagnostics: kode compile errors and fishy smells as `getDiagnostics`
