@@ -54,17 +54,20 @@ titleRow = w ->
         titlefile = title.titlefile
 
         titlefile.set '~/s/ked/kode/foo.kode'
-        titlefile.rounded.includes(' foo.kode') ▸ true
+        titlefile.rounded.includes(' foo') ▸ true
+        titlefile.rounded.includes('.kode') ▸ false
         titlefile.syntax.getClass(0 0) ▸ 'file_icon_kode'
         titlefile.syntax.getClass(2 0) ▸ 'file_kode'
-        titlefile.syntax.getClass(5 0) ▸ 'file_ext_kode'
 
         titlefile.layout 0 0 20 1
         ked.screen.init()
         titlefile.draw()
         ked.screen.get_fg(1 0) ▸ theme.syntax.file_icon_kode
         ked.screen.get_fg(3 0) ▸ theme.syntax.file_kode
-        ked.screen.get_fg(8 0) ▸ theme.syntax.file_ext_kode
+
+        titlefile.set '~/s/ked/kode/foo.txt'
+        titlefile.rounded.includes(' foo.txt') ▸ true
+        titlefile.syntax.getClass(5 0) ▸ 'file_ext_txt'
 
         titlefile.set '~/s/ked/.todo'
         titlefile.syntax.getClass(2 0) ▸ 'file_todo'
@@ -372,7 +375,7 @@ titleRow = w ->
             bad.push [w 'message below 3']          if ws.message < 3
             bad.push [w 'message before novim']     if ws.message < want.message and ws.novim > 0
             bad.push [w 'crumbs before message']    if ws.crumbs < want.crumbs and ws.message > 3
-            bad.push [w 'file name']                if not row.includes 'foo.kode'
+            bad.push [w 'file name']                if not row.includes ' foo'
             bad.push [w 'symbol']                   if not row.includes '⦿'
             bad.push [w 'ellipsis']                 if 3 < ws.message < want.message and not row.includes '…'
         bad ▸ []

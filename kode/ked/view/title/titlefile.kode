@@ -47,7 +47,7 @@ use ../base      ◆ view
 
         @file ?= ''
         item = path:@file type:'file'
-        @row = diritem.row item true
+        @row = diritem.row item false
         @text = @row.text
         @text = @text[0...@limit-1] + '…' if @limit and @text.length > @limit
         @syntax.setLines [@row.text]

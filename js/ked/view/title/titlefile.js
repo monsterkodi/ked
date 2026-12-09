@@ -75,7 +75,7 @@ titlefile = (function ()
 
         this.file = ((_48_14_=this.file) != null ? _48_14_ : '')
         item = {path:this.file,type:'file'}
-        this.row = diritem.row(item,true)
+        this.row = diritem.row(item,false)
         this.text = this.row.text
         if (this.limit && this.text.length > this.limit)
         {
