@@ -452,6 +452,8 @@ use ../base        ◆ view
         codeBg  = markd ? @state.markd.codeBg(y) : null
         codeBg  = color.values codeBg if codeBg?
         hidden  = codeBg? and not (isMain or hasCursor or spansel or selected or highlighted)
+        rule    = markd and y < @state.s.lines.length ? @state.markd.markup(y)?.rule : null
+        ruleFg  = @state.syntax.getColor(0 y rule) if rule
 
         if @state.rectree?
             if @state.popoEditorWithFocus()
@@ -491,6 +493,10 @@ use ../base        ◆ view
                                ➜ @color.bg
 
             bg = color.darken bg if selected and not @cells.screen.t.hasFocus
+
+            if rule
+                @cells.set i row '─' ruleFg bg
+                continue
 
             @cells.set i row (y<@state.s.lines.length and not hidden) ? c : ' ' fg bg
 

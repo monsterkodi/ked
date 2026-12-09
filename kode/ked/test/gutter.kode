@@ -247,6 +247,23 @@ key   = combo   -> editor.grabFocus() ; editor.onKey combo type:'press' combo:co
         digits 4                                 ▸ ''
         digits 5                                 ▸ '6'
 
+        rule = '─'.repeat gutter.cells.cols
+
+        md lines:['a' '' '***' '' '- - -' '___' 'b'] cursors:[[0 6]] func: -> diff [{line:6 old:['x'] new:['___']}]
+
+        digits 2                                 ▸ rule
+        digits 4                                 ▸ rule
+        digits 5                                 ▸ rule
+        screen.get_fg(gx() 2)                    ▸ state.syntax.getColor(0 2 'punct rule star')
+        screen.get_fg(gx() 4)                    ▸ state.syntax.getColor(0 4 'punct rule dash')
+        screen.get_fg(gx() 5)                    ▸ state.syntax.getColor(0 5 'punct rule under')
+        screen.get_bg(gx() 2)                    ▸ gutter.color.md_bg
+        screen.get_bg(gx() 5)                    ▸ gutter.color.bg_git_mod
+
+        md lines:['a' '' '***' '' 'b'] cursors:[[0 2]]
+
+        digits 2                                 ▸ '3'
+
         md mode:[]
 
         screen.get_fg(gx() 1) ▸ gutter.color.fg
