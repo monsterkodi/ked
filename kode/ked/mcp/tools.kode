@@ -24,4 +24,14 @@ tools =
                 repo:  type:'string' description:'a path in the git repo, claude\'s working directory when missing'
                 tab:   type:'string' description:'the name of the tab. a named tab stays until the user closes it, showing a diff with the same tab name updates that tab in place. without tab the name is derived from the diff'
 
+    showMessage:
+        description: 'show a message in the title of ked. it stays until the user clicks it, with a body the click opens the body in a new tab. use it to tell the user something without interrupting'
+        inputSchema:
+            type: 'object'
+            properties:
+                title: type:'string' description:'the message, one line'
+                body:  type:'string' description:'optional longer text, shown in a new tab when the user clicks the message'
+                timeout: type:'integer' description:'optional milliseconds after which the message clears itself. without it the message stays until the user clicks it'
+            required: ['title']
+
 export tools

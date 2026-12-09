@@ -74,6 +74,7 @@ openFileProps =
         @ked = new mcp name:'ked' version:(opt?.version ? '1.0') tools:
             revealFile: Object.assign({handler:@revealFile} tools.revealFile)
             showDiff:   Object.assign({handler:@showDiff}   tools.showDiff)
+            showMessage: Object.assign({handler:@showMessage} tools.showMessage)
 
         if @log
             @mcp.on 'received'     (text) -> log '◂ ' + text
@@ -323,6 +324,12 @@ openFileProps =
         ⮐ content:[{type:'text' text:shown.error}] isError:true if shown.error
         ⮐ textResult 'no changes' if empty shown.files
         textResult "ked shows #{shown.files.length} files:\n" + shown.files.map((f) -> "#{f.status} #{f.path}").join('\n')
+
+    showMessage: args =>
+
+        ⮐ content:[{type:'text' text:'no title'}] isError:true if empty args.title
+        post.emit 'message' args.title symbol:(valid(args.body) ? '' : '☻') body:args.body timeout:(args.timeout ? 0)
+        textResult 'message shown'
 
     diagnosedText: path ◯=>
 

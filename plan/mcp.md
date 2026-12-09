@@ -222,11 +222,15 @@ tools the model calls itself. `/ide` tools never reach the model, a server added
   cmd+s and cmd+r do nothing, claude's `close_tab` and `closeAllDiffTabs` leave it alone.
   the same diff again replaces its tab. `dir` is the crumbs: the repo, or the edited file's dir for a review
 
+- `showMessage {title body}`: `title` goes to the titlemsg with the symbol ☻. with a `body` the symbol is U+F075,
+  the message stays until clicked and the click (`message.open`) opens a new tab with the title and the body
+
 ### steps
 
 1. ✔ spike: the bridge, `tools`, the `/ked` path, `revealFile`
 2. ✔ `showDiff`
-3. more tools, to decide: reading the buffer with unsaved changes, the open files of ked, a message in ked's title
+3. ✔ `showMessage`
+4. more tools, to decide: reading the buffer with unsaved changes, the open files of ked
 
 ## steps
 

@@ -39,12 +39,14 @@ use ../base      ◆ view
         @level  = opt.level ? 'info'
         @symbol = opt.symbol ? (@level == 'info' ? '⦿' : '⚠')
         @fg     = opt.fg is str ? color.values(opt.fg) : opt.fg
+        @body   = opt.body if valid opt.body
+        delete @body if empty opt.body
 
         if @level == 'error'
             ked?.logfile?.write "#{@symbol} #{text}"
 
         clearTimeout @timer
-        timeout = opt.timeout ? (@level == 'info' ? 4000 : 0)
+        timeout = opt.timeout ? (@level == 'info' and not @body ? 4000 : 0)
         @timer = setTimeout @clear timeout if timeout
 
         post.emit 'redraw'
@@ -53,6 +55,7 @@ use ../base      ◆ view
 
         clearTimeout @timer
         delete @text
+        delete @body
         post.emit 'redraw'
 
     noText:     => not @text is str
@@ -63,7 +66,9 @@ use ../base      ◆ view
     onMouse: event =>
 
         ⮐ false if @noText() or not @cells.isInsideEvent event
-        @clear() if event.type == 'press'
+        if event.type == 'press'
+            post.emit 'message.open' @text @body if @body
+            @clear()
         true
 
     draw: x y w ->

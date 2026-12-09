@@ -101,6 +101,7 @@ CLAUDE_TAB = '✻ [Claude Code] '
         post.on 'quicky'            @onQuicky
         post.on 'file.new'          @newFile
         post.on 'tab.load'          @loadTab
+        post.on 'message.open'      @openMessage
         post.on 'file.reload'       @reloadFile
         post.on 'file.open'         @openFile
         post.on 'file.openTab'      @openTab
@@ -160,6 +161,7 @@ CLAUDE_TAB = '✻ [Claude Code] '
         post.removeListener 'quicky'            @onQuicky
         post.removeListener 'file.new'          @newFile
         post.removeListener 'tab.load'          @loadTab
+        post.removeListener 'message.open'      @openMessage
         post.removeListener 'file.reload'       @reloadFile
         post.removeListener 'file.open'         @openFile
         post.removeListener 'file.openTab'      @openTab
@@ -503,6 +505,13 @@ CLAUDE_TAB = '✻ [Claude Code] '
 
         @title.titletabs.park @currentFile
         @newFile()
+
+    openMessage: title body =>
+
+        @newTab()
+        @editor.state.loadLines "#{title}\n\n#{body}".split('\n')
+        @t.setCursor 0 0
+        @redraw()
 
     closeTab: =>
 
