@@ -244,10 +244,10 @@ complete
 ##syntax
 
 syntax
-    text                                    #fff
-    text file                               #eee
+    text                                    #fff   
+    text file                               #eee   
     diff file                               #c4a7e7
-    diff ghunk                              #9ccfd8
+    diff ghunk                              #333   
     punct                                   #77b   
     template                                #555   
     define                                  #555   
