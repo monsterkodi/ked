@@ -1,6 +1,7 @@
 
 use ../../../kxk ▪ slash kseg
 use ../../util   ◆ syntax
+use ../tool      ◆ belt
 use ../../theme  ◆ theme
 
 ■gamma
@@ -25,16 +26,16 @@ use ../../theme  ◆ theme
 
     dissAt: y => @diss[y]
 
-    setRows: drows patch side ->
+    setRows: drows patch side sources ->
 
         @drows = drows
-        @diss  = @dissForRows drows patch side
+        @diss  = @dissForRows drows patch side sources
 
         lines = drows.map (r) -> r.text
         lines = [''] if empty lines
         @state.loadLines lines
 
-    dissForRows: drows patch side ->
+    dissForRows: drows patch side sources ->
 
         diss   = drows.map (r) -> []
         blocks = {}
@@ -48,17 +49,56 @@ use ../../theme  ◆ theme
                     blocks[drow.fi].push y
 
         for fi,ys of blocks
+
             fpatch = patch[fi]
-            if side == 'old'
-                path = fpatch.oldPath ? fpatch.newPath
-            else
-                path = fpatch.newPath ? fpatch.oldPath
-            hl = new syntax 'gamma'
-            hl.setExt slash.ext(path)
-            hl.setLines ys.map((y) -> drows[y].text)
-            for y,i in ys
+            full   = {}
+            rest   = []
+            refs   = []
+            upto   = old:-1 new:-1
+
+            for y in ys
+                drow  = drows[y]
+                which = switch drow.kind
+                    'del' ➜ 'old'
+                    'add' ➜ 'new'
+                          ➜ side
+                index = fpatch.ghunks[drow.gi].dlines[drow.di][which]
+                upto[which] = max upto[which] index
+                refs.push [y which index]
+
+            for [y which index] in refs
+                full[which] ?= @dissForSource sources?[fi]?[which] @pathOfSide(fpatch which) upto[which]
+                if full[which]?[index]?
+                    diss[y] = full[which][index]
+                else
+                    rest.push y
+
+            continue if empty rest
+
+            hl = @highlighter @pathOfSide(fpatch side)
+            hl.setLines rest.map((y) -> drows[y].text)
+            for y,i in rest
                 diss[y] = hl.diss[i] ? []
         diss
+
+    pathOfSide: fpatch side ->
+
+        ⮐ fpatch.oldPath ? fpatch.newPath if side == 'old'
+        fpatch.newPath ? fpatch.oldPath
+
+    highlighter: path ->
+
+        hl = new syntax 'gamma'
+        hl.setExt slash.ext(path)
+        hl
+
+    dissForSource: text path upto ->
+
+        ⮐ false if not text is str
+
+        hl = @highlighter path
+        hl.setLines belt.linesForText(text)[..upto]
+        hl.diss
 
     rowBg: y ->
 

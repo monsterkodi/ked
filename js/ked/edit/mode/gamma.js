@@ -1,4 +1,4 @@
-var _k_ = {empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}, list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}}
+var _k_ = {empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}, list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, max: function (x,y) { if (arguments.length === 2 && typeof x === 'number' && typeof y === 'number' && x === x && y === y) {return (y > x ? y : x) + 0}; var m = -Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.max.apply(_k_.max,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n > m ? n : m}}}; return m }, isStr: function (o) {return typeof o === 'string' || o instanceof String}}
 
 var gamma
 
@@ -7,6 +7,8 @@ let slash = kxk.slash
 let kseg = kxk.kseg
 
 import syntax from "../../util/syntax.js"
+
+import belt from "../tool/belt.js"
 
 import theme from "../../theme/theme.js"
 
@@ -42,12 +44,12 @@ gamma = (function ()
         return this.diss[y]
     }
 
-    gamma.prototype["setRows"] = function (drows, patch, side)
+    gamma.prototype["setRows"] = function (drows, patch, side, sources)
     {
         var lines
 
         this.drows = drows
-        this.diss = this.dissForRows(drows,patch,side)
+        this.diss = this.dissForRows(drows,patch,side,sources)
         lines = drows.map(function (r)
         {
             return r.text
@@ -59,9 +61,9 @@ gamma = (function ()
         return this.state.loadLines(lines)
     }
 
-    gamma.prototype["dissForRows"] = function (drows, patch, side)
+    gamma.prototype["dissForRows"] = function (drows, patch, side, sources)
     {
-        var blocks, diss, drow, fi, fpatch, hl, i, path, y, ys, _47_36_, _53_38_, _55_38_, _60_37_
+        var blocks, diss, drow, fi, fpatch, full, hl, i, index, refs, rest, upto, which, y, ys, _48_36_, _70_28_, _81_37_
 
         diss = drows.map(function (r)
         {
@@ -81,7 +83,7 @@ gamma = (function ()
                 case 'ctx':
                 case 'del':
                 case 'add':
-                    blocks[drow.fi] = ((_47_36_=blocks[drow.fi]) != null ? _47_36_ : [])
+                    blocks[drow.fi] = ((_48_36_=blocks[drow.fi]) != null ? _48_36_ : [])
                     blocks[drow.fi].push(y)
                     break
             }
@@ -91,28 +93,100 @@ gamma = (function ()
         {
             ys = blocks[fi]
             fpatch = patch[fi]
-            if (side === 'old')
+            full = {}
+            rest = []
+            refs = []
+            upto = {old:-1,new:-1}
+            var list1 = _k_.list(ys)
+            for (var _b_ = 0; _b_ < list1.length; _b_++)
             {
-                path = ((_53_38_=fpatch.oldPath) != null ? _53_38_ : fpatch.newPath)
+                y = list1[_b_]
+                drow = drows[y]
+                which = ((function ()
+                {
+                    switch (drow.kind)
+                    {
+                        case 'del':
+                            return 'old'
+
+                        case 'add':
+                            return 'new'
+
+                        default:
+                            return side
+                    }
+
+                }).bind(this))()
+                index = fpatch.ghunks[drow.gi].dlines[drow.di][which]
+                upto[which] = _k_.max(upto[which],index)
+                refs.push([y,which,index])
             }
-            else
+            var list2 = _k_.list(refs)
+            for (var _c_ = 0; _c_ < list2.length; _c_++)
             {
-                path = ((_55_38_=fpatch.newPath) != null ? _55_38_ : fpatch.oldPath)
+                y = list2[_c_][0]
+                which = list2[_c_][1]
+                index = list2[_c_][2]
+                full[which] = ((_70_28_=full[which]) != null ? _70_28_ : this.dissForSource((sources != null ? sources[fi] != null ? sources[fi][which] : undefined : undefined),this.pathOfSide(fpatch,which),upto[which]))
+                if (((full[which] != null ? full[which][index] : undefined) != null))
+                {
+                    diss[y] = full[which][index]
+                }
+                else
+                {
+                    rest.push(y)
+                }
             }
-            hl = new syntax('gamma')
-            hl.setExt(slash.ext(path))
-            hl.setLines(ys.map(function (y)
+            if (_k_.empty(rest))
+            {
+                continue
+            }
+            hl = this.highlighter(this.pathOfSide(fpatch,side))
+            hl.setLines(rest.map(function (y)
             {
                 return drows[y].text
             }))
-            var list1 = _k_.list(ys)
-            for (i = 0; i < list1.length; i++)
+            var list3 = _k_.list(rest)
+            for (i = 0; i < list3.length; i++)
             {
-                y = list1[i]
-                diss[y] = ((_60_37_=hl.diss[i]) != null ? _60_37_ : [])
+                y = list3[i]
+                diss[y] = ((_81_37_=hl.diss[i]) != null ? _81_37_ : [])
             }
         }
         return diss
+    }
+
+    gamma.prototype["pathOfSide"] = function (fpatch, side)
+    {
+        var _86_25_, _87_23_
+
+        if (side === 'old')
+        {
+            return ((_86_25_=fpatch.oldPath) != null ? _86_25_ : fpatch.newPath)
+        }
+        return ((_87_23_=fpatch.newPath) != null ? _87_23_ : fpatch.oldPath)
+    }
+
+    gamma.prototype["highlighter"] = function (path)
+    {
+        var hl
+
+        hl = new syntax('gamma')
+        hl.setExt(slash.ext(path))
+        return hl
+    }
+
+    gamma.prototype["dissForSource"] = function (text, path, upto)
+    {
+        var hl
+
+        if (!(_k_.isStr(text)))
+        {
+            return false
+        }
+        hl = this.highlighter(path)
+        hl.setLines(belt.linesForText(text).slice(0, typeof upto === 'number' ? upto+1 : Infinity))
+        return hl.diss
     }
 
     gamma.prototype["rowBg"] = function (y)
@@ -172,4 +246,4 @@ gamma = (function ()
 
 export default gamma;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZ2FtbWEuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL2VkaXQvbW9kZS9nYW1tYS5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ2EsVUFBQTtJQUFNO0lBQU07O09BQ04sYUFBUjs7T0FDUSxZQUFUOzs7QUFFVCxTQUFEOzthQUVJLE9BQUk7O1FBQUQ7OztRQUVDLEtBQUMsT0FBUTtRQUNULEtBQUM7UUFDRCxLQUFDOzs7cUJBRUw7O1FBRUksS0FBQyxNQUFNLFdBQVc7ZUFDbEIsS0FBQyxNQUFNLE9BQU8sU0FBUyxLQUFDOzs7cUJBRTVCOztRQUVJLEtBQUMsTUFBTSxPQUFPLFNBQVM7UUFDdkIsS0FBQyxNQUFNLFdBQVc7UUFDbEIsS0FBQztlQUNELEtBQUM7OztxQkFFTCxxQkFBUTs7ZUFBSyxLQUFDLEtBQUs7OztxQkFFbkIsc0JBQVMsT0FBTSxPQUFNOzs7O1FBRWpCLEtBQUMsUUFBUTtRQUNULEtBQUMsT0FBUSxLQUFDLFlBQVksTUFBTSxNQUFNO1FBRWxDLFFBQVEsTUFBTSxjQUFLOzttQkFBTSxFQUFFOztzQkFDTDs7WUFBdEIsU0FBUzs7ZUFDVCxLQUFDLE1BQU0sVUFBVTs7O3FCQUVyQiwwQkFBYSxPQUFNLE9BQU07Ozs7UUFFckIsT0FBUyxNQUFNLGNBQUs7Ozs7UUFDcEI7NEJBRWM7YUFBTDs7WUFBTDtvQkFDTyxLQUFLOztxQkFDUjtxQkFBTztvQkFDSCxLQUFLLE9BQU0sTUFBTSxFQUFFLE9BQU8sS0FBSyxLQUFLLEtBQUssTUFBTSxPQUFPLGFBQWEsS0FBSzs7cUJBQzVFO3FCQUFNO3FCQUFNO29CQUNSLE9BQU8sS0FBSyxnQkFBWixPQUFPLEtBQUs7b0JBQ1osT0FBTyxLQUFLLElBQUksS0FBSzs7Ozs7YUFFN0IsTUFBUzs7WUFBTixLQUFNO1lBQ1QsU0FBUyxNQUFNO2dCQUNaLFNBQVE7O2dCQUNQLGlCQUFPLE9BQU8sNkJBQVUsT0FBTzs7OztnQkFFL0IsaUJBQU8sT0FBTyw2QkFBVSxPQUFPOztZQUNuQyxTQUFTLE9BQU87WUFDaEIsR0FBRyxPQUFPLE1BQU0sSUFBSTtZQUNwQixHQUFHLFNBQVMsR0FBRyxjQUFLOzt1QkFBTSxNQUFNLEdBQUc7O2lDQUN4QjtpQkFBTDs7Z0JBQUY7Z0JBQ0EsS0FBSyxlQUFLLEdBQUcsS0FBSzs7O2VBQzFCOzs7cUJBRUosb0JBQU87Ozs7UUFFSCxPQUFPLEtBQUMsTUFBTTtjQUNMOzs7O2dCQUVGLEtBQUs7O2lCQUNSO2lCQUFNO3VCQUFvQixNQUFNLE1BQUssS0FBSyxVQUFVLEtBQUssZ0JBQWdCLEtBQUs7O2lCQUM5RTtpQkFBTztpQkFBTzt1QkFBWSxNQUFNLEtBQUssS0FBSzs7Ozs7O3FCQUVsRCxzQkFBUzs7OztRQUVMLE9BQU8sS0FBQyxNQUFNO2NBQ0YsZUFBQSxLQUFNOzs7O1FBRWxCLEtBQUssTUFBTSxRQUFRLEtBQUs7ZUFDeEIsS0FBSyxLQUFLLGNBQUs7O29CQUFXLE1BQU0sR0FBRyxNQUFNLEdBQUc7Ozs7cUJBRWhELHFCQUFROzs7O1FBRUosT0FBTyxLQUFDLE1BQU07Y0FDSzs7bUJBQWpCOztlQUNGLEtBQUs7OztXQTlFWjs7O2VBZ0ZNIn0=
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZ2FtbWEuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL2VkaXQvbW9kZS9nYW1tYS5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ2EsVUFBQTtJQUFNO0lBQU07O09BQ04sYUFBUjs7T0FDUSxXQUFaOztPQUNZLFlBQVQ7OztBQUVULFNBQUQ7O2FBRUksT0FBSTs7UUFBRDs7O1FBRUMsS0FBQyxPQUFRO1FBQ1QsS0FBQztRQUNELEtBQUM7OztxQkFFTDs7UUFFSSxLQUFDLE1BQU0sV0FBVztlQUNsQixLQUFDLE1BQU0sT0FBTyxTQUFTLEtBQUM7OztxQkFFNUI7O1FBRUksS0FBQyxNQUFNLE9BQU8sU0FBUztRQUN2QixLQUFDLE1BQU0sV0FBVztRQUNsQixLQUFDO2VBQ0QsS0FBQzs7O3FCQUVMLHFCQUFROztlQUFLLEtBQUMsS0FBSzs7O3FCQUVuQixzQkFBUyxPQUFNLE9BQU0sTUFBSzs7OztRQUV0QixLQUFDLFFBQVE7UUFDVCxLQUFDLE9BQVEsS0FBQyxZQUFZLE1BQU0sTUFBTSxLQUFLO1FBRXZDLFFBQVEsTUFBTSxjQUFLOzttQkFBTSxFQUFFOztzQkFDTDs7WUFBdEIsU0FBUzs7ZUFDVCxLQUFDLE1BQU0sVUFBVTs7O3FCQUVyQiwwQkFBYSxPQUFNLE9BQU0sTUFBSzs7OztRQUUxQixPQUFTLE1BQU0sY0FBSzs7OztRQUNwQjs0QkFFYzthQUFMOztZQUFMO29CQUNPLEtBQUs7O3FCQUNSO3FCQUFPO29CQUNILEtBQUssT0FBTSxNQUFNLEVBQUUsT0FBTyxLQUFLLEtBQUssS0FBSyxNQUFNLE9BQU8sYUFBYSxLQUFLOztxQkFDNUU7cUJBQU07cUJBQU07b0JBQ1IsT0FBTyxLQUFLLGdCQUFaLE9BQU8sS0FBSztvQkFDWixPQUFPLEtBQUssSUFBSSxLQUFLOzs7OzthQUU3QixNQUFTOztZQUFOLEtBQU07WUFFVCxTQUFTLE1BQU07WUFDZjtZQUNBO1lBQ0E7WUFDQSxRQUFTLElBQUksR0FBRyxJQUFJO2lDQUVYOzs7Z0JBQUw7Z0JBQ0EsT0FBUSxNQUFNO2dCQUNkOzs0QkFBZSxLQUFLOzs2QkFDaEI7bUNBQVE7OzZCQUNSO21DQUFROzs7bUNBQ0E7Ozs7Z0JBQ1osUUFBUSxPQUFPLE9BQU8sS0FBSyxJQUFJLE9BQU8sS0FBSyxJQUFJO2dCQUMvQyxLQUFLLGlCQUFhLEtBQUssT0FBTztnQkFDOUIsS0FBSyxNQUFNLEVBQUUsTUFBTTs7aUNBRUE7OztnQkFBbEI7Z0JBQUU7Z0JBQU07Z0JBQ1QsS0FBSyxtQkFBTCxLQUFLLDRCQUFVLEtBQUMsZUFBYyxrQkFBQSxRQUFTLGNBQVQsUUFBUyxJQUFLLGdDQUFPLEtBQUMsV0FBVyxPQUFPLE9BQU8sS0FBSztzQkFDL0UsS0FBSyxpQkFBTCxLQUFLLE9BQVE7O29CQUNaLEtBQUssS0FBSyxLQUFLLE9BQU87Ozs7b0JBRXRCLEtBQUssS0FBSzs7OzBCQUVBOztnQkFBbEI7O1lBRUEsS0FBSyxLQUFDLFlBQVksS0FBQyxXQUFXLE9BQU87WUFDckMsR0FBRyxTQUFTLEtBQUssY0FBSzs7dUJBQU0sTUFBTSxHQUFHOztpQ0FDMUI7aUJBQUw7O2dCQUFGO2dCQUNBLEtBQUssZUFBSyxHQUFHLEtBQUs7OztlQUMxQjs7O3FCQUVKLHlCQUFZLFFBQU87Ozs7WUFFc0IsU0FBUTs7NkJBQTNDLE9BQU8sNkJBQVUsT0FBTzs7eUJBQzFCLE9BQU8sNkJBQVUsT0FBTzs7O3FCQUU1QiwwQkFBYTs7OztRQUVULFNBQVMsT0FBTztRQUNoQixHQUFHLE9BQU8sTUFBTSxJQUFJO2VBQ3BCOzs7cUJBRUosNEJBQWUsTUFBSyxNQUFLOzs7O2NBRUUsVUFBUjs7bUJBQWI7O1FBRUYsS0FBSyxLQUFDLFlBQVk7UUFDbEIsR0FBRyxTQUFTLEtBQUssYUFBYSxzQkFBUSxvQkFBQTtlQUN0QyxHQUFHOzs7cUJBRVAsb0JBQU87Ozs7UUFFSCxPQUFPLEtBQUMsTUFBTTtjQUNMOzs7O2dCQUVGLEtBQUs7O2lCQUNSO2lCQUFNO3VCQUFvQixNQUFNLE1BQUssS0FBSyxVQUFVLEtBQUssZ0JBQWdCLEtBQUs7O2lCQUM5RTtpQkFBTztpQkFBTzt1QkFBWSxNQUFNLEtBQUssS0FBSzs7Ozs7O3FCQUVsRCxzQkFBUzs7OztRQUVMLE9BQU8sS0FBQyxNQUFNO2NBQ0YsZUFBQSxLQUFNOzs7O1FBRWxCLEtBQUssTUFBTSxRQUFRLEtBQUs7ZUFDeEIsS0FBSyxLQUFLLGNBQUs7O29CQUFXLE1BQU0sR0FBRyxNQUFNLEdBQUc7Ozs7cUJBRWhELHFCQUFROzs7O1FBRUosT0FBTyxLQUFDLE1BQU07Y0FDSzs7bUJBQWpCOztlQUNGLEtBQUs7OztXQXJIWjs7O2VBdUhNIn0=

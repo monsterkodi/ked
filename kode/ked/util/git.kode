@@ -90,6 +90,51 @@ use child_process
                 error 'reject2' err
                 # reject err
         
+#!blobs
+
+    @blobs: specs cwd maxSize=1024*1024 ◯->
+
+        new Promise (resolve) ->
+
+            ⮐ resolve([]) if empty specs
+
+            chunks = []
+            child  = child_process.spawn '/usr/bin/git' ['cat-file' '--batch'] cwd:cwd
+
+            child.on 'error' -> resolve specs.map((s) -> null)
+            child.stdout.on 'data' (data) -> chunks.push data
+            child.on 'close' ->
+
+                buf   = Buffer.concat chunks
+                texts = []
+                pos   = 0
+
+                for spec in specs
+
+                    nl = buf.indexOf 10 pos
+                    if nl < 0
+                        texts.push null
+                        continue
+
+                    header = buf.toString 'utf8' pos nl
+                    pos    = nl + 1
+
+                    if header.endsWith ' missing'
+                        texts.push null
+                        continue
+
+                    parts = header.split ' '
+                    size  = parseInt parts[2]
+                    if parts[1] == 'blob' and size <= maxSize
+                        texts.push buf.toString('utf8' pos pos+size)
+                    else
+                        texts.push null
+                    pos += size + 1
+
+                resolve texts
+
+            child.stdin.end specs.join('\n') + '\n'
+
 #!status
     ###
         checks for changes in the git repository at path

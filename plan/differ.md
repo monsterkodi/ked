@@ -115,7 +115,11 @@ the full old and new files are highlighted, the rows take their spans from there
 - the new file is the file on disk for the working tree, `git show rev:path` for a commit
 - the old file is `git show rev^:path`, or `HEAD:path` for the working tree
 - ghunk-only highlighting is the fallback for huge or binary files
-- for now only the fallback is built: the rows of one file in one pane are highlighted as one block
+- the differ reads all sources of a commit with one `git cat-file --batch` (`git.blobs`), blobs over 1MB are skipped
+- `setPatch patch root sources` takes `sources[fi] = {old new}` texts, a `del` row takes its spans from the old text, an `add` row from the new one
+- a source is highlighted only up to the last line a pane needs
+- rows without a source fall back: the rows of one file in one pane are highlighted as one block
+- the 490KB commit c05ebc24 takes about 300ms to parse and 800ms to highlight, mostly generated js
 
 ## couples
 
@@ -321,7 +325,6 @@ a `del` row of the single pane has no `num`, the line doesn't exist in the new f
 
 - a key to switch the focus between the panes, focus follows the mouse for now
 - a key for `setSingle`
-- syntax from the full old and new files
 - differfile headers with crumbs over the file rows, the file and ghunk rows are plain text for now
 - the history list and the status view still have their old look
 - unify `git.diff`, `gitblock` and the gutter with tool/diff, later, without influencing this feature

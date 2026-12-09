@@ -37,19 +37,19 @@ use              ◆ gamma
 
         super()
 
-    setPatch: @patch @root ->
+    setPatch: @patch @root @sources ->
 
         if @single
-            @setRows belt.singleRowsForPatch(@patch) @patch 'new'
+            @setRows belt.singleRowsForPatch(@patch) @patch 'new' @sources
         else
             {left right} = belt.dualRowsForPatch @patch
-            @setRows right @patch 'new'
-            mode.get(@gamma.state 'gamma').setRows left @patch 'old'
+            @setRows right @patch 'new' @sources
+            mode.get(@gamma.state 'gamma').setRows left @patch 'old' @sources
 
     setSingle: @single ->
 
         if @single ➜ @gamma.hide() else @gamma.show()
-        @setPatch @patch @root
+        @setPatch @patch @root @sources
 
     panes: -> @single ? [@state] : [@state @gamma.state]
 

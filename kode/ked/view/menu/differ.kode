@@ -277,16 +277,38 @@ editorClass = editor
 
         ⮐ if empty text
 
-        patch = belt.patchForGitDiff text config.get('diff.similarity' 0.4)
+        patch   = belt.patchForGitDiff text config.get('diff.similarity' 0.4)
+        sources =◯ @sourcesForPatch patch rev gitDir
 
         mode.start @diffed.state 'delta'
-        mode.get(@diffed.state 'delta').setPatch patch gitDir
+        mode.get(@diffed.state 'delta').setPatch patch gitDir sources
 
         @diffed.show()
         @diffed.state.setCursors [[0 0]]
         @diffed.grabFocus()
         @arrange()
         post.emit 'redraw'
+
+    sourcesForPatch: patch rev gitDir ◯->
+
+        specs = []
+        slots = []
+
+        for fpatch,fi in patch
+            continue if fpatch.binary or empty fpatch.ghunks
+            if fpatch.oldPath?
+                specs.push "#{rev}^:#{fpatch.oldPath}"
+                slots.push fi:fi side:'old'
+            if fpatch.newPath?
+                specs.push "#{rev}:#{fpatch.newPath}"
+                slots.push fi:fi side:'new'
+
+        texts =◯ git.blobs specs gitDir
+
+        sources = patch.map (f) -> {}
+        for slot,i in slots
+            sources[slot.fi][slot.side] = texts[i]
+        sources
 
     hideDiff: =>
 
