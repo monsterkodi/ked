@@ -1,0 +1,155 @@
+# mcp
+
+ked as an ide for claude code: claude sees what you look at, its edits come to ked as diffs you accept or reject
+
+## aim
+
+- claude code finds a running ked with `/ide`, like it finds vscode or neovim
+- the selection and the current file of ked are claude's context, without copy and paste
+- a key in ked sends the selected lines to claude's prompt as an `@file#L1-9` mention
+- claude's file edits open in a `delta` view, accepted or rejected in ked, not only in the terminal
+- ked can start claude in a kitty window next to it, already connected
+
+## the protocol
+
+claude code speaks mcp (json-rpc 2.0) over a websocket to the ide, the ide is the server.
+it is not documented by anthropic. the source is the reverse engineered write-up of claudecode.nvim
+(github.com/coder/claudecode.nvim, PROTOCOL.md, based on the vscode extension, cli 2.1.312 and 2.1.322).
+the strings of the installed cli (2.1.340) confirm the names: `ws-ide`, `sse-ide`, `ide_connected`, `openDiff`, `close_tab`,
+`closeAllDiffTabs`, `FILE_SAVED`, `DIFF_REJECTED`, `TAB_CLOSED`, `selection_changed`, `at_mentioned`, `mcp__ide__executeCode`
+
+### discovery
+
+- the server listens on `127.0.0.1` only, on a random port in 10000-65535
+- it writes `~/.claude/ide/<port>.lock`:
+  ```
+  {"pid": 1234, "workspaceFolders": ["/home/kodi/s/ked"], "ideName": "ked", "transport": "ws", "authToken": "<32 hex chars>"}
+  ```
+- the token comes from `crypto.randomBytes 16`, never from Math.random
+- a claude started by the ide gets `CLAUDE_CODE_SSE_PORT=<port>` and `ENABLE_IDE_INTEGRATION=true` and connects by itself
+- a claude started elsewhere lists the lock files in `/ide` and picks one whose `workspaceFolders` contain its cwd (to verify in the spike)
+- the lock file is deleted on quit, a stale one (dead pid) is ignored or cleaned
+
+### connection
+
+- a websocket upgrade with the header `x-claude-code-ide-authorization: <authToken>`, a wrong token is refused with 401
+- claude sends `initialize` (protocol version 2025-03-26, clientInfo name `claude-code`), then `notifications/initialized`
+- then the notification `ide_connected {pid}`
+- then `tools/list`, and `tools/call` when needed. `ping` is answered
+- the initialize result and the subprotocol are undocumented: the spike logs everything and answers like a plain mcp server
+
+### notifications ked sends
+
+| name                | params                                                                  |
+|---------------------|-------------------------------------------------------------------------|
+| `selection_changed` | `{text filePath fileUrl selection:{start:{line character} end:{line character} isEmpty}}` |
+| `at_mentioned`      | `{filePath lineStart lineEnd}`                                          |
+
+- lines are 0-based, `end` is exclusive, `lineEnd` of `at_mentioned` is the last line
+- a bare cursor is `isEmpty: true`, `start == end`, `text: ''`
+- `character` is utf-16 in vscode, bytes in neovim. claude only reads it to count lines (an `end.character` of 0 drops the last line),
+  ked sends its own x, no conversion
+- `filePath` is always absolute
+
+### tools ked serves
+
+answers are `{content: [{type: 'text' text}]}`, json answers are stringified into `text`
+
+| tool                  | input                                          | answer                                                     |
+|-----------------------|------------------------------------------------|------------------------------------------------------------|
+| `openFile`            | `filePath preview startText endText selectToEndOfLine makeFrontmost` | `Opened file: <path>`                |
+| `openDiff`            | `old_file_path new_file_path new_file_contents tab_name` | blocks until decided: `FILE_SAVED` or `DIFF_REJECTED` |
+| `close_tab`           | `tab_name`                                     | always `TAB_CLOSED`                                        |
+| `closeAllDiffTabs`    |                                                | `CLOSED_<n>_DIFF_TABS`                                     |
+| `getCurrentSelection` |                                                | `{success text filePath selection}` or `{success:false message}` |
+| `getLatestSelection`  |                                                | the last selection sent, same shape                        |
+| `getOpenEditors`      |                                                | `{tabs:[{uri isActive label languageId isDirty}]}`         |
+| `getWorkspaceFolders` |                                                | `{success folders:[{name uri path}] rootPath}`             |
+| `checkDocumentDirty`  | `filePath`                                     | `{success filePath isDirty isUntitled}`                    |
+| `saveDocument`        | `filePath`                                     | `{success filePath saved message}`                         |
+| `getDiagnostics`      | `uri`, optional                                | `[{uri diagnostics:[{message severity range source}]}]`    |
+| `executeCode`         | `code`                                         | jupyter only, ked leaves it out                            |
+
+- the cli calls most tools itself: openDiff for its edit permission prompt, close_tab when the prompt is answered in the terminal.
+  only some reach the model, `mcp__ide__getDiagnostics` and `mcp__ide__executeCode`
+- a diff belongs to the connection that opened it, a new `openDiff` with the same `tab_name` replaces it
+- every `openDiff` has a fresh random `tab_name`
+
+## layers
+
+### kxk/wsock
+
+a websocket server without dependencies, node has a websocket client but no server.
+
+- `http.createServer` with an `upgrade` handler, the accept key is `sha1(key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11')` in base64
+- frames: text, close, ping, pong. client frames are masked, the server's are not. 7, 16 and 64 bit lengths, fragments collected
+- the frame codec is pure functions, buffer in, frames and the rest of the buffer out: tested without sockets
+- emits `open`, `message`, `close` per connection
+
+### ked/mcp/server
+
+json-rpc and mcp, nothing about the editor.
+
+- requests with an id get a result or an error, notifications get nothing
+- `initialize`, `tools/list`, `tools/call`, `ping`, unknown methods answer -32601
+- the tools are a table of `name ➜ {schema handler}`, a handler is async and may block, like openDiff
+- `notify name params` to every connected client
+- testable with a fake connection, no socket
+
+### ked/mcp/ide
+
+the lock file and the bridge to the editor, the only place that knows both sides.
+
+- starts the server when `ide.enabled` is set in the config, writes and removes the lock file
+- the workspace folder is the project root of the current file (`index/prjcts`), updated when it changes
+- listens on the bus: `file.loaded`, the cursors and selections of the main fileeditor ➜ `selection_changed`, debounced
+- the tool handlers post `file.open`, `file.save` and read the state, they don't reach into views
+- the lock file directory is injected, tests never write into `~/.claude` (see knrd test safety)
+
+### restart
+
+ked restarts with execve and keeps its pid. the port and token go into the environment of the new process,
+so the lock file stays valid and claude reconnects to the same address.
+
+## openDiff in ked
+
+- `git diff --no-index -U3 <old> <tmp new>` through `util/git`, the text goes to tool/diff, the patch to a `delta` editor
+- the sources are the old file on disk and `new_file_contents`, so syntax is right on both sides
+- where it shows: a popup like the differ's diff, over the editor, focused, the header names the file and `claude`
+- keys: cmd+s or return accepts ➜ `FILE_SAVED`, esc or cmd+w rejects ➜ `DIFF_REJECTED`, then the popup closes
+- `close_tab` closes it without an answer of its own, the pending openDiff is answered `DIFF_REJECTED`
+- ked does not write the file, claude does after `FILE_SAVED`, ked's watcher reloads it (to verify: vscode may send the contents back)
+- a new file has no old side: solo mode
+- several pending diffs queue, one is shown at a time
+- the panes stay readonly. editing claude's proposal before accepting is a later step
+
+## at_mentioned
+
+- a key (cmd+alt+m?) sends the selected lines of the main fileeditor, or the cursor line
+- claude inserts `@path#L3-9` into its prompt, the user writes the rest there
+- the kitty window of claude could get focus with `kitty @ focus-window`, when ked started it
+
+## starting claude
+
+- `kitty @ launch --location vsplit --cwd <root> --env CLAUDE_CODE_SSE_PORT=<port> --env ENABLE_IDE_INTEGRATION=true claude`
+- only when ked runs in kitty with remote control, otherwise a message
+- the window id is remembered, a second press focuses it
+
+## steps
+
+1. spike: wsock, lock file, initialize, an empty tools/list, every message into the log. claude's `/ide` lists ked and connects.
+   settles: the initialize result, discovery without the env vars, what the cli calls and in which order
+2. selection: `selection_changed`, `getCurrentSelection`, `getLatestSelection`, `getOpenEditors`, `getWorkspaceFolders`
+3. files: `openFile`, `checkDocumentDirty`, `saveDocument`
+4. diffs: `openDiff` in delta, `close_tab`, `closeAllDiffTabs`
+5. `at_mentioned` and starting claude from ked
+6. diagnostics: kode compile errors and fishy smells as `getDiagnostics`
+
+## open
+
+- does `/ide` find an ide that did not start claude, by cwd and `workspaceFolders`?
+- the exact `FILE_SAVED` answer: only the text, or the final contents too, so edits in the diff are taken over?
+- does the cli hand unknown ide tools to the model? if not, tools the model calls itself (reveal a file, show a line)
+  need a plain mcp server: `claude mcp add ked -- node js/ked/mcp/stdio.js`, a stdio bridge to the running ked's socket
+- several keds: each has its own port and lock file, claude picks one. which one should a new claude in a kitty split take?
+- the selection of popo editors and the differ: only the main fileeditor counts for now
