@@ -209,6 +209,19 @@ press = key ->
         row 4 9                     ▸ '  1 │ 2  '
         row 5 9                     ▸ ' '.repeat(9)
 
+        md lines:['' '| |  |' '|-|-|' '| a | bb |' '' 'end'] cursors:[[0 5]] layout:[0 0 60 10]
+
+        row 0 17                    ▸ ' '.repeat(17)
+        row 1 17                    ▸ ' '.repeat(17)
+        row 2 17                    ▸ '┌──────┬────────┐'
+        row 3 17                    ▸ '│ a    │ bb     │'
+        row 4 17                    ▸ '└──────┴────────┘'
+        screen.get_bg(gx+2 1)       ▸ editor.color.bg
+
+        md lines:['' '| |  |' '|-|-|' '| a | bb |' '' 'end'] cursors:[[0 1]] layout:[0 0 60 10]
+
+        row 1 6                     ▸ '| |  |'
+
         md lines:['|||' '| a | b |' '|---|---|' 'end'] cursors:[[0 3]] layout:[0 0 60 10]
 
         row 0 3                     ▸ '|||'

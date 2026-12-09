@@ -174,12 +174,14 @@ FRAME   = '╭─┬╮│ ││─┼╰─┴╯'
         rows  = {}
         y1    = li
         y2    = li + 1
-        rows[li]   = kind:'head'  row:head
-        rows[li+1] = kind:'delim' row:delim
+        headless = head.cells.every (cell) -> [a b] = strip(lines[li] cell); a == b
+
+        rows[li]   = kind:(headless ? 'none' : 'head') row:head
+        rows[li+1] = kind:(headless ? 'top' : 'delim') row:delim
 
         framed = head.lead and head.trail
 
-        if framed and li > 0 and not @tableInfo[li-1] and not blocks[li-1] and blankLine(lines[li-1])
+        if framed and not headless and li > 0 and not @tableInfo[li-1] and not blocks[li-1] and blankLine(lines[li-1])
             rows[li-1] = kind:'top' row:head
             y1 = li - 1
 
@@ -243,6 +245,10 @@ FRAME   = '╭─┬╮│ ││─┼╰─┴╯'
 
         row  = r.row
         tbl  = table:table kind:r.kind lead:row.lead trail:row.trail
+
+        if r.kind == 'none'
+            ⮐ null if revealed
+            ⮐ hide:[0...line.length]
 
         if r.kind in ['top' 'delim' 'bottom']
             ⮐ null if revealed

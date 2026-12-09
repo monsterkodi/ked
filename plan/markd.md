@@ -61,6 +61,7 @@ everything is read from the syntax classes kulur already gives, no second markdo
 - the padding is not hidden markup but extra cells: `pads` gives a grapheme cells before and after its glyph. a pipe takes the gap before it and the gap after it, so a cursor before a pipe sits after the cell text and a cursor after it at the start of the next cell text
 - `drawTable` draws the frame over the row from `markd.frame` in the config, 4 rows of left fill inner right: top, cells, delimiter, bottom, `┌─┬┐│ ││├─┼┤└─┴┘`. the outer frame is only drawn where the line has an outer pipe, its column stays
 - a table whose header has both outer pipes gets a horizontal frame on the blank or whitespace-only line right above the header and right below the last row. a blank line between two tables is the bottom frame of the first one
+- a header with only empty cells is hidden, nothing is drawn on its row, and the delimiter row is drawn as the top frame. the line above the header is left alone
 - the backgrounds are `table header` and `table row` of the `markd` theme section, the frame columns use `table frame` or the editor background, the frame glyphs `table line`
 - a revealed header or body row keeps its place in the grid with its raw text, a revealed delimiter or frame line is raw. a revealed row with a cell wider than its column is raw
 - cells beyond the header's count are hidden, missing cells are drawn empty
