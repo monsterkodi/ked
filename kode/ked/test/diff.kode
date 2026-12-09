@@ -296,3 +296,17 @@ ghunkFor = dels adds ->
 
         rows[6] ▸ kind:'del' text:'        @handle key' num:null fi:0 gi:0 di:4 emph:[]
         rows[7] ▸ kind:'add' text:'        @handle key event' num:12 fi:0 gi:0 di:5 emph:[[19 25]]
+
+  ▸ gitDiffForNewFile
+
+        belt.gitDiffForNewFile('n' 'new\n') ▸ ['diff --git a/n b/n' 'new file mode 100644' '--- /dev/null' '+++ b/n' '@@ -0,0 +1 @@' '+new' ''].join('\n')
+
+        fpatch = belt.patchForGitDiff(belt.gitDiffForNewFile('dir/my file' 'a\nb'))[0]
+
+        [fpatch.status fpatch.oldPath fpatch.newPath] ▸ ['added' null 'dir/my file']
+        ops(fpatch.ghunks[0]) ▸ [['+' null 0 'a'] ['+' null 1 'b']]
+        fpatch.ghunks[0].dlines.map((l) -> l.noeol) ▸ [false true]
+
+        fpatch = belt.patchForGitDiff(belt.gitDiffForNewFile('empty' ''))[0]
+
+        [fpatch.status fpatch.newPath fpatch.ghunks.length] ▸ ['added' 'empty' 0]

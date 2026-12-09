@@ -18,7 +18,7 @@ use              ◆ gamma
 
         super()
 
-        @gamma ?= new editor @state.cells.screen "#{@state.name}_gamma" ['gutter' 'gamma']
+        @gamma ?= new editor @state.cells.screen "#{@state.name}_gamma" ['gutter' 'gamma' 'focusCursor']
         @gamma.show() if not @single
         mode.start @gamma.state 'gamma'
 
@@ -37,7 +37,10 @@ use              ◆ gamma
 
         super()
 
-    setPatch: @patch @root @sources ->
+    setPatch: @patch @root @sources single=@single ->
+
+        @single = single
+        if @single ➜ @gamma.hide() else @gamma.show()
 
         if @single
             @setRows belt.singleRowsForPatch(@patch) @patch 'new' @sources @root
@@ -46,10 +49,27 @@ use              ◆ gamma
             @setRows right @patch 'new' @sources @root
             mode.get(@gamma.state 'gamma').setRows left @patch 'old' @sources @root
 
-    setSingle: @single ->
+    setSingle: single ->
 
-        if @single ➜ @gamma.hide() else @gamma.show()
-        @setPatch @patch @root @sources
+        drow = @drows[@state.mainCursor()[1]]
+        @setPatch @patch @root @sources single
+        @state.setCursors [[0 @rowOfLine(drow.fi drow.num)]] if drow?.num?
+        post.emit 'focus' @state.owner() if @single
+
+    rowOfLine: fi num ->
+
+        for drow,y in @drows
+            ⮐ y if drow.fi == fi and drow.num == num
+        0
+
+    focusPane: pane ->
+
+        if pane == 'gamma'
+            ⮐ true if @single
+            post.emit 'focus' @gamma.name
+        else
+            post.emit 'focus' @state.owner()
+        true
 
     panes: -> @single ? [@state] : [@state @gamma.state]
 
@@ -117,6 +137,14 @@ use              ◆ gamma
         @gamma.wheelScroll event
 
     onKey: key event ->
+
+        switch key
+            'cmd+['     ➜ ⮐ @focusPane 'gamma'
+            'cmd+]'     ➜ ⮐ @focusPane 'delta'
+            'alt+cmd+['
+            'alt+cmd+]'
+                @setSingle not @single
+                ⮐ true
 
         ⮐ if @single or not @gamma.hasFocus()
         @gamma.onKey key event

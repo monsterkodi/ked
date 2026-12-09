@@ -71,6 +71,22 @@ ops = ' ':'ctx' '-':'del' '+':'add'
 
         patch
 
+    @gitDiffForNewFile: path text ->
+
+        head = ["diff --git a/#{path} b/#{path}" 'new file mode 100644' '--- /dev/null' "+++ b/#{path}"]
+
+        ⮐ head.join('\n') + '\n' if empty text
+
+        lines = text.split '\n'
+        noeol = lines[-1] != ''
+        lines.pop() if not noeol
+
+        count = lines.length == 1 ? '' : ",#{lines.length}"
+        body  = lines.map (l) -> '+' + l
+        body.push '\\ No newline at end of file' if noeol
+
+        head.concat(["@@ -0,0 +1#{count} @@"] body).join('\n') + '\n'
+
     @ghunkForLines: lines li ->
 
         m = lines[li].match /^@@\x20-(\d+)(?:,(\d+))?\x20\+(\d+)(?:,(\d+))?\x20@@\x20?(.*)$/

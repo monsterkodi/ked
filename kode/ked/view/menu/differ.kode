@@ -2,10 +2,10 @@
 use ../../../kxk    ▪ post kseg slash nfs
 use ../../edit/tool ◆ belt
 use ../../index     ◆ prjcts
-use ../../util      ◆ git fileutil config
+use ../../util      ◆ git config
 use ../../edit      ◆ editor mode
 use ../base         ◆ view
-use                 ◆ searcher searcherfile
+use                 ◆ searcher
 
 editorClass = editor
 
@@ -37,7 +37,7 @@ editorClass = editor
         @choices.pageDownRow = @pageDownRow
         @choices.pageUpRow   = @pageUpRow
 
-        @diffed = new editorClass @screen "#{@name}_diffed" ['gutter' 'delta']
+        @diffed = new editorClass @screen "#{@name}_diffed" ['gutter' 'delta' 'focusCursor']
         @diffed.hide()
 
         post.on 'differ.status'  @status
@@ -57,6 +57,7 @@ editorClass = editor
         
         view.prototype.show.call @
 
+        @diffOnly = false
         @diffed.hide()
         @input.grabFocus()
         @choices.clearEmpty()        
@@ -134,80 +135,43 @@ editorClass = editor
     status: ◯=> 
     
         currentFile = ked.currentFile
-        status =◯ git.status currentFile
+        gitDir =◯ git.dir currentFile
 
-        ⮐ if empty status
-        ⮐ if empty status.gitDir
+        ⮐ if empty gitDir
 
-        if empty status.changed and empty status.deleted and empty status.added
-            log "differ.status -- no changes" status
+        ignore = @ignoreSpec()
+
+        text   =◯ git.exec "--no-pager diff HEAD --no-color --no-ext-diff -U3 -M#{ignore}" cwd:gitDir maxBuffer:64*1024*1024 allowFail:true
+        text  ?= ''
+        others =◯ git.exec "ls-files --others --exclude-standard#{ignore}" cwd:gitDir allowFail:true
+
+        for rel in (others ? '').split('\n')
+            continue if empty rel
+            content =◯ nfs.read slash.path(gitDir rel)
+            continue if not content is str or content.length > 1024*1024 or content.includes('\x00')
+            text += belt.gitDiffForNewFile rel content
+
+        patch = belt.patchForGitDiff text config.get('diff.similarity' 0.4)
+
+        if empty patch
+            post.emit 'message' info:'no changes'
             ⮐
-        
-        @show()        
+
+        @show()
         @input.set '▸'
         @input.state.moveCursors 'eol'
-        
-        fileHeader = change file status =>
 
-            symbol = @symbol[change]
+        sources =◯ @sourcesForPatch patch null gitDir
 
-            path = slash.relative file status.gitDir
-                
-            sfil = new searcherfile @screen "#{@name}_sfil_#{@sfils.length}"
-            sfil.lineIndex = @choices.items.length#+1
-            sfil.set path
-            @sfils.push sfil
-            
-            @choices.append [
-                line:   symbol
-                type:  'file'
-                path:  file
-                row:   0
-                col:   0
-                ]
-    
-        noCounterpart = file ->
-        
-            cpt = 
-                js:  'kode'
-                pug: 'html'
-                css: 'styl'
-            
-            if ext = cpt[slash.ext file]
-                counter = slash.swapExt file ext
-                ⮐ if status.files[counter]
-                counter = fileutil.swapLastDir counter slash.ext(file) ext 
-                ⮐ if status.files[counter]
-            true
-    
-        for file in status.deleted
+        @diffOnly = true
+        @showDiff patch gitDir sources true
+        @input.grabFocus()
 
-            fileHeader 'deleted' file status
+    ignoreSpec: ->
 
-        for file in status.added
-
-            if noCounterpart(file)
-            
-                fileHeader 'added' file status
-            
-                text =◯ nfs.read file
-                lines = belt.linesForText text
-                newl  = lines.map (l) -> new:l
-                diff  = file:file changes:[line:1 add:newl]
-                @diff diff
-
-        for file in status.changed
-            
-            if noCounterpart(file)
-            
-                fileHeader 'changed' file status
-                
-                diff =◯ git.diff file
-                
-                if @hidden()
-                    log 'hidden?'
-                
-                @diff diff if valid diff
+        ignore = config.get 'diff.ignore' ['js']
+        ⮐ '' if empty ignore
+        " -- ." + ignore.map((ext) -> " ':(exclude)*.#{ext}'").join('')
 
     commit: msg ◯=>
     
@@ -272,12 +236,7 @@ editorClass = editor
         ⮐ if empty gitDir
 
         args  = "--no-pager show --format= --no-color --no-ext-diff -U3 -M #{rev}"
-
-        if path
-            args += " -- \"#{path}\""
-        else
-            ignore = config.get 'diff.ignore' ['js']
-            args  += " -- ." + ignore.map((ext) -> " ':(exclude)*.#{ext}'").join('') if valid ignore
+        args += path ? " -- \"#{path}\"" : @ignoreSpec()
 
         text =◯ git.exec args cwd:gitDir maxBuffer:64*1024*1024
 
@@ -286,12 +245,16 @@ editorClass = editor
         patch   = belt.patchForGitDiff text config.get('diff.similarity' 0.4)
         sources =◯ @sourcesForPatch patch rev gitDir
 
+        @showDiff patch gitDir sources false
+        @diffed.grabFocus()
+
+    showDiff: patch gitDir sources single ->
+
         mode.start @diffed.state 'delta'
-        mode.get(@diffed.state 'delta').setPatch patch gitDir sources
+        mode.get(@diffed.state 'delta').setPatch patch gitDir sources single
 
         @diffed.show()
         @diffed.state.setCursors [[0 0]]
-        @diffed.grabFocus()
         @arrange()
         post.emit 'redraw'
 
@@ -299,28 +262,45 @@ editorClass = editor
 
         specs = []
         slots = []
+        files = []
 
         for fpatch,fi in patch
             continue if fpatch.binary or empty fpatch.ghunks
             if fpatch.oldPath?
-                specs.push "#{rev}^:#{fpatch.oldPath}"
+                specs.push "#{rev ? 'HEAD'}#{rev ? '^' : ''}:#{fpatch.oldPath}"
                 slots.push fi:fi side:'old'
             if fpatch.newPath?
-                specs.push "#{rev}:#{fpatch.newPath}"
-                slots.push fi:fi side:'new'
+                if rev
+                    specs.push "#{rev}:#{fpatch.newPath}"
+                    slots.push fi:fi side:'new'
+                else
+                    files.push fi:fi path:slash.path(gitDir fpatch.newPath)
 
         texts =◯ git.blobs specs gitDir
 
         sources = patch.map (f) -> {}
         for slot,i in slots
             sources[slot.fi][slot.side] = texts[i]
+        for file in files
+            text =◯ nfs.read file.path
+            sources[file.fi].new = text if text is str and text.length <= 1024*1024
         sources
 
     hideDiff: =>
 
+        if @diffOnly
+            @hide()
+            post.emit 'focus' 'editor'
+            post.emit 'redraw'
+            ⮐
+
         @diffed.hide()
         @choices.grabFocus()
         post.emit 'redraw'
+
+    claimsKey: key ->
+
+        @diffed.visible() and key in ['cmd+[' 'cmd+]' 'alt+cmd+[' 'alt+cmd+]']
 
     emitFileOpen: choice ->
 
@@ -373,6 +353,17 @@ editorClass = editor
         if event.combo == 'esc'
             @hideDiff()
             ⮐ true
+
+        if @diffOnly
+            if @input.hasFocus() and not @claimsKey(key)
+                if event.combo == 'down'
+                    @diffed.grabFocus()
+                    ⮐ true
+                @input.onKey key event
+                ⮐ true
+            if key == 'cmd+[' and mode.get(@diffed.state 'delta')?.single
+                @input.grabFocus()
+                ⮐ true
 
         @diffed.onKey key event
         true

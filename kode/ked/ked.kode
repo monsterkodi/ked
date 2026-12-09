@@ -905,6 +905,13 @@ FRAME_MS = 16
     
         # log "ked.onKey #{key}" #event
 
+        for handler in @keyHandlers
+            continue if handler.hidden() or handler.collapsed()
+            if handler.claimsKey? key
+                result = handler.onKey key event
+                @redraw() if result?.redraw != false
+                ⮐ if result
+
         switch key
 
             "cmd+["                      ➜ ⮐ post.emit 'dircol.show'

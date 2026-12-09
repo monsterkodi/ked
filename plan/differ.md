@@ -13,7 +13,7 @@ in this plan `delta` in backticks is the mode, delta without them the tool, the 
 ## today
 
 - `view/menu/differ` is a searcher: a choices list over the editor
-- `differ.status` (cmd+i) lists the added and modified lines of changed files, with searcherfile headers
+- `differ.status` (cmd+i) listed the added and modified lines of changed files, with searcherfile headers, it is replaced by the delta view
 - `differ.history` lists commits and their files as plain text lines
 - `differ.patch` shows the raw `+`/`-` lines of a commit
 - `util/git` parses `git diff -U0` itself (`git.diff`, used by the gutter and `gitblock`) and parses patches with kermit (`git.patch`)
@@ -76,7 +76,7 @@ and `ked` only sends keys to its own key handlers, which don't include `gamma`'s
 - `edit/mode/delta.kode` extends gamma: it creates `gamma`'s editor, splits the layout in half, syncs scroll and cursor rows, routes mouse, wheel and keys
 - `delta` creates `gamma`'s editor once and only hides it when it stops: a gutter registers global listeners it never removes
 - focus follows the mouse like everywhere in ked, a click places the cursor in the pane under the mouse
-- `setPatch patch root` loads both panes, `setSingle` switches the left pane off and on, no key yet
+- `setPatch patch root sources single` loads both panes, `setSingle` switches the left pane off and on (alt+cmd+[)
 - cmd+return in the right pane opens the file at the line of the cursor row, or the nearest line of the same file
 
 - both sides have the same number of rows, from tool/diff: a line missing on one side is an empty filler row without a line number
@@ -178,8 +178,19 @@ it has the width of the crumbs and the bubble, so a cursor x on the row is a col
 
 ## status
 
-cmd+i becomes the diff editor for the working tree, `git diff HEAD`.
-by default it shows only the right pane, a shortcut switches the left pane on.
+cmd+i is the diff editor for the working tree, `git diff HEAD` and the untracked files, both filtered by `diff.ignore`.
+an untracked file becomes an added fpatch through `gitDiffForNewFile`, binary and larger than 1MB are skipped.
+the old sources come from `HEAD:path`, the new ones from the files on disk.
+it shows only the right pane, the commit message input `▸` above it has the focus, down moves into the diff.
+esc closes the whole differ, not only the diff.
+
+keys while a diff is shown, claimed by the differ before ked's global keys (`claimsKey`):
+
+||
+| cmd+[      | focus the left pane, in single pane mode (cmd+i) the commit input |
+| cmd+]      | focus the right pane                                              |
+| alt+cmd+[  | toggle the left pane, the cursor stays on its line                |
+||
 
 the single pane mode might get more complex than the right pane alone:
 
@@ -252,6 +263,7 @@ line numbers are 0-based line indices like every `y` in belt, the gutter adds 1.
 | function                        | result                                                                          |
 |---------------------------------|---------------------------------------------------------------------------------|
 | `patchForGitDiff text similarity` | patch, couples included                                                       |
+| `gitDiffForNewFile path text`     | git diff text that adds an untracked file                                     |
 | `couplesForGhunk ghunk similarity` | the couples of the ghunk, the aligned runs of deleted and added lines        |
 | `emphSpansForCouple ghunk couple` | `{old new}`, two lists of xspans: the parts that changed in the deleted and the added line |
 | `dualRowsForPatch patch`        | `{left right}`, two equally long lists of drows                                 |
@@ -335,8 +347,6 @@ a `del` row of the single pane has no `num`, the line doesn't exist in the new f
 
 ## open
 
-- a key to switch the focus between the panes, focus follows the mouse for now
-- a key for `setSingle`
-- horizontal scroll moves a file row's text but not its header, the header stays at the pane's left edge
-- the history list and the status view still have their old look
+- cmd+[ cmd+] alt+cmd+[ shadow the dircol and funcol keys while a diff is shown
+- the history list still has its old look
 - unify `git.diff`, `gitblock` and the gutter with tool/diff, later, without influencing this feature
