@@ -137,8 +137,10 @@ so the lock file stays valid and claude reconnects to the same address.
 
 ## at_mentioned
 
-- a key (cmd+alt+m?) sends the selected lines of the main fileeditor, or the cursor line
+- alt+cmd+c (alt+ctrl+c) sends the lines of the selection `selection_changed` would send, or the cursor line
+- a selection that ends at the start of a line leaves that line out
 - claude inserts `@path#L3-9` into its prompt, the user writes the rest there
+- without a connected claude ked shows the message `claude is not connected`
 - the kitty window of claude could get focus with `kitty @ focus-window`, when ked started it
 
 ## starting claude
@@ -153,8 +155,9 @@ so the lock file stays valid and claude reconnects to the same address.
 2. ✔ selection: `selection_changed`, `getCurrentSelection`, `getLatestSelection`, `getOpenEditors`, `getWorkspaceFolders`
 3. files: `openFile`, `checkDocumentDirty`, `saveDocument`
 4. diffs: `openDiff` in delta, `close_tab`, `closeAllDiffTabs`
-5. `at_mentioned` and starting claude from ked
-6. diagnostics: kode compile errors and fishy smells as `getDiagnostics`
+5. ✔ `at_mentioned`
+6. starting claude from ked, a key that types the selection into claude's prompt with `kitty @ send-text`
+7. diagnostics: kode compile errors and fishy smells as `getDiagnostics`
 
 ## open
 

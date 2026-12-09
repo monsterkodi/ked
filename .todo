@@ -9,11 +9,20 @@
 9. [ ] investigate fontmap.noon loading slowness
 10. [ ] funtree should indent nested functions
 11. [ ] syntax: fix index.noon pos and emit argument colors
-12. [ ] mcp/skill?
+12. [ ] mail viewer/client
 13. [ ] pretty path rendering
 14. [ ] birds eye view of posts/calls?
 15. [ ] cmd+\ in the shelf should close it
 16. [ ] config toggle that links dircol to currentFile
+### mcp
+1. [ ] ...
+### markd
+1. [✔] add links
+2. [ ] add img
+3. [✔] table wrap
+4. [✔] search highlights
+5. [✔] show only cursor line numbers in the gutter
+6. [✔] remove the || wrapping. top and bottom lines get inserted into whitespace automatically instead. 
 #### novim
 1. [ ] fix cw swallowing newline
 2. [ ] novim inside popo editors
@@ -24,10 +33,3 @@
 4. [●] sheetree
   1. [ ] node colors
   2. [ ] node names
-## markd
-1. [✔] add links
-2. [ ] add img
-3. [✔] table wrap
-4. [✔] search highlights
-5. [✔] show only cursor line numbers in the gutter
-6. [✔] remove the || wrapping. top and bottom lines get inserted into whitespace automatically instead. 

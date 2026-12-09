@@ -116,6 +116,18 @@ fileUrl = path -> url.pathToFileURL(path).href
             end:     line:rng[3] character:rng[2]
             isEmpty: bare
 
+    mention: ->
+
+        ⮐ false if @mcp.clients.size == 0
+        sel = @selection()
+        ⮐ false if not sel
+        from    = sel.selection.start
+        upto    = sel.selection.end
+        lineEnd = upto.line
+        lineEnd -= 1 if upto.character == 0 and upto.line > from.line
+        @mcp.notify 'at_mentioned' filePath:sel.filePath lineStart:from.line lineEnd:lineEnd
+        true
+
     @rangeAtCursor: rngs pos ->
 
         [x y] = pos

@@ -185,6 +185,31 @@ received = ws ->
         conn.sent[-1].params.selection.isEmpty ▸ true
         claude.untrack()
 
+  ▸ mention
+
+        claude =◯ tracking()
+        claude.mention() ▸ false
+        conn = fakeConn()
+        claude.mcp.attach conn
+        state = ked.editor.state
+        file  = ked.testPath 'files/text/ipsum.txt'
+
+        state.setSelections []
+        state.setCursors [[3 2]]
+        claude.mention() ▸ true
+        conn.sent[-1] ▸ jsonrpc:'2.0' method:'at_mentioned' params:{filePath:file lineStart:2 lineEnd:2}
+
+        state.setSelections [[4 1 7 3]]
+        state.setCursors [[7 3]]
+        claude.mention()
+        conn.sent[-1].params ▸ filePath:file lineStart:1 lineEnd:3
+
+        state.setSelections [[0 1 0 3]]
+        state.setCursors [[0 3]]
+        claude.mention()
+        conn.sent[-1].params ▸ filePath:file lineStart:1 lineEnd:2
+        claude.untrack()
+
   ▸ selection tools
 
         claude =◯ tracking()

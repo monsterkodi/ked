@@ -496,7 +496,7 @@ import suact from './act/sue.js'
     isValidLineIndex:   li => 0 <= li < @s.lines.length
     isInvalidLineIndex: li => not @isValidLineIndex li
 
-    currentFile: -> ked?.currentFile
+    currentFile: -> global.ked?.currentFile
 
 #!undo
 

@@ -392,6 +392,11 @@ FRAME_MS = 16
         @ide.track @editor.state
         ◯ @ide.start()
 
+    mentionToClaude: =>
+
+        if not @ide?.mention()
+            post.emit 'message' error:'claude is not connected'
+
     onProjectIndexed: prjPath =>
 
         ⮐ if not @ide or prjPath in @ide.folders
@@ -969,6 +974,7 @@ FRAME_MS = 16
             'cmd+.' 'ctrl+.'             ➜ ⮐ @browse.gotoDir slash.dir(@currentFile)
             'cmd+o' 'ctrl+o'             ➜ ⮐ post.emit 'browse.dir' process.cwd()
             'cmd+i'                      ➜ ⮐ post.emit 'differ.status'
+            'alt+cmd+c' 'alt+ctrl+c'     ➜ ⮐ @mentionToClaude()
             'alt+c'                      ➜ ⮐ post.emit 'colorpicker.show'
             'alt+u'                      ➜ ⮐ post.emit 'uniko.show'
             'alt+p'                      ➜ ⮐ @toggleProfile()
