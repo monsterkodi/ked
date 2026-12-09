@@ -27,16 +27,21 @@ the strings of the installed cli (2.1.340) confirm the names: `ws-ide`, `sse-ide
   ```
 - the token comes from `crypto.randomBytes 16`, never from Math.random
 - a claude started by the ide gets `CLAUDE_CODE_SSE_PORT=<port>` and `ENABLE_IDE_INTEGRATION=true` and connects by itself
-- a claude started elsewhere lists the lock files in `/ide` and picks one whose `workspaceFolders` contain its cwd (to verify in the spike)
-- the lock file is deleted on quit, a stale one (dead pid) is ignored or cleaned
+- a claude started elsewhere lists ked in `/ide` when its cwd is in `workspaceFolders`, picking it connects.
+  claude then offers to connect at startup, or the `--ide` flag does it
+- `workspaceFolders` are the indexed projects of ked, `project.indexed` adds one and rewrites the lock file
+- the lock file is deleted on quit. closing the kitty window kills ked without a shutdown and leaves a stale lock file
 
 ### connection
 
 - a websocket upgrade with the header `x-claude-code-ide-authorization: <authToken>`, a wrong token is refused with 401
-- claude sends `initialize` (protocol version 2025-03-26, clientInfo name `claude-code`), then `notifications/initialized`
-- then the notification `ide_connected {pid}`
-- then `tools/list`, and `tools/call` when needed. `ping` is answered
-- the initialize result and the subprotocol are undocumented: the spike logs everything and answers like a plain mcp server
+- the upgrade asks for the subprotocol `mcp` and offers `permessage-deflate`. ked echoes `mcp` and declines the deflate
+- the user agent is `claude-code/2.1.340 (cli)`
+- claude sends `initialize` (protocol version 2025-11-25, capabilities roots, elicitation and the tasks extension), ked echoes the version,
+  answers `capabilities: {tools: {listChanged: true}}` and `serverInfo: {name: 'ked' version}`
+- then `notifications/initialized`, the notification `ide_connected {pid}` and `tools/list`
+- with an empty tool list claude calls nothing else, `/ide` shows `Connected to ked.`
+- `tools/call` when needed, `ping` is answered
 
 ### notifications ked sends
 
@@ -84,9 +89,11 @@ a websocket server without dependencies, node has a websocket client but no serv
 - `http.createServer` with an `upgrade` handler, the accept key is `sha1(key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11')` in base64
 - frames: text, close, ping, pong. client frames are masked, the server's are not. 7, 16 and 64 bit lengths, fragments collected
 - the frame codec is pure functions, buffer in, frames and the rest of the buffer out: tested without sockets
-- emits `open`, `message`, `close` per connection
+- the server emits `connection conn req`, a connection emits `message text` and `close`
+- `authorize req` decides the upgrade, a refused one gets 401
+- the server and its sockets are unref'd, they never keep a process alive
 
-### ked/mcp/server
+### ked/mcp/mcp
 
 json-rpc and mcp, nothing about the editor.
 
@@ -100,8 +107,9 @@ json-rpc and mcp, nothing about the editor.
 
 the lock file and the bridge to the editor, the only place that knows both sides.
 
-- starts the server when `ide.enabled` is set in the config, writes and removes the lock file
-- the workspace folder is the project root of the current file (`index/prjcts`), updated when it changes
+- ked starts it when `ide.enable` is set in the config and ked is not headless, it writes and removes the lock file
+- the workspace folders are the indexed projects (`index/prjcts`), `setFolders` rewrites the lock file
+- every message in and out goes into the log for now
 - listens on the bus: `file.loaded`, the cursors and selections of the main fileeditor ➜ `selection_changed`, debounced
 - the tool handlers post `file.open`, `file.save` and read the state, they don't reach into views
 - the lock file directory is injected, tests never write into `~/.claude` (see knrd test safety)
@@ -137,8 +145,7 @@ so the lock file stays valid and claude reconnects to the same address.
 
 ## steps
 
-1. spike: wsock, lock file, initialize, an empty tools/list, every message into the log. claude's `/ide` lists ked and connects.
-   settles: the initialize result, discovery without the env vars, what the cli calls and in which order
+1. ✔ spike: wsock, lock file, initialize, an empty tools/list, every message into the log. claude's `/ide` lists ked and connects
 2. selection: `selection_changed`, `getCurrentSelection`, `getLatestSelection`, `getOpenEditors`, `getWorkspaceFolders`
 3. files: `openFile`, `checkDocumentDirty`, `saveDocument`
 4. diffs: `openDiff` in delta, `close_tab`, `closeAllDiffTabs`
@@ -147,7 +154,7 @@ so the lock file stays valid and claude reconnects to the same address.
 
 ## open
 
-- does `/ide` find an ide that did not start claude, by cwd and `workspaceFolders`?
+- a stale lock file after the kitty window is closed: handle SIGHUP with a shutdown, or remove the lock file on `exit`?
 - the exact `FILE_SAVED` answer: only the text, or the final contents too, so edits in the diff are taken over?
 - does the cli hand unknown ide tools to the model? if not, tools the model calls itself (reveal a file, show a line)
   need a plain mcp server: `claude mcp add ked -- node js/ked/mcp/stdio.js`, a stdio bridge to the running ked's socket

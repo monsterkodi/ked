@@ -1,0 +1,174 @@
+
+use crypto http
+use ◆ events
+
+GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
+
+■wsconn□events
+
+    @: @socket ->
+
+        super()
+
+        @buffer = Buffer.alloc 0
+        @parts  = null
+        @socket.on 'data'  @onData
+        @socket.on 'close' @onSocketClose
+        @socket.on 'error' => @socket.destroy()
+
+    onData: data =>
+
+        {frames rest} = wsock.decode Buffer.concat([@buffer data])
+        @buffer = rest
+        for frame in frames
+            @onFrame frame
+            ⮐ if @closed
+
+    onFrame: frame ->
+
+        switch frame.opcode
+            0
+                ⮐ if not @parts
+                @parts.push frame.payload
+                @onMessage Buffer.concat(@parts) if frame.fin
+            1 2
+                @parts = [frame.payload]
+                @onMessage frame.payload if frame.fin
+            8 ➜ @close()
+            9 ➜ @socket.write wsock.encode(10 frame.payload)
+
+    onMessage: payload ->
+
+        @parts = null
+        @emit 'message' payload.toString('utf8')
+
+    send: text ->
+
+        ⮐ if @closed
+        @socket.write wsock.encode(1 text)
+
+    close: ->
+
+        ⮐ if @closed
+        @closed = true
+        @socket.end wsock.encode(8 '')
+        @emit 'close'
+
+    onSocketClose: =>
+
+        ⮐ if @closed
+        @closed = true
+        @emit 'close'
+
+■wsock□events
+
+    @: opt ->
+
+        super()
+
+        @authorize = opt?.authorize
+        @conns     = new Set
+
+    @acceptKey: key -> crypto.createHash('sha1').update(key + GUID).digest 'base64'
+
+    @encode: opcode payload fin=true ->
+
+        payload = Buffer.from payload if payload is str
+        len = payload.length
+        if len < 126
+            head = Buffer.from [(fin ? 0x80 : 0) | opcode, len]
+        else if len < 65536
+            head = Buffer.alloc 4
+            head[1] = 126
+            head.writeUInt16BE len 2
+        else
+            head = Buffer.alloc 10
+            head[1] = 127
+            head.writeBigUInt64BE BigInt(len) 2
+        head[0] = (fin ? 0x80 : 0) | opcode
+        Buffer.concat [head payload]
+
+    @decode: buf ->
+
+        frames = []
+        off = 0
+        while buf.length - off >= 2
+            b0  = buf[off]
+            b1  = buf[off+1]
+            len = b1 & 0x7f
+            hdr = 2
+            if len == 126
+                break if buf.length - off < 4
+                len = buf.readUInt16BE off+2
+                hdr = 4
+            else if len == 127
+                break if buf.length - off < 10
+                len = Number buf.readBigUInt64BE(off+2)
+                hdr = 10
+            mask = null
+            if b1 & 0x80
+                break if buf.length - off < hdr + 4
+                mask = buf.subarray off+hdr off+hdr+4
+                hdr += 4
+            break if buf.length - off < hdr + len
+            payload = Buffer.from buf.subarray(off+hdr off+hdr+len)
+            if mask
+                for i in 0...len
+                    payload[i] ^= mask[i % 4]
+            frames.push fin:((b0 & 0x80) != 0) opcode:(b0 & 0x0f) payload:payload
+            off += hdr + len
+        frames:frames rest:buf.subarray(off)
+
+    listen: port=0 host='127.0.0.1' ◯->
+
+        @server = http.createServer (req res) ->
+            res.writeHead 426
+            res.end()
+        @server.on 'upgrade' @onUpgrade
+        ◯ new Promise (resolve reject) =>
+            @server.once 'error' reject
+            @server.listen port host resolve
+        @server.unref()
+        @port = @server.address().port
+
+    onUpgrade: req socket head =>
+
+        key = req.headers['sec-websocket-key']
+        if not key or req.headers.upgrade?.toLowerCase() != 'websocket'
+            socket.end 'HTTP/1.1 400 Bad Request\r\n\r\n'
+            ⮐
+        if @authorize and not @authorize(req)
+            socket.end 'HTTP/1.1 401 Unauthorized\r\n\r\n'
+            ⮐
+        lines = [
+            'HTTP/1.1 101 Switching Protocols'
+            'Upgrade: websocket'
+            'Connection: Upgrade'
+            "Sec-WebSocket-Accept: #{wsock.acceptKey key}"
+            ]
+        if protocol = req.headers['sec-websocket-protocol']
+            lines.push "Sec-WebSocket-Protocol: #{protocol.split(',')[0].trim()}"
+        socket.write lines.join('\r\n') + '\r\n\r\n'
+        socket.setNoDelay true
+        socket.unref()
+        conn = @accept socket
+        conn.onData head if head?.length
+        @emit 'connection' conn req
+
+    accept: socket ->
+
+        conn = new wsconn socket
+        @conns.add conn
+        conn.on 'close' => @conns.delete conn
+        conn
+
+    close: ◯->
+
+        for conn in Array.from(@conns)
+            conn.close()
+        ⮐ if not @server
+        server = @server
+        @server = null
+        ◯ new Promise (resolve) -> server.close resolve
+
+export wsock

@@ -1,0 +1,117 @@
+
+use ../mcp      ◆ mcp ide
+use ../../kxk   ◆ events slash util
+use fs
+
+fakeConn = ->
+    conn = new events
+    conn.sent = []
+    conn.send = (text) -> conn.sent.push JSON.parse(text)
+    conn
+
+echo =
+    description: 'echoes'
+    inputSchema: type:'object'
+    handler: (args) -> content:[{type:'text' text:args.text}]
+
+request = id method params -> jsonrpc:'2.0' id:id method:method params:params
+
+connect = url headers ->
+    new Promise (resolve) ->
+        ws = new WebSocket url headers:headers
+        ws.onopen  = -> resolve ws
+        ws.onerror = -> resolve null
+
+received = ws ->
+    new Promise (resolve) ->
+        ws.onmessage = (event) -> resolve JSON.parse(event.data)
+
+▸ mcp
+
+  ▸ initialize
+
+        server = new mcp name:'ked' version:'1.0'
+        reply =◯ server.handle request(1 'initialize' {protocolVersion:'2025-03-26'})
+        reply ▸ jsonrpc:'2.0' id:1 result:{protocolVersion:'2025-03-26' capabilities:{tools:{listChanged:true}} serverInfo:{name:'ked' version:'1.0'}}
+
+        reply =◯ server.handle request(2 'ping')
+        reply ▸ jsonrpc:'2.0' id:2 result:{}
+
+  ▸ tools
+
+        server = new mcp name:'ked' tools:{echo:echo}
+        reply =◯ server.handle request(1 'tools/list')
+        reply.result ▸ tools:[{name:'echo' description:'echoes' inputSchema:{type:'object'}}]
+
+        reply =◯ server.handle request(2 'tools/call' {name:'echo' arguments:{text:'hi'}})
+        reply.result ▸ content:[{type:'text' text:'hi'}]
+
+        reply =◯ server.handle request(3 'tools/call' {name:'nope'})
+        reply.error.code ▸ -32602
+
+  ▸ errors
+
+        server = new mcp name:'ked'
+        reply =◯ server.handle request(1 'nope')
+        reply.error ▸ code:-32601 message:'method not found: nope'
+
+        conn = fakeConn()
+        server.attach conn
+        ◯ server.onMessage conn '{oops'
+        conn.sent ▸ [{jsonrpc:'2.0' id:null error:{code:-32700 message:'parse error'}}]
+
+  ▸ notifications
+
+        server = new mcp name:'ked'
+        got = []
+        server.on 'notification' (method params) -> got.push [method params]
+        conn = fakeConn()
+        server.attach conn
+        ◯ server.onMessage conn JSON.stringify(jsonrpc:'2.0' method:'ide_connected' params:{pid:7})
+        got ▸ [['ide_connected' {pid:7}]]
+        conn.sent ▸ []
+
+        other = fakeConn()
+        server.attach other
+        server.notify 'selection_changed' {text:'a'}
+        conn.sent ▸ [{jsonrpc:'2.0' method:'selection_changed' params:{text:'a'}}]
+        other.sent ▸ conn.sent
+
+        other.emit 'close'
+        server.notify 'selection_changed' {text:'b'}
+        conn.sent.length ▸ 2
+        other.sent.length ▸ 1
+
+▸ ide
+
+  ▸ lock file
+
+        dir = util.testDir 'ide'
+        claude = new ide dir:dir folders:['/work']
+        ◯ claude.start()
+        slash.file(claude.lockFile) ▸ "#{claude.port}.lock"
+        lock = JSON.parse fs.readFileSync(claude.lockFile 'utf8')
+        lock.pid ▸ process.pid
+        lock.workspaceFolders ▸ ['/work']
+        lock.ideName ▸ 'ked'
+        lock.transport ▸ 'ws'
+        /^[0-9a-f]{32}$/.test(lock.authToken) ▸ true
+
+        ◯ claude.setFolders ['/other' '/work']
+        JSON.parse(fs.readFileSync(claude.lockFile 'utf8')).workspaceFolders ▸ ['/other' '/work']
+        ◯ claude.stop()
+        fs.existsSync(claude.lockFile) ▸ false
+
+  ▸ connection
+
+        claude = new ide dir:util.testDir('ide') folders:['/work']
+        ◯ claude.start()
+        url = "ws://127.0.0.1:#{claude.port}"
+        bad =◯ connect url {'x-claude-code-ide-authorization':'wrong'}
+        bad ▸ null
+        ws =◯ connect url {'x-claude-code-ide-authorization':claude.token}
+        ws.send JSON.stringify(request(1 'initialize' {protocolVersion:'2025-03-26'}))
+        reply =◯ received ws
+        reply.result.serverInfo.name ▸ 'ked'
+        ws.close()
+        ◯ claude.stop()

@@ -1,0 +1,86 @@
+
+use ../../kxk ◆ events
+
+rpcError = code message ->
+    err = new Error message
+    err.rpcCode = code
+    err
+
+■mcp□events
+
+    @: opt ->
+
+        super()
+
+        @name    = opt?.name ? 'mcp'
+        @version = opt?.version ? '1.0'
+        @tools   = opt?.tools ? {}
+        @clients = new Set
+
+    attach: conn ->
+
+        @clients.add conn
+        conn.on 'message' (text) => @onMessage conn text
+        conn.on 'close' => @clients.delete conn
+
+    onMessage: conn text ◯=>
+
+        @emit 'received' text
+        try
+            msg = JSON.parse text
+        catch err
+            @send conn jsonrpc:'2.0' id:null error:{code:-32700 message:'parse error'}
+            ⮐
+        reply =◯ @handle msg conn
+        @send conn reply if reply?
+
+    send: conn msg ->
+
+        text = JSON.stringify msg
+        @emit 'sent' text
+        conn.send text
+
+    notify: method params ->
+
+        for conn in Array.from(@clients)
+            @send conn jsonrpc:'2.0' method:method params:params
+
+    handle: msg conn ◯->
+
+        if not msg.id?
+            @emit 'notification' msg.method msg.params conn
+            ⮐
+        try
+            result =◯ @request msg.method (msg.params ? {}) conn
+            jsonrpc:'2.0' id:msg.id result:result
+        catch err
+            jsonrpc:'2.0' id:msg.id error:{code:(err.rpcCode ? -32603) message:err.message}
+
+    request: method params conn ◯->
+
+        switch method
+            'initialize' ➜ ⮐ @initialize params
+            'ping'       ➜ ⮐ {}
+            'tools/list' ➜ ⮐ tools:@toolList()
+            'tools/call' ➜ ⮐ @callTool params conn
+        throw rpcError(-32601 "method not found: #{method}")
+
+    initialize: params ->
+
+        protocolVersion: params.protocolVersion ? '2025-03-26'
+        capabilities:    tools:{listChanged:true}
+        serverInfo:      name:@name version:@version
+
+    toolList: ->
+
+        Object.keys(@tools).map (name) =>
+            tool = @tools[name]
+            name:name description:tool.description inputSchema:tool.inputSchema
+
+    callTool: params conn ->
+
+        tool = @tools[params.name]
+        throw rpcError(-32602 "unknown tool: #{params.name}") if not tool
+        tool.handler (params.arguments ? {}) conn
+
+export mcp

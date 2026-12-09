@@ -1,0 +1,124 @@
+
+use .. ◆ wsock events
+
+hello = Buffer.from [0x81 0x85 0x37 0xfa 0x21 0x3d 0x7f 0x9f 0x4d 0x51 0x58]
+
+bytes = buf -> [buf…]
+
+fakeSocket = ->
+    socket = new events
+    socket.written = []
+    socket.write   = (buf) -> socket.written.push bytes(buf)
+    socket.end     = (buf) -> socket.written.push bytes(buf) if buf?
+    socket.destroy = -> socket.emit 'close'
+    socket
+
+accepted = ->
+    socket = fakeSocket()
+    conn   = new wsock().accept socket
+    conn.texts = []
+    conn.on 'message' (text) -> conn.texts.push text
+    [socket conn]
+
+echoServer = opt ◯->
+    server = new wsock opt
+    server.on 'connection' (conn) -> conn.on 'message' (text) -> conn.send text.toUpperCase()
+    ◯ server.listen()
+    server
+
+connect = url headers ->
+    new Promise (resolve) ->
+        ws = new WebSocket url headers:headers
+        ws.onopen  = -> resolve ws
+        ws.onerror = -> resolve null
+
+received = ws ->
+    new Promise (resolve) ->
+        ws.onmessage = (event) -> resolve event.data
+
+▸ wsock
+
+  ▸ accept key
+
+        wsock.acceptKey('dGhlIHNhbXBsZSBub25jZQ==') ▸ 's3pPLMBiTxaQ9kYGzzhZRbK+xOo='
+
+  ▸ encode
+
+        bytes(wsock.encode(1 'hi')) ▸ [0x81 2 0x68 0x69]
+        bytes(wsock.encode(10 '')) ▸ [0x8a 0]
+        bytes(wsock.encode(1 'Hel' false)) ▸ [0x01 3 0x48 0x65 0x6c]
+        bytes(wsock.encode(1 'x'.repeat(200)).subarray(0 4)) ▸ [0x81 126 0 200]
+        bytes(wsock.encode(1 'x'.repeat(70000)).subarray(0 10)) ▸ [0x81 127 0 0 0 0 0 1 0x11 0x70]
+
+  ▸ decode
+
+        {frames rest} = wsock.decode hello
+        frames.length ▸ 1
+        frames[0].fin ▸ true
+        frames[0].opcode ▸ 1
+        frames[0].payload.toString() ▸ 'Hello'
+        rest.length ▸ 0
+
+        {frames rest} = wsock.decode hello.subarray(0 5)
+        frames ▸ []
+        rest.length ▸ 5
+
+        {frames rest} = wsock.decode Buffer.concat([hello wsock.encode(9 'p')])
+        frames.map((f) -> f.opcode) ▸ [1 9]
+        rest.length ▸ 0
+
+        {frames} = wsock.decode wsock.encode(1 'x'.repeat(200))
+        frames[0].payload.length ▸ 200
+
+        {frames} = wsock.decode wsock.encode(1 'x'.repeat(70000))
+        frames[0].payload.length ▸ 70000
+
+  ▸ connection
+
+        [socket conn] = accepted()
+        socket.emit 'data' hello.subarray(0 4)
+        conn.texts ▸ []
+        socket.emit 'data' hello.subarray(4)
+        conn.texts ▸ ['Hello']
+
+        socket.emit 'data' wsock.encode(1 'Hel' false)
+        conn.texts ▸ ['Hello']
+        socket.emit 'data' wsock.encode(0 'lo')
+        conn.texts ▸ ['Hello' 'Hello']
+
+        socket.emit 'data' wsock.encode(9 'p')
+        socket.written[-1] ▸ [0x8a 1 0x70]
+
+        conn.send 'ok'
+        socket.written[-1] ▸ [0x81 2 0x6f 0x6b]
+
+        closed = 0
+        conn.on 'close' -> closed += 1
+        socket.emit 'data' wsock.encode(8 '')
+        socket.written[-1] ▸ [0x88 0]
+        closed ▸ 1
+        conn.send 'gone'
+        socket.written[-1] ▸ [0x88 0]
+
+  ▸ server
+
+        server =◯ echoServer()
+        ws =◯ connect "ws://127.0.0.1:#{server.port}"
+        ws.send 'hi'
+        reply =◯ received ws
+        reply ▸ 'HI'
+        ws.close()
+        ◯ server.close()
+
+  ▸ authorize
+
+        server =◯ echoServer authorize:(req) -> req.headers['x-token'] == 'abc'
+        url = "ws://127.0.0.1:#{server.port}"
+        bad =◯ connect url {'x-token':'xyz'}
+        bad ▸ null
+        ws =◯ connect url {'x-token':'abc'}
+        ws.send 'ok'
+        reply =◯ received ws
+        reply ▸ 'OK'
+        ws.close()
+        ◯ server.close()

@@ -1,0 +1,62 @@
+
+use ../../kxk ◆ slash wsock
+use ◆ mcp
+use crypto fs os
+
+■ide
+
+    @: opt ->
+
+        @dir     = opt?.dir ? slash.path(os.homedir() '.claude/ide')
+        @folders = opt?.folders ? [process.cwd()]
+        @log     = opt?.log
+        @mcp     = new mcp name:'ked' version:(opt?.version ? '1.0')
+
+        if @log
+            @mcp.on 'received'     (text) -> log 'ide ◂' text
+            @mcp.on 'sent'         (text) -> log 'ide ▸' text
+            @mcp.on 'notification' (method params) -> log 'ide notification' method params
+
+    start: ◯->
+
+        @token = crypto.randomBytes(16).toString 'hex'
+        @wsock = new wsock authorize:@authorize
+        @wsock.on 'connection' @onConnection
+        ◯ @wsock.listen()
+        @port     = @wsock.port
+        @lockFile = slash.path @dir "#{@port}.lock"
+        ◯ @writeLock()
+        log 'ide listening' @lockFile if @log
+
+    writeLock: ◯->
+
+        ◯ fs.promises.mkdir @dir recursive:true
+        ◯ fs.promises.writeFile @lockFile JSON.stringify(@lock()) mode:0o600
+
+    setFolders: folders ◯->
+
+        ⮐ if folders eql @folders
+        @folders = folders
+        ◯ @writeLock() if @lockFile
+        log 'ide folders' @folders if @log
+
+    authorize: req =>
+
+        ok = req.headers['x-claude-code-ide-authorization'] == @token
+        log 'ide refused' req.headers if @log and not ok
+        ok
+
+    onConnection: conn req =>
+
+        log 'ide connected' req.headers if @log
+        conn.on 'close' => log 'ide disconnected' if @log
+        @mcp.attach conn
+
+    lock: -> pid:process.pid workspaceFolders:@folders ideName:'ked' transport:'ws' authToken:@token
+
+    stop: ◯->
+
+        fs.rmSync @lockFile force:true if @lockFile
+        ◯ @wsock?.close()
+
+export ide

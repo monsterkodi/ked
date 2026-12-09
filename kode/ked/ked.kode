@@ -13,6 +13,7 @@ use ./view/editor ◆ fileeditor
 use ./view/screen ◆ screen ttio vterm
 use ./view/menu   ◆ context menu macro finder searcher replacer clippo differ
 use ./view/colmns ◆ browse dircol funcol quicky droop saveas
+use ./mcp         ◆ ide
 use child_process ▪ exec
 
 FRAME_MS = 16
@@ -158,6 +159,9 @@ FRAME_MS = 16
         post.removeListener 'git.status'        @onGitStatus
         post.removeListener 'config.loaded'     @onConfigLoaded
         post.removeListener 'focus'             @onFocusName
+        post.removeListener 'project.indexed'   @onProjectIndexed
+
+        ◯ @ide?.stop()
 
         @clippo?.stopWatch()
         @dircol?.stop()
@@ -364,6 +368,8 @@ FRAME_MS = 16
         
         leak.start @args if config.get('log.memory')
 
+        ◯ @startIde()
+
         watcher.watch slash.path(◆dir '../../kode') if not @args.headless
 
         ⮐ if @args.fresh
@@ -376,6 +382,18 @@ FRAME_MS = 16
                 @hideEditor()
                 @menu.show true
                 
+    startIde: ◯=>
+
+        ⮐ if @args.headless or not config.get('ide.enable')
+        @ide = new ide log:true version:@version folders:Object.keys(prjcts.projects)
+        post.on 'project.indexed' @onProjectIndexed
+        ◯ @ide.start()
+
+    onProjectIndexed: prjPath =>
+
+        ⮐ if not @ide or prjPath in @ide.folders
+        @ide.setFolders @ide.folders.concat([prjPath])
+
     arrange: =>
         
         w = @t.cols()

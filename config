@@ -52,6 +52,8 @@ project
                             ked.log
 log
                         memory  false
+ide
+                        enable  true
 dirtree
                         allow
                             ~
