@@ -222,6 +222,12 @@ press = key ->
 
         row 1 6                     ▸ '| |  |'
 
+        md lines:['| a | bb |' '|---|---|' 'free' '| 1 | 2' '' 'end'] cursors:[[0 5]] layout:[0 0 60 10]
+
+        row 2 17                    ▸ '│ free   │      │'
+        row 3 17                    ▸ '│ 1      │ 2    │'
+        row 4 17                    ▸ '└────────┴──────┘'
+
         md lines:['|||' '| a | b |' '|---|---|' 'end'] cursors:[[0 3]] layout:[0 0 60 10]
 
         row 0 3                     ▸ '|||'

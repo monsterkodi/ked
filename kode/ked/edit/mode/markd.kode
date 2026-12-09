@@ -221,7 +221,7 @@ FRAME   = '╭─┬╮│ ││─┼╰─┴╯'
         for c in 0...n
             b.push b[c] + W[c] + 3
 
-        y1:y1 y2:y2 n:n aligns:aligns W:W b:b rows:rows
+        y1:y1 y2:y2 n:n aligns:aligns W:W b:b rows:rows lead:head.lead trail:head.trail
 
     tableMarkup: li revealed ->
 
@@ -244,7 +244,7 @@ FRAME   = '╭─┬╮│ ││─┼╰─┴╯'
     tableRow: line li r table revealed ->
 
         row  = r.row
-        tbl  = table:table kind:r.kind lead:row.lead trail:row.trail
+        tbl  = table:table kind:r.kind lead:(row.lead or table.lead) trail:(row.trail or table.trail)
 
         if r.kind == 'none'
             ⮐ null if revealed
