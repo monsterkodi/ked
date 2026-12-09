@@ -131,7 +131,7 @@ use                 ◆ inputchoice
 
         sy = 0
 
-        if @input.visible()
+        if @input.visible() and not @input.collapsed()
 
             mid = int @cells.cols/2
 

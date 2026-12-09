@@ -336,11 +336,16 @@ editorClass = editor
 
         [x y w h] = @arrangeRect()
 
-        mid = int w/2
+        if @diffOnly
+            mid = int w/2
+            @input.layout  x+2     y+1  mid-4    1
+            @input2.layout x+mid+1 y+1  w-mid-3  1
+            @diffed.layout x+1     y+3  w-2      h-1
+        else
+            @input.layout  0 0 0 0
+            @input2.layout 0 0 0 0
+            @diffed.layout x+1     y+1  w-2      h+1
 
-        @input.layout  x+2     y+1  mid-4    1
-        @input2.layout x+mid+1 y+1  w-mid-3  1
-        @diffed.layout x+1     y+3  w-2      h-1
         @cells.layout  x       y    w        h+3
 
     draw: =>
@@ -351,8 +356,9 @@ editorClass = editor
         @arrange()
         @erase()
         @drawFrame()
-        @input.draw()
-        @input2.draw()
+        if @diffOnly
+            @input.draw()
+            @input2.draw()
         @diffed.draw()
 
     onKey: key event =>
