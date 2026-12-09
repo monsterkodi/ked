@@ -319,7 +319,7 @@ openFileProps =
 
     showDiff: args ◯=>
 
-        shown =◯ @host.showDiffTab rev:args.rev paths:args.paths repo:args.repo
+        shown =◯ @host.showDiffTab rev:args.rev paths:args.paths repo:args.repo tab:args.tab
         ⮐ content:[{type:'text' text:shown.error}] isError:true if shown.error
         ⮐ textResult 'no changes' if empty shown.files
         textResult "ked shows #{shown.files.length} files:\n" + shown.files.map((f) -> "#{f.status} #{f.path}").join('\n')

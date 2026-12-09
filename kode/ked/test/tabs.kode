@@ -705,6 +705,21 @@ titleRow = w=200 ->
         tabs.clear()
         ked.closeTab()
 
+    ▸ a named git diff tab
+
+        ◯ fresh()
+        repo = gitRepo()
+        ◯ ked.showDiffTab rev:'HEAD' repo:repo tab:'mine'
+        tabs.active.label ▸ 'mine'
+        ◯ ked.showDiffTab rev:'HEAD' repo:repo
+        tabs.tabs.map((t) -> t.label) ▸ ['mine' undefined]
+        ◯ ked.showDiffTab rev:'HEAD~2..HEAD' repo:repo tab:'mine'
+        tabs.tabs.map((t) -> t.label) ▸ ['HEAD' undefined]
+        tabs.active.label ▸ 'mine'
+        ked.closeDiffTabs() ▸ 0
+        tabs.clear()
+        ked.closeTab()
+
     ▸ a git diff tab is no review
 
         ◯ fresh()

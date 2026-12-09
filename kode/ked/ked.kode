@@ -565,7 +565,7 @@ CLAUDE_TAB = '✻ [Claude Code] '
         old =◯ nfs.read diff.file if exists
         patch:patch root:'/' sources:[{old:old new:diff.text}] solo:not exists
 
-    showDiffTab: opt ◯=> # opt: {rev paths repo}, resolves to {files} or {error}
+    showDiffTab: opt ◯=> # opt: {rev paths repo tab}, resolves to {files} or {error}
 
         gitDir =◯ git.dir(opt.repo ? @currentFile ? process.cwd())
         ⮐ error:"not in a git repo: #{opt.repo}" if empty gitDir
@@ -574,8 +574,9 @@ CLAUDE_TAB = '✻ [Claude Code] '
         files = data.patch.map (fpatch) -> path:(fpatch.newPath ? fpatch.oldPath) status:fpatch.status
         ⮐ files:files if empty files
 
-        label = [opt.rev ? 'changes'].concat(opt.paths ? []).join ' '
-        tab = kind:'diff' name:"git #{gitDir} #{label}" dir:gitDir label:label diff:{patch:data.patch root:gitDir sources:data.sources solo:false}
+        label = opt.tab ? [opt.rev ? 'changes'].concat(opt.paths ? []).join(' ')
+        name  = opt.tab ? "git #{gitDir} #{label}"
+        tab = kind:'diff' name:name dir:gitDir label:label diff:{patch:data.patch root:gitDir sources:data.sources solo:false}
         tabs = @title.titletabs
         tabs.tabs.unshift tab
         ◯ @loadTab tab

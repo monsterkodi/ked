@@ -22,5 +22,6 @@ tools =
                 rev:   type:'string' description:'a commit (HEAD, a hash) or a range base..head, HEAD~3..HEAD is the last 3 commits as one diff. without rev the uncommitted changes of the working tree, new files included'
                 paths: type:'array' items:{type:'string'} description:'git pathspecs that limit the diff: files, directories, patterns like *.kode. without paths the generated *.js files are left out'
                 repo:  type:'string' description:'a path in the git repo, claude\'s working directory when missing'
+                tab:   type:'string' description:'the name of the tab. a named tab stays until the user closes it, showing a diff with the same tab name updates that tab in place. without tab the name is derived from the diff'
 
 export tools
