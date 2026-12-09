@@ -1,7 +1,8 @@
 
 use ../mcp      ◆ mcp ide
 use ../../kxk   ◆ events slash util
-use fs
+use ../../kxk   ▪ sleep
+use fs url
 
 fakeConn = ->
     conn = new events
@@ -16,11 +17,21 @@ echo =
 
 request = id method params -> jsonrpc:'2.0' id:id method:method params:params
 
-connect = url headers ->
+connect = address headers ->
     new Promise (resolve) ->
-        ws = new WebSocket url headers:headers
+        ws = new WebSocket address headers:headers
         ws.onopen  = -> resolve ws
         ws.onerror = -> resolve null
+
+tracking = ◯->
+    ◯ ked.load 'files/text/ipsum.txt'
+    claude = new ide dir:util.testDir('ide') folders:['/work']
+    claude.track ked.editor.state
+    claude
+
+toolText = claude name ◯->
+    reply =◯ claude.mcp.handle request(1 'tools/call' {name:name})
+    JSON.parse reply.result.content[0].text
 
 received = ws ->
     new Promise (resolve) ->
@@ -106,12 +117,101 @@ received = ws ->
 
         claude = new ide dir:util.testDir('ide') folders:['/work']
         ◯ claude.start()
-        url = "ws://127.0.0.1:#{claude.port}"
-        bad =◯ connect url {'x-claude-code-ide-authorization':'wrong'}
+        address = "ws://127.0.0.1:#{claude.port}"
+        bad =◯ connect address {'x-claude-code-ide-authorization':'wrong'}
         bad ▸ null
-        ws =◯ connect url {'x-claude-code-ide-authorization':claude.token}
+        ws =◯ connect address {'x-claude-code-ide-authorization':claude.token}
         ws.send JSON.stringify(request(1 'initialize' {protocolVersion:'2025-03-26'}))
         reply =◯ received ws
         reply.result.serverInfo.name ▸ 'ked'
         ws.close()
         ◯ claude.stop()
+
+  ▸ selection
+
+        claude =◯ tracking()
+        state = ked.editor.state
+        file  = ked.testPath 'files/text/ipsum.txt'
+        state.setCursors [[2 1]]
+        claude.selection() ▸
+            text:     ''
+            filePath: file
+            fileUrl:  url.pathToFileURL(file).href
+            selection:
+                start:   line:1 character:2
+                end:     line:1 character:2
+                isEmpty: true
+
+        state.setSelections [[6 0 11 0]]
+        state.setCursors [[11 0]]
+        claude.selection().text ▸ 'ipsum'
+        claude.selection().selection ▸ start:{line:0 character:6} end:{line:0 character:11} isEmpty:false
+
+        state.setSelections [[0 0 5 0] [6 1 9 2]]
+        state.setCursors [[6 1]]
+        claude.selection().selection.start ▸ line:1 character:6
+        claude.selection().selection.end ▸ line:2 character:9
+        claude.untrack()
+
+  ▸ selection changed
+
+        claude =◯ tracking()
+        conn = fakeConn()
+        claude.mcp.attach conn
+        ked.editor.state.setSelections []
+        ked.editor.state.setCursors [[0 2]]
+        claude.sendSelection()
+        conn.sent.length ▸ 1
+        conn.sent[0].method ▸ 'selection_changed'
+        conn.sent[0].params.selection.start ▸ line:2 character:0
+        claude.sendSelection()
+        conn.sent.length ▸ 1
+        ked.editor.state.setCursors [[1 2]]
+        claude.sendSelection()
+        conn.sent.length ▸ 2
+        claude.untrack()
+
+  ▸ selection events
+
+        claude =◯ tracking()
+        conn = fakeConn()
+        claude.mcp.attach conn
+        ked.editor.state.setCursors [[5 0]]
+        ked.editor.state.setSelections [[0 0 5 0]]
+        ◯ sleep 80
+        conn.sent[-1].params.text ▸ 'Lorem'
+        ked.editor.state.setSelections []
+        ◯ sleep 80
+        conn.sent[-1].params.selection.isEmpty ▸ true
+        claude.untrack()
+
+  ▸ selection tools
+
+        claude =◯ tracking()
+        claude.mcp.toolList().map((t) -> t.name) ▸ ['getCurrentSelection' 'getLatestSelection' 'getOpenEditors' 'getWorkspaceFolders']
+
+        latest =◯ toolText claude 'getLatestSelection'
+        latest ▸ success:false message:'No selection available'
+
+        ked.editor.state.setSelections []
+        ked.editor.state.setCursors [[3 0]]
+        current =◯ toolText claude 'getCurrentSelection'
+        current.success ▸ true
+        current.filePath ▸ ked.testPath('files/text/ipsum.txt')
+        current.selection.start ▸ line:0 character:3
+
+        claude.sendSelection()
+        latest =◯ toolText claude 'getLatestSelection'
+        latest.success ▸ true
+        latest.selection ▸ current.selection
+
+        editors =◯ toolText claude 'getOpenEditors'
+        editors.tabs.length ▸ 1
+        editors.tabs[0].label ▸ 'ipsum.txt'
+        editors.tabs[0].isActive ▸ true
+        editors.tabs[0].isDirty ▸ false
+        editors.tabs[0].uri ▸ url.pathToFileURL(ked.testPath('files/text/ipsum.txt')).href
+
+        folders =◯ toolText claude 'getWorkspaceFolders'
+        folders ▸ success:true folders:[{name:'work' uri:'file:///work' path:'/work'}] rootPath:'/work'
+        claude.untrack()

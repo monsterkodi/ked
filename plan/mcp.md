@@ -30,7 +30,7 @@ the strings of the installed cli (2.1.340) confirm the names: `ws-ide`, `sse-ide
 - a claude started elsewhere lists ked in `/ide` when its cwd is in `workspaceFolders`, picking it connects.
   claude then offers to connect at startup, or the `--ide` flag does it
 - `workspaceFolders` are the indexed projects of ked, `project.indexed` adds one and rewrites the lock file
-- the lock file is deleted on quit. closing the kitty window kills ked without a shutdown and leaves a stale lock file
+- the lock file is deleted on quit. closing the kitty window sends SIGHUP, ked shuts down and deletes it too
 
 ### connection
 
@@ -110,7 +110,11 @@ the lock file and the bridge to the editor, the only place that knows both sides
 - ked starts it when `ide.enable` is set in the config and ked is not headless, it writes and removes the lock file
 - the workspace folders are the indexed projects (`index/prjcts`), `setFolders` rewrites the lock file
 - every message in and out goes into the log for now
-- listens on the bus: `file.loaded`, the cursors and selections of the main fileeditor ➜ `selection_changed`, debounced
+- `track state` listens to `cursorsSet` and `selectionsSet` of the main fileeditor and to `file.loaded` ➜ `selection_changed`,
+  debounced by 50ms, the same selection is not sent twice
+- the selection sent is the one the main cursor starts or ends, else the one on its line, else the first, else the bare cursor.
+  `character` is the grapheme index x of ked
+- claude shows `⧉ 3 lines selected` or `⧉ In mcp.md` in its prompt
 - the tool handlers post `file.open`, `file.save` and read the state, they don't reach into views
 - the lock file directory is injected, tests never write into `~/.claude` (see knrd test safety)
 
@@ -146,7 +150,7 @@ so the lock file stays valid and claude reconnects to the same address.
 ## steps
 
 1. ✔ spike: wsock, lock file, initialize, an empty tools/list, every message into the log. claude's `/ide` lists ked and connects
-2. selection: `selection_changed`, `getCurrentSelection`, `getLatestSelection`, `getOpenEditors`, `getWorkspaceFolders`
+2. ✔ selection: `selection_changed`, `getCurrentSelection`, `getLatestSelection`, `getOpenEditors`, `getWorkspaceFolders`
 3. files: `openFile`, `checkDocumentDirty`, `saveDocument`
 4. diffs: `openDiff` in delta, `close_tab`, `closeAllDiffTabs`
 5. `at_mentioned` and starting claude from ked
@@ -154,7 +158,6 @@ so the lock file stays valid and claude reconnects to the same address.
 
 ## open
 
-- a stale lock file after the kitty window is closed: handle SIGHUP with a shutdown, or remove the lock file on `exit`?
 - the exact `FILE_SAVED` answer: only the text, or the final contents too, so edits in the diff are taken over?
 - does the cli hand unknown ide tools to the model? if not, tools the model calls itself (reveal a file, show a line)
   need a plain mcp server: `claude mcp add ked -- node js/ked/mcp/stdio.js`, a stdio bridge to the running ked's socket

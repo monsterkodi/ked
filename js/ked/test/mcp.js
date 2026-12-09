@@ -1,5 +1,5 @@
 var toExport = {}
-var bad, claude, conn, connect, dir, echo, fakeConn, got, lock, other, received, reply, request, server, url, ws
+var address, bad, claude, conn, connect, current, dir, echo, editors, fakeConn, file, folders, got, latest, lock, other, received, reply, request, server, state, toolText, tracking, ws
 
 import mcp from "../mcp/mcp.js"
 import ide from "../mcp/ide.js"
@@ -8,7 +8,11 @@ import events from "../../kxk/events.js"
 import slash from "../../kxk/slash.js"
 import util from "../../kxk/util.js"
 
+import kxk from "../../kxk.js"
+let sleep = kxk.sleep
+
 import fs from "fs"
+import url from "url"
 
 
 fakeConn = function ()
@@ -33,13 +37,13 @@ request = function (id, method, params)
     return {jsonrpc:'2.0',id:id,method:method,params:params}
 }
 
-connect = function (url, headers)
+connect = function (address, headers)
 {
     return new Promise(function (resolve)
     {
         var ws
 
-        ws = new WebSocket(url,{headers:headers})
+        ws = new WebSocket(address,{headers:headers})
         ws.onopen = function ()
         {
             return resolve(ws)
@@ -49,6 +53,24 @@ connect = function (url, headers)
             return resolve(null)
         }
     })
+}
+
+tracking = async function ()
+{
+    var claude
+
+    await ked.load('files/text/ipsum.txt')
+    claude = new ide({dir:util.testDir('ide'),folders:['/work']})
+    claude.track(ked.editor.state)
+    return claude
+}
+
+toolText = async function (claude, name)
+{
+    var reply
+
+    reply = await claude.mcp.handle(request(1,'tools/call',{name:name}))
+    return JSON.parse(reply.result.content[0].text)
 }
 
 received = function (ws)
@@ -139,15 +161,93 @@ toExport["ide"] = async function ()
     {
         claude = new ide({dir:util.testDir('ide'),folders:['/work']})
         await claude.start()
-        url = `ws://127.0.0.1:${claude.port}`
-        bad = await connect(url,{'x-claude-code-ide-authorization':'wrong'})
+        address = `ws://127.0.0.1:${claude.port}`
+        bad = await connect(address,{'x-claude-code-ide-authorization':'wrong'})
         compare(bad,null)
-        ws = await connect(url,{'x-claude-code-ide-authorization':claude.token})
+        ws = await connect(address,{'x-claude-code-ide-authorization':claude.token})
         ws.send(JSON.stringify(request(1,'initialize',{protocolVersion:'2025-03-26'})))
         reply = await received(ws)
         compare(reply.result.serverInfo.name,'ked')
         ws.close()
         await claude.stop()
+    })
+    await section("selection", async function ()
+    {
+        claude = await tracking()
+        state = ked.editor.state
+        file = ked.testPath('files/text/ipsum.txt')
+        state.setCursors([[2,1]])
+        compare(claude.selection(),{text:'',filePath:file,fileUrl:url.pathToFileURL(file).href,selection:{start:{line:1,character:2},end:{line:1,character:2},isEmpty:true}})
+        state.setSelections([[6,0,11,0]])
+        state.setCursors([[11,0]])
+        compare(claude.selection().text,'ipsum')
+        compare(claude.selection().selection,{start:{line:0,character:6},end:{line:0,character:11},isEmpty:false})
+        state.setSelections([[0,0,5,0],[6,1,9,2]])
+        state.setCursors([[6,1]])
+        compare(claude.selection().selection.start,{line:1,character:6})
+        compare(claude.selection().selection.end,{line:2,character:9})
+        claude.untrack()
+    })
+    await section("selection changed", async function ()
+    {
+        claude = await tracking()
+        conn = fakeConn()
+        claude.mcp.attach(conn)
+        ked.editor.state.setSelections([])
+        ked.editor.state.setCursors([[0,2]])
+        claude.sendSelection()
+        compare(conn.sent.length,1)
+        compare(conn.sent[0].method,'selection_changed')
+        compare(conn.sent[0].params.selection.start,{line:2,character:0})
+        claude.sendSelection()
+        compare(conn.sent.length,1)
+        ked.editor.state.setCursors([[1,2]])
+        claude.sendSelection()
+        compare(conn.sent.length,2)
+        claude.untrack()
+    })
+    await section("selection events", async function ()
+    {
+        claude = await tracking()
+        conn = fakeConn()
+        claude.mcp.attach(conn)
+        ked.editor.state.setCursors([[5,0]])
+        ked.editor.state.setSelections([[0,0,5,0]])
+        await sleep(80)
+        compare(conn.sent.slice(-1)[0].params.text,'Lorem')
+        ked.editor.state.setSelections([])
+        await sleep(80)
+        compare(conn.sent.slice(-1)[0].params.selection.isEmpty,true)
+        claude.untrack()
+    })
+    await section("selection tools", async function ()
+    {
+        claude = await tracking()
+        compare(claude.mcp.toolList().map(function (t)
+        {
+            return t.name
+        }),['getCurrentSelection','getLatestSelection','getOpenEditors','getWorkspaceFolders'])
+        latest = await toolText(claude,'getLatestSelection')
+        compare(latest,{success:false,message:'No selection available'})
+        ked.editor.state.setSelections([])
+        ked.editor.state.setCursors([[3,0]])
+        current = await toolText(claude,'getCurrentSelection')
+        compare(current.success,true)
+        compare(current.filePath,ked.testPath('files/text/ipsum.txt'))
+        compare(current.selection.start,{line:0,character:3})
+        claude.sendSelection()
+        latest = await toolText(claude,'getLatestSelection')
+        compare(latest.success,true)
+        compare(latest.selection,current.selection)
+        editors = await toolText(claude,'getOpenEditors')
+        compare(editors.tabs.length,1)
+        compare(editors.tabs[0].label,'ipsum.txt')
+        compare(editors.tabs[0].isActive,true)
+        compare(editors.tabs[0].isDirty,false)
+        compare(editors.tabs[0].uri,url.pathToFileURL(ked.testPath('files/text/ipsum.txt')).href)
+        folders = await toolText(claude,'getWorkspaceFolders')
+        compare(folders,{success:true,folders:[{name:'work',uri:'file:///work',path:'/work'}],rootPath:'/work'})
+        claude.untrack()
     })
 }
 toExport["ide"]._section_ = true
@@ -155,4 +255,4 @@ toExport._test_ = true
 export default toExport
 
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoibWNwLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi9rb2RlL2tlZC90ZXN0L21jcC5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7T0FDa0IsVUFBWDtPQUFlLFVBQWY7O09BQ1csYUFBUjtPQUFlLFlBQWY7T0FBcUIsV0FBckI7O09BQ04sU0FBQTs7O0FBRUo7Ozs7SUFDSSxXQUFXO0lBQ1gsS0FBSztJQUNMLEtBQUssaUJBQVE7O2VBQVMsS0FBSyxLQUFLLEtBQUssS0FBSyxNQUFNOztXQUNoRDs7QUFFSixRQUNJLFlBQWEsU0FDYixhQUFhLEtBQUssVUFDbEIsa0JBQVU7O1lBQVMsVUFBVSxLQUFLLE9BQU8sS0FBSyxLQUFLOzs7QUFFdkQsb0JBQVUsSUFBRyxRQUFPOztZQUFVLFFBQVEsTUFBTSxHQUFHLEdBQUcsT0FBTyxPQUFPLE9BQU87OztBQUV2RSxvQkFBVSxLQUFJOztlQUNOLGtCQUFTOzs7O1FBQ1QsU0FBUyxVQUFVLEtBQUksUUFBUTtRQUMvQixHQUFHOzttQkFBYSxRQUFROztlQUN4QixHQUFHOzttQkFBYSxRQUFROzs7OztBQUVoQyxxQkFBVzs7ZUFDSCxrQkFBUzs7ZUFDVCxHQUFHLHNCQUFhOzttQkFBVSxRQUFRLEtBQUssTUFBTSxNQUFNOzs7Ozs7OztRQU1uRCxhQUFhLEtBQUksS0FBSyxNQUFNLFFBQVE7UUFDcEMsY0FBUyxPQUFPLE9BQU8sUUFBUSxFQUFFLGNBQWMsZ0JBQWdCO1FBQ3pELFFBQU4sT0FBUSxRQUFRLE1BQU0sR0FBRyxFQUFFLFFBQVEsZ0JBQWdCLGFBQWEsY0FBYyxPQUFPLFlBQVksT0FBTyxZQUFZLEtBQUssTUFBTSxRQUFRO1FBRXZJLGNBQVMsT0FBTyxPQUFPLFFBQVEsRUFBRTtRQUMzQixRQUFOLE9BQVEsUUFBUSxNQUFNLEdBQUcsRUFBRTs7OztRQUkzQixhQUFhLEtBQUksS0FBSyxNQUFNLE9BQU8sS0FBSztRQUN4QyxjQUFTLE9BQU8sT0FBTyxRQUFRLEVBQUU7UUFDcEIsUUFBYixNQUFNLFFBQVMsUUFBUSxLQUFLLE9BQU8sWUFBWSxTQUFTLGFBQWEsS0FBSztRQUUxRSxjQUFTLE9BQU8sT0FBTyxRQUFRLEVBQUUsY0FBYyxLQUFLLE9BQU8sV0FBVyxLQUFLO1FBQzlELFFBQWIsTUFBTSxRQUFTLFVBQVUsS0FBSyxPQUFPLEtBQUs7UUFFMUMsY0FBUyxPQUFPLE9BQU8sUUFBUSxFQUFFLGNBQWMsS0FBSztRQUNuQyxRQUFqQixNQUFNLE1BQU0sS0FBTzs7OztRQUluQixhQUFhLEtBQUksS0FBSztRQUN0QixjQUFTLE9BQU8sT0FBTyxRQUFRLEVBQUU7UUFDckIsUUFBWixNQUFNLE9BQVEsS0FBSyxPQUFPLFFBQVE7UUFFbEMsT0FBTztRQUNQLE9BQU8sT0FBTztjQUNaLE9BQU8sVUFBVSxLQUFLO1FBQ2QsUUFBVixLQUFLLE9BQVMsUUFBUSxNQUFNLEdBQUcsS0FBSyxPQUFPLEtBQUssT0FBTyxRQUFROzs7O1FBSS9ELGFBQWEsS0FBSSxLQUFLO1FBQ3RCO1FBQ0EsT0FBTyxHQUFHLHlCQUFnQixRQUFPOzttQkFBVyxJQUFJLE1BQU0sT0FBTzs7UUFDN0QsT0FBTztRQUNQLE9BQU8sT0FBTztjQUNaLE9BQU8sVUFBVSxLQUFLLEtBQUssV0FBVSxRQUFRLE1BQU0sT0FBTyxnQkFBZ0IsUUFBUSxJQUFJO1FBQ3BGLFFBQUosTUFBUSxpQkFBaUIsSUFBSTtRQUNuQixRQUFWLEtBQUs7UUFFTCxRQUFRO1FBQ1IsT0FBTyxPQUFPO1FBQ2QsT0FBTyxPQUFPLHFCQUFxQixLQUFLO1FBQzlCLFFBQVYsS0FBSyxPQUFTLFFBQVEsTUFBTSxPQUFPLG9CQUFvQixRQUFRLEtBQUs7UUFDekQsUUFBWCxNQUFNLEtBQU8sS0FBSztRQUVsQixNQUFNLEtBQUs7UUFDWCxPQUFPLE9BQU8scUJBQXFCLEtBQUs7UUFDdkIsUUFBakIsS0FBSyxLQUFLLE9BQVM7UUFDRCxRQUFsQixNQUFNLEtBQUssT0FBUzs7Ozs7Ozs7UUFNcEIsTUFBTSxLQUFLLFFBQVE7UUFDbkIsYUFBYSxLQUFJLElBQUksSUFBSSxTQUFTO2NBQ2hDLE9BQU87UUFDbUIsUUFBNUIsTUFBTSxLQUFLLE9BQU8sYUFBZSxPQUFPO1FBQ3hDLE9BQU8sS0FBSyxNQUFNLEdBQUcsYUFBYSxPQUFPLFNBQVM7UUFDekMsUUFBVCxLQUFLLElBQU0sUUFBUTtRQUNHLFFBQXRCLEtBQUssa0JBQW9CO1FBQ1osUUFBYixLQUFLLFFBQVU7UUFDQSxRQUFmLEtBQUssVUFBWTtRQUNxQixRQUF0QyxpQkFBaUIsS0FBSyxLQUFLLFdBQWE7Y0FFdEMsT0FBTyxZQUFZLFNBQVM7UUFDdUMsUUFBckUsS0FBSyxNQUFNLEdBQUcsYUFBYSxPQUFPLFNBQVMsU0FBUyxrQkFBb0IsU0FBUztjQUMvRSxPQUFPO1FBQ3NCLFFBQS9CLEdBQUcsV0FBVyxPQUFPLFVBQVk7Ozs7UUFJakMsYUFBYSxLQUFJLElBQUksS0FBSyxRQUFRLE9BQU8sU0FBUztjQUNoRCxPQUFPO1FBQ1Qsd0JBQXdCLE9BQU87UUFDL0IsWUFBTyxRQUFRLEtBQUssa0NBQWtDO1FBQ2xELFFBQUosSUFBTTtRQUNOLFdBQU0sUUFBUSxLQUFLLGtDQUFrQyxPQUFPO1FBQzVELEdBQUcsS0FBSyxLQUFLLFVBQVUsUUFBUSxFQUFFLGNBQWMsZ0JBQWdCO1FBQy9ELGNBQVMsU0FBUztRQUNXLFFBQTdCLE1BQU0sT0FBTyxXQUFXLEtBQU87UUFDL0IsR0FBRztjQUNELE9BQU8ifQ==
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoibWNwLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi9rb2RlL2tlZC90ZXN0L21jcC5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7T0FDa0IsVUFBWDtPQUFlLFVBQWY7O09BQ1csYUFBUjtPQUFlLFlBQWY7T0FBcUIsV0FBckI7O09BQ0EsVUFBQTtJQUFROztPQUNkLFNBQUE7T0FBRyxVQUFBOzs7QUFFUDs7OztJQUNJLFdBQVc7SUFDWCxLQUFLO0lBQ0wsS0FBSyxpQkFBUTs7ZUFBUyxLQUFLLEtBQUssS0FBSyxLQUFLLE1BQU07O1dBQ2hEOztBQUVKLFFBQ0ksWUFBYSxTQUNiLGFBQWEsS0FBSyxVQUNsQixrQkFBVTs7WUFBUyxVQUFVLEtBQUssT0FBTyxLQUFLLEtBQUs7OztBQUV2RCxvQkFBVSxJQUFHLFFBQU87O1lBQVUsUUFBUSxNQUFNLEdBQUcsR0FBRyxPQUFPLE9BQU8sT0FBTzs7O0FBRXZFLG9CQUFVLFNBQVE7O2VBQ1Ysa0JBQVM7Ozs7UUFDVCxTQUFTLFVBQVUsU0FBUSxRQUFRO1FBQ25DLEdBQUc7O21CQUFhLFFBQVE7O2VBQ3hCLEdBQUc7O21CQUFhLFFBQVE7Ozs7O0FBRWhDOzs7O1VBQ00sSUFBSSxLQUFLO0lBQ1gsYUFBYSxLQUFJLElBQUksS0FBSyxRQUFRLE9BQU8sU0FBUztJQUNsRCxPQUFPLE1BQU0sSUFBSSxPQUFPO1dBQ3hCOzs7QUFFSiwyQkFBVyxRQUFPOzs7O0lBQ2QsY0FBUyxPQUFPLElBQUksT0FBTyxRQUFRLEVBQUUsY0FBYyxLQUFLO1dBQ3hELEtBQUssTUFBTSxNQUFNLE9BQU8sUUFBUSxHQUFHOzs7QUFFdkMscUJBQVc7O2VBQ0gsa0JBQVM7O2VBQ1QsR0FBRyxzQkFBYTs7bUJBQVUsUUFBUSxLQUFLLE1BQU0sTUFBTTs7Ozs7Ozs7UUFNbkQsYUFBYSxLQUFJLEtBQUssTUFBTSxRQUFRO1FBQ3BDLGNBQVMsT0FBTyxPQUFPLFFBQVEsRUFBRSxjQUFjLGdCQUFnQjtRQUN6RCxRQUFOLE9BQVEsUUFBUSxNQUFNLEdBQUcsRUFBRSxRQUFRLGdCQUFnQixhQUFhLGNBQWMsT0FBTyxZQUFZLE9BQU8sWUFBWSxLQUFLLE1BQU0sUUFBUTtRQUV2SSxjQUFTLE9BQU8sT0FBTyxRQUFRLEVBQUU7UUFDM0IsUUFBTixPQUFRLFFBQVEsTUFBTSxHQUFHLEVBQUU7Ozs7UUFJM0IsYUFBYSxLQUFJLEtBQUssTUFBTSxPQUFPLEtBQUs7UUFDeEMsY0FBUyxPQUFPLE9BQU8sUUFBUSxFQUFFO1FBQ3BCLFFBQWIsTUFBTSxRQUFTLFFBQVEsS0FBSyxPQUFPLFlBQVksU0FBUyxhQUFhLEtBQUs7UUFFMUUsY0FBUyxPQUFPLE9BQU8sUUFBUSxFQUFFLGNBQWMsS0FBSyxPQUFPLFdBQVcsS0FBSztRQUM5RCxRQUFiLE1BQU0sUUFBUyxVQUFVLEtBQUssT0FBTyxLQUFLO1FBRTFDLGNBQVMsT0FBTyxPQUFPLFFBQVEsRUFBRSxjQUFjLEtBQUs7UUFDbkMsUUFBakIsTUFBTSxNQUFNLEtBQU87Ozs7UUFJbkIsYUFBYSxLQUFJLEtBQUs7UUFDdEIsY0FBUyxPQUFPLE9BQU8sUUFBUSxFQUFFO1FBQ3JCLFFBQVosTUFBTSxPQUFRLEtBQUssT0FBTyxRQUFRO1FBRWxDLE9BQU87UUFDUCxPQUFPLE9BQU87Y0FDWixPQUFPLFVBQVUsS0FBSztRQUNkLFFBQVYsS0FBSyxPQUFTLFFBQVEsTUFBTSxHQUFHLEtBQUssT0FBTyxLQUFLLE9BQU8sUUFBUTs7OztRQUkvRCxhQUFhLEtBQUksS0FBSztRQUN0QjtRQUNBLE9BQU8sR0FBRyx5QkFBZ0IsUUFBTzs7bUJBQVcsSUFBSSxNQUFNLE9BQU87O1FBQzdELE9BQU87UUFDUCxPQUFPLE9BQU87Y0FDWixPQUFPLFVBQVUsS0FBSyxLQUFLLFdBQVUsUUFBUSxNQUFNLE9BQU8sZ0JBQWdCLFFBQVEsSUFBSTtRQUNwRixRQUFKLE1BQVEsaUJBQWlCLElBQUk7UUFDbkIsUUFBVixLQUFLO1FBRUwsUUFBUTtRQUNSLE9BQU8sT0FBTztRQUNkLE9BQU8sT0FBTyxxQkFBcUIsS0FBSztRQUM5QixRQUFWLEtBQUssT0FBUyxRQUFRLE1BQU0sT0FBTyxvQkFBb0IsUUFBUSxLQUFLO1FBQ3pELFFBQVgsTUFBTSxLQUFPLEtBQUs7UUFFbEIsTUFBTSxLQUFLO1FBQ1gsT0FBTyxPQUFPLHFCQUFxQixLQUFLO1FBQ3ZCLFFBQWpCLEtBQUssS0FBSyxPQUFTO1FBQ0QsUUFBbEIsTUFBTSxLQUFLLE9BQVM7Ozs7Ozs7O1FBTXBCLE1BQU0sS0FBSyxRQUFRO1FBQ25CLGFBQWEsS0FBSSxJQUFJLElBQUksU0FBUztjQUNoQyxPQUFPO1FBQ21CLFFBQTVCLE1BQU0sS0FBSyxPQUFPLGFBQWUsT0FBTztRQUN4QyxPQUFPLEtBQUssTUFBTSxHQUFHLGFBQWEsT0FBTyxTQUFTO1FBQ3pDLFFBQVQsS0FBSyxJQUFNLFFBQVE7UUFDRyxRQUF0QixLQUFLLGtCQUFvQjtRQUNaLFFBQWIsS0FBSyxRQUFVO1FBQ0EsUUFBZixLQUFLLFVBQVk7UUFDcUIsUUFBdEMsaUJBQWlCLEtBQUssS0FBSyxXQUFhO2NBRXRDLE9BQU8sWUFBWSxTQUFTO1FBQ3VDLFFBQXJFLEtBQUssTUFBTSxHQUFHLGFBQWEsT0FBTyxTQUFTLFNBQVMsa0JBQW9CLFNBQVM7Y0FDL0UsT0FBTztRQUNzQixRQUEvQixHQUFHLFdBQVcsT0FBTyxVQUFZOzs7O1FBSWpDLGFBQWEsS0FBSSxJQUFJLEtBQUssUUFBUSxPQUFPLFNBQVM7Y0FDaEQsT0FBTztRQUNULDRCQUE0QixPQUFPO1FBQ25DLFlBQU8sUUFBUSxTQUFTLGtDQUFrQztRQUN0RCxRQUFKLElBQU07UUFDTixXQUFNLFFBQVEsU0FBUyxrQ0FBa0MsT0FBTztRQUNoRSxHQUFHLEtBQUssS0FBSyxVQUFVLFFBQVEsRUFBRSxjQUFjLGdCQUFnQjtRQUMvRCxjQUFTLFNBQVM7UUFDVyxRQUE3QixNQUFNLE9BQU8sV0FBVyxLQUFPO1FBQy9CLEdBQUc7Y0FDRCxPQUFPOzs7O1FBSVQsZUFBVTtRQUNWLFFBQVEsSUFBSSxPQUFPO1FBQ25CLE9BQVEsSUFBSSxTQUFTO1FBQ3JCLE1BQU0sYUFBYSxFQUFFO1FBQ0YsUUFBbkIsT0FBTyxhQUNILEtBQVUsR0FDVixTQUFVLEtBQ1YsUUFBVSxJQUFJLGNBQWMsTUFBTSxLQUNsQyxXQUNJLE9BQVMsS0FBSyxFQUFFLFVBQVUsR0FDMUIsS0FBUyxLQUFLLEVBQUUsVUFBVSxHQUMxQixRQUFTO1FBRWpCLE1BQU0sZ0JBQWdCLEVBQUUsRUFBRSxHQUFHO1FBQzdCLE1BQU0sYUFBYSxHQUFHO1FBQ0UsUUFBeEIsT0FBTyxZQUFZLEtBQU87UUFDRyxRQUE3QixPQUFPLFlBQVksV0FBWSxPQUFPLEtBQUssRUFBRSxVQUFVLEdBQUcsS0FBSyxLQUFLLEVBQUUsVUFBVSxJQUFJLFFBQVE7UUFFNUYsTUFBTSxnQkFBZ0IsRUFBRSxFQUFFLEVBQUUsSUFBSSxFQUFFLEVBQUUsRUFBRTtRQUN0QyxNQUFNLGFBQWEsRUFBRTtRQUNjLFFBQW5DLE9BQU8sWUFBWSxVQUFVLE9BQVEsS0FBSyxFQUFFLFVBQVU7UUFDckIsUUFBakMsT0FBTyxZQUFZLFVBQVUsS0FBTSxLQUFLLEVBQUUsVUFBVTtRQUNwRCxPQUFPOzs7O1FBSVAsZUFBVTtRQUNWLE9BQU87UUFDUCxPQUFPLElBQUksT0FBTztRQUNsQixJQUFJLE9BQU8sTUFBTTtRQUNqQixJQUFJLE9BQU8sTUFBTSxhQUFhLEVBQUU7UUFDaEMsT0FBTztRQUNVLFFBQWpCLEtBQUssS0FBSyxPQUFTO1FBQ0MsUUFBcEIsS0FBSyxLQUFLLEdBQUcsT0FBUztRQUNjLFFBQXBDLEtBQUssS0FBSyxHQUFHLE9BQU8sVUFBVSxPQUFRLEtBQUssRUFBRSxVQUFVO1FBQ3ZELE9BQU87UUFDVSxRQUFqQixLQUFLLEtBQUssT0FBUztRQUNuQixJQUFJLE9BQU8sTUFBTSxhQUFhLEVBQUU7UUFDaEMsT0FBTztRQUNVLFFBQWpCLEtBQUssS0FBSyxPQUFTO1FBQ25CLE9BQU87Ozs7UUFJUCxlQUFVO1FBQ1YsT0FBTztRQUNQLE9BQU8sSUFBSSxPQUFPO1FBQ2xCLElBQUksT0FBTyxNQUFNLGFBQWEsRUFBRTtRQUNoQyxJQUFJLE9BQU8sTUFBTSxnQkFBZ0IsRUFBRSxFQUFFLEVBQUU7Y0FDckMsTUFBTTtRQUNrQixRQUExQixLQUFLLGtCQUFTLE9BQU8sS0FBTztRQUM1QixJQUFJLE9BQU8sTUFBTTtjQUNmLE1BQU07UUFDK0IsUUFBdkMsS0FBSyxrQkFBUyxPQUFPLFVBQVUsUUFBVTtRQUN6QyxPQUFPOzs7O1FBSVAsZUFBVTtRQUMrQixRQUF6QyxPQUFPLElBQUksV0FBVyxjQUFLOzttQkFBTSxFQUFFO1lBQVMsc0JBQXNCLHFCQUFxQixpQkFBaUI7UUFFeEcsZUFBVSxTQUFTLE9BQU87UUFDbkIsUUFBUCxRQUFTLFFBQVEsTUFBTSxRQUFRO1FBRS9CLElBQUksT0FBTyxNQUFNO1FBQ2pCLElBQUksT0FBTyxNQUFNLGFBQWEsRUFBRTtRQUNoQyxnQkFBVyxTQUFTLE9BQU87UUFDWCxRQUFoQixRQUFRLFFBQVU7UUFDRCxRQUFqQixRQUFRLFNBQVcsSUFBSSxTQUFTO1FBQ1IsUUFBeEIsUUFBUSxVQUFVLE9BQVEsS0FBSyxFQUFFLFVBQVU7UUFFM0MsT0FBTztRQUNQLGVBQVUsU0FBUyxPQUFPO1FBQ1gsUUFBZixPQUFPLFFBQVU7UUFDQSxRQUFqQixPQUFPLFVBQVksUUFBUTtRQUUzQixnQkFBVyxTQUFTLE9BQU87UUFDUCxRQUFwQixRQUFRLEtBQUssT0FBUztRQUNBLFFBQXRCLFFBQVEsS0FBSyxHQUFHLE1BQVE7UUFDQyxRQUF6QixRQUFRLEtBQUssR0FBRyxTQUFXO1FBQ0gsUUFBeEIsUUFBUSxLQUFLLEdBQUcsUUFBVTtRQUNOLFFBQXBCLFFBQVEsS0FBSyxHQUFHLElBQU0sSUFBSSxjQUFjLElBQUksU0FBUyx5QkFBeUI7UUFFOUUsZ0JBQVcsU0FBUyxPQUFPO1FBQ25CLFFBQVIsU0FBVSxRQUFRLEtBQUssVUFBVSxLQUFLLE9BQU8sSUFBSSxlQUFlLEtBQUssVUFBVSxTQUFTO1FBQ3hGLE9BQU8ifQ==

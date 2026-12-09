@@ -1,7 +1,16 @@
 
-use ../../kxk ◆ slash wsock
+use ../../kxk    ◆ slash wsock post
+use ../edit/tool ◆ belt
 use ◆ mcp
-use crypto fs os
+use crypto fs os url
+
+SELECTION_MS = 50
+
+json = obj -> content:[{type:'text' text:JSON.stringify(obj)}]
+
+tool = description handler -> description:description inputSchema:{type:'object' properties:{}} handler:handler
+
+fileUrl = path -> url.pathToFileURL(path).href
 
 ■ide
 
@@ -10,7 +19,11 @@ use crypto fs os
         @dir     = opt?.dir ? slash.path(os.homedir() '.claude/ide')
         @folders = opt?.folders ? [process.cwd()]
         @log     = opt?.log
-        @mcp     = new mcp name:'ked' version:(opt?.version ? '1.0')
+        @mcp     = new mcp name:'ked' version:(opt?.version ? '1.0') tools:
+            getCurrentSelection: tool('the selection of the current file'   @getCurrentSelection)
+            getLatestSelection:  tool('the latest selection sent to claude' @getLatestSelection)
+            getOpenEditors:      tool('the files open in ked'               @getOpenEditors)
+            getWorkspaceFolders: tool('the projects of ked'                 @getWorkspaceFolders)
 
         if @log
             @mcp.on 'received'     (text) -> log 'ide ◂' text
@@ -56,7 +69,94 @@ use crypto fs os
 
     stop: ◯->
 
+        @untrack()
         fs.rmSync @lockFile force:true if @lockFile
         ◯ @wsock?.close()
+
+#!selection
+
+    track: @state ->
+
+        @state.on 'cursorsSet'    @onSelectionChange
+        @state.on 'selectionsSet' @onSelectionChange
+        post.on 'file.loaded'     @onSelectionChange
+
+    untrack: ->
+
+        clearTimeout @selectionTimer
+        @state?.removeListener 'cursorsSet'    @onSelectionChange
+        @state?.removeListener 'selectionsSet' @onSelectionChange
+        post.removeListener 'file.loaded' @onSelectionChange
+        @state = null
+
+    onSelectionChange: =>
+
+        clearTimeout @selectionTimer
+        @selectionTimer = setTimeout @sendSelection SELECTION_MS
+
+    sendSelection: =>
+
+        sel = @selection()
+        ⮐ if not sel or sel eql @latest
+        @latest = sel
+        @mcp.notify 'selection_changed' sel
+
+    selection: ->
+
+        file = @state?.currentFile()
+        ⮐ null if empty file
+        pos = @state.mainCursor()
+        rng = ide.rangeAtCursor(@state.s.selections pos) ? [pos[0] pos[1] pos[0] pos[1]]
+        bare = rng[0] == rng[2] and rng[1] == rng[3]
+        text:      bare ? '' : belt.textForLineRanges(@state.s.lines [rng])
+        filePath:  file
+        fileUrl:   fileUrl(file)
+        selection:
+            start:   line:rng[1] character:rng[0]
+            end:     line:rng[3] character:rng[2]
+            isEmpty: bare
+
+    @rangeAtCursor: rngs pos ->
+
+        [x y] = pos
+        for rng in rngs
+            ⮐ rng if (rng[0] == x and rng[1] == y) or (rng[2] == x and rng[3] == y)
+        for rng in rngs
+            ⮐ rng if rng[1] <= y <= rng[3]
+        rngs[0]
+
+#!tools
+
+    getCurrentSelection: =>
+
+        if sel = @selection()
+            json Object.assign({success:true} sel)
+        else
+            json success:false message:'No active editor found'
+
+    getLatestSelection: =>
+
+        if @latest
+            json Object.assign({success:true} @latest)
+        else
+            json success:false message:'No selection available'
+
+    getOpenEditors: =>
+
+        file = @state?.currentFile()
+        tabs = []
+        if valid file
+            tabs.push
+                uri:        fileUrl(file)
+                isActive:   true
+                label:      slash.file(file)
+                languageId: slash.ext(file)
+                isDirty:    @state.isDirty()
+        json tabs:tabs
+
+    getWorkspaceFolders: =>
+
+        folders = @folders.map (path) -> name:slash.file(path) uri:fileUrl(path) path:path
+        json success:true folders:folders rootPath:@folders[0]
 
 export ide

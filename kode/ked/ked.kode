@@ -44,6 +44,7 @@ FRAME_MS = 16
 
         if not @args.test
             process.on 'uncaughtException' @quit
+            process.on 'SIGHUP' @onHangup
 
         restarted = process.env.KED_SESSION
         delete process.env.KED_SESSION
@@ -140,6 +141,7 @@ FRAME_MS = 16
         clearTimeout @redrawId
 
         process.removeListener 'uncaughtException' @quit
+        process.removeListener 'SIGHUP' @onHangup
 
         post.removeListener 'redraw'            @redraw
         post.removeListener 'window.focus'      @redraw
@@ -387,6 +389,7 @@ FRAME_MS = 16
         ⮐ if @args.headless or not config.get('ide.enable')
         @ide = new ide log:true version:@version folders:Object.keys(prjcts.projects)
         post.on 'project.indexed' @onProjectIndexed
+        @ide.track @editor.state
         ◯ @ide.start()
 
     onProjectIndexed: prjPath =>
@@ -429,6 +432,8 @@ FRAME_MS = 16
         ◯ @shutdown msg
 
         process.exit msg? ? 1 : 0
+
+    onHangup: => @quit()
 
     setCurrentFile: path =>
 

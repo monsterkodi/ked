@@ -27,7 +27,8 @@ import suact from './act/sue.js'
     ☎ lines.changed  diff                # emitted after every change of the lines
     ☎ view.changed   [x y]               # the new view
     ☎ colors.changed                     # 
-    ☎ cursorsSet                         # 
+    ☎ cursorsSet                         #
+    ☎ selectionsSet                      #
     ☎ wrap.changed                       # the wrap ranges or the mode changed
     ☎ sue.changed                        # 
     ###
@@ -97,7 +98,12 @@ import suact from './act/sue.js'
         @swapState()
         @
 
-    setSelections: (selections keepEmpty) => @set 'selections' belt.mergeLineSelections(@s.lines selections keepEmpty)
+    setSelections: (selections keepEmpty) =>
+
+        @set 'selections' belt.mergeLineSelections(@s.lines selections keepEmpty)
+        @emit 'selectionsSet'
+        @
+
     setHighlights: highlights => @set 'highlights' belt.normalizeSpans(highlights)
 
     colorAtPos: (pos layer) =>
