@@ -141,6 +141,23 @@ use                 ◆ titlefile
         @files   = @tabs.map (tab) => @fileView tab
         @rounded = @files.map((tf) -> tf.rounded).join ''
 
+    fit: w =>
+
+        lens  = @files.map (tf) -> tf.row.text.length
+        extra = @files.map (tf) -> tf.rounded.length - tf.text.length
+
+        width = limit -> lens.reduce ((s l i) -> s + extra[i] + (limit and l > limit ? limit : l)) 0
+
+        limit = null
+        if width(null) > w
+            limit = Math.max lens…
+            while limit > 4 and width(limit) > w
+                limit -= 1
+
+        for tf in @files
+            tf.setLimit limit
+        @rounded = @files.map((tf) -> tf.rounded).join ''
+
     layout: x y w h =>
 
         super x y w h

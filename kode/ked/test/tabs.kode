@@ -1,4 +1,4 @@
-use ../../kxk ▪ post
+use ../../kxk ▪ post slash
 use ../util    ◆ harness
 use ../theme   ◆ theme
 use fs
@@ -28,8 +28,8 @@ press = combo -> ked.onKey combo {combo:combo}
 
 names = -> files().map (f) -> f?.split('/').pop()
 
-titleRow = ->
-    title.layout 0 0 200 1
+titleRow = w=200 ->
+    title.layout 0 0 w 1
     ked.screen.init()
     title.draw()
     ked.screen.row 0
@@ -280,6 +280,31 @@ titleRow = ->
         row.indexOf('<') < x ▸ true
         row.indexOf('♦') < x ▸ true
         row[x+2...x+tabs.files[0].rounded.length-1].trim() ▸ 'ipsum.txt'
+
+    ▸ the bubbles shorten with …
+
+        ◯ fresh()
+        ked.newTab()
+        ◯ ked.load 'files/text/single.txt'
+        ked.newTab()
+
+        tabs.fit 200
+        full = tabs.rounded.length
+        tabs.rounded.includes '…' ▸ false
+
+        tabs.fit full-4
+
+        tabs.rounded.length <= full-4                ▸ true
+        tabs.files.map((f) -> f.rounded.includes '…') ▸ [true true]
+        tabs.files.map((f) -> f.file)                ▸ tabs.tabs.map((t) -> slash.tilde t.file)
+
+        tabs.fit 200
+        tabs.rounded.length ▸ full
+
+        row = titleRow 40
+        end = tabs.files[-1]
+        end.cells.x + end.rounded.length <= 40 ▸ true
+        tabs.rounded.includes '…'               ▸ true
 
     ▸ the current file shows the dirty dot
 

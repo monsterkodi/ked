@@ -67,7 +67,9 @@ outside the state, swapped by hand:
 - one bubble per parked tab, the active buffer has no bubble, it is the titlefile
 - after the marks (undo `<`, redo `>`, the cursor, selection and highlight counters), on the dark bar.
   the caps' empty color is `theme.title.dark`. they shrink in `hbox_shrink` before the crumbs do
-- too narrow: the first letters and a `+n`
+- too narrow: `titletabs.fit` finds the longest label limit that fits, longer labels are cut and end in `…`
+  (`titlefile.setLimit`). the space is what title has left after the fixed parts and the minimum widths of
+  crumbs and message. no label gets shorter than icon, space, one letter and `…`, past that the bubbles overflow
 - label: the file name, `untitled` for a newFile, a `●` in `theme.title.dirty` when dirty.
   titlefile draws the dot, for the current file too: `title.fit` passes `state.isDirty()`
 - a themed background, a `theme.title.tabs` key
@@ -103,7 +105,9 @@ then: the dirty dot, parked files that change, move or go away on disk
 
 then: the session paths, restored tabs load lazily
 
-next: the bubble overflow, sheets
+then: shortened bubbles end in `…`
+
+next: sheets
 
 learned:
 - the first keep list leaked `wrappable` into a fresh buffer, the wrap tests caught it

@@ -48,8 +48,10 @@ use ../base      ◆ view
         @file ?= ''
         item = path:@file type:'file'
         @row = diritem.row item true
+        @text = @row.text
+        @text = @text[0...@limit-1] + '…' if @limit and @text.length > @limit
         @syntax.setLines [@row.text]
-        @rounded = '' + @row.text + (@dirty ? ' ●' : '') + ''
+        @rounded = '' + @text + (@dirty ? ' ●' : '') + ''
             
     set: file dirty=false ->
 
@@ -59,6 +61,13 @@ use ../base      ◆ view
         @dirty = dirty
         @adjustText()
         
+    setLimit: limit ->
+
+        ⮐ if @limit == limit
+
+        @limit = limit
+        @adjustText()
+
     show: file => @set file; @cells.rows = 1
     
     onMouse: event =>
