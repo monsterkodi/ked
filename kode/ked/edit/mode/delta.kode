@@ -1,5 +1,6 @@
 
 use ../../../kxk ▪ post slash
+use ../../util   ◆ config
 use ../tool      ◆ belt
 use ..           ◆ editor mode
 use              ◆ gamma
@@ -10,16 +11,16 @@ use              ◆ gamma
 
         super @state
 
-        @name   = 'delta'
-        @single = false
-        @patch  = []
+        @name  = 'delta'
+        @solo  = false
+        @patch = []
 
     start: ->
 
         super()
 
         @gamma ?= new editor @state.cells.screen "#{@state.name}_gamma" ['scroll' 'gutter' 'mouse' 'gamma' 'focusCursor']
-        @gamma.show() if not @single
+        @gamma.show() if not @solo
         mode.start @gamma.state 'gamma'
 
         @state.on       'view.changed' @onViewChanged
@@ -37,35 +38,43 @@ use              ◆ gamma
 
         super()
 
-    setPatch: @patch @root @sources single=@single ->
+    gammaMode: -> mode.get @gamma.state 'gamma'
 
-        @single = single
-        if @single ➜ @gamma.hide() else @gamma.show()
+    setPatch: @patch @root @sources solo=@solo ->
 
-        if @single
-            @setRows belt.singleRowsForPatch(@patch) @patch 'new' @sources @root
+        @solo = solo
+        if @solo ➜ @gamma.hide() else @gamma.show()
+
+        if @solo
+            deleted = config.get 'diff.soloDeleted' false
+            @setRows belt.singleRowsForPatch(@patch deleted) @patch 'new' @sources @root
         else
             {left right} = belt.dualRowsForPatch @patch
             @setRows right @patch 'new' @sources @root
-            mode.get(@gamma.state 'gamma').setRows left @patch 'old' @sources @root
+            @gammaMode().setRows left @patch 'old' @sources @root
 
-    setSingle: single ->
+    setSolo: solo ->
 
-        drow = @drows[@state.mainCursor()[1]]
-        @setPatch @patch @root @sources single
-        @state.setCursors [[0 @rowOfLine(drow.fi drow.num)]] if drow?.num?
-        post.emit 'focus' @state.owner() if @single
+        [x y] = @state.mainCursor()
+        drow  = @drows[y]
+        drow  = @gammaMode().drows[y] if not @solo and (@gamma.hasFocus() or drow?.kind == 'fill')
+        @setPatch @patch @root @sources solo
+        @state.setCursors [[x @rowOfDrow(drow)]] if drow?
+        post.emit 'focus' @state.owner() if @solo
 
-    rowOfLine: fi num ->
+    rowOfDrow: drow ->
 
-        for drow,y in @drows
-            ⮐ y if drow.fi == fi and drow.num == num
+        rows = drow.kind == 'del' and not @solo ? @gammaMode().drows : @drows
+        for r,y in rows
+            ⮐ y if r.kind == drow.kind and r.fi == drow.fi and r.gi == drow.gi and r.di == drow.di
+        for r,y in @drows
+            ⮐ y if r.kind == 'ghunk' and r.fi == drow.fi and r.gi == drow.gi
         0
 
     focusPane: pane ->
 
         if pane == 'gamma'
-            ⮐ true if @single
+            ⮐ true if @solo
             post.emit 'focus' @gamma.name
         else
             post.emit 'focus' @state.owner()
@@ -73,7 +82,7 @@ use              ◆ gamma
 
     layout: x y w h ->
 
-        ⮐ [x y w h] if @single
+        ⮐ [x y w h] if @solo
 
         gw = int w/2
         @gamma.layout x y gw h
@@ -82,11 +91,11 @@ use              ◆ gamma
     postDraw: ->
 
         super()
-        @gamma.draw() if not @single
+        @gamma.draw() if not @solo
 
     onViewChanged: view =>
 
-        ⮐ if @single
+        ⮐ if @solo
         gv = @gamma.state.s.view
         @gamma.state.setView [gv[0] view[1]] @state.s.scrollOffset
 
@@ -97,7 +106,7 @@ use              ◆ gamma
 
     cursorsSet: ->
 
-        ⮐ if @single
+        ⮐ if @solo
         @followCursor @gamma.state @state
 
     onGammaCursorsSet: =>
@@ -110,7 +119,7 @@ use              ◆ gamma
         ⮐ if follower.mainCursor()[1] == y
         follower.setCursors [[min(x belt.lineLength(follower.s.lines[y] ? '')) y]]
 
-    mouseItems: -> @single ? super() : super().concat([@gamma])
+    mouseItems: -> @solo ? super() : super().concat([@gamma])
 
     onKey: key event ->
 
@@ -119,10 +128,10 @@ use              ◆ gamma
             'cmd+]'     ➜ ⮐ @focusPane 'delta'
             'alt+cmd+['
             'alt+cmd+]'
-                @setSingle not @single
+                @setSolo not @solo
                 ⮐ true
 
-        ⮐ if @single or not @gamma.hasFocus()
+        ⮐ if @solo or not @gamma.hasFocus()
         @gamma.onKey key event
 
     handleKey: key event ->

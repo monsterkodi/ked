@@ -80,7 +80,7 @@ gamma returns its visible file headers, delta adds gamma's editor. a fileeditor 
 - `delta` creates `gamma`'s editor once and only hides it when it stops: a gutter registers global listeners it never removes
 - focus follows the mouse like everywhere in ked
 - both editors have the `mouse` feature: the text mouse handling of the editor class, press, multi-click, drag selection and the text pointers. the file headers set the hand or the text pointer themselves
-- `setPatch patch root sources single` loads both panes, `setSingle` switches the left pane off and on (alt+cmd+[)
+- `setPatch patch root sources solo` loads the panes, `setSolo` switches between solo and dual mode, see `solo and dual`
 - cmd+return in the right pane opens the file at the line of the cursor row, or the nearest line of the same file
 
 - both sides have the same number of rows, from tool/diff: a line missing on one side is an empty filler row without a line number
@@ -106,7 +106,7 @@ the menu: status, history, patch. it runs git, hands the text to tool/diff and t
 side by side only, there is no unified view.
 
 - the right pane is the new side, the left pane the old side
-- when there is not enough space, the panes scroll horizontally and the left pane can be dropped
+- when there is not enough space, the panes scroll horizontally and solo mode drops the left pane
 - overlong lines are reached by horizontal scrolling, nothing wraps or is cut off
 
 ## context
@@ -133,7 +133,7 @@ a couple is a deleted line and the added line it became, the two lines that diff
 - a run of deleted lines and the run of added lines after it are aligned like delta does it:
   the order is kept, but a line may stay single when no line on the other side is similar enough
 - coupling in plain order would pair unrelated lines as soon as one line was removed and another one added
-- the rows of the dual pane mode follow the couples: a couple shares a row.
+- the rows of dual mode follow the couples: a couple shares a row.
   the single lines between two couples share rows too, the shorter side gets fillers
 - the changed parts get the emph background
 
@@ -190,22 +190,31 @@ it has the width of the crumbs and the bubble, so a cursor x on the row is a col
 cmd+i is the diff editor for the working tree, `git diff HEAD` and the untracked files, both filtered by `diff.ignore`.
 an untracked file becomes an added fpatch through `gitDiffForNewFile`, binary and larger than 1MB are skipped.
 the old sources come from `HEAD:path`, the new ones from the files on disk.
-it shows only the right pane, the commit message input `▸` above it has the focus, down moves into the diff.
+it starts in dual mode, the commit message input `▸` above the panes has the focus, down moves into the right pane.
 esc closes the whole differ, not only the diff.
+
+## solo and dual
+
+delta has two modes: `dual` shows gamma's pane on the left and its own on the right, `solo` only its own, without gamma.
+both the history and cmd+i start in dual mode. `@solo` in delta is the flag, `setSolo` switches, `setPatch` takes it as its last argument.
+the rows keep their own names: `dualRowsForPatch` for dual mode, `singleRowsForPatch` for solo mode.
+
+in solo mode the config `diff.soloDeleted` decides about the deleted lines, default false:
+
+- false: they are filtered out, together with the filler rows of dual mode
+- true: they are taken over from gamma, as `del` rows between the other rows, in git's order.
+  they look the same as in gamma: the same background, emph and syntax keys, the syntax from the old file. their line number is blank
+
+switching keeps the cursor on its row: the row of the focused pane is found again by file, ghunk and dline index.
+a deleted line in solo mode lands on its row in gamma, a filler row goes by gamma's row next to it, a filtered line on its ghunk header.
 
 keys while a diff is shown, claimed by the differ before ked's global keys (`claimsKey`):
 
 ||
-| cmd+[      | focus the left pane, in single pane mode (cmd+i) the commit input |
-| cmd+]      | focus the right pane                                              |
-| alt+cmd+[  | toggle the left pane, the cursor stays on its line                |
+| cmd+[             | focus the left pane. from the left pane, or in solo mode, the commit input of cmd+i |
+| cmd+]             | focus the right pane                                                                  |
+| alt+cmd+[ alt+cmd+] | switch between solo and dual mode                                                   |
 ||
-
-the single pane mode might get more complex than the right pane alone:
-
-- the filler rows that stand for deleted lines in dual pane mode are filtered out
-- if that feels disorienting, the deleted lines are shown instead, with a very different rendering
-- so the rows for one pane are not simply the rows of the dual pane mode, tool/diff has to allow both
 
 ## tests
 
@@ -276,7 +285,7 @@ line numbers are 0-based line indices like every `y` in belt, the gutter adds 1.
 | `couplesForGhunk ghunk similarity` | the couples of the ghunk, the aligned runs of deleted and added lines        |
 | `emphSpansForCouple ghunk couple` | `{old new}`, two lists of xspans: the parts that changed in the deleted and the added line |
 | `dualRowsForPatch patch`        | `{left right}`, two equally long lists of drows                                 |
-| `singleRowsForPatch patch deleted` | the drows of the right pane alone, without fillers, with the deleted lines as `del` rows if `deleted` is true |
+| `singleRowsForPatch patch deleted` | the drows of solo mode, without fillers, with the deleted lines as `del` rows if `deleted` is true |
 | `drowIndexOfKind drows y dir kind` | the index of the next row of `kind` after `y` in direction `dir` (1 or -1), or null |
 ||
 
@@ -346,7 +355,7 @@ plain order would have coupled `log 'key' key` with `@handle key event`.
 `singleRowsForPatch patch false`: rows 0 1 2 3 4 6 7 8 9 of the right pane, the filler is gone.
 
 `singleRowsForPatch patch true`: the dlines in git's order, del 12 and del 13 before add 12 and add 13.
-a `del` row of the single pane has no `num`, the line doesn't exist in the new file, `di` leads to its old index.
+a `del` row of solo mode has no `num`, the line doesn't exist in the new file, `di` leads to its old index.
 
 ## git
 

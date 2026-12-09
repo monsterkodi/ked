@@ -30,7 +30,8 @@ diff
     add emph                                #050   
     del emph                                #700   
     fill                                    #0a0a0a
-    ghunk                                   #111   
+    ghunk                                   #0a0a0a
+    ghunk gutter                            #0a0a0a
     divider                                 #44f   
     divider bg                              #111   
     file modified                           #222   
@@ -247,7 +248,7 @@ syntax
     text                                    #fff   
     text file                               #eee   
     diff file                               #c4a7e7
-    diff ghunk                              #333   
+    diff ghunk                              #0a0a0a   
     punct                                   #77b   
     template                                #555   
     define                                  #555   

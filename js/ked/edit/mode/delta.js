@@ -6,6 +6,8 @@ import kxk from "../../../kxk.js"
 let post = kxk.post
 let slash = kxk.slash
 
+import config from "../../util/config.js"
+
 import belt from "../tool/belt.js"
 
 import editor from "../editor.js"
@@ -26,7 +28,7 @@ delta = (function ()
         this["onViewChanged"] = this["onViewChanged"].bind(this)
         delta.__super__.constructor.call(this,this.state)
         this.name = 'delta'
-        this.single = false
+        this.solo = false
         this.patch = []
     }
 
@@ -34,10 +36,10 @@ delta = (function ()
     {
         delta.__super__.start.call(this)
     
-        var _21_15_
+        var _22_15_
 
-        this.gamma = ((_21_15_=this.gamma) != null ? _21_15_ : new editor(this.state.cells.screen,`${this.state.name}_gamma`,['scroll','gutter','mouse','gamma','focusCursor']))
-        if (!this.single)
+        this.gamma = ((_22_15_=this.gamma) != null ? _22_15_ : new editor(this.state.cells.screen,`${this.state.name}_gamma`,['scroll','gutter','mouse','gamma','focusCursor']))
+        if (!this.solo)
         {
             this.gamma.show()
         }
@@ -57,53 +59,74 @@ delta = (function ()
         return delta.__super__.stop.call(this)
     }
 
-    delta.prototype["setPatch"] = function (patch, root, sources, single = this.single)
+    delta.prototype["gammaMode"] = function ()
+    {
+        return mode.get(this.gamma.state,'gamma')
+    }
+
+    delta.prototype["setPatch"] = function (patch, root, sources, solo = this.solo)
     {
         this.patch = patch
         this.root = root
         this.sources = sources
     
-        var left, right
+        var deleted, left, right
 
-        this.single = single
-        this.single ? this.gamma.hide() : this.gamma.show()
-        if (this.single)
+        this.solo = solo
+        this.solo ? this.gamma.hide() : this.gamma.show()
+        if (this.solo)
         {
-            return this.setRows(belt.singleRowsForPatch(this.patch),this.patch,'new',this.sources,this.root)
+            deleted = config.get('diff.soloDeleted',false)
+            return this.setRows(belt.singleRowsForPatch(this.patch,deleted),this.patch,'new',this.sources,this.root)
         }
         else
         {
             ;({left, right} = belt.dualRowsForPatch(this.patch))
             this.setRows(right,this.patch,'new',this.sources,this.root)
-            return mode.get(this.gamma.state,'gamma').setRows(left,this.patch,'old',this.sources,this.root)
+            return this.gammaMode().setRows(left,this.patch,'old',this.sources,this.root)
         }
     }
 
-    delta.prototype["setSingle"] = function (single)
+    delta.prototype["setSolo"] = function (solo)
     {
-        var drow
+        var drow, x, y
 
-        drow = this.drows[this.state.mainCursor()[1]]
-        this.setPatch(this.patch,this.root,this.sources,single)
-        if (((drow != null ? drow.num : undefined) != null))
+        ;[x,y] = this.state.mainCursor()
+        drow = this.drows[y]
+        if (!this.solo && (this.gamma.hasFocus() || (drow != null ? drow.kind : undefined) === 'fill'))
         {
-            this.state.setCursors([[0,this.rowOfLine(drow.fi,drow.num)]])
+            drow = this.gammaMode().drows[y]
         }
-        if (this.single)
+        this.setPatch(this.patch,this.root,this.sources,solo)
+        if ((drow != null))
+        {
+            this.state.setCursors([[x,this.rowOfDrow(drow)]])
+        }
+        if (this.solo)
         {
             return post.emit('focus',this.state.owner())
         }
     }
 
-    delta.prototype["rowOfLine"] = function (fi, num)
+    delta.prototype["rowOfDrow"] = function (drow)
     {
-        var drow, y
+        var r, rows, y
 
-        var list = _k_.list(this.drows)
+        rows = (drow.kind === 'del' && !this.solo ? this.gammaMode().drows : this.drows)
+        var list = _k_.list(rows)
         for (y = 0; y < list.length; y++)
         {
-            drow = list[y]
-            if (drow.fi === fi && drow.num === num)
+            r = list[y]
+            if (r.kind === drow.kind && r.fi === drow.fi && r.gi === drow.gi && r.di === drow.di)
+            {
+                return y
+            }
+        }
+        var list1 = _k_.list(this.drows)
+        for (y = 0; y < list1.length; y++)
+        {
+            r = list1[y]
+            if (r.kind === 'ghunk' && r.fi === drow.fi && r.gi === drow.gi)
             {
                 return y
             }
@@ -115,7 +138,7 @@ delta = (function ()
     {
         if (pane === 'gamma')
         {
-            if (this.single)
+            if (this.solo)
             {
                 return true
             }
@@ -132,7 +155,7 @@ delta = (function ()
     {
         var gw
 
-        if (this.single)
+        if (this.solo)
         {
             return [x,y,w,h]
         }
@@ -145,7 +168,7 @@ delta = (function ()
     {
         delta.__super__.postDraw.call(this)
     
-        if (!this.single)
+        if (!this.solo)
         {
             return this.gamma.draw()
         }
@@ -155,7 +178,7 @@ delta = (function ()
     {
         var gv
 
-        if (this.single)
+        if (this.solo)
         {
             return
         }
@@ -173,7 +196,7 @@ delta = (function ()
 
     delta.prototype["cursorsSet"] = function ()
     {
-        if (this.single)
+        if (this.solo)
         {
             return
         }
@@ -187,19 +210,19 @@ delta = (function ()
 
     delta.prototype["followCursor"] = function (follower, leader)
     {
-        var x, y, _111_72_
+        var x, y, _120_72_
 
         ;[x,y] = leader.mainCursor()
         if (follower.mainCursor()[1] === y)
         {
             return
         }
-        return follower.setCursors([[_k_.min(x,belt.lineLength(((_111_72_=follower.s.lines[y]) != null ? _111_72_ : ''))),y]])
+        return follower.setCursors([[_k_.min(x,belt.lineLength(((_120_72_=follower.s.lines[y]) != null ? _120_72_ : ''))),y]])
     }
 
     delta.prototype["mouseItems"] = function ()
     {
-        return (this.single ? delta.__super__.mouseItems.call(this) : delta.__super__.mouseItems.call(this).concat([this.gamma]))
+        return (this.solo ? delta.__super__.mouseItems.call(this) : delta.__super__.mouseItems.call(this).concat([this.gamma]))
     }
 
     delta.prototype["onKey"] = function (key, event)
@@ -214,12 +237,12 @@ delta = (function ()
 
             case 'alt+cmd+[':
             case 'alt+cmd+]':
-                this.setSingle(!this.single)
+                this.setSolo(!this.solo)
                 return true
 
         }
 
-        if (this.single || !this.gamma.hasFocus())
+        if (this.solo || !this.gamma.hasFocus())
         {
             return
         }
@@ -288,4 +311,4 @@ delta = (function ()
 
 export default delta;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZGVsdGEuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL2VkaXQvbW9kZS9kZWx0YS5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ2EsVUFBQTtJQUFNO0lBQUs7O09BQ0wsV0FBWjs7T0FDWSxhQUFBO09BQU8sV0FBQTs7T0FDUCxZQUFBOzs7QUFFbEIsU0FBRDs7c0JBQU87YUFFSCxPQUFJOztRQUFEOzs7Ozs4Q0FFTyxLQUFDO1FBRVAsS0FBQyxPQUFTO1FBQ1YsS0FBQyxTQUFTO1FBQ1YsS0FBQzs7O3FCQUVMOzs7Ozs7UUFJSSxLQUFDLGtCQUFELEtBQUMsK0JBQWEsT0FBTyxLQUFDLE1BQU0sTUFBTSxVQUFVLEtBQUMsTUFBTSxjQUFjLFNBQVMsU0FBUyxRQUFRLFFBQVE7YUFDOUUsS0FBQzs7WUFBdEIsS0FBQyxNQUFNOztRQUNQLEtBQUssTUFBTSxLQUFDLE1BQU0sTUFBTTtRQUV4QixLQUFDLE1BQU0sR0FBUyxlQUFlLEtBQUM7UUFDaEMsS0FBQyxNQUFNLE1BQU0sR0FBRyxlQUFlLEtBQUM7ZUFDaEMsS0FBQyxNQUFNLE1BQU0sR0FBRyxhQUFlLEtBQUM7OztxQkFFcEM7O1FBRUksS0FBQyxNQUFNLGVBQXFCLGVBQWUsS0FBQztRQUM1QyxLQUFDLE1BQU0sTUFBTSxlQUFlLGVBQWUsS0FBQztRQUM1QyxLQUFDLE1BQU0sTUFBTSxlQUFlLGFBQWUsS0FBQztRQUU1QyxLQUFLLEtBQUssS0FBQyxNQUFNLE1BQU07UUFDdkIsS0FBQyxNQUFNOzs7O3FCQUlYLHVCQUFXLE9BQU8sTUFBTSxTQUFRLFNBQU8sS0FBQzs7UUFBOUI7UUFBTztRQUFNOzs7O1FBRW5CLEtBQUMsU0FBUztRQUNQLEtBQUMsU0FBUyxLQUFDLE1BQU0sU0FBWSxLQUFDLE1BQU07WUFFcEMsS0FBQzs7bUJBQ0EsS0FBQyxRQUFRLEtBQUssbUJBQW1CLEtBQUMsT0FBTyxLQUFDLE1BQU0sTUFBTSxLQUFDLFFBQVEsS0FBQzs7OztlQUUvRCxNQUFLLFNBQVMsS0FBSyxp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
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZGVsdGEuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL2VkaXQvbW9kZS9kZWx0YS5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ2EsVUFBQTtJQUFNO0lBQUs7O09BQ0wsYUFBUjs7T0FDUSxXQUFaOztPQUNZLGFBQUE7T0FBTyxXQUFBOztPQUNQLFlBQUE7OztBQUVsQixTQUFEOztzQkFBTzthQUVILE9BQUk7O1FBQUQ7Ozs7OzhDQUVPLEtBQUM7UUFFUCxLQUFDLE9BQVE7UUFDVCxLQUFDLE9BQVE7UUFDVCxLQUFDOzs7cUJBRUw7Ozs7OztRQUlJLEtBQUMsa0JBQUQsS0FBQywrQkFBYSxPQUFPLEtBQUMsTUFBTSxNQUFNLFVBQVUsS0FBQyxNQUFNLGNBQWMsU0FBUyxTQUFTLFFBQVEsUUFBUTthQUM5RSxLQUFDOztZQUF0QixLQUFDLE1BQU07O1FBQ1AsS0FBSyxNQUFNLEtBQUMsTUFBTSxNQUFNO1FBRXhCLEtBQUMsTUFBTSxHQUFTLGVBQWUsS0FBQztRQUNoQyxLQUFDLE1BQU0sTUFBTSxHQUFHLGVBQWUsS0FBQztlQUNoQyxLQUFDLE1BQU0sTUFBTSxHQUFHLGFBQWUsS0FBQzs7O3FCQUVwQzs7UUFFSSxLQUFDLE1BQU0sZUFBcUIsZUFBZSxLQUFDO1FBQzVDLEtBQUMsTUFBTSxNQUFNLGVBQWUsZUFBZSxLQUFDO1FBQzVDLEtBQUMsTUFBTSxNQUFNLGVBQWUsYUFBZSxLQUFDO1FBRTVDLEtBQUssS0FBSyxLQUFDLE1BQU0sTUFBTTtRQUN2QixLQUFDLE1BQU07Ozs7cUJBSVg7O2VBQWMsS0FBSyxJQUFJLEtBQUMsTUFBTSxNQUFNOzs7cUJBRXBDLHVCQUFXLE9BQU8sTUFBTSxTQUFRLE9BQUssS0FBQzs7UUFBNUI7UUFBTztRQUFNOzs7O1FBRW5CLEtBQUMsT0FBTztRQUNMLEtBQUMsT0FBTyxLQUFDLE1BQU0sU0FBWSxLQUFDLE1BQU07WUFFbEMsS0FBQzs7WUFDQSxVQUFVLE9BQU8sSUFBSSxtQkFBbUI7bUJBQ3hDLEtBQUMsUUFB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

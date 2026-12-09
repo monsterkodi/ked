@@ -37,7 +37,7 @@ editorClass = editor
         @choices.pageDownRow = @pageDownRow
         @choices.pageUpRow   = @pageUpRow
 
-        @diffed = new editorClass @screen "#{@name}_diffed" ['scrllr' 'gutter' 'mouse' 'delta' 'focusCursor']
+        @diffed = new editorClass @screen "#{@name}_diffed" ['scroll' 'gutter' 'mouse' 'delta' 'focusCursor']
         @diffed.hide()
 
         post.on 'differ.status'  @status
@@ -164,7 +164,7 @@ editorClass = editor
         sources =◯ @sourcesForPatch patch null gitDir
 
         @diffOnly = true
-        @showDiff patch gitDir sources true
+        @showDiff patch gitDir sources false
         @input.grabFocus()
 
     ignoreSpec: ->
@@ -248,10 +248,10 @@ editorClass = editor
         @showDiff patch gitDir sources false
         @diffed.grabFocus()
 
-    showDiff: patch gitDir sources single ->
+    showDiff: patch gitDir sources solo ->
 
         mode.start @diffed.state 'delta'
-        mode.get(@diffed.state 'delta').setPatch patch gitDir sources single
+        mode.get(@diffed.state 'delta').setPatch patch gitDir sources solo
 
         @diffed.show()
         @diffed.state.setCursors [[0 0]]
@@ -361,9 +361,11 @@ editorClass = editor
                     ⮐ true
                 @input.onKey key event
                 ⮐ true
-            if key == 'cmd+[' and mode.get(@diffed.state 'delta')?.single
-                @input.grabFocus()
-                ⮐ true
+            if key == 'cmd+['
+                delta = mode.get @diffed.state 'delta'
+                if delta.solo or delta.gamma.hasFocus()
+                    @input.grabFocus()
+                    ⮐ true
 
         @diffed.onKey key event
         true
