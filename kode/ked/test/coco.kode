@@ -140,10 +140,16 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
             textOf result
 
         saved = config.data
-        config.data = zen:{enable:true} fishy:{ipc:false} name:'ked' list:['a' 'b']
+        config.data = zen:{enable:true} fishy:{ipc:false} name:'ked' list:['a' 'b'] sourceFileExtensions:['kode' 'js']
 
         text =◯ query {}
         text ▸ '{"zen":{"enable":true},"fishy":{"ipc":false},"name":"ked","list":["a","b"]}'
+
+        text =◯ query value:'sourceFileExtensions'
+        text ▸ '["kode","js"]'
+
+        text =◯ query values:['name' 'sourceFileExtensions']
+        text ▸ '{"name":"ked","sourceFileExtensions":["kode","js"]}'
 
         text =◯ query value:'zen.enable'
         text ▸ 'true'
