@@ -599,7 +599,7 @@ FRAME_MS = 16
             @title.setFile slash.tilde(tab.file)
             @t.setTitle slash.file(tab.file)
         else if tab.label
-            @title.setDiff '' tab.label
+            @title.setDiff '' tab.label 'msg'
             @t.setTitle tab.label
         else
             @title.setFile ''
@@ -962,6 +962,12 @@ FRAME_MS = 16
 
         text = @editor.state.getText()
         path = file ? @currentFile
+
+        if empty(path) and @title.titletabs.active?.text?
+            @title.titletabs.active.text = text
+            @editor.state.clearHistory()
+            @redraw()
+            ⮐ true
 
         if empty path
             post.emit 'message' error:'no file name'

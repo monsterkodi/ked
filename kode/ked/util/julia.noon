@@ -72,7 +72,9 @@
       symbol icon trash
       symbol icon copy
       symbol icon rename edit
-◢      triangle filled lower right 
+      symbol icon mail envelope black
+✉︎      symbol icon mail envelope white
+◢      triangle filled lower right
 ◣      triangle filled lower left  
 ◤      triangle filled upper left  
 ◥      triangle filled upper right 

@@ -9,7 +9,7 @@ use ../../kxk ▪ kseg slash
     ❖ row   {text spans}          # the display of one item: icon, a space, name, extension and marks, with the spans that cover them
     ###
 
-    @hiddenExts: ['kode' 'noon' 'json' 'pug' 'styl' 'html' 'kim' 'nim' 'kua' 'lua' 'js' 'md']
+    @hiddenExts: ['kode' 'noon' 'json' 'pug' 'styl' 'html' 'kim' 'nim' 'kua' 'lua' 'js' 'md' 'msg']
 
     @symbol: item ->
 

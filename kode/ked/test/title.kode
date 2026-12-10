@@ -2,7 +2,7 @@ use fs
 use ../../kxk     ▪ kseg util post sleep
 use ../edit       ◆ mode
 use ../edit/tool  ◆ belt
-use ../theme      ◆ theme
+use ../theme      ◆ theme icons
 use ../util       ◆ harness
 
 editor = ked.editor
@@ -441,6 +441,7 @@ titleRow = w ->
         tabs.tabs[1].state.s.lines.map((l) -> kseg.str l) ▸ ['second' '' 'three']
         tabs.tabs[0].state.wrap.ranges ▸ [[0 3]]
         tabs.tabs[1].state.wrap.ranges ▸ [[0 2]]
+        tabs.files.map((f) -> f.row.text) ▸ ["#{icons.msg} first" "#{icons.msg} second"]
 
         title.titlemsg.text ▸ 'shown'
         ked.currentFile     ▸ file
@@ -452,6 +453,9 @@ titleRow = w ->
         tabs.active.label                    ▸ 'first'
         tabs.active.text                     ▸ 'first\n\none\ntwo'
         state.wrapsAll()                     ▸ true
+        title.titlefile.row.text             ▸ "#{icons.msg} first"
+        title.fit()
+        title.titlefile.row.text             ▸ "#{icons.msg} first"
 
         state.insert 'X'
         state.isDirty() ▸ true
@@ -471,6 +475,17 @@ titleRow = w ->
         ◯ ked.editFile()
         state.s.lines.map((l) -> kseg.str l) ▸ ['first' '' 'one' 'two']
         state.isDirty()                      ▸ false
+
+        state.insert 'S'
+        saved =◯ ked.saveFile()
+        saved                                ▸ true
+        state.isDirty()                      ▸ false
+        tabs.active.text                     ▸ 'Sfirst\n\none\ntwo'
+        title.titlemsg.text                  ▸ 'shown'
+
+        state.insert 'T'
+        ◯ ked.reloadFile()
+        state.s.lines.map((l) -> kseg.str l) ▸ ['Sfirst' '' 'one' 'two']
 
         tabs.clear()
         tabs.active = null

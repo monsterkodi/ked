@@ -153,7 +153,7 @@ use                 ◆ titlefile
         tf = new titlefile @screen 'title_tab'
         tf.setColor 'bg'    theme.title.tabs
         tf.setColor 'empty' theme.title.dark
-        tf.set (tab.label ? (tab.file ? slash.tilde(tab.file) : 'untitled')) @isDirty(tab)
+        tf.set (tab.label ? (tab.file ? slash.tilde(tab.file) : 'untitled')) @isDirty(tab) (tab.text? ? 'msg' : '')
         tf.on 'action' (action) => @emit 'action' action tab
         tf
 

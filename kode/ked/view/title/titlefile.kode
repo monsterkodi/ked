@@ -46,19 +46,20 @@ use ../base      ◆ view
     adjustText: ->
 
         @file ?= ''
-        item = path:@file type:'file'
+        item = path:(valid(@ext) ? "#{@file}.#{@ext}" : @file) type:'file'
         @row = diritem.row item false
         @text = @row.text
         @text = @text[0...@limit-1] + '…' if @limit and @text.length > @limit
         @syntax.setLines [@row.text]
         @rounded = '' + @text + (@dirty ? ' ●' : '') + ''
             
-    set: file dirty=false ->
+    set: file dirty=false ext='' ->
 
-        ⮐ if @file == trim(file) and @dirty == dirty
+        ⮐ if @file == trim(file) and @dirty == dirty and @ext == ext
 
         @file  = trim file
         @dirty = dirty
+        @ext   = ext
         @adjustText()
         
     setLimit: limit ->
