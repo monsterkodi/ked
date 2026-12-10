@@ -77,7 +77,7 @@ use child_process fs
             ked's screen as text
             fg              bool: include text colors
             bg              bool: include background colors
-            img             bool: include images
+            img             bool: list the image placements after the text: name, id.placement, row, col, size in px, offset in the cell, z
         
         queryKedLog
             logged lines
@@ -290,11 +290,16 @@ use child_process fs
         ⮐ error:'no frame drawn yet' if not frame
         term = new vterm frame.cols frame.rows
         term.feed frame.bytes
-        ⮐ term.text().join('\n') if not args.fg and not args.bg
-        text = term.colored().join '\n'
-        text = ansi.stripFG text if not args.fg
-        text = ansi.stripBG text if not args.bg
-        text
+        text = term.text().join '\n'
+        if args.fg or args.bg
+            text = term.colored().join '\n'
+            text = ansi.stripFG text if not args.fg
+            text = ansi.stripBG text if not args.bg
+        ⮐ text if not args.img
+        lines = ked.t.placedImages().map (img) ->
+            name = ked.t.imgNames[img.i] ? 'image'
+            "#{name} ##{img.i}.#{img.p} row #{img.y+1} col #{img.x+1} #{img.pw}x#{img.ph}px +#{img.px},#{img.py} z#{img.z}"
+        "#{text}\n\nimages\n#{valid(lines) ? lines.join('\n') : 'none'}"
 
     @queryKedLog: args ->
 

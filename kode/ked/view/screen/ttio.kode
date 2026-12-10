@@ -2,6 +2,10 @@
 use ../../../kxk   ▪ events post nfs
 use ../../util     ◆ keyscript
 use ../../util/img ◆ rounded
+use                ◆ vterm
+
+TRACKED = 200
+
 ■TTIO□events
 ###
     interfaces with the terminal
@@ -40,6 +44,7 @@ use ../../util/img ◆ rounded
         @size = [cols rows]
         
         @out = []
+        @tracker = new vterm 1 1
         @inputChunks = []
         
         @hasFocus = true
@@ -114,13 +119,20 @@ use ../../util/img ◆ rounded
             setTimeout @onResize 10 # delay screen size request due to ghostty bug
                             
     write: str =>
-        
+
+        @tracker.feedPlacements str if str.length < TRACKED
+
         if @headless
             @out.push str
             ⮐
-            
+
         process.stdout.write str
-    
+
+    #  the image placements that are on the terminal now, tracked from the short writes:
+    #  cursor moves and graphics commands. frames and image data are long and skipped
+
+    placedImages: => @tracker.placements()
+
     #  what would have been written to the terminal
     
     written: => @out.join ''

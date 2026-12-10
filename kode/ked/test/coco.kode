@@ -714,6 +714,27 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         onlyBg.includes('\x1b[48;2;') ▸ true
         onlyBg.includes('\x1b[38;2;') ▸ false
 
+        plain.includes('\nimages\n') ▸ false
+
+        ked.t.write '\x1b_Gq=2,a=d,d=A\x1b\\'
+        text =◯ query img:true
+        text.endsWith('\n\nimages\nnone') ▸ true
+
+        ked.t.setCursor 4 2
+        ked.t.write '\x1b_Gq=1,a=p,i=9,p=1,X=1,Y=2,w=40,h=20,z=5,C=1\x1b\\'
+        ked.t.setCursor 0 0
+        ked.t.write '\x1b_Gq=1,a=p,i=10,p=3,X=0,Y=0,w=8,h=16,z=1,C=1\x1b\\'
+        ked.t.imgNames[9] = 'testimg'
+        text =◯ query img:true
+        text.endsWith('\n\nimages\nimage #10.3 row 1 col 1 8x16px +0,0 z1\ntestimg #9.1 row 3 col 5 40x20px +1,2 z5') ▸ true
+
+        text =◯ query img:true fg:true
+        text.includes('\x1b[38;2;')    ▸ true
+        text.endsWith('z1\ntestimg #9.1 row 3 col 5 40x20px +1,2 z5') ▸ true
+
+        ked.t.write '\x1b_Gq=2,a=d,d=A\x1b\\'
+        delete ked.t.imgNames[9]
+
         leave()
 
 ▸ bridge

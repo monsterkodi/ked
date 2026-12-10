@@ -291,3 +291,52 @@ cell = ->
 
         c.cellRect? ▸ false
         new vterm(20 6).feed(s.t.written()).placements() ▸ []
+
+  ▸ tracked placements
+
+        t = new ttio headless:true input:false cols:20 rows:6
+
+        t.placedImages() ▸ []
+
+        t.setCursor 4 2
+        t.write '\x1b_Gq=1,a=p,i=7,p=2,X=3,Y=4,w=30,h=40,z=1000,C=1\x1b\\'
+        t.placedImages() ▸ [{i:7 p:2 x:4 y:2 h:40 px:3 py:4 pw:30 ph:40 z:1000}]
+
+        t.setCursor 0 5
+        t.write '\x1b_Gq=1,a=p,i=8,p=1,X=0,Y=0,w=10,h=20,z=5,C=1\x1b\\'
+        t.placedImages().map((img) -> [img.i img.p img.x img.y]) ▸ [[7 2 4 2] [8 1 0 5]]
+
+        t.write '\x1b_Gq=1,a=d,d=i,i=7,p=2\x1b\\'
+        t.placedImages().map((img) -> img.i) ▸ [8]
+
+        t.write '\x1b_Gq=2,a=d,d=A\x1b\\'
+        t.placedImages() ▸ []
+
+  ▸ tracked placements ignore the long writes
+
+        t = new ttio headless:true input:false cols:20 rows:6
+
+        t.setCursor 1 1
+        t.write '\x1b_Gq=1,a=p,i=3,p=1,X=0,Y=0,w=1,h=1,z=1,C=1\x1b\\' + 'x'.repeat(300)
+        t.placedImages() ▸ []
+
+        t.write '\x1b_Gq=1,i=3,f=100,m=1;' + 'A'.repeat(300) + '\x1b\\'
+        t.placedImages() ▸ []
+
+  ▸ vterm deletes placements by range
+
+        v = new vterm 20 6
+
+        for id in [10 11 12 13]
+            v.feed "\x1b[2;3H\x1b_Gq=1,a=p,i=#{id},p=1,X=0,Y=0,w=1,h=1,z=1,C=1\x1b\\"
+
+        v.placements().map((img) -> img.i) ▸ [10 11 12 13]
+
+        v.feed '\x1b_Gq=2,a=d,d=r,x=10,y=11\x1b\\'
+        v.placements().map((img) -> img.i) ▸ [12 13]
+
+        v.feed '\x1b_Gq=2,a=d,d=R,x=13,y=99\x1b\\'
+        v.placements().map((img) -> img.i) ▸ [12]
+
+        v.feed '\x1b_Gq=2,a=d,d=A\x1b\\'
+        v.placements() ▸ []

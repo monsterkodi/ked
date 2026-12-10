@@ -72,6 +72,31 @@ coco, the co-coder, is claude seen from ked. `kode/ked/util/coco.kode` is the wh
   `tabs` adds a `tab` line per parked tab, `unsavedChanges` adds `diff -u` of every dirty file buffer,
   the current one and parked ones, against its file on disk (`/dev/null` for a new file). both off: a cheap "where is the user"
 
+- schema changes of a tool that exists (parameters, descriptions) reach claude only through `/mcp`, claude refreshes just the names
+- `restartKed`: `execve` restart after 100ms. refused with the error `unsaved changes` and the message `restart refused`
+  when the editor or any tab is dirty
+- `queryKedLog {amount match}`: the last lines (default 10) of the log, optionally those that contain `match` (case insensitive).
+  `logfile` keeps the last 1000 lines in memory, so the log of other keds writing to the same file doesn't mix in
+- `queryKedScreen {fg bg img}`: the last frame fed through a `vterm`, plain text. `fg` and `bg` keep the colors (`ansi.stripFG`/`stripBG`).
+  `img` adds a block `images` with the kitty placements, one per line: `name #id.placement row R col C WxHpx +x,y zZ`, or `none`.
+  `ttio.write` feeds short writes (under 200 chars: cursor moves and graphics commands, not frames or image data) to a tracker vterm
+- `queryKedConfig {value values}`: json, the whole config without `sourceFileExtensions` by default. missing keys: `no such key: …`
+- `queryKedModes {modes editor}`: without `modes` `{mode:active}`, with them the active flag and the plain data of the instances
+  (two levels, long values as `…N chars`). `no such mode: …` for unknown names
+- `queryKedOverlays {overlays rows}`: without args the shown popups. per overlay `visible editors input input2 total filtered current rows`.
+  the differ adds `view` list or diff and, in the diff, `variant solo side files cursor top new old`
+- `queryKedIndex {classes funcs posts files dir all match}`: the live index (`prjcts`). results in the js folders are left out
+  unless `all` (the `searcher.exclude` extensions). the posts are the `✉`/`⊞` sites the indexer found
+- `queryKedEditor {editor cursors selections highlights lines from to syntax}`: an overview as json, 1-based.
+  `syntax` is the class and color at the cursor (`editor.syntaxAtPos`, exact, no char-before rule)
+- editors have names and `editor.instances` maps them, the entry is removed only by its own instance.
+  `editor` of `queryKedEditor` and `queryKedModes` takes any name, the overlays list theirs (`finder_input`, `differ_diffed`,
+  `differ_diffed_gamma`, …). an unknown name answers with the known ones
+- `queryKedPosts {match since amount}`: the recent posts of the bus, `#n HH:MM:SS.mmm name args`, kept by a ring of 500 in `kxk/post`.
+  `redraw` is not recorded. `since` is a number `#n` from an earlier answer
+- `sendKeys {keys delay screen}`: key combos or `type:text` sent as key events, `delay` ms after each key (default 20, 0..2000).
+  refused: quit and save combos (`not allowed: …`, checked before anything is sent), and `unsaved changes`. `screen` answers with the screen
+
 ## prompts from ked
 
 - `post.emit 'coco.prompt' msg opt` types msg into claude's prompt, `opt.startTurn` also sends the return key

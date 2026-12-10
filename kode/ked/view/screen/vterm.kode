@@ -187,12 +187,14 @@ use ../../../kxk ▪ kseg
         switch args.a
 
             'p'
-                @images["#{args.i}:#{args.p ? 1}"] = {i:int(args.i) p:int(args.p ? 1) x:@x y:@y h:int(args.h ? 0)}
+                @images["#{args.i}:#{args.p ? 1}"] = {i:int(args.i) p:int(args.p ? 1) x:@x y:@y h:int(args.h ? 0) px:int(args.X ? 0) py:int(args.Y ? 0) pw:int(args.w ? 0) ph:int(args.h ? 0) z:int(args.z ? 0)}
 
             'd'
+                ranged = args.d in ['r' 'R']
                 for key,img of @images
-                    continue if args.i? and img.i != int(args.i)
-                    continue if args.p? and img.p != int(args.p)
+                    continue if ranged and not (int(args.x) <= img.i <= int(args.y))
+                    continue if not ranged and args.i? and img.i != int(args.i)
+                    continue if not ranged and args.p? and img.p != int(args.p)
                     @lost += 1 if args.d == 'I'
                     delete @images[key]
 
