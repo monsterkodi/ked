@@ -73,7 +73,17 @@ initStyles = ->
         STRIPANSI = /\x1B[[(?);]{0,2}(;?\d)*./g
         s.replace STRIPANSI ''
     
-    @link: url text=url -> 
+    @stripFG: s ->
+
+        ⮐ s if not s is str
+        s.replace /\x1b\[(?:3[0-79]|9[0-7]|38[;:][0-9;:]*)m/g ''
+
+    @stripBG: s ->
+
+        ⮐ s if not s is str
+        s.replace /\x1b\[(?:4[0-79]|10[0-7]|48[;:][0-9;:]*)m/g ''
+
+    @link: url text=url ->
        
         s  = "\x1b]8;;#{url}\x1b\\" 
         s += "#{text}\x1b]8;;\x1b\\"

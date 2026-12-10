@@ -60,6 +60,23 @@ colors = [
         ansi.fg '#ff0000' 'x'       ▸ '\x1b[38;2;255;0;0mx\x1b[39m'
         ansi.bg '#00ff00' 'x'       ▸ '\x1b[48;2;0;255;0mx\x1b[49m'
 
+    ▸ stripFG stripBG
+
+        s = '\x1b[48;2;1;2;3m\x1b[38;2;4;5;6mab\x1b[1m\x1b[0m'
+
+        ansi.stripFG s                      ▸ '\x1b[48;2;1;2;3mab\x1b[1m\x1b[0m'
+        ansi.stripBG s                      ▸ '\x1b[38;2;4;5;6mab\x1b[1m\x1b[0m'
+        ansi.stripBG ansi.stripFG(s)        ▸ 'ab\x1b[1m\x1b[0m'
+        ansi.stripFG '\x1b[31mx\x1b[39m'    ▸ 'x'
+        ansi.stripFG '\x1b[91mx\x1b[0m'     ▸ 'x\x1b[0m'
+        ansi.stripFG '\x1b[38;5;200mx'      ▸ 'x'
+        ansi.stripFG '\x1b[41mx\x1b[49m'    ▸ '\x1b[41mx\x1b[49m'
+        ansi.stripBG '\x1b[41mx\x1b[49m'    ▸ 'x'
+        ansi.stripBG '\x1b[101mx'           ▸ 'x'
+        ansi.stripBG '\x1b[48;5;200mx'      ▸ 'x'
+        ansi.stripBG '\x1b[31mx\x1b[39m'    ▸ '\x1b[31mx\x1b[39m'
+        ansi.stripFG 5                      ▸ 5
+
     ▸ reset
 
         ansi.reset 'fg'             ▸ '\x1b[39m'
