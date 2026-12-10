@@ -439,6 +439,8 @@ titleRow = w ->
         tabs.tabs.map((t) -> t.label) ▸ ['first' 'second']
         tabs.tabs[0].state.s.lines.map((l) -> kseg.str l) ▸ ['first' '' 'one' 'two']
         tabs.tabs[1].state.s.lines.map((l) -> kseg.str l) ▸ ['second' '' 'three']
+        tabs.tabs[0].state.wrap.ranges ▸ [[0 3]]
+        tabs.tabs[1].state.wrap.ranges ▸ [[0 2]]
 
         title.titlemsg.text ▸ 'shown'
         ked.currentFile     ▸ file
@@ -449,13 +451,17 @@ titleRow = w ->
         tabs.tabs.map((t) -> t.label)        ▸ ['second']
         tabs.active.label                    ▸ 'first'
         tabs.active.text                     ▸ 'first\n\none\ntwo'
+        state.wrapsAll()                     ▸ true
 
         state.insert 'X'
         state.isDirty() ▸ true
+        state.toggleWrapAll()
+        state.wrapsAll() ▸ false
         ◯ ked.reloadFile()
         state.s.lines.map((l) -> kseg.str l) ▸ ['first' '' 'one' 'two']
         state.isDirty()                      ▸ false
         state.mainCursor()                   ▸ [0 0]
+        state.wrapsAll()                     ▸ true
 
         ked.newTab()
         tabs.tabs.map((t) -> t.label)        ▸ ['first' 'second']

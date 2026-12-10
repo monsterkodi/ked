@@ -502,6 +502,8 @@ FRAME_MS = 16
         made = new state st.cells st.owner()
         text = "#{title}\n\n#{body}"
         made.loadLines text.split('\n')
+        made.wrappable = true
+        made.setWrapRanges [[0 made.s.lines.length-1]]
         tabs = @title.titletabs
         tabs.append file:null modes:[] state:tabs.strip(made) label:title text:text
         @redraw()
@@ -698,6 +700,7 @@ FRAME_MS = 16
             @loadFile @currentFile
         else if text = @title.titletabs.active?.text
             @editor.state.loadLines text.split('\n')
+            @editor.state.setWrapRanges [[0 @editor.state.s.lines.length-1]]
             @t.setCursor 0 0
             @redraw()
         else
