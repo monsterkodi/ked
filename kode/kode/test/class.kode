@@ -194,20 +194,20 @@ use ./utils ▪ kc ke
             a = new app({dir:__dirname})
             """
 
-        kc  "o = k:(new X(a)) m:1"  ▸   "o = {k:(new X(a)),m:1}"
-
-        kc  "new X(a).f()?.p"       ▸   ";((_1_12_=new X(a).f()) != null ? _1_12_.p : undefined)"
-        kc  "(new X(a)).f()?.p"     ▸   ";((_1_14_=(new X(a)).f()) != null ? _1_14_.p : undefined)"
+        kc  "o = k:(new X(a)) m:1"      ▸   "o = {k:(new X(a)),m:1}"
+                                        
+        kc  "new X(a).f()?.p"           ▸   ";((_1_12_=new X(a).f()) != null ? _1_12_.p : undefined)"
+        kc  "(new X(a)).f()?.p"         ▸   ";((_1_14_=(new X(a)).f()) != null ? _1_14_.p : undefined)"
         kc  "x = new X(a)?.p"           ▸   "x = ((_1_12_=new X(a)) != null ? _1_12_.p : undefined)"
         kc  "x = new X(a).f(1)?.p.q"    ▸   "x = ((_1_17_=new X(a).f(1)) != null ? _1_17_.p.q : undefined)"
         kc  "x = new X.Y(a).f()?.p"     ▸   "x = ((_1_18_=new X.Y(a).f()) != null ? _1_18_.p : undefined)"
         kc  "x = new X(a)(b)"           ▸   "x = new X(a)(b)"
         kc  "x = new X(a)[0]"           ▸   "x = new X(a)[0]"
         kc  "x = new X(a).p + 1"        ▸   "x = new X(a).p + 1"
-        kc  "o = k:new X(a) m:1"    ▸   kc "o = k:new X(a), m:1"
-        kc  "o = k:new X(a) m:1"    ▸   "o = {k:new X(a),m:1}"
-        kc  "o = k:new X() m:1"     ▸   "o = {k:new X(),m:1}"
-        kc  "o = k:new X m:1"       ▸   "o = {k:new X({m:1})}"
+        kc  "o = k:new X(a) m:1"        ▸   kc "o = k:new X(a), m:1"
+        kc  "o = k:new X(a) m:1"        ▸   "o = {k:new X(a),m:1}"
+        kc  "o = k:new X() m:1"         ▸   "o = {k:new X(),m:1}"
+        kc  "o = k:new X m:1"           ▸   "o = {k:new X({m:1})}"
 
         kc  "x = new X(a).f()"          ▸   "x = new X(a).f()"
         kc  "x = new X a b -> a"        ▸   "x = new X(a,b,function ()\n{\n    return a\n})"
