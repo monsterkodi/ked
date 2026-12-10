@@ -241,9 +241,9 @@ use                 ◆ titlefile titlenovim titlemsg titletabs
         crumbsMin  = crumbsWant ? min(crumbsWant @crumbs.split[-1].length+2) : 0
         novimWant  = mode.isActive(@state 'novim') ? @titlenovim.want() : 0
 
-        fixed = @gutter + 1 + @titlefile.rounded.length + @filepos.rounded.length + marks.length + 2
+        fixed = @gutter + 1 + @titlefile.width + @filepos.rounded.length + marks.length + 2
         @titletabs.fit @cells.cols - fixed - crumbsMin - @titlemsg.minWidth()
-        fixed += @titletabs.rounded.length
+        fixed += @titletabs.width
         items = [{want:novimWant} {want:@titlemsg.want() min:@titlemsg.minWidth()} {want:crumbsWant min:crumbsMin}]
 
         [nw mw cw] = @hbox_shrink items @cells.cols-fixed
@@ -252,11 +252,11 @@ use                 ◆ titlefile titlenovim titlemsg titletabs
         @crumbs.layout x y cw 1
         @crumbs.layout x y @crumbs.rounded.length 1
         x += @crumbs.rounded.length
-        @titlefile.layout x y @titlefile.rounded.length 1
-        x += @titlefile.rounded.length
+        @titlefile.layout x y @titlefile.width 1
+        x += @titlefile.width
         @filepos.layout x y @filepos.rounded.length 1
         x += @filepos.rounded.length + marks.length
-        @titletabs.layout x y @titletabs.rounded.length 1
+        @titletabs.layout x y @titletabs.width 1
         marks
 
     marks: ->
@@ -308,13 +308,13 @@ use                 ◆ titlefile titlenovim titlemsg titletabs
         @titletabs.draw()
 
         x += @crumbs.rounded.length
-        x += @titlefile.rounded.length
+        x += @titlefile.width
         x += @filepos.rounded.length
 
         for [ch fg bg] in marks
             add ch fg bg
 
-        x += @titletabs.rounded.length
+        x += @titletabs.width
 
         novimX = x + 1
         msgW   = @widths.message

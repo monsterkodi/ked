@@ -1,5 +1,5 @@
 
-use ../../../kxk ▪ slash post
+use ../../../kxk ▪ slash post kseg
 use ../../theme  ◆ color theme 
 use ../../util   ◆ syntax diritem
 use ../base      ◆ view
@@ -33,7 +33,7 @@ use ../base      ◆ view
             
         bg = @hover ? @color.hover : @color.bg
         
-        for ch,x in @rounded
+        for ch,x in kseg(@rounded)
             if ch in ''
                 @cells.set x 0 ch bg @color.empty
             else
@@ -41,7 +41,7 @@ use ../base      ◆ view
                 @cells.set x 0 ch fg bg
                 @cells.adjustContrastForHighlight x 0 bg if @hover
 
-        @cells.set @rounded.length-2 0 '●' theme.title.dirty bg if @dirty
+        @cells.set @width-2 0 '●' theme.title.dirty bg if @dirty
 
     adjustText: ->
 
@@ -49,8 +49,10 @@ use ../base      ◆ view
         item = path:(valid(@ext) ? "#{@file}.#{@ext}" : @file) type:'file'
         @row = diritem.row item false
         @text = @row.text
-        @text = @text[0...@limit-1] + '…' if @limit and @text.length > @limit
+        segs  = kseg @text
+        @text = kseg.str(segs.slice(0 @limit-1)) + '…' if @limit and segs.length > @limit
         @syntax.setLines [@row.text]
+        @width = kseg(@text).length + 2 + (@dirty ? 2 : 0)
         @rounded = '' + @text + (@dirty ? ' ●' : '') + ''
             
     set: file dirty=false ext='' ->

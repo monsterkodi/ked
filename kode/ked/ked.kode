@@ -506,7 +506,7 @@ FRAME_MS = 16
         made.wrappable = true
         made.setWrapRanges [[0 made.s.lines.length-1]]
         tabs = @title.titletabs
-        tabs.append file:null modes:[] state:tabs.strip(made) label:title text:text
+        tabs.append file:null modes:['markd'] state:tabs.strip(made) label:title text:text
         @redraw()
 
     closeTab: =>

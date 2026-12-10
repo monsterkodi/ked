@@ -426,6 +426,22 @@ titleRow = w ->
 
         logged ▸ ['✉︎ long\none\ntwo' '⚠ bad']
 
+    ▸ a message tab colors its whole name
+
+        tabs = title.titletabs
+        tabs.clear()
+        post.emit 'message' 'markdown please' body:'text'
+
+        titleRow 120
+        name  = 'markdown please'
+        cells = [0...120].map (i) -> ked.screen.get_char i 0
+        start = [0...120].find (i) -> cells.slice(i i+name.length).join('') == name
+        (start > 0) ▸ true
+        colors = [0...'markdown please'.length].map (i) -> ked.screen.get_fg(start+i 0).join ','
+        colors.filter((c) -> c != colors[0]) ▸ []
+
+        tabs.clear()
+
     ▸ a message with a body becomes the last tab
 
         tabs = title.titletabs
@@ -442,6 +458,7 @@ titleRow = w ->
         tabs.tabs[0].state.wrap.ranges ▸ [[0 3]]
         tabs.tabs[1].state.wrap.ranges ▸ [[0 2]]
         tabs.tabs.map((t) -> t.state.syntax.ext) ▸ ['md' 'md']
+        tabs.tabs.map((t) -> t.modes)            ▸ [['markd'] ['markd']]
         tabs.files.map((f) -> f.row.text) ▸ ["#{icons.msg} first" "#{icons.msg} second"]
 
         title.titlemsg.text ▸ 'shown'
@@ -455,6 +472,7 @@ titleRow = w ->
         tabs.active.text                     ▸ 'first\n\none\ntwo'
         state.wrapsAll()                     ▸ true
         state.syntax.ext                     ▸ 'md'
+        mode.isActive(state 'markd')         ▸ true
         title.titlefile.row.text             ▸ "#{icons.msg} first"
         title.fit()
         title.titlefile.row.text             ▸ "#{icons.msg} first"

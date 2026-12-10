@@ -1,4 +1,4 @@
-use ../../../kxk    ▪ slash
+use ../../../kxk    ▪ slash kseg
 use ../../edit/tool ◆ belt
 use ../../edit      ◆ mode state
 use ../../theme     ◆ theme
@@ -159,13 +159,18 @@ use                 ◆ titlefile
 
     adjustText: =>
 
-        @files   = @tabs.map (tab) => @fileView tab
+        @files = @tabs.map (tab) => @fileView tab
+        @rejoin()
+
+    rejoin: =>
+
         @rounded = @files.map((tf) -> tf.rounded).join ''
+        @width   = @files.reduce ((s tf) -> s + tf.width) 0
 
     fit: w =>
 
-        lens  = @files.map (tf) -> tf.row.text.length
-        extra = @files.map (tf) -> tf.rounded.length - tf.text.length
+        lens  = @files.map (tf) -> kseg(tf.row.text).length
+        extra = @files.map (tf) -> tf.width - kseg(tf.text).length
 
         width = limit -> lens.reduce ((s l i) -> s + extra[i] + (limit and l > limit ? limit : l)) 0
 
@@ -177,14 +182,14 @@ use                 ◆ titlefile
 
         for tf in @files
             tf.setLimit limit
-        @rounded = @files.map((tf) -> tf.rounded).join ''
+        @rejoin()
 
     layout: x y w h =>
 
         super x y w h
         for tf in @files
-            tf.layout x y tf.rounded.length 1
-            x += tf.rounded.length
+            tf.layout x y tf.width 1
+            x += tf.width
 
     draw: =>
 
