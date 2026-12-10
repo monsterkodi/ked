@@ -1,10 +1,13 @@
-var _k_ = {eql: function (a,b,s) { var i, k, v; s = (s != null ? s : []); if (Object.is(a,b)) { return true }; if (typeof(a) !== typeof(b)) { return false }; if (!(Array.isArray(a)) && !(typeof(a) === 'object')) { return false }; if (Array.isArray(a)) { if (a.length !== b.length) { return false }; var list = _k_.list(a); for (i = 0; i < list.length; i++) { v = list[i]; s.push(i); if (!_k_.eql(v,b[i],s)) { s.splice(0,s.length); return false }; if (_k_.empty(s)) { return false }; s.pop() } } else if (_k_.isStr(a)) { return a === b } else { if (!_k_.eql(Object.keys(a),Object.keys(b))) { return false }; for (k in a) { v = a[k]; s.push(k); if (!_k_.eql(v,b[k],s)) { s.splice(0,s.length); return false }; if (_k_.empty(s)) { return false }; s.pop() } }; return true }, list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, isStr: function (o) {return typeof o === 'string' || o instanceof String}, empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}}
+var _k_ = {empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}, eql: function (a,b,s) { var i, k, v; s = (s != null ? s : []); if (Object.is(a,b)) { return true }; if (typeof(a) !== typeof(b)) { return false }; if (!(Array.isArray(a)) && !(typeof(a) === 'object')) { return false }; if (Array.isArray(a)) { if (a.length !== b.length) { return false }; var list = _k_.list(a); for (i = 0; i < list.length; i++) { v = list[i]; s.push(i); if (!_k_.eql(v,b[i],s)) { s.splice(0,s.length); return false }; if (_k_.empty(s)) { return false }; s.pop() } } else if (_k_.isStr(a)) { return a === b } else { if (!_k_.eql(Object.keys(a),Object.keys(b))) { return false }; for (k in a) { v = a[k]; s.push(k); if (!_k_.eql(v,b[k],s)) { s.splice(0,s.length); return false }; if (_k_.empty(s)) { return false }; s.pop() } }; return true }, list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, isStr: function (o) {return typeof o === 'string' || o instanceof String}}
 
-var alive, bridge, coco, DIR, errorResult, kitty, textResult, toolList
+var alive, bridge, coco, DIR, errorResult, kitty, textResult, toolList, TOOLS, toolSchemas, TYPES
 
 import events from "../../kxk/events.js"
 import slash from "../../kxk/slash.js"
 import post from "../../kxk/post.js"
+
+import kxk from "../../kxk.js"
+let noon = kxk.noon
 
 import cocoTools from "./cocoTools.js"
 
@@ -46,13 +49,54 @@ toolList = function (table)
         return Object.assign({name:name},table[name])
     })
 }
+TYPES = {string:{type:'string'},int:{type:'integer'},bool:{type:'boolean'},strings:{type:'array',items:{type:'string'}}}
+
+toolSchemas = function (text)
+{
+    var at, desc, entries, key, lines, name, properties, required, schema, schemas, type, value
+
+    schemas = {}
+    for (name in noon.parse(text))
+    {
+        entries = noon.parse(text)[name]
+        lines = []
+        properties = {}
+        required = []
+        for (key in entries)
+        {
+            value = entries[key]
+            if (!(value != null))
+            {
+                lines.push(key)
+                continue
+            }
+            at = value.indexOf(': ')
+            type = value.slice(0,at)
+            desc = value.slice(at + 2)
+            if (desc.endsWith('(required)'))
+            {
+                required.push(key)
+                desc = desc.slice(0,desc.length - '(required)'.length).trim()
+            }
+            properties[key] = Object.assign({},TYPES[type],{description:desc})
+        }
+        schema = {type:'object',properties:properties}
+        if (!_k_.empty(required))
+        {
+            schema.required = required
+        }
+        schemas[name] = {description:lines.join(' '),inputSchema:schema}
+    }
+    return schemas
+}
+TOOLS = toolSchemas(cocoTools.tools)
 
 coco = (function ()
 {
     coco["NOT_RUNNING"] = 'coco is not running'
     function coco (opt)
     {
-        var _38_32_, _39_36_, _41_34_, _42_34_
+        var _70_32_, _71_36_, _73_34_, _74_34_
 
         this["mention"] = this["mention"].bind(this)
         this["onPrompt"] = this["onPrompt"].bind(this)
@@ -60,11 +104,11 @@ coco = (function ()
         this["useClaude"] = this["useClaude"].bind(this)
         this["onLine"] = this["onLine"].bind(this)
         this["onConnection"] = this["onConnection"].bind(this)
-        this.dir = ((_38_32_=(opt != null ? opt.dir : undefined)) != null ? _38_32_ : DIR)
-        this.folders = ((_39_36_=(opt != null ? opt.folders : undefined)) != null ? _39_36_ : [process.cwd()])
+        this.dir = ((_70_32_=(opt != null ? opt.dir : undefined)) != null ? _70_32_ : DIR)
+        this.folders = ((_71_36_=(opt != null ? opt.folders : undefined)) != null ? _71_36_ : [process.cwd()])
         this.log = (opt != null ? opt.log : undefined)
-        this.kitty = ((_41_34_=(opt != null ? opt.kitty : undefined)) != null ? _41_34_ : new kitty)
-        this.tools = ((_42_34_=(opt != null ? opt.tools : undefined)) != null ? _42_34_ : cocoTools.tools)
+        this.kitty = ((_73_34_=(opt != null ? opt.kitty : undefined)) != null ? _73_34_ : new kitty)
+        this.tools = ((_74_34_=(opt != null ? opt.tools : undefined)) != null ? _74_34_ : TOOLS)
         this.clients = new Set
     }
 
@@ -201,7 +245,7 @@ coco = (function ()
     {
         var answer
 
-        if (!cocoTools.tools[name])
+        if (!TOOLS[name])
         {
             return errorResult(`unknown tool: ${name}`)
         }
@@ -258,7 +302,7 @@ bridge = (function ()
 {
     function bridge (opt)
     {
-        var lines, _144_28_, _145_28_, _146_28_, _147_30_, _148_31_, _149_32_, _150_32_
+        var lines, _176_28_, _177_28_, _178_28_, _179_30_, _180_31_, _181_32_, _182_32_
 
         this["close"] = this["close"].bind(this)
         this["findKed"] = this["findKed"].bind(this)
@@ -275,13 +319,13 @@ bridge = (function ()
         this["toolList"] = this["toolList"].bind(this)
         this["onRequest"] = this["onRequest"].bind(this)
         this["write"] = this["write"].bind(this)
-        this.dir = ((_144_28_=(opt != null ? opt.dir : undefined)) != null ? _144_28_ : DIR)
-        this.cwd = ((_145_28_=(opt != null ? opt.cwd : undefined)) != null ? _145_28_ : process.cwd())
-        this.pid = ((_146_28_=(opt != null ? opt.pid : undefined)) != null ? _146_28_ : process.ppid)
-        this.input = ((_147_30_=(opt != null ? opt.input : undefined)) != null ? _147_30_ : process.stdin)
-        this.output = ((_148_31_=(opt != null ? opt.output : undefined)) != null ? _148_31_ : process.stdout)
-        this.retryMs = ((_149_32_=(opt != null ? opt.retryMs : undefined)) != null ? _149_32_ : 300)
-        this.retries = ((_150_32_=(opt != null ? opt.retries : undefined)) != null ? _150_32_ : 30)
+        this.dir = ((_176_28_=(opt != null ? opt.dir : undefined)) != null ? _176_28_ : DIR)
+        this.cwd = ((_177_28_=(opt != null ? opt.cwd : undefined)) != null ? _177_28_ : process.cwd())
+        this.pid = ((_178_28_=(opt != null ? opt.pid : undefined)) != null ? _178_28_ : process.ppid)
+        this.input = ((_179_30_=(opt != null ? opt.input : undefined)) != null ? _179_30_ : process.stdin)
+        this.output = ((_180_31_=(opt != null ? opt.output : undefined)) != null ? _180_31_ : process.stdout)
+        this.retryMs = ((_181_32_=(opt != null ? opt.retryMs : undefined)) != null ? _181_32_ : 300)
+        this.retries = ((_182_32_=(opt != null ? opt.retries : undefined)) != null ? _182_32_ : 30)
         this.socket = null
         this.pending = new Map
         this.nextId = 1
@@ -309,7 +353,7 @@ bridge = (function ()
 
     bridge.prototype["onRequest"] = async function (line)
     {
-        var msg, params, result, _172_28_
+        var msg, params, result, _204_28_
 
         try
         {
@@ -324,7 +368,7 @@ bridge = (function ()
         {
             return
         }
-        params = ((_172_28_=msg.params) != null ? _172_28_ : {})
+        params = ((_204_28_=msg.params) != null ? _204_28_ : {})
         if (msg.method === 'tools/call')
         {
             result = await this.call(params.name,params.arguments)
@@ -351,12 +395,12 @@ bridge = (function ()
 
     bridge.prototype["answer"] = function (method, params)
     {
-        var _189_69_
+        var _221_69_
 
         switch (method)
         {
             case 'initialize':
-                return {protocolVersion:(((_189_69_=params.protocolVersion) != null ? _189_69_ : '2025-03-26')),capabilities:{tools:{listChanged:true}},serverInfo:{name:'ked',version:'1.0'}}
+                return {protocolVersion:(((_221_69_=params.protocolVersion) != null ? _221_69_ : '2025-03-26')),capabilities:{tools:{listChanged:true}},serverInfo:{name:'ked',version:'1.0'}}
 
             case 'ping':
                 return {}
@@ -368,9 +412,9 @@ bridge = (function ()
 
     bridge.prototype["toolList"] = function ()
     {
-        var _193_27_
+        var _225_27_
 
-        return ((_193_27_=this.kedTools) != null ? _193_27_ : toolList(cocoTools.tools))
+        return ((_225_27_=this.kedTools) != null ? _225_27_ : toolList(TOOLS))
     }
 
     bridge.prototype["setTools"] = function (list)
@@ -387,13 +431,13 @@ bridge = (function ()
 
     bridge.prototype["call"] = async function (name, args)
     {
-        var attempt, reply, schema, socket, _204_68_, _204_80_
+        var attempt, reply, schema, socket, _236_68_, _236_80_
 
         schema = this.toolList().find(function (tool)
         {
             return tool.name === name
         })
-        if (((schema != null ? (_204_68_=schema.inputSchema) != null ? (_204_80_=_204_68_.properties) != null ? _204_80_.repo : undefined : undefined : undefined) != null) && !(args != null ? args.repo : undefined))
+        if (((schema != null ? (_236_68_=schema.inputSchema) != null ? (_236_80_=_236_68_.properties) != null ? _236_80_.repo : undefined : undefined : undefined) != null) && !(args != null ? args.repo : undefined))
         {
             args = Object.assign({repo:this.cwd},args)
         }
@@ -459,13 +503,13 @@ bridge = (function ()
 
     bridge.prototype["connect"] = async function ()
     {
-        var socket, _238_20_
+        var socket, _270_20_
 
         if ((this.socket != null ? this.socket.writable : undefined))
         {
             return this.socket
         }
-        this.connecting = ((_238_20_=this.connecting) != null ? _238_20_ : this.open())
+        this.connecting = ((_270_20_=this.connecting) != null ? _270_20_ : this.open())
         socket = await this.connecting
         this.connecting = null
         return socket
@@ -594,7 +638,7 @@ bridge = (function ()
 
     bridge.prototype["findKed"] = function ()
     {
-        var best, bestDepth, depth, folder, lock, _304_40_
+        var best, bestDepth, depth, folder, lock, _336_40_
 
         best = null
         bestDepth = -1
@@ -603,7 +647,7 @@ bridge = (function ()
         {
             lock = list[_a_]
             depth = 0
-            var list1 = _k_.list((((_304_40_=lock.folders) != null ? _304_40_ : [])))
+            var list1 = _k_.list((((_336_40_=lock.folders) != null ? _336_40_ : [])))
             for (var _b_ = 0; _b_ < list1.length; _b_++)
             {
                 folder = list1[_b_]
@@ -637,13 +681,13 @@ kitty = (function ()
 {
     function kitty (opt)
     {
-        var _322_24_, _323_24_
+        var _354_24_, _355_24_
 
         this["prompt"] = this["prompt"].bind(this)
         this["findWindow"] = this["findWindow"].bind(this)
         this["sockets"] = this["sockets"].bind(this)
-        this.dir = ((_322_24_=(opt != null ? opt.dir : undefined)) != null ? _322_24_ : '/tmp')
-        this.run = ((_323_24_=(opt != null ? opt.run : undefined)) != null ? _323_24_ : kitty.run)
+        this.dir = ((_354_24_=(opt != null ? opt.dir : undefined)) != null ? _354_24_ : '/tmp')
+        this.run = ((_355_24_=(opt != null ? opt.run : undefined)) != null ? _355_24_ : kitty.run)
     }
 
     kitty["run"] = function (args, input)
@@ -683,7 +727,7 @@ kitty = (function ()
 
     kitty.prototype["findWindow"] = async function (pid)
     {
-        var guesses, osWindow, osWindows, procs, socket, tab, text, win, _352_57_
+        var guesses, osWindow, osWindows, procs, socket, tab, text, win, _384_57_
 
         guesses = []
         var list = _k_.list(this.sockets())
@@ -715,7 +759,7 @@ kitty = (function ()
                     for (var _d_ = 0; _d_ < list3.length; _d_++)
                     {
                         win = list3[_d_]
-                        procs = ((_352_57_=win.foreground_processes) != null ? _352_57_ : [])
+                        procs = ((_384_57_=win.foreground_processes) != null ? _384_57_ : [])
                         if (pid && procs.some(function (p)
                             {
                                 return p.pid === pid
@@ -725,9 +769,9 @@ kitty = (function ()
                         }
                         if (procs.some(function (p)
                             {
-                                var _354_107_
+                                var _386_107_
 
-                                return slash.file(((_354_107_=(p.cmdline != null ? p.cmdline[0] : undefined)) != null ? _354_107_ : '')) === 'claude'
+                                return slash.file(((_386_107_=(p.cmdline != null ? p.cmdline[0] : undefined)) != null ? _386_107_ : '')) === 'claude'
                             }))
                         {
                             guesses.push({socket:socket,id:win.id})
@@ -768,4 +812,4 @@ if (((globalThis.process != null ? globalThis.process.argv : undefined) != null)
 }
 export default coco;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiY29jby5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4va29kZS9rZWQvdXRpbC9jb2NvLmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7T0FhbUIsYUFBVDtPQUFnQixZQUFoQjtPQUFzQixXQUF0Qjs7T0FDUyxnQkFBQTs7T0FDZixvQkFBQTtPQUFjLFNBQUE7T0FBRyxVQUFBO09BQUksU0FBQTtPQUFHLGVBQUE7O0FBRTVCLE1BQU07O0FBRU4sdUJBQWM7O1lBQVEsVUFBVSxLQUFLLE9BQU8sS0FBSzs7O0FBQ2pELHdCQUFjOztZQUFRLFVBQVUsS0FBSyxPQUFPLEtBQUssT0FBTyxRQUFROzs7QUFFaEUsa0JBQVE7Ozs7UUFFQSxRQUFRLEtBQUssSUFBSTtlQUNqQjs7V0FDRTs7ZUFDRixJQUFJLFNBQVE7Ozs7QUFFcEIscUJBQVc7O1dBQVMsT0FBTyxLQUFLLE9BQU8sY0FBSzs7ZUFBUyxPQUFPLFFBQVEsS0FBSyxNQUFNLE1BQU07Ozs7QUFFcEYsUUFBRDs7SUFFSSxNQUFDLGdCQUFhO2FBRWQsTUFBRzs7Ozs7Ozs7OztRQUVDLEtBQUMsaUJBQWMsY0FBQSxJQUFLLHNDQUFNO1FBQzFCLEtBQUMscUJBQWMsY0FBQSxJQUFLLDJDQUFXLFFBQVE7UUFDdkMsS0FBQyxPQUFjLGNBQUEsSUFBSztRQUNwQixLQUFDLG1CQUFjLGNBQUEsSUFBSyw0Q0FBWTtRQUNoQyxLQUFDLG1CQUFjLGNBQUEsSUFBSyx3Q0FBUSxVQUFVO1FBQ3RDLEtBQUMsY0FBa0I7OztvQkFFdkI7O2NBRU0sR0FBRyxTQUFTLE1BQU0sS0FBQyxLQUFJLFVBQVUsS0FBSyxLQUFLO1FBQzdDLEtBQUMsYUFBYSxNQUFNLEtBQUssS0FBQyxPQUFPLFFBQVE7UUFDekMsS0FBQyxXQUFhLE1BQU0sS0FBSyxLQUFDLE9BQU8sUUFBUTtRQUN6QyxHQUFHLE9BQU8sS0FBQyxZQUFXLE1BQU07UUFDNUIsS0FBQyxTQUFTLElBQUksYUFBYSxLQUFDO2tCQUN0QixtQkFBUyxTQUFROztZQUNuQixLQUFDLE9BQU8sS0FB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
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiY29jby5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4va29kZS9rZWQvdXRpbC9jb2NvLmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7T0FhbUIsYUFBVDtPQUFnQixZQUFoQjtPQUFzQixXQUF0Qjs7T0FDQSxVQUFBO0lBQVM7O09BQ0EsZ0JBQUE7O09BQ2Ysb0JBQUE7T0FBYyxTQUFBO09BQUcsVUFBQTtPQUFJLFNBQUE7T0FBRyxlQUFBOztBQUU1QixNQUFNOztBQUVOLHVCQUFjOztZQUFRLFVBQVUsS0FBSyxPQUFPLEtBQUs7OztBQUNqRCx3QkFBYzs7WUFBUSxVQUFVLEtBQUssT0FBTyxLQUFLLE9BQU8sUUFBUTs7O0FBRWhFLGtCQUFROzs7O1FBRUEsUUFBUSxLQUFLLElBQUk7ZUFDakI7O1dBQ0U7O2VBQ0YsSUFBSSxTQUFROzs7O0FBRXBCLHFCQUFXOztXQUFTLE9BQU8sS0FBSyxPQUFPLGNBQUs7O2VBQVMsT0FBTyxRQUFRLEtBQUssTUFBTSxNQUFNOzs7QUFFckYsU0FDSSxRQUFTLEtBQUssVUFDZCxLQUFTLEtBQUssV0FDZCxNQUFTLEtBQUssV0FDZCxTQUFTLEtBQUssUUFBUSxPQUFPLEtBQUs7O0FBRXRDLHdCQUFjOzs7O0lBRVY7U0FDSSxRQUFnQixLQUFLLE1BQU07O1FBQXRCLFVBQVcsS0FBSyxNQUFNO1FBQzNCO1FBQ0E7UUFDQTthQUNJLE9BQWE7O1lBQVQsUUFBUztrQkFDTjs7Z0JBQ0gsTUFBTSxLQUFLO2dCQUNYOztZQUNKLEtBQU8sTUFBTSxRQUFRO1lBQ3JCLE9BQU8sTUFBTSxNQUFNLEVBQUU7WUFDckIsT0FBTyxNQUFNLE1BQU0sS0FBSztnQkFDckIsS0FBSyxTQUFTOztnQkFDYixTQUFTLEtBQUs7Z0JBQ2QsT0FBTyxLQUFLLE1BQU0sRUFBRSxLQUFLLFNBQVMsYUFBYSxRQUFROztZQUMzRCxXQUFXLE9BQU8sT0FBTyxVQUFVLE1BQU0sT0FBTyxZQUFZOztRQUNoRSxVQUFTLEtBQUssU0FBUyxXQUFXO3VCQUNFOztZQUFwQyxPQUFPLFdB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

@@ -12,6 +12,7 @@
 ###
 
 use ../../kxk    ◆ events slash post
+use ../../kxk    ▪ noon
 use              ◆ cocoTools
 use child_process fs net os readline
 
@@ -29,6 +30,37 @@ alive = pid ->
 
 toolList = table -> Object.keys(table).map (name) -> Object.assign {name:name} table[name]
 
+TYPES =
+    string:  type:'string'
+    int:     type:'integer'
+    bool:    type:'boolean'
+    strings: type:'array' items:{type:'string'}
+
+toolSchemas = text ->
+
+    schemas = {}
+    for name,entries of noon.parse(text)
+        lines      = []
+        properties = {}
+        required   = []
+        for key,value of entries
+            if not value?
+                lines.push key
+                continue
+            at   = value.indexOf ': '
+            type = value.slice 0 at
+            desc = value.slice at + 2
+            if desc.endsWith '(required)'
+                required.push key
+                desc = desc.slice(0 desc.length - '(required)'.length).trim()
+            properties[key] = Object.assign {} TYPES[type] {description:desc}
+        schema = type:'object' properties:properties
+        schema.required = required if valid required
+        schemas[name] = description:lines.join(' ') inputSchema:schema
+    schemas
+
+TOOLS = toolSchemas cocoTools.tools
+
 ■coco
 
     @NOT_RUNNING: 'coco is not running'
@@ -39,7 +71,7 @@ toolList = table -> Object.keys(table).map (name) -> Object.assign {name:name} t
         @folders     = opt?.folders ? [process.cwd()]
         @log         = opt?.log
         @kitty       = opt?.kitty ? new kitty
-        @tools       = opt?.tools ? cocoTools.tools
+        @tools       = opt?.tools ? TOOLS
         @clients     = new Set
 
     start: ◯->
@@ -111,7 +143,7 @@ toolList = table -> Object.keys(table).map (name) -> Object.assign {name:name} t
 
     call: name args ◯=>
 
-        ⮐ errorResult "unknown tool: #{name}" if not cocoTools.tools[name]
+        ⮐ errorResult "unknown tool: #{name}" if not TOOLS[name]
         log "⚙ #{name}" (name == 'showMessage' ? args?.title : '') if @log
         try
             answer =◯ cocoTools[name] (args ? {}) @claudeCwd
@@ -190,7 +222,7 @@ toolList = table -> Object.keys(table).map (name) -> Object.assign {name:name} t
             'ping'       ➜ ⮐ {}
         null
 
-    toolList: => @kedTools ? toolList(cocoTools.tools)
+    toolList: => @kedTools ? toolList(TOOLS)
 
     setTools: list =>
 
