@@ -11,11 +11,11 @@ use                 ◆ titlefile
     ###
     ☎ action  action tab                  # action is 'click', tab the clicked tab
     ❖ tab     {file modes state stale}    # a parked buffer: its file, the names of its active modes, the members of the editor state, stale when the file changed on disk. a restored tab has only a file
-    ❖ meta    {kind name dir diff label}  # what a diff tab has more: kind 'diff', its name, the dir for the crumbs, the patch data for delta, the bubble label
+    ❖ meta    {kind name dir diff label text}  # what a diff tab has more: kind 'diff', its name, the dir for the crumbs, the patch data for delta, the bubble label, the original text of a message tab
     ###
 
     @keep: ['cells' 'name' 'listeners' 'hasFocus' 'allowedModes' 'novim' 'wrappable' 'scaling' 'scales' 'scaledExts' 'cellRectId' 'cellRectFg']
-    @meta: ['kind' 'name' 'dir' 'diff' 'label']
+    @meta: ['kind' 'name' 'dir' 'diff' 'label' 'text']
 
     @: screen name @editor ->
 

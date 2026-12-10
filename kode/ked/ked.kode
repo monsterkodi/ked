@@ -500,9 +500,10 @@ FRAME_MS = 16
 
         st   = @editor.state
         made = new state st.cells st.owner()
-        made.loadLines "#{title}\n\n#{body}".split('\n')
+        text = "#{title}\n\n#{body}"
+        made.loadLines text.split('\n')
         tabs = @title.titletabs
-        tabs.append file:null modes:[] state:tabs.strip(made) label:title
+        tabs.append file:null modes:[] state:tabs.strip(made) label:title text:text
         @redraw()
 
     closeTab: =>
@@ -691,17 +692,21 @@ FRAME_MS = 16
         else
             @title.show()
         
-    reloadFile: => 
-        
+    reloadFile: =>
+
         if valid @currentFile
             @loadFile @currentFile
+        else if text = @title.titletabs.active?.text
+            @editor.state.loadLines text.split('\n')
+            @t.setCursor 0 0
+            @redraw()
         else
             @newFile()
 
     editFile: file force ◯=>
 
         if empty file
-            if not valid @currentFile
+            if not valid(@currentFile) and not @title.titletabs.active?.text
                 post.emit 'message' error:'no file name'
                 ⮐ false
             ◯ @reloadFile()

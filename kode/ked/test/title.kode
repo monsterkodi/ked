@@ -447,7 +447,24 @@ titleRow = w ->
         ◯ ked.loadTab tabs.tabs[0] 'drop'
         state.s.lines.map((l) -> kseg.str l) ▸ ['first' '' 'one' 'two']
         tabs.tabs.map((t) -> t.label)        ▸ ['second']
-        tabs.active                          ▸ label:'first'
+        tabs.active.label                    ▸ 'first'
+        tabs.active.text                     ▸ 'first\n\none\ntwo'
+
+        state.insert 'X'
+        state.isDirty() ▸ true
+        ◯ ked.reloadFile()
+        state.s.lines.map((l) -> kseg.str l) ▸ ['first' '' 'one' 'two']
+        state.isDirty()                      ▸ false
+        state.mainCursor()                   ▸ [0 0]
+
+        ked.newTab()
+        tabs.tabs.map((t) -> t.label)        ▸ ['first' 'second']
+        ◯ ked.loadTab tabs.tabs[0] 'drop'
+        state.insert 'Y'
+        state.moveCursors 'eof'
+        ◯ ked.editFile()
+        state.s.lines.map((l) -> kseg.str l) ▸ ['first' '' 'one' 'two']
+        state.isDirty()                      ▸ false
 
         tabs.clear()
         tabs.active = null
