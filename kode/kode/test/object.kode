@@ -446,4 +446,23 @@ use ./utils ▪ kc ke
 
         kc  "x = {a:1}"                 ▸   "x = {a:1}"
         kc  "x = {a:1}['a']"            ▸   "x = {a:1}['a']"
+
+    ▸ silent miscompiles
+
+        # TODO the second line of a multi-line object literal is dropped: compiles to a = {i:1,p:2}
+        # ke  """
+        #     a =
+        #         i:1 p:2
+        #         px:3 py:4
+        #     a
+        #     """ ▸ {i:1 p:2 px:3 py:4}
+
+        # TODO an arrow call without parens after a key drops the arrow, the call and the next keys: compiles to r = {files:d.map}
+        # ke  """
+        #     d = [1 2]
+        #     r =
+        #         files: d.map (f) -> f*2
+        #         n: 1
+        #     r
+        #     """ ▸ {files:[2 4] n:1}
         

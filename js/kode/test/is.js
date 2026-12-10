@@ -180,6 +180,9 @@ a is B and a is A and a is 'object'`),true)
     1
 }`)
     })
+    await section("silent miscompiles", async function ()
+    {
+    })
 }
 toExport["is"]._section_ = true
 toExport._test_ = true

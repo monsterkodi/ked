@@ -253,6 +253,9 @@ x = 1`)
         compare(kc("x = {a:1}"),"x = {a:1}")
         compare(kc("x = {a:1}['a']"),"x = {a:1}['a']")
     })
+    await section("silent miscompiles", async function ()
+    {
+    })
 }
 toExport["object"]._section_ = true
 toExport._test_ = true

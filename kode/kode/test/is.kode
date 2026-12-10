@@ -209,3 +209,11 @@ use ./utils ▪ kc ke
                 1
             }
             """
+
+  ▸ silent miscompiles
+
+        # TODO is undefined compiles to x instanceof undefined, which throws when it runs
+        # ke  """
+        #     x = undefined
+        #     if x is undefined ➜ 1 else 2
+        #     """ ▸ 1

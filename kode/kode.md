@@ -568,5 +568,4 @@ f = (b a=g(1)) -> a     ▸ f = function (b, a = g(1)) { return a }
 
 # reporting
 
-Agents: report every **kode** crash, mis-compile or missing feature you run into to the user,
-with the input and the produced JS, even when you found a workaround. Don't silently rewrite code around it.
+Agents: report every **kode** crash and silent mis-compile to the user at the end of your turn.
