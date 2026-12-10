@@ -312,7 +312,7 @@ plusString = op next -> op.text == '+' and next?.type in ['single' 'double' 'tri
 
             if @stack[-1] == ':' and @stack[-2] == 'class' or # class/function  m: a b ->
                @stack[-1] == 'op=' and not @blockAssign or  # f = a b ->
-               @stack[-1] == ':' and @stack[-2] == '{' and not '▸args' in @stack # object m: a b ->
+               @stack[-1] == ':' and @stack[-2] == '{' and (tok.type == 'var' or not '▸args' in @stack) # object m: a b ->
 
                 if tok.type == 'paren'
                     @kode.errors.bracketParam tok tokens
