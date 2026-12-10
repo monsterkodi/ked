@@ -186,6 +186,47 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         hideAll()
         leave()
 
+  ▸ the keys sent to ked
+
+        file = ked.testFile 'coco/keys.txt'
+        fs.writeFileSync file 'zebra\nquagga'
+        server = new coco dir:util.testDir('coco-keys')
+        send = args ◯->
+            result =◯ server.call 'sendKeys' args
+            textOf result
+        state = ked.editor.state
+
+        ◯ ked.load 'coco/keys.txt'
+        state.setCursors [[0 0]]
+
+        text =◯ send keys:['cmd+f' 'type:zebra']
+        text ▸ 'sent 2 keys'
+        ked.finder.visible()          ▸ true
+        ked.finder.input.current()    ▸ 'zebra'
+
+        text =◯ send keys:['type: x'] screen:true
+        text.includes('zebra x')      ▸ true
+        ked.finder.input.current()    ▸ 'zebra x'
+
+        text =◯ send keys:['esc']
+        ked.finder.visible()          ▸ false
+
+        text =◯ send keys:['type:Hi' 'return' 'type:you']
+        text ▸ 'sent 3 keys'
+        state.getText()               ▸ 'Hi\nyouzebra\nquagga'
+
+        result =◯ server.call 'sendKeys' keys:['type:no']
+        result.isError                ▸ true
+        textOf(result)                ▸ 'unsaved changes'
+
+        for combo in ['cmd+q' 'alt+q' 'ctrl+q' 'cmd+s' 'ctrl+s' 'shift+cmd+s' 'shift+ctrl+s']
+            result =◯ server.call 'sendKeys' keys:['type:a' combo]
+            result.isError            ▸ true
+            textOf(result)            ▸ "not allowed: #{combo}"
+        state.getText()               ▸ 'Hi\nyouzebra\nquagga'
+
+        leave()
+
   ▸ the editor of ked
 
         file = ked.testFile 'coco/editor.kode'

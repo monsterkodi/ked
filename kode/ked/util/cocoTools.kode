@@ -1,4 +1,5 @@
 use ../../kxk    ◆ slash post kseg ansi
+use ../../kxk    ▪ sleep
 use ../edit/tool ◆ belt
 use              ◆ fishy config
 use ../view/screen ◆ vterm
@@ -34,6 +35,11 @@ use child_process fs
 
         restartKed
             restart ked in place with the same session, so a rebuild takes effect. refused while a buffer has unsaved changes. the connection drops for a moment and comes back by itself
+
+        sendKeys
+            send keys to ked as if the user pressed them, to open popups, move around, toggle modes or type text. refused while a buffer has unsaved changes. quit and save combos are not allowed. the keys run in order, a few milliseconds apart, and ked redraws afterwards
+            keys            strings: key combos like cmd+f, down, return, esc, shift+alt+f, or type:text to type the text character by character
+            screen          bool: answer with the screen text after the keys instead of only the number of keys
 
         queryKedFiles
             what the user has open in ked: the current file with the cursor line, the selected lines and their text, and whether it has unsaved changes. use it to see what the user looks at or refers to, like "this function" or "the selection"
@@ -158,6 +164,32 @@ use child_process fs
             ⮐ error:'unsaved changes'
         setTimeout (-> ked.restart()) 100
         'ked restarts'
+
+    @BLOCKED_KEYS: ['cmd+q' 'alt+q' 'ctrl+q' 'cmd+s' 'ctrl+s' 'shift+cmd+s' 'shift+ctrl+s']
+
+    @sendKeys: args ◯->
+
+        keys = args.keys ? []
+        ⮐ error:'no keys' if empty keys
+        for key in keys
+            ⮐ error:"not allowed: #{key}" if key in cocoTools.BLOCKED_KEYS
+        if ked.editor.state.isDirty() or ked.title.titletabs.anyDirty()
+            post.emit 'message' error:'keys refused'
+            ⮐ error:'unsaved changes'
+        for key in keys
+            if key.startsWith 'type:'
+                for char in Array.from(key.slice(5))
+                    event = ked.t.parseRaw(Buffer.from(char)) ? ked.t.keyEventForChar(char)
+                    ked.t.emit 'key' event.combo event if event
+                    ◯ sleep 5
+            else
+                event = key.length == 1 ? ked.t.keyEventForChar(key) : ked.t.keyEventForCombo(key (key == 'return' ? '\n' : ''))
+                ked.t.emit 'key' event.combo event
+                ◯ sleep 20
+        ◯ sleep 50
+        ked.draw()
+        ⮐ cocoTools.queryKedScreen {} if args.screen
+        "sent #{keys.length} keys"
 
     @queryKedConfig: args ->
 
