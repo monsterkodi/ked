@@ -7,13 +7,13 @@ use child_process fs
 
     @tools: """
         revealFile
-            open a file in ked, the editor the user looks at, and show a line. use it to point the user at code
+            open a file in ked
             filePath      string: absolute path of the file (required)
             line          int: 1-based line, the cursor goes there
             endLine       int: 1-based last line, the lines from line to endLine are selected
 
         showDiff
-            show a git diff side by side in a new ked tab. answers with the files it shows. use it when the user wants to see changes, a commit or several commits
+            show a git diff side by side in a new ked tab. answers with the files it shows.
             rev           string: a commit (HEAD, a hash) or a range base..head, HEAD~3..HEAD is the last 3 commits as one diff. without rev the uncommitted changes of the working tree, new files included
             paths         strings: git pathspecs that limit the diff: files, directories, patterns like *.kode. without paths the generated *.js files are left out
             repo          string: a path in the git repo, claude's working directory when missing
@@ -29,12 +29,41 @@ use child_process fs
             the fishy smells of a kode file: the style problems ked marks in the code, one per line as line:column rule message. reads the unsaved text when the file is open in ked. use it after editing kode files
             filePath      string: absolute path of a .kode file, the file open in ked when missing
 
-        queryFilesOpenedInKed
+        queryKedFiles
             what the user has open in ked: the current file with the cursor line, the selected lines and their text, and whether it has unsaved changes. use it to see what the user looks at or refers to, like "this function" or "the selection"
             includeUnsavedChanges  bool: include a unified diff of each buffer with unsaved changes against its file on disk
             includeTabs            bool: include the tabs: parked files, diff tabs and message tabs
-        """
 
+        queryKedConfig
+            current ked config
+            key:            string: value with key path
+        
+        queryKedModes
+            information about modes
+            name:           string: mode name
+            
+        queryKedEditor
+            ked's editor state
+            lines           bool: lines
+            cursors         bool: include cursors
+            selections      bool: include selections
+            highlights      bool: include highlights
+        
+        queryKedScreen
+            ked's screen as text
+            fg      bool: include text colors
+            bg      bool: include background colors
+            img     bool: include images
+        
+        queryKedLog
+            logged lines
+            amount  int: maximal number of lines
+            match   string: only include lines that match
+        
+        queryKedIndex
+            the index: classes, methods and post sites straight from the indexer
+        """
+        
 #!tools
 
     @revealFile: args ◯->
