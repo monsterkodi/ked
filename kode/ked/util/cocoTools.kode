@@ -77,7 +77,8 @@ use child_process fs
             ked's screen as text
             fg              bool: include text colors
             bg              bool: include background colors
-            img             bool: list the image placements after the text: name, id.placement, row, col, size in px, offset in the cell, z
+            img             bool: list the image placements after the text: name, id.placement, row, col, size in px, offset in the cell, z. names with many placements (map, gutter, scrollbar) are one line: name ×count rows cols
+            imgs            strings: names whose placements are listed one by one, like map. implies img
         
         queryKedLog
             logged lines
@@ -295,11 +296,35 @@ use child_process fs
             text = term.colored().join '\n'
             text = ansi.stripFG text if not args.fg
             text = ansi.stripBG text if not args.bg
-        ⮐ text if not args.img
-        lines = ked.t.placedImages().map (img) ->
-            name = ked.t.imgNames[img.i] ? 'image'
-            "#{name} ##{img.i}.#{img.p} row #{img.y+1} col #{img.x+1} #{img.pw}x#{img.ph}px +#{img.px},#{img.py} z#{img.z}"
+        ⮐ text if not args.img and empty args.imgs
+        lines = cocoTools.imageLines ked.t.placedImages() ked.t.imgNames args.imgs ? []
         "#{text}\n\nimages\n#{valid(lines) ? lines.join('\n') : 'none'}"
+
+    @imageLines: placed names detailed ->
+
+        counts = {}
+        for img in placed
+            name = names[img.i] ? 'image'
+            counts[name] = (counts[name] ? 0) + 1
+        lines  = []
+        shown  = {}
+        for img in placed
+            name = names[img.i] ? 'image'
+            if counts[name] == 1 or name in detailed
+                lines.push "#{name} ##{img.i}.#{img.p} row #{img.y+1} col #{img.x+1} #{img.pw}x#{img.ph}px +#{img.px},#{img.py} z#{img.z}"
+            else if not shown[name]
+                shown[name] = true
+                group = placed.filter (p) -> (names[p.i] ? 'image') == name
+                ys = group.map (p) -> p.y+1
+                xs = group.map (p) -> p.x+1
+                y1 = ys.reduce((a b) -> Math.min(a b))
+                y2 = ys.reduce((a b) -> Math.max(a b))
+                x1 = xs.reduce((a b) -> Math.min(a b))
+                x2 = xs.reduce((a b) -> Math.max(a b))
+                rows = y1 == y2 ? "row #{y1}" : "rows #{y1}-#{y2}"
+                cols = x1 == x2 ? "col #{x1}" : "cols #{x1}-#{x2}"
+                lines.push "#{name} ×#{counts[name]} #{rows} #{cols}"
+        lines
 
     @queryKedLog: args ->
 

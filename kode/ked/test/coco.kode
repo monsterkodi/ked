@@ -732,8 +732,23 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         text.includes('\x1b[38;2;')    ▸ true
         text.endsWith('z1\ntestimg #9.1 row 3 col 5 40x20px +1,2 z5') ▸ true
 
+        ked.t.imgNames[20] = 'strip'
+        for n in 0...5
+            ked.t.setCursor 7 4+n
+            ked.t.write "\x1b_Gq=1,a=p,i=20,p=#{n+1},X=0,Y=#{n},z=0,C=1\x1b\\"
+        ked.t.setCursor 8 4
+        ked.t.write '\x1b_Gq=1,a=p,i=20,p=9,X=0,Y=0,z=0,C=1\x1b\\'
+
+        text =◯ query img:true
+        text.endsWith('z1\ntestimg #9.1 row 3 col 5 40x20px +1,2 z5\nstrip ×6 rows 5-9 cols 8-9') ▸ true
+
+        text =◯ query imgs:['strip']
+        text.endsWith('z5\nstrip #20.1 row 5 col 8 0x0px +0,0 z0\nstrip #20.9 row 5 col 9 0x0px +0,0 z0\nstrip #20.2 row 6 col 8 0x0px +0,1 z0\nstrip #20.3 row 7 col 8 0x0px +0,2 z0\nstrip #20.4 row 8 col 8 0x0px +0,3 z0\nstrip #20.5 row 9 col 8 0x0px +0,4 z0') ▸ true
+        text.includes('strip ×') ▸ false
+
         ked.t.write '\x1b_Gq=2,a=d,d=A\x1b\\'
         delete ked.t.imgNames[9]
+        delete ked.t.imgNames[20]
 
         leave()
 
