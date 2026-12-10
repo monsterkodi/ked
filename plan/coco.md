@@ -42,6 +42,11 @@ coco, the co-coder, is claude seen from ked. `kode/ked/util/coco.kode` is the wh
 - it connects at the first call and again after the connection closed. a call on a connection that drops is sent once more
   on a new one. without a ked the answer is the error `ked is not running`
 - it fills `repo` with claude's cwd for the tools that have it
+- the tool list is ked's: after connecting the bridge asks `{id list:true}`, ked answers `{id tools}` from its own table.
+  without a ked the bridge lists its own table. `initialize` announces `tools.listChanged`
+- when the connection closes the bridge reconnects by itself (every 300ms, 30 times), a restarted ked is found again.
+  a list that differs from the one claude got sends `notifications/tools/list_changed`, claude asks `tools/list` again.
+  so a new tool needs a ked restart, not `/mcp`. a change of the bridge itself still needs `/mcp`
 - tested in process: the lock dir is injected, the bridge's stdio is a pair of streams, its pid is given
 
 ## tools

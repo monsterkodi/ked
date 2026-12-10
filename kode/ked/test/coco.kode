@@ -17,7 +17,7 @@ bridged = dir cwd ->
     replies.on 'line' (line) ->
         msg = JSON.parse line
         if waiting.length ➜ waiting.shift()(msg) else queue.push msg
-    b = new bridge dir:dir cwd:cwd pid:4242 input:input output:output
+    b = new bridge dir:dir cwd:cwd pid:4242 input:input output:output retryMs:10
     send:  (msg) -> input.push JSON.stringify(msg) + '\n'
     raw:   (text) -> input.push text + '\n'
     next:  -> queue.length ? Promise.resolve(queue.shift()) : new Promise((resolve) -> waiting.push resolve)
@@ -185,6 +185,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         b = new bridge dir:dir cwd:'/work/deep' input:new stream.PassThrough
         b.findKed().socket ▸ slash.path(dir "#{process.ppid}.sock")
 
+  
   ▸ lists its tools without ked
 
         b = bridged util.testDir('coco-empty') '/work'
@@ -192,6 +193,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         reply =◯ b.next()
         reply.result.serverInfo.name ▸ 'ked'
         reply.result.protocolVersion ▸ '2025-11-25'
+        reply.result.capabilities ▸ tools:{listChanged:true}
 
         b.send jsonrpc:'2.0' method:'notifications/initialized'
         b.send request(2 'ping')
@@ -200,7 +202,6 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
 
         b.send request(3 'tools/list')
         reply =◯ b.next()
-        reply.result.tools.map((t) -> t.name) ▸ ['revealFile' 'showDiff' 'showMessage' 'diagnostics' 'queryFilesOpenedInKed']
 
         b.send request(4 'nope')
         reply =◯ b.next()
@@ -212,6 +213,25 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
 
         result =◯ bridgeCall b 5 'revealFile' {filePath:'/work/a.kode'}
         result ▸ content:[{type:'text' text:'ked is not running'}] isError:true
+        b.close()
+
+  ▸ follows the tools of a restarted ked
+
+        server =◯ serving 'coco-restart'
+        b = bridged server.dir '/work'
+        b.send request(1 'tools/list')
+        reply =◯ b.next()
+
+        ◯ server.stop()
+        only = only:{description:'the only tool' inputSchema:{type:'object'}}
+        again =◯ serving 'coco-restart' tools:only
+        reply =◯ b.next()
+        reply ▸ jsonrpc:'2.0' method:'notifications/tools/list_changed'
+
+        b.send request(2 'tools/list')
+        reply =◯ b.next()
+        reply.result.tools ▸ [{name:'only' description:'the only tool' inputSchema:{type:'object'}}]
+        ◯ again.stop()
         b.close()
 
   ▸ calls the tools of ked

@@ -65,6 +65,14 @@ tools =
                 includeUnsavedChanges: type:'boolean' description:'include a unified diff of each buffer with unsaved changes against its file on disk'
                 includeTabs:           type:'boolean' description:'include the tabs: parked files, diff tabs and message tabs'
 
+    noop:
+        description: 'doesnt much'
+        inputSchema:
+            type: 'object'
+            properties:
+                snooze: type:'string' description:'dont wake me'
+
+
 textResult  = text -> content:[{type:'text' text:text}]
 errorResult = text -> content:[{type:'text' text:text}] isError:true
 
@@ -80,6 +88,8 @@ lineSpan = rng ->
     lineEnd = rng[3]
     lineEnd -= 1 if rng[2] == 0 and rng[3] > rng[1]
     [rng[1] lineEnd]
+
+toolList = table -> Object.keys(table).map (name) -> Object.assign {name:name} table[name]
 
 lineLabel = rng ->
 
@@ -97,6 +107,7 @@ lineLabel = rng ->
         @log         = opt?.log
         @diagnostics = opt?.diagnostics
         @kitty       = opt?.kitty ? new kitty
+        @tools       = opt?.tools ? tools
         @clients     = new Set
         @handlers    = revealFile:@revealFile showDiff:@showDiff showMessage:@showMessage diagnostics:@diagnose queryFilesOpenedInKed:@queryFiles
 
@@ -156,6 +167,9 @@ lineLabel = rng ->
             @useClaude socket.claude
             ⮐
         @useClaude socket.claude if socket.claude
+        if msg.list
+            socket.write JSON.stringify(id:msg.id tools:toolList(@tools)) + '\n' if not socket.destroyed
+            ⮐
         result =◯ @call msg.name msg.args
         socket.write JSON.stringify(id:msg.id result:result) + '\n' if not socket.destroyed
 
@@ -318,9 +332,14 @@ lineLabel = rng ->
         @pid     = opt?.pid ? process.ppid
         @input   = opt?.input ? process.stdin
         @output  = opt?.output ? process.stdout
+        @retryMs = opt?.retryMs ? 300
+        @retries = opt?.retries ? 30
         @socket  = null
         @pending = new Map
         @nextId  = 1
+        @kedTools = null
+        @listed  = false
+        @closed  = false
 
         lines = readline.createInterface input:@input
         lines.on 'line'  (line) => @onRequest line if line.trim()
@@ -339,6 +358,10 @@ lineLabel = rng ->
         params = msg.params ? {}
         if msg.method == 'tools/call'
             result =◯ @call params.name params.arguments
+        else if msg.method == 'tools/list'
+            ◯ @connect()
+            @listed = true
+            result = tools:@toolList()
         else
             result = @answer msg.method params
         if result?
@@ -349,28 +372,35 @@ lineLabel = rng ->
     answer: method params ->
 
         switch method
-            'initialize' ➜ ⮐ protocolVersion:(params.protocolVersion ? '2025-03-26') capabilities:{tools:{}} serverInfo:{name:'ked' version:'1.0'}
+            'initialize' ➜ ⮐ protocolVersion:(params.protocolVersion ? '2025-03-26') capabilities:{tools:{listChanged:true}} serverInfo:{name:'ked' version:'1.0'}
             'ping'       ➜ ⮐ {}
-            'tools/list' ➜ ⮐ tools:Object.keys(tools).map((name) -> Object.assign({name:name} tools[name]))
         null
+
+    toolList: => @kedTools ? toolList(tools)
+
+    setTools: list =>
+
+        changed = JSON.stringify(list) != JSON.stringify(@toolList())
+        @kedTools = list
+        @write jsonrpc:'2.0' method:'notifications/tools/list_changed' if changed and @listed
 
     call: name args ◯=>
 
-        ⮐ errorResult "unknown tool: #{name}" if not tools[name]
-        args = Object.assign {repo:@cwd} args if tools[name].inputSchema.properties.repo? and not args?.repo
+        schema = @toolList().find (tool) -> tool.name == name
+        args = Object.assign {repo:@cwd} args if schema?.inputSchema?.properties?.repo? and not args?.repo
         for attempt in 0...2
             socket =◯ @connect()
             ⮐ errorResult 'ked is not running' if not socket
-            reply =◯ @request socket name args
-            ⮐ reply if reply
+            reply =◯ @request socket name:name args:(args ? {})
+            ⮐ reply.result if reply
         errorResult 'ked closed the connection'
 
-    request: socket name args ->
+    request: socket msg ->
 
         id = @nextId++
         new Promise (resolve) =>
             @pending.set id resolve
-            socket.write JSON.stringify(id:id name:name args:(args ? {})) + '\n'
+            socket.write JSON.stringify(Object.assign({id:id} msg)) + '\n'
 
     onReply: line =>
 
@@ -380,7 +410,7 @@ lineLabel = rng ->
             ⮐
         if resolve = @pending.get msg.id
             @pending.delete msg.id
-            resolve msg.result
+            resolve msg
 
     failPending: =>
 
@@ -391,21 +421,48 @@ lineLabel = rng ->
     connect: ◯=>
 
         ⮐ @socket if @socket?.writable
+        @connecting ?= @open()
+        socket =◯ @connecting
+        @connecting = null
+        socket
+
+    open: ◯=>
+
         lock = @findKed()
         ⮐ null if not lock
-        ◯ new Promise (resolve) =>
-            socket = net.createConnection lock.socket
-            socket.on 'connect' =>
-                @socket = socket
-                socket.write JSON.stringify(pid:@pid cwd:@cwd) + '\n'
-                resolve socket
-            socket.on 'error' -> resolve null
-            socket.on 'close' =>
-                @socket = null if @socket == socket
-                @failPending()
-            replies = readline.createInterface input:socket
+        socket =◯ new Promise (resolve) =>
+            conn = net.createConnection lock.socket
+            conn.on 'connect' -> resolve conn
+            conn.on 'error' -> resolve null
+            conn.on 'close' => @onClose conn
+            replies = readline.createInterface input:conn
             replies.on 'error' ->
             replies.on 'line' @onReply
+        ⮐ null if not socket
+        @socket = socket
+        socket.write JSON.stringify(pid:@pid cwd:@cwd) + '\n'
+        reply =◯ @request socket list:true
+        @setTools reply.tools if reply?.tools
+        socket
+
+    onClose: socket =>
+
+        ⮐ if @socket != socket
+        @socket = null
+        @failPending()
+        @retry @retries
+
+    retry: left =>
+
+        clearTimeout @retryTimer
+        ⮐ if @closed or left <= 0
+        @retryTimer = setTimeout (=> @reconnect left) @retryMs
+
+    reconnect: left ◯=>
+
+        ⮐ if @closed or @socket?.writable
+        socket =◯ @connect()
+        @retry left - 1 if not socket
 
     locks: =>
 
@@ -439,6 +496,8 @@ lineLabel = rng ->
 
     close: =>
 
+        @closed = true
+        clearTimeout @retryTimer
         @socket?.destroy()
         @socket = null
 
