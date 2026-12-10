@@ -9,6 +9,12 @@ plain = c ->
    
 ▸ error
   
+  ▸ leftover tokens
+
+        codemsg  'x = 1 ➜ 2'                   'unexpected then'
+        codemsg  'if a ➜ 1 ➜ 2 ➜ 3'            'unexpected then'
+        codemsg  'f = ->\n    x = 1 ➜ 2\ng = 3' 'unexpected then'
+
   ▸ regex needs parentheses
 
         codemsg  'f /a b/'                 'regex with spaces needs parentheses'

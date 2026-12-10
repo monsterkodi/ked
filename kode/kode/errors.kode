@@ -78,6 +78,14 @@ isName = tok -> tok?.type in ['var' 'keyword' 'op'] and /^[A-Za-z_$][\w$]*$/.tes
         for p in @juxta
             @onError "did you mean [#{@groupText p}]?" tok:p.parens.open
 
+    leftover: tokens ->
+
+        t = tokens[0]
+        while t and t.type in ['nl' 'block']
+            tokens = if t.type == 'block' then t.tokens.concat(tokens[1..]) else tokens[1..]
+            t = tokens[0]
+        @onError "unexpected #{t.text}" tok:t if t
+
     collectSeps: tokens ->
 
         for t in tokens

@@ -82,6 +82,11 @@ argOps = ['op|' 'op&' 'op^' 'op+' 'op-' 'op*' 'op/' 'op%' 'op**' 'op<<' 'op>>' '
         if tokens[1].col == tok.col or (st and st != tok and st.line == tok.line and tokens[1].col == st.col)
             @shiftNewline rule, tokens
 
+    thenAsElse: tokens ->
+
+        if tokens[0]?.text == 'then' and tokens[0].type == 'keyword'
+            tokens[0].text = 'else'
+
 #!namemethods
 
     # adds name tokens to functions that are values in class objects

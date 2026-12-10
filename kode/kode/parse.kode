@@ -45,6 +45,7 @@ plusString = op next -> op.text == '+' and next?.type in ['single' 'double' 'tri
             vars: []
             exps: @exps('tl' block.tokens)
 
+        @kode.errors.leftover block.tokens
         @kode.errors.finish()
 
         ast
