@@ -16,12 +16,16 @@ toExport["import"] = async function ()
     compare(kc('import { "string name" as alias } from "module"'),'import { "string name" as alias } from "module"')
     compare(kc('import defaultExport, { export1 } from "module"'),'import defaultExport , { export1 } from "module"')
     compare(kc('import defaultExport, * as name from "module"'),'import defaultExport , * as name from "module"')
-    compare(kc('import("f").then((a) -> a())'),`import("f")
-.
-then(function (a)
+    compare(kc('import("f").then((a) -> a())'),`import("f").then(function (a)
 {
     return a()
 })`)
+    compare(kc("import('os').catch((e)->).then (os) -> os"),`import('os').catch(function (e)
+{}).then(function (os)
+{
+    return os
+})`)
+    compare(kc('x = await import("f")'),'x = await import("f")')
     compare(kc('import.meta.url'),'import.meta.url')
     compare(kc('import patterns from "./lexer.json" assert {type:"json"}'),'import patterns from "./lexer.json" assert { type : "json" }')
     compare(kc(`import a from 'a'
@@ -56,4 +60,4 @@ toExport._test_ = true
 export default toExport
 
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiaW1wb3J0LmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi9rb2RlL2tvZGUvdGVzdC9pbXBvcnQua29kZSJdLCJtYXBwaW5ncyI6IjtPQUNNLFlBQUE7SUFBUTtJQUFHOzs7O0lBSThDLFFBQTNELEdBQUcsMkJBQTBEO0lBQ0YsUUFBM0QsR0FBRyxzQ0FBMEQ7SUFDRixRQUEzRCxHQUFHLGtDQUEwRDtJQUNGLFFBQTNELEdBQUcsb0NBQTBEO0lBQ0YsUUFBM0QsR0FBRyw4Q0FBMEQ7SUFDRixRQUEzRCxHQUFHLDZDQUEwRDtJQUNGLFFBQTNELEdBQUcsNkNBQTBEO0lBQ0YsUUFBM0QsR0FBRyx1REFBMEQ7SUFDRixRQUEzRCxHQUFHLG1EQUEwRDtJQUNGLFFBQTNELEdBQUcsbURBQTBEO0lBQ0YsUUFBM0QsR0FBRyxpREFBMEQ7SUFDRixRQUEzRCxHQUFHLGdDQUEwRDs7Ozs7O0lBU3hDLFFBQXJCLEdBQUcsbUJBQW9CO0lBQ3VDLFFBQTlELEdBQUcsNERBQTZEO0lBSXhELFFBSFIsR0FBSTtzQkFJQTs7SUFLa0IsUUFBdEIsR0FBRyxvQkFBcUI7OztRQVFaLFFBSlIsR0FBSTs7V0FLQTs7OztRQVNJLFFBRlIsR0FBSSwwQkFHQTtRQVFJLFFBSlIsR0FBRzs7c0JBS0M7Ozs7Ozs7UUFVZSxRQUFuQixHQUFHLGlCQUFrQjtRQUVDLFFBQXRCLEdBQUcsb0JBQXFCO1FBQ04sUUFBbEIsR0FBRyxnQkFBaUIifQ==
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiaW1wb3J0LmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi9rb2RlL2tvZGUvdGVzdC9pbXBvcnQua29kZSJdLCJtYXBwaW5ncyI6IjtPQUNNLFlBQUE7SUFBUTtJQUFHOzs7O0lBSThDLFFBQTNELEdBQUcsMkJBQTBEO0lBQ0YsUUFBM0QsR0FBRyxzQ0FBMEQ7SUFDRixRQUEzRCxHQUFHLGtDQUEwRDtJQUNGLFFBQTNELEdBQUcsb0NBQTBEO0lBQ0YsUUFBM0QsR0FBRyw4Q0FBMEQ7SUFDRixRQUEzRCxHQUFHLDZDQUEwRDtJQUNGLFFBQTNELEdBQUcsNkNBQTBEO0lBQ0YsUUFBM0QsR0FBRyx1REFBMEQ7SUFDRixRQUEzRCxHQUFHLG1EQUEwRDtJQUNGLFFBQTNELEdBQUcsbURBQTBEO0lBQ0YsUUFBM0QsR0FBRyxpREFBMEQ7SUFDRixRQUEzRCxHQUFHLGdDQUEwRDs7OztJQU1GLFFBQTNELEdBQUcsNkNBQTBEOzs7OztJQU9GLFFBQTNELEdBQUcseUJBQTBEO0lBRXhDLFFBQXJCLEdBQUcsbUJBQW9CO0lBQ3VDLFFBQTlELEdBQUcsNERBQTZEO0lBSXhELFFBSFIsR0FBSTtzQkFJQTs7SUFLa0IsUUFBdEIsR0FBRyxvQkFBcUI7OztRQVFaLFFBSlIsR0FBSTs7V0FLQTs7OztRQVNJLFFBRlIsR0FBSSwwQkFHQTtRQVFJLFFBSlIsR0FBRzs7c0JBS0M7Ozs7Ozs7UUFVZSxRQUFuQixHQUFHLGlCQUFrQjtRQUVDLFFBQXRCLEdBQUcsb0JBQXFCO1FBQ04sUUFBbEIsR0FBRyxnQkFBaUIifQ==

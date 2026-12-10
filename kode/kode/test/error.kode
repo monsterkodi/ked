@@ -20,6 +20,18 @@ plain = c ->
         errmsg   "f a:1 'b'"         ▸ ''
         errmsg   "x = a:1 b:2"       ▸ ''
 
+  ▸ statements on one line
+
+        codemsg  'x = 1 2'                  'unexpected 2 after the value'
+        codemsg  "x = 1 'b'"                "unexpected 'b' after the value"
+        codemsg  'x = /re/ b'               'unexpected b after the value'
+        codemsg  'f = ->\n    x = 1 2\ng = 3' 'unexpected 2 after the value'
+        errmsg   'x = 1 ; y = 2'            ▸ ''
+        errmsg   'a ; b'                    ▸ ''
+        errmsg   "x = [1 'b']"              ▸ ''
+        errmsg   'x = [\n    1 2 3\n    4 5\n]' ▸ ''
+        errmsg   "f 1 'b'"                  ▸ ''
+
   ▸ leftover tokens
 
         codemsg  'x = 1 ➜ 2'                   'unexpected then'

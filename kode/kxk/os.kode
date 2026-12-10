@@ -19,6 +19,6 @@ try
     )()
 catch err
     error err
-    OS.loaded = 'not available!' err
+    OS.loaded = 'not available!'
     
 export OS

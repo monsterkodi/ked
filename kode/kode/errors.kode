@@ -39,6 +39,9 @@ needsPair =
 
 closers = '(':')' '[':']' '{':'}'
 
+listRules    = ['(' '[' '{' '◯rgs' 'object' 'for vals' 'args' 'class extends']
+listContexts = ['[' '{' '(' 'args(' '▸args']
+
 isName = tok -> tok?.type in ['var' 'keyword' 'op'] and /^[A-Za-z_$][\w$]*$/.test(tok.text) # noon is an op
 
 ■Errors
@@ -69,14 +72,19 @@ isName = tok -> tok?.type in ['var' 'keyword' 'op'] and /^[A-Za-z_$][\w$]*$/.tes
 
     start: block ->
 
-        @seps  = []
-        @juxta = []
+        @seps   = []
+        @juxta  = []
+        @chains = []
         @collectSeps block.tokens
 
     finish: ->
 
         for p in @juxta
             @onError "did you mean [#{@groupText p}]?" tok:p.parens.open
+
+        if valid @chains
+            tok = @chains[0]
+            @onError "unexpected #{tok.text} after the value" tok:tok
 
     leftover: tokens ->
 
@@ -127,6 +135,27 @@ isName = tok -> tok?.type in ['var' 'keyword' 'op'] and /^[A-Za-z_$][\w$]*$/.tes
     chain: tok -> # x = a:1 'b' c:2 would be an object, a string and another object
 
         @onError "unexpected #{tok.text} after the object" tok:tok
+
+    chained: prev e rule -> # x = 1 'b' and a = b  c() are two statements and miss a ;
+
+        ⮐ if rule in listRules or @stack()[-1] in listContexts
+        ⮐ if lastLineCol(prev).line != firstLineCol(e).line or @separated(prev, e)
+        @chains.push @firstTok(e)
+
+    firstTok: e ->
+
+        best = null
+        todo = [e]
+        while todo.length
+            n = todo.pop()
+            continue if not n or typeof(n) != 'object'
+            if n.col? and n.text?
+                if not best or n.line < best.line or n.line == best.line and n.col < best.col
+                    best = n
+                continue
+            for v in Object.values n
+                todo.push v
+        best
 
     glued: prev e -> # a (b) and a (g b) are calls with a space too many
 

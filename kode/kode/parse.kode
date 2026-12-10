@@ -207,7 +207,9 @@ plusString = op next -> op.text == '+' and next?.type in ['single' 'double' 'tri
                     'for'   ➜ e = @forTail   e tokens.shift() tokens
                     'while' ➜ e = @whileTail e tokens.shift() tokens
 
-            @kode.errors.glued es[-1], e if es.length
+            if es.length
+                @kode.errors.glued es[-1], e
+                @kode.errors.chained es[-1], e, rule
 
             if tokens[0]?.text == '▸'
                 if @stack[-1] in ['▸args' '{']
@@ -278,7 +280,7 @@ plusString = op next -> op.text == '+' and next?.type in ['single' 'double' 'tri
                                 if tok.text == 'import'
                                     if tokens[0]?.text == '(' # this is really ugly! implement dynamic inline use
                                         tok.type = 'call'
-                                        ⮐ @call tok, tokens
+                                        ⮐ @lhs @call(tok, tokens), tokens
                                     else if tokens[0]?.text in '.'
                                         break
                                 

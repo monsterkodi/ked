@@ -15,14 +15,20 @@ use ./utils ▪ kc ke
     kc 'import defaultExport, { export1 } from "module"'       ▸ 'import defaultExport , { export1 } from "module"'    
     kc 'import defaultExport, * as name from "module"'         ▸ 'import defaultExport , * as name from "module"'      
     kc 'import("f").then((a) -> a())'                          ▸ """
-        import("f")
-        .
-        then(function (a)
+        import("f").then(function (a)
         {
             return a()
         })
-        """ # this doesn't look right and should be fixed eventually
-        
+        """
+    kc "import('os').catch((e)->).then (os) -> os"             ▸ """
+        import('os').catch(function (e)
+        {}).then(function (os)
+        {
+            return os
+        })
+        """
+    kc 'x = await import("f")'                                 ▸ 'x = await import("f")'
+
     kc 'import.meta.url' ▸ 'import.meta.url'
     kc 'import patterns from "./lexer.json" assert {type:"json"}' ▸ 'import patterns from "./lexer.json" assert { type : "json" }'
     kc  """
