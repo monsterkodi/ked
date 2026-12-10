@@ -605,6 +605,21 @@ mouse = type x y opt={} ->
         belt.deindentLineRangesAndPositionsAtIndices lines immutable([]) immutable([[2 1]]) [1] unitOf ▸ [[kseg('◆1') kseg('◆2')] [] [[0 1]]]
 
      
+▸ syntaxAtPos
+
+    setup ext:'kode' lines:['class Foo' 'x']
+
+    syntax = editor.syntaxAtPos [0 0]
+    syntax.x          ▸ 0
+    syntax.color      ▸ color.hex(theme.syntax.keyword)
+    syntax.class.length > 0 ▸ true
+    syntax.class      ▸ editor.state.syntax.getClass(0 0)
+
+    editor.syntaxAtPos([9 0]).x ▸ 8
+    editor.syntaxAtPos([20 0])  ▸ null
+    editor.syntaxAtPos([0 5])   ▸ null
+    editor.syntaxAtPos([0 -1])  ▸ null
+
 ▸ syntaxColorAtMainCursor
 
         setup ext:'kode' lines:['class Foo'] mc:[5 0]

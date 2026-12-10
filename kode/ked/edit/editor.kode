@@ -291,36 +291,24 @@ use                ◆ state draw complete mode susan keys
 
         rect[0] <= x and x <= rect[2] and rect[1] <= row and row + scale <= rect[3]
         
-    syntaxColorAtMainCursor: =>
+    syntaxAtPos: pos =>
 
+        [x y] = pos
         state = @state
-        [x y] = state.mainCursor()
         lines = state.s.lines
 
-        ⮐ if y < 0 or y >= lines.length
+        ⮐ null if y < 0 or y >= lines.length
 
         len = belt.lineLength lines[y]
 
         for cx in [x-1 x]
             if 0 <= cx < len
-                rgb = state.syntax.getColor cx y
-                ⮐ color.hex rgb
+                ⮐ x:cx class:state.syntax.getClass(cx y) color:color.hex(state.syntax.getColor(cx y))
         null
+
+    syntaxColorAtMainCursor: => @syntaxAtPos(@state.mainCursor())?.color ? null
     
-    syntaxClassAtMainCursor: =>
-    
-        state = @state
-        [x y] = state.mainCursor()
-        lines = state.s.lines
-
-        ⮐ if y < 0 or y >= lines.length
-
-        len = belt.lineLength lines[y]
-
-        for cx in [x-1 x]
-            if 0 <= cx < len
-                ⮐ state.syntax.getClass cx y
-        null
+    syntaxClassAtMainCursor: => @syntaxAtPos(@state.mainCursor())?.class ? null
         
     toggleStyle: flag =>
 

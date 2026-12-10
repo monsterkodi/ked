@@ -186,6 +186,86 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         hideAll()
         leave()
 
+  ▸ the editor of ked
+
+        file = ked.testFile 'coco/editor.kode'
+        fs.writeFileSync file '■box\n    go: a ->\n        a + 1'
+        server = new coco dir:util.testDir('coco-editor')
+        server.claudeCwd = ked.testDir()
+        query = args ◯->
+            result =◯ server.call 'queryKedEditor' args
+            JSON.parse textOf(result)
+
+        ◯ ked.load 'coco/editor.kode'
+        state = ked.editor.state
+        state.setSelections []
+        state.setHighlights []
+        state.setCursors [[3 1]]
+
+        one =◯ query {}
+        one.file         ▸ 'coco/editor.kode'
+        one.name         ▸ ked.editor.name
+        one.dirty        ▸ false
+        one.readOnly     ▸ false
+        one.lines        ▸ 3
+        one.view         ▸ x:0 line:1
+        one.cursor       ▸ line:2 col:4
+        one.cursors      ▸ 1
+        one.selections   ▸ 0
+        one.highlights   ▸ 0
+        one.undo         ▸ state.h.length-1
+        one.redo         ▸ 0
+        one.wrap         ▸ wrappable:state.wrappable word:state.wrap.word ranges:0
+        one.scaling      ▸ state.scaling
+        one.features     ▸ Object.keys(ked.editor.feats).filter((f) -> ked.editor.feats[f])
+        one.rows         ▸ ked.editor.cells.rows
+        one.cols         ▸ ked.editor.cells.cols
+        one.totalRows    ▸ state.totalRows()
+        one.text?        ▸ false
+        one.syntax?      ▸ false
+
+        state.setCursors [[3 1] [0 2]]
+        state.setSelections [[0 0 3 0] [4 2 7 2]]
+        state.setHighlights [[1 1 3]]
+        one =◯ query cursors:true selections:true highlights:true
+        one.cursors      ▸ [[2 4] [3 1]]
+        one.selections   ▸ [[1 1 1 4] [3 5 3 8]]
+        one.highlights   ▸ [[2 2 4]]
+
+        one =◯ query {}
+        one.cursors      ▸ 2
+        one.selections   ▸ 2
+        one.highlights   ▸ 1
+
+        one =◯ query lines:true
+        one.text         ▸ from:1 to:3 lines:['■box' '    go: a ->' '        a + 1']
+
+        one =◯ query from:2 to:2
+        one.text         ▸ from:2 to:2 lines:['    go: a ->']
+
+        one =◯ query from:2
+        one.text         ▸ from:2 to:3 lines:['    go: a ->' '        a + 1']
+
+        one =◯ query from:0 to:99
+        one.text         ▸ from:1 to:3 lines:['■box' '    go: a ->' '        a + 1']
+
+        one =◯ query from:5
+        one.text         ▸ from:5 to:3 lines:[]
+
+        state.setCursors [[0 0]]
+        sx = ked.editor.syntaxAtPos [0 0]
+        one =◯ query syntax:true
+        one.syntax       ▸ line:1 col:sx.x+1 class:sx.class color:sx.color
+
+        state.setCursors [[20 0]]
+        one =◯ query syntax:true
+        one.syntax       ▸ null
+
+        state.setSelections []
+        state.setHighlights []
+        state.setCursors [[0 0]]
+        leave()
+
   ▸ the index of ked
 
         server = new coco dir:util.testDir('coco-index')

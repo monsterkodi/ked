@@ -55,12 +55,15 @@ use child_process fs
             rows            int: how many rows to list per overlay and per diff pane, default 10
 
         queryKedEditor
-            ked's editor state
-            lines           bool: lines
-            cursors         bool: include cursors
-            selections      bool: include selections
-            highlights      bool: include highlights
-        
+            the main editor of ked as json. without parameters an overview: file, dirty, line count, view, size, main cursor, counts of cursors, selections and highlights, undo and redo depth, wrap, scaling, features. lines and columns are 1-based
+            lines           bool: the lines in the view as text
+            from            int: the text of the lines from this line on, to the line given by to or the end
+            to              int: the last line of the text
+            cursors         bool: the list of cursors as [line col]
+            selections      bool: the list of selections as [line col line col]
+            highlights      bool: the list of highlights as [line col endCol]
+            syntax          bool: the syntax class and color at the main cursor
+
         queryKedScreen
             ked's screen as text
             fg              bool: include text colors
@@ -186,7 +189,46 @@ use child_process fs
             inst = mode.get(state name) ? mode.states.get(state)?[name]
             found[name] = Object.assign {active:mode.isActive(state name)} cocoTools.modeData(inst)
         JSON.stringify found
-    @queryKedEditor:  args -> error:'queryKedEditor is not implemented yet'
+    @queryKedEditor: args cwd ->
+
+        editor = ked.editor
+        state  = editor.state
+        [x y]  = state.mainCursor()
+        file   = state.currentFile()
+        data   =
+            file:       valid(file) ? cocoTools.relPath(file cwd) : null
+            name:       editor.name
+            dirty:      state.isDirty()
+            readOnly:   state.readOnly ? false
+            focus:      editor.hasFocus()
+            lines:      state.s.lines.length
+            view:       {x:state.s.view[0] line:state.s.view[1]+1}
+            rows:       editor.cells.rows
+            cols:       editor.cells.cols
+            totalRows:  state.totalRows()
+            cursor:     {line:y+1 col:x+1}
+            cursors:    state.s.cursors.length
+            selections: state.s.selections.length
+            highlights: state.s.highlights.length
+            undo:       state.h.length-1
+            redo:       state.r.length
+            wrap:       {wrappable:state.wrappable word:state.wrap.word ranges:state.wrap.ranges.length}
+            scaling:    state.scaling
+            features:   Object.keys(editor.feats).filter((f) -> editor.feats[f])
+        data.cursors    = state.s.cursors.map((c) -> [c[1]+1 c[0]+1]) if args.cursors
+        data.selections = state.s.selections.map((r) -> [r[1]+1 r[0]+1 r[3]+1 r[2]+1]) if args.selections
+        data.highlights = state.s.highlights.map((s) -> [s[1]+1 s[0]+1 s[2]+1]) if args.highlights
+        if args.lines or args.from? or args.to?
+            total = state.s.lines.length
+            from  = args.from ? (args.lines ? data.view.line : 1)
+            to    = args.to ? (args.from? ? total : data.view.line+data.rows-1)
+            from  = Math.max 1 from
+            to    = Math.min total to
+            data.text = from:from to:to lines:state.s.lines.slice(from-1 to).map((l) -> kseg.str l)
+        if args.syntax
+            syntax = editor.syntaxAtPos [x y]
+            data.syntax = syntax ? {line:y+1 col:syntax.x+1 class:syntax.class color:syntax.color} : null
+        JSON.stringify data
 
     @queryKedScreen: args ->
 
