@@ -107,7 +107,7 @@ use child_process fs
         ⮐ "no smells in #{path}" if empty hits
         hits.map((hit) -> "#{hit.y+1}:#{hit.x+1} #{hit.rule} #{hit.msg}").join('\n')
 
-    @queryFilesOpenedInKed: args cwd ◯->
+    @queryKedFiles: args cwd ◯->
 
         state = ked.editor.state
         tabs  = ked.title.titletabs

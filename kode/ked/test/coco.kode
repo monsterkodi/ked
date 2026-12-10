@@ -95,7 +95,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         server.claudeCwd = ked.testDir()
         state = ked.editor.state
         query = args ◯->
-            result =◯ server.call 'queryFilesOpenedInKed' args
+            result =◯ server.call 'queryKedFiles' args
             textOf result
 
         ◯ ked.load 'coco/two.txt'
