@@ -104,19 +104,6 @@ use child_process fs
 
     @promptText: -> ked.editor.state.textOfSelectionOrCursorLines().replace /\n+$/ ''
 
-    @mention: cwd ->
-
-        state = ked.editor.state
-        file  = state.currentFile()
-        ⮐ null if empty file
-        rngs = state.s.selections
-        if valid rngs
-            rng = [rngs[0][0] rngs[0][1] (last rngs)[2] (last rngs)[3]]
-        else
-            pos = state.mainCursor()
-            rng = [pos[0] pos[1] pos[0] pos[1]]
-        "@#{cocoTools.relPath file cwd}#L#{cocoTools.lineLabel rng} "
-
     @currentLine: active cwd ->
 
         ⮐ "current  #{cocoTools.tabLine active false cwd}" if active

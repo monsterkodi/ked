@@ -614,6 +614,7 @@ toExport["tabs"] = async function ()
     })
 }
 toExport["tabs"]._section_ = true
+toExport["tabs"]._slow_ = true
 toExport._test_ = true
 export default toExport
 

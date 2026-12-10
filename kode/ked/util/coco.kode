@@ -85,6 +85,7 @@ TOOLS = toolSchemas cocoTools.tools
             @server.once 'error' reject
             @server.listen @socketFile resolve
         ◯ @writeLock()
+        post.on 'coco.prompt' @onPrompt
         log 'coco listening' @socketFile if @log
 
     writeLock: ◯->
@@ -99,7 +100,7 @@ TOOLS = toolSchemas cocoTools.tools
 
     stop: ◯->
 
-        @untrack()
+        post.removeListener 'coco.prompt' @onPrompt
         for socket in Array.from(@clients)
             socket.destroy()
         @clients.clear()
@@ -152,22 +153,10 @@ TOOLS = toolSchemas cocoTools.tools
         ⮐ errorResult answer.error if answer?.error
         textResult answer
 
-#!prompt
-
-    track: ->
-
-        post.on 'coco.prompt' @onPrompt
-
-    untrack: ->
-
-        post.removeListener 'coco.prompt' @onPrompt
-
     onPrompt: msg opt ◯=> # opt: {startTurn}, types msg into claude's prompt, the return key starts the turn
 
         sent =◯ @kitty.prompt msg Object.assign({pid:@claudePid} opt)
         post.emit 'message' error:'claude window not found' if not sent
-
-    mention: => cocoTools.mention @claudeCwd
 
 ■bridge
 

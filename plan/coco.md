@@ -83,8 +83,6 @@ coco, the co-coder, is claude seen from ked. `kode/ked/util/coco.kode` is the wh
   claude queues it when a turn is running
 - `alt+cmd+c` sends the selection, or the cursor line without one, and starts the turn. trailing newlines are dropped,
   an empty line sends nothing
-- `shift+alt+cmd+c` types `@path#L3-9 ` for the selected lines, or the cursor line, and leaves the turn to the user.
-  a selection that ends at the start of a line leaves that line out. the path is relative when it is inside claude's cwd
 - without coco ked shows the message `coco is not running`
 
 ## events from claude

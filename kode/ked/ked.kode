@@ -399,7 +399,6 @@ FRAME_MS = 16
         ⮐ if @args.headless or not config.get('coco.enable')
         @coco = new coco log:true folders:Object.keys(prjcts.projects)
         post.on 'project.indexed' @onProjectIndexed
-        @coco.track()
         ◯ @coco.start()
 
     promptToClaude: =>
@@ -408,12 +407,6 @@ FRAME_MS = 16
         text = cocoTools.promptText()
         ⮐ if empty text.trim()
         post.emit 'coco.prompt' text startTurn:true
-
-    mentionToClaude: =>
-
-        ⮐ post.emit 'message' error:coco.NOT_RUNNING if not @coco
-        text = @coco.mention()
-        post.emit 'coco.prompt' text if text
 
     onProjectIndexed: prjPath =>
 
@@ -1156,7 +1149,6 @@ FRAME_MS = 16
             'cmd+o' 'ctrl+o'             ➜ ⮐ post.emit 'browse.dir' process.cwd()
             'cmd+i'                      ➜ ⮐ post.emit 'differ.status'
             'alt+cmd+c' 'alt+ctrl+c'     ➜ ⮐ @promptToClaude()
-            'shift+alt+cmd+c' 'shift+alt+ctrl+c' ➜ ⮐ @mentionToClaude()
             'alt+c'                      ➜ ⮐ post.emit 'colorpicker.show'
             'alt+u'                      ➜ ⮐ post.emit 'uniko.show'
             'alt+p'                      ➜ ⮐ @toggleProfile()

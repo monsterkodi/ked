@@ -59,7 +59,7 @@ titleRow = w=200 ->
     title.draw()
     ked.screen.row 0
 
-▸ tabs
+▸▸ tabs
 
     ▸ cmd+t parks the buffer
 

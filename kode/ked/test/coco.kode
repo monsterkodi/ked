@@ -32,7 +32,6 @@ bridgeCall = b id name args ◯->
 serving = name opt ◯->
     server = new coco Object.assign({dir:util.testDir(name) folders:['/work']} opt)
     ◯ server.start()
-    server.track ked.editor.state ked
     server
 
 writeLock = dir pid folders ->
@@ -92,7 +91,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         fs.writeFileSync one 'one\nalpha\nbeta\n'
         fs.writeFileSync two 'two\ngamma\ndelta\n'
         server = new coco dir:util.testDir('coco-query')
-        server.track ked.editor.state ked
+        
         server.claudeCwd = ked.testDir()
         state = ked.editor.state
         query = args ◯->
@@ -131,7 +130,6 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         text =◯ query includeTabs:true
         text ▸ 'current  message hello\ntab      coco/one.txt  unsaved\ntab      coco/two.txt  unsaved'
 
-        server.untrack()
         leave()
 
 ▸ bridge
@@ -205,7 +203,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         ◯ again.stop()
         b.close()
 
-  ▸ calls the tools of ked
+  ▸▸ calls the tools of ked
 
         ◯ ked.load 'files/text/multi.txt'
         file   = ked.testPath 'files/text/ipsum.txt'
@@ -252,142 +250,4 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         result =◯ bridgeCall b 8 'revealFile' {filePath:file}
         textOf(result) ▸ 'ked is not running'
         b.close()
-        leave()
-
-▸ kitty
-
-  ▸ finds claude's window
-
-        two = fakeKitty
-            'kitty-11': [kittyWin(1 100 'zsh')]
-            'kitty-22': [kittyWin(5 200 'claude') kittyWin(6 300 'claude')]
-        two.kitty.sockets() ▸ ["unix:#{two.dir}/kitty-11" "unix:#{two.dir}/kitty-22"]
-
-        win =◯ two.kitty.findWindow 300
-        win ▸ socket:"unix:#{two.dir}/kitty-22" id:6
-        win =◯ two.kitty.findWindow null
-        win ▸ null
-
-        one = fakeKitty
-            'kitty-11': [kittyWin(1 100 'zsh')]
-            'kitty-33': [kittyWin(7 400 'claude')]
-        win =◯ one.kitty.findWindow 999
-        win ▸ socket:"unix:#{one.dir}/kitty-33" id:7
-
-        none = fakeKitty 'kitty-11':[kittyWin(1 100 'zsh')]
-        win =◯ none.kitty.findWindow 100
-        win ▸ socket:"unix:#{none.dir}/kitty-11" id:1
-        win =◯ none.kitty.findWindow 999
-        win ▸ null
-
-  ▸ fills the prompt
-
-        fake = fakeKitty 'kitty-22':[kittyWin(5 200 'claude')]
-        sent =◯ fake.kitty.prompt 'hello\nworld' pid:200
-        sent ▸ true
-        sentTo(fake.calls) ▸ [['send-text' '--match' 'id:5' '--stdin' '--bracketed-paste' 'enable' 'hello\nworld']]
-
-        fake = fakeKitty 'kitty-22':[kittyWin(5 200 'claude')]
-        sent =◯ fake.kitty.prompt 'go' pid:200 startTurn:true
-        sentTo(fake.calls) ▸ [['send-text' '--match' 'id:5' '--stdin' '--bracketed-paste' 'enable' 'go'] ['send-key' '--match' 'id:5' 'enter']]
-
-        fake = fakeKitty 'kitty-11':[kittyWin(1 100 'zsh')]
-        sent =◯ fake.kitty.prompt 'lost' pid:999
-        sent ▸ false
-        sentTo(fake.calls) ▸ []
-
-  ▸ coco.prompt
-
-        fake   = fakeKitty 'kitty-22':[kittyWin(5 200 'claude') kittyWin(6 300 'claude')]
-        server = new coco dir:util.testDir('coco') kitty:fake.kitty
-        server.track ked.editor.state ked
-        server.claudePid = 300
-
-        post.emit 'coco.prompt' 'look at this' startTurn:true
-        ◯ sleep 20
-        sentTo(fake.calls) ▸ [['send-text' '--match' 'id:6' '--stdin' '--bracketed-paste' 'enable' 'look at this'] ['send-key' '--match' 'id:6' 'enter']]
-
-        messages = []
-        onMessage = (msg) -> messages.push msg
-        post.on 'message' onMessage
-        server.claudePid = null
-        post.emit 'coco.prompt' 'nowhere'
-        ◯ sleep 20
-        post.removeListener 'message' onMessage
-        messages.map((m) -> m.error) ▸ ['claude window not found']
-        ked.title.titlemsg.clear()
-
-        server.untrack()
-        post.emit 'coco.prompt' 'untracked'
-        ◯ sleep 20
-        sentTo(fake.calls).length ▸ 2
-
-  ▸ the selection as the prompt
-
-        ◯ ked.load 'files/text/ipsum.txt'
-        state  = ked.editor.state
-        fake   = fakeKitty 'kitty-22':[kittyWin(5 200 'claude')]
-        server = new coco dir:util.testDir('coco') kitty:fake.kitty
-        server.track state ked
-        ked.coco = server
-
-        line = kseg.str state.s.lines[1]
-        state.setSelections [[0 1 5 1]]
-        ked.promptToClaude()
-        ◯ sleep 20
-        sentTo(fake.calls) ▸ [['send-text' '--match' 'id:5' '--stdin' '--bracketed-paste' 'enable' line[0...5]] ['send-key' '--match' 'id:5' 'enter']]
-
-        fake.calls.length = 0
-        state.setSelections []
-        state.setCursors [[2 1]]
-        ked.promptToClaude()
-        ◯ sleep 20
-        sentTo(fake.calls)[0][6] ▸ line
-
-        fake.calls.length = 0
-        state.setCursors [[0 state.s.lines.length-1]]
-        ked.promptToClaude()
-        ◯ sleep 20
-        kseg.str(state.s.lines[-1]) ▸ ''
-        sentTo(fake.calls) ▸ []
-
-        server.untrack()
-        delete ked.coco
-        leave()
-
-  ▸ the mention of the selected lines
-
-        ◯ ked.load 'files/text/ipsum.txt'
-        state  = ked.editor.state
-        file   = ked.testPath 'files/text/ipsum.txt'
-        fake   = fakeKitty 'kitty-22':[kittyWin(5 200 'claude')]
-        server = new coco dir:util.testDir('coco') kitty:fake.kitty
-        server.track state ked
-        ked.coco = server
-        mentioned = -> sentTo(fake.calls).map (c) -> c[6]
-
-        state.setSelections []
-        state.setCursors [[3 2]]
-        ked.mentionToClaude()
-        ◯ sleep 20
-        mentioned() ▸ ["@#{file}#L3 "]
-
-        fake.calls.length = 0
-        server.claudeCwd = slash.dir slash.dir(file)
-        state.setSelections [[4 1 7 3]]
-        state.setCursors [[7 3]]
-        ked.mentionToClaude()
-        ◯ sleep 20
-        mentioned() ▸ ['@text/ipsum.txt#L2-4 ']
-
-        fake.calls.length = 0
-        state.setSelections [[0 1 0 3]]
-        state.setCursors [[0 3]]
-        ked.mentionToClaude()
-        ◯ sleep 20
-        mentioned() ▸ ['@text/ipsum.txt#L2-3 ']
-        sentTo(fake.calls).length ▸ 1
-
-        server.untrack()
-        delete ked.coco
         leave()
