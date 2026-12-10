@@ -39,42 +39,42 @@ use ./utils ▪ kc ke
     
     #     ke  '[1] eql null'      ▸ false # TODO 
 
-    # ▸ regex with spaces (failing)
-    #     
-    #     kc  '/^a b/'                  ▸ '/^a b/'
-    #     kc  '/a b/'                   ▸ '/a b/'
-    #     kc  'x = /a b/'               ▸ 'x = /a b/'
-    #     kc  'x = /a b/g'              ▸ 'x = /a b/g'
-    #     kc  'x = (/a b/)'             ▸ 'x = (/a b/)'
-    #     kc  'return /a b/'            ▸ 'return /a b/'
-    #     kc  '[/a b/]'                 ▸ ';[/a b/]'
-    #     kc  'x = [/a b/ /c d/]'       ▸ 'x = [/a b/,/c d/]'
-    #     kc  'x = {r:/a b/}'           ▸ 'x = {r:/a b/}'
-    #     kc  'f(/a b/)'                ▸ 'f(/a b/)'
-    #     kc  'if /a b/.test s ➜ 1'     ▸ 'if (/a b/.test(s))\n{\n    1\n}'
+    ▸ regex with spaces
 
-    # ▸ regex variations (failing)
-    # 
-    #     kc  '/ a/'                    ▸ '/ a/'
-    #     kc  '/a /'                    ▸ '/a /'
-    #     kc  '/ /'                     ▸ '/ /'
-    #     kc  '/  /'                    ▸ '/  /'
-    #     kc  '/a  b/'                  ▸ '/a  b/'
-    #     kc  '/^ /'                    ▸ '/^ /'
-    #     kc  '/ $/'                    ▸ '/ $/'
-    #     kc  '/^ *$/'                  ▸ '/^ *$/'
-    #     kc  '/\\s /'                  ▸ '/\\s /'
-    #     kc  '/ \\s/'                  ▸ '/ \\s/'
-    #     kc  '/a b c d/'               ▸ '/a b c d/'
-    #     kc  '/a b|c d/'               ▸ '/a b|c d/'
-    #     kc  '/(a b)/'                 ▸ '/(a b)/'
-    #     kc  '/a b+/'                  ▸ '/a b+/'
-    #     kc  '/a b*/gi'                ▸ '/a b*/gi'
-    #     kc  '/a, b/'                  ▸ '/a, b/'
-    #     kc  '/a = b/'                 ▸ '/a = b/'
-    #     kc  '/a - b/'                 ▸ '/a - b/'
-    #     kc  '/a # b/'                 ▸ '/a # b/'
-    #     kc  '/a\\/ b/'                ▸ '/a\\/ b/'
+        kc  '/^a b/'                  ▸ '/^a b/'
+        kc  '/a b/'                   ▸ '/a b/'
+        kc  'x = /a b/'               ▸ 'x = /a b/'
+        kc  'x = /a b/g'              ▸ 'x = /a b/g'
+        kc  'x = (/a b/)'             ▸ 'x = (/a b/)'
+        kc  'return /a b/'            ▸ 'return /a b/'
+        kc  '[/a b/]'                 ▸ ';[/a b/]'
+        kc  'x = [/a b/ /c d/]'       ▸ 'x = [/a b/,/c d/]'
+        kc  'x = {r:/a b/}'           ▸ 'x = {r:/a b/}'
+        kc  'f(/a b/)'                ▸ 'f(/a b/)'
+        kc  'if /a b/.test s ➜ 1'     ▸ 'if (/a b/.test(s))\n{\n    1\n}'
+
+    ▸ regex variations
+
+        kc  '/ a/'                    ▸ '/ a/'
+        kc  '/a /'                    ▸ '/a /'
+        kc  '/ /'                     ▸ '/ /'
+        kc  '/  /'                    ▸ '/  /'
+        kc  '/a  b/'                  ▸ '/a  b/'
+        kc  '/^ /'                    ▸ '/^ /'
+        kc  '/ $/'                    ▸ '/ $/'
+        kc  '/^ *$/'                  ▸ '/^ *$/'
+        kc  '/\\s /'                  ▸ '/\\s /'
+        kc  '/ \\s/'                  ▸ '/ \\s/'
+        kc  '/a b c d/'               ▸ '/a b c d/'
+        kc  '/a b|c d/'               ▸ '/a b|c d/'
+        kc  '/(a b)/'                 ▸ '/(a b)/'
+        kc  '/a b+/'                  ▸ '/a b+/'
+        kc  '/a b*/gi'                ▸ '/a b*/gi'
+        kc  '/a, b/'                  ▸ '/a, b/'
+        kc  '/a = b/'                 ▸ '/a = b/'
+        kc  '/a - b/'                 ▸ '/a - b/'
+        kc  '/a # b/'                 ▸ '/a # b/'
+        kc  '/a\\/ b/'                ▸ '/a\\/ b/'
 
     ▸ literals
 

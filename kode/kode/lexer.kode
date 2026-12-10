@@ -10,7 +10,8 @@ Patterns =
     triple: "\"\"\"(?:.|\\n)*?\"\"\""
     double: "\"(?:\\\\.|\\#\\{[^\\}]*}|[^\\n\\\\\"])*\""
     single: "'(?:\\\\['\\\\]|[^\\n'])*'"
-    regex: "(?<!\\d\\s*)\\/(?:\\\\.|\\[(?:\\\\.|[^\\]\\n\\\\])*\\]|\\((?:\\\\.|\\[(?:\\\\.|[^\\]\\n\\\\])*\\]|[^\\n\\s])*\\)|[^\\n\\s\\)\\[])*\\/[gimsuy]*(?!\\s*\\d)"
+    regex: "(?<!\\d\\s*)\\/(?:\\\\.|\\[(?:\\\\.|[^\\]\\n\\\\])*\\]|\\((?:\\\\.|\\[(?:\\\\.|[^\\]\\n\\\\])*\\]|[^\\n\\s])*\\)|[^\\n\\s\\)\\[\\\\])*\\/[gimsuy]*(?!\\s*\\d)"
+    regexsp: "\\/(?:\\\\.|\\[(?:\\\\.|[^\\]\\n\\\\])*\\]|[^\\n\\\\\\/\\[])+\\/[gimsuy]*"
     dots: "(?<!\\.)\\.\\.\\.?(?!\\.)"
     spread: "…"
     paren: "[\\(\\)\\[\\]\\{\\}]"
@@ -129,6 +130,25 @@ jsOnly =
     
         @kode.onError msg info
 
+    operandExpected: tokens text ->
+
+        i = tokens.length-1
+        i-- while i >= 0 and tokens[i].type == 'ws'
+        ⮐ true if i < 0
+        t = tokens[i]
+        if
+            t.type == 'nl'      ➜ ⮐ true
+            t.type == 'await'   ➜ ⮐ true
+            t.type == 'regex'   ➜ ⮐ i < tokens.length-1 and not /\s/.test text[1]
+            t.type == 'op'      ➜ ⮐ t.text not in ['++' '--']
+            t.type == 'paren'   ➜ ⮐ t.text in ['(' '[' '{']
+            t.type == 'keyword' ➜ ⮐ t.text in ['if' 'then' 'else' 'while' 'when' 'return' 'for' 'in' 'of' 'switch' 'throw' 'typeof']
+            t.type == 'punct'
+                ⮐ true if t.text in [',' ':' ';']
+                if t.text == '?'
+                    ⮐ tokens[i-1]?.type in ['ws' 'nl']
+        false
+
     jsOnlyError: matched text ->
 
         for op, alt of jsOnly
@@ -165,6 +185,10 @@ jsOnly =
                 reg.lastIndex = 0
                 match = text.match reg
                 if match?.index == 0
+
+                    if key == 'regexsp'
+                        continue if not @operandExpected tokens text
+                        key = 'regex'
 
                     value = if key == 'nl' then '' else match[0]
                                         
