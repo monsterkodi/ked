@@ -10,9 +10,14 @@ plain = c ->
 ▸ error
   
   ▸ regex needs parentheses
-        
-        # codemsg  'f /a b/'                 ▸ 'regex needs parentheses' # TODO
-        # codemsg  'x = s.replace /a b/g ""' ▸ 'regex needs parentheses' # TODO
+
+        codemsg  'f /a b/'                 'regex with spaces needs parentheses'
+        codemsg  'x = s.replace /a b/g ""' 'regex with spaces needs parentheses'
+        codemsg  'f /a b/, 1'              'regex with spaces needs parentheses'
+        errmsg   'f a /2 + b /3'           ▸ ''
+        errmsg   'x = a /2 + b /3'         ▸ ''
+        errmsg   'f a / 2 + b / 3'         ▸ ''
+        errmsg   'f(/a b/)'                ▸ ''
                     
   ▸ for as operand
 

@@ -149,6 +149,15 @@ jsOnly =
                     ⮐ tokens[i-1]?.type in ['ws' 'nl']
         false
 
+    ambiguousRegex: tokens text matched ->
+
+        ⮐ false if tokens[-1]?.type != 'ws'
+        ⮐ false if tokens[-2]?.type != 'var'
+        ⮐ false if /\s/.test text[1]
+        ⮐ false if not /\s/.test matched
+        next = text[matched.length]
+        not (next and /[\w$]/.test next)
+
     jsOnlyError: matched text ->
 
         for op, alt of jsOnly
@@ -187,7 +196,10 @@ jsOnly =
                 if match?.index == 0
 
                     if key == 'regexsp'
-                        continue if not @operandExpected tokens text
+                        if not @operandExpected tokens text
+                            if @ambiguousRegex tokens text match[0]
+                                @onError 'regex with spaces needs parentheses' tok:{ type:'regex' text:match[0] line:line col:col }
+                            continue
                         key = 'regex'
 
                     value = if key == 'nl' then '' else match[0]
