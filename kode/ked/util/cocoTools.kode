@@ -1,0 +1,194 @@
+use ../../kxk    ◆ slash post kseg
+use ../edit/tool ◆ belt
+use              ◆ fishy config
+use child_process fs
+
+■cocoTools
+
+    @tools:
+
+        revealFile:
+            description: 'open a file in ked, the editor the user looks at, and show a line. use it to point the user at code'
+            inputSchema:
+                type: 'object'
+                properties:
+                    filePath: type:'string'  description:'absolute path of the file'
+                    line:     type:'integer' description:'1-based line, the cursor goes there'
+                    endLine:  type:'integer' description:'1-based last line, the lines from line to endLine are selected'
+                required: ['filePath']
+
+        showDiff:
+            description: 'show a git diff side by side in a new ked tab. answers with the files it shows. use it when the user wants to see changes, a commit or several commits'
+            inputSchema:
+                type: 'object'
+                properties:
+                    rev:   type:'string' description:'a commit (HEAD, a hash) or a range base..head, HEAD~3..HEAD is the last 3 commits as one diff. without rev the uncommitted changes of the working tree, new files included'
+                    paths: type:'array' items:{type:'string'} description:'git pathspecs that limit the diff: files, directories, patterns like *.kode. without paths the generated *.js files are left out'
+                    repo:  type:'string' description:'a path in the git repo, claude\'s working directory when missing'
+                    tab:   type:'string' description:'the name of the tab. a named tab stays until the user closes it, showing a diff with the same tab name updates that tab in place. without tab the name is derived from the diff'
+
+        showMessage:
+            description: 'show a message in the title of ked. it stays until the user clicks it, with a body the click opens the body in a new tab. use it to tell the user something without interrupting'
+            inputSchema:
+                type: 'object'
+                properties:
+                    title: type:'string' description:'the message, one line'
+                    body:  type:'string' description:'optional longer text, shown in a new tab when the user clicks the message'
+                    timeout: type:'integer' description:'optional milliseconds after which the message clears itself. without it the message stays until the user clicks it'
+                required: ['title']
+
+        diagnostics:
+            description: 'the fishy smells of a kode file: the style problems ked marks in the code, one per line as line:column rule message. reads the unsaved text when the file is open in ked. use it after editing kode files'
+            inputSchema:
+                type: 'object'
+                properties:
+                    filePath: type:'string' description:'absolute path of a .kode file, the file open in ked when missing'
+
+        queryFilesOpenedInKed:
+            description: 'what the user has open in ked: the current file with the cursor line, the selected lines and their text, and whether it has unsaved changes. use it to see what the user looks at or refers to, like "this function" or "the selection"'
+            inputSchema:
+                type: 'object'
+                properties:
+                    includeUnsavedChanges: type:'boolean' description:'include a unified diff of each buffer with unsaved changes against its file on disk'
+                    includeTabs:           type:'boolean' description:'include the tabs: parked files, diff tabs and message tabs'
+
+#!tools
+
+    @revealFile: args ◯->
+
+        path = args.filePath
+        ⮐ error:"no such file: #{path}" if not fs.existsSync(path)
+        ◯ ked.openFile path
+        state = ked.editor.state
+        lines = state.s.lines
+        y = Math.min(Math.max((args.line ? 1) - 1 0) lines.length - 1)
+        state.setCursors [[0 y]] adjust:'jump'
+        if args.endLine?
+            upto = Math.min(Math.max(args.endLine - 1 y) lines.length - 1)
+            state.setSelections [[0 y belt.lineLength(lines[upto]) upto]]
+        else
+            state.setSelections []
+        "Revealed #{path}:#{y + 1}"
+
+    @showDiff: args ◯->
+
+        shown =◯ ked.showDiffTab rev:args.rev paths:args.paths repo:args.repo tab:args.tab
+        ⮐ error:shown.error if shown.error
+        ⮐ 'no changes' if empty shown.files
+        "ked shows #{shown.files.length} files:\n" + shown.files.map((f) -> "#{f.status} #{f.path}").join('\n')
+
+    @showMessage: args ->
+
+        ⮐ error:'no title' if empty args.title
+        post.emit 'message' args.title symbol:(valid(args.body) ? '' : '☻') body:args.body timeout:(args.timeout ? 0)
+        'message shown'
+
+    @diagnostics: args ◯->
+
+        ⮐ error:'fishy.ipc is off' if not config.get('fishy.ipc')
+        path = args.filePath ? ked.editor.state.currentFile()
+        ⮐ error:'no file' if empty path
+        ⮐ error:"not a kode file: #{path}" if slash.ext(path) != 'kode'
+        text =◯ cocoTools.diagnosedText path
+        ⮐ error:"no such file: #{path}" if not text?
+        hits = fishy.smell(text file:path).hits
+        ⮐ "no smells in #{path}" if empty hits
+        hits.map((hit) -> "#{hit.y+1}:#{hit.x+1} #{hit.rule} #{hit.msg}").join('\n')
+
+    @queryFilesOpenedInKed: args cwd ◯->
+
+        state = ked.editor.state
+        tabs  = ked.title.titletabs
+        head  = [cocoTools.currentLine(tabs.active cwd)]
+        if args.includeTabs
+            for tab in tabs.tabs
+                head.push "tab      #{cocoTools.tabLine tab tabs.isDirty(tab) cwd}"
+        blocks = [head.join('\n')]
+        if not tabs.active and valid state.s.selections
+            blocks.push "selected text:\n#{state.textOfSelection()}"
+        if args.includeUnsavedChanges
+            file = state.currentFile()
+            if not tabs.active and valid(file) and state.isDirty()
+                diff =◯ cocoTools.unsavedDiff file state.getText() cwd
+                blocks.push diff
+            for tab in tabs.tabs
+                continue if not tab.file or not tabs.isDirty(tab)
+                diff =◯ cocoTools.unsavedDiff tab.file kseg.str(tab.state.s.lines) cwd
+                blocks.push diff
+        blocks.filter((block) -> valid block).join('\n\n')
+
+#!editor
+
+    @promptText: -> ked.editor.state.textOfSelectionOrCursorLines().replace /\n+$/ ''
+
+    @mention: cwd ->
+
+        state = ked.editor.state
+        file  = state.currentFile()
+        ⮐ null if empty file
+        rngs = state.s.selections
+        if valid rngs
+            rng = [rngs[0][0] rngs[0][1] (last rngs)[2] (last rngs)[3]]
+        else
+            pos = state.mainCursor()
+            rng = [pos[0] pos[1] pos[0] pos[1]]
+        "@#{cocoTools.relPath file cwd}#L#{cocoTools.lineLabel rng} "
+
+    @currentLine: active cwd ->
+
+        ⮐ "current  #{cocoTools.tabLine active false cwd}" if active
+        state = ked.editor.state
+        file  = state.currentFile()
+        parts = ["current  #{valid(file) ? cocoTools.relPath(file cwd) : 'untitled'}"]
+        parts.push "line #{state.mainCursor()[1] + 1}" if valid file
+        spans = state.s.selections.map (rng) -> cocoTools.lineLabel rng
+        parts.push "selected #{spans.join ' '}" if valid spans
+        parts.push 'unsaved' if state.isDirty()
+        parts.join '  '
+
+    @tabLine: tab dirty cwd ->
+
+        if tab.kind == 'diff'
+            line = "diff #{tab.label}  #{slash.tilde tab.dir}"
+        else if tab.file
+            line = cocoTools.relPath tab.file cwd
+        else if tab.label
+            line = "message #{tab.label}"
+        else
+            line = 'untitled'
+        dirty ? "#{line}  unsaved" : line
+
+    @unsavedDiff: file text cwd ◯->
+
+        rel = cocoTools.relPath file cwd
+        old = fs.existsSync(file) ? file : '/dev/null'
+        ◯ new Promise (resolve) ->
+            child = child_process.execFile 'diff' ['-u' '--label' rel '--label' "#{rel} (unsaved)" old '-'] (err stdout) -> resolve (stdout ? '').replace(/\n$/ '')
+            child.stdin.end text
+
+    @diagnosedText: path ◯->
+
+        state = ked.editor.state
+        ⮐ state.getText() if path == state.currentFile() and state.isDirty()
+        try
+            ◯ fs.promises.readFile path 'utf8'
+        catch err
+            null
+
+    @relPath: file cwd ->
+
+        ⮐ file.slice(cwd.length + 1) if cwd and file.startsWith(cwd + '/')
+        file
+
+    @lineSpan: rng ->
+
+        lineEnd = rng[3]
+        lineEnd -= 1 if rng[2] == 0 and rng[3] > rng[1]
+        [rng[1] lineEnd]
+
+    @lineLabel: rng ->
+
+        [lineStart lineEnd] = cocoTools.lineSpan rng
+        lineStart == lineEnd ? "#{lineStart+1}" : "#{lineStart+1}-#{lineEnd+1}"
+
+export cocoTools

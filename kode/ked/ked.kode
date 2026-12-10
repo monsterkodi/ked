@@ -1,7 +1,7 @@
 
 use ../kxk        ▪ keyinfo kstr slash post kseg karg nfs sleep watcher noon profile
 use ./index       ◆ prjcts indexer
-use ./util        ◆ logfile session help frecent git config dumpstate leak fileutil fishy coco
+use ./util        ◆ logfile session help frecent git config dumpstate leak fileutil fishy coco cocoTools
 use ./util/img    ◆ rounded squares sircels
 use ./edit/tool   ◆ belt
 use ./edit        ◆ mode susan
@@ -397,15 +397,15 @@ FRAME_MS = 16
     startCoco: ◯=>
 
         ⮐ if @args.headless or not config.get('coco.enable')
-        @coco = new coco log:true folders:Object.keys(prjcts.projects) diagnostics:config.get('fishy.ipc')
+        @coco = new coco log:true folders:Object.keys(prjcts.projects)
         post.on 'project.indexed' @onProjectIndexed
-        @coco.track @editor.state @
+        @coco.track()
         ◯ @coco.start()
 
     promptToClaude: =>
 
         ⮐ post.emit 'message' error:coco.NOT_RUNNING if not @coco
-        text = @editor.state.textOfSelectionOrCursorLines().replace /\n+$/ ''
+        text = cocoTools.promptText()
         ⮐ if empty text.trim()
         post.emit 'coco.prompt' text startTurn:true
 

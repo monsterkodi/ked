@@ -11,67 +11,11 @@
     ❖ win {socket id}          # a kitty window: the socket of its kitty and the window id
 ###
 
-use ../../kxk    ◆ events slash post kseg
-use ../edit/tool ◆ belt
-use              ◆ fishy
+use ../../kxk    ◆ events slash post
+use              ◆ cocoTools
 use child_process fs net os readline
 
 DIR = '/tmp/coco'
-
-tools =
-
-    revealFile:
-        description: 'open a file in ked, the editor the user looks at, and show a line. use it to point the user at code'
-        inputSchema:
-            type: 'object'
-            properties:
-                filePath: type:'string'  description:'absolute path of the file'
-                line:     type:'integer' description:'1-based line, the cursor goes there'
-                endLine:  type:'integer' description:'1-based last line, the lines from line to endLine are selected'
-            required: ['filePath']
-
-    showDiff:
-        description: 'show a git diff side by side in a new ked tab. answers with the files it shows. use it when the user wants to see changes, a commit or several commits'
-        inputSchema:
-            type: 'object'
-            properties:
-                rev:   type:'string' description:'a commit (HEAD, a hash) or a range base..head, HEAD~3..HEAD is the last 3 commits as one diff. without rev the uncommitted changes of the working tree, new files included'
-                paths: type:'array' items:{type:'string'} description:'git pathspecs that limit the diff: files, directories, patterns like *.kode. without paths the generated *.js files are left out'
-                repo:  type:'string' description:'a path in the git repo, claude\'s working directory when missing'
-                tab:   type:'string' description:'the name of the tab. a named tab stays until the user closes it, showing a diff with the same tab name updates that tab in place. without tab the name is derived from the diff'
-
-    showMessage:
-        description: 'show a message in the title of ked. it stays until the user clicks it, with a body the click opens the body in a new tab. use it to tell the user something without interrupting'
-        inputSchema:
-            type: 'object'
-            properties:
-                title: type:'string' description:'the message, one line'
-                body:  type:'string' description:'optional longer text, shown in a new tab when the user clicks the message'
-                timeout: type:'integer' description:'optional milliseconds after which the message clears itself. without it the message stays until the user clicks it'
-            required: ['title']
-
-    diagnostics:
-        description: 'the fishy smells of a kode file: the style problems ked marks in the code, one per line as line:column rule message. reads the unsaved text when the file is open in ked. use it after editing kode files'
-        inputSchema:
-            type: 'object'
-            properties:
-                filePath: type:'string' description:'absolute path of a .kode file, the file open in ked when missing'
-
-    queryFilesOpenedInKed:
-        description: 'what the user has open in ked: the current file with the cursor line, the selected lines and their text, and whether it has unsaved changes. use it to see what the user looks at or refers to, like "this function" or "the selection"'
-        inputSchema:
-            type: 'object'
-            properties:
-                includeUnsavedChanges: type:'boolean' description:'include a unified diff of each buffer with unsaved changes against its file on disk'
-                includeTabs:           type:'boolean' description:'include the tabs: parked files, diff tabs and message tabs'
-
-    noop:
-        description: 'doesnt much'
-        inputSchema:
-            type: 'object'
-            properties:
-                snooze: type:'string' description:'dont wake me'
-
 
 textResult  = text -> content:[{type:'text' text:text}]
 errorResult = text -> content:[{type:'text' text:text}] isError:true
@@ -83,18 +27,7 @@ alive = pid ->
     catch err
         err.code == 'EPERM'
 
-lineSpan = rng ->
-
-    lineEnd = rng[3]
-    lineEnd -= 1 if rng[2] == 0 and rng[3] > rng[1]
-    [rng[1] lineEnd]
-
 toolList = table -> Object.keys(table).map (name) -> Object.assign {name:name} table[name]
-
-lineLabel = rng ->
-
-    [lineStart lineEnd] = lineSpan rng
-    lineStart == lineEnd ? "#{lineStart+1}" : "#{lineStart+1}-#{lineEnd+1}"
 
 ■coco
 
@@ -105,11 +38,9 @@ lineLabel = rng ->
         @dir         = opt?.dir ? DIR
         @folders     = opt?.folders ? [process.cwd()]
         @log         = opt?.log
-        @diagnostics = opt?.diagnostics
         @kitty       = opt?.kitty ? new kitty
-        @tools       = opt?.tools ? tools
+        @tools       = opt?.tools ? cocoTools.tools
         @clients     = new Set
-        @handlers    = revealFile:@revealFile showDiff:@showDiff showMessage:@showMessage diagnostics:@diagnose queryFilesOpenedInKed:@queryFiles
 
     start: ◯->
 
@@ -180,148 +111,31 @@ lineLabel = rng ->
 
     call: name args ◯=>
 
-        handler = @handlers[name]
-        ⮐ errorResult "unknown tool: #{name}" if not handler
+        ⮐ errorResult "unknown tool: #{name}" if not cocoTools.tools[name]
         log "⚙ #{name}" (name == 'showMessage' ? args?.title : '') if @log
         try
-            ◯ handler (args ? {})
+            answer =◯ cocoTools[name] (args ? {}) @claudeCwd
         catch err
-            errorResult err.message
+            ⮐ errorResult err.message
+        ⮐ errorResult answer.error if answer?.error
+        textResult answer
 
 #!prompt
 
-    track: @state @host ->
+    track: ->
 
         post.on 'coco.prompt' @onPrompt
 
     untrack: ->
 
         post.removeListener 'coco.prompt' @onPrompt
-        @state = null
 
     onPrompt: msg opt ◯=> # opt: {startTurn}, types msg into claude's prompt, the return key starts the turn
 
         sent =◯ @kitty.prompt msg Object.assign({pid:@claudePid} opt)
         post.emit 'message' error:'claude window not found' if not sent
 
-    mention: ->
-
-        file = @state?.currentFile()
-        ⮐ null if empty file
-        rngs = @state.s.selections
-        if valid rngs
-            rng = [rngs[0][0] rngs[0][1] (last rngs)[2] (last rngs)[3]]
-        else
-            pos = @state.mainCursor()
-            rng = [pos[0] pos[1] pos[0] pos[1]]
-        "@#{@relPath file}#L#{lineLabel rng} "
-
-    relPath: file =>
-
-        ⮐ file.slice(@claudeCwd.length + 1) if @claudeCwd and file.startsWith(@claudeCwd + '/')
-        file
-
-#!tools
-
-    revealFile: args ◯=>
-
-        path = args.filePath
-        ⮐ errorResult "no such file: #{path}" if not fs.existsSync(path)
-        ◯ @host.openFile path
-        lines = @state.s.lines
-        y = Math.min(Math.max((args.line ? 1) - 1 0) lines.length - 1)
-        @state.setCursors [[0 y]] adjust:'jump'
-        if args.endLine?
-            upto = Math.min(Math.max(args.endLine - 1 y) lines.length - 1)
-            @state.setSelections [[0 y belt.lineLength(lines[upto]) upto]]
-        else
-            @state.setSelections []
-        textResult "Revealed #{path}:#{y + 1}"
-
-    showDiff: args ◯=>
-
-        shown =◯ @host.showDiffTab rev:args.rev paths:args.paths repo:args.repo tab:args.tab
-        ⮐ errorResult shown.error if shown.error
-        ⮐ textResult 'no changes' if empty shown.files
-        textResult "ked shows #{shown.files.length} files:\n" + shown.files.map((f) -> "#{f.status} #{f.path}").join('\n')
-
-    showMessage: args =>
-
-        ⮐ errorResult 'no title' if empty args.title
-        post.emit 'message' args.title symbol:(valid(args.body) ? '' : '☻') body:args.body timeout:(args.timeout ? 0)
-        textResult 'message shown'
-
-    diagnose: args ◯=>
-
-        ⮐ errorResult 'fishy.ipc is off' if not @diagnostics
-        path = args.filePath ? @state?.currentFile()
-        ⮐ errorResult 'no file' if empty path
-        ⮐ errorResult "not a kode file: #{path}" if slash.ext(path) != 'kode'
-        text =◯ @diagnosedText path
-        ⮐ errorResult "no such file: #{path}" if not text?
-        hits = fishy.smell(text file:path).hits
-        ⮐ textResult "no smells in #{path}" if empty hits
-        textResult hits.map((hit) -> "#{hit.y+1}:#{hit.x+1} #{hit.rule} #{hit.msg}").join('\n')
-
-    queryFiles: args ◯=>
-
-        tabs = @host.title.titletabs
-        head = [@currentLine(tabs.active)]
-        if args.includeTabs
-            for tab in tabs.tabs
-                head.push "tab      #{@tabLine tab tabs.isDirty(tab)}"
-        blocks = [head.join('\n')]
-        if not tabs.active and valid @state.s.selections
-            blocks.push "selected text:\n#{@state.textOfSelection()}"
-        if args.includeUnsavedChanges
-            file = @state.currentFile()
-            if not tabs.active and valid(file) and @state.isDirty()
-                diff =◯ @unsavedDiff file @state.getText()
-                blocks.push diff
-            for tab in tabs.tabs
-                continue if not tab.file or not tabs.isDirty(tab)
-                diff =◯ @unsavedDiff tab.file kseg.str(tab.state.s.lines)
-                blocks.push diff
-        textResult blocks.filter((block) -> valid block).join('\n\n')
-
-    currentLine: active =>
-
-        ⮐ "current  #{@tabLine active false}" if active
-        file  = @state.currentFile()
-        parts = ["current  #{valid(file) ? @relPath(file) : 'untitled'}"]
-        parts.push "line #{@state.mainCursor()[1] + 1}" if valid file
-        spans = @state.s.selections.map lineLabel
-        parts.push "selected #{spans.join ' '}" if valid spans
-        parts.push 'unsaved' if @state.isDirty()
-        parts.join '  '
-
-    tabLine: tab dirty =>
-
-        if tab.kind == 'diff'
-            line = "diff #{tab.label}  #{slash.tilde tab.dir}"
-        else if tab.file
-            line = @relPath tab.file
-        else if tab.label
-            line = "message #{tab.label}"
-        else
-            line = 'untitled'
-        dirty ? "#{line}  unsaved" : line
-
-    unsavedDiff: file text ◯=>
-
-        rel = @relPath file
-        old = fs.existsSync(file) ? file : '/dev/null'
-        ◯ new Promise (resolve) ->
-            child = child_process.execFile 'diff' ['-u' '--label' rel '--label' "#{rel} (unsaved)" old '-'] (err stdout) -> resolve (stdout ? '').replace(/\n$/ '')
-            child.stdin.end text
-
-    diagnosedText: path ◯=>
-
-        ⮐ @state.getText() if path == @state?.currentFile() and @state.isDirty()
-        try
-            ◯ fs.promises.readFile path 'utf8'
-        catch err
-            null
+    mention: => cocoTools.mention @claudeCwd
 
 ■bridge
 
@@ -376,7 +190,7 @@ lineLabel = rng ->
             'ping'       ➜ ⮐ {}
         null
 
-    toolList: => @kedTools ? toolList(tools)
+    toolList: => @kedTools ? toolList(cocoTools.tools)
 
     setTools: list =>
 
@@ -551,7 +365,6 @@ lineLabel = rng ->
 
 coco.bridge = bridge
 coco.kitty  = kitty
-coco.tools  = tools
 
 ◆main
     new bridge()

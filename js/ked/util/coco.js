@@ -1,15 +1,12 @@
-var _k_ = {eql: function (a,b,s) { var i, k, v; s = (s != null ? s : []); if (Object.is(a,b)) { return true }; if (typeof(a) !== typeof(b)) { return false }; if (!(Array.isArray(a)) && !(typeof(a) === 'object')) { return false }; if (Array.isArray(a)) { if (a.length !== b.length) { return false }; var list = _k_.list(a); for (i = 0; i < list.length; i++) { v = list[i]; s.push(i); if (!_k_.eql(v,b[i],s)) { s.splice(0,s.length); return false }; if (_k_.empty(s)) { return false }; s.pop() } } else if (_k_.isStr(a)) { return a === b } else { if (!_k_.eql(Object.keys(a),Object.keys(b))) { return false }; for (k in a) { v = a[k]; s.push(k); if (!_k_.eql(v,b[k],s)) { s.splice(0,s.length); return false }; if (_k_.empty(s)) { return false }; s.pop() } }; return true }, list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}, last: function (o) {return o != null ? o.length ? o[o.length-1] : undefined : o}, isStr: function (o) {return typeof o === 'string' || o instanceof String}}
+var _k_ = {eql: function (a,b,s) { var i, k, v; s = (s != null ? s : []); if (Object.is(a,b)) { return true }; if (typeof(a) !== typeof(b)) { return false }; if (!(Array.isArray(a)) && !(typeof(a) === 'object')) { return false }; if (Array.isArray(a)) { if (a.length !== b.length) { return false }; var list = _k_.list(a); for (i = 0; i < list.length; i++) { v = list[i]; s.push(i); if (!_k_.eql(v,b[i],s)) { s.splice(0,s.length); return false }; if (_k_.empty(s)) { return false }; s.pop() } } else if (_k_.isStr(a)) { return a === b } else { if (!_k_.eql(Object.keys(a),Object.keys(b))) { return false }; for (k in a) { v = a[k]; s.push(k); if (!_k_.eql(v,b[k],s)) { s.splice(0,s.length); return false }; if (_k_.empty(s)) { return false }; s.pop() } }; return true }, list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, isStr: function (o) {return typeof o === 'string' || o instanceof String}, empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}}
 
-var alive, bridge, coco, DIR, errorResult, kitty, lineLabel, lineSpan, textResult, toolList, tools
+var alive, bridge, coco, DIR, errorResult, kitty, textResult, toolList
 
 import events from "../../kxk/events.js"
 import slash from "../../kxk/slash.js"
 import post from "../../kxk/post.js"
-import kseg from "../../kxk/kseg.js"
 
-import belt from "../edit/tool/belt.js"
-
-import fishy from "./fishy.js"
+import cocoTools from "./cocoTools.js"
 
 import child_process from "child_process"
 import fs from "fs"
@@ -18,7 +15,6 @@ import os from "os"
 import readline from "readline"
 
 DIR = '/tmp/coco'
-tools = {revealFile:{description:'open a file in ked, the editor the user looks at, and show a line. use it to point the user at code',inputSchema:{type:'object',properties:{filePath:{type:'string',description:'absolute path of the file'},line:{type:'integer',description:'1-based line, the cursor goes there'},endLine:{type:'integer',description:'1-based last line, the lines from line to endLine are selected'}},required:['filePath']}},showDiff:{description:'show a git diff side by side in a new ked tab. answers with the files it shows. use it when the user wants to see changes, a commit or several commits',inputSchema:{type:'object',properties:{rev:{type:'string',description:'a commit (HEAD, a hash) or a range base..head, HEAD~3..HEAD is the last 3 commits as one diff. without rev the uncommitted changes of the working tree, new files included'},paths:{type:'array',items:{type:'string'},description:'git pathspecs that limit the diff: files, directories, patterns like *.kode. without paths the generated *.js files are left out'},repo:{type:'string',description:'a path in the git repo, claude\'s working directory when missing'},tab:{type:'string',description:'the name of the tab. a named tab stays until the user closes it, showing a diff with the same tab name updates that tab in place. without tab the name is derived from the diff'}}}},showMessage:{description:'show a message in the title of ked. it stays until the user clicks it, with a body the click opens the body in a new tab. use it to tell the user something without interrupting',inputSchema:{type:'object',properties:{title:{type:'string',description:'the message, one line'},body:{type:'string',description:'optional longer text, shown in a new tab when the user clicks the message'},timeout:{type:'integer',description:'optional milliseconds after which the message clears itself. without it the message stays until the user clicks it'}},required:['title']}},diagnostics:{description:'the fishy smells of a kode file: the style problems ked marks in the code, one per line as line:column rule message. reads the unsaved text when the file is open in ked. use it after editing kode files',inputSchema:{type:'object',properties:{filePath:{type:'string',description:'absolute path of a .kode file, the file open in ked when missing'}}}},queryFilesOpenedInKed:{description:'what the user has open in ked: the current file with the cursor line, the selected lines and their text, and whether it has unsaved changes. use it to see what the user looks at or refers to, like "this function" or "the selection"',inputSchema:{type:'object',properties:{includeUnsavedChanges:{type:'boolean',description:'include a unified diff of each buffer with unsaved changes against its file on disk'},includeTabs:{type:'boolean',description:'include the tabs: parked files, diff tabs and message tabs'}}}},noop:{description:'doesnt much',inputSchema:{type:'object',properties:{snooze:{type:'string',description:'dont wake me'}}}}}
 
 textResult = function (text)
 {
@@ -43,18 +39,6 @@ alive = function (pid)
     }
 }
 
-lineSpan = function (rng)
-{
-    var lineEnd
-
-    lineEnd = rng[3]
-    if (rng[2] === 0 && rng[3] > rng[1])
-    {
-        lineEnd -= 1
-    }
-    return [rng[1],lineEnd]
-}
-
 toolList = function (table)
 {
     return Object.keys(table).map(function (name)
@@ -63,44 +47,25 @@ toolList = function (table)
     })
 }
 
-lineLabel = function (rng)
-{
-    var lineEnd, lineStart
-
-    ;[lineStart,lineEnd] = lineSpan(rng)
-    return (lineStart === lineEnd ? `${lineStart + 1}` : `${lineStart + 1}-${lineEnd + 1}`)
-}
-
 coco = (function ()
 {
     coco["NOT_RUNNING"] = 'coco is not running'
     function coco (opt)
     {
-        var _105_32_, _106_36_, _109_34_, _110_34_
+        var _38_32_, _39_36_, _41_34_, _42_34_
 
-        this["diagnosedText"] = this["diagnosedText"].bind(this)
-        this["unsavedDiff"] = this["unsavedDiff"].bind(this)
-        this["tabLine"] = this["tabLine"].bind(this)
-        this["currentLine"] = this["currentLine"].bind(this)
-        this["queryFiles"] = this["queryFiles"].bind(this)
-        this["diagnose"] = this["diagnose"].bind(this)
-        this["showMessage"] = this["showMessage"].bind(this)
-        this["showDiff"] = this["showDiff"].bind(this)
-        this["revealFile"] = this["revealFile"].bind(this)
-        this["relPath"] = this["relPath"].bind(this)
+        this["mention"] = this["mention"].bind(this)
         this["onPrompt"] = this["onPrompt"].bind(this)
         this["call"] = this["call"].bind(this)
         this["useClaude"] = this["useClaude"].bind(this)
         this["onLine"] = this["onLine"].bind(this)
         this["onConnection"] = this["onConnection"].bind(this)
-        this.dir = ((_105_32_=(opt != null ? opt.dir : undefined)) != null ? _105_32_ : DIR)
-        this.folders = ((_106_36_=(opt != null ? opt.folders : undefined)) != null ? _106_36_ : [process.cwd()])
+        this.dir = ((_38_32_=(opt != null ? opt.dir : undefined)) != null ? _38_32_ : DIR)
+        this.folders = ((_39_36_=(opt != null ? opt.folders : undefined)) != null ? _39_36_ : [process.cwd()])
         this.log = (opt != null ? opt.log : undefined)
-        this.diagnostics = (opt != null ? opt.diagnostics : undefined)
-        this.kitty = ((_109_34_=(opt != null ? opt.kitty : undefined)) != null ? _109_34_ : new kitty)
-        this.tools = ((_110_34_=(opt != null ? opt.tools : undefined)) != null ? _110_34_ : tools)
+        this.kitty = ((_41_34_=(opt != null ? opt.kitty : undefined)) != null ? _41_34_ : new kitty)
+        this.tools = ((_42_34_=(opt != null ? opt.tools : undefined)) != null ? _42_34_ : cocoTools.tools)
         this.clients = new Set
-        this.handlers = {revealFile:this.revealFile,showDiff:this.showDiff,showMessage:this.showMessage,diagnostics:this.diagnose,queryFilesOpenedInKed:this.queryFiles}
     }
 
     coco.prototype["start"] = async function ()
@@ -234,10 +199,9 @@ coco = (function ()
 
     coco.prototype["call"] = async function (name, args)
     {
-        var handler
+        var answer
 
-        handler = this.handlers[name]
-        if (!handler)
+        if (!cocoTools.tools[name])
         {
             return errorResult(`unknown tool: ${name}`)
         }
@@ -247,26 +211,27 @@ coco = (function ()
         }
         try
         {
-            return await handler(((args != null ? args : {})))
+            answer = await cocoTools[name](((args != null ? args : {})),this.claudeCwd)
         }
         catch (err)
         {
             return errorResult(err.message)
         }
+        if ((answer != null ? answer.error : undefined))
+        {
+            return errorResult(answer.error)
+        }
+        return textResult(answer)
     }
 
-    coco.prototype["track"] = function (state, host)
+    coco.prototype["track"] = function ()
     {
-        this.state = state
-        this.host = host
-    
         return post.on('coco.prompt',this.onPrompt)
     }
 
     coco.prototype["untrack"] = function ()
     {
-        post.removeListener('coco.prompt',this.onPrompt)
-        return this.state = null
+        return post.removeListener('coco.prompt',this.onPrompt)
     }
 
     coco.prototype["onPrompt"] = async function (msg, opt)
@@ -282,251 +247,7 @@ coco = (function ()
 
     coco.prototype["mention"] = function ()
     {
-        var file, pos, rng, rngs
-
-        file = (this.state != null ? this.state.currentFile() : undefined)
-        if (_k_.empty(file))
-        {
-            return null
-        }
-        rngs = this.state.s.selections
-        if (!_k_.empty(rngs))
-        {
-            rng = [rngs[0][0],rngs[0][1],(_k_.last(rngs))[2],(_k_.last(rngs))[3]]
-        }
-        else
-        {
-            pos = this.state.mainCursor()
-            rng = [pos[0],pos[1],pos[0],pos[1]]
-        }
-        return `@${this.relPath(file)}#L${lineLabel(rng)} `
-    }
-
-    coco.prototype["relPath"] = function (file)
-    {
-        if (this.claudeCwd && file.startsWith(this.claudeCwd + '/'))
-        {
-            return file.slice(this.claudeCwd.length + 1)
-        }
-        return file
-    }
-
-    coco.prototype["revealFile"] = async function (args)
-    {
-        var lines, path, upto, y, _232_41_
-
-        path = args.filePath
-        if (!fs.existsSync(path))
-        {
-            return errorResult(`no such file: ${path}`)
-        }
-        await this.host.openFile(path)
-        lines = this.state.s.lines
-        y = Math.min(Math.max((((_232_41_=args.line) != null ? _232_41_ : 1)) - 1,0),lines.length - 1)
-        this.state.setCursors([[0,y]],{adjust:'jump'})
-        if ((args.endLine != null))
-        {
-            upto = Math.min(Math.max(args.endLine - 1,y),lines.length - 1)
-            this.state.setSelections([[0,y,belt.lineLength(lines[upto]),upto]])
-        }
-        else
-        {
-            this.state.setSelections([])
-        }
-        return textResult(`Revealed ${path}:${y + 1}`)
-    }
-
-    coco.prototype["showDiff"] = async function (args)
-    {
-        var shown
-
-        shown = await this.host.showDiffTab({rev:args.rev,paths:args.paths,repo:args.repo,tab:args.tab})
-        if (shown.error)
-        {
-            return errorResult(shown.error)
-        }
-        if (_k_.empty(shown.files))
-        {
-            return textResult('no changes')
-        }
-        return textResult(`ked shows ${shown.files.length} files:\n` + shown.files.map(function (f)
-        {
-            return `${f.status} ${f.path}`
-        }).join('\n'))
-    }
-
-    coco.prototype["showMessage"] = function (args)
-    {
-        var _251_113_
-
-        if (_k_.empty(args.title))
-        {
-            return errorResult('no title')
-        }
-        post.emit('message',args.title,{symbol:((!_k_.empty((args.body)) ? '' : '☻')),body:args.body,timeout:(((_251_113_=args.timeout) != null ? _251_113_ : 0))})
-        return textResult('message shown')
-    }
-
-    coco.prototype["diagnose"] = async function (args)
-    {
-        var hits, path, text, _257_29_
-
-        if (!this.diagnostics)
-        {
-            return errorResult('fishy.ipc is off')
-        }
-        path = ((_257_29_=args.filePath) != null ? _257_29_ : (this.state != null ? this.state.currentFile() : undefined))
-        if (_k_.empty(path))
-        {
-            return errorResult('no file')
-        }
-        if (slash.ext(path) !== 'kode')
-        {
-            return errorResult(`not a kode file: ${path}`)
-        }
-        text = await this.diagnosedText(path)
-        if (!(text != null))
-        {
-            return errorResult(`no such file: ${path}`)
-        }
-        hits = fishy.smell(text,{file:path}).hits
-        if (_k_.empty(hits))
-        {
-            return textResult(`no smells in ${path}`)
-        }
-        return textResult(hits.map(function (hit)
-        {
-            return `${hit.y + 1}:${hit.x + 1} ${hit.rule} ${hit.msg}`
-        }).join('\n'))
-    }
-
-    coco.prototype["queryFiles"] = async function (args)
-    {
-        var blocks, diff, file, head, tab, tabs
-
-        tabs = this.host.title.titletabs
-        head = [this.currentLine(tabs.active)]
-        if (args.includeTabs)
-        {
-            var list = _k_.list(tabs.tabs)
-            for (var _a_ = 0; _a_ < list.length; _a_++)
-            {
-                tab = list[_a_]
-                head.push(`tab      ${this.tabLine(tab,tabs.isDirty(tab))}`)
-            }
-        }
-        blocks = [head.join('\n')]
-        if (!tabs.active && !_k_.empty(this.state.s.selections))
-        {
-            blocks.push(`selected text:\n${this.state.textOfSelection()}`)
-        }
-        if (args.includeUnsavedChanges)
-        {
-            file = this.state.currentFile()
-            if (!tabs.active && !_k_.empty((file)) && this.state.isDirty())
-            {
-                diff = await this.unsavedDiff(file,this.state.getText())
-                blocks.push(diff)
-            }
-            var list1 = _k_.list(tabs.tabs)
-            for (var _b_ = 0; _b_ < list1.length; _b_++)
-            {
-                tab = list1[_b_]
-                if (!tab.file || !tabs.isDirty(tab))
-                {
-                    continue
-                }
-                diff = await this.unsavedDiff(tab.file,kseg.str(tab.state.s.lines))
-                blocks.push(diff)
-            }
-        }
-        return textResult(blocks.filter(function (block)
-        {
-            return !_k_.empty(block)
-        }).join('\n\n'))
-    }
-
-    coco.prototype["currentLine"] = function (active)
-    {
-        var file, parts, spans
-
-        if (active)
-        {
-            return `current  ${this.tabLine(active,false)}`
-        }
-        file = this.state.currentFile()
-        parts = [`current  ${(!_k_.empty((file)) ? this.relPath(file) : 'untitled')}`]
-        if (!_k_.empty(file))
-        {
-            parts.push(`line ${this.state.mainCursor()[1] + 1}`)
-        }
-        spans = this.state.s.selections.map(lineLabel)
-        if (!_k_.empty(spans))
-        {
-            parts.push(`selected ${spans.join(' ')}`)
-        }
-        if (this.state.isDirty())
-        {
-            parts.push('unsaved')
-        }
-        return parts.join('  ')
-    }
-
-    coco.prototype["tabLine"] = function (tab, dirty)
-    {
-        var line
-
-        if (tab.kind === 'diff')
-        {
-            line = `diff ${tab.label}  ${slash.tilde(tab.dir)}`
-        }
-        else if (tab.file)
-        {
-            line = this.relPath(tab.file)
-        }
-        else if (tab.label)
-        {
-            line = `message ${tab.label}`
-        }
-        else
-        {
-            line = 'untitled'
-        }
-        return (dirty ? `${line}  unsaved` : line)
-    }
-
-    coco.prototype["unsavedDiff"] = async function (file, text)
-    {
-        var old, rel
-
-        rel = this.relPath(file)
-        old = (fs.existsSync(file) ? file : '/dev/null')
-        return await new Promise(function (resolve)
-        {
-            var child
-
-            child = child_process.execFile('diff',['-u','--label',rel,'--label',`${rel} (unsaved)`,old,'-'],function (err, stdout)
-            {
-                return resolve(((stdout != null ? stdout : '')).replace(/\n$/,''))
-            })
-            return child.stdin.end(text)
-        })
-    }
-
-    coco.prototype["diagnosedText"] = async function (path)
-    {
-        if (path === (this.state != null ? this.state.currentFile() : undefined) && this.state.isDirty())
-        {
-            return this.state.getText()
-        }
-        try
-        {
-            return await fs.promises.readFile(path,'utf8')
-        }
-        catch (err)
-        {
-            return null
-        }
+        return cocoTools.mention(this.claudeCwd)
     }
 
     return coco
@@ -537,7 +258,7 @@ bridge = (function ()
 {
     function bridge (opt)
     {
-        var lines, _330_28_, _331_28_, _332_28_, _333_30_, _334_31_, _335_32_, _336_32_
+        var lines, _144_28_, _145_28_, _146_28_, _147_30_, _148_31_, _149_32_, _150_32_
 
         this["close"] = this["close"].bind(this)
         this["findKed"] = this["findKed"].bind(this)
@@ -554,13 +275,13 @@ bridge = (function ()
         this["toolList"] = this["toolList"].bind(this)
         this["onRequest"] = this["onRequest"].bind(this)
         this["write"] = this["write"].bind(this)
-        this.dir = ((_330_28_=(opt != null ? opt.dir : undefined)) != null ? _330_28_ : DIR)
-        this.cwd = ((_331_28_=(opt != null ? opt.cwd : undefined)) != null ? _331_28_ : process.cwd())
-        this.pid = ((_332_28_=(opt != null ? opt.pid : undefined)) != null ? _332_28_ : process.ppid)
-        this.input = ((_333_30_=(opt != null ? opt.input : undefined)) != null ? _333_30_ : process.stdin)
-        this.output = ((_334_31_=(opt != null ? opt.output : undefined)) != null ? _334_31_ : process.stdout)
-        this.retryMs = ((_335_32_=(opt != null ? opt.retryMs : undefined)) != null ? _335_32_ : 300)
-        this.retries = ((_336_32_=(opt != null ? opt.retries : undefined)) != null ? _336_32_ : 30)
+        this.dir = ((_144_28_=(opt != null ? opt.dir : undefined)) != null ? _144_28_ : DIR)
+        this.cwd = ((_145_28_=(opt != null ? opt.cwd : undefined)) != null ? _145_28_ : process.cwd())
+        this.pid = ((_146_28_=(opt != null ? opt.pid : undefined)) != null ? _146_28_ : process.ppid)
+        this.input = ((_147_30_=(opt != null ? opt.input : undefined)) != null ? _147_30_ : process.stdin)
+        this.output = ((_148_31_=(opt != null ? opt.output : undefined)) != null ? _148_31_ : process.stdout)
+        this.retryMs = ((_149_32_=(opt != null ? opt.retryMs : undefined)) != null ? _149_32_ : 300)
+        this.retries = ((_150_32_=(opt != null ? opt.retries : undefined)) != null ? _150_32_ : 30)
         this.socket = null
         this.pending = new Map
         this.nextId = 1
@@ -588,7 +309,7 @@ bridge = (function ()
 
     bridge.prototype["onRequest"] = async function (line)
     {
-        var msg, params, result, _358_28_
+        var msg, params, result, _172_28_
 
         try
         {
@@ -603,7 +324,7 @@ bridge = (function ()
         {
             return
         }
-        params = ((_358_28_=msg.params) != null ? _358_28_ : {})
+        params = ((_172_28_=msg.params) != null ? _172_28_ : {})
         if (msg.method === 'tools/call')
         {
             result = await this.call(params.name,params.arguments)
@@ -630,12 +351,12 @@ bridge = (function ()
 
     bridge.prototype["answer"] = function (method, params)
     {
-        var _375_69_
+        var _189_69_
 
         switch (method)
         {
             case 'initialize':
-                return {protocolVersion:(((_375_69_=params.protocolVersion) != null ? _375_69_ : '2025-03-26')),capabilities:{tools:{listChanged:true}},serverInfo:{name:'ked',version:'1.0'}}
+                return {protocolVersion:(((_189_69_=params.protocolVersion) != null ? _189_69_ : '2025-03-26')),capabilities:{tools:{listChanged:true}},serverInfo:{name:'ked',version:'1.0'}}
 
             case 'ping':
                 return {}
@@ -647,9 +368,9 @@ bridge = (function ()
 
     bridge.prototype["toolList"] = function ()
     {
-        var _379_27_
+        var _193_27_
 
-        return ((_379_27_=this.kedTools) != null ? _379_27_ : toolList(tools))
+        return ((_193_27_=this.kedTools) != null ? _193_27_ : toolList(cocoTools.tools))
     }
 
     bridge.prototype["setTools"] = function (list)
@@ -666,13 +387,13 @@ bridge = (function ()
 
     bridge.prototype["call"] = async function (name, args)
     {
-        var attempt, reply, schema, socket, _390_68_, _390_80_
+        var attempt, reply, schema, socket, _204_68_, _204_80_
 
         schema = this.toolList().find(function (tool)
         {
             return tool.name === name
         })
-        if (((schema != null ? (_390_68_=schema.inputSchema) != null ? (_390_80_=_390_68_.properties) != null ? _390_80_.repo : undefined : undefined : undefined) != null) && !(args != null ? args.repo : undefined))
+        if (((schema != null ? (_204_68_=schema.inputSchema) != null ? (_204_80_=_204_68_.properties) != null ? _204_80_.repo : undefined : undefined : undefined) != null) && !(args != null ? args.repo : undefined))
         {
             args = Object.assign({repo:this.cwd},args)
         }
@@ -738,13 +459,13 @@ bridge = (function ()
 
     bridge.prototype["connect"] = async function ()
     {
-        var socket, _424_20_
+        var socket, _238_20_
 
         if ((this.socket != null ? this.socket.writable : undefined))
         {
             return this.socket
         }
-        this.connecting = ((_424_20_=this.connecting) != null ? _424_20_ : this.open())
+        this.connecting = ((_238_20_=this.connecting) != null ? _238_20_ : this.open())
         socket = await this.connecting
         this.connecting = null
         return socket
@@ -873,7 +594,7 @@ bridge = (function ()
 
     bridge.prototype["findKed"] = function ()
     {
-        var best, bestDepth, depth, folder, lock, _490_40_
+        var best, bestDepth, depth, folder, lock, _304_40_
 
         best = null
         bestDepth = -1
@@ -882,7 +603,7 @@ bridge = (function ()
         {
             lock = list[_a_]
             depth = 0
-            var list1 = _k_.list((((_490_40_=lock.folders) != null ? _490_40_ : [])))
+            var list1 = _k_.list((((_304_40_=lock.folders) != null ? _304_40_ : [])))
             for (var _b_ = 0; _b_ < list1.length; _b_++)
             {
                 folder = list1[_b_]
@@ -916,13 +637,13 @@ kitty = (function ()
 {
     function kitty (opt)
     {
-        var _508_24_, _509_24_
+        var _322_24_, _323_24_
 
         this["prompt"] = this["prompt"].bind(this)
         this["findWindow"] = this["findWindow"].bind(this)
         this["sockets"] = this["sockets"].bind(this)
-        this.dir = ((_508_24_=(opt != null ? opt.dir : undefined)) != null ? _508_24_ : '/tmp')
-        this.run = ((_509_24_=(opt != null ? opt.run : undefined)) != null ? _509_24_ : kitty.run)
+        this.dir = ((_322_24_=(opt != null ? opt.dir : undefined)) != null ? _322_24_ : '/tmp')
+        this.run = ((_323_24_=(opt != null ? opt.run : undefined)) != null ? _323_24_ : kitty.run)
     }
 
     kitty["run"] = function (args, input)
@@ -962,7 +683,7 @@ kitty = (function ()
 
     kitty.prototype["findWindow"] = async function (pid)
     {
-        var guesses, osWindow, osWindows, procs, socket, tab, text, win, _538_57_
+        var guesses, osWindow, osWindows, procs, socket, tab, text, win, _352_57_
 
         guesses = []
         var list = _k_.list(this.sockets())
@@ -994,7 +715,7 @@ kitty = (function ()
                     for (var _d_ = 0; _d_ < list3.length; _d_++)
                     {
                         win = list3[_d_]
-                        procs = ((_538_57_=win.foreground_processes) != null ? _538_57_ : [])
+                        procs = ((_352_57_=win.foreground_processes) != null ? _352_57_ : [])
                         if (pid && procs.some(function (p)
                             {
                                 return p.pid === pid
@@ -1004,9 +725,9 @@ kitty = (function ()
                         }
                         if (procs.some(function (p)
                             {
-                                var _540_107_
+                                var _354_107_
 
-                                return slash.file(((_540_107_=(p.cmdline != null ? p.cmdline[0] : undefined)) != null ? _540_107_ : '')) === 'claude'
+                                return slash.file(((_354_107_=(p.cmdline != null ? p.cmdline[0] : undefined)) != null ? _354_107_ : '')) === 'claude'
                             }))
                         {
                             guesses.push({socket:socket,id:win.id})
@@ -1041,11 +762,10 @@ kitty = (function ()
 
 coco.bridge = bridge
 coco.kitty = kitty
-coco.tools = tools
 if (((globalThis.process != null ? globalThis.process.argv : undefined) != null) && import.meta.filename === process.argv[1])
 {
     new bridge()
 }
 export default coco;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiY29jby5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4va29kZS9rZWQvdXRpbC9jb2NvLmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7T0FhbUIsYUFBVDtPQUFnQixZQUFoQjtPQUFzQixXQUF0QjtPQUEyQixXQUEzQjs7T0FDUyxXQUFQOztPQUNPLFlBQUE7O09BQ2Ysb0JBQUE7T0FBYyxTQUFBO09BQUcsVUFBQTtPQUFJLFNBQUE7T0FBRyxlQUFBOztBQUU1QixNQUFNO0FBRU4sU0FFSSxZQUNJLFlBQWEsc0dBQ2IsYUFDSSxLQUFNLFNBQ04sWUFDSSxVQUFVLEtBQUssU0FBVSxZQUFZLDZCQUNyQyxNQUFVLEtBQUssVUFBVSxZQUFZLHVDQUNyQyxTQUFVLEtBQUssVUFBVSxZQUFZLG1FQUN6QyxVQUFXLGNBRW5CLFVBQ0ksWUFBYSx5SkFDYixhQUNJLEtBQU0sU0FDTixZQUNJLEtBQU8sS0FBSyxTQUFTLFlBQVksOEtBQ2pDLE9BQU8sS0FBSyxRQUFRLE9BQU8sS0FBSyxVQUFVLFlBQVksb0lBQ3RELE1BQU8sS0FBSyxTQUFTLFlBQVksb0VBQ2pDLEtBQU8sS0FBSyxTQUFTLFlBQVksc0xBRTdDLGFBQ0ksWUFBYSxtTEFDYixhQUNJLEtBQU0sU0FDTixZQUNJLE9BQU8sS0FBSyxTQUFTLFlBQVkseUJBQ2pDLE1BQU8sS0FBSyxTQUFTLFlBQVksNkVBQ2pDLFNBQVMsS0FBSyxVQUFVLFlBQVksdUhBQ3hDLFVBQVcsV0FFbkIsYUFDSSxZQUFhLDRNQUNiLGFBQ0ksS0FBTSxTQUNOLFlBQ0ksVUFBVSxLQUFLLFNBQVMsWUFBWSx1RUFFaEQsdUJBQ0ksWUFBYSwwT0FDYixhQUNJLEtBQU0sU0FDTixZQUNJLHVCQUF1QixLQUFLLFVBQVUsWUFBWSx1RkFDbEQsYUFBdUIsS0FBSyxVQUFVLFlBQVksaUVBRTlELE1BQ0ksWUFBYSxjQUNiLGFBQ0ksS0FBTSxTQUNOLFlBQ0ksUUFBUSxLQUFLLFNBQVMsWUFBWTs7QUFHbEQsdUJBQWM7O1lBQVEsVUFBVSxLQUFLLE9BQU8sS0FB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
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiY29jby5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4va29kZS9rZWQvdXRpbC9jb2NvLmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7T0FhbUIsYUFBVDtPQUFnQixZQUFoQjtPQUFzQixXQUF0Qjs7T0FDUyxnQkFBQTs7T0FDZixvQkFBQTtPQUFjLFNBQUE7T0FBRyxVQUFBO09BQUksU0FBQTtPQUFHLGVBQUE7O0FBRTVCLE1BQU07O0FBRU4sdUJBQWM7O1lBQVEsVUFBVSxLQUFLLE9BQU8sS0FBSzs7O0FBQ2pELHdCQUFjOztZQUFRLFVBQVUsS0FBSyxPQUFPLEtBQUssT0FBTyxRQUFROzs7QUFFaEUsa0JBQVE7Ozs7UUFFQSxRQUFRLEtBQUssSUFBSTtlQUNqQjs7V0FDRTs7ZUFDRixJQUFJLFNBQVE7Ozs7QUFFcEIscUJBQVc7O1dBQVMsT0FBTyxLQUFLLE9BQU8sY0FBSzs7ZUFBUyxPQUFPLFFBQVEsS0FBSyxNQUFNLE1BQU07Ozs7QUFFcEYsUUFBRDs7SUFFSSxNQUFDLGdCQUFhO2FBRWQsTUFBRzs7Ozs7Ozs7OztRQUVDLEtBQUMsaUJBQWMsY0FBQSxJQUFLLHNDQUFNO1FBQzFCLEtBQUMscUJBQWMsY0FBQSxJQUFLLDJDQUFXLFFBQVE7UUFDdkMsS0FBQyxPQUFjLGNBQUEsSUFBSztRQUNwQixLQUFDLG1CQUFjLGNBQUEsSUFBSyw0Q0FBWTtRQUNoQyxLQUFDLG1CQUFjLGNBQUEsSUFBSyx3Q0FBUSxVQUFVO1FBQ3RDLEtBQUMsY0FBa0I7OztvQkFFdkI7O2NBRU0sR0FBRyxTQUFTLE1BQU0sS0FBQyxLQUFJLFVBQVUsS0FBSyxLQUFLO1FBQzdDLEtBQUMsYUFBYSxNQUFNLEtBQUssS0FBQyxPQUFPLFFBQVE7UUFDekMsS0FBQyxXQUFhLE1BQU0sS0FBSyxLQUFDLE9BQU8sUUFBUTtRQUN6QyxHQUFHLE9BQU8sS0FBQyxZQUFXLE1BQU07UUFDNUIsS0FBQyxTQUFTLElBQUksYUFBYSxLQUFDO2tCQUN0QixtQkFBUyxTQUFROztZQUNuQixLQUFDLE9BQU8sS0FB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

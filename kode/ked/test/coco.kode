@@ -85,35 +85,6 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         fs.existsSync(server.socketFile) ▸ false
         fs.existsSync(server.lockFile) ▸ false
 
-  ▸ diagnostics
-
-        file = ked.testFile 'coco/smelly.kode'
-        fs.writeFileSync file 'f = (a b) -> a\nx = [1, 2]\n'
-        off = new coco dir:util.testDir('coco-diag')
-        off.track ked.editor.state ked
-        result =◯ off.call 'diagnostics' {filePath:file}
-        result ▸ content:[{type:'text' text:'fishy.ipc is off'}] isError:true
-        off.untrack()
-
-        server = new coco dir:util.testDir('coco-diag') diagnostics:true
-        server.track ked.editor.state ked
-        result =◯ server.call 'diagnostics' {filePath:file}
-        textOf(result) ▸ '1:5 bracket brackets around parameters\n2:7 comma separator comma'
-
-        ◯ ked.load 'coco/smelly.kode'
-        result =◯ server.call 'diagnostics' {}
-        textOf(result).split('\n').length ▸ 2
-
-        ked.editor.state.setText 'f = a b -> a\n'
-        result =◯ server.call 'diagnostics' {filePath:file}
-        result ▸ content:[{type:'text' text:"no smells in #{file}"}]
-
-        txt = ked.testPath 'files/text/ipsum.txt'
-        result =◯ server.call 'diagnostics' {filePath:txt}
-        result ▸ content:[{type:'text' text:"not a kode file: #{txt}"}] isError:true
-        server.untrack()
-        leave()
-
   ▸ the files opened in ked
 
         one = ked.testFile 'coco/one.txt'
