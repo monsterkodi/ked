@@ -132,6 +132,38 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
 
         leave()
 
+  ▸ the screen of ked
+
+        file = ked.testFile 'coco/screen.txt'
+        fs.writeFileSync file 'zebra\nquagga\n'
+        server = new coco dir:util.testDir('coco-screen')
+        query = args ◯->
+            result =◯ server.call 'queryKedScreen' args
+            textOf result
+
+        ◯ ked.load 'coco/screen.txt'
+        ked.draw()
+
+        plain =◯ query {}
+        plain.includes('zebra')  ▸ true
+        plain.includes('quagga') ▸ true
+        plain.includes('\x1b')   ▸ false
+        plain.split('\n').length ▸ ked.t.rows()
+
+        both =◯ query fg:true bg:true
+        both.includes('\x1b[48;2;')  ▸ true
+        both.includes('\x1b[38;2;')  ▸ true
+
+        onlyFg =◯ query fg:true
+        onlyFg.includes('\x1b[38;2;') ▸ true
+        onlyFg.includes('\x1b[48;2;') ▸ false
+
+        onlyBg =◯ query bg:true
+        onlyBg.includes('\x1b[48;2;') ▸ true
+        onlyBg.includes('\x1b[38;2;') ▸ false
+
+        leave()
+
 ▸ bridge
 
   ▸ finds its ked

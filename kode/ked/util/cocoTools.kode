@@ -1,6 +1,7 @@
 use ../../kxk    ◆ slash post kseg
 use ../edit/tool ◆ belt
 use              ◆ fishy config
+use ../view/screen ◆ vterm
 use child_process fs
 
 ■cocoTools
@@ -147,7 +148,17 @@ use child_process fs
     @queryKedConfig:  args -> error:'queryKedConfig is not implemented yet'
     @queryKedModes:   args -> error:'queryKedModes is not implemented yet'
     @queryKedEditor:  args -> error:'queryKedEditor is not implemented yet'
-    @queryKedScreen:  args -> error:'queryKedScreen is not implemented yet'
+    @queryKedScreen: args ->
+
+        frame = ked.screen.lastFrame
+        ⮐ error:'no frame drawn yet' if not frame
+        term = new vterm frame.cols frame.rows
+        term.feed frame.bytes
+        ⮐ term.text().join('\n') if not args.fg and not args.bg
+        lines = term.colored()
+        lines = lines.map((l) -> l.replace(/\x1b\[38;[0-9;]*m/g '')) if not args.fg
+        lines = lines.map((l) -> l.replace(/\x1b\[48;[0-9;]*m/g '')) if not args.bg
+        lines.join '\n'
     @queryKedLog: args ->
 
         lines = ked.logfile.query (args.amount ? 10) args.match

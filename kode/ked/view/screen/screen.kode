@@ -372,7 +372,9 @@ NONE = Object.freeze []
         
     render: =>
         
-        @t.write @renderString()
+        frame = @renderString()
+        @lastFrame = bytes:frame cols:@cols rows:@rows
+        @t.write frame
 
     renderString: => #  the frame as it is written to the terminal
 
