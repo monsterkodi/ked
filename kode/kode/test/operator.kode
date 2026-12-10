@@ -265,9 +265,15 @@ use ./utils ▪ kc ke
             p eql q
             """ ▸ true
             
-        # ke  '[1] eql null'    ▸ false
-        # ke  '[] eql null'     ▸ false
-        # ke  'null eql [null]' ▸ false
+        ke  '[1] eql null'    ▸ false
+        ke  '[] eql null'     ▸ false
+        ke  'null eql [null]' ▸ false
+        ke  'null eql null'   ▸ true
+        ke  '{} eql []'       ▸ false
+        ke  '[] eql {}'       ▸ false
+        ke  '[1] eql {0:1}'   ▸ false
+        ke  '{a:null} eql {a:null}' ▸ true
+        ke  '{a:null} eql {a:1}'    ▸ false
             
     ▸ shift
     
