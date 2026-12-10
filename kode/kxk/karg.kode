@@ -73,8 +73,8 @@ parse = (config, options={}) ->
             while s.length
                 if
                     s[0] == ''           ➜ s.shift()
-                    s[0] == '**'         ➜ o['**'] = true       s.shift()
-                    s[0] == '*'          ➜ o['*']  = true       s.shift()
+                    s[0] == '**'         ➜ o['**'] = true    ;  s.shift()
+                    s[0] == '*'          ➜ o['*']  = true    ;  s.shift()
                     s[0] == '='          ➜ o['=']  = cvt s[1];  s.shift(); s.shift()
                     s[0].startsWith '--' ➜ o['--'] = s[0][2..] or '-'; s.shift()
                     s[0].startsWith '-'  ➜ o['-']  = s[0][1..] or '-'; s.shift()

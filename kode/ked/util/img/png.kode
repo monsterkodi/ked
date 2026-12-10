@@ -186,7 +186,7 @@ dither = sb w h plte tb oind MTD -> # MTD: 0:None 1:floyd-steinberg 2:Bayer
             er = [cc[0]-nc[0] cc[1]-nc[1] cc[2]-nc[2] cc[3]-nc[3]]
             
             if MTD==1
-                if x != w-1 addErr(er err i+4 7)
+                if x != w-1 ➜ addErr(er err i+4 7)
                 if y != h-1
                     if x != 0  
                         addErr(er err i+4*w-4 3)

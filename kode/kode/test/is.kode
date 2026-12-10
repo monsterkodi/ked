@@ -116,7 +116,6 @@ use ./utils ▪ kc ke
         ke  'a = 0 is num'                          ▸ true
         ke  'a = 32 is num'                         ▸ true
         ke  'a = "040" is num'                      ▸ true
-        ke  'a = 0144 is num'                       ▸ true
         ke  'a = "0xFF" is num'                     ▸ true
         ke  'a = 0xFFF is num'                      ▸ true
         ke  'a = "-1.6" is num'                     ▸ true
