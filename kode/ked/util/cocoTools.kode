@@ -77,10 +77,10 @@ use child_process fs
             classes         strings: class names, exact: file:line, base class and methods with line numbers (◯ async, @ static)
             funcs           strings: function and method names, exact: file:line, class and flags
             posts           strings: post names or name prefixes: every post.emit and post.on site with file:line, the payload or the handler
-            files           string: a path in a project, answers the files of that project relative to its directory
+            files           string: a path in a project, answers the files of that project relative to its directory, generated files left out unless all is set
             match           string: only the files whose path includes this text
             dir             string: a path in a project, answers the directory of that project
-            all             bool: include the hits of generated files
+            all             bool: include the generated files, needed in a project that is only js
         """
         
 #!tools
@@ -247,7 +247,7 @@ use child_process fs
         if valid args.files
             prj = prjcts.dir args.files
             ⮐ error:"no project for #{args.files}" if not prj
-            files = prjcts.files(args.files).map((f) -> slash.relative f prj)
+            files = prjcts.files(args.files).filter(keep).map((f) -> slash.relative f prj)
             files = files.filter((f) -> f.includes args.match) if valid args.match
             blocks.push files.join('\n')
 

@@ -248,16 +248,22 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         prjcts.allFiles[jsFile]   = dir
 
         text =◯ query files:kodeFile
+        text ▸ 'a.kode\nb.md'
+
+        text =◯ query files:kodeFile all:true
         text ▸ 'a.kode\na.js\nb.md'
 
         text =◯ query files:kodeFile match:'.js'
+        text ▸ ''
+
+        text =◯ query files:kodeFile match:'.js' all:true
         text ▸ 'a.js'
 
         text =◯ query dir:kodeFile
         text ▸ dir
 
         text =◯ query files:kodeFile dir:kodeFile
-        text ▸ "a.kode\na.js\nb.md\n#{dir}"
+        text ▸ "a.kode\nb.md\n#{dir}"
 
         result =◯ server.call 'queryKedIndex' dir:'/nowhere/at/all'
         result.isError ▸ true
