@@ -1058,6 +1058,9 @@ use ./utils ▪ firstLineCol lastLineCol
                 log 'object ... exps?' key tokens if @debug
                 break
 
+        if @loneLiteral(tokens) and tokens[0].line == flc.line and @stack[-2]?.startsWith 'op'
+            @kode.errors.chain tokens[0]
+
         @pop '{'
 
         @kode.errors.key exps

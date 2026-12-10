@@ -9,6 +9,17 @@ plain = c ->
    
 ▸ error
   
+  ▸ assignment chain
+
+        codemsg  "x = a:1 'b' c:2"   "'b' ends the object, an assignment takes one value"
+        codemsg  "x = a:1 'b'"       "'b' ends the object, an assignment takes one value"
+        codemsg  "x += a:1 3"        "3 ends the object, an assignment takes one value"
+        codemsg  "x = y or a:1 'b'"  "'b' ends the object, an assignment takes one value"
+        errmsg   "x = [a:1 'b']"     ▸ ''
+        errmsg   "x = f a:1 'b'"     ▸ ''
+        errmsg   "f a:1 'b'"         ▸ ''
+        errmsg   "x = a:1 b:2"       ▸ ''
+
   ▸ leftover tokens
 
         codemsg  'x = 1 ➜ 2'                   'unexpected then'

@@ -124,6 +124,10 @@ isName = tok -> tok?.type in ['var' 'keyword' 'op'] and /^[A-Za-z_$][\w$]*$/.tes
         x = e.parens.exps[0]
         x.type in ['var' 'keyword'] or x.prop or x.index
 
+    chain: tok -> # x = a:1 'b' c:2 would be an object, a string and another object
+
+        @onError "#{tok.text} ends the object, an assignment takes one value" tok:tok
+
     glued: prev e -> # a (b) and a (g b) are calls with a space too many
 
         ⮐ if not e?.parens or not @callable(prev)
