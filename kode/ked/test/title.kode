@@ -409,3 +409,50 @@ titleRow = w ->
         ked.currentFile = file
 
         title.titlemsg.clear()
+
+    ▸ a message with a body is logged
+
+        logged = []
+        write  = ked.logfile.write
+        ked.logfile.write = txt -> logged.push txt
+
+        post.emit 'message' 'plain'
+        post.emit 'message' 'long' body:'one\ntwo' symbol:'✉︎'
+        post.emit 'message' error:'bad'
+
+        ked.logfile.write = write
+        title.titlemsg.clear()
+
+        logged ▸ ['✉︎ long\none\ntwo' '⚠ bad']
+
+    ▸ a message with a body opens before it is replaced
+
+        opened = []
+        opener = (t b) -> opened.push [t b]
+        post.removeListener 'message.open' ked.openMessage
+        post.on 'message.open' opener
+
+        post.emit 'message' 'first' body:'b1'
+        opened ▸ []
+
+        post.emit 'message' 'first' body:'b1'
+        opened ▸ []
+
+        post.emit 'message' 'second'
+        opened ▸ [['first' 'b1']]
+
+        post.emit 'message' 'third'
+        opened ▸ [['first' 'b1']]
+
+        post.emit 'message' 'fourth' body:'b4'
+        post.emit 'message' error:'fifth'
+        opened ▸ [['first' 'b1'] ['fourth' 'b4']]
+
+        post.emit 'message' 'sixth' body:'b6'
+        title.titlemsg.clear()
+        post.emit 'message' 'seventh'
+        opened ▸ [['first' 'b1'] ['fourth' 'b4']]
+
+        post.removeListener 'message.open' opener
+        post.on 'message.open' ked.openMessage
+        title.titlemsg.clear()

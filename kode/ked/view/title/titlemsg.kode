@@ -35,15 +35,21 @@ use ../base      ◆ view
                     
         opt ?= {}
 
+        body = valid(opt.body) ? opt.body : undefined
+
+        post.emit 'message.open' @text @body if @body and (text != @text or body != @body)
+
         @text   = text
         @level  = opt.level ? 'info'
         @symbol = opt.symbol ? (@level == 'info' ? '⦿' : '⚠')
         @fg     = opt.fg is str ? color.values(opt.fg) : opt.fg
-        @body   = opt.body if valid opt.body
-        delete @body if empty opt.body
+        @body   = body
+        delete @body if not body?
 
-        if @level == 'error'
-            ked?.logfile?.write "#{@symbol} #{text}"
+        if @level == 'error' or @body
+            log = "#{@symbol} #{text}"
+            log += "\n#{@body}" if @body
+            ked?.logfile?.write log
 
         clearTimeout @timer
         timeout = opt.timeout ? (@level == 'info' and not @body ? 4000 : 0)
