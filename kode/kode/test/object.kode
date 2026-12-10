@@ -40,14 +40,29 @@ use ./utils ▪ kc ke
 
     ▸ a default call is followed by more parameters
 
-        # kc  'f = (a=g(1) b) -> a'  ▸ # TODO
-        #     """
-        #
-        #     f = function (a = g(1), b)
-        #     {
-        #         return a
-        #     }
-        #     """
+        kc  'f = (a=g(1) b) -> a'  ▸
+            """
+        
+            f = function (a = g(1), b)
+            {
+                return a
+            }
+            """
+
+        kc  'f = (a=g(1) b=2) -> a'  ▸
+            """
+        
+            f = function (a = g(1), b = 2)
+            {
+                return a
+            }
+            """
+
+        kc  'f = (a b=g(1) c) -> a'          ▸ '\nf = function (a, b = g(1), c)\n{\n    return a\n}'
+        kc  'f = (a=g(h(1) c) b) -> a'       ▸ '\nf = function (a = g(h(1),c), b)\n{\n    return a\n}'
+        kc  'f = (a=g.h(1) b) -> a'          ▸ '\nf = function (a = g.h(1), b)\n{\n    return a\n}'
+        kc  'f = (a=g(1).x b) -> a'          ▸ '\nf = function (a = g(1).x, b)\n{\n    return a\n}'
+        kc  'x = g(1) b'                     ▸ 'x = g(1)(b)'
 
     ▸ object
 

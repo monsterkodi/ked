@@ -930,13 +930,16 @@ use ./utils ▪ firstLineCol lastLineCol
                 exps:  []
                 close: tokens.shift()
         
+        params = @paramsAhead tokens
+        @push '◯rgs' if params
         @push '('
 
         exps = @exps '(' tokens ')'
 
         close = @shiftClose 'parens' ')' tokens open
-        
+
         @pop '('
+        @pop '◯rgs' if params
 
         if comp = @lcomp(exps)
             ⮐ comp

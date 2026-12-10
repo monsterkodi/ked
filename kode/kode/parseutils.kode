@@ -82,6 +82,18 @@ argOps = ['op|' 'op&' 'op^' 'op+' 'op-' 'op*' 'op/' 'op%' 'op**' 'op<<' 'op>>' '
         if tokens[1].col == tok.col or (st and st != tok and st.line == tok.line and tokens[1].col == st.col)
             @shiftNewline rule, tokens
 
+    paramsAhead: tokens ->
+
+        depth = 1
+        for t,i in tokens
+            ⮐ false if t.type in ['nl' 'block']
+            if t.text in ['(' '[' '{']
+                depth++
+            else if t.text in [')' ']' '}']
+                depth--
+                ⮐ tokens[i+1]?.type == 'func' if depth == 0
+        false
+
     loneLiteral: tokens ->
 
         tokens[0]?.type in ['single' 'double' 'triple' 'num'] and tokens[1]?.text != ':'
