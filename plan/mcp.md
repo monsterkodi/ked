@@ -190,8 +190,8 @@ seen in a claude in the default permission mode, editing a file:
 - `session.state` ➜ `claude waits for permission`, `claude waits for your answer`, `claude is done` when a turn ends
 - each message replaces the last in the titlemsg and stays, the same title is not sent twice. errors are swallowed,
   a missing ked never slows claude
-- written in this session's mods folder `~/.claude/dev-mods/<session>/ked-events`. for every session it needs a home:
-  in the ked repo, loaded with `--plugin-dir` or installed from a marketplace
+- it lives in `~/.claude/hooks/ked-events`, versioned with `~/.claude`, not in the ked repo.
+  `CLAUDE_CODE_PLUGIN_DIRS` in the env of `~/.claude/settings.json` loads it in every session and reloads it on save
 
 ## starting claude
 

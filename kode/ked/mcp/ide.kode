@@ -82,9 +82,17 @@ openFileProps =
         if @log
             @mcp.on 'received'     (text) -> log '◂ ' + text
             @mcp.on 'notification' (method params) -> log 'ide: ' + method params
-            @ked.on 'received'     (text) -> log 'ked ◂ ' + text
-            @ked.on 'sent'         (text) -> log 'ked ▸ ' + text
-            @mcp.on 'sent'         (text) -> 
+            @ked.on 'sent'         (text) -> # log 'ked ▸ ' + text
+
+            @ked.on 'received' (text) -> 
+                m = JSON.parse text
+                if
+                    m.method == 'tools/call' 
+                        switch m.params.name
+                            'showMessage' ➜ log "△ #{m.params.arguments.title} #{m.params.arguments.body?.length ? ''}"
+                                          ➜ log "⚙ #{m.params.name}"
+
+            @mcp.on 'sent' (text) -> 
                 m = JSON.parse text
                 if
                     m.method == 'selection_changed' ➜ 
