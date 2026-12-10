@@ -57,7 +57,7 @@ toolSchemas = text ->
         schema = type:'object' properties:properties
         schema.required = required if valid required
         schemas[name] = description:lines.join(' ') inputSchema:schema
-    log "schemas" schemas
+    # log "schemas" noon(schemas)
     schemas
 
 TOOLS = toolSchemas cocoTools.tools

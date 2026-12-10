@@ -113,21 +113,21 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         text =◯ query {}
         text ▸ 'current  coco/one.txt  line 3  selected 2-3\n\nselected text:\nlpha\nbe'
 
-        text =◯ query includeTabs:true
+        text =◯ query tabs:true
         text ▸ 'current  coco/one.txt  line 3  selected 2-3\ntab      coco/two.txt  unsaved\n\nselected text:\nlpha\nbe'
 
         state.setSelections []
-        text =◯ query includeUnsavedChanges:true
+        text =◯ query unsavedChanges:true
         text ▸ ['current  coco/one.txt  line 3' '' '--- coco/two.txt' '+++ coco/two.txt (unsaved)' '@@ -1,3 +1,3 @@' '-two' '+xtwo' ' gamma' ' delta'].join('\n')
 
         state.insert 'y'
-        text =◯ query includeUnsavedChanges:true
+        text =◯ query unsavedChanges:true
         text.split('\n')[0] ▸ 'current  coco/one.txt  line 3  unsaved'
         text.includes('+bey') ▸ true
         text.includes('+xtwo') ▸ true
 
         ked.openMessage 'hello' 'body'
-        text =◯ query includeTabs:true
+        text =◯ query tabs:true
         text ▸ 'current  message hello\ntab      coco/one.txt  unsaved\ntab      coco/two.txt  unsaved'
 
         leave()

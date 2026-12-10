@@ -45,8 +45,8 @@ diagnostics
 
 queryKedFiles
     what the user has open in ked: the current file with the cursor line, the selected lines and their text, and whether it has unsaved changes. use it to see what the user looks at or refers to, like "this function" or "the selection"
-    includeUnsavedChanges  bool: include a unified diff of each buffer with unsaved changes against its file on disk
-    includeTabs            bool: include the tabs: parked files, diff tabs and message tabs
+    unsavedChanges  bool: include a unified diff of each buffer with unsaved changes against its file on disk
+    tabs            bool: include the tabs: parked files, diff tabs and message tabs
 
 queryKedConfig
     current ked config
@@ -177,7 +177,7 @@ queryKedIndex
         state = ked.editor.state
         tabs = ked.title.titletabs
         head = [cocoTools.currentLine(tabs.active,cwd)]
-        if (args.includeTabs)
+        if (args.tabs)
         {
             var list = _k_.list(tabs.tabs)
             for (var _a_ = 0; _a_ < list.length; _a_++)
@@ -191,7 +191,7 @@ queryKedIndex
         {
             blocks.push(`selected text:\n${state.textOfSelection()}`)
         }
-        if (args.includeUnsavedChanges)
+        if (args.unsavedChanges)
         {
             file = state.currentFile()
             if (!tabs.active && !_k_.empty((file)) && state.isDirty())
