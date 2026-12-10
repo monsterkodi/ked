@@ -36,11 +36,12 @@ use child_process fs
 
         queryKedConfig
             current ked config
-            key:            string: value with key path
+            value           string: key of a single value to return
+            values          strings: keys of multiple values to return
         
         queryKedModes
             information about modes
-            name:           string: mode name
+            modes           strings: the names of the modes to query
             
         queryKedEditor
             ked's editor state
@@ -51,17 +52,20 @@ use child_process fs
         
         queryKedScreen
             ked's screen as text
-            fg      bool: include text colors
-            bg      bool: include background colors
-            img     bool: include images
+            fg              bool: include text colors
+            bg              bool: include background colors
+            img             bool: include images
         
         queryKedLog
             logged lines
-            amount  int: maximal number of lines
-            match   string: only include lines that match
+            amount          int: maximal number of lines
+            match           string: only include lines that match
         
         queryKedIndex
-            the index: classes, methods and post sites straight from the indexer
+            classes, methods and post sites straight from the indexer
+            classes         strings: classes to list
+            funcs           strings: funcs to list
+            posts           strings: posts to list
         """
         
 #!tools

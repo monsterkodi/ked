@@ -57,13 +57,12 @@ toolSchemas = text ->
         schema = type:'object' properties:properties
         schema.required = required if valid required
         schemas[name] = description:lines.join(' ') inputSchema:schema
+    log "schemas" schemas
     schemas
 
 TOOLS = toolSchemas cocoTools.tools
 
 ■coco
-
-    @NOT_RUNNING: 'coco is not running'
 
     @: opt ->
 
@@ -86,7 +85,7 @@ TOOLS = toolSchemas cocoTools.tools
             @server.listen @socketFile resolve
         ◯ @writeLock()
         post.on 'coco.prompt' @onPrompt
-        log 'coco listening' @socketFile if @log
+        log 'ked listening' @socketFile if @log
 
     writeLock: ◯->
 

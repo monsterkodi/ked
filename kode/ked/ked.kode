@@ -403,7 +403,7 @@ FRAME_MS = 16
 
     promptToClaude: =>
 
-        ⮐ post.emit 'message' error:coco.NOT_RUNNING if not @coco
+        ⮐ post.emit 'message' error:'coco is not running' if not @coco
         text = cocoTools.promptText()
         ⮐ if empty text.trim()
         post.emit 'coco.prompt' text startTurn:true
