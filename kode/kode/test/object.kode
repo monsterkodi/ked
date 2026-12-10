@@ -49,6 +49,15 @@ use ./utils ▪ kc ke
             }
             """
 
+        kc  'f = a=g b=c -> a'  ▸
+            """
+        
+            f = function (a = g, b = c)
+            {
+                return a
+            }
+            """
+
         kc  'f = (a=g(1) b=2) -> a'  ▸
             """
         
