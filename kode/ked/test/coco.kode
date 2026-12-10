@@ -1,4 +1,4 @@
-use ../util     ◆ coco
+use ../util     ◆ coco config
 use ../../kxk   ◆ slash util post kseg
 use ../../kxk   ▪ sleep
 use fs net stream readline
@@ -131,6 +131,44 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         text ▸ 'current  message hello\ntab      coco/one.txt  unsaved\ntab      coco/two.txt  unsaved'
 
         leave()
+
+  ▸ the config of ked
+
+        server = new coco dir:util.testDir('coco-config')
+        query = args ◯->
+            result =◯ server.call 'queryKedConfig' args
+            textOf result
+
+        saved = config.data
+        config.data = zen:{enable:true} fishy:{ipc:false} name:'ked' list:['a' 'b']
+
+        text =◯ query {}
+        text ▸ '{"zen":{"enable":true},"fishy":{"ipc":false},"name":"ked","list":["a","b"]}'
+
+        text =◯ query value:'zen.enable'
+        text ▸ 'true'
+
+        text =◯ query value:'name'
+        text ▸ '"ked"'
+
+        text =◯ query value:'zen'
+        text ▸ '{"enable":true}'
+
+        text =◯ query values:['name' 'fishy.ipc']
+        text ▸ '{"name":"ked","fishy.ipc":false}'
+
+        text =◯ query value:'list' values:['name']
+        text ▸ '{"list":["a","b"],"name":"ked"}'
+
+        result =◯ server.call 'queryKedConfig' value:'nope'
+        result.isError ▸ true
+        textOf(result) ▸ 'no such key: nope'
+
+        result =◯ server.call 'queryKedConfig' values:['name' 'a.b' 'zen.x']
+        result.isError ▸ true
+        textOf(result) ▸ 'no such key: a.b, zen.x'
+
+        config.data = saved
 
   ▸ the screen of ked
 

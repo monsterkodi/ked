@@ -145,7 +145,19 @@ use child_process fs
         setTimeout (-> ked.restart()) 100
         'ked restarts'
 
-    @queryKedConfig:  args -> error:'queryKedConfig is not implemented yet'
+    @queryKedConfig: args ->
+
+        keys = (args.values ? []).slice()
+        keys.unshift args.value if args.value?
+        ⮐ JSON.stringify(config.data) if empty keys
+        found   = {}
+        missing = []
+        for key in keys
+            value = config.get key
+            if value? ➜ found[key] = value else missing.push key
+        ⮐ error:"no such key: #{missing.join ', '}" if valid missing
+        ⮐ JSON.stringify(found[args.value]) if args.value? and not args.values?
+        JSON.stringify found
     @queryKedModes:   args -> error:'queryKedModes is not implemented yet'
     @queryKedEditor:  args -> error:'queryKedEditor is not implemented yet'
 
