@@ -1,5 +1,45 @@
-
 use ◆ events
+
+MEMORY  = 500
+IGNORED = ['redraw']
+MAXKEYS = 6
+MAXTEXT = 40
+
+recorded = []
+count    = 0
+
+short = text -> text.length > MAXTEXT ? text.slice(0 MAXTEXT) + '…' : text
+
+keysOf = obj ->
+
+    keys = Object.keys obj
+    text = keys.slice(0 MAXKEYS)
+    text.push '…' if keys.length > MAXKEYS
+    text
+
+summary = value inner=false ->
+
+    try
+        kind = typeof value
+        ⮐ 'ƒ'         if kind == 'function'
+        ⮐ 'undefined' if kind == 'undefined'
+        ⮐ 'null'      if value == null
+        ⮐ inner ? "'#{short value}'" : short(value) if kind == 'string'
+        ⮐ String(value) if kind != 'object'
+        ⮐ "[#{value.length}]" if Array.isArray value
+        proto = Object.getPrototypeOf value
+        ⮐ "<#{value.constructor?.name ? 'object'}>" if proto != Object.prototype and proto != null
+        ⮐ "{#{keysOf(value).join ' '}}" if inner
+        pairs = keysOf(value).map (key) -> key == '…' ? key : "#{key}:#{summary value[key] true}"
+        "{#{pairs.join ' '}}"
+    catch err
+        '?'
+
+record = event args ->
+
+    count += 1
+    recorded.push n:count time:Date.now() name:String(event) args:args.map((a) -> summary a).join(' ')
+    recorded.splice 0 recorded.length-MEMORY if recorded.length > MEMORY
 
 ■post□events
 
@@ -13,7 +53,11 @@ export
 
     poster: poster
 
-    emit: event args… -> poster.emit event args…
+    MEMORY: MEMORY
+
+    emit: event args… ->
+        record event args if event not in IGNORED
+        poster.emit event args…
 
     on: event cb ->
         if cb is func
@@ -22,3 +66,13 @@ export
             log 'post.on no func?' event cb
 
     removeListener: event cb -> poster.removeListener event cb
+
+    counter: -> count
+
+    recent: opt ->
+
+        match  = opt?.match ? ''
+        since  = opt?.since ? 0
+        amount = opt?.amount ? MEMORY
+        list   = recorded.filter (e) -> e.n > since and e.name.startsWith match
+        list.slice(Math.max(0 list.length-amount)).map (e) -> Object.assign {} e

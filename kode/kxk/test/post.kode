@@ -64,3 +64,79 @@ use .. ◆ post
         post.emit 'constructor'
         post.emit 'toString'
         calls ▸ 1
+
+  ▸ recent posts
+
+        names = (entries) -> entries.map (e) -> e.name
+        argsOf = (entries) -> entries.map (e) -> e.args
+
+        post.emit 'test.rec.a' 1 'two' true null
+        post.emit 'test.rec.b'
+        post.emit 'test.other'
+        post.emit 'test.rec.c' 'x'
+
+        names(post.recent(match:'test.rec'))    ▸ ['test.rec.a' 'test.rec.b' 'test.rec.c']
+        names(post.recent(match:'test.rec' amount:2)) ▸ ['test.rec.b' 'test.rec.c']
+        argsOf(post.recent(match:'test.rec.a')) ▸ ['1 two true null']
+        argsOf(post.recent(match:'test.rec.b')) ▸ ['']
+        post.recent(match:'nothing.at.all') ▸ []
+
+  ▸ recent posts since a counter
+
+        post.emit 'test.since.a'
+        mark = post.recent(match:'test.since')[-1].n
+        post.emit 'test.since.b'
+        post.emit 'test.since.c'
+
+        post.recent(match:'test.since' since:mark).map((e) -> e.name) ▸ ['test.since.b' 'test.since.c']
+        post.recent(match:'test.since' since:mark+2) ▸ []
+        post.recent(match:'test.since')[0].n ▸ mark
+        post.counter() >= mark+2 ▸ true
+
+        a = post.recent(match:'test.since')
+        a[1].n - a[0].n ▸ 1
+        a[0].time > 0   ▸ true
+
+  ▸ payload summaries
+
+        argsOf = (name) -> post.recent(match:name)[-1].args
+
+        post.emit 'test.sum.str' 'a'.repeat(100)
+        argsOf('test.sum.str') ▸ 'a'.repeat(40) + '…'
+
+        post.emit 'test.sum.obj' error:'restart refused' n:3 flag:false nothing:null
+        argsOf('test.sum.obj') ▸ "{error:'restart refused' n:3 flag:false nothing:null}"
+
+        post.emit 'test.sum.nested' list:[1 2 3] inner:{a:1} fn:(->)
+        argsOf('test.sum.nested') ▸ "{list:[3] inner:{a} fn:ƒ}"
+
+        post.emit 'test.sum.many' {a:1 b:2 c:3 d:4 e:5 f:6 g:7 h:8}
+        argsOf('test.sum.many') ▸ '{a:1 b:2 c:3 d:4 e:5 f:6 …}'
+
+        post.emit 'test.sum.arr' [1 2 3 4]
+        argsOf('test.sum.arr') ▸ '[4]'
+
+        post.emit 'test.sum.inst' new Map
+        argsOf('test.sum.inst') ▸ '<Map>'
+
+        post.emit 'test.sum.undef' undefined 5
+        argsOf('test.sum.undef') ▸ 'undefined 5'
+
+        big = {}
+        big.self = big
+        post.emit 'test.sum.cycle' big
+        argsOf('test.sum.cycle') ▸ '{self:{self}}'
+
+  ▸ posts that are not recorded
+
+        post.emit 'redraw'
+        post.emit 'redraw' 1
+        post.recent(match:'redraw') ▸ []
+
+  ▸ the record keeps the last posts only
+
+        for i in 0...post.MEMORY+10
+            post.emit 'test.ring' i
+        entries = post.recent match:'test.ring' amount:post.MEMORY*2
+        entries.length  ▸ post.MEMORY
+        entries[-1].args ▸ "#{post.MEMORY+9}"

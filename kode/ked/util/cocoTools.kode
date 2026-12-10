@@ -82,6 +82,12 @@ use child_process fs
             amount          int: maximal number of lines
             match           string: only include lines that match
         
+        queryKedPosts
+            the last posts on ked's event bus, one per line: #counter time name and a short summary of the payload, strings and plain values as they are, objects as {key:value}, arrays as [length], class instances as <Name>. the newest last. redraw is not recorded. use sendKeys and then this to see what a key press set in motion
+            match           string: only the posts whose name starts with this text
+            amount          int: how many of the newest posts, default 20
+            since           int: only the posts after this counter, to see what happened since the last call
+
         queryKedIndex
             the live index of the indexed projects: classes with their methods, functions, post sites and the files of a project. without parameters the classes grouped by file. paths are relative to the working directory when inside it. hits in generated files of the extensions in searcher.exclude, like js, are left out unless all is set
             classes         strings: class names, exact: file:line, base class and methods with line numbers (◯ async, @ static)
@@ -281,6 +287,21 @@ use child_process fs
         lines = ked.logfile.query (args.amount ? 10) args.match
         ⮐ 'no log lines' if empty lines
         lines.join '\n'
+
+    @queryKedPosts: args ->
+
+        entries = post.recent match:args.match since:args.since amount:(args.amount ? 20)
+        if empty entries
+            ⮐ valid(args.since) ? "no posts after ##{args.since}" : 'no posts'
+        entries.map((e) -> cocoTools.postLine e).join '\n'
+
+    @postLine: entry ->
+
+        date  = new Date entry.time
+        stamp = date.toTimeString().slice(0 8) + '.' + String(date.getMilliseconds()).padStart(3 '0')
+        line  = "##{entry.n} #{stamp} #{entry.name}"
+        line += " #{entry.args}" if valid entry.args
+        line
 
 #!index
 

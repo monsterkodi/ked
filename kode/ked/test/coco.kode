@@ -186,6 +186,41 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         hideAll()
         leave()
 
+  ▸ the posts of ked
+
+        server = new coco dir:util.testDir('coco-posts')
+        query = args ◯->
+            result =◯ server.call 'queryKedPosts' args
+            textOf result
+
+        post.emit 'test.qp.a' 'one' n:2
+        post.emit 'test.qp.b'
+        post.emit 'test.qp.c' 3
+
+        text  =◯ query match:'test.qp'
+        lines = text.split '\n'
+        lines.length ▸ 3
+        /^#\d+ \d\d:\d\d:\d\d\.\d{3} test\.qp\.a one \{n:2\}$/.test(lines[0]) ▸ true
+        /^#\d+ \d\d:\d\d:\d\d\.\d{3} test\.qp\.b$/.test(lines[1])             ▸ true
+        /^#\d+ \d\d:\d\d:\d\d\.\d{3} test\.qp\.c 3$/.test(lines[2])           ▸ true
+
+        text =◯ query match:'test.qp' amount:1
+        text.split('\n').length ▸ 1
+        text.includes('test.qp.c') ▸ true
+
+        mark = int lines[0].split(' ')[0].slice(1)
+        text =◯ query match:'test.qp' since:mark
+        text.split('\n').map((l) -> l.split(' ')[2]) ▸ ['test.qp.b' 'test.qp.c']
+
+        text =◯ query match:'test.qp' since:mark+99999
+        text ▸ "no posts after ##{mark+99999}"
+
+        text =◯ query match:'test.nothing.here'
+        text ▸ 'no posts'
+
+        text =◯ query amount:3
+        text.split('\n').length ▸ 3
+
   ▸ the keys sent to ked
 
         file = ked.testFile 'coco/keys.txt'
