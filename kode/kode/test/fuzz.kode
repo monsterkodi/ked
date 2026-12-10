@@ -1,5 +1,5 @@
 
-use ./utils ▪ kc
+use ./utils ▪ kcx
 use ..     ◆ lexer
 
 SEED  = +(◯ process.env.KODE_FUZZ_SEED)  ? 1
@@ -66,7 +66,7 @@ REGRESSIONS = [
     for src in REGRESSIONS
 
         try
-            kc src ◆file
+            kcx src ◆file
         catch err
             if internal err
                 msg = String err
@@ -83,7 +83,7 @@ REGRESSIONS = [
         src = program r
 
         try
-            kc src ◆file
+            kcx src ◆file
         catch err
             if internal err
                 msg = String err

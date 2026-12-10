@@ -3,22 +3,28 @@ use ../kode
 
 kde = -> new kode header:false
 kdd = -> new kode header:false debug:true verbose:true
-kc  = c f ->
+kcx = c f ->
 
     k = kde().compile c f
-    if k.startsWith '// monsterkodi/kode' ➜ k = k[k.indexOf('\n')+2..]
-    if k.startsWith 'var _k_'             ➜ k = k[k.indexOf('\n')+2..]
-    if k.startsWith 'var '                ➜ k = k[k.indexOf('\n')+2..]
+    if k.startsWith 'var _k_' ➜ k = k[k.indexOf('\n')+2..]
+    if k.startsWith 'var '    ➜ k = k[k.indexOf('\n')+2..]
 
     i = k.indexOf '\n//# source'
     if i >= 0 then k = k.slice 0, i
 
     k
 
+kc = c f ->
+
+    try
+        kcx c f
+    catch err
+        String err
+
 errmsg = c ->
 
     try
-        kc c 'err.kode'
+        kcx c 'err.kode'
         ''
     catch err
         String err
@@ -45,7 +51,8 @@ export
             log c
             log err
             
-    kc: kc
+    kc:  kc
+    kcx: kcx
 
     kd: c f -> 
         k = kdd().compile c f

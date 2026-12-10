@@ -8,6 +8,11 @@ plain = c ->
     ansi.strip m.replace(/\x1b\]8;;[^\x07\x1b]*(\x07|\x1b\\)/g, '')
    
 ▸ error
+  
+  ▸ regex needs parentheses
+        
+        # codemsg  'f /a b/'                 ▸ 'regex needs parentheses' # TODO
+        # codemsg  'x = s.replace /a b/g ""' ▸ 'regex needs parentheses' # TODO
                     
   ▸ for as operand
 
