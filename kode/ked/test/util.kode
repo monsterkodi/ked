@@ -203,6 +203,33 @@ alive   = pids... -> (pid) -> pid in pids
         logfile.pruneFile util.testPath('logfile/missing.log') max:10 keep:0 alive:alive()
         fs.existsSync(util.testPath('logfile/missing.log')) ▸ false
 
+    ▸ query returns the recent lines
+
+        log = new logfile 'q-1' test:true
+
+        log.query(10) ▸ []
+
+        log.write 'one'
+        log.write 'two\nthree'
+        log.write '\x1b[31mfour\x1b[0m'
+
+        log.query(10)       ▸ ['one' 'two' 'three' 'four']
+        log.query(2)        ▸ ['three' 'four']
+        log.query(10 'T')   ▸ ['two' 'three']
+        log.query(1 'o')    ▸ ['four']
+        log.query(10 'xyz') ▸ []
+
+    ▸ query keeps only the last 1000 lines
+
+        log = new logfile 'q-2' test:true
+
+        for i in 0...1005
+            log.write "line #{i}"
+
+        log.query(2000).length ▸ 1000
+        log.query(2000)[0]     ▸ 'line 5'
+        log.query(1)           ▸ ['line 1004']
+
 #!harness
   ▸ harness
 

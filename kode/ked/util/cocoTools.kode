@@ -148,7 +148,11 @@ use child_process fs
     @queryKedModes:   args -> error:'queryKedModes is not implemented yet'
     @queryKedEditor:  args -> error:'queryKedEditor is not implemented yet'
     @queryKedScreen:  args -> error:'queryKedScreen is not implemented yet'
-    @queryKedLog:     args -> error:'queryKedLog is not implemented yet'
+    @queryKedLog: args ->
+
+        lines = ked.logfile.query (args.amount ? 10) args.match
+        ⮐ 'no log lines' if empty lines
+        lines.join '\n'
     @queryKedIndex:   args -> error:'queryKedIndex is not implemented yet'
 
 #!editor

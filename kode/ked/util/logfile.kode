@@ -5,13 +5,15 @@ use ../../kxk/util ▪ pidAlive
 
 ■logfile
 
-    @max:  500000 # prune when more than @max characters
-    @keep: 100000 # how many characters to @keep
+    @max:    500000 # prune when more than @max characters
+    @keep:   100000 # how many characters to @keep
+    @memory: 1000   # how many lines of this instance stay in memory
 
     @: @name args ->
 
         @headless = args.headless
         @lines    = []
+        @recent   = []
 
         ⮐ if args.test
 
@@ -62,8 +64,22 @@ use ../../kxk/util ▪ pidAlive
         @lines = []
         lines
 
+    remember: txt ->
+
+        @recent = @recent.concat txt.replace(/\x1b\[[0-9;]*m/g '').split('\n')
+        @recent = @recent[-logfile.memory..] if @recent.length > logfile.memory
+
+    query: amount match ->
+
+        lines = @recent
+        if valid match
+            needle = match.toLowerCase()
+            lines  = lines.filter (l) -> l.toLowerCase().includes needle
+        lines[-amount..]
+
     write: txt ->
 
+        @remember txt if not @headless
         ⮐ if @headless or not @file or @closed
 
         try
