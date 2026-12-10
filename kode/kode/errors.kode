@@ -126,7 +126,7 @@ isName = tok -> tok?.type in ['var' 'keyword' 'op'] and /^[A-Za-z_$][\w$]*$/.tes
 
     chain: tok -> # x = a:1 'b' c:2 would be an object, a string and another object
 
-        @onError "#{tok.text} ends the object, an assignment takes one value" tok:tok
+        @onError "unexpected #{tok.text} after the object" tok:tok
 
     glued: prev e -> # a (b) and a (g b) are calls with a space too many
 
