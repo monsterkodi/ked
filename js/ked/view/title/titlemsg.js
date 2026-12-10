@@ -48,7 +48,7 @@ titlemsg = (function ()
 
     titlemsg.prototype["onMessage"] = function (text, opt)
     {
-        var body, k, log, timeout, _43_28_, _44_29_, _52_24_, _55_30_
+        var k, level, symbol, timeout, _38_27_, _39_28_, _42_24_, _52_24_, _55_30_
 
         if (_k_.isObj(text))
         {
@@ -69,31 +69,24 @@ titlemsg = (function ()
             }
         }
         opt = (opt != null ? opt : {})
-        body = (!_k_.empty((opt.body)) ? opt.body : undefined)
-        if (this.body && (text !== this.text || body !== this.body))
+        level = ((_38_27_=opt.level) != null ? _38_27_ : 'info')
+        symbol = ((_39_28_=opt.symbol) != null ? _39_28_ : ((level === 'info' ? '⦿' : '⚠')))
+        if (!_k_.empty(opt.body))
         {
-            post.emit('message.open',this.text,this.body)
+            ;(ked != null ? (_42_24_=ked.logfile) != null ? _42_24_.write(`${symbol} ${text}\n${opt.body}`) : undefined : undefined)
+            post.emit('message.tab',text,opt.body)
+            return
         }
         this.text = text
-        this.level = ((_43_28_=opt.level) != null ? _43_28_ : 'info')
-        this.symbol = ((_44_29_=opt.symbol) != null ? _44_29_ : ((this.level === 'info' ? '⦿' : '⚠')))
+        this.level = level
+        this.symbol = symbol
         this.fg = (_k_.isStr(opt.fg) ? color.values(opt.fg) : opt.fg)
-        this.body = body
-        if (!(body != null))
+        if (this.level === 'error')
         {
-            delete this.body
-        }
-        if (this.level === 'error' || this.body)
-        {
-            log = `${this.symbol} ${text}`
-            if (this.body)
-            {
-                log += `\n${this.body}`
-            }
-            ;(ked != null ? (_52_24_=ked.logfile) != null ? _52_24_.write(log) : undefined : undefined)
+            ;(ked != null ? (_52_24_=ked.logfile) != null ? _52_24_.write(`${this.symbol} ${text}`) : undefined : undefined)
         }
         clearTimeout(this.timer)
-        timeout = ((_55_30_=opt.timeout) != null ? _55_30_ : ((this.level === 'info' && !this.body ? 4000 : 0)))
+        timeout = ((_55_30_=opt.timeout) != null ? _55_30_ : ((this.level === 'info' ? 4000 : 0)))
         if (timeout)
         {
             this.timer = setTimeout(this.clear,timeout)
@@ -105,7 +98,6 @@ titlemsg = (function ()
     {
         clearTimeout(this.timer)
         delete this.text
-        delete this.body
         return post.emit('redraw')
     }
 
@@ -137,10 +129,6 @@ titlemsg = (function ()
         }
         if (event.type === 'press')
         {
-            if (this.body)
-            {
-                post.emit('message.open',this.text,this.body)
-            }
             this.clear()
         }
         return true
@@ -148,7 +136,7 @@ titlemsg = (function ()
 
     titlemsg.prototype["draw"] = function (x, y, w)
     {
-        var ch, colors, content, fg, i, _93_31_
+        var ch, colors, content, fg, i, _90_31_
 
         this.layout(x,y,w,1)
         if (this.noText() || w < 3)
@@ -166,7 +154,7 @@ titlemsg = (function ()
         for (i = 0; i < list.length; i++)
         {
             ch = list[i]
-            fg = (i === 0 ? (((_93_31_=this.fg) != null ? _93_31_ : colors.symbol)) : colors.fg)
+            fg = (i === 0 ? (((_90_31_=this.fg) != null ? _90_31_ : colors.symbol)) : colors.fg)
             this.cells.set(i + 1,0,ch,fg,colors.bg)
         }
         return this.cells.set(w - 1,0,'',colors.bg,theme.title.dark)
@@ -177,4 +165,4 @@ titlemsg = (function ()
 
 export default titlemsg;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoidGl0bGVtc2cuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL3ZpZXcvdGl0bGUvdGl0bGVtc2cua29kZSJdLCJtYXBwaW5ncyI6Ijs7OztPQUNhLFVBQUE7SUFBTTs7T0FDQSxZQUFUO09BQWUsWUFBZjs7T0FDUyxXQUFaOzs7QUFFTixZQUFEOzt5QkFBVTthQUdOLFVBQUcsUUFBTzs7Ozs7Ozs7Ozs7aURBRUEsT0FBTztRQUViLEtBQUMsT0FBTztRQUVSLEtBQUssR0FBRyxVQUFnQixLQUFDO1FBQ3pCLEtBQUssR0FBRyxnQkFBZ0IsS0FBQzs7O3dCQUU3Qjs7UUFFSSxhQUFhLEtBQUM7UUFDZCxLQUFLLGVBQWUsVUFBZ0IsS0FBQztlQUNyQyxLQUFLLGVBQWUsZ0JBQWdCLEtBQUM7Ozt3QkFFekMsNkJBQWdCOztZQUFvQixLQUFDLFNBQVE7O21CQUFyQixLQUFDOzs7O3dCQUV6Qix3QkFBVyxNQUFLOzs7O1lBRUQsVUFBUjs7d0JBQ1csUUFBTzs7O2dCQUFiO3FCQUNHLEtBQUs7OzBCQUNjOzt3QkFBbEIsTUFBTTs7b0JBQ04sSUFBSSxRQUFRO29CQUNaLE9BQU8sS0FBSztvQkFDWjs7OztRQUVaLE9BQUEsY0FBQTtRQUVBLG9CQUFhLElBQUksU0FBUSxJQUFJLE9BQU87WUFFSSxLQUFDLFNBQVUsU0FBUSxLQUFDLFFBQVEsU0FBUSxLQUFDOztZQUE3RSxLQUFLLEtBQUssZUFBZSxLQUFDLEtBQUssS0FBQzs7UUFFaEMsS0FBQyxPQUFTO1FBQ1YsS0FBQyxrQkFBUyxJQUFJLDJCQUFRO1FBQ3RCLEtBQUMsbUJBQVMsSUFBSSw4QkFBVSxLQUFDLFVBQVMsU0FBUyxNQUFNO1FBQ2pELEtBQUMsTUFBbUIsVUFBVixJQUFJLE1BQVksTUFBTSxPQUFPLElBQUksTUFBTSxJQUFJO1FBQ3JELEtBQUMsT0FBUztjQUNVOzttQkFBYixLQUFDOztZQUVMLEtBQUMsVUFBUyxXQUFXLEtBQUM7O1lBQ3JCLFNBQVMsS0FBQyxVQUFVO2dCQUNHLEtBQUM7O2dCQUF4QixZQUFZLEtBQUM7O2NBQ2IsdUJBQUEsSUFBSywyQkFBUyxNQUFNOztRQUV4QixhQUFhLEtBQUM7UUFDZCxvQkFBVSxJQUFJLCtCQUFXLEtBQUMsVUFBUyxXQUFlLEtBQUMsT0FBTyxPQUFPO1lBQzNCOztZQUF0QyxLQUFDLFFBQVEsV0FBVyxLQUFDLE1BQU07O2VBRTNCLEtBQUssS0FBSzs7O3dCQUVkOztRQUVJLGFBQWEsS0FBQztlQUNQLEtBQUM7ZUFDRCxLQUFDO2VBQ1IsS0FBSyxLQUFLOzs7d0JBRWQ7O2lCQUE0QixVQUFULEtBQUM7Ozt3QkFDcEI7O2dCQUFlLEtBQUMsV0FBVyxJQUFJLEtBQUMsYUFBYSxTQUFTOzs7d0JBQ3REOztnQkFBZSxLQUFDLFdBQVcsSUFBSTs7O3dCQUMvQjs7MkJBQXVCLEtBQUMsVUFBVSxLQUFDOzs7d0JBRW5DLHNCQUFTOztZQUVNLEtBQUMsYUFBZ0IsS0FBQyxNQUFNLGNBQWM7O21CQUEvQzs7WUFDQyxNQUFNLFNBQVE7O2dCQUMyQixLQUFDOztnQkFBekMsS0FBSyxLQUFLLGVBQWUsS0FBQyxLQUFLLEtBQUM7O1lBQ2hDLEtBQUM7O2VBQ0w7Ozt3QkFFSixtQkFBTSxHQUFFLEdBQUU7Ozs7UUFFTixLQUFDLE9BQU8sRUFBRSxFQUFFLEVBQUU7WUFFVCxLQUFDLFlBQVksSUFBSTs7OztRQUV0QixTQUFVLE1BQU0sUUFBUSxLQUFDO1FBQ3pCLFVBQVUsS0FBQztZQUNSLFFBQVEsU0FBUyxJQUFFOztZQUNsQixXQUFVLElBQUksSUFBSSxjQUFRLEdBQUksSUFBRSxLQUFLLE1BQU0sUUFBUTs7UUFFdkQsS0FBQyxNQUFNLElBQUksRUFBRSxFQUFFLElBQUksT0FBTyxHQUFHLE1BQU0sTUFBTTs0QkFDN0I7YUFBTDs7WUFBSDtZQUNBLE1BQUssTUFBSyxlQUFLLEtBQUMsd0JBQUssT0FBTyxXQUFVLE9BQU87WUFDN0MsS0FBQyxNQUFNLElBQUksSUFBRSxFQUFFLEVBQUUsR0FBRyxHQUFHLE9BQU87O2VBQ2xDLEtBQUMsTUFBTSxJQUFJLElBQUUsRUFBRSxFQUFFLElBQUksT0FBTyxHQUFHLE1BQU0sTUFBTTs7O1dBekZsRDs7O2VBMkZNIn0=
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoidGl0bGVtc2cuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL3ZpZXcvdGl0bGUvdGl0bGVtc2cua29kZSJdLCJtYXBwaW5ncyI6Ijs7OztPQUNhLFVBQUE7SUFBTTs7T0FDQSxZQUFUO09BQWUsWUFBZjs7T0FDUyxXQUFaOzs7QUFFTixZQUFEOzt5QkFBVTthQUdOLFVBQUcsUUFBTzs7Ozs7Ozs7Ozs7aURBRUEsT0FBTztRQUViLEtBQUMsT0FBTztRQUVSLEtBQUssR0FBRyxVQUFnQixLQUFDO1FBQ3pCLEtBQUssR0FBRyxnQkFBZ0IsS0FBQzs7O3dCQUU3Qjs7UUFFSSxhQUFhLEtBQUM7UUFDZCxLQUFLLGVBQWUsVUFBZ0IsS0FBQztlQUNyQyxLQUFLLGVBQWUsZ0JBQWdCLEtBQUM7Ozt3QkFFekMsNkJBQWdCOztZQUFvQixLQUFDLFNBQVE7O21CQUFyQixLQUFDOzs7O3dCQUV6Qix3QkFBVyxNQUFLOzs7O1lBRUQsVUFBUjs7d0JBQ1csUUFBTzs7O2dCQUFiO3FCQUNHLEtBQUs7OzBCQUNjOzt3QkFBbEIsTUFBTTs7b0JBQ04sSUFBSSxRQUFRO29CQUNaLE9BQU8sS0FBSztvQkFDWjs7OztRQUVaLE9BQUEsY0FBQTtRQUVBLGtCQUFTLElBQUksMkJBQVE7UUFDckIsbUJBQVMsSUFBSSw4QkFBVSxVQUFTLFNBQVMsTUFBTTt1QkFFdEMsSUFBSTs7Y0FDVCx1QkFBQSxJQUFLLDJCQUFTLFNBQVMsVUFBVSxTQUFTLElBQUk7WUFDOUMsS0FBSyxLQUFLLGNBQWMsS0FBSyxJQUFJOzs7UUFHckMsS0FBQyxPQUFTO1FBQ1YsS0FBQyxRQUFTO1FBQ1YsS0FBQyxTQUFTO1FBQ1YsS0FBQyxNQUFtQixVQUFWLElBQUksTUFBWSxNQUFNLE9BQU8sSUFBSSxNQUFNLElBQUk7WUFFbEQsS0FBQyxVQUFTOztjQUNULHVCQUFBLElBQUssMkJBQVMsU0FBUyxLQUFDLFVBQVU7O1FBRXRDLGFBQWEsS0FBQztRQUNkLG9CQUFVLElBQUksK0JBQVcsS0FBQyxVQUFTLFNBQVMsT0FBTztZQUNiOztZQUF0QyxLQUFDLFFBQVEsV0FBVyxLQUFDLE1BQU07O2VBRTNCLEtBQUssS0FBSzs7O3dCQUVkOztRQUVJLGFBQWEsS0FBQztlQUNQLEtBQUM7ZUFDUixLQUFLLEtBQUs7Ozt3QkFFZDs7aUJBQTRCLFVBQVQsS0FBQzs7O3dCQUNwQjs7Z0JBQWUsS0FBQyxXQUFXLElBQUksS0FBQyxhQUFhLFNBQVM7Ozt3QkFDdEQ7O2dCQUFlLEtBQUMsV0FBVyxJQUFJOzs7d0JBQy9COzsyQkFBdUIsS0FBQyxVQUFVLEtBQUM7Ozt3QkFFbkMsc0JBQVM7O1lBRU0sS0FBQyxhQUFnQixLQUFDLE1BQU0sY0FBYzs7bUJBQS9DOztZQUNVLE1BQU0sU0FBUTs7WUFBMUIsS0FBQzs7ZUFDRDs7O3dCQUVKLG1CQUFNLEdBQUUsR0FBRTs7OztRQUVOLEtBQUMsT0FBTyxFQUFFLEVBQUUsRUFBRTtZQUVULEtBQUMsWUFBWSxJQUFJOzs7O1FBRXRCLFNBQVUsTUFBTSxRQUFRLEtBQUM7UUFDekIsVUFBVSxLQUFDO1lBQ1IsUUFBUSxTQUFTLElBQUU7O1lBQ2xCLFdBQVUsSUFBSSxJQUFJLGNBQVEsR0FBSSxJQUFFLEtBQUssTUFBTSxRQUFROztRQUV2RCxLQUFDLE1BQU0sSUFBSSxFQUFFLEVBQUUsSUFBSSxPQUFPLEdBQUcsTUFBTSxNQUFNOzRCQUM3QjthQUFMOztZQUFIO1lBQ0EsTUFBSyxNQUFLLGVBQUssS0FBQyx3QkFBSyxPQUFPLFdBQVUsT0FBTztZQUM3QyxLQUFDLE1BQU0sSUFBSSxJQUFFLEVBQUUsRUFBRSxHQUFHLEdBQUcsT0FBTzs7ZUFDbEMsS0FBQyxNQUFNLElBQUksSUFBRSxFQUFFLEVBQUUsSUFBSSxPQUFPLEdBQUcsTUFBTSxNQUFNOzs7V0F0RmxEOzs7ZUF3Rk0ifQ==

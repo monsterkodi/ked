@@ -79,6 +79,12 @@ use                 ◆ titlefile
         @adjustText()
         tab
 
+    append: tab =>
+
+        @tabs.push tab
+        @adjustText()
+        tab
+
     isDirty: tab -> tab.kind != 'diff' and tab.state? and state.prototype.isDirty.call tab.state
 
     anyDirty: => @tabs.some (tab) => @isDirty tab

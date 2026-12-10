@@ -60,7 +60,8 @@ coco, the co-coder, is claude seen from ked. `kode/ked/util/coco.kode` is the wh
 - a diff tab parks and restores like a file tab, `shift+cmd+t` closes it, cmd+s and cmd+r do nothing.
   the same diff again replaces its tab, a named tab (`tab`) is updated in place. `dir` is the repo for the crumbs
 - `showMessage {title body timeout}`: `title` goes to the titlemsg with the symbol ☻. with a `body` the symbol is U+F075,
-  the message stays until clicked and the click (`message.open`) opens a new tab with the title and the body
+  the message is not shown in the title: it is logged (`symbol title`, then the body) and `message.tab` appends a tab
+  at the end with the title and the body, the current buffer and focus stay
 - `diagnostics {filePath}`: the fishy smells of a kode file, one per line `line:column rule message`, 1-based.
   the unsaved text when the file is open and dirty, else the file on disk. without a path the current file.
   errors: `fishy.ipc is off` (read when coco starts), `not a kode file`, `no such file`. no hits: `no smells in <path>`.

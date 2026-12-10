@@ -422,37 +422,33 @@ titleRow = w ->
 
         ked.logfile.write = write
         title.titlemsg.clear()
+        title.titletabs.clear()
 
         logged ▸ ['✉︎ long\none\ntwo' '⚠ bad']
 
-    ▸ a message with a body opens before it is replaced
+    ▸ a message with a body becomes the last tab
 
-        opened = []
-        opener = (t b) -> opened.push [t b]
-        post.removeListener 'message.open' ked.openMessage
-        post.on 'message.open' opener
+        tabs = title.titletabs
+        tabs.clear()
+        file = ked.currentFile
 
-        post.emit 'message' 'first' body:'b1'
-        opened ▸ []
+        post.emit 'message' 'shown'
+        post.emit 'message' 'first' body:'one\ntwo'
+        post.emit 'message' 'second' body:'three'
 
-        post.emit 'message' 'first' body:'b1'
-        opened ▸ []
+        tabs.tabs.map((t) -> t.label) ▸ ['first' 'second']
+        tabs.tabs[0].state.s.lines.map((l) -> kseg.str l) ▸ ['first' '' 'one' 'two']
+        tabs.tabs[1].state.s.lines.map((l) -> kseg.str l) ▸ ['second' '' 'three']
 
-        post.emit 'message' 'second'
-        opened ▸ [['first' 'b1']]
+        title.titlemsg.text ▸ 'shown'
+        ked.currentFile     ▸ file
+        tabs.active?        ▸ false
 
-        post.emit 'message' 'third'
-        opened ▸ [['first' 'b1']]
+        ◯ ked.loadTab tabs.tabs[0] 'drop'
+        state.s.lines.map((l) -> kseg.str l) ▸ ['first' '' 'one' 'two']
+        tabs.tabs.map((t) -> t.label)        ▸ ['second']
+        tabs.active                          ▸ label:'first'
 
-        post.emit 'message' 'fourth' body:'b4'
-        post.emit 'message' error:'fifth'
-        opened ▸ [['first' 'b1'] ['fourth' 'b4']]
-
-        post.emit 'message' 'sixth' body:'b6'
-        title.titlemsg.clear()
-        post.emit 'message' 'seventh'
-        opened ▸ [['first' 'b1'] ['fourth' 'b4']]
-
-        post.removeListener 'message.open' opener
-        post.on 'message.open' ked.openMessage
+        tabs.clear()
+        tabs.active = null
         title.titlemsg.clear()

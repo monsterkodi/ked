@@ -4,7 +4,7 @@ use ./index       ◆ prjcts indexer
 use ./util        ◆ logfile session help frecent git config dumpstate leak fileutil fishy coco cocoTools
 use ./util/img    ◆ rounded squares sircels
 use ./edit/tool   ◆ belt
-use ./edit        ◆ mode susan
+use ./edit        ◆ mode susan state
 use ./edit/tool   ◆ sue layout
 use ./edit/mode   ◆ filepos
 use ./view/base   ◆ view input
@@ -93,7 +93,7 @@ FRAME_MS = 16
         post.on 'quicky'            @onQuicky
         post.on 'file.new'          @newFile
         post.on 'tab.load'          @loadTab
-        post.on 'message.open'      @openMessage
+        post.on 'message.tab'       @addMessageTab
         post.on 'file.reload'       @reloadFile
         post.on 'file.open'         @openFile
         post.on 'file.openTab'      @openTab
@@ -153,7 +153,7 @@ FRAME_MS = 16
         post.removeListener 'quicky'            @onQuicky
         post.removeListener 'file.new'          @newFile
         post.removeListener 'tab.load'          @loadTab
-        post.removeListener 'message.open'      @openMessage
+        post.removeListener 'message.tab'       @addMessageTab
         post.removeListener 'file.reload'       @reloadFile
         post.removeListener 'file.open'         @openFile
         post.removeListener 'file.openTab'      @openTab
@@ -496,14 +496,13 @@ FRAME_MS = 16
         @title.titletabs.park @currentFile
         @newFile()
 
-    openMessage: title body =>
+    addMessageTab: title body =>
 
-        @newTab()
-        @editor.state.loadLines "#{title}\n\n#{body}".split('\n')
-        @title.titletabs.active = label:title
-        @title.setDiff '' title
-        @t.setTitle title
-        @t.setCursor 0 0
+        st   = @editor.state
+        made = new state st.cells st.owner()
+        made.loadLines "#{title}\n\n#{body}".split('\n')
+        tabs = @title.titletabs
+        tabs.append file:null modes:[] state:tabs.strip(made) label:title
         @redraw()
 
     closeTab: =>

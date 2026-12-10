@@ -129,9 +129,10 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         text.includes('+bey') ▸ true
         text.includes('+xtwo') ▸ true
 
-        ked.openMessage 'hello' 'body'
+        ked.addMessageTab 'hello' 'body'
         text =◯ query tabs:true
-        text ▸ 'current  message hello\ntab      coco/one.txt  unsaved\ntab      coco/two.txt  unsaved'
+        text.split('\n').slice(-1) ▸ ['tab      message hello']
+        ked.title.titletabs.tabs.pop()
 
         leave()
 
@@ -859,9 +860,9 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         title.clear()
 
         result =◯ bridgeCall b 6 'showMessage' {title:'long' body:'one\ntwo'}
-        title.symbol ▸ ''
-        title.body ▸ 'one\ntwo'
-        title.clear()
+        title.text ▸ undefined
+        ked.title.titletabs.tabs.map((t) -> t.label) ▸ ['long']
+        ked.title.titletabs.clear()
 
         result =◯ bridgeCall b 7 'showDiff' {rev:'HEAD'}
         result ▸ content:[{type:'text' text:'not in a git repo: /work'}] isError:true

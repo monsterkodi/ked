@@ -147,7 +147,7 @@ TOOLS = toolSchemas cocoTools.tools
     call: name args ◯=>
 
         ⮐ errorResult "unknown tool: #{name}" if not TOOLS[name]
-        log "⚙ " (name == 'showMessage' ? args?.title : '') if @log
+        log "⚙ #{name}" if @log
         try
             answer =◯ cocoTools[name] (args ? {}) @claudeCwd
         catch err
