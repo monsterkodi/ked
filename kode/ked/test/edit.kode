@@ -605,6 +605,24 @@ mouse = type x y opt={} ->
         belt.deindentLineRangesAndPositionsAtIndices lines immutable([]) immutable([[2 1]]) [1] unitOf ▸ [[kseg('◆1') kseg('◆2')] [] [[0 1]]]
 
      
+▸ editor registry
+
+    cls = ked.editor.constructor
+
+    cls.instances['editor'] ▸ ked.editor
+
+    a = new cls ked.screen 'reg_a' ['mouse']
+    cls.instances['reg_a'] ▸ a
+
+    b = new cls ked.screen 'reg_a' ['mouse']
+    cls.instances['reg_a'] ▸ b
+
+    a.del()
+    cls.instances['reg_a'] ▸ b
+
+    b.del()
+    cls.instances['reg_a']? ▸ false
+
 ▸ syntaxAtPos
 
     setup ext:'kode' lines:['class Foo' 'x']

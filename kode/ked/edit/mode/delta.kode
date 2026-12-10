@@ -37,7 +37,7 @@ use              ◆ gamma
 
         super()
 
-        @gammaEditor ?= new editor @state.cells.screen "#{@state.name}_gamma" ['scroll' 'gutter' 'mouse' 'gamma' 'focusCursor']
+        @gammaEditor ?= new editor @state.cells.screen "#{@state.owner()}_gamma" ['scroll' 'gutter' 'mouse' 'gamma' 'focusCursor']
         @gammaEditor.show() if not @solo
         mode.start @gammaEditor.state 'gamma'
 

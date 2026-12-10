@@ -277,6 +277,83 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
 
         leave()
 
+  ▸ the editors of ked
+
+        file = ked.testFile 'coco/editors.txt'
+        fs.writeFileSync file 'zebra\nquagga\nzebra again'
+        server = new coco dir:util.testDir('coco-editors')
+        server.claudeCwd = ked.testDir()
+        call = name args ◯->
+            result =◯ server.call name args
+            textOf result
+        queryEd = args ◯-> JSON.parse(◯ call('queryKedEditor' args))
+        differ  = ked.differ
+        patch   = belt.patchForGitDiff ['diff --git a/f.txt b/f.txt' '--- a/f.txt' '+++ b/f.txt' '@@ -1,3 +1,3 @@' ' one' '-two' '+TWO' ' three'].join('\n')
+        sources = [{old:'one\ntwo\nthree\n' new:'one\nTWO\nthree\n'}]
+
+        ◯ ked.load 'coco/editors.txt'
+        ked.finder.show 'zebra'
+
+        main =◯ queryEd {}
+        main.name    ▸ 'editor'
+        main.visible ▸ true
+
+        same =◯ queryEd editor:'editor'
+        same.name    ▸ 'editor'
+
+        input =◯ queryEd editor:'finder_input' from:1 to:1
+        input.name   ▸ 'finder_input'
+        input.file   ▸ null
+        input.visible ▸ true
+        input.text   ▸ from:1 to:1 lines:['zebra']
+
+        choices =◯ queryEd editor:'finder_choices' lines:true
+        choices.name ▸ 'finder_choices'
+        choices.text.lines.includes(' zebra') ▸ true
+
+        text =◯ call 'queryKedEditor' editor:'nope'
+        /^no such editor: nope, known: .*\beditor\b/.test(text) ▸ true
+        text.includes('finder_input') ▸ true
+
+        ked.finder.hide()
+
+        differ.show()
+        differ.showDiff patch '/work' sources false
+
+        diffed =◯ queryEd editor:'differ_diffed' from:1 to:5
+        diffed.name ▸ 'differ_diffed'
+        diffed.text.lines.slice(2) ▸ ['one' 'TWO' 'three']
+
+        gamma =◯ queryEd editor:'differ_diffed_gamma' from:1 to:5
+        gamma.name  ▸ 'differ_diffed_gamma'
+        gamma.text.lines.slice(2) ▸ ['one' 'two' 'three']
+
+        modes = JSON.parse(◯ call('queryKedModes' editor:'differ_diffed' modes:['delta' 'gamma']))
+        modes.delta.active ▸ true
+        modes.delta.solo   ▸ false
+        modes.gamma ▸ active:false
+
+        gmodes = JSON.parse(◯ call('queryKedModes' editor:'differ_diffed_gamma'))
+        gmodes.gamma ▸ true
+        gmodes.delta ▸ false
+
+        text =◯ call 'queryKedModes' editor:'nope'
+        text.startsWith('no such editor: nope, known: ') ▸ true
+
+        one = JSON.parse(◯ call('queryKedOverlays' overlays:['differ' 'finder']))
+        one.differ.editors ▸ ['differ_input' 'differ_input2' 'differ_choices' 'differ_diffed' 'differ_diffed_gamma']
+        one.finder.visible ▸ false
+
+        ked.finder.show 'zebra'
+        one = JSON.parse(◯ call('queryKedOverlays' overlays:['finder']))
+        one.finder.editors ▸ ['finder_input' 'finder_input2' 'finder_choices']
+        ked.finder.hide()
+
+        differ.showDiffed false
+        differ.hide()
+        mode.stop differ.diffed.state 'delta'
+        leave()
+
   ▸ the editor of ked
 
         file = ked.testFile 'coco/editor.kode'

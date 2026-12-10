@@ -14,10 +14,14 @@ use                ◆ state draw complete mode susan keys
     rendering is handled in draw
 ###
 
+    @instances: {} # the live editors by name
+
     @: @screen @name features ->
-        
+
         super @screen @name features
-        
+
+        editor.instances[@name] = @
+
         @focusable = true
         @pointerType = 'text' if @feats.mouse
 
@@ -42,6 +46,7 @@ use                ◆ state draw complete mode susan keys
         
     del: => # call when the editor is going away
 
+        delete editor.instances[@name] if editor.instances[@name] == @
         post.removeListener 'focus'        @onFocus
         post.removeListener 'modes.loaded' @onModesLoaded
         mode.release @state

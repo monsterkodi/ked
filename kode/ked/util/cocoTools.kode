@@ -3,7 +3,7 @@ use ../../kxk    ▪ sleep
 use ../edit/tool ◆ belt
 use              ◆ fishy config
 use ../view/screen ◆ vterm
-use ../edit      ◆ mode
+use ../edit      ◆ mode editor
 use ../index     ◆ prjcts
 use child_process fs
 
@@ -53,16 +53,18 @@ use child_process fs
             values          strings: keys of multiple values to return
         
         queryKedModes
-            information about modes
+            which modes are active in an editor as json, and with modes the plain data of those mode instances
             modes           strings: the names of the modes to query
+            editor          string: the name of the editor, default editor, the main one. an unknown name answers with the known names
             
         queryKedOverlays
-            the popups of ked: menu quicky browse saveas droop macro clippo context finder searcher replacer differ. without parameters the names of the shown ones as a json list. with overlays the state of each: its input text, the number of choices, the current choice and the first rows. the differ has a view, list or diff, and in the diff view the files and the visible rows of the new and old pane
+            the popups of ked: menu quicky browse saveas droop macro clippo context finder searcher replacer differ. without parameters the names of the shown ones as a json list. with overlays the state of each: its input text, the number of choices, the current choice and the first rows, and the names of its editors, to use with the editor parameter of queryKedEditor and queryKedModes. the differ has a view, list or diff, and in the diff view the files and the visible rows of the new and old pane
             overlays        strings: the names of the overlays to inspect
             rows            int: how many rows to list per overlay and per diff pane, default 10
 
         queryKedEditor
-            the main editor of ked as json. without parameters an overview: file, dirty, line count, view, size, main cursor, counts of cursors, selections and highlights, undo and redo depth, wrap, scaling, features. lines and columns are 1-based
+            an editor of ked as json, the main one by default. without parameters an overview: file, visible, dirty, line count, view, size, main cursor, counts of cursors, selections and highlights, undo and redo depth, wrap, scaling, features. lines and columns are 1-based. the editors inside the popups and the diff panes are reached by name, see queryKedOverlays
+            editor          string: the name of the editor, default editor. an unknown name answers with the known names
             lines           bool: the lines in the view as text
             from            int: the text of the lines from this line on, to the line given by to or the end
             to              int: the last line of the text
@@ -215,9 +217,18 @@ use child_process fs
         ⮐ error:"no such key: #{missing.join ', '}" if valid missing
         ⮐ JSON.stringify(found[args.value]) if args.value? and not args.values?
         JSON.stringify found
+    @editorNamed: name ->
+
+        name ?= 'editor'
+        found = editor.instances[name]
+        ⮐ editor:found if found
+        error:"no such editor: #{name}, known: #{Object.keys(editor.instances).join ', '}"
+
     @queryKedModes: args ->
 
-        state = ked.editor.state
+        named = cocoTools.editorNamed args.editor
+        ⮐ named if named.error
+        state = named.editor.state
         found = {}
         if empty args.modes
             for name in mode.names()
@@ -231,20 +242,23 @@ use child_process fs
         JSON.stringify found
     @queryKedEditor: args cwd ->
 
-        editor = ked.editor
-        state  = editor.state
+        named = cocoTools.editorNamed args.editor
+        ⮐ named if named.error
+        ed     = named.editor
+        state  = ed.state
         [x y]  = state.mainCursor()
         file   = state.currentFile()
         data   =
-            file:       valid(file) ? cocoTools.relPath(file cwd) : null
-            name:       editor.name
+            file:       ed == ked.editor and valid(file) ? cocoTools.relPath(file cwd) : null
+            name:       ed.name
+            visible:    ed.visible()
             dirty:      state.isDirty()
             readOnly:   state.readOnly ? false
-            focus:      editor.hasFocus()
+            focus:      ed.hasFocus()
             lines:      state.s.lines.length
             view:       {x:state.s.view[0] line:state.s.view[1]+1}
-            rows:       editor.cells.rows
-            cols:       editor.cells.cols
+            rows:       ed.cells.rows
+            cols:       ed.cells.cols
             totalRows:  state.totalRows()
             cursor:     {line:y+1 col:x+1}
             cursors:    state.s.cursors.length
@@ -254,7 +268,7 @@ use child_process fs
             redo:       state.r.length
             wrap:       {wrappable:state.wrappable word:state.wrap.word ranges:state.wrap.ranges.length}
             scaling:    state.scaling
-            features:   Object.keys(editor.feats).filter((f) -> editor.feats[f])
+            features:   Object.keys(ed.feats).filter((f) -> ed.feats[f])
         data.cursors    = state.s.cursors.map((c) -> [c[1]+1 c[0]+1]) if args.cursors
         data.selections = state.s.selections.map((r) -> [r[1]+1 r[0]+1 r[3]+1 r[2]+1]) if args.selections
         data.highlights = state.s.highlights.map((s) -> [s[1]+1 s[0]+1 s[2]+1]) if args.highlights
@@ -266,7 +280,7 @@ use child_process fs
             to    = Math.min total to
             data.text = from:from to:to lines:state.s.lines.slice(from-1 to).map((l) -> kseg.str l)
         if args.syntax
-            syntax = editor.syntaxAtPos([x y]) ? editor.syntaxAtPos([x-1 y])
+            syntax = ed.syntaxAtPos([x y]) ? ed.syntaxAtPos([x-1 y])
             data.syntax = syntax ? {line:y+1 col:syntax.x+1 class:syntax.class color:syntax.color} : null
         JSON.stringify data
 
@@ -390,6 +404,10 @@ use child_process fs
 
         data = visible:overlay.visible()
         ⮐ data if not data.visible
+        names = [overlay.input?.name overlay.input2?.name overlay.choices?.name overlay.diffed?.name]
+        gamma = "#{overlay.diffed?.name}_gamma"
+        names.push gamma if editor.instances[gamma]
+        data.editors = names.filter((n) -> n?)
         data.input  = overlay.input.current()  if valid overlay.input.current()
         data.input2 = overlay.input2.current() if valid overlay.input2?.current()
         choices = overlay.choices
