@@ -70,8 +70,6 @@ use ./utils ▪ kc ke
             }
             """
 
-    #     ke  '[1] eql null'      ▸ false # TODO 
-
     ▸ regex with spaces
 
         kc  '/^a b/'                  ▸ '/^a b/'

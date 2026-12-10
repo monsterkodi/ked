@@ -265,6 +265,10 @@ use ./utils ▪ kc ke
             p eql q
             """ ▸ true
             
+        # ke  '[1] eql null'    ▸ false
+        # ke  '[] eql null'     ▸ false
+        # ke  'null eql [null]' ▸ false
+            
     ▸ shift
     
         kc  "a = 0xffff >>> 8" ▸ "a = 0xffff >>> 8" 
