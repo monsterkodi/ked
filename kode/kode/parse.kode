@@ -551,7 +551,8 @@ plusString = op next -> op.text == '+' and next?.type in ['single' 'double' 'tri
                 '{' ➜ nxt.text == '}'
                 
             break if b
-            
+            break if @stack[-1] == 'opnew' and e.call
+
             if e.text == '@' and unspaced and tokens[0].type in ['var''keyword''op']
                 e = @this e tokens
                 break
@@ -640,7 +641,6 @@ plusString = op next -> op.text == '+' and next?.type in ['single' 'double' 'tri
                     '[' not in @stack and
                     @stack[-1] not in ['(' 'call' 'args('] and
                     not @isOperandInArgs() and
-                    not (@stack[-1] == 'opnew' and e.call) and
                     (@stack[-1] not in ['▸args' ':'] or (nxt.line > llc.line and nxt.col > flc.col)) and
                     nxt.text not in ['then' 'when' 'else' 'break' 'continue' 'in' 'of' 'for' 'while'] and
                     (nxt.text not in ['if'] or not @noThenAhead(tokens)) and

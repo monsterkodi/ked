@@ -136,6 +136,14 @@ toExport["class"] = async function ()
         compare(kc(`a = new app
     dir: __dirname`),`a = new app({dir:__dirname})`)
         compare(kc("o = k:(new X(a)) m:1"),"o = {k:(new X(a)),m:1}")
+        compare(kc("new X(a).f()?.p"),";((_1_12_=new X(a).f()) != null ? _1_12_.p : undefined)")
+        compare(kc("(new X(a)).f()?.p"),";((_1_14_=(new X(a)).f()) != null ? _1_14_.p : undefined)")
+        compare(kc("x = new X(a)?.p"),"x = ((_1_12_=new X(a)) != null ? _1_12_.p : undefined)")
+        compare(kc("x = new X(a).f(1)?.p.q"),"x = ((_1_17_=new X(a).f(1)) != null ? _1_17_.p.q : undefined)")
+        compare(kc("x = new X.Y(a).f()?.p"),"x = ((_1_18_=new X.Y(a).f()) != null ? _1_18_.p : undefined)")
+        compare(kc("x = new X(a)(b)"),"x = new X(a)(b)")
+        compare(kc("x = new X(a)[0]"),"x = new X(a)[0]")
+        compare(kc("x = new X(a).p + 1"),"x = new X(a).p + 1")
         compare(kc("o = k:new X(a) m:1"),kc("o = k:new X(a), m:1"))
         compare(kc("o = k:new X(a) m:1"),"o = {k:new X(a),m:1}")
         compare(kc("o = k:new X() m:1"),"o = {k:new X(),m:1}")
@@ -242,4 +250,4 @@ toExport._test_ = true
 export default toExport
 
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiY2xhc3MuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uL2tvZGUva29kZS90ZXN0L2NsYXNzLmtvZGUiXSwibWFwcGluZ3MiOiI7T0FDTSxZQUFBO0lBQVE7SUFBRzs7Ozs7O1FBUUQsUUFGUixHQUFJLFdBR0E7Ozs7OztRQVdJLFFBSFIsR0FBSTtZQUlBOzs7Ozs7Ozs7UUFlSSxRQUpSLEdBQUk7O2FBS0E7Ozs7Ozs7Ozs7OztRQWtCSSxRQUpSLEdBQUk7O1lBS0E7Ozs7Ozs7OztRQWdCSSxRQUpSLEdBQUk7O2FBS0E7Ozs7Ozs7OztRQWlCSSxRQUxSLEdBQUk7OzthQU1BOzs7Ozs7Ozs7Ozs7UUFxQkksUUFOUixHQUFJOzs7O2dCQU9BOzs7Ozs7Ozs7Ozs7O1FBc0JJLFFBTlIsR0FBSTs7OztjQU9BOzs7Ozs7Ozs7Ozs7O1FBcUJJLFFBTFIsR0FBSTs7O3NCQU1BOzs7Ozs7Ozs7Ozs7WUFrQlEsUUFIUixHQUFJO1lBSUE7Ozs7Ozs7OztRQWFBLFFBSFIsR0FBSTtxQkFJQTtRQUl3QixRQUE1QixHQUFJLHdCQUE0QjtRQUdKLFFBQTVCLEdBQUksc0JBQTRCLEdBQUc7UUFDUCxRQUE1QixHQUFJLHNCQUE0QjtRQUNKLFFBQTVCLEdBQUkscUJBQTRCO1FBQ0osUUFBNUIsR0FBSSxtQkFBNEI7UUFFQSxRQUFoQyxHQUFJLG9CQUFnQztRQUNKLFFBQWhDLEdBQUksc0JBQWdDOzs7O1FBTzVCLFFBSFIsR0FBSTtZQUlBOzs7Ozs7Ozs7OztRQXFCSSxRQVBSLEdBQUk7Ozs7O2NBUUE7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7UUFxQ0ksUUFUUixHQUFJOzs7Ozs7O2dCQVVBOzs7Ozs7Ozs7Ozs7Ozs7O1FBeUJJLFFBTlIsR0FBSTs7OztzQkFPQTs7Ozs7Ozs7Ozs7Ozs7UUFtQkksUUFIUixHQUFJO2FBSUEifQ==
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiY2xhc3MuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uL2tvZGUva29kZS90ZXN0L2NsYXNzLmtvZGUiXSwibWFwcGluZ3MiOiI7T0FDTSxZQUFBO0lBQVE7SUFBRzs7Ozs7O1FBUUQsUUFGUixHQUFJLFdBR0E7Ozs7OztRQVdJLFFBSFIsR0FBSTtZQUlBOzs7Ozs7Ozs7UUFlSSxRQUpSLEdBQUk7O2FBS0E7Ozs7Ozs7Ozs7OztRQWtCSSxRQUpSLEdBQUk7O1lBS0E7Ozs7Ozs7OztRQWdCSSxRQUpSLEdBQUk7O2FBS0E7Ozs7Ozs7OztRQWlCSSxRQUxSLEdBQUk7OzthQU1BOzs7Ozs7Ozs7Ozs7UUFxQkksUUFOUixHQUFJOzs7O2dCQU9BOzs7Ozs7Ozs7Ozs7O1FBc0JJLFFBTlIsR0FBSTs7OztjQU9BOzs7Ozs7Ozs7Ozs7O1FBcUJJLFFBTFIsR0FBSTs7O3NCQU1BOzs7Ozs7Ozs7Ozs7WUFrQlEsUUFIUixHQUFJO1lBSUE7Ozs7Ozs7OztRQWFBLFFBSFIsR0FBSTtxQkFJQTtRQUl3QixRQUE1QixHQUFJLHdCQUE0QjtRQUVKLFFBQTVCLEdBQUksbUJBQTRCO1FBQ0osUUFBNUIsR0FBSSxxQkFBNEI7UUFDQSxRQUFoQyxHQUFJLG1CQUFnQztRQUNKLFFBQWhDLEdBQUksMEJBQWdDO1FBQ0osUUFBaEMsR0FBSSx5QkFBZ0M7UUFDSixRQUFoQyxHQUFJLG1CQUFnQztRQUNKLFFBQWhDLEdBQUksbUJBQWdDO1FBQ0osUUFBaEMsR0FBSSxzQkFBZ0M7UUFDUixRQUE1QixHQUFJLHNCQUE0QixHQUFHO1FBQ1AsUUFBNUIsR0FBSSxzQkFBNEI7UUFDSixRQUE1QixHQUFJLHFCQUE0QjtRQUNKLFFBQTVCLEdBQUksbUJBQTRCO1FBRUEsUUFBaEMsR0FBSSxvQkFBZ0M7UUFDSixRQUFoQyxHQUFJLHNCQUFnQzs7OztRQU81QixRQUhSLEdBQUk7WUFJQTs7Ozs7Ozs7Ozs7UUFxQkksUUFQUixHQUFJOzs7OztjQVFBOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7O1FBcUNJLFFBVFIsR0FBSTs7Ozs7OztnQkFVQTs7Ozs7Ozs7Ozs7Ozs7OztRQXlCSSxRQU5SLEdBQUk7Ozs7c0JBT0E7Ozs7Ozs7Ozs7Ozs7O1FBbUJJLFFBSFIsR0FBSTthQUlBIn0=
