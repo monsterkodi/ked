@@ -133,6 +133,13 @@ use child_process fs
                 blocks.push diff
         blocks.filter((block) -> valid block).join('\n\n')
 
+    @queryKedConfig:  args -> error:'queryKedConfig is not implemented yet'
+    @queryKedModes:   args -> error:'queryKedModes is not implemented yet'
+    @queryKedEditor:  args -> error:'queryKedEditor is not implemented yet'
+    @queryKedScreen:  args -> error:'queryKedScreen is not implemented yet'
+    @queryKedLog:     args -> error:'queryKedLog is not implemented yet'
+    @queryKedIndex:   args -> error:'queryKedIndex is not implemented yet'
+
 #!editor
 
     @promptText: -> ked.editor.state.textOfSelectionOrCursorLines().replace /\n+$/ ''
