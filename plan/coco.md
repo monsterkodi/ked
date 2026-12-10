@@ -78,7 +78,7 @@ coco, the co-coder, is claude seen from ked. `kode/ked/util/coco.kode` is the wh
 - `queryKedLog {amount match}`: the last lines (default 10) of the log, optionally those that contain `match` (case insensitive).
   `logfile` keeps the last 1000 lines in memory, so the log of other keds writing to the same file doesn't mix in
 - `queryKedScreen {fg bg img}`: the last frame fed through a `vterm`, plain text. `fg` and `bg` keep the colors (`ansi.stripFG`/`stripBG`).
-  `img` adds a block `images` with the kitty placements, one per line: `name #id.placement row R col C WxHpx +x,y zZ`, or `none`.
+  `img` adds a block `images` with the kitty placements, one per line: `name id I pl P row R col C WxHpx +x,y zZ` (kitty's image and placement id), or `none`.
   `ttio.write` feeds short writes (under 200 chars: cursor moves and graphics commands, not frames or image data) to a tracker vterm
 - `queryKedConfig {value values}`: json, the whole config without `sourceFileExtensions` by default. missing keys: `no such key: …`
 - `queryKedModes {modes editor}`: without `modes` `{mode:active}`, with them the active flag and the plain data of the instances

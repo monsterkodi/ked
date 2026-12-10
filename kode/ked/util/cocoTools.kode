@@ -311,7 +311,7 @@ use child_process fs
         for img in placed
             name = names[img.i] ? 'image'
             if counts[name] == 1 or name in detailed
-                lines.push "#{name} ##{img.i}.#{img.p} row #{img.y+1} col #{img.x+1} #{img.pw}x#{img.ph}px +#{img.px},#{img.py} z#{img.z}"
+                lines.push "#{name} id #{img.i} pl #{img.p} row #{img.y+1} col #{img.x+1} #{img.pw}x#{img.ph}px +#{img.px},#{img.py} z#{img.z}"
             else if not shown[name]
                 shown[name] = true
                 group = placed.filter (p) -> (names[p.i] ? 'image') == name

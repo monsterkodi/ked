@@ -726,11 +726,11 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         ked.t.write '\x1b_Gq=1,a=p,i=10,p=3,X=0,Y=0,w=8,h=16,z=1,C=1\x1b\\'
         ked.t.imgNames[9] = 'testimg'
         text =◯ query img:true
-        text.endsWith('\n\nimages\nimage #10.3 row 1 col 1 8x16px +0,0 z1\ntestimg #9.1 row 3 col 5 40x20px +1,2 z5') ▸ true
+        text.endsWith('\n\nimages\nimage id 10 pl 3 row 1 col 1 8x16px +0,0 z1\ntestimg id 9 pl 1 row 3 col 5 40x20px +1,2 z5') ▸ true
 
         text =◯ query img:true fg:true
         text.includes('\x1b[38;2;')    ▸ true
-        text.endsWith('z1\ntestimg #9.1 row 3 col 5 40x20px +1,2 z5') ▸ true
+        text.endsWith('z1\ntestimg id 9 pl 1 row 3 col 5 40x20px +1,2 z5') ▸ true
 
         ked.t.imgNames[20] = 'strip'
         for n in 0...5
@@ -740,10 +740,10 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         ked.t.write '\x1b_Gq=1,a=p,i=20,p=9,X=0,Y=0,z=0,C=1\x1b\\'
 
         text =◯ query img:true
-        text.endsWith('z1\ntestimg #9.1 row 3 col 5 40x20px +1,2 z5\nstrip ×6 rows 5-9 cols 8-9') ▸ true
+        text.endsWith('z1\ntestimg id 9 pl 1 row 3 col 5 40x20px +1,2 z5\nstrip ×6 rows 5-9 cols 8-9') ▸ true
 
         text =◯ query imgs:['strip']
-        text.endsWith('z5\nstrip #20.1 row 5 col 8 0x0px +0,0 z0\nstrip #20.9 row 5 col 9 0x0px +0,0 z0\nstrip #20.2 row 6 col 8 0x0px +0,1 z0\nstrip #20.3 row 7 col 8 0x0px +0,2 z0\nstrip #20.4 row 8 col 8 0x0px +0,3 z0\nstrip #20.5 row 9 col 8 0x0px +0,4 z0') ▸ true
+        text.endsWith('z5\nstrip id 20 pl 1 row 5 col 8 0x0px +0,0 z0\nstrip id 20 pl 9 row 5 col 9 0x0px +0,0 z0\nstrip id 20 pl 2 row 6 col 8 0x0px +0,1 z0\nstrip id 20 pl 3 row 7 col 8 0x0px +0,2 z0\nstrip id 20 pl 4 row 8 col 8 0x0px +0,3 z0\nstrip id 20 pl 5 row 9 col 8 0x0px +0,4 z0') ▸ true
         text.includes('strip ×') ▸ false
 
         ked.t.write '\x1b_Gq=2,a=d,d=A\x1b\\'
