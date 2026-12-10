@@ -60,6 +60,12 @@ coco, the co-coder, is claude seen from ked. `kode/ked/util/coco.kode` is the wh
   the unsaved text when the file is open and dirty, else the file on disk. without a path the current file.
   errors: `fishy.ipc is off` (read when coco starts), `not a kode file`, `no such file`. no hits: `no smells in <path>`.
   the model calls it itself now, nobody calls it around edits anymore
+- `queryFilesOpenedInKed {includeUnsavedChanges includeTabs}`: plain text, the first block one line per file:
+  `current  <path>  line 3  selected 2-3 7  unsaved`, paths relative to claude's cwd when inside it.
+  a diff tab is `diff <label>  <repo>`, a message tab `message <title>`, a buffer without a file `untitled`.
+  then the selected text, when the current buffer is a file with a selection.
+  `includeTabs` adds a `tab` line per parked tab, `includeUnsavedChanges` adds `diff -u` of every dirty file buffer,
+  the current one and parked ones, against its file on disk (`/dev/null` for a new file). both off: a cheap "where is the user"
 
 ## prompts from ked
 
@@ -88,7 +94,7 @@ coco, the co-coder, is claude seen from ked. `kode/ked/util/coco.kode` is the wh
 
 ## open
 
-- more tools, to decide: reading the buffer with unsaved changes, the open files of ked, the selection
+- more tools, to decide
 - kode compile errors in `diagnostics`: fishy's parse error has no position
 - several keds on the same folder: the newest lock wins
 - running a single ked test file alone never exits, at HEAD too: a runner quirk, `kk -t` is fine
