@@ -49,16 +49,20 @@ use ./utils ▪ kc ke kd
             }
             """
 
-        # kc  """
-        #     s = 1 ; cmp = a b -> a > b
-        #     """ ▸
-        #     """
-        #     s = 1
-        #     cmp = function (a, b)
-        #     {
-        #         return a > b
-        #     }
-        #     """ # TODO
+        kc  """
+            s = 1 ; cmp = a b -> a > b
+            """ ▸
+            """
+            s = 1
+            cmp = function (a, b)
+            {
+                return a > b
+            }
+            """
+
+        kc  's = 1 ; c = -> 2'        ▸ 's = 1\nc = function ()\n{\n    return 2\n}'
+        kc  's = 1 ; c = a -> a'      ▸ 's = 1\nc = function (a)\n{\n    return a\n}'
+        kc  'x = 1 ; y = a b -> a b'  ▸ 'x = 1\ny = function (a, b)\n{\n    return a(b)\n}'
 
         # kc  """
         #     f a cb: res -> res

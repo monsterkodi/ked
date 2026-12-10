@@ -280,6 +280,7 @@ argOps = ['op|' 'op&' 'op^' 'op+' 'op-' 'op*' 'op/' 'op%' 'op**' 'op<<' 'op>>' '
             t = tokens[ti]
             ⮐ true  if t.type == 'func'
             ⮐ false if t.text in ['('')'] # '.'
+            ⮐ false if t.text == ';' and t.type == 'punct' and depth == 0
             depth++ if t.text == '{'
             depth-- if t.text == '}'
             if t.text == ':' and t.type == 'punct' and depth == 0 and tokens[ti-2]?.text != '='
