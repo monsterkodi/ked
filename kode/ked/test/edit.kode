@@ -615,8 +615,13 @@ mouse = type x y opt={} ->
     syntax.class.length > 0 ▸ true
     syntax.class      ▸ editor.state.syntax.getClass(0 0)
 
-    editor.syntaxAtPos([9 0]).x ▸ 8
+    editor.syntaxAtPos([1 0]).x ▸ 1
+    editor.syntaxAtPos([5 0]).x ▸ 5
+    editor.syntaxAtPos([8 0]).x ▸ 8
+    editor.syntaxAtPos([5 0]).class ▸ editor.state.syntax.getClass(5 0)
+    editor.syntaxAtPos([9 0])   ▸ null
     editor.syntaxAtPos([20 0])  ▸ null
+    editor.syntaxAtPos([-1 0])  ▸ null
     editor.syntaxAtPos([0 5])   ▸ null
     editor.syntaxAtPos([0 -1])  ▸ null
 

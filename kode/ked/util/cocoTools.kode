@@ -62,7 +62,7 @@ use child_process fs
             cursors         bool: the list of cursors as [line col]
             selections      bool: the list of selections as [line col line col]
             highlights      bool: the list of highlights as [line col endCol]
-            syntax          bool: the syntax class and color at the main cursor
+            syntax          bool: the syntax class and color of the character under the main cursor, the one before it at the end of a line
 
         queryKedScreen
             ked's screen as text
@@ -226,7 +226,7 @@ use child_process fs
             to    = Math.min total to
             data.text = from:from to:to lines:state.s.lines.slice(from-1 to).map((l) -> kseg.str l)
         if args.syntax
-            syntax = editor.syntaxAtPos [x y]
+            syntax = editor.syntaxAtPos([x y]) ? editor.syntaxAtPos([x-1 y])
             data.syntax = syntax ? {line:y+1 col:syntax.x+1 class:syntax.class color:syntax.color} : null
         JSON.stringify data
 

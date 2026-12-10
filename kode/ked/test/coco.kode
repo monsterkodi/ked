@@ -255,7 +255,17 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         state.setCursors [[0 0]]
         sx = ked.editor.syntaxAtPos [0 0]
         one =◯ query syntax:true
-        one.syntax       ▸ line:1 col:sx.x+1 class:sx.class color:sx.color
+        one.syntax       ▸ line:1 col:1 class:sx.class color:sx.color
+
+        state.setCursors [[2 1]]
+        sx = ked.editor.syntaxAtPos [2 1]
+        one =◯ query syntax:true
+        one.syntax       ▸ line:2 col:3 class:sx.class color:sx.color
+
+        state.setCursors [[4 0]]
+        sx = ked.editor.syntaxAtPos [3 0]
+        one =◯ query syntax:true
+        one.syntax       ▸ line:1 col:4 class:sx.class color:sx.color
 
         state.setCursors [[20 0]]
         one =◯ query syntax:true
