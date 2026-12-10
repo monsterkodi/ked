@@ -28,13 +28,10 @@ parkDisk = text dirty ◯->
 
 press = combo -> ked.onKey combo {combo:combo}
 
-openDiff = name file ◯->
-    text = fs.readFileSync(file 'utf8').replace 'ipsum' 'IPSUM'
-    ◯ ked.openDiffTab name:name file:file text:text
-
 shows = word -> state.s.lines.some (line) -> kseg.str(line).includes word
 
 gitRepo = ->
+    fs.rmSync ked.testPath('repo') recursive:true force:true
     dir = ked.testDir 'repo'
     put = file text -> fs.writeFileSync slash.path(dir file) text
     sh  = cmd -> child_process.execSync cmd cwd:dir
@@ -462,14 +459,13 @@ titleRow = w=200 ->
 
         ◯ fresh()
         file = ked.testPath 'files/text/ipsum.txt'
-        opened =◯ openDiff 'd1' file
+        repo = gitRepo()
+        ◯ ked.showDiffTab rev:'HEAD' repo:repo
 
         tabs.active.kind ▸ 'diff'
-        tabs.active.name ▸ 'd1'
         mode.isActive(state 'delta') ▸ true
         state.readOnly ▸ true
-        ked.currentFile ▸ undefined
-        shows('IPSUM') ▸ true
+        shows('BEE') ▸ true
         names() ▸ ['ipsum.txt']
         tabs.anyDirty() ▸ false
 
@@ -478,174 +474,41 @@ titleRow = w=200 ->
         ked.currentFile ▸ file
         mode.isActive(state 'delta') ▸ false
         state.readOnly ▸ false
-        shows('IPSUM') ▸ false
+        shows('BEE') ▸ false
         tabs.tabs[0].kind ▸ 'diff'
-        tabs.tabs[0].label ▸ 'd1'
+        tabs.tabs[0].label ▸ 'HEAD'
 
         ◯ ked.loadTab tabs.tabs[0]
 
         mode.isActive(state 'delta') ▸ true
-        shows('IPSUM') ▸ true
-        ked.decideDiff false
-        tabs.clear()
-
-    ▸ a diff tab is decided
-
-        ◯ fresh()
-        file = ked.testPath 'files/text/ipsum.txt'
-        opened =◯ openDiff 'd1' file
-        ked.decideDiff true
-        decision =◯ opened.decided
-        decision ▸ 'accept'
-        ked.currentFile ▸ file
-        tabs.active ▸ null
-        tabs.tabs.length ▸ 0
-        mode.isActive(state 'delta') ▸ false
-
-        opened =◯ openDiff 'd2' file
+        shows('BEE') ▸ true
         ked.closeTab()
-        decision =◯ opened.decided
-        decision ▸ 'reject'
         ked.currentFile ▸ file
-        tabs.tabs.length ▸ 0
-
-        opened =◯ openDiff 'd3' file
-        ked.reloadOrReject()
-        decision =◯ opened.decided
-        decision ▸ 'reject'
-        ked.currentFile ▸ file
-        tabs.tabs.length ▸ 0
-
-    ▸ claude closes diff tabs
-
-        ◯ fresh()
-        file  = ked.testPath 'files/text/ipsum.txt'
-        one   =◯ openDiff 'd1' file
-        two   =◯ openDiff 'd2' file
-        names() ▸ [undefined 'ipsum.txt']
-
-        ked.closeDiffTab 'd1'
-        decision =◯ one.decided
-        decision ▸ 'reject'
-        tabs.active.name ▸ 'd2'
-        names() ▸ ['ipsum.txt']
-
-        three =◯ openDiff 'd3' file
-        ked.closeDiffTabs() ▸ 2
-        decision =◯ two.decided
-        decision ▸ 'reject'
-        decision =◯ three.decided
-        decision ▸ 'reject'
-        ked.currentFile ▸ file
-        tabs.tabs.length ▸ 0
-
-    ▸ a diff tab shows its name without claude's prefix
-
-        ◯ fresh()
-        file = ked.testPath 'files/text/ipsum.txt'
-        opened =◯ openDiff '✻ [Claude Code] ipsum.txt (4efcca) ⧉' file
-        tabs.active.label ▸ 'ipsum.txt (4efcca) ⧉'
-        tabs.active.dir ▸ slash.dir(file)
-        title.file ▸ slash.tilde(slash.dir(file))
-        titleRow()
-        title.titlefile.rounded.includes '(4efcca)' ▸ true
-        ◯ ked.loadTab tabs.tabs[0]
-        ◯ ked.loadTab tabs.tabs[0]
-        title.file ▸ slash.tilde(slash.dir(file))
-        tabs.active.label ▸ 'ipsum.txt (4efcca) ⧉'
-        ked.newTab()
-        tabs.tabs[0].label ▸ 'ipsum.txt (4efcca) ⧉'
-        ked.closeDiffTabs()
         tabs.clear()
 
-    ▸ several diff tabs are decided one after the other
+    ▸ leaving a diff tab parks it
 
         ◯ fresh()
         file = ked.testPath 'files/text/ipsum.txt'
-        one  =◯ openDiff 'd1' file
-        two  =◯ openDiff 'd2' file
-        tabs.active.name ▸ 'd2'
-        tabs.diffTabs().length ▸ 1
-
-        ked.decideDiff true
-        decision =◯ two.decided
-        decision ▸ 'accept'
-        tabs.active.name ▸ 'd1'
-        mode.isActive(state 'delta') ▸ true
-        shows('IPSUM') ▸ true
-        names() ▸ ['ipsum.txt']
-
-        ked.reloadOrReject()
-        decision =◯ one.decided
-        decision ▸ 'reject'
-        ked.currentFile ▸ file
-        mode.isActive(state 'delta') ▸ false
-        tabs.tabs.length ▸ 0
-
-    ▸ leaving a diff tab keeps it pending
-
-        ◯ fresh()
-        file   = ked.testPath 'files/text/ipsum.txt'
-        opened =◯ openDiff 'd1' file
+        repo = gitRepo()
+        diffTab = -> tabs.tabs.find (t) -> t.kind == 'diff'
+        ◯ ked.showDiffTab rev:'HEAD' repo:repo
         ked.newTab()
         mode.isActive(state 'delta') ▸ false
         tabs.active ▸ null
-        tabs.diffTabs().length ▸ 1
 
-        ◯ ked.loadTab tabs.diffTab('d1')
+        ◯ ked.loadTab diffTab()
         mode.isActive(state 'delta') ▸ true
         ◯ ked.loadFile ked.testPath('files/text/multi.txt')
         mode.isActive(state 'delta') ▸ false
         tabs.active ▸ null
         ked.currentFile ▸ ked.testPath('files/text/multi.txt')
-        tabs.diffTab('d1').decide? ▸ true
+        diffTab().label ▸ 'HEAD'
 
-        ◯ ked.loadTab tabs.diffTab('d1')
+        ◯ ked.loadTab diffTab()
         ◯ ked.loadTab tabs.tabs.find((t) -> t.file == file)
         mode.isActive(state 'delta') ▸ false
         ked.currentFile ▸ file
-
-        ked.closeDiffTabs() ▸ 1
-        decision =◯ opened.decided
-        decision ▸ 'reject'
-        tabs.clear()
-
-    ▸ a diff tab for a new file
-
-        ◯ fresh()
-        file   = ked.testPath 'files/text/brandnew.txt'
-        opened =◯ ked.openDiffTab name:'n1' file:file text:'fresh\nlines\n'
-        tabs.active.kind ▸ 'diff'
-        tabs.active.dir ▸ slash.dir(file)
-        mode.isActive(state 'delta') ▸ true
-        mode.get(state 'delta').solo ▸ true
-        shows('fresh') ▸ true
-        shows('lines') ▸ true
-
-        ked.decideDiff true
-        decision =◯ opened.decided
-        decision ▸ 'accept'
-        mode.isActive(state 'delta') ▸ false
-        ked.currentFile ▸ ked.testPath('files/text/ipsum.txt')
-
-        opened =◯ ked.openDiffTab name:'n2' file:file text:'fresh\n'
-        ◯ ked.loadTab tabs.tabs[0]
-        opened =◯ openDiff 'd1' ked.testPath('files/text/ipsum.txt')
-        mode.get(state 'delta').solo ▸ false
-        ked.closeDiffTabs() ▸ 2
-        tabs.clear()
-
-    ▸ a diff tab with the same name replaces it
-
-        ◯ fresh()
-        file = ked.testPath 'files/text/ipsum.txt'
-        one  =◯ openDiff 'd1' file
-        two  =◯ openDiff 'd1' file
-        decision =◯ one.decided
-        decision ▸ 'reject'
-        tabs.active.name ▸ 'd1'
-        names() ▸ ['ipsum.txt']
-        ked.decideDiff false
         tabs.clear()
 
     ▸ a git diff in a tab
@@ -659,7 +522,6 @@ titleRow = w=200 ->
         tabs.active.kind ▸ 'diff'
         tabs.active.label ▸ 'HEAD'
         tabs.active.dir ▸ repo
-        tabs.active.decide ▸ undefined
         title.file ▸ slash.tilde(repo)
         mode.isActive(state 'delta') ▸ true
         shows('BEE') ▸ true
@@ -716,20 +578,18 @@ titleRow = w=200 ->
         ◯ ked.showDiffTab rev:'HEAD~2..HEAD' repo:repo tab:'mine'
         tabs.tabs.map((t) -> t.label) ▸ ['HEAD' undefined]
         tabs.active.label ▸ 'mine'
-        ked.closeDiffTabs() ▸ 0
         tabs.clear()
         ked.closeTab()
 
-    ▸ a git diff tab is no review
+    ▸ save and reload leave a git diff tab alone
 
         ◯ fresh()
         repo = gitRepo()
         ◯ ked.showDiffTab rev:'HEAD' repo:repo
-        ked.saveOrAccept()
-        ked.reloadOrReject()
+        press 'cmd+s'
+        press 'cmd+r'
         tabs.active.label ▸ 'HEAD'
-        ked.closeDiffTabs() ▸ 0
-        tabs.active.label ▸ 'HEAD'
+        mode.isActive(state 'delta') ▸ true
         ked.closeTab()
         tabs.active ▸ null
         ked.currentFile ▸ ked.testPath('files/text/ipsum.txt')

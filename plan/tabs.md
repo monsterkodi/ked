@@ -1,7 +1,7 @@
 # tabs
 
 ked keeps several buffers open, one in the fileeditor and the others parked as tabs.
-needed by the /ide openDiff, one tab per `tab_name`, see plan/mcp.md.
+first needed by the /ide openDiff, now diff tabs show coco's `showDiff`, see plan/coco.md.
 
 ## titletabs
 
@@ -113,7 +113,7 @@ then: shortened bubbles end in `…`
 
 then: the cell rect of a sheet stays with the editor
 
-then: openDiff in a diff tab, plan/mcp.md step 4. `titletabs.active` holds the meta of the buffer in the editor
+then: openDiff in a diff tab (dropped with /ide, see plan/coco.md). `titletabs.active` holds the meta of the buffer in the editor
 
 learned:
 - the first keep list leaked `wrappable` into a fresh buffer, the wrap tests caught it

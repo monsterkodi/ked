@@ -53,7 +53,7 @@ project
                             ked.log
 log
                         memory  false
-ide
+coco
                         enable  true
 dirtree
                         allow

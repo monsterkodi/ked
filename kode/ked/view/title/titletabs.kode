@@ -11,11 +11,11 @@ use                 ◆ titlefile
     ###
     ☎ action  action tab                  # action is 'click', tab the clicked tab
     ❖ tab     {file modes state stale}    # a parked buffer: its file, the names of its active modes, the members of the editor state, stale when the file changed on disk. a restored tab has only a file
-    ❖ meta    {kind name dir diff decide label}  # what a diff tab has more: kind 'diff', its name (claude's tab_name for a review), the dir for the crumbs, the patch data for delta, the callback that answers claude (only a review has it), the bubble label
+    ❖ meta    {kind name dir diff label}  # what a diff tab has more: kind 'diff', its name, the dir for the crumbs, the patch data for delta, the bubble label
     ###
 
     @keep: ['cells' 'name' 'listeners' 'hasFocus' 'allowedModes' 'novim' 'wrappable' 'scaling' 'scales' 'scaledExts' 'cellRectId' 'cellRectFg']
-    @meta: ['kind' 'name' 'dir' 'diff' 'decide' 'label']
+    @meta: ['kind' 'name' 'dir' 'diff' 'label']
 
     @: screen name @editor ->
 
@@ -33,10 +33,6 @@ use                 ◆ titlefile
         for k in titletabs.meta
             meta[k] = tab[k] if tab[k]?
         meta
-
-    diffTabs: => @tabs.filter (tab) -> tab.decide?
-
-    diffTab: name => @tabs.find (tab) -> tab.decide? and tab.name == name
 
     clear: => @tabs = []; @adjustText()
 

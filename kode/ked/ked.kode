@@ -1,7 +1,7 @@
 
 use ../kxk        ▪ keyinfo kstr slash post kseg karg nfs sleep watcher noon profile
 use ./index       ◆ prjcts indexer
-use ./util        ◆ logfile session help frecent git config dumpstate leak fileutil fishy
+use ./util        ◆ logfile session help frecent git config dumpstate leak fileutil fishy coco
 use ./util/img    ◆ rounded squares sircels
 use ./edit/tool   ◆ belt
 use ./edit        ◆ mode susan
@@ -13,12 +13,9 @@ use ./view/editor ◆ fileeditor
 use ./view/screen ◆ screen ttio vterm
 use ./view/menu   ◆ context menu macro finder searcher replacer clippo differ
 use ./view/colmns ◆ browse dircol funcol quicky droop saveas
-use ./mcp         ◆ ide
 use child_process ▪ exec
 
 FRAME_MS = 16
-
-CLAUDE_TAB = '✻ [Claude Code] '
 
 ■KED
 
@@ -50,11 +47,6 @@ CLAUDE_TAB = '✻ [Claude Code] '
 
         restarted = process.env.KED_SESSION
         delete process.env.KED_SESSION
-
-        if process.env.KED_IDE_PORT
-            @ideRestart = port:parseInt(process.env.KED_IDE_PORT) token:process.env.KED_IDE_TOKEN
-        delete process.env.KED_IDE_PORT
-        delete process.env.KED_IDE_TOKEN
 
         @session = new session Object.assign({} @args {name:restarted})
         @logfile = new logfile @session.name @args
@@ -176,7 +168,7 @@ CLAUDE_TAB = '✻ [Claude Code] '
         post.removeListener 'focus'             @onFocusName
         post.removeListener 'project.indexed'   @onProjectIndexed
 
-        ◯ @ide?.stop()
+        ◯ @coco?.stop()
 
         @saveTabs() if @title and not @args.test
 
@@ -267,9 +259,6 @@ CLAUDE_TAB = '✻ [Claude Code] '
 
         args = [process.execPath].concat process.execArgv [process.argv[1]]
         env  = Object.assign {} process.env {KED_SESSION:@session.name}
-        if @ide?.port
-            env.KED_IDE_PORT  = "#{@ide.port}"
-            env.KED_IDE_TOKEN = @ide.token
         process.execve process.execPath args env
         
 #!headless
@@ -388,7 +377,7 @@ CLAUDE_TAB = '✻ [Claude Code] '
         
         leak.start @args if config.get('log.memory')
 
-        ◯ @startIde()
+        ◯ @startCoco()
 
         watcher.watch slash.path(◆dir '../../kode') if not @args.headless
 
@@ -405,30 +394,31 @@ CLAUDE_TAB = '✻ [Claude Code] '
                 @hideEditor()
                 @menu.show true
                 
-    startIde: ◯=>
+    startCoco: ◯=>
 
-        ⮐ if @args.headless or not config.get('ide.enable')
-        @ide = new ide Object.assign({log:true version:@version folders:Object.keys(prjcts.projects) diagnostics:config.get('fishy.ipc')} @ideRestart)
+        ⮐ if @args.headless or not config.get('coco.enable')
+        @coco = new coco log:true folders:Object.keys(prjcts.projects) diagnostics:config.get('fishy.ipc')
         post.on 'project.indexed' @onProjectIndexed
-        @ide.track @editor.state @
-        ◯ @ide.start()
+        @coco.track @editor.state @
+        ◯ @coco.start()
 
     promptToClaude: =>
 
-        ⮐ post.emit 'message' error:ide.NOT_CONNECTED if not @ide
+        ⮐ post.emit 'message' error:coco.NOT_RUNNING if not @coco
         text = @editor.state.textOfSelectionOrCursorLines().replace /\n+$/ ''
         ⮐ if empty text.trim()
         post.emit 'coco.prompt' text startTurn:true
 
     mentionToClaude: =>
 
-        if not @ide?.mention()
-            post.emit 'message' error:ide.NOT_CONNECTED
+        ⮐ post.emit 'message' error:coco.NOT_RUNNING if not @coco
+        text = @coco.mention()
+        post.emit 'coco.prompt' text if text
 
     onProjectIndexed: prjPath =>
 
-        ⮐ if not @ide or prjPath in @ide.folders
-        @ide.setFolders @ide.folders.concat([prjPath])
+        ⮐ if not @coco or prjPath in @coco.folders
+        @coco.setFolders @coco.folders.concat([prjPath])
 
     arrange: =>
         
@@ -525,7 +515,7 @@ CLAUDE_TAB = '✻ [Claude Code] '
 
     closeTab: =>
 
-        ⮐ @decideDiff false if @title.titletabs.active?.kind == 'diff'
+        ⮐ @closeDiffTab() if @inDiffTab()
 
         if @editor.state.isDirty() and @closeArmed != 'closeTab'
             @closeArmed = 'closeTab'
@@ -560,30 +550,6 @@ CLAUDE_TAB = '✻ [Claude Code] '
         if dir > 0 ➜ @loadTab tabs[-1] 'first'
                    ➜ @loadTab tabs[0]  'last'
 
-    openDiffTab: diff ◯=> # diff: {name file text}, resolves to {decided}, a promise of 'accept' or 'reject'
-
-        @closeDiffTab diff.name
-        data =◯ @diffTabData diff
-        label = diff.name.startsWith(CLAUDE_TAB) ? diff.name.slice(CLAUDE_TAB.length) : diff.name
-        tab = kind:'diff' name:diff.name dir:slash.dir(diff.file) diff:data label:label
-        decided = new Promise (resolve) -> tab.decide = resolve
-        @title.titletabs.tabs.unshift tab
-        ◯ @loadTab tab
-        decided:decided
-
-    diffTabData: diff ◯=>
-
-        text  =◯ git.diffNoIndex diff.file diff.text
-        patch = belt.patchForGitDiff text config.get('diff.similarity' 0.4)
-        rel   = diff.file.replace /^\// ''
-        for fpatch in patch
-            fpatch.oldPath = rel if fpatch.oldPath?
-            fpatch.newPath = rel if fpatch.newPath?
-        exists =◯ nfs.fileExists diff.file
-        old = ''
-        old =◯ nfs.read diff.file if exists
-        patch:patch root:'/' sources:[{old:old new:diff.text}] solo:not exists
-
     showDiffTab: opt ◯=> # opt: {rev paths repo tab}, resolves to {files} or {error}
 
         gitDir =◯ git.dir(opt.repo ? @currentFile ? process.cwd())
@@ -599,31 +565,14 @@ CLAUDE_TAB = '✻ [Claude Code] '
         tabs = @title.titletabs
         tabs.tabs.unshift tab
         ◯ @loadTab tab
-        tabs.tabs = tabs.tabs.filter (other) -> other.kind != 'diff' or other.decide? or other.name != tab.name
+        tabs.tabs = tabs.tabs.filter (other) -> other.kind != 'diff' or other.name != tab.name
         tabs.adjustText()
         files:files
 
-    reloadOrReject: =>
+    inDiffTab: => @title.titletabs.active?.kind == 'diff'
 
-        active = @title.titletabs.active
-        if active?.kind == 'diff'
-            @decideDiff false if active.decide
-        else
-            @reloadFile()
+    closeDiffTab: =>
 
-    saveOrAccept: =>
-
-        active = @title.titletabs.active
-        if active?.kind == 'diff'
-            @decideDiff true if active.decide
-        else
-            @saveFile()
-
-    decideDiff: accepted =>
-
-        active = @title.titletabs.active
-        ⮐ if active?.kind != 'diff'
-        active.decide (accepted ? 'accept' : 'reject') if active.decide
         @title.titletabs.active = null
 
         if tab = @title.titletabs.tabs[0]
@@ -632,29 +581,6 @@ CLAUDE_TAB = '✻ [Claude Code] '
             mode.stop @editor.state 'delta'
             @title.titletabs.fresh()
             @newFile()
-
-    closeDiffTab: name =>
-
-        tabs = @title.titletabs
-        if tabs.active?.decide and tabs.active.name == name
-            @decideDiff false
-            ⮐ true
-        if tab = tabs.diffTab name
-            tabs.tabs.splice tabs.tabs.indexOf(tab) 1
-            tab.decide 'reject'
-            tabs.adjustText()
-            @redraw()
-            ⮐ true
-        false
-
-    closeDiffTabs: =>
-
-        closed = 0
-        for tab in @title.titletabs.diffTabs()
-            closed += 1 if @closeDiffTab tab.name
-        if @title.titletabs.active?.decide
-            closed += 1 if @closeDiffTab @title.titletabs.active.name
-        closed
 
     saveTabs:    => @session.set 'editor▸tabs' @title.titletabs.paths()
     restoreTabs: => @title.titletabs.restore @session.get('editor▸tabs')
@@ -1199,7 +1125,7 @@ CLAUDE_TAB = '✻ [Claude Code] '
             'shift+cmd+\\'               ➜ ⮐ post.emit 'shelf.hide'
             'alt+cmd+\\'                 ➜ ⮐ post.emit 'shelf.add'
             'alt+q' 'ctrl+q' 'cmd+q'     ➜ ⮐ @quit() 
-            'ctrl+s' 'cmd+s'             ➜ ⮐ @saveOrAccept() if not @funcol.colorpicker.hasFocus()
+            'ctrl+s' 'cmd+s'             ➜ ⮐ @saveFile() if not @funcol.colorpicker.hasFocus() and not @inDiffTab()
             'shift+cmd+s' 'shift+ctrl+s' ➜ ⮐ @saveAs()
             'alt+1'                      ➜ ⮐ post.emit 'filepos.goBackward'  
             'shift+alt+1'                ➜ ⮐ post.emit 'filepos.goForward'  
@@ -1207,7 +1133,7 @@ CLAUDE_TAB = '✻ [Claude Code] '
             'alt+6' 'alt+7' 'alt+8' 'alt+9' ➜ ⮐ @loadTabAt parseInt(key[-1])-2   
             'cmd+1' 'ctrl+1'             ➜ ⮐ post.emit 'filepos.swapPrevious'
             'alt+h'                      ➜ ⮐ @showFileposHistory()
-            'ctrl+r' 'cmd+r'             ➜ ⮐ @reloadOrReject()
+            'ctrl+r' 'cmd+r'             ➜ ⮐ @reloadFile() if not @inDiffTab()
             'alt+r''alt+cmd+r''alt+cmd+k' ➜ ⮐ @restart()
             'cmd+n' 'ctrl+n'             ➜ ⮐ @newFile()
             'cmd+t'                      ➜ ⮐ @newTab()

@@ -1,0 +1,434 @@
+###
+    coco, the co-coder: ked serves its tools to claude and types claude's prompts.
+
+    in ked a coco listens on /tmp/coco/<pid>.sock. claude starts this file as its mcp server named ked:
+    ◆main runs a bridge that speaks mcp over stdio and forwards the tool calls to the socket of the ked it belongs to.
+    the prompts go the other way, through kitty's remote control into claude's terminal: every kitty listens on /tmp/kitty-<pid> (listen_on unix:/tmp/kitty).
+
+    ❖ lock {pid folders}       # /tmp/coco/<pid>.json beside the socket, the bridge picks the ked whose folders hold its cwd
+    ❖ call {id name args}      # a tool call from the bridge, ked answers {id result}
+    ❖ hello {pid cwd}          # the first line of a bridge: claude's pid and working directory
+    ❖ win {socket id}          # a kitty window: the socket of its kitty and the window id
+###
+
+use ../../kxk    ◆ events slash post kseg
+use ../edit/tool ◆ belt
+use              ◆ fishy
+use child_process fs net os readline
+
+DIR = '/tmp/coco'
+
+tools =
+
+    revealFile:
+        description: 'open a file in ked, the editor the user looks at, and show a line. use it to point the user at code'
+        inputSchema:
+            type: 'object'
+            properties:
+                filePath: type:'string'  description:'absolute path of the file'
+                line:     type:'integer' description:'1-based line, the cursor goes there'
+                endLine:  type:'integer' description:'1-based last line, the lines from line to endLine are selected'
+            required: ['filePath']
+
+    showDiff:
+        description: 'show a git diff side by side in a new ked tab. answers with the files it shows. use it when the user wants to see changes, a commit or several commits'
+        inputSchema:
+            type: 'object'
+            properties:
+                rev:   type:'string' description:'a commit (HEAD, a hash) or a range base..head, HEAD~3..HEAD is the last 3 commits as one diff. without rev the uncommitted changes of the working tree, new files included'
+                paths: type:'array' items:{type:'string'} description:'git pathspecs that limit the diff: files, directories, patterns like *.kode. without paths the generated *.js files are left out'
+                repo:  type:'string' description:'a path in the git repo, claude\'s working directory when missing'
+                tab:   type:'string' description:'the name of the tab. a named tab stays until the user closes it, showing a diff with the same tab name updates that tab in place. without tab the name is derived from the diff'
+
+    showMessage:
+        description: 'show a message in the title of ked. it stays until the user clicks it, with a body the click opens the body in a new tab. use it to tell the user something without interrupting'
+        inputSchema:
+            type: 'object'
+            properties:
+                title: type:'string' description:'the message, one line'
+                body:  type:'string' description:'optional longer text, shown in a new tab when the user clicks the message'
+                timeout: type:'integer' description:'optional milliseconds after which the message clears itself. without it the message stays until the user clicks it'
+            required: ['title']
+
+    diagnostics:
+        description: 'the fishy smells of a kode file: the style problems ked marks in the code, one per line as line:column rule message. reads the unsaved text when the file is open in ked. use it after editing kode files'
+        inputSchema:
+            type: 'object'
+            properties:
+                filePath: type:'string' description:'absolute path of a .kode file, the file open in ked when missing'
+
+textResult  = text -> content:[{type:'text' text:text}]
+errorResult = text -> content:[{type:'text' text:text}] isError:true
+
+alive = pid ->
+    try
+        process.kill pid 0
+        true
+    catch err
+        err.code == 'EPERM'
+
+lineSpan = rng ->
+
+    lineEnd = rng[3]
+    lineEnd -= 1 if rng[2] == 0 and rng[3] > rng[1]
+    [rng[1] lineEnd]
+
+■coco
+
+    @NOT_RUNNING: 'coco is not running'
+
+    @: opt ->
+
+        @dir         = opt?.dir ? DIR
+        @folders     = opt?.folders ? [process.cwd()]
+        @log         = opt?.log
+        @diagnostics = opt?.diagnostics
+        @kitty       = opt?.kitty ? new kitty
+        @clients     = new Set
+        @handlers    = revealFile:@revealFile showDiff:@showDiff showMessage:@showMessage diagnostics:@diagnose
+
+    start: ◯->
+
+        ◯ fs.promises.mkdir @dir recursive:true mode:0o700
+        @socketFile = slash.path @dir "#{process.pid}.sock"
+        @lockFile   = slash.path @dir "#{process.pid}.json"
+        fs.rmSync @socketFile force:true
+        @server = net.createServer @onConnection
+        ◯ new Promise (resolve reject) =>
+            @server.once 'error' reject
+            @server.listen @socketFile resolve
+        ◯ @writeLock()
+        log 'coco listening' @socketFile if @log
+
+    writeLock: ◯->
+
+        ◯ fs.promises.writeFile @lockFile JSON.stringify(pid:process.pid folders:@folders) mode:0o600
+
+    setFolders: folders ◯->
+
+        ⮐ if folders eql @folders
+        @folders = folders
+        ◯ @writeLock() if @lockFile
+
+    stop: ◯->
+
+        @untrack()
+        for socket in Array.from(@clients)
+            socket.destroy()
+        @clients.clear()
+        fs.rmSync @lockFile force:true if @lockFile
+        ⮐ if not @server
+        server = @server
+        @server = null
+        ◯ new Promise (resolve) -> server.close resolve
+        fs.rmSync @socketFile force:true
+
+    onConnection: socket =>
+
+        @clients.add socket
+        socket.on 'error' ->
+        socket.on 'close' => @clients.delete socket
+        lines = readline.createInterface input:socket
+        lines.on 'error' ->
+        lines.on 'line' (line) => @onLine socket line
+
+    onLine: socket line ◯=>
+
+        try
+            msg = JSON.parse line
+        catch err
+            ⮐
+        if msg.pid?
+            socket.claude = pid:msg.pid cwd:msg.cwd
+            @useClaude socket.claude
+            ⮐
+        @useClaude socket.claude if socket.claude
+        result =◯ @call msg.name msg.args
+        socket.write JSON.stringify(id:msg.id result:result) + '\n' if not socket.destroyed
+
+    useClaude: claude =>
+
+        @claudePid = claude.pid
+        @claudeCwd = claude.cwd
+
+    call: name args ◯=>
+
+        handler = @handlers[name]
+        ⮐ errorResult "unknown tool: #{name}" if not handler
+        log "⚙ #{name}" (name == 'showMessage' ? args?.title : '') if @log
+        try
+            ◯ handler (args ? {})
+        catch err
+            errorResult err.message
+
+#!prompt
+
+    track: @state @host ->
+
+        post.on 'coco.prompt' @onPrompt
+
+    untrack: ->
+
+        post.removeListener 'coco.prompt' @onPrompt
+        @state = null
+
+    onPrompt: msg opt ◯=> # opt: {startTurn}, types msg into claude's prompt, the return key starts the turn
+
+        sent =◯ @kitty.prompt msg Object.assign({pid:@claudePid} opt)
+        post.emit 'message' error:'claude window not found' if not sent
+
+    mention: ->
+
+        file = @state?.currentFile()
+        ⮐ null if empty file
+        rngs = @state.s.selections
+        if valid rngs
+            rng = [rngs[0][0] rngs[0][1] (last rngs)[2] (last rngs)[3]]
+        else
+            pos = @state.mainCursor()
+            rng = [pos[0] pos[1] pos[0] pos[1]]
+        [lineStart lineEnd] = lineSpan rng
+        lines = lineStart == lineEnd ? "#{lineStart+1}" : "#{lineStart+1}-#{lineEnd+1}"
+        path = file
+        path = file.slice(@claudeCwd.length + 1) if @claudeCwd and file.startsWith(@claudeCwd + '/')
+        "@#{path}#L#{lines} "
+
+#!tools
+
+    revealFile: args ◯=>
+
+        path = args.filePath
+        ⮐ errorResult "no such file: #{path}" if not fs.existsSync(path)
+        ◯ @host.openFile path
+        lines = @state.s.lines
+        y = Math.min(Math.max((args.line ? 1) - 1 0) lines.length - 1)
+        @state.setCursors [[0 y]] adjust:'jump'
+        if args.endLine?
+            upto = Math.min(Math.max(args.endLine - 1 y) lines.length - 1)
+            @state.setSelections [[0 y belt.lineLength(lines[upto]) upto]]
+        else
+            @state.setSelections []
+        textResult "Revealed #{path}:#{y + 1}"
+
+    showDiff: args ◯=>
+
+        shown =◯ @host.showDiffTab rev:args.rev paths:args.paths repo:args.repo tab:args.tab
+        ⮐ errorResult shown.error if shown.error
+        ⮐ textResult 'no changes' if empty shown.files
+        textResult "ked shows #{shown.files.length} files:\n" + shown.files.map((f) -> "#{f.status} #{f.path}").join('\n')
+
+    showMessage: args =>
+
+        ⮐ errorResult 'no title' if empty args.title
+        post.emit 'message' args.title symbol:(valid(args.body) ? '' : '☻') body:args.body timeout:(args.timeout ? 0)
+        textResult 'message shown'
+
+    diagnose: args ◯=>
+
+        ⮐ errorResult 'fishy.ipc is off' if not @diagnostics
+        path = args.filePath ? @state?.currentFile()
+        ⮐ errorResult 'no file' if empty path
+        ⮐ errorResult "not a kode file: #{path}" if slash.ext(path) != 'kode'
+        text =◯ @diagnosedText path
+        ⮐ errorResult "no such file: #{path}" if not text?
+        hits = fishy.smell(text file:path).hits
+        ⮐ textResult "no smells in #{path}" if empty hits
+        textResult hits.map((hit) -> "#{hit.y+1}:#{hit.x+1} #{hit.rule} #{hit.msg}").join('\n')
+
+    diagnosedText: path ◯=>
+
+        ⮐ @state.getText() if path == @state?.currentFile() and @state.isDirty()
+        try
+            ◯ fs.promises.readFile path 'utf8'
+        catch err
+            null
+
+■bridge
+
+    @: opt ->
+
+        @dir     = opt?.dir ? DIR
+        @cwd     = opt?.cwd ? process.cwd()
+        @pid     = opt?.pid ? process.ppid
+        @input   = opt?.input ? process.stdin
+        @output  = opt?.output ? process.stdout
+        @socket  = null
+        @pending = new Map
+        @nextId  = 1
+
+        lines = readline.createInterface input:@input
+        lines.on 'line'  (line) => @onRequest line if line.trim()
+        lines.on 'close' => @close()
+
+    write: msg => @output.write JSON.stringify(msg) + '\n'
+
+    onRequest: line ◯=>
+
+        try
+            msg = JSON.parse line
+        catch err
+            @write jsonrpc:'2.0' id:null error:{code:-32700 message:'parse error'}
+            ⮐
+        ⮐ if not msg.id?
+        params = msg.params ? {}
+        if msg.method == 'tools/call'
+            result =◯ @call params.name params.arguments
+        else
+            result = @answer msg.method params
+        if result?
+            @write jsonrpc:'2.0' id:msg.id result:result
+        else
+            @write jsonrpc:'2.0' id:msg.id error:{code:-32601 message:"method not found: #{msg.method}"}
+
+    answer: method params ->
+
+        switch method
+            'initialize' ➜ ⮐ protocolVersion:(params.protocolVersion ? '2025-03-26') capabilities:{tools:{}} serverInfo:{name:'ked' version:'1.0'}
+            'ping'       ➜ ⮐ {}
+            'tools/list' ➜ ⮐ tools:Object.keys(tools).map((name) -> Object.assign({name:name} tools[name]))
+        null
+
+    call: name args ◯=>
+
+        ⮐ errorResult "unknown tool: #{name}" if not tools[name]
+        args = Object.assign {repo:@cwd} args if tools[name].inputSchema.properties.repo? and not args?.repo
+        for attempt in 0...2
+            socket =◯ @connect()
+            ⮐ errorResult 'ked is not running' if not socket
+            reply =◯ @request socket name args
+            ⮐ reply if reply
+        errorResult 'ked closed the connection'
+
+    request: socket name args ->
+
+        id = @nextId++
+        new Promise (resolve) =>
+            @pending.set id resolve
+            socket.write JSON.stringify(id:id name:name args:(args ? {})) + '\n'
+
+    onReply: line =>
+
+        try
+            msg = JSON.parse line
+        catch err
+            ⮐
+        if resolve = @pending.get msg.id
+            @pending.delete msg.id
+            resolve msg.result
+
+    failPending: =>
+
+        for resolve in Array.from(@pending.values())
+            resolve null
+        @pending.clear()
+
+    connect: ◯=>
+
+        ⮐ @socket if @socket?.writable
+        lock = @findKed()
+        ⮐ null if not lock
+        ◯ new Promise (resolve) =>
+            socket = net.createConnection lock.socket
+            socket.on 'connect' =>
+                @socket = socket
+                socket.write JSON.stringify(pid:@pid cwd:@cwd) + '\n'
+                resolve socket
+            socket.on 'error' -> resolve null
+            socket.on 'close' =>
+                @socket = null if @socket == socket
+                @failPending()
+            replies = readline.createInterface input:socket
+            replies.on 'error' ->
+            replies.on 'line' @onReply
+
+    locks: =>
+
+        ⮐ [] if not fs.existsSync @dir
+        found = []
+        for file in fs.readdirSync(@dir)
+            continue if not file.endsWith '.json'
+            path = slash.path @dir file
+            try
+                lock = JSON.parse fs.readFileSync(path 'utf8')
+            catch err
+                continue
+            continue if not lock.pid or not alive(lock.pid)
+            lock.socket = slash.path @dir "#{lock.pid}.sock"
+            lock.mtime  = fs.statSync(path).mtimeMs
+            found.push lock
+        found
+
+    findKed: =>
+
+        best = null
+        bestDepth = -1
+        for lock in @locks()
+            depth = 0
+            for folder in (lock.folders ? [])
+                depth = Math.max(depth folder.length) if @cwd == folder or @cwd.startsWith(folder + '/')
+            if depth > bestDepth or (depth == bestDepth and lock.mtime > best.mtime)
+                best = lock
+                bestDepth = depth
+        best
+
+    close: =>
+
+        @socket?.destroy()
+        @socket = null
+
+■kitty
+
+    @: opt ->
+
+        @dir = opt?.dir ? '/tmp'
+        @run = opt?.run ? kitty.run
+
+    @run: args input ->
+
+        new Promise (resolve) ->
+            child = child_process.execFile 'kitty' ['@'].concat(args) {timeout:3000} (err stdout) -> resolve (err ? null : stdout)
+            child.stdin.end input ? ''
+
+    sockets: =>
+
+        try
+            names = fs.readdirSync(@dir).filter((name) -> /^kitty-\d+$/.test name).sort()
+            names.map (name) => "unix:#{slash.path(@dir name)}"
+        catch err
+            []
+
+    findWindow: pid ◯=> # the window with claude's pid in the foreground, else the only window running claude
+
+        guesses = []
+        for socket in @sockets()
+            text =◯ @run ['--to' socket 'ls']
+            continue if not text
+            try
+                osWindows = JSON.parse text
+            catch err
+                continue
+            for osWindow in osWindows
+                for tab in osWindow.tabs
+                    for win in tab.windows
+                        procs = win.foreground_processes ? []
+                        ⮐ socket:socket id:win.id if pid and procs.some((p) -> p.pid == pid)
+                        guesses.push socket:socket id:win.id if procs.some((p) -> slash.file(p.cmdline?[0] ? '') == 'claude')
+        guesses.length == 1 ? guesses[0] : null
+
+    prompt: msg opt ◯=> # opt: {pid startTurn}, resolves to true when the text was sent
+
+        win =◯ @findWindow opt?.pid
+        ⮐ false if not win
+        match = "id:#{win.id}"
+        ◯ @run ['--to' win.socket 'send-text' '--match' match '--stdin' '--bracketed-paste' 'enable'] msg
+        ◯ @run ['--to' win.socket 'send-key' '--match' match 'enter'] if opt?.startTurn
+        true
+
+coco.bridge = bridge
+coco.kitty  = kitty
+coco.tools  = tools
+
+◆main
+    new bridge()
+
+export coco
