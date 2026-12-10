@@ -165,6 +165,21 @@ use ./utils ▪ kc ke
 
         kc  "line.turd?[..1] == 'xxx'"  ▸ ";(line.turd != null ? line.turd.slice(0, 2) : undefined) === 'xxx'"
 
+    ▸ assert evaluates calls once
+
+        kc  "x = f()?.p"            ▸   "x = ((_1_7_=f()) != null ? _1_7_.p : undefined)"
+        kc  "x = a.b()?.c"          ▸   "x = ((_1_9_=a.b()) != null ? _1_9_.c : undefined)"
+        kc  "x = f()?[0]"           ▸   "x = ((_1_7_=f()) != null ? _1_7_[0] : undefined)"
+        kc  "x = f()?()"            ▸   'x = (typeof (_1_7_=f()) === "function" ? _1_7_() : undefined)'
+        kc  "x = (new X(a))?.p"     ▸   "x = ((_1_14_=(new X(a))) != null ? _1_14_.p : undefined)"
+        kc  "x = f()?.p?.q"         ▸   "x = ((_1_7_=f()) != null ? (_1_10_=_1_7_.p) != null ? _1_10_.q : undefined : undefined)"
+        kc  "x = f()?.p ? 1"        ▸   "x = ((_1_11_=((_1_7_=f()) != null ? _1_7_.p : undefined)) != null ? _1_11_ : 1)"
+
+        kc  "x = a.b?.c"            ▸   "x = (a.b != null ? a.b.c : undefined)"
+        kc  "x = a.b.c?.d"          ▸   "x = (a.b.c != null ? a.b.c.d : undefined)"
+        kc  "x = a[0]?.b"           ▸   "x = (a[0] != null ? a[0].b : undefined)"
+        kc  "x = (a.b)?.c"          ▸   "x = ((a.b) != null ? (a.b).c : undefined)"
+
     ▸ temps
 
         kc  """
