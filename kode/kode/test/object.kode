@@ -10,13 +10,25 @@ use ./utils ▪ kc ke
 
     ▸ new with a callback is a call
 
-        # kc  'x = new P a b -> a'  ▸ # TODO
-        #     """
-        #     x = new P(a,b,function ()
-        #     {
-        #         return a
-        #     })
-        #     """
+        kc  'x = new P a b () -> a'  ▸
+            """
+            x = new P(a,b,function ()
+            {
+                return a
+            })
+            """
+
+        kc  'x = new P a b -> a'  ▸
+            """
+            x = new P(a,b,function ()
+            {
+                return a
+            })
+            """
+
+        kc  'f = new P -> 1'          ▸ 'f = new P(function ()\n{\n    return 1\n})'
+        kc  'f new P a b -> a'        ▸ 'f(new P(a,b,function ()\n{\n    return a\n}))'
+        kc  'o = k: new P a b -> a'   ▸ 'o = {k:new P(a,b,function ()\n{\n    return a\n})}'
 
     ▸ a default call is followed by more parameters
 

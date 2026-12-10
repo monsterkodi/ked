@@ -320,7 +320,7 @@ plusString = op next -> op.text == '+' and next?.type in ['single' 'double' 'tri
                 else
                     @kode.errors.defaultCall tok tokens
 
-                if tok.type != 'paren' and @funcAhead tokens
+                if tok.type not in ['paren' 'op'] and @funcAhead tokens
                     
                     paren = @argsWithoutParens tok, tokens
                     @sheapPop 'exp' tok.text ? tok.type
