@@ -39,6 +39,7 @@ use child_process fs
         sendKeys
             send keys to ked as if the user pressed them, to open popups, move around, toggle modes or type text. refused while a buffer has unsaved changes. quit and save combos are not allowed. the keys run in order, a few milliseconds apart, and ked redraws afterwards
             keys            strings: key combos like cmd+f, down, return, esc, shift+alt+f, or type:text to type the text character by character
+            delay           int: milliseconds to wait after each key and each typed character, default 20, at most 2000. use a larger one when the user wants to follow along
             screen          bool: answer with the screen text after the keys instead of only the number of keys
 
         queryKedFiles
@@ -176,16 +177,17 @@ use child_process fs
         if ked.editor.state.isDirty() or ked.title.titletabs.anyDirty()
             post.emit 'message' error:'keys refused'
             ⮐ error:'unsaved changes'
+        delay = Number.isFinite(args.delay) ? Math.min(Math.max(args.delay 0) 2000) : 20
         for key in keys
             if key.startsWith 'type:'
                 for char in Array.from(key.slice(5))
                     event = ked.t.parseRaw(Buffer.from(char)) ? ked.t.keyEventForChar(char)
                     ked.t.emit 'key' event.combo event if event
-                    ◯ sleep 5
+                    ◯ sleep delay
             else
                 event = key.length == 1 ? ked.t.keyEventForChar(key) : ked.t.keyEventForCombo(key (key == 'return' ? '\n' : ''))
                 ked.t.emit 'key' event.combo event
-                ◯ sleep 20
+                ◯ sleep delay
         ◯ sleep 50
         ked.draw()
         ⮐ cocoTools.queryKedScreen {} if args.screen

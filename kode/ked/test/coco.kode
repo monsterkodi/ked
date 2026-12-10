@@ -211,6 +211,21 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         text =◯ send keys:['esc']
         ked.finder.visible()          ▸ false
 
+        began =  Date.now()
+        text  =◯ send keys:['cmd+f' 'type:ab'] delay:60
+        slow  =  Date.now() - began
+        (slow >= 3*60)                ▸ true
+        ked.finder.input.current()    ▸ 'ab'
+
+        began =  Date.now()
+        text  =◯ send keys:['esc' 'cmd+f' 'type:abc' 'esc'] delay:-5
+        fast  =  Date.now() - began
+        (fast < 500)                  ▸ true
+        ked.finder.visible()          ▸ false
+
+        text =◯ send keys:['esc'] delay:'x'
+        text ▸ 'sent 1 keys'
+
         text =◯ send keys:['type:Hi' 'return' 'type:you']
         text ▸ 'sent 3 keys'
         state.getText()               ▸ 'Hi\nyouzebra\nquagga'
