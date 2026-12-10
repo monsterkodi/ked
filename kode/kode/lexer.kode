@@ -15,7 +15,7 @@ Patterns =
     dots: "(?<!\\.)\\.\\.\\.?(?!\\.)"
     spread: "…"
     paren: "[\\(\\)\\[\\]\\{\\}]"
-    func: "(◯->|◯=>|->|=>)" # use ◯-> and ◯=> instead
+    func: "(◯->|◯=>|->|=>)"
     then: "➜"
     this: "@"
     slow: "(?<!●)▸▸[\\s\\n]+"
@@ -23,8 +23,8 @@ Patterns =
     profile: "●▸"
     profilend: "●▪"
     prof: "●"
-    atest: "◯▸" # use ◯▸ instead
-    await: "◯"  # use ◯  instead
+    atest: "◯▸"
+    await: "◯"
     assert: "▴"
     down: "▾"
     left: "◂"
@@ -409,8 +409,6 @@ jsOnly =
         
 ##uncomment
     
-    # TODO: keep the swallowed tokens and reinsert them after parsing
-    
     uncomment: tokens ->
         
         newTokens = []
@@ -421,7 +419,6 @@ jsOnly =
             if tok.type == 'comment'
                 prev = newTokens.findLast (t) -> t.type not in ['nl' 'ws']
                 prev.commented = true if prev?.text == 'else'
-                # if not (tokens[idx-1]?.type == 'nl' or tokens[idx-2]?.type == 'nl' and tokens[idx-1]?.type == 'ws')
                 idx += 1
                 continue
 
