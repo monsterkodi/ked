@@ -501,6 +501,7 @@ FRAME_MS = 16
         st   = @editor.state
         made = new state st.cells st.owner()
         text = "#{title}\n\n#{body}"
+        made.syntax.setExt 'md'
         made.loadLines text.split('\n')
         made.wrappable = true
         made.setWrapRanges [[0 made.s.lines.length-1]]

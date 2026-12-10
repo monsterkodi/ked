@@ -441,6 +441,7 @@ titleRow = w ->
         tabs.tabs[1].state.s.lines.map((l) -> kseg.str l) ▸ ['second' '' 'three']
         tabs.tabs[0].state.wrap.ranges ▸ [[0 3]]
         tabs.tabs[1].state.wrap.ranges ▸ [[0 2]]
+        tabs.tabs.map((t) -> t.state.syntax.ext) ▸ ['md' 'md']
         tabs.files.map((f) -> f.row.text) ▸ ["#{icons.msg} first" "#{icons.msg} second"]
 
         title.titlemsg.text ▸ 'shown'
@@ -453,6 +454,7 @@ titleRow = w ->
         tabs.active.label                    ▸ 'first'
         tabs.active.text                     ▸ 'first\n\none\ntwo'
         state.wrapsAll()                     ▸ true
+        state.syntax.ext                     ▸ 'md'
         title.titlefile.row.text             ▸ "#{icons.msg} first"
         title.fit()
         title.titlefile.row.text             ▸ "#{icons.msg} first"
@@ -466,6 +468,7 @@ titleRow = w ->
         state.isDirty()                      ▸ false
         state.mainCursor()                   ▸ [0 0]
         state.wrapsAll()                     ▸ true
+        state.syntax.ext                     ▸ 'md'
 
         ked.newTab()
         tabs.tabs.map((t) -> t.label)        ▸ ['first' 'second']
