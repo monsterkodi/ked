@@ -203,6 +203,8 @@ use           ◆ prjcts index_utils index_kode index_noon index_json index_styl
             continue if empty funcInfo
             fileInfo.funcs.push funcInfo
             
+        fileInfo.posts = parsed.posts ? []
+
         if valid parsed.words
             fileInfo.words = parsed.words
             # log "#{file} #{fileInfo.words.length} words"

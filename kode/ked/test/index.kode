@@ -97,6 +97,22 @@ indexed = name content ext='kode' ◯->
         result.funcs.length ▸ 1
         result.funcs[0].name ▸ '▸ bad'
 
+  ▸ file info keeps the posts
+
+        [idx info] =◯ indexed 'posts' "post.on 'a.b' onAb\npost.emit 'a.b' x y\n"
+
+        info.posts.length ▸ 2
+        info.posts[0].kind    ▸ 'on'
+        info.posts[0].name    ▸ 'a.b'
+        info.posts[0].line    ▸ 0
+        info.posts[0].handler ▸ 'onAb'
+        info.posts[1].kind    ▸ 'emit'
+        info.posts[1].line    ▸ 1
+        info.posts[1].args    ▸ ['x' 'y']
+
+        [idx info] =◯ indexed 'noposts' "x = 1\n"
+        info.posts ▸ []
+
   ▸ posts
 
         text = [

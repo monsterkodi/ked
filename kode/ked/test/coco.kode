@@ -1,4 +1,5 @@
 use ../util     ◆ coco config
+use ../index    ◆ prjcts
 use ../edit     ◆ mode
 use ../edit/tool ◆ belt
 use ../../kxk   ◆ slash util post kseg
@@ -184,6 +185,90 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
 
         hideAll()
         leave()
+
+  ▸ the index of ked
+
+        server = new coco dir:util.testDir('coco-index')
+        server.claudeCwd = ked.testDir()
+        query = args ◯->
+            result =◯ server.call 'queryKedIndex' args
+            textOf result
+
+        dir = util.testDir 'coco-idx'
+        kodeFile = slash.path dir 'a.kode'
+        jsFile   = slash.path dir 'a.js'
+        fs.writeFileSync kodeFile """
+            ■zalpha□base
+                zgo: a ->
+                    post.emit 'idx.one' a b
+                zlater: ◯->
+                @zmake: ->
+
+            ztop = x -> x
+
+            post.on 'idx.two' zalpha.zgo
+            post.on 'other.three' zalpha.zgo
+            """
+        fs.writeFileSync jsFile "class zalpha\n{\n    zgo() {}\n}\n"
+        ◯ ked.indexer.index kodeFile
+        ◯ ked.indexer.index jsFile
+        rel = slash.relative dir ked.testDir()
+        saved = config.data
+        config.data = searcher:{exclude:['js']}
+
+        text =◯ query classes:['zalpha']
+        text ▸ "class zalpha #{rel}/a.kode:1 □base\n  2 zgo\n  4 ◯zlater\n  5 @zmake"
+
+        text =◯ query classes:['zalpha' 'nope'] all:true
+        text.includes("class zalpha #{rel}/a.js:1") ▸ true
+        text.includes("class zalpha #{rel}/a.kode:1") ▸ true
+        text.endsWith('no class: nope') ▸ true
+
+        text =◯ query funcs:['zgo' 'ztop' 'nope']
+        text ▸ "zgo #{rel}/a.kode:2 zalpha\nztop #{rel}/a.kode:7\nno func: nope"
+
+        text =◯ query funcs:['zlater' 'zmake']
+        text ▸ "zlater #{rel}/a.kode:4 zalpha ◯\nzmake #{rel}/a.kode:5 zalpha @"
+
+        text =◯ query posts:['idx.']
+        text ▸ "emit idx.one #{rel}/a.kode:3 a b\non idx.two #{rel}/a.kode:9 zalpha.zgo"
+
+        text =◯ query posts:['idx.two' 'zzz']
+        text ▸ "on idx.two #{rel}/a.kode:9 zalpha.zgo\nno post: zzz"
+
+        text =◯ query {}
+        text.includes("#{rel}/a.kode: zalpha") ▸ true
+        text.includes("#{rel}/a.js") ▸ false
+
+        text =◯ query all:true
+        text.includes("#{rel}/a.js: zalpha") ▸ true
+
+        prjcts.projects[dir] = dir:dir files:[kodeFile jsFile slash.path(dir 'b.md')]
+        prjcts.allFiles[kodeFile] = dir
+        prjcts.allFiles[jsFile]   = dir
+
+        text =◯ query files:kodeFile
+        text ▸ 'a.kode\na.js\nb.md'
+
+        text =◯ query files:kodeFile match:'.js'
+        text ▸ 'a.js'
+
+        text =◯ query dir:kodeFile
+        text ▸ dir
+
+        text =◯ query files:kodeFile dir:kodeFile
+        text ▸ "a.kode\na.js\nb.md\n#{dir}"
+
+        result =◯ server.call 'queryKedIndex' dir:'/nowhere/at/all'
+        result.isError ▸ true
+        textOf(result) ▸ 'no project for /nowhere/at/all'
+
+        delete prjcts.projects[dir]
+        delete prjcts.allFiles[kodeFile]
+        delete prjcts.allFiles[jsFile]
+        ked.indexer.removeFile kodeFile
+        ked.indexer.removeFile jsFile
+        config.data = saved
 
   ▸ the diff in the differ overlay
 

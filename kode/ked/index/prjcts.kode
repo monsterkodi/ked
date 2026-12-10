@@ -24,7 +24,6 @@ use ../util   ◆ walker config fileutil
             for prjPath,project of prjcts.projects
                 if path.startsWith prjPath
                     ⮐ prjPath
-        log 'missing prj?' path
         null
         
     @addFile: file ◯->

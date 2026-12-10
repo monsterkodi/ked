@@ -3,6 +3,7 @@ use ../edit/tool ◆ belt
 use              ◆ fishy config
 use ../view/screen ◆ vterm
 use ../edit      ◆ mode
+use ../index     ◆ prjcts
 use child_process fs
 
 ■cocoTools
@@ -72,10 +73,14 @@ use child_process fs
             match           string: only include lines that match
         
         queryKedIndex
-            classes, methods and post sites straight from the indexer
-            classes         strings: classes to list
-            funcs           strings: funcs to list
-            posts           strings: posts to list
+            the live index of the indexed projects: classes with their methods, functions, post sites and the files of a project. without parameters the classes grouped by file. paths are relative to the working directory when inside it. hits in generated files of the extensions in searcher.exclude, like js, are left out unless all is set
+            classes         strings: class names, exact: file:line, base class and methods with line numbers (◯ async, @ static)
+            funcs           strings: function and method names, exact: file:line, class and flags
+            posts           strings: post names or name prefixes: every post.emit and post.on site with file:line, the payload or the handler
+            files           string: a path in a project, answers the files of that project relative to its directory
+            match           string: only the files whose path includes this text
+            dir             string: a path in a project, answers the directory of that project
+            all             bool: include the hits of generated files
         """
         
 #!tools
@@ -201,7 +206,73 @@ use child_process fs
         ⮐ 'no log lines' if empty lines
         lines.join '\n'
 
-    @queryKedIndex:  args -> error:'queryKedIndex is not implemented yet'
+#!index
+
+    @queryKedIndex: args cwd ->
+
+        indexer = ked.indexer
+        exclude = args.all ? [] : config.get('searcher.exclude' [])
+        keep    = (file) -> slash.ext(file) not in exclude
+        place   = (file line) -> "#{cocoTools.relPath file cwd}:#{line}"
+        blocks  = []
+
+        for name in args.classes ? []
+            entries = (indexer.classes[name] ? []).filter((c) -> keep c.file)
+            blocks.push "no class: #{name}" if empty entries
+            for entry in entries
+                head = "class #{name} #{place entry.file entry.line}"
+                head += " □#{entry.base}" if entry.base
+                rows = Object.values(entry.methods).sort((a b) -> a.line - b.line)
+                blocks.push [head].concat(rows.map((m) -> "  #{m.line} #{m.static ? '@' : ''}#{m.async ? '◯' : ''}#{m.name}")).join('\n')
+
+        for name in args.funcs ? []
+            infos = (indexer.funcs[name] ? []).filter((f) -> keep f.file)
+            blocks.push "no func: #{name}" if empty infos
+            for info in infos
+                text  = "#{name} #{place info.file info.line}"
+                text += " #{info.class}" if info.class
+                text += ' ◯' if info.async
+                text += ' @' if info.static
+                blocks.push text
+
+        for name in args.posts ? []
+            sites = cocoTools.postSites indexer name keep
+            blocks.push "no post: #{name}" if empty sites
+            for site in sites
+                text  = "#{site.kind} #{site.name} #{place site.file site.line+1}"
+                detail = site.kind == 'on' ? site.handler : (site.args ? []).join(' ')
+                text += " #{detail}" if valid detail
+                blocks.push text
+
+        if valid args.files
+            prj = prjcts.dir args.files
+            ⮐ error:"no project for #{args.files}" if not prj
+            files = prjcts.files(args.files).map((f) -> slash.relative f prj)
+            files = files.filter((f) -> f.includes args.match) if valid args.match
+            blocks.push files.join('\n')
+
+        if valid args.dir
+            prj = prjcts.dir args.dir
+            ⮐ error:"no project for #{args.dir}" if not prj
+            blocks.push prj
+
+        if empty blocks
+            for file,info of indexer.files
+                continue if not keep file
+                names = (info.classes ? []).filter((c) -> c.clss).map((c) -> c.name)
+                blocks.push "#{cocoTools.relPath file cwd}: #{names.join ' '}" if valid names
+
+        blocks.join '\n'
+
+    @postSites: indexer prefix keep ->
+
+        sites = []
+        for file,info of indexer.files
+            continue if not keep file
+            for site in info.posts ? []
+                sites.push Object.assign({file:file} site) if site.name.startsWith prefix
+        sites.sort (a b) -> a.name.localeCompare(b.name) or a.file.localeCompare(b.file) or a.line - b.line
+        sites
 
 #!overlays
 
