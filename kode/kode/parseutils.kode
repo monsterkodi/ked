@@ -82,6 +82,10 @@ argOps = ['op|' 'op&' 'op^' 'op+' 'op-' 'op*' 'op/' 'op%' 'op**' 'op<<' 'op>>' '
         if tokens[1].col == tok.col or (st and st != tok and st.line == tok.line and tokens[1].col == st.col)
             @shiftNewline rule, tokens
 
+    loneLiteral: tokens ->
+
+        tokens[0]?.type in ['single' 'double' 'triple' 'num'] and tokens[1]?.text != ':'
+
     thenAsElse: tokens ->
 
         if tokens[0]?.text == 'then' and tokens[0].type == 'keyword'

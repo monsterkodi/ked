@@ -1040,9 +1040,14 @@ use ./utils ▪ firstLineCol lastLineCol
 
                 break if tokens[0].type == 'keyword' and tokens[0].text in ['if' 'for' 'while'] and tokens[1]?.text != ':'
 
+                break if @loneLiteral tokens
+
                 rest = tokens.length
+                depth = @implicitDepth
+                @implicitDepth = @stack.length
                 exps = exps.concat @exps('object' tokens, ';')
-                
+                @implicitDepth = depth
+
                 @kode.errors.objectValue tokens if tokens.length == rest
                     
                 break

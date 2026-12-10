@@ -84,7 +84,8 @@ plusString = op next -> op.text == '+' and next?.type in ['single' 'double' 'tri
                 'if' 'then' 
                 '▸else'     ➜ tok.text == 'else'
                 '['         ➜ tok.text == ']'  
-                '{'         ➜ tok.text in ['}' '->' '=>' '◯->' '◯=>' '[' '{' '(' '▸' ':' ']']
+                '{'         ➜ tok.text in ['}' '->' '=>' '◯->' '◯=>' '[' '{' '(' '▸' ':' ']'] or
+                              @stack.length == @implicitDepth and @loneLiteral tokens
                 '('         ➜ tok.text == ')'
                 '◯rgs'      ➜ tok.type == 'func'
                 '▸args'     ➜ tok.text in [']' ';' 'else' 'then']
