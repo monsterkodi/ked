@@ -43,6 +43,9 @@ toolSchemas = text ->
         lines      = []
         properties = {}
         required   = []
+        if entries is Array
+            lines = entries.slice()
+            entries = {}
         for key,value of entries
             if not value?
                 lines.push key

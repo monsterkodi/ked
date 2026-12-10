@@ -29,6 +29,9 @@ use child_process fs
             the fishy smells of a kode file: the style problems ked marks in the code, one per line as line:column rule message. reads the unsaved text when the file is open in ked. use it after editing kode files
             filePath      string: absolute path of a .kode file, the file open in ked when missing
 
+        restartKed
+            restart ked in place with the same session, so a rebuild takes effect. refused while a buffer has unsaved changes. the connection drops for a moment and comes back by itself
+
         queryKedFiles
             what the user has open in ked: the current file with the cursor line, the selected lines and their text, and whether it has unsaved changes. use it to see what the user looks at or refers to, like "this function" or "the selection"
             unsavedChanges  bool: include a unified diff of each buffer with unsaved changes against its file on disk
@@ -132,6 +135,12 @@ use child_process fs
                 diff =◯ cocoTools.unsavedDiff tab.file kseg.str(tab.state.s.lines) cwd
                 blocks.push diff
         blocks.filter((block) -> valid block).join('\n\n')
+
+    @restartKed: args ->
+
+        ⮐ error:'unsaved changes' if ked.editor.state.isDirty() or ked.title.titletabs.anyDirty()
+        setTimeout (-> ked.restart()) 100
+        'ked restarts'
 
     @queryKedConfig:  args -> error:'queryKedConfig is not implemented yet'
     @queryKedModes:   args -> error:'queryKedModes is not implemented yet'
