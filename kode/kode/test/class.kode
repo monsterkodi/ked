@@ -197,7 +197,13 @@ use ./utils ▪ kc ke
         kc  "o = k:(new X(a)) m:1"  ▸   "o = {k:(new X(a)),m:1}"
 
         # kc  "new X(a).f()?.p"       ▸   kc "(new X(a)).f()?.p" # TODO
-        # kc  "o = k:new X(a) m:1"    ▸   kc "o = k:(new X(a)) m:1" # TODO
+        kc  "o = k:new X(a) m:1"    ▸   kc "o = k:new X(a), m:1"
+        kc  "o = k:new X(a) m:1"    ▸   "o = {k:new X(a),m:1}"
+        kc  "o = k:new X() m:1"     ▸   "o = {k:new X(),m:1}"
+        kc  "o = k:new X m:1"       ▸   "o = {k:new X({m:1})}"
+
+        kc  "x = new X(a).f()"          ▸   "x = new X(a).f()"
+        kc  "x = new X a b -> a"        ▸   "x = new X(a,b,function ()\n{\n    return a\n})"
 
     ▸ bind
 

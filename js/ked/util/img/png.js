@@ -1089,7 +1089,7 @@ filterLine = function (data, img, y, bpl, bpp, type)
         }
         else
         {
-            return data.set(new Uint8Array(img.buffer,i,bpl)(di))
+            return data.set(new Uint8Array(img.buffer,i,bpl),di)
         }
     }
     else if (type === 1)
