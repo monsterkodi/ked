@@ -1043,7 +1043,7 @@ use ./utils ▪ firstLineCol lastLineCol
 
                 break if tokens[0].type == 'keyword' and tokens[0].text in ['if' 'for' 'while'] and tokens[1]?.text != ':'
 
-                break if @loneLiteral tokens
+                break if @endsObject tokens, exps
 
                 rest = tokens.length
                 depth = @implicitDepth
@@ -1061,7 +1061,7 @@ use ./utils ▪ firstLineCol lastLineCol
                 log 'object ... exps?' key tokens if @debug
                 break
 
-        if @loneLiteral(tokens) and tokens[0].line == flc.line and @stack[-2]?.startsWith 'op'
+        if @endsObject(tokens, exps) and tokens[0].line == flc.line and @stack[-2]?.startsWith 'op'
             @kode.errors.chain tokens[0]
 
         @pop '{'

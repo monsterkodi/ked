@@ -94,6 +94,12 @@ argOps = ['op|' 'op&' 'op^' 'op+' 'op-' 'op*' 'op/' 'op%' 'op**' 'op<<' 'op>>' '
                 ⮐ tokens[i+1]?.type == 'func' if depth == 0
         false
 
+    endsObject: tokens exps -> # a value that cannot be called ends the object, whatever follows it is the next argument
+
+        ⮐ true if @loneLiteral tokens
+        t = tokens[0]
+        t?.type == 'paren' and t.text in ['[' '(' '{'] and not @kode.errors.callable(exps[-1]?.keyval?.val)
+
     loneLiteral: tokens ->
 
         tokens[0]?.type in ['single' 'double' 'triple' 'num'] and tokens[1]?.text != ':'
