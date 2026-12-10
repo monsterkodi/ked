@@ -49,9 +49,9 @@ use child_process fs
             modes           strings: the names of the modes to query
             
         queryKedOverlays
-            the popups of ked: menu quicky browse saveas droop macro clippo context finder searcher replacer differ. without parameters the names of the shown ones as a json list. with overlays the state of each: its input text, the number of choices, the current choice and the first rows
+            the popups of ked: menu quicky browse saveas droop macro clippo context finder searcher replacer differ. without parameters the names of the shown ones as a json list. with overlays the state of each: its input text, the number of choices, the current choice and the first rows. the differ has a view, list or diff, and in the diff view the files and the visible rows of the new and old pane
             overlays        strings: the names of the overlays to inspect
-            rows            int: how many choice rows to list per overlay, default 10
+            rows            int: how many rows to list per overlay and per diff pane, default 10
 
         queryKedEditor
             ked's editor state
@@ -232,7 +232,31 @@ use child_process fs
             row = choices.currentIndex()
             data.current = row:row text:lines[row]
             data.rows    = lines.slice 0 rows if rows > 0
+        if overlay.diffed?
+            data.view = overlay.diffed.visible() ? 'diff' : 'list'
+            data.diff = cocoTools.diffData overlay rows if overlay.diffed.visible()
         data
+
+    @diffData: overlay rows ->
+
+        delta = mode.get overlay.diffed.state 'delta'
+        files = delta.patch.map((file) -> file.newPath ? file.oldPath)
+        diff  =
+            variant: overlay.diffOnly ? 'file' : 'commit'
+            solo:    delta.solo
+            side:    not delta.solo and delta.gammaEditor.hasFocus() ? 'old' : 'new'
+            files:   files
+        diff.cursor = overlay.diffed.state.mainCursor()[1]
+        diff.top    = overlay.diffed.state.s.view[1]
+        if rows > 0
+            diff.new = cocoTools.paneRows overlay.diffed rows
+            diff.old = cocoTools.paneRows delta.gammaEditor rows if not delta.solo
+        diff
+
+    @paneRows: editor rows ->
+
+        top = editor.state.s.view[1]
+        editor.state.s.lines.slice(top top+rows).map (line) -> kseg.str line
 
 #!modes
 

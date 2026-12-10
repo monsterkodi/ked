@@ -1,5 +1,6 @@
 use ../util     ◆ coco config
 use ../edit     ◆ mode
+use ../edit/tool ◆ belt
 use ../../kxk   ◆ slash util post kseg
 use ../../kxk   ▪ sleep
 use fs net stream readline
@@ -183,6 +184,58 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
 
         hideAll()
         leave()
+
+  ▸ the diff in the differ overlay
+
+        server = new coco dir:util.testDir('coco-differ')
+        query = args ◯->
+            result =◯ server.call 'queryKedOverlays' args
+            JSON.parse textOf(result)
+        differ = ked.differ
+        patch  = belt.patchForGitDiff ['diff --git a/f.txt b/f.txt' '--- a/f.txt' '+++ b/f.txt' '@@ -1,3 +1,3 @@' ' one' '-two' '+TWO' ' three'].join('\n')
+        sources = [{old:'one\ntwo\nthree\n' new:'one\nTWO\nthree\n'}]
+
+        differ.hide()
+        differ.show()
+        one =◯ query overlays:['differ']
+        one.differ.view ▸ 'list'
+        one.differ.diff? ▸ false
+
+        differ.showDiff patch '/work' sources false
+        one =◯ query overlays:['differ']
+        one.differ.view         ▸ 'diff'
+        one.differ.diff.variant ▸ 'commit'
+        one.differ.diff.solo    ▸ false
+        one.differ.diff.side    ▸ 'new'
+        one.differ.diff.files   ▸ ['f.txt']
+        one.differ.diff.cursor  ▸ 0
+        one.differ.diff.top     ▸ 0
+        one.differ.diff.new     ▸ [' f.txt ' '' 'one' 'TWO' 'three']
+        one.differ.diff.old     ▸ [' f.txt ' '' 'one' 'two' 'three']
+
+        one =◯ query overlays:['differ'] rows:3
+        one.differ.diff.new     ▸ [' f.txt ' '' 'one']
+        one.differ.diff.old     ▸ [' f.txt ' '' 'one']
+
+        one =◯ query overlays:['differ'] rows:0
+        one.differ.diff.new?    ▸ false
+        one.differ.diff.old?    ▸ false
+
+        differ.showDiff patch '/work' sources true
+        one =◯ query overlays:['differ']
+        one.differ.diff.solo ▸ true
+        one.differ.diff.old? ▸ false
+
+        differ.diffOnly = true
+        one =◯ query overlays:['differ']
+        one.differ.diff.variant ▸ 'file'
+
+        differ.diffOnly = false
+        differ.showDiffed false
+        differ.hide()
+        mode.stop differ.diffed.state 'delta'
+        one =◯ query overlays:['differ']
+        one.differ ▸ visible:false
 
   ▸ the modes of ked
 
