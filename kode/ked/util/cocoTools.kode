@@ -130,7 +130,7 @@ use child_process fs
     @showMessage: args ->
 
         ⮐ error:'no title' if empty args.title
-        post.emit 'message' args.title symbol:(valid(args.body) ? '' : '☻') body:args.body timeout:(args.timeout ? 0)
+        post.emit 'message' args.title symbol:(valid(args.body) ? '✉︎' : '') body:args.body timeout:(args.timeout ? 0)
         'message shown'
 
     @diagnostics: args ◯->
