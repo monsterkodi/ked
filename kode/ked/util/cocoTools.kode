@@ -138,7 +138,9 @@ use child_process fs
 
     @restartKed: args ->
 
-        ⮐ error:'unsaved changes' if ked.editor.state.isDirty() or ked.title.titletabs.anyDirty()
+        if ked.editor.state.isDirty() or ked.title.titletabs.anyDirty()
+            post.emit 'message' error:'restart refused'
+            ⮐ error:'unsaved changes'
         setTimeout (-> ked.restart()) 100
         'ked restarts'
 
