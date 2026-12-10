@@ -76,7 +76,7 @@ assign = ['=''+=''-=''*=''/=''%=''^=''&=''|=''&&=''||=']
         
         chain = [e]
         
-        c = e.operation
+        c = e.operation or e.qmrkcolon
         while c.rhs?.operation or c.rhs?.qmrkcolon
             chain.push c.rhs
             c = c.rhs.operation or c.rhs?.qmrkcolon
@@ -142,11 +142,14 @@ assign = ['=''+=''-=''*=''/=''%=''^=''&=''|=''&&=''||=']
                 e.operation = newop
                 
                 @op e.operation.rhs if e.operation.rhs?.operation or e.operation.rhs?.qmrkcolon
-            
+
+                rhs = e.operation.rhs
+                if (rhs?.operation or rhs?.qmrkcolon) and precedence(e) < precedence(rhs)
+                    @fixPrec e
+
             print.ast 'after swap2' e if @debug
             
         else
-            # some dangerous game we are playing here...
             @op op.rhs if op.rhs?.operation or op.rhs?.qmrkcolon
             if precedence(e) < precedence(op.rhs)
                 @fixPrec e

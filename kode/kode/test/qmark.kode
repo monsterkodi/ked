@@ -127,8 +127,14 @@ use ./utils ▪ kc ke
         ke  "true or false ? a:'b' : 666" ▸
             {a:'b'}
             
-        # kc  "stop = k+1 < starts.length ? 1 : 3" ▸ "???" # TODO
-        # kc  "e = y+1 < n ? a : b" ▸ '???' # TODO
+        kc  "stop = k+1 < starts.length ? 1 : 3" ▸ "stop = (k + 1 < starts.length ? 1 : 3)"
+        kc  "e = y+1 < n ? a : b"                ▸ 'e = (y + 1 < n ? a : b)'
+
+        kc  'x = a - b < c and e ? 1 : 0'              ▸ 'x = (a - b < c && e ? 1 : 0)'
+        kc  'x = a - b <= c < d and e ? 1 : 0'         ▸ 'x = ((a - b <= c && c < d) && e ? 1 : 0)'
+        kc  'x = a and b - c <= d < e ? 1 : 0'         ▸ 'x = (a && (b - c <= d && d < e) ? 1 : 0)'
+        kc  'x = a ? b - c <= d < e and f : g'         ▸ 'x = (a ? (b - c <= d && d < e) && f : g)'
+        kc  'x = a == 0 and b ? c - d < e < f : 0'     ▸ 'x = (a === 0 && b ? (c - d < e && e < f) : 0)'
             
   ▸ assert
         

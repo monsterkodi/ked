@@ -3,40 +3,73 @@ use ./utils ▪ kc ke
 
 ▸ basics
 
-    # ▸ compchain with an expression on the left in a condition # TODO
-    #
-    #     kc  'x = a - b <= c < d and e'  ▸ 'x = (a - b <= c && c < d) && e'
-    #
-    #     kc  """
-    #         if a - b <= c < d and e ➜ 1
-    #         """ ▸
-    #         """
-    #         if ((a - b <= c && c < d) && e)
-    #         {
-    #             1
-    #         }
-    #         """
-    #
-    #     kc  """
-    #         1 if a - b <= c < d and e
-    #         """ ▸
-    #         """
-    #         if ((a - b <= c && c < d) && e)
-    #         {
-    #             1
-    #         }
-    #         """
-    #
-    #     kc  """
-    #         while a - b <= c < d and e ➜ 1
-    #         """ ▸
-    #         """
-    #         while ((a - b <= c && c < d) && e)
-    #         {
-    #             1
-    #         }
-    #         """
-    
+    ▸ compchain with an expression on the left in a condition
+
+        kc  'x = a - b <= c < d and e'  ▸ 'x = (a - b <= c && c < d) && e'
+
+        kc  """
+            if a - b <= c < d and e ➜ 1
+            """ ▸
+            """
+            if ((a - b <= c && c < d) && e)
+            {
+                1
+            }
+            """
+
+        kc  """
+            1 if a - b <= c < d and e
+            """ ▸
+            """
+            if ((a - b <= c && c < d) && e)
+            {
+                1
+            }
+            """
+
+        kc  """
+            while a - b <= c < d and e ➜ 1
+            """ ▸
+            """
+            while ((a - b <= c && c < d) && e)
+            {
+                1
+            }
+            """
+
+        kc  """
+            if a - b <= c < d or e ➜ 1
+            """ ▸
+            """
+            if ((a - b <= c && c < d) || e)
+            {
+                1
+            }
+            """
+
+        kc  """
+            if 1 + a <= c < d and e and f ➜ 1
+            """ ▸
+            """
+            if ((1 + a <= c && c < d) && e && f)
+            {
+                1
+            }
+            """
+
+        kc  'f = -> ⮐ a == 0 and b == c ? 1 : 0' ▸ '\nf = function ()\n{\n    return (a === 0 && b === c ? 1 : 0)\n}'
+        kc  't = o ? (l == 1 and not b ? 4 : 0)' ▸ 't = (o != null ? o : ((l === 1 && !b ? 4 : 0)))'
+
+        kc  """
+            if a - b eql c and d ➜ 1
+            """ ▸
+            """
+            if (_k_.eql(a - b, c) && d)
+            {
+                1
+            }
+            """
+
     #     ke  '[1] eql null'      ▸ false # TODO 
 
     ▸ regex with spaces
