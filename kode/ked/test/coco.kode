@@ -1,4 +1,5 @@
 use ../util     ◆ coco config
+use ../edit     ◆ mode
 use ../../kxk   ◆ slash util post kseg
 use ../../kxk   ▪ sleep
 use fs net stream readline
@@ -131,6 +132,60 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         text ▸ 'current  message hello\ntab      coco/one.txt  unsaved\ntab      coco/two.txt  unsaved'
 
         leave()
+
+  ▸ the modes of ked
+
+        server = new coco dir:util.testDir('coco-modes')
+        query = args ◯->
+            result =◯ server.call 'queryKedModes' args
+            JSON.parse textOf(result)
+
+        state = ked.editor.state
+        was   = mode.isActive state 'novim'
+        mode.stop state 'novim' if was
+
+        all =◯ query {}
+        Object.keys(all) ▸ mode.names()
+        all.novim ▸ false
+
+        mode.start state 'novim'
+        all =◯ query {}
+        all.novim ▸ true
+
+        one =◯ query modes:['novim']
+        Object.keys(one)       ▸ ['novim']
+        one.novim.active       ▸ true
+        one.novim.searchText   ▸ ''
+        one.novim.name         ▸ 'novim'
+        one.novim.state?       ▸ false
+        one.novim.exHistory?   ▸ false
+
+        mode.get(state 'novim').searchText = 'x'.repeat 500
+        one =◯ query modes:['novim']
+        one.novim.searchText ▸ '…502 chars'
+
+        inst = mode.get state 'novim'
+        inst.searchText = ''
+        inst.nested     = {a:[1 'b'] c:{d:true}}
+        inst.mixed      = [1 {e:new Map}]
+        inst.deep       = {a:{b:{c:1}}}
+        inst.holes      = {a:null}
+        one =◯ query modes:['novim']
+        one.novim.nested ▸ {a:[1 'b'] c:{d:true}}
+        one.novim.mixed? ▸ false
+        one.novim.deep?  ▸ false
+        one.novim.holes? ▸ false
+
+        mode.stop state 'novim'
+        one =◯ query modes:['novim']
+        one.novim.active     ▸ false
+        one.novim.name       ▸ 'novim'
+
+        result =◯ server.call 'queryKedModes' modes:['novim' 'nope' 'nada']
+        result.isError ▸ true
+        textOf(result) ▸ 'no such mode: nope, nada'
+
+        mode.start state 'novim' if was
 
   ▸ the config of ked
 

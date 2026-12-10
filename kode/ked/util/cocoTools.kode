@@ -2,6 +2,7 @@ use ../../kxk    ◆ slash post kseg ansi
 use ../edit/tool ◆ belt
 use              ◆ fishy config
 use ../view/screen ◆ vterm
+use ../edit      ◆ mode
 use child_process fs
 
 ■cocoTools
@@ -161,7 +162,20 @@ use child_process fs
         ⮐ error:"no such key: #{missing.join ', '}" if valid missing
         ⮐ JSON.stringify(found[args.value]) if args.value? and not args.values?
         JSON.stringify found
-    @queryKedModes:   args -> error:'queryKedModes is not implemented yet'
+    @queryKedModes: args ->
+
+        state = ked.editor.state
+        found = {}
+        if empty args.modes
+            for name in mode.names()
+                found[name] = mode.isActive state name
+            ⮐ JSON.stringify found
+        unknown = args.modes.filter (name) -> name not in mode.names()
+        ⮐ error:"no such mode: #{unknown.join ', '}" if valid unknown
+        for name in args.modes
+            inst = mode.get(state name) ? mode.states.get(state)?[name]
+            found[name] = Object.assign {active:mode.isActive(state name)} cocoTools.modeData(inst)
+        JSON.stringify found
     @queryKedEditor:  args -> error:'queryKedEditor is not implemented yet'
 
     @queryKedScreen: args ->
@@ -183,6 +197,35 @@ use child_process fs
         lines.join '\n'
 
     @queryKedIndex:  args -> error:'queryKedIndex is not implemented yet'
+
+#!modes
+
+    @modeData: inst ->
+
+        data = {}
+        for key,value of (inst ? {})
+            plain = cocoTools.plainValue value 2
+            continue if not plain?
+            json = JSON.stringify plain
+            data[key] = json.length > 200 ? "…#{json.length} chars" : plain
+        data
+
+    @plainValue: value depth ->
+
+        kind = typeof value
+        ⮐ value if kind in ['string' 'number' 'boolean']
+        ⮐ if kind != 'object' or not value? or depth <= 0
+        if value is Array
+            items = value.map (item) -> cocoTools.plainValue item depth-1
+            ⮐ if items.some((item) -> not item?)
+            ⮐ items
+        ⮐ if Object.getPrototypeOf(value) != Object.prototype
+        plain = {}
+        for key,item of value
+            inner = cocoTools.plainValue item depth-1
+            ⮐ if not inner?
+            plain[key] = inner
+        plain
 
 #!editor
 
