@@ -133,6 +133,57 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
 
         leave()
 
+  ▸ the overlays of ked
+
+        server = new coco dir:util.testDir('coco-overlays')
+        query = args ◯->
+            result =◯ server.call 'queryKedOverlays' args
+            JSON.parse textOf(result)
+        names = ['menu' 'quicky' 'browse' 'saveas' 'droop' 'macro' 'clippo' 'context' 'finder' 'searcher' 'replacer' 'differ']
+        hideAll = -> ked[name].hide() for name in names
+
+        file = ked.testFile 'coco/overlay.txt'
+        fs.writeFileSync file 'zebra\nquagga\nzebra\nzebra again\n'
+        ◯ ked.load 'coco/overlay.txt'
+        hideAll()
+
+        shown =◯ query {}
+        shown ▸ []
+
+        ked.quicky.show()
+        shown =◯ query {}
+        shown ▸ ['quicky']
+        ked.quicky.hide()
+
+        ked.finder.show 'zebra'
+        shown =◯ query {}
+        shown ▸ ['finder']
+
+        one =◯ query overlays:['finder' 'quicky']
+        Object.keys(one)          ▸ ['finder' 'quicky']
+        one.quicky                ▸ visible:false
+        one.finder.visible        ▸ true
+        one.finder.input          ▸ 'zebra'
+        one.finder.total          ▸ 3
+        one.finder.filtered       ▸ 3
+        one.finder.current.row    ▸ 0
+        one.finder.current.text   ▸ ' zebra'
+        one.finder.rows           ▸ [' zebra' ' zebra' ' zebra again']
+
+        one =◯ query overlays:['finder'] rows:2
+        one.finder.rows           ▸ [' zebra' ' zebra']
+        one.finder.total          ▸ 3
+
+        one =◯ query overlays:['finder'] rows:0
+        one.finder.rows?          ▸ false
+
+        result =◯ server.call 'queryKedOverlays' overlays:['finder' 'nope' 'nada']
+        result.isError ▸ true
+        textOf(result) ▸ 'no such overlay: nope, nada'
+
+        hideAll()
+        leave()
+
   ▸ the modes of ked
 
         server = new coco dir:util.testDir('coco-modes')

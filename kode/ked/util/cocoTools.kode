@@ -48,6 +48,11 @@ use child_process fs
             information about modes
             modes           strings: the names of the modes to query
             
+        queryKedOverlays
+            the popups of ked: menu quicky browse saveas droop macro clippo context finder searcher replacer differ. without parameters the names of the shown ones as a json list. with overlays the state of each: its input text, the number of choices, the current choice and the first rows
+            overlays        strings: the names of the overlays to inspect
+            rows            int: how many choice rows to list per overlay, default 10
+
         queryKedEditor
             ked's editor state
             lines           bool: lines
@@ -197,6 +202,37 @@ use child_process fs
         lines.join '\n'
 
     @queryKedIndex:  args -> error:'queryKedIndex is not implemented yet'
+
+#!overlays
+
+    @OVERLAYS: ['menu' 'quicky' 'browse' 'saveas' 'droop' 'macro' 'clippo' 'context' 'finder' 'searcher' 'replacer' 'differ']
+
+    @queryKedOverlays: args ->
+
+        shown = cocoTools.OVERLAYS.filter (name) -> ked[name].visible()
+        ⮐ JSON.stringify shown if empty args.overlays
+        unknown = args.overlays.filter (name) -> name not in cocoTools.OVERLAYS
+        ⮐ error:"no such overlay: #{unknown.join ', '}" if valid unknown
+        found = {}
+        for name in args.overlays
+            found[name] = cocoTools.overlayData ked[name] (args.rows ? 10)
+        JSON.stringify found
+
+    @overlayData: overlay rows ->
+
+        data = visible:overlay.visible()
+        ⮐ data if not data.visible
+        data.input  = overlay.input.current()  if valid overlay.input.current()
+        data.input2 = overlay.input2.current() if valid overlay.input2?.current()
+        choices = overlay.choices
+        lines   = choices.state.s.lines.map (line) -> kseg.str line
+        data.total    = choices.numChoices()
+        data.filtered = choices.numFiltered()
+        if valid lines
+            row = choices.currentIndex()
+            data.current = row:row text:lines[row]
+            data.rows    = lines.slice 0 rows if rows > 0
+        data
 
 #!modes
 
