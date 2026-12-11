@@ -30,6 +30,9 @@ scale
                             obj     2
 zen
                         enable  false
+nutshell
+                        height             10
+                        maxAutoExpandRows  6
 fishy
                         log  true
                         ipc  true

@@ -64,6 +64,13 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
   to turns (a multi-line prompt as the body) and clears the prompt. the focus stays
 - hiding the nutshell gives the focus back to the editor
 
+## config
+
+- `nutshell.height` (10): the rows when raised, at most half the screen, at least 3
+- `nutshell.maxAutoExpandRows` (6): the rows the prompt grows to, then it scrolls
+- both are read on every layout, so a change in the config file is live
+- the nutshell keeps one cell of margin left and right (`nutshell.MARGIN`)
+
 ## steps
 
 1. the shared message drawing out of `titlemsg`: done, `view/base/msgbubble` with `make`, `symbolText`, `width` and `draw`,
@@ -72,8 +79,10 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
    `ked.arrange` takes its rows off the editor and the columns, `shift+alt+cmd+c` or the post `nutshell.toggle`, `nutshell▸active` in the session)
    and `turns.kode` (the list, 200 entries, wheel scroll, follows the newest). the `showMessage` tool posts `nutshell.message` too.
    the original step: `turns` with `nutshell.message`, and the layout in `ked.arrange`
-3. the prompt, and the keys
-4. history in the session, the inline body
+3. done: the prompt and the keys, see above
+4. history in the session (`nutshell▸turns`, the draft of the prompt), the inline body on a click
+5. drag resizing with the mouse: the divider row is the handle, the dashed line shows on hover and while dragging (like the knob of dircol and funcol),
+   the new height is kept in the session and wins over `nutshell.height`
 
 ## claude's answers
 

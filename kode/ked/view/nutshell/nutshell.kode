@@ -1,6 +1,6 @@
 use ../../../kxk ▪ post
 use ../../theme  ◆ theme
-use ../../util   ◆ cocoTools
+use ../../util   ◆ cocoTools config
 use ../base      ◆ view
 use              ◆ turns prompt
 
@@ -11,16 +11,14 @@ use              ◆ turns prompt
     see plan/nutshell.md
 ###
 
-    @PROMPT_MAX: 6
-    @MARGIN:     1
+    @MARGIN: 1
 
     @: screen ->
 
         super screen 'nutshell'
 
         @isVisible = false
-        @height    = 10
-        @turns     = new turns  screen 'nutshell_turns'
+        @turns    = new turns  screen 'nutshell_turns'
         @prompt    = new prompt screen 'nutshell_prompt'
 
         @mouseItems = [@prompt @turns]
@@ -36,6 +34,16 @@ use              ◆ turns prompt
         post.removeListener 'nutshell.toggle' @toggleActive
         @turns.stop()
         @prompt.del()
+
+    height:            => nutshell.configInt 'nutshell.height'            10 3
+    maxAutoExpandRows: => nutshell.configInt 'nutshell.maxAutoExpandRows' 6  1
+
+    @configInt: key fallback least ->
+
+        value = config.get key
+        value = int value if value is str
+        ⮐ fallback if not (value is num) or value != value
+        max least int(value)
 
     toggleActive: =>
 
@@ -88,7 +96,7 @@ use              ◆ turns prompt
 
         m = nutshell.MARGIN
         @prompt.layout x+m y+h-1 w-2*m 1
-        rows = @prompt.rows nutshell.PROMPT_MAX
+        rows = @prompt.rows @maxAutoExpandRows()
         rows = min rows max(1 h-2)
 
         @prompt.layout x+m y+h-rows w-2*m rows

@@ -1,7 +1,7 @@
 use ../../kxk  ▪ post keyinfo
 use ../edit     ◆ mode
 use ../theme    ◆ theme
-use ../util     ◆ cocoTools
+use ../util     ◆ cocoTools config
 use ../util     ◆ harness
 use ../view/base ◆ msgbubble
 
@@ -50,11 +50,11 @@ row = y ->
         open()
         nutshell.cells.x    ▸ 0
         nutshell.cells.cols ▸ ked.t.cols()
-        nutshell.cells.rows ▸ nutshell.height
+        nutshell.cells.rows ▸ nutshell.height()
         nutshell.cells.y + nutshell.cells.rows ▸ ked.t.rows()
-        editor.cells.rows   ▸ free - nutshell.height
+        editor.cells.rows   ▸ free - nutshell.height()
         turns.cells.y       ▸ nutshell.cells.y + 1
-        turns.cells.rows    ▸ nutshell.height - 2
+        turns.cells.rows    ▸ nutshell.height() - 2
         turns.cells.cols    ▸ ked.t.cols() - 2
         turns.cells.x       ▸ 1
 
@@ -184,30 +184,61 @@ row = y ->
         reset()
         open()
         cols = ked.t.cols()
-        bottom = nutshell.cells.y + nutshell.height
+        bottom = nutshell.cells.y + nutshell.height()
 
         prompt.cells.rows ▸ 1
         prompt.cells.cols ▸ cols - 2
         prompt.cells.x    ▸ 1
         prompt.cells.y    ▸ bottom - 1
         turns.cells.y     ▸ nutshell.cells.y + 1
-        turns.cells.rows  ▸ nutshell.height - 2
+        turns.cells.rows  ▸ nutshell.height() - 2
 
         prompt.state.loadLines ['a' 'b' 'c']
         ked.arrange()
         prompt.cells.rows ▸ 3
         prompt.cells.y    ▸ bottom - 3
-        turns.cells.rows  ▸ nutshell.height - 4
+        turns.cells.rows  ▸ nutshell.height() - 4
 
         prompt.state.loadLines [0...20].map((i) -> "l#{i}")
         ked.arrange()
         prompt.cells.rows ▸ 6
-        turns.cells.rows  ▸ nutshell.height - 7
+        turns.cells.rows  ▸ nutshell.height() - 7
 
         prompt.state.loadLines ['x'.repeat(cols*2+5)]
         ked.arrange()
         prompt.cells.rows ▸ 3
 
+        reset()
+
+    ▸ height and auto expand rows come from the config
+
+        reset()
+        saved = config.data.nutshell
+        delete config.data.nutshell
+        nutshell.height() ▸ 10
+        nutshell.maxAutoExpandRows() ▸ 6
+
+        config.data.nutshell = {height:8 maxAutoExpandRows:3}
+        nutshell.height() ▸ 8
+        nutshell.maxAutoExpandRows() ▸ 3
+
+        open()
+        nutshell.cells.rows ▸ 8
+        prompt.state.loadLines [0...20].map((i) -> "l#{i}")
+        ked.arrange()
+        prompt.cells.rows ▸ 3
+        turns.cells.rows  ▸ 8 - 1 - 3
+
+        config.data.nutshell = {height:100 maxAutoExpandRows:50}
+        ked.arrange()
+        nutshell.cells.rows ▸ int(ked.t.rows()/2)
+        prompt.cells.rows   ▸ nutshell.cells.rows - 2
+
+        config.data.nutshell = {height:'x' maxAutoExpandRows:0}
+        nutshell.height()           ▸ 10
+        nutshell.maxAutoExpandRows() ▸ 1
+
+        config.data.nutshell = saved
         reset()
 
     ▸ the prompt is a wrapped markdown editor
