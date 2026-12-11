@@ -1,4 +1,4 @@
-var _k_ = {extend: function (c,p) {for (var k in p) { if (Object.hasOwn(p, k)) c[k] = p[k] } function ctor() { this.constructor = c; } ctor.prototype = p.prototype; c.prototype = new ctor(); c.__super__ = p.prototype; return c;}, clamp: function (l,h,v) { var ll = Math.min(l,h), hh = Math.max(l,h); if (!_k_.isNum(v)) { v = ll }; if (v < ll) { v = ll }; if (v > hh) { v = hh }; if (!_k_.isNum(v)) { v = ll }; return v }, max: function (x,y) { if (arguments.length === 2 && typeof x === 'number' && typeof y === 'number' && x === x && y === y) {return (y > x ? y : x) + 0}; var m = -Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.max.apply(_k_.max,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n > m ? n : m}}}; return m }, isStr: function (o) {return typeof o === 'string' || o instanceof String}, isNum: function (o) {return !isNaN(o) && !isNaN(parseFloat(o)) && (isFinite(o) || o === Infinity || o === -Infinity)}, empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}, min: function (x,y) { if (arguments.length === 2 && typeof x === 'number' && typeof y === 'number' && x === x && y === y) {return (y < x ? y : x) + 0}; var m = Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.min.apply(_k_.min,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n < m ? n : m}}}; return m }}
+var _k_ = {extend: function (c,p) {for (var k in p) { if (Object.hasOwn(p, k)) c[k] = p[k] } function ctor() { this.constructor = c; } ctor.prototype = p.prototype; c.prototype = new ctor(); c.__super__ = p.prototype; return c;}, isStr: function (o) {return typeof o === 'string' || o instanceof String}, isNum: function (o) {return !isNaN(o) && !isNaN(parseFloat(o)) && (isFinite(o) || o === Infinity || o === -Infinity)}, max: function (x,y) { if (arguments.length === 2 && typeof x === 'number' && typeof y === 'number' && x === x && y === y) {return (y > x ? y : x) + 0}; var m = -Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.max.apply(_k_.max,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n > m ? n : m}}}; return m }, min: function (x,y) { if (arguments.length === 2 && typeof x === 'number' && typeof y === 'number' && x === x && y === y) {return (y < x ? y : x) + 0}; var m = Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.min.apply(_k_.min,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n < m ? n : m}}}; return m }, clamp: function (l,h,v) { var ll = Math.min(l,h), hh = Math.max(l,h); if (!_k_.isNum(v)) { v = ll }; if (v < ll) { v = ll }; if (v > hh) { v = hh }; if (!_k_.isNum(v)) { v = ll }; return v }, empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}}
 
 var nutshell
 
@@ -30,10 +30,13 @@ nutshell = (function ()
         this["fill"] = this["fill"].bind(this)
         this["raise"] = this["raise"].bind(this)
         this["toggleActive"] = this["toggleActive"].bind(this)
-        this["maxAutoExpandRows"] = this["maxAutoExpandRows"].bind(this)
         this["onResized"] = this["onResized"].bind(this)
         this["resize"] = this["resize"].bind(this)
+        this["limit"] = this["limit"].bind(this)
         this["height"] = this["height"].bind(this)
+        this["maxAutoExpandRows"] = this["maxAutoExpandRows"].bind(this)
+        this["maxHeight"] = this["maxHeight"].bind(this)
+        this["minHeight"] = this["minHeight"].bind(this)
         this["stop"] = this["stop"].bind(this)
         nutshell.__super__.constructor.call(this,screen,'nutshell')
         this.isVisible = false
@@ -58,33 +61,26 @@ nutshell = (function ()
         return this.prompt.del()
     }
 
-    nutshell.prototype["height"] = function ()
+    nutshell.prototype["minHeight"] = function ()
     {
-        var _43_22_
-
-        return ((_43_22_=this.sized) != null ? _43_22_ : nutshell.configInt('nutshell.height',10,3))
+        return nutshell.configInt('nutshell.minHeight',1,1)
     }
 
-    nutshell.prototype["resize"] = function (rows)
+    nutshell.prototype["maxHeight"] = function ()
     {
-        var half, _49_20_
-
-        half = parseInt(this.cells.screen.t.rows() / 2)
-        this.sized = _k_.clamp(3,_k_.max(3,half),rows)
-        ;(ked != null ? (_49_20_=ked.session) != null ? _49_20_.set('nutshell▸height',this.sized) : undefined : undefined)
-        return post.emit('redraw')
-    }
-
-    nutshell.prototype["onResized"] = function ()
-    {
-        var _52_30_
-
-        return (ked != null ? (_52_30_=ked.session) != null ? _52_30_.set('nutshell▸height',this.sized) : undefined : undefined)
+        return nutshell.configInt('nutshell.maxHeight',Infinity,2)
     }
 
     nutshell.prototype["maxAutoExpandRows"] = function ()
     {
-        return nutshell.configInt('nutshell.maxAutoExpandRows',6,1)
+        return nutshell.configInt('nutshell.maxAutoExpandRows',Infinity,1)
+    }
+
+    nutshell.prototype["height"] = function ()
+    {
+        var _46_29_
+
+        return this.limit(((_46_29_=this.sized) != null ? _46_29_ : nutshell.configInt('nutshell.height',10,1)))
     }
 
     nutshell["configInt"] = function (key, fallback, least)
@@ -103,6 +99,30 @@ nutshell = (function ()
         return _k_.max(least,parseInt(value))
     }
 
+    nutshell.prototype["limit"] = function (rows)
+    {
+        var most
+
+        most = _k_.max(this.minHeight(),_k_.min(this.maxHeight(),this.cells.screen.t.rows() - 3))
+        return _k_.clamp(this.minHeight(),most,rows)
+    }
+
+    nutshell.prototype["resize"] = function (rows)
+    {
+        var _63_20_
+
+        this.sized = this.limit(rows)
+        ;(ked != null ? (_63_20_=ked.session) != null ? _63_20_.set('nutshell▸height',this.sized) : undefined : undefined)
+        return post.emit('redraw')
+    }
+
+    nutshell.prototype["onResized"] = function ()
+    {
+        var _66_30_
+
+        return (ked != null ? (_66_30_=ked.session) != null ? _66_30_.set('nutshell▸height',this.sized) : undefined : undefined)
+    }
+
     nutshell.prototype["toggleActive"] = function ()
     {
         if (this.active)
@@ -119,7 +139,7 @@ nutshell = (function ()
 
     nutshell.prototype["raise"] = function (focus)
     {
-        var _73_20_
+        var _79_20_
 
         this.setActive(true)
         this.show()
@@ -127,19 +147,19 @@ nutshell = (function ()
         {
             this.prompt.grabFocus()
         }
-        ;(ked != null ? (_73_20_=ked.session) != null ? _73_20_.set('nutshell▸active',true) : undefined : undefined)
+        ;(ked != null ? (_79_20_=ked.session) != null ? _79_20_.set('nutshell▸active',true) : undefined : undefined)
         return post.emit('redraw')
     }
 
     nutshell.prototype["hide"] = function ()
     {
-        var _78_19_, _79_20_
+        var _84_19_, _85_20_
 
         if (this.prompt.hasFocus())
         {
-            ;(ked != null ? (_78_19_=ked.editor) != null ? _78_19_.grabFocus() : undefined : undefined)
+            ;(ked != null ? (_84_19_=ked.editor) != null ? _84_19_.grabFocus() : undefined : undefined)
         }
-        ;(ked != null ? (_79_20_=ked.session) != null ? _79_20_.set('nutshell▸active',this.active) : undefined : undefined)
+        ;(ked != null ? (_85_20_=ked.session) != null ? _85_20_.set('nutshell▸active',this.active) : undefined : undefined)
         return nutshell.__super__.hide.call(this)
     }
 
@@ -213,13 +233,13 @@ nutshell = (function ()
 
     nutshell.prototype["onWheel"] = function (event)
     {
-        var _129_32_
+        var _135_32_
 
         if (this.hidden())
         {
             return
         }
-        return ((_129_32_=(typeof this.prompt.onWheel === "function" ? this.prompt.onWheel(event) : undefined)) != null ? _129_32_ : this.turns.onWheel(event))
+        return ((_135_32_=(typeof this.prompt.onWheel === "function" ? this.prompt.onWheel(event) : undefined)) != null ? _135_32_ : this.turns.onWheel(event))
     }
 
     nutshell.prototype["draw"] = function ()
@@ -244,4 +264,4 @@ nutshell = (function ()
 
 export default nutshell;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoibnV0c2hlbGwuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL3ZpZXcvbnV0c2hlbGwvbnV0c2hlbGwua29kZSJdLCJtYXBwaW5ncyI6Ijs7OztPQUFhLFVBQUE7SUFBTTs7T0FDQSxZQUFUOztPQUNTLGdCQUFSO09BQWtCLGFBQWxCOztPQUNRLFdBQVo7O09BQ1ksWUFBQTtPQUFNLGFBQUE7T0FBTyxXQUFBOzs7QUFFL0IsWUFBRDs7eUJBQVU7SUFPTixVQUFDLFdBQVE7YUFFVCxVQUFHOzs7Ozs7Ozs7Ozs7OztpREFFTyxPQUFPO1FBRWIsS0FBQyxZQUFZO1FBQ2IsS0FBQyxZQUFlLE1BQU8sT0FBTztRQUM5QixLQUFDLGFBQWdCLE9BQU8sT0FBTztRQUMvQixLQUFDLFdBQWdCLEtBQU8sT0FBTztRQUUvQixLQUFDLGNBQWMsS0FBQyxLQUFLLEtBQUMsT0FBTyxLQUFDO1FBQzlCLEtBQUMsY0FBYyxLQUFDLE9BQU8sS0FBQztRQUV4QixLQUFDLFNBQVMsS0FBUSxNQUFNLFNBQVM7UUFDakMsS0FBQyxTQUFTLFFBQVEsTUFBTSxTQUFTO1FBRWpDLEtBQUssR0FBRyxrQkFBbUIsS0FBQztRQUM1QixLQUFLLEdBQUcsa0JBQW1CLEtBQUM7UUFDNUIsS0FBSyxHQUFHLG1CQUFtQixLQUFDOzs7d0JBRWhDOztRQUVJLEtBQUssZUFBZSxrQkFBbUIsS0FBQztRQUN4QyxLQUFLLGVBQWUsa0JBQW1CLEtBQUM7UUFDeEMsS0FBSyxlQUFlLG1CQUFtQixLQUFDO1FBQ3hDLEtBQUMsTUFBTTtlQUNQLEtBQUMsT0FBTzs7O3dCQUVaOzs7O3lCQUFXLEtBQUMsMkJBQVEsU0FBUyxVQUFVLGtCQUFrQixHQUFHOzs7d0JBRTVELHFCQUFROzs7O1FBRUosZ0JBQWEsS0FBQyxNQUFNLE9BQU8sRUFBRSxTQUFPO1FBQ3BDLEtBQUMsa0JBQWMsVUFBTSxFQUFFLE1BQU07VUFDN0IsdUJBQUEsSUFBSywyQkFBUyxJQUFJLGtCQUFrQixLQUFDO2VBQ3JDLEtBQUssS0FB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
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoibnV0c2hlbGwuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL3ZpZXcvbnV0c2hlbGwvbnV0c2hlbGwua29kZSJdLCJtYXBwaW5ncyI6Ijs7OztPQUFhLFVBQUE7SUFBTTs7T0FDQSxZQUFUOztPQUNTLGdCQUFSO09BQWtCLGFBQWxCOztPQUNRLFdBQVo7O09BQ1ksWUFBQTtPQUFNLGFBQUE7T0FBTyxXQUFBOzs7QUFFL0IsWUFBRDs7eUJBQVU7SUFPTixVQUFDLFdBQVE7YUFFVCxVQUFHOzs7Ozs7Ozs7Ozs7Ozs7OztpREFFTyxPQUFPO1FBRWIsS0FBQyxZQUFZO1FBQ2IsS0FBQyxZQUFnQixNQUFPLE9BQU87UUFDL0IsS0FBQyxhQUFnQixPQUFPLE9BQU87UUFDL0IsS0FBQyxXQUFnQixLQUFPLE9BQU87UUFFL0IsS0FBQyxjQUFjLEtBQUMsS0FBSyxLQUFDLE9BQU8sS0FBQztRQUM5QixLQUFDLGNBQWMsS0FBQyxPQUFPLEtBQUM7UUFFeEIsS0FBQyxTQUFTLEtBQVEsTUFBTSxTQUFTO1FBQ2pDLEtBQUMsU0FBUyxRQUFRLE1BQU0sU0FBUztRQUVqQyxLQUFLLEdBQUcsa0JBQW1CLEtBQUM7UUFDNUIsS0FBSyxHQUFHLGtCQUFtQixLQUFDO1FBQzVCLEtBQUssR0FBRyxtQkFBbUIsS0FBQzs7O3dCQUVoQzs7UUFFSSxLQUFLLGVBQWUsa0JBQW1CLEtBQUM7UUFDeEMsS0FBSyxlQUFlLGtCQUFtQixLQUFDO1FBQ3hDLEtBQUssZUFBZSxtQkFBbUIsS0FBQztRQUN4QyxLQUFDLE1BQU07ZUFDUCxLQUFDLE9BQU87Ozt3QkFFWjs7ZUFBYyxTQUFTLFVBQVUscUJBQXFCLEVBQUU7Ozt3QkFDeEQ7O2VBQWMsU0FBUyxVQUFVLHFCQUFxQixTQUFTOzs7d0JBQy9EOztlQUFzQixTQUFTLFVBQVUsNkJBQTZCLFNBQVM7Ozt3QkFDL0U7Ozs7ZUFBVyxLQUFDLGdCQUFNLEtBQUMsMkJBQVEsU0FBUyxVQUFVLGtCQUFrQixHQUFHOzs7SUFFbkUsVUFBQyx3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

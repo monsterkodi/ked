@@ -31,8 +31,10 @@ scale
 zen
                         enable  false
 nutshell
+                        maxHeight          1000
                         height             10
-                        maxAutoExpandRows  6
+                        minHeight          1
+                        maxAutoExpandRows  1000
 fishy
                         log  true
                         ipc  true

@@ -455,7 +455,7 @@ FRAME_MS = 16
             delete @viewSizeDelta
         
         th = @title.visible() ? 1 : 0
-        nh = @nutshell.visible() ? min(@nutshell.height() int(h/2)) : 0
+        nh = @nutshell.visible() ? @nutshell.height() : 0
 
         @nutshell.layout 0    h-nh w         nh    if nh
         h -= nh

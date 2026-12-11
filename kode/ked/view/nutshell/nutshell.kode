@@ -18,7 +18,7 @@ use              ◆ turns prompt grip
         super screen 'nutshell'
 
         @isVisible = false
-        @turns    = new turns  screen 'nutshell_turns'
+        @turns     = new turns  screen 'nutshell_turns'
         @prompt    = new prompt screen 'nutshell_prompt'
         @grip      = new grip   screen 'nutshell_grip'
 
@@ -40,17 +40,10 @@ use              ◆ turns prompt grip
         @turns.stop()
         @prompt.del()
 
-    height: => @sized ? nutshell.configInt('nutshell.height' 10 3)
-
-    resize: rows =>
-
-        half   = int @cells.screen.t.rows()/2
-        @sized = clamp 3 max(3 half) rows
-        ked?.session?.set 'nutshell▸height' @sized
-        post.emit 'redraw'
-
-    onResized: => ked?.session?.set 'nutshell▸height' @sized
-    maxAutoExpandRows: => nutshell.configInt 'nutshell.maxAutoExpandRows' 6  1
+    minHeight: => nutshell.configInt 'nutshell.minHeight' 1 1
+    maxHeight: => nutshell.configInt 'nutshell.maxHeight' Infinity 2
+    maxAutoExpandRows: => nutshell.configInt 'nutshell.maxAutoExpandRows' Infinity 1
+    height: => @limit(@sized ? nutshell.configInt('nutshell.height' 10 1))
 
     @configInt: key fallback least ->
 
@@ -58,6 +51,19 @@ use              ◆ turns prompt grip
         value = int value if value is str
         ⮐ fallback if not (value is num) or value != value
         max least int(value)
+
+    limit: rows =>
+
+        most = max @minHeight() min(@maxHeight() @cells.screen.t.rows()-3)
+        clamp @minHeight() most rows
+
+    resize: rows =>
+
+        @sized = @limit rows
+        ked?.session?.set 'nutshell▸height' @sized
+        post.emit 'redraw'
+
+    onResized: => ked?.session?.set 'nutshell▸height' @sized
 
     toggleActive: =>
 

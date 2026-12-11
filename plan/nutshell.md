@@ -66,7 +66,9 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 
 ## config
 
-- `nutshell.height` (10): the rows when raised, at most half the screen, at least 3
+- `nutshell.height` (10): the rows when raised, between `minHeight` and `maxHeight`
+- `nutshell.minHeight` (2): the least rows, for the config height and the drag: the divider and one prompt row
+- `nutshell.maxHeight` (30): the most rows, for the config height and the drag, and never more than the screen rows minus 3
 - `nutshell.maxAutoExpandRows` (6): the rows the prompt grows to, then it scrolls
 - both are read on every layout, so a change in the config file is live
 - the nutshell keeps one cell of margin left and right (`nutshell.MARGIN`)
@@ -82,7 +84,7 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 3. done: the prompt and the keys, see above
 4. history in the session (`nutshell▸turns`, the draft of the prompt), the inline body on a click
 5. done: drag resizing. `grip.kode` is the divider row, a dashed `╌` line shows on hover and while dragging (colors of the knob).
-   the divider follows the mouse: the height is the screen rows below it, at least 3 and at most half the screen.
+   the divider follows the mouse: the height is the screen rows below it, between `minHeight` and `maxHeight`.
    the height is kept in `nutshell▸height` of the session and wins over `nutshell.height` of the config
 6. the tool calls of claude (`tool: …` of the `ked-events` plugin) go to the nutshell only: `showMessage` takes `nutshellOnly`
 
