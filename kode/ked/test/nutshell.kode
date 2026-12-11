@@ -1,4 +1,4 @@
-use ../../kxk    ▪ post keyinfo
+use ../../kxk    ▪ post keyinfo noon
 use ../edit      ◆ mode
 use ../theme     ◆ theme
 use ../util      ◆ cocoTools config
@@ -157,6 +157,153 @@ row = y ->
         nutshell.height() ▸ 7
         delete nutshell.sized
         ked.session.set 'nutshell▸height' undefined
+        reset()
+
+  ▸ the nutshell is restored by the session
+
+        forget = ->
+            turns.clear()
+            prompt.state.loadLines ['']
+            delete nutshell.lastSent
+            delete nutshell.sized
+            nutshell.active    = false
+            nutshell.isVisible = false
+            ked.session.del 'nutshell'
+            editor.grabFocus()
+
+        reset()
+        open()
+        post.emit 'nutshell.message' 'one' symbol:'✔' fg:'#0f0'
+        post.emit 'nutshell.message' error:'two' body:'line a\nline b'
+        prompt.state.loadLines ['draft' '  - not sent: yet' 'last']
+        nutshell.lastSent = 'was sent'
+        nutshell.resize 7
+        prompt.grabFocus()
+        saved = turns.msgs.slice()
+        nutshell.save()
+
+        ked.session.get('nutshell▸draft')  ▸ 'draft\n  - not sent: yet\nlast'
+        ked.session.get('nutshell▸sent')   ▸ 'was sent'
+        ked.session.get('nutshell▸active') ▸ true
+        ked.session.get('nutshell▸height') ▸ 7
+        ked.session.get('nutshell▸focus')  ▸ true
+        ked.session.get('nutshell▸turns').length ▸ 2
+
+        forget()
+        ked.session.set 'nutshell▸turns' saved
+        ked.session.set 'nutshell▸draft' 'draft\n  - not sent: yet\nlast'
+        ked.session.set 'nutshell▸sent'  'was sent'
+        ked.session.set 'nutshell▸active' true
+        ked.session.set 'nutshell▸height' 7
+        ked.session.set 'nutshell▸focus'  true
+
+        nutshell.restore()
+        nutshell.visible()          ▸ true
+        nutshell.active             ▸ true
+        nutshell.height()           ▸ 7
+        flat = (list) -> list.map((m) -> [m.text m.level m.symbol m.fg m.body m.time])
+        flat(turns.msgs)            ▸ flat(saved)
+        prompt.state.getText()      ▸ 'draft\n  - not sent: yet\nlast'
+        prompt.state.mainCursor()   ▸ [4 2]
+        prompt.state.isDirty()      ▸ false
+        nutshell.lastSent           ▸ 'was sent'
+        editor.hasFocus()           ▸ true
+        nutshell.restoreFocus()
+        prompt.hasFocus()           ▸ true
+        forget()
+        reset()
+
+    ▸ a new process takes the nutshell over from the old session
+
+        ked.session.del 'nutshell'
+        post.emit 'session.merge' {files:{} nutshell:{draft:'kept' active:true height:9 turns:[{text:'t' level:'info' symbol:'' time:1}]}}
+        ked.session.get('nutshell▸draft')  ▸ 'kept'
+        ked.session.get('nutshell▸active') ▸ true
+        ked.session.get('nutshell▸height') ▸ 9
+        ked.session.get('nutshell▸turns').length ▸ 1
+
+        ked.session.del 'nutshell'
+        post.emit 'session.merge' {files:{}}
+        ked.session.get('nutshell') ▸ undefined
+        ked.session.del 'nutshell'
+
+  ▸ the session values survive the noon format
+
+        msgs = [
+            {text:'a: b' level:'info' symbol:'✉︎' fg:[0 255 0] body:'- one\n#x\n| pipe\n\nlead' time:1}
+            {text:' lead and trail ' level:'error' symbol:'⚠' fg:undefined body:undefined timeout:0 time:2}
+            {text:'' level:'info' symbol:'' time:3}
+        ]
+        back = noon.parse(noon.stringify({nutshell:{turns:msgs}} {indent:4 maxalign:8}))
+        back.nutshell.turns.map((m) -> m.text)   ▸ ['a: b' ' lead and trail ' '']
+        back.nutshell.turns[0]                   ▸ msgs[0]
+        back.nutshell.turns[1].timeout           ▸ 0
+
+        reset()
+        turns.clear()
+        for m in msgs
+            post.emit 'nutshell.message' m.text m
+        nutshell.save()
+        stored = ked.session.get 'nutshell▸turns'
+        stored.map((m) -> Object.keys(m).filter((k) -> not m[k]?)) ▸ [[] [] []]
+        round = noon.parse(noon.stringify({turns:stored} {indent:4 maxalign:8}))
+        round.turns.map((m) -> m.text) ▸ ['a: b' ' lead and trail ' '']
+        round.turns[0].body            ▸ msgs[0].body
+        round.turns[0].fg              ▸ [0 255 0]
+        round.turns[1].body            ▸ undefined
+        round.turns[1].fg              ▸ undefined
+        reset()
+
+    ▸ restored turns are sanitized
+
+        reset()
+        ked.session.set 'nutshell▸turns' [
+            {text:'a' level:'info' symbol:'⦿' fg:'undefined' body:'undefined' timeout:0 time:1}
+            {text:'b' level:'error' symbol:'⚠' fg:[1 2] body:'' time:2}
+            {text:'c' level:'info' symbol:'x' fg:[1 2 'z'] body:5 time:'x'}
+            {text:'d' level:'info' symbol:'x' fg:[1 2 3] body:'real' timeout:5 time:4}
+        ]
+        nutshell.restore()
+        turns.msgs.map((m) -> m.text)   ▸ ['a' 'b' 'c' 'd']
+        turns.msgs.map((m) -> m.fg)     ▸ [undefined undefined undefined [1 2 3]]
+        turns.msgs.map((m) -> m.body)   ▸ [undefined undefined undefined 'real']
+        turns.msgs.map((m) -> m.time)   ▸ [1 2 0 4]
+        ked.session.del 'nutshell'
+        turns.clear()
+        reset()
+
+    ▸ the session of the nutshell is cleaned
+
+        reset()
+        ked.session.del 'nutshell'
+        nutshell.save()
+        ked.session.get('nutshell▸turns') ▸ undefined
+        ked.session.get('nutshell▸draft') ▸ undefined
+        ked.session.get('nutshell▸sent')  ▸ undefined
+
+        ked.session.set 'nutshell▸turns' [{text:5} 'x' {text:'ok' level:'info' symbol:'⦿' time:1} null {level:'info'}]
+        nutshell.restore()
+        turns.msgs.map((m) -> m.text) ▸ ['ok']
+
+        many = [0...300].map((i) -> {text:"m#{i}" level:'info' symbol:'⦿' time:i})
+        ked.session.set 'nutshell▸turns' many
+        nutshell.restore()
+        turns.msgs.length ▸ 200
+        turns.msgs[0].text ▸ 'm100'
+
+        ked.session.del 'nutshell'
+        turns.clear()
+        nutshell.restore()
+        turns.msgs ▸ []
+        nutshell.hidden() ▸ true
+        nutshell.restoreFocus()
+        editor.hasFocus() ▸ true
+
+        ked.session.set 'nutshell▸focus' true
+        nutshell.restore()
+        nutshell.restoreFocus()
+        editor.hasFocus() ▸ true
+        ked.session.del 'nutshell'
         reset()
 
   ▸ showMessage can skip the titlemsg

@@ -136,13 +136,6 @@ FOCUS_HISTORY = 8
         else if @args.new
             @newFile()
             
-        sized = @session.get 'nutshell▸height'
-        @nutshell.sized = int(sized) if sized?
-
-        if @session.get 'nutshell▸active'
-            @nutshell.setActive true
-            @nutshell.show()
-
         @starting = @startup()
 
     shutdown: msg ◯=>
@@ -184,7 +177,9 @@ FOCUS_HISTORY = 8
 
         ◯ @coco?.stop()
 
-        @saveTabs() if @title and not @args.test
+        if @title and not @args.test
+            @saveTabs()
+            @nutshell.save()
 
         @clippo?.stopWatch()
         @dircol?.stop()
@@ -399,9 +394,12 @@ FOCUS_HISTORY = 8
 
         ◯ @restoreTabs()
 
-        ⮐ if @args.new
+        @nutshell.restore()
 
-        ◯ @restoreCurrent()
+        if not @args.new
+            ◯ @restoreCurrent()
+
+        @nutshell.restoreFocus()
 
     restoreCurrent: ◯=>
 

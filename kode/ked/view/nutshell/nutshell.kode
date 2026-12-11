@@ -31,12 +31,18 @@ use              ◆ turns prompt grip
         post.on 'nutshell.toggle'  @toggleActive
         post.on 'nutshell.resize'  @resize
         post.on 'nutshell.resized' @onResized
+        post.on 'session.merge'    @onSessionMerge
+
+    onSessionMerge: recent =>
+
+        ked.session.set 'nutshell' recent.nutshell if valid recent?.nutshell
 
     stop: =>
 
         post.removeListener 'nutshell.toggle'  @toggleActive
         post.removeListener 'nutshell.resize'  @resize
         post.removeListener 'nutshell.resized' @onResized
+        post.removeListener 'session.merge'    @onSessionMerge
         @turns.stop()
         @prompt.del()
 
@@ -86,6 +92,38 @@ use              ◆ turns prompt grip
         super()
 
     showIfActive: -> @show() if @active
+
+    save: =>
+
+        s = ked.session
+        s.set 'nutshell▸turns'  @turns.entries()
+        s.set 'nutshell▸draft'  @prompt.text()
+        s.set 'nutshell▸sent'   @lastSent
+        s.set 'nutshell▸active' @active
+        s.set 'nutshell▸height' @sized
+        s.set 'nutshell▸focus'  (@visible() and @prompt.hasFocus())
+
+    restore: =>
+
+        s = ked.session
+        sized = s.get 'nutshell▸height'
+        @sized = int(sized) if sized?
+        @turns.setMsgs s.get('nutshell▸turns')
+        draft = s.get 'nutshell▸draft'
+        if draft is str
+            @prompt.state.loadLines draft.split('\n')
+            @prompt.toEnd()
+        @lastSent = s.get 'nutshell▸sent'
+        @wantFocus = s.get('nutshell▸focus') == true
+        if s.get 'nutshell▸active'
+            @setActive true
+            @show()
+
+    restoreFocus: =>
+
+        wanted = @wantFocus
+        delete @wantFocus
+        @prompt.grabFocus() if wanted and @visible()
 
     open: =>
 

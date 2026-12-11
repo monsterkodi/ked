@@ -40,6 +40,28 @@ use ../base      ◆ view msgbubble
         @msgs   = []
         @offset = 0
 
+    setMsgs: list =>
+
+        usable = (m) -> m is obj and m.text is str and m.level in ['info' 'error']
+        @msgs   = (list ? []).filter(usable).slice(-turns.MAX).map(turns.sanitized)
+        @offset = 0
+
+    @sanitized: m ->
+
+        msg = text:m.text level:m.level symbol:(m.symbol is str ? m.symbol : '') time:(m.time is num ? m.time : 0)
+        msg.fg      = m.fg if Array.isArray(m.fg) and m.fg.length == 3 and m.fg.every((c) -> c is num)
+        msg.body    = m.body if m.body is str and valid(m.body) and m.body != 'undefined'
+        msg.timeout = m.timeout if m.timeout is num
+        msg
+
+    entries: =>
+
+        @msgs.map (m) ->
+            entry = {}
+            for k in ['symbol' 'text' 'level' 'fg' 'body' 'timeout' 'time']
+                entry[k] = m[k] if m[k]?
+            entry
+
     onWheel: event =>
 
         ⮐ if @hidden() or @collapsed() or not @cells.isInsideEvent event

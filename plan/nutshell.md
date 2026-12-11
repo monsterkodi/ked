@@ -94,7 +94,14 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
    and `turns.kode` (the list, 200 entries, wheel scroll, follows the newest). the `showMessage` tool posts `nutshell.message` too.
    the original step: `turns` with `nutshell.message`, and the layout in `ked.arrange`
 3. done: the prompt and the keys, see above
-4. history in the session (`nutshell▸turns`, the draft of the prompt), the inline body on a click
+4. the session part is done: `nutshell.save()` at shutdown writes `nutshell▸turns` (the last 200), `draft` (the prompt text),
+   `sent` (the guard against a second send), `active`, `height` and `focus` (the prompt had it). empty values remove their key.
+   `nutshell.restore()` runs in `ked.startup` after the tabs, `restoreFocus()` at the very end, so the prompt gets the focus back
+   after the editor loaded its file. the session is read in `startup`, after it is loaded: the constructor is too early.
+   two traps: a new ked process only merges `files`, `editor` and `novim` of the old session itself, everything else needs a `session.merge`
+   listener (`nutshell.onSessionMerge`), and noon writes an `undefined` value as the text `undefined`, so `turns.entries()` leaves
+   missing fields out and `turns.sanitized` checks every field on restore
+   todo: the inline body on a click
 5. done: drag resizing. `grip.kode` is the divider row, a dashed `╌` line shows on hover and while dragging (colors of the knob).
    the divider follows the mouse: the height is the screen rows below it, between `minHeight` and `maxHeight`.
    the height is kept in `nutshell▸height` of the session and wins over `nutshell.height` of the config
