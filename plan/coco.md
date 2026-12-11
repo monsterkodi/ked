@@ -67,7 +67,7 @@ coco, the co-coder, is claude seen from ked. `kode/ked/util/coco.kode` is the wh
   `newFile` sets it and `loadFile` clears it, so one buffer never carries the meta of another. cmd+n and opening a file park a note
   that has a label or content instead of replacing it
 - the session key `editor▸tabs` is one ordered list: a path for a file tab, `{label text}` for a note, `current` marks the note in the editor.
-  empty untitled buffers are skipped. a restored note is clean, its text is the saved content. noon keeps multi-line text as one value
+  a restored note is clean, its text is the saved content. noon keeps multi-line text as one value
   (`saveTabs` and `restoreTabs` run at shutdown and startup)
 - `diagnostics {filePath}`: the fishy smells of a kode file, one per line `line:column rule message`, 1-based.
   the unsaved text when the file is open and dirty, else the file on disk. without a path the current file.
@@ -85,7 +85,8 @@ coco, the co-coder, is claude seen from ked. `kode/ked/util/coco.kode` is the wh
   when the editor or any tab is dirty
 - `queryKedLog {amount match}`: the last lines (default 10) of the log, optionally those that contain `match` (case insensitive).
   `logfile` keeps the last 1000 lines in memory, so the log of other keds writing to the same file doesn't mix in
-- `queryKedScreen {fg bg img}`: the last frame fed through a `vterm`, plain text. `fg` and `bg` keep the colors (`ansi.stripFG`/`stripBG`).
+- `queryKedScreen {fg bg from to img imgs}`: the last frame fed through a `vterm`, plain text. `from` and `to` limit the rows (1-based),
+  an answer over `cocoTools.SCREEN_MAX` (100000 characters, a colored animation) is refused with `screen too large`. `fg` and `bg` keep the colors (`ansi.stripFG`/`stripBG`).
   `img` adds a block `images` with the kitty placements, one per line: `name id I pl P row R col C WxHpx +x,y zZ` (kitty's image and placement id), or `none`.
   `ttio.write` feeds short writes (under 200 chars: cursor moves and graphics commands, not frames or image data) to a tracker vterm
 - `queryKedConfig {value values}`: json, the whole config without `sourceFileExtensions` by default. missing keys: `no such key: …`

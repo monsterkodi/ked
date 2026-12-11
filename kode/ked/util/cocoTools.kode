@@ -77,7 +77,9 @@ use child_process fs
             ked's screen as text
             fg              bool: include text colors
             bg              bool: include background colors
-            img             bool: list the image placements after the text: name, id.placement, row, col, size in px, offset in the cell, z. names with many placements (map, gutter, scrollbar) are one line: name ×count rows cols
+            from            int: the first screen row, 1-based, default 1
+            to              int: the last screen row, default the last row. colors make the answer big, a screen with an animation is refused as too large without a range
+            img            bool: list the image placements after the text: name, id.placement, row, col, size in px, offset in the cell, z. names with many placements (map, gutter, scrollbar) are one line: name ×count rows cols
             imgs            strings: names whose placements are listed one by one, like map. implies img
         
         queryKedLog
@@ -285,17 +287,22 @@ use child_process fs
             data.syntax = syntax ? {line:y+1 col:syntax.x+1 class:syntax.class color:syntax.color} : null
         JSON.stringify data
 
+    @SCREEN_MAX: 100000
+
     @queryKedScreen: args ->
 
         frame = ked.screen.lastFrame
         ⮐ error:'no frame drawn yet' if not frame
         term = new vterm frame.cols frame.rows
         term.feed frame.bytes
-        text = term.text().join '\n'
+        lines = (args.fg or args.bg) ? term.colored() : term.text()
+        if args.from? or args.to?
+            lines = lines.slice Math.max(1 args.from ? 1)-1 args.to ? lines.length
+        text = lines.join '\n'
         if args.fg or args.bg
-            text = term.colored().join '\n'
             text = ansi.stripFG text if not args.fg
             text = ansi.stripBG text if not args.bg
+        ⮐ error:"screen too large: #{text.length} characters, use from and to" if text.length > cocoTools.SCREEN_MAX
         ⮐ text if not args.img and empty args.imgs
         lines = cocoTools.imageLines ked.t.placedImages() ked.t.imgNames args.imgs ? []
         "#{text}\n\nimages\n#{valid(lines) ? lines.join('\n') : 'none'}"

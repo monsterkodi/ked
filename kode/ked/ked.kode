@@ -387,12 +387,19 @@ FRAME_MS = 16
 
         ⮐ if @args.new
 
-        if empty(@currentFile) and empty(@loadingFile) and not @title.titletabs.active?
-            if file = @session.get "editor▸file"
-                ◯ @loadFile file
-            else
-                @hideEditor()
-                @menu.show true
+        ◯ @restoreCurrent()
+
+    restoreCurrent: ◯=>
+
+        ⮐ if valid(@currentFile) or valid(@loadingFile) or @title.titletabs.active?
+
+        if file = @session.get "editor▸file"
+            ◯ @loadFile file
+        else if tab = @title.titletabs.tabs[0]
+            ◯ @loadTab tab 'drop'
+        else
+            @hideEditor()
+            @menu.show true
                 
     startCoco: ◯=>
 
@@ -603,7 +610,7 @@ FRAME_MS = 16
         meta    = @title.titletabs.active
         text    = @editor.state.getText()
         current = valid(meta?.label) ? {label:meta.label text:text current:true} : {text:text current:true}
-        current = null if not meta?.text? or (empty(meta.label) and empty(text))
+        current = null if not meta?.text?
         @session.set 'editor▸tabs' @title.titletabs.entries(current)
 
     restoreTabs: ◯=>

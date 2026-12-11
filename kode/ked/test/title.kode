@@ -689,14 +689,29 @@ titleRow = w ->
         tabs.clear()
         tabs.active = null
 
-    ▸ an empty untitled buffer is not stored
+    ▸ an empty untitled buffer is the current one
 
         tabs = title.titletabs
         tabs.clear()
         ked.newFile()
         ked.saveTabs()
-        ked.session.get('editor▸tabs') ▸ undefined
+        ked.session.get('editor▸tabs') ▸ [{text:'' current:true}]
 
+        tabs.clear()
+        tabs.active = null
+        ked.newFile()
+        tabs.append ked.makeNote(undefined '')
+        ked.saveTabs()
+        ked.session.get('editor▸tabs') ▸ [{text:'' current:true}]
+
+        tabs.clear()
+        tabs.active = null
+        ◯ ked.restoreTabs()
+        tabs.active           ▸ text:''
+        tabs.tabs.length      ▸ 0
+        state.s.lines.length  ▸ 1
+
+        ked.newFile()
         state.insert 'x'
         ked.saveTabs()
         ked.session.get('editor▸tabs') ▸ [{text:'x' current:true}]
@@ -705,8 +720,34 @@ titleRow = w ->
         tabs.active = null
         ked.newFile()
 
+    ▸ the last buffer comes back after a start
+
+        tabs = title.titletabs
+        tabs.clear()
+        file = ked.testFile 'notes/c.txt'
+        fs.writeFileSync file 'c text'
+
+        ked.newFile()
+        ked.setCurrentFile()
+        tabs.active = null
+        tabs.restore [file]
+        ked.session.del 'editor▸file'
+        ◯ ked.restoreCurrent()
+        ked.currentFile  ▸ file
+        tabs.tabs.length ▸ 0
+
+        ked.newFile()
+        tabs.restore [file]
+        ◯ ked.restoreCurrent()
+        ked.currentFile? ▸ false
+        tabs.tabs.length ▸ 1
+
+        tabs.clear()
+        tabs.active = null
+        ked.newFile()
+
     ▸ session text survives the noon format
 
-        texts = ['- one\na: b\n\n  indented\n#x\nit\'s\n"q"\n| pipe\ntab\there\n ' '\nlead' 'trail\n' '\n\n' ' ' 'a...b\n...\nc']
+        texts = ['''- one\na: b\n\n  indented\n#x\nit\'s\n"q"\n| pipe\ntab\there\n ' '\nlead' 'trail\n' '\n\n' ' ' 'a...b\n...\nc']
         for text in texts
             noon.parse(noon.stringify({tabs:[{label:'t' text:text}]} {indent:4 maxalign:8})) ▸ {tabs:[{label:'t' text:text}]}

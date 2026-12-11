@@ -746,6 +746,32 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         both.includes('\x1b[48;2;')  ▸ true
         both.includes('\x1b[38;2;')  ▸ true
 
+        all = plain.split '\n'
+        head =◯ query from:1 to:2
+        head.split('\n')             ▸ all.slice(0 2)
+        tail =◯ query from:all.length-1
+        tail.split('\n')             ▸ all.slice(all.length-2)
+        mid =◯ query from:2 to:2
+        mid                          ▸ all[1]
+        over =◯ query from:all.length-1 to:9999
+        over.split('\n')             ▸ all.slice(all.length-2)
+        inverted =◯ query from:5 to:2
+        inverted                     ▸ ''
+        coloredRows =◯ query fg:true from:1 to:1
+        coloredRows.split('\n').length ▸ 1
+        coloredRows.includes('\x1b[38;2;') ▸ true
+        zero =◯ query from:0 to:1
+        zero                         ▸ all[0]
+
+        max = cocoTools.SCREEN_MAX
+        cocoTools.SCREEN_MAX = coloredRows.length + 1
+        big =◯ query fg:true
+        big.startsWith('screen too large') ▸ true
+        big.includes('from and to')        ▸ true
+        small =◯ query fg:true from:1 to:1
+        small.startsWith('screen too large') ▸ false
+        cocoTools.SCREEN_MAX = max
+
         onlyFg =◯ query fg:true
         onlyFg.includes('\x1b[38;2;') ▸ true
         onlyFg.includes('\x1b[48;2;') ▸ false

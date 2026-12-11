@@ -113,10 +113,10 @@ so the meta of one buffer never sticks to the next one (cmd+s on a new buffer on
   the tab is fully wrapped, `md` syntax, markd on. `ked.makeNote label text` builds it, untitled notes use it without label
 - a note is a parked tab like any other, with `label`, `text` and `file: null`. `metaOf` and the meta list know `text`
 - `editor▸tabs` is one ordered list: a path for a file, `{label text}` for a note, `current` for the note in the editor.
-  empty untitled buffers are skipped. `text` is one noon multi-line value, lists of lines don't survive the format.
+  a parked empty untitled buffer is skipped, the empty one in the editor is stored as `current` so the restart shows it, not the menu. `text` is one noon multi-line value, lists of lines don't survive the format.
   a restored note is clean, its stored content is the new baseline
 - `titletabs.entries` builds the list, `ked.saveTabs` adds the current note, `ked.restoreTabs` builds the notes and loads the current one.
-  startup doesn't load `editor▸file` when a note is current
+  `ked.restoreCurrent` runs after it: with no current file and no note it loads `editor▸file`, else the first tab, else it shows the menu
 - `syncModes` calls `attach` on a mode that is already active: a parked tab has no state members of its own, `markd` needs `state.markd`
 
 ## spike
