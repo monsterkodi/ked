@@ -815,7 +815,7 @@ row = y ->
         reader = new cocoTrans file 0
         for m in reader.read()
             post.emit 'nutshell.message' m.text m
-        turns.msgs.map((m) -> m.text) ▸ ['first prompt' 'Bash list files' 'tool: Edit a.kode' 'All done.' 'prompt as a list' 'tool: Read name.kode']
+        turns.msgs.map((m) -> m.text) ▸ ['first prompt' 'Bash list files' 'Edit a.kode' 'All done.' 'prompt as a list' 'Read name.kode']
         turns.msgs[0].time ▸ Date.parse('2026-12-11T05:00:01.000Z')
         turns.msgs[1].symbol ▸ '⚙'
         turns.bodyOf(turns.msgs[1]) ▸ 'ls -la\n\nfile1\nfile2'

@@ -42,8 +42,7 @@ use ◆ detector
         input ?= {}
         file   = typeof(input.file_path) == 'string' ? input.file_path.split('/').pop() : ''
         detail = file or cocoTrans.title(input.description) or cocoTrans.title(input.pattern) or cocoTrans.title(input.command)
-        prefix = name == 'Bash' ? '' : 'tool: '
-        detail ? "#{prefix}#{name} #{detail}" : "#{prefix}#{name}"
+        detail ? "#{name} #{detail}" : name
 
     @textOf: content ->
 

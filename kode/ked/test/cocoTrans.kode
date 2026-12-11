@@ -42,11 +42,11 @@ lineInfo = file needle ->
         cocoTrans.title('')                     ▸ ''
         cocoTrans.title(5)                      ▸ ''
 
-        cocoTrans.toolTitle('Edit' {file_path:'/p/a.kode'})            ▸ 'tool: Edit a.kode'
+        cocoTrans.toolTitle('Edit' {file_path:'/p/a.kode'})            ▸ 'Edit a.kode'
         cocoTrans.toolTitle('Bash' {description:'list' command:'ls'}) ▸ 'Bash list'
         cocoTrans.toolTitle('Bash' {command:'ls -la\nmore'})           ▸ 'Bash ls -la'
-        cocoTrans.toolTitle('Grep' {pattern:'foo'})                    ▸ 'tool: Grep foo'
-        cocoTrans.toolTitle('ToolSearch' {query:'x'})                  ▸ 'tool: ToolSearch'
+        cocoTrans.toolTitle('Grep' {pattern:'foo'})                    ▸ 'Grep foo'
+        cocoTrans.toolTitle('ToolSearch' {query:'x'})                  ▸ 'ToolSearch'
         cocoTrans.toolTitle('Bash')                                    ▸ 'Bash'
 
   ▸ the entries that become turns
@@ -77,7 +77,7 @@ lineInfo = file needle ->
         msg.kind   ▸ 'answer'
 
         msg = cocoTrans.turnOf ai({type:'tool_use' id:'t1' name:'Edit' input:{file_path:'/a/b.kode'}}) ref
-        msg.text   ▸ 'tool: Edit b.kode'
+        msg.text   ▸ 'Edit b.kode'
         msg.symbol ▸ '⚙'
         msg.kind   ▸ 'tool'
         msg.ref    ▸ {file:'f' offset:5 length:7 kind:'tool' id:'t1'}
@@ -97,7 +97,7 @@ lineInfo = file needle ->
         msgs   = reader.read()
 
         msgs.map((m) -> m.kind)   ▸ ['prompt' 'tool' 'tool' 'answer' 'prompt' 'tool']
-        msgs.map((m) -> m.text)   ▸ ['first prompt' 'Bash list files' 'tool: Edit a.kode' 'All done.' 'prompt as a list' 'tool: Read name.kode']
+        msgs.map((m) -> m.text)   ▸ ['first prompt' 'Bash list files' 'Edit a.kode' 'All done.' 'prompt as a list' 'Read name.kode']
         msgs.map((m) -> m.symbol) ▸ ['❯' '⚙' '⚙' '❮' '❯' '⚙']
         msgs[0].time ▸ Date.parse('2026-12-11T05:00:01.000Z')
 
@@ -194,7 +194,7 @@ lineInfo = file needle ->
 
         fs.appendFileSync file 'äö 😀 broken\n'
         fs.appendFileSync file full[6] + '\n'
-        reader.read().map((m) -> m.text) ▸ ['tool: Edit a.kode']
+        reader.read().map((m) -> m.text) ▸ ['Edit a.kode']
 
         fs.writeFileSync file full[2] + '\n'
         reader.read().map((m) -> m.text) ▸ ['first prompt']

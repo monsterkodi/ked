@@ -124,7 +124,8 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 5. done: drag resizing. `grip.kode` is the divider row, a dashed `╌` line shows on hover and while dragging (colors of the knob).
    the divider follows the mouse: the height is the screen rows below it, between `minHeight` and `maxHeight`.
    the height is kept in `nutshell▸height` of the session and wins over `nutshell.height` of the config
-6. the tool calls of claude (`tool: …` of the `ked-events` plugin) go to the nutshell only: `showMessage` takes `nutshellOnly`
+6. the tool calls of claude go to the nutshell only. they come from the transcript feed as `⚙` bubbles titled `Edit a.kode`, `Bash list files` (`cocoTrans.toolTitle`, no `tool:` prefix).
+   `showMessage` still takes `nutshellOnly` for messages that belong in the turns and not in the titlemsg
 
 ## claude's answers
 
