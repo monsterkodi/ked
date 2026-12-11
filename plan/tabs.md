@@ -45,6 +45,7 @@ outside the state, swapped by hand:
 ## keys
 
 - `cmd+t` parks the active buffer as a tab and opens a newFile
+- `cmd+n` and the menu's new file (`ked.createFile`) replace the buffer, except a note (see notes): that one is parked like `cmd+t`
 - `shift+cmd+t` closes the active buffer, the first tab moves in, a fresh newFile if none is left
 - a dirty buffer needs `shift+cmd+t` twice in a row, the first one shows a message.
   any other key disarms it, bare modifier presses don't
@@ -61,7 +62,8 @@ outside the state, swapped by hand:
 
 - opening a file replaces the active buffer, as today. tabs come from `cmd+t`, openDiff
   and `file.openTab`: cmd+click and cmd+return on a file in the dircol.
-  `ked.openTab` parks the buffer first, unless it is a clean untitled one, a parked file switches to its tab
+  `ked.openTab` parks the buffer first, unless it is a clean untitled one, a parked file switches to its tab.
+  `ked.loadFile` parks a diff tab or a note the same way, and clears `titletabs.active` for the file
 - opening a file that is parked switches to its tab, a row and column go through `goto.line`
 - clicking a bubble loads that tab, the old buffer is parked as the first tab
 - `cmd+t` parks the old buffer as the first tab too
@@ -74,8 +76,10 @@ outside the state, swapped by hand:
 - too narrow: `titletabs.fit` finds the longest label limit that fits, longer labels are cut and end in `…`
   (`titlefile.setLimit`). the space is what title has left after the fixed parts and the minimum widths of
   crumbs and message. no label gets shorter than icon, space, one letter and `…`, past that the bubbles overflow
-- label: the file name, `untitled` for a newFile, a `●` in `theme.title.dirty` when dirty.
-  titlefile draws the dot, for the current file too: `title.fit` passes `state.isDirty()`
+- label: the file name, `untitled` for a newFile, the title of a message tab with the envelope icon (`icons.msg`),
+  a `●` in `theme.title.dirty` when dirty. titlefile draws the dot, for the current file too: `title.fit` passes `state.isDirty()`
+- widths are graphemes, not code units: `titlefile.width` and `titletabs.width`, `draw` walks `kseg`.
+  an icon with a variation selector (`✉︎`) used to take two cells and shift the name
 - a themed background, a `theme.title.tabs` key
 
 ## disk
@@ -96,6 +100,24 @@ outside the state, swapped by hand:
   `editor▸file` among them is no special case, `loadFile` switches to its tab
 - quit doesn't warn about a dirty active buffer today, so it doesn't warn about dirty tabs either
 - diff tabs are never stored
+- notes are stored too, see the next section
+
+## notes
+
+a buffer without a file is a note. `titletabs.active` is its meta: `{text}` for an untitled buffer, `{label text}` for a message tab.
+`text` is what cmd+r reverts to and cmd+s replaces with the buffer. `newFile` sets the meta and `loadFile` clears it,
+so the meta of one buffer never sticks to the next one (cmd+s on a new buffer once overwrote the text of a message tab).
+
+- message tabs come from the `message` post with a body: `titlemsg` logs them and emits `message.tab`,
+  `ked.addMessageTab` appends the tab at the end, nothing is shown in the title and the focus stays.
+  the tab is fully wrapped, `md` syntax, markd on. `ked.makeNote label text` builds it, untitled notes use it without label
+- a note is a parked tab like any other, with `label`, `text` and `file: null`. `metaOf` and the meta list know `text`
+- `editor▸tabs` is one ordered list: a path for a file, `{label text}` for a note, `current` for the note in the editor.
+  empty untitled buffers are skipped. `text` is one noon multi-line value, lists of lines don't survive the format.
+  a restored note is clean, its stored content is the new baseline
+- `titletabs.entries` builds the list, `ked.saveTabs` adds the current note, `ked.restoreTabs` builds the notes and loads the current one.
+  startup doesn't load `editor▸file` when a note is current
+- `syncModes` calls `attach` on a mode that is already active: a parked tab has no state members of its own, `markd` needs `state.markd`
 
 ## spike
 
