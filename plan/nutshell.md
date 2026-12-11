@@ -101,7 +101,10 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
    two traps: a new ked process only merges `files`, `editor` and `novim` of the old session itself, everything else needs a `session.merge`
    listener (`nutshell.onSessionMerge`), and noon writes an `undefined` value as the text `undefined`, so `turns.entries()` leaves
    missing fields out and `turns.sanitized` checks every field on restore
-   todo: the inline body on a click
+   the inline body is done too: a bubble with a body shows `▸` (`▾` open) after it, a click opens the body below it, a second click folds it.
+   `turns.rowList()` is the flat list of bubble rows and body rows, scrolling counts those rows. a body is wrapped to the width,
+   tabs are replaced, at most 100 lines are shown and then `… N more lines`. `turns.bodyOf msg` is the one place that gets a body,
+   so a reference into the transcript can replace the string later. the open state is not stored in the session
 5. done: drag resizing. `grip.kode` is the divider row, a dashed `╌` line shows on hover and while dragging (colors of the knob).
    the divider follows the mouse: the height is the screen rows below it, between `minHeight` and `maxHeight`.
    the height is kept in `nutshell▸height` of the session and wins over `nutshell.height` of the config

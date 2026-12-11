@@ -1,4 +1,4 @@
-use ../../../kxk ▪ post
+use ../../../kxk ▪ post kseg kstr
 use ../../theme  ◆ theme
 use ../base      ◆ view msgbubble
 
@@ -11,7 +11,9 @@ use ../base      ◆ view msgbubble
     ❖ msg  {text level symbol fg body timeout time}   # see msgbubble, time is Date.now() of the arrival
 ###
 
-    @MAX: 200
+    @MAX:            200
+    @MAX_BODY_LINES: 100
+    @INDENT:         3
 
     @: screen name ->
 
@@ -62,11 +64,65 @@ use ../base      ◆ view msgbubble
                 entry[k] = m[k] if m[k]?
             entry
 
+    bodyOf: msg => msg.body
+
+    rowList: =>
+
+        list = []
+        w    = max 1 @cells.cols-turns.INDENT
+        for msg in @msgs
+            list.push msg:msg
+            if msg.expanded and (body = @bodyOf(msg))
+                for line in turns.bodyLines(body w)
+                    list.push msg:msg line:line
+        list
+
+    @bodyLines: body w ->
+
+        lines = []
+        for text in body.split('\n')
+            lines = lines.concat turns.chunks(kstr.detab(text) w)
+        if lines.length > turns.MAX_BODY_LINES
+            more  = lines.length - turns.MAX_BODY_LINES
+            lines = lines.slice(0 turns.MAX_BODY_LINES).concat(["… #{more} more lines"])
+        lines
+
+    @chunks: text w ->
+
+        out = []
+        cur = []
+        cw  = 0
+        for seg in kseg(text)
+            sw = kseg.segWidth seg
+            if cw + sw > w and cur.length
+                out.push kseg.str(cur)
+                cur = []
+                cw  = 0
+            cur.push seg
+            cw += sw
+        out.push kseg.str(cur)
+        out
+
+    onMouse: event =>
+
+        ⮐ if @hidden() or @collapsed()
+        ⮐ if event.type != 'press' or event.button != 'left' or not @cells.isInsideEvent event
+
+        [col y] = @eventCell event
+        list    = @rowList()
+        end     = list.length - @offset
+        item    = list[max(0 end - @cells.rows) + y]
+
+        ⮐ if not item or item.line? or not @bodyOf(item.msg)
+
+        item.msg.expanded = not item.msg.expanded
+        redraw:true
+
     onWheel: event =>
 
         ⮐ if @hidden() or @collapsed() or not @cells.isInsideEvent event
 
-        most   = max 0 @msgs.length - @cells.rows
+        most   = max 0 @rowList().length - @cells.rows
         offset = clamp 0 most @offset + (event.dir == 'up' ? 1 : event.dir == 'down' ? -1 : 0)
         ⮐ if offset == @offset
         @offset = offset
@@ -79,10 +135,20 @@ use ../base      ◆ view msgbubble
         @cells.fill_rect 0 0 @cells.cols-1 @cells.rows-1 ' ' @color.bg @color.bg
 
         rows  = @cells.rows
-        end   = @msgs.length - @offset
+        list  = @rowList()
+        end   = list.length - @offset
         start = max 0 end - rows
 
-        for msg,y in @msgs[start...end]
-            msgbubble.draw @cells 0 y min(@cells.cols msgbubble.width(msg)) msg @color.bg
+        for item,y in list[start...end]
+            msg = item.msg
+            if item.line?
+                fg = theme.message[msg.level].fg
+                for seg,x in kseg(item.line)
+                    @cells.set turns.INDENT+x y kseg.str(seg) fg @color.bg
+            else
+                w = min @cells.cols msgbubble.width(msg)
+                msgbubble.draw @cells 0 y w msg @color.bg
+                if @bodyOf(msg) and w + 2 <= @cells.cols
+                    @cells.set w+1 y (msg.expanded ? '▾' : '▸') theme.message[msg.level].fg @color.bg
 
 export turns

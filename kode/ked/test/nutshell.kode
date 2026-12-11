@@ -354,6 +354,103 @@ row = y ->
         nutshell.draw()
         row(nutshell.cells.y).trim() ▸ ''
 
+  ▸ a click expands the body below its bubble
+
+        reset()
+        open()
+        click = y col=3 -> turns.onMouse type:'press' button:'left' cell:[turns.cells.x+col y]
+        post.emit 'nutshell.message' 'first'
+        post.emit 'nutshell.message' 'with body' body:'one\ntwo\n\nfour'
+        post.emit 'nutshell.message' 'last'
+        y = turns.cells.y
+        draw = ->
+            ked.screen.init()
+            nutshell.draw()
+
+        draw()
+        row(y+1).includes('with body') ▸ true
+        row(y+1).includes('▸')         ▸ true
+        row(y).includes('▸')           ▸ false
+        row(y+2).includes('last')      ▸ true
+
+        click(y)   ▸ undefined
+        click(y+2) ▸ undefined
+        draw()
+        row(y+2).includes('last') ▸ true
+
+        click(y+1) ▸ redraw:true
+        draw()
+        row(y+1).includes('▾')    ▸ true
+        row(y+2).trim()           ▸ 'one'
+        row(y+3).trim()           ▸ 'two'
+        row(y+4).trim()           ▸ ''
+        row(y+5).trim()           ▸ 'four'
+        row(y+6).includes('last') ▸ true
+        row(y+2).indexOf('one')   ▸ turns.cells.x + 3
+        ked.screen.get_char(turns.cells.x+3 y+2) ▸ 'o'
+
+        click(y+2) ▸ undefined
+        click(y+6) ▸ undefined
+
+        click(y+1) ▸ redraw:true
+        draw()
+        row(y+1).includes('▸')    ▸ true
+        row(y+2).includes('last') ▸ true
+        turns.entries().map((e) -> e.expanded) ▸ [undefined undefined undefined]
+        reset()
+
+    ▸ a long body wraps and is cut
+
+        reset()
+        open()
+        cols = turns.cells.cols
+        post.emit 'nutshell.message' 'big' body:'x'.repeat(cols*2)
+        post.emit 'nutshell.message' 'next'
+        y = turns.cells.y
+        turns.onMouse type:'press' button:'left' cell:[turns.cells.x+3 y]
+        ked.screen.init()
+        nutshell.draw()
+        row(y+1).trim().length ▸ cols-3
+        row(y+2).trim().length ▸ cols-3
+        row(y+3).trim().length ▸ 6
+        row(y+4).includes('next') ▸ true
+
+        turns.clear()
+        post.emit 'nutshell.message' 'huge' body:[0...150].map((i) -> "l#{i}").join('\n')
+        turns.onMouse type:'press' button:'left' cell:[turns.cells.x+3 y]
+        turns.rowList().length ▸ 1 + 100 + 1
+        turns.rowList()[-1].line ▸ '… 50 more lines'
+
+        turns.clear()
+        post.emit 'nutshell.message' 'tabs' body:'a\tb'
+        turns.onMouse type:'press' button:'left' cell:[turns.cells.x+3 y]
+        turns.rowList()[1].line.includes('\t') ▸ false
+        reset()
+
+    ▸ expanded rows scroll like bubbles
+
+        reset()
+        open()
+        rows = turns.cells.rows
+        post.emit 'nutshell.message' 'top' body:'b1\nb2\nb3'
+        for i in 0...rows
+            post.emit 'nutshell.message' "m#{i}"
+        y = turns.cells.y
+        turns.msgs[0].expanded = true
+        turns.rowList().length ▸ 1 + 3 + rows
+
+        ked.screen.init()
+        nutshell.draw()
+        row(y+rows-1).includes("m#{rows-1}") ▸ true
+
+        for i in 0...50
+            turns.onWheel type:'wheel' dir:'up' cell:[3 y+1]
+        ked.screen.init()
+        nutshell.draw()
+        row(y).includes('top') ▸ true
+        row(y+1).trim()        ▸ 'b1'
+        reset()
+
   ▸ the newest message stays at the bottom
 
         reset()
