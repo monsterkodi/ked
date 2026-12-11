@@ -37,6 +37,15 @@ titleRow = w ->
         ked.screen.row(0).includes 'kode'        ▸ true
         ked.screen.row(0).includes 'doesntexist' ▸ true
 
+    ▸ shift+return is a return
+
+        setup text:'ab' mc:[1 0]
+        editor.grabFocus()
+
+        ked.onKey 'shift+return' {combo:'shift+return' key:'return' mod:'shift' char:'\n'}
+
+        state.s.lines.map((l) -> kseg.str l) ▸ ['a' 'b']
+
     ▸ the crumbs show the folder of a file
 
         title.setFile '~/s/ked/kode/doesntexist'
