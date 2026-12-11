@@ -50,6 +50,17 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 - a bubble with a body expands inline on click: the body below the clicked bubble, all later bubbles move down.
   a second click folds it. multiline texts of bubbles come in a later phase.
   prompts (❯) and answers (❮) arrive expanded (`turns.OPEN_SYMBOLS`), a click folds them. the restored history opens them too, the open state is not stored
+- turns is a readonly editor (`turns□editor`, features `mouse` `scrllr` `bubbly`), the way the delta panes are: the messages stay in `turns.msgs`,
+  `turns.sync` turns `rowList()` into the text of the state through the `bubbly` mode (`edit/mode/bubbly.kode`)
+  - a bubble row is `' ' + symbol + ' ' + text + ' ' + marker`, the caps are drawn over the first and last cell in `postDraw`,
+    the bubble background is a `bgSpans` span, the colors per cell come from `syntax.setColors`. bubbles are cut to the width with `…`
+  - a body row is its wrapped line indented by `turns.INDENT`, colored per cell like before
+  - cursors, selection, copy, word and line moves, wheel and scrollbar are the editor's. the cursor stays on its message when rows change.
+    a new message moves the view to the bottom, and the cursor to the last row when it was there or turns has no focus
+  - `return` on a bubble or one of its body rows folds or unfolds it (`bubbly.handleKey`), a click that ends on the same cell without a selection does too
+  - focus follows the mouse like in every editor. while turns has the focus the nutshell routes the keys to it, `esc` gives the focus back
+  - a sync replaces the text, so it drops a selection. the selection of the bubble text includes the padding spaces of the bubble
+  - `▾` inside a kode string is dropped by the renderer (the assert marker), tests build it with `String.fromCharCode 0x25be`
 - the history in the session `nutshell▸turns`, the last ~200, comes back after a restart
 - later: a dense mode, one line at the bottom like a very wide bottommsg, the last bubbles move out of turns into it
 

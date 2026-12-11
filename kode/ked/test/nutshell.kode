@@ -1,4 +1,4 @@
-use ../../kxk    ▪ post keyinfo noon
+use ../../kxk    ▪ post keyinfo noon kseg
 use ../edit      ◆ mode
 use ../theme     ◆ theme
 use ../util      ◆ cocoTools cocoTrans config syntax
@@ -116,6 +116,55 @@ row = y ->
         turns.msgs.map((m) -> m.expanded) ▸ [true true undefined undefined]
 
         turns.clear()
+
+  ▸ the turns are a readonly editor
+
+        reset()
+        open()
+        post.emit 'nutshell.message' 'one'
+        post.emit 'nutshell.message' 'two' body:'b1\nb2'
+        post.emit 'nutshell.message' 'three'
+        state = turns.state
+        mode.isActive(state 'bubbly') ▸ true
+        state.readOnly                ▸ true
+        state.s.lines.map((l) -> kseg.str l) ▸ [' ⦿ one ' ' ⦿ two  ▸' ' ⦿ three ']
+        state.mainCursor() ▸ [0 2]
+
+        turns.grabFocus()
+        press 'up'
+        state.mainCursor() ▸ [0 1]
+        press 'return'
+        turns.msgs[1].expanded ▸ true
+        down = String.fromCharCode 0x25be
+        state.s.lines.map((l) -> kseg.str l) ▸ [' ⦿ one ' " ⦿ two  #{down}" '   b1' '   b2' ' ⦿ three ']
+        state.mainCursor() ▸ [0 1]
+
+        press 'down'
+        press 'return'
+        turns.msgs[1].expanded ▸ false
+        state.mainCursor() ▸ [0 1]
+        state.s.lines.length ▸ 3
+
+        press 'return'
+        press 'down'
+        press 'down'
+        state.mainCursor() ▸ [0 3]
+        press 'return'
+        turns.msgs[1].expanded ▸ false
+        state.mainCursor() ▸ [0 1]
+
+        press 'return'
+        press 'down'
+        press 'down'
+        press 'shift+down'
+        press 'shift+right'
+        state.textOfSelection() ▸ '   b2\n '
+        press 'esc'
+        state.s.selections.length ▸ 0
+        turns.hasFocus() ▸ true
+        press 'esc'
+        turns.hasFocus() ▸ false
+        reset()
 
   ▸ the divider resizes the nutshell
 
@@ -377,7 +426,10 @@ row = y ->
 
         reset()
         open()
-        click = y col=3 -> turns.onMouse type:'press' button:'left' cell:[turns.cells.x+col y]
+        click = y col=3 ->
+            cell = [turns.cells.x+col y]
+            turns.onMouse type:'press' button:'left' cell:cell
+            turns.onMouse type:'release' button:'left' cell:cell
         post.emit 'nutshell.message' 'first'
         post.emit 'nutshell.message' 'with body' body:'one\ntwo\n\nfour'
         post.emit 'nutshell.message' 'last'
@@ -392,14 +444,14 @@ row = y ->
         row(y).includes('▸')           ▸ false
         row(y+2).includes('last')      ▸ true
 
-        click(y)   ▸ undefined
-        click(y+2) ▸ undefined
+        click y
+        click y+2
         draw()
         row(y+2).includes('last') ▸ true
 
         click(y+1) ▸ redraw:true
         draw()
-        row(y+1).includes('▾')    ▸ true
+        row(y+1).includes(String.fromCharCode(0x25be)) ▸ true
         row(y+2).trim()           ▸ 'one'
         row(y+3).trim()           ▸ 'two'
         row(y+4).trim()           ▸ ''
@@ -408,8 +460,10 @@ row = y ->
         row(y+2).indexOf('one')   ▸ turns.cells.x + 3
         ked.screen.get_char(turns.cells.x+3 y+2) ▸ 'o'
 
-        click(y+2) ▸ undefined
-        click(y+6) ▸ undefined
+        click y+2
+        click y+6
+        draw()
+        row(y+6).includes('last') ▸ true
 
         click(y+1) ▸ redraw:true
         draw()
@@ -426,7 +480,7 @@ row = y ->
         post.emit 'nutshell.message' 'big' body:'x'.repeat(cols*2)
         post.emit 'nutshell.message' 'next'
         y = turns.cells.y
-        turns.onMouse type:'press' button:'left' cell:[turns.cells.x+3 y]
+        turns.toggle turns.msgs[0]
         ked.screen.init()
         nutshell.draw()
         row(y+1).trim().length ▸ cols-3
@@ -436,13 +490,13 @@ row = y ->
 
         turns.clear()
         post.emit 'nutshell.message' 'huge' body:[0...150].map((i) -> "l#{i}").join('\n')
-        turns.onMouse type:'press' button:'left' cell:[turns.cells.x+3 y]
+        turns.toggle turns.msgs[0]
         turns.rowList().length ▸ 1 + 100 + 1
         turns.rowList()[-1].line ▸ '… 50 more lines'
 
         turns.clear()
         post.emit 'nutshell.message' 'tabs' body:'a\tb'
-        turns.onMouse type:'press' button:'left' cell:[turns.cells.x+3 y]
+        turns.toggle turns.msgs[0]
         turns.rowList()[1].line.includes('\t') ▸ false
         reset()
 
@@ -458,36 +512,34 @@ row = y ->
         scroll.cells.cols ▸ 1
         scroll.cells.rows ▸ rows
 
-        turns.totalRows() ▸ 0
         scroll.isActive() ▸ false
         scroll.knobHeight(csz) ▸ 0
 
         for i in 0...rows*3
             post.emit 'nutshell.message' "m#{i}"
-        turns.totalRows()   ▸ rows*3
-        scroll.isActive()   ▸ true
-        turns.viewTopRow()  ▸ rows*2
+        turns.state.totalRows()  ▸ rows*3
+        scroll.isActive()        ▸ true
+        turns.state.viewTopRow() ▸ rows*2
         scroll.knobHeight(csz) ▸ int(rows*rows/(rows*3)*20)
         scroll.knobOffset(csz) ▸ rows*20 - scroll.knobHeight(csz)
 
-        turns.setScrollTop 0
-        turns.offset       ▸ rows*2
-        turns.viewTopRow() ▸ 0
+        turns.state.setScrollTop 0
+        turns.state.viewTopRow() ▸ 0
         scroll.knobOffset(csz) ▸ 0
-        turns.setScrollTop rows
-        turns.offset       ▸ rows
-        turns.setScrollTop 9999
-        turns.offset       ▸ 0
-        turns.setScrollTop -5
-        turns.offset       ▸ rows*2
+        turns.state.setScrollTop rows
+        turns.state.viewTopRow() ▸ rows
+        turns.state.setScrollTop 9999
+        turns.state.viewTopRow() ▸ rows*2
+        turns.state.setScrollTop -5
+        turns.state.viewTopRow() ▸ 0
 
         ked.t.cellsz = csz
         scroll.hover = true
         scroll.onMouse type:'press' button:'left' cell:[scroll.cells.x scroll.cells.y] pixel:[scroll.cells.x*10 scroll.cells.y*20+1]
         scroll.doDrag ▸ true
-        turns.offset  ▸ rows*2
+        turns.state.viewTopRow() ▸ 0
         scroll.onMouse type:'drag' button:'left' cell:[scroll.cells.x scroll.cells.y+rows-1] pixel:[scroll.cells.x*10 (scroll.cells.y+rows)*20-1]
-        turns.offset  ▸ 0
+        turns.state.viewTopRow() ▸ rows*2
         scroll.onMouse type:'release' button:'left' cell:[scroll.cells.x scroll.cells.y+rows-1]
         scroll.doDrag ▸ undefined
 
@@ -515,6 +567,7 @@ row = y ->
 
         turns.msgs = [turns.msgs[1]]
         turns.msgs[0].expanded = true
+        turns.sync()
         draw()
         row(y).includes('Bash list files') ▸ true
         row(y+1).trim() ▸ 'ls -la'
@@ -528,6 +581,7 @@ row = y ->
         turns.clear()
         post.emit 'nutshell.message' 'plain' body:'one'
         turns.msgs[0].expanded = true
+        turns.sync()
         draw()
         fg(x y+1) ▸ theme.message.info.fg
         turns.msgs[0].bodyRows? ▸ true
@@ -556,6 +610,7 @@ row = y ->
             post.emit 'nutshell.message' "m#{i}"
         y = turns.cells.y
         turns.msgs[0].expanded = true
+        turns.sync true
         turns.rowList().length ▸ 1 + 3 + rows
 
         ked.screen.init()

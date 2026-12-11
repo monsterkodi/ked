@@ -1,0 +1,114 @@
+use ../../../kxk ▪ kseg
+use ../../view/base ◆ msgbubble
+use ../../theme ◆ theme
+
+■bubbly
+###
+    the rows of the nutshell turns in an editor: message bubbles and the bodies of expanded ones
+    the editor stays readonly while bubbly is active
+    bubbly turns the rows into text, colors and bubble backgrounds, the owner keeps the messages
+    return on a bubble or on one of its body rows folds or unfolds it
+###
+
+    @autoStart: true
+
+    @: @state ->
+
+        @name   = 'bubbly'
+        @items  = []
+        @ends   = []
+        @fit    = []
+        @toggle = null
+
+    start: -> @state.readOnly = true
+
+    stop: ->
+
+        @state.readOnly = false
+        @items = []
+        @ends  = []
+
+    setRows: items cols indent toggle ->
+
+        @items  = items
+        @toggle = toggle
+        @ends   = []
+        @fit    = []
+        pad     = ' '.repeat indent
+        lines   = []
+        colors  = []
+
+        for item,y in items
+
+            msg   = item.msg
+            level = theme.message[msg.level]
+
+            if item.line?
+
+                plain = level.fg
+                lines.push pad + item.line
+                runs = [{x:0 w:indent fg:plain}]
+                for fg,i in item.fgs
+                    runs.push {x:indent+i w:1 fg:(fg ? plain)}
+                runs.push {x:indent+item.fgs.length w:kseg(item.line).length-item.fgs.length fg:plain} if kseg(item.line).length > item.fgs.length
+                colors.push runs
+                continue
+
+            limit = max 1 cols-2-(item.body ? 3 : 0)
+            segs  = kseg msgbubble.symbolText(msg)
+            segs  = segs.slice(0 limit-1).concat(['…']) if segs.length > limit
+            n     = segs.length
+            width = 0
+            for seg in segs
+                width += kseg.segWidth seg
+            mark  = ''
+            mark  = ' ' + (msg.expanded ? '▾' : '▸') if item.body
+
+            lines.push ' ' + kseg.str(segs) + ' ' + mark
+            @ends[y] = 1 + width
+            @fit[y]  = n
+
+            runs = [{x:0 w:1 fg:level.bg} {x:1 w:1 fg:(msg.fg ? level.symbol)}]
+            runs.push {x:2 w:n-1 fg:level.fg} if n > 1
+            runs.push {x:n+1 w:1 fg:level.bg}
+            runs.push {x:n+2 w:3 fg:level.fg} if mark.length
+            colors.push runs
+
+        lines = [''] if empty lines
+        @state.syntax.setColors colors
+        @state.loadLines lines
+        @state.clearHistory()
+
+    itemAt: y -> @items[y]
+
+    bgSpans: y ->
+
+        item = @items[y]
+        ⮐ [] if not item or item.line?
+        [[1 @fit[y]+1 theme.message[item.msg.level].bg]]
+
+    postDraw: ->
+
+        cells = @state.cells
+        top   = @state.s.view[1]
+        edge  = theme.nutshell.bg
+
+        for y in top...min(@items.length top+cells.rows)
+            item = @items[y]
+            continue if item.line?
+            colors = theme.message[item.msg.level]
+            cells.set 0 y-top msgbubble.CAP_L colors.bg edge
+            cells.set @ends[y] y-top msgbubble.CAP_R colors.bg edge
+
+    handleKey: key event ->
+
+        if key == 'return'
+            [x y] = @state.mainCursor()
+            item  = @items[y]
+            if item?.msg and @toggle
+                @toggle item.msg
+                ⮐ true
+
+        'unhandled'
+
+export bubbly

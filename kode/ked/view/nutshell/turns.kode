@@ -1,13 +1,15 @@
 use ../../../kxk ▪ post kseg kstr
 use ../../theme  ◆ theme
-use ../base      ◆ view msgbubble scroll
+use ../../edit   ◆ editor mode
+use ../base      ◆ msgbubble
 use ../../util   ◆ cocoTrans syntax
 
-■turns□view
+■turns□editor
 ###
     the history of messages as a list of bubbles, the newest at the bottom
     a message is a msgbubble message plus its time
-    the list follows the newest message until the wheel scrolls up
+    an editor, readonly: the bubbly mode turns the rows of the messages into its text
+    the view jumps to the newest message when one arrives
 
     ❖ msg  {text level symbol fg body timeout time}   # see msgbubble, time is Date.now() of the arrival
 ###
@@ -19,19 +21,25 @@ use ../../util   ◆ cocoTrans syntax
 
     @: screen name ->
 
-        super screen name
+        super screen name ['mouse' 'scrllr' 'bubbly']
 
-        @msgs   = []
-        @offset = 0
+        @msgs  = []
+        @items = []
 
-        @setColor 'bg' theme.nutshell.bg
-
-        @scroll = new scroll screen @ 'right'
+        @setColor 'bg'    theme.nutshell.bg
+        @setColor 'empty' theme.nutshell.bg
         @scroll.setColor 'bg' theme.nutshell.bg
 
         post.on 'nutshell.message' @onMessage
+        post.on 'mode.start'       @onModeStart
 
-    stop: => post.removeListener 'nutshell.message' @onMessage
+    stop: =>
+
+        post.removeListener 'nutshell.message' @onMessage
+        post.removeListener 'mode.start'       @onModeStart
+        @del()
+
+    onModeStart: state name => @sync() if state == @state and name == 'bubbly'
 
     onMessage: text opt =>
 
@@ -42,13 +50,55 @@ use ../../util   ◆ cocoTrans syntax
         msg.expanded = true if msg.symbol in turns.OPEN_SYMBOLS
         @msgs.push msg
         @msgs.shift() while @msgs.length > turns.MAX
-        @offset = 0
+        @sync true
         post.emit 'redraw'
 
     clear: =>
 
-        @msgs   = []
-        @offset = 0
+        @msgs = []
+        @sync()
+
+    layout: x y w h =>
+
+        super x y w h
+        cols = @cells.cols
+        if cols != @syncedCols
+            @syncedCols = cols
+            @sync()
+
+    sync: follow =>
+
+        bubbly = mode.get @state 'bubbly'
+        ⮐ if not bubbly or @cells.cols < 1
+
+        [cx cy] = @state.mainCursor()
+        atEnd   = cy >= @items.length-1
+        was     = @items[cy]
+        inner   = 0
+        inner  += 1 while cy-inner > 0 and @items[cy-inner-1]?.msg == was?.msg and was?
+
+        @items = @rowList()
+        bubbly.setRows @items @cells.cols turns.INDENT @toggle
+
+        y = max 0 @items.length-1
+        if was and not (follow and (atEnd or not @hasFocus()))
+            top = @items.findIndex (item) -> item.msg == was.msg
+            if top >= 0
+                span = 1
+                span += 1 while @items[top+span]?.msg == was.msg
+                y = top + min(inner span-1)
+
+        x = min cx @state.s.lines[y].length
+        @state.setCursors [[x y]]
+        @state.setSelections []
+        @state.setView [0 max(0 @items.length - @cells.rows)] 0 if follow
+
+    toggle: msg =>
+
+        ⮐ if not @hasBody msg
+        msg.expanded = not msg.expanded
+        @sync()
+        post.emit 'redraw'
 
     setMsgs: list =>
 
@@ -56,7 +106,7 @@ use ../../util   ◆ cocoTrans syntax
         @msgs   = (list ? []).filter(usable).slice(-turns.MAX).map(turns.sanitized)
         for msg in @msgs
             msg.expanded = true if msg.symbol in turns.OPEN_SYMBOLS
-        @offset = 0
+        @sync true
 
     @sanitized: m ->
 
@@ -86,17 +136,6 @@ use ../../util   ◆ cocoTrans syntax
                 entry[k] = m[k] if m[k]?
             entry
 
-    owner: => @name
-
-    totalRows: => @rowList().length
-
-    viewTopRow: => max 0 @totalRows() - @cells.rows - @offset
-
-    setScrollTop: row =>
-
-        most    = max 0 @totalRows() - @cells.rows
-        @offset = most - clamp(0 most row)
-
     hasBody: msg => msg.body? or msg.ref?
 
     bodyOf: msg => msg.ref ? cocoTrans.bodyOf(msg.ref) : msg.body
@@ -106,7 +145,7 @@ use ../../util   ◆ cocoTrans syntax
         list = []
         w    = max 1 @cells.cols-turns.INDENT
         for msg in @msgs
-            list.push msg:msg
+            list.push msg:msg body:@hasBody(msg)
             if msg.expanded and @hasBody(msg)
                 key = "#{w}:#{msg.ref?.resOffset}"
                 if msg.bodyKey != key
@@ -177,51 +216,24 @@ use ../../util   ◆ cocoTrans syntax
     onMouse: event =>
 
         ⮐ if @hidden() or @collapsed()
-        ⮐ if event.type != 'press' or event.button != 'left' or not @cells.isInsideEvent event
 
-        [col y] = @eventCell event
-        list    = @rowList()
-        end     = list.length - @offset
-        item    = list[max(0 end - @cells.rows) + y]
+        plain = event.button == 'left' and (event.count ? 1) < 2 and not (event.shift or event.alt or event.cmd or event.ctrl)
 
-        ⮐ if not item or item.line? or not @hasBody(item.msg)
+        if event.type == 'press' and plain and @cells.isInsideEvent event
+            [col y] = @eventCell event
+            @pressed = col:col y:y
 
-        item.msg.expanded = not item.msg.expanded
-        redraw:true
+        ret = super event
 
-    onWheel: event =>
+        if event.type == 'release' and @pressed
+            click = @pressed
+            delete @pressed
+            [col y] = @eventCell event
+            item = @items[@state.posForCell(col y)[1]]
+            if col == click.col and y == click.y and empty(@state.s.selections) and item and not item.line? and item.body
+                @toggle item.msg
+                ⮐ redraw:true
 
-        ⮐ if @hidden() or @collapsed() or not @cells.isInsideEvent event
-
-        most   = max 0 @rowList().length - @cells.rows
-        offset = clamp 0 most @offset + (event.dir == 'up' ? 1 : event.dir == 'down' ? -1 : 0)
-        ⮐ if offset == @offset
-        @offset = offset
-        redraw:true
-
-    draw: ->
-
-        ⮐ if @hidden() or @collapsed()
-
-        @cells.fill_rect 0 0 @cells.cols-1 @cells.rows-1 ' ' @color.bg @color.bg
-
-        rows  = @cells.rows
-        list  = @rowList()
-        end   = list.length - @offset
-        start = max 0 end - rows
-
-        for item,y in list[start...end]
-            msg = item.msg
-            if item.line?
-                plain = theme.message[msg.level].fg
-                cx    = turns.INDENT
-                for seg,x in kseg(item.line)
-                    @cells.set cx y kseg.str(seg) (item.fgs?[x] ? plain) @color.bg
-                    cx += kseg.segWidth seg
-            else
-                w = min @cells.cols msgbubble.width(msg)
-                msgbubble.draw @cells 0 y w msg @color.bg
-                if @hasBody(msg) and w + 2 <= @cells.cols
-                    @cells.set w+1 y (msg.expanded ? '▾' : '▸') theme.message[msg.level].fg @color.bg
+        ret
 
 export turns
