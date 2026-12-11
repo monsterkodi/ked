@@ -16,7 +16,7 @@ import detector from "./detector.js"
 
 cocoTrans = (function ()
 {
-    cocoTrans["TITLE_MAX"] = 60
+    cocoTrans["TITLE_MAX"] = Infinity
     cocoTrans["mangle"] = function (cwd)
     {
         return cwd.replace(/[^a-zA-Z0-9]/g,'-')

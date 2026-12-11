@@ -15,7 +15,7 @@ use ◆ detector
     ❖ ref  {file offset length kind id resOffset resLength}   # where the entry is in the file, bytes. a tool has the id and, when its result arrived, the place of that
 ###
 
-    @TITLE_MAX: 60
+    @TITLE_MAX: Infinity
 
     @mangle: cwd -> cwd.replace /[^a-zA-Z0-9]/g '-'
 

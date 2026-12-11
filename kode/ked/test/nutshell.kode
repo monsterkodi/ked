@@ -99,6 +99,21 @@ row = y ->
         turns.msgs.length ▸ 0
 
   
+  ▸ prompts and answers arrive expanded
+
+        reset()
+        post.emit 'nutshell.message' 'ask'    symbol:'❯' body:'ask\nmore'
+        post.emit 'nutshell.message' 'answer' symbol:'❮' body:'answer\nmore'
+        post.emit 'nutshell.message' 'tool'   symbol:'⚙'  body:'tool\nmore'
+        post.emit 'nutshell.message' 'plain'
+        turns.msgs.map((m) -> m.expanded) ▸ [true true undefined undefined]
+        turns.rowList().length ▸ 4 + 2 + 2
+
+        turns.msgs[0].expanded = false
+        turns.rowList().length ▸ 4 + 2
+
+        turns.clear()
+
   ▸ the divider resizes the nutshell
 
         reset()
