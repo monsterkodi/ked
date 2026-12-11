@@ -9,7 +9,7 @@ use ../../edit  ◆ editor
 
     @: screen name ->
 
-        super screen name ['wrap' 'mouse' 'brckts' 'markd']
+        super screen name ['wrap' 'mouse' 'brckts' 'markd' 'replex']
 
         @state.syntax.setExt 'md'
 

@@ -3,6 +3,10 @@ use ../../../kxk ▪ kseg kutil
 use ../tool      ◆ belt
 use ..           ◆ mode specs
 ■replex
+###
+    repl(aces) ex(tra) characters
+###
+    
     @autoStart: true
         
     @: @state ->
