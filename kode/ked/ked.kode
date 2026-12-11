@@ -422,8 +422,8 @@ FRAME_MS = 16
     nextCocoTurnPrompt: =>
 
         ⮐ @nutshell.send() if @nutshell.visible() and @nutshell.prompt.hasFocus()
-        text = cocoTools.promptText()
-        ⮐ if empty text.trim()
+        text = cocoTools.promptText false
+        ⮐ @nutshell.open() if empty text.trim()
         @nutshell.fill text
 
     appendCocoPrompt: =>

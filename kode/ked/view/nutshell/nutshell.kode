@@ -87,6 +87,11 @@ use              ◆ turns prompt grip
 
     showIfActive: -> @show() if @active
 
+    open: =>
+
+        @raise true
+        @prompt.toEnd()
+
     fill: text =>
 
         @raise true

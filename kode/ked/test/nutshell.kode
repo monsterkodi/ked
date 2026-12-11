@@ -334,8 +334,9 @@ row = y ->
         reset()
         editor.state.loadLines ['alpha' 'beta']
         editor.state.setMainCursor 0 0
+        ked.title.titletabs.active = {text:''}
         text = cocoTools.promptText()
-        valid(text) ▸ true
+        text ▸ 'alpha\nbeta'
         nutshell.hidden() ▸ true
 
         [sent orig] = capture()
@@ -355,6 +356,56 @@ row = y ->
         prompt.hasFocus()      ▸ true
         prompt.state.undo()
         prompt.state.getText() ▸ 'old'
+        reset()
+
+    ▸ alt+cmd+c without a selection only opens the prompt
+
+        reset()
+        ked.title.titletabs.active = null
+        editor.state.loadLines ['alpha' 'beta']
+        editor.state.setMainCursor 0 0
+        cocoTools.promptText(false) ▸ ''
+        cocoTools.promptText()      ▸ 'alpha'
+        nutshell.hidden() ▸ true
+
+        prompt.state.loadLines ['first' 'last line']
+        prompt.state.setMainCursor 0 0
+        press 'alt+cmd+c'
+
+        nutshell.visible()           ▸ true
+        prompt.hasFocus()            ▸ true
+        prompt.state.getText()       ▸ 'first\nlast line'
+        prompt.state.mainCursor()    ▸ [9 1]
+        editor.state.getText()       ▸ 'alpha\nbeta'
+
+        editor.grabFocus()
+        editor.state.setSelections [[0 1 4 1]]
+        cocoTools.promptText(false) ▸ 'beta'
+        press 'alt+cmd+c'
+        prompt.state.getText()       ▸ 'beta'
+        prompt.state.mainCursor()    ▸ [4 0]
+        prompt.hasFocus()            ▸ true
+
+        reset()
+        ked.title.titletabs.active = {text:''}
+        reset()
+
+    ▸ ctrl+alt+cmd+c keeps the cursor lines as the fallback
+
+        reset()
+        ked.title.titletabs.active = null
+        editor.state.loadLines ['alpha' 'beta']
+        editor.state.setMainCursor 0 1
+        press 'ctrl+alt+cmd+c'
+        prompt.state.getText() ▸ 'beta'
+        nutshell.hidden()      ▸ true
+        editor.hasFocus()      ▸ true
+
+        editor.state.setSelections [[0 0 3 0]]
+        press 'ctrl+alt+cmd+c'
+        prompt.state.getText() ▸ 'beta\n\nalp'
+
+        ked.title.titletabs.active = {text:''}
         reset()
 
     ▸ alt+cmd+c in the prompt sends it

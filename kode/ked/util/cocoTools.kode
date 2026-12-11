@@ -518,10 +518,11 @@ use child_process fs
 
 #!editor
 
-    @promptText: ->
+    @promptText: cursorLines=true ->
 
         state = ked.editor.state
         ⮐ cocoTools.cleanPrompt state.getText() if ked.title.titletabs.active?.text?
+        ⮐ '' if not cursorLines and empty state.s.selections
         state.textOfSelectionOrCursorLines().replace /\n+$/ ''
 
     @cleanPrompt: text ->
