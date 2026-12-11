@@ -112,6 +112,18 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         state.setCursors [[1 0]]
         cocoTools.promptText() ▸ 'body one\nbody two'
 
+        cocoTools.cleanPrompt('\n\n  lead  \n\n\n\npara   \n \n\t\nlast  \n\n\n') ▸ '  lead\n\npara\n\nlast'
+        cocoTools.cleanPrompt('a\n\nb')       ▸ 'a\n\nb'
+        cocoTools.cleanPrompt('a\n\n\n\nb')   ▸ 'a\n\nb'
+        cocoTools.cleanPrompt('a  \nb')       ▸ 'a\nb'
+        cocoTools.cleanPrompt('\n \n\t\n')    ▸ ''
+        cocoTools.cleanPrompt('')             ▸ ''
+        cocoTools.cleanPrompt('x\r\n\r\n\r\ny') ▸ 'x\n\ny'
+
+        ked.addMessageTab 'messy' '\n\n  lead  \n\n\n\npara   \n \n\t\nlast  \n\n\n'
+        ◯ ked.loadTab ked.title.titletabs.tabs[0] 'drop'
+        cocoTools.promptText() ▸ '  lead\n\npara\n\nlast'
+
         leave()
 
   ▸ the files opened in ked

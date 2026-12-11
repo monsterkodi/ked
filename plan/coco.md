@@ -115,7 +115,10 @@ coco, the co-coder, is claude seen from ked. `kode/ked/util/coco.kode` is the wh
 - `send-text --stdin --bracketed-paste enable`: the text as is, newlines don't submit. `send-key enter` starts the turn,
   claude queues it when a turn is running
 - `alt+cmd+c` sends the selection, or the cursor line without one, and starts the turn. in a note (untitled or message tab)
-  it sends the whole buffer. trailing newlines are dropped, an empty text sends nothing
+  it sends the whole buffer, cleaned by `cocoTools.cleanPrompt`: line ends as `\n`, no trailing blanks on a line,
+  runs of blank lines become one, no blank lines at the start or the end. claude code shows the prompt without the
+  extra newlines but the model gets them as typed. an empty text sends nothing
+- message bodies are detabbed per line in `makeNote`: a tab in a body used to throw in the syntax code and lose the message
 - without coco ked shows the message `coco is not running`
 
 ## events from claude

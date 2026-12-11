@@ -508,8 +508,12 @@ use child_process fs
     @promptText: ->
 
         state = ked.editor.state
-        text  = ked.title.titletabs.active?.text? ? state.getText() : state.textOfSelectionOrCursorLines()
-        text.replace /\n+$/ ''
+        ⮐ cocoTools.cleanPrompt state.getText() if ked.title.titletabs.active?.text?
+        state.textOfSelectionOrCursorLines().replace /\n+$/ ''
+
+    @cleanPrompt: text ->
+
+        text.replace(/\r\n?/g '\n').replace(/[ \t]+$/gm '').replace(/\n{3,}/g '\n\n').replace(/^\n+/ '').replace(/\n+$/ '')
 
     @currentLine: active cwd ->
 

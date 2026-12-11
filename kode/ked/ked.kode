@@ -510,6 +510,7 @@ FRAME_MS = 16
 
     makeNote: label text =>
 
+        text    = text.split('\n').map((l) -> kstr.detab l).join('\n')
         st      = @editor.state
         made    = new state st.cells st.owner()
         message = valid label

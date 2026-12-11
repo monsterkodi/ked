@@ -553,6 +553,17 @@ titleRow = w ->
         tabs.clear()
         tabs.active = null
 
+    ▸ a message body with tabs is detabbed
+
+        tabs = title.titletabs
+        tabs.clear()
+        post.emit 'message' 'tabs' body:'a\tb\n\tc\n\t'
+
+        tabs.tabs[0].text ▸ 'a   b\n    c\n    '
+        tabs.tabs[0].state.s.lines.map((l) -> kseg.str l) ▸ ['a   b' '    c' '    ']
+
+        tabs.clear()
+
     ▸ a new file keeps what is in the way
 
         tabs = title.titletabs
