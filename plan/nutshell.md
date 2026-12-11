@@ -49,7 +49,7 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
   plus `time`. newest at the bottom, the view follows unless scrolled up
 - a bubble with a body expands inline on click: the body below the clicked bubble, all later bubbles move down.
   a second click folds it. multiline texts of bubbles come in a later phase.
-  prompts (❯) and answers (❮) arrive expanded (`turns.OPEN_SYMBOLS`), a click folds them. restored history stays folded
+  prompts (❯) and answers (❮) arrive expanded (`turns.OPEN_SYMBOLS`), a click folds them. the restored history opens them too, the open state is not stored
 - the history in the session `nutshell▸turns`, the last ~200, comes back after a restart
 - later: a dense mode, one line at the bottom like a very wide bottommsg, the last bubbles move out of turns into it
 

@@ -112,6 +112,9 @@ row = y ->
         turns.msgs[0].expanded = false
         turns.rowList().length ▸ 4 + 2
 
+        turns.setMsgs turns.entries()
+        turns.msgs.map((m) -> m.expanded) ▸ [true true undefined undefined]
+
         turns.clear()
 
   ▸ the divider resizes the nutshell

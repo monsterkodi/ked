@@ -54,6 +54,8 @@ use ../../util   ◆ cocoTrans syntax
 
         usable = (m) -> m is obj and m.text is str and m.level in ['info' 'error']
         @msgs   = (list ? []).filter(usable).slice(-turns.MAX).map(turns.sanitized)
+        for msg in @msgs
+            msg.expanded = true if msg.symbol in turns.OPEN_SYMBOLS
         @offset = 0
 
     @sanitized: m ->
