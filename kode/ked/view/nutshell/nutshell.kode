@@ -150,7 +150,8 @@ use              ◆ turns prompt grip
         @lastSent = text
         post.emit 'coco.prompt' text startTurn:true
         lines = text.split '\n'
-        post.emit 'nutshell.message' lines[0] symbol:'❯' body:(lines.length > 1 ? text : undefined)
+        if not ked.coco.feeding?()
+            post.emit 'nutshell.message' lines[0] symbol:'❯' body:(lines.length > 1 ? text : undefined)
         @prompt.setText ''
 
     layout: x y w h ->

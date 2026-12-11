@@ -13,7 +13,7 @@
 
 use ../../kxk    ◆ events slash post
 use ../../kxk    ▪ noon
-use              ◆ cocoTools
+use              ◆ cocoTools cocoTrans
 use child_process fs net os readline
 
 DIR = '/tmp/coco'
@@ -103,6 +103,7 @@ TOOLS = toolSchemas cocoTools.tools
     stop: ◯->
 
         post.removeListener 'coco.prompt' @onPrompt
+        @unfollow()
         for socket in Array.from(@clients)
             socket.destroy()
         @clients.clear()
@@ -143,6 +144,35 @@ TOOLS = toolSchemas cocoTools.tools
 
         @claudePid = claude.pid
         @claudeCwd = claude.cwd
+        @follow claude.cwd if claude.cwd is str
+
+    feeding: => @feed?
+
+    follow: cwd =>
+
+        dir = cocoTrans.projectDir cwd
+        ⮐ if dir == @feedDir and @feedTimer
+        @unfollow()
+        @feedDir   = dir
+        @feedTimer = setInterval @pollFeed 500
+        @feedTimer.unref()
+
+    unfollow: =>
+
+        clearInterval @feedTimer if @feedTimer
+        @feedTimer = null
+        @feedDir   = null
+        @feed      = null
+
+    pollFeed: =>
+
+        ⮐ if not @feedDir
+        file = cocoTrans.latest @feedDir
+        ⮐ if not file
+        if file != @feed?.file
+            @feed = new cocoTrans file (@feed ? 0 : undefined)
+        for msg in @feed.read()
+            post.emit 'nutshell.message' msg.text msg
 
     call: name args ◯=>
 

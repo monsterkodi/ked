@@ -105,6 +105,13 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
    `turns.rowList()` is the flat list of bubble rows and body rows, scrolling counts those rows. a body is wrapped to the width,
    tabs are replaced, at most 100 lines are shown and then `… N more lines`. `turns.bodyOf msg` is the one place that gets a body,
    so a reference into the transcript can replace the string later. the open state is not stored in the session
+   the transcript feed: `util/cocoTrans.kode` reads the jsonl transcript claude writes (`~/.claude/projects/<mangled cwd>/<session>.jsonl`)
+   and turns prompts (❯), answers (❮, the first text block) and tool calls (⚙) into messages. a message carries a `ref` {file offset length kind id
+   resOffset resLength}, the bytes of its entry, and `turns.bodyOf` reads the full text from the file only when a bubble is expanded,
+   a tool body is the input plus the result. thinking, meta entries, sidechains and the ked tools are skipped.
+   `coco.follow cwd` (from the bridge hello) polls the newest transcript of the project every 500ms, starts at its end and reads a new
+   file from its start. while it feeds, `nutshell.send` doesn't add its own prompt bubble. the hook plugin no longer sends `tool:` messages.
+   open: keep the read position over a restart, replay and lookup of older sessions, a dense mode
 5. done: drag resizing. `grip.kode` is the divider row, a dashed `╌` line shows on hover and while dragging (colors of the knob).
    the divider follows the mouse: the height is the screen rows below it, between `minHeight` and `maxHeight`.
    the height is kept in `nutshell▸height` of the session and wins over `nutshell.height` of the config

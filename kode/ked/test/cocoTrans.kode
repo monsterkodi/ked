@@ -1,6 +1,6 @@
 use fs
-use ../../kxk ▪ slash util
-use ../util   ◆ cocoTrans harness
+use ../../kxk ▪ slash util post
+use ../util   ◆ cocoTrans coco harness
 
 fixture = -> ked.testPath 'files/coco/session.jsonl'
 
@@ -182,3 +182,55 @@ lineInfo = file needle ->
         reader = new cocoTrans slash.path(util.testDir('cocoTrans') 'missing.jsonl')
         reader.pos    ▸ 0
         reader.read() ▸ []
+
+  ▸ coco follows the transcript of its claude
+
+        dir  = util.testDir 'cocoTrans-follow'
+        fs.rmSync dir recursive:true force:true
+        fs.mkdirSync dir recursive:true
+        file = slash.path dir 'session.jsonl'
+        full = fs.readFileSync(fixture()).toString().split('\n')
+        got  = []
+        grab = (text opt) -> got.push [text opt.kind opt.symbol opt.ref?.file]
+        post.on 'nutshell.message' grab
+
+        server = new coco dir:util.testDir('cocoTrans-coco')
+        server.feeding() ▸ false
+        server.pollFeed()
+        got ▸ []
+
+        server.feedDir = dir
+        server.pollFeed()
+        server.feeding() ▸ false
+
+        fs.writeFileSync file full.slice(0 3).join('\n') + '\n'
+        server.pollFeed()
+        server.feeding() ▸ true
+        got ▸ []
+
+        fs.appendFileSync file full.slice(3 6).join('\n') + '\n'
+        server.pollFeed()
+        got.map((g) -> g[0]) ▸ ['tool: Bash list files']
+
+        other = slash.path dir 'next.jsonl'
+        fs.writeFileSync other full[2] + '\n'
+        time = new Date(Date.now()+5000)
+        fs.utimesSync other time time
+        server.pollFeed()
+        got.map((g) -> g[0]) ▸ ['tool: Bash list files' 'first prompt']
+        got[-1][3] ▸ other
+
+        server.pollFeed()
+        got.length ▸ 2
+
+        server.unfollow()
+        server.feeding() ▸ false
+        fs.appendFileSync other full[2] + '\n'
+        server.pollFeed()
+        got.length ▸ 2
+
+        server.follow '/x/y'
+        server.feedDir ▸ cocoTrans.projectDir('/x/y')
+        server.unfollow()
+        post.removeListener 'nutshell.message' grab
+        fs.rmSync dir recursive:true force:true

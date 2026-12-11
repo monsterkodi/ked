@@ -1,6 +1,7 @@
 use ../../../kxk ▪ post kseg kstr
 use ../../theme  ◆ theme
 use ../base      ◆ view msgbubble
+use ../../util   ◆ cocoTrans
 
 ■turns□view
 ###
@@ -31,7 +32,9 @@ use ../base      ◆ view msgbubble
     onMessage: text opt =>
 
         msg = msgbubble.make text opt
-        msg.time = Date.now()
+        msg.time = opt?.time is num ? opt.time : Date.now()
+        ref      = turns.sanitizedRef opt?.ref
+        msg.ref  = ref if ref
         @msgs.push msg
         @msgs.shift() while @msgs.length > turns.MAX
         @offset = 0
@@ -54,17 +57,31 @@ use ../base      ◆ view msgbubble
         msg.fg      = m.fg if Array.isArray(m.fg) and m.fg.length == 3 and m.fg.every((c) -> c is num)
         msg.body    = m.body if m.body is str and valid(m.body) and m.body != 'undefined'
         msg.timeout = m.timeout if m.timeout is num
+        ref         = turns.sanitizedRef m.ref
+        msg.ref     = ref if ref
         msg
+
+    @sanitizedRef: ref ->
+
+        ⮐ if not ref is obj or not ref.file is str or not ref.kind is str
+        ⮐ if not Number.isInteger(ref.offset) or not Number.isInteger(ref.length)
+        out = file:ref.file offset:ref.offset length:ref.length kind:ref.kind
+        out.id        = ref.id        if ref.id is str
+        out.resOffset = ref.resOffset if Number.isInteger ref.resOffset
+        out.resLength = ref.resLength if Number.isInteger ref.resLength
+        out
 
     entries: =>
 
         @msgs.map (m) ->
             entry = {}
-            for k in ['symbol' 'text' 'level' 'fg' 'body' 'timeout' 'time']
+            for k in ['symbol' 'text' 'level' 'fg' 'body' 'timeout' 'time' 'ref']
                 entry[k] = m[k] if m[k]?
             entry
 
-    bodyOf: msg => msg.body
+    hasBody: msg => msg.body? or msg.ref?
+
+    bodyOf: msg => msg.ref ? cocoTrans.bodyOf(msg.ref) : msg.body
 
     rowList: =>
 
@@ -72,7 +89,7 @@ use ../base      ◆ view msgbubble
         w    = max 1 @cells.cols-turns.INDENT
         for msg in @msgs
             list.push msg:msg
-            if msg.expanded and (body = @bodyOf(msg))
+            if msg.expanded and @hasBody(msg) and (body = @bodyOf(msg))
                 for line in turns.bodyLines(body w)
                     list.push msg:msg line:line
         list
@@ -113,7 +130,7 @@ use ../base      ◆ view msgbubble
         end     = list.length - @offset
         item    = list[max(0 end - @cells.rows) + y]
 
-        ⮐ if not item or item.line? or not @bodyOf(item.msg)
+        ⮐ if not item or item.line? or not @hasBody(item.msg)
 
         item.msg.expanded = not item.msg.expanded
         redraw:true
@@ -148,7 +165,7 @@ use ../base      ◆ view msgbubble
             else
                 w = min @cells.cols msgbubble.width(msg)
                 msgbubble.draw @cells 0 y w msg @color.bg
-                if @bodyOf(msg) and w + 2 <= @cells.cols
+                if @hasBody(msg) and w + 2 <= @cells.cols
                     @cells.set w+1 y (msg.expanded ? '▾' : '▸') theme.message[msg.level].fg @color.bg
 
 export turns

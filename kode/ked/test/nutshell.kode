@@ -1,7 +1,8 @@
 use ../../kxk    ▪ post keyinfo noon
 use ../edit      ◆ mode
 use ../theme     ◆ theme
-use ../util      ◆ cocoTools config
+use ../util      ◆ cocoTools cocoTrans config
+use fs
 use ../util      ◆ harness
 use ../view/base ◆ msgbubble
 
@@ -672,6 +673,48 @@ row = y ->
         nutshell.lastSent      ▸ 'hello\n\nworld'
         prompt.hasFocus()      ▸ true
         delete ked.coco
+        reset()
+
+    ▸ the prompt bubble comes from the transcript while coco follows it
+
+        reset()
+        open()
+        ked.coco = {feeding:(-> true)}
+        prompt.state.loadLines ['from the feed']
+        prompt.grabFocus()
+        press 'alt+cmd+c'
+        turns.msgs.length ▸ 0
+        nutshell.lastSent ▸ 'from the feed'
+        delete ked.coco
+        reset()
+
+    ▸ a body is read from the transcript by its reference
+
+        reset()
+        open()
+        file = ked.testFile 'coco/body.jsonl'
+        fs.copyFileSync ked.testPath('files/coco/session.jsonl') file
+        reader = new cocoTrans file 0
+        for m in reader.read()
+            post.emit 'nutshell.message' m.text m
+        turns.msgs.map((m) -> m.text) ▸ ['first prompt' 'tool: Bash list files' 'tool: Edit a.kode' 'All done.' 'prompt as a list' 'tool: Read name.kode']
+        turns.msgs[0].time ▸ Date.parse('2026-12-11T05:00:01.000Z')
+        turns.msgs[1].symbol ▸ '⚙'
+        turns.bodyOf(turns.msgs[1]) ▸ 'ls -la\n\nfile1\nfile2'
+        turns.bodyOf(turns.msgs[3]) ▸ 'All done.\n\nMore detail below.'
+        turns.msgs[1].body ▸ undefined
+
+        turns.setMsgs turns.entries()
+        turns.bodyOf(turns.msgs[1]) ▸ 'ls -la\n\nfile1\nfile2'
+        turns.msgs[1].ref.kind ▸ 'tool'
+
+        turns.msgs[0].ref.file = 'wrong'
+        turns.bodyOf(turns.msgs[0]) ▸ ''
+        post.emit 'nutshell.message' 'plain' body:'direct'
+        turns.bodyOf(turns.msgs[-1]) ▸ 'direct'
+        turns.setMsgs [{text:'x' level:'info' ref:'junk'} {text:'y' level:'info' ref:{file:5}}]
+        turns.msgs.map((m) -> m.ref) ▸ [undefined undefined]
+        fs.rmSync file force:true
         reset()
 
     ▸ esc gives the focus back
