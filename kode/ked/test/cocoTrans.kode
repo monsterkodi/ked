@@ -117,16 +117,51 @@ lineInfo = file needle ->
 
         body(0) ▸ 'first prompt\nsecond line'
         body(1) ▸ 'ls -la\n\nfile1\nfile2'
-        body(2) ▸ JSON.stringify({file_path:'/p/a.kode' old_string:'x' new_string:'y'} null 2) + '\n\nedited\ntwice'
+        body(2) ▸ '/p/a.kode\n\nx\n\ny\n\nedited\ntwice'
         body(3) ▸ 'All done.\n\nMore detail below.'
         body(4) ▸ 'prompt as a list'
-        body(5) ▸ JSON.stringify({file_path:'/p/long/path/name.kode'} null 2)
+        body(5) ▸ '/p/long/path/name.kode'
 
         cocoTrans.bodyOf(undefined)                            ▸ ''
         cocoTrans.bodyOf({file:'/nope/none' offset:0 length:5}) ▸ ''
         cocoTrans.bodyOf({file:file offset:0 length:5})         ▸ ''
         cocoTrans.bodyOf({file:file offset:-1 length:5})        ▸ ''
         cocoTrans.bodyOf({file:5 offset:0 length:5})            ▸ ''
+
+  ▸ the language of every part of a body
+
+        cocoTrans.langOf('/a/b.kode') ▸ 'kode'
+        cocoTrans.langOf('/a/b.js')   ▸ 'js'
+        cocoTrans.langOf('/a/b.sh')   ▸ 'sh'
+        cocoTrans.langOf('/a/b.xyz')  ▸ 'txt'
+        cocoTrans.langOf('/a/Makefile') ▸ 'txt'
+        cocoTrans.langOf(undefined)   ▸ 'txt'
+        cocoTrans.langOf('/a.b/c')    ▸ 'txt'
+
+        cocoTrans.resultLang('cat kode/ked/a.kode' 'x = 1')              ▸ 'kode'
+        cocoTrans.resultLang('cd ~/s && head -20 js/a.js | wc' 'x')      ▸ 'js'
+        cocoTrans.resultLang('sed -n 1,5p a.noon' 'x')                   ▸ 'noon'
+        cocoTrans.resultLang('cat a.txt' 'x')                            ▸ 'txt'
+        cocoTrans.resultLang('ls a.kode' 'a.kode')                       ▸ 'txt'
+        cocoTrans.resultLang('grep -n x a.kode' '1:x')                   ▸ 'txt'
+        cocoTrans.resultLang('curl -s http://x/y' '{"a":1}')             ▸ 'json'
+        cocoTrans.resultLang('echo' '[1 2')                              ▸ 'txt'
+        cocoTrans.resultLang('echo' '')                                  ▸ 'txt'
+        cocoTrans.resultLang(undefined undefined)                        ▸ 'txt'
+
+        ref = (i) -> new cocoTrans(fixture() 0).read()[i].ref
+        cocoTrans.partsOf(ref(0)) ▸ [{text:'first prompt\nsecond line' ext:'md'}]
+        cocoTrans.partsOf(ref(1)) ▸ [{text:'ls -la' ext:'sh'} {text:'file1\nfile2' ext:'txt'}]
+        cocoTrans.partsOf(ref(2)) ▸ [{text:'/p/a.kode' ext:'txt'} {text:'x' ext:'kode'} {text:'y' ext:'kode'} {text:'edited\ntwice' ext:'txt'}]
+        cocoTrans.partsOf(ref(3)) ▸ [{text:'All done.\n\nMore detail below.' ext:'md'}]
+        cocoTrans.partsOf(ref(5)) ▸ [{text:'/p/long/path/name.kode' ext:'txt'}]
+        cocoTrans.partsOf(undefined) ▸ []
+
+        tool =(name input) -> cocoTrans.toolParts name input ''
+        tool('Write' {file_path:'/a/b.py' content:'print(1)'}) ▸ [{text:'/a/b.py' ext:'txt'} {text:'print(1)' ext:'py'}]
+        tool('Grep' {pattern:'x'}) ▸ [{text:JSON.stringify({pattern:'x'} null 2) ext:'json'}]
+        tool('Bash' {command:'ls'}) ▸ [{text:'ls' ext:'sh'}]
+        tool('Bash' {}) ▸ []
 
   ▸ a growing transcript is read in pieces
 

@@ -1,7 +1,7 @@
 use ../../kxk    ▪ post keyinfo noon
 use ../edit      ◆ mode
 use ../theme     ◆ theme
-use ../util      ◆ cocoTools cocoTrans config
+use ../util      ◆ cocoTools cocoTrans config syntax
 use fs
 use ../util      ◆ harness
 use ../view/base ◆ msgbubble
@@ -428,6 +428,106 @@ row = y ->
         turns.rowList()[1].line.includes('\t') ▸ false
         reset()
 
+    ▸ the turns have a scrollbar in the right margin
+
+        reset()
+        open()
+        scroll = turns.scroll
+        csz    = [10 20]
+        rows   = turns.cells.rows
+        scroll.cells.x    ▸ turns.cells.x + turns.cells.cols
+        scroll.cells.y    ▸ turns.cells.y
+        scroll.cells.cols ▸ 1
+        scroll.cells.rows ▸ rows
+
+        turns.totalRows() ▸ 0
+        scroll.isActive() ▸ false
+        scroll.knobHeight(csz) ▸ 0
+
+        for i in 0...rows*3
+            post.emit 'nutshell.message' "m#{i}"
+        turns.totalRows()   ▸ rows*3
+        scroll.isActive()   ▸ true
+        turns.viewTopRow()  ▸ rows*2
+        scroll.knobHeight(csz) ▸ int(rows*rows/(rows*3)*20)
+        scroll.knobOffset(csz) ▸ rows*20 - scroll.knobHeight(csz)
+
+        turns.setScrollTop 0
+        turns.offset       ▸ rows*2
+        turns.viewTopRow() ▸ 0
+        scroll.knobOffset(csz) ▸ 0
+        turns.setScrollTop rows
+        turns.offset       ▸ rows
+        turns.setScrollTop 9999
+        turns.offset       ▸ 0
+        turns.setScrollTop -5
+        turns.offset       ▸ rows*2
+
+        ked.t.cellsz = csz
+        scroll.hover = true
+        scroll.onMouse type:'press' button:'left' cell:[scroll.cells.x scroll.cells.y] pixel:[scroll.cells.x*10 scroll.cells.y*20+1]
+        scroll.doDrag ▸ true
+        turns.offset  ▸ rows*2
+        scroll.onMouse type:'drag' button:'left' cell:[scroll.cells.x scroll.cells.y+rows-1] pixel:[scroll.cells.x*10 (scroll.cells.y+rows)*20-1]
+        turns.offset  ▸ 0
+        scroll.onMouse type:'release' button:'left' cell:[scroll.cells.x scroll.cells.y+rows-1]
+        scroll.doDrag ▸ undefined
+
+        ked.screen.init()
+        nutshell.draw()
+        turns.clear()
+        scroll.isActive() ▸ false
+        reset()
+
+    ▸ expanded bodies are highlighted by the language of their part
+
+        reset()
+        open()
+        file = ked.testFile 'coco/hl.jsonl'
+        fs.copyFileSync ked.testPath('files/coco/session.jsonl') file
+        for m in new cocoTrans(file 0).read()
+            post.emit 'nutshell.message' m.text m
+        y  = turns.cells.y
+        x  = turns.cells.x + 3
+        fg = (cx cy) -> ked.screen.get_fg cx cy
+        draw = ->
+            ked.screen.init()
+            nutshell.draw()
+        color = clss -> syntax.themeColor clss
+
+        turns.msgs = [turns.msgs[1]]
+        turns.msgs[0].expanded = true
+        draw()
+        row(y).includes('tool: Bash list files') ▸ true
+        row(y+1).trim() ▸ 'ls -la'
+        fg(x   y+1) ▸ color('keyword')
+        fg(x+3 y+1) ▸ color('punct argument')
+        row(y+2).trim() ▸ ''
+        row(y+3).trim() ▸ 'file1'
+        fg(x y+3) ▸ color('text')
+        fg(x y+3) != fg(x y+1) ▸ true
+
+        turns.clear()
+        post.emit 'nutshell.message' 'plain' body:'one'
+        turns.msgs[0].expanded = true
+        draw()
+        fg(x y+1) ▸ theme.message.info.fg
+        turns.msgs[0].bodyRows? ▸ true
+        turns.msgs[0].expanded = false
+        turns.rowList().length ▸ 1
+        turns.msgs[0].bodyRows ▸ undefined
+
+        turns.clear()
+        for m in new cocoTrans(file 0).read()
+            post.emit 'nutshell.message' m.text m
+        turns.msgs[2].expanded = true
+        turns.rowList()
+        cached = turns.msgs[2].bodyRows
+        turns.rowList()
+        turns.msgs[2].bodyRows == cached ▸ true
+        fs.rmSync file force:true
+        reset()
+
     ▸ expanded rows scroll like bubbles
 
         reset()
@@ -780,6 +880,61 @@ row = y ->
         ked.focusHistory.length ▸ 8
         ked.focusHistory[-1]    ▸ 'v18'
         editor.grabFocus()
+        reset()
+
+    ▸ return in a blank row below a blank row sends the prompt
+
+        reset()
+        open()
+        ked.coco = {}
+        enter = -> ked.onKey 'return' {key:'return' combo:'return' char:'\n' mod:''}
+        sentOf = ->
+            [sent orig] = capture()
+            enter()
+            post.emit = orig
+            sent.filter((s) -> s[0] == 'coco.prompt')
+
+        prompt.state.loadLines ['hello']
+        prompt.toEnd()
+        prompt.grabFocus()
+
+        sentOf() ▸ []
+        prompt.state.getText() ▸ 'hello\n'
+        sentOf() ▸ []
+        prompt.state.getText() ▸ 'hello\n\n'
+        sentOf() ▸ [['coco.prompt' 'hello' {startTurn:true}]]
+        prompt.state.getText() ▸ ''
+        turns.msgs[-1].text    ▸ 'hello'
+        prompt.hasFocus()      ▸ true
+
+        delete nutshell.lastSent
+        prompt.state.loadLines ['a' '' 'b']
+        prompt.toEnd()
+        sentOf() ▸ []
+        prompt.state.getText() ▸ 'a\n\nb\n'
+
+        prompt.state.loadLines ['a' '' '' 'b']
+        prompt.state.setCursors [[0 1]]
+        sentOf() ▸ []
+
+        prompt.state.loadLines ['x' '' '']
+        prompt.state.setCursors [[0 1]]
+        sentOf() ▸ []
+        prompt.state.setCursors [[0 2] [0 1]]
+        sentOf() ▸ []
+
+        prompt.state.loadLines ['' '' '']
+        prompt.toEnd()
+        sentOf() ▸ []
+
+        prompt.state.loadLines ['x' '' '']
+        prompt.toEnd()
+        editor.state.loadLines ['q']
+        editor.grabFocus()
+        sentOf() ▸ []
+        prompt.state.getText() ▸ 'x\n\n'
+        editor.state.loadLines ['']
+        delete ked.coco
         reset()
 
     ▸ cmd+return sends the prompt as well

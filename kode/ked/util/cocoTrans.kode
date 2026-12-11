@@ -1,5 +1,7 @@
 use fs
 use ../../kxk ▪ slash kstr
+use ../../kolor/extlang ▪ exts
+use ◆ detector
 
 ■cocoTrans
 ###
@@ -98,26 +100,73 @@ use ../../kxk ▪ slash kstr
         catch err
             null
 
-    @bodyOf: ref ->
+    @bodyOf: ref -> cocoTrans.partsOf(ref).map((p) -> p.text).join('\n\n')
 
-        ⮐ '' if not ref
+    @langOf: file ->
+
+        ⮐ 'txt' if not file is str
+        name = file.split('/').pop()
+        ⮐ 'txt' if not name.includes '.'
+        ext = name.split('.').pop()
+        ⮐ ext if ext in exts
+        'txt'
+
+    @READERS: ['cat' 'head' 'tail' 'nl' 'bat' 'less' 'sed' 'awk']
+
+    @resultLang: command text ->
+
+        if command is str
+            for part in command.split(/&&|\|\||;|\|/)
+                words = part.trim().split(/\s+/)
+                continue if words[0] not in cocoTrans.READERS
+                for word in words.slice(1).reverse()
+                    lang = cocoTrans.langOf word
+                    ⮐ lang if lang != 'txt'
+        ⮐ 'json' if text is str and detector.looksLikeJSON text
+        'txt'
+
+    @toolParts: name input result ->
+
+        input ?= {}
+        parts  = []
+        add    = (text ext) -> parts.push {text:text ext:ext} if text is str and valid(text)
+
+        switch name
+            'Bash'
+                add input.command 'sh'
+            'Edit'
+                lang = cocoTrans.langOf input.file_path
+                add input.file_path 'txt'
+                add input.old_string lang
+                add input.new_string lang
+            'Write'
+                add input.file_path 'txt'
+                add input.content cocoTrans.langOf(input.file_path)
+            'Read'
+                add input.file_path 'txt'
+            ➜
+                add JSON.stringify(input null 2) 'json'
+
+        add result (name == 'Bash' ? cocoTrans.resultLang(input.command result) : 'txt')
+        parts
+
+    @partsOf: ref ->
+
+        ⮐ [] if not ref
         entry = cocoTrans.entryAt ref.file ref.offset ref.length
-        ⮐ '' if not entry
+        ⮐ [] if not entry
 
         content = entry.message?.content
 
         switch ref.kind
-            'prompt'
-                cocoTrans.textOf content
-            'answer'
-                cocoTrans.textOf content
+            'prompt' 'answer'
+                text = cocoTrans.textOf content
+                valid(text) ? [{text:text ext:'md'}] : []
             'tool'
-                block  = Array.isArray(content) ? content.find((b) -> b?.type == 'tool_use' and b.id == ref.id) : null
-                input  = block?.input ? block.input : {}
-                body   = block?.name == 'Bash' and input.command is str ? input.command : JSON.stringify(input null 2)
-                result = cocoTrans.resultOf ref
-                valid(result) ? "#{body}\n\n#{result}" : body
-            ➜ ''
+                block = Array.isArray(content) ? content.find((b) -> b?.type == 'tool_use' and b.id == ref.id) : null
+                ⮐ [] if not block
+                cocoTrans.toolParts block.name block.input cocoTrans.resultOf(ref)
+            ➜ []
 
     @resultOf: ref ->
 

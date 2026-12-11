@@ -22,7 +22,7 @@ use              ◆ turns prompt grip
         @prompt    = new prompt screen 'nutshell_prompt'
         @grip      = new grip   screen 'nutshell_grip'
 
-        @mouseItems = [@grip @prompt @turns]
+        @mouseItems = [@grip @prompt @turns.scroll @turns]
         @wheelItems = [@prompt @turns]
 
         @setColor 'bg'    theme.nutshell.bg
@@ -167,6 +167,7 @@ use              ◆ turns prompt grip
 
         @prompt.layout x+m y+h-rows w-2*m rows
         @turns.layout  x+m y+1 w-2*m max(0 h-1-rows)
+        @turns.scroll.layout x+w-m y+1 m max(0 h-1-rows)
 
     onKey: key event =>
 
@@ -176,7 +177,23 @@ use              ◆ turns prompt grip
             @prompt.returnFocus()
             ⮐ true
 
+        if key == 'return' and @blankEnd()
+            @send()
+            ⮐ true
+
         @prompt.onKey key event
+
+    blankEnd: =>
+
+        s     = @prompt.state.s
+        lines = s.lines
+        end   = lines.length-1
+
+        ⮐ false if end < 2 or s.cursors.length != 1 or valid(s.selections)
+        ⮐ false if lines[end].length or lines[end-1].length
+        ⮐ false if empty(@prompt.text().trim())
+        cursor = s.cursors[0]
+        cursor[0] == 0 and cursor[1] == end
 
     onWheel: event =>
 
@@ -191,6 +208,7 @@ use              ◆ turns prompt grip
         @cells.fill_row  0 0 @cells.cols-1 ' ' @color.frame @color.frame
         @grip.draw()
         @turns.draw()
+        @turns.scroll.draw()
         py = @prompt.cells.y - @cells.y
         @cells.fill_rect 0 py @cells.cols-1 py+@prompt.cells.rows-1 ' ' @prompt.color.bg @prompt.color.bg
         @prompt.draw()

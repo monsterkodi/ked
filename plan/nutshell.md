@@ -111,6 +111,14 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
    a tool body is the input plus the result. thinking, meta entries, sidechains and the ked tools are skipped.
    `coco.follow cwd` (from the bridge hello) polls the newest transcript of the project every 500ms, starts at its end and reads a new
    file from its start. while it feeds, `nutshell.send` doesn't add its own prompt bubble. the hook plugin no longer sends `tool:` messages.
+   an expanded body is a list of parts `{text ext}` (`cocoTrans.partsOf ref`), each one highlighted by kulur with its own language:
+   a Bash command is `sh`, Edit and Write take the language of the file for the code and `txt` for the path, a prompt or an answer is `md`,
+   other tools show their input as `json`. the result of a Bash command is `txt` unless the command reads a file with a known extension
+   (`cat head tail nl bat less sed awk`) or the output is json. the wrapped rows with their colors are cached on the message (`bodyRows`)
+   and dropped when it folds. bodies without a transcript reference keep the level color
+   the turns have a scrollbar (`view/base/scroll`, turns act as its state) in the right margin column, a drag scrolls the bubble rows.
+   return in the prompt sends when the cursor sits in a blank last row below another blank row (`nutshell.blankEnd`), so a single
+   blank line between paragraphs still works
    open: keep the read position over a restart, replay and lookup of older sessions, a dense mode
 5. done: drag resizing. `grip.kode` is the divider row, a dashed `╌` line shows on hover and while dragging (colors of the knob).
    the divider follows the mouse: the height is the screen rows below it, between `minHeight` and `maxHeight`.

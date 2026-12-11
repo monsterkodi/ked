@@ -1,7 +1,7 @@
 use ../../../kxk ▪ post kseg kstr
 use ../../theme  ◆ theme
-use ../base      ◆ view msgbubble
-use ../../util   ◆ cocoTrans
+use ../base      ◆ view msgbubble scroll
+use ../../util   ◆ cocoTrans syntax
 
 ■turns□view
 ###
@@ -24,6 +24,9 @@ use ../../util   ◆ cocoTrans
         @offset = 0
 
         @setColor 'bg' theme.nutshell.bg
+
+        @scroll = new scroll screen @ 'right'
+        @scroll.setColor 'bg' theme.nutshell.bg
 
         post.on 'nutshell.message' @onMessage
 
@@ -79,6 +82,17 @@ use ../../util   ◆ cocoTrans
                 entry[k] = m[k] if m[k]?
             entry
 
+    owner: => @name
+
+    totalRows: => @rowList().length
+
+    viewTopRow: => max 0 @totalRows() - @cells.rows - @offset
+
+    setScrollTop: row =>
+
+        most    = max 0 @totalRows() - @cells.rows
+        @offset = most - clamp(0 most row)
+
     hasBody: msg => msg.body? or msg.ref?
 
     bodyOf: msg => msg.ref ? cocoTrans.bodyOf(msg.ref) : msg.body
@@ -89,35 +103,71 @@ use ../../util   ◆ cocoTrans
         w    = max 1 @cells.cols-turns.INDENT
         for msg in @msgs
             list.push msg:msg
-            if msg.expanded and @hasBody(msg) and (body = @bodyOf(msg))
-                for line in turns.bodyLines(body w)
-                    list.push msg:msg line:line
+            if msg.expanded and @hasBody(msg)
+                key = "#{w}:#{msg.ref?.resOffset}"
+                if msg.bodyKey != key
+                    msg.bodyRows = turns.bodyRows(@partsOf(msg) w msg.level)
+                    msg.bodyKey  = key
+                for row in msg.bodyRows
+                    list.push msg:msg line:row.line fgs:row.fgs
+            else if msg.bodyRows
+                delete msg.bodyRows
+                delete msg.bodyKey
         list
 
-    @bodyLines: body w ->
+    partsOf: msg =>
 
-        lines = []
-        for text in body.split('\n')
-            lines = lines.concat turns.chunks(kstr.detab(text) w)
-        if lines.length > turns.MAX_BODY_LINES
-            more  = lines.length - turns.MAX_BODY_LINES
-            lines = lines.slice(0 turns.MAX_BODY_LINES).concat(["… #{more} more lines"])
-        lines
+        ⮐ cocoTrans.partsOf(msg.ref) if msg.ref
+        valid(msg.body) ? [{text:msg.body}] : []
 
-    @chunks: text w ->
+    @bodyRows: parts w level ->
+
+        rows  = []
+        left  = turns.MAX_BODY_LINES
+        more  = 0
+        plain = theme.message[level]?.fg
+
+        for part,pi in parts
+            lines = part.text.split('\n').map((l) -> kstr.detab(l))
+            if lines.length > left
+                more += lines.length - left
+                lines = lines.slice 0 left
+            continue if empty lines
+            left -= lines.length
+            rows.push {line:'' fgs:[]} if rows.length
+
+            segls = kseg.segls lines
+            syn   = null
+            if part.ext
+                syn = new syntax 'turns'
+                syn.setExt part.ext
+                syn.setSegls segls
+
+            for segl,li in segls
+                classes = syn?.getClasses(li) ? []
+                colors  = segl.map (seg i) -> part.ext ? (syntax.themeColor(classes[i] ? 'text') ? plain) : plain
+                rows = rows.concat turns.chunks(segl colors w)
+
+        rows.push {line:"… #{more} more lines" fgs:[]} if more
+        rows
+
+    @chunks: segl colors w ->
 
         out = []
         cur = []
+        fgs = []
         cw  = 0
-        for seg in kseg(text)
+        for seg,i in segl
             sw = kseg.segWidth seg
             if cw + sw > w and cur.length
-                out.push kseg.str(cur)
+                out.push {line:kseg.str(cur) fgs:fgs}
                 cur = []
+                fgs = []
                 cw  = 0
             cur.push seg
+            fgs.push colors[i]
             cw += sw
-        out.push kseg.str(cur)
+        out.push {line:kseg.str(cur) fgs:fgs}
         out
 
     onMouse: event =>
@@ -159,9 +209,11 @@ use ../../util   ◆ cocoTrans
         for item,y in list[start...end]
             msg = item.msg
             if item.line?
-                fg = theme.message[msg.level].fg
+                plain = theme.message[msg.level].fg
+                cx    = turns.INDENT
                 for seg,x in kseg(item.line)
-                    @cells.set turns.INDENT+x y kseg.str(seg) fg @color.bg
+                    @cells.set cx y kseg.str(seg) (item.fgs?[x] ? plain) @color.bg
+                    cx += kseg.segWidth seg
             else
                 w = min @cells.cols msgbubble.width(msg)
                 msgbubble.draw @cells 0 y w msg @color.bg
