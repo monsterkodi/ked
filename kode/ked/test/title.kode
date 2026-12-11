@@ -511,3 +511,18 @@ titleRow = w ->
         tabs.clear()
         tabs.active = null
         title.titlemsg.clear()
+
+    ▸ a message tab hides the markup
+
+        tabs = title.titletabs
+        tabs.clear()
+        post.emit 'message' 'md' body:'# Head\n\nSome **bold** text'
+        ◯ ked.loadTab tabs.tabs[0] 'drop'
+        state.setCursors [[0 0]]
+
+        markd = mode.get state 'markd'
+        state.markd == markd         ▸ true
+        valid(markd.markup(4)?.hide) ▸ true
+
+        tabs.clear()
+        tabs.active = null

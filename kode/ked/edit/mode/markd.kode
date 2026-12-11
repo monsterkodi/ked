@@ -29,7 +29,9 @@ FRAME   = '╭─┬╮│ ││─┼╰─┴╯'
         @cache      = new WeakMap()
         @tableCache = new WeakMap()
 
-    start: ->
+    start: -> @attach()
+
+    attach: ->
 
         @state.markd    = @
         @state.rowCache = null

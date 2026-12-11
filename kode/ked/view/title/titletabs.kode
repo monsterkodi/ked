@@ -61,7 +61,10 @@ use                 ◆ titlefile
         for m in @activeModes()
             mode.stop st m if not (m in names)
         for n in names
-            mode.start st n if not mode.isActive(st n)
+            if not mode.isActive(st n)
+                mode.start st n
+            else if mode.get(st n).attach is func
+                mode.get(st n).attach()
 
     fresh: =>
 
