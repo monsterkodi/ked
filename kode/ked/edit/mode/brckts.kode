@@ -171,10 +171,12 @@ use ..           ◆ mode
                 if seg not in ['' undefined ' ' '}' ']' ')']    # if any cursor is not at a space or eol or on a closing bracket
                     ⮐ "unhandled"                               # abort the insertion
 
-            if event.char not in ["'" '"']
-                for pos in @state.s.cursors
-                    if pos[0] > 0 and @state.s.lines[pos[1]][pos[0]-1] in [';' ':']
-                        ⮐ "unhandled"
+            for pos in @state.s.cursors
+                prev = pos[0] > 0 ? @state.s.lines[pos[1]][pos[0]-1] : ''
+                if event.char in ["'" '"']
+                    ⮐ "unhandled" if /^[a-zA-Z]$/.test prev
+                else
+                    ⮐ "unhandled" if prev in [';' ':']
 
             for pos in @state.s.cursors
                 if belt.isUnbalancedPosition @state.s.lines pos event.char
