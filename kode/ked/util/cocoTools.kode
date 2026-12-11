@@ -129,10 +129,15 @@ use child_process fs
         ⮐ 'no changes' if empty shown.files
         "ked shows #{shown.files.length} files:\n" + shown.files.map((f) -> "#{f.status} #{f.path}").join('\n')
 
+    @say: text opt ->
+
+        post.emit 'message' text opt
+        post.emit 'nutshell.message' text opt
+
     @showMessage: args ->
 
         ⮐ error:'no title' if empty args.title
-        post.emit 'message' args.title symbol:(valid(args.body) ? '✉︎' : '') body:args.body timeout:(args.timeout ? 0)
+        cocoTools.say args.title symbol:(valid(args.body) ? '✉︎' : '') body:args.body timeout:(args.timeout ? 0)
         'message shown'
 
     @diagnostics: args ◯->

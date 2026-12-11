@@ -1,0 +1,61 @@
+use ../../../kxk ▪ post
+use ../../theme  ◆ theme
+use ../base      ◆ view
+use              ◆ turns
+
+■nutshell□view
+###
+    claude in a nutshell: a place at the bottom of the screen for the conversation with claude
+    a divider row on top, below it the turns, the history of messages
+    see plan/nutshell.md
+###
+
+    @: screen ->
+
+        super screen 'nutshell'
+
+        @isVisible = false
+        @height    = 10
+        @turns     = new turns screen 'nutshell_turns'
+
+        @mouseItems = [@turns]
+        @wheelItems = [@turns]
+
+        @setColor 'bg'    theme.nutshell.bg
+        @setColor 'frame' theme.nutshell.frame
+
+        post.on 'nutshell.toggle' @toggleActive
+
+    stop: =>
+
+        post.removeListener 'nutshell.toggle' @toggleActive
+        @turns.stop()
+
+    toggleActive: =>
+
+        if @active ➜ @setActive false ; @hide()
+                   ➜ @setActive true  ; @show()
+        ked?.session?.set 'nutshell▸active' @active
+        post.emit 'redraw'
+
+    showIfActive: -> @show() if @active
+
+    layout: x y w h ->
+
+        super x y w h
+        @turns.layout x y+1 w max(0 h-1)
+
+    onWheel: event =>
+
+        ⮐ if @hidden()
+        @turns.onWheel event
+
+    draw: ->
+
+        ⮐ if @hidden() or @collapsed()
+
+        @cells.fill_rect 0 0 @cells.cols-1 @cells.rows-1 ' ' @color.bg @color.bg
+        @cells.fill_row  0 0 @cells.cols-1 ' ' @color.frame @color.frame
+        @turns.draw()
+
+export nutshell

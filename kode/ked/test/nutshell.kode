@@ -1,0 +1,156 @@
+use ../../kxk  ▪ post
+use ../theme    ◆ theme
+use ../util     ◆ harness
+use ../view/base ◆ msgbubble
+
+editor   = ked.editor
+nutshell = ked.nutshell
+turns    = nutshell.turns
+
+reset = ->
+    nutshell.setActive false
+    nutshell.hide()
+    turns.clear()
+    ked.arrange()
+
+open = ->
+    nutshell.setActive true
+    nutshell.show()
+    ked.arrange()
+
+row = y ->
+    [0...ked.t.cols()].map((x) -> ked.screen.get_char x y).join ''
+
+▸ nutshell
+
+  ▸ layout
+
+        reset()
+        free = editor.cells.rows
+        nutshell.hidden() ▸ true
+
+        open()
+        nutshell.cells.x    ▸ 0
+        nutshell.cells.cols ▸ ked.t.cols()
+        nutshell.cells.rows ▸ nutshell.height
+        nutshell.cells.y + nutshell.cells.rows ▸ ked.t.rows()
+        editor.cells.rows   ▸ free - nutshell.height
+        turns.cells.y       ▸ nutshell.cells.y + 1
+        turns.cells.rows    ▸ nutshell.height - 1
+        turns.cells.cols    ▸ ked.t.cols()
+
+        reset()
+        editor.cells.rows ▸ free
+
+  ▸ toggle
+
+        reset()
+        ked.onKey 'shift+alt+cmd+c' {}
+        nutshell.visible() ▸ true
+        nutshell.active    ▸ true
+        ked.session.get('nutshell▸active') ▸ true
+        ked.onKey 'shift+alt+cmd+c' {}
+        nutshell.hidden()  ▸ true
+        nutshell.active    ▸ false
+        ked.session.get('nutshell▸active') ▸ false
+        reset()
+
+  ▸ messages
+
+        reset()
+        post.emit 'nutshell.message' 'one'
+        post.emit 'nutshell.message' error:'two' symbol:'✘'
+        post.emit 'nutshell.message' 'three' body:'more'
+        turns.msgs.length ▸ 3
+        turns.msgs[0]     ▸ text:'one' level:'info' symbol:'⦿' fg:undefined body:undefined timeout:undefined time:turns.msgs[0].time
+        turns.msgs[1].level  ▸ 'error'
+        turns.msgs[1].symbol ▸ '✘'
+        turns.msgs[2].body   ▸ 'more'
+        (turns.msgs[0].time <= Date.now()) ▸ true
+        (turns.msgs[0].time > 0) ▸ true
+
+        for i in 0...250
+            post.emit 'nutshell.message' "m#{i}"
+        turns.msgs.length ▸ 200
+        turns.msgs[199].text ▸ 'm249'
+        turns.msgs[0].text   ▸ 'm50'
+
+        turns.clear()
+        turns.msgs.length ▸ 0
+
+  ▸ drawing
+
+        reset()
+        open()
+        post.emit 'nutshell.message' 'one'
+        post.emit 'nutshell.message' error:'two'
+        ked.screen.init()
+        nutshell.draw()
+        y = turns.cells.y
+        ked.screen.get_char(0 y)   ▸ msgbubble.CAP_L
+        ked.screen.get_char(1 y)   ▸ '⦿'
+        row(y)[2...6]              ▸ ' one'
+        ked.screen.get_char(6 y)   ▸ msgbubble.CAP_R
+        ked.screen.get_char(1 y+1) ▸ '⚠'
+        row(y+2).trim()            ▸ ''
+        ked.screen.get_bg(1 y)     ▸ theme.message.info.bg
+        ked.screen.get_bg(1 y+1)   ▸ theme.message.error.bg
+        ked.screen.get_bg(0 y)     ▸ theme.nutshell.bg
+        ked.screen.get_bg(30 y)    ▸ theme.nutshell.bg
+        ked.screen.get_bg(30 nutshell.cells.y) ▸ theme.nutshell.frame
+
+        reset()
+        ked.screen.init()
+        nutshell.draw()
+        row(nutshell.cells.y).trim() ▸ ''
+
+  ▸ the newest message stays at the bottom
+
+        reset()
+        open()
+        rows = turns.cells.rows
+        for i in 0...rows+5
+            post.emit 'nutshell.message' "m#{i}"
+        ked.screen.init()
+        nutshell.draw()
+        y = turns.cells.y
+        row(y+rows-1).includes("m#{rows+4}") ▸ true
+        row(y).includes("m5")               ▸ true
+
+        turns.onWheel type:'wheel' dir:'up' cell:[3 y+1]
+        ked.screen.init()
+        nutshell.draw()
+        row(y+rows-1).includes("m#{rows+3}") ▸ true
+        row(y).includes("m4")               ▸ true
+
+        for i in 0...50
+            turns.onWheel type:'wheel' dir:'up' cell:[3 y+1]
+        ked.screen.init()
+        nutshell.draw()
+        row(y).includes("m0") ▸ true
+
+        for i in 0...50
+            turns.onWheel type:'wheel' dir:'down' cell:[3 y+1]
+        ked.screen.init()
+        nutshell.draw()
+        row(y+rows-1).includes("m#{rows+4}") ▸ true
+
+        turns.onWheel(type:'wheel' dir:'up' cell:[3 0]) ▸ undefined
+        post.emit 'nutshell.message' 'fresh'
+        ked.screen.init()
+        nutshell.draw()
+        row(y+rows-1).includes('fresh') ▸ true
+
+        reset()
+
+  ▸ narrow bubbles are cut
+
+        reset()
+        open()
+        post.emit 'nutshell.message' 'x'.repeat(ked.t.cols()+20)
+        ked.screen.init()
+        nutshell.draw()
+        y = turns.cells.y
+        ked.screen.get_char(ked.t.cols()-1 y) ▸ msgbubble.CAP_R
+        ked.screen.get_char(ked.t.cols()-2 y) ▸ '…'
+        reset()

@@ -203,8 +203,13 @@ message
         fg                                  #888   
         symbol                              #8cf   
 
+nutshell
+    bg                                      #111
+    frame                                   #2a2a2a
+    hover                                   #555
+
 novim
-    bg                                      #444   
+    bg                                      #444
     text                                    #888   
     execute
         fg                                  #44b   

@@ -1,0 +1,66 @@
+use ../../../kxk ▪ post
+use ../../theme  ◆ theme
+use ../base      ◆ view msgbubble
+
+■turns□view
+###
+    the history of messages as a list of bubbles, the newest at the bottom
+    a message is a msgbubble message plus its time
+    the list follows the newest message until the wheel scrolls up
+
+    ❖ msg  {text level symbol fg body timeout time}   # see msgbubble, time is Date.now() of the arrival
+###
+
+    @MAX: 200
+
+    @: screen name ->
+
+        super screen name
+
+        @msgs   = []
+        @offset = 0
+
+        @setColor 'bg' theme.nutshell.bg
+
+        post.on 'nutshell.message' @onMessage
+
+    stop: => post.removeListener 'nutshell.message' @onMessage
+
+    onMessage: text opt =>
+
+        msg = msgbubble.make text opt
+        msg.time = Date.now()
+        @msgs.push msg
+        @msgs.shift() while @msgs.length > turns.MAX
+        @offset = 0
+        post.emit 'redraw'
+
+    clear: =>
+
+        @msgs   = []
+        @offset = 0
+
+    onWheel: event =>
+
+        ⮐ if @hidden() or @collapsed() or not @cells.isInsideEvent event
+
+        most   = max 0 @msgs.length - @cells.rows
+        offset = clamp 0 most @offset + (event.dir == 'up' ? 1 : event.dir == 'down' ? -1 : 0)
+        ⮐ if offset == @offset
+        @offset = offset
+        redraw:true
+
+    draw: ->
+
+        ⮐ if @hidden() or @collapsed()
+
+        @cells.fill_rect 0 0 @cells.cols-1 @cells.rows-1 ' ' @color.bg @color.bg
+
+        rows  = @cells.rows
+        end   = @msgs.length - @offset
+        start = max 0 end - rows
+
+        for msg,y in @msgs[start...end]
+            msgbubble.draw @cells 0 y min(@cells.cols msgbubble.width(msg)) msg @color.bg
+
+export turns

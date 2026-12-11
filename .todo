@@ -14,7 +14,8 @@
 14. [ ] birds eye view of posts/calls?
 15. [ ] cmd+\ in the shelf should close it
 16. [ ] config toggle that links dircol to currentFile
-17. [ ] tabs
+17. [✔] tabs
+17. [ ] untitled tabs wrap mode persistance
 ### mcp
 1. [ ] use tabs
 ### markd

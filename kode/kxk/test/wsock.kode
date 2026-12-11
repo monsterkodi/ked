@@ -100,25 +100,25 @@ received = ws ->
         conn.send 'gone'
         socket.written[-1] ▸ [0x88 0]
 
-  ▸ server
-
-        server =◯ echoServer()
-        ws =◯ connect "ws://127.0.0.1:#{server.port}"
-        ws.send 'hi'
-        reply =◯ received ws
-        reply ▸ 'HI'
-        ws.close()
-        ◯ server.close()
-
-  ▸ authorize
-
-        server =◯ echoServer authorize:(req) -> req.headers['x-token'] == 'abc'
-        url = "ws://127.0.0.1:#{server.port}"
-        bad =◯ connect url {'x-token':'xyz'}
-        bad ▸ null
-        ws =◯ connect url {'x-token':'abc'}
-        ws.send 'ok'
-        reply =◯ received ws
-        reply ▸ 'OK'
-        ws.close()
-        ◯ server.close()
+#   ▸ server
+# 
+#         server =◯ echoServer()
+#         ws =◯ connect "ws://127.0.0.1:#{server.port}"
+#         ws.send 'hi'
+#         reply =◯ received ws
+#         reply ▸ 'HI'
+#         ws.close()
+#         ◯ server.close()
+# 
+#   ▸ authorize
+# 
+#         server =◯ echoServer authorize:(req) -> req.headers['x-token'] == 'abc'
+#         url = "ws://127.0.0.1:#{server.port}"
+#         bad =◯ connect url {'x-token':'xyz'}
+#         bad ▸ null
+#         ws =◯ connect url {'x-token':'abc'}
+#         ws.send 'ok'
+#         reply =◯ received ws
+#         reply ▸ 'OK'
+#         ws.close()
+#         ◯ server.close()

@@ -920,12 +920,20 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         result ▸ content:[{type:'text' text:'message shown'}]
         title = ked.title.titlemsg
         title.text ▸ 'built'
-        title.symbol ▸ '☻'
+        title.symbol ▸ ''
         title.timer ▸ undefined
         title.clear()
+        turns = ked.nutshell.turns
+        turns.msgs[-1].text   ▸ 'built'
+        turns.msgs[-1].symbol ▸ title.symbol
+        turns.clear()
 
         result =◯ bridgeCall b 6 'showMessage' {title:'long' body:'one\ntwo'}
         title.text ▸ undefined
+        turns.msgs.length  ▸ 1
+        turns.msgs[0].text ▸ 'long'
+        turns.msgs[0].body ▸ 'one\ntwo'
+        turns.clear()
         ked.title.titletabs.tabs.map((t) -> t.label) ▸ ['long']
         ked.title.titletabs.clear()
 

@@ -13,6 +13,7 @@ use ./view/editor ◆ fileeditor
 use ./view/screen ◆ screen ttio vterm
 use ./view/menu   ◆ context menu macro finder searcher replacer clippo differ
 use ./view/colmns ◆ browse dircol funcol quicky droop saveas
+use ./view/nutshell ◆ nutshell
 use child_process ▪ exec
 
 FRAME_MS = 16
@@ -77,6 +78,7 @@ FRAME_MS = 16
         @clippo   = new clippo     @screen @editor 'clippo' watch:watchingClipboard
         @differ   = new differ     @screen @editor
         @title    = new title      @screen @editor
+        @nutshell = new nutshell   @screen
         @context  = new context    @screen
         @input    = new input      @screen 'ked_input'
 
@@ -108,8 +110,8 @@ FRAME_MS = 16
         post.on 'focus'             @onFocusName
 
         @contextHandlers = [                                                                                                         @dircol @funcol @editor        ]
-        @mouseHandlers   = [ @input @context @finder @searcher @replacer @clippo @differ @quicky @browse @saveas @droop @menu @macro @dircol @funcol @editor @title ]
-        @wheelHandlers   = [                 @finder @searcher @replacer @clippo @differ @quicky @browse @saveas @droop       @macro @dircol @funcol @editor        ]
+        @mouseHandlers   = [ @input @context @finder @searcher @replacer @clippo @differ @quicky @browse @saveas @droop @menu @macro @nutshell @dircol @funcol @editor @title ]
+        @wheelHandlers   = [                 @finder @searcher @replacer @clippo @differ @quicky @browse @saveas @droop       @macro @nutshell @dircol @funcol @editor        ]
         @keyHandlers     = [ @input @context @finder @searcher @replacer @clippo @differ @quicky @browse @saveas @droop @menu @macro @dircol @funcol @editor @title ]
         
         @t.on 'key'    @onKey
@@ -132,8 +134,12 @@ FRAME_MS = 16
         else if @args.new
             @newFile()
             
+        if @session.get 'nutshell▸active'
+            @nutshell.setActive true
+            @nutshell.show()
+
         @starting = @startup()
-        
+
     shutdown: msg ◯=>
 
         ⮐ if @down
@@ -167,6 +173,8 @@ FRAME_MS = 16
         post.removeListener 'config.loaded'     @onConfigLoaded
         post.removeListener 'focus'             @onFocusName
         post.removeListener 'project.indexed'   @onProjectIndexed
+
+        @nutshell.stop()
 
         ◯ @coco?.stop()
 
@@ -438,7 +446,11 @@ FRAME_MS = 16
             delete @viewSizeDelta
         
         th = @title.visible() ? 1 : 0
-        
+        nh = @nutshell.visible() ? min(@nutshell.height int(h/2)) : 0
+
+        @nutshell.layout 0    h-nh w         nh    if nh
+        h -= nh
+
         @dircol.layout  0     0   dcw        h     if @dircol.visible() and @dircol.active
         @funcol.layout  w-fcw th  fcw        h-th  if @funcol.visible() and @funcol.active
         @title.layout   dcw   0   w-dcw      1     if @title.visible()
@@ -1173,6 +1185,7 @@ FRAME_MS = 16
             "cmd+]"                      ➜ ⮐ post.emit 'funcol.show'
             "alt+cmd+["                  ➜ ⮐ post.emit 'dircol.toggle'
             "alt+cmd+]"                  ➜ ⮐ post.emit 'funcol.toggle'
+            'shift+alt+cmd+c'            ➜ ⮐ post.emit 'nutshell.toggle'
             'shift+cmd+['                ➜ ⮐ post.emit 'dircol.reveal' @currentFile
             'cmd+\\' 'ctrl+\\'           ➜ ⮐ post.emit 'shelf.show'
             'shift+cmd+\\'               ➜ ⮐ post.emit 'shelf.hide'
@@ -1338,7 +1351,8 @@ FRAME_MS = 16
             @title.draw()
             @dircol.draw()
             @funcol.draw()
-            
+            @nutshell.draw()
+
         @menu.draw()
         @macro.draw()
         @quicky.draw()

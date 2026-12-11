@@ -206,6 +206,11 @@
       "symbol": "#8cf"
     }
   },
+  "nutshell": {
+    "bg": "#111",
+    "frame": "#2a2a2a",
+    "hover": "#555"
+  },
   "novim": {
     "bg": "#444",
     "text": "#888",
