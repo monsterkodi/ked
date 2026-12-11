@@ -913,6 +913,16 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         result ▸ content:[{type:'text' text:"no such file: #{ked.testPath('files/text/nope.txt')}"}] isError:true
         ked.currentFile ▸ file
 
+        single = ked.testPath 'files/text/single.txt'
+        result =◯ bridgeCall b 9 'revealFiles' {files:[{filePath:ked.testPath('files/text/multi.txt') line:2} {filePath:ked.testPath('files/text/nope.txt')} {filePath:single}]}
+        textOf(result).split('\n') ▸ ["Revealed #{ked.testPath('files/text/multi.txt')}:2" "no such file: #{ked.testPath('files/text/nope.txt')}" "Revealed #{single}:1"]
+        ked.currentFile ▸ single
+        ked.title.titletabs.paths().map((f) -> slash.file f).sort() ▸ ['ipsum.txt' 'multi.txt']
+        ked.title.titletabs.clear()
+
+        result =◯ bridgeCall b 10 'revealFiles' {files:[]}
+        result ▸ content:[{type:'text' text:'no files'}] isError:true
+
         result =◯ bridgeCall b 4 'nope' {}
         result ▸ content:[{type:'text' text:'unknown tool: nope'}] isError:true
 

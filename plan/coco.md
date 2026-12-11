@@ -53,6 +53,8 @@ coco, the co-coder, is claude seen from ked. `kode/ked/util/coco.kode` is the wh
 
 - `revealFile {filePath line endLine}`: opens the file, the cursor on the 1-based line clamped to the file,
   `endLine` selects the lines, without it the selection is cleared. a missing file is an error, ked stays where it is
+- `revealFiles {files}`: `files` is a list of `{filePath line endLine}`, each opens in its own tab (`ked.openTab`), placed like `revealFile`,
+  the last stays active. answers one line per file, a missing file is a line `no such file: …`, an error only when no file was revealed
 - `showDiff {rev paths repo tab}`: a git diff in a new tab, delta side by side. `rev` is a commit (`git show`), a range `base..head`
   (`git diff`, `HEAD~3..HEAD` the last 3 commits as one diff), or nothing for the working tree against HEAD with the new files.
   `paths` are git pathspecs (files, dirs, `*.kode`), without them `diff.ignore` leaves the js out.

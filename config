@@ -47,7 +47,7 @@ markd
                        #frame      ╭──╮│  ││  │╰──╯
 novim
                         autoStart           false
-                        autoEnableOnEscape  true
+                        autoEnableOnEscape  false
                         searchWrap          true
                         yankFlashMs         700
 project

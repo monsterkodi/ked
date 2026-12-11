@@ -16,6 +16,10 @@ use child_process fs
             line          int: 1-based line, the cursor goes there
             endLine       int: 1-based last line, the lines from line to endLine are selected
 
+        revealFiles
+            open several files in ked, each in its own tab, the last one stays active. answers with one line per file
+            files         files: the files to open, in order, each with filePath (required, absolute path), line (int, 1-based, the cursor goes there) and endLine (int, 1-based, the lines from line to endLine are selected)
+
         showDiff
             show a git diff side by side in a new ked tab. answers with the files it shows.
             rev           string: a commit (HEAD, a hash) or a range base..head, HEAD~3..HEAD is the last 3 commits as one diff. without rev the uncommitted changes of the working tree, new files included
@@ -112,6 +116,24 @@ use child_process fs
         path = args.filePath
         ⮐ error:"no such file: #{path}" if not fs.existsSync(path)
         ◯ ked.openFile path
+        cocoTools.place args
+
+    @revealFiles: args ◯->
+
+        ⮐ error:'no files' if empty args.files
+        done = []
+        for item in args.files
+            path = item?.filePath
+            if not path or not fs.existsSync(path)
+                done.push "no such file: #{path}"
+                continue
+            ◯ ked.openTab path
+            done.push cocoTools.place(item)
+        ⮐ error:done.join('\n') if not done.some((line) -> line.startsWith 'Revealed')
+        done.join '\n'
+
+    @place: args ->
+
         state = ked.editor.state
         lines = state.s.lines
         y = Math.min(Math.max((args.line ? 1) - 1 0) lines.length - 1)
@@ -121,7 +143,7 @@ use child_process fs
             state.setSelections [[0 y belt.lineLength(lines[upto]) upto]]
         else
             state.setSelections []
-        "Revealed #{path}:#{y + 1}"
+        "Revealed #{args.filePath}:#{y + 1}"
 
     @showDiff: args ◯->
 

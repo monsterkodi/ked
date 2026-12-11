@@ -37,6 +37,7 @@ TYPES =
     int:     type:'integer'
     bool:    type:'boolean'
     strings: type:'array' items:{type:'string'}
+    files:   type:'array' items:{type:'object' properties:{filePath:{type:'string'} line:{type:'integer'} endLine:{type:'integer'}} required:['filePath']}
 
 toolSchemas = text ->
 
