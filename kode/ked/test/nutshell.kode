@@ -430,6 +430,71 @@ row = y ->
         delete ked.coco
         reset()
 
+    ▸ esc gives the focus back
+
+        reset()
+        open()
+        ked.focusHistory = []
+        editor.grabFocus()
+        ked.focusName ▸ 'editor'
+
+        prompt.grabFocus()
+        ked.focusName    ▸ 'nutshell_prompt'
+        ked.focusHistory ▸ ['editor']
+
+        press 'esc'
+        ked.focusName    ▸ 'editor'
+        editor.hasFocus() ▸ true
+        prompt.hasFocus() ▸ false
+        ked.focusHistory ▸ ['nutshell_prompt']
+
+        prompt.grabFocus()
+        press 'esc'
+        ked.focusName ▸ 'editor'
+
+        prompt.grabFocus()
+        prompt.state.loadLines ['select me']
+        prompt.state.setSelections [[0 0 6 0]]
+        press 'esc'
+        ked.focusName ▸ 'nutshell_prompt'
+        prompt.state.s.selections ▸ []
+        press 'esc'
+        ked.focusName ▸ 'editor'
+        reset()
+
+    ▸ the focus returns to the last view that is still there
+
+        reset()
+        open()
+        ked.focusHistory = []
+        post.emit 'focus' 'gone_view'
+        post.emit 'focus' 'nutshell_prompt'
+        ked.focusHistory ▸ ['editor' 'gone_view']
+        press 'esc'
+        ked.focusName ▸ 'editor'
+
+        ked.focusHistory = []
+        editor.grabFocus()
+        prompt.grabFocus()
+        ked.focusHistory = ['nutshell_prompt' 'gone_view' 'nutshell_prompt']
+        press 'esc'
+        ked.focusName ▸ 'editor'
+
+        ked.focusHistory = []
+        prompt.grabFocus()
+        ked.focusName ▸ 'nutshell_prompt'
+        ked.focusHistory = []
+        press 'esc'
+        ked.focusName ▸ 'editor'
+
+        editor.grabFocus()
+        for i in 0...20
+            post.emit 'focus' "v#{i}"
+        ked.focusHistory.length ▸ 8
+        ked.focusHistory[-1]    ▸ 'v18'
+        editor.grabFocus()
+        reset()
+
     ▸ cmd+return sends the prompt as well
 
         reset()

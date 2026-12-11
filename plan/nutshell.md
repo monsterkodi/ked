@@ -35,6 +35,8 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 - `ctrl+alt+cmd+c` appends the text to the prompt after a blank line without raising and without the focus
 - `shift+alt+cmd+c` shows and hides the nutshell
 - `esc` doesn't hide it
+- `esc` in the prompt without a selection or extra cursors gives the focus back to the view that had it (`view.returnFocus`),
+  see the focus history below. with a selection it clears the selection first
 - `ked.nextCocoTurnPrompt` moves to the nutshell: the prompt is the only one that talks to kitty through `coco.prompt`
 
 ## turns
@@ -65,6 +67,14 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 - send: cleaned text, refused when empty, without coco, or when it equals `nutshell.lastSent`. it emits `coco.prompt`, adds a `❯` bubble
   to turns (a multi-line prompt as the body) and clears the prompt. the focus stays
 - hiding the nutshell gives the focus back to the editor
+
+## focus history
+
+- ked records every focus change: `ked.focusHistory`, the last 8 names before the current one, newest last, without duplicates
+- `view.returnFocus()` posts `focus.return`, ked focuses the newest name that is not the caller and is still a visible view
+  (`view.available name`, from `view.registry`), else `editor`. the change itself pushes the caller, so esc and the key that opened it toggle
+- there is no borrowFocus: `grabFocus` already is one, the history is automatic. the shelf's own `prevFocus` and the many
+  `post.emit 'focus' 'editor'` of the popups can move to `returnFocus` one by one
 
 ## config
 

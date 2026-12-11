@@ -17,6 +17,7 @@ use ./view/nutshell ◆ nutshell
 use child_process ▪ exec
 
 FRAME_MS = 16
+FOCUS_HISTORY = 8
 
 ■KED
 
@@ -108,6 +109,7 @@ FRAME_MS = 16
         post.on 'git.status'        @onGitStatus
         post.on 'config.loaded'     @onConfigLoaded
         post.on 'focus'             @onFocusName
+        post.on 'focus.return'      @onFocusReturn
 
         @contextHandlers = [                                                                                                         @dircol @funcol @editor        ]
         @mouseHandlers   = [ @input @context @finder @searcher @replacer @clippo @differ @quicky @browse @saveas @droop @menu @macro @nutshell @dircol @funcol @editor @title ]
@@ -175,6 +177,7 @@ FRAME_MS = 16
         post.removeListener 'git.status'        @onGitStatus
         post.removeListener 'config.loaded'     @onConfigLoaded
         post.removeListener 'focus'             @onFocusName
+        post.removeListener 'focus.return'      @onFocusReturn
         post.removeListener 'project.indexed'   @onProjectIndexed
 
         @nutshell.stop()
@@ -465,7 +468,20 @@ FRAME_MS = 16
         @title.layout   dcw   0   w-dcw      1     if @title.visible()
         @editor.layout  dcw   th  w-dcw-fcw  h-th
     
-    onFocusName: name => @focusName = name
+    onFocusName: name =>
+
+        old = @focusName
+        if old and old != name
+            @focusHistory = (@focusHistory ? []).filter((n) -> n != old and n != name).concat([old]).slice(-FOCUS_HISTORY)
+        @focusName = name
+
+    onFocusReturn: from =>
+
+        for name in (@focusHistory ? []).slice().reverse()
+            continue if name == from or not view.available(name)
+            ⮐ post.emit 'focus' name
+
+        post.emit 'focus' 'editor'
 
     quit: msg ◯=>
 

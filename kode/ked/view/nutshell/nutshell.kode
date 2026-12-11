@@ -132,6 +132,11 @@ use              ◆ turns prompt grip
     onKey: key event =>
 
         ⮐ if not @prompt.hasFocus()
+
+        if key == 'esc' and empty(@prompt.state.s.selections) and @prompt.state.s.cursors.length == 1
+            @prompt.returnFocus()
+            ⮐ true
+
         @prompt.onKey key event
 
     onWheel: event =>

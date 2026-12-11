@@ -15,9 +15,16 @@ use ../screen    ◆ cells
 ###
 
     @currentPopup: null
+    @registry:     {} # the latest view by name, so a focus name can be looked up
+
+    @available: name ->
+
+        v = view.registry[name]
+        v? and v.visible() and not v.collapsed()
 
     @: @screen @name features ->
-        
+
+        view.registry[@name] = @
         @cells = new cells @screen
         @color = {}
         @feats = {}
@@ -179,6 +186,8 @@ use ../screen    ◆ cells
         post.emit 'focus' @name
         @redraw()
         
+    returnFocus: => post.emit 'focus.return' @name
+
     # redraw: => log "redraw #{@name}" ; post.emit 'redraw' ; true
     redraw: => post.emit 'redraw' ; true
         
