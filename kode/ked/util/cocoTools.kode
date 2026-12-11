@@ -226,6 +226,7 @@ use child_process fs
         ⮐ error:"no such key: #{missing.join ', '}" if valid missing
         ⮐ JSON.stringify(found[args.value]) if args.value? and not args.values?
         JSON.stringify found
+        
     @editorNamed: name ->
 
         name ?= 'editor'
@@ -249,6 +250,7 @@ use child_process fs
             inst = mode.get(state name) ? mode.states.get(state)?[name]
             found[name] = Object.assign {active:mode.isActive(state name)} cocoTools.modeData(inst)
         JSON.stringify found
+        
     @queryKedEditor: args cwd ->
 
         named = cocoTools.editorNamed args.editor

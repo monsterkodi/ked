@@ -136,10 +136,10 @@ use child_process
             child.stdin.end specs.join('\n') + '\n'
 
 #!status
-    ###
-        checks for changes in the git repository at path
-        posts 'git.status' with modified files in repository
-    ###
+###
+    checks for changes in the git repository at path
+    posts 'git.status' with modified files in repository
+###
     @status: path ◯->
         
         gitDir =◯ git.dir path

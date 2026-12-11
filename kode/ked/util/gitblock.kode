@@ -7,8 +7,6 @@
     between two hunks of the same visual block are kept
 ###
 
-#!diff
-
     @fromDiff: diff ->
 
         blocks = []

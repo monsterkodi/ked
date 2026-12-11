@@ -11,7 +11,6 @@ use child_process
 
     @has: cmd ->
 
-        # always a boolean, so callers never have to distinguish false from unset
         ⮐ false if empty cmd
 
         for dir in (process.env.PATH ? '').split ':'
@@ -23,8 +22,6 @@ use child_process
 
         ⮐ Clip.tool if valid Clip.tool
 
-        # Wayland first: a session can have DISPLAY set via XWayland,
-        # but what kitty and other wayland apps read is the wl one.
         if process.env.WAYLAND_DISPLAY and Clip.has('wl-copy') and Clip.has('wl-paste')
             Clip.tool = 'wl'
         else if Clip.has 'xsel'
@@ -53,12 +50,8 @@ use child_process
             error 'clip.copy -- no clipboard tool found (tried wl-copy, xsel, xclip)'
             ⮐
         
-        # log "clip.write" cmd args
-        # the clipboard tools may fork a background process which inherits stdio
-        # ignore stdout and stderr so that the forked child does not keep them open
         proc = child_process.spawn cmd args {stdio:['pipe' 'ignore' 'ignore']}
 
-        # without this a missing tool raises an unhandled 'error' event
         proc.on 'error' (err) -> error "clip.copy -- #{cmd}: #{err}"
 
         proc.stdin.on 'error' (err) -> error "clip.copy -- #{cmd}: #{err}"
@@ -83,13 +76,9 @@ use child_process
             error 'clip.paste -- no clipboard tool found (tried wl-copy, xsel, xclip)'
             ⮐ ''
 
-        # log "clip.read" cmd args
-
         try
             child_process.execSync([cmd].concat(args).join(' ')).toString 'utf8'
         catch err
-            # a non-zero exit with nothing on stdout just means the clipboard is
-            # empty. only report a tool that could not be run at all.
             error "clip.paste -- #{cmd}: #{err}" if err.status == null
             ''
 
@@ -104,11 +93,7 @@ use child_process
 
     @paste: ->
         
-        # log "PASTE"
-        
         text = Clip.read()
-        
-        # log "PASTE" text
         
         ⮐ text if valid text
 

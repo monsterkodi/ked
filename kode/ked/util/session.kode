@@ -9,15 +9,12 @@ use fs
     
     is coupled to the process: doesn't care about other instances
     
-    headless runs save to a separate directory so their state
-    never mixes with the sessions of terminal runs
-    
     stores 
     
         - main cursor position and view offset per file
         - recent file history
 
-    ☎ loaded  # the session file was read, no listener found
+    ☎ loaded  # the session file was read
 ###
 
     @: opt ->

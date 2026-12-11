@@ -15,7 +15,7 @@
 15. [ ] cmd+\ in the shelf should close it
 16. [ ] config toggle that links dircol to currentFile
 17. [✔] tabs
-17. [ ] untitled tabs wrap mode persistance
+18. [ ] untitled tabs wrap mode persistance
 ### markd
 1. [✔] add links
 2. [ ] add img
