@@ -15,8 +15,6 @@ use ◆ detector
     ❖ ref  {file offset length kind id resOffset resLength}   # where the entry is in the file, bytes. a tool has the id and, when its result arrived, the place of that
 ###
 
-    @TITLE_MAX: Infinity
-
     @mangle: cwd -> cwd.replace /[^a-zA-Z0-9]/g '-'
 
     @projectDir: cwd -> slash.path slash.untilde('~/.claude/projects') cocoTrans.mangle(cwd)
@@ -37,8 +35,7 @@ use ◆ detector
     @title: text ->
 
         ⮐ '' if not text is str
-        line = text.split('\n').map((l) -> l.trim()).find((l) -> l.length) ? ''
-        line.length > cocoTrans.TITLE_MAX ? line.slice(0 cocoTrans.TITLE_MAX-1) + '…' : line
+        text.split('\n').map((l) -> l.trim()).find((l) -> l.length) ? ''
 
     @toolTitle: name input ->
 
