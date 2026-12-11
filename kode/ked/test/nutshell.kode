@@ -55,7 +55,8 @@ row = y ->
         editor.cells.rows   ▸ free - nutshell.height
         turns.cells.y       ▸ nutshell.cells.y + 1
         turns.cells.rows    ▸ nutshell.height - 2
-        turns.cells.cols    ▸ ked.t.cols()
+        turns.cells.cols    ▸ ked.t.cols() - 2
+        turns.cells.x       ▸ 1
 
         reset()
         editor.cells.rows ▸ free
@@ -105,15 +106,17 @@ row = y ->
         ked.screen.init()
         nutshell.draw()
         y = turns.cells.y
-        ked.screen.get_char(0 y)   ▸ msgbubble.CAP_L
-        ked.screen.get_char(1 y)   ▸ '⦿'
-        row(y)[2...6]              ▸ ' one'
-        ked.screen.get_char(6 y)   ▸ msgbubble.CAP_R
-        ked.screen.get_char(1 y+1) ▸ '⚠'
+        ked.screen.get_char(0 y)   ▸ ' '
+        ked.screen.get_char(1 y)   ▸ msgbubble.CAP_L
+        ked.screen.get_char(2 y)   ▸ '⦿'
+        row(y)[3...7]              ▸ ' one'
+        ked.screen.get_char(7 y)   ▸ msgbubble.CAP_R
+        ked.screen.get_char(2 y+1) ▸ '⚠'
         row(y+2).trim()            ▸ ''
-        ked.screen.get_bg(1 y)     ▸ theme.message.info.bg
-        ked.screen.get_bg(1 y+1)   ▸ theme.message.error.bg
+        ked.screen.get_bg(2 y)     ▸ theme.message.info.bg
+        ked.screen.get_bg(2 y+1)   ▸ theme.message.error.bg
         ked.screen.get_bg(0 y)     ▸ theme.nutshell.bg
+        ked.screen.get_bg(1 y)     ▸ theme.nutshell.bg
         ked.screen.get_bg(30 y)    ▸ theme.nutshell.bg
         ked.screen.get_bg(30 nutshell.cells.y) ▸ theme.nutshell.frame
 
@@ -169,8 +172,9 @@ row = y ->
         ked.screen.init()
         nutshell.draw()
         y = turns.cells.y
-        ked.screen.get_char(ked.t.cols()-1 y) ▸ msgbubble.CAP_R
-        ked.screen.get_char(ked.t.cols()-2 y) ▸ '…'
+        ked.screen.get_char(ked.t.cols()-2 y) ▸ msgbubble.CAP_R
+        ked.screen.get_char(ked.t.cols()-3 y) ▸ '…'
+        ked.screen.get_char(ked.t.cols()-1 y) ▸ ' '
         reset()
 
   ▸ prompt
@@ -183,8 +187,8 @@ row = y ->
         bottom = nutshell.cells.y + nutshell.height
 
         prompt.cells.rows ▸ 1
-        prompt.cells.cols ▸ cols
-        prompt.cells.x    ▸ 0
+        prompt.cells.cols ▸ cols - 2
+        prompt.cells.x    ▸ 1
         prompt.cells.y    ▸ bottom - 1
         turns.cells.y     ▸ nutshell.cells.y + 1
         turns.cells.rows  ▸ nutshell.height - 2
@@ -242,6 +246,36 @@ row = y ->
         editor.grabFocus()
         press 'q'
         prompt.state.getText() ▸ 'xy\nz'
+        reset()
+
+    ▸ the cursor after return is drawn where the next key lands
+
+        reset()
+        open()
+        prompt.grabFocus()
+        ret = -> ked.onKey 'return' {key:'return' combo:'return' char:'\n' mod:''}
+
+        press 'a'
+        press 'b'
+        ret()
+        ked.draw()
+        prompt.state.mainCursor() ▸ [0 1]
+        prompt.state.allCursorsWithOffsets()[0].slice(0 2) ▸ [0 1]
+        prompt.cursorCell(prompt.state.mainCursor())       ▸ [0 1]
+        prompt.state.s.view                                ▸ [0 0]
+
+        press 'x'
+        ked.draw()
+        prompt.state.getText() ▸ 'ab\nx'
+        prompt.state.mainCursor() ▸ [1 1]
+        prompt.cursorCell(prompt.state.mainCursor())       ▸ [1 1]
+        prompt.state.s.view                                ▸ [0 0]
+
+        ret()
+        ret()
+        ked.draw()
+        prompt.state.mainCursor() ▸ [0 3]
+        prompt.cursorCell(prompt.state.mainCursor())       ▸ [0 min(3 prompt.cells.rows-1)]
         reset()
 
     ▸ alt+cmd+c fills the prompt and focuses it

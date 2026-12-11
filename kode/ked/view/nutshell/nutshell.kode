@@ -12,6 +12,7 @@ use              ◆ turns prompt
 ###
 
     @PROMPT_MAX: 6
+    @MARGIN:     1
 
     @: screen ->
 
@@ -85,12 +86,13 @@ use              ◆ turns prompt
 
         super x y w h
 
-        @prompt.layout x y+h-1 w 1
+        m = nutshell.MARGIN
+        @prompt.layout x+m y+h-1 w-2*m 1
         rows = @prompt.rows nutshell.PROMPT_MAX
         rows = min rows max(1 h-2)
 
-        @prompt.layout x y+h-rows w rows
-        @turns.layout  x y+1 w max(0 h-1-rows)
+        @prompt.layout x+m y+h-rows w-2*m rows
+        @turns.layout  x+m y+1 w-2*m max(0 h-1-rows)
 
     onKey: key event =>
 
@@ -109,6 +111,8 @@ use              ◆ turns prompt
         @cells.fill_rect 0 0 @cells.cols-1 @cells.rows-1 ' ' @color.bg @color.bg
         @cells.fill_row  0 0 @cells.cols-1 ' ' @color.frame @color.frame
         @turns.draw()
+        py = @prompt.cells.y - @cells.y
+        @cells.fill_rect 0 py @cells.cols-1 py+@prompt.cells.rows-1 ' ' @prompt.color.bg @prompt.color.bg
         @prompt.draw()
 
 export nutshell
