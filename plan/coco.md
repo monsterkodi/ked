@@ -114,8 +114,8 @@ coco, the co-coder, is claude seen from ked. `kode/ked/util/coco.kode` is the wh
   without the pid, the only window running `claude`. none found: the message `claude window not found`
 - `send-text --stdin --bracketed-paste enable`: the text as is, newlines don't submit. `send-key enter` starts the turn,
   claude queues it when a turn is running
-- `alt+cmd+c` sends the selection, or the cursor line without one, and starts the turn. trailing newlines are dropped,
-  an empty line sends nothing
+- `alt+cmd+c` sends the selection, or the cursor line without one, and starts the turn. in a note (untitled or message tab)
+  it sends the whole buffer. trailing newlines are dropped, an empty text sends nothing
 - without coco ked shows the message `coco is not running`
 
 ## events from claude

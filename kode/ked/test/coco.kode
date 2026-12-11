@@ -1,4 +1,4 @@
-use ../util     ◆ coco config
+use ../util     ◆ coco cocoTools config
 use ../index    ◆ prjcts
 use ../edit     ◆ mode
 use ../edit/tool ◆ belt
@@ -86,6 +86,33 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         ◯ server.stop()
         fs.existsSync(server.socketFile) ▸ false
         fs.existsSync(server.lockFile) ▸ false
+
+  ▸ the prompt text of ked
+
+        file  = ked.testFile 'coco/prompt.txt'
+        fs.writeFileSync file 'one\nalpha\nbeta\n'
+        ◯ ked.load 'coco/prompt.txt'
+        state = ked.editor.state
+        state.setCursors [[1 1]]
+        cocoTools.promptText() ▸ 'alpha'
+
+        state.setSelections [[0 0 2 2]]
+        cocoTools.promptText() ▸ 'one\nalpha\nbe'
+
+        ked.newFile()
+        state.insert 'first\nsecond\nthird'
+        state.setCursors [[1 1]]
+        cocoTools.promptText() ▸ 'first\nsecond\nthird'
+
+        state.setSelections [[0 0 3 0]]
+        cocoTools.promptText() ▸ 'first\nsecond\nthird'
+
+        ked.addMessageTab 'note' 'body one\nbody two\n'
+        ◯ ked.loadTab ked.title.titletabs.tabs[0] 'drop'
+        state.setCursors [[1 0]]
+        cocoTools.promptText() ▸ 'body one\nbody two'
+
+        leave()
 
   ▸ the files opened in ked
 

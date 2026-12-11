@@ -505,7 +505,11 @@ use child_process fs
 
 #!editor
 
-    @promptText: -> ked.editor.state.textOfSelectionOrCursorLines().replace /\n+$/ ''
+    @promptText: ->
+
+        state = ked.editor.state
+        text  = ked.title.titletabs.active?.text? ? state.getText() : state.textOfSelectionOrCursorLines()
+        text.replace /\n+$/ ''
 
     @currentLine: active cwd ->
 
