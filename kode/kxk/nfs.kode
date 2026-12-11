@@ -100,12 +100,13 @@ import fsp from 'fs/promises'
         
         stat.mode & 0o7777
     
-    @write: p text ◯->
-        
+    @write: p text opt ◯->
+
         file = slash.untilde p
         dir  = slash.dir file
-        
-        mode = ◯ NFS.mode file
+
+        mode = opt?.mode
+        mode =◯ NFS.mode file if not mode?
         
         try
             ◯ fsp.mkdir dir recursive:true
@@ -127,10 +128,13 @@ import fsp from 'fs/promises'
         catch err
             error "nfs.info -- " + String(err)
          
-    @mkdir: p ◯->
-        
+    @mkdir: p opt ◯->
+
+        mkopt = recursive:(opt?.recursive ? true)
+        mkopt.mode = opt.mode if opt?.mode?
+
         try
-            ◯ fsp.mkdir p recursive:true
+            ◯ fsp.mkdir p mkopt
         catch err
             if err.code != 'EEXIST'
                 ⮐ error: "nfs.mkdir -- #{String(err)}"

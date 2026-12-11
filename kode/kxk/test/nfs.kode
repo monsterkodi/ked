@@ -26,6 +26,37 @@ use .. ◆ nfs slash util
         lines.length ▸ 0
         items.length ▸ 0
 
+    ▸ mkdir takes a mode and a recursive flag
+
+        root = util.testDir 'kxk-nfs-mkdir'
+        deep = slash.path root 'a' 'b'
+
+        result =◯ nfs.mkdir deep recursive:false
+        result.error?  ▸ true
+        fs.existsSync(deep) ▸ false
+
+        ◯ nfs.mkdir deep
+        fs.existsSync(deep) ▸ true
+
+        hidden = slash.path root 'hidden'
+        ◯ nfs.mkdir hidden mode:0o700
+        fs.statSync(hidden).mode & 0o777 ▸ 0o700
+
+    ▸ write takes a mode
+
+        root = util.testDir 'kxk-nfs-write'
+        file = slash.path root 'secret.txt'
+
+        ◯ nfs.write file 'one' mode:0o600
+        fs.statSync(file).mode & 0o777 ▸ 0o600
+        fs.readFileSync(file 'utf8') ▸ 'one'
+
+        ◯ nfs.write file 'two'
+        fs.statSync(file).mode & 0o777 ▸ 0o600
+
+        ◯ nfs.write file 'three' mode:0o644
+        fs.statSync(file).mode & 0o777 ▸ 0o644
+
     ▸ duplicating adds a copy suffix before the extension
 
         root = util.testDir 'kxk-nfs-duplicate'

@@ -41,9 +41,9 @@ writeLock = dir pid folders ->
     fs.mkdirSync dir recursive:true
     fs.writeFileSync slash.path(dir "#{pid}.json") JSON.stringify(pid:pid folders:folders)
 
-findPid = dir cwd ->
+findPid = dir cwd ◯->
     b = new bridge dir:dir cwd:cwd input:new stream.PassThrough
-    lock = b.findKed()
+    lock =◯ b.findKed()
     lock?.pid
 
 textOf = result -> result.content[0].text
@@ -830,15 +830,16 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         fs.writeFileSync slash.path(dir 'other.txt') ''
         fs.utimesSync slash.path(dir "#{process.pid}.json") 1000 1000
 
-        findPid(dir '/work/deep/x') ▸ process.ppid
-        findPid(dir '/work/deep')   ▸ process.ppid
-        findPid(dir '/work/other')  ▸ process.pid
-        findPid(dir '/workers')     ▸ process.ppid
-        findPid(dir '/elsewhere')   ▸ process.ppid
-        findPid(slash.path(dir 'none') '/work') ▸ undefined
+        (◯ findPid(dir '/work/deep/x')) ▸ process.ppid
+        (◯ findPid(dir '/work/deep'))   ▸ process.ppid
+        (◯ findPid(dir '/work/other'))  ▸ process.pid
+        (◯ findPid(dir '/workers'))     ▸ process.ppid
+        (◯ findPid(dir '/elsewhere'))   ▸ process.ppid
+        (◯ findPid(slash.path(dir 'none') '/work')) ▸ undefined
 
         b = new bridge dir:dir cwd:'/work/deep' input:new stream.PassThrough
-        b.findKed().socket ▸ slash.path(dir "#{process.ppid}.sock")
+        found =◯ b.findKed()
+        found.socket ▸ slash.path(dir "#{process.ppid}.sock")
 
   
   ▸ lists its tools without ked

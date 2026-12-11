@@ -1,11 +1,11 @@
 
-use ../../kxk      ▪ sleep slash post kseg ansi
+use ../../kxk      ▪ sleep slash post kseg ansi nfs
 use ../edit/tool   ◆ belt
 use ../view/screen ◆ vterm
 use ../edit        ◆ mode editor
 use ../index       ◆ prjcts
 use                ◆ fishy config
-use child_process fs
+use child_process
 
 ■cocoTools
 
@@ -114,7 +114,7 @@ use child_process fs
     @revealFile: args ◯->
 
         path = args.filePath
-        ⮐ error:"no such file: #{path}" if not fs.existsSync(path)
+        ⮐ error:"no such file: #{path}" if not ◯ nfs.fileExists(path)
         ◯ ked.openFile path
         cocoTools.place args
 
@@ -124,7 +124,7 @@ use child_process fs
         done = []
         for item in args.files
             path = item?.filePath
-            if not path or not fs.existsSync(path)
+            if not path or not ◯ nfs.fileExists(path)
                 done.push "no such file: #{path}"
                 continue
             ◯ ked.openTab path
@@ -580,7 +580,8 @@ use child_process fs
     @unsavedDiff: file text cwd ◯->
 
         rel = cocoTools.relPath file cwd
-        old = fs.existsSync(file) ? file : '/dev/null'
+        exists =◯ nfs.fileExists file
+        old    = exists ? file : '/dev/null'
         ◯ new Promise (resolve) ->
             child = child_process.execFile 'diff' ['-u' '--label' rel '--label' "#{rel} (unsaved)" old '-'] (err stdout) -> resolve (stdout ? '').replace(/\n$/ '')
             child.stdin.end text
@@ -589,10 +590,8 @@ use child_process fs
 
         state = ked.editor.state
         ⮐ state.getText() if path == state.currentFile() and state.isDirty()
-        try
-            ◯ fs.promises.readFile path 'utf8'
-        catch err
-            null
+        ⮐ null if not ◯ nfs.fileExists(path)
+        ◯ nfs.read path
 
     @relPath: file cwd ->
 

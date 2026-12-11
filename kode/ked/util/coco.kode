@@ -14,9 +14,9 @@
 ###
 
 use ../../kxk    ◆ events slash post
-use ../../kxk    ▪ noon
+use ../../kxk    ▪ noon nfs
 use              ◆ cocoTools cocoTrans
-use child_process fs net os readline
+use child_process net os readline
 
 DIR = '/tmp/coco'
 
@@ -81,10 +81,10 @@ TOOLS = toolSchemas cocoTools.tools
 
     start: ◯->
 
-        ◯ fs.promises.mkdir @dir recursive:true mode:0o700
+        ◯ nfs.mkdir @dir mode:0o700
         @socketFile = slash.path @dir "#{process.pid}.sock"
         @lockFile   = slash.path @dir "#{process.pid}.json"
-        fs.rmSync @socketFile force:true
+        ◯ nfs.remove @socketFile
         @server = net.createServer @onConnection
         ◯ new Promise (resolve reject) =>
             @server.once 'error' reject
@@ -95,7 +95,7 @@ TOOLS = toolSchemas cocoTools.tools
 
     writeLock: ◯->
 
-        ◯ fs.promises.writeFile @lockFile JSON.stringify(pid:process.pid folders:@folders) mode:0o600
+        ◯ nfs.write @lockFile JSON.stringify(pid:process.pid folders:@folders) mode:0o600
 
     setFolders: folders ◯->
 
@@ -110,12 +110,12 @@ TOOLS = toolSchemas cocoTools.tools
         for socket in Array.from(@clients)
             socket.destroy()
         @clients.clear()
-        fs.rmSync @lockFile force:true if @lockFile
+        ◯ nfs.remove @lockFile if @lockFile
         ⮐ if not @server
         server = @server
         @server = null
         ◯ new Promise (resolve) -> server.close resolve
-        fs.rmSync @socketFile force:true
+        ◯ nfs.remove @socketFile
 
     onConnection: socket =>
 
@@ -298,7 +298,7 @@ TOOLS = toolSchemas cocoTools.tools
 
     open: ◯=>
 
-        lock = @findKed()
+        lock =◯ @findKed()
         ⮐ null if not lock
         socket =◯ new Promise (resolve) =>
             conn = net.createConnection lock.socket
@@ -334,28 +334,33 @@ TOOLS = toolSchemas cocoTools.tools
         socket =◯ @connect()
         @retry left - 1 if not socket
 
-    locks: =>
+    locks: ◯=>
 
-        ⮐ [] if not fs.existsSync @dir
+        isDir =◯ nfs.dirExists @dir
+        ⮐ [] if not isDir
         found = []
-        for file in fs.readdirSync(@dir)
-            continue if not file.endsWith '.json'
-            path = slash.path @dir file
+        items =◯ nfs.listdir @dir recursive:false
+        for item in items
+            continue if not item.file.endsWith '.json'
+            text =◯ nfs.read item.path
             try
-                lock = JSON.parse fs.readFileSync(path 'utf8')
+                lock = JSON.parse text
             catch err
                 continue
             continue if not lock.pid or not alive(lock.pid)
+            info =◯ nfs.info item.path
+            continue if not info?.mtimeMs?
             lock.socket = slash.path @dir "#{lock.pid}.sock"
-            lock.mtime  = fs.statSync(path).mtimeMs
+            lock.mtime  = info.mtimeMs
             found.push lock
         found
 
-    findKed: =>
+    findKed: ◯=>
 
         best = null
         bestDepth = -1
-        for lock in @locks()
+        locks =◯ @locks()
+        for lock in locks
             depth = 0
             for folder in (lock.folders ? [])
                 depth = Math.max(depth folder.length) if @cwd == folder or @cwd.startsWith(folder + '/')
@@ -384,18 +389,16 @@ TOOLS = toolSchemas cocoTools.tools
             child = child_process.execFile 'kitty' ['@'].concat(args) {timeout:3000} (err stdout) -> resolve (err ? null : stdout)
             child.stdin.end input ? ''
 
-    sockets: =>
+    sockets: ◯=>
 
-        try
-            names = fs.readdirSync(@dir).filter((name) -> /^kitty-\d+$/.test name).sort()
-            names.map (name) => "unix:#{slash.path(@dir name)}"
-        catch err
-            []
+        items =◯ nfs.listdir @dir recursive:false
+        items.filter((item) -> /^kitty-\d+$/.test item.file).map (item) -> "unix:#{item.path}"
 
     findWindow: pid ◯=> # the window with claude's pid in the foreground, else the only window running claude
 
         guesses = []
-        for socket in @sockets()
+        sockets =◯ @sockets()
+        for socket in sockets
             text =◯ @run ['--to' socket 'ls']
             continue if not text
             try
