@@ -5,70 +5,70 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 ## aim
 
 - write prompts in ked: a full editor, return is a newline, unicode through uniko, no terminal quirks
-- see everything that coco brings from claude (messages, events) in one place and keep it as a history
-- the titlemsg is left to ked itself again: `↻ alt+R` after a rebuild, errors, hints, nothing from claude overwrites them
+- see what coco brings from claude (messages, events) and what ked wants to say, in one place, kept as a history
+- take it in steps, nothing is planned ahead of the phase we are in
 
 ## names
 
 - `nutshell` the whole view, the file `view/nutshell/nutshell.kode`
-- `turns` the upper area, a `choices` of entries
+- `turns` the upper area, a `choices` of bubbles
 - `prompt` the lower area, an `editor`
 - in the session `nutshell▸…`, the posts `nutshell.…`
 
 ## layout
 
 - at the bottom of the screen, full width, below title, dircol, funcol and editor: `ked.arrange` takes its rows off the editor
-- clearly separated from the rest: its own background and a frame line on top (theme keys `nutshell.bg`, `nutshell.frame`)
+- clearly separated from the rest: its own background and a divider line on top (theme keys `nutshell.bg`, `nutshell.frame`)
+- the divider is empty. on hover and while resizing it shows a dashed line like the dircol and funcol borders do, horizontal
 - `turns` above `prompt`. the prompt grows with its lines up to a limit, turns takes the rest of the nutshell height
-- not shown until needed: raised by `alt+cmd+c`, a message from claude shows it without taking the focus?
-  hidden again with `esc` in the prompt (open: see below)
-- a popup (finder, quicky ...) lays out over the editor area only, it must not cover the nutshell
-- too small a screen: the nutshell takes at most half of the rows
+- not raised by anything but the keys. no auto-raise on messages from claude
+- popups stay as they are, they may cover the nutshell. to judge when it is in use
+
+## keys
+
+- `alt+cmd+c` raises the nutshell, replaces the prompt with the text and focuses the prompt. the replacement is undoable
+  the text is as today: the whole buffer of a note, else the selection or the cursor lines (`cocoTools.promptText`)
+- `alt+cmd+c` with the prompt focused sends it. so a double tap sends from anywhere
+- the prompt never sends the same text twice: after a send the text is remembered until the prompt changes
+- `ctrl+alt+cmd+c` appends the text to the prompt after a blank line without raising and without the focus
+- `shift+alt+cmd+c` shows and hides the nutshell
+- `esc` doesn't hide it
+- `ked.nextCocoTurnPrompt` moves to the nutshell: the prompt is the only one that talks to kitty through `coco.prompt`
 
 ## turns
 
-- one entry per thing that happened: a message from claude, an event, a prompt that was sent
-- an entry is a plain object `{text level symbol fg body time kind}`, the same fields the `message` post has today
-  plus `time` and `kind`: `message` `event` `prompt` `ked`
+- the first phase: message bubbles only, one line each, the way `titlemsg` shows one
 - the drawing of one message (symbol, text, level colors from `theme.message`, the ellipsis) is taken out of `titlemsg`
-  and shared: `titlemsg` shows its newest one, `turns` shows a list of them. one mechanism, two places
-- newest at the bottom, the view follows unless scrolled up
-- a long entry wraps (full wrap like the message tab), `body` is folded to its first line and opens on click:
-  a message tab as today (`message.tab`) or inside the entry, to decide
-- the entries are the history: the last ones (~200) are in the session `nutshell▸turns` and come back after a restart.
-  the log keeps logging them as it does today
+  and shared: `titlemsg` shows its newest one, `turns` shows a list. one mechanism, two places, the display matches
+- the same message may go to both views, there is no rule which message goes where. whoever wants it in turns posts it
+- turns listens to `nutshell.message` and holds a list of the same objects the `message` post has: `{text level symbol fg body}`
+  plus `time`. newest at the bottom, the view follows unless scrolled up
+- a bubble with a body expands inline on click: the body below the clicked bubble, all later bubbles move down.
+  a second click folds it. multiline texts of bubbles come in a later phase
+- the history in the session `nutshell▸turns`, the last ~200, comes back after a restart
+- later: a dense mode, one line at the bottom like a very wide bottommsg, the last bubbles move out of turns into it
 
 ## prompt
 
-- an editor: wrap on, `md` syntax, markd on, the novim and brckts modes as in any editor, uniko, no gutter, no minimap
-- `alt+cmd+c` when the prompt has no focus: raise the nutshell, put the text in the prompt, focus the prompt. it never sends.
-  the text is the same as today: the whole buffer of a note, else the selection or the cursor lines
-  (`cocoTools.promptText`). an empty prompt is replaced, a non-empty one gets the text appended after a blank line
-- `alt+cmd+c` in the prompt sends it. `ked.nextCocoTurnPrompt` moves into the prompt: the only one that talks to kitty
-  through `coco.prompt`
-- after sending: the text goes to turns as a `prompt` entry, the prompt is cleared, up and down on the first or last row
-  walk through the prompts sent before
+- an editor: wrap on, `md` syntax, markd on, the usual modes, uniko, no gutter, no minimap
 - the draft stays in the session like a note
+- after sending the text goes to turns as a bubble, the prompt is cleared
 
-## messages
+## steps
 
-- the split: what ked says to the user stays `post.emit 'message'` and the titlemsg.
-  what comes from claude through coco (the `showMessage` tool, the `ked-events` plugin) is a turn: `post.emit 'nutshell.turn' entry`
-- `showMessage` makes a `message` entry, with a body it is folded. the message tab for bodies stays, the entry opens it
-- coco's own `claude window not found` and the like are `ked` entries, shown in the titlemsg too
-- the log gets the title and the body once per entry, as now
+1. the shared message drawing out of `titlemsg`
+2. `turns` with `nutshell.message`, and the layout in `ked.arrange`
+3. the prompt, and the keys
+4. history in the session, the inline body
 
 ## claude's answers
 
 - the prompt goes into the claude window through kitty, the answer appears there, ked doesn't see it
 - the events plugin knows when a turn ends (`session.state`): it can send the last assistant text with it,
-  as a `message` entry with a body, so the answer lands in turns too. to decide, big
+  so the answer lands in turns too. later, big
 
 ## open
 
-- raise by key only, or also by a message from claude
-- does `esc` in the prompt hide the nutshell, or only the focus goes back to the editor
-- which claude window: the last one that called, shown in the nutshell frame
-- the state of the turn (working, waiting for permission, done) from the events plugin as a symbol in the frame
-- the prompt in the headless test ked: kitty is faked as in `test/coco.kode`
+- the state of the turn (working, waiting for permission, done) from the events plugin
+- which claude window is the target. one window for now
 - where the nutshell goes later: the right side, a tab of its own
