@@ -1,0 +1,53 @@
+use ../../../kxk ▪ kseg
+use ../../theme  ◆ color theme
+
+■msgbubble
+###
+    one message drawn as a bubble: rounded caps, a symbol and a text in the colors of its level
+    titlemsg shows the newest message, turns lists them
+
+    ❖ msg  {text level symbol fg body timeout}  # text and body strings, level 'info' or 'error', symbol the first grapheme, fg its color as rgb or undefined
+###
+
+    @CAP_L: ''
+    @CAP_R: ''
+
+    @make: text opt ->
+
+        if text is obj
+            for k in ['error' 'info']
+                if text[k]?
+                    opt = text if not opt?
+                    opt.level = k
+                    text = text[k]
+                    break
+
+        opt ?= {}
+
+        level  = opt.level ? 'info'
+        symbol = opt.symbol ? (level == 'info' ? '⦿' : '⚠')
+        fg     = opt.fg is str ? color.values(opt.fg) : opt.fg
+        body   = valid(opt.body) ? opt.body : undefined
+
+        text:text level:level symbol:symbol fg:fg body:body timeout:opt.timeout
+
+    @symbolText: msg -> trim "#{msg.symbol} #{msg.text}"
+
+    @width: msg -> kseg(msgbubble.symbolText(msg)).length + 2
+
+    @draw: cells x y w msg edge ->
+
+        ⮐ if w < 3
+
+        colors = theme.message[msg.level]
+        segs   = kseg(msgbubble.symbolText(msg))
+        if segs.length > w-2
+            segs = w > 3 ? segs.slice(0 w-3).concat(['…']) : [segs[0]]
+
+        cells.set(x y msgbubble.CAP_L colors.bg edge)
+        for ch,i in segs
+            fg = i == 0 ? (msg.fg ? colors.symbol) : colors.fg
+            cells.set(x+i+1 y ch fg colors.bg)
+        cells.set(x+w-1 y msgbubble.CAP_R colors.bg edge)
+
+export msgbubble

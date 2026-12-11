@@ -1,7 +1,6 @@
-
 use ../../../kxk ▪ post
-use ../../theme  ◆ color theme
-use ../base      ◆ view
+use ../../theme  ◆ theme
+use ../base      ◆ view msgbubble
 
 ■titlemsg□view
     # used by title to display the newest message
@@ -25,34 +24,23 @@ use ../base      ◆ view
 
     onMessage: text opt =>
 
-        if text is obj
-            for k in ['error''info']
-                if text[k]? 
-                    opt = text if not opt?
-                    opt.level = k
-                    text = text[k]
-                    break
-                    
-        opt ?= {}
+        msg = msgbubble.make text opt
 
-        level  = opt.level ? 'info'
-        symbol = opt.symbol ? (level == 'info' ? '⦿' : '⚠')
-
-        if valid opt.body
-            ked?.logfile?.write "#{symbol} #{text}\n#{opt.body}"
-            post.emit 'message.tab' text opt.body
+        if msg.body
+            ked?.logfile?.write "#{msg.symbol} #{msg.text}\n#{msg.body}"
+            post.emit 'message.tab' msg.text msg.body
             ⮐
 
-        @text   = text
-        @level  = level
-        @symbol = symbol
-        @fg     = opt.fg is str ? color.values(opt.fg) : opt.fg
+        @text   = msg.text
+        @level  = msg.level
+        @symbol = msg.symbol
+        @fg     = msg.fg
 
         if @level == 'error'
-            ked?.logfile?.write "#{@symbol} #{text}"
+            ked?.logfile?.write "#{@symbol} #{@text}"
 
         clearTimeout @timer
-        timeout = opt.timeout ? (@level == 'info' ? 4000 : 0)
+        timeout = msg.timeout ? (@level == 'info' ? 4000 : 0)
         @timer = setTimeout @clear timeout if timeout
 
         post.emit 'redraw'
@@ -64,9 +52,9 @@ use ../base      ◆ view
         post.emit 'redraw'
 
     noText:     => not @text is str
-    want:       => @noText() ? 0 : @symbolText().length + 2
+    want:       => @noText() ? 0 : msgbubble.width(@)
     minWidth:   => @noText() ? 0 : 3
-    symbolText: => trim "#{@symbol} #{@text}"
+    symbolText: => msgbubble.symbolText @
 
     onMouse: event =>
 
@@ -80,15 +68,6 @@ use ../base      ◆ view
 
         ⮐ if @noText() or w < 3
 
-        colors  = theme.message[@level]
-        content = @symbolText()
-        if content.length > w-2
-            content = w > 3 ? content[0...w-3] + '…' : content[0]
-
-        @cells.set 0 0 '' colors.bg theme.title.dark
-        for ch,i in content
-            fg = i == 0 ? (@fg ? colors.symbol) : colors.fg
-            @cells.set i+1 0 ch fg colors.bg
-        @cells.set w-1 0 '' colors.bg theme.title.dark
+        msgbubble.draw @cells 0 0 w @ theme.title.dark
 
 export titlemsg

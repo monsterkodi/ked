@@ -56,7 +56,8 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 
 ## steps
 
-1. the shared message drawing out of `titlemsg`
+1. the shared message drawing out of `titlemsg`: done, `view/base/msgbubble` with `make`, `symbolText`, `width` and `draw`,
+   measured and drawn in graphemes. `titlemsg` keeps the timer, the log and the click, a message is a plain object `{text level symbol fg body timeout}`
 2. `turns` with `nutshell.message`, and the layout in `ked.arrange`
 3. the prompt, and the keys
 4. history in the session, the inline body

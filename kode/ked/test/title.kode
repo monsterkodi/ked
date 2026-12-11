@@ -4,6 +4,7 @@ use ../edit       ◆ mode
 use ../edit/tool  ◆ belt
 use ../theme      ◆ theme icons
 use ../util       ◆ harness
+use ../view/base  ◆ msgbubble
 
 editor = ked.editor
 setup  = editor.setup
@@ -322,6 +323,43 @@ titleRow = w ->
         mode.stop state 'novim'
 
 ▸ messages
+
+    ▸ a message bubble is made from the message post
+
+        msgbubble.make('hi')                     ▸ text:'hi' level:'info' symbol:'⦿' fg:undefined body:undefined timeout:undefined
+        msgbubble.make('hi' symbol:'✔' fg:'#0f0') ▸ text:'hi' level:'info' symbol:'✔' fg:[0 255 0] body:undefined timeout:undefined
+        msgbubble.make(error:'bad')              ▸ text:'bad' level:'error' symbol:'⚠' fg:undefined body:undefined timeout:undefined
+        msgbubble.make(info:'' symbol:'✔')       ▸ text:'' level:'info' symbol:'✔' fg:undefined body:undefined timeout:undefined
+        msgbubble.make('t' body:'b' timeout:0)   ▸ text:'t' level:'info' symbol:'⦿' fg:undefined body:'b' timeout:0
+        msgbubble.make(error:'e' timeout:500)    ▸ text:'e' level:'error' symbol:'⚠' fg:undefined body:undefined timeout:500
+        msgbubble.make('t' body:'')              ▸ text:'t' level:'info' symbol:'⦿' fg:undefined body:undefined timeout:undefined
+
+    ▸ a message bubble measures and draws in graphemes
+
+        msgbubble.symbolText(text:'abc' symbol:'✔') ▸ '✔ abc'
+        msgbubble.symbolText(text:'' symbol:'✔')    ▸ '✔'
+        msgbubble.width(text:'abc' symbol:'✔')      ▸ 7
+        msgbubble.width(text:'abc' symbol:'✉︎')      ▸ 7
+
+        msg = msgbubble.make 'markdown' symbol:'✉︎'
+        title.titlemsg.layout 0 0 30 1
+        ked.screen.init()
+        msgbubble.draw title.titlemsg.cells 0 0 12 msg theme.title.dark
+        cells = [0...12].map (i) -> ked.screen.get_char i 0
+        cells ▸ ['' '✉︎' ' ' 'm' 'a' 'r' 'k' 'd' 'o' 'w' 'n' '']
+
+        msg = msgbubble.make 'markdown' symbol:'✉︎'
+        ked.screen.init()
+        msgbubble.draw title.titlemsg.cells 0 0 8 msg theme.title.dark
+        [0...8].map((i) -> ked.screen.get_char i 0) ▸ ['' '✉︎' ' ' 'm' 'a' 'r' '…' '']
+
+        ked.screen.init()
+        msgbubble.draw title.titlemsg.cells 0 0 3 msg theme.title.dark
+        [0...3].map((i) -> ked.screen.get_char i 0) ▸ ['' '✉︎' '']
+
+        ked.screen.init()
+        msgbubble.draw title.titlemsg.cells 0 0 2 msg theme.title.dark
+        ked.screen.get_char(0 0) ▸ ' '
 
     ▸ the width budget shrinks in order
 
