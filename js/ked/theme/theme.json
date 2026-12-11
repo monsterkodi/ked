@@ -208,6 +208,7 @@
   },
   "nutshell": {
     "bg": "#111",
+    "prompt": "#0a0a0a",
     "frame": "#2a2a2a",
     "hover": "#555"
   },

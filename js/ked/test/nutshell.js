@@ -1,10 +1,17 @@
 var toExport = {}
-var editor, free, i, nutshell, open, reset, row, rows, turns, y
+var _k_ = {empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}}
+
+var bottom, capture, cols, editor, free, i, nutshell, open, orig, press, prompt, reset, row, rows, send, sent, text, turns, y
 
 import kxk from "../../kxk.js"
 let post = kxk.post
+let keyinfo = kxk.keyinfo
+
+import mode from "../edit/mode.js"
 
 import theme from "../theme/theme.js"
+
+import cocoTools from "../util/cocoTools.js"
 
 import harness from "../util/harness.js"
 
@@ -13,13 +20,37 @@ import msgbubble from "../view/base/msgbubble.js"
 editor = ked.editor
 nutshell = ked.nutshell
 turns = nutshell.turns
+prompt = nutshell.prompt
 
 reset = function ()
 {
     nutshell.setActive(false)
     nutshell.hide()
     turns.clear()
+    prompt.state.loadLines([''])
+    prompt.state.clearHistory()
+    delete nutshell.lastSent
+    editor.grabFocus()
     return ked.arrange()
+}
+
+capture = function ()
+{
+    var orig, sent
+
+    sent = []
+    orig = post.emit
+    post.emit = function (event, ...args)
+    {
+        sent.push([event].concat(args))
+        return orig.apply(post,[event].concat(args))
+    }
+    return [sent,orig]
+}
+
+press = function (combo)
+{
+    return ked.onKey(combo,keyinfo.forCombo(combo))
 }
 
 open = function ()
@@ -50,7 +81,7 @@ toExport["nutshell"] = async function ()
         compare(nutshell.cells.y + nutshell.cells.rows,ked.t.rows())
         compare(editor.cells.rows,free - nutshell.height)
         compare(turns.cells.y,nutshell.cells.y + 1)
-        compare(turns.cells.rows,nutshell.height - 1)
+        compare(turns.cells.rows,nutshell.height - 2)
         compare(turns.cells.cols,ked.t.cols())
         reset()
         compare(editor.cells.rows,free)
@@ -168,10 +199,215 @@ toExport["nutshell"] = async function ()
         compare(ked.screen.get_char(ked.t.cols() - 2,y),'…')
         reset()
     })
+    await section("prompt", async function ()
+    {
+        await section("the prompt takes the bottom rows", async function ()
+        {
+            reset()
+            open()
+            cols = ked.t.cols()
+            bottom = nutshell.cells.y + nutshell.height
+            compare(prompt.cells.rows,1)
+            compare(prompt.cells.cols,cols)
+            compare(prompt.cells.x,0)
+            compare(prompt.cells.y,bottom - 1)
+            compare(turns.cells.y,nutshell.cells.y + 1)
+            compare(turns.cells.rows,nutshell.height - 2)
+            prompt.state.loadLines(['a','b','c'])
+            ked.arrange()
+            compare(prompt.cells.rows,3)
+            compare(prompt.cells.y,bottom - 3)
+            compare(turns.cells.rows,nutshell.height - 4)
+            prompt.state.loadLines((function() { var r = []; for (var i = 0; i < 20; i++){ r.push(i); } return r; }).apply(this).map(function (i)
+            {
+                return `l${i}`
+            }))
+            ked.arrange()
+            compare(prompt.cells.rows,6)
+            compare(turns.cells.rows,nutshell.height - 7)
+            prompt.state.loadLines(['x'.repeat(cols * 2 + 5)])
+            ked.arrange()
+            compare(prompt.cells.rows,3)
+            reset()
+        })
+        await section("the prompt is a wrapped markdown editor", async function ()
+        {
+            reset()
+            open()
+            compare(prompt.state.wrappable,true)
+            prompt.state.loadLines(['a','b'])
+            ked.arrange()
+            compare(prompt.state.wrap.ranges,[[0,1]])
+            prompt.state.insert('\nc')
+            ked.arrange()
+            compare(prompt.state.wrap.ranges,[[0,prompt.state.s.lines.length - 1]])
+            compare(prompt.state.syntax.ext,'md')
+            compare(mode.isActive(prompt.state,'markd'),true)
+            reset()
+        })
+        await section("keys go to the prompt while it has the focus", async function ()
+        {
+            reset()
+            open()
+            prompt.grabFocus()
+            compare(prompt.hasFocus(),true)
+            compare(editor.hasFocus(),false)
+            text = editor.state.getText()
+            press('x')
+            press('y')
+            compare(prompt.state.getText(),'xy')
+            compare(editor.state.getText(),text)
+            ked.onKey('return',{key:'return',combo:'return',char:'\n',mod:''})
+            press('z')
+            compare(prompt.state.getText(),'xy\nz')
+            editor.grabFocus()
+            press('q')
+            compare(prompt.state.getText(),'xy\nz')
+            reset()
+        })
+        await section("alt+cmd+c fills the prompt and focuses it", async function ()
+        {
+            reset()
+            editor.state.loadLines(['alpha','beta'])
+            editor.state.setMainCursor(0,0)
+            text = cocoTools.promptText()
+            compare(!_k_.empty((text)),true)
+            compare(nutshell.hidden(),true)
+            ;[sent,orig] = capture()
+            press('alt+cmd+c')
+            post.emit = orig
+            compare(nutshell.visible(),true)
+            compare(nutshell.active,true)
+            compare(prompt.state.getText(),text)
+            compare(prompt.hasFocus(),true)
+            compare(sent.filter(function (s)
+            {
+                return s[0] === 'coco.prompt'
+            }),[])
+            prompt.state.loadLines(['old'])
+            editor.grabFocus()
+            press('alt+cmd+c')
+            compare(prompt.state.getText(),text)
+            compare(prompt.hasFocus(),true)
+            prompt.state.undo()
+            compare(prompt.state.getText(),'old')
+            reset()
+        })
+        await section("alt+cmd+c in the prompt sends it", async function ()
+        {
+            reset()
+            open()
+            ked.coco = {}
+            prompt.state.loadLines(['hello','','','world','',''])
+            prompt.grabFocus()
+            ;[sent,orig] = capture()
+            press('alt+cmd+c')
+            post.emit = orig
+            compare(sent.filter(function (s)
+            {
+                return s[0] === 'coco.prompt'
+            }),[['coco.prompt','hello\n\nworld',{startTurn:true}]])
+            compare(prompt.state.getText(),'')
+            compare(turns.msgs.length,1)
+            compare(turns.msgs[0].text,'hello')
+            compare(turns.msgs[0].body,'hello\n\nworld')
+            compare(nutshell.lastSent,'hello\n\nworld')
+            compare(prompt.hasFocus(),true)
+            delete ked.coco
+            reset()
+        })
+        await section("the same prompt is not sent twice", async function ()
+        {
+            reset()
+            open()
+            ked.coco = {}
+            prompt.grabFocus()
+            send = function (text)
+            {
+                prompt.state.loadLines(text.split('\n'))
+                ;[sent,orig] = capture()
+                press('alt+cmd+c')
+                post.emit = orig
+                return sent.filter(function (s)
+                {
+                    return s[0] === 'coco.prompt'
+                }).length
+            }
+            compare(send('same'),1)
+            compare(send('same'),0)
+            compare(send('other'),1)
+            compare(send('same'),1)
+            compare(send('same'),0)
+            compare(prompt.state.getText(),'same')
+            compare(turns.msgs.map(function (m)
+            {
+                return m.text
+            }).slice(-1),['same'])
+            delete ked.coco
+            reset()
+        })
+        await section("an empty prompt is not sent", async function ()
+        {
+            reset()
+            open()
+            ked.coco = {}
+            prompt.grabFocus()
+            prompt.state.loadLines(['  ',''])
+            ;[sent,orig] = capture()
+            press('alt+cmd+c')
+            post.emit = orig
+            compare(sent.filter(function (s)
+            {
+                return s[0] === 'coco.prompt'
+            }),[])
+            compare(turns.msgs.length,0)
+            delete ked.coco
+            reset()
+        })
+        await section("without coco the prompt stays", async function ()
+        {
+            reset()
+            open()
+            delete ked.coco
+            prompt.grabFocus()
+            prompt.state.loadLines(['keep me'])
+            ;[sent,orig] = capture()
+            press('alt+cmd+c')
+            post.emit = orig
+            compare(sent.filter(function (s)
+            {
+                return s[0] === 'coco.prompt'
+            }),[])
+            compare(sent.filter(function (s)
+            {
+                return s[0] === 'message'
+            }).length,1)
+            compare(prompt.state.getText(),'keep me')
+            compare(nutshell.lastSent,undefined)
+            reset()
+        })
+        await section("ctrl+alt+cmd+c appends without focus", async function ()
+        {
+            reset()
+            editor.state.loadLines(['alpha','beta'])
+            editor.state.setMainCursor(0,0)
+            text = cocoTools.promptText()
+            compare(!_k_.empty((text)),true)
+            compare(nutshell.hidden(),true)
+            press('ctrl+alt+cmd+c')
+            compare(prompt.state.getText(),text)
+            compare(nutshell.hidden(),true)
+            compare(editor.hasFocus(),true)
+            press('ctrl+alt+cmd+c')
+            compare(prompt.state.getText(),`${text}\n\n${text}`)
+            compare(editor.hasFocus(),true)
+            reset()
+        })
+    })
 }
 toExport["nutshell"]._section_ = true
 toExport._test_ = true
 export default toExport
 
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoibnV0c2hlbGwuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uL2tvZGUva2VkL3Rlc3QvbnV0c2hlbGwua29kZSJdLCJtYXBwaW5ncyI6Ijs7O09BQVUsVUFBQTtJQUFPOztPQUNDLFlBQVg7O09BQ1csY0FBWDs7T0FDWSxnQkFBUDs7QUFFWixTQUFXLElBQUk7QUFDZixXQUFXLElBQUk7QUFDZixRQUFXLFNBQVM7O0FBRXBCOztJQUNJLFNBQVMsVUFBVTtJQUNuQixTQUFTO0lBQ1QsTUFBTTtXQUNOLElBQUk7OztBQUVSOztJQUNJLFNBQVMsVUFBVTtJQUNuQixTQUFTO1dBQ1QsSUFBSTs7O0FBRVIsZ0JBQU07O2tEQUNELE9BQUksSUFBSSxFQUFFLG9EQUFRLGNBQUs7O2VBQU0sSUFBSSxPQUFPLFNBQVMsRUFBRTtPQUFHLEtBQUs7Ozs7OztRQU14RDtRQUNBLE9BQU8sT0FBTyxNQUFNO1FBQ0YsUUFBbEIsU0FBUyxTQUFXO1FBRXBCO1FBQ29CLFFBQXBCLFNBQVMsTUFBTSxFQUFPO1FBQ0YsUUFBcEIsU0FBUyxNQUFNLEtBQU8sSUFBSSxFQUFFO1FBQ1IsUUFBcEIsU0FBUyxNQUFNLEtBQU8sU0FBUztRQUNRLFFBQXZDLFNBQVMsTUFBTSxJQUFJLFNBQVMsTUFBTSxLQUFPLElBQUksRUFBRTtRQUMzQixRQUFwQixPQUFPLE1BQU0sS0FBUyxPQUFPLFNBQVM7UUFDbEIsUUFBcEIsTUFBTSxNQUFNLEVBQVUsU0FBUyxNQUFNLElBQUk7UUFDckIsUUFBcEIsTUFBTSxNQUFNLEtBQVUsU0FBUyxTQUFTO1FBQ3BCLFFBQXBCLE1BQU0sTUFBTSxLQUFVLElBQUksRUFBRTtRQUU1QjtRQUNrQixRQUFsQixPQUFPLE1BQU0sS0FBTzs7OztRQUlwQjtRQUNBLElBQUksTUFBTTtRQUNTLFFBQW5CLFNBQVMsVUFBWTtRQUNGLFFBQW5CLFNBQVMsT0FBWTtRQUNjLFFBQW5DLElBQUksUUFBUSxJQUFJLG1CQUFxQjtRQUNyQyxJQUFJLE1BQU07UUFDUyxRQUFuQixTQUFTLFNBQVk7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
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoibnV0c2hlbGwuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uL2tvZGUva2VkL3Rlc3QvbnV0c2hlbGwua29kZSJdLCJtYXBwaW5ncyI6Ijs7Ozs7T0FBVSxVQUFBO0lBQU87SUFBSzs7T0FDSixXQUFYOztPQUNXLFlBQVg7O09BQ1csZ0JBQVg7O09BQ1csY0FBWDs7T0FDWSxnQkFBUDs7QUFFWixTQUFXLElBQUk7QUFDZixXQUFXLElBQUk7QUFDZixRQUFXLFNBQVM7QUFDcEIsU0FBVyxTQUFTOztBQUVwQjs7SUFDSSxTQUFTLFVBQVU7SUFDbkIsU0FBUztJQUNULE1BQU07SUFDTixPQUFPLE1BQU0sV0FBVztJQUN4QixPQUFPLE1BQU07V0FDTixTQUFTO0lBQ2hCLE9BQU87V0FDUCxJQUFJOzs7QUFFUjs7OztJQUNJO0lBQ0EsT0FBTyxLQUFLO0lBQ1osS0FBSyxpQkFBUSxPQUFNOztRQUNmLEtBQUssTUFBTSxPQUFPLE9BQU87ZUFDekIsS0FBSyxNQUFNLE1BQU0sT0FBTyxPQUFPOztZQUNsQyxLQUFLOzs7QUFFVixrQkFBUTs7V0FDSixJQUFJLE1BQU0sTUFBTSxRQUFRLFNBQVM7OztBQUVyQzs7SUFDSSxTQUFTLFVBQVU7SUFDbkIsU0FBUztXQUNULElBQUk7OztBQUVSLGdCQUFNOztrREFDRCxPQUFJLElBQUksRUFBRSxvREFBUSxjQUFLOztlQUFNLElBQUksT0FBTyxTQUFTLEVBQUU7T0FBRyxLQUFLOzs7Ozs7UUFNeEQ7UUFDQSxPQUFPLE9BQU8sTUFBTTtRQUNGLFFBQWxCLFNBQVMsU0FBVztRQUVwQjtRQUNvQixRQUFwQixTQUFTLE1BQU0sRUFBTztRQUNGLFFBQXBCLFNBQVMsTUFBTSxLQUFPLElBQUksRUFBRTtRQUNSLFFBQXBCLFNBQVMsTUFBTSxLQUFPLFNBQVM7UUFDUSxRQUF2QyxTQUFTLE1BQU0sSUFBSSxTQUFTLE1BQU0sS0FBTyxJQUFJLEVBQUU7UUFDM0IsUUFBcEIsT0FBTyxNQUFNLEtBQVMsT0FBTyxTQUFTO1FBQ2xCLFFBQXBCLE1BQU0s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

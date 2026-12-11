@@ -1,4 +1,4 @@
-var _k_ = {extend: function (c,p) {for (var k in p) { if (Object.hasOwn(p, k)) c[k] = p[k] } function ctor() { this.constructor = c; } ctor.prototype = p.prototype; c.prototype = new ctor(); c.__super__ = p.prototype; return c;}, max: function (x,y) { if (arguments.length === 2 && typeof x === 'number' && typeof y === 'number' && x === x && y === y) {return (y > x ? y : x) + 0}; var m = -Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.max.apply(_k_.max,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n > m ? n : m}}}; return m }}
+var _k_ = {extend: function (c,p) {for (var k in p) { if (Object.hasOwn(p, k)) c[k] = p[k] } function ctor() { this.constructor = c; } ctor.prototype = p.prototype; c.prototype = new ctor(); c.__super__ = p.prototype; return c;}, empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}, min: function (x,y) { if (arguments.length === 2 && typeof x === 'number' && typeof y === 'number' && x === x && y === y) {return (y < x ? y : x) + 0}; var m = Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.min.apply(_k_.min,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n < m ? n : m}}}; return m }, max: function (x,y) { if (arguments.length === 2 && typeof x === 'number' && typeof y === 'number' && x === x && y === y) {return (y > x ? y : x) + 0}; var m = -Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.max.apply(_k_.max,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n > m ? n : m}}}; return m }}
 
 var nutshell
 
@@ -7,25 +7,35 @@ let post = kxk.post
 
 import theme from "../../theme/theme.js"
 
+import cocoTools from "../../util/cocoTools.js"
+
 import view from "../base/view.js"
 
 import turns from "./turns.js"
+import prompt from "./prompt.js"
 
 
 nutshell = (function ()
 {
     _k_.extend(nutshell, view)
+    nutshell["PROMPT_MAX"] = 6
     function nutshell (screen)
     {
         this["onWheel"] = this["onWheel"].bind(this)
+        this["onKey"] = this["onKey"].bind(this)
+        this["send"] = this["send"].bind(this)
+        this["append"] = this["append"].bind(this)
+        this["fill"] = this["fill"].bind(this)
+        this["raise"] = this["raise"].bind(this)
         this["toggleActive"] = this["toggleActive"].bind(this)
         this["stop"] = this["stop"].bind(this)
         nutshell.__super__.constructor.call(this,screen,'nutshell')
         this.isVisible = false
         this.height = 10
         this.turns = new turns(screen,'nutshell_turns')
-        this.mouseItems = [this.turns]
-        this.wheelItems = [this.turns]
+        this.prompt = new prompt(screen,'nutshell_prompt')
+        this.mouseItems = [this.prompt,this.turns]
+        this.wheelItems = [this.prompt,this.turns]
         this.setColor('bg',theme.nutshell.bg)
         this.setColor('frame',theme.nutshell.frame)
         post.on('nutshell.toggle',this.toggleActive)
@@ -34,13 +44,12 @@ nutshell = (function ()
     nutshell.prototype["stop"] = function ()
     {
         post.removeListener('nutshell.toggle',this.toggleActive)
-        return this.turns.stop()
+        this.turns.stop()
+        return this.prompt.del()
     }
 
     nutshell.prototype["toggleActive"] = function ()
     {
-        var _38_20_
-
         if (this.active)
         {
             this.setActive(false)
@@ -48,11 +57,35 @@ nutshell = (function ()
         }
         else
         {
-            this.setActive(true)
-            this.show()
+            this.raise(false)
         }
-        ;(ked != null ? (_38_20_=ked.session) != null ? _38_20_.set('nutshell▸active',this.active) : undefined : undefined)
         return post.emit('redraw')
+    }
+
+    nutshell.prototype["raise"] = function (focus)
+    {
+        var _50_20_
+
+        this.setActive(true)
+        this.show()
+        if (focus)
+        {
+            this.prompt.grabFocus()
+        }
+        ;(ked != null ? (_50_20_=ked.session) != null ? _50_20_.set('nutshell▸active',true) : undefined : undefined)
+        return post.emit('redraw')
+    }
+
+    nutshell.prototype["hide"] = function ()
+    {
+        var _55_19_, _56_20_
+
+        if (this.prompt.hasFocus())
+        {
+            ;(ked != null ? (_55_19_=ked.editor) != null ? _55_19_.grabFocus() : undefined : undefined)
+        }
+        ;(ked != null ? (_56_20_=ked.session) != null ? _56_20_.set('nutshell▸active',this.active) : undefined : undefined)
+        return nutshell.__super__.hide.call(this)
     }
 
     nutshell.prototype["showIfActive"] = function ()
@@ -63,20 +96,73 @@ nutshell = (function ()
         }
     }
 
+    nutshell.prototype["fill"] = function (text)
+    {
+        this.raise(true)
+        return this.prompt.setText(text)
+    }
+
+    nutshell.prototype["append"] = function (text)
+    {
+        this.prompt.append(text)
+        return post.emit('redraw')
+    }
+
+    nutshell.prototype["send"] = function ()
+    {
+        var lines, text
+
+        text = cocoTools.cleanPrompt(this.prompt.text())
+        if (_k_.empty(text))
+        {
+            return
+        }
+        if (!(ked != null ? ked.coco : undefined))
+        {
+            return post.emit('message',{error:'coco is not running'})
+        }
+        if (text === this.lastSent)
+        {
+            return post.emit('message',{info:'this prompt was sent already'})
+        }
+        this.lastSent = text
+        post.emit('coco.prompt',text,{startTurn:true})
+        lines = text.split('\n')
+        post.emit('nutshell.message',lines[0],{symbol:'❯',body:((lines.length > 1 ? text : undefined))})
+        return this.prompt.setText('')
+    }
+
     nutshell.prototype["layout"] = function (x, y, w, h)
     {
         nutshell.__super__.layout.call(this,x,y,w,h)
     
-        return this.turns.layout(x,y + 1,w,_k_.max(0,h - 1))
+        var rows
+
+        this.prompt.layout(x,y + h - 1,w,1)
+        rows = this.prompt.rows(nutshell.PROMPT_MAX)
+        rows = _k_.min(rows,_k_.max(1,h - 2))
+        this.prompt.layout(x,y + h - rows,w,rows)
+        return this.turns.layout(x,y + 1,w,_k_.max(0,h - 1 - rows))
+    }
+
+    nutshell.prototype["onKey"] = function (key, event)
+    {
+        if (!this.prompt.hasFocus())
+        {
+            return
+        }
+        return this.prompt.onKey(key,event)
     }
 
     nutshell.prototype["onWheel"] = function (event)
     {
+        var _103_32_
+
         if (this.hidden())
         {
             return
         }
-        return this.turns.onWheel(event)
+        return ((_103_32_=(typeof this.prompt.onWheel === "function" ? this.prompt.onWheel(event) : undefined)) != null ? _103_32_ : this.turns.onWheel(event))
     }
 
     nutshell.prototype["draw"] = function ()
@@ -87,7 +173,8 @@ nutshell = (function ()
         }
         this.cells.fill_rect(0,0,this.cells.cols - 1,this.cells.rows - 1,' ',this.color.bg,this.color.bg)
         this.cells.fill_row(0,0,this.cells.cols - 1,' ',this.color.frame,this.color.frame)
-        return this.turns.draw()
+        this.turns.draw()
+        return this.prompt.draw()
     }
 
     return nutshell
@@ -95,4 +182,4 @@ nutshell = (function ()
 
 export default nutshell;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoibnV0c2hlbGwuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL3ZpZXcvbnV0c2hlbGwvbnV0c2hlbGwua29kZSJdLCJtYXBwaW5ncyI6Ijs7OztPQUFhLFVBQUE7SUFBTTs7T0FDQSxZQUFUOztPQUNTLFdBQVo7O09BQ1ksWUFBQTs7O0FBRWxCLFlBQUQ7O3lCQUFVO2FBT04sVUFBRzs7Ozs7aURBRU8sT0FBTztRQUViLEtBQUMsWUFBWTtRQUNiLEtBQUMsU0FBWTtRQUNiLEtBQUMsWUFBZ0IsTUFBTSxPQUFPO1FBRTlCLEtBQUMsY0FBYyxLQUFDO1FBQ2hCLEtBQUMsY0FBYyxLQUFDO1FBRWhCLEtBQUMsU0FBUyxLQUFRLE1BQU0sU0FBUztRQUNqQyxLQUFDLFNBQVMsUUFBUSxNQUFNLFNBQVM7UUFFakMsS0FBSyxHQUFHLGtCQUFrQixLQUFDOzs7d0JBRS9COztRQUVJLEtBQUssZUFBZSxrQkFBa0IsS0FBQztlQUN2QyxLQUFDLE1BQU07Ozt3QkFFWDs7OztZQUVPLEtBQUM7O1lBQVMsS0FBQyxVQUFVO1lBQVEsS0FBQzs7OztZQUNwQixLQUFDLFVBQVU7WUFBUSxLQUFDOztVQUNqQyx1QkFBQSxJQUFLLDJCQUFTLElBQUksa0JBQWtCLEtBQUM7ZUFDckMsS0FBSyxLQUFLOzs7d0JBRWQ7O1lBQTRCLEtBQUM7O21CQUFaLEtBQUM7Ozs7d0JBRWxCLHFCQUFRLEdBQUUsR0FBRSxHQUFFOzs0Q0FFSixFQUFFLEVBQUUsRUFBRTs7ZUFDWixLQUFDLE1BQU0sT0FBTyxFQUFFLElBQUUsRUFBRSxVQUFNLEVBQUUsSUFBRTs7O3dCQUVsQyxzQkFBUzs7WUFFQSxLQUFDOzs7O2VBQ04sS0FBQyxNQUFNLFFBQVE7Ozt3QkFFbkI7O1lBRVMsS0FBQyxZQUFZLEtBQUM7Ozs7UUFFbkIsS0FBQyxNQUFNLFVBQVUsRUFBRSxFQUFFLEtBQUMsTUFBTSxPQUFLLEVBQUUsS0FBQyxNQUFNLE9BQUssRUFBRSxJQUFJLEtBQUMsTUFBTSxHQUFHLEtBQUMsTUFBTTtRQUN0RSxLQUFDLE1BQU0sU0FBVSxFQUFFLEVBQUUsS0FBQyxNQUFNLE9BQUssRUFBRSxJQUFJLEtBQUMsTUFBTSxNQUFNLEtBQUMsTUFBTTtlQUMzRCxLQUFDLE1BQU07OztXQXJEZDs7O2VBdURNIn0=
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoibnV0c2hlbGwuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL3ZpZXcvbnV0c2hlbGwvbnV0c2hlbGwua29kZSJdLCJtYXBwaW5ncyI6Ijs7OztPQUFhLFVBQUE7SUFBTTs7T0FDQSxZQUFUOztPQUNTLGdCQUFSOztPQUNRLFdBQVo7O09BQ1ksWUFBQTtPQUFNLGFBQUE7OztBQUV4QixZQUFEOzt5QkFBVTtJQU9OLFVBQUMsZUFBWTthQUViLFVBQUc7Ozs7Ozs7Ozs7aURBRU8sT0FBTztRQUViLEtBQUMsWUFBWTtRQUNiLEtBQUMsU0FBWTtRQUNiLEtBQUMsWUFBZ0IsTUFBTyxPQUFPO1FBQy9CLEtBQUMsYUFBZ0IsT0FBTyxPQUFPO1FBRS9CLEtBQUMsY0FBYyxLQUFDLE9BQU8sS0FBQztRQUN4QixLQUFDLGNBQWMsS0FBQyxPQUFPLEtBQUM7UUFFeEIsS0FBQyxTQUFTLEtBQVEsTUFBTSxTQUFTO1FBQ2pDLEtBQUMsU0FBUyxRQUFRLE1BQU0sU0FBUztRQUVqQyxLQUFLLEdBQUcsa0JBQWtCLEtBQUM7Ozt3QkFFL0I7O1FBRUksS0FBSyxlQUFlLGtCQUFrQixLQUFDO1FBQ3ZDLEtBQUMsTUFBTTtlQUNQLEtBQUMsT0FBTzs7O3dCQUVaOztZQUVPLEtBQUM7O1lBQVMsS0FBQyxVQUFVO1lBQVEsS0FBQzs7OztZQUNwQixLQUFDLE1BQU07O2VBQ3BCLEtBQUssS0FBSzs7O3dCQUVkLG9CQUFPOzs7O1FBRUgsS0FBQyxVQUFVO1FBQ1gsS0FBQztZQUNzQjs7WUFBdkIsS0FBQyxPQUFPOztVQUNSLHVCQUFBLElBQUssMkJBQVMsSUFBSSxrQkFBa0I7ZUFDcEMsS0FBSyxLQUFLOzs7d0JBRWQ7Ozs7WUFFZ0MsS0FBQyxPQUFPOztjQUFwQyx1QkFBQSxJQUFLLDBCQUFROztVQUNiLHVCQUFBLElBQUssMkJBQVMsSUFBSSxrQkFBa0IsS0FBQzs7Ozt3QkFHekM7O1lBQTRCLEtBQUM7O21CQUFaLEtBQUM7Ozs7d0JBRWxCLG1CQUFNOztRQUVGLEtBQUMsTUFBTTtlQUNQLEtBQUMsT0FBTyxRQUFROzs7d0JBRXBCLHFCQUFROztRQUVKLEtBQUMsT0FBTyxPQUFPO2VBQ2YsS0FBSyxLQUFLOzs7d0JBRWQ7Ozs7UUFFSSxPQUFPLFVBQVUsWUFBWSxLQUFDLE9BQU87c0JBQzFCOzs7O2NBQzhDLGNBQUEsSUFBSzs7bUJBQTVELEtBQUssS0FBSyxXQUFVLE1BQU07O1lBQ2lDLFNBQVEsS0FBQzs7bUJBQXBFLEtBQUssS0FBSyxXQUFVLEtBQUs7O1FBRTNCLEtBQUMsV0FBVztRQUNaLEtBQUssS0FBSyxjQUFjLE1BQUssVUFBVTtRQUN2QyxRQUFRLEtBQUssTUFBTTtRQUNuQixLQUFLLEtBQUssbUJBQW1CLE1BQU0sSUFBRyxPQUFPLElBQUksT0FBTSxNQUFNLFNBQVMsSUFBSSxPQUFPO2VBQ2pGLEtBQUMsT0FBTyxRQUFROzs7d0JBRXBCLHFCQUFRLEdBQUUsR0FBRSxHQUFFOzs0Q0FFSixFQUFFLEVBQUUsRUFBRTs7OztRQUVaLEtBQUMsT0FBTyxPQUFPLEVBQUUsSUFBRSxJQUFFLEVBQUUsRUFBRTtRQUN6QixPQUFPLEtBQUMsT0FBTyxLQUFLLFNBQVM7UUFDN0IsZUFBVyxhQUFTLEVBQUUsSUFBRTtRQUV4QixLQUFDLE9BQU8sT0FBTyxFQUFFLElBQUUsSUFBRSxLQUFLLEVBQUU7ZUFDNUIsS0FBQyxNQUFNLE9BQVEsRUFBRSxJQUFFLEVBQUUsVUFBTSxFQUFFLElBQUUsSUFBRTs7O3dCQUVyQyxvQkFBTyxLQUFJOzthQUVFLEtBQUMsT0FBTzs7OztlQUNqQixLQUFDLE9BQU8sTUFBTSxJQUFJOzs7d0JBRXRCLHNCQUFTOzs7O1lBRUEsS0FBQzs7OztrQ0FDTixLQUFDLE9BQU8seUJBQVIsS0FBQyxPQUFPLFFBQVMsMENBQVMsS0FBQyxNQUFNLFFBQVE7Ozt3QkFFN0M7O1lBRVMsS0FBQyxZQUFZLEtBQUM7Ozs7UUFFbkIsS0FBQyxNQUFNLFVBQVUsRUFBRSxFQUFFLEtBQUMsTUFBTSxPQUFLLEVBQUUsS0FBQyxNQUFNLE9BQUssRUFBRSxJQUFJLEtBQUMsTUFBTSxHQUFHLEtBQUMsTUFBTTtRQUN0RSxLQUFDLE1BQU0sU0FBVSxFQUFFLEVBQUUsS0FBQyxNQUFNLE9BQUssRUFBRSxJQUFJLEtBQUMsTUFBTSxNQUFNLEtBQUMsTUFBTTtRQUMzRCxLQUFDLE1BQU07ZUFDUCxLQUFDLE9BQU87OztXQXpHZjs7O2VBMkdNIn0=

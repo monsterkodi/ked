@@ -1,0 +1,54 @@
+use ../../theme ◆ theme
+use ../../edit  ◆ editor
+
+■prompt□editor
+###
+    the editor of the nutshell where the next prompt for claude is written
+    wrapped markdown, no gutter and no minimap
+###
+
+    @: screen name ->
+
+        super screen name ['wrap' 'mouse' 'brckts' 'markd']
+
+        @state.syntax.setExt 'md'
+
+        @setColor 'bg'    theme.nutshell.prompt
+        @setColor 'empty' theme.nutshell.prompt
+
+    wrapAll: =>
+
+        all = [[0 @state.s.lines.length-1]]
+        @state.setWrapRanges all if not (@state.wrap.ranges eql all)
+
+    rows: max =>
+
+        @wrapAll()
+        total = 0
+        for li in 0...@state.s.lines.length
+            total += @state.lineRows li
+        clamp 1 max total
+
+    text: => @state.getText()
+
+    setText: text =>
+
+        @state.setLines text.split('\n')
+        @toEnd()
+
+    toEnd: =>
+
+        lines = @state.s.lines
+        end   = lines.length-1
+        @state.setSelections []
+        @state.setCursors [[lines[end].length end]]
+
+    append: text =>
+
+        if @state.getText().trim().length
+            @toEnd()
+            @state.insert "\n\n#{text}"
+        else
+            @setText text
+
+export prompt

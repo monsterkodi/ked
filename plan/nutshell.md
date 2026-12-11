@@ -54,6 +54,16 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 - the draft stays in the session like a note
 - after sending the text goes to turns as a bubble, the prompt is cleared
 
+## step 3 as built
+
+- `view/nutshell/prompt.kode` is an `editor` with wrap, mouse, brckts and markd, `md` syntax, no gutter, no minimap, color `nutshell.prompt`
+- the nutshell gives it the bottom rows: as many as the wrapped text needs, at most 6 (`nutshell.PROMPT_MAX`), turns takes the rest
+- `ked.nextCocoTurnPrompt`: with the prompt focused it is `nutshell.send()`, else `nutshell.fill text` (raise, replace undoably, focus)
+- `ked.appendCocoPrompt` (ctrl+alt+cmd+c) is `nutshell.append text`
+- send: cleaned text, refused when empty, without coco, or when it equals `nutshell.lastSent`. it emits `coco.prompt`, adds a `❯` bubble
+  to turns (a multi-line prompt as the body) and clears the prompt. the focus stays
+- hiding the nutshell gives the focus back to the editor
+
 ## steps
 
 1. the shared message drawing out of `titlemsg`: done, `view/base/msgbubble` with `make`, `symbolText`, `width` and `draw`,

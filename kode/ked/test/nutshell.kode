@@ -1,17 +1,35 @@
-use ../../kxk  ▪ post
+use ../../kxk  ▪ post keyinfo
+use ../edit     ◆ mode
 use ../theme    ◆ theme
+use ../util     ◆ cocoTools
 use ../util     ◆ harness
 use ../view/base ◆ msgbubble
 
 editor   = ked.editor
 nutshell = ked.nutshell
 turns    = nutshell.turns
+prompt   = nutshell.prompt
 
 reset = ->
     nutshell.setActive false
     nutshell.hide()
     turns.clear()
+    prompt.state.loadLines ['']
+    prompt.state.clearHistory()
+    delete nutshell.lastSent
+    editor.grabFocus()
     ked.arrange()
+
+capture = ->
+    sent = []
+    orig = post.emit
+    post.emit = (event args...) ->
+        sent.push [event].concat(args)
+        orig.apply post [event].concat(args)
+    [sent orig]
+
+press = combo ->
+    ked.onKey combo keyinfo.forCombo(combo)
 
 open = ->
     nutshell.setActive true
@@ -36,7 +54,7 @@ row = y ->
         nutshell.cells.y + nutshell.cells.rows ▸ ked.t.rows()
         editor.cells.rows   ▸ free - nutshell.height
         turns.cells.y       ▸ nutshell.cells.y + 1
-        turns.cells.rows    ▸ nutshell.height - 1
+        turns.cells.rows    ▸ nutshell.height - 2
         turns.cells.cols    ▸ ked.t.cols()
 
         reset()
@@ -153,4 +171,204 @@ row = y ->
         y = turns.cells.y
         ked.screen.get_char(ked.t.cols()-1 y) ▸ msgbubble.CAP_R
         ked.screen.get_char(ked.t.cols()-2 y) ▸ '…'
+        reset()
+
+  ▸ prompt
+
+    ▸ the prompt takes the bottom rows
+
+        reset()
+        open()
+        cols = ked.t.cols()
+        bottom = nutshell.cells.y + nutshell.height
+
+        prompt.cells.rows ▸ 1
+        prompt.cells.cols ▸ cols
+        prompt.cells.x    ▸ 0
+        prompt.cells.y    ▸ bottom - 1
+        turns.cells.y     ▸ nutshell.cells.y + 1
+        turns.cells.rows  ▸ nutshell.height - 2
+
+        prompt.state.loadLines ['a' 'b' 'c']
+        ked.arrange()
+        prompt.cells.rows ▸ 3
+        prompt.cells.y    ▸ bottom - 3
+        turns.cells.rows  ▸ nutshell.height - 4
+
+        prompt.state.loadLines [0...20].map((i) -> "l#{i}")
+        ked.arrange()
+        prompt.cells.rows ▸ 6
+        turns.cells.rows  ▸ nutshell.height - 7
+
+        prompt.state.loadLines ['x'.repeat(cols*2+5)]
+        ked.arrange()
+        prompt.cells.rows ▸ 3
+
+        reset()
+
+    ▸ the prompt is a wrapped markdown editor
+
+        reset()
+        open()
+        prompt.state.wrappable ▸ true
+        prompt.state.loadLines ['a' 'b']
+        ked.arrange()
+        prompt.state.wrap.ranges ▸ [[0 1]]
+        prompt.state.insert '\nc'
+        ked.arrange()
+        prompt.state.wrap.ranges ▸ [[0 prompt.state.s.lines.length-1]]
+        prompt.state.syntax.ext ▸ 'md'
+        mode.isActive(prompt.state 'markd') ▸ true
+        reset()
+
+    ▸ keys go to the prompt while it has the focus
+
+        reset()
+        open()
+        prompt.grabFocus()
+        prompt.hasFocus() ▸ true
+        editor.hasFocus() ▸ false
+        text = editor.state.getText()
+
+        press 'x'
+        press 'y'
+        prompt.state.getText() ▸ 'xy'
+        editor.state.getText() ▸ text
+
+        ked.onKey 'return' {key:'return' combo:'return' char:'\n' mod:''}
+        press 'z'
+        prompt.state.getText() ▸ 'xy\nz'
+
+        editor.grabFocus()
+        press 'q'
+        prompt.state.getText() ▸ 'xy\nz'
+        reset()
+
+    ▸ alt+cmd+c fills the prompt and focuses it
+
+        reset()
+        editor.state.loadLines ['alpha' 'beta']
+        editor.state.setMainCursor 0 0
+        text = cocoTools.promptText()
+        valid(text) ▸ true
+        nutshell.hidden() ▸ true
+
+        [sent orig] = capture()
+        press 'alt+cmd+c'
+        post.emit = orig
+
+        nutshell.visible()          ▸ true
+        nutshell.active             ▸ true
+        prompt.state.getText()      ▸ text
+        prompt.hasFocus()           ▸ true
+        sent.filter((s) -> s[0] == 'coco.prompt') ▸ []
+
+        prompt.state.loadLines ['old']
+        editor.grabFocus()
+        press 'alt+cmd+c'
+        prompt.state.getText() ▸ text
+        prompt.hasFocus()      ▸ true
+        prompt.state.undo()
+        prompt.state.getText() ▸ 'old'
+        reset()
+
+    ▸ alt+cmd+c in the prompt sends it
+
+        reset()
+        open()
+        ked.coco = {}
+        prompt.state.loadLines ['hello' '' '' 'world' '' '']
+        prompt.grabFocus()
+
+        [sent orig] = capture()
+        press 'alt+cmd+c'
+        post.emit = orig
+
+        sent.filter((s) -> s[0] == 'coco.prompt') ▸ [['coco.prompt' 'hello\n\nworld' {startTurn:true}]]
+        prompt.state.getText() ▸ ''
+        turns.msgs.length      ▸ 1
+        turns.msgs[0].text     ▸ 'hello'
+        turns.msgs[0].body     ▸ 'hello\n\nworld'
+        nutshell.lastSent      ▸ 'hello\n\nworld'
+        prompt.hasFocus()      ▸ true
+        delete ked.coco
+        reset()
+
+    ▸ the same prompt is not sent twice
+
+        reset()
+        open()
+        ked.coco = {}
+        prompt.grabFocus()
+
+        send = text ->
+            prompt.state.loadLines text.split('\n')
+            [sent orig] = capture()
+            press 'alt+cmd+c'
+            post.emit = orig
+            sent.filter((s) -> s[0] == 'coco.prompt').length
+
+        send('same')  ▸ 1
+        send('same')  ▸ 0
+        send('other') ▸ 1
+        send('same')  ▸ 1
+        send('same')  ▸ 0
+        prompt.state.getText() ▸ 'same'
+
+        turns.msgs.map((m) -> m.text).slice(-1) ▸ ['same']
+        delete ked.coco
+        reset()
+
+    ▸ an empty prompt is not sent
+
+        reset()
+        open()
+        ked.coco = {}
+        prompt.grabFocus()
+        prompt.state.loadLines ['  ' '']
+
+        [sent orig] = capture()
+        press 'alt+cmd+c'
+        post.emit = orig
+
+        sent.filter((s) -> s[0] == 'coco.prompt') ▸ []
+        turns.msgs.length ▸ 0
+        delete ked.coco
+        reset()
+
+    ▸ without coco the prompt stays
+
+        reset()
+        open()
+        delete ked.coco
+        prompt.grabFocus()
+        prompt.state.loadLines ['keep me']
+
+        [sent orig] = capture()
+        press 'alt+cmd+c'
+        post.emit = orig
+
+        sent.filter((s) -> s[0] == 'coco.prompt') ▸ []
+        sent.filter((s) -> s[0] == 'message').length ▸ 1
+        prompt.state.getText() ▸ 'keep me'
+        nutshell.lastSent ▸ undefined
+        reset()
+
+    ▸ ctrl+alt+cmd+c appends without focus
+
+        reset()
+        editor.state.loadLines ['alpha' 'beta']
+        editor.state.setMainCursor 0 0
+        text = cocoTools.promptText()
+        valid(text) ▸ true
+        nutshell.hidden() ▸ true
+
+        press 'ctrl+alt+cmd+c'
+        prompt.state.getText() ▸ text
+        nutshell.hidden()      ▸ true
+        editor.hasFocus()      ▸ true
+
+        press 'ctrl+alt+cmd+c'
+        prompt.state.getText() ▸ "#{text}\n\n#{text}"
+        editor.hasFocus()      ▸ true
         reset()

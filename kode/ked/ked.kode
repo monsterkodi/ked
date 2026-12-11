@@ -112,9 +112,9 @@ FRAME_MS = 16
         @contextHandlers = [                                                                                                         @dircol @funcol @editor        ]
         @mouseHandlers   = [ @input @context @finder @searcher @replacer @clippo @differ @quicky @browse @saveas @droop @menu @macro @nutshell @dircol @funcol @editor @title ]
         @wheelHandlers   = [                 @finder @searcher @replacer @clippo @differ @quicky @browse @saveas @droop       @macro @nutshell @dircol @funcol @editor        ]
-        @keyHandlers     = [ @input @context @finder @searcher @replacer @clippo @differ @quicky @browse @saveas @droop @menu @macro @dircol @funcol @editor @title ]
-        
-        @t.on 'key'    @onKey
+        @keyHandlers     = [ @input @context @finder @searcher @replacer @clippo @differ @quicky @browse @saveas @droop @menu @macro @nutshell @dircol @funcol @editor @title ]
+
+        @t.on 'key'   @onKey
         @t.on 'mouse'  @onMouse
         @t.on 'resize' @onResize
         @t.on 'paste'  @onPaste
@@ -418,10 +418,16 @@ FRAME_MS = 16
 
     nextCocoTurnPrompt: =>
 
-        ⮐ post.emit 'message' error:'coco is not running' if not @coco
+        ⮐ @nutshell.send() if @nutshell.visible() and @nutshell.prompt.hasFocus()
         text = cocoTools.promptText()
         ⮐ if empty text.trim()
-        post.emit 'coco.prompt' text startTurn:true
+        @nutshell.fill text
+
+    appendCocoPrompt: =>
+
+        text = cocoTools.promptText()
+        ⮐ if empty text.trim()
+        @nutshell.append text
 
     onProjectIndexed: prjPath =>
 
@@ -1222,6 +1228,7 @@ FRAME_MS = 16
             'cmd+o' 'ctrl+o'             ➜ ⮐ post.emit 'browse.dir' process.cwd()
             'cmd+i'                      ➜ ⮐ post.emit 'differ.status'
             'alt+cmd+c' 'alt+ctrl+c'     ➜ ⮐ @nextCocoTurnPrompt()
+            'ctrl+alt+cmd+c'             ➜ ⮐ @appendCocoPrompt()
             'alt+c'                      ➜ ⮐ post.emit 'colorpicker.show'
             'alt+u'                      ➜ ⮐ post.emit 'uniko.show'
             'alt+p'                      ➜ ⮐ @toggleProfile()
