@@ -646,6 +646,8 @@ FOCUS_HISTORY = 8
         text    = @editor.state.getText()
         current = valid(meta?.label) ? {label:meta.label text:text current:true} : {text:text current:true}
         current = null if not meta?.text?
+        if meta?.kind == 'diff'
+            current = Object.assign @title.titletabs.diffEntry(meta) current:true
         @session.set 'editor▸tabs' @title.titletabs.entries(current)
 
     restoreTabs: ◯=>
@@ -655,6 +657,10 @@ FOCUS_HISTORY = 8
         for entry in @session.get('editor▸tabs') ? []
             if entry is str
                 tabs.restore [entry]
+            else if entry.kind == 'diff'
+                tab = tabs.diffTab entry
+                tabs.append tab
+                current = tab if entry.current
             else if entry.text?
                 tab = @makeNote entry.label entry.text
                 tabs.append tab

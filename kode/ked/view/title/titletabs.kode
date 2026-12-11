@@ -94,12 +94,22 @@ use                 ◆ titlefile
 
     paths: => @tabs.filter((tab) => tab.file and not @isDirty(tab)).map (tab) -> tab.file
 
+    diffEntry: tab ->
+
+        kind:'diff' name:tab.name label:tab.label dir:tab.dir patch:JSON.stringify(tab.diff)
+
+    diffTab: entry ->
+
+        kind:'diff' name:entry.name label:entry.label dir:entry.dir diff:JSON.parse(entry.patch)
+
     entries: current =>
 
         list = []
         list.push current if current
         for tab in @tabs
-            if tab.text?
+            if tab.kind == 'diff'
+                list.push @diffEntry(tab)
+            else if tab.text?
                 text = tab.state.s.lines.map((l) -> kseg.str l).join '\n'
                 continue if empty(tab.label) and empty(text)
                 list.push valid(tab.label) ? {label:tab.label text:text} : {text:text}

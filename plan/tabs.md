@@ -99,7 +99,9 @@ outside the state, swapped by hand:
   loading it parks the buffer, gives the state fresh members and runs `loadFile`.
   `editor▸file` among them is no special case, `loadFile` switches to its tab
 - quit doesn't warn about a dirty active buffer today, so it doesn't warn about dirty tabs either
-- diff tabs are never stored
+- diff tabs are stored with their patch: `{kind:'diff' name label dir patch}`, `patch` is the JSON of `{patch root sources solo}`.
+  `titletabs.diffEntry` and `diffTab` convert, a restored diff tab has no state and shows its patch when it is loaded.
+  the diff in the editor is stored with `current:true`
 - notes are stored too, see the next section
 
 ## notes

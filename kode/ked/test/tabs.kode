@@ -1,4 +1,4 @@
-use ../../kxk ▪ post slash
+use ../../kxk ▪ post slash noon
 use ../../kxk ◆ kseg
 use ../edit    ◆ mode
 use ../util    ◆ harness
@@ -489,6 +489,29 @@ titleRow = w=200 ->
         ked.closeTab()
         ked.currentFile ▸ file
         tabs.clear()
+
+    ▸ a diff tab survives a restart
+
+        ◯ fresh()
+        repo = gitRepo()
+        ◯ ked.showDiffTab rev:'HEAD' repo:repo
+
+        ked.saveTabs()
+        stored = noon.parse noon.stringify(ked.session.get('editor▸tabs') indent:4)
+        stored[0].kind    ▸ 'diff'
+        stored[0].current ▸ true
+
+        tabs.clear()
+        ked.session.set 'editor▸tabs' stored
+        ◯ ked.restoreTabs()
+
+        tabs.active.kind ▸ 'diff'
+        tabs.active.label ▸ 'HEAD'
+        mode.isActive(state 'delta') ▸ true
+        shows('BEE') ▸ true
+
+        ked.session.del 'editor▸tabs'
+        ◯ fresh()
 
     ▸ leaving a diff tab parks it
 
