@@ -134,6 +134,9 @@ FRAME_MS = 16
         else if @args.new
             @newFile()
             
+        sized = @session.get 'nutshell▸height'
+        @nutshell.sized = int(sized) if sized?
+
         if @session.get 'nutshell▸active'
             @nutshell.setActive true
             @nutshell.show()

@@ -127,6 +127,7 @@ coco, the co-coder, is claude seen from ked. `kode/ked/util/coco.kode` is the wh
 - a claude code plugin `ked-events` (hooks module, `$.mcp.call('ked' 'showMessage' {title})`), no kitty, no screen reading
 - `prompt.submit` ➜ `claude works on: <first line>`, `tool.call` ➜ `claude: Edit ked.kode`, the tools of ked itself are skipped
 - `session.state` ➜ `claude waits for permission`, `claude waits for your answer`, `claude is done` when a turn ends
+- the `tool: …` messages are sent with `nutshellOnly:true`, they show in the nutshell turns and not in the titlemsg
 - each message replaces the last in the titlemsg and stays, the same title is not sent twice. errors are swallowed,
   a missing ked never slows claude
 - it lives in `~/.claude/hooks/ked-events`, versioned with `~/.claude`, not in the ked repo.

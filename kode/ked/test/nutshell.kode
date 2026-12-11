@@ -97,6 +97,89 @@ row = y ->
         turns.clear()
         turns.msgs.length ▸ 0
 
+  ▸ the divider resizes the nutshell
+
+        reset()
+        delete config.data.nutshell
+        open()
+        grip = nutshell.grip
+        mouse = type row col=10 -> grip.onMouse type:type cell:[col row] button:'left'
+
+        grip.cells.y    ▸ nutshell.cells.y
+        grip.cells.rows ▸ 1
+        grip.cells.x    ▸ 0
+        grip.cells.cols ▸ ked.t.cols()
+
+        ked.screen.init()
+        nutshell.draw()
+        row(grip.cells.y).trim() ▸ ''
+
+        mouse 'move' grip.cells.y
+        grip.hover ▸ true
+        ked.screen.init()
+        nutshell.draw()
+        row(grip.cells.y).includes('╌╌╌') ▸ true
+        row(grip.cells.y).trim().length   ▸ ked.t.cols()
+
+        h = nutshell.height()
+        y = grip.cells.y
+        mouse 'press' y
+        mouse 'drag'  y-2
+        ked.arrange()
+        nutshell.height()    ▸ h+2
+        nutshell.cells.rows  ▸ h+2
+        ked.session.get('nutshell▸height') ▸ h+2
+
+        mouse 'drag' nutshell.cells.y+3
+        ked.arrange()
+        nutshell.height()    ▸ h+2-3
+
+        mouse 'drag' 0
+        ked.arrange()
+        nutshell.height()    ▸ int(ked.t.rows()/2)
+
+        mouse 'drag' ked.t.rows()-1
+        ked.arrange()
+        nutshell.height()    ▸ 3
+
+        mouse 'release' ked.t.rows()-1
+        mouse 'drag' 0
+        nutshell.height()    ▸ 3
+
+        mouse 'move' 0
+        grip.hover ▸ false
+        ked.screen.init()
+        nutshell.draw()
+        row(nutshell.cells.y).trim() ▸ ''
+
+        delete nutshell.sized
+        nutshell.height() ▸ 10
+        nutshell.sized = 7
+        nutshell.height() ▸ 7
+        delete nutshell.sized
+        ked.session.set 'nutshell▸height' undefined
+        reset()
+
+  ▸ showMessage can skip the titlemsg
+
+        reset()
+        msg = ked.title.titlemsg
+        msg.clear()
+
+        cocoTools.showMessage title:'both'
+        msg.text           ▸ 'both'
+        turns.msgs.length  ▸ 1
+        msg.clear()
+
+        cocoTools.showMessage title:'only here' nutshellOnly:true
+        msg.text           ▸ undefined
+        turns.msgs.map((m) -> m.text) ▸ ['both' 'only here']
+
+        cocoTools.showMessage title:'with body' body:'b' nutshellOnly:true
+        ked.title.titletabs.tabs.length ▸ 0
+        turns.msgs[-1].body ▸ 'b'
+        reset()
+
   ▸ drawing
 
         reset()

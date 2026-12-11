@@ -2,7 +2,7 @@ use ../../../kxk ▪ post
 use ../../theme  ◆ theme
 use ../../util   ◆ cocoTools config
 use ../base      ◆ view
-use              ◆ turns prompt
+use              ◆ turns prompt grip
 
 ■nutshell□view
 ###
@@ -20,22 +20,36 @@ use              ◆ turns prompt
         @isVisible = false
         @turns    = new turns  screen 'nutshell_turns'
         @prompt    = new prompt screen 'nutshell_prompt'
+        @grip      = new grip   screen 'nutshell_grip'
 
-        @mouseItems = [@prompt @turns]
+        @mouseItems = [@grip @prompt @turns]
         @wheelItems = [@prompt @turns]
 
         @setColor 'bg'    theme.nutshell.bg
         @setColor 'frame' theme.nutshell.frame
 
-        post.on 'nutshell.toggle' @toggleActive
+        post.on 'nutshell.toggle'  @toggleActive
+        post.on 'nutshell.resize'  @resize
+        post.on 'nutshell.resized' @onResized
 
     stop: =>
 
-        post.removeListener 'nutshell.toggle' @toggleActive
+        post.removeListener 'nutshell.toggle'  @toggleActive
+        post.removeListener 'nutshell.resize'  @resize
+        post.removeListener 'nutshell.resized' @onResized
         @turns.stop()
         @prompt.del()
 
-    height:            => nutshell.configInt 'nutshell.height'            10 3
+    height: => @sized ? nutshell.configInt('nutshell.height' 10 3)
+
+    resize: rows =>
+
+        half   = int @cells.screen.t.rows()/2
+        @sized = clamp 3 max(3 half) rows
+        ked?.session?.set 'nutshell▸height' @sized
+        post.emit 'redraw'
+
+    onResized: => ked?.session?.set 'nutshell▸height' @sized
     maxAutoExpandRows: => nutshell.configInt 'nutshell.maxAutoExpandRows' 6  1
 
     @configInt: key fallback least ->
@@ -94,6 +108,8 @@ use              ◆ turns prompt
 
         super x y w h
 
+        @grip.layout x y w 1
+
         m = nutshell.MARGIN
         @prompt.layout x+m y+h-1 w-2*m 1
         rows = @prompt.rows @maxAutoExpandRows()
@@ -118,6 +134,7 @@ use              ◆ turns prompt
 
         @cells.fill_rect 0 0 @cells.cols-1 @cells.rows-1 ' ' @color.bg @color.bg
         @cells.fill_row  0 0 @cells.cols-1 ' ' @color.frame @color.frame
+        @grip.draw()
         @turns.draw()
         py = @prompt.cells.y - @cells.y
         @cells.fill_rect 0 py @cells.cols-1 py+@prompt.cells.rows-1 ' ' @prompt.color.bg @prompt.color.bg

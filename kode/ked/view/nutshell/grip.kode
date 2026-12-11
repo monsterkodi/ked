@@ -1,0 +1,64 @@
+use ../../../kxk ▪ post
+use ../../theme  ◆ theme
+use ../base      ◆ view
+
+■grip□view
+###
+    the divider row on top of the nutshell, the handle that resizes it
+    shows a dashed line while the mouse is over it and while dragging
+    the divider follows the mouse: the height is the screen rows below it
+    like knob does for dircol and funcol
+###
+
+    @: screen name ->
+
+        super screen name
+
+        @pointerType = 'ns-resize'
+
+        @setColor 'fg' theme.knob.fg
+        @setColor 'bg' theme.knob.bg
+
+    onMouse: event =>
+
+        ⮐ if @hidden() or @collapsed()
+
+        super event
+
+        switch event.type
+
+            'press'
+
+                if @hover
+                    post.emit 'pointer' 'grabbing'
+                    @doDrag = true
+                    ⮐ redraw:true
+
+            'drag'
+
+                if @doDrag
+                    @hover = true
+                    post.emit 'pointer' 'grabbing'
+                    post.emit 'nutshell.resize' @cells.screen.t.rows()-event.cell[1]
+                    ⮐ redraw:true
+
+                @hover = false
+
+            'release'
+
+                if @doDrag
+                    post.emit 'pointer' @pointerType if @hover
+                    delete @doDrag
+                    post.emit 'nutshell.resized'
+                    ⮐ redraw:true
+
+        @hover
+
+    draw: =>
+
+        ⮐ if @hidden() or @collapsed()
+        ⮐ if not @hover and not @doDrag
+
+        @cells.fill_row 0 0 @cells.cols-1 '╌' @color.fg @color.bg
+
+export grip

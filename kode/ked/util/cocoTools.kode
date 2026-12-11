@@ -28,6 +28,7 @@ use child_process fs
             title         string: the message, one line (required)
             body          string: optional longer text, shown in a new tab when the user clicks the message
             timeout       int: optional milliseconds after which the message clears itself. without it the message stays until the user clicks it
+            nutshellOnly  bool: show the message in the nutshell turns only, not in the title and without opening a tab for a body
 
         diagnostics
             the fishy smells of a kode file: the style problems ked marks in the code, one per line as line:column rule message. reads the unsaved text when the file is open in ked. use it after editing kode files
@@ -129,15 +130,15 @@ use child_process fs
         ⮐ 'no changes' if empty shown.files
         "ked shows #{shown.files.length} files:\n" + shown.files.map((f) -> "#{f.status} #{f.path}").join('\n')
 
-    @say: text opt ->
+    @say: text nutshellOnly opt ->
 
-        post.emit 'message' text opt
+        post.emit 'message' text opt if not nutshellOnly
         post.emit 'nutshell.message' text opt
 
     @showMessage: args ->
 
         ⮐ error:'no title' if empty args.title
-        cocoTools.say args.title symbol:(valid(args.body) ? '✉︎' : '') body:args.body timeout:(args.timeout ? 0)
+        cocoTools.say args.title args.nutshellOnly symbol:(valid(args.body) ? '✉︎' : '') body:args.body timeout:(args.timeout ? 0)
         'message shown'
 
     @diagnostics: args ◯->

@@ -81,8 +81,10 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
    the original step: `turns` with `nutshell.message`, and the layout in `ked.arrange`
 3. done: the prompt and the keys, see above
 4. history in the session (`nutshell▸turns`, the draft of the prompt), the inline body on a click
-5. drag resizing with the mouse: the divider row is the handle, the dashed line shows on hover and while dragging (like the knob of dircol and funcol),
-   the new height is kept in the session and wins over `nutshell.height`
+5. done: drag resizing. `grip.kode` is the divider row, a dashed `╌` line shows on hover and while dragging (colors of the knob).
+   the divider follows the mouse: the height is the screen rows below it, at least 3 and at most half the screen.
+   the height is kept in `nutshell▸height` of the session and wins over `nutshell.height` of the config
+6. the tool calls of claude (`tool: …` of the `ked-events` plugin) go to the nutshell only: `showMessage` takes `nutshellOnly`
 
 ## claude's answers
 
