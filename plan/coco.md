@@ -63,6 +63,12 @@ coco, the co-coder, is claude seen from ked. `kode/ked/util/coco.kode` is the wh
   the message is not shown in the title: it is logged (`symbol title`, then the body) and `message.tab` appends a tab
   at the end with the body, the title is its label. the current buffer and focus stay. the tab is wrapped, `md` syntax with markd,
   cmd+s keeps the edited text in the tab, cmd+r brings it back
+- a buffer without a file is a note: `titletabs.active` is `{text}` for an untitled buffer and `{label text}` for a message tab,
+  `newFile` sets it and `loadFile` clears it, so one buffer never carries the meta of another. cmd+n and opening a file park a note
+  that has a label or content instead of replacing it
+- the session key `editor▸tabs` is one ordered list: a path for a file tab, `{label text}` for a note, `current` marks the note in the editor.
+  empty untitled buffers are skipped. a restored note is clean, its text is the saved content. noon keeps multi-line text as one value
+  (`saveTabs` and `restoreTabs` run at shutdown and startup)
 - `diagnostics {filePath}`: the fishy smells of a kode file, one per line `line:column rule message`, 1-based.
   the unsaved text when the file is open and dirty, else the file on disk. without a path the current file.
   errors: `fishy.ipc is off` (read when coco starts), `not a kode file`, `no such file`. no hits: `no smells in <path>`.

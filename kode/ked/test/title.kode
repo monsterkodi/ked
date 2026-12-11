@@ -1,5 +1,5 @@
 use fs
-use ../../kxk     ▪ kseg util post sleep
+use ../../kxk     ▪ kseg util post sleep noon
 use ../edit       ◆ mode
 use ../edit/tool  ◆ belt
 use ../theme      ◆ theme icons
@@ -526,3 +526,138 @@ titleRow = w ->
 
         tabs.clear()
         tabs.active = null
+
+    ▸ every buffer without a file owns its meta
+
+        tabs = title.titletabs
+        tabs.clear()
+        post.emit 'message' 'orig' body:'original body'
+        ◯ ked.loadTab tabs.tabs[0] 'drop'
+        tabs.active.text ▸ 'original body'
+
+        ked.createFile()
+        tabs.tabs.map((t) -> t.label) ▸ ['orig']
+        tabs.tabs[0].text            ▸ 'original body'
+        tabs.active                  ▸ text:''
+
+        state.insert 'zzz'
+        saved =◯ ked.saveFile()
+        saved                        ▸ true
+        tabs.active.text             ▸ 'zzz'
+        tabs.tabs[0].text            ▸ 'original body'
+
+        state.insert 'q'
+        ◯ ked.reloadFile()
+        kseg.str(state.s.lines)      ▸ 'zzz'
+
+        tabs.clear()
+        tabs.active = null
+
+    ▸ a new file keeps what is in the way
+
+        tabs = title.titletabs
+        tabs.clear()
+        ked.newFile()
+
+        ked.createFile()
+        tabs.tabs.length             ▸ 0
+
+        state.insert 'draft'
+        ked.createFile()
+        tabs.tabs.length             ▸ 1
+        tabs.tabs[0].label?          ▸ false
+        tabs.tabs[0].state.s.lines.map((l) -> kseg.str l) ▸ ['draft']
+        tabs.active                  ▸ text:''
+        kseg.str(state.s.lines)      ▸ ''
+
+        tabs.clear()
+        tabs.active = null
+
+    ▸ opening a file parks a message tab
+
+        tabs = title.titletabs
+        tabs.clear()
+        file = ked.testFile 'notes/a.txt'
+        fs.writeFileSync file 'file text'
+        post.emit 'message' 'kept' body:'kept body'
+        ◯ ked.loadTab tabs.tabs[0] 'drop'
+
+        ◯ ked.loadFile file
+        tabs.active                  ▸ null
+        tabs.tabs.map((t) -> t.label) ▸ ['kept']
+        tabs.tabs[0].text            ▸ 'kept body'
+
+        tabs.clear()
+
+    ▸ notes are stored in the session
+
+        tabs = title.titletabs
+        tabs.clear()
+        file = ked.testFile 'notes/b.txt'
+        fs.writeFileSync file 'file text'
+        tabs.restore [file]
+        post.emit 'message' 'first' body:'one\ntwo'
+        tabs.append ked.makeNote(undefined 'draft')
+        tabs.append ked.makeNote(undefined '')
+
+        ked.saveTabs()
+        stored = ked.session.get 'editor▸tabs'
+        stored ▸ [file {label:'first' text:'one\ntwo'} {text:'draft'}]
+
+        tabs.clear()
+        ◯ ked.restoreTabs()
+        tabs.tabs.map((t) -> t.file ? t.label ? 'untitled') ▸ [file 'first' 'untitled']
+        tabs.tabs[1].text            ▸ 'one\ntwo'
+        tabs.tabs[1].state.syntax.ext ▸ 'md'
+        tabs.tabs[1].modes           ▸ ['markd']
+        tabs.tabs[2].state.syntax.ext ▸ 'txt'
+        tabs.tabs[2].modes           ▸ []
+
+        tabs.clear()
+        tabs.active = null
+
+    ▸ the note in the editor is stored and restored
+
+        tabs = title.titletabs
+        tabs.clear()
+        post.emit 'message' 'now' body:'# a\n- b: c'
+        ◯ ked.loadTab tabs.tabs[0] 'drop'
+        state.insert 'x'
+
+        ked.saveTabs()
+        ked.session.get('editor▸tabs') ▸ [{label:'now' text:'x# a\n- b: c' current:true}]
+
+        tabs.clear()
+        tabs.active = null
+        ked.newFile()
+        ◯ ked.restoreTabs()
+        tabs.active.label            ▸ 'now'
+        tabs.active.text             ▸ 'x# a\n- b: c'
+        state.s.lines.map((l) -> kseg.str l) ▸ ['x# a' '- b: c']
+        state.isDirty()              ▸ false
+        tabs.tabs.length             ▸ 0
+
+        tabs.clear()
+        tabs.active = null
+
+    ▸ an empty untitled buffer is not stored
+
+        tabs = title.titletabs
+        tabs.clear()
+        ked.newFile()
+        ked.saveTabs()
+        ked.session.get('editor▸tabs') ▸ undefined
+
+        state.insert 'x'
+        ked.saveTabs()
+        ked.session.get('editor▸tabs') ▸ [{text:'x' current:true}]
+
+        tabs.clear()
+        tabs.active = null
+        ked.newFile()
+
+    ▸ session text survives the noon format
+
+        texts = ['- one\na: b\n\n  indented\n#x\nit\'s\n"q"\n| pipe\ntab\there\n ' '\nlead' 'trail\n' '\n\n' ' ' 'a...b\n...\nc']
+        for text in texts
+            noon.parse(noon.stringify({tabs:[{label:'t' text:text}]} {indent:4 maxalign:8})) ▸ {tabs:[{label:'t' text:text}]}

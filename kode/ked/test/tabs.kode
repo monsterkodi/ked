@@ -495,7 +495,7 @@ titleRow = w=200 ->
         ◯ ked.showDiffTab rev:'HEAD' repo:repo
         ked.newTab()
         mode.isActive(state 'delta') ▸ false
-        tabs.active ▸ null
+        tabs.active ▸ text:''
 
         ◯ ked.loadTab diffTab()
         mode.isActive(state 'delta') ▸ true

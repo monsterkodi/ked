@@ -28,7 +28,7 @@ use                 ◆ titlefile
 
     metaOf: tab ->
 
-        ⮐ null if not tab.kind and not tab.label
+        ⮐ null if not tab.kind and not tab.label and not tab.text?
         meta = {}
         for k in titletabs.meta
             meta[k] = tab[k] if tab[k]?
@@ -94,6 +94,19 @@ use                 ◆ titlefile
 
     paths: => @tabs.filter((tab) => tab.file and not @isDirty(tab)).map (tab) -> tab.file
 
+    entries: current =>
+
+        list = []
+        list.push current if current
+        for tab in @tabs
+            if tab.text?
+                text = tab.state.s.lines.map((l) -> kseg.str l).join '\n'
+                continue if empty(tab.label) and empty(text)
+                list.push valid(tab.label) ? {label:tab.label text:text} : {text:text}
+            else if tab.file and not @isDirty(tab)
+                list.push tab.file
+        list
+
     restore: paths =>
 
         for file in paths ? []
@@ -156,7 +169,7 @@ use                 ◆ titlefile
         tf = new titlefile @screen 'title_tab'
         tf.setColor 'bg'    theme.title.tabs
         tf.setColor 'empty' theme.title.dark
-        tf.set (tab.label ? (tab.file ? slash.tilde(tab.file) : 'untitled')) @isDirty(tab) (tab.text? ? 'msg' : '')
+        tf.set (tab.label ? (tab.file ? slash.tilde(tab.file) : 'untitled')) @isDirty(tab) (tab.text? and valid(tab.label) ? 'msg' : '')
         tf.on 'action' (action) => @emit 'action' action tab
         tf
 
