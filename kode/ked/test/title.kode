@@ -453,10 +453,10 @@ titleRow = w ->
         post.emit 'message' 'second' body:'three'
 
         tabs.tabs.map((t) -> t.label) ▸ ['first' 'second']
-        tabs.tabs[0].state.s.lines.map((l) -> kseg.str l) ▸ ['first' '' 'one' 'two']
-        tabs.tabs[1].state.s.lines.map((l) -> kseg.str l) ▸ ['second' '' 'three']
-        tabs.tabs[0].state.wrap.ranges ▸ [[0 3]]
-        tabs.tabs[1].state.wrap.ranges ▸ [[0 2]]
+        tabs.tabs[0].state.s.lines.map((l) -> kseg.str l) ▸ ['one' 'two']
+        tabs.tabs[1].state.s.lines.map((l) -> kseg.str l) ▸ ['three']
+        tabs.tabs[0].state.wrap.ranges ▸ [[0 1]]
+        tabs.tabs[1].state.wrap.ranges ▸ [[0 0]]
         tabs.tabs.map((t) -> t.state.syntax.ext) ▸ ['md' 'md']
         tabs.tabs.map((t) -> t.modes)            ▸ [['markd'] ['markd']]
         tabs.files.map((f) -> f.row.text) ▸ ["#{icons.msg} first" "#{icons.msg} second"]
@@ -466,10 +466,10 @@ titleRow = w ->
         tabs.active?        ▸ false
 
         ◯ ked.loadTab tabs.tabs[0] 'drop'
-        state.s.lines.map((l) -> kseg.str l) ▸ ['first' '' 'one' 'two']
+        state.s.lines.map((l) -> kseg.str l) ▸ ['one' 'two']
         tabs.tabs.map((t) -> t.label)        ▸ ['second']
         tabs.active.label                    ▸ 'first'
-        tabs.active.text                     ▸ 'first\n\none\ntwo'
+        tabs.active.text                     ▸ 'one\ntwo'
         state.wrapsAll()                     ▸ true
         state.syntax.ext                     ▸ 'md'
         mode.isActive(state 'markd')         ▸ true
@@ -482,7 +482,7 @@ titleRow = w ->
         state.toggleWrapAll()
         state.wrapsAll() ▸ false
         ◯ ked.reloadFile()
-        state.s.lines.map((l) -> kseg.str l) ▸ ['first' '' 'one' 'two']
+        state.s.lines.map((l) -> kseg.str l) ▸ ['one' 'two']
         state.isDirty()                      ▸ false
         state.mainCursor()                   ▸ [0 0]
         state.wrapsAll()                     ▸ true
@@ -494,19 +494,19 @@ titleRow = w ->
         state.insert 'Y'
         state.moveCursors 'eof'
         ◯ ked.editFile()
-        state.s.lines.map((l) -> kseg.str l) ▸ ['first' '' 'one' 'two']
+        state.s.lines.map((l) -> kseg.str l) ▸ ['one' 'two']
         state.isDirty()                      ▸ false
 
         state.insert 'S'
         saved =◯ ked.saveFile()
         saved                                ▸ true
         state.isDirty()                      ▸ false
-        tabs.active.text                     ▸ 'Sfirst\n\none\ntwo'
+        tabs.active.text                     ▸ 'Sone\ntwo'
         title.titlemsg.text                  ▸ 'shown'
 
         state.insert 'T'
         ◯ ked.reloadFile()
-        state.s.lines.map((l) -> kseg.str l) ▸ ['Sfirst' '' 'one' 'two']
+        state.s.lines.map((l) -> kseg.str l) ▸ ['Sone' 'two']
 
         tabs.clear()
         tabs.active = null
@@ -522,7 +522,7 @@ titleRow = w ->
 
         markd = mode.get state 'markd'
         state.markd == markd         ▸ true
-        valid(markd.markup(4)?.hide) ▸ true
+        valid(markd.markup(2)?.hide) ▸ true
 
         tabs.clear()
         tabs.active = null
