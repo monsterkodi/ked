@@ -13,14 +13,14 @@ use              ◆ turns prompt grip
 
     @MARGIN: 1
 
-    @: screen ->
+    @: @screen ->
 
-        super screen 'nutshell'
+        super @screen 'nutshell'
 
         @isVisible = false
-        @turns     = new turns  screen 'nutshell_turns'
-        @prompt    = new prompt screen 'nutshell_prompt'
-        @grip      = new grip   screen 'nutshell_grip'
+        @turns     = new turns  @screen 'nutshell_turns'
+        @prompt    = new prompt @screen 'nutshell_prompt'
+        @grip      = new grip   @screen 'nutshell_grip'
 
         @mouseItems = [@grip @prompt @turns.scroll @turns]
         @wheelItems = [@prompt @turns]
