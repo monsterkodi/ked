@@ -43,11 +43,11 @@ lineInfo = file needle ->
         cocoTrans.title(5)                      ▸ ''
 
         cocoTrans.toolTitle('Edit' {file_path:'/p/a.kode'})            ▸ 'tool: Edit a.kode'
-        cocoTrans.toolTitle('Bash' {description:'list' command:'ls'}) ▸ 'tool: Bash list'
-        cocoTrans.toolTitle('Bash' {command:'ls -la\nmore'})           ▸ 'tool: Bash ls -la'
+        cocoTrans.toolTitle('Bash' {description:'list' command:'ls'}) ▸ 'Bash list'
+        cocoTrans.toolTitle('Bash' {command:'ls -la\nmore'})           ▸ 'Bash ls -la'
         cocoTrans.toolTitle('Grep' {pattern:'foo'})                    ▸ 'tool: Grep foo'
         cocoTrans.toolTitle('ToolSearch' {query:'x'})                  ▸ 'tool: ToolSearch'
-        cocoTrans.toolTitle('Bash')                                    ▸ 'tool: Bash'
+        cocoTrans.toolTitle('Bash')                                    ▸ 'Bash'
 
   ▸ the entries that become turns
 
@@ -97,7 +97,7 @@ lineInfo = file needle ->
         msgs   = reader.read()
 
         msgs.map((m) -> m.kind)   ▸ ['prompt' 'tool' 'tool' 'answer' 'prompt' 'tool']
-        msgs.map((m) -> m.text)   ▸ ['first prompt' 'tool: Bash list files' 'tool: Edit a.kode' 'All done.' 'prompt as a list' 'tool: Read name.kode']
+        msgs.map((m) -> m.text)   ▸ ['first prompt' 'Bash list files' 'tool: Edit a.kode' 'All done.' 'prompt as a list' 'tool: Read name.kode']
         msgs.map((m) -> m.symbol) ▸ ['❯' '⚙' '⚙' '❮' '❯' '⚙']
         msgs[0].time ▸ Date.parse('2026-12-11T05:00:01.000Z')
 
@@ -183,7 +183,7 @@ lineInfo = file needle ->
         reader.read() ▸ []
         fs.appendFileSync file '\n'
         msgs = reader.read()
-        msgs.map((m) -> m.text) ▸ ['tool: Bash list files']
+        msgs.map((m) -> m.text) ▸ ['Bash list files']
 
         cocoTrans.bodyOf(msgs[0].ref) ▸ 'ls -la'
 
@@ -247,14 +247,14 @@ lineInfo = file needle ->
 
         fs.appendFileSync file full.slice(3 6).join('\n') + '\n'
         server.pollFeed()
-        got.map((g) -> g[0]) ▸ ['tool: Bash list files']
+        got.map((g) -> g[0]) ▸ ['Bash list files']
 
         other = slash.path dir 'next.jsonl'
         fs.writeFileSync other full[2] + '\n'
         time = new Date(Date.now()+5000)
         fs.utimesSync other time time
         server.pollFeed()
-        got.map((g) -> g[0]) ▸ ['tool: Bash list files' 'first prompt']
+        got.map((g) -> g[0]) ▸ ['Bash list files' 'first prompt']
         got[-1][3] ▸ other
 
         server.pollFeed()

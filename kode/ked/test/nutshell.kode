@@ -516,7 +516,7 @@ row = y ->
         turns.msgs = [turns.msgs[1]]
         turns.msgs[0].expanded = true
         draw()
-        row(y).includes('tool: Bash list files') ▸ true
+        row(y).includes('Bash list files') ▸ true
         row(y+1).trim() ▸ 'ls -la'
         fg(x   y+1) ▸ color('keyword')
         fg(x+3 y+1) ▸ color('punct argument')
@@ -815,7 +815,7 @@ row = y ->
         reader = new cocoTrans file 0
         for m in reader.read()
             post.emit 'nutshell.message' m.text m
-        turns.msgs.map((m) -> m.text) ▸ ['first prompt' 'tool: Bash list files' 'tool: Edit a.kode' 'All done.' 'prompt as a list' 'tool: Read name.kode']
+        turns.msgs.map((m) -> m.text) ▸ ['first prompt' 'Bash list files' 'tool: Edit a.kode' 'All done.' 'prompt as a list' 'tool: Read name.kode']
         turns.msgs[0].time ▸ Date.parse('2026-12-11T05:00:01.000Z')
         turns.msgs[1].symbol ▸ '⚙'
         turns.bodyOf(turns.msgs[1]) ▸ 'ls -la\n\nfile1\nfile2'
