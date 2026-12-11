@@ -140,7 +140,7 @@ KED = (function ()
         this["onFocusName"] = this["onFocusName"].bind(this)
         this["arrange"] = this["arrange"].bind(this)
         this["onProjectIndexed"] = this["onProjectIndexed"].bind(this)
-        this["promptToClaude"] = this["promptToClaude"].bind(this)
+        this["nextCocoTurnPrompt"] = this["nextCocoTurnPrompt"].bind(this)
         this["startCoco"] = this["startCoco"].bind(this)
         this["startup"] = this["startup"].bind(this)
         this["writeFrame"] = this["writeFrame"].bind(this)
@@ -590,7 +590,7 @@ ked [file...]
         return await this.coco.start()
     }
 
-    KED.prototype["promptToClaude"] = function ()
+    KED.prototype["nextCocoTurnPrompt"] = function ()
     {
         var text
 
@@ -1801,7 +1801,7 @@ ked [file...]
 
             case 'alt+cmd+c':
             case 'alt+ctrl+c':
-                return this.promptToClaude()
+                return this.nextCocoTurnPrompt()
 
             case 'alt+c':
                 return post.emit('colorpicker.show')

@@ -401,7 +401,7 @@ FRAME_MS = 16
         post.on 'project.indexed' @onProjectIndexed
         ◯ @coco.start()
 
-    promptToClaude: =>
+    nextCocoTurnPrompt: =>
 
         ⮐ post.emit 'message' error:'coco is not running' if not @coco
         text = cocoTools.promptText()
@@ -1200,7 +1200,7 @@ FRAME_MS = 16
             'cmd+.' 'ctrl+.'             ➜ ⮐ @browse.gotoDir slash.dir(@currentFile)
             'cmd+o' 'ctrl+o'             ➜ ⮐ post.emit 'browse.dir' process.cwd()
             'cmd+i'                      ➜ ⮐ post.emit 'differ.status'
-            'alt+cmd+c' 'alt+ctrl+c'     ➜ ⮐ @promptToClaude()
+            'alt+cmd+c' 'alt+ctrl+c'     ➜ ⮐ @nextCocoTurnPrompt()
             'alt+c'                      ➜ ⮐ post.emit 'colorpicker.show'
             'alt+u'                      ➜ ⮐ post.emit 'uniko.show'
             'alt+p'                      ➜ ⮐ @toggleProfile()
