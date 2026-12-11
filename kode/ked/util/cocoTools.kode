@@ -1,5 +1,5 @@
 
-use ../../kxk      ▪ sleep slash post kseg kstr
+use ../../kxk      ▪ sleep slash post kseg ansi
 use ../edit/tool   ◆ belt
 use ../view/screen ◆ vterm
 use ../edit        ◆ mode editor
@@ -7,7 +7,6 @@ use ../index       ◆ prjcts
 use                ◆ fishy config
 use child_process fs
 
-ansi = kstr.ansi
 ■cocoTools
 
     @tools: """

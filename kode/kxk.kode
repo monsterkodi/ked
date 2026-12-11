@@ -11,6 +11,7 @@ for exp in "post slash stash watcher matchr immutable linediff karg krzl pretty 
 for exp,utl of util ➜ kxk[exp] = utl # export all utility functions
     
 kxk.kutil = util
+kxk.ansi  = kstr.ansi
     
 export kxk
     

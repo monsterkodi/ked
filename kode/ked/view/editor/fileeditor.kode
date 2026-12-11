@@ -108,12 +108,12 @@ use                 ◆ mapscr
         if diff.file == currentFile
             @gutter.onGitDiff diff
             
-        ###        
+    ###        
         sets the main cursor:
             ◆ row       zero based line index to move the main cursor to
             ◆ col       optional column for the main cursor, 'ind' for the indent of the row
             ◆ view      optional view offset [x y], or an adjust policy like 'force' that the cursor move uses to scroll
-        ###
+    ###
     onGotoLine: row col view =>
         
         mc = @state.mainCursor()
@@ -207,7 +207,7 @@ use                 ◆ mapscr
             post.emit 'searcher.show' word Array.from(indexer.singleton.words[word])
             ⮐ true
 
-        log "fileeditor.jumpToWord('#{word}') nothing to jump to"
+        # log "fileeditor.jumpToWord('#{word}') nothing to jump to"
         false
             
     singleCursorAtLine: li =>
