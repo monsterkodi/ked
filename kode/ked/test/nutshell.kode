@@ -379,6 +379,41 @@ row = y ->
         delete ked.coco
         reset()
 
+    ▸ cmd+return sends the prompt as well
+
+        reset()
+        open()
+        ked.coco = {}
+        prompt.state.loadLines ['via return']
+        prompt.grabFocus()
+
+        [sent orig] = capture()
+        press 'cmd+return'
+        post.emit = orig
+
+        sent.filter((s) -> s[0] == 'coco.prompt') ▸ [['coco.prompt' 'via return' {startTurn:true}]]
+        prompt.state.getText() ▸ ''
+        turns.msgs[-1].text    ▸ 'via return'
+
+        prompt.state.loadLines ['stay']
+        editor.state.loadLines ['alpha' 'beta']
+        editor.grabFocus()
+        [sent orig] = capture()
+        press 'cmd+return'
+        post.emit = orig
+
+        sent.filter((s) -> s[0] == 'coco.prompt') ▸ []
+        prompt.state.getText() ▸ 'stay'
+
+        nutshell.hide()
+        prompt.grabFocus()
+        [sent orig] = capture()
+        press 'cmd+return'
+        post.emit = orig
+        sent.filter((s) -> s[0] == 'coco.prompt') ▸ []
+        delete ked.coco
+        reset()
+
     ▸ the same prompt is not sent twice
 
         reset()

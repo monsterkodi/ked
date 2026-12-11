@@ -36,6 +36,7 @@
     shift+cmd+[                         reveal file in dir column
     cmd+i                               differ: status
     alt+cmd+c       alt+ctrl+c          put the selection or the cursor line into the nutshell prompt and focus it, in the prompt: send it to claude
+    cmd+return                          in the nutshell prompt: send it to claude
     ctrl+alt+cmd+c                      append the selection or the cursor line to the nutshell prompt
     shift+alt+cmd+c                     toggle the nutshell
     cmd+m   cmd+;   ctrl+;              macro

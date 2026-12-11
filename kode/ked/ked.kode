@@ -1232,6 +1232,7 @@ FRAME_MS = 16
             'cmd+i'                      ➜ ⮐ post.emit 'differ.status'
             'alt+cmd+c' 'alt+ctrl+c'     ➜ ⮐ @nextCocoTurnPrompt()
             'ctrl+alt+cmd+c'             ➜ ⮐ @appendCocoPrompt()
+            'cmd+return'                 ➜ ⮐ @nutshell.send() if @nutshell.visible() and @nutshell.prompt.hasFocus()
             'alt+c'                      ➜ ⮐ post.emit 'colorpicker.show'
             'alt+u'                      ➜ ⮐ post.emit 'uniko.show'
             'alt+p'                      ➜ ⮐ @toggleProfile()

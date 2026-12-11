@@ -29,6 +29,7 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 - `alt+cmd+c` raises the nutshell, replaces the prompt with the text and focuses the prompt. the replacement is undoable
   the text is as today: the whole buffer of a note, else the selection or the cursor lines (`cocoTools.promptText`)
 - `alt+cmd+c` with the prompt focused sends it. so a double tap sends from anywhere
+- `cmd+return` sends it too, only while the prompt is focused, otherwise the editor keeps its own `cmd+return`
 - the prompt never sends the same text twice: after a send the text is remembered until the prompt changes
 - `ctrl+alt+cmd+c` appends the text to the prompt after a blank line without raising and without the focus
 - `shift+alt+cmd+c` shows and hides the nutshell
