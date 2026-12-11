@@ -1,0 +1,17 @@
+{"type":"permission-mode","permissionMode":"default"}
+{"type":"user","uuid":"u0","timestamp":"2026-12-11T05:00:00.000Z","isMeta":true,"message":{"role":"user","content":"<local-command-caveat>ignore</local-command-caveat>"}}
+{"type":"user","uuid":"u1","timestamp":"2026-12-11T05:00:01.000Z","message":{"role":"user","content":"first prompt\nsecond line"}}
+{"type":"assistant","uuid":"a0","timestamp":"2026-12-11T05:00:02.000Z","message":{"id":"m1","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"x"}]}}
+{"type":"assistant","uuid":"a1","timestamp":"2026-12-11T05:00:03.000Z","message":{"id":"m1","role":"assistant","content":[{"type":"tool_use","id":"toolu_1","name":"Bash","input":{"command":"ls -la","description":"list files"}}]}}
+{"type":"user","uuid":"u2","timestamp":"2026-12-11T05:00:04.000Z","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_1","content":"file1\nfile2"}]}}
+{"type":"assistant","uuid":"a2","timestamp":"2026-12-11T05:00:05.000Z","message":{"id":"m2","role":"assistant","content":[{"type":"tool_use","id":"toolu_2","name":"Edit","input":{"file_path":"/p/a.kode","old_string":"x","new_string":"y"}}]}}
+{"type":"user","uuid":"u3","timestamp":"2026-12-11T05:00:06.000Z","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_2","content":[{"type":"text","text":"edited"},{"type":"text","text":"twice"}]}]}}
+{"type":"assistant","uuid":"a3","timestamp":"2026-12-11T05:00:07.000Z","message":{"id":"m3","role":"assistant","content":[{"type":"tool_use","id":"toolu_3","name":"mcp__ked__showMessage","input":{"title":"quiet"}}]}}
+{"type":"user","uuid":"u4","timestamp":"2026-12-11T05:00:08.000Z","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_3","content":"message shown"}]}}
+{"type":"assistant","uuid":"a4","timestamp":"2026-12-11T05:00:09.000Z","message":{"id":"m4","role":"assistant","content":[{"type":"text","text":"All done.\n\nMore detail below."}]}}
+{"type":"user","uuid":"u5","timestamp":"2026-12-11T05:00:10.000Z","message":{"role":"user","content":[{"type":"text","text":"[Request interrupted by user]"}]}}
+{"type":"user","uuid":"u6","timestamp":"2026-12-11T05:00:11.000Z","message":{"role":"user","content":[{"type":"text","text":"prompt as a list"}]}}
+{"type":"user","uuid":"u7","timestamp":"2026-12-11T05:00:12.000Z","message":{"role":"user","content":"<system-reminder>injected</system-reminder>"}}
+{"type":"assistant","uuid":"a5","timestamp":"2026-12-11T05:00:13.000Z","isSidechain":true,"message":{"id":"m5","role":"assistant","content":[{"type":"text","text":"from a subagent"}]}}
+this line is not json
+{"type":"assistant","uuid":"a6","timestamp":"2026-12-11T05:00:14.000Z","message":{"id":"m6","role":"assistant","content":[{"type":"tool_use","id":"toolu_4","name":"Read","input":{"file_path":"/p/long/path/name.kode"}}]}}

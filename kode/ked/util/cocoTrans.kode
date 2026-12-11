@@ -1,0 +1,198 @@
+use fs
+use ../../kxk ▪ slash kstr
+
+■cocoTrans
+###
+    reads the transcript of a claude code session, the jsonl file claude writes for every session
+    each line is one entry: a prompt, a block of an answer, a tool call, a tool result
+    the reader turns the entries that matter into short messages for the nutshell and remembers where
+    the full text of each one lives in the file, so a body is read when somebody asks for it
+    the format belongs to claude code, whatever is not understood is skipped
+
+    ❖ msg  {text symbol level kind time ref}   # a message of the nutshell, kind is 'prompt' 'answer' or 'tool'
+    ❖ ref  {file offset length kind id resOffset resLength}   # where the entry is in the file, bytes. a tool has the id and, when its result arrived, the place of that
+###
+
+    @TITLE_MAX: 60
+
+    @mangle: cwd -> cwd.replace /[^a-zA-Z0-9]/g '-'
+
+    @projectDir: cwd -> slash.path slash.untilde('~/.claude/projects') cocoTrans.mangle(cwd)
+
+    @latest: dir ->
+
+        best = undefined
+        try
+            for name in fs.readdirSync(dir)
+                continue if not name.endsWith '.jsonl'
+                file = slash.path dir name
+                time = fs.statSync(file).mtimeMs
+                best = {file:file time:time} if not best or time > best.time
+        catch err
+            best = undefined
+        best?.file
+
+    @title: text ->
+
+        ⮐ '' if not text is str
+        line = text.split('\n').map((l) -> l.trim()).find((l) -> l.length) ? ''
+        line.length > cocoTrans.TITLE_MAX ? line.slice(0 cocoTrans.TITLE_MAX-1) + '…' : line
+
+    @toolTitle: name input ->
+
+        input ?= {}
+        file   = typeof(input.file_path) == 'string' ? input.file_path.split('/').pop() : ''
+        detail = file or cocoTrans.title(input.description) or cocoTrans.title(input.pattern) or cocoTrans.title(input.command)
+        detail ? "tool: #{name} #{detail}" : "tool: #{name}"
+
+    @textOf: content ->
+
+        ⮐ content if content is str
+        ⮐ '' if not Array.isArray content
+        content.map((b) -> b?.type == 'text' and b.text is str ? b.text : '').filter((t) -> t.length).join('\n')
+
+    @resultText: content ->
+
+        ⮐ content if content is str
+        ⮐ '' if not Array.isArray content
+        content.map((b) -> b?.type == 'text' ? b.text : '').filter((t) -> t is str and t.length).join('\n')
+
+    @turnOf: entry ref ->
+
+        ⮐ null if not entry or entry.isSidechain or entry.isMeta
+
+        time = Date.parse(entry.timestamp)
+        time = Date.now() if time != time
+        content = entry.message?.content
+
+        if entry.type == 'user'
+            text = cocoTrans.textOf(content).trim()
+            ⮐ null if empty(text) or text.startsWith('<') or text.startsWith('[Request interrupted')
+            ⮐ text:cocoTrans.title(text) symbol:'❯' level:'info' kind:'prompt' time:time ref:Object.assign({} ref {kind:'prompt'})
+
+        if entry.type == 'assistant' and Array.isArray content
+            for block in content
+                if block?.type == 'text' and block.text is str and valid(block.text.trim())
+                    ⮐ text:cocoTrans.title(block.text) symbol:'❮' level:'info' kind:'answer' time:time ref:Object.assign({} ref {kind:'answer'})
+                if block?.type == 'tool_use' and block.name is str and not block.name.startsWith('mcp__ked__')
+                    ⮐ text:cocoTrans.toolTitle(block.name block.input) symbol:'⚙' level:'info' kind:'tool' time:time ref:Object.assign({} ref {kind:'tool' id:block.id})
+
+        null
+
+    @slice: file offset length ->
+
+        ⮐ '' if not file is str or not Number.isInteger(offset) or not Number.isInteger(length) or offset < 0 or length <= 0
+        try
+            fd  = fs.openSync file 'r'
+            buf = Buffer.alloc length
+            fs.readSync fd buf 0 length offset
+            fs.closeSync fd
+            buf.toString()
+        catch err
+            ''
+
+    @entryAt: file offset length ->
+
+        try
+            JSON.parse cocoTrans.slice(file offset length)
+        catch err
+            null
+
+    @bodyOf: ref ->
+
+        ⮐ '' if not ref
+        entry = cocoTrans.entryAt ref.file ref.offset ref.length
+        ⮐ '' if not entry
+
+        content = entry.message?.content
+
+        switch ref.kind
+            'prompt'
+                cocoTrans.textOf content
+            'answer'
+                cocoTrans.textOf content
+            'tool'
+                block  = Array.isArray(content) ? content.find((b) -> b?.type == 'tool_use' and b.id == ref.id) : null
+                input  = block?.input ? block.input : {}
+                body   = block?.name == 'Bash' and input.command is str ? input.command : JSON.stringify(input null 2)
+                result = cocoTrans.resultOf ref
+                valid(result) ? "#{body}\n\n#{result}" : body
+            ➜ ''
+
+    @resultOf: ref ->
+
+        ⮐ '' if not Number.isInteger(ref.resOffset)
+        entry = cocoTrans.entryAt ref.file ref.resOffset ref.resLength
+        blocks = entry?.message?.content
+        ⮐ '' if not Array.isArray blocks
+        block = blocks.find (b) -> b?.type == 'tool_result' and b.tool_use_id == ref.id
+        cocoTrans.resultText block?.content
+
+    @: @file pos ->
+
+        @carry = Buffer.alloc 0
+        @tools = {}
+        @pos   = pos ? @size()
+
+    size: =>
+
+        try
+            fs.statSync(@file).size
+        catch err
+            0
+
+    read: =>
+
+        size = @size()
+
+        if size < @pos
+            @pos   = 0
+            @carry = Buffer.alloc 0
+
+        ⮐ [] if size == @pos
+
+        buf = Buffer.alloc size - @pos
+        try
+            fd = fs.openSync @file 'r'
+            fs.readSync fd buf 0 buf.length @pos
+            fs.closeSync fd
+        catch err
+            ⮐ []
+
+        data   = Buffer.concat [@carry buf]
+        base   = @pos - @carry.length
+        @pos   = size
+        msgs   = []
+        from   = 0
+
+        while (end = data.indexOf(10 from)) >= 0
+            line = data.slice(from end).toString()
+            @take line {file:@file offset:base+from length:end-from} msgs
+            from = end + 1
+
+        @carry = data.slice from
+        msgs
+
+    take: line ref msgs =>
+
+        entry = null
+        try
+            entry = JSON.parse line
+        catch err
+            ⮐
+
+        blocks = entry?.message?.content
+        if entry?.type == 'user' and Array.isArray blocks
+            for block in blocks
+                if block?.type == 'tool_result' and @tools[block.tool_use_id]
+                    tool = @tools[block.tool_use_id]
+                    tool.resOffset = ref.offset
+                    tool.resLength = ref.length
+                    delete @tools[block.tool_use_id]
+
+        msg = cocoTrans.turnOf entry ref
+        ⮐ if not msg
+        @tools[msg.ref.id] = msg.ref if msg.kind == 'tool' and msg.ref.id
+        msgs.push msg
+
+export cocoTrans

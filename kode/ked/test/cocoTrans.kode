@@ -1,0 +1,184 @@
+use fs
+use ../../kxk ▪ slash util
+use ../util   ◆ cocoTrans harness
+
+fixture = -> ked.testPath 'files/coco/session.jsonl'
+
+lineInfo = file needle ->
+    text  = fs.readFileSync(file).toString()
+    index = text.indexOf needle
+    from  = text.lastIndexOf('\n' index) + 1
+    to    = text.indexOf '\n' index
+    offset: Buffer.byteLength(text.slice(0 from))
+    length: Buffer.byteLength(text.slice(from to))
+
+▸ cocoTrans
+
+  ▸ the project folder of a working directory
+
+        cocoTrans.mangle('/home/kodi/s/ked') ▸ '-home-kodi-s-ked'
+        cocoTrans.mangle('/a/b.c_d e')       ▸ '-a-b-c-d-e'
+        cocoTrans.projectDir('/home/kodi/s/ked').endsWith('/.claude/projects/-home-kodi-s-ked') ▸ true
+
+        dir = util.testDir 'cocoTrans-latest'
+        fs.rmSync dir recursive:true force:true
+        fs.mkdirSync dir recursive:true
+        cocoTrans.latest(dir) ▸ undefined
+        for name,i in ['old.jsonl' 'new.jsonl' 'note.txt']
+            file = slash.path dir name
+            fs.writeFileSync file '{}\n'
+            time = new Date(Date.now()-(10-i)*1000)
+            fs.utimesSync file time time
+        cocoTrans.latest(dir) ▸ slash.path(dir 'new.jsonl')
+        cocoTrans.latest(slash.path(dir 'missing')) ▸ undefined
+        fs.rmSync dir recursive:true force:true
+
+  ▸ titles
+
+        cocoTrans.title('one line')             ▸ 'one line'
+        cocoTrans.title('\n\n  first  \nsecond') ▸ 'first'
+        cocoTrans.title('x'.repeat(80))         ▸ 'x'.repeat(59) + '…'
+        cocoTrans.title('')                     ▸ ''
+        cocoTrans.title(5)                      ▸ ''
+
+        cocoTrans.toolTitle('Edit' {file_path:'/p/a.kode'})            ▸ 'tool: Edit a.kode'
+        cocoTrans.toolTitle('Bash' {description:'list' command:'ls'}) ▸ 'tool: Bash list'
+        cocoTrans.toolTitle('Bash' {command:'ls -la\nmore'})           ▸ 'tool: Bash ls -la'
+        cocoTrans.toolTitle('Grep' {pattern:'foo'})                    ▸ 'tool: Grep foo'
+        cocoTrans.toolTitle('ToolSearch' {query:'x'})                  ▸ 'tool: ToolSearch'
+        cocoTrans.toolTitle('Bash')                                    ▸ 'tool: Bash'
+
+  ▸ the entries that become turns
+
+        user = (content extra) -> Object.assign {type:'user' uuid:'u' timestamp:'2026-12-11T05:00:00.000Z' message:{content:content}} (extra ? {})
+        ai   = (block extra)   -> Object.assign {type:'assistant' uuid:'a' timestamp:'2026-12-11T05:00:00.000Z' message:{content:[block]}} (extra ? {})
+        ref  = {file:'f' offset:5 length:7}
+
+        msg = cocoTrans.turnOf user('hello\nworld') ref
+        msg.text   ▸ 'hello'
+        msg.symbol ▸ '❯'
+        msg.level  ▸ 'info'
+        msg.kind   ▸ 'prompt'
+        msg.time   ▸ Date.parse('2026-12-11T05:00:00.000Z')
+        msg.ref    ▸ {file:'f' offset:5 length:7 kind:'prompt'}
+
+        cocoTrans.turnOf(user([{type:'text' text:'as list'}]) ref).text ▸ 'as list'
+        cocoTrans.turnOf(user('<system-reminder>x</system-reminder>') ref)    ▸ null
+        cocoTrans.turnOf(user([{type:'text' text:'[Request interrupted by user]'}]) ref) ▸ null
+        cocoTrans.turnOf(user('x' {isMeta:true}) ref)                         ▸ null
+        cocoTrans.turnOf(user('   ') ref)                                     ▸ null
+        cocoTrans.turnOf(user([{type:'tool_result' tool_use_id:'t' content:'r'}]) ref) ▸ null
+
+        msg = cocoTrans.turnOf ai({type:'text' text:'Answer.\nMore'}) ref
+        msg.text   ▸ 'Answer.'
+        msg.symbol ▸ '❮'
+        msg.kind   ▸ 'answer'
+
+        msg = cocoTrans.turnOf ai({type:'tool_use' id:'t1' name:'Edit' input:{file_path:'/a/b.kode'}}) ref
+        msg.text   ▸ 'tool: Edit b.kode'
+        msg.symbol ▸ '⚙'
+        msg.kind   ▸ 'tool'
+        msg.ref    ▸ {file:'f' offset:5 length:7 kind:'tool' id:'t1'}
+
+        cocoTrans.turnOf(ai({type:'thinking' thinking:'x'}) ref)                              ▸ null
+        cocoTrans.turnOf(ai({type:'text' text:' '}) ref)                                      ▸ null
+        cocoTrans.turnOf(ai({type:'tool_use' id:'t' name:'mcp__ked__sendKeys' input:{}}) ref) ▸ null
+        cocoTrans.turnOf(ai({type:'text' text:'x'} {isSidechain:true}) ref)                   ▸ null
+        cocoTrans.turnOf({type:'permission-mode'} ref)                                        ▸ null
+        cocoTrans.turnOf(null ref)                                                            ▸ null
+        cocoTrans.turnOf({type:'assistant' message:{content:'str'}} ref)                      ▸ null
+
+  ▸ a transcript is read from the start
+
+        file   = fixture()
+        reader = new cocoTrans file 0
+        msgs   = reader.read()
+
+        msgs.map((m) -> m.kind)   ▸ ['prompt' 'tool' 'tool' 'answer' 'prompt' 'tool']
+        msgs.map((m) -> m.text)   ▸ ['first prompt' 'tool: Bash list files' 'tool: Edit a.kode' 'All done.' 'prompt as a list' 'tool: Read name.kode']
+        msgs.map((m) -> m.symbol) ▸ ['❯' '⚙' '⚙' '❮' '❯' '⚙']
+        msgs[0].time ▸ Date.parse('2026-12-11T05:00:01.000Z')
+
+        line = lineInfo file '"uuid":"u1"'
+        msgs[0].ref.file   ▸ file
+        msgs[0].ref.offset ▸ line.offset
+        msgs[0].ref.length ▸ line.length
+        msgs[1].ref.id     ▸ 'toolu_1'
+
+        reader.read() ▸ []
+        reader.pos    ▸ fs.statSync(file).size
+
+  ▸ the body is read from the transcript
+
+        file   = fixture()
+        reader = new cocoTrans file 0
+        msgs   = reader.read()
+        body   = (i) -> cocoTrans.bodyOf msgs[i].ref
+
+        body(0) ▸ 'first prompt\nsecond line'
+        body(1) ▸ 'ls -la\n\nfile1\nfile2'
+        body(2) ▸ JSON.stringify({file_path:'/p/a.kode' old_string:'x' new_string:'y'} null 2) + '\n\nedited\ntwice'
+        body(3) ▸ 'All done.\n\nMore detail below.'
+        body(4) ▸ 'prompt as a list'
+        body(5) ▸ JSON.stringify({file_path:'/p/long/path/name.kode'} null 2)
+
+        cocoTrans.bodyOf(undefined)                            ▸ ''
+        cocoTrans.bodyOf({file:'/nope/none' offset:0 length:5}) ▸ ''
+        cocoTrans.bodyOf({file:file offset:0 length:5})         ▸ ''
+        cocoTrans.bodyOf({file:file offset:-1 length:5})        ▸ ''
+        cocoTrans.bodyOf({file:5 offset:0 length:5})            ▸ ''
+
+  ▸ a growing transcript is read in pieces
+
+        file = util.testFile 'cocoTrans/grow.jsonl'
+        full = fs.readFileSync(fixture()).toString().split('\n')
+        fs.writeFileSync file ''
+
+        reader = new cocoTrans file
+        reader.pos ▸ 0
+        reader.read() ▸ []
+
+        fs.writeFileSync file full.slice(0 3).join('\n') + '\n'
+        reader.read().map((m) -> m.text) ▸ ['first prompt']
+
+        fs.appendFileSync file full[3] + '\n'
+        fs.appendFileSync file full[4]
+        reader.read() ▸ []
+        fs.appendFileSync file '\n'
+        msgs = reader.read()
+        msgs.map((m) -> m.text) ▸ ['tool: Bash list files']
+
+        cocoTrans.bodyOf(msgs[0].ref) ▸ 'ls -la'
+
+        fs.appendFileSync file full[5] + '\n'
+        reader.read() ▸ []
+        msgs[0].ref.resOffset? ▸ true
+        cocoTrans.bodyOf(msgs[0].ref) ▸ 'ls -la\n\nfile1\nfile2'
+
+        fs.appendFileSync file 'äö 😀 broken\n'
+        fs.appendFileSync file full[6] + '\n'
+        reader.read().map((m) -> m.text) ▸ ['tool: Edit a.kode']
+
+        fs.writeFileSync file full[2] + '\n'
+        reader.read().map((m) -> m.text) ▸ ['first prompt']
+
+        fs.rmSync file force:true
+        reader.read() ▸ []
+
+  ▸ the reader starts at the end without a position
+
+        file = util.testFile 'cocoTrans/end.jsonl'
+        fs.copyFileSync fixture() file
+        reader = new cocoTrans file
+        reader.pos ▸ fs.statSync(file).size
+        reader.read() ▸ []
+
+        fs.appendFileSync file fs.readFileSync(fixture()).toString().split('\n')[2] + '\n'
+        reader.read().map((m) -> m.text) ▸ ['first prompt']
+
+        reader = new cocoTrans file 10
+        reader.pos ▸ 10
+
+        reader = new cocoTrans slash.path(util.testDir('cocoTrans') 'missing.jsonl')
+        reader.pos    ▸ 0
+        reader.read() ▸ []
