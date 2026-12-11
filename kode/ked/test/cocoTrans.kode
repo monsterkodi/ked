@@ -65,6 +65,7 @@ lineInfo = file needle ->
 
         cocoTrans.turnOf(user([{type:'text' text:'as list'}]) ref).text ▸ 'as list'
         cocoTrans.turnOf(user('<system-reminder>x</system-reminder>') ref)    ▸ null
+        cocoTrans.turnOf(user('\n\n<pasted_content id="1">\nfirst line\nsecond\n</pasted_content id="1">') ref).text ▸ 'first line'
         cocoTrans.turnOf(user([{type:'text' text:'[Request interrupted by user]'}]) ref) ▸ null
         cocoTrans.turnOf(user('x' {isMeta:true}) ref)                         ▸ null
         cocoTrans.turnOf(user('   ') ref)                                     ▸ null
