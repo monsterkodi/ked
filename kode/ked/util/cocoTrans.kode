@@ -11,7 +11,7 @@ use ◆ detector
     the full text of each one lives in the file, so a body is read when somebody asks for it
     the format belongs to claude code, whatever is not understood is skipped
 
-    ❖ msg  {text type time ref}   # a message of the nutshell, type is 'ask' 'task' 'answer' 'tool' 'read' or 'edit'
+    ❖ msg  {text type time ref}   # a message of the nutshell, type is 'ask' 'task' 'answer' 'tool' 'read' 'write' or 'edit'
     ❖ ref  {file offset length kind id resOffset resLength}   # where the entry is in the file, bytes. a tool has the id and, when its result arrived, the place of that
 ###
 
@@ -42,12 +42,13 @@ use ◆ detector
         input ?= {}
         file   = typeof(input.file_path) == 'string' ? input.file_path.split('/').pop() : ''
         detail = file or cocoTrans.title(input.description) or cocoTrans.title(input.pattern) or cocoTrans.title(input.command)
-        detail ? "#{name} #{detail}" : name
+        detail or name
 
     @toolType: name ->
 
         ⮐ 'read' if name == 'Read'
-        ⮐ 'edit' if name in ['Edit' 'MultiEdit' 'Write' 'NotebookEdit']
+        ⮐ 'write' if name == 'Write'
+        ⮐ 'edit' if name in ['Edit' 'MultiEdit' 'NotebookEdit']
         'tool'
 
     @textOf: content ->

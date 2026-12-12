@@ -66,7 +66,9 @@ use ../base      ◆ bubble
 
     icon:       => @symbol ? msg.ICONS[@type]
     hasBody:    => @body? or @ref?
-    symbolText: => @icon() + ' ' + ((@item.expanded and @hasBody()) ? '' : @text)
+    expanded:   => @item.expanded and @hasBody()
+    gap:        => ' '.repeat(@expanded() ? 1 : max(1 (@indent ? 0) - 1 - kseg(@icon()).length))
+    symbolText: => @icon() + @gap() + (@expanded() ? '' : @text)
     want:       => kseg(@symbolText()).length + 2
 
     draw: ->

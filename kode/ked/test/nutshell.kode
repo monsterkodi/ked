@@ -460,8 +460,9 @@ row = y ->
         ked.screen.get_char(0 y)   ▸ ' '
         ked.screen.get_char(1 y)   ▸ ''
         ked.screen.get_char(2 y)   ▸ '⦿'
-        row(y)[3...7]              ▸ ' one'
-        ked.screen.get_char(7 y)   ▸ ''
+        tx = turns.cells.x + turns.constructor.INDENT
+        row(y)[3...tx+3]           ▸ ' '.repeat(tx-3) + 'one'
+        ked.screen.get_char(tx+3 y)  ▸ ''
         ked.screen.get_char(2 y+1) ▸ '⚠'
         row(y+2).trim()            ▸ ''
         ked.screen.get_bg(2 y)     ▸ theme.message.info.bg
@@ -520,6 +521,19 @@ row = y ->
         draw()
         row(y+2).includes('last') ▸ true
         turns.entries().map((e) -> e.expanded) ▸ [undefined undefined undefined]
+        reset()
+
+    ▸ an expanded bubble shrinks to cap icon space cap
+
+        reset()
+        open()
+        post.emit 'nutshell.message' 'with body' body:'one'
+        m = turns.msgs[0]
+        indent = turns.constructor.INDENT
+        m.item.expanded = false
+        m.want() ▸ indent + 'with body'.length + 1
+        m.item.expanded = true
+        m.want() ▸ 4
         reset()
 
     ▸ a long body wraps and is cut
@@ -650,7 +664,7 @@ row = y ->
         turns.msgs[0].item.expanded = true
         turns.sync()
         draw()
-        row(y).includes('Bash list files') ▸ false
+        row(y).includes('list files') ▸ false
         row(y+1).trim() ▸ 'ls -la'
         fg(x   y+1) ▸ color('keyword')
         fg(x+3 y+1) ▸ color('punct argument')
@@ -951,7 +965,7 @@ row = y ->
         reader = new cocoTrans file 0
         for m in reader.read()
             post.emit 'nutshell.message' m.text m
-        turns.msgs.map((m) -> m.text) ▸ ['first prompt' 'Bash list files' 'Edit a.kode' 'All done.' 'prompt as a list' 'Read name.kode']
+        turns.msgs.map((m) -> m.text) ▸ ['first prompt' 'list files' 'a.kode' 'All done.' 'prompt as a list' 'name.kode']
         turns.msgs[0].time ▸ Date.parse('2026-12-11T05:00:01.000Z')
         turns.msgs[1].type ▸ 'tool'
         turns.bodyOf(turns.msgs[1]) ▸ 'ls -la\n\nfile1\nfile2'

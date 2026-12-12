@@ -46,6 +46,7 @@ use ../../util   ◆ cocoTrans cocoTools syntax
         ref    = turns.sanitizedRef opt?.ref
         m.ref  = ref if ref
         m.item = expanded:(m.type in turns.OPEN_TYPES)
+        m.indent = turns.INDENT
         m.pointerOut = 'text'
         m.setColor 'empty' theme.nutshell.bg
         m.on 'action' (action) => @onMsgAction m action

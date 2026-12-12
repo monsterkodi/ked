@@ -42,10 +42,10 @@ lineInfo = file needle ->
         cocoTrans.title('')                     ▸ ''
         cocoTrans.title(5)                      ▸ ''
 
-        cocoTrans.toolTitle('Edit' {file_path:'/p/a.kode'})            ▸ 'Edit a.kode'
-        cocoTrans.toolTitle('Bash' {description:'list' command:'ls'}) ▸ 'Bash list'
-        cocoTrans.toolTitle('Bash' {command:'ls -la\nmore'})           ▸ 'Bash ls -la'
-        cocoTrans.toolTitle('Grep' {pattern:'foo'})                    ▸ 'Grep foo'
+        cocoTrans.toolTitle('Edit' {file_path:'/p/a.kode'})            ▸ 'a.kode'
+        cocoTrans.toolTitle('Bash' {description:'list' command:'ls'}) ▸ 'list'
+        cocoTrans.toolTitle('Bash' {command:'ls -la\nmore'})           ▸ 'ls -la'
+        cocoTrans.toolTitle('Grep' {pattern:'foo'})                    ▸ 'foo'
         cocoTrans.toolTitle('ToolSearch' {query:'x'})                  ▸ 'ToolSearch'
         cocoTrans.toolTitle('Bash')                                    ▸ 'Bash'
 
@@ -90,13 +90,13 @@ lineInfo = file needle ->
         msg.type   ▸ 'answer'
 
         msg = cocoTrans.turnOf ai({type:'tool_use' id:'t1' name:'Edit' input:{file_path:'/a/b.kode'}}) ref
-        msg.text   ▸ 'Edit b.kode'
+        msg.text   ▸ 'b.kode'
         msg.type   ▸ 'edit'
         msg.ref    ▸ {file:'f' offset:5 length:7 kind:'tool' id:'t1'}
 
         tool = (name) -> cocoTrans.turnOf(ai({type:'tool_use' id:'t' name:name input:{}}) ref).type
         tool('Read')         ▸ 'read'
-        tool('Write')        ▸ 'edit'
+        tool('Write')        ▸ 'write'
         tool('MultiEdit')    ▸ 'edit'
         tool('NotebookEdit') ▸ 'edit'
         tool('Bash')         ▸ 'tool'
@@ -117,7 +117,7 @@ lineInfo = file needle ->
         msgs   = reader.read()
 
         msgs.map((m) -> m.type)   ▸ ['task' 'tool' 'edit' 'answer' 'task' 'read']
-        msgs.map((m) -> m.text)   ▸ ['first prompt' 'Bash list files' 'Edit a.kode' 'All done.' 'prompt as a list' 'Read name.kode']
+        msgs.map((m) -> m.text)   ▸ ['first prompt' 'list files' 'a.kode' 'All done.' 'prompt as a list' 'name.kode']
         msgs[0].time ▸ Date.parse('2026-12-11T05:00:01.000Z')
 
         line = lineInfo file '"uuid":"u1"'
@@ -202,7 +202,7 @@ lineInfo = file needle ->
         reader.read() ▸ []
         fs.appendFileSync file '\n'
         msgs = reader.read()
-        msgs.map((m) -> m.text) ▸ ['Bash list files']
+        msgs.map((m) -> m.text) ▸ ['list files']
 
         cocoTrans.bodyOf(msgs[0].ref) ▸ 'ls -la'
 
@@ -213,7 +213,7 @@ lineInfo = file needle ->
 
         fs.appendFileSync file 'äö 😀 broken\n'
         fs.appendFileSync file full[6] + '\n'
-        reader.read().map((m) -> m.text) ▸ ['Edit a.kode']
+        reader.read().map((m) -> m.text) ▸ ['a.kode']
 
         fs.writeFileSync file full[2] + '\n'
         reader.read().map((m) -> m.text) ▸ ['first prompt']
@@ -266,14 +266,14 @@ lineInfo = file needle ->
 
         fs.appendFileSync file full.slice(3 6).join('\n') + '\n'
         server.pollFeed()
-        got.map((g) -> g[0]) ▸ ['Bash list files']
+        got.map((g) -> g[0]) ▸ ['list files']
 
         other = slash.path dir 'next.jsonl'
         fs.writeFileSync other full[2] + '\n'
         time = new Date(Date.now()+5000)
         fs.utimesSync other time time
         server.pollFeed()
-        got.map((g) -> g[0]) ▸ ['Bash list files' 'first prompt']
+        got.map((g) -> g[0]) ▸ ['list files' 'first prompt']
         got[-1][2] ▸ other
 
         server.pollFeed()
