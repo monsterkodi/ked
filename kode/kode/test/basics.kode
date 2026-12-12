@@ -2,6 +2,9 @@
 use ./utils ▪ kc ke
 
 ▸ basics
+    
+    # TODO `x in [..] ? a : b` mis-parses
+    # TODO Triple backticks inside `"""` strings break the JS output
 
     ▸ compchain with an expression on the left in a condition
 

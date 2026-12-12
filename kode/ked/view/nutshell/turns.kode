@@ -18,6 +18,7 @@ use ../../util   ◆ cocoTrans cocoTools syntax
     @MAX_BODY_LINES: 100
     @MAX_DELTA_ROWS: 1000
     @INDENT:         6
+    @CODE_PAD:       2
     @OPEN_TYPES:     ['ask' 'task' 'answer']
     @SPACED_TYPES:   ['ask' 'task' 'answer']
 
@@ -196,8 +197,8 @@ use ../../util   ◆ cocoTrans cocoTools syntax
     bgSpans: y ->
 
         item  = @items[y]
+        ⮐ [[0 turns.INDENT-turns.CODE_PAD theme.nutshell.bg]] if item?.ext == 'md' and @state.markd?.codeBg(y)
         index = [[0 turns.INDENT theme.nutshell.bg]]
-        ⮐ index if item?.ext == 'md' and @state.markd?.codeBg(y)
         ⮐ [] if not item?.bg
         indent = turns.INDENT
         index.concat item.emph.map((s) -> [s[0]+indent s[1]+indent s[2]])

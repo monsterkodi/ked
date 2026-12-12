@@ -188,7 +188,7 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 - the last answer of a turn gets the symbol `msg.FINAL` (U+F075): at `turn_duration` the reader queues `{final file offset}`,
   `turns.onUpdate` finds the answer by its ref and sets its symbol, the session keeps it
 - an expanded body of an ask, task or answer ends with a blank row (`turns.SPACED_TYPES`), it belongs to the message and folds with it
-- code blocks keep the nutshell background in the indent
+- code blocks keep the nutshell background in the indent, except its last `turns.CODE_PAD` (2) columns: a padding of block background before the code
 
 ## claude's answers
 

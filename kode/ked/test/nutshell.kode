@@ -826,6 +826,9 @@ outsideBody = """
         code = theme.markd['code js'] ? theme.markd.code
         ked.screen.get_bg(x0 y+5)                ▸ code
         ked.screen.get_bg(turns.cells.x+1 y+5)   ▸ theme.nutshell.bg
+        ked.screen.get_bg(x0-2 y+5)              ▸ code
+        ked.screen.get_bg(x0-3 y+5)              ▸ theme.nutshell.bg
+        ked.screen.get_bg(x0-2 y+4)              ▸ code
 
         turns.state.setCursors [[0 2]]
         ked.screen.init()
