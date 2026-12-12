@@ -185,6 +185,8 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 - turns is readonly, so markd reveals no raw lines there. copy still gets the raw markdown
 - no heading scale in turns: the ext of its syntax is not md
 - the bubble titles of prompts and answers go through `markd.visibleText`: the first line without its markup
+- the last answer of a turn gets the symbol `msg.FINAL` (U+F075): at `turn_duration` the reader queues `{final file offset}`,
+  `turns.onUpdate` finds the answer by its ref and sets its symbol, the session keeps it
 - an expanded body of an ask, task or answer ends with a blank row (`turns.SPACED_TYPES`), it belongs to the message and folds with it
 - code blocks keep the nutshell background in the indent
 

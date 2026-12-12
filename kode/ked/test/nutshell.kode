@@ -993,6 +993,20 @@ outsideBody = """
         turns.msgs[0].ref.resOffset ▸ 10
         reset()
 
+    ▸ the final answer gets its own icon
+
+        reset()
+        open()
+        post.emit 'nutshell.message' 'first' type:'answer' ref:{file:'/t.jsonl' offset:0 length:5 kind:'answer'}
+        post.emit 'nutshell.message' 'last'  type:'answer' ref:{file:'/t.jsonl' offset:9 length:5 kind:'answer'}
+        post.emit 'nutshell.update' final:true file:'/t.jsonl' offset:9
+        turns.msgs.map((m) -> m.symbol) ▸ [undefined msg.FINAL]
+        post.emit 'nutshell.update' final:true file:'/other.jsonl' offset:0
+        turns.msgs[0].symbol ▸ undefined
+        turns.setMsgs turns.entries()
+        turns.msgs[1].symbol ▸ msg.FINAL
+        reset()
+
     ▸ the session keeps the diff and the root
 
         reset()

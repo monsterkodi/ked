@@ -260,11 +260,15 @@ use ◆ detector cocoDelta
 
         if entry?.type == 'system' and entry.subtype == 'turn_duration'
             @flushDelta msgs entry
+            @updates.push final:true file:@lastAnswer.file offset:@lastAnswer.offset if @lastAnswer
+            @lastAnswer = null
             ⮐
 
         msg = cocoTrans.turnOf entry ref
         ⮐ if not msg
         @flushDelta msgs entry if msg.type in ['ask' 'task']
+        @lastAnswer = null   if msg.type in ['ask' 'task']
+        @lastAnswer = msg.ref if msg.type == 'answer'
 
         id   = msg.ref.kind == 'tool' ? msg.ref.id : null
         path = cocoTrans.toolPath entry id if msg.type in ['edit' 'write']

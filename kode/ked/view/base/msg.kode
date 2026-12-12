@@ -22,6 +22,8 @@ use ../base      ◆ bubble
         edit:   ''
         delta:  icons.diff
 
+    @FINAL: String.fromCharCode(0xf075)
+
     @: @screen @name ->
 
         super @screen @name

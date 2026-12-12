@@ -261,7 +261,7 @@ lineInfo = file needle ->
         write [prompt('twice') edit('t1') result('t1' {filePath:src structuredPatch:one}) edit('t2') result('t2' {filePath:src structuredPatch:two}) answer('ok') done]
         reader = new cocoTrans file 0
         reader.read().map((m) -> m.type) ▸ ['task' 'edit' 'answer' 'delta']
-        ups = reader.takeUpdates()
+        ups = reader.takeUpdates().filter (u) -> u.update
         ups.map((u) -> u.update)        ▸ ['t1' 't1']
         Number.isInteger(ups[0].resOffset) ▸ true
         ups[1].resOffset                ▸ undefined
@@ -275,6 +275,20 @@ lineInfo = file needle ->
         reader = new cocoTrans file 0
         reader.read().map((m) -> m.type) ▸ ['task' 'edit' 'tool' 'edit' 'delta']
         reader.takeUpdates().map((u) -> u.update) ▸ ['t1' 'b1' 't2']
+
+        write [prompt('end') answer('first') answer('last') done]
+        reader = new cocoTrans file 0
+        msgs   = reader.read()
+        ups    = reader.takeUpdates()
+        ups.length       ▸ 1
+        ups[0].final     ▸ true
+        ups[0].file      ▸ file
+        ups[0].offset    ▸ msgs[2].ref.offset
+
+        write [prompt('silent') done]
+        reader = new cocoTrans file 0
+        reader.read()
+        reader.takeUpdates() ▸ []
 
         write [prompt('two files') edit('t1') edit('t2' slash.path(root 'b.kode')) edit('t3') done]
         new cocoTrans(file 0).read().map((m) -> m.text) ▸ ['two files' 'a.kode' 'b.kode' 'a.kode']

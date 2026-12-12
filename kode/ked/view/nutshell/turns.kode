@@ -81,6 +81,13 @@ use ../../util   ◆ cocoTrans cocoTools syntax
 
     onUpdate: update =>
 
+        if update?.final
+            m = @msgs.find (m) -> m.ref?.file == update.file and m.ref.offset == update.offset
+            ⮐ if not m
+            m.symbol = msg.FINAL
+            post.emit 'redraw'
+            ⮐
+
         m = @msgs.find (m) -> m.ref?.id? and m.ref.id == update?.update
         ⮐ if not m
 
