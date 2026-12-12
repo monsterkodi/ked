@@ -215,17 +215,17 @@ message
         fg                                  #888   
         symbol                              #8cf   
     tool
-        bg                                  #222
-        fg                                  #666
-        symbol                              #555
-    read
-        bg                                  #222
-        fg                                  #666
-        symbol                              #555
-    edit
-        bg                                  #222
-        fg                                  #666
-        symbol                              #555
+        bg                                  #222   
+        fg                                  #666   
+        symbol                              #555   
+    read                                           
+        bg                                  #030   
+        fg                                  #050   
+        symbol                              #060   
+    edit                                           
+        bg                                  #422   
+        fg                                  #633   
+        symbol                              #844   
 
 nutshell
     bg                                      #111   

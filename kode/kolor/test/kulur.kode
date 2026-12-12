@@ -409,6 +409,10 @@ parse   = (c,e) -> kulur.parse kstr.lines(c), e ? ext
             """
             
         inc dss[2] 5 'func'   ▸ 'string double'
+        
+        # dss = dissect """{"dd":"ss `\"aa\" \" \" \"bb\"\` ee"}"""
+        # log dss  # TODO make the kode renderer escape the backtick so the the above can be tested
+        # TODO then test that ee gets the string class
                               
   ▸ txt
         
