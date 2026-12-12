@@ -69,7 +69,7 @@ opened = ->
     
             links.updateLinkAtPos editor.posCell(3 1)
             links.hoverLink.target  ▸ 'alpha.kode:3'
-            ked.title.titlemsg.text ▸ 'alpha.kode:3'
+            ked.title.msg.text ▸ 'alpha.kode:3'
     
             links.updateLinkAtPos editor.posCell(9 1)
             links.hoverLink         ▸ undefined
@@ -79,7 +79,7 @@ opened = ->
     
             links.updateLinkAtPos()
             links.hoverLink         ▸ undefined
-            ked.title.titlemsg.text ▸ undefined
+            ked.title.msg.text ▸ undefined
         
         ▸ index entries and headers
     
@@ -105,7 +105,7 @@ opened = ->
             moveTo 3 1
     
             links.hoverLink.target   ▸ 'alpha.kode:3'
-            ked.title.titlemsg.text  ▸ 'alpha.kode:3'
+            ked.title.msg.text  ▸ 'alpha.kode:3'
             pointers[-1]             ▸ 'pointer'
     
             underlined 3 1           ▸ true
@@ -115,7 +115,7 @@ opened = ->
             moveTo 9 1
     
             links.hoverLink          ▸ undefined
-            ked.title.titlemsg.text  ▸ undefined
+            ked.title.msg.text  ▸ undefined
             pointers[-1]             ▸ 'text'
             underlined 3 1           ▸ false
     
@@ -131,14 +131,14 @@ opened = ->
         ▸ reloading an index keeps its links
     
             state.setMainCursor 3 1
-            ked.title.titlemsg.text  ▸ 'alpha.kode:3'
+            ked.title.msg.text  ▸ 'alpha.kode:3'
     
             ◯ ked.reloadFile()
     
             state.s.sul.length       ▸ 5
             state.linkAt([3 1]).target ▸ 'alpha.kode:3'
             links.hoverLink.target  ▸ 'alpha.kode:3'
-            ked.title.titlemsg.text  ▸ 'alpha.kode:3'
+            ked.title.msg.text  ▸ 'alpha.kode:3'
 
         ▸ loading keeps the text
 
@@ -161,7 +161,7 @@ opened = ->
 
             ◯ loadIndex()
             moveTo 2 3
-            ked.title.titlemsg.text ▸ 'beta.kode'
+            ked.title.msg.text ▸ 'beta.kode'
 
             opens = opened()
             click 2 3 {}
@@ -174,7 +174,7 @@ opened = ->
             opens ▸ [['beta.kode' 0 'ind']]
 
             links.hoverLink         ▸ undefined
-            ked.title.titlemsg.text ▸ undefined
+            ked.title.msg.text ▸ undefined
 
         ▸ a stopped mode adds no links
 
@@ -247,14 +247,14 @@ opened = ->
         pasteText 'https://ked.dev'
         state.deselect()
         state.setMainCursor 9 0
-        ked.title.titlemsg.text  ▸ 'https://ked.dev'
+        ked.title.msg.text  ▸ 'https://ked.dev'
 
         ◯ ked.saveFile()
         ◯ ked.reloadFile()
 
         state.linkAt([9 0]).target ▸ 'https://ked.dev'
         links.hoverLink.target  ▸ 'https://ked.dev'
-        ked.title.titlemsg.text  ▸ 'https://ked.dev'
+        ked.title.msg.text  ▸ 'https://ked.dev'
 
     ▸ link targets
 
@@ -352,7 +352,7 @@ opened = ->
 
         state.setMainCursor 12 0
         links.hoverLink.target              ▸ 'https://ked.dev'
-        ked.title.titlemsg.text             ▸ 'https://ked.dev'
+        ked.title.msg.text             ▸ 'https://ked.dev'
 
         state.setMainCursor 13 0
         links.hoverLink                     ▸ undefined
@@ -413,19 +413,19 @@ opened = ->
 
         pasteText 'https://ked.dev'
         links.hoverLink.target  ▸ 'https://ked.dev'
-        ked.title.titlemsg.text ▸ 'https://ked.dev'
+        ked.title.msg.text ▸ 'https://ked.dev'
 
         state.undo()
         links.hoverLink         ▸ undefined
-        ked.title.titlemsg.text ▸ undefined
+        ked.title.msg.text ▸ undefined
 
         state.redo()
         links.hoverLink.target  ▸ 'https://ked.dev'
-        ked.title.titlemsg.text ▸ 'https://ked.dev'
+        ked.title.msg.text ▸ 'https://ked.dev'
 
         ked.key 'shift+alt+c' editor
         links.hoverLink         ▸ undefined
-        ked.title.titlemsg.text ▸ undefined
+        ked.title.msg.text ▸ undefined
 
     ▸ shift+alt+c removes links
 

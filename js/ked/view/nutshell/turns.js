@@ -11,7 +11,7 @@ import theme from "../../theme/theme.js"
 
 import editor from "../../edit/editor.js"
 
-import msgbubble from "../base/msgbubble.js"
+import msg from "../base/msg.js"
 
 import cocoTrans from "../../util/cocoTrans.js"
 import syntax from "../../util/syntax.js"
@@ -23,32 +23,35 @@ turns = (function ()
     turns["MAX"] = 200
     turns["MAX_BODY_LINES"] = 100
     turns["INDENT"] = 3
-    turns["OPEN_SYMBOLS"] = ['❯','❮']
+    turns["OPEN_TYPES"] = ['ask','answer']
+    turns["SYMBOL_TYPES"] = {'❯':'ask','❮':'answer','⚙':'tool'}
     function turns (screen, name)
     {
         this["onMouse"] = this["onMouse"].bind(this)
         this["partsOf"] = this["partsOf"].bind(this)
         this["rowList"] = this["rowList"].bind(this)
+        this["bodyItems"] = this["bodyItems"].bind(this)
+        this["bodyWidth"] = this["bodyWidth"].bind(this)
         this["bodyOf"] = this["bodyOf"].bind(this)
-        this["hasBody"] = this["hasBody"].bind(this)
         this["entries"] = this["entries"].bind(this)
         this["setMsgs"] = this["setMsgs"].bind(this)
         this["toggle"] = this["toggle"].bind(this)
         this["onKey"] = this["onKey"].bind(this)
         this["postDraw"] = this["postDraw"].bind(this)
-        this["bgSpans"] = this["bgSpans"].bind(this)
+        this["spliceRows"] = this["spliceRows"].bind(this)
         this["loadRows"] = this["loadRows"].bind(this)
         this["sync"] = this["sync"].bind(this)
         this["layout"] = this["layout"].bind(this)
         this["clear"] = this["clear"].bind(this)
         this["onMessage"] = this["onMessage"].bind(this)
+        this["onMsgAction"] = this["onMsgAction"].bind(this)
+        this["makeMsg"] = this["makeMsg"].bind(this)
         this["stop"] = this["stop"].bind(this)
         turns.__super__.constructor.call(this,screen,name,['mouse','scrllr'])
         this.state.readOnly = true
         this.msgs = []
         this.items = []
-        this.ends = []
-        this.fit = []
+        this.shown = []
         this.setColor('bg',theme.nutshell.bg)
         this.setColor('empty',theme.nutshell.bg)
         this.scroll.setColor('bg',theme.nutshell.bg)
@@ -61,22 +64,39 @@ turns = (function ()
         return this.del()
     }
 
-    turns.prototype["onMessage"] = function (text, opt)
+    turns.prototype["makeMsg"] = function (text, opt)
     {
-        var msg, ref
+        var m, ref
 
-        msg = msgbubble.make(text,opt)
-        msg.time = (_k_.isNum((opt != null ? opt.time : undefined)) ? opt.time : Date.now())
+        m = new msg(this.screen,`${this.name}_msg`)
+        m.fill(text,opt)
+        m.time = (_k_.isNum((opt != null ? opt.time : undefined)) ? opt.time : Date.now())
         ref = turns.sanitizedRef((opt != null ? opt.ref : undefined))
         if (ref)
         {
-            msg.ref = ref
+            m.ref = ref
         }
-        if (_k_.in(msg.symbol,turns.OPEN_SYMBOLS))
+        m.item = {expanded:(_k_.in(m.type,turns.OPEN_TYPES))}
+        m.pointerOut = 'text'
+        m.setColor('empty',theme.nutshell.bg)
+        m.on('action',(function (action)
         {
-            msg.expanded = true
+            return this.onMsgAction(m,action)
+        }).bind(this))
+        return m
+    }
+
+    turns.prototype["onMsgAction"] = function (m, action)
+    {
+        if (action === 'click')
+        {
+            return this.toggle(m)
         }
-        this.msgs.push(msg)
+    }
+
+    turns.prototype["onMessage"] = function (text, opt)
+    {
+        this.msgs.push(this.makeMsg(text,opt))
         while (this.msgs.length > turns.MAX)
         {
             this.msgs.shift()
@@ -105,7 +125,7 @@ turns = (function ()
         }
     }
 
-    turns.prototype["sync"] = function (follow, atTop)
+    turns.prototype["sync"] = function (follow)
     {
         var atEnd, cx, cy, inner, span, top, was, x, y
 
@@ -141,7 +161,7 @@ turns = (function ()
             }
         }
         x = _k_.min(cx,this.state.s.lines[y].length)
-        this.state.setCursors([[x,y]],((atTop ? {adjust:{policy:'force',at:'top',offset:0}} : {})))
+        this.state.setCursors([[x,y]])
         this.state.setSelections([])
         if (follow)
         {
@@ -149,75 +169,48 @@ turns = (function ()
         }
     }
 
+    turns["lineOf"] = function (item)
+    {
+        return ((item.line != null) ? ' '.repeat(turns.INDENT) + item.line : '')
+    }
+
+    turns["runsOf"] = function (item)
+    {
+        var fg, i, indent, len, plain, runs
+
+        if (!(item.line != null))
+        {
+            return []
+        }
+        indent = turns.INDENT
+        plain = theme.message[item.msg.type].fg
+        runs = [{x:0,w:indent,fg:plain}]
+        var list = _k_.list(item.fgs)
+        for (i = 0; i < list.length; i++)
+        {
+            fg = list[i]
+            runs.push({x:indent + i,w:1,fg:((fg != null ? fg : plain))})
+        }
+        len = kseg(item.line).length
+        if (len > item.fgs.length)
+        {
+            runs.push({x:indent + item.fgs.length,w:len - item.fgs.length,fg:plain})
+        }
+        return runs
+    }
+
     turns.prototype["loadRows"] = function ()
     {
-        var colors, cols, fg, i, indent, item, level, limit, lines, mark, msg, n, pad, plain, runs, seg, segs, width, y, _136_62_
+        var colors, lines
 
-        cols = this.cells.cols
-        indent = turns.INDENT
-        this.ends = []
-        this.fit = []
-        pad = ' '.repeat(indent)
-        lines = []
-        colors = []
-        var list = _k_.list(this.items)
-        for (y = 0; y < list.length; y++)
+        lines = this.items.map(function (item)
         {
-            item = list[y]
-            msg = item.msg
-            level = theme.message[msg.level]
-            if ((item.line != null))
-            {
-                plain = level.fg
-                lines.push(pad + item.line)
-                runs = [{x:0,w:indent,fg:plain}]
-                var list1 = _k_.list(item.fgs)
-                for (i = 0; i < list1.length; i++)
-                {
-                    fg = list1[i]
-                    runs.push({x:indent + i,w:1,fg:((fg != null ? fg : plain))})
-                }
-                if (kseg(item.line).length > item.fgs.length)
-                {
-                    runs.push({x:indent + item.fgs.length,w:kseg(item.line).length - item.fgs.length,fg:plain})
-                }
-                colors.push(runs)
-                continue
-            }
-            limit = _k_.max(1,cols - 2 - ((item.body ? 3 : 0)))
-            segs = kseg(msgbubble.symbolText(msg))
-            if (segs.length > limit)
-            {
-                segs = segs.slice(0,limit - 1).concat(['…'])
-            }
-            n = segs.length
-            width = 0
-            var list2 = _k_.list(segs)
-            for (var _c_ = 0; _c_ < list2.length; _c_++)
-            {
-                seg = list2[_c_]
-                width += kseg.segWidth(seg)
-            }
-            mark = ''
-            if (item.body)
-            {
-                mark = ' ' + ((msg.expanded ? '▾' : '▸'))
-            }
-            lines.push(' ' + kseg.str(segs) + ' ' + mark)
-            this.ends[y] = 1 + width
-            this.fit[y] = n
-            runs = [{x:0,w:1,fg:level.bg},{x:1,w:1,fg:(((_136_62_=msg.fg) != null ? _136_62_ : level.symbol))}]
-            if (n > 1)
-            {
-                runs.push({x:2,w:n - 1,fg:level.fg})
-            }
-            runs.push({x:n + 1,w:1,fg:level.bg})
-            if (mark.length)
-            {
-                runs.push({x:n + 2,w:3,fg:level.fg})
-            }
-            colors.push(runs)
-        }
+            return turns.lineOf(item)
+        })
+        colors = this.items.map(function (item)
+        {
+            return turns.runsOf(item)
+        })
         if (_k_.empty(lines))
         {
             lines = ['']
@@ -227,24 +220,44 @@ turns = (function ()
         return this.state.clearHistory()
     }
 
-    turns.prototype["bgSpans"] = function (y)
+    turns.prototype["spliceRows"] = function (at, count, rows)
     {
-        var item
+        var cx, cy, lines, runs, segls, x
 
-        item = this.items[y]
-        if (!item || (item.line != null))
+        ;[cx,cy] = this.state.mainCursor()
+        lines = Array.from(this.state.s.lines)
+        segls = (!_k_.empty((rows)) ? kseg.segls(rows.map(function (item)
         {
-            return []
+            return turns.lineOf(item)
+        })) : [])
+        runs = rows.map(function (item)
+        {
+            return turns.runsOf(item)
+        })
+        lines.splice(at,count,...segls)
+        this.state.syntax.colors.splice(at,count,...runs)
+        if (cy >= at + count)
+        {
+            cy += rows.length - count
         }
-        return [[1,this.fit[y] + 1,theme.message[item.msg.level].bg]]
+        else if (cy >= at)
+        {
+            cy = at - 1
+        }
+        this.state.setSelections([])
+        this.state.setSegls(lines)
+        this.state.clearHistory()
+        x = _k_.min(cx,this.state.s.lines[cy].length)
+        this.state.setCursors([[x,cy]])
+        return this.state.initView()
     }
 
     turns.prototype["postDraw"] = function ()
     {
-        var colors, edge, item, top, y
+        var item, m, shown, top, y
 
         top = this.state.s.view[1]
-        edge = theme.nutshell.bg
+        shown = []
         for (y = top; y < _k_.min(this.items.length,top + this.cells.rows); y++)
         {
             item = this.items[y]
@@ -252,20 +265,31 @@ turns = (function ()
             {
                 continue
             }
-            colors = theme.message[item.msg.level]
-            this.cells.set(0,y - top,msgbubble.CAP_L,colors.bg,edge)
-            this.cells.set(this.ends[y],y - top,msgbubble.CAP_R,colors.bg,edge)
+            m = item.msg
+            m.layout(this.cells.x,this.cells.y + y - top,_k_.min(this.cells.cols,m.want()),1)
+            m.draw()
+            shown.push(m)
         }
+        var list = _k_.list(this.shown)
+        for (var _a_ = 0; _a_ < list.length; _a_++)
+        {
+            m = list[_a_]
+            if (!(_k_.in(m,shown)))
+            {
+                m.layout(0,0,0,0)
+                m.hover = false
+            }
+        }
+        return this.shown = shown
     }
 
     turns.prototype["onKey"] = function (key, event)
     {
-        var item, x, y
+        var item
 
         if (key === 'return')
         {
-            ;[x,y] = this.state.mainCursor()
-            item = this.items[y]
+            item = this.items[this.state.mainCursor()[1]]
             if ((item != null ? item.msg : undefined))
             {
                 this.toggle(item.msg)
@@ -275,64 +299,86 @@ turns = (function ()
         return turns.__super__.onKey.call(this,key,event)
     }
 
-    turns.prototype["toggle"] = function (msg)
+    turns.prototype["toggle"] = function (m)
     {
-        if (!this.hasBody(msg))
+        var count, rows, y
+
+        if (!m.hasBody())
         {
             return
         }
-        msg.expanded = !msg.expanded
-        this.sync(false,true)
+        y = this.items.findIndex(function (item)
+        {
+            return item.msg === m && !(item.line != null)
+        })
+        if (y < 0)
+        {
+            return
+        }
+        m.item.expanded = !m.item.expanded
+        m.mark = turns.markOf(m)
+        count = 0
+        while ((this.items[y + 1 + count] != null ? this.items[y + 1 + count].msg : undefined) === m)
+        {
+            count += 1
+        }
+        rows = this.bodyItems(m,this.bodyWidth())
+        this.items.splice(y + 1,count,...rows)
+        this.spliceRows(y + 1,count,rows)
         return post.emit('redraw')
     }
 
     turns.prototype["setMsgs"] = function (list)
     {
-        var msg, usable
+        var plains, usable
 
         usable = function (m)
         {
-            return _k_.isObj(m) && _k_.isStr(m.text) && _k_.in(m.level,['info','error'])
+            return _k_.isObj(m) && _k_.isStr(m.text) && ((msg.ICONS[m.type] != null) || _k_.in(m.level,['info','error']))
         }
-        this.msgs = ((list != null ? list : [])).filter(usable).slice(-turns.MAX).map(turns.sanitized)
-        var list = _k_.list(this.msgs)
-        for (var _a_ = 0; _a_ < list.length; _a_++)
+        plains = ((list != null ? list : [])).filter(usable).slice(-turns.MAX).map(turns.sanitized)
+        this.msgs = plains.map((function (p)
         {
-            msg = list[_a_]
-            if (_k_.in(msg.symbol,turns.OPEN_SYMBOLS))
-            {
-                msg.expanded = true
-            }
-        }
+            return this.makeMsg(p.text,p)
+        }).bind(this))
         return this.sync(true)
     }
 
     turns["sanitized"] = function (m)
     {
-        var msg, ref
+        var out, ref, type, _212_80_
 
-        msg = {text:m.text,level:m.level,symbol:((_k_.isStr(m.symbol) ? m.symbol : '')),time:((_k_.isNum(m.time) ? m.time : 0))}
+        type = m.type
+        if (!(msg.ICONS[type] != null))
+        {
+            type = (m.level === 'error' ? 'error' : (((_212_80_=turns.SYMBOL_TYPES[m.symbol]) != null ? _212_80_ : 'info')))
+        }
+        out = {text:m.text,type:type,time:((_k_.isNum(m.time) ? m.time : 0))}
+        if (_k_.isStr(m.symbol))
+        {
+            out.symbol = m.symbol
+        }
         if (Array.isArray(m.fg) && m.fg.length === 3 && m.fg.every(function (c)
             {
                 return _k_.isNum(c)
             }))
         {
-            msg.fg = m.fg
+            out.fg = m.fg
         }
         if (_k_.isStr(m.body) && !_k_.empty((m.body)) && m.body !== 'undefined')
         {
-            msg.body = m.body
+            out.body = m.body
         }
         if (_k_.isNum(m.timeout))
         {
-            msg.timeout = m.timeout
+            out.timeout = m.timeout
         }
         ref = turns.sanitizedRef(m.ref)
         if (ref)
         {
-            msg.ref = ref
+            out.ref = ref
         }
-        return msg
+        return out
     }
 
     turns["sanitizedRef"] = function (ref)
@@ -370,7 +416,7 @@ turns = (function ()
             var entry, k
 
             entry = {}
-            var list = ['symbol','text','level','fg','body','timeout','time','ref']
+            var list = ['type','symbol','text','fg','body','timeout','time','ref']
             for (var _a_ = 0; _a_ < list.length; _a_++)
             {
                 k = list[_a_]
@@ -383,63 +429,76 @@ turns = (function ()
         })
     }
 
-    turns.prototype["hasBody"] = function (msg)
+    turns.prototype["bodyOf"] = function (m)
     {
-        return (msg.body != null) || (msg.ref != null)
+        return (m.ref ? cocoTrans.bodyOf(m.ref) : m.body)
     }
 
-    turns.prototype["bodyOf"] = function (msg)
+    turns["markOf"] = function (m)
     {
-        return (msg.ref ? cocoTrans.bodyOf(msg.ref) : msg.body)
+        return (m.hasBody() ? ((m.item.expanded ? '▾' : '▸')) : '')
+    }
+
+    turns.prototype["bodyWidth"] = function ()
+    {
+        return _k_.max(1,this.cells.cols - turns.INDENT)
+    }
+
+    turns.prototype["bodyItems"] = function (m, w)
+    {
+        var key
+
+        if (!m.item.expanded || !m.hasBody())
+        {
+            return []
+        }
+        key = `${w}:${(m.ref != null ? m.ref.resOffset : undefined)}`
+        if (m.item.bodyKey !== key)
+        {
+            m.item.bodyRows = turns.bodyRows(this.partsOf(m),w,m.type)
+            m.item.bodyKey = key
+        }
+        return m.item.bodyRows.map(function (row)
+        {
+            return {msg:m,line:row.line,fgs:row.fgs}
+        })
     }
 
     turns.prototype["rowList"] = function ()
     {
-        var key, list, msg, row, w
+        var list, m, rows, w
 
         list = []
-        w = _k_.max(1,this.cells.cols - turns.INDENT)
+        w = this.bodyWidth()
         var list1 = _k_.list(this.msgs)
         for (var _a_ = 0; _a_ < list1.length; _a_++)
         {
-            msg = list1[_a_]
-            list.push({msg:msg,body:this.hasBody(msg)})
-            if (msg.expanded && this.hasBody(msg))
+            m = list1[_a_]
+            m.mark = turns.markOf(m)
+            list.push({msg:m})
+            rows = this.bodyItems(m,w)
+            if (_k_.empty(rows))
             {
-                key = `${w}:${(msg.ref != null ? msg.ref.resOffset : undefined)}`
-                if (msg.bodyKey !== key)
-                {
-                    msg.bodyRows = turns.bodyRows(this.partsOf(msg),w,msg.level)
-                    msg.bodyKey = key
-                }
-                var list2 = _k_.list(msg.bodyRows)
-                for (var _b_ = 0; _b_ < list2.length; _b_++)
-                {
-                    row = list2[_b_]
-                    list.push({msg:msg,line:row.line,fgs:row.fgs})
-                }
+                delete m.item.bodyRows
+                delete m.item.bodyKey
             }
-            else if (msg.bodyRows)
-            {
-                delete msg.bodyRows
-                delete msg.bodyKey
-            }
+            list = list.concat(rows)
         }
         return list
     }
 
-    turns.prototype["partsOf"] = function (msg)
+    turns.prototype["partsOf"] = function (m)
     {
-        if (msg.ref)
+        if (m.ref)
         {
-            return cocoTrans.partsOf(msg.ref)
+            return cocoTrans.partsOf(m.ref)
         }
-        return (!_k_.empty((msg.body)) ? [{text:msg.body}] : [])
+        return (!_k_.empty((m.body)) ? [{text:m.body}] : [])
     }
 
     turns["bodyRows"] = function (parts, w, level)
     {
-        var classes, colors, left, li, lines, more, part, pi, plain, rows, segl, segls, syn, _270_46_
+        var classes, colors, left, li, lines, more, part, pi, plain, rows, segl, segls, syn, _300_46_
 
         rows = []
         left = turns.MAX_BODY_LINES
@@ -479,12 +538,12 @@ turns = (function ()
             for (li = 0; li < list1.length; li++)
             {
                 segl = list1[li]
-                classes = ((_270_46_=(syn != null ? syn.getClasses(li) : undefined)) != null ? _270_46_ : [])
+                classes = ((_300_46_=(syn != null ? syn.getClasses(li) : undefined)) != null ? _300_46_ : [])
                 colors = segl.map(function (seg, i)
                 {
-                    var _271_87_, _271_97_
+                    var _301_87_, _301_97_
 
-                    return (part.ext ? (((_271_97_=syntax.themeColor(((_271_87_=classes[i]) != null ? _271_87_ : 'text'))) != null ? _271_97_ : plain)) : plain)
+                    return (part.ext ? (((_301_97_=syntax.themeColor(((_301_87_=classes[i]) != null ? _301_87_ : 'text'))) != null ? _301_97_ : plain)) : plain)
                 })
                 rows = rows.concat(turns.chunks(segl,colors,w))
             }
@@ -526,29 +585,26 @@ turns = (function ()
 
     turns.prototype["onMouse"] = function (event)
     {
-        var click, col, item, plain, ret, y, _300_56_
+        var m, plain, res, ret, _331_56_
 
         if (this.hidden() || this.collapsed())
         {
             return
         }
-        plain = event.button === 'left' && (((_300_56_=event.count) != null ? _300_56_ : 1)) < 2 && !(event.shift || event.alt || event.cmd || event.ctrl)
-        if (event.type === 'press' && plain && this.cells.isInsideEvent(event))
-        {
-            ;[col,y] = this.eventCell(event)
-            this.pressed = {col:col,y:y}
-        }
         ret = turns.__super__.onMouse.call(this,event)
-        if (event.type === 'release' && this.pressed)
+        plain = event.button === 'left' && (((_331_56_=event.count) != null ? _331_56_ : 1)) < 2 && !(event.shift || event.alt || event.cmd || event.ctrl)
+        var list = _k_.list(this.shown.slice())
+        for (var _a_ = 0; _a_ < list.length; _a_++)
         {
-            click = this.pressed
-            delete this.pressed
-            ;[col,y] = this.eventCell(event)
-            item = this.items[this.state.posForCell(col,y)[1]]
-            if (col === click.col && y === click.y && _k_.empty((this.state.s.selections)) && item && !(item.line != null) && item.body)
+            m = list[_a_]
+            if (event.type === 'press' && !plain)
             {
-                this.toggle(item.msg)
-                return {redraw:true}
+                continue
+            }
+            res = m.onMouse(event)
+            if ((res != null ? res.redraw : undefined))
+            {
+                ret = res
             }
         }
         return ret
@@ -559,4 +615,4 @@ turns = (function ()
 
 export default turns;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoidHVybnMuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL3ZpZXcvbnV0c2hlbGwvdHVybnMua29kZSJdLCJtYXBwaW5ncyI6Ijs7OztPQUFhLFVBQUE7SUFBTTtJQUFLO0lBQUs7O09BQ1YsWUFBVDs7T0FDUyxhQUFUOztPQUNTLGdCQUFaOztPQUNZLGdCQUFSO09BQWtCLGFBQWxCOzs7QUFFVixTQUFEOztzQkFBTztJQVdILE9BQUMsUUFBZ0I7SUFDakIsT0FBQyxtQkFBZ0I7SUFDakIsT0FBQyxXQUFnQjtJQUNqQixPQUFDLGtCQUFpQixJQUFJO2FBRXRCLE9BQUcsUUFBTzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs4Q0FFQSxPQUFPLE1BQU0sUUFBUTtRQUUzQixLQUFDLE1BQU0sV0FBVztRQUVsQixLQUFDO1FBQ0QsS0FBQztRQUNELEtBQUM7UUFDRCxLQUFDO1FBRUQsS0FBQyxTQUFTLEtBQVEsTUFBTSxTQUFTO1FBQ2pDLEtBQUMsU0FBUyxRQUFRLE1BQU0sU0FBUztRQUNqQyxLQUFDLE9BQU8sU0FBUyxLQUFLLE1BQU0sU0FBUztRQUVyQyxLQUFLLEdBQUcsbUJBQW1CLEtBQUM7OztxQkFFaEM7O1FBRUksS0FBSyxlQUFlLG1CQUFtQixLQUFDO2VBQ3hDLEtBQUM7OztxQkFFTCx3QkFBVyxNQUFLOzs7O1FBRVosTUFBTSxVQUFVLEtBQUssS0FBSztRQUMxQixJQUFJLFFBQW9CLFdBQWIsY0FBQSxJQUFLLHFCQUFjLElBQUksT0FBTyxLQUFLO1FBQzlDLE1BQVcsTUFBTSxjQUFhLGNBQUEsSUFBSztZQUNqQjs7WUFBbEIsSUFBSSxNQUFPOzttQkFDWSxJQUFJLE9BQVUsTUFBTTs7WUFBM0MsSUFBSSxXQUFXOztRQUNmLEtBQUMsS0FBSyxLQUFLO2VBQ1MsS0FBQyxLQUFLLFNBQVMsTUFBTTs7WUFBekMsS0FBQyxLQUFLOztRQUNOLEtBQUMsS0FBSztlQUNOLEtBQUssS0FBSzs7O3FCQUVkOztRQUVJLEtBQUM7ZUFDRCxLQUFDOzs7cUJBRUwscUJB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
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoidHVybnMuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL3ZpZXcvbnV0c2hlbGwvdHVybnMua29kZSJdLCJtYXBwaW5ncyI6Ijs7OztPQUFhLFVBQUE7SUFBTTtJQUFLO0lBQUs7O09BQ1YsWUFBVDs7T0FDUyxhQUFUOztPQUNTLFVBQVo7O09BQ1ksZ0JBQVI7T0FBa0IsYUFBbEI7OztBQUVWLFNBQUQ7O3NCQUFPO0lBV0gsT0FBQyxRQUFnQjtJQUNqQixPQUFDLG1CQUFnQjtJQUNqQixPQUFDLFdBQWdCO0lBQ2pCLE9BQUMsZ0JBQWlCLE1BQU07SUFDeEIsT0FBQyxrQkFBaUIsSUFBSSxNQUFNLElBQUksU0FBUyxJQUFJO2FBRTdDLE9BQUcsUUFBTzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs4Q0FFQSxPQUFPLE1BQU0sUUFBUTtRQUUzQixLQUFDLE1BQU0sV0FBVztRQUVsQixLQUFDO1FBQ0QsS0FBQztRQUNELEtBQUM7UUFFRCxLQUFDLFNBQVMsS0FBUSxNQUFNLFNBQVM7UUFDakMsS0FBQyxTQUFTLFFBQVEsTUFBTSxTQUFTO1FBQ2pDLEtBQUMsT0FBTyxTQUFTLEtBQUssTUFBTSxTQUFTO1FBRXJDLEtBQUssR0FBRyxtQkFBbUIsS0FBQzs7O3FCQUVoQzs7UUFFSSxLQUFLLGVBQWUsbUJBQW1CLEtBQUM7ZUFDeEMsS0FBQzs7O3FCQUVMLHNCQUFTLE1BQUs7Ozs7UUFFVixRQUFRLElBQUksS0FBQyxVQUFVLEtBQUM7UUFDeEIsRUFBRSxLQUFLLEtBQUs7UUFDWixFQUFFLFFBQW9CLFdBQWIsY0FBQSxJQUFLLHFCQUFjLElBQUksT0FBTyxLQUFLO1FBQzVDLE1BQVMsTUFBTSxjQUFhLGNBQUEsSUFBSztZQUNqQjs7WUFBaEIsRUFBRSxNQUFPOztRQUNULEVBQUUsUUFBTyxpQkFBVSxFQUFFLEtBQVEsTUFBTTtRQUNuQyxFQUFFLGFBQWE7UUFDZixFQUFFLFNBQVMsUUFBUSxNQUFNLFNBQVM7UUFDbEMsRUFBRSxHQUFHLG9CQUFVOzttQkFBVyxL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

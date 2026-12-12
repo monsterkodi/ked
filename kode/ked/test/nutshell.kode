@@ -4,7 +4,7 @@ use ../theme     ◆ theme
 use ../util      ◆ cocoTools cocoTrans config syntax
 use fs
 use ../util      ◆ harness
-use ../view/base ◆ msgbubble
+use ../view/base ◆ msg
 
 editor   = ked.editor
 nutshell = ked.nutshell
@@ -82,8 +82,8 @@ row = y ->
         post.emit 'nutshell.message' error:'two' symbol:'✘'
         post.emit 'nutshell.message' 'three' body:'more'
         turns.msgs.length ▸ 3
-        turns.msgs[0]     ▸ text:'one' level:'info' symbol:'⦿' fg:undefined body:undefined timeout:undefined time:turns.msgs[0].time
-        turns.msgs[1].level  ▸ 'error'
+        turns.entries()[0] ▸ type:'info' text:'one' time:turns.msgs[0].time
+        turns.msgs[1].type   ▸ 'error'
         turns.msgs[1].symbol ▸ '✘'
         turns.msgs[2].body   ▸ 'more'
         (turns.msgs[0].time <= Date.now()) ▸ true
@@ -102,18 +102,18 @@ row = y ->
   ▸ prompts and answers arrive expanded
 
         reset()
-        post.emit 'nutshell.message' 'ask'    symbol:'❯' body:'ask\nmore'
-        post.emit 'nutshell.message' 'answer' symbol:'❮' body:'answer\nmore'
-        post.emit 'nutshell.message' 'tool'   symbol:'⚙'  body:'tool\nmore'
+        post.emit 'nutshell.message' 'ask'    type:'ask'    body:'ask\nmore'
+        post.emit 'nutshell.message' 'answer' type:'answer' body:'answer\nmore'
+        post.emit 'nutshell.message' 'tool'   type:'tool'   body:'tool\nmore'
         post.emit 'nutshell.message' 'plain'
-        turns.msgs.map((m) -> m.expanded) ▸ [true true undefined undefined]
+        turns.msgs.map((m) -> m.item.expanded) ▸ [true true false false]
         turns.rowList().length ▸ 4 + 2 + 2
 
-        turns.msgs[0].expanded = false
+        turns.msgs[0].item.expanded = false
         turns.rowList().length ▸ 4 + 2
 
         turns.setMsgs turns.entries()
-        turns.msgs.map((m) -> m.expanded) ▸ [true true undefined undefined]
+        turns.msgs.map((m) -> m.item.expanded) ▸ [true true false false]
 
         turns.clear()
 
@@ -126,21 +126,23 @@ row = y ->
         post.emit 'nutshell.message' 'three'
         state = turns.state
         state.readOnly ▸ true
-        state.s.lines.map((l) -> kseg.str l) ▸ [' ⦿ one ' ' ⦿ two  ▸' ' ⦿ three ']
+        state.s.lines.map((l) -> kseg.str l) ▸ ['' '' '']
+        turns.msgs.map((m) -> m.mark) ▸ ['' '▸' '']
         state.mainCursor() ▸ [0 2]
 
         turns.grabFocus()
         press 'up'
         state.mainCursor() ▸ [0 1]
         press 'return'
-        turns.msgs[1].expanded ▸ true
+        turns.msgs[1].item.expanded ▸ true
         down = String.fromCharCode 0x25be
-        state.s.lines.map((l) -> kseg.str l) ▸ [' ⦿ one ' " ⦿ two  #{down}" '   b1' '   b2' ' ⦿ three ']
+        turns.msgs[1].mark ▸ down
+        state.s.lines.map((l) -> kseg.str l) ▸ ['' '' '   b1' '   b2' '']
         state.mainCursor() ▸ [0 1]
 
         press 'down'
         press 'return'
-        turns.msgs[1].expanded ▸ false
+        turns.msgs[1].item.expanded ▸ false
         state.mainCursor() ▸ [0 1]
         state.s.lines.length ▸ 3
 
@@ -149,7 +151,7 @@ row = y ->
         press 'down'
         state.mainCursor() ▸ [0 3]
         press 'return'
-        turns.msgs[1].expanded ▸ false
+        turns.msgs[1].item.expanded ▸ false
         state.mainCursor() ▸ [0 1]
 
         press 'return'
@@ -157,7 +159,7 @@ row = y ->
         press 'down'
         press 'shift+down'
         press 'shift+right'
-        state.textOfSelection() ▸ '   b2\n '
+        state.textOfSelection() ▸ '   b2\n'
         press 'esc'
         state.s.selections.length ▸ 0
         turns.hasFocus() ▸ true
@@ -246,7 +248,7 @@ row = y ->
         nutshell.lastSent = 'was sent'
         nutshell.resize 7
         prompt.grabFocus()
-        saved = turns.msgs.slice()
+        saved = turns.entries()
         nutshell.save()
 
         ked.session.get('nutshell▸draft')  ▸ 'draft\n  - not sent: yet\nlast'
@@ -268,7 +270,7 @@ row = y ->
         nutshell.visible()          ▸ true
         nutshell.active             ▸ true
         nutshell.height()           ▸ 7
-        flat = (list) -> list.map((m) -> [m.text m.level m.symbol m.fg m.body m.time])
+        flat = (list) -> list.map((m) -> [m.text m.type m.symbol m.fg m.body m.time])
         flat(turns.msgs)            ▸ flat(saved)
         prompt.state.getText()      ▸ 'draft\n  - not sent: yet\nlast'
         prompt.state.mainCursor()   ▸ [4 2]
@@ -297,9 +299,9 @@ row = y ->
   ▸ the session values survive the noon format
 
         msgs = [
-            {text:'a: b' level:'info' symbol:'✉︎' fg:[0 255 0] body:'- one\n#x\n| pipe\n\nlead' time:1}
-            {text:' lead and trail ' level:'error' symbol:'⚠' fg:undefined body:undefined timeout:0 time:2}
-            {text:'' level:'info' symbol:'' time:3}
+            {text:'a: b' type:'info' symbol:'✉︎' fg:[0 255 0] body:'- one\n#x\n| pipe\n\nlead' time:1}
+            {text:' lead and trail ' type:'error' symbol:'⚠' fg:undefined body:undefined timeout:0 time:2}
+            {text:'' type:'info' symbol:'' time:3}
         ]
         back = noon.parse(noon.stringify({nutshell:{turns:msgs}} {indent:4 maxalign:8}))
         back.nutshell.turns.map((m) -> m.text)   ▸ ['a: b' ' lead and trail ' '']
@@ -373,24 +375,77 @@ row = y ->
         ked.session.del 'nutshell'
         reset()
 
-  ▸ showMessage can skip the titlemsg
+  ▸ showMessage can skip the title
 
         reset()
-        msg = ked.title.titlemsg
-        msg.clear()
+        shown = ked.title.msg
+        ked.title.clearMessage()
 
         cocoTools.showMessage title:'both'
-        msg.text           ▸ 'both'
+        shown.text         ▸ 'both'
         turns.msgs.length  ▸ 1
-        msg.clear()
+        ked.title.clearMessage()
 
         cocoTools.showMessage title:'only here' nutshellOnly:true
-        msg.text           ▸ undefined
+        shown.text         ▸ undefined
         turns.msgs.map((m) -> m.text) ▸ ['both' 'only here']
 
         cocoTools.showMessage title:'with body' body:'b' nutshellOnly:true
         ked.title.titletabs.tabs.length ▸ 0
         turns.msgs[-1].body ▸ 'b'
+        reset()
+
+  ▸ a toggle only splices the body rows
+
+        reset()
+        open()
+        post.emit 'nutshell.message' 'one'
+        post.emit 'nutshell.message' 'two' body:'b1\nb2'
+        post.emit 'nutshell.message' 'three'
+        state = turns.state
+        top    = state.s.lines[0]
+        bottom = state.s.lines[2]
+        colors = state.syntax.colors
+
+        turns.toggle turns.msgs[1]
+        state.s.lines.length          ▸ 5
+        state.s.lines[0] == top       ▸ true
+        state.s.lines[4] == bottom    ▸ true
+        state.syntax.colors == colors ▸ true
+        state.syntax.colors.length    ▸ 5
+        turns.items.length            ▸ 5
+        turns.items.map((i) -> i.line ? '') ▸ ['' '' 'b1' 'b2' '']
+        state.mainCursor()            ▸ [0 4]
+
+        turns.toggle turns.msgs[1]
+        state.s.lines.length          ▸ 3
+        state.s.lines[0] == top       ▸ true
+        state.s.lines[2] == bottom    ▸ true
+        state.syntax.colors.length    ▸ 3
+        turns.items.length            ▸ 3
+        state.mainCursor()            ▸ [0 2]
+
+        turns.toggle turns.msgs[0]
+        state.s.lines.length          ▸ 3
+        reset()
+
+  ▸ a toggle keeps the view and moves the cursor
+
+        reset()
+        open()
+        rows = turns.cells.rows
+        post.emit 'nutshell.message' 'top' body:'b1\nb2\nb3'
+        for i in 0...rows*2
+            post.emit 'nutshell.message' "m#{i}"
+        state = turns.state
+        state.setView [0 2] 0
+        state.setCursors [[0 5]] adjust:false
+        turns.toggle turns.msgs[0]
+        state.s.view      ▸ [0 2]
+        state.mainCursor() ▸ [0 8]
+        turns.toggle turns.msgs[0]
+        state.s.view      ▸ [0 2]
+        state.mainCursor() ▸ [0 5]
         reset()
 
   ▸ drawing
@@ -403,10 +458,10 @@ row = y ->
         nutshell.draw()
         y = turns.cells.y
         ked.screen.get_char(0 y)   ▸ ' '
-        ked.screen.get_char(1 y)   ▸ msgbubble.CAP_L
+        ked.screen.get_char(1 y)   ▸ msg.CAP_L
         ked.screen.get_char(2 y)   ▸ '⦿'
         row(y)[3...7]              ▸ ' one'
-        ked.screen.get_char(7 y)   ▸ msgbubble.CAP_R
+        ked.screen.get_char(7 y)   ▸ msg.CAP_R
         ked.screen.get_char(2 y+1) ▸ '⚠'
         row(y+2).trim()            ▸ ''
         ked.screen.get_bg(2 y)     ▸ theme.message.info.bg
@@ -427,8 +482,9 @@ row = y ->
         open()
         click = y col=3 ->
             cell = [turns.cells.x+col y]
-            turns.onMouse type:'press' button:'left' cell:cell
+            ret = turns.onMouse type:'press' button:'left' cell:cell
             turns.onMouse type:'release' button:'left' cell:cell
+            ret
         post.emit 'nutshell.message' 'first'
         post.emit 'nutshell.message' 'with body' body:'one\ntwo\n\nfour'
         post.emit 'nutshell.message' 'last'
@@ -565,7 +621,7 @@ row = y ->
         color = clss -> syntax.themeColor clss
 
         turns.msgs = [turns.msgs[1]]
-        turns.msgs[0].expanded = true
+        turns.msgs[0].item.expanded = true
         turns.sync()
         draw()
         row(y).includes('Bash list files') ▸ true
@@ -579,23 +635,23 @@ row = y ->
 
         turns.clear()
         post.emit 'nutshell.message' 'plain' body:'one'
-        turns.msgs[0].expanded = true
+        turns.msgs[0].item.expanded = true
         turns.sync()
         draw()
         fg(x y+1) ▸ theme.message.info.fg
-        turns.msgs[0].bodyRows? ▸ true
-        turns.msgs[0].expanded = false
+        turns.msgs[0].item.bodyRows? ▸ true
+        turns.msgs[0].item.expanded = false
         turns.rowList().length ▸ 1
-        turns.msgs[0].bodyRows ▸ undefined
+        turns.msgs[0].item.bodyRows ▸ undefined
 
         turns.clear()
         for m in new cocoTrans(file 0).read()
             post.emit 'nutshell.message' m.text m
-        turns.msgs[2].expanded = true
+        turns.msgs[2].item.expanded = true
         turns.rowList()
-        cached = turns.msgs[2].bodyRows
+        cached = turns.msgs[2].item.bodyRows
         turns.rowList()
-        turns.msgs[2].bodyRows == cached ▸ true
+        turns.msgs[2].item.bodyRows == cached ▸ true
         fs.rmSync file force:true
         reset()
 
@@ -608,7 +664,7 @@ row = y ->
         for i in 0...rows
             post.emit 'nutshell.message' "m#{i}"
         y = turns.cells.y
-        turns.msgs[0].expanded = true
+        turns.msgs[0].item.expanded = true
         turns.sync true
         turns.rowList().length ▸ 1 + 3 + rows
 
@@ -671,7 +727,7 @@ row = y ->
         ked.screen.init()
         nutshell.draw()
         y = turns.cells.y
-        ked.screen.get_char(ked.t.cols()-2 y) ▸ msgbubble.CAP_R
+        ked.screen.get_char(ked.t.cols()-2 y) ▸ msg.CAP_R
         ked.screen.get_char(ked.t.cols()-3 y) ▸ '…'
         ked.screen.get_char(ked.t.cols()-1 y) ▸ ' '
         reset()
@@ -871,7 +927,7 @@ row = y ->
             post.emit 'nutshell.message' m.text m
         turns.msgs.map((m) -> m.text) ▸ ['first prompt' 'Bash list files' 'Edit a.kode' 'All done.' 'prompt as a list' 'Read name.kode']
         turns.msgs[0].time ▸ Date.parse('2026-12-11T05:00:01.000Z')
-        turns.msgs[1].symbol ▸ '⚙'
+        turns.msgs[1].type ▸ 'tool'
         turns.bodyOf(turns.msgs[1]) ▸ 'ls -la\n\nfile1\nfile2'
         turns.bodyOf(turns.msgs[3]) ▸ 'All done.\n\nMore detail below.'
         turns.msgs[1].body ▸ undefined

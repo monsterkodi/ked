@@ -929,11 +929,11 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
 
         result =◯ bridgeCall b 5 'showMessage' {title:'built'}
         result ▸ content:[{type:'text' text:'message shown'}]
-        title = ked.title.titlemsg
+        title = ked.title.msg
         title.text ▸ 'built'
         title.symbol ▸ ''
-        title.timer ▸ undefined
-        title.clear()
+        ked.title.msgTimer ▸ undefined
+        ked.title.clearMessage()
         turns = ked.nutshell.turns
         turns.msgs[-1].text   ▸ 'built'
         turns.msgs[-1].symbol ▸ title.symbol

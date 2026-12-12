@@ -4,8 +4,8 @@ use ../../edit/tool ◆ belt
 use ../../edit/mode ◆ filepos
 use ../../edit      ◆ mode
 use ../../theme     ◆ color theme
-use ../base         ◆ view crumbs bubble 
-use                 ◆ titlefile titlenovim titlemsg titletabs
+use ../base         ◆ view crumbs bubble msg
+use                 ◆ titlefile titlenovim titletabs
 ■fileposSyntax
     @: ->
     
@@ -45,8 +45,8 @@ use                 ◆ titlefile titlenovim titlemsg titletabs
         @crumbs     = new crumbs      @screen 'title_crumbs'
         @titlefile  = new titlefile   @screen 'title_file'
         @titlenovim = new titlenovim  @screen 'title_novim' @state.name
-        @titlemsg   = new titlemsg    @screen 'title_msg'
-        @filepos    = new bubble      @screen "title_bubble"
+        @msg        = new msg         @screen 'title_msg'
+        @filepos   = new bubble      @screen "title_bubble"
         @titletabs  = new titletabs   @screen 'title_tabs' @editor
 
         @titlenovim.on 'action' @onNovimAction
@@ -58,20 +58,63 @@ use                 ◆ titlefile titlenovim titlemsg titletabs
         @filepos.setColor 'empty' theme.title.empty
         @filepos.syntax = new fileposSyntax
         
+        @msg.setColor 'empty' theme.title.dark
+
         @crumbs.on     'action' @onCrumbsAction
         @titlefile.on  'action' @onFileAction
         @filepos.on    'action' @onFileposAction
         @titletabs.on  'action' @onTabsAction
-        
+        @msg.on        'action' @onMsgAction
+
         post.on 'title.filepos' @onTitleFilepos
+        post.on 'message'       @onMessage
+        post.on 'message.clear' @onMessageClear
 
     stop: =>
 
         clearTimeout @droopTimer if @droopTimer
         delete @droopTimer
+        clearTimeout @msgTimer
 
         post.removeListener 'title.filepos' @onTitleFilepos
-        @titlemsg.stop()
+        post.removeListener 'message'       @onMessage
+        post.removeListener 'message.clear' @onMessageClear
+
+    onMsgAction: action => @clearMessage() if action == 'click'
+
+    onMessageClear: text => @clearMessage() if @msg.text == text
+
+    onMessage: text opt =>
+
+        parsed = msg.parse text opt
+        icon   = parsed.symbol ? msg.ICONS[parsed.type]
+
+        if parsed.body
+            ked?.logfile?.write "#{icon} #{parsed.text}\n#{parsed.body}"
+            post.emit 'message.tab' parsed.text parsed.body
+            ⮐
+
+        @msg.fill text opt
+
+        if @msg.type == 'error'
+            ked?.logfile?.write "#{icon} #{@msg.text}"
+
+        clearTimeout @msgTimer
+        timeout = @msg.timeout ? (@msg.type == 'error' ? 0 : 4000)
+        @msgTimer = setTimeout @clearMessage timeout if timeout
+
+        post.emit 'redraw'
+
+    clearMessage: =>
+
+        clearTimeout @msgTimer
+        delete @msg.text
+        @msg.hover = false
+        post.emit 'redraw'
+
+    noMsg:   => not @msg.text is str
+    msgWant: => @noMsg() ? 0 : @msg.want()
+    msgMin:  => @noMsg() ? 0 : @msg.minWidth()
 
     onTitleFilepos: @fileposl @fileoffs => 
     
@@ -179,7 +222,7 @@ use                 ◆ titlefile titlenovim titlemsg titletabs
 
     onMouse: event =>
 
-        ⮐ redraw:true if @titlemsg.onMouse event
+        ⮐ redraw:true if @msg.onMouse event
 
         cret = @crumbs    .onMouse event
         sret = @titlefile .onMouse event
@@ -242,9 +285,9 @@ use                 ◆ titlefile titlenovim titlemsg titletabs
         novimWant  = mode.isActive(@state 'novim') ? @titlenovim.want() : 0
 
         fixed = @gutter + 1 + @titlefile.width + @filepos.rounded.length + marks.length + 2
-        @titletabs.fit @cells.cols - fixed - crumbsMin - @titlemsg.minWidth()
+        @titletabs.fit @cells.cols - fixed - crumbsMin - @msgMin()
         fixed += @titletabs.width
-        items = [{want:novimWant} {want:@titlemsg.want() min:@titlemsg.minWidth()} {want:crumbsWant min:crumbsMin}]
+        items = [{want:novimWant} {want:@msgWant() min:@msgMin()} {want:crumbsWant min:crumbsMin}]
 
         [nw mw cw] = @hbox_shrink items @cells.cols-fixed
         @widths = novim:nw message:mw crumbs:cw
@@ -324,7 +367,11 @@ use                 ◆ titlefile titlenovim titlemsg titletabs
             add ' ' null 'dark'
         add '' 'dark' @color.gutter
 
-        @titlemsg.draw @cells.x+msgX @cells.y msgW
+        if @noMsg() or msgW < 3
+            @msg.layout 0 0 0 0
+        else
+            @msg.layout @cells.x+msgX @cells.y msgW 1
+            @msg.draw()
 
         novimEnd = msgW ? msgX : cols
         if mode.isActive(@state 'novim') and novimEnd - novimX > 2

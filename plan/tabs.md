@@ -110,7 +110,7 @@ a buffer without a file is a note. `titletabs.active` is its meta: `{text}` for 
 `text` is what cmd+r reverts to and cmd+s replaces with the buffer. `newFile` sets the meta and `loadFile` clears it,
 so the meta of one buffer never sticks to the next one (cmd+s on a new buffer once overwrote the text of a message tab).
 
-- message tabs come from the `message` post with a body: `titlemsg` logs them and emits `message.tab`,
+- message tabs come from the `message` post with a body: the title logs them and emits `message.tab`,
   `ked.addMessageTab` appends the tab at the end, nothing is shown in the title and the focus stays.
   the tab is fully wrapped, `md` syntax, markd on. `ked.makeNote label text` builds it, untitled notes use it without label
 - a note is a parked tab like any other, with `label`, `text` and `file: null`. `metaOf` and the meta list know `text`

@@ -2,9 +2,9 @@ use fs
 use ../../kxk     ▪ kseg util post sleep noon
 use ../edit       ◆ mode
 use ../edit/tool  ◆ belt
-use ../theme      ◆ theme icons
+use ../theme      ◆ theme icons color
 use ../util       ◆ harness
-use ../view/base  ◆ msgbubble
+use ../view/base  ◆ msg
 
 editor = ked.editor
 setup  = editor.setup
@@ -335,40 +335,102 @@ titleRow = w ->
 
     ▸ a message bubble is made from the message post
 
-        msgbubble.make('hi')                     ▸ text:'hi' level:'info' symbol:'⦿' fg:undefined body:undefined timeout:undefined
-        msgbubble.make('hi' symbol:'✔' fg:'#0f0') ▸ text:'hi' level:'info' symbol:'✔' fg:[0 255 0] body:undefined timeout:undefined
-        msgbubble.make(error:'bad')              ▸ text:'bad' level:'error' symbol:'⚠' fg:undefined body:undefined timeout:undefined
-        msgbubble.make(info:'' symbol:'✔')       ▸ text:'' level:'info' symbol:'✔' fg:undefined body:undefined timeout:undefined
-        msgbubble.make('t' body:'b' timeout:0)   ▸ text:'t' level:'info' symbol:'⦿' fg:undefined body:'b' timeout:0
-        msgbubble.make(error:'e' timeout:500)    ▸ text:'e' level:'error' symbol:'⚠' fg:undefined body:undefined timeout:500
-        msgbubble.make('t' body:'')              ▸ text:'t' level:'info' symbol:'⦿' fg:undefined body:undefined timeout:undefined
+        msg.parse('hi')                      ▸ text:'hi' type:'info' symbol:undefined fg:undefined body:undefined timeout:undefined
+        msg.parse('hi' symbol:'✔' fg:'#0f0') ▸ text:'hi' type:'info' symbol:'✔' fg:[0 255 0] body:undefined timeout:undefined
+        msg.parse(error:'bad')               ▸ text:'bad' type:'error' symbol:undefined fg:undefined body:undefined timeout:undefined
+        msg.parse(info:'' symbol:'✔')        ▸ text:'' type:'info' symbol:'✔' fg:undefined body:undefined timeout:undefined
+        msg.parse('t' body:'b' timeout:0)    ▸ text:'t' type:'info' symbol:undefined fg:undefined body:'b' timeout:0
+        msg.parse(error:'e' timeout:500)     ▸ text:'e' type:'error' symbol:undefined fg:undefined body:undefined timeout:500
+        msg.parse('t' body:'')               ▸ text:'t' type:'info' symbol:undefined fg:undefined body:undefined timeout:undefined
+
+    ▸ the type decides the icon
+
+        msg.parse('q' type:'ask').type             ▸ 'ask'
+        msg.parse('q' type:'nope').type            ▸ 'info'
+        msg.parse(error:'q' type:'ask').type       ▸ 'error'
+        msg.parse('q' type:'ask' symbol:'❯').symbol ▸ undefined
+        msg.parse('q' type:'tool' symbol:'x').symbol ▸ 'x'
+
+        for type,icon of msg.ICONS
+            m = new msg ked.screen 'title_test'
+            m.fill 'q' type:type
+            [type m.icon()] ▸ [type icon]
 
     ▸ a message bubble measures and draws in graphemes
 
-        msgbubble.symbolText(text:'abc' symbol:'✔') ▸ '✔ abc'
-        msgbubble.symbolText(text:'' symbol:'✔')    ▸ '✔'
-        msgbubble.width(text:'abc' symbol:'✔')      ▸ 7
-        msgbubble.width(text:'abc' symbol:'✉︎')      ▸ 7
+        fresh = (text opt) ->
+            m = new msg ked.screen 'title_test'
+            m.fill text opt
+            m.setColor 'empty' theme.title.dark
+            m
 
-        msg = msgbubble.make 'markdown' symbol:'✉︎'
-        title.titlemsg.layout 0 0 30 1
+        wantOf = (text opt) -> fresh(text opt).want()
+
+        fresh('abc' symbol:'✔').symbolText() ▸ '✔ abc'
+        fresh('' symbol:'✔').symbolText()    ▸ '✔'
+        wantOf('abc' symbol:'✔')             ▸ 7
+        wantOf('abc' symbol:'✉︎')      ▸ 7
+
+        m = fresh 'markdown' symbol:'✉︎'
+        m.layout 0 0 12 1
         ked.screen.init()
-        msgbubble.draw title.titlemsg.cells 0 0 12 msg theme.title.dark
+        m.draw()
         cells = [0...12].map (i) -> ked.screen.get_char i 0
         cells ▸ ['' '✉︎' ' ' 'm' 'a' 'r' 'k' 'd' 'o' 'w' 'n' '']
 
-        msg = msgbubble.make 'markdown' symbol:'✉︎'
+        m.layout 0 0 8 1
         ked.screen.init()
-        msgbubble.draw title.titlemsg.cells 0 0 8 msg theme.title.dark
+        m.draw()
         [0...8].map((i) -> ked.screen.get_char i 0) ▸ ['' '✉︎' ' ' 'm' 'a' 'r' '…' '']
 
+        m.layout 0 0 3 1
         ked.screen.init()
-        msgbubble.draw title.titlemsg.cells 0 0 3 msg theme.title.dark
+        m.draw()
         [0...3].map((i) -> ked.screen.get_char i 0) ▸ ['' '✉︎' '']
 
+        m.layout 0 0 2 1
         ked.screen.init()
-        msgbubble.draw title.titlemsg.cells 0 0 2 msg theme.title.dark
+        m.draw()
         ked.screen.get_char(0 0) ▸ ' '
+
+    ▸ the type decides the colors
+
+        for type of msg.ICONS
+            m = new msg ked.screen 'title_test'
+            m.fill 'q' type:type
+            m.setColor 'empty' theme.title.dark
+            m.layout 0 0 6 1
+            ked.screen.init()
+            m.draw()
+            [type ked.screen.get_bg(2 0)] ▸ [type theme.message[type].bg]
+
+    ▸ a msg brightens on hover and emits its click
+
+        m = new msg ked.screen 'title_test'
+        m.fill 'hover me'
+        m.setColor 'empty' theme.title.dark
+        m.layout 5 0 12 1
+        actions = []
+        m.on 'action' (action) -> actions.push action
+
+        ked.screen.init()
+        m.draw()
+        ked.screen.get_bg(7 0) ▸ theme.message.info.bg
+
+        m.onMouse type:'move' cell:[7 0]
+        m.hover ▸ true
+        ked.screen.init()
+        m.draw()
+        ked.screen.get_bg(7 0) ▸ color.brighten(theme.message.info.bg msg.HOVER)
+
+        m.onMouse type:'press' cell:[7 0] button:'left'
+        actions ▸ ['enter' 'click']
+
+        m.onMouse type:'move' cell:[30 0]
+        m.hover ▸ false
+        ked.screen.init()
+        m.draw()
+        ked.screen.get_bg(7 0) ▸ theme.message.info.bg
 
     ▸ the width budget shrinks in order
 
@@ -403,7 +465,7 @@ titleRow = w ->
         row.includes('✔ built')              ▸ true
         ked.screen.get_fg(row.indexOf('✔') 0) ▸ [0 255 0]
 
-        title.titlemsg.clear()
+        title.clearMessage()
 
     ▸ novim shrinks first, then the message, then the crumbs
 
@@ -432,7 +494,7 @@ titleRow = w ->
         row.includes('⦿') ▸ true
         row.includes('…') ▸ false
 
-        title.titlemsg.clear()
+        title.clearMessage()
         mode.stop state 'novim'
 
     ▸ a message without text shows only its symbol
@@ -445,17 +507,17 @@ titleRow = w ->
         row.includes('✔')                     ▸ true
         ked.screen.get_fg(row.indexOf('✔') 0) ▸ [0 255 0]
 
-        title.titlemsg.clear()
+        title.clearMessage()
 
     ▸ ked errors are messages
 
         file = ked.currentFile
         ked.currentFile = null
         ◯ ked.saveFile()
-        title.titlemsg.text ▸ 'no file name'
+        title.msg.text ▸ 'no file name'
         ked.currentFile = file
 
-        title.titlemsg.clear()
+        title.clearMessage()
 
     ▸ a message with a body is logged
 
@@ -468,7 +530,7 @@ titleRow = w ->
         post.emit 'message' error:'bad'
 
         ked.logfile.write = write
-        title.titlemsg.clear()
+        title.clearMessage()
         title.titletabs.clear()
 
         logged ▸ ['✉︎ long\none\ntwo' '⚠ bad']
@@ -508,7 +570,7 @@ titleRow = w ->
         tabs.tabs.map((t) -> t.modes)            ▸ [['markd'] ['markd']]
         tabs.files.map((f) -> f.row.text) ▸ ["#{icons.msg} first" "#{icons.msg} second"]
 
-        title.titlemsg.text ▸ 'shown'
+        title.msg.text ▸ 'shown'
         ked.currentFile     ▸ file
         tabs.active?        ▸ false
 
@@ -549,7 +611,7 @@ titleRow = w ->
         saved                                ▸ true
         state.isDirty()                      ▸ false
         tabs.active.text                     ▸ 'Sone\ntwo'
-        title.titlemsg.text                  ▸ 'shown'
+        title.msg.text                  ▸ 'shown'
 
         state.insert 'T'
         ◯ ked.reloadFile()
@@ -557,7 +619,7 @@ titleRow = w ->
 
         tabs.clear()
         tabs.active = null
-        title.titlemsg.clear()
+        title.clearMessage()
 
     ▸ a message tab hides the markup
 

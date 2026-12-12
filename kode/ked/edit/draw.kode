@@ -70,8 +70,6 @@ use              ◆ mode
         @emit 'draw' @name
         super()
 
-    bgSpans: y => []
-
     postDraw: =>
 
 #!line
@@ -121,7 +119,6 @@ use              ◆ mode
                 bgSpans.push [span[0] span[1] color.values(span[2])]
 
         bgSpans = bgSpans.concat mode.bgSpans(@state y)
-        bgSpans = bgSpans.concat @bgSpans(y)
 
         classes ?= syntax.getClasses y # one scan per line, not per column
 

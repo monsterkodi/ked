@@ -204,6 +204,21 @@
       "bg": "#333",
       "fg": "#888",
       "symbol": "#8cf"
+    },
+    "ask": {
+      "bg": "#234",
+      "fg": "#9bd",
+      "symbol": "#8cf"
+    },
+    "answer": {
+      "bg": "#243",
+      "fg": "#9c9",
+      "symbol": "#8f8"
+    },
+    "tool": {
+      "bg": "#333",
+      "fg": "#888",
+      "symbol": "#fc8"
     }
   },
   "nutshell": {

@@ -55,7 +55,7 @@ the links mode acts on it, an editor without the mode follows no links:
 
 - cmd+enter and ctrl+enter: `links.handleKey` follows the link under the main cursor, otherwise the key stays unhandled and `jumpToWordAtCursor` jumps to the word as before
 - cmd+click and ctrl+click: `mode.mousePress` asks the modes, `links.mousePress` follows the link at the clicked position, otherwise the editor jumps to the word
-- the titlemsg shows the target while the main cursor is on a link
+- the title msg shows the target while the main cursor is on a link
 
 ## preview
 
@@ -88,7 +88,7 @@ when the link under the mouse or the cursor changes, `setLink` sets `hoverLink` 
 - the pointer is the hand for a link, otherwise the pointer type of the editor. `mouseHover` updates it on every move, also when the link didn't change
 - the underline is drawn by `postDraw` with a temporary style area through `susan.drawArea` in the fixed color `link ul` of the theme, only while the link is still at its place
 - `textLoaded` drops the hovered link and looks at the main cursor again, so the hint goes as soon as a followed file opens and is back after a save
-- the hint shows the target without a timeout and takes it back with `message.clear`, which only clears the titlemsg if it still shows that text
+- the hint shows the target without a timeout and takes it back with `message.clear`, which only clears the title msg if it still shows that text
 - stopping the mode drops the link
 
 how a link looks is up to the mode.

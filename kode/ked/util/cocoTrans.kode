@@ -11,7 +11,7 @@ use ◆ detector
     the full text of each one lives in the file, so a body is read when somebody asks for it
     the format belongs to claude code, whatever is not understood is skipped
 
-    ❖ msg  {text symbol level kind time ref}   # a message of the nutshell, kind is 'prompt' 'answer' or 'tool'
+    ❖ msg  {text type time ref}   # a message of the nutshell, type is 'ask' 'answer' or 'tool'
     ❖ ref  {file offset length kind id resOffset resLength}   # where the entry is in the file, bytes. a tool has the id and, when its result arrived, the place of that
 ###
 
@@ -69,14 +69,14 @@ use ◆ detector
         if entry.type == 'user'
             text = cocoTrans.unwrapped cocoTrans.textOf(content)
             ⮐ null if empty(text) or text.startsWith('<') or text.startsWith('[Request interrupted')
-            ⮐ text:cocoTrans.title(text) symbol:'❯' level:'info' kind:'prompt' time:time ref:Object.assign({} ref {kind:'prompt'})
+            ⮐ text:cocoTrans.title(text) type:'ask' time:time ref:Object.assign({} ref {kind:'prompt'})
 
         if entry.type == 'assistant' and Array.isArray content
             for block in content
                 if block?.type == 'text' and block.text is str and valid(block.text.trim())
-                    ⮐ text:cocoTrans.title(block.text) symbol:'❮' level:'info' kind:'answer' time:time ref:Object.assign({} ref {kind:'answer'})
+                    ⮐ text:cocoTrans.title(block.text) type:'answer' time:time ref:Object.assign({} ref {kind:'answer'})
                 if block?.type == 'tool_use' and block.name is str and not block.name.startsWith('mcp__ked__')
-                    ⮐ text:cocoTrans.toolTitle(block.name block.input) symbol:'⚙' level:'info' kind:'tool' time:time ref:Object.assign({} ref {kind:'tool' id:block.id})
+                    ⮐ text:cocoTrans.toolTitle(block.name block.input) type:'tool' time:time ref:Object.assign({} ref {kind:'tool' id:block.id})
 
         null
 
@@ -240,7 +240,7 @@ use ◆ detector
 
         msg = cocoTrans.turnOf entry ref
         ⮐ if not msg
-        @tools[msg.ref.id] = msg.ref if msg.kind == 'tool' and msg.ref.id
+        @tools[msg.ref.id] = msg.ref if msg.type == 'tool' and msg.ref.id
         msgs.push msg
 
 export cocoTrans

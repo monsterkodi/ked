@@ -61,7 +61,7 @@ coco, the co-coder, is claude seen from ked. `kode/ked/util/coco.kode` is the wh
   answers with the files and their status, `no changes`, or an error for an unknown revision
 - a diff tab parks and restores like a file tab, `shift+cmd+t` closes it, cmd+s and cmd+r do nothing.
   the same diff again replaces its tab, a named tab (`tab`) is updated in place. `dir` is the repo for the crumbs
-- `showMessage {title body timeout}`: `title` goes to the titlemsg with the symbol ☻. with a `body` the symbol is U+F075,
+- `showMessage {title body timeout}`: `title` goes to the title msg with the symbol ☻. with a `body` the symbol is U+F075,
   the message is not shown in the title: it is logged (`symbol title`, then the body) and `message.tab` appends a tab
   at the end with the body, the title is its label. the current buffer and focus stay. the tab is wrapped, `md` syntax with markd,
   cmd+s keeps the edited text in the tab, cmd+r brings it back
@@ -130,8 +130,8 @@ coco, the co-coder, is claude seen from ked. `kode/ked/util/coco.kode` is the wh
 - `prompt.submit` ➜ `claude works on: <first line>`, `tool.call` ➜ `claude: Edit ked.kode`, the tools of ked itself are skipped
 - `session.state` ➜ `claude waits for permission`, `claude waits for your answer`, `claude is done` when a turn ends
 - the plugin no longer sends tool messages: the tool calls reach the nutshell turns through the transcript feed (`cocoTrans`), see plan/nutshell.md.
-  `showMessage` keeps `nutshellOnly:true` for messages that show in the turns and not in the titlemsg
-- each message replaces the last in the titlemsg and stays, the same title is not sent twice. errors are swallowed,
+  `showMessage` keeps `nutshellOnly:true` for messages that show in the turns and not in the title
+- each message replaces the last in the title and stays, the same title is not sent twice. errors are swallowed,
   a missing ked never slows claude
 - it lives in `~/.claude/hooks/ked-events`, versioned with `~/.claude`, not in the ked repo.
   `CLAUDE_CODE_PLUGIN_DIRS` in the env of `~/.claude/settings.json` loads it in every session and reloads it on save

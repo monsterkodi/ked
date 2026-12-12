@@ -1,0 +1,94 @@
+use ../../../kxk ▪ kseg post
+use ../../theme  ◆ color theme
+use ../base      ◆ bubble
+
+■msg□bubble
+###
+    an event that happened, shown as a bubble: rounded caps, an icon and a title
+    the type decides the icon and the colors, hovering brightens the bubble, a click emits the action 'click'
+    the title bar owns one, the turns of the nutshell own many
+    a message may have a body: the text itself or a ref, with which the owner fetches it
+    the owner is free to keep its own data in @item
+
+    ❖ type  'info' 'error' 'ask' 'answer' or 'tool'  # the key of msg.ICONS and of theme.message
+###
+
+    @CAP_L: String.fromCharCode(0xe0b6)
+    @CAP_R: String.fromCharCode(0xe0b4)
+    @HOVER: 0.5
+    @ICONS: {info:'⦿' error:'⚠' ask:'❯' answer:'❮' tool:'⚙'}
+
+    @parse: text opt ->
+
+        type = null
+
+        if text is obj
+            for k in ['error' 'info']
+                if text[k]?
+                    opt  = text if not opt?
+                    type = k
+                    text = text[k]
+                    break
+
+        opt  ?= {}
+        type = opt.type if not type? and msg.ICONS[opt.type]?
+        type ?= 'info'
+
+        symbol = opt.symbol is str ? opt.symbol : undefined
+        symbol = undefined if symbol == msg.ICONS[type]
+        fg     = opt.fg is str ? color.values(opt.fg) : opt.fg
+        body   = valid(opt.body) ? opt.body : undefined
+
+        text:text type:type symbol:symbol fg:fg body:body timeout:opt.timeout
+
+    @: screen name ->
+
+        super screen name
+
+        @type = 'info'
+        @mark = ''
+        @item = {}
+
+    fill: text opt =>
+
+        Object.assign @ msg.parse(text opt)
+        @
+
+    onMouseLeave: event =>
+
+        post.emit 'pointer' @pointerOut if @pointerOut
+        super event
+
+    icon:       => @symbol ? msg.ICONS[@type]
+    hasBody:    => @body? or @ref?
+    symbolText: => trim "#{@icon()} #{@text}"
+    minWidth:   => 3
+
+    want: =>
+
+        w = kseg(@symbolText()).length + 2
+        w += @mark.length + 1 if @mark.length
+        w
+
+    draw: ->
+
+        ⮐ if @hidden() or @collapsed() or @cells.cols < 3
+
+        colors = theme.message[@type]
+        bg     = @hover ? color.brighten(colors.bg msg.HOVER) : colors.bg
+        edge   = @color.empty
+        markW  = @mark.length ? @mark.length + 1 : 0
+        w      = min kseg(@symbolText()).length+2 max(3 @cells.cols-markW)
+        segs   = kseg @symbolText()
+        segs   = (w > 3 ? segs.slice(0 w-3).concat(['…']) : [segs[0]]) if segs.length > w-2
+
+        @cells.set 0 0 msg.CAP_L bg edge
+        for ch,i in segs
+            fg = i == 0 ? (@fg ? colors.symbol) : colors.fg
+            @cells.set i+1 0 ch fg bg
+        @cells.set w-1 0 msg.CAP_R bg edge
+
+        for ch,i in kseg(@mark)
+            @cells.set w+1+i 0 ch colors.fg edge
+
+export msg

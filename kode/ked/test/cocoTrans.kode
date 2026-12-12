@@ -57,9 +57,7 @@ lineInfo = file needle ->
 
         msg = cocoTrans.turnOf user('hello\nworld') ref
         msg.text   ▸ 'hello'
-        msg.symbol ▸ '❯'
-        msg.level  ▸ 'info'
-        msg.kind   ▸ 'prompt'
+        msg.type   ▸ 'ask'
         msg.time   ▸ Date.parse('2026-12-11T05:00:00.000Z')
         msg.ref    ▸ {file:'f' offset:5 length:7 kind:'prompt'}
 
@@ -73,13 +71,11 @@ lineInfo = file needle ->
 
         msg = cocoTrans.turnOf ai({type:'text' text:'Answer.\nMore'}) ref
         msg.text   ▸ 'Answer.'
-        msg.symbol ▸ '❮'
-        msg.kind   ▸ 'answer'
+        msg.type   ▸ 'answer'
 
         msg = cocoTrans.turnOf ai({type:'tool_use' id:'t1' name:'Edit' input:{file_path:'/a/b.kode'}}) ref
         msg.text   ▸ 'Edit b.kode'
-        msg.symbol ▸ '⚙'
-        msg.kind   ▸ 'tool'
+        msg.type   ▸ 'tool'
         msg.ref    ▸ {file:'f' offset:5 length:7 kind:'tool' id:'t1'}
 
         cocoTrans.turnOf(ai({type:'thinking' thinking:'x'}) ref)                              ▸ null
@@ -96,9 +92,8 @@ lineInfo = file needle ->
         reader = new cocoTrans file 0
         msgs   = reader.read()
 
-        msgs.map((m) -> m.kind)   ▸ ['prompt' 'tool' 'tool' 'answer' 'prompt' 'tool']
+        msgs.map((m) -> m.type)   ▸ ['ask' 'tool' 'tool' 'answer' 'ask' 'tool']
         msgs.map((m) -> m.text)   ▸ ['first prompt' 'Bash list files' 'Edit a.kode' 'All done.' 'prompt as a list' 'Read name.kode']
-        msgs.map((m) -> m.symbol) ▸ ['❯' '⚙' '⚙' '❮' '❯' '⚙']
         msgs[0].time ▸ Date.parse('2026-12-11T05:00:01.000Z')
 
         line = lineInfo file '"uuid":"u1"'
@@ -228,7 +223,7 @@ lineInfo = file needle ->
         file = slash.path dir 'session.jsonl'
         full = fs.readFileSync(fixture()).toString().split('\n')
         got  = []
-        grab = (text opt) -> got.push [text opt.kind opt.symbol opt.ref?.file]
+        grab = (text opt) -> got.push [text opt.type opt.ref?.file]
         post.on 'nutshell.message' grab
 
         server = new coco dir:util.testDir('cocoTrans-coco')
@@ -255,7 +250,7 @@ lineInfo = file needle ->
         fs.utimesSync other time time
         server.pollFeed()
         got.map((g) -> g[0]) ▸ ['Bash list files' 'first prompt']
-        got[-1][3] ▸ other
+        got[-1][2] ▸ other
 
         server.pollFeed()
         got.length ▸ 2

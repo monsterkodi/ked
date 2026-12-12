@@ -41,23 +41,27 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 
 ## turns
 
-- the first phase: message bubbles only, one line each, the way `titlemsg` shows one
-- the drawing of one message (symbol, text, level colors from `theme.message`, the ellipsis) is taken out of `titlemsg`
-  and shared: `titlemsg` shows its newest one, `turns` shows a list. one mechanism, two places, the display matches
+- the first phase: message bubbles only, one line each, the way the title shows one
+- one message is a `msg` view (`view/base/msg.kode`, extends `bubble`): the title owns one, `turns` owns a list. one mechanism, two places, the display matches
+  - its `type` (`info` `error` `ask` `answer` `tool`) decides the icon (`msg.ICONS`) and the colors (`theme.message`), hovering brightens the bubble (`msg.HOVER`),
+    a click emits the `action` `click`. `msg.parse` turns the arguments of the `message` post into the fields `{text type symbol fg body timeout}`,
+    `symbol` and `fg` override the icon of the type for one message. the owner keeps its own data in `msg.item`
+  - a body is the text itself or a `ref` the owner fetches it with. the `timeout` only counts in the title
 - the same message may go to both views, there is no rule which message goes where. whoever wants it in turns posts it
-- turns listens to `nutshell.message` and holds a list of the same objects the `message` post has: `{text level symbol fg body}`
-  plus `time`. newest at the bottom, the view follows unless scrolled up
+- turns listens to `nutshell.message` and holds a list of `msg` views, `turns.entries()` are their plain data for the session.
+  newest at the bottom, the view follows unless scrolled up
 - a bubble with a body expands inline on click: the body below the clicked bubble, all later bubbles move down.
   a second click folds it. multiline texts of bubbles come in a later phase.
-  prompts (❯) and answers (❮) arrive expanded (`turns.OPEN_SYMBOLS`), a click folds them. the restored history opens them too, the open state is not stored
+  asks and answers arrive expanded (`turns.OPEN_TYPES`), a click folds them. the restored history opens them too, the open state is not stored
 - turns is a readonly editor (`turns□editor`, features `mouse` `scrllr`), the way the delta panes are: the messages stay in `turns.msgs`,
   `turns.sync` turns `rowList()` into the text of the state in `turns.loadRows`
-  - a bubble row is `' ' + symbol + ' ' + text + ' ' + marker`, the caps are drawn over the first and last cell in `postDraw`,
-    the bubble background is a `bgSpans` span (both hooks of the draw base class), the colors per cell come from `syntax.setColors`. bubbles are cut to the width with `…`
+  - a bubble is an empty line, its msg view is laid out and drawn over it in `postDraw` (a hook of the draw base class). the body marker `▸` `▾` is `msg.mark`.
+    turns hands the mouse events to the msgs it shows, which gives hover and click. bubbles are cut to the width with `…`
   - a body row is its wrapped line indented by `turns.INDENT`, colored per cell like before
   - cursors, selection, copy, word and line moves, wheel and scrollbar are the editor's. the cursor stays on its message when rows change.
     a new message moves the view to the bottom, and the cursor to the last row when it was there or turns has no focus
-  - `return` on a bubble or one of its body rows folds or unfolds it (`turns.onKey`), a click that ends on the same cell without a selection does too
+  - `return` on a bubble or one of its body rows folds or unfolds it (`turns.onKey`), a click on the bubble does too and also sets the cursor.
+    a toggle does not reload the text, `turns.spliceRows` inserts or removes the body rows with `state.setSegls` and splices `items` and the syntax colors
   - focus follows the mouse like in every editor. while turns has the focus the nutshell routes the keys to it, `esc` gives the focus back
   - a sync replaces the text, so it drops a selection. the selection of the bubble text includes the padding spaces of the bubble
   - `▾` inside a kode string is dropped by the renderer (the assert marker), tests build it with `String.fromCharCode 0x25be`
@@ -99,8 +103,7 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 
 ## steps
 
-1. the shared message drawing out of `titlemsg`: done, `view/base/msgbubble` with `make`, `symbolText`, `width` and `draw`,
-   measured and drawn in graphemes. `titlemsg` keeps the timer, the log and the click, a message is a plain object `{text level symbol fg body timeout}`
+1. the shared message view: done, `view/base/msg` replaces `msgbubble` and `titlemsg`. the title keeps the timer, the log and the click
 2. done: `view/nutshell/nutshell.kode` (divider row, theme `nutshell.bg/frame/hover`, height 10 at most half the screen,
    `ked.arrange` takes its rows off the editor and the columns, `shift+alt+cmd+c` or the post `nutshell.toggle`, `nutshell▸active` in the session)
    and `turns.kode` (the list, 200 entries, wheel scroll, follows the newest). the `showMessage` tool posts `nutshell.message` too.
@@ -136,7 +139,7 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
    the divider follows the mouse: the height is the screen rows below it, between `minHeight` and `maxHeight`.
    the height is kept in `nutshell▸height` of the session and wins over `nutshell.height` of the config
 6. the tool calls of claude go to the nutshell only. they come from the transcript feed as `⚙` bubbles titled `Edit a.kode`, `Bash list files` (`cocoTrans.toolTitle`, no `tool:` prefix).
-   `showMessage` still takes `nutshellOnly` for messages that belong in the turns and not in the titlemsg
+   `showMessage` still takes `nutshellOnly` for messages that belong in the turns and not in the title
 
 ## claude's answers
 
