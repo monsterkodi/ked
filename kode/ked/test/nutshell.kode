@@ -493,9 +493,6 @@ row = y ->
             nutshell.draw()
 
         draw()
-        row(y+1).includes('with body') ▸ true
-        row(y+1).includes('▸')         ▸ true
-        row(y).includes('▸')           ▸ false
         row(y+2).includes('last')      ▸ true
 
         click y
@@ -505,7 +502,6 @@ row = y ->
 
         click(y+1) ▸ redraw:true
         draw()
-        row(y+1).includes(String.fromCharCode(0x25be)) ▸ true
         row(y+2).trim()           ▸ 'one'
         row(y+3).trim()           ▸ 'two'
         row(y+4).trim()           ▸ ''
@@ -521,7 +517,6 @@ row = y ->
 
         click(y+1) ▸ redraw:true
         draw()
-        row(y+1).includes('▸')    ▸ true
         row(y+2).includes('last') ▸ true
         turns.entries().map((e) -> e.expanded) ▸ [undefined undefined undefined]
         reset()

@@ -114,7 +114,7 @@ use                 ◆ titlefile titlenovim titletabs
 
     noMsg:   => not @msg.text is str
     msgWant: => @noMsg() ? 0 : @msg.want()
-    msgMin:  => @noMsg() ? 0 : @msg.minWidth()
+    msgMin:  => @noMsg() ? 0 : 3
 
     onTitleFilepos: @fileposl @fileoffs => 
     

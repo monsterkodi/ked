@@ -4,15 +4,25 @@ use ../base      ◆ bubble
 
 ■msg□bubble
 ###
-    an event that happened, shown as a bubble: rounded caps, an icon and a title
-    the type decides the icon and the colors, hovering brightens the bubble, a click emits the action 'click'
-    the title bar owns one, the turns of the nutshell own many
+    a rounded caps bubble that represents and event
+    the title bar owns one, the turns of the nutshell owns many
 
     ❖ type  'info' 'error' 'ask' 'answer' or 'tool'  # the key of msg.ICONS and of theme.message
 ###
 
-    @HOVER: 0.5
-    @ICONS: {info:'⦿' error:'⚠' ask:'❯' answer:'❮' tool:'⚙'}
+    @ICONS: 
+        info:   '⦿' 
+        error:  '⚠' 
+        ask:    '❯' 
+        answer: '❮' 
+        tool:   '⚙'
+
+    @: @screen @name ->
+
+        super @screen @name
+
+        @type = 'info'
+        @item = {}
     
     @parse: text opt ->
 
@@ -33,15 +43,12 @@ use ../base      ◆ bubble
         fg     = opt.fg is str ? color.values(opt.fg) : opt.fg
         body   = valid(opt.body) ? opt.body : undefined
 
-        text:text type:type symbol:symbol fg:fg body:body timeout:opt.timeout
-
-    @: screen name ->
-
-        super screen name
-
-        @type = 'info'
-        @mark = ''
-        @item = {}
+        text:   text 
+        type:   type 
+        symbol: symbol 
+        fg:     fg 
+        body:   body 
+        timeout:opt.timeout
 
     fill: text opt =>
 
@@ -56,23 +63,16 @@ use ../base      ◆ bubble
     icon:       => @symbol ? msg.ICONS[@type]
     hasBody:    => @body? or @ref?
     symbolText: => trim "#{@icon()} #{@text}"
-    minWidth:   => 3
-
-    want: =>
-
-        w = kseg(@symbolText()).length + 2
-        w += @mark.length + 1 if @mark.length
-        w
+    want:       => kseg(@symbolText()).length + 2
 
     draw: ->
 
         ⮐ if @hidden() or @collapsed() or @cells.cols < 3
 
         colors = theme.message[@type]
-        bg     = @hover ? color.brighten(colors.bg msg.HOVER) : colors.bg
+        bg     = @hover ? color.brighten(colors.bg 0.5) : colors.bg
         edge   = @color.empty
-        markW  = @mark.length ? @mark.length + 1 : 0
-        w      = min kseg(@symbolText()).length+2 max(3 @cells.cols-markW)
+        w      = min kseg(@symbolText()).length+2 max(3 @cells.cols)
         segs   = kseg @symbolText()
         segs   = (w > 3 ? segs.slice(0 w-3).concat(['…']) : [segs[0]]) if segs.length > w-2
 
@@ -81,8 +81,5 @@ use ../base      ◆ bubble
             fg = i == 0 ? (@fg ? colors.symbol) : colors.fg
             @cells.set i+1 0 ch fg bg
         @cells.set w-1 0 '' bg edge
-
-        for ch,i in kseg(@mark)
-            @cells.set w+1+i 0 ch colors.fg edge
 
 export msg

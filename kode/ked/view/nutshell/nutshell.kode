@@ -6,11 +6,6 @@ use ../base      ◆ resizer
 use              ◆ turns prompt
 
 ■nutshell□view
-###
-    coconutshell
-###
-
-    @MARGIN: 1
 
     @: @screen ->
 
@@ -156,13 +151,12 @@ use              ◆ turns prompt
 
         @resizer.layout x y w 1
 
-        m = nutshell.MARGIN
-        @prompt.layout x+m y+h-1 w-2*m 1
+        @prompt.layout x+1 y+h-1 w-2 1
         rows = @prompt.rows @maxAutoExpandRows()
         rows = min rows max(1 h-2)
 
-        @prompt.layout x+m y+h-rows w-2*m rows
-        @turns.layout  x+m y+1 w-m max(0 h-1-rows)
+        @prompt.layout x+1 y+h-rows w-2 rows
+        @turns.layout  x+1 y+1 w-1 max(0 h-1-rows)
 
     onKey: key event =>
 

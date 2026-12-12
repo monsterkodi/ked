@@ -15,8 +15,23 @@ import bubble from "../base/bubble.js"
 msg = (function ()
 {
     _k_.extend(msg, bubble)
-    msg["HOVER"] = 0.5
     msg["ICONS"] = {info:'⦿',error:'⚠',ask:'❯',answer:'❮',tool:'⚙'}
+    function msg (screen, name)
+    {
+        this.screen = screen
+        this.name = name
+    
+        this["want"] = this["want"].bind(this)
+        this["symbolText"] = this["symbolText"].bind(this)
+        this["hasBody"] = this["hasBody"].bind(this)
+        this["icon"] = this["icon"].bind(this)
+        this["onMouseLeave"] = this["onMouseLeave"].bind(this)
+        this["fill"] = this["fill"].bind(this)
+        msg.__super__.constructor.call(this,this.screen,this.name)
+        this.type = 'info'
+        this.item = {}
+    }
+
     msg["parse"] = function (text, opt)
     {
         var body, fg, k, symbol, type
@@ -55,21 +70,6 @@ msg = (function ()
         return {text:text,type:type,symbol:symbol,fg:fg,body:body,timeout:opt.timeout}
     }
 
-    function msg (screen, name)
-    {
-        this["want"] = this["want"].bind(this)
-        this["minWidth"] = this["minWidth"].bind(this)
-        this["symbolText"] = this["symbolText"].bind(this)
-        this["hasBody"] = this["hasBody"].bind(this)
-        this["icon"] = this["icon"].bind(this)
-        this["onMouseLeave"] = this["onMouseLeave"].bind(this)
-        this["fill"] = this["fill"].bind(this)
-        msg.__super__.constructor.call(this,screen,name)
-        this.type = 'info'
-        this.mark = ''
-        this.item = {}
-    }
-
     msg.prototype["fill"] = function (text, opt)
     {
         Object.assign(this,msg.parse(text,opt))
@@ -87,9 +87,9 @@ msg = (function ()
 
     msg.prototype["icon"] = function ()
     {
-        var _56_27_
+        var _63_27_
 
-        return ((_56_27_=this.symbol) != null ? _56_27_ : msg.ICONS[this.type])
+        return ((_63_27_=this.symbol) != null ? _63_27_ : msg.ICONS[this.type])
     }
 
     msg.prototype["hasBody"] = function ()
@@ -102,36 +102,23 @@ msg = (function ()
         return _k_.trim(`${this.icon()} ${this.text}`)
     }
 
-    msg.prototype["minWidth"] = function ()
-    {
-        return 3
-    }
-
     msg.prototype["want"] = function ()
     {
-        var w
-
-        w = kseg(this.symbolText()).length + 2
-        if (this.mark.length)
-        {
-            w += this.mark.length + 1
-        }
-        return w
+        return kseg(this.symbolText()).length + 2
     }
 
     msg.prototype["draw"] = function ()
     {
-        var bg, ch, colors, edge, fg, i, markW, segs, w, _81_31_
+        var bg, ch, colors, edge, fg, i, segs, w, _81_31_
 
         if (this.hidden() || this.collapsed() || this.cells.cols < 3)
         {
             return
         }
         colors = theme.message[this.type]
-        bg = (this.hover ? color.brighten(colors.bg,msg.HOVER) : colors.bg)
+        bg = (this.hover ? color.brighten(colors.bg,0.5) : colors.bg)
         edge = this.color.empty
-        markW = (this.mark.length ? this.mark.length + 1 : 0)
-        w = _k_.min(kseg(this.symbolText()).length + 2,_k_.max(3,this.cells.cols - markW))
+        w = _k_.min(kseg(this.symbolText()).length + 2,_k_.max(3,this.cells.cols))
         segs = kseg(this.symbolText())
         if (segs.length > w - 2)
         {
@@ -145,13 +132,7 @@ msg = (function ()
             fg = (i === 0 ? (((_81_31_=this.fg) != null ? _81_31_ : colors.symbol)) : colors.fg)
             this.cells.set(i + 1,0,ch,fg,bg)
         }
-        this.cells.set(w - 1,0,'',bg,edge)
-        var list1 = _k_.list(kseg(this.mark))
-        for (i = 0; i < list1.length; i++)
-        {
-            ch = list1[i]
-            this.cells.set(w + 1 + i,0,ch,colors.fg,edge)
-        }
+        return this.cells.set(w - 1,0,'',bg,edge)
     }
 
     return msg
@@ -159,4 +140,4 @@ msg = (function ()
 
 export default msg;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoibXNnLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi8uLi9rb2RlL2tlZC92aWV3L2Jhc2UvbXNnLmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7T0FBYSxVQUFBO0lBQU07SUFBSzs7T0FDTCxZQUFUO09BQWUsWUFBZjs7T0FDUyxhQUFaOzs7QUFFTixPQUFEOztvQkFBSztJQVNELEtBQUMsVUFBTztJQUNSLEtBQUMsV0FBUSxLQUFLLElBQUksTUFBTSxJQUFJLElBQUksSUFBSSxPQUFPLElBQUksS0FBSztJQUVwRCxLQUFDLG9CQUFPLE1BQUs7Ozs7WUFFRSxVQUFSOzt3QkFDVyxRQUFROzs7Z0JBQWQ7cUJBQ0csS0FBSzs7MEJBQ2U7O3dCQUFuQixNQUFPOztvQkFDUCxPQUFPO29CQUNQLE9BQU8sS0FBSztvQkFDWjs7OztRQUVaLE9BQUEsY0FBQTtjQUN1QixrQkFBVSxJQUFJLE1BQU0sSUFBSTs7WUFBL0MsT0FBTyxJQUFJOztRQUNYLFFBQUEsZUFBQSxPQUFRO1FBRVIsVUFBdUIsVUFBZCxJQUFJLFVBQWdCLElBQUksU0FBUztZQUNwQixXQUFVLElBQUksTUFBTTs7WUFBMUMsU0FBUzs7UUFDVCxNQUFtQixVQUFWLElBQUksTUFBWSxNQUFNLE9BQU8sSUFBSSxNQUFNLElBQUk7UUFDcEQsb0JBQWUsSUFBSSxTQUFRLElBQUksT0FBTztnQkFFdEMsS0FBSyxLQUFLLEtBQUssS0FBSyxPQUFPLE9BQU8sR0FBRyxHQUFHLEtBQUssS0FBSyxRQUFRLElBQUk7OzthQUVsRSxLQUFHLFFBQU87Ozs7Ozs7Ozs0Q0FFQSxPQUFPO1FBRWIsS0FBQyxPQUFPO1FBQ1IsS0FBQyxPQUFPO1FBQ1IsS0FBQzs7O21CQUVMLG1CQUFNLE1BQUs7O1FBRVAsT0FBTyxPQUFPLEtBQUUsSUFBSSxNQUFNLEtBQUs7ZUFDL0I7OzttQkFFSiwyQkFBYzs7WUFFeUIsS0FBQzs7WUFBcEMsS0FBSyxLQUFLLFVBQVUsS0FBQzs7b0RBQ2Y7OzttQkFFVjs7Ozt5QkFBZSxLQUFDLDRCQUFTLElBQUksTUFBTSxLQUFDOzs7bUJBQ3BDOztnQkFBZSxLQUFDLGtCQUFTLEtBQUM7OzttQkFDMUI7OzJCQUF1QixLQUFDLFVBQVUsS0FBQzs7O21CQUNuQzs7ZUFBZTs7O21CQUVmOzs7O1FBRUksSUFBSSxLQUFLLEtBQUMsY0FBYyxTQUFTO1lBQ1IsS0FBQyxLQUFLOztZQUEvQixLQUFLLEtBQUMsS0FBSyxTQUFTOztlQUNwQjs7O21CQUVKOzs7O1lBRVMsS0FBQyxZQUFZLEtBQUMsZUFBZSxLQUFDLE1BQU0sT0FBTzs7OztRQUVoRCxTQUFTLE1BQU0sUUFBUSxLQUFDO1FBQ3hCLE1BQVMsS0FBQyxRQUFRLE1BQU0sU0FBUyxPQUFPLEdBQUcsSUFBSSxTQUFTLE9BQU87UUFDL0QsT0FBUyxLQUFDLE1BQU07UUFDaEIsU0FBUyxLQUFDLEtBQUssU0FBUyxLQUFDLEtBQUssU0FBUyxJQUFJO1FBQzNDLFlBQWEsS0FBSyxLQUFDLGNBQWMsU0FBTyxVQUFNLEVBQUUsS0FBQyxNQUFNLE9BQUs7UUFDNUQsT0FBUyxLQUFLLEtBQUM7WUFDbUQsS0FBSyxTQUFTLElBQUU7O1lBQWxGLFNBQVUsSUFBSSxJQUFJLEtBQUssTUFBTSxFQUFFLElBQUUsR0FBRyxRQUFRLFNBQVMsS0FBSzs7UUFFMUQsS0FBQyxNQUFNLElBQUksRUFBRSxFQUFFLElBQUksR0FBRzs0QkFDVjthQUFMOztZQUFIO1lBQ0EsTUFBSyxNQUFLLGVBQUssS0FBQyx3QkFBSyxPQUFPLFdBQVUsT0FBTztZQUM3QyxLQUFDLE1BQU0sSUFBSSxJQUFFLEVBQUUsRUFBRSxHQUFHLEdBQUc7O1FBQzNCLEtBQUMsTUFBTSxJQUFJLElBQUUsRUFBRSxFQUFFLElBQUksR0FBRzs2QkFFWixLQUFLLEtBQUM7YUFBWDs7WUFBSDtZQUNBLEtBQUMsTUFBTSxJQUFJLElBQUUsSUFBRSxFQUFFLEVBQUUsR0FBRyxPQUFPLEdBQUc7Ozs7V0FqRjNDOzs7ZUFtRk0ifQ==
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoibXNnLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi8uLi9rb2RlL2tlZC92aWV3L2Jhc2UvbXNnLmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7T0FBYSxVQUFBO0lBQU07SUFBSzs7T0FDTCxZQUFUO09BQWUsWUFBZjs7T0FDUyxhQUFaOzs7QUFFTixPQUFEOztvQkFBSztJQVFELEtBQUMsV0FDRyxLQUFRLElBQ1IsTUFBUSxJQUNSLElBQVEsSUFDUixPQUFRLElBQ1IsS0FBUTthQUVaLEtBQUksUUFBUTs7UUFBVDtRQUFROzs7Ozs7Ozs0Q0FFRCxLQUFDLE9BQU8sS0FBQztRQUVmLEtBQUMsT0FBTztRQUNSLEtBQUM7OztJQUVMLEtBQUMsb0JBQU8sTUFBSzs7OztZQUVFLFVBQVI7O3dCQUNXLFFBQVE7OztnQkFBZDtxQkFDRyxLQUFLOzswQkFDZTs7d0JBQW5CLE1BQU87O29CQUNQLE9BQU87b0JBQ1AsT0FBTyxLQUFLO29CQUNaOzs7O1FBRVosT0FBQSxjQUFBO2NBQ3VCLGtCQUFVLElBQUksTUFBTSxJQUFJOztZQUEvQyxPQUFPLElBQUk7O1FBQ1gsUUFBQSxlQUFBLE9BQVE7UUFFUixVQUF1QixVQUFkLElBQUksVUFBZ0IsSUFBSSxTQUFTO1lBQ3BCLFdBQVUsSUFBSSxNQUFNOztZQUExQyxTQUFTOztRQUNULE1BQW1CLFVBQVYsSUFBSSxNQUFZLE1BQU0sT0FBTyxJQUFJLE1BQU0sSUFBSTtRQUNwRCxvQkFBZSxJQUFJLFNBQVEsSUFBSSxPQUFPO2dCQUV0QyxLQUFRLEtBQ1IsS0FBUSxLQUNSLE9BQVEsT0FDUixHQUFRLEdBQ1IsS0FBUSxLQUNSLFFBQVEsSUFBSTs7O21CQUVoQixtQkFBTSxNQUFLOztRQUVQLE9BQU8sT0FBTyxLQUFFLElBQUksTUFBTSxLQUFLO2VBQy9COzs7bUJBRUosMkJBQWM7O1lBRXlCLEtBQUM7O1lBQXBDLEtBQUssS0FBSyxVQUFVLEtBQUM7O29EQUNmOzs7bUJBRVY7Ozs7eUJBQWUsS0FBQyw0QkFBUyxJQUFJLE1BQU0sS0FBQzs7O21CQUNwQzs7Z0JBQWUsS0FBQyxrQkFBUyxLQUFDOzs7bUJBQzFCOzsyQkFBdUIsS0FBQyxVQUFVLEtBQUM7OzttQkFDbkM7O2VBQWUsS0FBSyxLQUFDLGNBQWMsU0FBUzs7O21CQUU1Qzs7OztZQUVTLEtBQUMsWUFBWSxLQUFDLGVBQWUsS0FBQyxNQUFNLE9BQU87Ozs7UUFFaEQsU0FBUyxNQUFNLFFBQVEsS0FBQztRQUN4QixNQUFTLEtBQUMsUUFBUSxNQUFNLFNBQVMsT0FBTyxHQUFHLE9BQU8sT0FBTztRQUN6RCxPQUFTLEtBQUMsTUFBTTtRQUNoQixZQUFhLEtBQUssS0FBQyxjQUFjLFNBQU8sVUFBTSxFQUFFLEtBQUMsTUFBTTtRQUN2RCxPQUFTLEtBQUssS0FBQztZQUNtRCxLQUFLLFNBQVMsSUFBRTs7WUFBbEYsU0FBVSxJQUFJLElBQUksS0FBSyxNQUFNLEVBQUUsSUFBRSxHQUFHLFFBQVEsU0FBUyxLQUFLOztRQUUxRCxLQUFDLE1BQU0sSUFBSSxFQUFFLEVBQUUsSUFBSSxHQUFHOzRCQUNWO2FBQUw7O1lBQUg7WUFDQSxNQUFLLE1BQUssZUFBSyxLQUFDLHdCQUFLLE9BQU8sV0FBVSxPQUFPO1lBQzdDLEtBQUMsTUFBTSxJQUFJLElBQUUsRUFBRSxFQUFFLEdBQUcsR0FBRzs7ZUFDM0IsS0FBQyxNQUFNLElBQUksSUFBRSxFQUFFLEVBQUUsSUFBSSxHQUFHOzs7V0E5RS9COzs7ZUFnRk0ifQ==
