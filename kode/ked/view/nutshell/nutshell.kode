@@ -7,9 +7,7 @@ use              ◆ turns prompt
 
 ■nutshell□view
 ###
-    claude in a nutshell: a place at the bottom of the screen for the conversation with claude
-    a divider row on top, below it the turns, the history of messages, and the prompt editor
-    see plan/nutshell.md
+    coconutshell
 ###
 
     @MARGIN: 1

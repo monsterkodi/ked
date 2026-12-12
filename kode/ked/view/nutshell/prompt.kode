@@ -3,13 +3,12 @@ use ../../edit  ◆ editor
 
 ■prompt□editor
 ###
-    the editor of the nutshell where the next prompt for claude is written
-    wrapped markdown, no gutter and no minimap
+    the prompt editor of the nutshell
 ###
 
-    @: screen name ->
+    @: @screen @name ->
 
-        super screen name ['wrap' 'mouse' 'brckts' 'markd' 'replex']
+        super @screen @name ['wrap' 'mouse' 'brckts' 'markd' 'replex' 'focusCursor']
 
         @state.syntax.setExt 'md'
 

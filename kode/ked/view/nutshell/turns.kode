@@ -6,11 +6,7 @@ use ../../util   ◆ cocoTrans syntax
 
 ■turns□editor
 ###
-    the history of messages as a list of bubbles, the newest at the bottom
-    a message is a msg view, its item keeps the open state and the rows of its body
-    an editor, readonly: a bubble is an empty line that its msg view is drawn over, the rows of an open body are the lines after it
-    a click on a bubble or return on one of its rows folds or unfolds it: the rows of its body are inserted or removed
-    the view jumps to the newest message when one arrives
+    the message history as a list of msg bubbles
 
     ❖ plain  {text type symbol fg body timeout time ref}   # a msg as plain data, how the session stores it, see entries
 ###
@@ -19,11 +15,10 @@ use ../../util   ◆ cocoTrans syntax
     @MAX_BODY_LINES: 100
     @INDENT:         3
     @OPEN_TYPES:     ['ask' 'answer']
-    @SYMBOL_TYPES:   {'❯':'ask' '❮':'answer' '⚙':'tool'}
 
-    @: screen name ->
+    @: @screen @name ->
 
-        super screen name ['mouse' 'scrllr']
+        super @screen @name ['mouse' 'scrllr' 'focusCursor']
 
         @state.readOnly = true
 
@@ -31,9 +26,9 @@ use ../../util   ◆ cocoTrans syntax
         @items = []
         @shown = []
 
-        @setColor 'bg'    theme.nutshell.bg
-        @setColor 'empty' theme.nutshell.bg
-        @scroll.setColor 'bg' theme.nutshell.bg
+        @setColor        'bg'    theme.nutshell.bg
+        @setColor        'empty' theme.nutshell.bg
+        @scroll.setColor 'bg'    theme.nutshell.bg
 
         post.on 'nutshell.message' @onMessage
 
@@ -174,7 +169,7 @@ use ../../util   ◆ cocoTrans syntax
 
     onKey: key event =>
 
-        if key == 'return'
+        if key in ['return' 'cmd+return']
             item = @items[@state.mainCursor()[1]]
             if item?.msg
                 @toggle item.msg
@@ -200,7 +195,7 @@ use ../../util   ◆ cocoTrans syntax
 
     setMsgs: list =>
 
-        usable = (m) -> m is obj and m.text is str and (msg.ICONS[m.type]? or m.level in ['info' 'error'])
+        usable = (m) -> m is obj and m.text is str and msg.ICONS[m.type]?
         plains = (list ? []).filter(usable).slice(-turns.MAX).map(turns.sanitized)
         @msgs  = plains.map (p) => @makeMsg p.text p
         @sync true
@@ -208,8 +203,10 @@ use ../../util   ◆ cocoTrans syntax
     @sanitized: m ->
 
         type = m.type
+
         if not msg.ICONS[type]?
-            type = m.level == 'error' ? 'error' : (turns.SYMBOL_TYPES[m.symbol] ? 'info')
+            error "unknown message type" m
+            type = 'error'
 
         out = text:m.text type:type time:(m.time is num ? m.time : 0)
         out.symbol  = m.symbol if m.symbol is str
@@ -290,7 +287,7 @@ use ../../util   ◆ cocoTrans syntax
             rows.push {line:'' fgs:[]} if rows.length
 
             segls = kseg.segls lines
-            syn   = null
+
             if part.ext
                 syn = new syntax 'turns'
                 syn.setExt part.ext

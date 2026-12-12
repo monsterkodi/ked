@@ -13,9 +13,9 @@ use ../base      ◆ view
     ☎ action  action item           # action is 'enter', or 'click' with the clicked item
 ###
 
-    @: screen name ->
+    @: @screen @name ->
 
-        super screen name
+        super @screen @name
         
         @pointerType = 'pointer'
         @syntax = new syntax

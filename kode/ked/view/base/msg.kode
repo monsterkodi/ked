@@ -7,20 +7,14 @@ use ../base      ◆ bubble
     an event that happened, shown as a bubble: rounded caps, an icon and a title
     the type decides the icon and the colors, hovering brightens the bubble, a click emits the action 'click'
     the title bar owns one, the turns of the nutshell own many
-    a message may have a body: the text itself or a ref, with which the owner fetches it
-    the owner is free to keep its own data in @item
 
     ❖ type  'info' 'error' 'ask' 'answer' or 'tool'  # the key of msg.ICONS and of theme.message
 ###
 
-    @CAP_L: String.fromCharCode(0xe0b6)
-    @CAP_R: String.fromCharCode(0xe0b4)
     @HOVER: 0.5
     @ICONS: {info:'⦿' error:'⚠' ask:'❯' answer:'❮' tool:'⚙'}
-
+    
     @parse: text opt ->
-
-        type = null
 
         if text is obj
             for k in ['error' 'info']
@@ -82,11 +76,11 @@ use ../base      ◆ bubble
         segs   = kseg @symbolText()
         segs   = (w > 3 ? segs.slice(0 w-3).concat(['…']) : [segs[0]]) if segs.length > w-2
 
-        @cells.set 0 0 msg.CAP_L bg edge
+        @cells.set 0 0 '' bg edge
         for ch,i in segs
             fg = i == 0 ? (@fg ? colors.symbol) : colors.fg
             @cells.set i+1 0 ch fg bg
-        @cells.set w-1 0 msg.CAP_R bg edge
+        @cells.set w-1 0 '' bg edge
 
         for ch,i in kseg(@mark)
             @cells.set w+1+i 0 ch colors.fg edge

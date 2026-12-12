@@ -284,7 +284,7 @@ row = y ->
     ▸ a new process takes the nutshell over from the old session
 
         ked.session.del 'nutshell'
-        post.emit 'session.merge' {files:{} nutshell:{draft:'kept' active:true height:9 turns:[{text:'t' level:'info' symbol:'' time:1}]}}
+        post.emit 'session.merge' {files:{} nutshell:{draft:'kept' active:true height:9 turns:[{text:'t' type:'info' symbol:'' time:1}]}}
         ked.session.get('nutshell▸draft')  ▸ 'kept'
         ked.session.get('nutshell▸active') ▸ true
         ked.session.get('nutshell▸height') ▸ 9
@@ -326,10 +326,10 @@ row = y ->
 
         reset()
         ked.session.set 'nutshell▸turns' [
-            {text:'a' level:'info' symbol:'⦿' fg:'undefined' body:'undefined' timeout:0 time:1}
-            {text:'b' level:'error' symbol:'⚠' fg:[1 2] body:'' time:2}
-            {text:'c' level:'info' symbol:'x' fg:[1 2 'z'] body:5 time:'x'}
-            {text:'d' level:'info' symbol:'x' fg:[1 2 3] body:'real' timeout:5 time:4}
+            {text:'a' type:'info' symbol:'⦿' fg:'undefined' body:'undefined' timeout:0 time:1}
+            {text:'b' type:'error' symbol:'⚠' fg:[1 2] body:'' time:2}
+            {text:'c' type:'info' symbol:'x' fg:[1 2 'z'] body:5 time:'x'}
+            {text:'d' type:'info' symbol:'x' fg:[1 2 3] body:'real' timeout:5 time:4}
         ]
         nutshell.restore()
         turns.msgs.map((m) -> m.text)   ▸ ['a' 'b' 'c' 'd']
@@ -349,11 +349,11 @@ row = y ->
         ked.session.get('nutshell▸draft') ▸ undefined
         ked.session.get('nutshell▸sent')  ▸ undefined
 
-        ked.session.set 'nutshell▸turns' [{text:5} 'x' {text:'ok' level:'info' symbol:'⦿' time:1} null {level:'info'}]
+        ked.session.set 'nutshell▸turns' [{text:5} 'x' {text:'ok' type:'info' symbol:'⦿' time:1} null {type:'info'}]
         nutshell.restore()
         turns.msgs.map((m) -> m.text) ▸ ['ok']
 
-        many = [0...300].map((i) -> {text:"m#{i}" level:'info' symbol:'⦿' time:i})
+        many = [0...300].map((i) -> {text:"m#{i}" type:'info' symbol:'⦿' time:i})
         ked.session.set 'nutshell▸turns' many
         nutshell.restore()
         turns.msgs.length ▸ 200
@@ -457,10 +457,10 @@ row = y ->
         nutshell.draw()
         y = turns.cells.y
         ked.screen.get_char(0 y)   ▸ ' '
-        ked.screen.get_char(1 y)   ▸ msg.CAP_L
+        ked.screen.get_char(1 y)   ▸ ''
         ked.screen.get_char(2 y)   ▸ '⦿'
         row(y)[3...7]              ▸ ' one'
-        ked.screen.get_char(7 y)   ▸ msg.CAP_R
+        ked.screen.get_char(7 y)   ▸ ''
         ked.screen.get_char(2 y+1) ▸ '⚠'
         row(y+2).trim()            ▸ ''
         ked.screen.get_bg(2 y)     ▸ theme.message.info.bg
@@ -726,7 +726,7 @@ row = y ->
         ked.screen.init()
         nutshell.draw()
         y = turns.cells.y
-        ked.screen.get_char(ked.t.cols()-2 y) ▸ msg.CAP_R
+        ked.screen.get_char(ked.t.cols()-2 y) ▸ ''
         ked.screen.get_char(ked.t.cols()-3 y) ▸ '…'
         ked.screen.get_char(ked.t.cols()-1 y) ▸ ' '
         reset()
@@ -939,7 +939,7 @@ row = y ->
         turns.bodyOf(turns.msgs[0]) ▸ ''
         post.emit 'nutshell.message' 'plain' body:'direct'
         turns.bodyOf(turns.msgs[-1]) ▸ 'direct'
-        turns.setMsgs [{text:'x' level:'info' ref:'junk'} {text:'y' level:'info' ref:{file:5}}]
+        turns.setMsgs [{text:'x' type:'info' ref:'junk'} {text:'y' type:'info' ref:{file:5}}]
         turns.msgs.map((m) -> m.ref) ▸ [undefined undefined]
         fs.rmSync file force:true
         reset()
