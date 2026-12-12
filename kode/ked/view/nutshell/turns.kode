@@ -310,17 +310,29 @@ use ../../util   ◆ cocoTrans cocoTools syntax
 
     @chunks: segl colors w ->
 
-        out = []
-        cur = []
-        fgs = []
-        cw  = 0
+        out   = []
+        cur   = []
+        fgs   = []
+        cw    = 0
+        brk   = 0
+        lead  = true
+        blank = false
         for seg,i in segl
             sw = kseg.segWidth seg
-            if cw + sw > w and cur.length
-                out.push {line:kseg.str(cur) fgs:fgs}
-                cur = []
-                fgs = []
-                cw  = 0
+            if seg == ' '
+                blank = true
+            else
+                brk = cur.length if blank and not lead
+                blank = false
+                lead  = false
+                while cw + sw > w and cur.length
+                    at = brk > 0 ? brk : cur.length
+                    out.push {line:kseg.str(cur.slice(0 at)) fgs:fgs.slice(0 at)}
+                    cur = cur.slice at
+                    fgs = fgs.slice at
+                    cw  = 0
+                    cw += kseg.segWidth(s) for s in cur
+                    brk = 0
             cur.push seg
             fgs.push colors[i]
             cw += sw

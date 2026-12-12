@@ -597,6 +597,16 @@ row = y ->
         scroll.isActive() ▸ false
         reset()
 
+    ▸ body rows wrap at words
+
+        wrap = text w -> (turns.constructor.chunks(kseg(text) kseg(text).map(-> null) w)).map (r) -> r.line
+
+        wrap 'hello big world of words' 10 ▸ ['hello big ' 'world of ' 'words']
+        wrap '  indented words here'     8 ▸ ['  indent' 'ed words ' 'here']
+        wrap 'aaaaaaaaaaaaaaaa bb'        6 ▸ ['aaaaaa' 'aaaaaa' 'aaaa ' 'bb']
+        wrap 'ab cd  ef'                  5 ▸ ['ab cd  ' 'ef']
+        wrap 'short'                     20 ▸ ['short']
+
     ▸ expanded bodies are highlighted by the language of their part
 
         reset()
