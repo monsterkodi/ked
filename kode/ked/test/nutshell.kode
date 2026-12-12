@@ -843,6 +843,21 @@ outsideBody = """
         ked.screen.get_fg(x0+2 y+1) != theme.message.info.fg ▸ true
         reset()
 
+    ▸ tables are framed
+
+        reset()
+        open()
+        post.emit 'nutshell.message' 'table' body:'| a | b |\n|---|---|\n| 1 | 2 |'
+        turns.toggle turns.msgs[0]
+        ked.screen.init()
+        nutshell.draw()
+        y  = turns.cells.y
+        x0 = turns.cells.x + indent
+        turns.state.markd.tables()[1]? ▸ true
+        row(y+1)[x0..].trimEnd() ▸ '│ a │ b │'
+        row(y+3)[x0..].trimEnd() ▸ '│ 1 │ 2 │'
+        reset()
+
     ▸ an open fence ends with its body
 
         reset()

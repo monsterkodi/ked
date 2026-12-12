@@ -280,7 +280,7 @@ FRAME   = '╭─┬╮│ ││─┼╰─┴╯'
 
     tableMarkup: li revealed ->
 
-        ⮐ if @state.syntax?.ext != 'md'
+        ⮐ if @state.syntax?.lineExt(li) != 'md'
         table = @tables()[li]
         ⮐ if not table
 
