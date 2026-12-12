@@ -66,9 +66,14 @@ use              ◆ mode
         # prof.end 'draw'   if @name == 'editor'
         
         mode.postDraw @state
+        @postDraw()
         @emit 'draw' @name
         super()
-        
+
+    bgSpans: y => []
+
+    postDraw: =>
+
 #!line
 
     runsForLine: y => @state.lineRuns y
@@ -100,7 +105,7 @@ use              ◆ mode
         block ?= mode.rowBg @state y
         bg     = block ? @color.bg
 
-        checkColor = false
+        checkColor  = false
         headerClass = null
         
         syntax = @state.syntax
@@ -116,6 +121,7 @@ use              ◆ mode
                 bgSpans.push [span[0] span[1] color.values(span[2])]
 
         bgSpans = bgSpans.concat mode.bgSpans(@state y)
+        bgSpans = bgSpans.concat @bgSpans(y)
 
         classes ?= syntax.getClasses y # one scan per line, not per column
 

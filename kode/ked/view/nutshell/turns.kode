@@ -1,6 +1,6 @@
 use ../../../kxk ▪ post kseg kstr
 use ../../theme  ◆ theme
-use ../../edit   ◆ editor mode
+use ../../edit   ◆ editor
 use ../base      ◆ msgbubble
 use ../../util   ◆ cocoTrans syntax
 
@@ -8,7 +8,8 @@ use ../../util   ◆ cocoTrans syntax
 ###
     the history of messages as a list of bubbles, the newest at the bottom
     a message is a msgbubble message plus its time
-    an editor, readonly: the bubbly mode turns the rows of the messages into its text
+    an editor, readonly: the rows of the messages are its text, colors and bubble backgrounds
+    return on a bubble or on one of its body rows folds or unfolds it
     the view jumps to the newest message when one arrives
 
     ❖ msg  {text level symbol fg body timeout time}   # see msgbubble, time is Date.now() of the arrival
@@ -21,25 +22,25 @@ use ../../util   ◆ cocoTrans syntax
 
     @: screen name ->
 
-        super screen name ['mouse' 'scrllr' 'bubbly']
+        super screen name ['mouse' 'scrllr']
+
+        @state.readOnly = true
 
         @msgs  = []
         @items = []
+        @ends  = []
+        @fit   = []
 
         @setColor 'bg'    theme.nutshell.bg
         @setColor 'empty' theme.nutshell.bg
         @scroll.setColor 'bg' theme.nutshell.bg
 
         post.on 'nutshell.message' @onMessage
-        post.on 'mode.start'       @onModeStart
 
     stop: =>
 
         post.removeListener 'nutshell.message' @onMessage
-        post.removeListener 'mode.start'       @onModeStart
         @del()
-
-    onModeStart: state name => @sync() if state == @state and name == 'bubbly'
 
     onMessage: text opt =>
 
@@ -66,10 +67,9 @@ use ../../util   ◆ cocoTrans syntax
             @syncedCols = cols
             @sync()
 
-    sync: follow =>
+    sync: follow atTop =>
 
-        bubbly = mode.get @state 'bubbly'
-        ⮐ if not bubbly or @cells.cols < 1
+        ⮐ if @cells.cols < 1
 
         [cx cy] = @state.mainCursor()
         atEnd   = cy >= @items.length-1
@@ -78,7 +78,7 @@ use ../../util   ◆ cocoTrans syntax
         inner  += 1 while cy-inner > 0 and @items[cy-inner-1]?.msg == was?.msg and was?
 
         @items = @rowList()
-        bubbly.setRows @items @cells.cols turns.INDENT @toggle
+        @loadRows()
 
         y = max 0 @items.length-1
         if was and not (follow and (atEnd or not @hasFocus()))
@@ -89,15 +89,95 @@ use ../../util   ◆ cocoTrans syntax
                 y = top + min(inner span-1)
 
         x = min cx @state.s.lines[y].length
-        @state.setCursors [[x y]]
+        @state.setCursors [[x y]] (atTop ? {adjust:{policy:'force' at:'top' offset:0}} : {})
         @state.setSelections []
         @state.setView [0 max(0 @items.length - @cells.rows)] 0 if follow
+
+    loadRows: =>
+
+        cols   = @cells.cols
+        indent = turns.INDENT
+        @ends  = []
+        @fit   = []
+        pad    = ' '.repeat indent
+        lines  = []
+        colors = []
+
+        for item,y in @items
+
+            msg   = item.msg
+            level = theme.message[msg.level]
+
+            if item.line?
+
+                plain = level.fg
+                lines.push pad + item.line
+                runs = [{x:0 w:indent fg:plain}]
+                for fg,i in item.fgs
+                    runs.push {x:indent+i w:1 fg:(fg ? plain)}
+                runs.push {x:indent+item.fgs.length w:kseg(item.line).length-item.fgs.length fg:plain} if kseg(item.line).length > item.fgs.length
+                colors.push runs
+                continue
+
+            limit = max 1 cols-2-(item.body ? 3 : 0)
+            segs  = kseg msgbubble.symbolText(msg)
+            segs  = segs.slice(0 limit-1).concat(['…']) if segs.length > limit
+            n     = segs.length
+            width = 0
+            for seg in segs
+                width += kseg.segWidth seg
+            mark  = ''
+            mark  = ' ' + (msg.expanded ? '▾' : '▸') if item.body
+
+            lines.push ' ' + kseg.str(segs) + ' ' + mark
+            @ends[y] = 1 + width
+            @fit[y]  = n
+
+            runs = [{x:0 w:1 fg:level.bg} {x:1 w:1 fg:(msg.fg ? level.symbol)}]
+            runs.push {x:2 w:n-1 fg:level.fg} if n > 1
+            runs.push {x:n+1 w:1 fg:level.bg}
+            runs.push {x:n+2 w:3 fg:level.fg} if mark.length
+            colors.push runs
+
+        lines = [''] if empty lines
+        @state.syntax.setColors colors
+        @state.loadLines lines
+        @state.clearHistory()
+
+    bgSpans: y =>
+
+        item = @items[y]
+        ⮐ [] if not item or item.line?
+        [[1 @fit[y]+1 theme.message[item.msg.level].bg]]
+
+    postDraw: =>
+
+        top  = @state.s.view[1]
+        edge = theme.nutshell.bg
+
+        for y in top...min(@items.length top+@cells.rows)
+            item = @items[y]
+            continue if item.line?
+            colors = theme.message[item.msg.level]
+            @cells.set 0 y-top msgbubble.CAP_L colors.bg edge
+            @cells.set @ends[y] y-top msgbubble.CAP_R colors.bg edge
+
+    onKey: key event =>
+
+        if key == 'return'
+            [x y] = @state.mainCursor()
+            item  = @items[y]
+            if item?.msg
+                @toggle item.msg
+                ⮐ true
+
+        super key event
 
     toggle: msg =>
 
         ⮐ if not @hasBody msg
         msg.expanded = not msg.expanded
-        @sync()
+        @sync false true
         post.emit 'redraw'
 
     setMsgs: list =>

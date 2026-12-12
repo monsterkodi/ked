@@ -125,8 +125,7 @@ row = y ->
         post.emit 'nutshell.message' 'two' body:'b1\nb2'
         post.emit 'nutshell.message' 'three'
         state = turns.state
-        mode.isActive(state 'bubbly') ▸ true
-        state.readOnly                ▸ true
+        state.readOnly ▸ true
         state.s.lines.map((l) -> kseg.str l) ▸ [' ⦿ one ' ' ⦿ two  ▸' ' ⦿ three ']
         state.mainCursor() ▸ [0 2]
 
