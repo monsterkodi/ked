@@ -95,12 +95,15 @@ use              ◆ mode
 
         @state.lineCells y
 
+    rowBg:   y -> mode.rowBg   @state y
+    bgSpans: y -> mode.bgSpans @state y
+
     drawLine: line y row scale=1 classes=null ->
     
         row   ?= @state.rowOfLine y
         scale ?= @state.lineScale y
         block  = @state.markd?.codeBg y
-        block ?= mode.rowBg @state y
+        block ?= @rowBg y
         bg     = block ? @color.bg
 
         checkColor  = false
@@ -118,7 +121,7 @@ use              ◆ mode
             for span in colorspans.spansForLine (@state.s.colors.bg ? []) y
                 bgSpans.push [span[0] span[1] color.values(span[2])]
 
-        bgSpans = bgSpans.concat mode.bgSpans(@state y)
+        bgSpans = bgSpans.concat @bgSpans(y)
 
         classes ?= syntax.getClasses y # one scan per line, not per column
 

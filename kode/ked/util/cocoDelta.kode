@@ -1,0 +1,104 @@
+use fs os
+use child_process
+use ../../kxk    ▪ slash
+use ../edit/tool ◆ belt
+
+■cocoDelta
+###
+    the diff of the files claude changed in one turn, made from the Edit and Write results of the transcript
+
+    ❖ hunk   {oldStart oldLines newStart newLines lines}   # one hunk of a structuredPatch, starts are 1-based, lines start with ' ' '-' '+' or '\'
+    ❖ op     {hunks content original create}              # one Edit or Write result of a file. content: the text a Write left, original: the text before, when the transcript has it
+    ❖ edits  {path: [op…]}                                  # the ops of a turn by absolute file path, in the order they happened
+###
+
+    @reverse: text hunks ->
+
+        ⮐ null if not text is str or not Array.isArray hunks
+
+        lines = text.split '\n'
+        for hunk in hunks.slice().sort((a b) -> b.newStart - a.newStart)
+            ⮐ null if not Array.isArray(hunk?.lines) or not Number.isInteger(hunk.newStart)
+            news = hunk.lines.filter((l) -> l[0] in ' +').map((l) -> l.slice(1))
+            olds = hunk.lines.filter((l) -> l[0] in ' -').map((l) -> l.slice(1))
+            at   = max 0 hunk.newStart-1
+            ⮐ null if lines.slice(at at+news.length).join('\n') != news.join('\n')
+            lines.splice at news.length olds…
+        lines.join '\n'
+
+    @original: ops final ->
+
+        text = final
+        for op in ops.slice().reverse()
+            ⮐ null if op.create
+            text = cocoDelta.reverse text op.hunks
+            ⮐ undefined if not text?
+            ⮐ undefined if op.original is str and op.original != text
+        text
+
+    @diff: rel old now ->
+
+        ⮐ '' if old == now
+        ⮐ belt.gitDiffForNewFile rel now if not old?
+
+        dir = fs.mkdtempSync slash.path(os.tmpdir() 'cocoDelta-')
+        try
+            for [side text] in [['a' old] ['b' now]]
+                file = slash.path dir side 'f'
+                fs.mkdirSync slash.dir(file) recursive:true
+                fs.writeFileSync file text
+            res = child_process.spawnSync 'git' ['diff' '--no-index' '--no-color' '--no-prefix' '-U3' 'a/f' 'b/f'] cwd:dir encoding:'utf8'
+            out = res.stdout ? ''
+        finally
+            fs.rmSync dir recursive:true force:true
+
+        ⮐ '' if empty out
+        lines = out.split '\n'
+        start = lines.findIndex (l) -> l.startsWith '@@ '
+        ⮐ '' if start < 0
+        ["diff --git a/#{rel} b/#{rel}" "--- a/#{rel}" "+++ b/#{rel}"].concat(lines.slice(start)).join '\n'
+
+    @fallback: rel hunks ->
+
+        out = ["diff --git a/#{rel} b/#{rel}" "--- a/#{rel}" "+++ b/#{rel}"]
+        for hunk in hunks
+            out.push "@@ -#{hunk.oldStart},#{hunk.oldLines} +#{hunk.newStart},#{hunk.newLines} @@"
+            out = out.concat hunk.lines
+        out.join('\n') + '\n'
+
+    @relative: path root ->
+
+        ⮐ slash.relative path root if root is str and path.startsWith(root + '/')
+        path
+
+    @turnDiff: edits root ->
+
+        texts = []
+        for path,ops of edits
+            continue if empty ops
+            rel  = cocoDelta.relative path root
+            now  = ops[-1].content
+            if not now is str
+                try
+                    now = fs.readFileSync(path).toString()
+                catch err
+                    now = null
+            old = now? ? cocoDelta.original(ops now) : undefined
+            if old == undefined
+                hunks = []
+                hunks = hunks.concat op.hunks for op in ops
+                texts.push cocoDelta.fallback(rel hunks) if valid hunks
+            else
+                text = cocoDelta.diff rel old now
+                texts.push text if valid text
+        texts.map((t) -> t.endsWith('\n') ? t : t + '\n').join ''
+
+    @names: paths ->
+
+        names = []
+        for path in paths
+            name = slash.file path
+            names.push name if name not in names
+        names.join ' '
+
+export cocoDelta

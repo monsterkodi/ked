@@ -140,6 +140,28 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
    the height is kept in `nutshell▸height` of the session and wins over `nutshell.height` of the config
 6. the tool calls of claude go to the nutshell only. they come from the transcript feed as `⚙` bubbles titled `Edit a.kode`, `Bash list files` (`cocoTrans.toolTitle`, no `tool:` prefix).
    `showMessage` still takes `nutshellOnly` for messages that belong in the turns and not in the title
+7. the delta bubble: the files claude changed in a turn, see below
+
+## delta bubble
+
+- one `delta` bubble per turn with file changes, inserted before the last answer of the turn (after the last prompt), else appended
+- collapsed: the base names of the changed files, space separated, cut with `…`. not in `OPEN_TYPES`
+- expanded: the rows of the solo delta with deleted lines (`belt.singleRowsForPatch patch true`):
+  differfile headers over the file rows, syntax colors, add/del backgrounds, emph spans, the new line numbers in the indent
+- the source is the transcript only, not git: the results of Edit and Write (`toolUseResult` with `filePath` and `structuredPatch`)
+  between two `system`/`turn_duration` entries. a new prompt with pending edits flushes them too (interrupted turns)
+- the transcript doesn't keep every original: `originalFile` is null for most Edits. so the diff is made when the turn ends:
+  the final text (the content of a Write or the file on disk) is walked back through the structured patches of the turn
+  (an `originalFile` checks that step), the start and final texts go through `git diff --no-index`.
+  a patch that doesn't fit the text falls back to the hunks of the edits as they are.
+  that happens for old turns of a transcript read from its start: the files on disk moved on
+- the diff text is the `body` of the message and `root` the cwd of the entry, both are stored in the session.
+  paths inside the root are relative, others absolute
+- `util/cocoDelta` makes the diff, `cocoTrans` collects the edits and emits the message
+- `gamma` has static functions for the syntax spans, row backgrounds and emph spans of drows, used by gamma and turns
+- `draw.rowBg` and `draw.bgSpans` are hooks of the editor that default to the modes, turns overrides them for its delta rows
+- return on a delta row opens the file at the nearest new line, on the bubble it toggles. the file header crumbs and bubble act like in the differ
+- not shown: changes made through Bash, the edits of the user
 
 ## claude's answers
 

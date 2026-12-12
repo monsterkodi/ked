@@ -221,6 +221,42 @@ lineInfo = file needle ->
         fs.rmSync file force:true
         reader.read() ▸ []
 
+  ▸ a turn with edits ends with a delta
+
+        root = util.testDir 'cocoTrans-delta'
+        src  = slash.path root 'a.kode'
+        fs.writeFileSync src 'a\nB\nc\n'
+        file = util.testFile 'cocoTrans/delta.jsonl'
+        time = '2026-12-11T06:00:00.000Z'
+        prompt = (text) -> {type:'user' timestamp:time cwd:root message:{content:text}}
+        answer = (text) -> {type:'assistant' timestamp:time message:{content:[{type:'text' text:text}]}}
+        edit   = (id) -> {type:'assistant' timestamp:time message:{content:[{type:'tool_use' id:id name:'Edit' input:{file_path:src}}]}}
+        result = (id res) -> {type:'user' timestamp:time cwd:root toolUseResult:res message:{content:[{type:'tool_result' tool_use_id:id content:'ok'}]}}
+        hunks  = [{oldStart:1 oldLines:3 newStart:1 newLines:3 lines:[' a' '-b' '+B' ' c']}]
+        done   = {type:'system' subtype:'turn_duration' timestamp:time cwd:root}
+        write  = (entries) -> fs.writeFileSync file entries.map((e) -> JSON.stringify(e)).join('\n') + '\n'
+
+        write [prompt('change it') edit('t1') result('t1' {filePath:src structuredPatch:hunks}) answer('changed') done]
+        msgs = new cocoTrans(file 0).read()
+        msgs.map((m) -> m.type) ▸ ['task' 'edit' 'answer' 'delta']
+        msgs[-1].text ▸ 'a.kode'
+        msgs[-1].root ▸ root
+        msgs[-1].time ▸ Date.parse(time)
+        msgs[-1].body.split('\n')[0] ▸ 'diff --git a/a.kode b/a.kode'
+        msgs[-1].body.includes('-b\n+B') ▸ true
+
+        write [prompt('first') edit('t1') result('t1' {filePath:src structuredPatch:hunks}) prompt('second') answer('ok') done]
+        new cocoTrans(file 0).read().map((m) -> m.type) ▸ ['task' 'edit' 'delta' 'task' 'answer']
+
+        write [prompt('nothing') answer('ok') done]
+        new cocoTrans(file 0).read().map((m) -> m.type) ▸ ['task' 'answer']
+
+        write [prompt('same') edit('t1') result('t1' {filePath:src structuredPatch:[] originalFile:'a\nB\nc\n'}) answer('ok') done]
+        new cocoTrans(file 0).read().map((m) -> m.type) ▸ ['task' 'edit' 'answer']
+
+        fs.rmSync root recursive:true force:true
+        fs.rmSync file force:true
+
   ▸ the reader starts at the end without a position
 
         file = util.testFile 'cocoTrans/end.jsonl'

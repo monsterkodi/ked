@@ -135,7 +135,9 @@ use ../../view/menu ◆ differfile
                 newPath = @patch[fi]?.newPath
                 post.emit 'file.open' slash.path(@root newPath) 0 0 if newPath?
 
-    dissForRows: drows patch side sources ->
+    dissForRows: drows patch side sources -> gamma.dissForRows drows patch side sources
+
+    @dissForRows: drows patch side sources ->
 
         diss   = drows.map (r) -> []
         blocks = {}
@@ -167,7 +169,7 @@ use ../../view/menu ◆ differfile
                 refs.push [y which index]
 
             for [y which index] in refs
-                full[which] ?= @dissForSource sources?[fi]?[which] @pathOfSide(fpatch which) upto[which]
+                full[which] ?= gamma.dissForSource sources?[fi]?[which] gamma.pathOfSide(fpatch which) upto[which]
                 if full[which]?[index]?
                     diss[y] = full[which][index]
                 else
@@ -175,34 +177,35 @@ use ../../view/menu ◆ differfile
 
             continue if empty rest
 
-            hl = @highlighter @pathOfSide(fpatch side)
+            hl = gamma.highlighter gamma.pathOfSide(fpatch side)
             hl.setLines rest.map((y) -> drows[y].text)
             for y,i in rest
                 diss[y] = hl.diss[i] ? []
         diss
 
-    pathOfSide: fpatch side ->
+    @pathOfSide: fpatch side ->
 
         ⮐ fpatch.oldPath ? fpatch.newPath if side == 'old'
         fpatch.newPath ? fpatch.oldPath
 
-    highlighter: path ->
+    @highlighter: path ->
 
         hl = new syntax 'gamma'
         hl.setExt slash.ext(path)
         hl
 
-    dissForSource: text path upto ->
+    @dissForSource: text path upto ->
 
         ⮐ false if not text is str
 
-        hl = @highlighter path
+        hl = gamma.highlighter path
         hl.setLines belt.linesForText(text)[..upto]
         hl.diss
 
-    rowBg: y ->
+    rowBg: y -> gamma.rowBgOf @drows[y]
 
-        drow = @drows[y]
+    @rowBgOf: drow ->
+
         ⮐ if not drow?
 
         switch drow.kind
@@ -212,9 +215,10 @@ use ../../view/menu ◆ differfile
 
     gutterBg: y -> theme.diff['ghunk gutter'] if @drows[y]?.kind == 'ghunk'
 
-    bgSpans: y ->
+    bgSpans: y -> gamma.emphSpansOf @drows[y]
 
-        drow = @drows[y]
+    @emphSpansOf: drow ->
+
         ⮐ [] if not drow?.emph
 
         bg = theme.diff["#{drow.kind} emph"]

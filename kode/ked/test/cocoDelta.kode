@@ -1,0 +1,84 @@
+use fs
+use ../../kxk    ▪ slash util
+use ../edit/tool ◆ belt
+use ../util      ◆ cocoDelta
+
+hunk = oldStart newStart lines ->
+    oldLines = lines.filter((l) -> l[0] in ' -').length
+    newLines = lines.filter((l) -> l[0] in ' +').length
+    oldStart:oldStart oldLines:oldLines newStart:newStart newLines:newLines lines:lines
+
+▸ cocoDelta
+
+  ▸ a patch is walked back
+
+        one = [hunk(1 1 [' a' '-b' '+B' ' c'])]
+        cocoDelta.reverse('a\nB\nc\n' one)       ▸ 'a\nb\nc\n'
+        cocoDelta.reverse('x\ny\nz\n' one)       ▸ null
+        cocoDelta.reverse('a\nB\nc\n' [])        ▸ 'a\nB\nc\n'
+        cocoDelta.reverse('a\nB\nc\n' 'junk')    ▸ null
+
+        two = [hunk(1 1 ['+top' ' a']) hunk(4 5 [' d' '-e' ' f'])]
+        cocoDelta.reverse('top\na\nb\nc\nd\nf\n' two) ▸ 'a\nb\nc\nd\ne\nf\n'
+
+        tail = [hunk(2 2 [' b' '-c' '\\ No newline at end of file' '+C' '\\ No newline at end of file'])]
+        cocoDelta.reverse('a\nb\nC' tail) ▸ 'a\nb\nc'
+
+  ▸ the start of a turn
+
+        ops = [{hunks:[hunk(1 1 ['-a' '+b'])]} {hunks:[hunk(1 1 ['-b' '+c'])]}]
+        cocoDelta.original(ops 'c\n') ▸ 'a\n'
+        cocoDelta.original(ops 'x\n') ▸ undefined
+
+        cocoDelta.original([{create:true hunks:[]} {hunks:[hunk(1 1 ['-b' '+c'])]}] 'c\n') ▸ null
+        cocoDelta.original([{original:'b\n' hunks:[]} {hunks:[hunk(1 1 ['-b' '+c'])]}] 'c\n')    ▸ 'b\n'
+        cocoDelta.original([{original:'zero\n' hunks:[]} {hunks:[hunk(1 1 ['-b' '+c'])]}] 'c\n') ▸ undefined
+
+  ▸ a git diff of two texts
+
+        text  = cocoDelta.diff 'kode/a.kode' 'a\nb\nc\n' 'a\nB\nc\n'
+        patch = belt.patchForGitDiff text
+        patch.length            ▸ 1
+        patch[0].newPath        ▸ 'kode/a.kode'
+        patch[0].oldPath        ▸ 'kode/a.kode'
+        patch[0].status         ▸ 'modified'
+        patch[0].ghunks[0].dlines.map((d) -> d.op + d.text) ▸ [' a' '-b' '+B' ' c']
+
+        patch = belt.patchForGitDiff cocoDelta.diff('n.txt' null 'x\n')
+        patch[0].status         ▸ 'added'
+        patch[0].newPath        ▸ 'n.txt'
+
+        cocoDelta.diff('s.txt' 'same\n' 'same\n') ▸ ''
+
+        text  = cocoDelta.fallback 'f.txt' [hunk(3 3 [' a' '-b' '+B'])]
+        patch = belt.patchForGitDiff text
+        patch[0].newPath        ▸ 'f.txt'
+        patch[0].ghunks[0].newStart ▸ 2
+        patch[0].ghunks[0].dlines.map((d) -> d.op + d.text) ▸ [' a' '-b' '+B']
+
+  ▸ the diff of a turn
+
+        root = util.testDir 'cocoDelta'
+        file = slash.path root 'src/a.kode'
+        fs.mkdirSync slash.dir(file) recursive:true
+        fs.writeFileSync file 'a\nB\nc\n'
+        out  = '/elsewhere/x.txt'
+
+        edits = {}
+        edits[file] = [{hunks:[hunk(1 1 [' a' '-b' '+B' ' c'])]}]
+        edits[out]  = [{create:true content:'new\n' hunks:[]}]
+
+        patch = belt.patchForGitDiff cocoDelta.turnDiff(edits root)
+        patch.map((f) -> f.newPath) ▸ ['src/a.kode' '/elsewhere/x.txt']
+        patch.map((f) -> f.status)  ▸ ['modified' 'added']
+
+        fs.writeFileSync file 'other\n'
+        patch = belt.patchForGitDiff cocoDelta.turnDiff(edits root)
+        patch[0].ghunks[0].dlines.map((d) -> d.op + d.text) ▸ [' a' '-b' '+B' ' c']
+
+        edits[file] = [{original:'a\n' content:'a\n' hunks:[]}]
+        delete edits[out]
+        cocoDelta.turnDiff(edits root) ▸ ''
+
+        cocoDelta.names(['/r/src/a.kode' '/b.txt' '/r/c/a.kode']) ▸ 'a.kode b.txt'
+        fs.rmSync root recursive:true force:true

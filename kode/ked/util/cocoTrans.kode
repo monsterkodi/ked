@@ -1,7 +1,8 @@
 use fs
 use ../../kxk ▪ slash kstr
 use ../../kolor/extlang ▪ exts
-use ◆ detector
+use ../edit/tool ◆ belt
+use ◆ detector cocoDelta
 
 ■cocoTrans
 ###
@@ -11,7 +12,7 @@ use ◆ detector
     the full text of each one lives in the file, so a body is read when somebody asks for it
     the format belongs to claude code, whatever is not understood is skipped
 
-    ❖ msg  {text type time ref}   # a message of the nutshell, type is 'ask' 'task' 'answer' 'tool' 'read' 'write' or 'edit'
+    ❖ msg  {text type time ref body root}   # a message of the nutshell, type is 'ask' 'task' 'answer' 'tool' 'read' 'write' 'edit' or 'delta'. a delta has the diff of its turn as body and the cwd as root instead of a ref
     ❖ ref  {file offset length kind id resOffset resLength}   # where the entry is in the file, bytes. a tool has the id and, when its result arrived, the place of that
 ###
 
@@ -195,6 +196,7 @@ use ◆ detector
 
         @carry = Buffer.alloc 0
         @tools = {}
+        @edits = {}
         @pos   = pos ? @size()
 
     size: =>
@@ -244,6 +246,8 @@ use ◆ detector
         catch err
             ⮐
 
+        @root = entry.cwd if entry?.cwd is str
+
         blocks = entry?.message?.content
         if entry?.type == 'user' and Array.isArray blocks
             for block in blocks
@@ -252,10 +256,40 @@ use ◆ detector
                     tool.resOffset = ref.offset
                     tool.resLength = ref.length
                     delete @tools[block.tool_use_id]
+            @addEdit entry.toolUseResult
+
+        if entry?.type == 'system' and entry.subtype == 'turn_duration'
+            @flushDelta msgs entry
+            ⮐
 
         msg = cocoTrans.turnOf entry ref
         ⮐ if not msg
+        @flushDelta msgs entry if msg.type in ['ask' 'task']
         @tools[msg.ref.id] = msg.ref if msg.ref.kind == 'tool' and msg.ref.id
         msgs.push msg
+
+    addEdit: res =>
+
+        ⮐ if not res?.filePath is str or not Array.isArray res.structuredPatch
+
+        op = hunks:res.structuredPatch
+        op.content  = res.content if res.content is str and res.type in ['create' 'update']
+        op.original = res.originalFile if res.originalFile is str
+        op.create   = true if res.type == 'create'
+        @edits[res.filePath] ?= []
+        @edits[res.filePath].push op
+
+    flushDelta: msgs entry =>
+
+        paths  = Object.keys @edits
+        ⮐ if empty paths
+        body   = cocoDelta.turnDiff @edits @root
+        @edits = {}
+        ⮐ if empty body
+
+        time = Date.parse entry.timestamp
+        time = Date.now() if time != time
+        names = belt.patchForGitDiff(body).map (f) -> f.newPath ? f.oldPath
+        msgs.push text:cocoDelta.names(names) type:'delta' time:time body:body root:@root
 
 export cocoTrans

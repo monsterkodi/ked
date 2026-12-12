@@ -1,18 +1,22 @@
-use ../../../kxk ▪ post kseg kstr
+use ../../../kxk ▪ post kseg kstr slash
 use ../../theme  ◆ theme
 use ../../edit   ◆ editor
 use ../base      ◆ msg
+use ../menu      ◆ differfile
+use ../../edit/mode ◆ gamma
+use ../../edit/tool ◆ belt
 use ../../util   ◆ cocoTrans cocoTools syntax
 
 ■turns□editor
 ###
     the message history as a list of msg bubbles
 
-    ❖ plain  {text type symbol fg body timeout time ref}   # a msg as plain data, how the session stores it, see entries
+    ❖ plain  {text type symbol fg body timeout time ref root}   # a msg as plain data, how the session stores it, see entries. root: the cwd of a delta
 ###
 
     @MAX:            200
     @MAX_BODY_LINES: 100
+    @MAX_DELTA_ROWS: 1000
     @INDENT:         6
     @OPEN_TYPES:     ['ask' 'task' 'answer']
 
@@ -25,6 +29,7 @@ use ../../util   ◆ cocoTrans cocoTools syntax
         @msgs  = []
         @items = []
         @shown = []
+        @files = []
         @state.setWrapRanges [[0 0]]
 
         @setColor        'bg'    theme.nutshell.bg
@@ -45,6 +50,7 @@ use ../../util   ◆ cocoTrans cocoTools syntax
         m.time = opt?.time is num ? opt.time : Date.now()
         ref    = turns.sanitizedRef opt?.ref
         m.ref  = ref if ref
+        m.root = opt.root if opt?.root is str
         m.item = expanded:(m.type in turns.OPEN_TYPES)
         m.indent = turns.INDENT
         m.pointerOut = 'text'
@@ -59,13 +65,23 @@ use ../../util   ◆ cocoTrans cocoTools syntax
     onMessage: text opt =>
 
         text = cocoTools.unhexPrivate text if text is str
-        if opt?.body is str
+        if opt?.body is str and opt.type != 'delta'
             opt = Object.assign {} opt body:cocoTools.unhexPrivate(opt.body)
 
-        @msgs.push @makeMsg(text opt)
+        m = @makeMsg text opt
+        if m.type == 'delta' ➜ @msgs.splice turns.deltaIndex(@msgs) 0 m else @msgs.push m
         @msgs.shift() while @msgs.length > turns.MAX
         @sync true
         post.emit 'redraw'
+
+    @deltaIndex: msgs ->
+
+        i = msgs.length
+        while i > 0
+            i -= 1
+            ⮐ msgs.length if msgs[i].type in ['ask' 'task']
+            ⮐ i if msgs[i].type == 'answer'
+        msgs.length
 
     clear: =>
 
@@ -114,7 +130,10 @@ use ../../util   ◆ cocoTrans cocoTools syntax
 
     @lineOf: item ->
 
-        item.line? ? ' '.repeat(turns.INDENT) + item.line : ''
+        ⮐ '' if not item.line?
+        num = item.drow?.num
+        pre = num? ? lpad(turns.INDENT-1 "#{num+1}") + ' ' : ' '.repeat(turns.INDENT)
+        pre + item.line
 
     @runsOf: item ->
 
@@ -122,12 +141,21 @@ use ../../util   ◆ cocoTrans cocoTools syntax
 
         indent = turns.INDENT
         plain  = theme.message[item.msg.type].fg
-        runs   = [{x:0 w:indent fg:plain}]
+        runs   = [{x:0 w:indent fg:(item.drow ? theme.gutter.fg : plain)}]
         for fg,i in item.fgs
             runs.push {x:indent+i w:1 fg:(fg ? plain)}
         len = kseg(item.line).length
         runs.push {x:indent+item.fgs.length w:len-item.fgs.length fg:plain} if len > item.fgs.length
         runs
+
+    rowBg: y -> @items[y]?.bg
+
+    bgSpans: y ->
+
+        item = @items[y]
+        ⮐ [] if not item?.bg
+        indent = turns.INDENT
+        [[0 indent theme.nutshell.bg]].concat item.emph.map((s) -> [s[0]+indent s[1]+indent s[2]])
 
     loadRows: =>
 
@@ -163,12 +191,18 @@ use ../../util   ◆ cocoTrans cocoTools syntax
     postDraw: =>
 
         shown = []
+        used  = 0
+        [cx cy] = @state.mainCursor()
 
         for y in @state.s.view[1]...@items.length
             row = @state.rowOfLine y
             break if row >= @cells.rows
+            continue if row < 0
             item = @items[y]
-            continue if item.line? or row < 0
+            if item.drow?.kind == 'file'
+                @drawFile @fileView(used) item row (@hasFocus() and cy == y) ? cx : null
+                used += 1
+            continue if item.line?
             m = item.msg
             m.layout @cells.x @cells.y+row min(@cells.cols m.want()) 1
             m.draw()
@@ -180,15 +214,63 @@ use ../../util   ◆ cocoTrans cocoTools syntax
                 m.hover = false
         @shown = shown
 
+        dfile.hide() for dfile in @files[used..]
+
+    fileView: index =>
+
+        if not @files[index]
+            dfile = new differfile @screen "#{@name}_file_#{index}"
+            dfile.on 'action' @onFileAction
+            @files[index] = dfile
+        @files[index]
+
+    drawFile: dfile item row cx =>
+
+        indent = turns.INDENT
+        dfile.set item.root item.drow.text item.status
+        dfile.layout @cells.x+indent @cells.y+row @cells.cols-indent 1
+        dfile.setCursorCol cx? ? max(0 cx-indent) : null
+        dfile.show()
+        dfile.draw()
+
+    onFileAction: action path =>
+
+        switch action
+            'dir'
+                post.emit 'dircol.show'
+                post.emit 'dircol.reveal' path
+            'file'
+                post.emit 'file.open' path 0 0
+
     onKey: key event =>
 
         if key in ['return' 'cmd+return']
-            item = @items[@state.mainCursor()[1]]
+            y    = @state.mainCursor()[1]
+            item = @items[y]
+            ⮐ @jumpTo y if item?.drow
             if item?.msg
                 @toggle item.msg
                 ⮐ true
 
         super key event
+
+    jumpTo: y =>
+
+        item = @items[y]
+        if item.drow.kind == 'file'
+            post.emit 'file.open' item.path 0 0
+            ⮐ true
+
+        num = null
+        for dy in 0...@items.length
+            for r in [@items[y+dy] @items[y-dy]]
+                if r?.msg == item.msg and r.drow?.fi == item.drow.fi and r.drow.num?
+                    num = r.drow.num
+                    break
+            break if num?
+
+        post.emit 'file.open' item.path (num ? 0) 0
+        true
 
     toggle: m =>
 
@@ -228,6 +310,7 @@ use ../../util   ◆ cocoTrans cocoTools syntax
         out.timeout = m.timeout if m.timeout is num
         ref         = turns.sanitizedRef m.ref
         out.ref     = ref if ref
+        out.root    = m.root if m.root is str
         out
 
     @sanitizedRef: ref ->
@@ -244,7 +327,7 @@ use ../../util   ◆ cocoTrans cocoTools syntax
 
         @msgs.map (m) ->
             entry = {}
-            for k in ['type' 'symbol' 'text' 'fg' 'body' 'timeout' 'time' 'ref']
+            for k in ['type' 'symbol' 'text' 'fg' 'body' 'timeout' 'time' 'ref' 'root']
                 entry[k] = m[k] if m[k]?
             entry
 
@@ -258,9 +341,9 @@ use ../../util   ◆ cocoTrans cocoTools syntax
 
         key = "#{m.ref?.resOffset}"
         if m.item.bodyKey != key
-            m.item.bodyRows = turns.bodyRows(@partsOf(m) m.type)
+            m.item.bodyRows = m.type == 'delta' ? turns.deltaRows(m.body m.root) : turns.bodyRows(@partsOf(m) m.type)
             m.item.bodyKey  = key
-        m.item.bodyRows.map (row) -> msg:m line:row.line fgs:row.fgs
+        m.item.bodyRows.map (row) -> Object.assign {msg:m} row
 
     rowList: =>
 
@@ -314,6 +397,36 @@ use ../../util   ◆ cocoTrans cocoTools syntax
         rows.push {line:"… #{more} more lines" fgs:[]} if more
         rows
 
+    @deltaRows: body root ->
+
+        patch = belt.patchForGitDiff body
+        drows = belt.singleRowsForPatch patch true
+        diss  = gamma.dissForRows drows patch 'new' null
+        rows  = []
+
+        for drow,y in drows
+            if rows.length >= turns.MAX_DELTA_ROWS
+                rows.push {line:"… #{drows.length-y} more lines" fgs:[]}
+                break
+            fpatch = patch[drow.fi]
+            path   = fpatch.newPath ? fpatch.oldPath
+            base   = path.startsWith('/') ? '' : root
+            line   = drow.kind == 'file' ? differfile.textForPath(drow.text) : drow.text
+            fgs    = []
+            for dss in diss[y] ? []
+                fg = syntax.themeColor dss.clss
+                fgs[i] = fg for i in dss.start...dss.start+dss.length
+            rows.push
+                line:   line
+                fgs:    fgs
+                drow:   drow
+                root:   base
+                path:   slash.path(base path)
+                status: fpatch.status
+                bg:     gamma.rowBgOf(drow)
+                emph:   gamma.emphSpansOf(drow)
+        rows
+
     onMouse: event =>
 
         ⮐ if @hidden() or @collapsed()
@@ -321,7 +434,7 @@ use ../../util   ◆ cocoTrans cocoTools syntax
         ret   = super event
         plain = event.button == 'left' and (event.count ? 1) < 2 and not (event.shift or event.alt or event.cmd or event.ctrl)
 
-        for m in @shown.slice()
+        for m in @shown.concat(@files.filter((f) -> f.visible()))
             continue if event.type == 'press' and not plain
             res = m.onMouse event
             ret = res if res?.redraw
