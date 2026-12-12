@@ -139,13 +139,18 @@ outsideBody = """
         post.emit 'nutshell.message' 'tool'   type:'tool'   body:'tool\nmore'
         post.emit 'nutshell.message' 'plain'
         turns.msgs.map((m) -> m.item.expanded) ▸ [true true false false]
-        turns.rowList().length ▸ 4 + 2 + 2
+        turns.rowList().length ▸ 4 + 3 + 3
+        turns.rowList().map((i) -> i.line ? '') ▸ ['' 'ask' 'more' '' '' 'answer' 'more' '' '' '']
+        turns.rowList()[3].msg == turns.msgs[0] ▸ true
 
         turns.msgs[0].item.expanded = false
-        turns.rowList().length ▸ 4 + 2
+        turns.rowList().length ▸ 4 + 3
+
+        post.emit 'nutshell.message' 'task' type:'task'
+        turns.rowList().length ▸ 4 + 3 + 1
 
         turns.setMsgs turns.entries()
-        turns.msgs.map((m) -> m.item.expanded) ▸ [true true false false]
+        turns.msgs.map((m) -> m.item.expanded) ▸ [true true false false true]
 
         turns.clear()
 
@@ -807,6 +812,7 @@ outsideBody = """
             end
             """
         turns.msgs[0].text ▸ 'Head'
+        turns.state.setView [0 0] 0
         ked.screen.init()
         nutshell.draw()
         y  = turns.cells.y
@@ -867,7 +873,7 @@ outsideBody = """
         ked.screen.init()
         nutshell.draw()
         y = turns.cells.y
-        row(y+4)[turns.cells.x+indent..].trimEnd() ▸ '• next'
+        row(y+5)[turns.cells.x+indent..].trimEnd() ▸ '• next'
         reset()
 
   ▸ delta

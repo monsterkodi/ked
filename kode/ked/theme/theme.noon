@@ -193,6 +193,12 @@ unype
         multi                               #800   
         main                                #f00   
 
+nutshell
+    bg                                      #111   
+    prompt                                  #0a0a0a
+    frame                                   #111   
+    hover                                   #555   
+
 message
     error
         bg                                  #a00   
@@ -223,23 +229,17 @@ message
         fg                                  #050   
         symbol                              #060   
     edit                                           
-        bg                                  #311   
-        fg                                  #633   
+        bg                                  #451717
+        fg                                  #955   
         symbol                              #844   
     write
         bg                                  #422   
         fg                                  #844   
         symbol                              #a55   
     delta
-        bg                                  #422   
+        bg                                  #522   
         fg                                  #a55   
         symbol                              #f88   
-
-nutshell
-    bg                                      #111   
-    prompt                                  #0a0a0a
-    frame                                   #111   
-    hover                                   #555   
 
 novim
     bg                                      #444   

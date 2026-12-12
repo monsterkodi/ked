@@ -19,6 +19,7 @@ use ../../util   ◆ cocoTrans cocoTools syntax
     @MAX_DELTA_ROWS: 1000
     @INDENT:         6
     @OPEN_TYPES:     ['ask' 'task' 'answer']
+    @SPACED_TYPES:   ['ask' 'task' 'answer']
 
     @: @screen @name ->
 
@@ -382,7 +383,9 @@ use ../../util   ◆ cocoTrans cocoTools syntax
         if m.item.bodyKey != key
             m.item.bodyRows = turns.isDiff(m) ? turns.deltaRows(m.body m.root) : turns.bodyRows(@partsOf(m) m.type)
             m.item.bodyKey  = key
-        m.item.bodyRows.map (row) -> Object.assign {msg:m} row
+        rows = m.item.bodyRows.map (row) -> Object.assign {msg:m} row
+        rows.push {msg:m line:''} if valid(rows) and m.type in turns.SPACED_TYPES
+        rows
 
     rowList: =>
 
