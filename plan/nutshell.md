@@ -135,7 +135,7 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
    return in the prompt sends when the cursor sits in a blank last row below another blank row (`nutshell.blankEnd`), so a single
    blank line between paragraphs still works
    open: keep the read position over a restart, replay and lookup of older sessions, a dense mode
-5. done: drag resizing. `grip.kode` is the divider row, a dashed `╌` line shows on hover and while dragging (colors of the knob).
+5. done: drag resizing. a horizontal `resizer` is the divider row, a dashed `╌` line shows on hover and while dragging.
    the divider follows the mouse: the height is the screen rows below it, between `minHeight` and `maxHeight`.
    the height is kept in `nutshell▸height` of the session and wins over `nutshell.height` of the config
 6. the tool calls of claude go to the nutshell only. they come from the transcript feed as `⚙` bubbles titled `Edit a.kode`, `Bash list files` (`cocoTrans.toolTitle`, no `tool:` prefix).

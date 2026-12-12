@@ -211,7 +211,7 @@ toExport["nutshell"] = async function ()
         reset()
         delete config.data.nutshell
         open()
-        grip = nutshell.grip
+        grip = nutshell.resizer
         mouse = function (type, row, col = 10)
         {
             return grip.onMouse({type:type,cell:[col,row],button:'left'})

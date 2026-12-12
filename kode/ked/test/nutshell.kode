@@ -172,7 +172,7 @@ row = y ->
         reset()
         delete config.data.nutshell
         open()
-        grip = nutshell.grip
+        grip = nutshell.resizer
         mouse = type row col=10 -> grip.onMouse type:type cell:[col row] button:'left'
 
         grip.cells.y    ▸ nutshell.cells.y

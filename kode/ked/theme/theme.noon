@@ -141,8 +141,8 @@ inputinfo
     files_bg                                #181818
     files_fg                                #77b   
 
-knob
-    fg                                      #222   
+resizer
+    fg                                      #222
     bg                                      #111   
                                                   
 title                                      

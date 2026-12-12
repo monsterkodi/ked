@@ -1,23 +1,23 @@
 use ../../../kxk ▪ post
 use ../../theme  ◆ theme
-use ../base      ◆ view
+use              ◆ view
 
-■grip□view
+■resizer□view
 ###
-    the divider row on top of the nutshell, the handle that resizes it
-    shows a dashed line while the mouse is over it and while dragging
-    the divider follows the mouse: the height is the screen rows below it
-    like knob does for dircol and funcol
+    a draggable divider, the owner view does the actual resizing
+    orientation is the direction of the line: 'vertical' for a column, 'horizontal' for a row
+    emits 'resize' with the cell [col row] of the mouse relative to the resizer while dragging
+    shows its line while the mouse is over it and while dragging
 ###
-
-    @: screen name ->
+    @: screen name @orientation ->
 
         super screen name
 
-        @pointerType = 'ns-resize'
+        @orientation ?= 'vertical'
+        @pointerType = @orientation == 'vertical' ? 'ew-resize' : 'ns-resize'
 
-        @setColor 'fg' theme.knob.fg
-        @setColor 'bg' theme.knob.bg
+        @setColor 'fg' theme.resizer.fg
+        @setColor 'bg' theme.resizer.bg
 
     onMouse: event =>
 
@@ -39,7 +39,7 @@ use ../base      ◆ view
                 if @doDrag
                     @hover = true
                     post.emit 'pointer' 'grabbing'
-                    post.emit 'nutshell.resize' @cells.screen.t.rows()-event.cell[1]
+                    @emit 'resize' @eventCell(event)
                     ⮐ redraw:true
 
                 @hover = false
@@ -49,7 +49,6 @@ use ../base      ◆ view
                 if @doDrag
                     post.emit 'pointer' @pointerType if @hover
                     delete @doDrag
-                    post.emit 'nutshell.resized'
                     ⮐ redraw:true
 
         @hover
@@ -59,6 +58,9 @@ use ../base      ◆ view
         ⮐ if @hidden() or @collapsed()
         ⮐ if not @hover and not @doDrag
 
-        @cells.fill_row 0 0 @cells.cols-1 '─ ' @color.fg @color.bg
+        if @orientation == 'vertical'
+            @cells.fill_col 0 0 @cells.rows-1 '|' @color.fg @color.bg
+        else
+            @cells.fill_row 0 0 @cells.cols-1 '─ ' @color.fg @color.bg
 
-export grip
+export resizer

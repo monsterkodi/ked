@@ -2,7 +2,8 @@ use ../../../kxk ▪ post
 use ../../theme  ◆ theme
 use ../../util   ◆ cocoTools config
 use ../base      ◆ view
-use              ◆ turns prompt grip
+use ../base      ◆ resizer
+use              ◆ turns prompt
 
 ■nutshell□view
 ###
@@ -20,17 +21,16 @@ use              ◆ turns prompt grip
         @isVisible = false
         @turns     = new turns  @screen 'nutshell_turns'
         @prompt    = new prompt @screen 'nutshell_prompt'
-        @grip      = new grip   @screen 'nutshell_grip'
+        @resizer   = new resizer @screen 'nutshell_resizer' 'horizontal'
+        @resizer.on 'resize' @onResizer
 
-        @mouseItems = [@grip @prompt @turns]
+        @mouseItems = [@resizer @prompt @turns]
         @wheelItems = [@prompt @turns]
 
         @setColor 'bg'    theme.nutshell.bg
         @setColor 'frame' theme.nutshell.frame
 
         post.on 'nutshell.toggle'  @toggleActive
-        post.on 'nutshell.resize'  @resize
-        post.on 'nutshell.resized' @onResized
         post.on 'session.merge'    @onSessionMerge
 
     onSessionMerge: recent =>
@@ -40,8 +40,6 @@ use              ◆ turns prompt grip
     stop: =>
 
         post.removeListener 'nutshell.toggle'  @toggleActive
-        post.removeListener 'nutshell.resize'  @resize
-        post.removeListener 'nutshell.resized' @onResized
         post.removeListener 'session.merge'    @onSessionMerge
         @turns.stop()
         @prompt.del()
@@ -69,7 +67,7 @@ use              ◆ turns prompt grip
         ked?.session?.set 'nutshell▸height' @sized
         post.emit 'redraw'
 
-    onResized: => ked?.session?.set 'nutshell▸height' @sized
+    onResizer: cell => @resize @cells.screen.t.rows()-(@resizer.cells.y+cell[1])
 
     toggleActive: =>
 
@@ -158,7 +156,7 @@ use              ◆ turns prompt grip
 
         super x y w h
 
-        @grip.layout x y w 1
+        @resizer.layout x y w 1
 
         m = nutshell.MARGIN
         @prompt.layout x+m y+h-1 w-2*m 1
@@ -211,7 +209,7 @@ use              ◆ turns prompt grip
 
         @cells.fill_rect 0 0 @cells.cols-1 @cells.rows-1 ' ' @color.bg @color.bg
         @cells.fill_row  0 0 @cells.cols-1 ' ' @color.frame @color.frame
-        @grip.draw()
+        @resizer.draw()
         @turns.draw()
         py = @prompt.cells.y - @cells.y
         @cells.fill_rect 0 py @cells.cols-1 py+@prompt.cells.rows-1 ' ' @prompt.color.bg @prompt.color.bg

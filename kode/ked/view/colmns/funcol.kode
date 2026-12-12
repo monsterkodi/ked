@@ -2,7 +2,7 @@
 use ../../../kxk    ▪ post slash kseg kutil
 use ../../theme     ◆ color theme
 use ../../edit/tool ◆ belt
-use ../base         ◆ view knob
+use ../base         ◆ view resizer
 use                 ◆ funtree sheeditor colorpicker uniko
 ■funcol□view
     @: @screen @editor features ->
@@ -15,24 +15,24 @@ use                 ◆ funtree sheeditor colorpicker uniko
         
         @pointerType = 'pointer'
         
-        @knob        = new knob        @screen         "#{@name}_knob"
+        @resizer     = new resizer     @screen         "#{@name}_resizer" 'vertical'
         @funtree     = new funtree             @editor "#{@name}_funtree" ['scrllr']
         @sheeditor   = new sheeditor   @screen @editor "#{@name}_sheeditor" @
         @colorpicker = new colorpicker @screen @editor "#{@name}_colorpicker"
         @uniko       = new uniko       @screen @editor "#{@name}_uniko"
         
-        @mouseItems  = [@knob @uniko @colorpicker @funtree @sheeditor]
+        @mouseItems  = [@resizer @uniko @colorpicker @funtree @sheeditor]
         @wheelItems  = [      @uniko @colorpicker @funtree @sheeditor]
         
-        @knob.frameSide = 'left'
-        
+        @resizer.on 'resize' @onResizer
+
         @funtree.setColor 'bg'            theme.funtree.bg
         @funtree.setColor 'empty'         @funtree.color.bg
         @funtree.setColor 'cursor_main'   @funtree.color.bg
         @funtree.setColor 'cursor_empty'  @funtree.color.bg
         @funtree.scroll.setColor 'bg'     @funtree.color.bg
         
-        @knob   .setColor 'bg'            @funtree.color.bg
+        @resizer.setColor 'bg'            @funtree.color.bg
 
         post.on 'session.merge'     @onSessionMerge
         post.on 'funcol.resize'     @onFuncolResize
@@ -122,7 +122,7 @@ use                 ◆ funtree sheeditor colorpicker uniko
         @sheeditor.layout   x y w h-ph-uh
         @uniko.layout       x y+h-ph-uh w uh if uh
         @colorpicker.layout x y+h-ph w ph if ph
-        @knob.layout        x y 1 h
+        @resizer.layout     x y 1 h
                 
         super x y w h
         
@@ -137,7 +137,7 @@ use                 ◆ funtree sheeditor colorpicker uniko
         @sheeditor.draw()    
         @uniko.draw()       if @uniko.visible()
         @colorpicker.draw() if @colorpicker.visible()
-        @knob.draw()
+        @resizer.draw()
     
         super()
         
@@ -154,7 +154,8 @@ use                 ◆ funtree sheeditor colorpicker uniko
         else
             @funtree.grabFocus()
         
-    onFuncolResize: => @knob.doDrag = true
+    onResizer: cell => post.emit 'view.size' @name 'left' -cell[0] if cell[0]
+    onFuncolResize: => @resizer.doDrag = true
     onFuncolToggle: =>
 
         delete @imageCollapsed

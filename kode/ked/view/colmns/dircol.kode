@@ -3,7 +3,7 @@ use ../../../kxk    ▪ post slash
 use ../../edit/tool ◆ belt
 use ../../theme     ◆ color theme icons
 use ../../util      ◆ config
-use ../base         ◆ view knob crumbs input
+use ../base         ◆ view resizer crumbs input
 use ../menu         ◆ context
 use                 ◆ dirtree shelf
 
@@ -18,12 +18,12 @@ use                 ◆ dirtree shelf
         @contextItem = null
         @pointerType = 'pointer'
         
-        @knob    = new knob    screen "#{@name}_knob"
+        @resizer = new resizer screen "#{@name}_resizer" 'vertical'
         @crumbs  = new crumbs  screen "#{@name}_crumbs"
         @dirtree = new dirtree screen "#{@name}_dirtree" ['scroll']
         @shelf   = new shelf   screen "#{@name}_shelf"
 
-        @mouseItems = [@knob @shelf @crumbs @dirtree]
+        @mouseItems = [@resizer @shelf @crumbs @dirtree]
         @wheelItems = [@shelf @dirtree]
         
         @crumbs.on 'action' @onCrumbsAction
@@ -41,7 +41,8 @@ use                 ◆ dirtree shelf
 
         @shelf.setColors theme.shelf.bg
 
-        @knob   .setColor 'bg'            bg
+        @resizer.setColor 'bg'            bg
+        @resizer.on 'resize' @onResizer
         
         @crumbs .setColor 'empty'         theme.gutter.bg
         
@@ -172,7 +173,7 @@ use                 ◆ dirtree shelf
         @shelf.layout   x     y      w   sr
         @crumbs.layout  x     y+sr   w   1
         @dirtree.layout x     y+sr+1 w h-sr-1
-        @knob.layout    x+w-1 y+sr+1 1 h-sr-1
+        @resizer.layout x+w-1 y+sr+1 1 h-sr-1
 
         super x y w h
 
@@ -188,7 +189,7 @@ use                 ◆ dirtree shelf
         @shelf.draw()
         @crumbs.draw()
         @dirtree.draw()
-        @knob.draw()
+        @resizer.draw()
     
         super()
         
@@ -248,7 +249,8 @@ use                 ◆ dirtree shelf
 
     focusTree: => @dirtree.grabFocus() 
     
-    onResize: => @knob.doDrag = true
+    onResizer: cell => post.emit 'view.size' @name 'right' cell[0] if cell[0]
+    onResize: => @resizer.doDrag = true
     onToggle: => 
         
         @toggle()
