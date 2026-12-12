@@ -18,6 +18,7 @@ use ../base      ◆ bubble
         answer: '🗩' #  🗩 
         tool:   '⚙︎'
         read:   '👁︎'
+        write:  ''
         edit:   ''
 
     @: @screen @name ->

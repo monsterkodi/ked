@@ -201,13 +201,13 @@ message
     ask                                            
         bg                                  #234   
         fg                                  #9bd   
-        symbol                              #8cf   
+        symbol                              #7690ab
     task
-        bg                                  #234
-        fg                                  #9bd
-        symbol                              #8cf
-    answer
-        bg                                  #243
+        bg                                  #234   
+        fg                                  #9bd   
+        symbol                              #b0d7ff
+    answer                                         
+        bg                                  #243   
         fg                                  #9c9   
         symbol                              #8f8   
     info
@@ -219,13 +219,17 @@ message
         fg                                  #666   
         symbol                              #555   
     read                                           
-        bg                                  #030   
+        bg                                  #020   
         fg                                  #050   
         symbol                              #060   
     edit                                           
-        bg                                  #422   
+        bg                                  #311   
         fg                                  #633   
         symbol                              #844   
+    write                                           
+        bg                                  #422   
+        fg                                  #844   
+        symbol                              #a55   
 
 nutshell
     bg                                      #111   
