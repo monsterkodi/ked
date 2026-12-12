@@ -57,9 +57,25 @@ lineInfo = file needle ->
 
         msg = cocoTrans.turnOf user('hello\nworld') ref
         msg.text   ▸ 'hello'
-        msg.type   ▸ 'ask'
+        msg.type   ▸ 'task'
         msg.time   ▸ Date.parse('2026-12-11T05:00:00.000Z')
         msg.ref    ▸ {file:'f' offset:5 length:7 kind:'prompt'}
+
+        cocoTrans.turnOf(user('what is this?') ref).type   ▸ 'ask'
+        cocoTrans.turnOf(user('do it. why not?\nok') ref).type ▸ 'ask'
+
+        cocoTrans.isQuestion('how does this work?')        ▸ true
+        cocoTrans.isQuestion('first. is it done? yes')     ▸ true
+        cocoTrans.isQuestion('what (really)?')             ▸ true
+        cocoTrans.isQuestion('why??')                      ▸ true
+        cocoTrans.isQuestion("a '?' is no question")       ▸ false
+        cocoTrans.isQuestion('use ? here')                 ▸ false
+        cocoTrans.isQuestion('a ? b : c')                  ▸ false
+        cocoTrans.isQuestion('open a.com/x?y=1 now')       ▸ false
+        cocoTrans.isQuestion('x = a?.b')                   ▸ false
+        cocoTrans.isQuestion('the `a ok?` call')           ▸ false
+        cocoTrans.isQuestion('see\n```\nok?\n```\ndone')   ▸ false
+        cocoTrans.isQuestion('')                           ▸ false
 
         cocoTrans.turnOf(user([{type:'text' text:'as list'}]) ref).text ▸ 'as list'
         cocoTrans.turnOf(user('<system-reminder>x</system-reminder>') ref)    ▸ null
@@ -75,8 +91,16 @@ lineInfo = file needle ->
 
         msg = cocoTrans.turnOf ai({type:'tool_use' id:'t1' name:'Edit' input:{file_path:'/a/b.kode'}}) ref
         msg.text   ▸ 'Edit b.kode'
-        msg.type   ▸ 'tool'
+        msg.type   ▸ 'edit'
         msg.ref    ▸ {file:'f' offset:5 length:7 kind:'tool' id:'t1'}
+
+        tool = (name) -> cocoTrans.turnOf(ai({type:'tool_use' id:'t' name:name input:{}}) ref).type
+        tool('Read')         ▸ 'read'
+        tool('Write')        ▸ 'edit'
+        tool('MultiEdit')    ▸ 'edit'
+        tool('NotebookEdit') ▸ 'edit'
+        tool('Bash')         ▸ 'tool'
+        tool('Grep')         ▸ 'tool'
 
         cocoTrans.turnOf(ai({type:'thinking' thinking:'x'}) ref)                              ▸ null
         cocoTrans.turnOf(ai({type:'text' text:' '}) ref)                                      ▸ null
@@ -92,7 +116,7 @@ lineInfo = file needle ->
         reader = new cocoTrans file 0
         msgs   = reader.read()
 
-        msgs.map((m) -> m.type)   ▸ ['ask' 'tool' 'tool' 'answer' 'ask' 'tool']
+        msgs.map((m) -> m.type)   ▸ ['task' 'tool' 'edit' 'answer' 'task' 'read']
         msgs.map((m) -> m.text)   ▸ ['first prompt' 'Bash list files' 'Edit a.kode' 'All done.' 'prompt as a list' 'Read name.kode']
         msgs[0].time ▸ Date.parse('2026-12-11T05:00:01.000Z')
 

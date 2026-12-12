@@ -14,7 +14,7 @@ use ../../util   ◆ cocoTrans cocoTools syntax
     @MAX:            200
     @MAX_BODY_LINES: 100
     @INDENT:         3
-    @OPEN_TYPES:     ['ask' 'answer']
+    @OPEN_TYPES:     ['ask' 'task' 'answer']
 
     @: @screen @name ->
 

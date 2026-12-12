@@ -7,17 +7,18 @@ use ../base      ◆ bubble
     a rounded caps bubble that represents and event
     the title bar owns one, the turns of the nutshell owns many
 
-    ❖ type  'info' 'error' 'ask' 'answer' or 'tool'  # the key of msg.ICONS and of theme.message
+    ❖ type  'info' 'error' 'ask' 'task' 'answer' 'tool' 'read' or 'edit'  # the key of msg.ICONS and of theme.message
 ###
 
     @ICONS: 
         info:   '⦿' 
         error:  '⚠'         
-        ask:    '' #   󰘥 ❯
+        ask:    '' #   󰘥  ❯
+        task:   ''
         answer: '🗩' #  🗩 
         tool:   '⚙︎'
         read:   '👁︎'
-        write:  ''
+        edit:   ''
 
     @: @screen @name ->
 

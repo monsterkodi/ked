@@ -202,18 +202,30 @@ message
         bg                                  #234   
         fg                                  #9bd   
         symbol                              #8cf   
-    answer                                         
-        bg                                  #243   
+    task
+        bg                                  #234
+        fg                                  #9bd
+        symbol                              #8cf
+    answer
+        bg                                  #243
         fg                                  #9c9   
         symbol                              #8f8   
     info
         bg                                  #333   
         fg                                  #888   
         symbol                              #8cf   
-    tool                                           
-        bg                                  #222   
-        fg                                  #666   
-        symbol                              #555   
+    tool
+        bg                                  #222
+        fg                                  #666
+        symbol                              #555
+    read
+        bg                                  #222
+        fg                                  #666
+        symbol                              #555
+    edit
+        bg                                  #222
+        fg                                  #666
+        symbol                              #555
 
 nutshell
     bg                                      #111   
