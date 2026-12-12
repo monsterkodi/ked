@@ -200,11 +200,6 @@
       "fg": "#f80",
       "symbol": "#ff0"
     },
-    "info": {
-      "bg": "#333",
-      "fg": "#888",
-      "symbol": "#8cf"
-    },
     "ask": {
       "bg": "#234",
       "fg": "#9bd",
@@ -215,16 +210,21 @@
       "fg": "#9c9",
       "symbol": "#8f8"
     },
-    "tool": {
+    "info": {
       "bg": "#333",
       "fg": "#888",
-      "symbol": "#fc8"
+      "symbol": "#8cf"
+    },
+    "tool": {
+      "bg": "#222",
+      "fg": "#666",
+      "symbol": "#555"
     }
   },
   "nutshell": {
     "bg": "#111",
     "prompt": "#0a0a0a",
-    "frame": "#2a2a2a",
+    "frame": "#111",
     "hover": "#555"
   },
   "novim": {

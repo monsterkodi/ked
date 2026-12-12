@@ -188,8 +188,7 @@ row = y ->
         grip.hover ▸ true
         ked.screen.init()
         nutshell.draw()
-        row(grip.cells.y).includes('╌╌╌') ▸ true
-        row(grip.cells.y).trim().length   ▸ ked.t.cols()
+        row(grip.cells.y).includes('─ ') ▸ true
 
         h = nutshell.height()
         y = grip.cells.y

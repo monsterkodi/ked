@@ -67,7 +67,7 @@ fishy
     sul                                     #f00   
 
 link
-    ul                                      #f84
+    ul                                      #f84   
     bg                                      #210   
 
 markd
@@ -198,31 +198,31 @@ message
         bg                                  #a00   
         fg                                  #f80   
         symbol                              #ff0   
+    ask                                            
+        bg                                  #234   
+        fg                                  #9bd   
+        symbol                              #8cf   
+    answer                                         
+        bg                                  #243   
+        fg                                  #9c9   
+        symbol                              #8f8   
     info
-        bg                                  #333
-        fg                                  #888
-        symbol                              #8cf
-    ask
-        bg                                  #234
-        fg                                  #9bd
-        symbol                              #8cf
-    answer
-        bg                                  #243
-        fg                                  #9c9
-        symbol                              #8f8
-    tool
-        bg                                  #333
-        fg                                  #888
-        symbol                              #fc8
+        bg                                  #333   
+        fg                                  #888   
+        symbol                              #8cf   
+    tool                                           
+        bg                                  #222   
+        fg                                  #666   
+        symbol                              #555   
 
 nutshell
-    bg                                      #111
+    bg                                      #111   
     prompt                                  #0a0a0a
-    frame                                   #2a2a2a
-    hover                                   #555
+    frame                                   #111   
+    hover                                   #555   
 
 novim
-    bg                                      #444
+    bg                                      #444   
     text                                    #888   
     execute
         fg                                  #44b   
@@ -474,16 +474,16 @@ syntax
     punct h3 italic                         #2a2a54
     punct h4 italic                         #1d1d3b
     punct h5 italic                         #1a1a33
-    text h1 bold under                      #0d0
-    text h2 bold under                      #0c0
-    text h3 bold under                      #0b0
-    text h4 bold under                      #0a0
-    text h5 bold under                      #090
-    punct h1 bold under                     #080
-    punct h2 bold under                     #070
-    punct h3 bold under                     #060
-    punct h4 bold under                     #050
-    punct h5 bold under                     #040
+    text h1 bold under                      #0d0   
+    text h2 bold under                      #0c0   
+    text h3 bold under                      #0b0   
+    text h4 bold under                      #0a0   
+    text h5 bold under                      #090   
+    punct h1 bold under                     #080   
+    punct h2 bold under                     #070   
+    punct h3 bold under                     #060   
+    punct h4 bold under                     #050   
+    punct h5 bold under                     #040   
     text h1 italic under                    #88ccff
     text h2 italic under                    #6da3cc
     text h3 italic under                    #527a99
@@ -505,40 +505,40 @@ syntax
     punct h4 strike                         #452e2e
     punct h5 strike                         #3d2929
 
-    text bold under                         #fc6
-    punct bold under                        #530
-    punct minor bold under                  #530
-    text italic under                       #8cf
-    punct italic under                      #246
-    punct minor italic under                #246
-    punct minor italic                      #448
-    text bold under italic under            #f9c
-    punct bold under italic under           #535
-    punct minor bold under italic under     #535
-    text bold italic under                  #f9c
-    punct bold italic under                 #535
-    punct minor bold italic under           #535
-    text italic bold under                  #f9c
-    punct italic bold under                 #535
-    punct minor italic bold under           #535
+    text bold under                         #fc6   
+    punct bold under                        #530   
+    punct minor bold under                  #530   
+    text italic under                       #8cf   
+    punct italic under                      #246   
+    punct minor italic under                #246   
+    punct minor italic                      #448   
+    text bold under italic under            #f9c   
+    punct bold under italic under           #535   
+    punct minor bold under italic under     #535   
+    text bold italic under                  #f9c   
+    punct bold italic under                 #535   
+    punct minor bold italic under           #535   
+    text italic bold under                  #f9c   
+    punct italic bold under                 #535   
+    punct minor italic bold under           #535   
 
-    text strike                             #a88
-    punct strike                            #644
-    punct minor strike                      #644
-    text bold strike                        #cc8
-    punct bold strike                       #644
-    text strike bold                        #cc8
-    punct strike bold                       #644
-    text italic strike                      #aac
-    punct italic strike                     #644
-    text strike italic                      #aac
-    punct strike italic                     #644
-    text strike italic under                #aac
-    punct strike italic under               #644
-    text strike code                        #a86
-    punct strike code                       #644
+    text strike                             #a88   
+    punct strike                            #644   
+    punct minor strike                      #644   
+    text bold strike                        #cc8   
+    punct bold strike                       #644   
+    text strike bold                        #cc8   
+    punct strike bold                       #644   
+    text italic strike                      #aac   
+    punct italic strike                     #644   
+    text strike italic                      #aac   
+    punct strike italic                     #644   
+    text strike italic under                #aac   
+    punct strike italic under               #644   
+    text strike code                        #a86   
+    punct strike code                       #644   
 
-    text bold italic                        #f0f
+    text bold italic                        #f0f   
     punct bold italic                       #544   
     punct minor bold italic                 #544   
     punct bold                              #440   

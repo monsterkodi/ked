@@ -59,6 +59,6 @@ use ../base      ◆ view
         ⮐ if @hidden() or @collapsed()
         ⮐ if not @hover and not @doDrag
 
-        @cells.fill_row 0 0 @cells.cols-1 '╌' @color.fg @color.bg
+        @cells.fill_row 0 0 @cells.cols-1 '─ ' @color.fg @color.bg
 
 export grip
