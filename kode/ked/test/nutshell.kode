@@ -964,6 +964,29 @@ outsideBody = """
         opened ▸ [['/x/x.txt' 0 0]]
         reset()
 
+    ▸ an update fills an edit bubble
+
+        reset()
+        open()
+        ref = file:'/t.jsonl' offset:0 length:5 kind:'tool' id:'t1'
+        post.emit 'nutshell.message' 'a.kode' type:'edit' ref:ref
+        post.emit 'nutshell.update' update:'t1' resOffset:10 resLength:3
+        turns.msgs[0].ref.resOffset ▸ 10
+        turns.msgs[0].ref.resLength ▸ 3
+        post.emit 'nutshell.update' update:'t1' body:deltaBody root:'/r'
+        turns.msgs[0].body ▸ deltaBody
+        turns.msgs[0].root ▸ '/r'
+        turns.toggle turns.msgs[0]
+        turns.items.map((i) -> i.drow?.kind) ▸ [undefined 'file' 'ghunk' 'ctx' 'del' 'add' 'ctx']
+        post.emit 'nutshell.update' update:'t1' body:outsideBody root:'/r'
+        turns.items.map((i) -> i.drow?.kind) ▸ [undefined 'file' 'ghunk' 'add']
+        post.emit 'nutshell.update' update:'nope' body:'x'
+        turns.msgs.length ▸ 1
+        turns.setMsgs turns.entries()
+        turns.msgs[0].body ▸ outsideBody
+        turns.msgs[0].ref.resOffset ▸ 10
+        reset()
+
     ▸ the session keeps the diff and the root
 
         reset()

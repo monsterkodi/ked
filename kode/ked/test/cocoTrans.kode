@@ -230,7 +230,8 @@ lineInfo = file needle ->
         time = '2026-12-11T06:00:00.000Z'
         prompt = (text) -> {type:'user' timestamp:time cwd:root message:{content:text}}
         answer = (text) -> {type:'assistant' timestamp:time message:{content:[{type:'text' text:text}]}}
-        edit   = (id) -> {type:'assistant' timestamp:time message:{content:[{type:'tool_use' id:id name:'Edit' input:{file_path:src}}]}}
+        edit   = (id path=src) -> {type:'assistant' timestamp:time message:{content:[{type:'tool_use' id:id name:'Edit' input:{file_path:path}}]}}
+        bash   = (id) -> {type:'assistant' timestamp:time message:{content:[{type:'tool_use' id:id name:'Bash' input:{command:'ls'}}]}}
         result = (id res) -> {type:'user' timestamp:time cwd:root toolUseResult:res message:{content:[{type:'tool_result' tool_use_id:id content:'ok'}]}}
         hunks  = [{oldStart:1 oldLines:3 newStart:1 newLines:3 lines:[' a' '-b' '+B' ' c']}]
         done   = {type:'system' subtype:'turn_duration' timestamp:time cwd:root}
@@ -253,6 +254,35 @@ lineInfo = file needle ->
 
         write [prompt('same') edit('t1') result('t1' {filePath:src structuredPatch:[] originalFile:'a\nB\nc\n'}) answer('ok') done]
         new cocoTrans(file 0).read().map((m) -> m.type) ▸ ['task' 'edit' 'answer']
+
+        fs.writeFileSync src 'a\nB\nc\nD\n'
+        one = [{oldStart:1 oldLines:3 newStart:1 newLines:3 lines:[' a' '-b' '+B' ' c']}]
+        two = [{oldStart:3 oldLines:2 newStart:3 newLines:2 lines:[' c' '-d' '+D']}]
+        write [prompt('twice') edit('t1') result('t1' {filePath:src structuredPatch:one}) edit('t2') result('t2' {filePath:src structuredPatch:two}) answer('ok') done]
+        reader = new cocoTrans file 0
+        reader.read().map((m) -> m.type) ▸ ['task' 'edit' 'answer' 'delta']
+        ups = reader.takeUpdates()
+        ups.map((u) -> u.update)        ▸ ['t1' 't1']
+        Number.isInteger(ups[0].resOffset) ▸ true
+        ups[1].resOffset                ▸ undefined
+        ups[-1].root                    ▸ root
+        ups[0].body.includes('-d')      ▸ false
+        ups[-1].body.includes('-b\n+B') ▸ true
+        ups[-1].body.includes('-d\n+D') ▸ true
+        reader.takeUpdates()            ▸ []
+
+        write [prompt('apart') edit('t1') result('t1' {filePath:src structuredPatch:one}) bash('b1') result('b1') edit('t2') result('t2' {filePath:src structuredPatch:two}) done]
+        reader = new cocoTrans file 0
+        reader.read().map((m) -> m.type) ▸ ['task' 'edit' 'tool' 'edit' 'delta']
+        reader.takeUpdates().map((u) -> u.update) ▸ ['t1' 'b1' 't2']
+
+        write [prompt('two files') edit('t1') edit('t2' slash.path(root 'b.kode')) edit('t3') done]
+        new cocoTrans(file 0).read().map((m) -> m.text) ▸ ['two files' 'a.kode' 'b.kode' 'a.kode']
+
+        write [prompt('failed') edit('t1') result('t1') edit('t2') result('t2') done]
+        reader = new cocoTrans file 0
+        reader.read().map((m) -> m.type) ▸ ['task' 'edit']
+        reader.takeUpdates().map((u) -> [u.update u.body]) ▸ [['t1' undefined]]
 
         fs.rmSync root recursive:true force:true
         fs.rmSync file force:true
@@ -285,6 +315,9 @@ lineInfo = file needle ->
         got  = []
         grab = (text opt) -> got.push [text opt.type opt.ref?.file]
         post.on 'nutshell.message' grab
+        ups  = []
+        grabUpdate = (u) -> ups.push u.update
+        post.on 'nutshell.update' grabUpdate
 
         server = new coco dir:util.testDir('cocoTrans-coco')
         server.feeding() ▸ false
@@ -303,6 +336,7 @@ lineInfo = file needle ->
         fs.appendFileSync file full.slice(3 6).join('\n') + '\n'
         server.pollFeed()
         got.map((g) -> g[0]) ▸ ['list files']
+        ups ▸ ['toolu_1']
 
         other = slash.path dir 'next.jsonl'
         fs.writeFileSync other full[2] + '\n'
@@ -325,4 +359,5 @@ lineInfo = file needle ->
         server.feedDir ▸ cocoTrans.projectDir('/x/y')
         server.unfollow()
         post.removeListener 'nutshell.message' grab
+        post.removeListener 'nutshell.update' grabUpdate
         fs.rmSync dir recursive:true force:true

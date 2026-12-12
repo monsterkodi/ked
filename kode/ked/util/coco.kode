@@ -176,6 +176,8 @@ TOOLS = toolSchemas cocoTools.tools
             @feed = new cocoTrans file (@feed ? 0 : undefined)
         for msg in @feed.read()
             post.emit 'nutshell.message' msg.text msg
+        for update in @feed.takeUpdates()
+            post.emit 'nutshell.update' update
 
     call: name args ◯=>
 

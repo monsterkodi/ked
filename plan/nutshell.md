@@ -163,6 +163,19 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 - return on a delta row opens the file at the nearest new line, on the bubble it toggles. the file header crumbs and bubble act like in the differ
 - not shown: changes made through Bash, the edits of the user
 
+## edit runs
+
+- Edit and Write calls of the same file in a row are one bubble: the first call's, the later ones join its run.
+  any other bubble in between (read, bash, answer, prompt, delta) starts a new one, hidden entries (thinking, ked tools) don't
+- no count in the title, the user doesn't want that detail
+- when the result of an edit arrives, the reader makes the diff of the run so far (`cocoDelta.turnDiff` with the run's ops)
+  and queues an update `{update:id body root}` for the run's bubble. `reader.takeUpdates()`, `coco.pollFeed` posts them as `nutshell.update`
+- every tool result of a bubble also queues `{update:id resOffset resLength}`: turns copies the ref of a message,
+  so before this a result that came in a later poll than its call never reached the bubble
+- `turns.onUpdate` finds the bubble by its tool id, sets the ref offsets, the body and the root, and drops the cached rows
+- an edit or write bubble with a diff body is drawn with the delta rows (`turns.isDiff`). until then, or when no edit of the run succeeded,
+  it shows the old and new strings from the call. a failed or denied edit adds nothing to the diff
+
 ## md bodies
 
 - every md part of a body (answers, prompts, the bodies of `showMessage`) is drawn by markd, turns has the `markd` feature

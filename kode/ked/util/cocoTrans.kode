@@ -196,8 +196,11 @@ use ◆ detector cocoDelta
     @: @file pos ->
 
         @carry = Buffer.alloc 0
-        @tools = {}
-        @edits = {}
+        @tools   = {}
+        @edits   = {}
+        @runs    = {}
+        @run     = null
+        @updates = []
         @pos   = pos ? @size()
 
     size: =>
@@ -252,11 +255,7 @@ use ◆ detector cocoDelta
         blocks = entry?.message?.content
         if entry?.type == 'user' and Array.isArray blocks
             for block in blocks
-                if block?.type == 'tool_result' and @tools[block.tool_use_id]
-                    tool = @tools[block.tool_use_id]
-                    tool.resOffset = ref.offset
-                    tool.resLength = ref.length
-                    delete @tools[block.tool_use_id]
+                @takeResult block.tool_use_id entry.toolUseResult ref if block?.type == 'tool_result'
             @addEdit entry.toolUseResult
 
         if entry?.type == 'system' and entry.subtype == 'turn_duration'
@@ -266,17 +265,74 @@ use ◆ detector cocoDelta
         msg = cocoTrans.turnOf entry ref
         ⮐ if not msg
         @flushDelta msgs entry if msg.type in ['ask' 'task']
-        @tools[msg.ref.id] = msg.ref if msg.ref.kind == 'tool' and msg.ref.id
+
+        id   = msg.ref.kind == 'tool' ? msg.ref.id : null
+        path = cocoTrans.toolPath entry id if msg.type in ['edit' 'write']
+
+        if path and @run?.path == path
+            @runs[id] = @run
+            ⮐
+
+        @run = null
+        if id
+            @tools[id] = msg.ref
+            if path
+                @run = id:id path:path ops:[]
+                @runs[id] = @run
         msgs.push msg
 
-    addEdit: res =>
+    takeResult: id res ref =>
 
-        ⮐ if not res?.filePath is str or not Array.isArray res.structuredPatch
+        update = null
+
+        if tool = @tools[id]
+            tool.resOffset = ref.offset
+            tool.resLength = ref.length
+            delete @tools[id]
+            update = update:id resOffset:ref.offset resLength:ref.length
+
+        if run = @runs[id]
+            delete @runs[id]
+            op = cocoTrans.editOp res
+            if op and res.filePath == run.path
+                run.ops.push op
+                edits = {}
+                edits[run.path] = run.ops
+                body = cocoDelta.turnDiff edits @root
+                if valid body
+                    update ?= update:run.id
+                    update.body = body
+                    update.root = @root
+
+        @updates.push update if update
+
+    takeUpdates: =>
+
+        updates  = @updates
+        @updates = []
+        updates
+
+    @toolPath: entry id ->
+
+        blocks = entry?.message?.content
+        ⮐ if not id or not Array.isArray blocks
+        block = blocks.find (b) -> b?.type == 'tool_use' and b.id == id
+        path  = block?.input?.file_path
+        path if path is str
+
+    @editOp: res ->
+
+        ⮐ null if not res?.filePath is str or not Array.isArray res.structuredPatch
 
         op = hunks:res.structuredPatch
         op.content  = res.content if res.content is str and res.type in ['create' 'update']
         op.original = res.originalFile if res.originalFile is str
         op.create   = true if res.type == 'create'
+        op
+
+    addEdit: res =>
+
+        ⮐ if not op = cocoTrans.editOp res
         @edits[res.filePath] ?= []
         @edits[res.filePath].push op
 
@@ -291,6 +347,7 @@ use ◆ detector cocoDelta
         time = Date.parse entry.timestamp
         time = Date.now() if time != time
         names = belt.patchForGitDiff(body).map (f) -> f.newPath ? f.oldPath
+        @run = null
         msgs.push text:cocoDelta.names(names) type:'delta' time:time body:body root:@root
 
 export cocoTrans

@@ -39,10 +39,12 @@ use ../../util   ◆ cocoTrans cocoTools syntax
         @scroll.setColor 'bg'    theme.nutshell.bg
 
         post.on 'nutshell.message' @onMessage
+        post.on 'nutshell.update'  @onUpdate
 
     stop: =>
 
         post.removeListener 'nutshell.message' @onMessage
+        post.removeListener 'nutshell.update'  @onUpdate
         @del()
 
     makeMsg: text opt =>
@@ -74,6 +76,22 @@ use ../../util   ◆ cocoTrans cocoTools syntax
         if m.type == 'delta' ➜ @msgs.splice turns.deltaIndex(@msgs) 0 m else @msgs.push m
         @msgs.shift() while @msgs.length > turns.MAX
         @sync true
+        post.emit 'redraw'
+
+    onUpdate: update =>
+
+        m = @msgs.find (m) -> m.ref?.id? and m.ref.id == update?.update
+        ⮐ if not m
+
+        if Number.isInteger update.resOffset
+            m.ref.resOffset = update.resOffset
+            m.ref.resLength = update.resLength
+        if update.body is str
+            m.body = update.body
+            m.root = update.root if update.root is str
+
+        delete m.item.bodyKey
+        @sync()
         post.emit 'redraw'
 
     @deltaIndex: msgs ->
@@ -350,7 +368,9 @@ use ../../util   ◆ cocoTrans cocoTools syntax
                 entry[k] = m[k] if m[k]?
             entry
 
-    bodyOf: m => m.ref ? @partsOf(m).map((p) -> p.text).join('\n\n') : m.body
+    bodyOf: m => (m.ref and not turns.isDiff(m)) ? @partsOf(m).map((p) -> p.text).join('\n\n') : m.body
+
+    @isDiff: m -> m.type in ['delta' 'edit' 'write'] and m.body is str and valid(m.body)
 
     @markOf: m -> m.hasBody() ? (m.item.expanded ? '▾' : '▸') : ''
 
@@ -360,7 +380,7 @@ use ../../util   ◆ cocoTrans cocoTools syntax
 
         key = "#{m.ref?.resOffset}"
         if m.item.bodyKey != key
-            m.item.bodyRows = m.type == 'delta' ? turns.deltaRows(m.body m.root) : turns.bodyRows(@partsOf(m) m.type)
+            m.item.bodyRows = turns.isDiff(m) ? turns.deltaRows(m.body m.root) : turns.bodyRows(@partsOf(m) m.type)
             m.item.bodyKey  = key
         m.item.bodyRows.map (row) -> Object.assign {msg:m} row
 
