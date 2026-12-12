@@ -15,7 +15,9 @@ use ../base      ◆ bubble
         error:  '⚠'         
         ask:    '' #   󰘥 ❯
         answer: '🗩' #  🗩 
-        tool:   '⚙'
+        tool:   '⚙︎'
+        read:   '👁︎'
+        write:  ''
 
     @: @screen @name ->
 

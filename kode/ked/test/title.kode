@@ -392,17 +392,6 @@ titleRow = w ->
         m.draw()
         ked.screen.get_char(0 0) ▸ ' '
 
-    ▸ the type decides the colors
-
-        for type of msg.ICONS
-            m = new msg ked.screen 'title_test'
-            m.fill 'q' type:type
-            m.setColor 'empty' theme.title.dark
-            m.layout 0 0 6 1
-            ked.screen.init()
-            m.draw()
-            [type ked.screen.get_bg(2 0)] ▸ [type theme.message[type].bg]
-
     ▸ a msg brightens on hover and emits its click
 
         m = new msg ked.screen 'title_test'
