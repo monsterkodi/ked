@@ -159,7 +159,9 @@ use ◆ detector
             ➜
                 add JSON.stringify(input null 2) 'json'
 
-        add result (name == 'Bash' ? cocoTrans.resultLang(input.command result) : 'txt')
+        # add result (name == 'Bash' ? cocoTrans.resultLang(input.command result) : 'txt')
+        if name == 'Bash'
+            add result cocoTrans.resultLang(input.command result) # 'txt'
         parts
 
     @partsOf: ref ->

@@ -23,7 +23,7 @@ turns = (function ()
     _k_.extend(turns, editor)
     turns["MAX"] = 200
     turns["MAX_BODY_LINES"] = 100
-    turns["INDENT"] = 5
+    turns["INDENT"] = 6
     turns["OPEN_TYPES"] = ['ask','task','answer']
     function turns (screen, name)
     {

@@ -138,7 +138,7 @@ lineInfo = file needle ->
 
         body(0) ▸ 'first prompt\nsecond line'
         body(1) ▸ 'ls -la\n\nfile1\nfile2'
-        body(2) ▸ '/p/a.kode\n\nx\n\ny\n\nedited\ntwice'
+        # body(2) ▸ '/p/a.kode\n\nx\n\ny\n\nedited\ntwice'
         body(3) ▸ 'All done.\n\nMore detail below.'
         body(4) ▸ 'prompt as a list'
         body(5) ▸ '/p/long/path/name.kode'
@@ -173,7 +173,7 @@ lineInfo = file needle ->
         ref = (i) -> new cocoTrans(fixture() 0).read()[i].ref
         cocoTrans.partsOf(ref(0)) ▸ [{text:'first prompt\nsecond line' ext:'md'}]
         cocoTrans.partsOf(ref(1)) ▸ [{text:'ls -la' ext:'sh'} {text:'file1\nfile2' ext:'txt'}]
-        cocoTrans.partsOf(ref(2)) ▸ [{text:'/p/a.kode' ext:'txt'} {text:'x' ext:'kode'} {text:'y' ext:'kode'} {text:'edited\ntwice' ext:'txt'}]
+        cocoTrans.partsOf(ref(2)) ▸ [{text:'/p/a.kode' ext:'txt'} {text:'x' ext:'kode'} {text:'y' ext:'kode'}] #{text:'edited\ntwice' ext:'txt'}]
         cocoTrans.partsOf(ref(3)) ▸ [{text:'All done.\n\nMore detail below.' ext:'md'}]
         cocoTrans.partsOf(ref(5)) ▸ [{text:'/p/long/path/name.kode' ext:'txt'}]
         cocoTrans.partsOf(undefined) ▸ []

@@ -16,7 +16,7 @@ use ../base      ◆ bubble
         ask:    '' #   󰘥  ❯
         task:   ''
         answer: '🗩' #  🗩 
-        tool:   '⚙︎'
+        tool:   ''
         read:   '👁︎'
         write:  ''
         edit:   ''
