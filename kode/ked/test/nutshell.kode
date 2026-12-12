@@ -599,13 +599,20 @@ row = y ->
 
     ▸ body rows wrap at words
 
-        wrap = text w -> (turns.constructor.chunks(kseg(text) kseg(text).map(-> null) w)).map (r) -> r.line
-
-        wrap 'hello big world of words' 10 ▸ ['hello big ' 'world of ' 'words']
-        wrap '  indented words here'     8 ▸ ['  indent' 'ed words ' 'here']
-        wrap 'aaaaaaaaaaaaaaaa bb'        6 ▸ ['aaaaaa' 'aaaaaa' 'aaaa ' 'bb']
-        wrap 'ab cd  ef'                  5 ▸ ['ab cd  ' 'ef']
-        wrap 'short'                     20 ▸ ['short']
+        reset()
+        open()
+        long = ('word' for i in 0...60).join ' '
+        post.emit 'nutshell.message' 'wrapped' body:long
+        post.emit 'nutshell.message' 'after'
+        turns.msgs[0].item.expanded = true
+        turns.sync true
+        draw()
+        turns.state.s.lines.length ▸ 3
+        rows = turns.state.lineRows 1
+        (rows > 1) ▸ true
+        rows ▸ ceil((turns.constructor.INDENT+long.length) / turns.cells.cols)
+        turns.state.totalRows() ▸ 2 + rows
+        reset()
 
     ▸ expanded bodies are highlighted by the language of their part
 

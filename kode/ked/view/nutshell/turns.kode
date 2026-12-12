@@ -18,7 +18,7 @@ use ../../util   ◆ cocoTrans cocoTools syntax
 
     @: @screen @name ->
 
-        super @screen @name ['mouse' 'scrllr' 'focusCursor']
+        super @screen @name ['wrap' 'mouse' 'scrllr' 'focusCursor']
 
         @state.readOnly = true
 
@@ -102,7 +102,18 @@ use ../../util   ◆ cocoTrans cocoTools syntax
         x = min cx @state.s.lines[y].length
         @state.setCursors [[x y]]
         @state.setSelections []
-        @state.setView [0 max(0 @items.length - @cells.rows)] 0 if follow
+        @scrollToEnd() if follow
+
+    scrollToEnd: =>
+
+        top = max 0 @state.totalRows()-@cells.rows
+        li  = @state.lineAtAbsoluteRow top
+        @state.setView [0 li] top-@state.rowsBeforeLine(li)
+
+    wrapAll: =>
+
+        all = [[0 @state.s.lines.length-1]]
+        @state.setWrapRanges all if not (@state.wrap.ranges eql all)
 
     @lineOf: item ->
 
@@ -129,6 +140,7 @@ use ../../util   ◆ cocoTrans cocoTools syntax
         @state.syntax.setColors colors
         @state.loadLines lines
         @state.clearHistory()
+        @wrapAll()
 
     spliceRows: at count rows =>
 
@@ -148,20 +160,22 @@ use ../../util   ◆ cocoTrans cocoTools syntax
         @state.setSelections []
         @state.setSegls lines
         @state.clearHistory()
+        @wrapAll()
         x = min cx @state.s.lines[cy].length
         @state.setCursors [[x cy]]
         @state.initView()
 
     postDraw: =>
 
-        top   = @state.s.view[1]
         shown = []
 
-        for y in top...min(@items.length top+@cells.rows)
+        for y in @state.s.view[1]...@items.length
+            row = @state.rowOfLine y
+            break if row >= @cells.rows
             item = @items[y]
-            continue if item.line?
+            continue if item.line? or row < 0
             m = item.msg
-            m.layout @cells.x @cells.y+y-top min(@cells.cols m.want()) 1
+            m.layout @cells.x @cells.y+row min(@cells.cols m.want()) 1
             m.draw()
             shown.push m
 
@@ -192,7 +206,7 @@ use ../../util   ◆ cocoTrans cocoTools syntax
 
         count = 0
         count += 1 while @items[y+1+count]?.msg == m
-        rows = @bodyItems m @bodyWidth()
+        rows = @bodyItems m
         @items.splice y+1 count rows…
         @spliceRows y+1 count rows
         post.emit 'redraw'
@@ -243,26 +257,23 @@ use ../../util   ◆ cocoTrans cocoTools syntax
 
     @markOf: m -> m.hasBody() ? (m.item.expanded ? '▾' : '▸') : ''
 
-    bodyWidth: => max 1 @cells.cols-turns.INDENT
-
-    bodyItems: m w =>
+    bodyItems: m =>
 
         ⮐ [] if not m.item.expanded or not m.hasBody()
 
-        key = "#{w}:#{m.ref?.resOffset}"
+        key = "#{m.ref?.resOffset}"
         if m.item.bodyKey != key
-            m.item.bodyRows = turns.bodyRows(@partsOf(m) w m.type)
+            m.item.bodyRows = turns.bodyRows(@partsOf(m) m.type)
             m.item.bodyKey  = key
         m.item.bodyRows.map (row) -> msg:m line:row.line fgs:row.fgs
 
     rowList: =>
 
         list = []
-        w    = @bodyWidth()
         for m in @msgs
             m.mark = turns.markOf m
             list.push msg:m
-            rows = @bodyItems m w
+            rows = @bodyItems m
             if empty rows
                 delete m.item.bodyRows
                 delete m.item.bodyKey
@@ -277,7 +288,7 @@ use ../../util   ◆ cocoTrans cocoTools syntax
             ⮐ parts.map (p) -> Object.assign {} p text:cocoTools.unhexPrivate(p.text)
         valid(m.body) ? [{text:m.body}] : []
 
-    @bodyRows: parts w level ->
+    @bodyRows: parts level ->
 
         rows  = []
         left  = turns.MAX_BODY_LINES
@@ -303,41 +314,10 @@ use ../../util   ◆ cocoTrans cocoTools syntax
             for segl,li in segls
                 classes = syn?.getClasses(li) ? []
                 colors  = segl.map (seg i) -> part.ext ? (syntax.themeColor(classes[i] ? 'text') ? plain) : plain
-                rows = rows.concat turns.chunks(segl colors w)
+                rows.push {line:kseg.str(segl) fgs:colors}
 
         rows.push {line:"… #{more} more lines" fgs:[]} if more
         rows
-
-    @chunks: segl colors w ->
-
-        out   = []
-        cur   = []
-        fgs   = []
-        cw    = 0
-        brk   = 0
-        lead  = true
-        blank = false
-        for seg,i in segl
-            sw = kseg.segWidth seg
-            if seg == ' '
-                blank = true
-            else
-                brk = cur.length if blank and not lead
-                blank = false
-                lead  = false
-                while cw + sw > w and cur.length
-                    at = brk > 0 ? brk : cur.length
-                    out.push {line:kseg.str(cur.slice(0 at)) fgs:fgs.slice(0 at)}
-                    cur = cur.slice at
-                    fgs = fgs.slice at
-                    cw  = 0
-                    cw += kseg.segWidth(s) for s in cur
-                    brk = 0
-            cur.push seg
-            fgs.push colors[i]
-            cw += sw
-        out.push {line:kseg.str(cur) fgs:fgs}
-        out
 
     onMouse: event =>
 
