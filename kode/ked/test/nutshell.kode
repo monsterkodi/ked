@@ -590,10 +590,20 @@ outsideBody = """
         row(y+4).includes('next') ▸ true
 
         turns.clear()
+        saved = config.data
+        config.data = {}
+        post.emit 'nutshell.message' 'huge' body:[0...1050].map((i) -> "l#{i}").join('\n')
+        turns.toggle turns.msgs[0]
+        turns.rowList().length ▸ 1 + 1000 + 1
+        turns.rowList()[-1].line ▸ '… 50 more lines'
+
+        turns.clear()
+        config.data = nutshell:{maxMessageRows:100}
         post.emit 'nutshell.message' 'huge' body:[0...150].map((i) -> "l#{i}").join('\n')
         turns.toggle turns.msgs[0]
         turns.rowList().length ▸ 1 + 100 + 1
         turns.rowList()[-1].line ▸ '… 50 more lines'
+        config.data = saved
 
         turns.clear()
         post.emit 'nutshell.message' 'tabs' body:'a\tb'

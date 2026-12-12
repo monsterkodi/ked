@@ -35,6 +35,7 @@ nutshell
                         height             10
                         minHeight          1
                         maxAutoExpandRows  1000
+                        maxMessageRows     2000
 fishy
                         log  true
                         ipc  true

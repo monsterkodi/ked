@@ -118,7 +118,7 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
    missing fields out and `turns.sanitized` checks every field on restore
    the inline body is done too: a bubble with a body shows `▸` (`▾` open) after it, a click opens the body below it, a second click folds it.
    `turns.rowList()` is the flat list of bubble rows and body rows, scrolling counts those rows. a body is wrapped to the width,
-   tabs are replaced, at most 100 lines are shown and then `… N more lines`. `turns.bodyOf msg` is the one place that gets a body,
+   tabs are replaced, at most `nutshell.maxMessageRows` lines are shown (config, default 1000) and then `… N more lines`. `turns.bodyOf msg` is the one place that gets a body,
    so a reference into the transcript can replace the string later. the open state is not stored in the session
    the transcript feed: `util/cocoTrans.kode` reads the jsonl transcript claude writes (`~/.claude/projects/<mangled cwd>/<session>.jsonl`)
    and turns prompts (❯), answers (❮, the first text block) and tool calls (⚙) into messages. a message carries a `ref` {file offset length kind id

@@ -5,7 +5,7 @@ use ../base      ◆ msg
 use ../menu      ◆ differfile
 use ../../edit/mode ◆ gamma
 use ../../edit/tool ◆ belt
-use ../../util   ◆ cocoTrans cocoTools syntax
+use ../../util   ◆ cocoTrans cocoTools syntax config
 
 ■turns□editor
 ###
@@ -15,7 +15,6 @@ use ../../util   ◆ cocoTrans cocoTools syntax
 ###
 
     @MAX:            200
-    @MAX_BODY_LINES: 100
     @MAX_DELTA_ROWS: 1000
     @INDENT:         6
     @CODE_PAD:       2
@@ -419,7 +418,7 @@ use ../../util   ◆ cocoTrans cocoTools syntax
     @bodyRows: parts level ->
 
         rows  = []
-        left  = turns.MAX_BODY_LINES
+        left  = config.get 'nutshell.maxMessageRows' 1000
         more  = 0
 
         for part,pi in parts
