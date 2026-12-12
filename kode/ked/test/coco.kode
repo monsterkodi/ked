@@ -120,6 +120,25 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         cocoTools.cleanPrompt('')             ▸ ''
         cocoTools.cleanPrompt('x\r\n\r\n\r\ny') ▸ 'x\n\ny'
 
+    ▸ hexPrivate
+
+        cocoTools.hexPrivate('a\u{F075} b')       ▸ 'aU+F075 b'
+        cocoTools.hexPrivate('\u{E000}\u{F8FF}')  ▸ 'U+E000U+F8FF'
+        cocoTools.hexPrivate('\u{F0361}')         ▸ 'U+0F0361'
+        cocoTools.hexPrivate('\u{10FFFD}')        ▸ 'U+10FFFD'
+        cocoTools.hexPrivate('plain ✔ 🗩 text')   ▸ 'plain ✔ 🗩 text'
+
+    ▸ unhexPrivate
+
+        cocoTools.unhexPrivate('aU+F075 b')       ▸ 'a\u{F075} b'
+        cocoTools.unhexPrivate('U+E000U+F8FF')    ▸ '\u{E000}\u{F8FF}'
+        cocoTools.unhexPrivate('U+0F0361')        ▸ '\u{F0361}'
+        cocoTools.unhexPrivate('U+F0361')         ▸ '\u{F0361}'
+        cocoTools.unhexPrivate('U+10FFFD')        ▸ '\u{10FFFD}'
+        cocoTools.unhexPrivate('U+1F5E9 U+41 U+D800 U+F075') ▸ 'U+1F5E9 U+41 U+D800 \u{F075}'
+        for s in ['a\u{F075}b' '\u{F0361}' '\u{10FFFD}\u{E000}' 'x']
+            cocoTools.unhexPrivate(cocoTools.hexPrivate(s)) ▸ s
+
         ked.addMessageTab 'messy' '\n\n  lead  \n\n\n\npara   \n \n\t\nlast  \n\n\n'
         ◯ ked.loadTab ked.title.titletabs.tabs[0] 'drop'
         cocoTools.promptText() ▸ '  lead\n\npara\n\nlast'

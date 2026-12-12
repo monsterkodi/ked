@@ -12,9 +12,9 @@ use ../base      ◆ bubble
 
     @ICONS: 
         info:   '⦿' 
-        error:  '⚠' 
-        ask:    '❯' 
-        answer: '❮' 
+        error:  '⚠'         
+        ask:    '' #   󰘥 ❯
+        answer: '🗩' #  🗩 
         tool:   '⚙'
 
     @: @screen @name ->

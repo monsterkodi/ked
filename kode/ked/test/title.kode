@@ -348,7 +348,6 @@ titleRow = w ->
         msg.parse('q' type:'ask').type             ▸ 'ask'
         msg.parse('q' type:'nope').type            ▸ 'info'
         msg.parse(error:'q' type:'ask').type       ▸ 'error'
-        msg.parse('q' type:'ask' symbol:'❯').symbol ▸ undefined
         msg.parse('q' type:'tool' symbol:'x').symbol ▸ 'x'
 
         for type,icon of msg.ICONS

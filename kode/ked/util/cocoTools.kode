@@ -553,6 +553,23 @@ use child_process
 
         text.replace(/\r\n?/g '\n').replace(/[ \t]+$/gm '').replace(/\n{3,}/g '\n\n').replace(/^\n+/ '').replace(/\n+$/ '')
 
+    @isPrivate: v -> (v >= 0xE000 and v <= 0xF8FF) or (v >= 0xF0000 and v <= 0xFFFFD) or (v >= 0x100000 and v <= 0x10FFFD)
+
+    @hexPrivate: text ->
+
+        text.replace /[\u{E000}-\u{F8FF}\u{F0000}-\u{FFFFD}\u{100000}-\u{10FFFD}]/gu (c) ->
+            v = c.codePointAt 0
+            "U+" + v.toString(16).toUpperCase().padStart(v > 0xFFFF ? 6 : 4 '0')
+
+    @unhexPrivate: text ->
+
+        text.replace /U\+([0-9A-F]{4,6})/g (m h) ->
+            for n in [6 5 4]
+                continue if h.length < n
+                v = parseInt h.slice(0 n) 16
+                ⮐ String.fromCodePoint(v) + h.slice(n) if cocoTools.isPrivate v
+            m
+
     @currentLine: active cwd ->
 
         ⮐ "current  #{cocoTools.tabLine active false cwd}" if active

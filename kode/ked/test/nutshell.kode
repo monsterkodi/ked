@@ -1,10 +1,9 @@
-use ../../kxk    ▪ post keyinfo noon kseg
+use ../../kxk    ▪ kseg post keyinfo noon
 use ../edit      ◆ mode
 use ../theme     ◆ theme
-use ../util      ◆ cocoTools cocoTrans config syntax
-use fs
-use ../util      ◆ harness
+use ../util      ◆ cocoTools cocoTrans config syntax harness
 use ../view/base ◆ msg
+use fs
 
 editor   = ked.editor
 nutshell = ked.nutshell

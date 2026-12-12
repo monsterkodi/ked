@@ -12,8 +12,8 @@ use              ◆ turns prompt
         super @screen 'nutshell'
 
         @isVisible = false
-        @turns     = new turns  @screen 'nutshell_turns'
-        @prompt    = new prompt @screen 'nutshell_prompt'
+        @turns     = new turns   @screen 'nutshell_turns'
+        @prompt    = new prompt  @screen 'nutshell_prompt'
         @resizer   = new resizer @screen 'nutshell_resizer' 'horizontal'
         @resizer.on 'resize' @onResizer
 
@@ -23,8 +23,8 @@ use              ◆ turns prompt
         @setColor 'bg'    theme.nutshell.bg
         @setColor 'frame' theme.nutshell.frame
 
-        post.on 'nutshell.toggle'  @toggleActive
-        post.on 'session.merge'    @onSessionMerge
+        post.on 'nutshell.toggle' @toggleActive
+        post.on 'session.merge'   @onSessionMerge
 
     onSessionMerge: recent =>
 
@@ -32,8 +32,8 @@ use              ◆ turns prompt
 
     stop: =>
 
-        post.removeListener 'nutshell.toggle'  @toggleActive
-        post.removeListener 'session.merge'    @onSessionMerge
+        post.removeListener 'nutshell.toggle' @toggleActive
+        post.removeListener 'session.merge'   @onSessionMerge
         @turns.stop()
         @prompt.del()
 
@@ -133,7 +133,7 @@ use              ◆ turns prompt
 
     send: =>
 
-        text = cocoTools.cleanPrompt @prompt.text()
+        text = cocoTools.hexPrivate cocoTools.cleanPrompt(@prompt.text())
         ⮐ if empty text
         ⮐ post.emit 'message' error:'coco is not running' if not ked?.coco
         ⮐ post.emit 'message' info:'this prompt was sent already' if text == @lastSent
