@@ -612,6 +612,20 @@ row = y ->
         (rows > 1) ▸ true
         rows ▸ ceil((turns.constructor.INDENT+long.length) / turns.cells.cols)
         turns.state.totalRows() ▸ 2 + rows
+
+        turns.state.toggleWrapAll()
+        turns.state.lineRows(1) ▸ 1
+        post.emit 'nutshell.message' 'more'
+        turns.state.lineRows(1) ▸ 1
+        turns.msgs[1].item.expanded = false
+        turns.toggle turns.msgs[0]
+        turns.toggle turns.msgs[0]
+        turns.state.lineRows(1) ▸ 1
+
+        turns.state.toggleWrapAll()
+        turns.state.lineRows(1) ▸ rows
+        post.emit 'nutshell.message' 'again'
+        turns.state.lineRows(1) ▸ rows
         reset()
 
     ▸ expanded bodies are highlighted by the language of their part

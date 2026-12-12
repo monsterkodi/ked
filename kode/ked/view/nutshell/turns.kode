@@ -25,6 +25,7 @@ use ../../util   ◆ cocoTrans cocoTools syntax
         @msgs  = []
         @items = []
         @shown = []
+        @state.setWrapRanges [[0 0]]
 
         @setColor        'bg'    theme.nutshell.bg
         @setColor        'empty' theme.nutshell.bg
@@ -110,11 +111,6 @@ use ../../util   ◆ cocoTrans cocoTools syntax
         li  = @state.lineAtAbsoluteRow top
         @state.setView [0 li] top-@state.rowsBeforeLine(li)
 
-    wrapAll: =>
-
-        all = [[0 @state.s.lines.length-1]]
-        @state.setWrapRanges all if not (@state.wrap.ranges eql all)
-
     @lineOf: item ->
 
         item.line? ? ' '.repeat(turns.INDENT) + item.line : ''
@@ -138,9 +134,8 @@ use ../../util   ◆ cocoTrans cocoTools syntax
         colors = @items.map (item) -> turns.runsOf item
         lines  = [''] if empty lines
         @state.syntax.setColors colors
-        @state.loadLines lines
+        @state.setSegls kseg.segls(lines)
         @state.clearHistory()
-        @wrapAll()
 
     spliceRows: at count rows =>
 
@@ -160,7 +155,6 @@ use ../../util   ◆ cocoTrans cocoTools syntax
         @state.setSelections []
         @state.setSegls lines
         @state.clearHistory()
-        @wrapAll()
         x = min cx @state.s.lines[cy].length
         @state.setCursors [[x cy]]
         @state.initView()
