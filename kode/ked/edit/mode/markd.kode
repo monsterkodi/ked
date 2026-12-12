@@ -2,7 +2,7 @@
 use ../../../kxk ▪ kseg
 use ../../theme  ◆ theme
 use ../tool      ◆ belt sue
-use ../../util   ◆ config
+use ../../util   ◆ config syntax
 
 HEADING = /^punct\sh\d$/
 DELIM   = /^:?-+:?$/
@@ -29,6 +29,26 @@ FRAME   = '╭─┬╮│ ││─┼╰─┴╯'
         @cache      = new WeakMap()
         @tableCache = new WeakMap()
 
+    @visibleText: text ->
+
+        segl = kseg text
+        syn  = new syntax 'markd'
+        syn.setExt 'md'
+        syn.setSegls [segl]
+        classes = syn.getClasses 0
+
+        m      = new markd {}
+        hide   = m.heading(segl classes) ? []
+        glyphs = m.glyphs segl classes
+        m.emphasis  segl classes hide []
+        m.underline segl classes hide []
+
+        out = ''
+        for seg,gi in segl
+            continue if gi in hide
+            out += glyphs[gi] ? kseg.str(seg)
+        out
+
     start: -> @attach()
 
     attach: ->
@@ -45,14 +65,16 @@ FRAME   = '╭─┬╮│ ││─┼╰─┴╯'
     refresh: ->
 
         s = @state.s
-        ⮐ if s.cursors == @cursors and s.selections == @selections
+        ⮐ if s.cursors == @cursors and s.selections == @selections and @state.readOnly == @readOnly
 
         @cursors    = s.cursors
         @selections = s.selections
+        @readOnly   = @state.readOnly
 
         revealed = {}
-        for li in belt.lineIndicesForRangesAndPositions s.selections s.cursors
-            revealed[li] = true
+        if not @state.readOnly
+            for li in belt.lineIndicesForRangesAndPositions s.selections s.cursors
+                revealed[li] = true
 
         @state.rowCache = null if valid(@state.wrap.ranges) and not (revealed eql @revealed)
         @revealed = revealed
@@ -65,7 +87,7 @@ FRAME   = '╭─┬╮│ ││─┼╰─┴╯'
     markup: li ->
 
         syntax = @state.syntax
-        ⮐ if syntax?.ext != 'md'
+        ⮐ if syntax?.lineExt(li) != 'md'
 
         @refresh()
         ⮐ @tableMarkup li @revealed[li] if @tables()[li]
@@ -113,6 +135,9 @@ FRAME   = '╭─┬╮│ ││─┼╰─┴╯'
         open = null
 
         for line,li in lines
+            if @state.syntax?.lineExt(li) != 'md'
+                open = null
+                continue
             gi = 0
             gi += 1 while gi < line.length and blank(line[gi])
             fence = line[gi] == '`' and line[gi+1] == '`' and line[gi+2] == '`'
@@ -131,7 +156,7 @@ FRAME   = '╭─┬╮│ ││─┼╰─┴╯'
 
     codeBg: li ->
 
-        ⮐ if @state.syntax?.ext != 'md'
+        ⮐ if @state.syntax?.lineExt(li) != 'md'
         block = @blocks()[li]
         ⮐ if not block
         theme.markd["code #{block.lang}"] ? theme.markd.code
@@ -153,7 +178,8 @@ FRAME   = '╭─┬╮│ ││─┼╰─┴╯'
         blocks = @blocks()
         li = 0
         while li < lines.length - 1
-            table = not blocks[li] and not blocks[li+1] and @scanTable(lines li cols blocks)
+            md    = @state.syntax?.lineExt(li) == 'md' and @state.syntax.lineExt(li+1) == 'md'
+            table = md and not blocks[li] and not blocks[li+1] and @scanTable(lines li cols blocks)
             if table
                 for ri in table.y1..table.y2
                     @tableInfo[ri] = table

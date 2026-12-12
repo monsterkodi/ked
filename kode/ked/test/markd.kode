@@ -1,4 +1,5 @@
 use ../edit ◆ mode
+use ../edit/mode ◆ markd
 use ../theme ◆ theme
 use ../util  ◆ config
 
@@ -306,6 +307,41 @@ press = key ->
         md lines:['## Title' '# One' '## Two'] cursors:[[0 2]]
         row 0                       ▸ 'Title   '
         row 2                       ▸ '## Two  '
+
+    ▸ readonly editors don't reveal
+
+        md lines:['## Title' '# One'] cursors:[[0 0]] selections:[[0 1 2 1]]
+        state.readOnly = true
+        editor.draw()
+        row 0                       ▸ 'Title   '
+        row 1                       ▸ 'One     '
+        state.readOnly = false
+
+    ▸ the ext of a line
+
+        md lines:['## Title' '# One' '```' 'x' '## Two' '```'] cursors:[[0 5]]
+        state.syntax.setLineExt (li) -> li == 1 ? 'txt' : 'md'
+        state.syntax.lineExt(0)     ▸ 'md'
+        state.syntax.lineExt(1)     ▸ 'txt'
+        editor.draw()
+        row 0                       ▸ 'Title   '
+        row 1                       ▸ '# One   '
+
+        state.markd.blocks()[4]?    ▸ true
+        state.syntax.setLineExt (li) -> li == 3 ? 'txt' : 'md'
+        state.markd.blockLines = null
+        state.markd.blocks()[2]?    ▸ true
+        state.markd.blocks()[3]?    ▸ false
+        state.markd.blocks()[4]?    ▸ false
+        state.syntax.setLineExt null
+        state.syntax.lineExt(1)     ▸ 'md'
+
+    ▸ the visible text of a line
+
+        markd.visibleText('## **Done.** see `x`') ▸ 'Done. see x'
+        markd.visibleText('- an item')            ▸ '• an item'
+        markd.visibleText('2 * 3 * 4')            ▸ '2 * 3 * 4'
+        markd.visibleText('')                     ▸ ''
 
     ▸ highlights don't reveal
 

@@ -2,6 +2,7 @@ use fs
 use ../../kxk ▪ slash kstr
 use ../../kolor/extlang ▪ exts
 use ../edit/tool ◆ belt
+use ../edit/mode ◆ markd
 use ◆ detector cocoDelta
 
 ■cocoTrans
@@ -83,12 +84,12 @@ use ◆ detector cocoDelta
             text = cocoTrans.unwrapped cocoTrans.textOf(content)
             ⮐ null if empty(text) or text.startsWith('<') or text.startsWith('[Request interrupted')
             type = cocoTrans.isQuestion(text) ? 'ask' : 'task'
-            ⮐ text:cocoTrans.title(text) type:type time:time ref:Object.assign({} ref {kind:'prompt'})
+            ⮐ text:markd.visibleText(cocoTrans.title(text)) type:type time:time ref:Object.assign({} ref {kind:'prompt'})
 
         if entry.type == 'assistant' and Array.isArray content
             for block in content
                 if block?.type == 'text' and block.text is str and valid(block.text.trim())
-                    ⮐ text:cocoTrans.title(block.text) type:'answer' time:time ref:Object.assign({} ref {kind:'answer'})
+                    ⮐ text:markd.visibleText(cocoTrans.title(block.text)) type:'answer' time:time ref:Object.assign({} ref {kind:'answer'})
                 if block?.type == 'tool_use' and block.name is str and not block.name.startsWith('mcp__ked__')
                     ⮐ text:cocoTrans.toolTitle(block.name block.input) type:cocoTrans.toolType(block.name) time:time ref:Object.assign({} ref {kind:'tool' id:block.id})
 

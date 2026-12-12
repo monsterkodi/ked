@@ -22,7 +22,7 @@ use ../../util   ◆ cocoTrans cocoTools syntax
 
     @: @screen @name ->
 
-        super @screen @name ['wrap' 'mouse' 'scrllr' 'focusCursor']
+        super @screen @name ['wrap' 'mouse' 'scrllr' 'markd' 'focusCursor']
 
         @state.readOnly = true
 
@@ -31,6 +31,8 @@ use ../../util   ◆ cocoTrans cocoTools syntax
         @shown = []
         @files = []
         @state.setWrapRanges [[0 0]]
+        @state.syntax.setSpans   @dissAt
+        @state.syntax.setLineExt @extAt
 
         @setColor        'bg'    theme.nutshell.bg
         @setColor        'empty' theme.nutshell.bg
@@ -140,22 +142,39 @@ use ../../util   ◆ cocoTrans cocoTools syntax
         ⮐ [] if not item.line?
 
         indent = turns.INDENT
-        plain  = theme.message[item.msg.type].fg
-        runs   = [{x:0 w:indent fg:(item.drow ? theme.gutter.fg : plain)}]
-        for fg,i in item.fgs
-            runs.push {x:indent+i w:1 fg:(fg ? plain)}
-        len = kseg(item.line).length
-        runs.push {x:indent+item.fgs.length w:len-item.fgs.length fg:plain} if len > item.fgs.length
+        ⮐ [{x:0 w:indent fg:theme.gutter.fg}] if item.drow
+        ⮐ [{x:0 w:indent+kseg(item.line).length fg:theme.message[item.msg.type].fg}] if not item.diss
+        ⮐ [] if not item.fg
+
+        styled = []
+        for d in item.diss
+            continue if d.clss == 'text'
+            styled[i] = true for i in d.start...d.start+d.length
+        runs = []
+        for i in 0...kseg(item.line).length
+            continue if styled[i]
+            if runs[-1]?.x + runs[-1]?.w == indent+i ➜ runs[-1].w += 1 else runs.push {x:indent+i w:1 fg:item.fg}
         runs
+
+    dissAt: y =>
+
+        item = @items[y]
+        ⮐ [] if not item?.diss
+        indent = turns.INDENT
+        item.diss.map (d) -> start:d.start+indent length:d.length clss:d.clss
+
+    extAt: y => @items[y]?.ext
 
     rowBg: y -> @items[y]?.bg
 
     bgSpans: y ->
 
-        item = @items[y]
+        item  = @items[y]
+        index = [[0 turns.INDENT theme.nutshell.bg]]
+        ⮐ index if item?.ext == 'md' and @state.markd?.codeBg(y)
         ⮐ [] if not item?.bg
         indent = turns.INDENT
-        [[0 indent theme.nutshell.bg]].concat item.emph.map((s) -> [s[0]+indent s[1]+indent s[2]])
+        index.concat item.emph.map((s) -> [s[0]+indent s[1]+indent s[2]])
 
     loadRows: =>
 
@@ -364,14 +383,13 @@ use ../../util   ◆ cocoTrans cocoTools syntax
             parts = cocoTrans.partsOf m.ref
             ⮐ parts if m.ref.kind == 'tool'
             ⮐ parts.map (p) -> Object.assign {} p text:cocoTools.unhexPrivate(p.text)
-        valid(m.body) ? [{text:m.body}] : []
+        valid(m.body) ? [{text:m.body ext:'md' plain:true}] : []
 
     @bodyRows: parts level ->
 
         rows  = []
         left  = turns.MAX_BODY_LINES
         more  = 0
-        plain = theme.message[level]?.fg
 
         for part,pi in parts
             lines = part.text.split('\n').map((l) -> kstr.detab(l))
@@ -380,21 +398,22 @@ use ../../util   ◆ cocoTrans cocoTools syntax
                 lines = lines.slice 0 left
             continue if empty lines
             left -= lines.length
-            rows.push {line:'' fgs:[]} if rows.length
+            rows.push {line:''} if rows.length
 
             segls = kseg.segls lines
 
-            if part.ext
-                syn = new syntax 'turns'
-                syn.setExt part.ext
-                syn.setSegls segls
+            if not part.ext
+                rows = rows.concat lines.map((line) -> {line:line})
+                continue
 
+            syn = new syntax 'turns'
+            syn.setExt part.ext
+            syn.setSegls segls
+            fg = part.plain ? theme.message[level]?.fg : undefined
             for segl,li in segls
-                classes = syn?.getClasses(li) ? []
-                colors  = segl.map (seg i) -> part.ext ? (syntax.themeColor(classes[i] ? 'text') ? plain) : plain
-                rows.push {line:kseg.str(segl) fgs:colors}
+                rows.push line:kseg.str(segl) diss:(syn.diss[li] ? []) ext:part.ext fg:fg
 
-        rows.push {line:"… #{more} more lines" fgs:[]} if more
+        rows.push {line:"… #{more} more lines"} if more
         rows
 
     @deltaRows: body root ->
@@ -406,19 +425,15 @@ use ../../util   ◆ cocoTrans cocoTools syntax
 
         for drow,y in drows
             if rows.length >= turns.MAX_DELTA_ROWS
-                rows.push {line:"… #{drows.length-y} more lines" fgs:[]}
+                rows.push {line:"… #{drows.length-y} more lines"}
                 break
             fpatch = patch[drow.fi]
             path   = fpatch.newPath ? fpatch.oldPath
             base   = path.startsWith('/') ? '' : root
             line   = drow.kind == 'file' ? differfile.textForPath(drow.text) : drow.text
-            fgs    = []
-            for dss in diss[y] ? []
-                fg = syntax.themeColor dss.clss
-                fgs[i] = fg for i in dss.start...dss.start+dss.length
             rows.push
                 line:   line
-                fgs:    fgs
+                diss:   diss[y] ? []
                 drow:   drow
                 root:   base
                 path:   slash.path(base path)

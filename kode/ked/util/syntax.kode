@@ -52,6 +52,10 @@ toIndices = segl dss -> # kulur chunks count display columns, ked indexes graphe
     
     setSpans: @spans =>
 
+    setLineExt: @extOfLine =>
+
+    lineExt: li => @extOfLine?(li) ? @ext
+
     setLines: lines => @setSegls kseg.segls(lines)
 
     setColors: @colors => @ansi = true
@@ -159,7 +163,7 @@ toIndices = segl dss -> # kulur chunks count display columns, ked indexes graphe
         
     getColor: x y clss =>
         
-        if @ansi ➜ ⮐ @getAnsiColor x y
+        if @ansi and fg = @getAnsiColor(x y) ➜ ⮐ fg
         
         if not clss?
             if x is num
@@ -177,16 +181,15 @@ toIndices = segl dss -> # kulur chunks count display columns, ked indexes graphe
 
     getAnsiColor: x y =>
         
-        for clr in @colors[y]
+        for clr in @colors?[y]
             if clr.x <= x
-                if clr.w? 
+                if clr.w?
                     if x < clr.x + clr.w
                         ⮐ clr.fg
                 else
                     ⮐ clr.fg
-                
-        [256 0 256]
-        
+        null
+
     getChar: x y char clss =>
         
         clss ?= @getClass x y

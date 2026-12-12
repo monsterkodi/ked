@@ -130,7 +130,7 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
    a Bash command is `sh`, Edit and Write take the language of the file for the code and `txt` for the path, a prompt or an answer is `md`,
    other tools show their input as `json`. the result of a Bash command is `txt` unless the command reads a file with a known extension
    (`cat head tail nl bat less sed awk`) or the output is json. the wrapped rows with their colors are cached on the message (`bodyRows`)
-   and dropped when it folds. bodies without a transcript reference keep the level color
+   and dropped when it folds. bodies without a transcript reference are md and keep the level color for their plain text
    the turns have a scrollbar (`view/base/scroll`, turns act as its state) in the right margin column, a drag scrolls the bubble rows.
    return in the prompt sends when the cursor sits in a blank last row below another blank row (`nutshell.blankEnd`), so a single
    blank line between paragraphs still works
@@ -162,6 +162,17 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 - `draw.rowBg` and `draw.bgSpans` are hooks of the editor that default to the modes, turns overrides them for its delta rows
 - return on a delta row opens the file at the nearest new line, on the bubble it toggles. the file header crumbs and bubble act like in the differ
 - not shown: changes made through Bash, the edits of the user
+
+## md bodies
+
+- every md part of a body (answers, prompts, the bodies of `showMessage`) is drawn by markd, turns has the `markd` feature
+- turns colors its rows by classes: each part is dissected on its own, without the indent, `syntax.setSpans turns.dissAt` shifts the spans by `INDENT`.
+  color runs (`syntax.setColors`) only where a row has no classes: the line numbers of delta rows, plain rows, and the plain text of a body without a language, which keeps the level color
+- markd asks `syntax.lineExt li` instead of the ext of the file, turns answers it per row (`turns.extAt`). fences and tables are only found inside one md part
+- turns is readonly, so markd reveals no raw lines there. copy still gets the raw markdown
+- no heading scale in turns: the ext of its syntax is not md
+- the bubble titles of prompts and answers go through `markd.visibleText`: the first line without its markup
+- code blocks keep the nutshell background in the indent
 
 ## claude's answers
 

@@ -227,13 +227,13 @@ message
         fg                                  #633   
         symbol                              #844   
     write
-        bg                                  #422
-        fg                                  #844
-        symbol                              #a55
+        bg                                  #422   
+        fg                                  #844   
+        symbol                              #a55   
     delta
-        bg                                  #232
-        fg                                  #8a8
-        symbol                              #44f
+        bg                                  #422   
+        fg                                  #a55   
+        symbol                              #f88   
 
 nutshell
     bg                                      #111   

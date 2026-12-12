@@ -7,6 +7,7 @@ markdown files that read like normal text: the markup is hidden, its effect stay
 markd is display only. the lines, the undo history, copy, search and save see the raw markdown.
 
 a line is drawn as markd unless it contains a cursor or touches a selection.
+a readonly editor reveals nothing, every line is drawn as markd.
 revealed lines show the raw markdown, exactly as without markd.
 highlights don't reveal, they are drawn on the visible graphemes of markd lines.
 
@@ -76,7 +77,10 @@ html tags, `<!-- -->` comments, escapes like `\*`, `~~~` fences
 
 - `edit/mode/markd.kode`, a mode like the others in `edit/mode`
 - on start it sets `state.markd` to itself, on stop it clears it. the state and draw ask `@markd?`, never the mode registry
-- it is only in effect when `syntax.ext` is `md`, in other files it is active but changes nothing
+- it is only in effect on lines whose `syntax.lineExt li` is `md`, in other files it is active but changes nothing.
+  `lineExt` is the ext of the file unless the owner sets a function with `syntax.setLineExt` (the nutshell turns do).
+  a line of another ext closes an open code block
+- `markd.visibleText text` is the text of one line as markd shows it: hidden markup gone, bullet glyphs in place
 - the per line result (hidden graphemes, glyphs, attributes) is cached per syntax diss of the line, like `getClasses`
 - the revealed lines are the lines of the cursors and selections, `refresh` collects them again when `s.cursors` or `s.selections` is another array
 

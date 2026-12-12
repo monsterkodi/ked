@@ -41,6 +41,15 @@ open = ->
 row = y ->
     [0...ked.t.cols()].map((x) -> ked.screen.get_char x y).join ''
 
+fence = '`'.repeat 3
+
+answer = text ->
+    file = ked.testFile "coco/answer#{Date.now()}#{Math.random()}.jsonl"
+    entry = type:'assistant' timestamp:'2026-12-11T06:00:00.000Z' message:{content:[{type:'text' text:text}]}
+    fs.writeFileSync file JSON.stringify(entry) + '\n'
+    for m in new cocoTrans(file 0).read()
+        post.emit 'nutshell.message' m.text m
+
 deltaBody = """
     diff --git a/src/a.kode b/src/a.kode
     --- a/src/a.kode
@@ -780,6 +789,70 @@ outsideBody = """
         nutshell.draw()
         row(y+rows-1).includes('fresh') ▸ true
 
+        reset()
+
+  ▸ md bodies
+
+    ▸ answers are drawn with markd
+
+        reset()
+        open()
+        answer """
+            # Head
+            some **bold** text
+            - item
+            #{fence}js
+            x = 1
+            #{fence}
+            end
+            """
+        turns.msgs[0].text ▸ 'Head'
+        ked.screen.init()
+        nutshell.draw()
+        y  = turns.cells.y
+        x0 = turns.cells.x + indent
+        body = (r) -> row(y+r)[x0..].trimEnd()
+        [1..7].map(body) ▸ ['Head' 'some bold text' '• item' '' 'x = 1' '' 'end']
+        kseg.str(turns.state.s.lines[2]) ▸ ' '.repeat(indent) + 'some **bold** text'
+        turns.state.syntax.lineExt(2) ▸ 'md'
+        turns.state.syntax.lineExt(0) ▸ 'txt'
+
+        code = theme.markd['code js'] ? theme.markd.code
+        ked.screen.get_bg(x0 y+5)                ▸ code
+        ked.screen.get_bg(turns.cells.x+1 y+5)   ▸ theme.nutshell.bg
+
+        turns.state.setCursors [[0 2]]
+        ked.screen.init()
+        nutshell.draw()
+        body(2) ▸ 'some bold text'
+        reset()
+
+    ▸ plain bodies keep their level color around the markup
+
+        reset()
+        open()
+        post.emit 'nutshell.message' 'plain' body:'a **b** c'
+        turns.toggle turns.msgs[0]
+        ked.screen.init()
+        nutshell.draw()
+        y  = turns.cells.y
+        x0 = turns.cells.x + indent
+        row(y+1)[x0..].trimEnd()      ▸ 'a b c'
+        ked.screen.get_fg(x0 y+1)     ▸ theme.message.info.fg
+        ked.screen.get_fg(x0+4 y+1)   ▸ theme.message.info.fg
+        ked.screen.get_fg(x0+2 y+1) != theme.message.info.fg ▸ true
+        reset()
+
+    ▸ an open fence ends with its body
+
+        reset()
+        open()
+        answer fence + '\nopen'
+        answer '- next'
+        ked.screen.init()
+        nutshell.draw()
+        y = turns.cells.y
+        row(y+4)[turns.cells.x+indent..].trimEnd() ▸ '• next'
         reset()
 
   ▸ delta
