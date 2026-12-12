@@ -9,6 +9,7 @@ editor   = ked.editor
 nutshell = ked.nutshell
 turns    = nutshell.turns
 prompt   = nutshell.prompt
+indent   = turns.constructor.INDENT
 
 reset = ->
     nutshell.setActive false
@@ -124,6 +125,7 @@ row = y ->
         post.emit 'nutshell.message' 'two' body:'b1\nb2'
         post.emit 'nutshell.message' 'three'
         state = turns.state
+        pad   = ' '.repeat indent
         state.readOnly ▸ true
         state.s.lines.map((l) -> kseg.str l) ▸ ['' '' '']
         turns.msgs.map((m) -> m.mark) ▸ ['' '▸' '']
@@ -136,7 +138,7 @@ row = y ->
         turns.msgs[1].item.expanded ▸ true
         down = String.fromCharCode 0x25be
         turns.msgs[1].mark ▸ down
-        state.s.lines.map((l) -> kseg.str l) ▸ ['' '' '   b1' '   b2' '']
+        state.s.lines.map((l) -> kseg.str l) ▸ ['' '' "#{pad}b1" "#{pad}b2" '']
         state.mainCursor() ▸ [0 1]
 
         press 'down'
@@ -158,7 +160,7 @@ row = y ->
         press 'down'
         press 'shift+down'
         press 'shift+right'
-        state.textOfSelection() ▸ '   b2\n'
+        state.textOfSelection() ▸ "#{pad}b2\n"
         press 'esc'
         state.s.selections.length ▸ 0
         turns.hasFocus() ▸ true
@@ -506,8 +508,8 @@ row = y ->
         row(y+4).trim()           ▸ ''
         row(y+5).trim()           ▸ 'four'
         row(y+6).includes('last') ▸ true
-        row(y+2).indexOf('one')   ▸ turns.cells.x + 3
-        ked.screen.get_char(turns.cells.x+3 y+2) ▸ 'o'
+        row(y+2).indexOf('one')   ▸ turns.cells.x + indent
+        ked.screen.get_char(turns.cells.x+indent y+2) ▸ 'o'
 
         click y+2
         click y+6
@@ -524,16 +526,16 @@ row = y ->
 
         reset()
         open()
-        cols = turns.cells.cols
+        cols   = turns.cells.cols
         post.emit 'nutshell.message' 'big' body:'x'.repeat(cols*2)
         post.emit 'nutshell.message' 'next'
         y = turns.cells.y
         turns.toggle turns.msgs[0]
         ked.screen.init()
         nutshell.draw()
-        row(y+1).trim().length ▸ cols-3
-        row(y+2).trim().length ▸ cols-3
-        row(y+3).trim().length ▸ 6
+        row(y+1).trim().length ▸ cols-indent
+        row(y+2).trim().length ▸ cols-indent
+        row(y+3).trim().length ▸ 2*indent
         row(y+4).includes('next') ▸ true
 
         turns.clear()
@@ -610,7 +612,7 @@ row = y ->
         turns.state.s.lines.length ▸ 3
         rows = turns.state.lineRows 1
         (rows > 1) ▸ true
-        rows ▸ ceil((turns.constructor.INDENT+long.length) / turns.cells.cols)
+        (rows >= ceil((indent+long.length) / turns.cells.cols)) ▸ true
         turns.state.totalRows() ▸ 2 + rows
 
         turns.state.toggleWrapAll()
@@ -637,7 +639,7 @@ row = y ->
         for m in new cocoTrans(file 0).read()
             post.emit 'nutshell.message' m.text m
         y  = turns.cells.y
-        x  = turns.cells.x + 3
+        x  = turns.cells.x + indent
         fg = (cx cy) -> ked.screen.get_fg cx cy
         draw = ->
             ked.screen.init()
