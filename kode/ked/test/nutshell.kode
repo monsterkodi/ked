@@ -478,7 +478,7 @@ row = y ->
 
         reset()
         open()
-        click = y col=3 ->
+        click = y col=1 ->
             cell = [turns.cells.x+col y]
             ret = turns.onMouse type:'press' button:'left' cell:cell
             turns.onMouse type:'release' button:'left' cell:cell
@@ -617,7 +617,7 @@ row = y ->
         turns.msgs[0].item.expanded = true
         turns.sync()
         draw()
-        row(y).includes('Bash list files') ▸ true
+        row(y).includes('Bash list files') ▸ false
         row(y+1).trim() ▸ 'ls -la'
         fg(x   y+1) ▸ color('keyword')
         fg(x+3 y+1) ▸ color('punct argument')
@@ -669,7 +669,7 @@ row = y ->
             turns.onWheel type:'wheel' dir:'up' cell:[3 y+1]
         ked.screen.init()
         nutshell.draw()
-        row(y).includes('top') ▸ true
+        row(y).includes('top') ▸ false
         row(y+1).trim()        ▸ 'b1'
         reset()
 

@@ -62,7 +62,7 @@ use ../base      ◆ bubble
 
     icon:       => @symbol ? msg.ICONS[@type]
     hasBody:    => @body? or @ref?
-    symbolText: => trim "#{@icon()} #{@text}"
+    symbolText: => @icon() + ' ' + ((@item.expanded and @hasBody()) ? '' : @text)
     want:       => kseg(@symbolText()).length + 2
 
     draw: ->

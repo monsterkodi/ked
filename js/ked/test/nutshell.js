@@ -536,7 +536,7 @@ toExport["nutshell"] = async function ()
     {
         reset()
         open()
-        click = function (y, col = 3)
+        click = function (y, col = 1)
         {
             var cell, ret
 
@@ -688,7 +688,7 @@ toExport["nutshell"] = async function ()
         turns.msgs[0].item.expanded = true
         turns.sync()
         draw()
-        compare(row(y).includes('Bash list files'),true)
+        compare(row(y).includes('Bash list files'),false)
         compare(row(y + 1).trim(),'ls -la')
         compare(fg(x,y + 1),color('keyword'))
         compare(fg(x + 3,y + 1),color('punct argument'))
@@ -744,7 +744,7 @@ toExport["nutshell"] = async function ()
         }
         ked.screen.init()
         nutshell.draw()
-        compare(row(y).includes('top'),true)
+        compare(row(y).includes('top'),false)
         compare(row(y + 1).trim(),'b1')
         reset()
     })

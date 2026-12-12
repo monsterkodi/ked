@@ -366,7 +366,7 @@ titleRow = w ->
         wantOf = (text opt) -> fresh(text opt).want()
 
         fresh('abc' symbol:'✔').symbolText() ▸ '✔ abc'
-        fresh('' symbol:'✔').symbolText()    ▸ '✔'
+        fresh('' symbol:'✔').symbolText()    ▸ '✔ '
         wantOf('abc' symbol:'✔')             ▸ 7
         wantOf('abc' symbol:'✉︎')      ▸ 7
 
@@ -502,7 +502,7 @@ titleRow = w ->
         post.emit 'message' info:'' symbol:'✔' fg:'#0f0'
 
         row = titleRow 80
-        title.widths.message                  ▸ 3
+        title.widths.message                  ▸ 4
         row.includes('✔')                     ▸ true
         ked.screen.get_fg(row.indexOf('✔') 0) ▸ [0 255 0]
 
