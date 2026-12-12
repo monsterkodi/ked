@@ -12,8 +12,12 @@ use ../../edit  ◆ editor
 
         @state.syntax.setExt 'md'
 
-        @setColor 'bg'    theme.nutshell.prompt
-        @setColor 'empty' theme.nutshell.prompt
+    draw: =>
+
+        bg = @hasFocus() ? theme.nutshell.promptFocus : theme.nutshell.prompt
+        @setColor 'bg'    bg
+        @setColor 'empty' bg
+        super()
 
     wrapAll: =>
 

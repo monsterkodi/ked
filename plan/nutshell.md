@@ -76,7 +76,7 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 
 ## step 3 as built
 
-- `view/nutshell/prompt.kode` is an `editor` with wrap, mouse, brckts and markd, `md` syntax, no gutter, no minimap, color `nutshell.prompt`
+- `view/nutshell/prompt.kode` is an `editor` with wrap, mouse, brckts and markd, `md` syntax, no gutter, no minimap, color `nutshell.prompt`, `nutshell.promptFocus` while it has the focus (the task bubble bg)
 - the nutshell gives it the bottom rows: as many as the wrapped text needs, at most 6 (`nutshell.PROMPT_MAX`), turns takes the rest
 - `ked.nextCocoTurnPrompt`: with the prompt focused it is `nutshell.send()`, else `nutshell.fill text` (raise, replace undoably, focus)
 - `ked.appendCocoPrompt` (ctrl+alt+cmd+c) is `nutshell.append text`

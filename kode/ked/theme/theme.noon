@@ -196,6 +196,7 @@ unype
 nutshell
     bg                                      #111   
     prompt                                  #0a0a0a
+    promptFocus                             #234
     frame                                   #111   
     hover                                   #555   
 

@@ -1066,6 +1066,29 @@ outsideBody = """
         mode.isActive(prompt.state 'markd') ▸ true
         reset()
 
+    ▸ the prompt gets a different background while it has the focus
+
+        reset()
+        open()
+        y = prompt.cells.y
+        x = prompt.cells.x
+        r = x + prompt.cells.cols - 1
+        ked.screen.init()
+        nutshell.draw()
+        ked.screen.get_bg(x y) ▸ theme.nutshell.prompt
+        ked.screen.get_bg(r y) ▸ theme.nutshell.prompt
+        prompt.grabFocus()
+        ked.screen.init()
+        nutshell.draw()
+        ked.screen.get_bg(x y) ▸ theme.nutshell.promptFocus
+        ked.screen.get_bg(r y) ▸ theme.nutshell.promptFocus
+        theme.nutshell.promptFocus ▸ theme.message.task.bg
+        editor.grabFocus()
+        ked.screen.init()
+        nutshell.draw()
+        ked.screen.get_bg(x y) ▸ theme.nutshell.prompt
+        reset()
+
     ▸ keys go to the prompt while it has the focus
 
         reset()
