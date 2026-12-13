@@ -459,6 +459,7 @@ lineInfo = file needle ->
         ◯ server.onLine {} JSON.stringify(old)
         ◯ server.onLine {} JSON.stringify(spare)
         server.claudeSession ▸ 'live'
+        ked.nutshell.claude  ▸ 'live'
 
         touch 'old' 3000
         ◯ server.onLine {} JSON.stringify(old)
