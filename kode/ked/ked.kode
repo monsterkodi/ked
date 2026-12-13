@@ -1,20 +1,19 @@
 
-use ../kxk        ▪ keyinfo kstr slash post kseg karg nfs sleep watcher noon profile
-use ./index       ◆ prjcts indexer
-use ./util        ◆ logfile session help frecent git config dumpstate leak fileutil fishy coco cocoTools
-use ./util/img    ◆ rounded squares sircels
-use ./edit/tool   ◆ belt
-use ./edit        ◆ mode susan state
-use ./edit/tool   ◆ sue layout
-use ./edit/mode   ◆ filepos
-use ./view/base   ◆ view input
-use ./view/title  ◆ title 
-use ./view/editor ◆ fileeditor
-use ./view/screen ◆ screen ttio vterm
-use ./view/menu   ◆ context menu macro finder searcher replacer clippo differ
-use ./view/colmns ◆ browse dircol funcol quicky droop saveas
+use ../kxk          ▪ keyinfo kstr slash post kseg karg nfs sleep watcher profile noon
+use ./index         ◆ prjcts indexer
+use ./util          ◆ logfile session help frecent git config dumpstate leak fileutil fishy coco cocoTools
+use ./util/img      ◆ rounded squares sircels
+use ./edit          ◆ mode susan state
+use ./edit/tool     ◆ belt sue layout
+use ./edit/mode     ◆ filepos
+use ./view/base     ◆ view input
+use ./view/title    ◆ title 
+use ./view/editor   ◆ fileeditor
+use ./view/screen   ◆ screen ttio vterm
+use ./view/menu     ◆ context menu macro finder searcher replacer clippo differ
+use ./view/colmns   ◆ browse dircol funcol quicky droop saveas
 use ./view/nutshell ◆ nutshell
-use child_process ▪ exec
+use child_process   ▪ exec
 
 FRAME_MS = 16
 FOCUS_HISTORY = 8
