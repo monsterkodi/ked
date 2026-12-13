@@ -96,6 +96,7 @@ use         ◆ dodo
             text = sessions.unwrapped sessions.textOf(content)
             ⮐ null if empty(text) or text.startsWith('<') or text.startsWith('[Request interrupted')
             type = sessions.isQuestion(text) ? 'ask' : 'task'
+            type = 'answer' if entry.isCompactSummary
             ⮐ text:markd.visibleText(sessions.title(text)) type:type time:time ref:Object.assign({} ref {kind:'prompt'})
 
         if entry.type == 'assistant' and Array.isArray content
@@ -287,9 +288,12 @@ use         ◆ dodo
 
         msg = sessions.turnOf entry ref
         ⮐ if not msg
-        if msg.type in ['ask' 'task'] and not entry.isCompactSummary
+        if msg.type in ['ask' 'task']
             @open = []
             @updates.push turn:'start'
+        if entry.isCompactSummary
+            @open = []
+            @updates.push turn:'end'
         if msg.ref.kind == 'tool'
             tool = sessions.toolName entry msg.ref.id
             @open.push id:msg.ref.id type:msg.type tool:tool

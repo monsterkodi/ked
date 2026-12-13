@@ -74,7 +74,18 @@ use ../../coco   ◆ sessions kedmcp
         if opt?.body is str and opt.type != 'delta'
             opt = Object.assign {} opt body:kedmcp.unhexPrivate(opt.body)
 
+        if opt?.ref?.kind == 'prompt'
+            local = @msgs.findLast (l) -> l.local and l.text == text
+            if local
+                local.ref   = turns.sanitizedRef opt.ref
+                local.local = false
+                local.time  = opt.time if opt.time is num
+                @sync true
+                post.emit 'redraw'
+                ⮐
+
         m = @makeMsg text opt
+        m.local = true if opt?.local
         if m.type == 'delta' ➜ @msgs.splice turns.deltaIndex(@msgs) 0 m else @msgs.push m
         @msgs.shift() while @msgs.length > turns.MAX
         @sync true

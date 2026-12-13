@@ -1,7 +1,7 @@
 use ../../../kxk ▪ post
 use ../../theme  ◆ theme
 use ../../util   ◆ config
-use ../../coco   ◆ kedmcp
+use ../../coco   ◆ kedmcp sessions
 use ../base      ◆ view
 use ../base      ◆ resizer
 use              ◆ turns prompt spinner status
@@ -198,8 +198,7 @@ use              ◆ turns prompt spinner status
         @spinner.setBusy true
         post.emit 'coco.prompt' text startTurn:true
         lines = text.split '\n'
-        if not ked.coco.feeding?()
-            post.emit 'nutshell.message' lines[0] type:'ask' body:(lines.length > 1 ? text : undefined)
+        post.emit 'nutshell.message' lines[0] type:(sessions.isQuestion(text) ? 'ask' : 'task') body:(lines.length > 1 ? text : undefined) local:true
         @prompt.setText ''
 
     layout: x y w h ->

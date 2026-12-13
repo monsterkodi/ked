@@ -1391,12 +1391,17 @@ outsideBody = """
         prompt.hasFocus()      ▸ true
         nutshell.spinner.busy  ▸ true
 
-    ▸ the prompt bubble comes from the transcript while coco follows it
+    ▸ the prompt bubble shows at once and adopts the transcript echo
 
         setup coco:{feeding:(-> true)} prompt:['from the feed'] focus:'prompt'
         press 'alt+cmd+c'
-        turns.msgs.length ▸ 0
+        turns.msgs.length ▸ 1
+        turns.msgs[0].local ▸ true
         nutshell.lastSent ▸ 'from the feed'
+        post.emit 'nutshell.message' 'from the feed' type:'task' ref:{file:'f' offset:1 length:2 kind:'prompt'}
+        turns.msgs.length ▸ 1
+        turns.msgs[0].local ▸ false
+        turns.msgs[0].ref.kind ▸ 'prompt'
 
     ▸ a body is read from the transcript by its reference
 
