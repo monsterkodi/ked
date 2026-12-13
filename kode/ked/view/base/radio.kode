@@ -92,26 +92,30 @@ use             ◆ view
                 @cells.set_bg x 0 @items[idx].color
 
         used = []
-        hex  = @items[@selectedIndex].label ? ''
-        segw = ends[@selectedIndex]-starts[@selectedIndex]
 
-        label = hex
+        for idx in 0...n
+            continue if @opt.hideUnfocused and idx != @selectedIndex
 
-        if @focused and @opt.focusWrap
-            for candidate in [@opt.focusWrap+' '+hex+' '+@opt.focusWrap @opt.focusWrap+hex+@opt.focusWrap]
-                if candidate.length <= segw
-                    label = candidate
-                    break
+            item  = @items[idx]
+            text  = item.label ? ''
+            segw  = ends[idx]-starts[idx]
+            label = text
 
-        label = label[0...min(segw label.length)]
+            if idx == @selectedIndex and @focused and @opt.focusWrap
+                for candidate in [@opt.focusWrap+' '+text+' '+@opt.focusWrap @opt.focusWrap+text+@opt.focusWrap]
+                    if candidate.length <= segw
+                        label = candidate
+                        break
 
-        pad = max 0 int((segw - label.length)/2)
-        x = starts[@selectedIndex] + pad
-        fg = color.adjustForBackground @color.fg @items[@selectedIndex].color
+            label = label[0...min(segw label.length)]
 
-        for ch, i in label
-            @cells.set x+i 0 ch fg @items[@selectedIndex].color
-            used[x+i] = true
+            pad = max 0 int((segw - label.length)/2)
+            x   = starts[idx] + pad
+            fg  = color.adjustForBackground @color.fg item.color
+
+            for ch, i in label
+                @cells.set x+i 0 ch fg item.color
+                used[x+i] = true
 
         if w > 1
 

@@ -22,8 +22,8 @@ nutmenu = (function ()
 
         this["draw"] = this["draw"].bind(this)
         nutmenu.__super__.constructor.call(this,this.screen,'nutmenu')
-        this.action = new radio(this.screen,'nutmenu_action')
-        this.msgtyp = new radio(this.screen,'nutmenu_msgtyp')
+        this.action = new radio(this.screen,'nutmenu_action',{})
+        this.msgtyp = new radio(this.screen,'nutmenu_msgtyp',{})
         var list = [this.action,this.msgtyp]
         for (var _a_ = 0; _a_ < list.length; _a_++)
         {

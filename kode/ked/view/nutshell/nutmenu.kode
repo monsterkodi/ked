@@ -15,8 +15,8 @@ use ../base     ◆ view radio msg
 
         super @screen 'nutmenu'
 
-        @action = new radio @screen 'nutmenu_action'
-        @msgtyp = new radio @screen 'nutmenu_msgtyp'
+        @action = new radio @screen 'nutmenu_action' {}
+        @msgtyp = new radio @screen 'nutmenu_msgtyp' {}
 
         for r in [@action @msgtyp]
             r.setColor 'bg' theme.nutshell.frame
