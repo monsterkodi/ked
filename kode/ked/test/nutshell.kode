@@ -1082,11 +1082,22 @@ outsideBody = """
         nutshell.draw()
         ked.screen.get_bg(x y) ▸ theme.nutshell.promptFocus
         ked.screen.get_bg(r y) ▸ theme.nutshell.promptFocus
+        ked.screen.get_bg(x-1 y) ▸ theme.nutshell.promptFocus
+        ked.screen.get_bg(r+1 y) ▸ theme.nutshell.promptFocus
         theme.nutshell.promptFocus ▸ theme.message.task.bg
         editor.grabFocus()
         ked.screen.init()
         nutshell.draw()
         ked.screen.get_bg(x y) ▸ theme.nutshell.prompt
+        ked.screen.get_bg(x-1 y) ▸ theme.nutshell.prompt
+        reset()
+
+    ▸ the prompt text starts in the column of the turns body texts
+
+        reset()
+        open()
+        prompt.cells.x ▸ turns.cells.x + indent
+        prompt.cells.x + prompt.cells.cols ▸ nutshell.cells.x + nutshell.cells.cols - 1
         reset()
 
     ▸ keys go to the prompt while it has the focus

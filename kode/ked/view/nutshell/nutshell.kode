@@ -151,11 +151,12 @@ use              ◆ turns prompt
 
         @resizer.layout x y w 1
 
-        @prompt.layout x+1 y+h-1 w-2 1
+        px = 1 + turns.INDENT
+        @prompt.layout x+px y+h-1 w-px-1 1
         rows = @prompt.rows @maxAutoExpandRows()
         rows = min rows max(1 h-2)
 
-        @prompt.layout x+1 y+h-rows w-2 rows
+        @prompt.layout x+px y+h-rows w-px-1 rows
         @turns.layout  x+1 y+1 w-1 max(0 h-1-rows)
 
     onKey: key event =>
@@ -204,7 +205,8 @@ use              ◆ turns prompt
         @resizer.draw()
         @turns.draw()
         py = @prompt.cells.y - @cells.y
-        @cells.fill_rect 0 py @cells.cols-1 py+@prompt.cells.rows-1 ' ' @prompt.color.bg @prompt.color.bg
+        bg = @prompt.bgColor()
+        @cells.fill_rect 0 py @cells.cols-1 py+@prompt.cells.rows-1 ' ' bg bg
         @prompt.draw()
 
 export nutshell
