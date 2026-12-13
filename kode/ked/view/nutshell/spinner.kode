@@ -11,7 +11,9 @@ use ../base      ◆ view
     ticks between redraws write only the spinner cells to the terminal
 ###
 
-    @ANIMATION: thinking:'raider' bash:'radar' edit:'bolide'
+    @SCRIPTS: [[0x1000 0x1020] [0x0c15 0x0c39] [0x0b15 0x0b39] [0x0d9a 0x0dc6] [0x1a20 0x1a54] [0x4dc0 0x4dff]]
+
+    @ANIMATION:thinking:'raider' bash:'radar' edit:'bolide'
     
     @animations:
         
@@ -70,6 +72,17 @@ use ../base      ◆ view
                 h = (Math.sin(a.step*0.11 + i*1.9) + Math.sin(a.step*0.23*(1+i%3) + i*0.7) + 2) / 4
                 l = min 7 int(h*8)
                 char:bars[l] fg:a.colors[l > 5 ? 0 : l > 2 ? 1 : 2]
+
+        crazy: (a) ->
+
+            spinner.glyphs ?= spinner.SCRIPTS.map (span) ->
+                [span[0]..span[1]].map((c) -> String.fromCharCode c).filter (g) -> /^[\p{L}\p{So}]$/u.test g
+            pos = Math.floor a.step/4
+            [0...a.cols].map (i) ->
+                k     = pos + i
+                set   = spinner.glyphs[Math.floor(k/24) % spinner.glyphs.length]
+                glyph = set[(Math.imul(k 2654435761) >>> 0) % set.length]
+                char:glyph fg:a.colors[i == a.cols-1 ? 0 : i >= a.cols-3 ? 1 : 2]
 
         tide: (a) ->
 

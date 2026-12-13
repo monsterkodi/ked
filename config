@@ -7,7 +7,7 @@ nutshell
                         maxMessageRows     2000
                         spinner     
                             animation
-                                thinking  equalizer
+                                thinking  tide
 cursor
                         topOffset       8
                         bottomOffset    33%
