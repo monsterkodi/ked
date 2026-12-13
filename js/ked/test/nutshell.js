@@ -1,7 +1,7 @@
 var toExport = {}
-var _k_ = {list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, in: function (a,l) {return (typeof l === 'string' && typeof a === 'string' && a.length ? '' : []).indexOf.call(l,a) >= 0}, min: function (x,y) { if (arguments.length === 2 && typeof x === 'number' && typeof y === 'number' && x === x && y === y) {return (y < x ? y : x) + 0}; var m = Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.min.apply(_k_.min,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n < m ? n : m}}}; return m }, empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}}
+var _k_ = {in: function (a,l) {return (typeof l === 'string' && typeof a === 'string' && a.length ? '' : []).indexOf.call(l,a) >= 0}, list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, isArr: function (o) {return Array.isArray(o)}, min: function (x,y) { if (arguments.length === 2 && typeof x === 'number' && typeof y === 'number' && x === x && y === y) {return (y < x ? y : x) + 0}; var m = Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.min.apply(_k_.min,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n < m ? n : m}}}; return m }, empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}}
 
-var answer, back, body, bottom, cached, capture, cells, char, chars, click, code, color, colors, cols, csz, deltaBody, down, draw, editor, end, enter, entries, fence, fg, file, flat, forget, free, grip, h, headFg, hidden, hide, i, indent, lines, long, m, many, map, mid, mouse, msgs, name, nutshell, open, opened, orig, out, outsideBody, overlay, pad, pal, place, placed, press, prompt, r, reader, ref, reset, ret, round, row, rows, run, saved, scroll, send, sent, sentOf, shown, spin, spinner, state, step, stored, text, top, turns, tx, types, x, x0, y, _914_38_
+var answer, back, base, bodyRow, bottom, cached, capL, capR, cells, char, chars, click, code, color, colors, cols, csz, deltaBody, down, draw, editor, end, enter, entries, fence, fg, fill, fixture, flat, forget, free, grip, h, headFg, hidden, hide, i, indent, lines, long, m, many, map, mid, mouse, msgs, name, nutshell, outsideBody, overlay, pad, pal, place, placed, posted, press, prompt, r, reset, retAt, round, row, rowOf, rows, run, saved, say, scroll, send, sentOf, session, setup, shown, spin, spinner, state, step, stored, tab, text, top, turns, tx, types, update, wheel, x, x0, y, _834_38_
 
 import kxk from "../../kxk.js"
 let kseg = kxk.kseg
@@ -30,6 +30,129 @@ nutshell = ked.nutshell
 turns = nutshell.turns
 prompt = nutshell.prompt
 indent = turns.constructor.INDENT
+base = config.data
+tab = ked.title.titletabs.active
+fixture = ked.testPath('files/coco/session.jsonl')
+fence = '`'.repeat(3)
+capL = String.fromCharCode(0xe0b6)
+capR = String.fromCharCode(0xe0b4)
+
+say = function (text, opts)
+{
+    return post.emit('nutshell.message',text,opts)
+}
+
+update = function (u)
+{
+    return post.emit('nutshell.update',u)
+}
+
+fill = function (n)
+{
+    var i
+
+    for (i = 0; i < n; i++)
+    {
+        say(`m${i}`)
+    }
+}
+
+press = function (combo)
+{
+    return ked.onKey(combo,keyinfo.forCombo(combo))
+}
+
+enter = function ()
+{
+    return ked.onKey('return',{key:'return',combo:'return',char:'\n',mod:''})
+}
+
+wheel = function (dir, n = 1)
+{
+    var i
+
+    for (i = 0; i < n; i++)
+    {
+        turns.onWheel({type:'wheel',dir:dir,cell:[3,turns.cells.y + 1]})
+    }
+}
+
+rowOf = function (m)
+{
+    return turns.items.findIndex(function (item)
+    {
+        return item.msg === m && !(item.line != null)
+    })
+}
+
+row = function (y)
+{
+    return (function() { var r = []; for (var i = 0; i < ked.t.cols(); i++){ r.push(i); } return r; }).apply(this).map(function (x)
+    {
+        return ked.screen.get_char(x,y)
+    }).join('')
+}
+
+bodyRow = function (r)
+{
+    return row(turns.cells.y + r).slice(turns.cells.x + indent).trimEnd()
+}
+
+draw = function ()
+{
+    ked.screen.init()
+    return nutshell.draw()
+}
+
+posted = function (events, f)
+{
+    var orig, sent
+
+    sent = []
+    events = [].concat(events)
+    orig = post.emit
+    post.emit = function (event, ...args)
+    {
+        if (_k_.in(event,events))
+        {
+            return sent.push([event].concat(args))
+        }
+        else
+        {
+            return orig.apply(post,[event].concat(args))
+        }
+    }
+    f()
+    post.emit = orig
+    return sent
+}
+
+session = function ()
+{
+    var m
+
+    var list = _k_.list(new cocoTrans(fixture,0).read())
+    for (var _a_ = 0; _a_ < list.length; _a_++)
+    {
+        m = list[_a_]
+        say(m.text,m)
+    }
+}
+
+answer = function (text)
+{
+    var entry, file, m
+
+    file = ked.testFile(`coco/answer${Date.now()}${Math.random()}.jsonl`)
+    entry = {type:'assistant',timestamp:'2026-12-11T06:00:00.000Z',message:{content:[{type:'text',text:text}]}}
+    fs.writeFileSync(file,JSON.stringify(entry) + '\n')
+    var list = _k_.list(new cocoTrans(file,0).read())
+    for (var _b_ = 0; _b_ < list.length; _b_++)
+    {
+        m = list[_b_]
+        say(m.text,m)
+    }
+}
 
 reset = function ()
 {
@@ -40,57 +163,75 @@ reset = function ()
     prompt.state.loadLines([''])
     prompt.state.clearHistory()
     delete nutshell.lastSent
+    delete nutshell.sized
+    delete nutshell.unmaxed
+    delete ked.coco
+    ked.session.del('nutshell')
+    ked.title.titletabs.active = tab
+    config.data = base
     editor.grabFocus()
     return ked.arrange()
 }
 
-capture = function ()
+setup = function (o)
 {
-    var orig, sent
+    var m, _83_21_
 
-    sent = []
-    orig = post.emit
-    post.emit = function (event, ...args)
+    reset()
+    config.data = Object.assign({},base,{nutshell:(o != null ? o.nutshell : undefined)})
+    if ((o != null ? o.coco : undefined))
     {
-        sent.push([event].concat(args))
-        return orig.apply(post,[event].concat(args))
+        ked.coco = o.coco
     }
-    return [sent,orig]
-}
-
-press = function (combo)
-{
-    return ked.onKey(combo,keyinfo.forCombo(combo))
-}
-
-open = function ()
-{
-    nutshell.setActive(true)
-    nutshell.show()
-    return ked.arrange()
-}
-
-row = function (y)
-{
-    return (function() { var r = []; for (var i = 0; i < ked.t.cols(); i++){ r.push(i); } return r; }).apply(this).map(function (x)
+    if ((o != null ? o.sized : undefined))
     {
-        return ked.screen.get_char(x,y)
-    }).join('')
-}
-fence = '`'.repeat(3)
-
-answer = function (text)
-{
-    var entry, file, m
-
-    file = ked.testFile(`coco/answer${Date.now()}${Math.random()}.jsonl`)
-    entry = {type:'assistant',timestamp:'2026-12-11T06:00:00.000Z',message:{content:[{type:'text',text:text}]}}
-    fs.writeFileSync(file,JSON.stringify(entry) + '\n')
-    var list = _k_.list(new cocoTrans(file,0).read())
-    for (var _a_ = 0; _a_ < list.length; _a_++)
+        nutshell.sized = o.sized
+    }
+    if ((o != null ? o.tab : undefined) !== undefined)
     {
-        m = list[_a_]
-        post.emit('nutshell.message',m.text,m)
+        ked.title.titletabs.active = o.tab
+    }
+    if ((o != null ? o.editor : undefined))
+    {
+        editor.state.loadLines(o.editor)
+        editor.state.setMainCursor(0,0)
+    }
+    if (!(o != null ? o.hidden : undefined))
+    {
+        nutshell.setActive(true)
+        nutshell.show()
+        ked.arrange()
+    }
+    var list = ((_83_21_=(o != null ? o.msgs : undefined)) != null ? _83_21_ : [])
+    for (var _c_ = 0; _c_ < list.length; _c_++)
+    {
+        m = list[_c_]
+        if (!(_k_.isArr(m)))
+        {
+            m = [m]
+        }
+        say(m[0],m[1])
+    }
+    if ((o != null ? o.session : undefined))
+    {
+        session()
+    }
+    if ((o != null ? o.prompt : undefined))
+    {
+        prompt.state.loadLines(o.prompt)
+        ked.arrange()
+    }
+    if ((o != null ? o.focus : undefined) === 'prompt')
+    {
+        prompt.grabFocus()
+    }
+    if ((o != null ? o.focus : undefined) === 'turns')
+    {
+        turns.grabFocus()
+    }
+    if ((o != null ? o.draw : undefined))
+    {
+        return draw()
     }
 }
 deltaBody = `diff --git a/src/a.kode b/src/a.kode
@@ -113,10 +254,10 @@ toExport["nutshell"] = async function ()
 {
     await section("layout", async function ()
     {
-        reset()
+        setup({hidden:true})
         free = editor.cells.rows
         compare(nutshell.hidden(),true)
-        open()
+        setup()
         compare(nutshell.cells.x,0)
         compare(nutshell.cells.cols,ked.t.cols())
         compare(nutshell.cells.rows,nutshell.height())
@@ -126,12 +267,12 @@ toExport["nutshell"] = async function ()
         compare(turns.cells.rows,nutshell.height() - 2)
         compare(turns.cells.cols,ked.t.cols() - 2)
         compare(turns.cells.x,1)
-        reset()
+        setup({hidden:true})
         compare(editor.cells.rows,free)
     })
     await section("toggle", async function ()
     {
-        reset()
+        setup({hidden:true})
         ked.onKey('shift+alt+cmd+c',{})
         compare(nutshell.visible(),true)
         compare(nutshell.active,true)
@@ -140,14 +281,10 @@ toExport["nutshell"] = async function ()
         compare(nutshell.hidden(),true)
         compare(nutshell.active,false)
         compare(ked.session.get('nutshell▸active'),false)
-        reset()
     })
     await section("messages", async function ()
     {
-        reset()
-        post.emit('nutshell.message','one')
-        post.emit('nutshell.message',{error:'two',symbol:'✘'})
-        post.emit('nutshell.message','three',{body:'more'})
+        setup({hidden:true,msgs:['one',{error:'two',symbol:'✘'},['three',{body:'more'}]]})
         compare(turns.msgs.length,3)
         compare(turns.entries()[0],{type:'info',text:'one',time:turns.msgs[0].time})
         compare(turns.msgs[1].type,'error')
@@ -155,10 +292,7 @@ toExport["nutshell"] = async function ()
         compare(turns.msgs[2].body,'more')
         compare((turns.msgs[0].time <= Date.now()),true)
         compare((turns.msgs[0].time > 0),true)
-        for (i = 0; i < 250; i++)
-        {
-            post.emit('nutshell.message',`m${i}`)
-        }
+        fill(250)
         compare(turns.msgs.length,200)
         compare(turns.msgs[199].text,'m249')
         compare(turns.msgs[0].text,'m50')
@@ -167,11 +301,7 @@ toExport["nutshell"] = async function ()
     })
     await section("prompts and answers arrive expanded", async function ()
     {
-        reset()
-        post.emit('nutshell.message','ask',{type:'ask',body:'ask\nmore'})
-        post.emit('nutshell.message','answer',{type:'answer',body:'answer\nmore'})
-        post.emit('nutshell.message','tool',{type:'tool',body:'tool\nmore'})
-        post.emit('nutshell.message','plain')
+        setup({hidden:true,msgs:[['ask',{type:'ask',body:'ask\nmore'}],['answer',{type:'answer',body:'answer\nmore'}],['tool',{type:'tool',body:'tool\nmore'}],'plain']})
         compare(turns.msgs.map(function (m)
         {
             return m.item.expanded
@@ -179,29 +309,24 @@ toExport["nutshell"] = async function ()
         compare(turns.rowList().length,4 + 3 + 3)
         compare(turns.rowList().map(function (i)
         {
-            var _144_42_
+            var _179_42_
 
-            return ((_144_42_=i.line) != null ? _144_42_ : '')
+            return ((_179_42_=i.line) != null ? _179_42_ : '')
         }),['','ask','more','','','answer','more','','',''])
         compare(turns.rowList()[3].msg === turns.msgs[0],true)
         turns.msgs[0].item.expanded = false
         compare(turns.rowList().length,4 + 3)
-        post.emit('nutshell.message','task',{type:'task'})
+        say('task',{type:'task'})
         compare(turns.rowList().length,4 + 3 + 1)
         turns.setMsgs(turns.entries())
         compare(turns.msgs.map(function (m)
         {
             return m.item.expanded
         }),[true,true,false,false,true])
-        turns.clear()
     })
     await section("the turns are a readonly editor", async function ()
     {
-        reset()
-        open()
-        post.emit('nutshell.message','one')
-        post.emit('nutshell.message','two',{body:'b1\nb2'})
-        post.emit('nutshell.message','three')
+        setup({msgs:['one',['two',{body:'b1\nb2'}],'three']})
         state = turns.state
         pad = ' '.repeat(indent)
         compare(state.readOnly,true)
@@ -249,13 +374,10 @@ toExport["nutshell"] = async function ()
         compare(turns.hasFocus(),true)
         press('esc')
         compare(turns.hasFocus(),false)
-        reset()
     })
     await section("the divider resizes the nutshell", async function ()
     {
-        reset()
-        delete config.data.nutshell
-        open()
+        setup()
         grip = nutshell.resizer
         mouse = function (type, row, col = 10)
         {
@@ -265,13 +387,11 @@ toExport["nutshell"] = async function ()
         compare(grip.cells.rows,1)
         compare(grip.cells.x,0)
         compare(grip.cells.cols,ked.t.cols())
-        ked.screen.init()
-        nutshell.draw()
+        draw()
         compare(row(grip.cells.y).trim(),'')
         mouse('move',grip.cells.y)
         compare(grip.hover,true)
-        ked.screen.init()
-        nutshell.draw()
+        draw()
         compare(row(grip.cells.y).includes('─ '),true)
         h = nutshell.height()
         y = grip.cells.y
@@ -340,16 +460,12 @@ toExport["nutshell"] = async function ()
         mouse('drag',0)
         mouse('move',0)
         compare(grip.hover,false)
-        ked.screen.init()
-        nutshell.draw()
+        draw()
         compare(row(nutshell.cells.y).trim(),'')
         delete nutshell.sized
         compare(nutshell.height(),10)
         nutshell.sized = 7
         compare(nutshell.height(),7)
-        delete nutshell.sized
-        ked.session.set('nutshell▸height',undefined)
-        reset()
     })
     await section("the nutshell is restored by the session", async function ()
     {
@@ -364,14 +480,9 @@ toExport["nutshell"] = async function ()
             ked.session.del('nutshell')
             return editor.grabFocus()
         }
-        reset()
-        open()
-        post.emit('nutshell.message','one',{symbol:'✔',fg:'#0f0'})
-        post.emit('nutshell.message',{error:'two',body:'line a\nline b'})
-        prompt.state.loadLines(['draft','  - not sent: yet','last'])
+        setup({msgs:[['one',{symbol:'✔',fg:'#0f0'}],{error:'two',body:'line a\nline b'}],prompt:['draft','  - not sent: yet','last'],focus:'prompt'})
         nutshell.lastSent = 'was sent'
         nutshell.resize(7)
-        prompt.grabFocus()
         saved = turns.entries()
         nutshell.save()
         compare(ked.session.get('nutshell▸draft'),'draft\n  - not sent: yet\nlast')
@@ -407,11 +518,10 @@ toExport["nutshell"] = async function ()
         nutshell.restoreFocus()
         compare(prompt.hasFocus(),true)
         forget()
-        reset()
     })
     await section("a new process takes the nutshell over from the old session", async function ()
     {
-        ked.session.del('nutshell')
+        setup({hidden:true})
         post.emit('session.merge',{files:{},nutshell:{draft:'kept',active:true,height:9,turns:[{text:'t',type:'info',symbol:'',time:1}]}})
         compare(ked.session.get('nutshell▸draft'),'kept')
         compare(ked.session.get('nutshell▸active'),true)
@@ -420,7 +530,6 @@ toExport["nutshell"] = async function ()
         ked.session.del('nutshell')
         post.emit('session.merge',{files:{}})
         compare(ked.session.get('nutshell'),undefined)
-        ked.session.del('nutshell')
     })
     await section("the session values survive the noon format", async function ()
     {
@@ -432,14 +541,10 @@ toExport["nutshell"] = async function ()
         }),['a: b',' lead and trail ',''])
         compare(back.nutshell.turns[0],msgs[0])
         compare(back.nutshell.turns[1].timeout,0)
-        reset()
-        turns.clear()
-        var list = _k_.list(msgs)
-        for (var _b_ = 0; _b_ < list.length; _b_++)
+        setup({hidden:true,msgs:msgs.map(function (m)
         {
-            m = list[_b_]
-            post.emit('nutshell.message',m.text,m)
-        }
+            return [m.text,m]
+        })})
         nutshell.save()
         stored = ked.session.get('nutshell▸turns')
         compare(stored.map(function (m)
@@ -458,11 +563,10 @@ toExport["nutshell"] = async function ()
         compare(round.turns[0].fg,[0,255,0])
         compare(round.turns[1].body,undefined)
         compare(round.turns[1].fg,undefined)
-        reset()
     })
     await section("restored turns are sanitized", async function ()
     {
-        reset()
+        setup({hidden:true})
         ked.session.set('nutshell▸turns',[{text:'a',type:'info',symbol:'⦿',fg:'undefined',body:'undefined',timeout:0,time:1},{text:'b',type:'error',symbol:'⚠',fg:[1,2],body:'',time:2},{text:'c',type:'info',symbol:'x',fg:[1,2,'z'],body:5,time:'x'},{text:'d',type:'info',symbol:'x',fg:[1,2,3],body:'real',timeout:5,time:4}])
         nutshell.restore()
         compare(turns.msgs.map(function (m)
@@ -481,14 +585,10 @@ toExport["nutshell"] = async function ()
         {
             return m.time
         }),[1,2,0,4])
-        ked.session.del('nutshell')
-        turns.clear()
-        reset()
     })
     await section("the session of the nutshell is cleaned", async function ()
     {
-        reset()
-        ked.session.del('nutshell')
+        setup({hidden:true})
         nutshell.save()
         compare(ked.session.get('nutshell▸turns'),undefined)
         compare(ked.session.get('nutshell▸draft'),undefined)
@@ -518,12 +618,10 @@ toExport["nutshell"] = async function ()
         nutshell.restore()
         nutshell.restoreFocus()
         compare(editor.hasFocus(),true)
-        ked.session.del('nutshell')
-        reset()
     })
     await section("showMessage can skip the title", async function ()
     {
-        reset()
+        setup({hidden:true})
         shown = ked.title.msg
         ked.title.clearMessage()
         cocoTools.showMessage({title:'both'})
@@ -539,15 +637,10 @@ toExport["nutshell"] = async function ()
         cocoTools.showMessage({title:'with body',body:'b',nutshellOnly:true})
         compare(ked.title.titletabs.tabs.length,0)
         compare(turns.msgs.slice(-1)[0].body,'b')
-        reset()
     })
     await section("a toggle only splices the body rows", async function ()
     {
-        reset()
-        open()
-        post.emit('nutshell.message','one')
-        post.emit('nutshell.message','two',{body:'b1\nb2'})
-        post.emit('nutshell.message','three')
+        setup({msgs:['one',['two',{body:'b1\nb2'}],'three']})
         state = turns.state
         top = state.s.lines[0]
         bottom = state.s.lines[2]
@@ -561,9 +654,9 @@ toExport["nutshell"] = async function ()
         compare(turns.items.length,5)
         compare(turns.items.map(function (i)
         {
-            var _492_38_
+            var _490_38_
 
-            return ((_492_38_=i.line) != null ? _492_38_ : '')
+            return ((_490_38_=i.line) != null ? _490_38_ : '')
         }),['','','b1','b2',''])
         compare(state.mainCursor(),[0,4])
         turns.toggle(turns.msgs[1])
@@ -575,18 +668,11 @@ toExport["nutshell"] = async function ()
         compare(state.mainCursor(),[0,2])
         turns.toggle(turns.msgs[0])
         compare(state.s.lines.length,3)
-        reset()
     })
     await section("a toggle keeps the view and moves the cursor", async function ()
     {
-        reset()
-        open()
-        rows = turns.cells.rows
-        post.emit('nutshell.message','top',{body:'b1\nb2\nb3'})
-        for (i = 0; i < rows * 2; i++)
-        {
-            post.emit('nutshell.message',`m${i}`)
-        }
+        setup({msgs:[['top',{body:'b1\nb2\nb3'}]]})
+        fill(turns.cells.rows * 2)
         state = turns.state
         state.setView([0,0],0)
         state.setCursors([[0,5]],{adjust:false})
@@ -596,23 +682,17 @@ toExport["nutshell"] = async function ()
         turns.toggle(turns.msgs[0])
         compare(state.s.view,[0,0])
         compare(state.mainCursor(),[0,5])
-        reset()
     })
     await section("drawing", async function ()
     {
-        reset()
-        open()
-        post.emit('nutshell.message','one')
-        post.emit('nutshell.message',{error:'two'})
-        ked.screen.init()
-        nutshell.draw()
+        setup({msgs:['one',{error:'two'}],draw:true})
         y = turns.cells.y
         compare(ked.screen.get_char(0,y),' ')
-        compare(ked.screen.get_char(1,y),'')
+        compare(ked.screen.get_char(1,y),capL)
         compare(ked.screen.get_char(2,y),'⦿')
-        tx = turns.cells.x + turns.constructor.INDENT
+        tx = turns.cells.x + indent
         compare(row(y).slice(3, tx + 3),' '.repeat(tx - 3) + 'one')
-        compare(ked.screen.get_char(tx + 3,y),'')
+        compare(ked.screen.get_char(tx + 3,y),capR)
         compare(ked.screen.get_char(2,y + 1),'⚠')
         compare(row(y + 2).trim(),'')
         compare(ked.screen.get_bg(2,y),theme.message.info.bg)
@@ -621,15 +701,12 @@ toExport["nutshell"] = async function ()
         compare(ked.screen.get_bg(1,y),theme.nutshell.bg)
         compare(ked.screen.get_bg(30,y),theme.nutshell.bg)
         compare(ked.screen.get_bg(30,nutshell.cells.y),theme.nutshell.frame)
-        reset()
-        ked.screen.init()
-        nutshell.draw()
+        setup({hidden:true,draw:true})
         compare(row(nutshell.cells.y).trim(),'')
     })
     await section("a click expands the body below its bubble", async function ()
     {
-        reset()
-        open()
+        setup({msgs:['first',['with body',{body:'one\ntwo\n\nfour'}],'last'],draw:true})
         click = function (y, col = 1)
         {
             var cell, ret
@@ -639,16 +716,7 @@ toExport["nutshell"] = async function ()
             turns.onMouse({type:'release',button:'left',cell:cell})
             return ret
         }
-        post.emit('nutshell.message','first')
-        post.emit('nutshell.message','with body',{body:'one\ntwo\n\nfour'})
-        post.emit('nutshell.message','last')
         y = turns.cells.y
-        draw = function ()
-        {
-            ked.screen.init()
-            return nutshell.draw()
-        }
-        draw()
         compare(row(y + 2).includes('last'),true)
         click(y)
         click(y + 2)
@@ -674,40 +742,31 @@ toExport["nutshell"] = async function ()
         {
             return e.expanded
         }),[undefined,undefined,undefined])
-        reset()
     })
     await section("an expanded bubble shrinks to cap icon space cap", async function ()
     {
-        reset()
-        open()
-        post.emit('nutshell.message','with body',{body:'one'})
+        setup({msgs:[['with body',{body:'one'}]]})
         m = turns.msgs[0]
-        indent = turns.constructor.INDENT
         m.item.expanded = false
         compare(m.want(),indent + 'with body'.length + 1)
         m.item.expanded = true
         compare(m.want(),4)
-        reset()
     })
     await section("a long body wraps and is cut", async function ()
     {
-        reset()
-        open()
+        setup()
         cols = turns.cells.cols
-        post.emit('nutshell.message','big',{body:'x'.repeat(cols * 2)})
-        post.emit('nutshell.message','next')
+        say('big',{body:'x'.repeat(cols * 2)})
+        say('next')
         y = turns.cells.y
         turns.toggle(turns.msgs[0])
-        ked.screen.init()
-        nutshell.draw()
+        draw()
         compare(row(y + 1).trim().length,cols - indent)
         compare(row(y + 2).trim().length,cols - indent)
         compare(row(y + 3).trim().length,2 * indent)
         compare(row(y + 4).includes('next'),true)
         turns.clear()
-        saved = config.data
-        config.data = {}
-        post.emit('nutshell.message','huge',{body:(function() { var r = []; for (var i = 0; i < 1050; i++){ r.push(i); } return r; }).apply(this).map(function (i)
+        say('huge',{body:(function() { var r = []; for (var i = 0; i < 1050; i++){ r.push(i); } return r; }).apply(this).map(function (i)
         {
             return `l${i}`
         }).join('\n')})
@@ -715,25 +774,22 @@ toExport["nutshell"] = async function ()
         compare(turns.rowList().length,1 + 1000 + 1)
         compare(turns.rowList().slice(-1)[0].line,'… 50 more lines')
         turns.clear()
-        config.data = {nutshell:{maxMessageRows:100}}
-        post.emit('nutshell.message','huge',{body:(function() { var r = []; for (var i = 0; i < 150; i++){ r.push(i); } return r; }).apply(this).map(function (i)
+        config.data.nutshell = {maxMessageRows:100}
+        say('huge',{body:(function() { var r = []; for (var i = 0; i < 150; i++){ r.push(i); } return r; }).apply(this).map(function (i)
         {
             return `l${i}`
         }).join('\n')})
         turns.toggle(turns.msgs[0])
         compare(turns.rowList().length,1 + 100 + 1)
         compare(turns.rowList().slice(-1)[0].line,'… 50 more lines')
-        config.data = saved
         turns.clear()
-        post.emit('nutshell.message','tabs',{body:'a\tb'})
+        say('tabs',{body:'a\tb'})
         turns.toggle(turns.msgs[0])
         compare(turns.rowList()[1].line.includes('\t'),false)
-        reset()
     })
     await section("the turns have a scrollbar in the right margin", async function ()
     {
-        reset()
-        open()
+        setup()
         scroll = turns.scroll
         csz = [10,20]
         rows = turns.cells.rows
@@ -743,10 +799,7 @@ toExport["nutshell"] = async function ()
         compare(scroll.cells.rows,rows)
         compare(scroll.isActive(),false)
         compare(scroll.knobHeight(csz),0)
-        for (i = 0; i < rows * 3; i++)
-        {
-            post.emit('nutshell.message',`m${i}`)
-        }
+        fill(rows * 3)
         compare(turns.state.totalRows(),rows * 3)
         compare(scroll.isActive(),true)
         compare(turns.state.viewTopRow(),rows * 2)
@@ -770,19 +823,14 @@ toExport["nutshell"] = async function ()
         compare(turns.state.viewTopRow(),rows * 2)
         scroll.onMouse({type:'release',button:'left',cell:[scroll.cells.x,scroll.cells.y + rows - 1]})
         compare(scroll.doDrag,undefined)
-        ked.screen.init()
-        nutshell.draw()
+        draw()
         turns.clear()
         compare(scroll.isActive(),false)
-        reset()
     })
     await section("body rows wrap at words", async function ()
     {
-        reset()
-        open()
-        long = (function () { var r_c_ = []; for (i = 0; i < 60; i++)  { r_c_.push('word')  } return r_c_ }).bind(this)().join(' ')
-        post.emit('nutshell.message','wrapped',{body:long})
-        post.emit('nutshell.message','after')
+        long = (function () { var r_d_ = []; for (i = 0; i < 60; i++)  { r_d_.push('word')  } return r_d_ }).bind(this)().join(' ')
+        setup({msgs:[['wrapped',{body:long}],'after']})
         turns.msgs[0].item.expanded = true
         turns.sync(true)
         draw()
@@ -793,7 +841,7 @@ toExport["nutshell"] = async function ()
         compare(turns.state.totalRows(),2 + rows)
         turns.state.toggleWrapAll()
         compare(turns.state.lineRows(1),1)
-        post.emit('nutshell.message','more')
+        say('more')
         compare(turns.state.lineRows(1),1)
         turns.msgs[1].item.expanded = false
         turns.toggle(turns.msgs[0])
@@ -801,32 +849,17 @@ toExport["nutshell"] = async function ()
         compare(turns.state.lineRows(1),1)
         turns.state.toggleWrapAll()
         compare(turns.state.lineRows(1),rows)
-        post.emit('nutshell.message','again')
+        say('again')
         compare(turns.state.lineRows(1),rows)
-        reset()
     })
     await section("expanded bodies are highlighted by the language of their part", async function ()
     {
-        reset()
-        open()
-        file = ked.testFile('coco/hl.jsonl')
-        fs.copyFileSync(ked.testPath('files/coco/session.jsonl'),file)
-        var list1 = _k_.list(new cocoTrans(file,0).read())
-        for (var _d_ = 0; _d_ < list1.length; _d_++)
-        {
-            m = list1[_d_]
-            post.emit('nutshell.message',m.text,m)
-        }
+        setup({session:true})
         y = turns.cells.y
         x = turns.cells.x + indent
         fg = function (cx, cy)
         {
             return ked.screen.get_fg(cx,cy)
-        }
-        draw = function ()
-        {
-            ked.screen.init()
-            return nutshell.draw()
         }
         color = function (clss)
         {
@@ -845,7 +878,7 @@ toExport["nutshell"] = async function ()
         compare(fg(x,y + 3),color('text'))
         compare(fg(x,y + 3) !== fg(x,y + 1),true)
         turns.clear()
-        post.emit('nutshell.message','plain',{body:'one'})
+        say('plain',{body:'one'})
         turns.msgs[0].item.expanded = true
         turns.sync()
         draw()
@@ -855,67 +888,41 @@ toExport["nutshell"] = async function ()
         compare(turns.rowList().length,1)
         compare(turns.msgs[0].item.bodyRows,undefined)
         turns.clear()
-        var list2 = _k_.list(new cocoTrans(file,0).read())
-        for (var _e_ = 0; _e_ < list2.length; _e_++)
-        {
-            m = list2[_e_]
-            post.emit('nutshell.message',m.text,m)
-        }
+        session()
         turns.msgs[2].item.expanded = true
         turns.rowList()
         cached = turns.msgs[2].item.bodyRows
         turns.rowList()
         compare(turns.msgs[2].item.bodyRows === cached,true)
-        fs.rmSync(file,{force:true})
-        reset()
     })
     await section("expanded rows scroll like bubbles", async function ()
     {
-        reset()
-        open()
+        setup({msgs:[['top',{body:'b1\nb2\nb3'}]]})
         rows = turns.cells.rows
-        post.emit('nutshell.message','top',{body:'b1\nb2\nb3'})
-        for (i = 0; i < rows; i++)
-        {
-            post.emit('nutshell.message',`m${i}`)
-        }
+        fill(rows)
         y = turns.cells.y
         turns.msgs[0].item.expanded = true
         turns.sync(true)
         compare(turns.rowList().length,1 + 3 + rows)
-        ked.screen.init()
-        nutshell.draw()
+        draw()
         compare(row(y + rows - 1).includes(`m${rows - 1}`),true)
-        for (i = 0; i < 50; i++)
-        {
-            turns.onWheel({type:'wheel',dir:'up',cell:[3,y + 1]})
-        }
-        ked.screen.init()
-        nutshell.draw()
+        wheel('up',50)
+        draw()
         compare(row(y).includes('top'),false)
         compare(row(y + 1).trim(),'b1')
-        reset()
     })
     await section("an expanded body scrolls into view", async function ()
     {
-        reset()
-        open()
+        setup()
         rows = turns.cells.rows
-        for (i = 0; i < rows * 2; i++)
-        {
-            post.emit('nutshell.message',`m${i}`)
-        }
+        fill(rows * 2)
         turns.sync(true)
         top = turns.state.viewTopRow()
         m = turns.msgs[rows * 2 - 3]
         m.body = 'b1\nb2\nb3\nb4'
         turns.toggle(m)
         bottom = turns.state.viewTopRow() + turns.cells.rows
-        y = turns.items.findIndex(function (item)
-        {
-            return item.msg === m && !(item.line != null)
-        })
-        compare(bottom,turns.state.rowsBeforeLine(y + 1 + 4))
+        compare(bottom,turns.state.rowsBeforeLine(rowOf(m) + 1 + 4))
         compare(turns.state.viewTopRow(),top + 2)
         turns.toggle(m)
         m = turns.msgs[rows * 2 - 1]
@@ -924,11 +931,7 @@ toExport["nutshell"] = async function ()
             return `l${i}`
         }).join('\n')
         turns.toggle(m)
-        y = turns.items.findIndex(function (item)
-        {
-            return item.msg === m && !(item.line != null)
-        })
-        compare(turns.state.viewTopRow(),turns.state.rowsBeforeLine(y))
+        compare(turns.state.viewTopRow(),turns.state.rowsBeforeLine(rowOf(m)))
         turns.toggle(m)
         turns.state.setView([0,0],0)
         m = turns.msgs[0]
@@ -937,61 +940,40 @@ toExport["nutshell"] = async function ()
         compare(turns.state.viewTopRow(),0)
         m = turns.msgs[rows]
         m.body = 'b1'
-        y = turns.items.findIndex(function (item)
-        {
-            return item.msg === m && !(item.line != null)
-        })
+        y = rowOf(m)
         turns.state.setView([0,y + 1],0)
         turns.toggle(m)
         compare(turns.state.viewTopRow(),turns.state.rowsBeforeLine(y))
-        reset()
     })
     await section("the newest message stays at the bottom", async function ()
     {
-        reset()
-        open()
+        setup()
         rows = turns.cells.rows
-        for (i = 0; i < rows + 5; i++)
-        {
-            post.emit('nutshell.message',`m${i}`)
-        }
-        ked.screen.init()
-        nutshell.draw()
+        fill(rows + 5)
+        draw()
         y = turns.cells.y
         compare(row(y + rows - 1).includes(`m${rows + 4}`),true)
         compare(row(y).includes("m5"),true)
-        turns.onWheel({type:'wheel',dir:'up',cell:[3,y + 1]})
-        ked.screen.init()
-        nutshell.draw()
+        wheel('up')
+        draw()
         compare(row(y + rows - 1).includes(`m${rows + 3}`),true)
         compare(row(y).includes("m4"),true)
-        for (i = 0; i < 50; i++)
-        {
-            turns.onWheel({type:'wheel',dir:'up',cell:[3,y + 1]})
-        }
-        ked.screen.init()
-        nutshell.draw()
+        wheel('up',50)
+        draw()
         compare(row(y).includes("m0"),true)
-        for (i = 0; i < 50; i++)
-        {
-            turns.onWheel({type:'wheel',dir:'down',cell:[3,y + 1]})
-        }
-        ked.screen.init()
-        nutshell.draw()
+        wheel('down',50)
+        draw()
         compare(row(y + rows - 1).includes(`m${rows + 4}`),true)
         compare(turns.onWheel({type:'wheel',dir:'up',cell:[3,0]}),undefined)
-        post.emit('nutshell.message','fresh')
-        ked.screen.init()
-        nutshell.draw()
+        say('fresh')
+        draw()
         compare(row(y + rows - 1).includes('fresh'),true)
-        reset()
     })
     await section("md bodies", async function ()
     {
         await section("answers are drawn with markd", async function ()
         {
-            reset()
-            open()
+            setup()
             answer(`# Head
 some **bold** text
 - item
@@ -1001,80 +983,58 @@ ${fence}
 end`)
             compare(turns.msgs[0].text,'Head')
             turns.state.setView([0,0],0)
-            ked.screen.init()
-            nutshell.draw()
+            draw()
             y = turns.cells.y
             x0 = turns.cells.x + indent
-            body = function (r)
-            {
-                return row(y + r).slice(x0).trimEnd()
-            }
-            compare([1,2,3,4,5,6,7].map(body),['Head','some bold text','• item','','x = 1','','end'])
+            compare([1,2,3,4,5,6,7].map(bodyRow),['Head','some bold text','• item','','x = 1','','end'])
             compare(kseg.str(turns.state.s.lines[2]),' '.repeat(indent) + 'some **bold** text')
             compare(turns.state.syntax.lineExt(2),'md')
             compare(turns.state.syntax.lineExt(0),'txt')
-            code = ((_914_38_=theme.markd['code js']) != null ? _914_38_ : theme.markd.code)
+            code = ((_834_38_=theme.markd['code js']) != null ? _834_38_ : theme.markd.code)
             compare(ked.screen.get_bg(x0,y + 5),code)
             compare(ked.screen.get_bg(turns.cells.x + 1,y + 5),theme.nutshell.bg)
             compare(ked.screen.get_bg(x0 - 2,y + 5),code)
             compare(ked.screen.get_bg(x0 - 3,y + 5),theme.nutshell.bg)
             compare(ked.screen.get_bg(x0 - 2,y + 4),code)
             turns.state.setCursors([[0,2]])
-            ked.screen.init()
-            nutshell.draw()
-            compare(body(2),'some bold text')
-            reset()
+            draw()
+            compare(bodyRow(2),'some bold text')
         })
         await section("plain bodies keep their level color around the markup", async function ()
         {
-            reset()
-            open()
-            post.emit('nutshell.message','plain',{body:'a **b** c'})
+            setup({msgs:[['plain',{body:'a **b** c'}]]})
             turns.toggle(turns.msgs[0])
-            ked.screen.init()
-            nutshell.draw()
+            draw()
             y = turns.cells.y
             x0 = turns.cells.x + indent
-            compare(row(y + 1).slice(x0).trimEnd(),'a b c')
+            compare(bodyRow(1),'a b c')
             compare(ked.screen.get_fg(x0,y + 1),theme.message.info.fg)
             compare(ked.screen.get_fg(x0 + 4,y + 1),theme.message.info.fg)
             compare(ked.screen.get_fg(x0 + 2,y + 1) !== theme.message.info.fg,true)
-            reset()
         })
         await section("tables are framed", async function ()
         {
-            reset()
-            open()
-            post.emit('nutshell.message','table',{body:'| a | b |\n|---|---|\n| 1 | 2 |'})
+            setup({msgs:[['table',{body:'| a | b |\n|---|---|\n| 1 | 2 |'}]]})
             turns.toggle(turns.msgs[0])
-            ked.screen.init()
-            nutshell.draw()
-            y = turns.cells.y
-            x0 = turns.cells.x + indent
+            draw()
             compare((turns.state.markd.tables()[1] != null),true)
-            compare(row(y + 1).slice(x0).trimEnd(),'│ a │ b │')
-            compare(row(y + 3).slice(x0).trimEnd(),'│ 1 │ 2 │')
-            reset()
+            compare(bodyRow(1),'│ a │ b │')
+            compare(bodyRow(3),'│ 1 │ 2 │')
         })
         await section("an open fence ends with its body", async function ()
         {
-            reset()
-            open()
+            setup()
             answer(fence + '\nopen')
             answer('- next')
-            ked.screen.init()
-            nutshell.draw()
-            y = turns.cells.y
-            compare(row(y + 5).slice(turns.cells.x + indent).trimEnd(),'• next')
-            reset()
+            draw()
+            compare(bodyRow(5),'• next')
         })
     })
     await section("delta", async function ()
     {
         await section("the bubble goes before the last answer of the turn", async function ()
         {
-            reset()
-            open()
+            setup()
             types = function ()
             {
                 return turns.msgs.map(function (m)
@@ -1082,26 +1042,23 @@ end`)
                     return m.type
                 })
             }
-            post.emit('nutshell.message','do',{type:'task'})
-            post.emit('nutshell.message','ok',{type:'answer'})
-            post.emit('nutshell.message','a.kode',{type:'delta',body:deltaBody,root:'/r'})
+            say('do',{type:'task'})
+            say('ok',{type:'answer'})
+            say('a.kode',{type:'delta',body:deltaBody,root:'/r'})
             compare(types(),['task','delta','answer'])
-            post.emit('nutshell.message','next',{type:'task'})
-            post.emit('nutshell.message','b.kode',{type:'delta',body:deltaBody,root:'/r'})
+            say('next',{type:'task'})
+            say('b.kode',{type:'delta',body:deltaBody,root:'/r'})
             compare(types(),['task','delta','answer','task','delta'])
             turns.clear()
-            post.emit('nutshell.message','c.kode',{type:'delta',body:deltaBody,root:'/r'})
+            say('c.kode',{type:'delta',body:deltaBody,root:'/r'})
             compare(types(),['delta'])
             compare(turns.msgs[0].text,'c.kode')
             compare(turns.msgs[0].item.expanded,false)
             compare(turns.msgs[0].mark,'▸')
-            reset()
         })
         await section("the rows of the solo diff", async function ()
         {
-            reset()
-            open()
-            post.emit('nutshell.message','a.kode',{type:'delta',body:deltaBody,root:'/r'})
+            setup({msgs:[['a.kode',{type:'delta',body:deltaBody,root:'/r'}]]})
             turns.toggle(turns.msgs[0])
             pad = ' '.repeat(indent)
             lines = turns.state.s.lines.map(function (l)
@@ -1123,8 +1080,7 @@ end`)
             compare(turns.rowBg(5),theme.diff['add couple'])
             compare(turns.bgSpans(3),[])
             compare(turns.bgSpans(5),[[0,indent,theme.nutshell.bg],[indent + 4,indent + 5,theme.diff['add emph']]])
-            ked.screen.init()
-            nutshell.draw()
+            draw()
             y = turns.cells.y
             x = turns.cells.x
             compare(ked.screen.get_bg(x + indent + 4,y + 5),theme.diff['add emph'])
@@ -1136,62 +1092,44 @@ end`)
             compare(turns.files[0].visible(),true)
             compare(turns.files[0].cells.y,y + 1)
             turns.toggle(turns.msgs[0])
-            ked.screen.init()
-            nutshell.draw()
+            draw()
             compare(turns.files[0].visible(),false)
-            reset()
         })
         await section("return opens the file at the row", async function ()
         {
-            reset()
-            open()
-            post.emit('nutshell.message','a.kode',{type:'delta',body:deltaBody,root:'/r'})
+            setup({msgs:[['a.kode',{type:'delta',body:deltaBody,root:'/r'}]],focus:'turns'})
             turns.toggle(turns.msgs[0])
-            turns.grabFocus()
-            opened = []
-            orig = post.emit
-            post.emit = function (event, ...args)
+            retAt = function (y)
             {
-                if (event === 'file.open')
-                {
-                    return opened.push(args)
-                }
-                else
-                {
-                    return orig.apply(post,[event].concat(args))
-                }
-            }
-            var list3 = [5,4,1]
-            for (var _f_ = 0; _f_ < list3.length; _f_++)
-            {
-                y = list3[_f_]
                 turns.state.setCursors([[0,y]])
-                turns.onKey('return',{})
+                return turns.onKey('return',{})
             }
-            compare(opened,[['/r/src/a.kode',1,0],['/r/src/a.kode',1,0],['/r/src/a.kode',0,0]])
-            turns.state.setCursors([[0,0]])
-            turns.onKey('return',{})
+            compare(posted('file.open',function ()
+            {
+                var list = [5,4,1]
+                for (var _e_ = 0; _e_ < list.length; _e_++)
+                {
+                    y = list[_e_]
+                    retAt(y)
+                }
+            }),[['file.open','/r/src/a.kode',1,0],['file.open','/r/src/a.kode',1,0],['file.open','/r/src/a.kode',0,0]])
+            retAt(0)
             compare(turns.msgs[0].item.expanded,false)
             turns.clear()
-            post.emit('nutshell.message','x.txt',{type:'delta',body:outsideBody,root:'/r'})
+            say('x.txt',{type:'delta',body:outsideBody,root:'/r'})
             turns.toggle(turns.msgs[0])
-            opened = []
-            turns.state.setCursors([[0,3]])
-            turns.onKey('return',{})
-            post.emit = orig
-            compare(opened,[['/x/x.txt',0,0]])
-            reset()
+            compare(posted('file.open',function ()
+            {
+                return retAt(3)
+            }),[['file.open','/x/x.txt',0,0]])
         })
         await section("an update fills an edit bubble", async function ()
         {
-            reset()
-            open()
-            ref = {file:'/t.jsonl',offset:0,length:5,kind:'tool',id:'t1'}
-            post.emit('nutshell.message','a.kode',{type:'edit',ref:ref})
-            post.emit('nutshell.update',{update:'t1',resOffset:10,resLength:3})
+            setup({msgs:[['a.kode',{type:'edit',ref:{file:'/t.jsonl',offset:0,length:5,kind:'tool',id:'t1'}}]]})
+            update({update:'t1',resOffset:10,resLength:3})
             compare(turns.msgs[0].ref.resOffset,10)
             compare(turns.msgs[0].ref.resLength,3)
-            post.emit('nutshell.update',{update:'t1',body:deltaBody,root:'/r'})
+            update({update:'t1',body:deltaBody,root:'/r'})
             compare(turns.msgs[0].body,deltaBody)
             compare(turns.msgs[0].root,'/r')
             turns.toggle(turns.msgs[0])
@@ -1199,40 +1137,33 @@ end`)
             {
                 return (i.drow != null ? i.drow.kind : undefined)
             }),[undefined,'file','ghunk','ctx','del','add','ctx'])
-            post.emit('nutshell.update',{update:'t1',body:outsideBody,root:'/r'})
+            update({update:'t1',body:outsideBody,root:'/r'})
             compare(turns.items.map(function (i)
             {
                 return (i.drow != null ? i.drow.kind : undefined)
             }),[undefined,'file','ghunk','add'])
-            post.emit('nutshell.update',{update:'nope',body:'x'})
+            update({update:'nope',body:'x'})
             compare(turns.msgs.length,1)
             turns.setMsgs(turns.entries())
             compare(turns.msgs[0].body,outsideBody)
             compare(turns.msgs[0].ref.resOffset,10)
-            reset()
         })
         await section("the final answer gets its own icon", async function ()
         {
-            reset()
-            open()
-            post.emit('nutshell.message','first',{type:'answer',ref:{file:'/t.jsonl',offset:0,length:5,kind:'answer'}})
-            post.emit('nutshell.message','last',{type:'answer',ref:{file:'/t.jsonl',offset:9,length:5,kind:'answer'}})
-            post.emit('nutshell.update',{final:true,file:'/t.jsonl',offset:9})
+            setup({msgs:[['first',{type:'answer',ref:{file:'/t.jsonl',offset:0,length:5,kind:'answer'}}],['last',{type:'answer',ref:{file:'/t.jsonl',offset:9,length:5,kind:'answer'}}]]})
+            update({final:true,file:'/t.jsonl',offset:9})
             compare(turns.msgs.map(function (m)
             {
                 return m.symbol
             }),[undefined,msg.FINAL])
-            post.emit('nutshell.update',{final:true,file:'/other.jsonl',offset:0})
+            update({final:true,file:'/other.jsonl',offset:0})
             compare(turns.msgs[0].symbol,undefined)
             turns.setMsgs(turns.entries())
             compare(turns.msgs[1].symbol,msg.FINAL)
-            reset()
         })
         await section("the session keeps the diff and the root", async function ()
         {
-            reset()
-            open()
-            post.emit('nutshell.message','a.kode',{type:'delta',body:deltaBody,root:'/r'})
+            setup({msgs:[['a.kode',{type:'delta',body:deltaBody,root:'/r'}]]})
             entries = turns.entries()
             compare(entries[0].root,'/r')
             compare(entries[0].body,deltaBody)
@@ -1242,77 +1173,58 @@ end`)
             compare(turns.msgs[0].body,deltaBody)
             turns.setMsgs([{text:'x',type:'delta',root:5}])
             compare(turns.msgs[0].root,undefined)
-            reset()
         })
     })
     await section("narrow bubbles are cut", async function ()
     {
-        reset()
-        open()
-        post.emit('nutshell.message','x'.repeat(ked.t.cols() + 20))
-        ked.screen.init()
-        nutshell.draw()
+        setup({msgs:['x'.repeat(ked.t.cols() + 20)],draw:true})
         y = turns.cells.y
-        compare(ked.screen.get_char(ked.t.cols() - 2,y),'')
+        compare(ked.screen.get_char(ked.t.cols() - 2,y),capR)
         compare(ked.screen.get_char(ked.t.cols() - 3,y),'…')
         compare(ked.screen.get_char(ked.t.cols() - 1,y),' ')
-        reset()
     })
     await section("prompt", async function ()
     {
         await section("the prompt is a wrapped markdown editor", async function ()
         {
-            reset()
-            open()
+            setup({prompt:['a','b']})
             compare(prompt.state.wrappable,true)
-            prompt.state.loadLines(['a','b'])
-            ked.arrange()
             compare(prompt.state.wrap.ranges,[[0,1]])
             prompt.state.insert('\nc')
             ked.arrange()
             compare(prompt.state.wrap.ranges,[[0,prompt.state.s.lines.length - 1]])
             compare(prompt.state.syntax.ext,'md')
             compare(mode.isActive(prompt.state,'markd'),true)
-            reset()
         })
         await section("the prompt gets a different background while it has the focus", async function ()
         {
-            reset()
-            open()
+            setup({draw:true})
             y = prompt.cells.y
             x = prompt.cells.x
             r = x + prompt.cells.cols - 1
-            ked.screen.init()
-            nutshell.draw()
             compare(ked.screen.get_bg(x,y),theme.nutshell.prompt)
             compare(ked.screen.get_bg(r,y),theme.nutshell.prompt)
             prompt.grabFocus()
-            ked.screen.init()
-            nutshell.draw()
+            draw()
             compare(ked.screen.get_bg(x,y),theme.nutshell.promptFocus)
             compare(ked.screen.get_bg(r,y),theme.nutshell.promptFocus)
             compare(ked.screen.get_bg(x - 1,y),theme.nutshell.promptFocus)
             compare(ked.screen.get_bg(r + 1,y),theme.nutshell.promptFocus)
             compare(theme.nutshell.promptFocus,theme.message.task.bg)
             editor.grabFocus()
-            ked.screen.init()
-            nutshell.draw()
+            draw()
             compare(ked.screen.get_bg(x,y),theme.nutshell.prompt)
             compare(ked.screen.get_bg(x - 1,y),theme.nutshell.prompt)
-            reset()
         })
         await section("the prompt text starts in the column of the turns body texts", async function ()
         {
-            reset()
-            open()
+            setup()
             compare(prompt.cells.x,turns.cells.x + indent)
             compare(prompt.cells.x + prompt.cells.cols,nutshell.cells.x + nutshell.cells.cols - 1)
-            reset()
         })
         await section("the spinner shows the turn activity", async function ()
         {
-            reset()
-            open()
+            setup()
             spin = nutshell.spinner
             chars = function ()
             {
@@ -1330,13 +1242,11 @@ end`)
             ked.arrange()
             compare(spin.cells.y,prompt.cells.y)
             compare(spin.busy,false)
-            ked.screen.init()
-            nutshell.draw()
+            draw()
             compare(chars().join('').trim(),'')
-            post.emit('nutshell.update',{turn:'start'})
+            update({turn:'start'})
             compare(spin.busy,true)
-            ked.screen.init()
-            nutshell.draw()
+            draw()
             compare(chars().join('').trim().length > 0,true)
             compare(chars().every(function (c)
             {
@@ -1350,16 +1260,12 @@ end`)
             compare(theme.nutshell.spinnerBody,theme.message.answer.fg)
             compare(theme.nutshell.spinnerTail,[0x4c,0x66,0x4c])
             shown = chars().join('')
-            ;[sent,orig] = capture()
             ked.t.out = []
-            spin.tick()
-            post.emit = orig
-            compare(sent.filter(function (s)
+            compare(posted('redraw',function ()
             {
-                return s[0] === 'redraw'
+                return spin.tick()
             }),[])
-            out = ked.t.written()
-            compare(out.includes(`\x1b[${spin.cells.y + 1};${spin.cells.x + 1}H`),true)
+            compare(ked.t.written().includes(`\x1b[${spin.cells.y + 1};${spin.cells.x + 1}H`),true)
             spin.tick()
             compare(chars().join('') === shown,false)
             ked.screen.set(spin.cells.x,spin.cells.y,'X')
@@ -1373,13 +1279,11 @@ end`)
             compare(ked.t.written(),'')
             nutshell.show()
             ked.arrange()
-            saved = config.data
             headFg = function ()
             {
                 var cells
 
-                ked.screen.init()
-                nutshell.draw()
+                draw()
                 cells = spin.animation()({step:spin.step,t:0,cols:spin.cells.cols,colors:['h','b','t']})
                 x = cells.findIndex(function (c)
                 {
@@ -1387,31 +1291,28 @@ end`)
                 })
                 return ked.screen.get_fg(spin.cells.x + x,spin.cells.y)
             }
-            config.data = {nutshell:{spinnerFollowsAction:false}}
-            post.emit('nutshell.update',{action:'read',tool:'Read'})
+            config.data.nutshell = {spinnerFollowsAction:false}
+            update({action:'read',tool:'Read'})
             compare(spin.action,'read')
             compare(spin.tool,'Read')
             compare(headFg(),theme.nutshell.spinnerHead)
-            config.data = {}
+            config.data.nutshell = {}
             compare(headFg(),theme.message.read.symbol)
-            post.emit('nutshell.update',{action:null,tool:null})
+            update({action:null,tool:null})
             compare(headFg(),theme.nutshell.spinnerHead)
-            post.emit('nutshell.update',{action:'edit',tool:'Edit'})
+            update({action:'edit',tool:'Edit'})
             compare(headFg(),theme.message.edit.symbol)
-            post.emit('nutshell.update',{turn:'end'})
+            update({turn:'end'})
             compare(spin.busy,false)
             compare(spin.action,null)
-            post.emit('nutshell.update',{action:null})
+            update({action:null})
             compare(spin.busy,false)
-            post.emit('nutshell.update',{action:'tool'})
+            update({action:'tool'})
             compare(spin.busy,true)
             compare(spin.action,'tool')
-            post.emit('nutshell.update',{turn:'end'})
-            config.data = saved
-            ked.screen.init()
-            nutshell.draw()
+            update({turn:'end'})
+            draw()
             compare(chars().join('').trim(),'')
-            reset()
         })
         await section("the spinner animations", async function ()
         {
@@ -1461,18 +1362,18 @@ end`)
             compare(run('radar',0)[0].fg,'t')
             compare(run('radar',24)[0].fg,'h')
             compare(run('radar',24)[4].char,' ')
-            var list4 = _k_.list(Object.keys(spinner.animations))
-            for (var _10_ = 0; _10_ < list4.length; _10_++)
+            var list = _k_.list(Object.keys(spinner.animations))
+            for (var _f_ = 0; _f_ < list.length; _f_++)
             {
-                name = list4[_10_]
-                var list5 = [1,5,9]
-                for (var _11_ = 0; _11_ < list5.length; _11_++)
+                name = list[_f_]
+                var list1 = [1,5,9]
+                for (var _10_ = 0; _10_ < list1.length; _10_++)
                 {
-                    cols = list5[_11_]
-                    var list6 = [0,7,13]
-                    for (var _12_ = 0; _12_ < list6.length; _12_++)
+                    cols = list1[_10_]
+                    var list2 = [0,7,13]
+                    for (var _11_ = 0; _11_ < list2.length; _11_++)
                     {
-                        step = list6[_12_]
+                        step = list2[_11_]
                         cells = run(name,step,cols)
                         compare(cells.length,cols)
                         compare(cells.every(function (c)
@@ -1486,13 +1387,9 @@ end`)
         })
         await section("the turns scroll with the prompt when it grows and shrinks", async function ()
         {
-            reset()
-            open()
+            setup()
             rows = turns.cells.rows
-            for (i = 0; i < rows * 2; i++)
-            {
-                post.emit('nutshell.message',`m${i}`)
-            }
+            fill(rows * 2)
             turns.sync(true)
             bottom = function ()
             {
@@ -1509,25 +1406,16 @@ end`)
             ked.arrange()
             compare(turns.cells.rows,rows)
             compare(bottom(),end)
-            for (i = 0; i < rows; i++)
-            {
-                turns.onWheel({type:'wheel',dir:'up',cell:[3,turns.cells.y + 1]})
-            }
+            wheel('up',rows)
             mid = bottom()
             prompt.state.loadLines(['a','b','c'])
             ked.arrange()
             compare(bottom(),mid)
-            reset()
         })
         await section("the turns don't scroll above their top when the prompt shrinks", async function ()
         {
-            reset()
-            open()
-            rows = turns.cells.rows
-            for (i = 0; i < rows * 2; i++)
-            {
-                post.emit('nutshell.message',`m${i}`)
-            }
+            setup()
+            fill(turns.cells.rows * 2)
             prompt.grabFocus()
             prompt.state.loadLines(['a','b','c'])
             ked.arrange()
@@ -1535,13 +1423,10 @@ end`)
             prompt.state.loadLines(['a'])
             ked.arrange()
             compare(turns.state.viewTopRow(),0)
-            reset()
         })
         await section("keys go to the prompt while it has the focus", async function ()
         {
-            reset()
-            open()
-            prompt.grabFocus()
+            setup({focus:'prompt'})
             compare(prompt.hasFocus(),true)
             compare(editor.hasFocus(),false)
             text = editor.state.getText()
@@ -1549,26 +1434,19 @@ end`)
             press('y')
             compare(prompt.state.getText(),'xy')
             compare(editor.state.getText(),text)
-            ked.onKey('return',{key:'return',combo:'return',char:'\n',mod:''})
+            enter()
             press('z')
             compare(prompt.state.getText(),'xy\nz')
             editor.grabFocus()
             press('q')
             compare(prompt.state.getText(),'xy\nz')
-            reset()
         })
         await section("the cursor after return is drawn where the next key lands", async function ()
         {
-            reset()
-            open()
-            prompt.grabFocus()
-            ret = function ()
-            {
-                return ked.onKey('return',{key:'return',combo:'return',char:'\n',mod:''})
-            }
+            setup({focus:'prompt'})
             press('a')
             press('b')
-            ret()
+            enter()
             ked.draw()
             compare(prompt.state.mainCursor(),[0,1])
             compare(prompt.state.allCursorsWithOffsets()[0].slice(0,2),[0,1])
@@ -1580,33 +1458,26 @@ end`)
             compare(prompt.state.mainCursor(),[1,1])
             compare(prompt.cursorCell(prompt.state.mainCursor()),[1,1])
             compare(prompt.state.s.view,[0,0])
-            ret()
-            ret()
+            enter()
+            enter()
             ked.draw()
             compare(prompt.state.mainCursor(),[0,3])
             compare(prompt.cursorCell(prompt.state.mainCursor()),[0,_k_.min(3,prompt.cells.rows - 1)])
-            reset()
         })
         await section("alt+cmd+c fills the prompt and focuses it", async function ()
         {
-            reset()
-            editor.state.loadLines(['alpha','beta'])
-            editor.state.setMainCursor(0,0)
-            ked.title.titletabs.active = {text:''}
+            setup({hidden:true,editor:['alpha','beta'],tab:{text:''}})
             text = cocoTools.promptText()
             compare(text,'alpha\nbeta')
             compare(nutshell.hidden(),true)
-            ;[sent,orig] = capture()
-            press('alt+cmd+c')
-            post.emit = orig
+            compare(posted('coco.prompt',function ()
+            {
+                return press('alt+cmd+c')
+            }),[])
             compare(nutshell.visible(),true)
             compare(nutshell.active,true)
             compare(prompt.state.getText(),text)
             compare(prompt.hasFocus(),true)
-            compare(sent.filter(function (s)
-            {
-                return s[0] === 'coco.prompt'
-            }),[])
             prompt.state.loadLines(['old'])
             editor.grabFocus()
             press('alt+cmd+c')
@@ -1614,14 +1485,10 @@ end`)
             compare(prompt.hasFocus(),true)
             prompt.state.undo()
             compare(prompt.state.getText(),'old')
-            reset()
         })
         await section("alt+cmd+c without a selection only opens the prompt", async function ()
         {
-            reset()
-            ked.title.titletabs.active = null
-            editor.state.loadLines(['alpha','beta'])
-            editor.state.setMainCursor(0,0)
+            setup({hidden:true,editor:['alpha','beta'],tab:null})
             compare(cocoTools.promptText(false),'')
             compare(cocoTools.promptText(),'alpha')
             compare(nutshell.hidden(),true)
@@ -1640,15 +1507,10 @@ end`)
             compare(prompt.state.getText(),'beta')
             compare(prompt.state.mainCursor(),[4,0])
             compare(prompt.hasFocus(),true)
-            reset()
-            ked.title.titletabs.active = {text:''}
-            reset()
         })
         await section("ctrl+alt+cmd+c keeps the cursor lines as the fallback", async function ()
         {
-            reset()
-            ked.title.titletabs.active = null
-            editor.state.loadLines(['alpha','beta'])
+            setup({hidden:true,editor:['alpha','beta'],tab:null})
             editor.state.setMainCursor(0,1)
             press('ctrl+alt+cmd+c')
             compare(prompt.state.getText(),'beta')
@@ -1657,22 +1519,13 @@ end`)
             editor.state.setSelections([[0,0,3,0]])
             press('ctrl+alt+cmd+c')
             compare(prompt.state.getText(),'beta\n\nalp')
-            ked.title.titletabs.active = {text:''}
-            reset()
         })
         await section("alt+cmd+c in the prompt sends it", async function ()
         {
-            reset()
-            open()
-            ked.coco = {}
-            prompt.state.loadLines(['hello','','','world','',''])
-            prompt.grabFocus()
-            ;[sent,orig] = capture()
-            press('alt+cmd+c')
-            post.emit = orig
-            compare(sent.filter(function (s)
+            setup({coco:{},prompt:['hello','','','world','',''],focus:'prompt'})
+            compare(posted('coco.prompt',function ()
             {
-                return s[0] === 'coco.prompt'
+                return press('alt+cmd+c')
             }),[['coco.prompt','hello\n\nworld',{startTurn:true}]])
             compare(prompt.state.getText(),'')
             compare(turns.msgs.length,1)
@@ -1681,38 +1534,20 @@ end`)
             compare(nutshell.lastSent,'hello\n\nworld')
             compare(prompt.hasFocus(),true)
             compare(nutshell.spinner.busy,true)
-            delete ked.coco
-            reset()
         })
         await section("the prompt bubble comes from the transcript while coco follows it", async function ()
         {
-            reset()
-            open()
-            ked.coco = {feeding:(function ()
+            setup({coco:{feeding:(function ()
             {
                 return true
-            })}
-            prompt.state.loadLines(['from the feed'])
-            prompt.grabFocus()
+            })},prompt:['from the feed'],focus:'prompt'})
             press('alt+cmd+c')
             compare(turns.msgs.length,0)
             compare(nutshell.lastSent,'from the feed')
-            delete ked.coco
-            reset()
         })
         await section("a body is read from the transcript by its reference", async function ()
         {
-            reset()
-            open()
-            file = ked.testFile('coco/body.jsonl')
-            fs.copyFileSync(ked.testPath('files/coco/session.jsonl'),file)
-            reader = new cocoTrans(file,0)
-            var list7 = _k_.list(reader.read())
-            for (var _13_ = 0; _13_ < list7.length; _13_++)
-            {
-                m = list7[_13_]
-                post.emit('nutshell.message',m.text,m)
-            }
+            setup({session:true})
             compare(turns.msgs.map(function (m)
             {
                 return m.text
@@ -1727,20 +1562,17 @@ end`)
             compare(turns.msgs[1].ref.kind,'tool')
             turns.msgs[0].ref.file = 'wrong'
             compare(turns.bodyOf(turns.msgs[0]),'')
-            post.emit('nutshell.message','plain',{body:'direct'})
+            say('plain',{body:'direct'})
             compare(turns.bodyOf(turns.msgs.slice(-1)[0]),'direct')
             turns.setMsgs([{text:'x',type:'info',ref:'junk'},{text:'y',type:'info',ref:{file:5}}])
             compare(turns.msgs.map(function (m)
             {
                 return m.ref
             }),[undefined,undefined])
-            fs.rmSync(file,{force:true})
-            reset()
         })
         await section("esc gives the focus back", async function ()
         {
-            reset()
-            open()
+            setup()
             ked.focusHistory = []
             editor.grabFocus()
             compare(ked.focusName,'editor')
@@ -1763,12 +1595,10 @@ end`)
             compare(prompt.state.s.selections,[])
             press('esc')
             compare(ked.focusName,'editor')
-            reset()
         })
         await section("the focus returns to the last view that is still there", async function ()
         {
-            reset()
-            open()
+            setup()
             ked.focusHistory = []
             post.emit('focus','gone_view')
             post.emit('focus','nutshell_prompt')
@@ -1795,30 +1625,15 @@ end`)
             compare(ked.focusHistory.length,8)
             compare(ked.focusHistory.slice(-1)[0],'v18')
             editor.grabFocus()
-            reset()
         })
         await section("return in a blank row below a blank row sends the prompt", async function ()
         {
-            reset()
-            open()
-            ked.coco = {}
-            enter = function ()
-            {
-                return ked.onKey('return',{key:'return',combo:'return',char:'\n',mod:''})
-            }
+            setup({coco:{},prompt:['hello'],focus:'prompt'})
             sentOf = function ()
             {
-                ;[sent,orig] = capture()
-                enter()
-                post.emit = orig
-                return sent.filter(function (s)
-                {
-                    return s[0] === 'coco.prompt'
-                })
+                return posted('coco.prompt',enter)
             }
-            prompt.state.loadLines(['hello'])
             prompt.toEnd()
-            prompt.grabFocus()
             compare(sentOf(),[])
             compare(prompt.state.getText(),'hello\n')
             compare(sentOf(),[])
@@ -1850,63 +1665,40 @@ end`)
             compare(sentOf(),[])
             compare(prompt.state.getText(),'x\n\n')
             editor.state.loadLines([''])
-            delete ked.coco
-            reset()
         })
         await section("cmd+return sends the prompt as well", async function ()
         {
-            reset()
-            open()
-            ked.coco = {}
-            prompt.state.loadLines(['via return'])
-            prompt.grabFocus()
-            ;[sent,orig] = capture()
-            press('cmd+return')
-            post.emit = orig
-            compare(sent.filter(function (s)
+            setup({coco:{},prompt:['via return'],focus:'prompt'})
+            compare(posted('coco.prompt',function ()
             {
-                return s[0] === 'coco.prompt'
+                return press('cmd+return')
             }),[['coco.prompt','via return',{startTurn:true}]])
             compare(prompt.state.getText(),'')
             compare(turns.msgs.slice(-1)[0].text,'via return')
             prompt.state.loadLines(['stay'])
             editor.state.loadLines(['alpha','beta'])
             editor.grabFocus()
-            ;[sent,orig] = capture()
-            press('cmd+return')
-            post.emit = orig
-            compare(sent.filter(function (s)
+            compare(posted('coco.prompt',function ()
             {
-                return s[0] === 'coco.prompt'
+                return press('cmd+return')
             }),[])
             compare(prompt.state.getText(),'stay')
             nutshell.hide()
             prompt.grabFocus()
-            ;[sent,orig] = capture()
-            press('cmd+return')
-            post.emit = orig
-            compare(sent.filter(function (s)
+            compare(posted('coco.prompt',function ()
             {
-                return s[0] === 'coco.prompt'
+                return press('cmd+return')
             }),[])
-            delete ked.coco
-            reset()
         })
         await section("the same prompt is not sent twice", async function ()
         {
-            reset()
-            open()
-            ked.coco = {}
-            prompt.grabFocus()
+            setup({coco:{},focus:'prompt'})
             send = function (text)
             {
                 prompt.state.loadLines(text.split('\n'))
-                ;[sent,orig] = capture()
-                press('alt+cmd+c')
-                post.emit = orig
-                return sent.filter(function (s)
+                return posted('coco.prompt',function ()
                 {
-                    return s[0] === 'coco.prompt'
+                    return press('alt+cmd+c')
                 }).length
             }
             compare(send('same'),1)
@@ -1919,57 +1711,32 @@ end`)
             {
                 return m.text
             }).slice(-1),['same'])
-            delete ked.coco
-            reset()
         })
         await section("an empty prompt is not sent", async function ()
         {
-            reset()
-            open()
-            ked.coco = {}
-            prompt.grabFocus()
-            prompt.state.loadLines(['  ',''])
-            ;[sent,orig] = capture()
-            press('alt+cmd+c')
-            post.emit = orig
-            compare(sent.filter(function (s)
+            setup({coco:{},prompt:['  ',''],focus:'prompt'})
+            compare(posted('coco.prompt',function ()
             {
-                return s[0] === 'coco.prompt'
+                return press('alt+cmd+c')
             }),[])
             compare(turns.msgs.length,0)
-            delete ked.coco
-            reset()
         })
         await section("without coco the prompt stays", async function ()
         {
-            reset()
-            open()
-            delete ked.coco
-            prompt.grabFocus()
-            prompt.state.loadLines(['keep me'])
-            ;[sent,orig] = capture()
-            press('alt+cmd+c')
-            post.emit = orig
-            compare(sent.filter(function (s)
+            setup({prompt:['keep me'],focus:'prompt'})
+            compare(posted(['coco.prompt','message'],function ()
             {
-                return s[0] === 'coco.prompt'
-            }),[])
-            compare(sent.filter(function (s)
+                return press('alt+cmd+c')
+            }).map(function (s)
             {
-                return s[0] === 'message'
-            }).length,1)
+                return s[0]
+            }),['message'])
             compare(prompt.state.getText(),'keep me')
             compare(nutshell.lastSent,undefined)
-            reset()
         })
         await section("ctrl+alt+cmd+c in the prompt maximizes the nutshell and restores it", async function ()
         {
-            reset()
-            delete config.data.nutshell
-            nutshell.sized = 7
-            open()
-            prompt.grabFocus()
-            prompt.state.loadLines(['draft'])
+            setup({sized:7,prompt:['draft'],focus:'prompt'})
             press('ctrl+alt+cmd+c')
             ked.arrange()
             compare(nutshell.height(),ked.t.rows())
@@ -1984,14 +1751,10 @@ end`)
             press('ctrl+alt+cmd+c')
             compare(nutshell.height(),10)
             compare(prompt.state.getText(),'draft')
-            delete nutshell.sized
-            reset()
         })
         await section("ctrl+alt+cmd+c appends without focus", async function ()
         {
-            reset()
-            editor.state.loadLines(['alpha','beta'])
-            editor.state.setMainCursor(0,0)
+            setup({hidden:true,editor:['alpha','beta']})
             text = cocoTools.promptText()
             compare(!_k_.empty((text)),true)
             compare(nutshell.hidden(),true)
@@ -2011,4 +1774,4 @@ toExport._test_ = true
 export default toExport
 
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoibnV0c2hlbGwuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uL2tvZGUva2VkL3Rlc3QvbnV0c2hlbGwua29kZSJdLCJtYXBwaW5ncyI6Ijs7Ozs7T0FBVSxVQUFBO0lBQVM7SUFBSztJQUFLO0lBQVE7O09BQ2xCLFdBQVo7O09BQ1ksWUFBWjs7T0FDWSxnQkFBWjtPQUFzQixnQkFBdEI7T0FBZ0MsYUFBaEM7T0FBdUMsYUFBdkM7T0FBOEMsY0FBOUM7O09BQ1ksVUFBUDs7T0FDTyxpQkFBTjs7T0FDVCxTQUFBOztBQUVKLFNBQVcsSUFBSTtBQUNmLFdBQVcsSUFBSTtBQUNmLFFBQVcsU0FBUztBQUNwQixTQUFXLFNBQVM7QUFDcEIsU0FBVyxNQUFNLFlBQVk7O0FBRTdCOztJQUNJLFNBQVMsVUFBVTtJQUNuQixTQUFTO0lBQ1QsU0FBUyxRQUFRLFFBQVE7SUFDekIsTUFBTTtJQUNOLE9BQU8sTUFBTSxXQUFXO0lBQ3hCLE9BQU8sTUFBTTtXQUNOLFNBQVM7SUFDaEIsT0FBTztXQUNQLElBQUk7OztBQUVSOzs7O0lBQ0k7SUFDQSxPQUFPLEtBQUs7SUFDWixLQUFLLGlCQUFRLE9BQU07O1FBQ2YsS0FBSyxNQUFNLE9BQU8sT0FBTztlQUN6QixLQUFLLE1BQU0sTUFBTSxPQUFPLE9BQU87O1lBQ2xDLEtBQUs7OztBQUVWLGtCQUFROztXQUNKLElBQUksTUFBTSxNQUFNLFFBQVEsU0FBUzs7O0FBRXJDOztJQUNJLFNBQVMsVUFBVTtJQUNuQixTQUFTO1dBQ1QsSUFBSTs7O0FBRVIsZ0JBQU07O2tEQUNELE9BQUksSUFBSSxFQUFFLG9EQUFRLGNBQUs7O2VBQU0sSUFBSSxPQUFPLFNBQVMsRUFBRTtPQUFHLEtBQUs7O0FBRWhFLFFBQVEsSUFBSSxPQUFPOztBQUVuQixtQkFBUzs7OztJQUNMLE9BQU8sSUFBSSx1QkFBdUIsS0FBSyxRQUFRLEtBQUs7SUFDcEQsU0FBUSxLQUFLLFlBQVksVUFBVSwyQkFBMkIsU0FBUyxVQUFVLEtBQUssT0FBTyxLQUFLO0lBQ2xHLEdBQUcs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
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoibnV0c2hlbGwuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uL2tvZGUva2VkL3Rlc3QvbnV0c2hlbGwua29kZSJdLCJtYXBwaW5ncyI6Ijs7Ozs7T0FBVSxVQUFBO0lBQVM7SUFBSztJQUFLO0lBQVE7O09BQ2xCLFdBQVo7O09BQ1ksWUFBWjs7T0FDWSxnQkFBWjtPQUFzQixnQkFBdEI7T0FBZ0MsYUFBaEM7T0FBdUMsYUFBdkM7T0FBOEMsY0FBOUM7O09BQ1ksVUFBUDs7T0FDTyxpQkFBTjs7T0FDVCxTQUFBOztBQUVKLFNBQVcsSUFBSTtBQUNmLFdBQVcsSUFBSTtBQUNmLFFBQVcsU0FBUztBQUNwQixTQUFXLFNBQVM7QUFDcEIsU0FBVyxNQUFNLFlBQVk7QUFDN0IsT0FBVyxPQUFPO0FBQ2xCLE1BQVcsSUFBSSxNQUFNLFVBQVU7QUFDL0IsVUFBVyxJQUFJLFNBQVM7QUFDeEIsUUFBVyxJQUFJLE9BQU87QUFDdEIsT0FBVyxPQUFPLGFBQWE7QUFDL0IsT0FBVyxPQUFPLGFBQWE7O0FBRS9CLGdCQUFTLE1BQUs7O1dBQVEsS0FBSyxLQUFLLG1CQUFtQixLQUFLOzs7QUFDeEQsbUJBQVM7O1dBQUssS0FBSyxLQUFLLGtCQUFrQjs7O0FBQzFDLGlCQUFTOzs7O1NBQVMsSUFBSyxPQUFJOztRQUFJLFFBQVE7Ozs7QUFDdkMsa0JBQVM7O1dBQVMsSUFBSSxNQUFNLE1BQU0sUUFBUSxTQUFTOzs7QUFDbkQ7O1dBQVksSUFBSSxNQUFNLFVBQVUsSUFBSSxTQUFTLE1BQU0sU0FBUyxLQUFLLEtBQUssSUFBSTs7O0FBQzFFLGtCQUFTLEtBQUksSUFBRTs7OztTQUFTLElBQUssT0FBSTs7UUFBSSxNQUFNLFNBQVEsS0FBSyxRQUFRLElBQUksSUFBSSxNQUFNLEVBQUUsTUFBTSxNQUFNLElBQUU7Ozs7QUFDOUYsa0JBQVM7O1dBQUssTUFBTSxNQUFNLG9CQUFXOztlQUFTLEtBQUssUUFBTyxPQUFVLEtBQUs7Ozs7QUFFekUsZ0JBQVU7O2tEQUFNLE9BQUksSUFBSSxFQUFFLG9EQUFRLGNBQUs7O2VBQU0sSUFBSSxPQUFPLFNBQVMsRUFBRTtPQUFHLEtBQUs7OztBQUMzRSxvQkFBVTs7V0FBSyxJQUFJLE1BQU0sTUFBTSxJQUFFLFNBQUcsTUFBTSxNQUFNLElBQUUsUUFBVTs7O0FBRTVEOztJQUNJLElBQUksT0FBTztXQUNYLFNBQVM7OztBQUViLG1CQUFTLFFBQU87Ozs7SUFDWjtJQUNBLFlBQVksT0FBTztJQUNuQixPQUFTLEtBQUs7SUFDZCxLQUFLLGlCQUFRLE9BQU07O21CQUFlLE1BQVM7O21CQUFTLEtBQUssTUFBTSxPQUFPLE9BQU87Ozs7bUJBQVcsS0FBSyxNQUFNLE1BQU0sT0FBTyxPQUFPOzs7SUFDdkg7SUFDQSxLQUFLLE9BQU87V0FDWjs7O0FBRUo7Ozs7NEJBQTBCLFVBQVUsUUFBUSxHQUFHOzs7UUFBOUI7UUFBdUMsSUFBSSxFQUFFLEtBQUs7Ozs7QUFFbkUsbUJBQVM7Ozs7SUFDTCxPQUFPLElBQUksdUJBQXVCLEtBQUssUUFBUSxLQUFLO0lBQ3BELFNBQVEsS0FBSyxZQUFZLFVBQVUsMkJBQTJCLFNBQVMsVUFBVSxLQUFLLE9BQU8sS0FBSztJQUNsRyxHQUFHLGNBQWMsS0FBSyxLQUFLLFVBQVUsU0FBUzs0QkFDakMsVUFBVSxLQUFLLEdBQUc7OztRQUEzQjtRQUFvQyxJQUFJLEVBQUUsS0FBSzs7OztBQUV2RDs7SUFDSSxTQUFTLFVBQVU7SUFDbkIsU0FBUztJQUNULFNBQVMsUUFBUSxRQUFRO0lBQ3pCLE1BQU07SUFDTixPQUFPLE1BQU0sV0FBVztJQUN4QixPQUFPLE1BQU07V0FDTixTQUFTO1dBQ1QsU0FBUztXQUNULFNBQVM7V0FDVCxJQUFJO0lBQ1gsSUFBSSxRQUFRLElBQUk7SUFDaEIsSUFBSSxNQUFNLFVBQVUsU0FBUztJQUM3QixPQUFPLE9BQU87SUFDZCxPQUFPO1dBQ1AsSUFBSTs7O0FBRVIsa0JBQVE7Ozs7SUFDSjtJQUNBLE9BQU8sT0FBTyxPQUFPLFVBQVUsTUFBTSxVQUFTLFlBQUEsRUFBRztTQUM1QixZQUFBLEVBQUc7O1FBQXhCLElBQUksT0FBTyxFQUFFOztTQUNlLFlBQUEsRUFBRzs7UUFBL0IsU0FBUyxRQUFRLEVBQUU7O1NBQ21CLFlBQUEsRUFBRyxxQkFBTzs7UUFBaEQsSUFBSSxNQUFNLFVBQVUsU0FBUyxFQUFFOztTQUM1QixZQUFBLEVBQUc7O1FBQ0YsT0FBTyxNQUFNLFVBQVUsRUFBRTtRQUN6QixPQUFPLE1BQU0sY0FBYyxFQUFFOztVQUMxQixZQUFBLEVBQUc7O1FBQ04sU0FBUyxVQUFVO1FBQ25CLFNBQVM7UUFDVCxJQUFJOzswQkFDQyxZQUFBLEVBQUc7OztRQUFSO2NBQ3FCLFVBQUw7O1lBQWhCLEtBQUs7O1FBQ0wsSUFBSSxFQUFFLEdBQUcsRUFBRTs7U0FDRixZQUFBLEVBQUc7O1FBQWhCOztTQUNHLFlBQUEsRUFBRzs7UUFDRixPQUFPLE1BQU0sVUFBVSxFQUFFO1FBQ3pCLElBQUk7O1NBQ2MsWUFBQSxFQUFHLHVCQUFTOztRQUFsQyxPQUFPOztTQUNlLFlBQUEsRUFBRyx1QkFBUzs7UUFBbEMsTUFBTTs7U0FDSSxZQUFBLEVBQUc7O2VBQWI7OztBQUVKLFlBQVk7Ozs7Ozs7OztBQVlaLGNBQWM7Ozs7Ozs7Ozs7O1FBY04sT0FBTSxPQUFPO1FBQ2IsT0FBTyxPQUFPLE1BQU07UUFDRixRQUFsQixTQUFTLFNBQVc7UUFFcEI7UUFDb0IsUUFBcEIsU0FBUyxNQUFNLEVBQU87UUFDRixRQUFwQixTQUFTLE1BQU0sS0FBTyxJQUFJLEVBQUU7UUFDUixRQUFwQixTQUFTLE1BQU0sS0FBTyxTQUFTO1FBQ1EsUUFBdkMsU0FBUyxNQUFNLElBQUksU0FBUyxNQUFNLEtBQU8sSUFBSSxFQUFFO1FBQzNCLFFBQXBCLE9BQU8sTUFBTSxLQUFTLE9BQU8sU0FBUztRQUNsQixRQUFwQixNQUFNLE1BQU0sRUFBVSxTQUFTLE1BQU0sSUFBSTtRQUNyQixRQUFwQixNQUFNLE1BQU0sS0FBVSxTQUFTLFdBQVc7UUFDdEIsUUFBcEIsTUFBTSxNQUFNLEtBQVUsSUFBSSxFQUFFLFNBQVM7UUFDakIsUUFBcEIsTUFBTSxNQUFNLEVBQVU7UUFFdEIsT0FBTSxPQUFPO1FBQ0ssUUFBbEIsT0FBTyxNQUFNLEtBQU87Ozs7UUFJcEIsT0FBTSxPQUFPO1FBQ2IsSUFBSSxNQUFNO1FBQ1MsUUFBbkIsU0FBUyxVQUFZO1FBQ0YsUUFBbkIsU0FBUyxPQUFZO1FBQ2MsUUFBbkMsSUFBSSxRQUFRLElBQUksbUJBQXFCO1FBQ3JDLElBQUksTUFBTTtRQUNTLFFBQW5CLFNBQVMsU0FBWTtRQUNGLFFBQW5CLFNBQVMsT0FBWTtRQUNjLFFBQW5DLElBQUksUUFBUSxJQUFJLG1CQUFxQjs7OztRQUlyQyxPQUFNLE9BQU8sS0FBSyxNQUFNLE9BQU8sTUFBTSxNQUFNLE9BQU8sTUFBTSxTQUFTLEtBQUs7UUFDcEQsUUFBbEIsTUFBTSxLQUFLLE9BQVM7UUFDRCxRQUFuQixNQUFNLFVBQVUsSUFBSyxLQUFLLE9BQU8sS0FBSyxNQUFNLEtBQUssTUFBTSxLQUFLLEdBQUc7UUFDMUMsUUFBckIsTUFBTSxLQUFLLEdBQUcsS0FBUztRQUNGLFFBQXJCLE1BQU0sS0FBSyxHQUFHLE9BQVM7UUFDRixRQUFyQixNQUFNLEtBQUssR0FBRyxLQUFTO1FBQ1ksU0FBbEMsTUFBTSxLQUFLLEdBQUcsUUFBUSxLQUFLLE9BQVM7UUFDWixTQUF4QixNQUFNLEtBQUssR0FBRyxPQUFPLEdBQUs7UUFFM0IsS0FBSztRQUNhLFFBQWxCLE1BQU0sS0FBSyxPQUFTO1FBQ0MsUUFBckIsTUFBTSxLQUFLLEtBQUssS0FBTztRQUNGLFFBQXJCLE1BQU0sS0FBSyxHQUFHLEtBQVM7UUFFdkIsTUFBTTtRQUNZLFFBQWxCLE1BQU0sS0FBSyxPQUFTOzs7O1FBSXBCLE9BQU0sT0FBTyxLQUFLLE9BQ2IsT0FBVSxLQUFLLE1BQVMsS0FBSyxlQUM3QixVQUFVLEtBQUssU0FBUyxLQUFLLGtCQUM3QixRQUFVLEtBQUssT0FBUyxLQUFLLGVBQzlCO1FBRW1DLFFBQXZDLE1BQU0sS0FBSyxjQUFLOzttQkFBTSxFQUFFLEtBQUs7WUFBYSxLQUFLLEtBQUssTUFBTTtRQUNuQyxRQUF2QixNQUFNLFVBQVUsT0FBUyxJQUFJLElBQUk7UUFDTyxRQUF4QyxNQUFNLFVBQVUsY0FBSzs7Ozs4QkFBTSxFQUFFLDJCQUFPO1lBQU8sR0FBRyxNQUFNLE9BQU8sR0FBRyxHQUFHLFNBQVMsT0FBTyxHQUFHLEdBQUc7UUFDL0MsUUFBeEMsTUFBTSxVQUFVLEdBQUcsUUFBTyxNQUFNLEtBQUssR0FBSztRQUUxQyxNQUFNLEtBQUssR0FBRyxLQUFLLFdBQVc7UUFDUCxRQUF2QixNQUFNLFVBQVUsT0FBUyxJQUFJO1FBRTdCLElBQUksUUFBTyxLQUFLO1FBQ08sUUFBdkIsTUFBTSxVQUFVLE9BQVMsSUFBSSxJQUFJO1FBRWpDLE1BQU0sUUFBUSxNQUFNO1FBQ21CLFFBQXZDLE1BQU0sS0FBSyxjQUFLOzttQkFBTSxFQUFFLEtBQUs7WUFBYSxLQUFLLEtBQUssTUFBTSxNQUFNOzs7O1FBSWhFLE9BQU0sTUFBTSxPQUFPLE9BQU8sS0FBSyxXQUFXO1FBQzFDLFFBQVEsTUFBTTtRQUNkLE1BQVEsSUFBSSxPQUFPO1FBQ0osUUFBZixNQUFNLFNBQVc7UUFDb0IsUUFBckMsTUFBTSxFQUFFLE1BQU0sY0FBSzs7bUJBQU0sS0FBSyxJQUFJO1lBQU0sR0FBRyxHQUFHO1FBQ2hCLFFBQTlCLE1BQU0sS0FBSyxjQUFLOzttQkFBTSxFQUFFO1lBQVMsR0FBRyxJQUFJO1FBQ3JCLFFBQW5CLE1BQU0sY0FBZ0IsRUFBRTtRQUV4QixNQUFNO1FBQ04sTUFBTTtRQUNhLFFBQW5CLE1BQU0sY0FBZ0IsRUFBRTtRQUN4QixNQUFNO1FBQ3NCLFFBQTVCLE1BQU0sS0FBSyxHQUFHLEtBQUssU0FBVztRQUM5QixPQUFPLE9BQU8sYUFBYTtRQUNSLFFBQW5CLE1BQU0sS0FBSyxHQUFHLEtBQU87UUFDZ0IsUUFBckMsTUFBTSxFQUFFLE1BQU0sY0FBSzs7bUJBQU0sS0FBSyxJQUFJO1lBQU0sR0FBRyxNQUFNLFdBQVcsUUFBUTtRQUNqRCxRQUFuQixNQUFNLGNBQWdCLEVBQUU7UUFFeEIsTUFBTTtRQUNOLE1BQU07UUFDc0IsUUFBNUIsTUFBTSxLQUFLLEdBQUcsS0FBSyxTQUFXO1FBQ1gsUUFBbkIsTUFBTSxjQUFnQixFQUFFO1FBQ0gsUUFBckIsTUFBTSxFQUFFLE1BQU0sT0FBUztRQUV2QixNQUFNO1FBQ04sTUFBTTtRQUNOLE1BQU07UUFDYSxRQUFuQixNQUFNLGNBQWdCLEVBQUU7UUFDeEIsTUFBTTtRQUNzQixRQUE1QixNQUFNLEtBQUssR0FBRyxLQUFLLFNBQVc7UUFDWCxRQUFuQixNQUFNLGNBQWdCLEVBQUU7UUFFeEIsTUFBTTtRQUNOLE1BQU07UUFDTixNQUFNO1FBQ04sTUFBTTtRQUNOLE1BQU07UUFDa0IsUUFBeEIsTUFBTSxxQkFBdUI7UUFDN0IsTUFBTTtRQUNvQixRQUExQixNQUFNLEVBQUUsV0FBVyxPQUFTO1FBQ1gsUUFBakIsTUFBTSxXQUFhO1FBQ25CLE1BQU07UUFDVyxRQUFqQixNQUFNLFdBQWE7Ozs7UUFJbkI7UUFDQSxPQUFPLFNBQVM7UUFDaEIsa0JBQVEsTUFBSyxLQUFJLE1BQUk7O21CQUFNLEtBQUssU0FBUSxLQUFLLEtBQUssTUFBTSxJQUFJLEtBQUssT0FBTzs7UUFFeEQsUUFBaEIsS0FBSyxNQUFNLEVBQU8sU0FBUyxNQUFNO1FBQ2pCLFFBQWhCLEtBQUssTUFBTSxLQUFPO1FBQ0YsUUFBaEIsS0FBSyxNQUFNLEVBQU87UUFDRixRQUFoQixLQUFLLE1BQU0sS0FBTyxJQUFJLEVBQUU7UUFFeEI7UUFDeUIsUUFBekIsSUFBSSxLQUFLLE1BQU0sR0FBRyxPQUFTO1FBRTNCLE1BQU0sT0FBTyxLQUFLLE1BQU07UUFDYixRQUFYLEtBQUssTUFBUTtRQUNiO1FBQ2lDLFFBQWpDLElBQUksS0FBSyxNQUFNLEdBQUcsU0FBUyxNQUFRO1FBRW5DLElBQUksU0FBUztRQUNiLElBQUksS0FBSyxNQUFNO1FBQ2YsTUFBTSxRQUFRO1FBQ2QsTUFBTSxPQUFRLElBQUU7UUFDaEIsSUFBSTtRQUNpQixRQUFyQixTQUFTLFNBQWMsSUFBRTtRQUNKLFFBQXJCLFNBQVMsTUFBTSxLQUFRLElBQUU7UUFDVSxRQUFuQyxJQUFJLFFBQVEsSUFBSSxtQkFBcUIsSUFBRTtRQUV2QyxNQUFNLE9BQU8sU0FBUyxNQUFNLElBQUU7UUFDOUIsSUFBSTtRQUNpQixRQUFyQixTQUFTLFNBQWMsSUFBRSxJQUFFO1FBRTNCLE1BQU0sT0FBTztRQUNiLElBQUk7UUFDaUIsUUFBckIsU0FBUyxTQUFjLElBQUksRUFBRTtRQUNSLFFBQXJCLFNBQVMsTUFBTSxFQUFRO1FBQ0YsUUFBckIsS0FBSyxNQUFNLEVBQVk7UUFDRixRQUFyQixPQUFPLE1BQU0sS0FBVTtRQUN2QixJQUFJO1FBQ2lCLFFBQXJCLElBQUksR0FBRyxPQUFPLEdBQVM7UUFDQSxRQUF2QixJQUFJLE9BQU8sT0FBTyxFQUFFLEdBQUssTUFBTSxTQUFTO1FBRXhDLE1BQVMsSUFBSSxFQUFFO1FBQ2YsUUFBUyxJQUFJLEVBQUU7UUFDZjtRQUNBLElBQUksRUFBRSxVQUFZLEdBQUc7UUFDckIsSUFBSSxFQUFFLHFCQUFZLEtBQUksR0FBRTs7bUJBQU0sT0FBTyxNQUFNLEVBQUU7O1FBQzdDLFFBQVEsT0FBTyxNQUFNLFVBQVUsTUFBTTtRQUNyQyxPQUFPLE1BQU0seUdBQW9CLGNBQUs7O3VCQUFVOztRQUNoRCxJQUFJO1FBQ0osSUFBSSxFQUFFLFdBQVc7UUFDakIsSUFBSSxFQUFFLFNBQVc7UUFDakIsT0FBTyxNQUFNLFVBQVU7UUFDaEIsUUFBUDtRQUVBLE1BQU0sT0FBTyxTQUFTLE1BQU0sSUFBRTtRQUM5QixJQUFJO1FBQ0osTUFBVSxPQUFPO1FBQ2pCLElBQUk7UUFDSixPQUFVLElBQUksRUFBRTtRQUNoQixVQUFVLElBQUksRUFBRTtRQUNoQjtRQUNBLElBQUksRUFBRSxzQkFBb0I7O21CQUFPLE9BQU8sS0FBSzs7UUFDN0MsSUFBSSxFQUFFLDZCQUFvQjs7bUJBQU8sT0FBTyxLQUFLOztRQUM3QyxJQUFJLGNBQWMsR0FBRztRQUNyQixNQUFNLE9BQU87UUFDYixJQUFJO1FBQ0osSUFBSSxFQUFFLFlBQW1CO1FBQ3pCLElBQUksRUFBRSxtQkFBbUI7UUFDekIsSUFBSTtRQUNHLFFBQVAsUUFBVSxHQUFHLEdBQUc7UUFDRCxRQUFmLElBQUk7UUFFSixNQUFNLE9BQU8sSUFBSSxFQUFFLFNBQU87UUFDMUIsSUFBSTtRQUVKLE1BQU0sVUFBVSxJQUFJLEVBQUUsU0FBTztRQUM3QixNQUFNLE9BQU87UUFFYixNQUFNLE9BQU87UUFDRixRQUFYLEtBQUssTUFBUTtRQUNiO1FBQzZCLFFBQTdCLElBQUksU0FBUyxNQUFNLEdBQUcsT0FBUztlQUV4QixTQUFTO1FBQ0UsUUFBbEIsU0FBUyxTQUFXO1FBQ3BCLFNBQVMsUUFBUTtRQUNDLFFBQWxCLFNBQVMsU0FBVzs7OztRQUlwQjs7WUFDSSxNQUFNO1lBQ04sT0FBTyxNQUFNLFdBQVc7bUJBQ2pCLFNBQVM7bUJBQ1QsU0FBUztZQUNoQixTQUFTLFNBQVk7WUFDckIsU0FBUyxZQUFZO1lBQ3JCLElBQUksUUFBUSxJQUFJO21CQUNoQixPQUFPOztRQUVYLE9BQU0sT0FBTyxPQUFPLE9BQU8sSUFBSSxHQUFHLFVBQVUsTUFBTSxNQUFNLEtBQUssbUJBQW1CLFFBQVEsUUFBUSxvQkFBb0IsUUFBUSxNQUFNO1FBQ2xJLFNBQVMsV0FBVztRQUNwQixTQUFTLE9BQU87UUFDaEIsUUFBUSxNQUFNO1FBQ2QsU0FBUztRQUUwQixRQUFuQyxJQUFJLFFBQVEsSUFBSSxrQkFBcUI7UUFDRixRQUFuQyxJQUFJLFFBQVEsSUFBSSxpQkFBcUI7UUFDRixRQUFuQyxJQUFJLFFBQVEsSUFBSSxtQkFBcUI7UUFDRixRQUFuQyxJQUFJLFFBQVEsSUFBSSxtQkFBcUI7UUFDRixRQUFuQyxJQUFJLFFBQVEsSUFBSSxrQkFBcUI7UUFDSSxRQUF6QyxJQUFJLFFBQVEsSUFBSSxrQkFBa0IsT0FBUztRQUUzQztRQUNBLElBQUksUUFBUSxJQUFJLGlCQUFpQjtRQUNqQyxJQUFJLFFBQVEsSUFBSSxpQkFBaUI7UUFDakMsSUFBSSxRQUFRLElBQUksZ0JBQWlCO1FBQ2pDLElBQUksUUFBUSxJQUFJLGtCQUFrQjtRQUNsQyxJQUFJLFFBQVEsSUFBSSxrQkFBa0I7UUFDbEMsSUFBSSxRQUFRLElBQUksaUJBQWtCO1FBRWxDLFNBQVM7UUFDbUIsUUFBNUIsU0FBUyxVQUFxQjtRQUNGLFFBQTVCLFNBQVMsT0FBcUI7UUFDRixRQUE1QixTQUFTLFNBQXFCO1FBQzlCLGlCQUFROzttQkFBUyxLQUFLLGNBQUs7O3dCQUFPLEVBQUUsS0FBSyxFQUFFLEtBQUssRUFBRSxPQUFPLEVBQUUsR0FBRyxFQUFFLEtBQUssRUFBRTs7O1FBQzNDLFFBQTVCLEtBQUssTUFBTSxNQUFtQixLQUFLO1FBQ1AsUUFBNUIsT0FBTyxNQUFNLFVBQWlCO1FBQ0YsUUFBNUIsT0FBTyxNQUFNLGNBQWtCLEVBQUU7UUFDTCxRQUE1QixPQUFPLE1BQU0sVUFBaUI7UUFDRixRQUE1QixTQUFTLFNBQXFCO1FBQ0YsUUFBNUIsT0FBTyxXQUF1QjtRQUM5QixTQUFTO1FBQ21CLFFBQTVCLE9BQU8sV0FBdUI7UUFDOUI7Ozs7UUFJQSxPQUFNLE9BQU87UUFDYixLQUFLLEtBQUssaUJBQWlCLFNBQVMsVUFBVSxNQUFNLE9BQU8sT0FBTyxLQUFLLE9BQU8sRUFBRSxRQUFRLEtBQUssSUFBSSxLQUFLLE9BQU8sT0FBTyxHQUFHLEtBQUs7UUFDekYsUUFBbkMsSUFBSSxRQUFRLElBQUksa0JBQXFCO1FBQ0YsUUFBbkMsSUFBSSxRQUFRLElBQUksbUJBQXFCO1FBQ0YsUUFBbkMsSUFBSSxRQUFRLElBQUksbUJBQXFCO1FBQ0ksUUFBekMsSUFBSSxRQUFRLElBQUksa0JBQWtCLE9BQVM7UUFFM0MsSUFBSSxRQUFRLElBQUk7UUFDaEIsS0FBSyxLQUFLLGlCQUFpQjtRQUNDLFFBQTVCLElBQUksUUFBUSxJQUFJLFlBQWM7Ozs7UUFJOUIsU0FDSyxLQUFLLE9BQU8sS0FBSyxPQUFPLE9BQU8sS0FBSyxJQUFJLEVBQUUsSUFBSSxHQUFHLEtBQUssNEJBQTRCLEtBQUssSUFDdkYsS0FBSyxtQkFBbUIsS0FBSyxRQUFRLE9BQU8sSUFBSSxHQUFHLFVBQVUsS0FBSyxVQUFVLFFBQVEsRUFBRSxLQUFLLElBQzNGLEtBQUssR0FBRyxLQUFLLE9BQU8sT0FBTyxHQUFHLEtBQUs7UUFFeEMsT0FBTyxLQUFLLE1BQU0sS0FBSyxXQUFXLFVBQVUsTUFBTSxRQUFRLE9BQU8sRUFBRSxTQUFTO1FBQ25DLFFBQXpDLEtBQUssU0FBUyxNQUFNLGNBQUs7O21CQUFNLEVBQUU7WUFBVyxPQUFPLG1CQUFtQjtRQUM3QixRQUF6QyxLQUFLLFNBQVMsTUFBTSxHQUF1QixLQUFLO1FBQ1AsUUFBekMsS0FBSyxTQUFTLE1BQU0sR0FBRyxRQUFvQjtRQUUzQyxPQUFNLE9BQU8sS0FBSyxLQUFLLEtBQUssY0FBSzs7b0JBQU8sRUFBRSxLQUFLOztRQUMvQyxTQUFTO1FBQ1QsU0FBUyxJQUFJLFFBQVEsSUFBSTtRQUNrQyxRQUEzRCxPQUFPLGNBQUs7O21CQUFNLE9BQU8sS0FBSyxHQUFHLGlCQUFROzt5QkFBVSxFQUFFOzs7UUFDckQsUUFBUSxLQUFLLE1BQU0sS0FBSyxXQUFXLE1BQU0sU0FBUyxPQUFPLEVBQUUsU0FBUztRQUNyQyxRQUEvQixNQUFNLE1BQU0sY0FBSzs7bUJBQU0sRUFBRTtZQUFTLE9BQU8sbUJBQW1CO1FBQzdCLFFBQS9CLE1BQU0sTUFBTSxHQUFHLEtBQWtCLEtBQUssR0FBRztRQUNWLFFBQS9CLE1BQU0sTUFBTSxHQUFHLElBQW1CLEVBQUUsSUFBSTtRQUNULFFBQS9CLE1BQU0sTUFBTSxHQUFHLEtBQWtCO1FBQ0YsUUFBL0IsTUFBTSxNQUFNLEdBQUcsR0FBa0I7Ozs7UUFJakMsT0FBTSxPQUFPO1FBQ2IsSUFBSSxRQUFRLElBQUksbUJBQ1gsS0FBSyxJQUFJLEtBQUssT0FBTyxPQUFPLElBQUksR0FBRyxZQUFZLEtBQUssWUFBWSxRQUFRLEVBQUUsS0FBSyxJQUMvRSxLQUFLLElBQUksS0FBSyxRQUFRLE9BQU8sSUFBSSxJQUFJLEVBQUUsR0FBRyxLQUFLLEdBQUcsS0FBSyxJQUN2RCxLQUFLLElBQUksS0FBSyxPQUFPLE9BQU8sSUFBSSxJQUFJLEVBQUUsRUFBRSxLQUFLLEtBQUssRUFBRSxLQUFLLE1BQ3pELEtBQUssSUFBSSxLQUFLLE9BQU8sT0FBTyxJQUFJLElBQUksRUFBRSxFQUFFLEdBQUcsS0FBSyxPQUFPLFFBQVEsRUFBRSxLQUFLO1FBRTNFLFNBQVM7UUFDdUIsUUFBaEMsTUFBTSxLQUFLLGNBQUs7O21CQUFNLEVBQUU7WUFBVyxJQUFJLElBQUksSUFBSTtRQUNmLFFBQWhDLE1BQU0sS0FBSyxjQUFLOzttQkFBTSxFQUFFO1lBQVcsVUFBVSxVQUFVLFdBQVcsRUFBRSxFQUFFO1FBQ3RDLFFBQWhDLE1BQU0sS0FBSyxjQUFLOzttQkFBTSxFQUFFO1lBQVcsVUFBVSxVQUFVLFVBQVU7UUFDakMsUUFBaEMsTUFBTSxLQUFLLGNBQUs7O21CQUFNLEVBQUU7WUFBVyxFQUFFLEVBQUUsRUFBRTs7OztRQUl6QyxPQUFNLE9BQU87UUFDYixTQUFTO1FBQ3lCLFFBQWxDLElBQUksUUFBUSxJQUFJLGtCQUFvQjtRQUNGLFFBQWxDLElBQUksUUFBUSxJQUFJLGtCQUFvQjtRQUNGLFFBQWxDLElBQUksUUFBUSxJQUFJLGlCQUFvQjtRQUVwQyxJQUFJLFFBQVEsSUFBSSxtQkFBbUIsS0FBSyxHQUFHLEtBQUssS0FBSyxLQUFLLEtBQUssT0FBTyxPQUFPLElBQUksS0FBSyxHQUFHLE1BQU0sS0FBSztRQUNwRyxTQUFTO1FBQ3FCLFFBQTlCLE1BQU0sS0FBSyxjQUFLOzttQkFBTSxFQUFFO1lBQVM7UUFFakMsc0dBQWlCLGNBQUs7O29CQUFPLFNBQVMsSUFBSSxLQUFLLE9BQU8sT0FBTyxJQUFJLEtBQUs7O1FBQ3RFLElBQUksUUFBUSxJQUFJLGlCQUFpQjtRQUNqQyxTQUFTO1FBQ1MsUUFBbEIsTUFBTSxLQUFLLE9BQVM7UUFDRCxRQUFuQixNQUFNLEtBQUssR0FBRyxLQUFPO1FBRXJCLElBQUksUUFBUSxJQUFJO1FBQ2hCLE1BQU07UUFDTixTQUFTO1FBQ0UsUUFBWCxNQUFNO1FBQ1ksUUFBbEIsU0FBUyxTQUFXO1FBQ3BCLFNBQVM7UUFDUyxRQUFsQixPQUFPLFdBQWE7UUFFcEIsSUFBSSxRQUFRLElBQUksaUJBQWlCO1FBQ2pDLFNBQVM7UUFDVCxTQUFTO1FBQ1MsUUFBbEIsT0FBTyxXQUFhOzs7O1FBSXBCLE9BQU0sT0FBTztRQUNiLFFBQVEsSUFBSSxNQUFNO1FBQ2xCLElBQUksTUFBTTtRQUVWLFVBQVUsYUFBWSxNQUFNO1FBQ1QsUUFBbkIsTUFBTSxLQUFlO1FBQ0YsUUFBbkIsTUFBTSxLQUFLLE9BQVU7UUFDckIsSUFBSSxNQUFNO1FBRVYsVUFBVSxhQUFZLE1BQU0sWUFBWSxhQUFhO1FBQ2xDLFFBQW5CLE1BQU0sS0FBZTtRQUNTLFFBQTlCLE1BQU0sS0FBSyxjQUFLOzttQkFBTSxFQUFFO1lBQVMsT0FBTztRQUV4QyxVQUFVLGFBQVksTUFBTSxZQUFZLEtBQUssSUFBSSxhQUFhO1FBQzlCLFFBQWhDLElBQUksTUFBTSxVQUFVLEtBQUssT0FBUztRQUNkLFFBQXBCLE1BQU0sa0JBQVMsS0FBTzs7OztRQUl0QixPQUFNLE1BQU0sT0FBTyxPQUFPLEtBQUssV0FBVztRQUMxQyxRQUFRLE1BQU07UUFDZCxNQUFTLE1BQU0sRUFBRSxNQUFNO1FBQ3ZCLFNBQVMsTUFBTSxFQUFFLE1BQU07UUFDdkIsU0FBUyxNQUFNLE9BQU87UUFFdEIsTUFBTSxPQUFPLE1BQU0sS0FBSztRQUNNLFFBQTlCLE1BQU0sRUFBRSxNQUFNLE9BQWtCO1FBQ0YsUUFBOUIsTUFBTSxFQUFFLE1BQU0sT0FBTSxJQUFZO1FBQ0YsUUFBOUIsTUFBTSxFQUFFLE1BQU0sT0FBTSxPQUFZO1FBQ0YsUUFBOUIsTUFBTSxPQUFPLFdBQVUsT0FBUztRQUNGLFFBQTlCLE1BQU0sT0FBTyxPQUFPLE9BQVk7UUFDRixRQUE5QixNQUFNLE1BQU0sT0FBb0I7UUFDSSxRQUFwQyxNQUFNLE1BQU0sY0FBSzs7Ozs4QkFBTSxFQUFFLDJCQUFPO1lBQU8sR0FBRyxHQUFHLEtBQUssS0FBSztRQUN6QixRQUE5QixNQUFNLGNBQTJCLEVBQUU7UUFFbkMsTUFBTSxPQUFPLE1BQU0sS0FBSztRQUNNLFFBQTlCLE1BQU0sRUFBRSxNQUFNLE9BQWtCO1FBQ0YsUUFBOUIsTUFBTSxFQUFFLE1BQU0sT0FBTSxJQUFZO1FBQ0YsUUFBOUIsTUFBTSxFQUFFLE1BQU0sT0FBTSxPQUFZO1FBQ0YsUUFBOUIsTUFBTSxPQUFPLE9BQU8sT0FBWTtRQUNGLFFBQTlCLE1BQU0sTUFBTSxPQUFvQjtRQUNGLFFBQTlCLE1BQU0sY0FBMkIsRUFBRTtRQUVuQyxNQUFNLE9BQU8sTUFBTSxLQUFLO1FBQ00sUUFBOUIsTUFBTSxFQUFFLE1BQU0sT0FBa0I7Ozs7UUFJaEMsT0FBTSxPQUFPLE9BQU8sS0FBSztRQUN6QixLQUFLLE1BQU0sTUFBTSxPQUFLO1FBQ3RCLFFBQVEsTUFBTTtRQUNkLE1BQU0sU0FBUyxFQUFFLEdBQUc7UUFDcEIsTUFBTSxhQUFhLEVBQUUsS0FBSSxPQUFPO1FBQ2hDLE1BQU0sT0FBTyxNQUFNLEtBQUs7UUFDTixRQUFsQixNQUFNLEVBQUUsTUFBYSxFQUFFO1FBQ0osUUFBbkIsTUFBTSxjQUFnQixFQUFFO1FBQ3hCLE1BQU0sT0FBTyxNQUFNLEtBQUs7UUFDTixRQUFsQixNQUFNLEVBQUUsTUFBYSxFQUFFO1FBQ0osUUFBbkIsTUFBTSxjQUFnQixFQUFFOzs7O1FBSXhCLE9BQU0sTUFBTSxPQUFPLE1BQU0sUUFBUSxLQUFLO1FBQ3RDLElBQUksTUFBTSxNQUFNO1FBQ1csUUFBM0IsSUFBSSxPQUFPLFNBQVMsRUFBRSxHQUFPO1FBQ0YsUUFBM0IsSUFBSSxPQUFPLFNBQVMsRUFBRSxHQUFPO1FBQ0YsUUFBM0IsSUFBSSxPQUFPLFNBQVMsRUFBRSxHQUFPO1FBQzdCLEtBQUssTUFBTSxNQUFNLElBQUk7UUFDTSxRQUEzQixJQUFJLFNBQUcsR0FBSSxLQUFHLEdBQWUsSUFBSSxPQUFPLEtBQUcsS0FBSztRQUNuQixRQUE3QixJQUFJLE9BQU8sU0FBUyxLQUFHLEVBQUUsR0FBTTtRQUNKLFFBQTNCLElBQUksT0FBTyxTQUFTLEVBQUUsSUFBRSxHQUFLO1FBQ0YsUUFBM0IsSUFBSSxJQUFFLEdBQUcsT0FBb0I7UUFDRixRQUEzQixJQUFJLE9BQU8sT0FBTyxFQUFFLEdBQVMsTUFBTSxRQUFRLEtBQUs7UUFDckIsUUFBM0IsSUFBSSxPQUFPLE9BQU8sRUFBRSxJQUFFLEdBQU8sTUFBTSxRQUFRLE1BQU07UUFDdEIsUUFBM0IsSUFBSSxPQUFPLE9BQU8sRUFBRSxHQUFTLE1BQU0sU0FBUztRQUNqQixRQUEzQixJQUFJLE9BQU8sT0FBTyxFQUFFLEdBQVMsTUFBTSxTQUFTO1FBQ2pCLFFBQTNCLElBQUksT0FBTyxPQUFPLEdBQUcsR0FBUSxNQUFNLFNBQVM7UUFDTCxRQUF2QyxJQUFJLE9BQU8sT0FBTyxHQUFHLFNBQVMsTUFBTSxHQUFLLE1BQU0sU0FBUztRQUV4RCxPQUFNLE9BQU8sS0FBSyxLQUFLO1FBQ00sUUFBN0IsSUFBSSxTQUFTLE1BQU0sR0FBRyxPQUFTOzs7O1FBSS9CLE9BQU0sTUFBTSxTQUFTLGFBQWEsS0FBSyxxQkFBcUIsUUFBUSxLQUFLO1FBQ3pFLGtCQUFRLEdBQUUsTUFBSTs7OztZQUNWLFFBQVEsTUFBTSxNQUFNLElBQUUsSUFBSTtZQUMxQixNQUFNLE1BQU0sU0FBUSxLQUFLLFFBQVEsT0FBTyxPQUFPLEtBQUs7WUFDcEQsTUFBTSxTQUFRLEtBQUssVUFBVSxPQUFPLE9BQU8sS0FBSzttQkFDaEQ7O1FBQ0osSUFBSSxNQUFNLE1BQU07UUFDZSxRQUEvQixJQUFJLElBQUUsR0FBRyxTQUFTLFFBQWU7UUFFakMsTUFBTTtRQUNOLE1BQU0sSUFBRTtRQUNSO1FBQzBCLFFBQTFCLElBQUksSUFBRSxHQUFHLFNBQVMsUUFBVTtRQUVqQixRQUFYLE1BQU0sSUFBRSxJQUFLLE9BQU87UUFDcEI7UUFDMEIsUUFBMUIsSUFBSSxJQUFFLEdBQUcsT0FBbUI7UUFDRixRQUExQixJQUFJLElBQUUsR0FBRyxPQUFtQjtRQUNGLFFBQTFCLElBQUksSUFBRSxHQUFHLE9BQW1CO1FBQ0YsUUFBMUIsSUFBSSxJQUFFLEdBQUcsT0FBbUI7UUFDRixRQUExQixJQUFJLElBQUUsR0FBRyxTQUFTLFFBQVU7UUFDRixRQUExQixJQUFJLElBQUUsR0FBRyxRQUFRLE9BQVcsTUFBTSxNQUFNLElBQUk7UUFDRSxRQUE5QyxJQUFJLE9BQU8sU0FBUyxNQUFNLE1BQU0sSUFBRSxPQUFPLElBQUUsR0FBSztRQUVoRCxNQUFNLElBQUU7UUFDUixNQUFNLElBQUU7UUFDUjtRQUMwQixRQUExQixJQUFJLElBQUUsR0FBRyxTQUFTLFFBQVU7UUFFakIsUUFBWCxNQUFNLElBQUUsSUFBSyxPQUFPO1FBQ3BCO1FBQzBCLFFBQTFCLElBQUksSUFBRSxHQUFHLFNBQVMsUUFBVTtRQUNXLFFBQXZDLE1BQU0sVUFBVSxjQUFLOzttQkFBTSxFQUFFO1lBQWEsVUFBVSxVQUFVOzs7O1FBSTlELE9BQU0sT0FBTyxhQUFhLEtBQUs7UUFDL0IsSUFBSSxNQUFNLEtBQUs7UUFDZixFQUFFLEtBQUssV0FBVztRQUNULFFBQVQsRUFBRSxPQUFTLFNBQVMsWUFBWSxTQUFTO1FBQ3pDLEVBQUUsS0FBSyxXQUFXO1FBQ1QsUUFBVCxFQUFFLE9BQVM7Ozs7UUFJWDtRQUNBLE9BQU8sTUFBTSxNQUFNO1FBQ25CLElBQUksT0FBTSxLQUFLLElBQUksT0FBTyxPQUFLO1FBQy9CLElBQUk7UUFDSixJQUFJLE1BQU0sTUFBTTtRQUNoQixNQUFNLE9BQU8sTUFBTSxLQUFLO1FBQ3hCO1FBQ3VCLFFBQXZCLElBQUksSUFBRSxHQUFHLE9BQU8sT0FBUyxPQUFLO1FBQ1AsUUFBdkIsSUFBSSxJQUFFLEdBQUcsT0FBTyxPQUFTLE9BQUs7UUFDUCxRQUF2QixJQUFJLElBQUUsR0FBRyxPQUFPLE9BQVMsSUFBRTtRQUNELFFBQTFCLElBQUksSUFBRSxHQUFHLFNBQVMsUUFBVTtRQUU1QixNQUFNO1FBQ04sSUFBSSxRQUFPLHFHQUFnQixjQUFLOzt1QkFBVTtXQUFLLEtBQUs7UUFDcEQsTUFBTSxPQUFPLE1BQU0sS0FBSztRQUNELFFBQXZCLE1BQU0sVUFBVSxPQUFTLElBQUksT0FBTztRQUNYLFFBQXpCLE1BQU0sdUJBQWMsS0FBTztRQUUzQixNQUFNO1FBQ04sT0FBTyxLQUFLLFlBQVcsZUFBZTtRQUN0QyxJQUFJLFFBQU8sb0dBQWUsY0FBSzs7dUJBQVU7V0FBSyxLQUFLO1FBQ25ELE1BQU0sT0FBTyxNQUFNLEtBQUs7UUFDRCxRQUF2QixNQUFNLFVBQVUsT0FBUyxJQUFJLE1BQU07UUFDVixRQUF6QixNQUFNLHVCQUFjLEtBQU87UUFFM0IsTUFBTTtRQUNOLElBQUksUUFBTyxLQUFLO1FBQ2hCLE1BQU0sT0FBTyxNQUFNLEtBQUs7UUFDZSxRQUF2QyxNQUFNLFVBQVUsR0FBRyxLQUFLLFNBQVMsTUFBUTs7OztRQUl6QztRQUNBLFNBQVMsTUFBTTtRQUNmLE9BQVUsR0FBRztRQUNiLE9BQVMsTUFBTSxNQUFNO1FBQ0gsUUFBbEIsT0FBTyxNQUFNLEVBQU8sTUFBTSxNQUFNLElBQUksTUFBTSxNQUFNO1FBQzlCLFFBQWxCLE9BQU8sTUFBTSxFQUFPLE1BQU0sTUFBTTtRQUNkLFFBQWxCLE9BQU8sTUFBTSxLQUFPO1FBQ0YsUUFBbEIsT0FBTyxNQUFNLEtBQU87UUFFRixRQUFsQixPQUFPLFdBQWE7UUFDRyxRQUF2QixPQUFPLFdBQVcsS0FBTztRQUV6QixLQUFLLE9BQUs7UUFDZSxRQUF6QixNQUFNLE1BQU0sWUFBZSxPQUFLO1FBQ1AsUUFBekIsT0FBTyxXQUFvQjtRQUNGLFFBQXpCLE1BQU0sTUFBTSxhQUFlLE9BQUs7UUFDVCxRQUF2QixPQUFPLFdBQVcsY0FBVyxPQUFLLFFBQU0sT0FBSyxLQUFHO1FBQ3pCLFFBQXZCLE9BQU8sV0FBVyxLQUFPLE9BQUssS0FBSyxPQUFPLFdBQVc7UUFFckQsTUFBTSxNQUFNLGFBQWE7UUFDQSxRQUF6QixNQUFNLE1BQU0sYUFBZTtRQUNKLFFBQXZCLE9BQU8sV0FBVyxLQUFPO1FBQ3pCLE1BQU0sTUFBTSxhQUFhO1FBQ0EsUUFBekIsTUFBTSxNQUFNLGFBQWU7UUFDM0IsTUFBTSxNQUFNLGFBQWE7UUFDQSxRQUF6QixNQUFNLE1BQU0sYUFBZSxPQUFLO1FBQ2hDLE1BQU0sTUFBTSxhQUFhO1FBQ0EsUUFBekIsTUFBTSxNQUFNLGFBQWU7UUFFM0IsSUFBSSxFQUFFLFNBQVM7UUFDZixPQUFPLFFBQVE7UUFDZixPQUFPLFNBQVEsS0FBSyxRQUFRLE9BQU8sT0FBTyxNQUFNLE9BQU8sTUFBTSxFQUFFLE9BQU8sTUFBTSxHQUFHLE9BQU8sT0FBTyxNQUFNLElBQUUsR0FBRyxPQUFPLE1BQU0sSUFBRSxLQUFHO1FBQzVHLFFBQWQsT0FBTyxPQUFTO1FBQ1MsUUFBekIsTUFBTSxNQUFNLGFBQWU7UUFDM0IsT0FBTyxTQUFRLEtBQUssT0FBTyxPQUFPLE9BQU8sTUFBTSxPQUFPLE1BQU0sRUFBRSxPQUFPLE1BQU0sSUFBRSxPQUFLLEdBQUcsT0FBTyxPQUFPLE1BQU0sSUFBRSxJQUFJLE9BQU8sTUFBTSxJQUFFLFFBQU0sS0FBRztRQUM5RyxRQUF6QixNQUFNLE1BQU0sYUFBZSxPQUFLO1FBQ2hDLE9BQU8sU0FBUSxLQUFLLFVBQVUsT0FBTyxPQUFPLE1BQU0sT0FBTyxNQUFNLEVBQUUsT0FBTyxNQUFNLElBQUUsT0FBSztRQUN2RSxRQUFkLE9BQU8sT0FBUztRQUVoQjtRQUNBLE1BQU07UUFDWSxRQUFsQixPQUFPLFdBQWE7Ozs7UUFJcEIsMENBQW1CLElBQUssT0FBSSxzQkFBcEIsdUNBQXdCLEtBQUs7UUFDckMsT0FBTSxPQUFPLFdBQVcsS0FBSyxPQUFPO1FBQ3BDLE1BQU0sS0FBSyxHQUFHLEtBQUssV0FBVztRQUM5QixNQUFNLEtBQUs7UUFDWDtRQUMyQixRQUEzQixNQUFNLE1BQU0sRUFBRSxNQUFNLE9BQVM7UUFDN0IsT0FBTyxNQUFNLE1BQU0sU0FBUztRQUNqQixTQUFWLE9BQU8sR0FBSztRQUMyQyxTQUF2RCxtQkFBYyxTQUFPLEtBQUssVUFBVSxNQUFNLE1BQU0sT0FBUztRQUNsQyxRQUF4QixNQUFNLE1BQU0sWUFBYyxJQUFJO1FBRTlCLE1BQU0sTUFBTTtRQUNZLFFBQXhCLE1BQU0sTUFBTSxTQUFTLEdBQUs7UUFDMUIsSUFBSTtRQUNvQixRQUF4QixNQUFNLE1BQU0sU0FBUyxHQUFLO1FBQzFCLE1BQU0sS0FBSyxHQUFHLEtBQUssV0FBVztRQUM5QixNQUFNLE9BQU8sTUFBTSxLQUFLO1FBQ3hCLE1BQU0sT0FBTyxNQUFNLEtBQUs7UUFDQSxRQUF4QixNQUFNLE1BQU0sU0FBUyxHQUFLO1FBRTFCLE1BQU0sTUFBTTtRQUNZLFFBQXhCLE1BQU0sTUFBTSxTQUFTLEdBQUs7UUFDMUIsSUFBSTtRQUNvQixRQUF4QixNQUFNLE1BQU0sU0FBUyxHQUFLOzs7O1FBSTFCLE9BQU0sUUFBUTtRQUNkLElBQUssTUFBTSxNQUFNO1FBQ2pCLElBQUssTUFBTSxNQUFNLElBQUk7UUFDckIsZUFBTSxJQUFHOzttQkFBTyxJQUFJLE9BQU8sT0FBTyxHQUFHOztRQUNyQyxrQkFBUTs7bUJBQVEsT0FBTyxXQUFXOztRQUVsQyxNQUFNLFFBQVEsTUFBTSxLQUFLO1FBQ3pCLE1BQU0sS0FBSyxHQUFHLEtBQUssV0FBVztRQUM5QixNQUFNO1FBQ047UUFDOEIsUUFBOUIsSUFBSSxHQUFHLFNBQVMsY0FBZ0I7UUFDaEIsUUFBaEIsSUFBSSxJQUFFLEdBQUcsT0FBUztRQUNOLFFBQVosR0FBRyxFQUFJLElBQUUsR0FBSyxNQUFNO1FBQ1IsUUFBWixHQUFHLElBQUUsRUFBRSxJQUFFLEdBQUssTUFBTTtRQUNKLFFBQWhCLElBQUksSUFBRSxHQUFHLE9BQVM7UUFDRixRQUFoQixJQUFJLElBQUUsR0FBRyxPQUFTO1FBQ1IsUUFBVixHQUFHLEVBQUUsSUFBRSxHQUFLLE1BQU07UUFDSyxRQUF2QixHQUFHLEVBQUUsSUFBRSxPQUFNLEdBQUcsRUFBRSxJQUFFLEdBQUs7UUFFekIsTUFBTTtRQUNOLElBQUksU0FBUSxLQUFLO1FBQ2pCLE1BQU0sS0FBSyxHQUFHLEtBQUssV0FBVztRQUM5QixNQUFNO1FBQ047UUFDVSxRQUFWLEdBQUcsRUFBRSxJQUFFLEdBQUssTUFBTSxRQUFRLEtBQUs7UUFDRixTQUE3QixNQUFNLEtBQUssR0FBRyxLQUFLLGtCQUFZO1FBQy9CLE1BQU0sS0FBSyxHQUFHLEtBQUssV0FBVztRQUNQLFFBQXZCLE1BQU0sVUFBVSxPQUFTO1FBQ0csUUFBNUIsTUFBTSxLQUFLLEdBQUcsS0FBSyxTQUFXO1FBRTlCLE1BQU07UUFDTjtRQUNBLE1BQU0sS0FBSyxHQUFHLEtBQUssV0FBVztRQUM5QixNQUFNO1FBQ04sU0FBUyxNQUFNLEtBQUssR0FBRyxLQUFLO1FBQzVCLE1BQU07UUFDZ0MsUUFBdEMsTUFBTSxLQUFLLEdBQUcsS0FBSyxhQUFZLE9BQVM7Ozs7UUFJeEMsT0FBTSxPQUFPLE9BQU8sS0FBSztRQUN6QixPQUFPLE1BQU0sTUFBTTtRQUNuQixLQUFLO1FBQ0wsSUFBSSxNQUFNLE1BQU07UUFDaEIsTUFBTSxLQUFLLEdBQUcsS0FBSyxXQUFXO1FBQzlCLE1BQU0sS0FBSztRQUNZLFFBQXZCLE1BQU0sVUFBVSxPQUFTLElBQUksSUFBSTtRQUVqQztRQUNxQyxRQUFyQyxJQUFJLElBQUUsT0FBSyxHQUFHLGFBQWEsT0FBSyxLQUFPO1FBRXZDLE1BQU0sS0FBSztRQUNYO1FBQ3VCLFFBQXZCLElBQUksR0FBRyxTQUFTLE9BQVM7UUFDRixRQUF2QixJQUFJLElBQUUsR0FBRyxPQUFnQjs7OztRQUl6QjtRQUNBLE9BQU8sTUFBTSxNQUFNO1FBQ25CLEtBQUssT0FBSztRQUNWLE1BQU0sS0FBSztRQUNYLE1BQU0sTUFBTSxNQUFNO1FBRWxCLElBQUksTUFBTSxLQUFLLE9BQUssSUFBRTtRQUN0QixFQUFFLE9BQU87UUFDVCxNQUFNLE9BQU87UUFDYixTQUFTLE1BQU0sTUFBTSxlQUFlLE1BQU0sTUFBTTtRQUN6QyxRQUFQLE9BQVMsTUFBTSxNQUFNLGVBQWUsTUFBTSxLQUFHLElBQUU7UUFDdEIsUUFBekIsTUFBTSxNQUFNLGFBQWUsTUFBTTtRQUVqQyxNQUFNLE9BQU87UUFDYixJQUFJLE1BQU0sS0FBSyxPQUFLLElBQUU7UUFDdEIsRUFBRSw4Q0FBUSxPQUFJLE9BQUssK0NBQUcsY0FBSzs7dUJBQVU7V0FBSyxLQUFLO1FBQy9DLE1BQU0sT0FBTztRQUNZLFFBQXpCLE1BQU0sTUFBTSxhQUFlLE1BQU0sTUFBTSxlQUFlLE1BQU07UUFFNUQsTUFBTSxPQUFPO1FBQ2IsTUFBTSxNQUFNLFNBQVMsRUFBRSxHQUFHO1FBQzFCLElBQUksTUFBTSxLQUFLO1FBQ2YsRUFBRSxPQUFPO1FBQ1QsTUFBTSxPQUFPO1FBQ1ksUUFBekIsTUFBTSxNQUFNLGFBQWU7UUFFM0IsSUFBSSxNQUFNLEtBQUs7UUFDZixFQUFFLE9BQU87UUFDVCxJQUFJLE1BQU07UUFDVixNQUFNLE1BQU0sU0FBUyxFQUFFLElBQUUsR0FBRztRQUM1QixNQUFNLE9BQU87UUFDWSxRQUF6QixNQUFNLE1BQU0sYUFBZSxNQUFNLE1BQU0sZUFBZTs7OztRQUl0RDtRQUNBLE9BQU8sTUFBTSxNQUFNO1FBQ25CLEtBQUssT0FBSztRQUNWO1FBQ0EsSUFBSSxNQUFNLE1BQU07UUFDcUIsUUFBckMsSUFBSSxJQUFFLE9BQUssR0FBRyxhQUFhLE9BQUssS0FBTztRQUNILFFBQXBDLElBQUksR0FBRyxTQUFTLE1BQXNCO1FBRXRDLE1BQU07UUFDTjtRQUNxQyxRQUFyQyxJQUFJLElBQUUsT0FBSyxHQUFHLGFBQWEsT0FBSyxLQUFPO1FBQ0gsUUFBcEMsSUFBSSxHQUFHLFNBQVMsTUFBc0I7UUFFdEMsTUFBTSxLQUFLO1FBQ1g7UUFDc0IsUUFBdEIsSUFBSSxHQUFHLFNBQVMsTUFBUTtRQUV4QixNQUFNLE9BQU87UUFDYjtRQUNxQyxRQUFyQyxJQUFJLElBQUUsT0FBSyxHQUFHLGFBQWEsT0FBSyxLQUFPO1FBRVMsUUFBaEQsTUFBTSxTQUFRLEtBQUssUUFBUSxJQUFJLEtBQUssTUFBTSxFQUFFLEtBQU07UUFDbEQsSUFBSTtRQUNKO1FBQ2dDLFFBQWhDLElBQUksSUFBRSxPQUFLLEdBQUcsU0FBUyxTQUFXOzs7Ozs7WUFNbEM7WUFDQTs7O0VBSU07O0VBRUE7O1lBR2EsUUFBbkIsTUFBTSxLQUFLLEdBQUcsS0FBTztZQUNyQixNQUFNLE1BQU0sU0FBUyxFQUFFLEdBQUc7WUFDMUI7WUFDQSxJQUFLLE1BQU0sTUFBTTtZQUNqQixLQUFLLE1BQU0sTUFBTSxJQUFJO1lBQ0Qsd0JBQWIsSUFBSSxVQUFZLE9BQU8saUJBQWlCLFNBQVMsR0FBRyxRQUFRLEdBQUc7WUFDckMsUUFBakMsS0FBSyxJQUFJLE1BQU0sTUFBTSxFQUFFLE1BQU0sSUFBTSxJQUFJLE9BQU8sVUFBVTtZQUMxQixRQUE5QixNQUFNLE1BQU0sT0FBTyxRQUFRLEdBQUs7WUFDRixRQUE5QixNQUFNLE1BQU0sT0FBTyxRQUFRLEdBQUs7WUFFaEMsa0JBQU8sTUFBTSxNQUFNLGlDQUFhLE1BQU0sTUFBTTtZQUNILFFBQXpDLElBQUksT0FBTyxPQUFPLEdBQUcsSUFBRSxHQUFvQjtZQUNGLFFBQXpDLElBQUksT0FBTyxPQUFPLE1BQU0sTUFBTSxJQUFFLEVBQUUsSUFBRSxHQUFPLE1BQU0sU0FBUztZQUNqQixRQUF6QyxJQUFJLE9BQU8sT0FBTyxLQUFHLEVBQUUsSUFBRSxHQUFrQjtZQUNGLFFBQXpDLElBQUksT0FBTyxPQUFPLEtBQUcsRUFBRSxJQUFFLEdBQWtCLE1BQU0sU0FBUztZQUNqQixRQUF6QyxJQUFJLE9BQU8sT0FBTyxLQUFHLEVBQUUsSUFBRSxHQUFrQjtZQUUzQyxNQUFNLE1BQU0sYUFBYSxFQUFFO1lBQzNCO1lBQ1csUUFBWCxRQUFRLEdBQUs7Ozs7WUFJYixPQUFNLE9BQU8sU0FBUyxLQUFLO1lBQzNCLE1BQU0sT0FBTyxNQUFNLEtBQUs7WUFDeEI7WUFDQSxJQUFLLE1BQU0sTUFBTTtZQUNqQixLQUFLLE1BQU0sTUFBTSxJQUFJO1lBQ1MsUUFBOUIsUUFBUSxHQUF3QjtZQUNGLFFBQTlCLElBQUksT0FBTyxPQUFPLEdBQUcsSUFBRSxHQUFTLE1BQU0sUUFBUSxLQUFLO1lBQ3JCLFFBQTlCLElBQUksT0FBTyxPQUFPLEtBQUcsRUFBRSxJQUFFLEdBQU8sTUFBTSxRQUFRLEtBQUs7WUFDRSxRQUFyRCxJQUFJLE9BQU8sT0FBTyxLQUFHLEVBQUUsSUFBRSxPQUFNLE1BQU0sUUFBUSxLQUFLLEdBQUs7Ozs7WUFJdkQsT0FBTSxPQUFPLFNBQVMsS0FBSztZQUMzQixNQUFNLE9BQU8sTUFBTSxLQUFLO1lBQ3hCO1lBQytCLFNBQS9CLE1BQU0sTUFBTSxNQUFNLFNBQVMsWUFBTTtZQUN0QixRQUFYLFFBQVEsR0FBSztZQUNGLFFBQVgsUUFBUSxHQUFLOzs7O1lBSWI7WUFDQSxPQUFPLFFBQVE7WUFDZixPQUFPO1lBQ1A7WUFDVyxRQUFYLFFBQVEsR0FBSzs7Ozs7OztZQU1iO1lBQ0E7O3VCQUFXLE1BQU0sS0FBSyxjQUFLOzsyQkFBTSxFQUFFOzs7WUFDbkMsSUFBSSxNQUFLLEtBQUs7WUFDZCxJQUFJLE1BQUssS0FBSztZQUNkLElBQUksVUFBUyxLQUFLLFFBQVEsS0FBSyxVQUFVLEtBQUs7WUFDdEMsUUFBUixTQUFXLE9BQU8sUUFBUTtZQUUxQixJQUFJLFFBQU8sS0FBSztZQUNoQixJQUFJLFVBQVMsS0FBSyxRQUFRLEtBQUssVUFBVSxLQUFLO1lBQ3RDLFFBQVIsU0FBVyxPQUFPLFFBQVEsU0FBUyxPQUFPO1lBRTFDLE1BQU07WUFDTixJQUFJLFVBQVMsS0FBSyxRQUFRLEtBQUssVUFBVSxLQUFLO1lBQ3RDLFFBQVIsU0FBVztZQUNrQixRQUE3QixNQUFNLEtBQUssR0FBRyxLQUFpQjtZQUNGLFFBQTdCLE1BQU0sS0FBSyxHQUFHLEtBQUssU0FBWTtZQUNGLFFBQTdCLE1BQU0sS0FBSyxHQUFHLEtBQWlCOzs7O1lBSS9CLE9BQU0sT0FBTyxVQUFVLEtBQUssUUFBUSxLQUFLLFVBQVUsS0FBSztZQUN4RCxNQUFNLE9BQU8sTUFBTSxLQUFLO1lBQ3hCLE1BQU0sSUFBSSxPQUFPO1lBQ2pCLFFBQVEsTUFBTSxNQUFNLEVBQUUsTUFBTSxjQUFLOzt1QkFBTSxLQUFLLElBQUk7O1lBQ3ZDLFFBQVQsTUFBTSxHQUFLLE1BQU0sV0FBVyxZQUFZO1lBQy9CLFFBQVQsTUFBTSxHQUFLLE1BQU07WUFDRixRQUFmLE1BQU0sTUFBTSxJQUFNLFVBQVUsTUFBTSxRQUFRLGNBQWM7WUFDbkIsUUFBckMsTUFBTSxNQUFNLGNBQUs7O3dCQUFNLEVBQUUsZUFBRixFQUFFLEtBQU07Z0JBQVMsVUFBVSxPQUFPLFFBQVEsTUFBTSxNQUFNLE1BQU07WUFFcEUsUUFBZixNQUFNLE1BQU0sR0FBSztZQUNGLFFBQWYsTUFBTSxNQUFNLEdBQUssTUFBTSxLQUFLO1lBQ2IsUUFBZixNQUFNLE1BQU0sR0FBSyxNQUFNLEtBQUs7WUFDYixRQUFmLE1BQU0sTUFBTSxHQUFLO1lBQ0YsUUFBZixNQUFNLE1BQU0sR0FBSyxNQUFNLEtBQUs7WUFDYixRQUFmLE1BQU0sTUFBTSxHQUFLLE1BQU0sS0FBSztZQUNYLFFBQWpCLE1BQU0sUUFBUTtZQUNHLFFBQWpCLE1BQU0sUUFBUSxLQUFPLEVBQUUsT0FBTyxNQUFNLFNBQVMsS0FBSyxTQUFPLEVBQUUsU0FBTyxFQUFFLE1BQU0sS0FBSztZQUUvRTtZQUNBLElBQUksTUFBTSxNQUFNO1lBQ2hCLElBQUksTUFBTSxNQUFNO1lBQ2tCLFFBQWxDLElBQUksT0FBTyxPQUFPLElBQUUsU0FBTyxFQUFFLElBQUUsR0FBSyxNQUFNLEtBQUs7WUFDYixRQUFsQyxJQUFJLE9BQU8sT0FBTyxJQUFFLFNBQU8sRUFBRSxJQUFFLEdBQUssTUFBTSxLQUFLO1lBQ2IsUUFBbEMsSUFBSSxPQUFPLE9BQU8sSUFBRSxTQUFPLEVBQUUsSUFBRSxHQUFLLE1BQU0sS0FBSztZQUNiLFFBQWxDLElBQUksT0FBTyxPQUFPLElBQUUsRUFBRSxJQUFFLEdBQVksTUFBTSxTQUFTO1lBQ2YsUUFBcEMsSUFBSSxPQUFPLFNBQVMsSUFBRSxTQUFPLEVBQUUsSUFBRSxHQUFLO1lBQ0osUUFBbEMsSUFBSSxJQUFFLEdBQUcsU0FBUyxVQUFrQjtZQUNGLFFBQWxDLE1BQU0sTUFBTSxHQUFHLFVBQXFCO1lBQ0YsUUFBbEMsTUFBTSxNQUFNLEdBQUcsTUFBTSxFQUFlLElBQUU7WUFFdEMsTUFBTSxPQUFPLE1BQU0sS0FBSztZQUN4QjtZQUNrQyxRQUFsQyxNQUFNLE1BQU0sR0FBRyxVQUFxQjs7OztZQUlwQyxPQUFNLE9BQU8sVUFBVSxLQUFLLFFBQVEsS0FBSyxVQUFVLEtBQUssUUFBUSxNQUFNO1lBQ3RFLE1BQU0sT0FBTyxNQUFNLEtBQUs7WUFDeEIsa0JBQVE7O2dCQUNKLE1BQU0sTUFBTSxhQUFhLEVBQUU7dUJBQzNCLE1BQU0sTUFBTTs7WUFDa0MsUUFBbEQsT0FBTzs7NEJBQXlCLEVBQUUsRUFBRTs7O29CQUFWO29CQUFlLE1BQU07O2lCQUFPLFlBQVksZ0JBQWdCLEVBQUUsSUFBSSxZQUFZLGdCQUFnQixFQUFFLElBQUksWUFBWSxnQkFBZ0IsRUFBRTtZQUV4SixNQUFNO1lBQ3NCLFFBQTVCLE1BQU0sS0FBSyxHQUFHLEtBQUssU0FBVztZQUU5QixNQUFNO1lBQ04sSUFBSSxTQUFRLEtBQUssUUFBUSxLQUFLLFlBQVksS0FBSztZQUMvQyxNQUFNLE9BQU8sTUFBTSxLQUFLO1lBQ08sUUFBL0IsT0FBTzs7dUJBQWUsTUFBTTtpQkFBTyxZQUFZLFdBQVcsRUFBRTs7OztZQUk1RCxPQUFNLE9BQU8sVUFBVSxLQUFLLE9BQU8sS0FBSyxLQUFLLFdBQVcsT0FBTyxFQUFFLE9BQU8sRUFBRSxLQUFLLE9BQU8sR0FBRztZQUN6RixRQUFPLE9BQU8sS0FBSyxVQUFVLEdBQUcsVUFBVTtZQUNkLFFBQTVCLE1BQU0sS0FBSyxHQUFHLElBQUksVUFBWTtZQUNGLFFBQTVCLE1BQU0sS0FBSyxHQUFHLElBQUksVUFBWTtZQUM5QixRQUFPLE9BQU8sS0FBSyxLQUFLLFVBQVUsS0FBSztZQUNwQixRQUFuQixNQUFNLEtBQUssR0FBRyxLQUFPO1lBQ0YsUUFBbkIsTUFBTSxLQUFLLEdBQUcsS0FBTztZQUNyQixNQUFNLE9BQU8sTUFBTSxLQUFLO1lBQ2EsUUFBckMsTUFBTSxNQUFNLGNBQUs7O3dCQUFNLEVBQUUsZUFBRixFQUFFLEtBQU07Z0JBQVMsVUFBVSxPQUFPLFFBQVEsTUFBTSxNQUFNLE1BQU07WUFDbkYsUUFBTyxPQUFPLEtBQUssS0FBSyxZQUFZLEtBQUs7WUFDSixRQUFyQyxNQUFNLE1BQU0sY0FBSzs7d0JBQU0sRUFBRSxlQUFGLEVBQUUsS0FBTTtnQkFBUyxVQUFVLE9BQU8sUUFBUTtZQUNqRSxRQUFPLE9BQU8sT0FBTyxLQUFLO1lBQ1IsUUFBbEIsTUFBTSxLQUFLLE9BQVM7WUFDcEIsTUFBTSxRQUFRLE1BQU07WUFDRCxRQUFuQixNQUFNLEtBQUssR0FBRyxLQUFPO1lBQ08sUUFBNUIsTUFBTSxLQUFLLEdBQUcsSUFBSSxVQUFZOzs7O1lBSTlCLE9BQU0sT0FDRCxTQUFTLEtBQUssU0FBUyxLQUFLLEtBQUssV0FBVyxPQUFPLEVBQUUsT0FBTyxFQUFFLEtBQUssYUFDbkUsUUFBUyxLQUFLLFNBQVMsS0FBSyxLQUFLLFdBQVcsT0FBTyxFQUFFLE9BQU8sRUFBRSxLQUFLO1lBRXhFLFFBQU8sTUFBTSxLQUFLLEtBQUssV0FBVyxPQUFPO1lBQ1QsUUFBaEMsTUFBTSxLQUFLLGNBQUs7O3VCQUFNLEVBQUU7Z0JBQVcsVUFBVSxJQUFJO1lBQ2pELFFBQU8sTUFBTSxLQUFLLEtBQUssZUFBZSxPQUFPO1lBQ3hCLFFBQXJCLE1BQU0sS0FBSyxHQUFHLE9BQVM7WUFDdkIsTUFBTSxRQUFRLE1BQU07WUFDQyxRQUFyQixNQUFNLEtBQUssR0FBRyxPQUFTLElBQUk7Ozs7WUFJM0IsT0FBTSxPQUFPLFVBQVUsS0FBSyxRQUFRLEtBQUssVUFBVSxLQUFLO1lBQ3hELFVBQVUsTUFBTTtZQUNBLFFBQWhCLFFBQVEsR0FBRyxLQUFPO1lBQ0YsUUFBaEIsUUFBUSxHQUFHLEtBQU87WUFDbEIsTUFBTSxRQUFRLEtBQUssTUFBTSxLQUFLLFVBQVU7WUFDckIsUUFBbkIsTUFBTSxLQUFLLEdBQUcsS0FBTztZQUNGLFFBQW5CLE1BQU0sS0FBSyxHQUFHLEtBQU87WUFDRixRQUFuQixNQUFNLEtBQUssR0FBRyxLQUFPO1lBQ3JCLE1BQU0sVUFBVSxLQUFLLElBQUksS0FBSyxRQUFRLEtBQUs7WUFDeEIsUUFBbkIsTUFBTSxLQUFLLEdBQUcsS0FBTzs7Ozs7UUFJckIsT0FBTSxNQUFNLElBQUksT0FBTyxJQUFJLEVBQUUsU0FBTyxLQUFLLEtBQUs7UUFDOUMsSUFBSSxNQUFNLE1BQU07UUFDc0IsUUFBdEMsSUFBSSxPQUFPLFNBQVMsSUFBSSxFQUFFLFNBQU8sRUFBRSxHQUFLO1FBQ0YsUUFBdEMsSUFBSSxPQUFPLFNBQVMsSUFBSSxFQUFFLFNBQU8sRUFBRSxHQUFLO1FBQ0YsUUFBdEMsSUFBSSxPQUFPLFNBQVMsSUFBSSxFQUFFLFNBQU8sRUFBRSxHQUFLOzs7Ozs7WUFNeEMsT0FBTSxRQUFRLElBQUk7WUFDSyxRQUF2QixPQUFPLE1BQU0sVUFBWTtZQUNBLFFBQXpCLE9BQU8sTUFBTSxLQUFLLFNBQVcsRUFBRTtZQUMvQixPQUFPLE1BQU0sT0FBTztZQUNwQixJQUFJO1lBQ3FCLFFBQXpCLE9BQU8sTUFBTSxLQUFLLFNBQVcsRUFBRSxPQUFPLE1BQU0sRUFBRSxNQUFNLFNBQU87WUFDbkMsUUFBeEIsT0FBTyxNQUFNLE9BQU8sSUFBTTtZQUNVLFFBQXBDLEtBQUssU0FBUyxPQUFPLE1BQU0sU0FBVzs7OztZQUl0QyxPQUFNLEtBQUs7WUFDWCxJQUFJLE9BQU8sTUFBTTtZQUNqQixJQUFJLE9BQU8sTUFBTTtZQUNqQixJQUFJLElBQUksT0FBTyxNQUFNLE9BQU87WUFDTCxRQUF2QixJQUFJLE9BQU8sT0FBTyxFQUFFLEdBQUssTUFBTSxTQUFTO1lBQ2pCLFFBQXZCLElBQUksT0FBTyxPQUFPLEVBQUUsR0FBSyxNQUFNLFNBQVM7WUFDeEMsT0FBTztZQUNQO1lBQ3VCLFFBQXZCLElBQUksT0FBTyxPQUFPLEVBQUUsR0FBSyxNQUFNLFNBQVM7WUFDakIsUUFBdkIsSUFBSSxPQUFPLE9BQU8sRUFBRSxHQUFLLE1BQU0sU0FBUztZQUNmLFFBQXpCLElBQUksT0FBTyxPQUFPLElBQUUsRUFBRSxHQUFLLE1BQU0sU0FBUztZQUNqQixRQUF6QixJQUFJLE9BQU8sT0FBTyxJQUFFLEVBQUUsR0FBSyxNQUFNLFNBQVM7WUFDZixRQUEzQixNQUFNLFNBQVMsWUFBYyxNQUFNLFFBQVEsS0FBSztZQUNoRCxPQUFPO1lBQ1A7WUFDdUIsUUFBdkIsSUFBSSxPQUFPLE9BQU8sRUFBRSxHQUFLLE1BQU0sU0FBUztZQUNmLFFBQXpCLElBQUksT0FBTyxPQUFPLElBQUUsRUFBRSxHQUFLLE1BQU0sU0FBUzs7OztZQUkxQztZQUNlLFFBQWYsT0FBTyxNQUFNLEVBQUksTUFBTSxNQUFNLElBQUk7WUFDRSxRQUFuQyxPQUFPLE1BQU0sSUFBSSxPQUFPLE1BQU0sS0FBTyxTQUFTLE1BQU0sSUFBSSxTQUFTLE1BQU0sT0FBTzs7OztZQUk5RTtZQUNBLE9BQVEsU0FBUztZQUNqQjs7OERBQVksT0FBSSxLQUFLLE1BQU0sa0RBQU0sY0FBSzs7MkJBQU0sSUFBSSxPQUFPLFNBQVMsS0FBSyxNQUFNLElBQUUsRUFBRSxLQUFLLE1BQU07OztZQUMxRSxRQUFoQixLQUFLLE1BQU0sRUFBTyxTQUFTLE1BQU0sSUFBSTtZQUNyQixRQUFoQixLQUFLLE1BQU0sS0FBTyxPQUFPLE1BQU0sSUFBSSxTQUFTLE1BQU0sSUFBSTtZQUN0QyxRQUFoQixLQUFLLE1BQU0sS0FBTyxTQUFTO1lBQ1gsUUFBaEIsS0FBSyxNQUFNLEVBQU8sT0FBTyxNQUFNO1lBQ2YsUUFBaEIsS0FBSyxNQUFNLEtBQU87WUFDbEIsT0FBTyxNQUFNLFdBQVcsSUFBSSxJQUFJO1lBQ2hDLElBQUk7WUFDWSxRQUFoQixLQUFLLE1BQU0sRUFBTyxPQUFPLE1BQU07WUFFckIsUUFBVixLQUFLLEtBQU87WUFDWjtZQUN3QixRQUF4QixRQUFRLEtBQUssSUFBSSxPQUFTO1lBRTFCLFFBQU8sS0FBSztZQUNGLFFBQVYsS0FBSyxLQUFPO1lBQ1o7WUFDbUMsUUFBbkMsUUFBUSxLQUFLLElBQUksT0FBTyxTQUFTLEVBQUk7WUFDaUMsUUFBdEUsUUFBUSxnQkFBTzs7dUJBQU0sTUFBSyxRQUFPLFVBQVUsRUFBRSxXQUFXLE1BQWIsRUFBRSxXQUFXLE1BQU07ZUFBVTtZQUNwQixRQUFwRCxJQUFJLE9BQU8sU0FBUyxTQUFTLE1BQU0sRUFBRSxLQUFLLE1BQU0sR0FBTTtZQUNGLFFBQXBELElBQUksT0FBTyxTQUFTLE9BQU8sTUFBTSxJQUFFLEVBQUUsS0FBSyxNQUFNLEdBQU07WUFDRixRQUFwRCxJQUFJLE9BQU8sT0FBTyxLQUFLLE1BQU0sRUFBRSxLQUFLLE1BQU0sR0FBWSxPQUFPO1lBQ1QsUUFBcEQsSUFBSSxPQUFPLE9BQU8sS0FBSyxNQUFNLEVBQUUsS0FBSyxNQUFNLEdBQVksTUFBTSxTQUFTO1lBQzFDLFFBQTNCLE1BQU0sU0FBUyxZQUFjLE1BQU0sUUFBUSxPQUFPO1lBQ3ZCLFFBQTNCLE1BQU0sU0FBUyxZQUFjLE1BQU0sUUFBUSxPQUFPO1lBQ3ZCLFFBQTNCLE1BQU0sU0FBUyxhQUFlLEtBQUssS0FBSztZQUN4QyxRQUFRLFFBQVEsS0FBSztZQUVyQixJQUFJLEVBQUU7WUFDMEIsUUFBaEMsT0FBTzs7dUJBQVksS0FBSzs7WUFDOEMsUUFBdEUsSUFBSSxFQUFFLFVBQVUsaUJBQWlCLEtBQUssTUFBTSxJQUFFLEtBQUssS0FBSyxNQUFNLElBQUUsTUFBUTtZQUN4RSxLQUFLO1lBQ3FCLFFBQTFCLFFBQVEsS0FBSyxRQUFPLE1BQVE7WUFFNUIsSUFBSSxPQUFPLElBQUksS0FBSyxNQUFNLEVBQUUsS0FBSyxNQUFNLEVBQUU7WUFDekMsSUFBSSxFQUFFO1lBQ04sS0FBSztZQUNpRSxRQUF0RSxJQUFJLEVBQUUsVUFBVSxpQkFBaUIsS0FBSyxNQUFNLElBQUUsS0FBSyxLQUFLLE1BQU0sSUFBRSxNQUFRO1lBQ3pCLFFBQS9DLElBQUksT0FBTyxTQUFTLEtBQUssTUFBTSxFQUFFLEtBQUssTUFBTSxHQUFLO1lBRWpELFNBQVM7WUFDVCxJQUFJLEVBQUU7WUFDTixLQUFLO1lBQ1csUUFBaEIsSUFBSSxFQUFFLFVBQVk7WUFDbEIsU0FBUztZQUNULElBQUk7WUFFSjs7OztnQkFDSTtnQkFDQSxRQUFRLEtBQUssYUFBWSxLQUFLLEtBQUssS0FBSyxFQUFFLEVBQUUsS0FBSyxLQUFLLE1BQU0sS0FBSyxRQUFRLElBQUksSUFBSTtnQkFDakYsSUFBSSxNQUFNLG9CQUFXOzsyQkFBTSxFQUFFLE9BQU07O3VCQUNuQyxJQUFJLE9BQU8sT0FBTyxLQUFLLE1BQU0sSUFBRSxFQUFFLEtBQUssTUFBTTs7WUFDaEQsT0FBTyxLQUFLLFlBQVcscUJBQXFCO1lBQzVDLFFBQU8sT0FBTyxPQUFPLEtBQUs7WUFDZCxRQUFaLEtBQUssT0FBUztZQUNGLFFBQVosS0FBSyxLQUFTO1lBQ0wsUUFBVCxTQUFXLE1BQU0sU0FBUztZQUMxQixPQUFPLEtBQUs7WUFDSCxRQUFULFNBQVcsTUFBTSxRQUFRLEtBQUs7WUFDOUIsUUFBTyxPQUFPLEtBQUssS0FBSztZQUNmLFFBQVQsU0FBVyxNQUFNLFNBQVM7WUFDMUIsUUFBTyxPQUFPLE9BQU8sS0FBSztZQUNqQixRQUFULFNBQVcsTUFBTSxRQUFRLEtBQUs7WUFFOUIsUUFBTyxLQUFLO1lBQ0EsUUFBWixLQUFLLEtBQVM7WUFDRixRQUFaLEtBQUssT0FBUztZQUNkLFFBQU8sT0FBTztZQUNGLFFBQVosS0FBSyxLQUFTO1lBQ2QsUUFBTyxPQUFPO1lBQ0YsUUFBWixLQUFLLEtBQVM7WUFDRixRQUFaLEtBQUssT0FBUztZQUNkLFFBQU8sS0FBSztZQUNaO1lBQ3dCLFFBQXhCLFFBQVEsS0FBSyxJQUFJLE9BQVM7Ozs7WUFJMUIsVUFBVSxTQUFTLFFBQVE7WUFDM0IsT0FBUSxJQUFJLElBQUk7WUFDaEIsZ0JBQVEsTUFBSyxNQUFLLE9BQUs7O3VCQUFNLFFBQVEsV0FBVyxPQUFNLEtBQUssS0FBSyxFQUFFLE9BQUssR0FBRyxLQUFLLEtBQUssT0FBTzs7WUFDM0YsaUJBQVE7O3VCQUFNLE9BQU8sYUFBYTs7WUFFZSxRQUFqRCxRQUFRLFVBQVUsRUFBRSxFQUFFLElBQUksRUFBRSxFQUFFLElBQUksRUFBRSxFQUFFLElBQUksRUFBRSxPQUFTLEtBQUssS0FBSyxRQUFRLEdBQUcsTUFBTSxLQUFLLEtBQUssUUFBUSxHQUFHO1lBQzNFLFFBQTFCLFFBQVEsV0FBVyxFQUFFLE9BQVMsS0FBSyxJQUFJLEdBQUc7WUFFUixRQUFsQyxJQUFJLFFBQVEsR0FBRyxjQUFLOzt1QkFBTSxFQUFFO2dCQUFTLEtBQUssUUFBUSxLQUFLLFFBQVEsS0FBSyxRQUFRLElBQUk7WUFDOUMsUUFBbEMsSUFBSSxRQUFRLEdBQUcsY0FBSzs7dUJBQU0sRUFBRTtnQkFBUyxJQUFJLElBQUksSUFBSSxJQUFJO1lBQzdCLFFBQXhCLElBQUksUUFBUSxHQUFHLEdBQUcsS0FBUSxLQUFLO1lBQ1AsUUFBeEIsSUFBSSxRQUFRLElBQUksSUFBVyxLQUFLLEtBQUssUUFBUSxHQUFHO1lBQ3hCLFFBQXhCLElBQUksUUFBUSxJQUFJLEdBQUcsS0FBTztZQUNGLFFBQXhCLElBQUksUUFBUSxJQUFjLElBQUksUUFBUTtZQUVILFFBQW5DLElBQUksU0FBUyxHQUFHLGNBQUs7O3VCQUFNLEVBQUU7Z0JBQVMsS0FBSyxRQUFRLEtBQUssUUFBUSxLQUFLLFFBQVEsSUFBSTtZQUM5QyxRQUFuQyxJQUFJLFNBQVMsR0FBRyxjQUFLOzt1QkFBTSxFQUFFO2dCQUFTLElBQUksSUFBSSxJQUFJLElBQUk7WUFDckMsUUFBakIsSUFBSSxTQUFTLElBQU0sSUFBSSxTQUFTO1lBRVQsUUFBdkIsSUFBSSxTQUFTLEtBQWMsS0FBSyxLQUFLLFFBQVEsR0FBRyxNQUFNLGlCQUFjOzt3QkFBTyxLQUFLLElBQUksR0FBRzs7WUFDaEUsUUFBdkIsSUFBSSxTQUFTLEdBQUcsSUFBVSxLQUFLLEtBQUssUUFBUSxHQUFHO1lBQ3hCLFFBQXZCLElBQUksU0FBUyxHQUFHLElBQVUsS0FBSyxLQUFLLFFBQVEsR0FBRztZQUN4QixRQUF2QixJQUFJLFNBQVMsSUFBSSxJQUFTLEtBQUssS0FBSyxRQUFRLEdBQUc7WUFDeEIsUUFBdkIsSUFBSSxTQUFTLElBQUksSUFBUyxLQUFLLElBQUksR0FBRztZQUNmLFFBQXZCLElBQUksU0FBUyxJQUFZLElBQUksU0FBUztZQUVmLFFBQXZCLElBQUksUUFBUSxHQUFHLEdBQUcsR0FBTztZQUNGLFFBQXZCLElBQUksUUFBUSxHQUFHLEdBQUcsR0FBTztZQUNGLFFBQXZCLElBQUksUUFBUSxJQUFJLEdBQUcsR0FBTTtZQUNELFFBQXhCLElBQUksUUFBUSxJQUFJLEdBQUcsS0FBTztnQ0FFZCxPQUFPLEtBQUssUUFBUTs7O2dCQUE1Qjs2QkFDYSxFQUFFLEVBQUU7OztvQkFBYjtpQ0FDYSxFQUFFLEVBQUU7Ozt3QkFBYjt3QkFDQSxRQUFRLElBQUksS0FBSyxLQUFLO3dCQUNULFFBQWIsTUFBTSxPQUFTO3dCQUN3QyxRQUF2RCxNQUFNLGdCQUFPOzttQ0FBTSxFQUFFLEtBQUssV0FBVSxZQUFNLEVBQUUsR0FBTTsyQkFBTzs7O2dCQUNOLFFBQTNELEtBQUssVUFBVSxJQUFJLEtBQUssUUFBTyxLQUFLLFVBQVUsSUFBSSxLQUFLLElBQU07Ozs7O1lBSWpFO1lBQ0EsT0FBTyxNQUFNLE1BQU07WUFDbkIsS0FBSyxPQUFLO1lBQ1YsTUFBTSxLQUFLO1lBQ1g7O3VCQUFZLE1BQU0sTUFBTSxlQUFlLE1BQU0sTUFBTTs7WUFDbkQsTUFBUztZQUNMLFFBQUosSUFBTSxNQUFNLE1BQU07WUFFbEIsT0FBTztZQUNQLE9BQU8sTUFBTSxXQUFXLElBQUksSUFBSTtZQUNoQyxJQUFJO1lBQ2EsUUFBakIsTUFBTSxNQUFNLEtBQU8sT0FBSztZQUNmLFFBQVQsU0FBVztZQUVYLE9BQU8sTUFBTSxXQUFXO1lBQ3hCLElBQUk7WUFDYSxRQUFqQixNQUFNLE1BQU0sS0FBTztZQUNWLFFBQVQsU0FBVztZQUVYLE1BQU0sS0FBSztZQUNYLE1BQU07WUFDTixPQUFPLE1BQU0sV0FBVyxJQUFJLElBQUk7WUFDaEMsSUFBSTtZQUNLLFFBQVQsU0FBVzs7OztZQUlYO1lBQ0EsS0FBSyxNQUFNLE1BQU0sT0FBSztZQUN0QixPQUFPO1lBQ1AsT0FBTyxNQUFNLFdBQVcsSUFBSSxJQUFJO1lBQ2hDLElBQUk7WUFDSixNQUFNLE1BQU0sU0FBUyxFQUFFLEdBQUc7WUFDMUIsT0FBTyxNQUFNLFdBQVc7WUFDeEIsSUFBSTtZQUNxQixRQUF6QixNQUFNLE1BQU0sYUFBZTs7OztZQUkzQixPQUFNLE1BQU07WUFDTSxRQUFsQixPQUFPLFdBQWE7WUFDRixRQUFsQixPQUFPLFdBQWE7WUFDcEIsT0FBTyxPQUFPLE1BQU07WUFFcEIsTUFBTTtZQUNOLE1BQU07WUFDaUIsUUFBdkIsT0FBTyxNQUFNLFVBQVk7WUFDRixRQUF2QixPQUFPLE1BQU0sVUFBWTtZQUV6QjtZQUNBLE1BQU07WUFDaUIsUUFBdkIsT0FBTyxNQUFNLFVBQVk7WUFFekIsT0FBTztZQUNQLE1BQU07WUFDaUIsUUFBdkIsT0FBTyxNQUFNLFVBQVk7Ozs7WUFJekIsT0FBTSxNQUFNO1lBQ1osTUFBTTtZQUNOLE1BQU07WUFDTjtZQUNBLElBQUk7WUFDc0IsUUFBMUIsT0FBTyxNQUFNLGNBQWdCLEVBQUU7WUFDb0IsUUFBbkQsT0FBTyxNQUFNLHdCQUF3QixHQUFHLE1BQU0sRUFBRSxJQUFNLEVBQUU7WUFDTCxRQUFuRCxPQUFPLFdBQVcsT0FBTyxNQUFNLGVBQXVCLEVBQUU7WUFDTCxRQUFuRCxPQUFPLE1BQU0sRUFBRSxNQUF1QyxFQUFFO1lBRXhELE1BQU07WUFDTixJQUFJO1lBQ21CLFFBQXZCLE9BQU8sTUFBTSxVQUFZO1lBQ0MsUUFBMUIsT0FBTyxNQUFNLGNBQWdCLEVBQUU7WUFDb0IsUUFBbkQsT0FBTyxXQUFXLE9BQU8sTUFBTSxlQUF1QixFQUFFO1lBQ0wsUUFBbkQsT0FBTyxNQUFNLEVBQUUsTUFBdUMsRUFBRTtZQUV4RDtZQUNBO1lBQ0EsSUFBSTtZQUNzQixRQUExQixPQUFPLE1BQU0sY0FBZ0IsRUFBRTtZQUNvQixRQUFuRCxPQUFPLFdBQVcsT0FBTyxNQUFNLGVBQXVCLFVBQU0sRUFBRSxPQUFPLE1BQU0sT0FBSzs7OztZQUloRixPQUFNLE9BQU8sS0FBSyxRQUFRLFFBQVEsUUFBUSxLQUFLLEtBQUs7WUFDcEQsT0FBTyxVQUFVO1lBQ1osUUFBTCxLQUFPO1lBQ1csUUFBbEIsU0FBUyxTQUFXO1lBRXVCLFFBQTNDLE9BQU87O3VCQUFpQixNQUFNOztZQUNGLFFBQTVCLFNBQVMsVUFBcUI7WUFDRixRQUE1QixTQUFTLE9BQXFCO1lBQ0YsUUFBNUIsT0FBTyxNQUFNLFVBQWlCO1lBQ0YsUUFBNUIsT0FBTyxXQUF1QjtZQUU5QixPQUFPLE1BQU0sV0FBVztZQUN4QixPQUFPO1lBQ1AsTUFBTTtZQUNpQixRQUF2QixPQUFPLE1BQU0sVUFBWTtZQUNGLFFBQXZCLE9BQU8sV0FBa0I7WUFDekIsT0FBTyxNQUFNO1lBQ1UsUUFBdkIsT0FBTyxNQUFNLFVBQVk7Ozs7WUFJekIsT0FBTSxPQUFPLEtBQUssUUFBUSxRQUFRLFFBQVEsSUFBSTtZQUNsQixRQUE1QixVQUFVLFdBQVcsT0FBUztZQUNGLFFBQTVCLFVBQVUsYUFBb0I7WUFDWixRQUFsQixTQUFTLFNBQVc7WUFFcEIsT0FBTyxNQUFNLFdBQVcsUUFBUTtZQUNoQyxPQUFPLE1BQU0sY0FBYyxFQUFFO1lBQzdCLE1BQU07WUFFdUIsUUFBN0IsU0FBUyxVQUFzQjtZQUNGLFFBQTdCLE9BQU8sV0FBd0I7WUFDRixRQUE3QixPQUFPLE1BQU0sVUFBa0I7WUFDRixRQUE3QixPQUFPLE1BQU0sY0FBbUIsRUFBRTtZQUNMLFFBQTdCLE9BQU8sTUFBTSxVQUFrQjtZQUUvQixPQUFPO1lBQ1AsT0FBTyxNQUFNLGdCQUFnQixFQUFFLEVBQUUsRUFBRTtZQUNQLFFBQTVCLFVBQVUsV0FBVyxPQUFTO1lBQzlCLE1BQU07WUFDdUIsUUFBN0IsT0FBTyxNQUFNLFVBQWtCO1lBQ0YsUUFBN0IsT0FBTyxNQUFNLGNBQW1CLEVBQUU7WUFDTCxRQUE3QixPQUFPLFdBQXdCOzs7O1lBSS9CLE9BQU0sT0FBTyxLQUFLLFFBQVEsUUFBUSxRQUFRLElBQUk7WUFDOUMsT0FBTyxNQUFNLGNBQWMsRUFBRTtZQUM3QixNQUFNO1lBQ2lCLFFBQXZCLE9BQU8sTUFBTSxVQUFZO1lBQ0YsUUFBdkIsU0FBUyxTQUFnQjtZQUNGLFFBQXZCLE9BQU8sV0FBa0I7WUFFekIsT0FBTyxNQUFNLGdCQUFnQixFQUFFLEVBQUUsRUFBRTtZQUNuQyxNQUFNO1lBQ2lCLFFBQXZCLE9BQU8sTUFBTSxVQUFZOzs7O1lBSXpCLE9BQU0sUUFBUSxRQUFRLFFBQVEsR0FBRyxHQUFHLFFBQVEsR0FBRyxJQUFJLE1BQU07WUFDZCxRQUEzQyxPQUFPOzt1QkFBaUIsTUFBTTtpQkFBaUIsY0FBYyxrQkFBa0IsVUFBVTtZQUNsRSxRQUF2QixPQUFPLE1BQU0sVUFBWTtZQUNGLFFBQXZCLE1BQU0sS0FBSyxPQUFjO1lBQ0YsUUFBdkIsTUFBTSxLQUFLLEdBQUcsS0FBVztZQUNGLFFBQXZCLE1BQU0sS0FBSyxHQUFHLEtBQVc7WUFDRixRQUF2QixTQUFTLFNBQWdCO1lBQ0YsUUFBdkIsT0FBTyxXQUFrQjtZQUNGLFFBQXZCLFNBQVMsUUFBUSxLQUFROzs7O1lBSXpCLE9BQU0sTUFBTTs7dUJBQVk7Z0JBQU8sUUFBUSxpQkFBaUIsTUFBTTtZQUM5RCxNQUFNO1lBQ1ksUUFBbEIsTUFBTSxLQUFLLE9BQVM7WUFDRixRQUFsQixTQUFTLFNBQVc7Ozs7WUFJcEIsT0FBTSxRQUFRO1lBQ2dCLFFBQTlCLE1BQU0sS0FBSyxjQUFLOzt1QkFBTSxFQUFFO2dCQUFTLGVBQWUsYUFBYSxTQUFTLFlBQVksbUJBQW1CO1lBQ2xGLFFBQW5CLE1BQU0sS0FBSyxHQUFHLEtBQU8sS0FBSyxNQUFNO1lBQ2IsUUFBbkIsTUFBTSxLQUFLLEdBQUcsS0FBTztZQUNPLFFBQTVCLE1BQU0sT0FBTyxNQUFNLEtBQUssSUFBTTtZQUNGLFFBQTVCLE1BQU0sT0FBTyxNQUFNLEtBQUssSUFBTTtZQUNYLFFBQW5CLE1BQU0sS0FBSyxHQUFHLEtBQU87WUFFckIsTUFBTSxRQUFRLE1BQU07WUFDUSxRQUE1QixNQUFNLE9BQU8sTUFBTSxLQUFLLElBQU07WUFDUCxRQUF2QixNQUFNLEtBQUssR0FBRyxJQUFJLEtBQU87WUFFekIsTUFBTSxLQUFLLEdBQUcsSUFBSSxPQUFPO1lBQ0csUUFBNUIsTUFBTSxPQUFPLE1BQU0sS0FBSyxJQUFNO1lBQzlCLElBQUksU0FBUSxLQUFLO1lBQ1ksUUFBN0IsTUFBTSxPQUFPLE1BQU0sbUJBQVk7WUFDL0IsTUFBTSxVQUFVLEtBQUssSUFBSSxLQUFLLE9BQU8sSUFBSSxTQUFTLEtBQUssSUFBSSxLQUFLLE9BQU8sS0FBSyxLQUFLO1lBQ3BELFFBQTdCLE1BQU0sS0FBSyxjQUFLOzt1QkFBTSxFQUFFO2dCQUFRLFVBQVU7Ozs7WUFJMUM7WUFDQSxJQUFJO1lBQ0osT0FBTztZQUNPLFFBQWQsSUFBSSxVQUFZO1lBRWhCLE9BQU87WUFDVSxRQUFqQixJQUFJLFVBQWU7WUFDRixRQUFqQixJQUFJLGNBQWdCO1lBRXBCLE1BQU07WUFDVyxRQUFqQixJQUFJLFVBQWU7WUFDRCxRQUFsQixPQUFPLFdBQWE7WUFDRixRQUFsQixPQUFPLFdBQWE7WUFDSCxRQUFqQixJQUFJLGNBQWdCO1lBRXBCLE9BQU87WUFDUCxNQUFNO1lBQ1EsUUFBZCxJQUFJLFVBQVk7WUFFaEIsT0FBTztZQUNQLE9BQU8sTUFBTSxXQUFXO1lBQ3hCLE9BQU8sTUFBTSxnQkFBZ0IsRUFBRSxFQUFFLEVBQUU7WUFDbkMsTUFBTTtZQUNRLFFBQWQsSUFBSSxVQUFZO1lBQ1UsUUFBMUIsT0FBTyxNQUFNLEVBQUU7WUFDZixNQUFNO1lBQ1EsUUFBZCxJQUFJLFVBQVk7Ozs7WUFJaEI7WUFDQSxJQUFJO1lBQ0osS0FBSyxLQUFLLFFBQVE7WUFDbEIsS0FBSyxLQUFLLFFBQVE7WUFDRCxRQUFqQixJQUFJLGNBQWdCLFNBQVM7WUFDN0IsTUFBTTtZQUNRLFFBQWQsSUFBSSxVQUFZO1lBRWhCLElBQUk7WUFDSixPQUFPO1lBQ1AsT0FBTztZQUNQLElBQUksZ0JBQWdCLGtCQUFrQixZQUFZO1lBQ2xELE1BQU07WUFDUSxRQUFkLElBQUksVUFBWTtZQUVoQixJQUFJO1lBQ0osT0FBTztZQUNPLFFBQWQsSUFBSSxVQUFZO1lBQ2hCLElBQUk7WUFDSixNQUFNO1lBQ1EsUUFBZCxJQUFJLFVBQVk7WUFFaEIsT0FBTztpQkFDSCxJQUFLLE9BQUk7O2dCQUNULEtBQUssS0FBSyxZQUFZOztZQUNGLFFBQXhCLElBQUksYUFBYSxPQUFTO1lBQ0YsUUFBeEIsSUFBSSwwQkFBc0I7WUFDMUIsT0FBTzs7OztZQUlQLE9BQU0sUUFBUSxRQUFRLFNBQVMsTUFBTTtZQUNyQzs7dUJBQVksT0FBTyxjQUFjOztZQUNqQyxPQUFPO1lBRUUsUUFBVDtZQUN1QixRQUF2QixPQUFPLE1BQU0sVUFBWTtZQUNoQixRQUFUO1lBQ3VCLFFBQXZCLE9BQU8sTUFBTSxVQUFZO1lBQ2hCLFFBQVQsV0FBYSxjQUFjLFNBQVMsVUFBVTtZQUN2QixRQUF2QixPQUFPLE1BQU0sVUFBWTtZQUNGLFFBQXZCLE1BQU0sa0JBQVMsS0FBVTtZQUNGLFFBQXZCLE9BQU8sV0FBa0I7bUJBRWxCLFNBQVM7WUFDaEIsT0FBTyxNQUFNLFdBQVcsSUFBSSxHQUFHO1lBQy9CLE9BQU87WUFDRSxRQUFUO1lBQ3VCLFFBQXZCLE9BQU8sTUFBTSxVQUFZO1lBRXpCLE9BQU8sTUFBTSxXQUFXLElBQUksR0FBRyxHQUFHO1lBQ2xDLE9BQU8sTUFBTSxhQUFhLEVBQUU7WUFDbkIsUUFBVDtZQUVBLE9BQU8sTUFBTSxXQUFXLElBQUksR0FBRztZQUMvQixPQUFPLE1BQU0sYUFBYSxFQUFFO1lBQ25CLFFBQVQ7WUFDQSxPQUFPLE1BQU0sYUFBYSxFQUFFLElBQUksRUFBRTtZQUN6QixRQUFUO1lBRUEsT0FBTyxNQUFNLFdBQVcsR0FBRyxHQUFHO1lBQzlCLE9BQU87WUFDRSxRQUFUO1lBRUEsT0FBTyxNQUFNLFdBQVcsSUFBSSxHQUFHO1lBQy9CLE9BQU87WUFDUCxPQUFPLE1BQU0sV0FBVztZQUN4QixPQUFPO1lBQ0UsUUFBVDtZQUN1QixRQUF2QixPQUFPLE1BQU0sVUFBWTtZQUN6QixPQUFPLE1BQU0sV0FBVzs7OztZQUl4QixPQUFNLFFBQVEsUUFBUSxjQUFjLE1BQU07WUFDRSxRQUE1QyxPQUFPOzt1QkFBaUIsTUFBTTtpQkFBa0IsY0FBYyxjQUFjLFVBQVU7WUFDL0QsUUFBdkIsT0FBTyxNQUFNLFVBQVk7WUFDRixRQUF2QixNQUFNLGtCQUFTLEtBQVU7WUFFekIsT0FBTyxNQUFNLFdBQVc7WUFDeEIsT0FBTyxNQUFNLFdBQVcsUUFBUTtZQUNoQyxPQUFPO1lBQ3FDLFFBQTVDLE9BQU87O3VCQUFpQixNQUFNOztZQUNQLFFBQXZCLE9BQU8sTUFBTSxVQUFZO1lBRXpCLFNBQVM7WUFDVCxPQUFPO1lBQ3FDLFFBQTVDLE9BQU87O3VCQUFpQixNQUFNOzs7OztZQUk5QixPQUFNLFFBQVEsTUFBTTtZQUNwQixpQkFBTzs7Z0JBQ0gsT0FBTyxNQUFNLFVBQVUsS0FBSyxNQUFNO3VCQUNsQyxPQUFPOzsyQkFBaUIsTUFBTTttQkFBYTs7WUFFakMsUUFBZCxLQUFLLFFBQVc7WUFDRixRQUFkLEtBQUssUUFBVztZQUNGLFFBQWQsS0FBSyxTQUFXO1lBQ0YsUUFBZCxLQUFLLFFBQVc7WUFDRixRQUFkLEtBQUssUUFBVztZQUNPLFFBQXZCLE9BQU8sTUFBTSxVQUFZO1lBQ2UsUUFBeEMsTUFBTSxLQUFLLGNBQUs7O3VCQUFNLEVBQUU7ZUFBTSxNQUFNLEtBQU87Ozs7WUFJM0MsT0FBTSxRQUFRLFFBQVEsS0FBSyxJQUFJLE1BQU07WUFDTSxRQUEzQyxPQUFPOzt1QkFBaUIsTUFBTTs7WUFDWixRQUFsQixNQUFNLEtBQUssT0FBUzs7OztZQUlwQixPQUFNLFFBQVEsV0FBVyxNQUFNO1lBQ3lDLFFBQXhFLFFBQVEsY0FBYzs7dUJBQWMsTUFBTTtlQUFhLGNBQUs7O3VCQUFNLEVBQUU7Z0JBQU87WUFDcEQsUUFBdkIsT0FBTyxNQUFNLFVBQVk7WUFDUCxRQUFsQixTQUFTLFNBQVc7Ozs7WUFJcEIsT0FBTSxNQUFNLEVBQUUsUUFBUSxTQUFTLE1BQU07WUFDckMsTUFBTTtZQUNOLElBQUk7WUFDbUIsUUFBdkIsU0FBUyxTQUFnQixJQUFJLEVBQUU7WUFDUixRQUF2QixTQUFTLE1BQU0sRUFBVTtZQUNGLFFBQXZCLE9BQU8sTUFBTSxVQUFZO1lBQ0YsUUFBdkIsT0FBTyxXQUFrQjtZQUV6QixNQUFNO1lBQ04sSUFBSTtZQUNtQixRQUF2QixTQUFTLFNBQWdCO1lBQ1UsUUFBbkMsSUFBSSxRQUFRLElBQUksbUJBQXFCO1lBRXJDLFNBQVMsT0FBTyxJQUFJLEVBQUU7WUFDdEIsTUFBTTtZQUNpQixRQUF2QixTQUFTLFNBQWdCO1lBQ0YsUUFBdkIsT0FBTyxNQUFNLFVBQVk7Ozs7WUFJekIsT0FBTSxPQUFPLEtBQUssUUFBUSxRQUFRO1lBQ2xDLE9BQU8sVUFBVTtZQUNMLG9CQUFOLE9BQVE7WUFDSSxRQUFsQixTQUFTLFNBQVc7WUFFcEIsTUFBTTtZQUNpQixRQUF2QixPQUFPLE1BQU0sVUFBWTtZQUNGLFFBQXZCLFNBQVMsU0FBZ0I7WUFDRixRQUF2QixPQUFPLFdBQWtCO1lBRXpCLE1BQU07WUFDaUIsUUFBdkIsT0FBTyxNQUFNLGFBQWUsV0FBVztZQUNoQixRQUF2QixPQUFPLFdBQWtCO1lBQ3pCIn0=

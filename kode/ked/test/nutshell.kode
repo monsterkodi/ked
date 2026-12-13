@@ -11,6 +11,44 @@ nutshell = ked.nutshell
 turns    = nutshell.turns
 prompt   = nutshell.prompt
 indent   = turns.constructor.INDENT
+base     = config.data
+tab      = ked.title.titletabs.active
+fixture  = ked.testPath 'files/coco/session.jsonl'
+fence    = '`'.repeat 3
+capL     = String.fromCharCode 0xe0b6
+capR     = String.fromCharCode 0xe0b4
+
+say    = text opts -> post.emit 'nutshell.message' text opts
+update = u -> post.emit 'nutshell.update' u
+fill   = n -> for i in 0...n ➜ say "m#{i}"
+press  = combo -> ked.onKey combo keyinfo.forCombo(combo)
+enter  = -> ked.onKey 'return' {key:'return' combo:'return' char:'\n' mod:''}
+wheel  = dir n=1 -> for i in 0...n ➜ turns.onWheel type:'wheel' dir:dir cell:[3 turns.cells.y+1]
+rowOf  = m -> turns.items.findIndex (item) -> item.msg == m and not item.line?
+
+row     = y -> [0...ked.t.cols()].map((x) -> ked.screen.get_char x y).join ''
+bodyRow = r -> row(turns.cells.y+r)[turns.cells.x+indent..].trimEnd()
+
+draw = ->
+    ked.screen.init()
+    nutshell.draw()
+
+posted = events f ->
+    sent   = []
+    events = [].concat events
+    orig   = post.emit
+    post.emit = (event args...) -> if event in events ➜ sent.push [event].concat(args) else orig.apply post [event].concat(args)
+    f()
+    post.emit = orig
+    sent
+
+session = -> for m in new cocoTrans(fixture 0).read() ➜ say m.text m
+
+answer = text ->
+    file = ked.testFile "coco/answer#{Date.now()}#{Math.random()}.jsonl"
+    entry = type:'assistant' timestamp:'2026-12-11T06:00:00.000Z' message:{content:[{type:'text' text:text}]}
+    fs.writeFileSync file JSON.stringify(entry) + '\n'
+    for m in new cocoTrans(file 0).read() ➜ say m.text m
 
 reset = ->
     nutshell.setActive false
@@ -20,36 +58,38 @@ reset = ->
     prompt.state.loadLines ['']
     prompt.state.clearHistory()
     delete nutshell.lastSent
+    delete nutshell.sized
+    delete nutshell.unmaxed
+    delete ked.coco
+    ked.session.del 'nutshell'
+    ked.title.titletabs.active = tab
+    config.data = base
     editor.grabFocus()
     ked.arrange()
 
-capture = ->
-    sent = []
-    orig = post.emit
-    post.emit = (event args...) ->
-        sent.push [event].concat(args)
-        orig.apply post [event].concat(args)
-    [sent orig]
-
-press = combo ->
-    ked.onKey combo keyinfo.forCombo(combo)
-
-open = ->
-    nutshell.setActive true
-    nutshell.show()
-    ked.arrange()
-
-row = y ->
-    [0...ked.t.cols()].map((x) -> ked.screen.get_char x y).join ''
-
-fence = '`'.repeat 3
-
-answer = text ->
-    file = ked.testFile "coco/answer#{Date.now()}#{Math.random()}.jsonl"
-    entry = type:'assistant' timestamp:'2026-12-11T06:00:00.000Z' message:{content:[{type:'text' text:text}]}
-    fs.writeFileSync file JSON.stringify(entry) + '\n'
-    for m in new cocoTrans(file 0).read()
-        post.emit 'nutshell.message' m.text m
+setup = o ->
+    reset()
+    config.data = Object.assign {} base, nutshell:o?.nutshell
+    ked.coco = o.coco if o?.coco
+    nutshell.sized = o.sized if o?.sized
+    ked.title.titletabs.active = o.tab if o?.tab != undefined
+    if o?.editor
+        editor.state.loadLines o.editor
+        editor.state.setMainCursor 0 0
+    if not o?.hidden
+        nutshell.setActive true
+        nutshell.show()
+        ked.arrange()
+    for m in o?.msgs ? []
+        m = [m] if not (m is arr)
+        say m[0] m[1]
+    session() if o?.session
+    if o?.prompt
+        prompt.state.loadLines o.prompt
+        ked.arrange()
+    prompt.grabFocus() if o?.focus == 'prompt'
+    turns.grabFocus()  if o?.focus == 'turns'
+    draw() if o?.draw
 
 deltaBody = """
     diff --git a/src/a.kode b/src/a.kode
@@ -77,11 +117,11 @@ outsideBody = """
 
   ▸ layout
 
-        reset()
+        setup hidden:true
         free = editor.cells.rows
         nutshell.hidden() ▸ true
 
-        open()
+        setup()
         nutshell.cells.x    ▸ 0
         nutshell.cells.cols ▸ ked.t.cols()
         nutshell.cells.rows ▸ nutshell.height()
@@ -92,12 +132,12 @@ outsideBody = """
         turns.cells.cols    ▸ ked.t.cols() - 2
         turns.cells.x       ▸ 1
 
-        reset()
+        setup hidden:true
         editor.cells.rows ▸ free
 
   ▸ toggle
 
-        reset()
+        setup hidden:true
         ked.onKey 'shift+alt+cmd+c' {}
         nutshell.visible() ▸ true
         nutshell.active    ▸ true
@@ -106,14 +146,10 @@ outsideBody = """
         nutshell.hidden()  ▸ true
         nutshell.active    ▸ false
         ked.session.get('nutshell▸active') ▸ false
-        reset()
 
   ▸ messages
 
-        reset()
-        post.emit 'nutshell.message' 'one'
-        post.emit 'nutshell.message' error:'two' symbol:'✘'
-        post.emit 'nutshell.message' 'three' body:'more'
+        setup hidden:true msgs:['one' {error:'two' symbol:'✘'} ['three' {body:'more'}]]
         turns.msgs.length ▸ 3
         turns.entries()[0] ▸ type:'info' text:'one' time:turns.msgs[0].time
         turns.msgs[1].type   ▸ 'error'
@@ -122,8 +158,7 @@ outsideBody = """
         (turns.msgs[0].time <= Date.now()) ▸ true
         (turns.msgs[0].time > 0) ▸ true
 
-        for i in 0...250
-            post.emit 'nutshell.message' "m#{i}"
+        fill 250
         turns.msgs.length ▸ 200
         turns.msgs[199].text ▸ 'm249'
         turns.msgs[0].text   ▸ 'm50'
@@ -131,14 +166,14 @@ outsideBody = """
         turns.clear()
         turns.msgs.length ▸ 0
 
-  
   ▸ prompts and answers arrive expanded
 
-        reset()
-        post.emit 'nutshell.message' 'ask'    type:'ask'    body:'ask\nmore'
-        post.emit 'nutshell.message' 'answer' type:'answer' body:'answer\nmore'
-        post.emit 'nutshell.message' 'tool'   type:'tool'   body:'tool\nmore'
-        post.emit 'nutshell.message' 'plain'
+        setup hidden:true msgs:[
+            ['ask'    {type:'ask'    body:'ask\nmore'}]
+            ['answer' {type:'answer' body:'answer\nmore'}]
+            ['tool'   {type:'tool'   body:'tool\nmore'}]
+            'plain'
+        ]
         turns.msgs.map((m) -> m.item.expanded) ▸ [true true false false]
         turns.rowList().length ▸ 4 + 3 + 3
         turns.rowList().map((i) -> i.line ? '') ▸ ['' 'ask' 'more' '' '' 'answer' 'more' '' '' '']
@@ -147,21 +182,15 @@ outsideBody = """
         turns.msgs[0].item.expanded = false
         turns.rowList().length ▸ 4 + 3
 
-        post.emit 'nutshell.message' 'task' type:'task'
+        say 'task' type:'task'
         turns.rowList().length ▸ 4 + 3 + 1
 
         turns.setMsgs turns.entries()
         turns.msgs.map((m) -> m.item.expanded) ▸ [true true false false true]
 
-        turns.clear()
-
   ▸ the turns are a readonly editor
 
-        reset()
-        open()
-        post.emit 'nutshell.message' 'one'
-        post.emit 'nutshell.message' 'two' body:'b1\nb2'
-        post.emit 'nutshell.message' 'three'
+        setup msgs:['one' ['two' {body:'b1\nb2'}] 'three']
         state = turns.state
         pad   = ' '.repeat indent
         state.readOnly ▸ true
@@ -204,13 +233,10 @@ outsideBody = """
         turns.hasFocus() ▸ true
         press 'esc'
         turns.hasFocus() ▸ false
-        reset()
 
   ▸ the divider resizes the nutshell
 
-        reset()
-        delete config.data.nutshell
-        open()
+        setup()
         grip = nutshell.resizer
         mouse = type row col=10 -> grip.onMouse type:type cell:[col row] button:'left'
 
@@ -219,14 +245,12 @@ outsideBody = """
         grip.cells.x    ▸ 0
         grip.cells.cols ▸ ked.t.cols()
 
-        ked.screen.init()
-        nutshell.draw()
+        draw()
         row(grip.cells.y).trim() ▸ ''
 
         mouse 'move' grip.cells.y
         grip.hover ▸ true
-        ked.screen.init()
-        nutshell.draw()
+        draw()
         row(grip.cells.y).includes('─ ') ▸ true
 
         h = nutshell.height()
@@ -291,17 +315,13 @@ outsideBody = """
 
         mouse 'move' 0
         grip.hover ▸ false
-        ked.screen.init()
-        nutshell.draw()
+        draw()
         row(nutshell.cells.y).trim() ▸ ''
 
         delete nutshell.sized
         nutshell.height() ▸ 10
         nutshell.sized = 7
         nutshell.height() ▸ 7
-        delete nutshell.sized
-        ked.session.set 'nutshell▸height' undefined
-        reset()
 
   ▸ the nutshell is restored by the session
 
@@ -315,14 +335,9 @@ outsideBody = """
             ked.session.del 'nutshell'
             editor.grabFocus()
 
-        reset()
-        open()
-        post.emit 'nutshell.message' 'one' symbol:'✔' fg:'#0f0'
-        post.emit 'nutshell.message' error:'two' body:'line a\nline b'
-        prompt.state.loadLines ['draft' '  - not sent: yet' 'last']
+        setup msgs:[['one' {symbol:'✔' fg:'#0f0'}] {error:'two' body:'line a\nline b'}] prompt:['draft' '  - not sent: yet' 'last'] focus:'prompt'
         nutshell.lastSent = 'was sent'
         nutshell.resize 7
-        prompt.grabFocus()
         saved = turns.entries()
         nutshell.save()
 
@@ -355,11 +370,10 @@ outsideBody = """
         nutshell.restoreFocus()
         prompt.hasFocus()           ▸ true
         forget()
-        reset()
 
     ▸ a new process takes the nutshell over from the old session
 
-        ked.session.del 'nutshell'
+        setup hidden:true
         post.emit 'session.merge' {files:{} nutshell:{draft:'kept' active:true height:9 turns:[{text:'t' type:'info' symbol:'' time:1}]}}
         ked.session.get('nutshell▸draft')  ▸ 'kept'
         ked.session.get('nutshell▸active') ▸ true
@@ -369,7 +383,6 @@ outsideBody = """
         ked.session.del 'nutshell'
         post.emit 'session.merge' {files:{}}
         ked.session.get('nutshell') ▸ undefined
-        ked.session.del 'nutshell'
 
   ▸ the session values survive the noon format
 
@@ -383,10 +396,7 @@ outsideBody = """
         back.nutshell.turns[0]                   ▸ msgs[0]
         back.nutshell.turns[1].timeout           ▸ 0
 
-        reset()
-        turns.clear()
-        for m in msgs
-            post.emit 'nutshell.message' m.text m
+        setup hidden:true msgs:msgs.map((m) -> [m.text m])
         nutshell.save()
         stored = ked.session.get 'nutshell▸turns'
         stored.map((m) -> Object.keys(m).filter((k) -> not m[k]?)) ▸ [[] [] []]
@@ -396,11 +406,10 @@ outsideBody = """
         round.turns[0].fg              ▸ [0 255 0]
         round.turns[1].body            ▸ undefined
         round.turns[1].fg              ▸ undefined
-        reset()
 
     ▸ restored turns are sanitized
 
-        reset()
+        setup hidden:true
         ked.session.set 'nutshell▸turns' [
             {text:'a' type:'info' symbol:'⦿' fg:'undefined' body:'undefined' timeout:0 time:1}
             {text:'b' type:'error' symbol:'⚠' fg:[1 2] body:'' time:2}
@@ -412,14 +421,10 @@ outsideBody = """
         turns.msgs.map((m) -> m.fg)     ▸ [undefined undefined undefined [1 2 3]]
         turns.msgs.map((m) -> m.body)   ▸ [undefined undefined undefined 'real']
         turns.msgs.map((m) -> m.time)   ▸ [1 2 0 4]
-        ked.session.del 'nutshell'
-        turns.clear()
-        reset()
 
     ▸ the session of the nutshell is cleaned
 
-        reset()
-        ked.session.del 'nutshell'
+        setup hidden:true
         nutshell.save()
         ked.session.get('nutshell▸turns') ▸ undefined
         ked.session.get('nutshell▸draft') ▸ undefined
@@ -447,12 +452,10 @@ outsideBody = """
         nutshell.restore()
         nutshell.restoreFocus()
         editor.hasFocus() ▸ true
-        ked.session.del 'nutshell'
-        reset()
 
   ▸ showMessage can skip the title
 
-        reset()
+        setup hidden:true
         shown = ked.title.msg
         ked.title.clearMessage()
 
@@ -468,15 +471,10 @@ outsideBody = """
         cocoTools.showMessage title:'with body' body:'b' nutshellOnly:true
         ked.title.titletabs.tabs.length ▸ 0
         turns.msgs[-1].body ▸ 'b'
-        reset()
 
   ▸ a toggle only splices the body rows
 
-        reset()
-        open()
-        post.emit 'nutshell.message' 'one'
-        post.emit 'nutshell.message' 'two' body:'b1\nb2'
-        post.emit 'nutshell.message' 'three'
+        setup msgs:['one' ['two' {body:'b1\nb2'}] 'three']
         state = turns.state
         top    = state.s.lines[0]
         bottom = state.s.lines[2]
@@ -502,16 +500,11 @@ outsideBody = """
 
         turns.toggle turns.msgs[0]
         state.s.lines.length          ▸ 3
-        reset()
 
   ▸ a toggle keeps the view and moves the cursor
 
-        reset()
-        open()
-        rows = turns.cells.rows
-        post.emit 'nutshell.message' 'top' body:'b1\nb2\nb3'
-        for i in 0...rows*2
-            post.emit 'nutshell.message' "m#{i}"
+        setup msgs:[['top' {body:'b1\nb2\nb3'}]]
+        fill turns.cells.rows*2
         state = turns.state
         state.setView [0 0] 0
         state.setCursors [[0 5]] adjust:false
@@ -521,23 +514,17 @@ outsideBody = """
         turns.toggle turns.msgs[0]
         state.s.view      ▸ [0 0]
         state.mainCursor() ▸ [0 5]
-        reset()
 
   ▸ drawing
 
-        reset()
-        open()
-        post.emit 'nutshell.message' 'one'
-        post.emit 'nutshell.message' error:'two'
-        ked.screen.init()
-        nutshell.draw()
+        setup msgs:['one' {error:'two'}] draw:true
         y = turns.cells.y
         ked.screen.get_char(0 y)   ▸ ' '
-        ked.screen.get_char(1 y)   ▸ ''
+        ked.screen.get_char(1 y)   ▸ capL
         ked.screen.get_char(2 y)   ▸ '⦿'
-        tx = turns.cells.x + turns.constructor.INDENT
+        tx = turns.cells.x + indent
         row(y)[3...tx+3]           ▸ ' '.repeat(tx-3) + 'one'
-        ked.screen.get_char(tx+3 y)  ▸ ''
+        ked.screen.get_char(tx+3 y)  ▸ capR
         ked.screen.get_char(2 y+1) ▸ '⚠'
         row(y+2).trim()            ▸ ''
         ked.screen.get_bg(2 y)     ▸ theme.message.info.bg
@@ -547,29 +534,18 @@ outsideBody = """
         ked.screen.get_bg(30 y)    ▸ theme.nutshell.bg
         ked.screen.get_bg(30 nutshell.cells.y) ▸ theme.nutshell.frame
 
-        reset()
-        ked.screen.init()
-        nutshell.draw()
+        setup hidden:true draw:true
         row(nutshell.cells.y).trim() ▸ ''
 
   ▸ a click expands the body below its bubble
 
-        reset()
-        open()
+        setup msgs:['first' ['with body' {body:'one\ntwo\n\nfour'}] 'last'] draw:true
         click = y col=1 ->
             cell = [turns.cells.x+col y]
             ret = turns.onMouse type:'press' button:'left' cell:cell
             turns.onMouse type:'release' button:'left' cell:cell
             ret
-        post.emit 'nutshell.message' 'first'
-        post.emit 'nutshell.message' 'with body' body:'one\ntwo\n\nfour'
-        post.emit 'nutshell.message' 'last'
         y = turns.cells.y
-        draw = ->
-            ked.screen.init()
-            nutshell.draw()
-
-        draw()
         row(y+2).includes('last')      ▸ true
 
         click y
@@ -596,63 +572,51 @@ outsideBody = """
         draw()
         row(y+2).includes('last') ▸ true
         turns.entries().map((e) -> e.expanded) ▸ [undefined undefined undefined]
-        reset()
 
     ▸ an expanded bubble shrinks to cap icon space cap
 
-        reset()
-        open()
-        post.emit 'nutshell.message' 'with body' body:'one'
+        setup msgs:[['with body' {body:'one'}]]
         m = turns.msgs[0]
-        indent = turns.constructor.INDENT
         m.item.expanded = false
         m.want() ▸ indent + 'with body'.length + 1
         m.item.expanded = true
         m.want() ▸ 4
-        reset()
 
     ▸ a long body wraps and is cut
 
-        reset()
-        open()
-        cols   = turns.cells.cols
-        post.emit 'nutshell.message' 'big' body:'x'.repeat(cols*2)
-        post.emit 'nutshell.message' 'next'
+        setup()
+        cols = turns.cells.cols
+        say 'big' body:'x'.repeat(cols*2)
+        say 'next'
         y = turns.cells.y
         turns.toggle turns.msgs[0]
-        ked.screen.init()
-        nutshell.draw()
+        draw()
         row(y+1).trim().length ▸ cols-indent
         row(y+2).trim().length ▸ cols-indent
         row(y+3).trim().length ▸ 2*indent
         row(y+4).includes('next') ▸ true
 
         turns.clear()
-        saved = config.data
-        config.data = {}
-        post.emit 'nutshell.message' 'huge' body:[0...1050].map((i) -> "l#{i}").join('\n')
+        say 'huge' body:[0...1050].map((i) -> "l#{i}").join('\n')
         turns.toggle turns.msgs[0]
         turns.rowList().length ▸ 1 + 1000 + 1
         turns.rowList()[-1].line ▸ '… 50 more lines'
 
         turns.clear()
-        config.data = nutshell:{maxMessageRows:100}
-        post.emit 'nutshell.message' 'huge' body:[0...150].map((i) -> "l#{i}").join('\n')
+        config.data.nutshell = maxMessageRows:100
+        say 'huge' body:[0...150].map((i) -> "l#{i}").join('\n')
         turns.toggle turns.msgs[0]
         turns.rowList().length ▸ 1 + 100 + 1
         turns.rowList()[-1].line ▸ '… 50 more lines'
-        config.data = saved
 
         turns.clear()
-        post.emit 'nutshell.message' 'tabs' body:'a\tb'
+        say 'tabs' body:'a\tb'
         turns.toggle turns.msgs[0]
         turns.rowList()[1].line.includes('\t') ▸ false
-        reset()
 
     ▸ the turns have a scrollbar in the right margin
 
-        reset()
-        open()
+        setup()
         scroll = turns.scroll
         csz    = [10 20]
         rows   = turns.cells.rows
@@ -664,8 +628,7 @@ outsideBody = """
         scroll.isActive() ▸ false
         scroll.knobHeight(csz) ▸ 0
 
-        for i in 0...rows*3
-            post.emit 'nutshell.message' "m#{i}"
+        fill rows*3
         turns.state.totalRows()  ▸ rows*3
         scroll.isActive()        ▸ true
         turns.state.viewTopRow() ▸ rows*2
@@ -692,19 +655,14 @@ outsideBody = """
         scroll.onMouse type:'release' button:'left' cell:[scroll.cells.x scroll.cells.y+rows-1]
         scroll.doDrag ▸ undefined
 
-        ked.screen.init()
-        nutshell.draw()
+        draw()
         turns.clear()
         scroll.isActive() ▸ false
-        reset()
 
     ▸ body rows wrap at words
 
-        reset()
-        open()
         long = ('word' for i in 0...60).join ' '
-        post.emit 'nutshell.message' 'wrapped' body:long
-        post.emit 'nutshell.message' 'after'
+        setup msgs:[['wrapped' {body:long}] 'after']
         turns.msgs[0].item.expanded = true
         turns.sync true
         draw()
@@ -716,7 +674,7 @@ outsideBody = """
 
         turns.state.toggleWrapAll()
         turns.state.lineRows(1) ▸ 1
-        post.emit 'nutshell.message' 'more'
+        say 'more'
         turns.state.lineRows(1) ▸ 1
         turns.msgs[1].item.expanded = false
         turns.toggle turns.msgs[0]
@@ -725,24 +683,15 @@ outsideBody = """
 
         turns.state.toggleWrapAll()
         turns.state.lineRows(1) ▸ rows
-        post.emit 'nutshell.message' 'again'
+        say 'again'
         turns.state.lineRows(1) ▸ rows
-        reset()
 
     ▸ expanded bodies are highlighted by the language of their part
 
-        reset()
-        open()
-        file = ked.testFile 'coco/hl.jsonl'
-        fs.copyFileSync ked.testPath('files/coco/session.jsonl') file
-        for m in new cocoTrans(file 0).read()
-            post.emit 'nutshell.message' m.text m
+        setup session:true
         y  = turns.cells.y
         x  = turns.cells.x + indent
         fg = (cx cy) -> ked.screen.get_fg cx cy
-        draw = ->
-            ked.screen.init()
-            nutshell.draw()
         color = clss -> syntax.themeColor clss
 
         turns.msgs = [turns.msgs[1]]
@@ -759,7 +708,7 @@ outsideBody = """
         fg(x y+3) != fg(x y+1) ▸ true
 
         turns.clear()
-        post.emit 'nutshell.message' 'plain' body:'one'
+        say 'plain' body:'one'
         turns.msgs[0].item.expanded = true
         turns.sync()
         draw()
@@ -770,48 +719,36 @@ outsideBody = """
         turns.msgs[0].item.bodyRows ▸ undefined
 
         turns.clear()
-        for m in new cocoTrans(file 0).read()
-            post.emit 'nutshell.message' m.text m
+        session()
         turns.msgs[2].item.expanded = true
         turns.rowList()
         cached = turns.msgs[2].item.bodyRows
         turns.rowList()
         turns.msgs[2].item.bodyRows == cached ▸ true
-        fs.rmSync file force:true
-        reset()
 
     ▸ expanded rows scroll like bubbles
 
-        reset()
-        open()
+        setup msgs:[['top' {body:'b1\nb2\nb3'}]]
         rows = turns.cells.rows
-        post.emit 'nutshell.message' 'top' body:'b1\nb2\nb3'
-        for i in 0...rows
-            post.emit 'nutshell.message' "m#{i}"
+        fill rows
         y = turns.cells.y
         turns.msgs[0].item.expanded = true
         turns.sync true
         turns.rowList().length ▸ 1 + 3 + rows
 
-        ked.screen.init()
-        nutshell.draw()
+        draw()
         row(y+rows-1).includes("m#{rows-1}") ▸ true
 
-        for i in 0...50
-            turns.onWheel type:'wheel' dir:'up' cell:[3 y+1]
-        ked.screen.init()
-        nutshell.draw()
+        wheel 'up' 50
+        draw()
         row(y).includes('top') ▸ false
         row(y+1).trim()        ▸ 'b1'
-        reset()
 
   ▸ an expanded body scrolls into view
 
-        reset()
-        open()
+        setup()
         rows = turns.cells.rows
-        for i in 0...rows*2
-            post.emit 'nutshell.message' "m#{i}"
+        fill rows*2
         turns.sync true
         top = turns.state.viewTopRow()
 
@@ -819,16 +756,14 @@ outsideBody = """
         m.body = 'b1\nb2\nb3\nb4'
         turns.toggle m
         bottom = turns.state.viewTopRow() + turns.cells.rows
-        y = turns.items.findIndex (item) -> item.msg == m and not item.line?
-        bottom ▸ turns.state.rowsBeforeLine(y+1+4)
+        bottom ▸ turns.state.rowsBeforeLine(rowOf(m)+1+4)
         turns.state.viewTopRow() ▸ top + 2
 
         turns.toggle m
         m = turns.msgs[rows*2-1]
         m.body = [0...rows*3].map((i) -> "l#{i}").join('\n')
         turns.toggle m
-        y = turns.items.findIndex (item) -> item.msg == m and not item.line?
-        turns.state.viewTopRow() ▸ turns.state.rowsBeforeLine(y)
+        turns.state.viewTopRow() ▸ turns.state.rowsBeforeLine(rowOf(m))
 
         turns.toggle m
         turns.state.setView [0 0] 0
@@ -839,57 +774,44 @@ outsideBody = """
 
         m = turns.msgs[rows]
         m.body = 'b1'
-        y = turns.items.findIndex (item) -> item.msg == m and not item.line?
+        y = rowOf m
         turns.state.setView [0 y+1] 0
         turns.toggle m
         turns.state.viewTopRow() ▸ turns.state.rowsBeforeLine(y)
-        reset()
 
   ▸ the newest message stays at the bottom
 
-        reset()
-        open()
+        setup()
         rows = turns.cells.rows
-        for i in 0...rows+5
-            post.emit 'nutshell.message' "m#{i}"
-        ked.screen.init()
-        nutshell.draw()
+        fill rows+5
+        draw()
         y = turns.cells.y
         row(y+rows-1).includes("m#{rows+4}") ▸ true
         row(y).includes("m5")               ▸ true
 
-        turns.onWheel type:'wheel' dir:'up' cell:[3 y+1]
-        ked.screen.init()
-        nutshell.draw()
+        wheel 'up'
+        draw()
         row(y+rows-1).includes("m#{rows+3}") ▸ true
         row(y).includes("m4")               ▸ true
 
-        for i in 0...50
-            turns.onWheel type:'wheel' dir:'up' cell:[3 y+1]
-        ked.screen.init()
-        nutshell.draw()
+        wheel 'up' 50
+        draw()
         row(y).includes("m0") ▸ true
 
-        for i in 0...50
-            turns.onWheel type:'wheel' dir:'down' cell:[3 y+1]
-        ked.screen.init()
-        nutshell.draw()
+        wheel 'down' 50
+        draw()
         row(y+rows-1).includes("m#{rows+4}") ▸ true
 
         turns.onWheel(type:'wheel' dir:'up' cell:[3 0]) ▸ undefined
-        post.emit 'nutshell.message' 'fresh'
-        ked.screen.init()
-        nutshell.draw()
+        say 'fresh'
+        draw()
         row(y+rows-1).includes('fresh') ▸ true
-
-        reset()
 
   ▸ md bodies
 
     ▸ answers are drawn with markd
 
-        reset()
-        open()
+        setup()
         answer """
             # Head
             some **bold** text
@@ -901,12 +823,10 @@ outsideBody = """
             """
         turns.msgs[0].text ▸ 'Head'
         turns.state.setView [0 0] 0
-        ked.screen.init()
-        nutshell.draw()
+        draw()
         y  = turns.cells.y
         x0 = turns.cells.x + indent
-        body = (r) -> row(y+r)[x0..].trimEnd()
-        [1..7].map(body) ▸ ['Head' 'some bold text' '• item' '' 'x = 1' '' 'end']
+        [1..7].map(bodyRow) ▸ ['Head' 'some bold text' '• item' '' 'x = 1' '' 'end']
         kseg.str(turns.state.s.lines[2]) ▸ ' '.repeat(indent) + 'some **bold** text'
         turns.state.syntax.lineExt(2) ▸ 'md'
         turns.state.syntax.lineExt(0) ▸ 'txt'
@@ -919,83 +839,63 @@ outsideBody = """
         ked.screen.get_bg(x0-2 y+4)              ▸ code
 
         turns.state.setCursors [[0 2]]
-        ked.screen.init()
-        nutshell.draw()
-        body(2) ▸ 'some bold text'
-        reset()
+        draw()
+        bodyRow(2) ▸ 'some bold text'
 
     ▸ plain bodies keep their level color around the markup
 
-        reset()
-        open()
-        post.emit 'nutshell.message' 'plain' body:'a **b** c'
+        setup msgs:[['plain' {body:'a **b** c'}]]
         turns.toggle turns.msgs[0]
-        ked.screen.init()
-        nutshell.draw()
+        draw()
         y  = turns.cells.y
         x0 = turns.cells.x + indent
-        row(y+1)[x0..].trimEnd()      ▸ 'a b c'
+        bodyRow(1)                    ▸ 'a b c'
         ked.screen.get_fg(x0 y+1)     ▸ theme.message.info.fg
         ked.screen.get_fg(x0+4 y+1)   ▸ theme.message.info.fg
         ked.screen.get_fg(x0+2 y+1) != theme.message.info.fg ▸ true
-        reset()
 
     ▸ tables are framed
 
-        reset()
-        open()
-        post.emit 'nutshell.message' 'table' body:'| a | b |\n|---|---|\n| 1 | 2 |'
+        setup msgs:[['table' {body:'| a | b |\n|---|---|\n| 1 | 2 |'}]]
         turns.toggle turns.msgs[0]
-        ked.screen.init()
-        nutshell.draw()
-        y  = turns.cells.y
-        x0 = turns.cells.x + indent
+        draw()
         turns.state.markd.tables()[1]? ▸ true
-        row(y+1)[x0..].trimEnd() ▸ '│ a │ b │'
-        row(y+3)[x0..].trimEnd() ▸ '│ 1 │ 2 │'
-        reset()
+        bodyRow(1) ▸ '│ a │ b │'
+        bodyRow(3) ▸ '│ 1 │ 2 │'
 
     ▸ an open fence ends with its body
 
-        reset()
-        open()
+        setup()
         answer fence + '\nopen'
         answer '- next'
-        ked.screen.init()
-        nutshell.draw()
-        y = turns.cells.y
-        row(y+5)[turns.cells.x+indent..].trimEnd() ▸ '• next'
-        reset()
+        draw()
+        bodyRow(5) ▸ '• next'
 
   ▸ delta
 
     ▸ the bubble goes before the last answer of the turn
 
-        reset()
-        open()
+        setup()
         types = -> turns.msgs.map((m) -> m.type)
-        post.emit 'nutshell.message' 'do' type:'task'
-        post.emit 'nutshell.message' 'ok' type:'answer'
-        post.emit 'nutshell.message' 'a.kode' type:'delta' body:deltaBody root:'/r'
+        say 'do' type:'task'
+        say 'ok' type:'answer'
+        say 'a.kode' type:'delta' body:deltaBody root:'/r'
         types() ▸ ['task' 'delta' 'answer']
 
-        post.emit 'nutshell.message' 'next' type:'task'
-        post.emit 'nutshell.message' 'b.kode' type:'delta' body:deltaBody root:'/r'
+        say 'next' type:'task'
+        say 'b.kode' type:'delta' body:deltaBody root:'/r'
         types() ▸ ['task' 'delta' 'answer' 'task' 'delta']
 
         turns.clear()
-        post.emit 'nutshell.message' 'c.kode' type:'delta' body:deltaBody root:'/r'
+        say 'c.kode' type:'delta' body:deltaBody root:'/r'
         types() ▸ ['delta']
         turns.msgs[0].text           ▸ 'c.kode'
         turns.msgs[0].item.expanded  ▸ false
         turns.msgs[0].mark           ▸ '▸'
-        reset()
 
     ▸ the rows of the solo diff
 
-        reset()
-        open()
-        post.emit 'nutshell.message' 'a.kode' type:'delta' body:deltaBody root:'/r'
+        setup msgs:[['a.kode' {type:'delta' body:deltaBody root:'/r'}]]
         turns.toggle turns.msgs[0]
         pad = ' '.repeat indent
         lines = turns.state.s.lines.map (l) -> kseg.str(l)
@@ -1013,8 +913,7 @@ outsideBody = """
         turns.bgSpans(3) ▸ []
         turns.bgSpans(5) ▸ [[0 indent theme.nutshell.bg] [indent+4 indent+5 theme.diff['add emph']]]
 
-        ked.screen.init()
-        nutshell.draw()
+        draw()
         y = turns.cells.y
         x = turns.cells.x
         ked.screen.get_bg(x+indent+4 y+5) ▸ theme.diff['add emph']
@@ -1027,82 +926,61 @@ outsideBody = """
         turns.files[0].cells.y            ▸ y+1
 
         turns.toggle turns.msgs[0]
-        ked.screen.init()
-        nutshell.draw()
+        draw()
         turns.files[0].visible()          ▸ false
-        reset()
 
     ▸ return opens the file at the row
 
-        reset()
-        open()
-        post.emit 'nutshell.message' 'a.kode' type:'delta' body:deltaBody root:'/r'
+        setup msgs:[['a.kode' {type:'delta' body:deltaBody root:'/r'}]] focus:'turns'
         turns.toggle turns.msgs[0]
-        turns.grabFocus()
-        opened = []
-        orig   = post.emit
-        post.emit = (event args...) -> if event == 'file.open' ➜ opened.push args else orig.apply post [event].concat(args)
-        for y in [5 4 1]
+        retAt = y ->
             turns.state.setCursors [[0 y]]
             turns.onKey 'return' {}
-        opened ▸ [['/r/src/a.kode' 1 0] ['/r/src/a.kode' 1 0] ['/r/src/a.kode' 0 0]]
+        posted('file.open' -> for y in [5 4 1] ➜ retAt y) ▸ [['file.open' '/r/src/a.kode' 1 0] ['file.open' '/r/src/a.kode' 1 0] ['file.open' '/r/src/a.kode' 0 0]]
 
-        turns.state.setCursors [[0 0]]
-        turns.onKey 'return' {}
+        retAt 0
         turns.msgs[0].item.expanded ▸ false
 
         turns.clear()
-        post.emit 'nutshell.message' 'x.txt' type:'delta' body:outsideBody root:'/r'
+        say 'x.txt' type:'delta' body:outsideBody root:'/r'
         turns.toggle turns.msgs[0]
-        opened = []
-        turns.state.setCursors [[0 3]]
-        turns.onKey 'return' {}
-        post.emit = orig
-        opened ▸ [['/x/x.txt' 0 0]]
-        reset()
+        posted('file.open' -> retAt 3) ▸ [['file.open' '/x/x.txt' 0 0]]
 
     ▸ an update fills an edit bubble
 
-        reset()
-        open()
-        ref = file:'/t.jsonl' offset:0 length:5 kind:'tool' id:'t1'
-        post.emit 'nutshell.message' 'a.kode' type:'edit' ref:ref
-        post.emit 'nutshell.update' update:'t1' resOffset:10 resLength:3
+        setup msgs:[['a.kode' {type:'edit' ref:{file:'/t.jsonl' offset:0 length:5 kind:'tool' id:'t1'}}]]
+        update update:'t1' resOffset:10 resLength:3
         turns.msgs[0].ref.resOffset ▸ 10
         turns.msgs[0].ref.resLength ▸ 3
-        post.emit 'nutshell.update' update:'t1' body:deltaBody root:'/r'
+        update update:'t1' body:deltaBody root:'/r'
         turns.msgs[0].body ▸ deltaBody
         turns.msgs[0].root ▸ '/r'
         turns.toggle turns.msgs[0]
         turns.items.map((i) -> i.drow?.kind) ▸ [undefined 'file' 'ghunk' 'ctx' 'del' 'add' 'ctx']
-        post.emit 'nutshell.update' update:'t1' body:outsideBody root:'/r'
+        update update:'t1' body:outsideBody root:'/r'
         turns.items.map((i) -> i.drow?.kind) ▸ [undefined 'file' 'ghunk' 'add']
-        post.emit 'nutshell.update' update:'nope' body:'x'
+        update update:'nope' body:'x'
         turns.msgs.length ▸ 1
         turns.setMsgs turns.entries()
         turns.msgs[0].body ▸ outsideBody
         turns.msgs[0].ref.resOffset ▸ 10
-        reset()
 
     ▸ the final answer gets its own icon
 
-        reset()
-        open()
-        post.emit 'nutshell.message' 'first' type:'answer' ref:{file:'/t.jsonl' offset:0 length:5 kind:'answer'}
-        post.emit 'nutshell.message' 'last'  type:'answer' ref:{file:'/t.jsonl' offset:9 length:5 kind:'answer'}
-        post.emit 'nutshell.update' final:true file:'/t.jsonl' offset:9
+        setup msgs:[
+            ['first' {type:'answer' ref:{file:'/t.jsonl' offset:0 length:5 kind:'answer'}}]
+            ['last'  {type:'answer' ref:{file:'/t.jsonl' offset:9 length:5 kind:'answer'}}]
+        ]
+        update final:true file:'/t.jsonl' offset:9
         turns.msgs.map((m) -> m.symbol) ▸ [undefined msg.FINAL]
-        post.emit 'nutshell.update' final:true file:'/other.jsonl' offset:0
+        update final:true file:'/other.jsonl' offset:0
         turns.msgs[0].symbol ▸ undefined
         turns.setMsgs turns.entries()
         turns.msgs[1].symbol ▸ msg.FINAL
-        reset()
 
     ▸ the session keeps the diff and the root
 
-        reset()
-        open()
-        post.emit 'nutshell.message' 'a.kode' type:'delta' body:deltaBody root:'/r'
+        setup msgs:[['a.kode' {type:'delta' body:deltaBody root:'/r'}]]
         entries = turns.entries()
         entries[0].root ▸ '/r'
         entries[0].body ▸ deltaBody
@@ -1112,76 +990,57 @@ outsideBody = """
         turns.msgs[0].body ▸ deltaBody
         turns.setMsgs [{text:'x' type:'delta' root:5}]
         turns.msgs[0].root ▸ undefined
-        reset()
 
   ▸ narrow bubbles are cut
 
-        reset()
-        open()
-        post.emit 'nutshell.message' 'x'.repeat(ked.t.cols()+20)
-        ked.screen.init()
-        nutshell.draw()
+        setup msgs:['x'.repeat(ked.t.cols()+20)] draw:true
         y = turns.cells.y
-        ked.screen.get_char(ked.t.cols()-2 y) ▸ ''
+        ked.screen.get_char(ked.t.cols()-2 y) ▸ capR
         ked.screen.get_char(ked.t.cols()-3 y) ▸ '…'
         ked.screen.get_char(ked.t.cols()-1 y) ▸ ' '
-        reset()
 
   ▸ prompt
 
     ▸ the prompt is a wrapped markdown editor
 
-        reset()
-        open()
+        setup prompt:['a' 'b']
         prompt.state.wrappable ▸ true
-        prompt.state.loadLines ['a' 'b']
-        ked.arrange()
         prompt.state.wrap.ranges ▸ [[0 1]]
         prompt.state.insert '\nc'
         ked.arrange()
         prompt.state.wrap.ranges ▸ [[0 prompt.state.s.lines.length-1]]
         prompt.state.syntax.ext ▸ 'md'
         mode.isActive(prompt.state 'markd') ▸ true
-        reset()
 
     ▸ the prompt gets a different background while it has the focus
 
-        reset()
-        open()
+        setup draw:true
         y = prompt.cells.y
         x = prompt.cells.x
         r = x + prompt.cells.cols - 1
-        ked.screen.init()
-        nutshell.draw()
         ked.screen.get_bg(x y) ▸ theme.nutshell.prompt
         ked.screen.get_bg(r y) ▸ theme.nutshell.prompt
         prompt.grabFocus()
-        ked.screen.init()
-        nutshell.draw()
+        draw()
         ked.screen.get_bg(x y) ▸ theme.nutshell.promptFocus
         ked.screen.get_bg(r y) ▸ theme.nutshell.promptFocus
         ked.screen.get_bg(x-1 y) ▸ theme.nutshell.promptFocus
         ked.screen.get_bg(r+1 y) ▸ theme.nutshell.promptFocus
         theme.nutshell.promptFocus ▸ theme.message.task.bg
         editor.grabFocus()
-        ked.screen.init()
-        nutshell.draw()
+        draw()
         ked.screen.get_bg(x y) ▸ theme.nutshell.prompt
         ked.screen.get_bg(x-1 y) ▸ theme.nutshell.prompt
-        reset()
 
     ▸ the prompt text starts in the column of the turns body texts
 
-        reset()
-        open()
+        setup()
         prompt.cells.x ▸ turns.cells.x + indent
         prompt.cells.x + prompt.cells.cols ▸ nutshell.cells.x + nutshell.cells.cols - 1
-        reset()
 
     ▸ the spinner shows the turn activity
 
-        reset()
-        open()
+        setup()
         spin  = nutshell.spinner
         chars = -> [0...spin.cells.cols].map((i) -> ked.screen.get_char(spin.cells.x+i spin.cells.y))
         spin.cells.x    ▸ nutshell.cells.x + 1
@@ -1194,14 +1053,12 @@ outsideBody = """
         spin.cells.y    ▸ prompt.cells.y
 
         spin.busy ▸ false
-        ked.screen.init()
-        nutshell.draw()
+        draw()
         chars().join('').trim() ▸ ''
 
-        post.emit 'nutshell.update' turn:'start'
+        update turn:'start'
         spin.busy ▸ true
-        ked.screen.init()
-        nutshell.draw()
+        draw()
         chars().join('').trim().length > 0 ▸ true
         chars().every((c) -> c == ' ' or 0x2800 <= c.charCodeAt(0) <= 0x28ff) ▸ true
         ked.screen.get_char(nutshell.cells.x spin.cells.y)  ▸ ' '
@@ -1213,13 +1070,9 @@ outsideBody = """
         theme.nutshell.spinnerTail ▸ [0x4c 0x66 0x4c]
         shown = chars().join('')
 
-        [sent orig] = capture()
         ked.t.out = []
-        spin.tick()
-        post.emit = orig
-        sent.filter((s) -> s[0] == 'redraw') ▸ []
-        out = ked.t.written()
-        out.includes("\x1b[#{spin.cells.y+1};#{spin.cells.x+1}H") ▸ true
+        posted('redraw' -> spin.tick()) ▸ []
+        ked.t.written().includes("\x1b[#{spin.cells.y+1};#{spin.cells.x+1}H") ▸ true
         spin.tick()
         chars().join('') == shown ▸ false
 
@@ -1236,39 +1089,34 @@ outsideBody = """
         nutshell.show()
         ked.arrange()
 
-        saved = config.data
         headFg = ->
-            ked.screen.init()
-            nutshell.draw()
+            draw()
             cells = spin.animation() step:spin.step t:0 cols:spin.cells.cols colors:['h' 'b' 't']
             x = cells.findIndex (c) -> c.fg == 'h'
             ked.screen.get_fg spin.cells.x+x spin.cells.y
-        config.data = nutshell:{spinnerFollowsAction:false}
-        post.emit 'nutshell.update' action:'read' tool:'Read'
+        config.data.nutshell = spinnerFollowsAction:false
+        update action:'read' tool:'Read'
         spin.action ▸ 'read'
         spin.tool   ▸ 'Read'
         headFg() ▸ theme.nutshell.spinnerHead
-        config.data = {}
+        config.data.nutshell = {}
         headFg() ▸ theme.message.read.symbol
-        post.emit 'nutshell.update' action:null tool:null
+        update action:null tool:null
         headFg() ▸ theme.nutshell.spinnerHead
-        post.emit 'nutshell.update' action:'edit' tool:'Edit'
+        update action:'edit' tool:'Edit'
         headFg() ▸ theme.message.edit.symbol
 
-        post.emit 'nutshell.update' turn:'end'
+        update turn:'end'
         spin.busy   ▸ false
         spin.action ▸ null
-        post.emit 'nutshell.update' action:null
+        update action:null
         spin.busy   ▸ false
-        post.emit 'nutshell.update' action:'tool'
+        update action:'tool'
         spin.busy   ▸ true
         spin.action ▸ 'tool'
-        post.emit 'nutshell.update' turn:'end'
-        config.data = saved
-        ked.screen.init()
-        nutshell.draw()
+        update turn:'end'
+        draw()
         chars().join('').trim() ▸ ''
-        reset()
 
     ▸ the spinner animations
 
@@ -1313,11 +1161,9 @@ outsideBody = """
 
     ▸ the turns scroll with the prompt when it grows and shrinks
 
-        reset()
-        open()
+        setup()
         rows = turns.cells.rows
-        for i in 0...rows*2
-            post.emit 'nutshell.message' "m#{i}"
+        fill rows*2
         turns.sync true
         bottom = -> turns.state.viewTopRow() + turns.cells.rows
         end    = bottom()
@@ -1334,21 +1180,16 @@ outsideBody = """
         turns.cells.rows ▸ rows
         bottom() ▸ end
 
-        for i in 0...rows
-            turns.onWheel type:'wheel' dir:'up' cell:[3 turns.cells.y+1]
+        wheel 'up' rows
         mid = bottom()
         prompt.state.loadLines ['a' 'b' 'c']
         ked.arrange()
         bottom() ▸ mid
-        reset()
 
     ▸ the turns don't scroll above their top when the prompt shrinks
 
-        reset()
-        open()
-        rows = turns.cells.rows
-        for i in 0...rows*2
-            post.emit 'nutshell.message' "m#{i}"
+        setup()
+        fill turns.cells.rows*2
         prompt.grabFocus()
         prompt.state.loadLines ['a' 'b' 'c']
         ked.arrange()
@@ -1356,13 +1197,10 @@ outsideBody = """
         prompt.state.loadLines ['a']
         ked.arrange()
         turns.state.viewTopRow() ▸ 0
-        reset()
 
     ▸ keys go to the prompt while it has the focus
 
-        reset()
-        open()
-        prompt.grabFocus()
+        setup focus:'prompt'
         prompt.hasFocus() ▸ true
         editor.hasFocus() ▸ false
         text = editor.state.getText()
@@ -1372,25 +1210,20 @@ outsideBody = """
         prompt.state.getText() ▸ 'xy'
         editor.state.getText() ▸ text
 
-        ked.onKey 'return' {key:'return' combo:'return' char:'\n' mod:''}
+        enter()
         press 'z'
         prompt.state.getText() ▸ 'xy\nz'
 
         editor.grabFocus()
         press 'q'
         prompt.state.getText() ▸ 'xy\nz'
-        reset()
 
     ▸ the cursor after return is drawn where the next key lands
 
-        reset()
-        open()
-        prompt.grabFocus()
-        ret = -> ked.onKey 'return' {key:'return' combo:'return' char:'\n' mod:''}
-
+        setup focus:'prompt'
         press 'a'
         press 'b'
-        ret()
+        enter()
         ked.draw()
         prompt.state.mainCursor() ▸ [0 1]
         prompt.state.allCursorsWithOffsets()[0].slice(0 2) ▸ [0 1]
@@ -1404,32 +1237,24 @@ outsideBody = """
         prompt.cursorCell(prompt.state.mainCursor())       ▸ [1 1]
         prompt.state.s.view                                ▸ [0 0]
 
-        ret()
-        ret()
+        enter()
+        enter()
         ked.draw()
         prompt.state.mainCursor() ▸ [0 3]
         prompt.cursorCell(prompt.state.mainCursor())       ▸ [0 min(3 prompt.cells.rows-1)]
-        reset()
 
     ▸ alt+cmd+c fills the prompt and focuses it
 
-        reset()
-        editor.state.loadLines ['alpha' 'beta']
-        editor.state.setMainCursor 0 0
-        ked.title.titletabs.active = {text:''}
+        setup hidden:true editor:['alpha' 'beta'] tab:{text:''}
         text = cocoTools.promptText()
         text ▸ 'alpha\nbeta'
         nutshell.hidden() ▸ true
 
-        [sent orig] = capture()
-        press 'alt+cmd+c'
-        post.emit = orig
-
+        posted('coco.prompt' -> press 'alt+cmd+c') ▸ []
         nutshell.visible()          ▸ true
         nutshell.active             ▸ true
         prompt.state.getText()      ▸ text
         prompt.hasFocus()           ▸ true
-        sent.filter((s) -> s[0] == 'coco.prompt') ▸ []
 
         prompt.state.loadLines ['old']
         editor.grabFocus()
@@ -1438,14 +1263,10 @@ outsideBody = """
         prompt.hasFocus()      ▸ true
         prompt.state.undo()
         prompt.state.getText() ▸ 'old'
-        reset()
 
     ▸ alt+cmd+c without a selection only opens the prompt
 
-        reset()
-        ked.title.titletabs.active = null
-        editor.state.loadLines ['alpha' 'beta']
-        editor.state.setMainCursor 0 0
+        setup hidden:true editor:['alpha' 'beta'] tab:null
         cocoTools.promptText(false) ▸ ''
         cocoTools.promptText()      ▸ 'alpha'
         nutshell.hidden() ▸ true
@@ -1468,15 +1289,9 @@ outsideBody = """
         prompt.state.mainCursor()    ▸ [4 0]
         prompt.hasFocus()            ▸ true
 
-        reset()
-        ked.title.titletabs.active = {text:''}
-        reset()
-
     ▸ ctrl+alt+cmd+c keeps the cursor lines as the fallback
 
-        reset()
-        ked.title.titletabs.active = null
-        editor.state.loadLines ['alpha' 'beta']
+        setup hidden:true editor:['alpha' 'beta'] tab:null
         editor.state.setMainCursor 0 1
         press 'ctrl+alt+cmd+c'
         prompt.state.getText() ▸ 'beta'
@@ -1487,22 +1302,10 @@ outsideBody = """
         press 'ctrl+alt+cmd+c'
         prompt.state.getText() ▸ 'beta\n\nalp'
 
-        ked.title.titletabs.active = {text:''}
-        reset()
-
     ▸ alt+cmd+c in the prompt sends it
 
-        reset()
-        open()
-        ked.coco = {}
-        prompt.state.loadLines ['hello' '' '' 'world' '' '']
-        prompt.grabFocus()
-
-        [sent orig] = capture()
-        press 'alt+cmd+c'
-        post.emit = orig
-
-        sent.filter((s) -> s[0] == 'coco.prompt') ▸ [['coco.prompt' 'hello\n\nworld' {startTurn:true}]]
+        setup coco:{} prompt:['hello' '' '' 'world' '' ''] focus:'prompt'
+        posted('coco.prompt' -> press 'alt+cmd+c') ▸ [['coco.prompt' 'hello\n\nworld' {startTurn:true}]]
         prompt.state.getText() ▸ ''
         turns.msgs.length      ▸ 1
         turns.msgs[0].text     ▸ 'hello'
@@ -1510,31 +1313,17 @@ outsideBody = """
         nutshell.lastSent      ▸ 'hello\n\nworld'
         prompt.hasFocus()      ▸ true
         nutshell.spinner.busy  ▸ true
-        delete ked.coco
-        reset()
 
     ▸ the prompt bubble comes from the transcript while coco follows it
 
-        reset()
-        open()
-        ked.coco = {feeding:(-> true)}
-        prompt.state.loadLines ['from the feed']
-        prompt.grabFocus()
+        setup coco:{feeding:(-> true)} prompt:['from the feed'] focus:'prompt'
         press 'alt+cmd+c'
         turns.msgs.length ▸ 0
         nutshell.lastSent ▸ 'from the feed'
-        delete ked.coco
-        reset()
 
     ▸ a body is read from the transcript by its reference
 
-        reset()
-        open()
-        file = ked.testFile 'coco/body.jsonl'
-        fs.copyFileSync ked.testPath('files/coco/session.jsonl') file
-        reader = new cocoTrans file 0
-        for m in reader.read()
-            post.emit 'nutshell.message' m.text m
+        setup session:true
         turns.msgs.map((m) -> m.text) ▸ ['first prompt' 'list files' 'a.kode' 'All done.' 'prompt as a list' 'name.kode']
         turns.msgs[0].time ▸ Date.parse('2026-12-11T05:00:01.000Z')
         turns.msgs[1].type ▸ 'tool'
@@ -1548,17 +1337,14 @@ outsideBody = """
 
         turns.msgs[0].ref.file = 'wrong'
         turns.bodyOf(turns.msgs[0]) ▸ ''
-        post.emit 'nutshell.message' 'plain' body:'direct'
+        say 'plain' body:'direct'
         turns.bodyOf(turns.msgs[-1]) ▸ 'direct'
         turns.setMsgs [{text:'x' type:'info' ref:'junk'} {text:'y' type:'info' ref:{file:5}}]
         turns.msgs.map((m) -> m.ref) ▸ [undefined undefined]
-        fs.rmSync file force:true
-        reset()
 
     ▸ esc gives the focus back
 
-        reset()
-        open()
+        setup()
         ked.focusHistory = []
         editor.grabFocus()
         ked.focusName ▸ 'editor'
@@ -1585,12 +1371,10 @@ outsideBody = """
         prompt.state.s.selections ▸ []
         press 'esc'
         ked.focusName ▸ 'editor'
-        reset()
 
     ▸ the focus returns to the last view that is still there
 
-        reset()
-        open()
+        setup()
         ked.focusHistory = []
         post.emit 'focus' 'gone_view'
         post.emit 'focus' 'nutshell_prompt'
@@ -1618,23 +1402,12 @@ outsideBody = """
         ked.focusHistory.length ▸ 8
         ked.focusHistory[-1]    ▸ 'v18'
         editor.grabFocus()
-        reset()
 
     ▸ return in a blank row below a blank row sends the prompt
 
-        reset()
-        open()
-        ked.coco = {}
-        enter = -> ked.onKey 'return' {key:'return' combo:'return' char:'\n' mod:''}
-        sentOf = ->
-            [sent orig] = capture()
-            enter()
-            post.emit = orig
-            sent.filter((s) -> s[0] == 'coco.prompt')
-
-        prompt.state.loadLines ['hello']
+        setup coco:{} prompt:['hello'] focus:'prompt'
+        sentOf = -> posted 'coco.prompt' enter
         prompt.toEnd()
-        prompt.grabFocus()
 
         sentOf() ▸ []
         prompt.state.getText() ▸ 'hello\n'
@@ -1672,57 +1445,30 @@ outsideBody = """
         sentOf() ▸ []
         prompt.state.getText() ▸ 'x\n\n'
         editor.state.loadLines ['']
-        delete ked.coco
-        reset()
 
     ▸ cmd+return sends the prompt as well
 
-        reset()
-        open()
-        ked.coco = {}
-        prompt.state.loadLines ['via return']
-        prompt.grabFocus()
-
-        [sent orig] = capture()
-        press 'cmd+return'
-        post.emit = orig
-
-        sent.filter((s) -> s[0] == 'coco.prompt') ▸ [['coco.prompt' 'via return' {startTurn:true}]]
+        setup coco:{} prompt:['via return'] focus:'prompt'
+        posted('coco.prompt' -> press 'cmd+return') ▸ [['coco.prompt' 'via return' {startTurn:true}]]
         prompt.state.getText() ▸ ''
         turns.msgs[-1].text    ▸ 'via return'
 
         prompt.state.loadLines ['stay']
         editor.state.loadLines ['alpha' 'beta']
         editor.grabFocus()
-        [sent orig] = capture()
-        press 'cmd+return'
-        post.emit = orig
-
-        sent.filter((s) -> s[0] == 'coco.prompt') ▸ []
+        posted('coco.prompt' -> press 'cmd+return') ▸ []
         prompt.state.getText() ▸ 'stay'
 
         nutshell.hide()
         prompt.grabFocus()
-        [sent orig] = capture()
-        press 'cmd+return'
-        post.emit = orig
-        sent.filter((s) -> s[0] == 'coco.prompt') ▸ []
-        delete ked.coco
-        reset()
+        posted('coco.prompt' -> press 'cmd+return') ▸ []
 
     ▸ the same prompt is not sent twice
 
-        reset()
-        open()
-        ked.coco = {}
-        prompt.grabFocus()
-
+        setup coco:{} focus:'prompt'
         send = text ->
             prompt.state.loadLines text.split('\n')
-            [sent orig] = capture()
-            press 'alt+cmd+c'
-            post.emit = orig
-            sent.filter((s) -> s[0] == 'coco.prompt').length
+            posted('coco.prompt' -> press 'alt+cmd+c').length
 
         send('same')  ▸ 1
         send('same')  ▸ 0
@@ -1730,54 +1476,24 @@ outsideBody = """
         send('same')  ▸ 1
         send('same')  ▸ 0
         prompt.state.getText() ▸ 'same'
-
         turns.msgs.map((m) -> m.text).slice(-1) ▸ ['same']
-        delete ked.coco
-        reset()
 
     ▸ an empty prompt is not sent
 
-        reset()
-        open()
-        ked.coco = {}
-        prompt.grabFocus()
-        prompt.state.loadLines ['  ' '']
-
-        [sent orig] = capture()
-        press 'alt+cmd+c'
-        post.emit = orig
-
-        sent.filter((s) -> s[0] == 'coco.prompt') ▸ []
+        setup coco:{} prompt:['  ' ''] focus:'prompt'
+        posted('coco.prompt' -> press 'alt+cmd+c') ▸ []
         turns.msgs.length ▸ 0
-        delete ked.coco
-        reset()
 
     ▸ without coco the prompt stays
 
-        reset()
-        open()
-        delete ked.coco
-        prompt.grabFocus()
-        prompt.state.loadLines ['keep me']
-
-        [sent orig] = capture()
-        press 'alt+cmd+c'
-        post.emit = orig
-
-        sent.filter((s) -> s[0] == 'coco.prompt') ▸ []
-        sent.filter((s) -> s[0] == 'message').length ▸ 1
+        setup prompt:['keep me'] focus:'prompt'
+        posted(['coco.prompt' 'message'] -> press 'alt+cmd+c').map((s) -> s[0]) ▸ ['message']
         prompt.state.getText() ▸ 'keep me'
         nutshell.lastSent ▸ undefined
-        reset()
 
     ▸ ctrl+alt+cmd+c in the prompt maximizes the nutshell and restores it
 
-        reset()
-        delete config.data.nutshell
-        nutshell.sized = 7
-        open()
-        prompt.grabFocus()
-        prompt.state.loadLines ['draft']
+        setup sized:7 prompt:['draft'] focus:'prompt'
         press 'ctrl+alt+cmd+c'
         ked.arrange()
         nutshell.height()      ▸ ked.t.rows()
@@ -1794,14 +1510,10 @@ outsideBody = """
         press 'ctrl+alt+cmd+c'
         nutshell.height()      ▸ 10
         prompt.state.getText() ▸ 'draft'
-        delete nutshell.sized
-        reset()
 
     ▸ ctrl+alt+cmd+c appends without focus
 
-        reset()
-        editor.state.loadLines ['alpha' 'beta']
-        editor.state.setMainCursor 0 0
+        setup hidden:true editor:['alpha' 'beta']
         text = cocoTools.promptText()
         valid(text) ▸ true
         nutshell.hidden() ▸ true
