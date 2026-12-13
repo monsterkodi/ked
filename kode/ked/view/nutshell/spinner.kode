@@ -75,7 +75,7 @@ use ../base      ◆ view
                     else if behind < 1.8   ➜ dots.push [x y 2]
             spinner.braille dots a.cols a.colors
 
-    @ANIMATION: thinking:'comet' bash:'wave' edit:'pulse'
+    @ANIMATION: thinking:'raider' bash:'wave' edit:'pulse'
     @BITS: [[0x01 0x08] [0x02 0x10] [0x04 0x20] [0x40 0x80]]
 
     @: screen ->

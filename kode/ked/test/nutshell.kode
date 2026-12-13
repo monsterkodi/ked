@@ -1220,6 +1220,7 @@ outsideBody = """
         sent.filter((s) -> s[0] == 'redraw') ▸ []
         out = ked.t.written()
         out.includes("\x1b[#{spin.cells.y+1};#{spin.cells.x+1}H") ▸ true
+        spin.tick()
         chars().join('') == shown ▸ false
 
         ked.screen.set spin.cells.x spin.cells.y 'X'
@@ -1322,12 +1323,12 @@ outsideBody = """
         saved = config.data
         name  = (action tool) -> spin.setAction(action tool); spin.animationName()
         config.data = {}
-        name(null null)        ▸ 'comet'
+        name(null null)        ▸ 'raider'
         name('tool' 'Bash')    ▸ 'wave'
         name('edit' 'Edit')    ▸ 'pulse'
         name('edit' 'MultiEdit') ▸ 'pulse'
-        name('read' 'Read')    ▸ 'comet'
-        name('tool' 'Grep')    ▸ 'comet'
+        name('read' 'Read')    ▸ 'raider'
+        name('tool' 'Grep')    ▸ 'raider'
 
         config.data = nutshell:{spinner:{animation:{thinking:'pulse' read:'wave' bash:'nope'}}}
         name(null null)        ▸ 'pulse'
