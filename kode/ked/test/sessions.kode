@@ -295,7 +295,7 @@ lineInfo = file needle ->
         summary = {type:'user' timestamp:time cwd:root isCompactSummary:true message:{content:'This session is being continued'}}
         write [prompt('stopped') bash('b1') stop summary prompt('again')]
         reader = new sessions file 0
-        reader.read().map((m) -> m.type) ▸ ['task' 'tool' 'answer' 'task']
+        reader.read().map((m) -> m.type) ▸ ['task' 'tool' 'compact' 'task']
         reader.takeUpdates().filter((u) -> u.turn).map((u) -> u.turn) ▸ ['start' 'end' 'end' 'start']
 
         acts = (r) -> r.takeUpdates().filter((u) -> u.hasOwnProperty('action')).map((u) -> "#{u.action} #{u.tool}")

@@ -14,7 +14,7 @@ use         ◆ dodo
     the full text of each one lives in the file, so a body is read when somebody asks for it
     the format belongs to claude code, whatever is not understood is skipped
 
-    ❖ msg  {text type time ref body root}   # a message of the nutshell, type is 'ask' 'task' 'answer' 'tool' 'read' 'write' 'edit' or 'delta'. a delta has the diff of its turn as body and the cwd as root instead of a ref
+    ❖ msg  {text type time ref body root}   # a message of the nutshell, type is 'ask' 'task' 'answer' 'compact' 'tool' 'read' 'write' 'edit' or 'delta'. a delta has the diff of its turn as body and the cwd as root instead of a ref
     ❖ ref  {file offset length kind id resOffset resLength}   # where the entry is in the file, bytes. a tool has the id and, when its result arrived, the place of that
 ###
 
@@ -96,7 +96,7 @@ use         ◆ dodo
             text = sessions.unwrapped sessions.textOf(content)
             ⮐ null if empty(text) or text.startsWith('<') or text.startsWith('[Request interrupted')
             type = sessions.isQuestion(text) ? 'ask' : 'task'
-            type = 'answer' if entry.isCompactSummary
+            type = 'compact' if entry.isCompactSummary
             ⮐ text:markd.visibleText(sessions.title(text)) type:type time:time ref:Object.assign({} ref {kind:'prompt'})
 
         if entry.type == 'assistant' and Array.isArray content

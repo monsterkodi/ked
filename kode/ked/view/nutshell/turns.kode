@@ -19,8 +19,8 @@ use ../../coco   ◆ sessions kedmcp
     @MAX_DELTA_ROWS: 1000
     @INDENT:         6
     @CODE_PAD:       2
-    @OPEN_TYPES:     ['ask' 'task' 'answer']
-    @SPACED_TYPES:   ['ask' 'task' 'answer']
+    @OPEN_TYPES:     ['ask' 'task' 'answer' 'compact']
+    @SPACED_TYPES:   ['ask' 'task' 'answer' 'compact']
 
     @: @screen @name ->
 
@@ -120,7 +120,7 @@ use ../../coco   ◆ sessions kedmcp
         while i > 0
             i -= 1
             ⮐ msgs.length if msgs[i].type in ['ask' 'task']
-            ⮐ i if msgs[i].type == 'answer'
+            ⮐ i if msgs[i].type in ['answer' 'compact']
         msgs.length
 
     clear: =>

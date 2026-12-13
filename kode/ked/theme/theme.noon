@@ -223,6 +223,10 @@ message
         bg                                  #243   
         fg                                  #9c9   
         symbol                              #8f8   
+    compact
+        bg                                  #243   
+        fg                                  #9c9   
+        symbol                              #8f8   
     info
         bg                                  #333   
         fg                                  #888   
