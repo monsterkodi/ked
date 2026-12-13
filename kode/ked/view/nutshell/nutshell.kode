@@ -207,7 +207,8 @@ use              ◆ turns prompt spinner status
         super x y w h
 
         @resizer.layout x y w 1
-        @status.layout x y w 1
+        half = int w/2
+        @status.layout x+half y w-half-1 1
 
         px = 1 + turns.INDENT
         @prompt.layout x+px y+h-1 w-px-1 1

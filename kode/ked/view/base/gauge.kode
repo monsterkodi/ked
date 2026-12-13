@@ -50,7 +50,7 @@ use              ◆ view
             if i < full
                 @cells.set_ch_fg x 0 '█' @color.fg
             else if i == full and part
-                @cells.set_ch_fg x 0 gauge.EIGHTHS[part] @color.fg
+                @cells.set x 0 gauge.EIGHTHS[part] @color.fg @color.rest
             else
                 @cells.set_ch_fg x 0 '█' @color.rest
 
