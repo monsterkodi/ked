@@ -148,6 +148,7 @@ use              ◆ turns prompt spinner
         if claude is str
             @turns.clear()
             @held = session:claude turns:s.get('nutshell▸turns')
+            @onClaudeSession @claude if @claude
         else
             @turns.setMsgs s.get('nutshell▸turns')
         draft = s.get 'nutshell▸draft'

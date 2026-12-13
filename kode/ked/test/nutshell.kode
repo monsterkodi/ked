@@ -384,6 +384,7 @@ outsideBody = """
         saved = ked.session.get 'nutshell▸turns'
 
         turns.clear()
+        delete nutshell.claude
         nutshell.restore()
         turns.msgs ▸ []
         nutshell.save()
@@ -394,10 +395,18 @@ outsideBody = """
 
         nutshell.save()
         turns.clear()
+        delete nutshell.claude
         nutshell.restore()
         post.emit 'coco.session' 'other'
         turns.msgs ▸ []
         post.emit 'coco.session' 'abc'
+        turns.msgs ▸ []
+
+        post.emit 'coco.session' 'abc'
+        nutshell.restore()
+        turns.msgs.map((m) -> m.text) ▸ ['one' 'two']
+        post.emit 'coco.session' 'other'
+        nutshell.restore()
         turns.msgs ▸ []
 
         say 'three'
