@@ -25,9 +25,9 @@ use              ◆ mode
         @setColor 'yank'      theme.novim.yank
         
     draw: =>
-        
-        ⮐ if @hidden()
-        
+
+        ⮐ if @hidden() or @cells.rows < 1
+
         # prof.start 'draw' if @name == 'editor'
         # ● draw
                 

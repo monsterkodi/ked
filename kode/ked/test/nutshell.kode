@@ -251,6 +251,19 @@ outsideBody = """
         row(0).trim()[0]     ▸ '─'
         ked.screen.get_bg(0 0) ▸ theme.nutshell.frame
 
+        csz    = ked.t.cellsz
+        place  = ked.t.placeImg
+        placed = []
+        ked.t.cellsz   = [10 20]
+        ked.t.placeImg = (img x y) -> placed.push [x y]
+        lines = editor.state.getText().split '\n'
+        editor.state.loadLines [0...200].map((i) -> "l#{i}")
+        ked.draw()
+        ked.t.placeImg = place
+        ked.t.cellsz   = csz
+        editor.state.loadLines lines
+        placed ▸ []
+
         mouse 'drag' ked.t.rows()-1
         ked.arrange()
 
