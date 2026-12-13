@@ -207,7 +207,7 @@ the defaults are in the code, next to where each value is read
   [head body tail], the animation doesn't know where it comes from, nor is it tied to a character set.
   `spinner.braille dots cols colors` is a helper for braille animations: `[x y level]` dots on the 2·cols × 4 canvas, level indexes the palette,
   a cell gets the brightest level of its dots
-- `comet`: a short trail of dots runs clockwise around the edge. `wave`: a sine of dot column heights moves left, the color of a cell is the sine at its center, so neighbor cells are at most one color step apart. `pulse`: a ring runs out from the middle.
+- `comet`: a short trail of dots runs clockwise around the edge. `pulse`: a ring runs out from the middle.
   `raider`: a bar on the middle rows sweeps left and right with a fading tail. `radar`: a front turns around the middle of the rectangle,
   every dot lit by its angle behind the front, brighter the closer
 - the animation: `nutshell.spinner.animation.<key>`, key the lowercased tool name (`bash`), then the bubble type (`edit`), else `thinking`.

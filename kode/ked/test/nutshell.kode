@@ -1297,19 +1297,13 @@ outsideBody = """
         run('raider' 20)[3]    ▸ {char:' ' fg:'t'}
         run('raider' 36)       ▸ run('raider' 0)
 
-        jumps = 0
-        for step in 0...120
-            levels = run('wave' step 9).map (c) -> pal.indexOf c.fg
-            for i in 1...levels.length
-                jumps += 1 if Math.abs(levels[i] - levels[i-1]) > 1
-        jumps ▸ 0
-
         run('radar' 0)[4].fg   ▸ 'h'
         run('radar' 0)[0].fg   ▸ 't'
         run('radar' 24)[0].fg  ▸ 'h'
         run('radar' 24)[4].char ▸ ' '
 
-        for name in ['comet' 'wave' 'pulse' 'raider' 'radar']
+        Object.keys(spinner.animations) ▸ ['comet' 'pulse' 'raider' 'radar']
+        for name in Object.keys(spinner.animations)
             for cols in [1 5 9]
                 for step in [0 7 13]
                     cells = run name step cols
@@ -1324,15 +1318,15 @@ outsideBody = """
         name  = (action tool) -> spin.setAction(action tool); spin.animationName()
         config.data = {}
         name(null null)        ▸ 'raider'
-        name('tool' 'Bash')    ▸ 'wave'
+        name('tool' 'Bash')    ▸ 'comet'
         name('edit' 'Edit')    ▸ 'pulse'
         name('edit' 'MultiEdit') ▸ 'pulse'
         name('read' 'Read')    ▸ 'raider'
         name('tool' 'Grep')    ▸ 'raider'
 
-        config.data = nutshell:{spinner:{animation:{thinking:'pulse' read:'wave' bash:'nope'}}}
+        config.data = nutshell:{spinner:{animation:{thinking:'pulse' read:'radar' bash:'nope'}}}
         name(null null)        ▸ 'pulse'
-        name('read' 'Read')    ▸ 'wave'
+        name('read' 'Read')    ▸ 'radar'
         name('edit' 'Edit')    ▸ 'pulse'
         name('tool' 'Bash')    ▸ 'nope'
         spin.animation() == spinner.animations.comet ▸ true
