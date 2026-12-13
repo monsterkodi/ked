@@ -23,8 +23,8 @@ status = (function ()
         status.__super__.constructor.call(this,this.screen,'nutshell_status')
         this.stats = {}
         this.context = new gauge(this.screen,'nutshell_gauge_context',{fg:'nutshell.gaugeContext'})
-        this.daily = new gauge(this.screen,'nutshell_gauge_daily',{fg:'nutshell.gaugeDaily'})
-        this.weekly = new gauge(this.screen,'nutshell_gauge_weekly',{fg:'nutshell.gaugeWeekly'})
+        this.daily = new gauge(this.screen,'nutshell_gauge_daily',{fg:'nutshell.gaugeDaily',minWidth:10})
+        this.weekly = new gauge(this.screen,'nutshell_gauge_weekly',{fg:'nutshell.gaugeWeekly',minWidth:10})
         this.gauges = [this.context,this.daily,this.weekly]
         post.on('coco.status',this.onStatus)
         post.on('coco.session',this.onSession)
@@ -74,25 +74,7 @@ status = (function ()
     {
         status.__super__.layout.call(this,x,y,w,h)
     
-        var g, gw, right
-
-        right = x + w
-        var list = _k_.list(this.gauges.slice().reverse())
-        for (var _a_ = 0; _a_ < list.length; _a_++)
-        {
-            g = list[_a_]
-            gw = g.width()
-            if (right - gw >= x)
-            {
-                right -= gw
-                g.layout(right,y,gw,1)
-                right -= 1
-            }
-            else
-            {
-                g.layout(x,y,0,0)
-            }
-        }
+        return this.layout_hbox(x,y,w,1,this.gauges,{padding:0,spacing:1,maxsize:24,align:'right'})
     }
 
     status.prototype["draw"] = function ()
@@ -116,4 +98,4 @@ status = (function ()
 
 export default status;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoic3RhdHVzLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi8uLi9rb2RlL2tlZC92aWV3L251dHNoZWxsL3N0YXR1cy5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQWEsVUFBQTtJQUFNOztPQUNBLFdBQVo7T0FBaUIsWUFBakI7OztBQUVOLFVBQUQ7O3VCQUFRO2FBT0osUUFBSTs7UUFBRDs7Ozs7OytDQUVPLEtBQUMsT0FBTztRQUVkLEtBQUM7UUFDRCxLQUFDLGNBQWMsTUFBTSxLQUFDLE9BQU8sMEJBQXlCLEdBQUc7UUFDekQsS0FBQyxZQUFjLE1BQU0sS0FBQyxPQUFPLHdCQUF5QixHQUFHO1FBQ3pELEtBQUMsYUFBYyxNQUFNLEtBQUMsT0FBTyx5QkFBeUIsR0FBRztRQUN6RCxLQUFDLFVBQVcsS0FBQyxRQUFRLEtBQUMsTUFBTSxLQUFDO1FBRTdCLEtBQUssR0FBRyxjQUFlLEtBQUM7UUFDeEIsS0FBSyxHQUFHLGVBQWUsS0FBQzs7O3NCQUU1Qjs7UUFFSSxLQUFLLGVBQWUsY0FBZSxLQUFDO2VBQ3BDLEtBQUssZUFBZSxlQUFlLEtBQUM7OztzQkFFeEMsdUJBQVU7O2NBRXlCLFdBQXJCLGdCQUFBLE1BQU87Ozs7UUFDakIsS0FBQyxNQUFNLE1BQU0sY0FBYztZQUNiLE1BQU0sZUFBYyxLQUFDOzttQkFBbkMsS0FBQzs7OztzQkFFTCx3QkFBVzs7Y0FFYyxVQUFYOzs7O1FBQ1YsS0FBQyxVQUFVO2VBQ1gsS0FBQzs7O3NCQUVMOzs7O1FBRUksUUFBUSxLQUFDLE1BQU0sS0FBQztRQUNoQixLQUFDLFFBQVEsS0FBSSx5QkFBQSxNQUFPLGtDQUFnQjtRQUNwQyxLQUFDLE1BQU0sS0FBTSx5QkFBQSxNQUFPLHdDQUFhLDZCQUFXO1FBQzVDLEtBQUMsT0FBTyxLQUFLLHlCQUFBLE1BQU8sd0NBQWEsNkJBQVc7ZUFDNUMsS0FBSyxLQUFLOzs7c0JBRWQscUJBQVEsR0FBRSxHQUFFLEdBQUU7OzBDQUVKLEVBQUUsRUFBRSxFQUFFOzs7O1FBRVosUUFBUSxJQUFJOzRCQUNILEtBQUMsT0FBTyxRQUFROzs7WUFBckI7WUFDQSxLQUFLLEVBQUU7Z0JBQ0osUUFBUSxNQUFNOztnQkFDYixTQUFTO2dCQUNULEVBQUUsT0FBTyxNQUFNLEVBQUUsR0FBRztnQkFDcEIsU0FBUzs7OztnQkFFVCxFQUFFLE9BQU8sRUFBRSxFQUFFLEVBQUU7Ozs7O3NCQUUzQjs7OztZQUVTLEtBQUMsWUFBWSxLQUFDOzs7OzRCQUVWLEtBQUM7OztZQUFOO1lBQ0EsRUFBRTs7OztXQWhFYjs7O2VBa0VNIn0=
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoic3RhdHVzLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi8uLi9rb2RlL2tlZC92aWV3L251dHNoZWxsL3N0YXR1cy5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQWEsVUFBQTtJQUFNOztPQUNBLFdBQVo7T0FBaUIsWUFBakI7OztBQUVOLFVBQUQ7O3VCQUFRO2FBT0osUUFBSTs7UUFBRDs7Ozs7OytDQUVPLEtBQUMsT0FBTztRQUVkLEtBQUM7UUFDRCxLQUFDLGNBQWMsTUFBTSxLQUFDLE9BQU8sMEJBQXlCLEdBQUc7UUFDekQsS0FBQyxZQUFjLE1BQU0sS0FBQyxPQUFPLHdCQUF5QixHQUFHLHNCQUF3QixTQUFTO1FBQzFGLEtBQUMsYUFBYyxNQUFNLEtBQUMsT0FBTyx5QkFBeUIsR0FBRyx1QkFBd0IsU0FBUztRQUMxRixLQUFDLFVBQVcsS0FBQyxRQUFRLEtBQUMsTUFBTSxLQUFDO1FBRTdCLEtBQUssR0FBRyxjQUFlLEtBQUM7UUFDeEIsS0FBSyxHQUFHLGVBQWUsS0FBQzs7O3NCQUU1Qjs7UUFFSSxLQUFLLGVBQWUsY0FBZSxLQUFDO2VBQ3BDLEtBQUssZUFBZSxlQUFlLEtBQUM7OztzQkFFeEMsdUJBQVU7O2NBRXlCLFdBQXJCLGdCQUFBLE1BQU87Ozs7UUFDakIsS0FBQyxNQUFNLE1BQU0sY0FBYztZQUNiLE1BQU0sZUFBYyxLQUFDOzttQkFBbkMsS0FBQzs7OztzQkFFTCx3QkFBVzs7Y0FFYyxVQUFYOzs7O1FBQ1YsS0FBQyxVQUFVO2VBQ1gsS0FBQzs7O3NCQUVMOzs7O1FBRUksUUFBUSxLQUFDLE1BQU0sS0FBQztRQUNoQixLQUFDLFFBQVEsS0FBSSx5QkFBQSxNQUFPLGtDQUFnQjtRQUNwQyxLQUFDLE1BQU0sS0FBTSx5QkFBQSxNQUFPLHdDQUFhLDZCQUFXO1FBQzVDLEtBQUMsT0FBTyxLQUFLLHlCQUFBLE1BQU8sd0NBQWEsNkJBQVc7ZUFDNUMsS0FBSyxLQUFLOzs7c0JBRWQscUJBQVEsR0FBRSxHQUFFLEdBQUU7OzBDQUVKLEVBQUUsRUFBRSxFQUFFOztlQUVaLEtBQUMsWUFBWSxFQUFFLEVBQUUsRUFBRSxFQUFFLEtBQUMsUUFBTyxRQUFRLEVBQUUsUUFBUSxFQUFFLFFBQVEsR0FBRyxNQUFNOzs7c0JBRXRFOzs7O1lBRVMsS0FBQyxZQUFZLEtBQUM7Ozs7NEJBRVYsS0FBQzs7O1lBQU47WUFDQSxFQUFFOzs7O1dBeERiOzs7ZUEwRE0ifQ==

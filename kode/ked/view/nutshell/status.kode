@@ -14,8 +14,8 @@ use ../base      ◆ view gauge
 
         @stats   = {}
         @context = new gauge @screen 'nutshell_gauge_context' fg:'nutshell.gaugeContext'
-        @daily   = new gauge @screen 'nutshell_gauge_daily'   fg:'nutshell.gaugeDaily'
-        @weekly  = new gauge @screen 'nutshell_gauge_weekly'  fg:'nutshell.gaugeWeekly'
+        @daily   = new gauge @screen 'nutshell_gauge_daily'   fg:'nutshell.gaugeDaily'   minWidth:10
+        @weekly  = new gauge @screen 'nutshell_gauge_weekly'  fg:'nutshell.gaugeWeekly'  minWidth:10
         @gauges  = [@context @daily @weekly]
 
         post.on 'coco.status'  @onStatus
@@ -50,15 +50,7 @@ use ../base      ◆ view gauge
 
         super x y w h
 
-        right = x + w
-        for g in @gauges.slice().reverse()
-            gw = g.width()
-            if right - gw >= x
-                right -= gw
-                g.layout right y gw 1
-                right -= 1
-            else
-                g.layout x y 0 0
+        @layout_hbox x y w 1 @gauges padding:0 spacing:1 maxsize:24 align:'right'
 
     draw: ->
 

@@ -251,6 +251,10 @@ use ../screen    ◆ cells
             widths = @hbox_widths items w padding spacing maxsize
 
         xi = padding
+        if opt.align == 'right'
+            used = widths.reduce(((a b) -> a+b) 0) + spacing*(items.length-1)
+            xi += max 0 w - 2*padding - used
+
         for item in allitems
             i = items.indexOf item
             if i < 0
