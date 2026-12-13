@@ -1,5 +1,5 @@
 
-use ../../../kxk ▪ slash post
+use ../../../kxk ▪ slash post kseg
 use ../../theme  ◆ color theme
 use              ◆ bubbles
 ■crumbs□bubbles
@@ -54,7 +54,7 @@ use              ◆ bubbles
 
         sl = 0
         for si in 0...@split.length
-            sl += @split[si].length + 2
+            sl += kseg.width(@split[si]) + 2
             if sl > col
                 ⮐ si
         @split.length-1
@@ -65,8 +65,8 @@ use              ◆ bubbles
 
         for i in 0..idx
             if i < idx
-                si += @split[i].length + 2
-            ei += @split[i].length + 2
+                si += kseg.width(@split[i]) + 2
+            ei += kseg.width(@split[i]) + 2
 
         [si ei]
 
@@ -96,13 +96,13 @@ use              ◆ bubbles
 
         @rounded = @split.join ' '
 
-        while @split.length > 1 and @rounded.length > @cells.cols-2
+        while @split.length > 1 and kseg.width(@rounded) > @cells.cols-2
             @root.push @split.shift()
             @rounded = @split.join ' '
 
         @root = @root.join '/'
 
-        padding = @padLast ? lpad(@cells.cols-2-@rounded.length) : '' # bubbles pads the same way
+        padding = @padLast ? lpad(@cells.cols-2-kseg.width(@rounded)) : '' # bubbles pads the same way
 
         @rounded = '' + @rounded + padding + ''
 

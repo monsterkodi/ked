@@ -193,7 +193,7 @@ use              ◆ bubbles
                 
             'right'
                 
-                if @state.mainCursor()[0] >= @current().length
+                if @state.mainCursor()[0] >= @state.s.lines[0].length
                     @emit 'action' 'right'
                     ⮐ true
                     

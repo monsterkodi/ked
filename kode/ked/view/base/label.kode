@@ -1,4 +1,5 @@
 use ../../../kxk ◆ sds
+use ../../../kxk ▪ kseg
 use ../../theme  ◆ theme color
 use              ◆ view
 
@@ -26,7 +27,7 @@ use              ◆ view
 
     set: @text ->
 
-    width: -> @text.length
+    width: -> kseg.width @text
 
     shade: section =>
 
@@ -36,22 +37,24 @@ use              ◆ view
 
     colors: =>
 
-        colors = [0...@text.length].map => @color.fg
+        segs   = kseg @text
+        colors = segs.map => @color.fg
         fgs = @opt.fgs ? {}
         for splitter,sections of fgs
             continue if not @text.includes splitter
             pos = 0
             for part,i in @text.split(splitter)
-                clr = @shade sections[i]
-                for j in 0...part.length
+                clr  = @shade sections[i]
+                plen = kseg(part).length
+                for j in 0...plen
                     colors[pos+j] = clr
-                pos += part.length + splitter.length
+                pos += plen + kseg(splitter).length
             break
         fgc = @opt.fgc ? {}
         for chars,section of fgc
             clr = @shade section
-            for ch,i in @text
-                colors[i] = clr if chars.includes ch
+            for seg,i in segs
+                colors[i] = clr if chars.includes seg
         colors
 
     draw: ->
@@ -61,11 +64,16 @@ use              ◆ view
         super()
 
         colors = @colors()
-        for x in 0...@cells.cols
-            fg = colors[x] ? @color.fg
+        segs   = kseg @text
+        x = si = 0
+        while x < @cells.cols
+            seg = segs[si] ? ' '
+            fg  = colors[si] ? @color.fg
             if @color.bg
-                @cells.set x 0 (@text[x] ? ' ') fg @color.bg
+                @cells.set x 0 seg fg @color.bg
             else
-                @cells.set_ch_fg x 0 (@text[x] ? ' ') fg
+                @cells.set_ch_fg x 0 seg fg
+            x  += max 1 kseg.segWidth(seg)
+            si += 1
 
 export label
