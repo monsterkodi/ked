@@ -8,6 +8,8 @@ use              ◆ view
     opt.fgs colors sections of the text: {splitter: [section...]}
     the text is split at the first splitter that occurs in it, each part looks up its section
     a section is a hex color, 'dim' or 'bright' for a shade of fg, anything else keeps fg
+    opt.fgc colors single characters: {chars: section}, every character of the text that is in chars gets the section
+    it is applied after fgs and wins over it
 ###
 
     @: @screen @name @opt ->
@@ -45,6 +47,11 @@ use              ◆ view
                     colors[pos+j] = clr
                 pos += part.length + splitter.length
             break
+        fgc = @opt.fgc ? {}
+        for chars,section of fgc
+            clr = @shade section
+            for ch,i in @text
+                colors[i] = clr if chars.includes ch
         colors
 
     draw: ->

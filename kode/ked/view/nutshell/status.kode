@@ -13,9 +13,9 @@ use ../base      ◆ view gauge
         super @screen 'nutshell_status'
 
         @stats   = {}
-        @context = new gauge @screen 'nutshell_gauge_context' fg:'nutshell.gaugeContext' laberFgs:{'/':['' 'dim']}
-        @daily   = new gauge @screen 'nutshell_gauge_daily'   fg:'nutshell.gaugeDaily'   laberFgs:{' ':['' 'dim']} minWidth:10
-        @weekly  = new gauge @screen 'nutshell_gauge_weekly'  fg:'nutshell.gaugeWeekly'  laberFgs:{' ':['' 'dim']} minWidth:10
+        @context = new gauge @screen 'nutshell_gauge_context' fg:'nutshell.gaugeContext' laberFgs:{'/':['' 'dim']} laberFgc:{'/':'dim'}
+        @daily   = new gauge @screen 'nutshell_gauge_daily'   fg:'nutshell.gaugeDaily'   laberFgs:{' ':['' 'dim']} laberFgc:{'.':'dim'} minWidth:10
+        @weekly  = new gauge @screen 'nutshell_gauge_weekly'  fg:'nutshell.gaugeWeekly'  laberFgs:{' ':['' 'dim']} laberFgc:{'.':'dim'} minWidth:10
         @gauges  = [@context @daily @weekly]
 
         post.on 'coco.status'  @onStatus

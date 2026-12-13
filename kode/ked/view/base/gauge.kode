@@ -24,8 +24,8 @@ use              ◆ view label
         @setColor 'fg'   sds.get(theme @opt.fg)
         @setColor 'rest' color.darken(@color.fg 0.3)
 
-        @label = new label @screen "#{@name}_label" fg:@opt.fg      text:@labelText()
-        @laber = new label @screen "#{@name}_laber" fg:@opt.fg fgs:@opt.laberFgs
+        @label = new label @screen "#{@name}_label" fg:@opt.fg      text:@labelText() fgc:{'%':'dim'}
+        @laber = new label @screen "#{@name}_laber" fg:@opt.fg fgs:@opt.laberFgs fgc:@opt.laberFgc
 
     set: value =>
 
