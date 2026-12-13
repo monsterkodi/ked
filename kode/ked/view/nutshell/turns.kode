@@ -127,11 +127,7 @@ use ../../util   ◆ cocoTrans cocoTools syntax config
             @sync()
         @keepBottom bottom if was > 0 and @cells.rows > 0 and @cells.rows != was
 
-    keepBottom: bottom =>
-
-        top = clamp 0 @state.maxTopRow() bottom-@cells.rows
-        li  = @state.lineAtAbsoluteRow top
-        @state.setView [0 li] top-@state.rowsBeforeLine(li)
+    keepBottom: bottom => @setTopRow bottom-@cells.rows
 
     sync: follow =>
 
@@ -338,9 +334,25 @@ use ../../util   ◆ cocoTrans cocoTools syntax config
         count = 0
         count += 1 while @items[y+1+count]?.msg == m
         rows = @bodyItems m
+        view = @state.viewTopRow()
         @items.splice y+1 count rows…
         @spliceRows y+1 count rows
+        @revealRows y y+1+rows.length view if m.item.expanded
         post.emit 'redraw'
+
+    revealRows: head tail view =>
+
+        top    = @state.rowsBeforeLine head
+        bottom = @state.rowsBeforeLine tail
+        view   = bottom - @cells.rows if bottom > view + @cells.rows
+        view   = top if top < view
+        @setTopRow view
+
+    setTopRow: top =>
+
+        top = clamp 0 @state.maxTopRow() top
+        li  = @state.lineAtAbsoluteRow top
+        @state.setView [0 li] top-@state.rowsBeforeLine(li)
 
     setMsgs: list =>
 

@@ -512,13 +512,13 @@ outsideBody = """
         for i in 0...rows*2
             post.emit 'nutshell.message' "m#{i}"
         state = turns.state
-        state.setView [0 2] 0
+        state.setView [0 0] 0
         state.setCursors [[0 5]] adjust:false
         turns.toggle turns.msgs[0]
-        state.s.view      ▸ [0 2]
+        state.s.view      ▸ [0 0]
         state.mainCursor() ▸ [0 8]
         turns.toggle turns.msgs[0]
-        state.s.view      ▸ [0 2]
+        state.s.view      ▸ [0 0]
         state.mainCursor() ▸ [0 5]
         reset()
 
@@ -802,6 +802,46 @@ outsideBody = """
         nutshell.draw()
         row(y).includes('top') ▸ false
         row(y+1).trim()        ▸ 'b1'
+        reset()
+
+  ▸ an expanded body scrolls into view
+
+        reset()
+        open()
+        rows = turns.cells.rows
+        for i in 0...rows*2
+            post.emit 'nutshell.message' "m#{i}"
+        turns.sync true
+        top = turns.state.viewTopRow()
+
+        m = turns.msgs[rows*2-3]
+        m.body = 'b1\nb2\nb3\nb4'
+        turns.toggle m
+        bottom = turns.state.viewTopRow() + turns.cells.rows
+        y = turns.items.findIndex (item) -> item.msg == m and not item.line?
+        bottom ▸ turns.state.rowsBeforeLine(y+1+4)
+        turns.state.viewTopRow() ▸ top + 2
+
+        turns.toggle m
+        m = turns.msgs[rows*2-1]
+        m.body = [0...rows*3].map((i) -> "l#{i}").join('\n')
+        turns.toggle m
+        y = turns.items.findIndex (item) -> item.msg == m and not item.line?
+        turns.state.viewTopRow() ▸ turns.state.rowsBeforeLine(y)
+
+        turns.toggle m
+        turns.state.setView [0 0] 0
+        m = turns.msgs[0]
+        m.body = 'b1'
+        turns.toggle m
+        turns.state.viewTopRow() ▸ 0
+
+        m = turns.msgs[rows]
+        m.body = 'b1'
+        y = turns.items.findIndex (item) -> item.msg == m and not item.line?
+        turns.state.setView [0 y+1] 0
+        turns.toggle m
+        turns.state.viewTopRow() ▸ turns.state.rowsBeforeLine(y)
         reset()
 
   ▸ the newest message stays at the bottom

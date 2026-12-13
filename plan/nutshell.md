@@ -64,7 +64,8 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
   - cursors, selection, copy, word and line moves, wheel and scrollbar are the editor's. the cursor stays on its message when rows change.
     a new message moves the view to the bottom, and the cursor to the last row when it was there or turns has no focus
   - `return` on a bubble or one of its body rows folds or unfolds it (`turns.onKey`), a click on the bubble does too and also sets the cursor.
-    a toggle does not reload the text, `turns.spliceRows` inserts or removes the body rows with `state.setSegls` and splices `items` and the syntax colors
+    a toggle does not reload the text, `turns.spliceRows` inserts or removes the body rows with `state.setSegls` and splices `items` and the syntax colors.
+    an expand scrolls from the view before it as little as needed to show the whole body (`turns.revealRows`), the title wins when the body is taller than the turns
   - focus follows the mouse like in every editor. while turns has the focus the nutshell routes the keys to it, `esc` gives the focus back
   - a sync replaces the text, so it drops a selection. the selection of the bubble text includes the padding spaces of the bubble
   - `▾` inside a kode string is dropped by the renderer (the assert marker), tests build it with `String.fromCharCode 0x25be`
