@@ -1,6 +1,7 @@
 
-use ../../theme ◆ color theme
-use             ◆ view
+use ../../../kxk ▪ kseg
+use ../../theme  ◆ color theme
+use              ◆ view
 ■radio□view
     ###
     ☎ selected  index               # the selected option changed
@@ -103,19 +104,23 @@ use             ◆ view
 
             if idx == @selectedIndex and @focused and @opt.focusWrap
                 for candidate in [@opt.focusWrap+' '+text+' '+@opt.focusWrap @opt.focusWrap+text+@opt.focusWrap]
-                    if candidate.length <= segw
+                    if kseg.width(candidate) <= segw
                         label = candidate
                         break
 
-            label = label[0...min(segw label.length)]
+            segs = kseg label
+            segs = segs[0...kseg.segiAtWidth(segs segw)]
 
-            pad = max 0 int((segw - label.length)/2)
+            pad = max 0 int((segw - kseg.width(segs))/2)
             x   = starts[idx] + pad
             fg  = color.adjustForBackground @color.fg item.color
 
-            for ch, i in label
-                @cells.set x+i 0 ch fg item.color
-                used[x+i] = true
+            for seg in segs
+                sw = kseg.segWidth seg
+                @cells.set x 0 seg fg item.color
+                for k in 0...sw
+                    used[x+k] = true
+                x += sw
 
         if w > 1
 

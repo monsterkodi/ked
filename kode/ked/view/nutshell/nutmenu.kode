@@ -32,7 +32,7 @@ use ../base     ◆ view radio msg
 
         aw = min nutmenu.ACTIONS.length*3 int(w/2)
         mw = min nutmenu.MSGTYPS.length*3 max(0 w-aw-1)
-        @action.layout x    y aw h
+        @action.layout x      y aw h
         @msgtyp.layout x+aw+1 y mw h
 
     draw: =>
