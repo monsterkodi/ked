@@ -1,6 +1,15 @@
 
 use ./utils ▪ kc ke
 
+# TODO: a range with a non-literal bound compiles to a helper that declares its own `var r`:
+#     (function() { var r = []; for (var i = r[0]; i <= r[1]; i++){ r.push(i) } return r }).apply(this)
+# a variable named r in the bounds is shadowed by that array, so
+#     f = (r) -> [r[0]..r[1]]
+# reads r[0] and r[1] from the empty helper array and returns [] instead of the range.
+# the same goes for a variable named i, the loop counter of the helper.
+# found in ked/view/nutshell/spinner.kode (crazy), worked around by renaming the param to span.
+# fix: give the helper's array and counter names that can't collide, like _k_ or _a_, and add a test here.
+
 ▸ array
 
   ▸ index

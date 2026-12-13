@@ -11,7 +11,7 @@ use ../base      ◆ view
     ticks between redraws write only the spinner cells to the terminal
 ###
 
-    @SCRIPTS: [[0x1000 0x1020] [0x0c15 0x0c39] [0x0b15 0x0b39] [0x0d9a 0x0dc6] [0x1a20 0x1a54] [0x4dc0 0x4dff]]
+    @SCRIPTS: [[0x1000 0x1020] [0x0c15 0x0c39] [0x0b15 0x0b39] [0x0d9a 0x0dc6] [0x4dc0 0x4dff]]
 
     @ANIMATION:thinking:'raider' bash:'radar' edit:'bolide'
     
@@ -88,12 +88,9 @@ use ../base      ◆ view
 
             parts = ' ▏▎▍▌▋▊▉█'
             full  = a.cols*8
-            n     = a.step % (2*full)
-            fill  = n < full ? n : 2*full-n
-            front = Math.floor(fill/8)
+            fill  = Math.round full*(1-Math.cos(a.step*Math.PI/40))/2
             [0...a.cols].map (i) ->
-                units = max 0 min(8 fill-i*8)
-                char:parts[units] fg:a.colors[i >= front-1 ? 0 : i >= front-3 ? 1 : 2]
+                char:parts[max(0 min(8 fill-i*8))] fg:a.colors[0]
 
         pulse: (a) ->
 
