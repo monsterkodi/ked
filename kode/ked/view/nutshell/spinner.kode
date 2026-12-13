@@ -13,13 +13,17 @@ use ../base      ◆ view
 
     @animations:
 
-        comet: (a) ->
+        comet: (a) -> spinner.braille spinner.cometDots(a.step a.cols) a.cols a.colors
 
-            path = spinner.path a.cols
+        bolide: (a) ->
+
             dots = []
-            for i in 0...min(8 path.length)
-                [x y] = path[((a.step-i) % path.length + path.length) % path.length]
-                dots.push [x y (i == 0 ? 0 : i < 4 ? 1 : 2)]
+            for [x y level] in spinner.cometDots a.step a.cols
+                dots.push [x y level]
+                if y == 0      ➜ dots.push [x 1 level]
+                else if y == 3 ➜ dots.push [x 2 level]
+                else if x == 0 ➜ dots.push [1 y level]
+                else           ➜ dots.push [x-1 y level]
             spinner.braille dots a.cols a.colors
 
         pulse: (a) ->
@@ -88,6 +92,15 @@ use ../base      ◆ view
         dots.push [w-1 y] for y in 1...4
         dots.push [w-2-i 3] for i in 0..w-2
         dots.push [0 y]   for y in 2..1
+        dots
+
+    @cometDots: step cols ->
+
+        path = spinner.path cols
+        dots = []
+        for i in 0...min(8 path.length)
+            [x y] = path[((step-i) % path.length + path.length) % path.length]
+            dots.push [x y (i == 0 ? 0 : i < 4 ? 1 : 2)]
         dots
 
     @braille: dots cols colors ->
