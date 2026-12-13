@@ -1,4 +1,4 @@
-var _k_ = {extend: function (c,p) {for (var k in p) { if (Object.hasOwn(p, k)) c[k] = p[k] } function ctor() { this.constructor = c; } ctor.prototype = p.prototype; c.prototype = new ctor(); c.__super__ = p.prototype; return c;}, clamp: function (l,h,v) { var ll = Math.min(l,h), hh = Math.max(l,h); if (!_k_.isNum(v)) { v = ll }; if (v < ll) { v = ll }; if (v > hh) { v = hh }; if (!_k_.isNum(v)) { v = ll }; return v }, isNum: function (o) {return !isNaN(o) && !isNaN(parseFloat(o)) && (isFinite(o) || o === Infinity || o === -Infinity)}, list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}}
+var _k_ = {extend: function (c,p) {for (var k in p) { if (Object.hasOwn(p, k)) c[k] = p[k] } function ctor() { this.constructor = c; } ctor.prototype = p.prototype; c.prototype = new ctor(); c.__super__ = p.prototype; return c;}, clamp: function (l,h,v) { var ll = Math.min(l,h), hh = Math.max(l,h); if (!_k_.isNum(v)) { v = ll }; if (v < ll) { v = ll }; if (v > hh) { v = hh }; if (!_k_.isNum(v)) { v = ll }; return v }, isNum: function (o) {return !isNaN(o) && !isNaN(parseFloat(o)) && (isFinite(o) || o === Infinity || o === -Infinity)}, max: function (x,y) { if (arguments.length === 2 && typeof x === 'number' && typeof y === 'number' && x === x && y === y) {return (y > x ? y : x) + 0}; var m = -Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.max.apply(_k_.max,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n > m ? n : m}}}; return m }}
 
 var gauge
 
@@ -8,6 +8,7 @@ import theme from "../../theme/theme.js"
 import color from "../../theme/color.js"
 
 import view from "./view.js"
+import label from "./label.js"
 
 
 gauge = (function ()
@@ -20,27 +21,65 @@ gauge = (function ()
         this.name = name
         this.opt = opt
     
-        var _17_13_, _18_16_
+        var _18_13_, _19_16_
 
         this["fill"] = this["fill"].bind(this)
-        this["label"] = this["label"].bind(this)
+        this["labelText"] = this["labelText"].bind(this)
+        this["setLaber"] = this["setLaber"].bind(this)
         this["set"] = this["set"].bind(this)
         gauge.__super__.constructor.call(this,this.screen,this.name)
-        this.opt = ((_17_13_=this.opt) != null ? _17_13_ : {})
-        this.opt.fg = ((_18_16_=this.opt.fg) != null ? _18_16_ : 'label.fg')
+        this.opt = ((_18_13_=this.opt) != null ? _18_13_ : {})
+        this.opt.fg = ((_19_16_=this.opt.fg) != null ? _19_16_ : 'label.fg')
         this.value = 0
+        this.barX = 0
+        this.barCols = 0
         this.setColor('fg',sds.get(theme,this.opt.fg))
         this.setColor('rest',color.darken(this.color.fg,0.3))
+        this.label = new label(this.screen,`${this.name}_label`,{fg:this.opt.fg,text:this.labelText()})
+        this.laber = new label(this.screen,`${this.name}_laber`,{fg:this.opt.fg,fgs:this.opt.laberFgs})
     }
 
     gauge.prototype["set"] = function (value)
     {
-        return this.value = _k_.clamp(0,100,((_k_.isNum(value) ? value : 0)))
+        this.value = _k_.clamp(0,100,((_k_.isNum(value) ? value : 0)))
+        return this.label.set(this.labelText())
     }
 
-    gauge.prototype["label"] = function ()
+    gauge.prototype["setLaber"] = function (text)
+    {
+        return this.laber.set((text != null ? text : ''))
+    }
+
+    gauge.prototype["labelText"] = function ()
     {
         return `${Math.round(this.value)}%`.padStart(4)
+    }
+
+    gauge.prototype["layout"] = function (x, y, w, h)
+    {
+        gauge.__super__.layout.call(this,x,y,w,h)
+    
+        var bar, lw, rw
+
+        if (w <= 0)
+        {
+            this.label.layout(x,y,0,0)
+            this.laber.layout(x,y,0,0)
+            this.barCols = 0
+            return
+        }
+        lw = this.label.width()
+        rw = this.laber.width()
+        bar = w - lw - 1 - ((rw ? rw + 1 : 0))
+        if (rw && bar < 6)
+        {
+            rw = 0
+            bar = w - lw - 1
+        }
+        this.label.layout(x,y,lw,1)
+        this.laber.layout(x + w - rw,y,rw,1)
+        this.barX = lw + 1
+        return this.barCols = _k_.max(0,bar)
     }
 
     gauge.prototype["fill"] = function (bar)
@@ -53,29 +92,23 @@ gauge = (function ()
 
     gauge.prototype["draw"] = function ()
     {
-        var bar, ch, full, i, part, text, x
+        var full, i, part, x
 
         if (this.hidden() || this.collapsed())
         {
             return
         }
         gauge.__super__.draw.call(this)
-        text = this.label()
-        bar = this.cells.cols - text.length - 1
-        var list = _k_.list(text)
-        for (x = 0; x < list.length; x++)
-        {
-            ch = list[x]
-            this.cells.set_ch_fg(x,0,ch,this.color.fg)
-        }
-        if (bar < 1)
+        this.label.draw()
+        this.laber.draw()
+        if (this.barCols < 1)
         {
             return
         }
-        ;[full,part] = this.fill(bar)
-        for (i = 0; i < bar; i++)
+        ;[full,part] = this.fill(this.barCols)
+        for (i = 0; i < this.barCols; i++)
         {
-            x = text.length + 1 + i
+            x = this.barX + i
             if (i < full)
             {
                 this.cells.set_ch_fg(x,0,'█',this.color.fg)
@@ -96,4 +129,4 @@ gauge = (function ()
 
 export default gauge;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZ2F1Z2UuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL3ZpZXcvYmFzZS9nYXVnZS5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQW1CLFVBQU47O09BQ00sWUFBVDtPQUFlLFlBQWY7O09BQ1MsV0FBQTs7O0FBRWxCLFNBQUQ7O3NCQUFPO0lBTUgsT0FBQyxZQUFTO2FBRVYsT0FBSSxRQUFRLE1BQU07O1FBQWY7UUFBUTtRQUFNOzs7Ozs7OzhDQUVQLEtBQUMsT0FBTyxLQUFDO1FBRWYsS0FBQyxnQkFBRCxLQUFDO1FBQ0QsS0FBQyxJQUFJLGVBQUwsS0FBQyxJQUFJLHdCQUFNO1FBQ1gsS0FBQyxRQUFRO1FBRVQsS0FBQyxTQUFTLEtBQU8sSUFBSSxJQUFJLE1BQU0sS0FBQyxJQUFJO1FBQ3BDLEtBQUMsU0FBUyxPQUFPLE1BQU0sT0FBTyxLQUFDLE1BQU0sR0FBRzs7O3FCQUU1QyxrQkFBSzs7ZUFFRCxLQUFDLGtCQUFjLEVBQUUsTUFBYyxVQUFULFNBQWUsUUFBUTs7O3FCQUVqRDs7a0JBQWEsS0FBSyxNQUFNLEtBQUMsVUFBVSxTQUFTOzs7cUJBRTVDLG1CQUFNOzs7O1FBRUYsVUFBVSxLQUFLLE1BQU0sS0FBQyxRQUFRLE1BQU0sTUFBTTt5QkFDckMsVUFBVSxHQUFHLFVBQVU7OztxQkFFaEM7Ozs7WUFFUyxLQUFDLFlBQVksS0FBQzs7Ozs7UUFJbkIsT0FBTyxLQUFDO1FBQ1IsTUFBTyxLQUFDLE1BQU0sT0FBTyxLQUFLLFNBQVM7NEJBQ3ZCO2FBQUw7O1lBQUg7WUFDQSxLQUFDLE1BQU0sVUFBVSxFQUFFLEVBQUUsR0FBRyxLQUFDLE1BQU07O1lBQzlCLE1BQU07Ozs7VUFFVixLQUFLLFFBQVEsS0FBQyxLQUFLO2FBQ2hCLElBQUssT0FBSTs7WUFDVCxJQUFJLEtBQUssU0FBUyxJQUFJO2dCQUNuQixJQUFJOztnQkFDSCxLQUFDLE1BQU0sVUFBVSxFQUFFLEVBQUUsSUFBSSxLQUFDLE1BQU07O3FCQUM1QixNQUFLLFFBQVM7O2dCQUNsQixLQUFDLE1BQU0sSUFBSSxFQUFFLEVBQUUsTUFBTSxRQUFRLE1BQU0sS0FBQyxNQUFNLEdBQUcsS0FBQyxNQUFNOzs7O2dCQUVwRCxLQUFDLE1BQU0sVUFBVSxFQUFFLEVBQUUsSUFBSSxLQUFDLE1BQU07Ozs7O1dBbEQvQzs7O2VBb0RNIn0=
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZ2F1Z2UuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL3ZpZXcvYmFzZS9nYXVnZS5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQW1CLFVBQU47O09BQ00sWUFBVDtPQUFlLFlBQWY7O09BQ1MsV0FBQTtPQUFLLFlBQUE7OztBQUV2QixTQUFEOztzQkFBTztJQU9ILE9BQUMsWUFBUzthQUVWLE9BQUksUUFBUSxNQUFNOztRQUFmO1FBQVE7UUFBTTs7Ozs7Ozs7OENBRVAsS0FBQyxPQUFPLEtBQUM7UUFFZixLQUFDLGdCQUFELEtBQUM7UUFDRCxLQUFDLElBQUksZUFBTCxLQUFDLElBQUksd0JBQU07UUFDWCxLQUFDLFFBQVM7UUFDVixLQUFDLE9BQVM7UUFDVixLQUFDLFVBQVU7UUFFWCxLQUFDLFNBQVMsS0FBTyxJQUFJLElBQUksTUFBTSxLQUFDLElBQUk7UUFDcEMsS0FBQyxTQUFTLE9BQU8sTUFBTSxPQUFPLEtBQUMsTUFBTSxHQUFHO1FBRXhDLEtBQUMsWUFBWSxNQUFNLEtBQUMsVUFBVSxLQUFDLGNBQWEsR0FBRyxLQUFDLElBQUksR0FBUSxLQUFLLEtBQUM7UUFDbEUsS0FBQyxZQUFZLE1BQU0sS0FBQyxVQUFVLEtBQUMsY0FBYSxHQUFHLEtBQUMsSUFBSSxHQUFHLElBQUksS0FBQyxJQUFJOzs7cUJBRXBFLGtCQUFLOztRQUVELEtBQUMsa0JBQWMsRUFBRSxNQUFjLFVBQVQsU0FBZSxRQUFRO2VBQzdDLEtBQUMsTUFBTSxJQUFJLEtBQUM7OztxQkFFaEIsdUJBQVU7O2VBQVEsS0FBQyxNQUFNLEtBQUksZUFBQSxPQUFPOzs7cUJBRXBDOztrQkFBaUIsS0FBSyxNQUFNLEtBQUMsVUFBVSxTQUFTOzs7cUJBRWhELHFCQUFRLEdBQUUsR0FBRSxHQUFFOzt5Q0FFSixFQUFFLEVBQUUsRUFBRTs7OztZQUVULEtBQUs7O1lBQ0osS0FBQyxNQUFNLE9BQU8sRUFBRSxFQUFFLEVBQUU7WUFDcEIsS0FBQyxNQUFNLE9BQU8sRUFBRSxFQUFFLEVBQUU7WUFDcEIsS0FBQyxVQUFVOzs7UUFHZixLQUFLLEtBQUMsTUFBTTtRQUNaLEtBQUssS0FBQyxNQUFNO1FBQ1osTUFBTSxJQUFJLEtBQUssTUFBSyxLQUFLLEtBQUcsSUFBSTtZQUM3QixNQUFPLE1BQU07O1lBQ1osS0FBTTtZQUNOLE1BQU0sSUFBSSxLQUFLOztRQUVuQixLQUFDLE1BQU0sT0FBTyxFQUFFLEVBQUUsR0FBRztRQUNyQixLQUFDLE1BQU0sT0FBTyxJQUFFLElBQUUsR0FBRyxFQUFFLEdBQUc7UUFDMUIsS0FBQyxPQUFVLEtBQUs7ZUFDaEIsS0FBQyxrQkFBYyxFQUFFOzs7cUJBRXJCLG1CQUFNOzs7O1FBRUYsVUFBVSxLQUFLLE1BQU0sS0FBQyxRQUFRLE1BQU0sTUFBTTt5QkFDckMsVUFBVSxHQUFHLFVBQVU7OztxQkFFaEM7Ozs7WUFFUyxLQUFDLFlBQVksS0FBQzs7Ozs7UUFJbkIsS0FBQyxNQUFNO1FBQ1AsS0FBQyxNQUFNO1lBQ0YsS0FBQyxVQUFVOzs7O1VBRWYsS0FBSyxRQUFRLEtBQUMsS0FBSyxLQUFDO2FBQ2pCLElBQUssT0FBSSxLQUFDOztZQUNWLElBQUksS0FBQyxPQUFPO2dCQUNULElBQUk7O2dCQUNILEtBQUMsTUFBTSxVQUFVLEVBQUUsRUFBRSxJQUFJLEtBQUMsTUFBTTs7cUJBQzVCLE1BQUssUUFBUzs7Z0JBQ2xCLEtBQUMsTUFBTSxJQUFJLEVBQUUsRUFBRSxNQUFNLFFBQVEsTUFBTSxLQUFDLE1BQU0sR0FBRyxLQUFDLE1BQU07Ozs7Z0JBRXBELEtBQUMsTUFBTSxVQUFVLEVBQUUsRUFBRSxJQUFJLEtBQUMsTUFBTTs7Ozs7V0EvRS9DOzs7ZUFpRk0ifQ==

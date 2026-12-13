@@ -1,10 +1,11 @@
 use ../../../kxk ◆ sds
 use ../../theme  ◆ theme color
-use              ◆ view
+use              ◆ view label
 
 ■gauge□view
 ###
-    shows a level from 0 to 100 as a percentage and a bar
+    shows a level from 0 to 100 as a bar, the percentage stands left of the bar in the label,
+    a second text, the laber, stands right of it
     the bar is filled in eighths, the unfilled rest is a darker shade of the same color
 ###
 
@@ -16,16 +17,46 @@ use              ◆ view
 
         @opt ?= {}
         @opt.fg ?= 'label.fg'
-        @value = 0
+        @value  = 0
+        @barX   = 0
+        @barCols = 0
 
         @setColor 'fg'   sds.get(theme @opt.fg)
         @setColor 'rest' color.darken(@color.fg 0.3)
 
+        @label = new label @screen "#{@name}_label" fg:@opt.fg      text:@labelText()
+        @laber = new label @screen "#{@name}_laber" fg:@opt.fg fgs:@opt.laberFgs
+
     set: value =>
 
         @value = clamp 0 100 (value is num ? value : 0)
+        @label.set @labelText()
 
-    label: => "#{Math.round(@value)}%".padStart 4
+    setLaber: text => @laber.set text ? ''
+
+    labelText: => "#{Math.round(@value)}%".padStart 4
+
+    layout: x y w h ->
+
+        super x y w h
+
+        if w <= 0
+            @label.layout x y 0 0
+            @laber.layout x y 0 0
+            @barCols = 0
+            ⮐
+
+        lw = @label.width()
+        rw = @laber.width()
+        bar = w - lw - 1 - (rw ? rw+1 : 0)
+        if rw and bar < 6
+            rw  = 0
+            bar = w - lw - 1
+
+        @label.layout x y lw 1
+        @laber.layout x+w-rw y rw 1
+        @barX    = lw + 1
+        @barCols = max 0 bar
 
     fill: bar =>
 
@@ -38,15 +69,13 @@ use              ◆ view
 
         super()
 
-        text = @label()
-        bar  = @cells.cols - text.length - 1
-        for ch,x in text
-            @cells.set_ch_fg x 0 ch @color.fg
-        ⮐ if bar < 1
+        @label.draw()
+        @laber.draw()
+        ⮐ if @barCols < 1
 
-        [full part] = @fill bar
-        for i in 0...bar
-            x = text.length + 1 + i
+        [full part] = @fill @barCols
+        for i in 0...@barCols
+            x = @barX + i
             if i < full
                 @cells.set_ch_fg x 0 '█' @color.fg
             else if i == full and part

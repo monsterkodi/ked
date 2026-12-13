@@ -1,8 +1,14 @@
 use ../../../kxk ◆ sds
-use ../../theme  ◆ theme
+use ../../theme  ◆ theme color
 use              ◆ view
 
 ■label□view
+###
+    a line of text in one color, opt.fg is the theme path of that color
+    opt.fgs colors sections of the text: {splitter: [section...]}
+    the text is split at the first splitter that occurs in it, each part looks up its section
+    a section is a hex color, 'dim' or 'bright' for a shade of fg, anything else keeps fg
+###
 
     @: @screen @name @opt ->
 
@@ -20,16 +26,39 @@ use              ◆ view
 
     width: -> @text.length
 
+    shade: section =>
+
+        ⮐ color.darken(@color.fg 0.5) if section == 'dim'
+        ⮐ color.brighten(@color.fg 0.5) if section == 'bright'
+        (section is str and section.startsWith('#') ? color.values(section) : null) ? @color.fg
+
+    colors: =>
+
+        colors = [0...@text.length].map => @color.fg
+        fgs = @opt.fgs ? {}
+        for splitter,sections of fgs
+            continue if not @text.includes splitter
+            pos = 0
+            for part,i in @text.split(splitter)
+                clr = @shade sections[i]
+                for j in 0...part.length
+                    colors[pos+j] = clr
+                pos += part.length + splitter.length
+            break
+        colors
+
     draw: ->
 
         ⮐ if @hidden() or @collapsed()
 
         super()
 
+        colors = @colors()
         for x in 0...@cells.cols
+            fg = colors[x] ? @color.fg
             if @color.bg
-                @cells.set x 0 (@text[x] ? ' ') @color.fg @color.bg
+                @cells.set x 0 (@text[x] ? ' ') fg @color.bg
             else
-                @cells.set_ch_fg x 0 (@text[x] ? ' ') @color.fg
+                @cells.set_ch_fg x 0 (@text[x] ? ' ') fg
 
 export label
