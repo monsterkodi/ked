@@ -35,7 +35,9 @@ use              ◆ turns prompt spinner
     onUpdate: update =>
 
         @spinner.setBusy(update.turn == 'start') if update?.turn
-        @spinner.setAction(update.action) if update?.hasOwnProperty('action')
+        if update?.hasOwnProperty('action')
+            @spinner.setBusy true if update.action
+            @spinner.setAction update.action
 
     stop: =>
 

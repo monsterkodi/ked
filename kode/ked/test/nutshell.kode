@@ -1238,11 +1238,11 @@ outsideBody = """
             nutshell.draw()
             x = spin.constructor.frame(spin.step spin.cells.cols).findIndex (c) -> c.age == 0
             ked.screen.get_fg spin.cells.x+x spin.cells.y
-        config.data = {}
+        config.data = nutshell:{spinnerFollowsAction:false}
         post.emit 'nutshell.update' action:'read'
         spin.action ▸ 'read'
         headFg() ▸ theme.nutshell.spinnerHead
-        config.data = nutshell:{spinnerFollowsAction:true}
+        config.data = {}
         headFg() ▸ theme.message.read.symbol
         post.emit 'nutshell.update' action:null
         headFg() ▸ theme.nutshell.spinnerHead
@@ -1252,6 +1252,12 @@ outsideBody = """
         post.emit 'nutshell.update' turn:'end'
         spin.busy   ▸ false
         spin.action ▸ null
+        post.emit 'nutshell.update' action:null
+        spin.busy   ▸ false
+        post.emit 'nutshell.update' action:'tool'
+        spin.busy   ▸ true
+        spin.action ▸ 'tool'
+        post.emit 'nutshell.update' turn:'end'
         config.data = saved
         ked.screen.init()
         nutshell.draw()

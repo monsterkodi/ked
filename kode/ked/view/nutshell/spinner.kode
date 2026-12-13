@@ -51,7 +51,7 @@ use ../base      ◆ view
 
     colors: =>
 
-        if @action and config.get('nutshell.spinnerFollowsAction')
+        if @action and config.get('nutshell.spinnerFollowsAction' true)
             if m = theme.message[@action]
                 ⮐ [m.symbol m.fg color.darken(m.fg)]
         [theme.nutshell.spinnerHead theme.nutshell.spinnerBody theme.nutshell.spinnerTail]
