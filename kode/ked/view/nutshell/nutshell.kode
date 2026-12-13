@@ -51,7 +51,7 @@ use              ◆ turns prompt
 
     limit: rows =>
 
-        most = max @minHeight() min(@maxHeight() @cells.screen.t.rows()-3)
+        most = max @minHeight() min(@maxHeight() @cells.screen.t.rows())
         clamp @minHeight() most rows
 
     resize: rows =>

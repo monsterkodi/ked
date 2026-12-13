@@ -462,9 +462,10 @@ FOCUS_HISTORY = 8
         h -= nh
 
         @dircol.layout  0     0   dcw        h     if @dircol.visible() and @dircol.active
-        @funcol.layout  w-fcw th  fcw        h-th  if @funcol.visible() and @funcol.active
+        eh = max 0 h-th
+        @funcol.layout  w-fcw th  fcw        eh    if @funcol.visible() and @funcol.active
         @title.layout   dcw   0   w-dcw      1     if @title.visible()
-        @editor.layout  dcw   th  w-dcw-fcw  h-th
+        @editor.layout  dcw   th  w-dcw-fcw  eh
     
     onFocusName: name =>
 

@@ -243,7 +243,13 @@ outsideBody = """
 
         mouse 'drag' 0
         ked.arrange()
-        nutshell.height()    ▸ ked.t.rows()-3
+        nutshell.height()    ▸ ked.t.rows()
+        nutshell.cells.y     ▸ 0
+        grip.cells.y         ▸ 0
+        editor.cells.rows    ▸ 0
+        ked.draw()
+        row(0).trim()[0]     ▸ '─'
+        ked.screen.get_bg(0 0) ▸ theme.nutshell.frame
 
         mouse 'drag' ked.t.rows()-1
         ked.arrange()

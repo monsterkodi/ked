@@ -97,7 +97,7 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 
 - `nutshell.height` (10): the rows when raised, between `minHeight` and `maxHeight`
 - `nutshell.minHeight` (2): the least rows, for the config height and the drag: the divider and one prompt row
-- `nutshell.maxHeight` (30): the most rows, for the config height and the drag, and never more than the screen rows minus 3
+- `nutshell.maxHeight` (30): the most rows, for the config height and the drag, and never more than the screen rows: at full height the divider is in the top row, over the title, and the editor gets 0 rows
 - `nutshell.maxAutoExpandRows` (6): the rows the prompt grows to, then it scrolls
 - both are read on every layout, so a change in the config file is live
 - the nutshell keeps one cell of margin left and right (`nutshell.MARGIN`)
