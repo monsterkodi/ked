@@ -1,5 +1,5 @@
 
-use ../../kxk      ▪ sleep slash post kseg ansi nfs
+use ../../kxk      ▪ sleep slash post kseg ansi nfs noon
 use ../edit/tool   ◆ belt
 use ../view/screen ◆ vterm
 use ../edit        ◆ mode editor
@@ -108,7 +108,42 @@ use child_process
             dir             string: a path in a project, answers the directory of that project
             all             bool: include the generated files, needed in a project that is only js
         """
-        
+
+    @TYPES:
+        string:  type:'string'
+        int:     type:'integer'
+        bool:    type:'boolean'
+        strings: type:'array' items:{type:'string'}
+        files:   type:'array' items:{type:'object' properties:{filePath:{type:'string'} line:{type:'integer'} endLine:{type:'integer'}} required:['filePath']}
+
+    @schemas: -> kedTools.parsed ?= kedTools.parseSchemas kedTools.tools
+
+    @parseSchemas: text ->
+
+        schemas = {}
+        for name,entries of noon.parse(text)
+            lines      = []
+            properties = {}
+            required   = []
+            if entries is Array
+                lines = entries.slice()
+                entries = {}
+            for key,value of entries
+                if not value?
+                    lines.push key
+                    continue
+                at   = value.indexOf ': '
+                type = value.slice 0 at
+                desc = value.slice at + 2
+                if desc.endsWith '(required)'
+                    required.push key
+                    desc = desc.slice(0 desc.length - '(required)'.length).trim()
+                properties[key] = Object.assign {} kedTools.TYPES[type] {description:desc}
+            schema = type:'object' properties:properties
+            schema.required = required if valid required
+            schemas[name] = description:lines.join(' ') inputSchema:schema
+        schemas
+
 #!tools
 
     @revealFile: args ◯->

@@ -1,82 +1,31 @@
 
 #!coco
 ###
-    coco, the co-coder: ked serves its tools to claude and types claude's prompts.
+    coco, the co-coder: claude seen from ked. the coco of ked coordinates the parts:
 
-    in ked a coco listens on /tmp/coco/<pid>.sock. claude starts this file as its mcp server named ked:
-    ◆main runs a bridge that speaks mcp over stdio and forwards the tool calls to the socket of the ked it belongs to.
-    the prompts go the other way, through kitty's remote control into claude's terminal: every kitty listens on /tmp/kitty-<pid> (listen_on unix:/tmp/kitty).
+    bridge    the claude end: claude runs it as its mcp server, it forwards the tool calls to the socket of ked
+    kedTools  the tools ked serves to claude, the calls arrive here and run there
+    kitty     the prompts go the other way, typed into claude's terminal
+    sessions  reads claude's transcript, the turns of the nutshell come from there
+    dodo      the diff of the files claude changed in a turn, for sessions
 
-    ❖ lock {pid folders}       # /tmp/coco/<pid>.json beside the socket, the bridge picks the ked whose folders hold its cwd
-    ❖ call {id name args}      # a tool call from the bridge, ked answers {id result}
-    ❖ hello {pid cwd}          # the first line of a bridge: claude's pid and working directory
-    ❖ win {socket id}          # a kitty window: the socket of its kitty and the window id
+    the coco of ked listens on /tmp/coco/<pid>.sock beside its lock. the hello of a bridge tells it claude's pid and cwd,
+    a prompt from the nutshell starts the feed as well, so the turns show up even before a bridge said hello.
 ###
 
-use ../../kxk    ◆ events slash post
-use ../../kxk    ▪ noon nfs
-use              ◆ kedTools sessions
-use child_process net os readline
-
-DIR = '/tmp/coco'
-
-textResult  = text -> content:[{type:'text' text:text}]
-errorResult = text -> content:[{type:'text' text:text}] isError:true
-
-alive = pid ->
-    try
-        process.kill pid 0
-        true
-    catch err
-        err.code == 'EPERM'
-
-toolList = table -> Object.keys(table).map (name) -> Object.assign {name:name} table[name]
-
-TYPES =
-    string:  type:'string'
-    int:     type:'integer'
-    bool:    type:'boolean'
-    strings: type:'array' items:{type:'string'}
-    files:   type:'array' items:{type:'object' properties:{filePath:{type:'string'} line:{type:'integer'} endLine:{type:'integer'}} required:['filePath']}
-
-toolSchemas = text ->
-
-    schemas = {}
-    for name,entries of noon.parse(text)
-        lines      = []
-        properties = {}
-        required   = []
-        if entries is Array
-            lines = entries.slice()
-            entries = {}
-        for key,value of entries
-            if not value?
-                lines.push key
-                continue
-            at   = value.indexOf ': '
-            type = value.slice 0 at
-            desc = value.slice at + 2
-            if desc.endsWith '(required)'
-                required.push key
-                desc = desc.slice(0 desc.length - '(required)'.length).trim()
-            properties[key] = Object.assign {} TYPES[type] {description:desc}
-        schema = type:'object' properties:properties
-        schema.required = required if valid required
-        schemas[name] = description:lines.join(' ') inputSchema:schema
-    # log "schemas" noon(schemas)
-    schemas
-
-TOOLS = toolSchemas kedTools.tools
+use ../../kxk ▪ slash post nfs
+use           ◆ bridge kitty kedTools sessions
+use net readline
 
 ■coco
 
     @: opt ->
 
-        @dir         = opt?.dir ? DIR
+        @dir         = opt?.dir ? bridge.DIR
         @folders     = opt?.folders ? [process.cwd()]
         @log         = opt?.log
         @kitty       = opt?.kitty ? new kitty
-        @tools       = opt?.tools ? TOOLS
+        @tools       = opt?.tools ? kedTools.schemas()
         @clients     = new Set
 
     start: ◯->
@@ -138,7 +87,7 @@ TOOLS = toolSchemas kedTools.tools
             ⮐
         @useClaude socket.claude if socket.claude
         if msg.list
-            socket.write JSON.stringify(id:msg.id tools:toolList(@tools)) + '\n' if not socket.destroyed
+            socket.write JSON.stringify(id:msg.id tools:bridge.toolList(@tools)) + '\n' if not socket.destroyed
             ⮐
         result =◯ @call msg.name msg.args
         socket.write JSON.stringify(id:msg.id result:result) + '\n' if not socket.destroyed
@@ -182,255 +131,19 @@ TOOLS = toolSchemas kedTools.tools
 
     call: name args ◯=>
 
-        ⮐ errorResult "unknown tool: #{name}" if not TOOLS[name]
+        ⮐ bridge.errorResult "unknown tool: #{name}" if not kedTools.schemas()[name]
         log "⚙ #{name}" if @log
         try
             answer =◯ kedTools[name] (args ? {}) @claudeCwd
         catch err
-            ⮐ errorResult err.message
-        ⮐ errorResult answer.error if answer?.error
-        textResult answer
+            ⮐ bridge.errorResult err.message
+        ⮐ bridge.errorResult answer.error if answer?.error
+        bridge.textResult answer
 
     onPrompt: msg opt ◯=> # opt: {startTurn}, types msg into claude's prompt, the return key starts the turn
 
         @follow @claudeCwd ? @folders[0]
         sent =◯ @kitty.prompt msg Object.assign({pid:@claudePid} opt)
         post.emit 'message' error:'claude window not found' if not sent
-
-■bridge
-
-    @: opt ->
-
-        @dir     = opt?.dir ? DIR
-        @cwd     = opt?.cwd ? process.cwd()
-        @pid     = opt?.pid ? process.ppid
-        @input   = opt?.input ? process.stdin
-        @output  = opt?.output ? process.stdout
-        @retryMs = opt?.retryMs ? 300
-        @retries = opt?.retries ? 30
-        @slowMs  = opt?.slowMs ? 3000
-        @socket  = null
-        @pending = new Map
-        @nextId  = 1
-        @served = null
-        @listed  = false
-        @closed  = false
-
-        lines = readline.createInterface input:@input
-        lines.on 'line'  (line) => @onRequest line if line.trim()
-        lines.on 'close' => @close()
-
-    write: msg => @output.write JSON.stringify(msg) + '\n'
-
-    onRequest: line ◯=>
-
-        try
-            msg = JSON.parse line
-        catch err
-            @write jsonrpc:'2.0' id:null error:{code:-32700 message:'parse error'}
-            ⮐
-        ⮐ if not msg.id?
-        params = msg.params ? {}
-        if msg.method == 'tools/call'
-            result =◯ @call params.name params.arguments
-        else if msg.method == 'tools/list'
-            ◯ @connect()
-            @listed = true
-            result = tools:@toolList()
-        else
-            result = @answer msg.method params
-        if result?
-            @write jsonrpc:'2.0' id:msg.id result:result
-        else
-            @write jsonrpc:'2.0' id:msg.id error:{code:-32601 message:"method not found: #{msg.method}"}
-
-    answer: method params ->
-
-        switch method
-            'initialize' ➜ ⮐ protocolVersion:(params.protocolVersion ? '2025-03-26') capabilities:{tools:{listChanged:true}} serverInfo:{name:'ked' version:'1.0'}
-            'ping'       ➜ ⮐ {}
-        null
-
-    toolList: => @served ? toolList(TOOLS)
-
-    setTools: list =>
-
-        changed = JSON.stringify(list) != JSON.stringify(@toolList())
-        @served = list
-        @write jsonrpc:'2.0' method:'notifications/tools/list_changed' if changed and @listed
-
-    call: name args ◯=>
-
-        schema = @toolList().find (tool) -> tool.name == name
-        args = Object.assign {repo:@cwd} args if schema?.inputSchema?.properties?.repo? and not args?.repo
-        for attempt in 0...2
-            socket =◯ @connect()
-            ⮐ errorResult 'ked is not running' if not socket
-            reply =◯ @request socket name:name args:(args ? {})
-            ⮐ reply.result if reply
-        errorResult 'ked closed the connection'
-
-    request: socket msg ->
-
-        id = @nextId++
-        new Promise (resolve) =>
-            @pending.set id resolve
-            socket.write JSON.stringify(Object.assign({id:id} msg)) + '\n'
-
-    onReply: line =>
-
-        try
-            msg = JSON.parse line
-        catch err
-            ⮐
-        if resolve = @pending.get msg.id
-            @pending.delete msg.id
-            resolve msg
-
-    failPending: =>
-
-        for resolve in Array.from(@pending.values())
-            resolve null
-        @pending.clear()
-
-    connect: ◯=>
-
-        ⮐ @socket if @socket?.writable
-        @connecting ?= @open()
-        socket =◯ @connecting
-        @connecting = null
-        socket
-
-    open: ◯=>
-
-        lock =◯ @findKed()
-        ⮐ null if not lock
-        socket =◯ new Promise (resolve) =>
-            conn = net.createConnection lock.socket
-            conn.on 'connect' -> resolve conn
-            conn.on 'error' -> resolve null
-            conn.on 'close' => @onClose conn
-            replies = readline.createInterface input:conn
-            replies.on 'error' ->
-            replies.on 'line' @onReply
-        ⮐ null if not socket
-        @socket = socket
-        socket.write JSON.stringify(pid:@pid cwd:@cwd) + '\n'
-        reply =◯ @request socket list:true
-        @setTools reply.tools if reply?.tools
-        socket
-
-    onClose: socket =>
-
-        ⮐ if @socket != socket
-        @socket = null
-        @failPending()
-        @retry @retries
-
-    retry: left =>
-
-        clearTimeout @retryTimer
-        ⮐ if @closed
-        @retryTimer = setTimeout (=> @reconnect left) (left > 0 ? @retryMs : @slowMs)
-
-    reconnect: left ◯=>
-
-        ⮐ if @closed or @socket?.writable
-        socket =◯ @connect()
-        @retry max(0 left-1) if not socket
-
-    locks: ◯=>
-
-        isDir =◯ nfs.dirExists @dir
-        ⮐ [] if not isDir
-        found = []
-        items =◯ nfs.listdir @dir recursive:false
-        for item in items
-            continue if not item.file.endsWith '.json'
-            text =◯ nfs.read item.path
-            try
-                lock = JSON.parse text
-            catch err
-                continue
-            continue if not lock.pid or not alive(lock.pid)
-            info =◯ nfs.info item.path
-            continue if not info?.mtimeMs?
-            lock.socket = slash.path @dir "#{lock.pid}.sock"
-            lock.mtime  = info.mtimeMs
-            found.push lock
-        found
-
-    findKed: ◯=>
-
-        best = null
-        bestDepth = -1
-        locks =◯ @locks()
-        for lock in locks
-            depth = 0
-            for folder in (lock.folders ? [])
-                depth = Math.max(depth folder.length) if @cwd == folder or @cwd.startsWith(folder + '/')
-            if depth > bestDepth or (depth == bestDepth and lock.mtime > best.mtime)
-                best = lock
-                bestDepth = depth
-        best
-
-    close: =>
-
-        @closed = true
-        clearTimeout @retryTimer
-        @socket?.destroy()
-        @socket = null
-
-■kitty
-
-    @: opt ->
-
-        @dir = opt?.dir ? '/tmp'
-        @run = opt?.run ? kitty.run
-
-    @run: args input ->
-
-        new Promise (resolve) ->
-            child = child_process.execFile 'kitty' ['@'].concat(args) {timeout:3000} (err stdout) -> resolve (err ? null : stdout)
-            child.stdin.end input ? ''
-
-    sockets: ◯=>
-
-        items =◯ nfs.listdir @dir recursive:false
-        items.filter((item) -> /^kitty-\d+$/.test item.file).map (item) -> "unix:#{item.path}"
-
-    findWindow: pid ◯=> # the window with claude's pid in the foreground, else the only window running claude
-
-        guesses = []
-        sockets =◯ @sockets()
-        for socket in sockets
-            text =◯ @run ['--to' socket 'ls']
-            continue if not text
-            try
-                osWindows = JSON.parse text
-            catch err
-                continue
-            for osWindow in osWindows
-                for tab in osWindow.tabs
-                    for win in tab.windows
-                        procs = win.foreground_processes ? []
-                        ⮐ socket:socket id:win.id if pid and procs.some((p) -> p.pid == pid)
-                        guesses.push socket:socket id:win.id if procs.some((p) -> slash.file(p.cmdline?[0] ? '') == 'claude')
-        guesses.length == 1 ? guesses[0] : null
-
-    prompt: msg opt ◯=> # opt: {pid startTurn}, resolves to true when the text was sent
-
-        win =◯ @findWindow opt?.pid
-        ⮐ false if not win
-        match = "id:#{win.id}"
-        ◯ @run ['--to' win.socket 'send-text' '--match' match '--stdin' '--bracketed-paste' 'enable'] msg
-        ◯ @run ['--to' win.socket 'send-key' '--match' match 'enter'] if opt?.startTurn
-        true
-
-coco.bridge = bridge
-coco.kitty  = kitty
-
-◆main
-    new bridge()
 
 export coco

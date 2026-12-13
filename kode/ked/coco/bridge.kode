@@ -1,0 +1,218 @@
+
+#!bridge
+###
+    the claude end of coco. claude starts this file as its mcp server named ked:
+    ◆main runs a bridge that speaks mcp over stdio and forwards the tool calls to the socket of the ked it belongs to.
+    when ked goes away, the bridge reconnects: quickly at first, then slowly, until a ked is there again.
+
+    ❖ lock {pid folders}       # /tmp/coco/<pid>.json beside the socket, the bridge picks the ked whose folders hold its cwd
+    ❖ call {id name args}      # a tool call from the bridge, ked answers {id result}
+    ❖ hello {pid cwd}          # the first line of a bridge: claude's pid and working directory
+###
+
+use ../../kxk ▪ slash nfs
+use           ◆ kedTools
+use net readline
+
+■bridge
+
+    @DIR: '/tmp/coco'
+
+    @textResult:  text -> content:[{type:'text' text:text}]
+    @errorResult: text -> content:[{type:'text' text:text}] isError:true
+
+    @toolList: table -> Object.keys(table).map (name) -> Object.assign {name:name} table[name]
+
+    @alive: pid ->
+        try
+            process.kill pid 0
+            true
+        catch err
+            err.code == 'EPERM'
+
+    @: opt ->
+
+        @dir     = opt?.dir ? bridge.DIR
+        @cwd     = opt?.cwd ? process.cwd()
+        @pid     = opt?.pid ? process.ppid
+        @input   = opt?.input ? process.stdin
+        @output  = opt?.output ? process.stdout
+        @retryMs = opt?.retryMs ? 300
+        @retries = opt?.retries ? 30
+        @slowMs  = opt?.slowMs ? 3000
+        @socket  = null
+        @pending = new Map
+        @nextId  = 1
+        @served  = null
+        @listed  = false
+        @closed  = false
+
+        lines = readline.createInterface input:@input
+        lines.on 'line'  (line) => @onRequest line if line.trim()
+        lines.on 'close' => @close()
+
+    write: msg => @output.write JSON.stringify(msg) + '\n'
+
+    onRequest: line ◯=>
+
+        try
+            msg = JSON.parse line
+        catch err
+            @write jsonrpc:'2.0' id:null error:{code:-32700 message:'parse error'}
+            ⮐
+        ⮐ if not msg.id?
+        params = msg.params ? {}
+        if msg.method == 'tools/call'
+            result =◯ @call params.name params.arguments
+        else if msg.method == 'tools/list'
+            ◯ @connect()
+            @listed = true
+            result = tools:@toolList()
+        else
+            result = @answer msg.method params
+        if result?
+            @write jsonrpc:'2.0' id:msg.id result:result
+        else
+            @write jsonrpc:'2.0' id:msg.id error:{code:-32601 message:"method not found: #{msg.method}"}
+
+    answer: method params ->
+
+        switch method
+            'initialize' ➜ ⮐ protocolVersion:(params.protocolVersion ? '2025-03-26') capabilities:{tools:{listChanged:true}} serverInfo:{name:'ked' version:'1.0'}
+            'ping'       ➜ ⮐ {}
+        null
+
+    toolList: => @served ? bridge.toolList(kedTools.schemas())
+
+    setTools: list =>
+
+        changed = JSON.stringify(list) != JSON.stringify(@toolList())
+        @served = list
+        @write jsonrpc:'2.0' method:'notifications/tools/list_changed' if changed and @listed
+
+    call: name args ◯=>
+
+        schema = @toolList().find (tool) -> tool.name == name
+        args = Object.assign {repo:@cwd} args if schema?.inputSchema?.properties?.repo? and not args?.repo
+        for attempt in 0...2
+            socket =◯ @connect()
+            ⮐ bridge.errorResult 'ked is not running' if not socket
+            reply =◯ @request socket name:name args:(args ? {})
+            ⮐ reply.result if reply
+        bridge.errorResult 'ked closed the connection'
+
+    request: socket msg ->
+
+        id = @nextId++
+        new Promise (resolve) =>
+            @pending.set id resolve
+            socket.write JSON.stringify(Object.assign({id:id} msg)) + '\n'
+
+    onReply: line =>
+
+        try
+            msg = JSON.parse line
+        catch err
+            ⮐
+        if resolve = @pending.get msg.id
+            @pending.delete msg.id
+            resolve msg
+
+    failPending: =>
+
+        for resolve in Array.from(@pending.values())
+            resolve null
+        @pending.clear()
+
+    connect: ◯=>
+
+        ⮐ @socket if @socket?.writable
+        @connecting ?= @open()
+        socket =◯ @connecting
+        @connecting = null
+        socket
+
+    open: ◯=>
+
+        lock =◯ @findKed()
+        ⮐ null if not lock
+        socket =◯ new Promise (resolve) =>
+            conn = net.createConnection lock.socket
+            conn.on 'connect' -> resolve conn
+            conn.on 'error' -> resolve null
+            conn.on 'close' => @onClose conn
+            replies = readline.createInterface input:conn
+            replies.on 'error' ->
+            replies.on 'line' @onReply
+        ⮐ null if not socket
+        @socket = socket
+        socket.write JSON.stringify(pid:@pid cwd:@cwd) + '\n'
+        reply =◯ @request socket list:true
+        @setTools reply.tools if reply?.tools
+        socket
+
+    onClose: socket =>
+
+        ⮐ if @socket != socket
+        @socket = null
+        @failPending()
+        @retry @retries
+
+    retry: left =>
+
+        clearTimeout @retryTimer
+        ⮐ if @closed
+        @retryTimer = setTimeout (=> @reconnect left) (left > 0 ? @retryMs : @slowMs)
+
+    reconnect: left ◯=>
+
+        ⮐ if @closed or @socket?.writable
+        socket =◯ @connect()
+        @retry max(0 left-1) if not socket
+
+    locks: ◯=>
+
+        isDir =◯ nfs.dirExists @dir
+        ⮐ [] if not isDir
+        found = []
+        items =◯ nfs.listdir @dir recursive:false
+        for item in items
+            continue if not item.file.endsWith '.json'
+            text =◯ nfs.read item.path
+            try
+                lock = JSON.parse text
+            catch err
+                continue
+            continue if not lock.pid or not bridge.alive(lock.pid)
+            info =◯ nfs.info item.path
+            continue if not info?.mtimeMs?
+            lock.socket = slash.path @dir "#{lock.pid}.sock"
+            lock.mtime  = info.mtimeMs
+            found.push lock
+        found
+
+    findKed: ◯=>
+
+        best = null
+        bestDepth = -1
+        locks =◯ @locks()
+        for lock in locks
+            depth = 0
+            for folder in (lock.folders ? [])
+                depth = Math.max(depth folder.length) if @cwd == folder or @cwd.startsWith(folder + '/')
+            if depth > bestDepth or (depth == bestDepth and lock.mtime > best.mtime)
+                best = lock
+                bestDepth = depth
+        best
+
+    close: =>
+
+        @closed = true
+        clearTimeout @retryTimer
+        @socket?.destroy()
+        @socket = null
+
+◆main
+    new bridge()
+
+export bridge

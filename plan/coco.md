@@ -1,6 +1,14 @@
 # coco
 
-coco, the co-coder, is claude seen from ked. `kode/ked/util/coco.kode` is the whole connection, one file.
+coco, the co-coder, is claude seen from ked. the module `kode/ked/coco` is the whole connection:
+
+- `coco`     the orchestrator in ked: the socket, the lock, the tool calls, the transcript feed, the prompts
+- `bridge`   the claude end: claude runs `js/ked/coco/bridge.js` as its mcp server, it forwards the tool calls to the socket of ked
+- `kedTools` the tools ked serves to claude and their schemas
+- `kitty`    types the prompts into claude's terminal
+- `sessions` reads claude's transcripts, see plan/nutshell.md
+- `dodo`     the diff of the files claude changed in a turn
+- the tests never reach a real kitty: the harness replaces `kitty.run`
 
 ## aim
 
@@ -10,7 +18,7 @@ coco, the co-coder, is claude seen from ked. `kode/ked/util/coco.kode` is the wh
 
 ## names
 
-- in claude the server is `ked`: registered with `claude mcp add -s user ked -- node ~/s/ked/js/ked/util/coco.js`,
+- in claude the server is `ked`: registered with `claude mcp add -s user ked -- node ~/s/ked/js/ked/coco/bridge.js`,
   the tools are `mcp__ked__revealFile` …, the bridge answers `initialize` with `serverInfo.name` ked
 - in ked it is `coco`: the file, the class, the config switch `coco.enable`, the post `coco.prompt`
 

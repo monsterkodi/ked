@@ -1,14 +1,11 @@
 use ../util     ◆ config
-use ../coco     ◆ coco kedTools
+use ../coco     ◆ coco bridge kitty kedTools
 use ../index    ◆ prjcts
 use ../edit     ◆ mode
 use ../edit/tool ◆ belt
 use ../../kxk   ◆ slash util post kseg
 use ../../kxk   ▪ sleep
 use fs net stream readline
-
-bridge = coco.bridge
-kitty  = coco.kitty
 
 request = id method params -> jsonrpc:'2.0' id:id method:method params:params
 
@@ -87,6 +84,11 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         ◯ server.stop()
         fs.existsSync(server.socketFile) ▸ false
         fs.existsSync(server.lockFile) ▸ false
+
+  ▸ the tests never reach a real kitty
+
+        (◯ kitty.run(['ls'])) ▸ null
+        (◯ new kitty().prompt('typed by a test' startTurn:true)) ▸ false
 
   ▸ the prompt text of ked
 

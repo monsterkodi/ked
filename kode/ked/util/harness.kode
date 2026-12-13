@@ -6,6 +6,7 @@ use ../edit        ◆ mode
 use ../edit/tool   ◆ belt
 use ..             ◆ ked
 use ../../kode     ◆ tester
+use ../coco        ◆ kitty
 
 test_ked = null
 ■harness
@@ -14,6 +15,7 @@ test_ked = null
     @ked: ◯->
 
         if not test_ked
+            kitty.run = -> Promise.resolve null
             test_ked =◯ ked ['-T']
             tester.on 'teardown' test_ked.shutdown
             ◯ @copyFixture()
