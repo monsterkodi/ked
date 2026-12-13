@@ -207,6 +207,7 @@ use              ◆ turns prompt spinner status
         super x y w h
 
         @resizer.layout x y w 1
+        @status.layout x y w 1
 
         px = 1 + turns.INDENT
         @prompt.layout x+px y+h-1 w-px-1 1
@@ -261,6 +262,7 @@ use              ◆ turns prompt spinner status
         @cells.fill_rect 0 0 @cells.cols-1 @cells.rows-1 ' ' @color.bg @color.bg
         @cells.fill_row  0 0 @cells.cols-1 ' ' @color.frame @color.frame
         @resizer.draw()
+        @status.draw()
         @turns.draw()
         py = @prompt.cells.y - @cells.y
         bg = @prompt.bgColor()

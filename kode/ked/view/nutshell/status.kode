@@ -1,27 +1,70 @@
 use ../../../kxk ▪ post
-use ../base      ◆ view
+use ../base      ◆ view gauge
 
 ■status□view
 ###
     the status of sessions in the nutshell
     coco.status posts the payload of the statusline of a session, the latest one per session is kept here
+    three gauges show the context and the two rate limits of the session the nutshell follows
 ###
 
     @: @screen ->
 
         super @screen 'nutshell_status'
 
-        @stats = {}
+        @stats   = {}
+        @context = new gauge @screen 'nutshell_gauge_context' fg:'nutshell.gaugeContext'
+        @daily   = new gauge @screen 'nutshell_gauge_daily'   fg:'nutshell.gaugeDaily'
+        @weekly  = new gauge @screen 'nutshell_gauge_weekly'  fg:'nutshell.gaugeWeekly'
+        @gauges  = [@context @daily @weekly]
 
-        post.on 'coco.status' @onStatus
+        post.on 'coco.status'  @onStatus
+        post.on 'coco.session' @onSession
 
     stop: =>
 
-        post.removeListener 'coco.status' @onStatus
+        post.removeListener 'coco.status'  @onStatus
+        post.removeListener 'coco.session' @onSession
 
     onStatus: stats =>
 
         ⮐ if not (stats?.session_id is str)
         @stats[stats.session_id] = stats
+        @refresh() if stats.session_id == @session
+
+    onSession: session =>
+
+        ⮐ if not (session is str)
+        @session = session
+        @refresh()
+
+    refresh: =>
+
+        stats = @stats[@session]
+        @context.set stats?.context_window?.used_percentage
+        @daily.set   stats?.rate_limits?.five_hour?.used_percentage
+        @weekly.set  stats?.rate_limits?.seven_day?.used_percentage
+        post.emit 'redraw'
+
+    layout: x y w h ->
+
+        super x y w h
+
+        right = x + w
+        for g in @gauges.slice().reverse()
+            gw = g.width()
+            if right - gw >= x
+                right -= gw
+                g.layout right y gw 1
+                right -= 1
+            else
+                g.layout x y 0 0
+
+    draw: ->
+
+        ⮐ if @hidden() or @collapsed()
+
+        for g in @gauges
+            g.draw()
 
 export status
