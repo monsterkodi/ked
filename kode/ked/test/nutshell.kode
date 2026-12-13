@@ -1208,6 +1208,9 @@ outsideBody = """
         ked.screen.get_char(prompt.cells.x-1 spin.cells.y)  ▸ ' '
         ked.screen.get_bg(spin.cells.x spin.cells.y)        ▸ prompt.bgColor()
         ked.screen.get_fg(spin.cells.x spin.cells.y)        ▸ theme.nutshell.spinnerHead
+        theme.nutshell.spinnerHead ▸ theme.message.answer.symbol
+        theme.nutshell.spinnerBody ▸ theme.message.answer.fg
+        theme.nutshell.spinnerTail ▸ [0x4c 0x66 0x4c]
         shown = chars().join('')
 
         [sent orig] = capture()

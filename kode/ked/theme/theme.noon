@@ -197,9 +197,9 @@ nutshell
     bg                                      #111   
     prompt                                  #0a0a0a
     promptFocus                             #234
-    spinnerHead                             #b0d7ff
-    spinnerBody                             #6890b0
-    spinnerTail                             #3a5068
+    spinnerHead                             #8f8
+    spinnerBody                             #9c9
+    spinnerTail                             #4c664c
     frame                                   #111   
     hover                                   #555   
 

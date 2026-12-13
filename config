@@ -31,6 +31,7 @@ scale
 zen
                         enable  false
 nutshell
+                        spinnerFollowsAction  false
                         maxHeight          1000
                         height             10
                         minHeight          1
