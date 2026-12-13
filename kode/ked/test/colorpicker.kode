@@ -242,7 +242,7 @@ radio   = picker.radio
         palette.setColors []
         palette.draw()
 
-        palette.options.length ▸ 0
+        palette.items.length ▸ 0
         ked.screen.get_bg(0 0) ▸ [1 2 3]
 
 ▸ radio
@@ -250,7 +250,7 @@ radio   = picker.radio
   ▸ options
 
         radio.layout 0 0 20 1
-        radio.setOptions [{color: [255 255 255] label: '#ffffff'}]
+        radio.setItems [{color: [255 255 255] label: '#ffffff'}]
         radio.setSelectedIndex 0
         radio.draw()
 
@@ -259,7 +259,7 @@ radio   = picker.radio
         ked.screen.get_char(19 0) ▸ '◗'
         ked.screen.get_bg(10 0)   ▸ [255 255 255]
 
-        radio.setOptions [{color: [255 255 255] label: '#ffffff'} {color: [0 0 255] label: '#0000ff'}]
+        radio.setItems [{color: [255 255 255] label: '#ffffff'} {color: [0 0 255] label: '#0000ff'}]
         radio.draw()
 
         ked.screen.row(0).includes('#ffffff') ▸ true

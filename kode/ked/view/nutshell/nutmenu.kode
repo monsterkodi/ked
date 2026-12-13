@@ -21,8 +21,8 @@ use ../base     ◆ view radio msg
         for r in [@action @msgtyp]
             r.setColor 'bg' theme.nutshell.frame
 
-        @action.setOptions nutmenu.ACTIONS.map((a) -> color:theme.nutshell.hover label:msg.ICONS[a])
-        @msgtyp.setOptions nutmenu.MSGTYPS.map((t) -> color:theme.message[t].bg  label:msg.ICONS[t])
+        @action.setItems nutmenu.ACTIONS.map((a) -> color:theme.nutshell.hover label:msg.ICONS[a])
+        @msgtyp.setItems nutmenu.MSGTYPS.map((t) -> color:theme.message[t].bg  label:msg.ICONS[t])
 
         @mouseItems = [@action @msgtyp]
 

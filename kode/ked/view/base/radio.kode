@@ -13,20 +13,20 @@ use             ◆ view
         @setColor 'bg' theme.colorpicker.bg
         @setColor 'fg' theme.colorpicker.fg
 
-        @options = []
+        @items = []
         @selectedIndex = 0
         @pointerType = 'pointer'
 
         @setFocusable()
 
-    setOptions: @options =>
+    setItems: @items =>
 
         @setSelectedIndex @selectedIndex
 
     setSelectedIndex: idx =>
 
-        ▴ valid @options
-        @selectedIndex = clamp 0 (@options.length-1) int(idx)
+        ▴ valid @items
+        @selectedIndex = clamp 0 (@items.length-1) int(idx)
 
     select: idx =>
 
@@ -35,14 +35,14 @@ use             ◆ view
             @emit 'selected' @selectedIndex
         true
 
-    optionAt: x =>
+    itemIndexAt: x =>
 
-        ⮐ 0 if empty @options
+        ⮐ 0 if empty @items
 
         w = max 1 @cells.cols
-        idx = int(x * @options.length / w)
+        idx = int(x * @items.length / w)
 
-        clamp 0 @options.length-1 idx
+        clamp 0 @items.length-1 idx
 
     onMouse: event =>
 
@@ -52,7 +52,7 @@ use             ◆ view
 
         if event.type == 'press' and @hover and @focusable
 
-            @select @optionAt(@eventCell(event)[0])
+            @select @itemIndexAt(@eventCell(event)[0])
             ⮐ redraw:true
 
         @hover
@@ -64,7 +64,7 @@ use             ◆ view
 
         switch event.combo
             'left'  ➜ ⮐ @select Math.max(@selectedIndex-1, 0)
-            'right' ➜ ⮐ @select Math.min(@selectedIndex+1, @options.length-1)
+            'right' ➜ ⮐ @select Math.min(@selectedIndex+1, @items.length-1)
 
         false
 
@@ -77,7 +77,7 @@ use             ◆ view
 
         @cells.fill_rect 0 0 -1 -1 ' ' null @color.bg
 
-        n = @options.length
+        n = @items.length
         ⮐ if n < 1
 
         starts = []
@@ -87,10 +87,10 @@ use             ◆ view
             starts.push int(idx*w/n)
             ends.push   int((idx+1)*w/n)
             for x in starts[idx]...ends[idx]
-                @cells.set_bg x 0 @options[idx].color
+                @cells.set_bg x 0 @items[idx].color
 
         used = []
-        hex  = @options[@selectedIndex].label ? ''
+        hex  = @items[@selectedIndex].label ? ''
         segw = ends[@selectedIndex]-starts[@selectedIndex]
 
         label = hex
@@ -105,10 +105,10 @@ use             ◆ view
 
         pad = max 0 int((segw - label.length)/2)
         x = starts[@selectedIndex] + pad
-        fg = color.adjustForBackground @color.fg @options[@selectedIndex].color
+        fg = color.adjustForBackground @color.fg @items[@selectedIndex].color
 
         for ch, i in label
-            @cells.set x+i 0 ch fg @options[@selectedIndex].color
+            @cells.set x+i 0 ch fg @items[@selectedIndex].color
             used[x+i] = true
 
         if w > 1
@@ -117,7 +117,7 @@ use             ◆ view
             capRight = not used[w-1]
 
             if capLeft and capRight
-                @cells.set 0 0 '◖' @options[0].color @color.bg
-                @cells.set w-1 0 '◗' @options[-1].color @color.bg
+                @cells.set 0 0 '◖' @items[0].color @color.bg
+                @cells.set w-1 0 '◗' @items[-1].color @color.bg
 
 export radio

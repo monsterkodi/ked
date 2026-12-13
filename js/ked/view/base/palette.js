@@ -26,7 +26,7 @@ palette = (function ()
     {
         var hex, rgb
 
-        this.options = []
+        this.items = []
         var list = _k_.list(hexes)
         for (var _a_ = 0; _a_ < list.length; _a_++)
         {
@@ -34,10 +34,10 @@ palette = (function ()
             rgb = color.values(hex)
             if ((rgb != null))
             {
-                this.options.push({color:rgb,label:hex})
+                this.items.push({color:rgb,label:hex})
             }
         }
-        if (_k_.empty(this.options))
+        if (_k_.empty(this.items))
         {
             this.selectedIndex = 0
             return
@@ -57,7 +57,7 @@ palette = (function ()
         {
             return
         }
-        n = this.options.length
+        n = this.items.length
         if (n < 1)
         {
             return
@@ -71,15 +71,15 @@ palette = (function ()
             ends.push(parseInt((idx + 1) * w / n))
             for (x = starts[idx]; x < ends[idx]; x++)
             {
-                this.cells.set_bg(x,0,this.options[idx].color)
+                this.cells.set_bg(x,0,this.items[idx].color)
             }
         }
-        this.cells.set(0,0,'◖',this.options[0].color,this.color.bg)
+        this.cells.set(0,0,'◖',this.items[0].color,this.color.bg)
         for (idx = 0; idx < n; idx++)
         {
             this.drawCell(idx,starts[idx],ends[idx] - starts[idx])
         }
-        return this.cells.set(w - 1,0,'◗',this.options.slice(-1)[0].color,this.color.bg)
+        return this.cells.set(w - 1,0,'◗',this.items.slice(-1)[0].color,this.color.bg)
     }
 
     palette.prototype["drawCell"] = function (idx, start, segw)
@@ -88,9 +88,9 @@ palette = (function ()
 
         if (this.focused && idx === this.selectedIndex)
         {
-            fg = color.subtle(this.options[idx].color,35)
+            fg = color.subtle(this.items[idx].color,35)
             x = start + _k_.max(0,parseInt((segw - 1) / 2))
-            return this.cells.set(x,0,'●',fg,this.options[idx].color)
+            return this.cells.set(x,0,'●',fg,this.items[idx].color)
         }
     }
 
@@ -99,4 +99,4 @@ palette = (function ()
 
 export default palette;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoicGFsZXR0ZS5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4va29kZS9rZWQvdmlldy9iYXNlL3BhbGV0dGUua29kZSJdLCJtYXBwaW5ncyI6Ijs7OztPQUNrQixZQUFSOztPQUNRLFlBQUE7OztBQUNqQixXQUFEOzt3QkFBUzthQUdMLFNBQUksUUFBUTs7UUFBVDtRQUFROzs7OztnREFFRCxLQUFDLE9BQU8sS0FBQztRQUVmLEtBQUM7Ozt1QkFFTCx3QkFBVzs7OztRQUVQLEtBQUM7NEJBRVU7OztZQUFQO1lBQ0EsTUFBTSxNQUFNLE9BQU87aUJBQ3NCOztnQkFBekMsS0FBQyxRQUFRLE1BQU0sTUFBTyxJQUFJLE1BQU87OztzQkFFNUIsS0FBQzs7WUFDTixLQUFDLGdCQUFnQjs7Ozs7dUJBR3pCOzs7O1lBRVMsS0FBQyxZQUFZLEtBQUM7Ozs7UUFFbkIsSUFBSSxLQUFDLE1BQU07WUFDTixJQUFJOzs7O1FBRVQsSUFBSSxLQUFDLFFBQVE7WUFDUixJQUFJOzs7O1FBRVQsS0FBQyxNQUFNLFVBQVUsRUFBRSxFQUFFLEdBQUcsR0FBRyxJQUFJLEtBQUssS0FBQyxNQUFNO1FBRTNDO1FBQ0E7YUFFSSxNQUFPLFNBQUk7O1lBQ1gsT0FBTyxjQUFTLE1BQUksSUFBRTtZQUN0QixLQUFLLGVBQVksTUFBSSxLQUFHLElBQUU7aUJBQ3RCLElBQUssT0FBTyxVQUFPLEtBQUs7O2dCQUN4QixLQUFDLE1BQU0sT0FBTyxFQUFFLEVBQUUsS0FBQyxRQUFRLEtBQUs7OztRQUV4QyxLQUFDLE1BQU0sSUFBSSxFQUFFLEVBQUUsSUFBSSxLQUFDLFFBQVEsR0FBRyxNQUFPLEtBQUMsTUFBTTthQUV6QyxNQUFPLFNBQUk7O1lBQ1gsS0FBQyxTQUFTLElBQUksT0FBTyxLQUFLLEtBQUssT0FBSyxPQUFPOztlQUUvQyxLQUFDLE1BQU0sSUFBSSxJQUFFLEVBQUUsRUFBRSxJQUFJLEtBQUMscUJBQVksTUFBTSxLQUFDLE1BQU07Ozt1QkFFbkQsdUJBQVUsS0FBSSxPQUFNOzs7O1lBRWIsS0FBQyxXQUFZLFFBQU8sS0FBQzs7WUFDcEIsS0FBSyxNQUFNLE9BQU8sS0FBQyxRQUFRLEtBQUssTUFBTTtZQUN0QyxJQUFJLGdCQUFZLFlBQU8sT0FBTyxLQUFHO21CQUNqQyxLQUFDLE1BQU0sSUFBSSxFQUFFLEVBQUUsSUFBSSxHQUFHLEtBQUMsUUFBUSxLQUFLOzs7O1dBdEQvQzs7O2VBd0RNIn0=
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoicGFsZXR0ZS5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4va29kZS9rZWQvdmlldy9iYXNlL3BhbGV0dGUua29kZSJdLCJtYXBwaW5ncyI6Ijs7OztPQUNrQixZQUFSOztPQUNRLFlBQUE7OztBQUNqQixXQUFEOzt3QkFBUzthQUdMLFNBQUksUUFBUTs7UUFBVDtRQUFROzs7OztnREFFRCxLQUFDLE9BQU8sS0FBQztRQUVmLEtBQUM7Ozt1QkFFTCx3QkFBVzs7OztRQUVQLEtBQUM7NEJBRVU7OztZQUFQO1lBQ0EsTUFBTSxNQUFNLE9BQU87aUJBQ29COztnQkFBdkMsS0FBQyxNQUFNLE1BQU0sTUFBTyxJQUFJLE1BQU87OztzQkFFMUIsS0FBQzs7WUFDTixLQUFDLGdCQUFnQjs7Ozs7dUJBR3pCOzs7O1lBRVMsS0FBQyxZQUFZLEtBQUM7Ozs7UUFFbkIsSUFBSSxLQUFDLE1BQU07WUFDTixJQUFJOzs7O1FBRVQsSUFBSSxLQUFDLE1BQU07WUFDTixJQUFJOzs7O1FBRVQsS0FBQyxNQUFNLFVBQVUsRUFBRSxFQUFFLEdBQUcsR0FBRyxJQUFJLEtBQUssS0FBQyxNQUFNO1FBRTNDO1FBQ0E7YUFFSSxNQUFPLFNBQUk7O1lBQ1gsT0FBTyxjQUFTLE1BQUksSUFBRTtZQUN0QixLQUFLLGVBQVksTUFBSSxLQUFHLElBQUU7aUJBQ3RCLElBQUssT0FBTyxVQUFPLEtBQUs7O2dCQUN4QixLQUFDLE1BQU0sT0FBTyxFQUFFLEVBQUUsS0FBQyxNQUFNLEtBQUs7OztRQUV0QyxLQUFDLE1BQU0sSUFBSSxFQUFFLEVBQUUsSUFBSSxLQUFDLE1BQU0sR0FBRyxNQUFPLEtBQUMsTUFBTTthQUV2QyxNQUFPLFNBQUk7O1lBQ1gsS0FBQyxTQUFTLElBQUksT0FBTyxLQUFLLEtBQUssT0FBSyxPQUFPOztlQUUvQyxLQUFDLE1BQU0sSUFBSSxJQUFFLEVBQUUsRUFBRSxJQUFJLEtBQUMsbUJBQVUsTUFBTSxLQUFDLE1BQU07Ozt1QkFFakQsdUJBQVUsS0FBSSxPQUFNOzs7O1lBRWIsS0FBQyxXQUFZLFFBQU8sS0FBQzs7WUFDcEIsS0FBSyxNQUFNLE9BQU8sS0FBQyxNQUFNLEtBQUssTUFBTTtZQUNwQyxJQUFJLGdCQUFZLFlBQU8sT0FBTyxLQUFHO21CQUNqQyxLQUFDLE1BQU0sSUFBSSxFQUFFLEVBQUUsSUFBSSxHQUFHLEtBQUMsTUFBTSxLQUFLOzs7O1dBdEQ3Qzs7O2VBd0RNIn0=

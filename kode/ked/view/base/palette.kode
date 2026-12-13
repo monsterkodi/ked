@@ -12,13 +12,13 @@ use             ◆ radio
 
     setColors: hexes =>
 
-        @options = []
+        @items = []
 
         for hex in hexes
             rgb = color.values hex
-            @options.push {color: rgb label: hex} if rgb?
+            @items.push {color: rgb label: hex} if rgb?
 
-        if empty @options
+        if empty @items
             @selectedIndex = 0
             ⮐
 
@@ -29,7 +29,7 @@ use             ◆ radio
         w = @cells.cols
         ⮐ if w < 1
 
-        n = @options.length
+        n = @items.length
         ⮐ if n < 1
 
         @cells.fill_rect 0 0 -1 -1 ' ' null @color.bg
@@ -41,20 +41,20 @@ use             ◆ radio
             starts.push int(idx*w/n)
             ends.push   int((idx+1)*w/n)
             for x in starts[idx]...ends[idx]
-                @cells.set_bg x 0 @options[idx].color
+                @cells.set_bg x 0 @items[idx].color
 
-        @cells.set 0 0 '◖' @options[0].color  @color.bg
+        @cells.set 0 0 '◖' @items[0].color  @color.bg
         
         for idx in 0...n
             @drawCell idx starts[idx] ends[idx]-starts[idx]
         
-        @cells.set w-1 0 '◗' @options[-1].color @color.bg
+        @cells.set w-1 0 '◗' @items[-1].color @color.bg
 
     drawCell: idx start segw =>
 
         if @focused and idx == @selectedIndex
-            fg = color.subtle @options[idx].color 35
+            fg = color.subtle @items[idx].color 35
             x = start + max(0 int((segw - 1)/2))
-            @cells.set x 0 '●' fg @options[idx].color
+            @cells.set x 0 '●' fg @items[idx].color
 
 export palette

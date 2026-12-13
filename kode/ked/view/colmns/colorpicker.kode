@@ -125,7 +125,7 @@ use ../base         ◆ view colorslider rgbinput radio palette
 
     applyPaletteColor: =>
 
-        opt = @paletteView.options[@paletteView.selectedIndex]
+        opt = @paletteView.items[@paletteView.selectedIndex]
         ⮐ if empty opt
 
         @setHex opt.label
@@ -166,7 +166,7 @@ use ../base         ◆ view colorslider rgbinput radio palette
             col = @colorHex idx
             opts.push {color: color.values(col), label: (@voided[idx] ? 'none' : col)} if col?
 
-        @radio.setOptions opts
+        @radio.setItems opts
         @radio.setSelectedIndex @selectedIndex()
         @radio.setFocusable opts.length > 1
 
