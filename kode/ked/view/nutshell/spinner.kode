@@ -13,12 +13,32 @@ use ../base      ◆ view
 
     @animations:
 
-        comet: (a) -> spinner.braille spinner.cometDots(a.step a.cols) a.cols a.colors
+        comet: (a) ->
+
+            w    = a.cols*2
+            path = []
+            path.push [x 0]     for x in 0...w
+            path.push [w-1 y]   for y in 1...4
+            path.push [w-2-i 3] for i in 0..w-2
+            path.push [0 y]     for y in 2..1
+            dots = []
+            for i in 0...min(8 path.length)
+                [x y] = path[((a.step-i) % path.length + path.length) % path.length]
+                dots.push [x y (i == 0 ? 0 : i < 4 ? 1 : 2)]
+            spinner.braille dots a.cols a.colors
 
         bolide: (a) ->
 
+            w    = a.cols*2
+            path = []
+            path.push [x 0]     for x in 0...w
+            path.push [w-1 y]   for y in 1...4
+            path.push [w-2-i 3] for i in 0..w-2
+            path.push [0 y]     for y in 2..1
             dots = []
-            for [x y level] in spinner.cometDots a.step a.cols
+            for i in 0...min(8 path.length)
+                [x y] = path[((a.step-i) % path.length + path.length) % path.length]
+                level = i == 0 ? 0 : i < 4 ? 1 : 2
                 dots.push [x y level]
                 if y == 0      ➜ dots.push [x 1 level]
                 else if y == 3 ➜ dots.push [x 2 level]
@@ -83,25 +103,6 @@ use ../base      ◆ view
         @started = Date.now()
         @timer   = null
         @drawn   = []
-
-    @path: cols ->
-
-        w = cols*2
-        dots = []
-        dots.push [x 0]   for x in 0...w
-        dots.push [w-1 y] for y in 1...4
-        dots.push [w-2-i 3] for i in 0..w-2
-        dots.push [0 y]   for y in 2..1
-        dots
-
-    @cometDots: step cols ->
-
-        path = spinner.path cols
-        dots = []
-        for i in 0...min(8 path.length)
-            [x y] = path[((step-i) % path.length + path.length) % path.length]
-            dots.push [x y (i == 0 ? 0 : i < 4 ? 1 : 2)]
-        dots
 
     @braille: dots cols colors ->
 

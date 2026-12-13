@@ -37,9 +37,9 @@ nutshell
                         minHeight          1
                         maxAutoExpandRows  1000
                         maxMessageRows     2000
-                        # spinner     
-                        #     animation
-                        #         thinking  radar
+                        spinner     
+                            animation
+                                thinking  bolide
 fishy
                         log  true
                         ipc  true

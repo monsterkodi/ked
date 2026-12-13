@@ -1277,9 +1277,6 @@ outsideBody = """
         run  = (name step cols=5) -> spinner.animations[name] step:step t:step/30 cols:cols colors:pal
         char = (c) -> String.fromCharCode c
 
-        spinner.path(5).length ▸ 24
-        spinner.path(5)[0]     ▸ [0 0]
-        spinner.path(5)[10]    ▸ [9 1]
         spinner.braille([[0 0 0] [1 3 2] [2 1 1]] 2 pal) ▸ [{char:char(0x2881) fg:'h'} {char:char(0x2802) fg:'b'}]
         spinner.braille([] 1 pal) ▸ [{char:' ' fg:'t'}]
 
