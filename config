@@ -5,10 +5,9 @@ nutshell
                         minHeight          1
                         maxAutoExpandRows  1000
                         maxMessageRows     2000
-                        spinner     
-                            animation
-                                thinking  tide
-                                bash      crazy
+                        # spinner     
+                        #     animation
+                        #         thinking  crazy
 cursor
                         topOffset       8
                         bottomOffset    33%

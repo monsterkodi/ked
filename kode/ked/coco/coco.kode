@@ -16,7 +16,7 @@
 ###
 
 use ../../kxk ▪ slash post nfs
-use           ◆ bridge kitty kedmcp sessions
+use           ◆ bridge kitty kedmcp sessions status
 use fs net readline
 
 ■coco
@@ -30,6 +30,7 @@ use fs net readline
         @tools       = opt?.tools ? kedmcp.schemas()
         @projects    = opt?.projects
         @clients     = new Set
+        @status      = new status dir:opt?.statusDir log:@log
 
     start: ◯->
 
@@ -43,6 +44,7 @@ use fs net readline
             @server.listen @socketFile resolve
         ◯ @writeLock()
         post.on 'coco.prompt' @onPrompt
+        ◯ @status.start()
         log 'ked listening' @socketFile if @log
 
     writeLock: ◯->
@@ -58,6 +60,7 @@ use fs net readline
     stop: ◯->
 
         post.removeListener 'coco.prompt' @onPrompt
+        @status.stop()
         @unfollow()
         for socket in Array.from(@clients)
             socket.destroy()

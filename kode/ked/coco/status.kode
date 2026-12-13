@@ -1,0 +1,35 @@
+use ../../kxk ▪ slash post watcher
+
+■status
+    ###
+    the statusline of claude code writes the payload of every session to <session>.noon in the js folder of claude
+    the status watches that folder and tells when a session file changed
+    ###
+
+    @SESSION: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.noon$/
+
+    @: opt ->
+
+        @dir = opt?.dir
+        @log = opt?.log
+
+    start: ◯->
+
+        ⮐ if not @dir
+        @dir = slash.untilde @dir
+        post.on 'file.change' @onFileChange
+        ◯ watcher.watch @dir recursive:false
+        log 'status watching' @dir if @log
+
+    stop: =>
+
+        post.removeListener 'file.change' @onFileChange
+
+    isSession: path => slash.dir(path) == @dir and status.SESSION.test slash.file(path)
+
+    onFileChange: event =>
+
+        ⮐ if not @isSession event.path
+        log 'status' event.change event.path if @log
+
+export status
