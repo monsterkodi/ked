@@ -20,7 +20,7 @@ coco, the co-coder, is claude seen from ked. the module `kode/ked/coco` is the w
 
 - in claude the server is `ked`: registered with `claude mcp add -s user ked -- node ~/s/ked/js/ked/coco/bridge.js`,
   the tools are `mcp__ked__revealFile` …, the bridge answers `initialize` with `serverInfo.name` ked
-- in ked it is `coco`: the file, the class, the config switch `coco.enable`, the post `coco.prompt`
+- in ked it is `coco`: the module, the class, the config switch `coco.enable`, the post `coco.prompt`
 
 ## history
 
