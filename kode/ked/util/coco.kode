@@ -193,6 +193,7 @@ TOOLS = toolSchemas cocoTools.tools
 
     onPrompt: msg opt ◯=> # opt: {startTurn}, types msg into claude's prompt, the return key starts the turn
 
+        @follow @claudeCwd ? @folders[0]
         sent =◯ @kitty.prompt msg Object.assign({pid:@claudePid} opt)
         post.emit 'message' error:'claude window not found' if not sent
 
@@ -207,6 +208,7 @@ TOOLS = toolSchemas cocoTools.tools
         @output  = opt?.output ? process.stdout
         @retryMs = opt?.retryMs ? 300
         @retries = opt?.retries ? 30
+        @slowMs  = opt?.slowMs ? 3000
         @socket  = null
         @pending = new Map
         @nextId  = 1
@@ -328,14 +330,14 @@ TOOLS = toolSchemas cocoTools.tools
     retry: left =>
 
         clearTimeout @retryTimer
-        ⮐ if @closed or left <= 0
-        @retryTimer = setTimeout (=> @reconnect left) @retryMs
+        ⮐ if @closed
+        @retryTimer = setTimeout (=> @reconnect left) (left > 0 ? @retryMs : @slowMs)
 
     reconnect: left ◯=>
 
         ⮐ if @closed or @socket?.writable
         socket =◯ @connect()
-        @retry left - 1 if not socket
+        @retry max(0 left-1) if not socket
 
     locks: ◯=>
 

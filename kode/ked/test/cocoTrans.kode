@@ -391,6 +391,14 @@ lineInfo = file needle ->
         server.follow '/x/y'
         server.feedDir ▸ cocoTrans.projectDir('/x/y')
         server.unfollow()
+
+        server = new coco dir:util.testDir('cocoTrans-coco') folders:['/x/z'] kitty:{prompt:(◯-> true)}
+        ◯ server.onPrompt 'hi' {startTurn:true}
+        server.feedDir ▸ cocoTrans.projectDir('/x/z')
+        server.useClaude pid:1 cwd:'/x/w'
+        ◯ server.onPrompt 'hi' {}
+        server.feedDir ▸ cocoTrans.projectDir('/x/w')
+        server.unfollow()
         post.removeListener 'nutshell.message' grab
         post.removeListener 'nutshell.update' grabUpdate
         fs.rmSync dir recursive:true force:true

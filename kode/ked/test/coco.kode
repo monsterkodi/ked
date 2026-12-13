@@ -11,7 +11,7 @@ kitty  = coco.kitty
 
 request = id method params -> jsonrpc:'2.0' id:id method:method params:params
 
-bridged = dir cwd ->
+bridged = dir cwd opt ->
     input  = new stream.PassThrough
     output = new stream.PassThrough
     replies = readline.createInterface input:output
@@ -20,7 +20,7 @@ bridged = dir cwd ->
     replies.on 'line' (line) ->
         msg = JSON.parse line
         if waiting.length ➜ waiting.shift()(msg) else queue.push msg
-    b = new bridge dir:dir cwd:cwd pid:4242 input:input output:output retryMs:10
+    b = new bridge Object.assign({dir:dir cwd:cwd pid:4242 input:input output:output retryMs:10} opt)
     send:  (msg) -> input.push JSON.stringify(msg) + '\n'
     raw:   (text) -> input.push text + '\n'
     next:  -> queue.length ? Promise.resolve(queue.shift()) : new Promise((resolve) -> waiting.push resolve)
@@ -906,6 +906,22 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         b.send request(2 'tools/list')
         reply =◯ b.next()
         reply.result.tools ▸ [{name:'only' description:'the only tool' inputSchema:{type:'object'}}]
+        ◯ again.stop()
+        b.close()
+
+  ▸ reconnects to a ked that comes back late
+
+        server =◯ serving 'coco-late'
+        b = bridged server.dir '/work' retries:2 slowMs:20
+        b.send request(1 'tools/list')
+        reply =◯ b.next()
+
+        ◯ server.stop()
+        ◯ sleep 100
+        again =◯ serving 'coco-late' tools:{only:{description:'the only tool' inputSchema:{type:'object'}}}
+        reply =◯ b.next()
+        reply ▸ jsonrpc:'2.0' method:'notifications/tools/list_changed'
+        again.claudeCwd ▸ '/work'
         ◯ again.stop()
         b.close()
 
