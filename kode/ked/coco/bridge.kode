@@ -7,7 +7,7 @@
 
     ❖ lock {pid folders}       # /tmp/coco/<pid>.json beside the socket, the bridge picks the ked whose folders hold its cwd
     ❖ call {id name args}      # a tool call from the bridge, ked answers {id result}
-    ❖ hello {pid cwd}          # the first line of a bridge: claude's pid and working directory
+    ❖ hello {pid cwd session}  # the first line of a bridge: claude's pid, working directory and session id (CLAUDE_CODE_SESSION_ID, the name of its transcript)
 ###
 
 use ../../kxk ▪ slash nfs
@@ -35,6 +35,7 @@ use net readline
         @dir     = opt?.dir ? bridge.DIR
         @cwd     = opt?.cwd ? process.cwd()
         @pid     = opt?.pid ? process.ppid
+        @session = opt?.session ? process.env.CLAUDE_CODE_SESSION_ID
         @input   = opt?.input ? process.stdin
         @output  = opt?.output ? process.stdout
         @retryMs = opt?.retryMs ? 300
@@ -146,7 +147,7 @@ use net readline
             replies.on 'line' @onReply
         ⮐ null if not socket
         @socket = socket
-        socket.write JSON.stringify(pid:@pid cwd:@cwd) + '\n'
+        socket.write JSON.stringify(pid:@pid cwd:@cwd session:@session) + '\n'
         reply =◯ @request socket list:true
         @setTools reply.tools if reply?.tools
         socket

@@ -134,7 +134,8 @@ the defaults are in the code, next to where each value is read
    and turns prompts (❯), answers (❮, the first text block) and tool calls (⚙) into messages. a message carries a `ref` {file offset length kind id
    resOffset resLength}, the bytes of its entry, and `turns.bodyOf` reads the full text from the file only when a bubble is expanded,
    a tool body is the input plus the result. thinking, meta entries, sidechains and the ked tools are skipped.
-   `coco.follow cwd` (from the bridge hello) polls the newest transcript of the project, starts at its end and reads a new
+   `coco.follow cwd session` (from the bridge hello, the session is claude's `CLAUDE_CODE_SESSION_ID`) polls the transcript of that session,
+   the newest transcript of the project when there is no session or no such file. it starts at its end and reads a new
    file from its start. while it feeds, `nutshell.send` doesn't add its own prompt bubble. the hook plugin no longer sends `tool:` messages.
    an expanded body is a list of parts `{text ext}` (`sessions.partsOf ref`), each one highlighted by kulur with its own language:
    a Bash command is `sh`, Edit and Write take the language of the file for the code and `txt` for the path, a prompt or an answer is `md`,

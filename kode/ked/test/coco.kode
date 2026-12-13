@@ -18,7 +18,7 @@ bridged = dir cwd opt ->
     replies.on 'line' (line) ->
         msg = JSON.parse line
         if waiting.length ➜ waiting.shift()(msg) else queue.push msg
-    b = new bridge Object.assign({dir:dir cwd:cwd pid:4242 input:input output:output retryMs:10} opt)
+    b = new bridge Object.assign({dir:dir cwd:cwd pid:4242 session:'s42' input:input output:output retryMs:10} opt)
     send:  (msg) -> input.push JSON.stringify(msg) + '\n'
     raw:   (text) -> input.push text + '\n'
     next:  -> queue.length ? Promise.resolve(queue.shift()) : new Promise((resolve) -> waiting.push resolve)
@@ -924,7 +924,8 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         again =◯ serving 'coco-late' tools:{only:{description:'the only tool' inputSchema:{type:'object'}}}
         reply =◯ b.next()
         reply ▸ jsonrpc:'2.0' method:'notifications/tools/list_changed'
-        again.claudeCwd ▸ '/work'
+        again.claudeCwd     ▸ '/work'
+        again.claudeSession ▸ 's42'
         ◯ again.stop()
         b.close()
 

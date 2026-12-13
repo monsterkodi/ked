@@ -393,6 +393,25 @@ lineInfo = file needle ->
         server.feedDir ▸ sessions.projectDir('/x/y')
         server.unfollow()
 
+        got = []
+        server.feedDir     = dir
+        server.feedSession = 'session'
+        server.pollFeed()
+        server.feed.file ▸ file
+        fs.appendFileSync file full[2] + '\n'
+        server.pollFeed()
+        got.map((g) -> g[2]) ▸ [file]
+        server.feedSession = 'gone'
+        server.pollFeed()
+        server.feed.file ▸ other
+        server.unfollow()
+
+        server.useClaude pid:1 cwd:'/x/y' session:'abc'
+        server.feedDir     ▸ sessions.projectDir('/x/y')
+        server.feedSession ▸ 'abc'
+        server.unfollow()
+        server.feedSession ▸ undefined
+
         server = new coco dir:util.testDir('sessions-coco') folders:['/x/z'] kitty:{prompt:(◯-> true)}
         ◯ server.onPrompt 'hi' {startTurn:true}
         server.feedDir ▸ sessions.projectDir('/x/z')
