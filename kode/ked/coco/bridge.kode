@@ -11,7 +11,7 @@
 ###
 
 use ../../kxk ▪ slash nfs
-use           ◆ kedTools
+use           ◆ kedmcp
 use net readline
 
 ■bridge
@@ -82,7 +82,7 @@ use net readline
             'ping'       ➜ ⮐ {}
         null
 
-    toolList: => @served ? bridge.toolList(kedTools.schemas())
+    toolList: => @served ? bridge.toolList(kedmcp.schemas())
 
     setTools: list =>
 

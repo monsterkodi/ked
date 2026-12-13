@@ -6,7 +6,7 @@ use ../menu      ◆ differfile
 use ../../edit/mode ◆ gamma
 use ../../edit/tool ◆ belt
 use ../../util   ◆ syntax config
-use ../../coco   ◆ sessions kedTools
+use ../../coco   ◆ sessions kedmcp
 
 ■turns□editor
 ###
@@ -70,9 +70,9 @@ use ../../coco   ◆ sessions kedTools
 
     onMessage: text opt =>
 
-        text = kedTools.unhexPrivate text if text is str
+        text = kedmcp.unhexPrivate text if text is str
         if opt?.body is str and opt.type != 'delta'
-            opt = Object.assign {} opt body:kedTools.unhexPrivate(opt.body)
+            opt = Object.assign {} opt body:kedmcp.unhexPrivate(opt.body)
 
         m = @makeMsg text opt
         if m.type == 'delta' ➜ @msgs.splice turns.deltaIndex(@msgs) 0 m else @msgs.push m
@@ -434,7 +434,7 @@ use ../../coco   ◆ sessions kedTools
         if m.ref
             parts = sessions.partsOf m.ref
             ⮐ parts if m.ref.kind == 'tool'
-            ⮐ parts.map (p) -> Object.assign {} p text:kedTools.unhexPrivate(p.text)
+            ⮐ parts.map (p) -> Object.assign {} p text:kedmcp.unhexPrivate(p.text)
         valid(m.body) ? [{text:m.body ext:'md' plain:true}] : []
 
     @bodyRows: parts level ->

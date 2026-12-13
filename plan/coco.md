@@ -4,7 +4,7 @@ coco, the co-coder, is claude seen from ked. the module `kode/ked/coco` is the w
 
 - `coco`     the orchestrator in ked: the socket, the lock, the tool calls, the transcript feed, the prompts
 - `bridge`   the claude end: claude runs `js/ked/coco/bridge.js` as its mcp server, it forwards the tool calls to the socket of ked
-- `kedTools` the tools ked serves to claude and their schemas
+- `kedmcp` the tools ked serves to claude and their schemas
 - `kitty`    types the prompts into claude's terminal
 - `sessions` reads claude's transcripts, see plan/nutshell.md
 - `dodo`     the diff of the files claude changed in a turn
@@ -96,7 +96,7 @@ coco, the co-coder, is claude seen from ked. the module `kode/ked/coco` is the w
 - `queryKedLog {amount match}`: the last lines (default 10) of the log, optionally those that contain `match` (case insensitive).
   `logfile` keeps the last 1000 lines in memory, so the log of other keds writing to the same file doesn't mix in
 - `queryKedScreen {fg bg from to img imgs}`: the last frame fed through a `vterm`, plain text. `from` and `to` limit the rows (1-based),
-  an answer over `kedTools.SCREEN_MAX` characters (a colored animation, for example) is refused with `screen too large`. `fg` and `bg` keep the colors (`ansi.stripFG`/`stripBG`).
+  an answer over `kedmcp.SCREEN_MAX` characters (a colored animation, for example) is refused with `screen too large`. `fg` and `bg` keep the colors (`ansi.stripFG`/`stripBG`).
   `img` adds a block `images` with the kitty placements, one per line: `name id I pl P row R col C WxHpx +x,y zZ` (kitty's image and placement id), or `none`.
   `ttio.write` feeds short writes (under 200 chars: cursor moves and graphics commands, not frames or image data) to a tracker vterm
 - `queryKedConfig {value values}`: json, the whole config without `sourceFileExtensions` by default. missing keys: `no such key: …`
@@ -126,7 +126,7 @@ coco, the co-coder, is claude seen from ked. the module `kode/ked/coco` is the w
 - `send-text --stdin --bracketed-paste enable`: the text as is, newlines don't submit. `send-key enter` starts the turn,
   claude queues it when a turn is running
 - `alt+cmd+c` sends the selection, or the cursor line without one, and starts the turn. in a note (untitled or message tab)
-  it sends the whole buffer, cleaned by `kedTools.cleanPrompt`: line ends as `\n`, no trailing blanks on a line,
+  it sends the whole buffer, cleaned by `kedmcp.cleanPrompt`: line ends as `\n`, no trailing blanks on a line,
   runs of blank lines become one, no blank lines at the start or the end. claude code shows the prompt without the
   extra newlines but the model gets them as typed. an empty text sends nothing
 - message bodies are detabbed per line in `makeNote`: a tab in a body used to throw in the syntax code and lose the message

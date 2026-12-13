@@ -2,7 +2,7 @@ use ../../kxk    ▪ kseg post keyinfo noon
 use ../edit      ◆ mode
 use ../theme     ◆ theme
 use ../util      ◆ config syntax harness
-use ../coco      ◆ kedTools sessions
+use ../coco      ◆ kedmcp sessions
 use ../view/base ◆ msg
 use ../view/menu ◆ differfile
 use fs
@@ -461,16 +461,16 @@ outsideBody = """
         shown = ked.title.msg
         ked.title.clearMessage()
 
-        kedTools.showMessage title:'both'
+        kedmcp.showMessage title:'both'
         shown.text         ▸ 'both'
         turns.msgs.length  ▸ 1
         ked.title.clearMessage()
 
-        kedTools.showMessage title:'only here' nutshellOnly:true
+        kedmcp.showMessage title:'only here' nutshellOnly:true
         shown.text         ▸ undefined
         turns.msgs.map((m) -> m.text) ▸ ['both' 'only here']
 
-        kedTools.showMessage title:'with body' body:'b' nutshellOnly:true
+        kedmcp.showMessage title:'with body' body:'b' nutshellOnly:true
         ked.title.titletabs.tabs.length ▸ 0
         turns.msgs[-1].body ▸ 'b'
 
@@ -1249,7 +1249,7 @@ outsideBody = """
     ▸ alt+cmd+c fills the prompt and focuses it
 
         setup hidden:true editor:['alpha' 'beta'] tab:{text:''}
-        text = kedTools.promptText()
+        text = kedmcp.promptText()
         text ▸ 'alpha\nbeta'
         nutshell.hidden() ▸ true
 
@@ -1270,8 +1270,8 @@ outsideBody = """
     ▸ alt+cmd+c without a selection only opens the prompt
 
         setup hidden:true editor:['alpha' 'beta'] tab:null
-        kedTools.promptText(false) ▸ ''
-        kedTools.promptText()      ▸ 'alpha'
+        kedmcp.promptText(false) ▸ ''
+        kedmcp.promptText()      ▸ 'alpha'
         nutshell.hidden() ▸ true
 
         prompt.state.loadLines ['first' 'last line']
@@ -1286,7 +1286,7 @@ outsideBody = """
 
         editor.grabFocus()
         editor.state.setSelections [[0 1 4 1]]
-        kedTools.promptText(false) ▸ 'beta'
+        kedmcp.promptText(false) ▸ 'beta'
         press 'alt+cmd+c'
         prompt.state.getText()       ▸ 'beta'
         prompt.state.mainCursor()    ▸ [4 0]
@@ -1517,7 +1517,7 @@ outsideBody = """
     ▸ ctrl+alt+cmd+c appends without focus
 
         setup hidden:true editor:['alpha' 'beta']
-        text = kedTools.promptText()
+        text = kedmcp.promptText()
         valid(text) ▸ true
         nutshell.hidden() ▸ true
 

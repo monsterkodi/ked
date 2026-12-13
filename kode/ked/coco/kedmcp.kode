@@ -7,7 +7,7 @@ use ../index       ◆ prjcts
 use ../util        ◆ fishy config
 use child_process
 
-■kedTools
+■kedmcp
 
     @tools: """
         revealFile
@@ -116,7 +116,7 @@ use child_process
         strings: type:'array' items:{type:'string'}
         files:   type:'array' items:{type:'object' properties:{filePath:{type:'string'} line:{type:'integer'} endLine:{type:'integer'}} required:['filePath']}
 
-    @schemas: -> kedTools.parsed ?= kedTools.parseSchemas kedTools.tools
+    @schemas: -> kedmcp.parsed ?= kedmcp.parseSchemas kedmcp.tools
 
     @parseSchemas: text ->
 
@@ -138,7 +138,7 @@ use child_process
                 if desc.endsWith '(required)'
                     required.push key
                     desc = desc.slice(0 desc.length - '(required)'.length).trim()
-                properties[key] = Object.assign {} kedTools.TYPES[type] {description:desc}
+                properties[key] = Object.assign {} kedmcp.TYPES[type] {description:desc}
             schema = type:'object' properties:properties
             schema.required = required if valid required
             schemas[name] = description:lines.join(' ') inputSchema:schema
@@ -151,7 +151,7 @@ use child_process
         path = args.filePath
         ⮐ error:"no such file: #{path}" if not ◯ nfs.fileExists(path)
         ◯ ked.openFile path
-        kedTools.place args
+        kedmcp.place args
 
     @revealFiles: args ◯->
 
@@ -163,7 +163,7 @@ use child_process
                 done.push "no such file: #{path}"
                 continue
             ◯ ked.openTab path
-            done.push kedTools.place(item)
+            done.push kedmcp.place(item)
         ⮐ error:done.join('\n') if not done.some((line) -> line.startsWith 'Revealed')
         done.join '\n'
 
@@ -195,7 +195,7 @@ use child_process
     @showMessage: args ->
 
         ⮐ error:'no title' if empty args.title
-        kedTools.say args.title args.nutshellOnly symbol:(valid(args.body) ? '✉︎' : '') body:args.body timeout:(args.timeout ? 0)
+        kedmcp.say args.title args.nutshellOnly symbol:(valid(args.body) ? '✉︎' : '') body:args.body timeout:(args.timeout ? 0)
         'message shown'
 
     @diagnostics: args ◯->
@@ -204,7 +204,7 @@ use child_process
         path = args.filePath ? ked.editor.state.currentFile()
         ⮐ error:'no file' if empty path
         ⮐ error:"not a kode file: #{path}" if slash.ext(path) != 'kode'
-        text =◯ kedTools.diagnosedText path
+        text =◯ kedmcp.diagnosedText path
         ⮐ error:"no such file: #{path}" if not text?
         hits = fishy.smell(text file:path).hits
         ⮐ "no smells in #{path}" if empty hits
@@ -214,21 +214,21 @@ use child_process
 
         state = ked.editor.state
         tabs  = ked.title.titletabs
-        head  = [kedTools.currentLine(tabs.active cwd)]
+        head  = [kedmcp.currentLine(tabs.active cwd)]
         if args.tabs
             for tab in tabs.tabs
-                head.push "tab      #{kedTools.tabLine tab tabs.isDirty(tab) cwd}"
+                head.push "tab      #{kedmcp.tabLine tab tabs.isDirty(tab) cwd}"
         blocks = [head.join('\n')]
         if not tabs.active and valid state.s.selections
             blocks.push "selected text:\n#{state.textOfSelection()}"
         if args.unsavedChanges
             file = state.currentFile()
             if not tabs.active and valid(file) and state.isDirty()
-                diff =◯ kedTools.unsavedDiff file state.getText() cwd
+                diff =◯ kedmcp.unsavedDiff file state.getText() cwd
                 blocks.push diff
             for tab in tabs.tabs
                 continue if not tab.file or not tabs.isDirty(tab)
-                diff =◯ kedTools.unsavedDiff tab.file kseg.str(tab.state.s.lines) cwd
+                diff =◯ kedmcp.unsavedDiff tab.file kseg.str(tab.state.s.lines) cwd
                 blocks.push diff
         blocks.filter((block) -> valid block).join('\n\n')
 
@@ -247,7 +247,7 @@ use child_process
         keys = args.keys ? []
         ⮐ error:'no keys' if empty keys
         for key in keys
-            ⮐ error:"not allowed: #{key}" if key in kedTools.BLOCKED_KEYS
+            ⮐ error:"not allowed: #{key}" if key in kedmcp.BLOCKED_KEYS
         if ked.editor.state.isDirty() or ked.title.titletabs.anyDirty()
             post.emit 'message' error:'keys refused'
             ⮐ error:'unsaved changes'
@@ -264,7 +264,7 @@ use child_process
                 ◯ sleep delay
         ◯ sleep 50
         ked.draw()
-        ⮐ kedTools.queryKedScreen {} if args.screen
+        ⮐ kedmcp.queryKedScreen {} if args.screen
         "sent #{keys.length} keys"
 
     @queryKedConfig: args ->
@@ -293,7 +293,7 @@ use child_process
 
     @queryKedModes: args ->
 
-        named = kedTools.editorNamed args.editor
+        named = kedmcp.editorNamed args.editor
         ⮐ named if named.error
         state = named.editor.state
         found = {}
@@ -305,19 +305,19 @@ use child_process
         ⮐ error:"no such mode: #{unknown.join ', '}" if valid unknown
         for name in args.modes
             inst = mode.get(state name) ? mode.states.get(state)?[name]
-            found[name] = Object.assign {active:mode.isActive(state name)} kedTools.modeData(inst)
+            found[name] = Object.assign {active:mode.isActive(state name)} kedmcp.modeData(inst)
         JSON.stringify found
         
     @queryKedEditor: args cwd ->
 
-        named = kedTools.editorNamed args.editor
+        named = kedmcp.editorNamed args.editor
         ⮐ named if named.error
         ed     = named.editor
         state  = ed.state
         [x y]  = state.mainCursor()
         file   = state.currentFile()
         data   =
-            file:       ed == ked.editor and valid(file) ? kedTools.relPath(file cwd) : null
+            file:       ed == ked.editor and valid(file) ? kedmcp.relPath(file cwd) : null
             name:       ed.name
             visible:    ed.visible()
             dirty:      state.isDirty()
@@ -367,9 +367,9 @@ use child_process
         if args.fg or args.bg
             text = ansi.stripFG text if not args.fg
             text = ansi.stripBG text if not args.bg
-        ⮐ error:"screen too large: #{text.length} characters, use from and to" if text.length > kedTools.SCREEN_MAX
+        ⮐ error:"screen too large: #{text.length} characters, use from and to" if text.length > kedmcp.SCREEN_MAX
         ⮐ text if not args.img and empty args.imgs
-        lines = kedTools.imageLines ked.t.placedImages() ked.t.imgNames args.imgs ? []
+        lines = kedmcp.imageLines ked.t.placedImages() ked.t.imgNames args.imgs ? []
         "#{text}\n\nimages\n#{valid(lines) ? lines.join('\n') : 'none'}"
 
     @imageLines: placed names detailed ->
@@ -409,7 +409,7 @@ use child_process
         entries = post.recent match:args.match since:args.since amount:(args.amount ? 20)
         if empty entries
             ⮐ valid(args.since) ? "no posts after ##{args.since}" : 'no posts'
-        entries.map((e) -> kedTools.postLine e).join '\n'
+        entries.map((e) -> kedmcp.postLine e).join '\n'
 
     @postLine: entry ->
 
@@ -426,7 +426,7 @@ use child_process
         indexer = ked.indexer
         exclude = args.all ? [] : config.get('searcher.exclude' [])
         keep    = (file) -> slash.ext(file) not in exclude
-        place   = (file line) -> "#{kedTools.relPath file cwd}:#{line}"
+        place   = (file line) -> "#{kedmcp.relPath file cwd}:#{line}"
         blocks  = []
 
         for name in args.classes ? []
@@ -449,7 +449,7 @@ use child_process
                 blocks.push text
 
         for name in args.posts ? []
-            sites = kedTools.postSites indexer name keep
+            sites = kedmcp.postSites indexer name keep
             blocks.push "no post: #{name}" if empty sites
             for site in sites
                 text  = "#{site.kind} #{site.name} #{place site.file site.line+1}"
@@ -473,7 +473,7 @@ use child_process
             for file,info of indexer.files
                 continue if not keep file
                 names = (info.classes ? []).filter((c) -> c.clss).map((c) -> c.name)
-                blocks.push "#{kedTools.relPath file cwd}: #{names.join ' '}" if valid names
+                blocks.push "#{kedmcp.relPath file cwd}: #{names.join ' '}" if valid names
 
         blocks.join '\n'
 
@@ -493,13 +493,13 @@ use child_process
 
     @queryKedOverlays: args ->
 
-        shown = kedTools.OVERLAYS.filter (name) -> ked[name].visible()
+        shown = kedmcp.OVERLAYS.filter (name) -> ked[name].visible()
         ⮐ JSON.stringify shown if empty args.overlays
-        unknown = args.overlays.filter (name) -> name not in kedTools.OVERLAYS
+        unknown = args.overlays.filter (name) -> name not in kedmcp.OVERLAYS
         ⮐ error:"no such overlay: #{unknown.join ', '}" if valid unknown
         found = {}
         for name in args.overlays
-            found[name] = kedTools.overlayData ked[name] (args.rows ? 10)
+            found[name] = kedmcp.overlayData ked[name] (args.rows ? 10)
         JSON.stringify found
 
     @overlayData: overlay rows ->
@@ -522,7 +522,7 @@ use child_process
             data.rows    = lines.slice 0 rows if rows > 0
         if overlay.diffed?
             data.view = overlay.diffed.visible() ? 'diff' : 'list'
-            data.diff = kedTools.diffData overlay rows if overlay.diffed.visible()
+            data.diff = kedmcp.diffData overlay rows if overlay.diffed.visible()
         data
 
     @diffData: overlay rows ->
@@ -537,8 +537,8 @@ use child_process
         diff.cursor = overlay.diffed.state.mainCursor()[1]
         diff.top    = overlay.diffed.state.s.view[1]
         if rows > 0
-            diff.new = kedTools.paneRows overlay.diffed rows
-            diff.old = kedTools.paneRows delta.gammaEditor rows if not delta.solo
+            diff.new = kedmcp.paneRows overlay.diffed rows
+            diff.old = kedmcp.paneRows delta.gammaEditor rows if not delta.solo
         diff
 
     @paneRows: editor rows ->
@@ -552,7 +552,7 @@ use child_process
 
         data = {}
         for key,value of (inst ? {})
-            plain = kedTools.plainValue value 2
+            plain = kedmcp.plainValue value 2
             continue if not plain?
             json = JSON.stringify plain
             data[key] = json.length > 200 ? "…#{json.length} chars" : plain
@@ -564,13 +564,13 @@ use child_process
         ⮐ value if kind in ['string' 'number' 'boolean']
         ⮐ if kind != 'object' or not value? or depth <= 0
         if value is Array
-            items = value.map (item) -> kedTools.plainValue item depth-1
+            items = value.map (item) -> kedmcp.plainValue item depth-1
             ⮐ if items.some((item) -> not item?)
             ⮐ items
         ⮐ if Object.getPrototypeOf(value) != Object.prototype
         plain = {}
         for key,item of value
-            inner = kedTools.plainValue item depth-1
+            inner = kedmcp.plainValue item depth-1
             ⮐ if not inner?
             plain[key] = inner
         plain
@@ -580,7 +580,7 @@ use child_process
     @promptText: cursorLines=true ->
 
         state = ked.editor.state
-        ⮐ kedTools.cleanPrompt state.getText() if ked.title.titletabs.active?.text?
+        ⮐ kedmcp.cleanPrompt state.getText() if ked.title.titletabs.active?.text?
         ⮐ '' if not cursorLines and empty state.s.selections
         state.textOfSelectionOrCursorLines().replace /\n+$/ ''
 
@@ -602,17 +602,17 @@ use child_process
             for n in [6 5 4]
                 continue if h.length < n
                 v = parseInt h.slice(0 n) 16
-                ⮐ String.fromCodePoint(v) + h.slice(n) if kedTools.isPrivate v
+                ⮐ String.fromCodePoint(v) + h.slice(n) if kedmcp.isPrivate v
             m
 
     @currentLine: active cwd ->
 
-        ⮐ "current  #{kedTools.tabLine active false cwd}" if active
+        ⮐ "current  #{kedmcp.tabLine active false cwd}" if active
         state = ked.editor.state
         file  = state.currentFile()
-        parts = ["current  #{valid(file) ? kedTools.relPath(file cwd) : 'untitled'}"]
+        parts = ["current  #{valid(file) ? kedmcp.relPath(file cwd) : 'untitled'}"]
         parts.push "line #{state.mainCursor()[1] + 1}" if valid file
-        spans = state.s.selections.map (rng) -> kedTools.lineLabel rng
+        spans = state.s.selections.map (rng) -> kedmcp.lineLabel rng
         parts.push "selected #{spans.join ' '}" if valid spans
         parts.push 'unsaved' if state.isDirty()
         parts.join '  '
@@ -622,7 +622,7 @@ use child_process
         if tab.kind == 'diff'
             line = "diff #{tab.label}  #{slash.tilde tab.dir}"
         else if tab.file
-            line = kedTools.relPath tab.file cwd
+            line = kedmcp.relPath tab.file cwd
         else if tab.label
             line = "message #{tab.label}"
         else
@@ -631,7 +631,7 @@ use child_process
 
     @unsavedDiff: file text cwd ◯->
 
-        rel = kedTools.relPath file cwd
+        rel = kedmcp.relPath file cwd
         exists =◯ nfs.fileExists file
         old    = exists ? file : '/dev/null'
         ◯ new Promise (resolve) ->
@@ -658,7 +658,7 @@ use child_process
 
     @lineLabel: rng ->
 
-        [lineStart lineEnd] = kedTools.lineSpan rng
+        [lineStart lineEnd] = kedmcp.lineSpan rng
         lineStart == lineEnd ? "#{lineStart+1}" : "#{lineStart+1}-#{lineEnd+1}"
 
-export kedTools
+export kedmcp

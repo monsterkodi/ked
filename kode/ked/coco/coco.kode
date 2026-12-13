@@ -4,7 +4,7 @@
     coco, the co-coder: claude seen from ked. the coco of ked coordinates the parts:
 
     bridge    the claude end: claude runs it as its mcp server, it forwards the tool calls to the socket of ked
-    kedTools  the tools ked serves to claude, the calls arrive here and run there
+    kedmcp  the tools ked serves to claude, the calls arrive here and run there
     kitty     the prompts go the other way, typed into claude's terminal
     sessions  reads claude's transcript, the turns of the nutshell come from there
     dodo      the diff of the files claude changed in a turn, for sessions
@@ -14,7 +14,7 @@
 ###
 
 use ../../kxk ▪ slash post nfs
-use           ◆ bridge kitty kedTools sessions
+use           ◆ bridge kitty kedmcp sessions
 use net readline
 
 ■coco
@@ -25,7 +25,7 @@ use net readline
         @folders     = opt?.folders ? [process.cwd()]
         @log         = opt?.log
         @kitty       = opt?.kitty ? new kitty
-        @tools       = opt?.tools ? kedTools.schemas()
+        @tools       = opt?.tools ? kedmcp.schemas()
         @clients     = new Set
 
     start: ◯->
@@ -131,10 +131,10 @@ use net readline
 
     call: name args ◯=>
 
-        ⮐ bridge.errorResult "unknown tool: #{name}" if not kedTools.schemas()[name]
+        ⮐ bridge.errorResult "unknown tool: #{name}" if not kedmcp.schemas()[name]
         log "⚙ #{name}" if @log
         try
-            answer =◯ kedTools[name] (args ? {}) @claudeCwd
+            answer =◯ kedmcp[name] (args ? {}) @claudeCwd
         catch err
             ⮐ bridge.errorResult err.message
         ⮐ bridge.errorResult answer.error if answer?.error
