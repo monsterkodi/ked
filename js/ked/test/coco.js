@@ -418,7 +418,7 @@ toExport["coco"] = async function ()
         }
         compare(state.getText(),'Hi\nyouzebra\nquagga')
         leave()
-    })
+    }, true)
     await section("the editors of ked", async function ()
     {
         file = ked.testFile('coco/editors.txt')

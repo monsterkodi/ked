@@ -147,7 +147,8 @@ outsideBody = """
         nutshell.active    ▸ false
         ked.session.get('nutshell▸active') ▸ false
 
-  ▸ messages
+  
+  ▸▸ messages
 
         setup hidden:true msgs:['one' {error:'two' symbol:'✘'} ['three' {body:'more'}]]
         turns.msgs.length ▸ 3
@@ -582,7 +583,8 @@ outsideBody = """
         m.item.expanded = true
         m.want() ▸ 4
 
-    ▸ a long body wraps and is cut
+    
+    ▸▸ a long body wraps and is cut
 
         setup()
         cols = turns.cells.cols
@@ -659,7 +661,7 @@ outsideBody = """
         turns.clear()
         scroll.isActive() ▸ false
 
-    ▸ body rows wrap at words
+    ▸▸ body rows wrap at words
 
         long = ('word' for i in 0...60).join ' '
         setup msgs:[['wrapped' {body:long}] 'after']

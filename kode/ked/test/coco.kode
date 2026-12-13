@@ -280,7 +280,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         text =◯ query amount:3
         text.split('\n').length ▸ 3
 
-  ▸ the keys sent to ked
+  ▸▸ the keys sent to ked
 
         file = ked.testFile 'coco/keys.txt'
         fs.writeFileSync file 'zebra\nquagga'

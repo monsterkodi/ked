@@ -11,7 +11,7 @@ use ../base      ◆ view
     ticks between redraws write only the spinner cells to the terminal
 ###
 
-    @ANIMATION: thinking:'raider' bash:'bolide' edit:'pulse'
+    @ANIMATION: thinking:'raider' bash:'radar' edit:'bolide'
     
     @animations:
         
