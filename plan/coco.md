@@ -35,15 +35,22 @@ coco, the co-coder, is claude seen from ked. the module `kode/ked/coco` is the w
 - it listens on the unix socket `/tmp/coco/<pid>.sock` and writes `/tmp/coco/<pid>.json` `{pid folders}`.
   the dir is 0700, the files of other users can't reach it, no token is needed
 - `folders` are the indexed projects, `project.indexed` adds one and rewrites the lock
-- a restart (`execve`) keeps the pid and so the socket path: the bridge reconnects at its next call
+- a restart (`execve`) keeps the pid and so the socket path: the bridge reconnects by itself
 - quitting removes the socket and the lock
-- one json object per line: the bridge sends `{pid cwd}` first, then calls `{id name args}`, ked answers `{id result}`.
-  the result is an mcp tool result, the bridge passes it on as it is
-- the pid and cwd of the claude that called last are kept: the prompt goes to its window, the mention is relative to its cwd
+- one json object per line: the bridge sends the hello `{pid cwd session}` first, then calls `{id name args}`, ked answers `{id result}`.
+  the result is an mcp tool result, the bridge passes it on as it is. the session is `CLAUDE_CODE_SESSION_ID`, the name of claude's transcript
+- many claudes connect: the window's claude, background hosts and pre-warmed `bg-spare` claudes all start a bridge.
+  one claude owns the feed and the prompts: the first one, another takes over only when its transcript was written after the owner's
+  (`coco.adopts`), so a spare without a transcript never does. the others still get their tool calls answered, relative to their own cwd
+- the feed follows the owner's transcript `<project dir>/<session>.jsonl`, the newest transcript without a session.
+  a prompt from the nutshell starts the feed too, before any hello. `coco.session` tells the nutshell which session its turns belong to,
+  `▸ follow <session> <cwd>` in ked's log shows every switch
+- the tests never reach a real kitty: the harness replaces `kitty.run`. ked reruns `kk -tP ked` on saves, a leaked test listener
+  once typed a test prompt into claude's window
 
 ## the bridge
 
-- claude starts `coco.js`, `◆main` runs the bridge, one per claude: mcp over stdio, stdout is the protocol
+- claude starts `bridge.js`, `◆main` runs the bridge, one per claude: mcp over stdio, stdout is the protocol
 - it answers `initialize`, `ping` and `tools/list` itself from the `tools` table, the tools are there before ked runs.
   only `tools/call` goes to ked
 - it finds its ked in `/tmp/coco/*.json`: the pid alive, the longest folder that holds claude's cwd, else the newest lock
@@ -52,7 +59,7 @@ coco, the co-coder, is claude seen from ked. the module `kode/ked/coco` is the w
 - it fills `repo` with claude's cwd for the tools that have it
 - the tool list is ked's: after connecting the bridge asks `{id list:true}`, ked answers `{id tools}` from its own table.
   without a ked the bridge lists its own table. `initialize` announces `tools.listChanged`
-- when the connection closes the bridge reconnects by itself (a short retry loop), a restarted ked is found again.
+- when the connection closes the bridge reconnects by itself (quick retries, then every few seconds without end), a restarted or a new ked is found again.
   a list that differs from the one claude got sends `notifications/tools/list_changed`, claude asks `tools/list` again.
   so a new tool needs a ked restart, not `/mcp`. a change of the bridge itself still needs `/mcp`
 - tested in process: the lock dir is injected, the bridge's stdio is a pair of streams, its pid is given
