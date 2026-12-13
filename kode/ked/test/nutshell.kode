@@ -1289,7 +1289,19 @@ outsideBody = """
         run('comet' 10)[0].char ▸ ' '
         run('comet' 34)         ▸ run('comet' 10)
 
-        for name in ['comet' 'wave' 'pulse']
+        run('raider' 0)        ▸ [{char:char(0x2806) fg:'h'}].concat [1..4].map(-> char:' ' fg:'t')
+        run('raider' 4)[1]     ▸ {char:char(0x2806) fg:'h'}
+        run('raider' 4)[0]     ▸ {char:char(0x2836) fg:'b'}
+        run('raider' 20)[4]    ▸ {char:char(0x2836) fg:'h'}
+        run('raider' 20)[3]    ▸ {char:' ' fg:'t'}
+        run('raider' 36)       ▸ run('raider' 0)
+
+        run('radar' 0)[4].fg   ▸ 'h'
+        run('radar' 0)[0].fg   ▸ 't'
+        run('radar' 24)[0].fg  ▸ 'h'
+        run('radar' 24)[4].char ▸ ' '
+
+        for name in ['comet' 'wave' 'pulse' 'raider' 'radar']
             for cols in [1 5 9]
                 for step in [0 7 13]
                     cells = run name step cols
