@@ -46,16 +46,19 @@ use              ◆ view label
             @barCols = 0
             ⮐
 
-        lw = @label.width()
-        rw = @laber.width()
-        bar = w - lw - 1 - (rw ? rw+1 : 0)
-        if rw and bar < 6
+        lw  = @label.width()
+        rw  = @laber.width()
+        bar = w - (lw ? lw+1 : 0) - (rw ? rw+1 : 0)
+        if rw and bar < 10
             rw  = 0
-            bar = w - lw - 1
+            bar = w - (lw ? lw+1 : 0)
+        if lw and bar < 10
+            lw  = 0
+            bar = w
 
         @label.layout x y lw 1
         @laber.layout x+w-rw y rw 1
-        @barX    = lw + 1
+        @barX    = lw ? lw+1 : 0
         @barCols = max 0 bar
 
     fill: bar =>
