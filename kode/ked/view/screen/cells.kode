@@ -134,7 +134,7 @@ use ../../util/img  ◆ rounded
         ⮐ if x2 < x1
         
         for col in x1..x2
-            @set col row char fg bg
+            @set col row (char.length > 1 ? char[col % char.length] : char) fg bg
 
     fill_col: col y1 y2 char fg bg =>
         
