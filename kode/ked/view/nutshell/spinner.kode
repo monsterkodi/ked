@@ -82,7 +82,7 @@ use ../base      ◆ view
                 k     = pos + i
                 set   = spinner.glyphs[Math.floor(k/24) % spinner.glyphs.length]
                 glyph = set[(Math.imul(k 2654435761) >>> 0) % set.length]
-                char:glyph fg:a.colors[i == a.cols-1 ? 0 : i >= a.cols-3 ? 1 : 2]
+                char:glyph fg:a.colors[i == a.cols-1 ? 0 : 1]
 
         tide: (a) ->
 
