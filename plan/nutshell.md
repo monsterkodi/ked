@@ -28,7 +28,7 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 
 - `alt+cmd+c` raises the nutshell and focuses the prompt. with a selection it replaces the prompt with it, undoable.
   without a selection the prompt stays and the cursor goes to the end of its last line. a note still gives its whole buffer
-  the text is as today: the whole buffer of a note, else the selection or the cursor lines (`cocoTools.promptText`)
+  the text is as today: the whole buffer of a note, else the selection or the cursor lines (`kedTools.promptText`)
 - `alt+cmd+c` with the prompt focused sends it. so a double tap sends from anywhere
 - `cmd+return` sends it too, only while the prompt is focused, otherwise the editor keeps its own `cmd+return`
 - the prompt never sends the same text twice: after a send the text is remembered until the prompt changes
@@ -130,13 +130,13 @@ the defaults are in the code, next to where each value is read
    `turns.rowList()` is the flat list of bubble rows and body rows, scrolling counts those rows. a body is wrapped to the width,
    tabs are replaced, at most `nutshell.maxMessageRows` lines are shown and then `… N more lines`. `turns.bodyOf msg` is the one place that gets a body,
    so a reference into the transcript can replace the string later. the open state is not stored in the session
-   the transcript feed: `util/cocoTrans.kode` reads the jsonl transcript claude writes (`~/.claude/projects/<mangled cwd>/<session>.jsonl`)
+   the transcript feed: `coco/sessions.kode` reads the jsonl transcript claude writes (`~/.claude/projects/<mangled cwd>/<session>.jsonl`)
    and turns prompts (❯), answers (❮, the first text block) and tool calls (⚙) into messages. a message carries a `ref` {file offset length kind id
    resOffset resLength}, the bytes of its entry, and `turns.bodyOf` reads the full text from the file only when a bubble is expanded,
    a tool body is the input plus the result. thinking, meta entries, sidechains and the ked tools are skipped.
    `coco.follow cwd` (from the bridge hello) polls the newest transcript of the project, starts at its end and reads a new
    file from its start. while it feeds, `nutshell.send` doesn't add its own prompt bubble. the hook plugin no longer sends `tool:` messages.
-   an expanded body is a list of parts `{text ext}` (`cocoTrans.partsOf ref`), each one highlighted by kulur with its own language:
+   an expanded body is a list of parts `{text ext}` (`sessions.partsOf ref`), each one highlighted by kulur with its own language:
    a Bash command is `sh`, Edit and Write take the language of the file for the code and `txt` for the path, a prompt or an answer is `md`,
    other tools show their input as `json`. the result of a Bash command is `txt` unless the command reads a file with a known extension
    (`cat head tail nl bat less sed awk`) or the output is json. the wrapped rows with their colors are cached on the message (`bodyRows`)
@@ -148,7 +148,7 @@ the defaults are in the code, next to where each value is read
 5. done: drag resizing. a horizontal `resizer` is the divider row, a dashed `╌` line shows on hover and while dragging.
    the divider follows the mouse: the height is the screen rows below it, between `minHeight` and `maxHeight`.
    the height is kept in `nutshell▸height` of the session and wins over `nutshell.height` of the config
-6. the tool calls of claude go to the nutshell only. they come from the transcript feed as `⚙` bubbles titled `Edit a.kode`, `Bash list files` (`cocoTrans.toolTitle`, no `tool:` prefix).
+6. the tool calls of claude go to the nutshell only. they come from the transcript feed as `⚙` bubbles titled `Edit a.kode`, `Bash list files` (`sessions.toolTitle`, no `tool:` prefix).
    `showMessage` still takes `nutshellOnly` for messages that belong in the turns and not in the title
 7. the delta bubble: the files claude changed in a turn, see below
 
@@ -167,7 +167,7 @@ the defaults are in the code, next to where each value is read
   that happens for old turns of a transcript read from its start: the files on disk moved on
 - the diff text is the `body` of the message and `root` the cwd of the entry, both are stored in the session.
   paths inside the root are relative, others absolute
-- `util/cocoDelta` makes the diff, `cocoTrans` collects the edits and emits the message
+- `coco/dodo` makes the diff, `sessions` collects the edits and emits the message
 - `gamma` has static functions for the syntax spans, row backgrounds and emph spans of drows, used by gamma and turns
 - `draw.rowBg` and `draw.bgSpans` are hooks of the editor that default to the modes, turns overrides them for its delta rows
 - return on a delta row opens the file at the nearest new line, on the bubble it toggles. the file header crumbs and bubble act like in the differ
@@ -178,7 +178,7 @@ the defaults are in the code, next to where each value is read
 - Edit and Write calls of the same file in a row are one bubble: the first call's, the later ones join its run.
   any other bubble in between (read, bash, answer, prompt, delta) starts a new one, hidden entries (thinking, ked tools) don't
 - no count in the title, the user doesn't want that detail
-- when the result of an edit arrives, the reader makes the diff of the run so far (`cocoDelta.turnDiff` with the run's ops)
+- when the result of an edit arrives, the reader makes the diff of the run so far (`dodo.turnDiff` with the run's ops)
   and queues an update `{update:id body root}` for the run's bubble. `reader.takeUpdates()`, `coco.pollFeed` posts them as `nutshell.update`
 - every tool result of a bubble also queues `{update:id resOffset resLength}`: turns copies the ref of a message,
   so before this a result that came in a later poll than its call never reached the bubble

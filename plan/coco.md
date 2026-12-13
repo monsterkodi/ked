@@ -88,7 +88,7 @@ coco, the co-coder, is claude seen from ked. `kode/ked/util/coco.kode` is the wh
 - `queryKedLog {amount match}`: the last lines (default 10) of the log, optionally those that contain `match` (case insensitive).
   `logfile` keeps the last 1000 lines in memory, so the log of other keds writing to the same file doesn't mix in
 - `queryKedScreen {fg bg from to img imgs}`: the last frame fed through a `vterm`, plain text. `from` and `to` limit the rows (1-based),
-  an answer over `cocoTools.SCREEN_MAX` characters (a colored animation, for example) is refused with `screen too large`. `fg` and `bg` keep the colors (`ansi.stripFG`/`stripBG`).
+  an answer over `kedTools.SCREEN_MAX` characters (a colored animation, for example) is refused with `screen too large`. `fg` and `bg` keep the colors (`ansi.stripFG`/`stripBG`).
   `img` adds a block `images` with the kitty placements, one per line: `name id I pl P row R col C WxHpx +x,y zZ` (kitty's image and placement id), or `none`.
   `ttio.write` feeds short writes (under 200 chars: cursor moves and graphics commands, not frames or image data) to a tracker vterm
 - `queryKedConfig {value values}`: json, the whole config without `sourceFileExtensions` by default. missing keys: `no such key: …`
@@ -118,7 +118,7 @@ coco, the co-coder, is claude seen from ked. `kode/ked/util/coco.kode` is the wh
 - `send-text --stdin --bracketed-paste enable`: the text as is, newlines don't submit. `send-key enter` starts the turn,
   claude queues it when a turn is running
 - `alt+cmd+c` sends the selection, or the cursor line without one, and starts the turn. in a note (untitled or message tab)
-  it sends the whole buffer, cleaned by `cocoTools.cleanPrompt`: line ends as `\n`, no trailing blanks on a line,
+  it sends the whole buffer, cleaned by `kedTools.cleanPrompt`: line ends as `\n`, no trailing blanks on a line,
   runs of blank lines become one, no blank lines at the start or the end. claude code shows the prompt without the
   extra newlines but the model gets them as typed. an empty text sends nothing
 - message bodies are detabbed per line in `makeNote`: a tab in a body used to throw in the syntax code and lose the message
@@ -129,7 +129,7 @@ coco, the co-coder, is claude seen from ked. `kode/ked/util/coco.kode` is the wh
 - a claude code plugin `ked-events` (hooks module, `$.mcp.call('ked' 'showMessage' {title})`), no kitty, no screen reading
 - `prompt.submit` ➜ `claude works on: <first line>`, `tool.call` ➜ `claude: Edit ked.kode`, the tools of ked itself are skipped
 - `session.state` ➜ `claude waits for permission`, `claude waits for your answer`, `claude is done` when a turn ends
-- the plugin no longer sends tool messages: the tool calls reach the nutshell turns through the transcript feed (`cocoTrans`), see plan/nutshell.md.
+- the plugin no longer sends tool messages: the tool calls reach the nutshell turns through the transcript feed (`sessions`), see plan/nutshell.md.
   `showMessage` keeps `nutshellOnly:true` for messages that show in the turns and not in the title
 - each message replaces the last in the title and stays, the same title is not sent twice. errors are swallowed,
   a missing ked never slows claude

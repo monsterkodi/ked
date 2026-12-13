@@ -5,7 +5,8 @@ use ../base      ◆ msg
 use ../menu      ◆ differfile
 use ../../edit/mode ◆ gamma
 use ../../edit/tool ◆ belt
-use ../../util   ◆ cocoTrans cocoTools syntax config
+use ../../util   ◆ syntax config
+use ../../coco   ◆ sessions kedTools
 
 ■turns□editor
 ###
@@ -69,9 +70,9 @@ use ../../util   ◆ cocoTrans cocoTools syntax config
 
     onMessage: text opt =>
 
-        text = cocoTools.unhexPrivate text if text is str
+        text = kedTools.unhexPrivate text if text is str
         if opt?.body is str and opt.type != 'delta'
-            opt = Object.assign {} opt body:cocoTools.unhexPrivate(opt.body)
+            opt = Object.assign {} opt body:kedTools.unhexPrivate(opt.body)
 
         m = @makeMsg text opt
         if m.type == 'delta' ➜ @msgs.splice turns.deltaIndex(@msgs) 0 m else @msgs.push m
@@ -431,9 +432,9 @@ use ../../util   ◆ cocoTrans cocoTools syntax config
     partsOf: m =>
 
         if m.ref
-            parts = cocoTrans.partsOf m.ref
+            parts = sessions.partsOf m.ref
             ⮐ parts if m.ref.kind == 'tool'
-            ⮐ parts.map (p) -> Object.assign {} p text:cocoTools.unhexPrivate(p.text)
+            ⮐ parts.map (p) -> Object.assign {} p text:kedTools.unhexPrivate(p.text)
         valid(m.body) ? [{text:m.body ext:'md' plain:true}] : []
 
     @bodyRows: parts level ->

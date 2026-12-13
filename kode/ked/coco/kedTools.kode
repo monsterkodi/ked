@@ -4,10 +4,10 @@ use ../edit/tool   ◆ belt
 use ../view/screen ◆ vterm
 use ../edit        ◆ mode editor
 use ../index       ◆ prjcts
-use                ◆ fishy config
+use ../util        ◆ fishy config
 use child_process
 
-■cocoTools
+■kedTools
 
     @tools: """
         revealFile
@@ -116,7 +116,7 @@ use child_process
         path = args.filePath
         ⮐ error:"no such file: #{path}" if not ◯ nfs.fileExists(path)
         ◯ ked.openFile path
-        cocoTools.place args
+        kedTools.place args
 
     @revealFiles: args ◯->
 
@@ -128,7 +128,7 @@ use child_process
                 done.push "no such file: #{path}"
                 continue
             ◯ ked.openTab path
-            done.push cocoTools.place(item)
+            done.push kedTools.place(item)
         ⮐ error:done.join('\n') if not done.some((line) -> line.startsWith 'Revealed')
         done.join '\n'
 
@@ -160,7 +160,7 @@ use child_process
     @showMessage: args ->
 
         ⮐ error:'no title' if empty args.title
-        cocoTools.say args.title args.nutshellOnly symbol:(valid(args.body) ? '✉︎' : '') body:args.body timeout:(args.timeout ? 0)
+        kedTools.say args.title args.nutshellOnly symbol:(valid(args.body) ? '✉︎' : '') body:args.body timeout:(args.timeout ? 0)
         'message shown'
 
     @diagnostics: args ◯->
@@ -169,7 +169,7 @@ use child_process
         path = args.filePath ? ked.editor.state.currentFile()
         ⮐ error:'no file' if empty path
         ⮐ error:"not a kode file: #{path}" if slash.ext(path) != 'kode'
-        text =◯ cocoTools.diagnosedText path
+        text =◯ kedTools.diagnosedText path
         ⮐ error:"no such file: #{path}" if not text?
         hits = fishy.smell(text file:path).hits
         ⮐ "no smells in #{path}" if empty hits
@@ -179,21 +179,21 @@ use child_process
 
         state = ked.editor.state
         tabs  = ked.title.titletabs
-        head  = [cocoTools.currentLine(tabs.active cwd)]
+        head  = [kedTools.currentLine(tabs.active cwd)]
         if args.tabs
             for tab in tabs.tabs
-                head.push "tab      #{cocoTools.tabLine tab tabs.isDirty(tab) cwd}"
+                head.push "tab      #{kedTools.tabLine tab tabs.isDirty(tab) cwd}"
         blocks = [head.join('\n')]
         if not tabs.active and valid state.s.selections
             blocks.push "selected text:\n#{state.textOfSelection()}"
         if args.unsavedChanges
             file = state.currentFile()
             if not tabs.active and valid(file) and state.isDirty()
-                diff =◯ cocoTools.unsavedDiff file state.getText() cwd
+                diff =◯ kedTools.unsavedDiff file state.getText() cwd
                 blocks.push diff
             for tab in tabs.tabs
                 continue if not tab.file or not tabs.isDirty(tab)
-                diff =◯ cocoTools.unsavedDiff tab.file kseg.str(tab.state.s.lines) cwd
+                diff =◯ kedTools.unsavedDiff tab.file kseg.str(tab.state.s.lines) cwd
                 blocks.push diff
         blocks.filter((block) -> valid block).join('\n\n')
 
@@ -212,7 +212,7 @@ use child_process
         keys = args.keys ? []
         ⮐ error:'no keys' if empty keys
         for key in keys
-            ⮐ error:"not allowed: #{key}" if key in cocoTools.BLOCKED_KEYS
+            ⮐ error:"not allowed: #{key}" if key in kedTools.BLOCKED_KEYS
         if ked.editor.state.isDirty() or ked.title.titletabs.anyDirty()
             post.emit 'message' error:'keys refused'
             ⮐ error:'unsaved changes'
@@ -229,7 +229,7 @@ use child_process
                 ◯ sleep delay
         ◯ sleep 50
         ked.draw()
-        ⮐ cocoTools.queryKedScreen {} if args.screen
+        ⮐ kedTools.queryKedScreen {} if args.screen
         "sent #{keys.length} keys"
 
     @queryKedConfig: args ->
@@ -258,7 +258,7 @@ use child_process
 
     @queryKedModes: args ->
 
-        named = cocoTools.editorNamed args.editor
+        named = kedTools.editorNamed args.editor
         ⮐ named if named.error
         state = named.editor.state
         found = {}
@@ -270,19 +270,19 @@ use child_process
         ⮐ error:"no such mode: #{unknown.join ', '}" if valid unknown
         for name in args.modes
             inst = mode.get(state name) ? mode.states.get(state)?[name]
-            found[name] = Object.assign {active:mode.isActive(state name)} cocoTools.modeData(inst)
+            found[name] = Object.assign {active:mode.isActive(state name)} kedTools.modeData(inst)
         JSON.stringify found
         
     @queryKedEditor: args cwd ->
 
-        named = cocoTools.editorNamed args.editor
+        named = kedTools.editorNamed args.editor
         ⮐ named if named.error
         ed     = named.editor
         state  = ed.state
         [x y]  = state.mainCursor()
         file   = state.currentFile()
         data   =
-            file:       ed == ked.editor and valid(file) ? cocoTools.relPath(file cwd) : null
+            file:       ed == ked.editor and valid(file) ? kedTools.relPath(file cwd) : null
             name:       ed.name
             visible:    ed.visible()
             dirty:      state.isDirty()
@@ -332,9 +332,9 @@ use child_process
         if args.fg or args.bg
             text = ansi.stripFG text if not args.fg
             text = ansi.stripBG text if not args.bg
-        ⮐ error:"screen too large: #{text.length} characters, use from and to" if text.length > cocoTools.SCREEN_MAX
+        ⮐ error:"screen too large: #{text.length} characters, use from and to" if text.length > kedTools.SCREEN_MAX
         ⮐ text if not args.img and empty args.imgs
-        lines = cocoTools.imageLines ked.t.placedImages() ked.t.imgNames args.imgs ? []
+        lines = kedTools.imageLines ked.t.placedImages() ked.t.imgNames args.imgs ? []
         "#{text}\n\nimages\n#{valid(lines) ? lines.join('\n') : 'none'}"
 
     @imageLines: placed names detailed ->
@@ -374,7 +374,7 @@ use child_process
         entries = post.recent match:args.match since:args.since amount:(args.amount ? 20)
         if empty entries
             ⮐ valid(args.since) ? "no posts after ##{args.since}" : 'no posts'
-        entries.map((e) -> cocoTools.postLine e).join '\n'
+        entries.map((e) -> kedTools.postLine e).join '\n'
 
     @postLine: entry ->
 
@@ -391,7 +391,7 @@ use child_process
         indexer = ked.indexer
         exclude = args.all ? [] : config.get('searcher.exclude' [])
         keep    = (file) -> slash.ext(file) not in exclude
-        place   = (file line) -> "#{cocoTools.relPath file cwd}:#{line}"
+        place   = (file line) -> "#{kedTools.relPath file cwd}:#{line}"
         blocks  = []
 
         for name in args.classes ? []
@@ -414,7 +414,7 @@ use child_process
                 blocks.push text
 
         for name in args.posts ? []
-            sites = cocoTools.postSites indexer name keep
+            sites = kedTools.postSites indexer name keep
             blocks.push "no post: #{name}" if empty sites
             for site in sites
                 text  = "#{site.kind} #{site.name} #{place site.file site.line+1}"
@@ -438,7 +438,7 @@ use child_process
             for file,info of indexer.files
                 continue if not keep file
                 names = (info.classes ? []).filter((c) -> c.clss).map((c) -> c.name)
-                blocks.push "#{cocoTools.relPath file cwd}: #{names.join ' '}" if valid names
+                blocks.push "#{kedTools.relPath file cwd}: #{names.join ' '}" if valid names
 
         blocks.join '\n'
 
@@ -458,13 +458,13 @@ use child_process
 
     @queryKedOverlays: args ->
 
-        shown = cocoTools.OVERLAYS.filter (name) -> ked[name].visible()
+        shown = kedTools.OVERLAYS.filter (name) -> ked[name].visible()
         ⮐ JSON.stringify shown if empty args.overlays
-        unknown = args.overlays.filter (name) -> name not in cocoTools.OVERLAYS
+        unknown = args.overlays.filter (name) -> name not in kedTools.OVERLAYS
         ⮐ error:"no such overlay: #{unknown.join ', '}" if valid unknown
         found = {}
         for name in args.overlays
-            found[name] = cocoTools.overlayData ked[name] (args.rows ? 10)
+            found[name] = kedTools.overlayData ked[name] (args.rows ? 10)
         JSON.stringify found
 
     @overlayData: overlay rows ->
@@ -487,7 +487,7 @@ use child_process
             data.rows    = lines.slice 0 rows if rows > 0
         if overlay.diffed?
             data.view = overlay.diffed.visible() ? 'diff' : 'list'
-            data.diff = cocoTools.diffData overlay rows if overlay.diffed.visible()
+            data.diff = kedTools.diffData overlay rows if overlay.diffed.visible()
         data
 
     @diffData: overlay rows ->
@@ -502,8 +502,8 @@ use child_process
         diff.cursor = overlay.diffed.state.mainCursor()[1]
         diff.top    = overlay.diffed.state.s.view[1]
         if rows > 0
-            diff.new = cocoTools.paneRows overlay.diffed rows
-            diff.old = cocoTools.paneRows delta.gammaEditor rows if not delta.solo
+            diff.new = kedTools.paneRows overlay.diffed rows
+            diff.old = kedTools.paneRows delta.gammaEditor rows if not delta.solo
         diff
 
     @paneRows: editor rows ->
@@ -517,7 +517,7 @@ use child_process
 
         data = {}
         for key,value of (inst ? {})
-            plain = cocoTools.plainValue value 2
+            plain = kedTools.plainValue value 2
             continue if not plain?
             json = JSON.stringify plain
             data[key] = json.length > 200 ? "…#{json.length} chars" : plain
@@ -529,13 +529,13 @@ use child_process
         ⮐ value if kind in ['string' 'number' 'boolean']
         ⮐ if kind != 'object' or not value? or depth <= 0
         if value is Array
-            items = value.map (item) -> cocoTools.plainValue item depth-1
+            items = value.map (item) -> kedTools.plainValue item depth-1
             ⮐ if items.some((item) -> not item?)
             ⮐ items
         ⮐ if Object.getPrototypeOf(value) != Object.prototype
         plain = {}
         for key,item of value
-            inner = cocoTools.plainValue item depth-1
+            inner = kedTools.plainValue item depth-1
             ⮐ if not inner?
             plain[key] = inner
         plain
@@ -545,7 +545,7 @@ use child_process
     @promptText: cursorLines=true ->
 
         state = ked.editor.state
-        ⮐ cocoTools.cleanPrompt state.getText() if ked.title.titletabs.active?.text?
+        ⮐ kedTools.cleanPrompt state.getText() if ked.title.titletabs.active?.text?
         ⮐ '' if not cursorLines and empty state.s.selections
         state.textOfSelectionOrCursorLines().replace /\n+$/ ''
 
@@ -567,17 +567,17 @@ use child_process
             for n in [6 5 4]
                 continue if h.length < n
                 v = parseInt h.slice(0 n) 16
-                ⮐ String.fromCodePoint(v) + h.slice(n) if cocoTools.isPrivate v
+                ⮐ String.fromCodePoint(v) + h.slice(n) if kedTools.isPrivate v
             m
 
     @currentLine: active cwd ->
 
-        ⮐ "current  #{cocoTools.tabLine active false cwd}" if active
+        ⮐ "current  #{kedTools.tabLine active false cwd}" if active
         state = ked.editor.state
         file  = state.currentFile()
-        parts = ["current  #{valid(file) ? cocoTools.relPath(file cwd) : 'untitled'}"]
+        parts = ["current  #{valid(file) ? kedTools.relPath(file cwd) : 'untitled'}"]
         parts.push "line #{state.mainCursor()[1] + 1}" if valid file
-        spans = state.s.selections.map (rng) -> cocoTools.lineLabel rng
+        spans = state.s.selections.map (rng) -> kedTools.lineLabel rng
         parts.push "selected #{spans.join ' '}" if valid spans
         parts.push 'unsaved' if state.isDirty()
         parts.join '  '
@@ -587,7 +587,7 @@ use child_process
         if tab.kind == 'diff'
             line = "diff #{tab.label}  #{slash.tilde tab.dir}"
         else if tab.file
-            line = cocoTools.relPath tab.file cwd
+            line = kedTools.relPath tab.file cwd
         else if tab.label
             line = "message #{tab.label}"
         else
@@ -596,7 +596,7 @@ use child_process
 
     @unsavedDiff: file text cwd ◯->
 
-        rel = cocoTools.relPath file cwd
+        rel = kedTools.relPath file cwd
         exists =◯ nfs.fileExists file
         old    = exists ? file : '/dev/null'
         ◯ new Promise (resolve) ->
@@ -623,7 +623,7 @@ use child_process
 
     @lineLabel: rng ->
 
-        [lineStart lineEnd] = cocoTools.lineSpan rng
+        [lineStart lineEnd] = kedTools.lineSpan rng
         lineStart == lineEnd ? "#{lineStart+1}" : "#{lineStart+1}-#{lineEnd+1}"
 
-export cocoTools
+export kedTools

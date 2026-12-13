@@ -1,6 +1,7 @@
 use ../../../kxk ▪ post
 use ../../theme  ◆ theme
-use ../../util   ◆ cocoTools config
+use ../../util   ◆ config
+use ../../coco   ◆ kedTools
 use ../base      ◆ view
 use ../base      ◆ resizer
 use              ◆ turns prompt spinner
@@ -164,7 +165,7 @@ use              ◆ turns prompt spinner
 
     send: =>
 
-        text = cocoTools.hexPrivate cocoTools.cleanPrompt(@prompt.text())
+        text = kedTools.hexPrivate kedTools.cleanPrompt(@prompt.text())
         ⮐ if empty text
         ⮐ post.emit 'message' error:'coco is not running' if not ked?.coco
         ⮐ post.emit 'message' info:'this prompt was sent already' if text == @lastSent

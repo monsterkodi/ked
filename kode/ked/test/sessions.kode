@@ -1,6 +1,7 @@
 use fs
 use ../../kxk ▪ slash util post
-use ../util   ◆ cocoTrans coco harness
+use ../util   ◆ harness
+use ../coco   ◆ sessions coco
 
 fixture = -> ked.testPath 'files/coco/session.jsonl'
 
@@ -12,42 +13,42 @@ lineInfo = file needle ->
     offset: Buffer.byteLength(text.slice(0 from))
     length: Buffer.byteLength(text.slice(from to))
 
-▸ cocoTrans
+▸ sessions
 
   ▸ the project folder of a working directory
 
-        cocoTrans.mangle('/home/kodi/s/ked') ▸ '-home-kodi-s-ked'
-        cocoTrans.mangle('/a/b.c_d e')       ▸ '-a-b-c-d-e'
-        cocoTrans.projectDir('/home/kodi/s/ked').endsWith('/.claude/projects/-home-kodi-s-ked') ▸ true
+        sessions.mangle('/home/kodi/s/ked') ▸ '-home-kodi-s-ked'
+        sessions.mangle('/a/b.c_d e')       ▸ '-a-b-c-d-e'
+        sessions.projectDir('/home/kodi/s/ked').endsWith('/.claude/projects/-home-kodi-s-ked') ▸ true
 
-        dir = util.testDir 'cocoTrans-latest'
+        dir = util.testDir 'sessions-latest'
         fs.rmSync dir recursive:true force:true
         fs.mkdirSync dir recursive:true
-        cocoTrans.latest(dir) ▸ undefined
+        sessions.latest(dir) ▸ undefined
         for name,i in ['old.jsonl' 'new.jsonl' 'note.txt']
             file = slash.path dir name
             fs.writeFileSync file '{}\n'
             time = new Date(Date.now()-(10-i)*1000)
             fs.utimesSync file time time
-        cocoTrans.latest(dir) ▸ slash.path(dir 'new.jsonl')
-        cocoTrans.latest(slash.path(dir 'missing')) ▸ undefined
+        sessions.latest(dir) ▸ slash.path(dir 'new.jsonl')
+        sessions.latest(slash.path(dir 'missing')) ▸ undefined
         fs.rmSync dir recursive:true force:true
 
   
   ▸ titles
 
-        cocoTrans.title('one line')             ▸ 'one line'
-        cocoTrans.title('\n\n  first  \nsecond') ▸ 'first'
-        # cocoTrans.title('x'.repeat(80))         ▸ 'x'.repeat(59) + '…'
-        cocoTrans.title('')                     ▸ ''
-        cocoTrans.title(5)                      ▸ ''
+        sessions.title('one line')             ▸ 'one line'
+        sessions.title('\n\n  first  \nsecond') ▸ 'first'
+        # sessions.title('x'.repeat(80))         ▸ 'x'.repeat(59) + '…'
+        sessions.title('')                     ▸ ''
+        sessions.title(5)                      ▸ ''
 
-        cocoTrans.toolTitle('Edit' {file_path:'/p/a.kode'})            ▸ 'a.kode'
-        cocoTrans.toolTitle('Bash' {description:'list' command:'ls'}) ▸ 'list'
-        cocoTrans.toolTitle('Bash' {command:'ls -la\nmore'})           ▸ 'ls -la'
-        cocoTrans.toolTitle('Grep' {pattern:'foo'})                    ▸ 'foo'
-        cocoTrans.toolTitle('ToolSearch' {query:'x'})                  ▸ 'ToolSearch'
-        cocoTrans.toolTitle('Bash')                                    ▸ 'Bash'
+        sessions.toolTitle('Edit' {file_path:'/p/a.kode'})            ▸ 'a.kode'
+        sessions.toolTitle('Bash' {description:'list' command:'ls'}) ▸ 'list'
+        sessions.toolTitle('Bash' {command:'ls -la\nmore'})           ▸ 'ls -la'
+        sessions.toolTitle('Grep' {pattern:'foo'})                    ▸ 'foo'
+        sessions.toolTitle('ToolSearch' {query:'x'})                  ▸ 'ToolSearch'
+        sessions.toolTitle('Bash')                                    ▸ 'Bash'
 
   ▸ the entries that become turns
 
@@ -55,46 +56,46 @@ lineInfo = file needle ->
         ai   = (block extra)   -> Object.assign {type:'assistant' uuid:'a' timestamp:'2026-12-11T05:00:00.000Z' message:{content:[block]}} (extra ? {})
         ref  = {file:'f' offset:5 length:7}
 
-        msg = cocoTrans.turnOf user('hello\nworld') ref
+        msg = sessions.turnOf user('hello\nworld') ref
         msg.text   ▸ 'hello'
         msg.type   ▸ 'task'
         msg.time   ▸ Date.parse('2026-12-11T05:00:00.000Z')
         msg.ref    ▸ {file:'f' offset:5 length:7 kind:'prompt'}
 
-        cocoTrans.turnOf(user('what is this?') ref).type   ▸ 'ask'
-        cocoTrans.turnOf(user('do it. why not?\nok') ref).type ▸ 'ask'
+        sessions.turnOf(user('what is this?') ref).type   ▸ 'ask'
+        sessions.turnOf(user('do it. why not?\nok') ref).type ▸ 'ask'
 
-        cocoTrans.isQuestion('how does this work?')        ▸ true
-        cocoTrans.isQuestion('first. is it done? yes')     ▸ true
-        cocoTrans.isQuestion('what (really)?')             ▸ true
-        cocoTrans.isQuestion('why??')                      ▸ true
-        cocoTrans.isQuestion("a '?' is no question")       ▸ false
-        cocoTrans.isQuestion('use ? here')                 ▸ false
-        cocoTrans.isQuestion('a ? b : c')                  ▸ false
-        cocoTrans.isQuestion('open a.com/x?y=1 now')       ▸ false
-        cocoTrans.isQuestion('x = a?.b')                   ▸ false
-        cocoTrans.isQuestion('the `a ok?` call')           ▸ false
-        cocoTrans.isQuestion('see\n```\nok?\n```\ndone')   ▸ false
-        cocoTrans.isQuestion('')                           ▸ false
+        sessions.isQuestion('how does this work?')        ▸ true
+        sessions.isQuestion('first. is it done? yes')     ▸ true
+        sessions.isQuestion('what (really)?')             ▸ true
+        sessions.isQuestion('why??')                      ▸ true
+        sessions.isQuestion("a '?' is no question")       ▸ false
+        sessions.isQuestion('use ? here')                 ▸ false
+        sessions.isQuestion('a ? b : c')                  ▸ false
+        sessions.isQuestion('open a.com/x?y=1 now')       ▸ false
+        sessions.isQuestion('x = a?.b')                   ▸ false
+        sessions.isQuestion('the `a ok?` call')           ▸ false
+        sessions.isQuestion('see\n```\nok?\n```\ndone')   ▸ false
+        sessions.isQuestion('')                           ▸ false
 
-        cocoTrans.turnOf(user([{type:'text' text:'as list'}]) ref).text ▸ 'as list'
-        cocoTrans.turnOf(user('<system-reminder>x</system-reminder>') ref)    ▸ null
-        cocoTrans.turnOf(user('\n\n<pasted_content id="1">\nfirst line\nsecond\n</pasted_content id="1">') ref).text ▸ 'first line'
-        cocoTrans.turnOf(user([{type:'text' text:'[Request interrupted by user]'}]) ref) ▸ null
-        cocoTrans.turnOf(user('x' {isMeta:true}) ref)                         ▸ null
-        cocoTrans.turnOf(user('   ') ref)                                     ▸ null
-        cocoTrans.turnOf(user([{type:'tool_result' tool_use_id:'t' content:'r'}]) ref) ▸ null
+        sessions.turnOf(user([{type:'text' text:'as list'}]) ref).text ▸ 'as list'
+        sessions.turnOf(user('<system-reminder>x</system-reminder>') ref)    ▸ null
+        sessions.turnOf(user('\n\n<pasted_content id="1">\nfirst line\nsecond\n</pasted_content id="1">') ref).text ▸ 'first line'
+        sessions.turnOf(user([{type:'text' text:'[Request interrupted by user]'}]) ref) ▸ null
+        sessions.turnOf(user('x' {isMeta:true}) ref)                         ▸ null
+        sessions.turnOf(user('   ') ref)                                     ▸ null
+        sessions.turnOf(user([{type:'tool_result' tool_use_id:'t' content:'r'}]) ref) ▸ null
 
-        msg = cocoTrans.turnOf ai({type:'text' text:'Answer.\nMore'}) ref
+        msg = sessions.turnOf ai({type:'text' text:'Answer.\nMore'}) ref
         msg.text   ▸ 'Answer.'
         msg.type   ▸ 'answer'
 
-        msg = cocoTrans.turnOf ai({type:'tool_use' id:'t1' name:'Edit' input:{file_path:'/a/b.kode'}}) ref
+        msg = sessions.turnOf ai({type:'tool_use' id:'t1' name:'Edit' input:{file_path:'/a/b.kode'}}) ref
         msg.text   ▸ 'b.kode'
         msg.type   ▸ 'edit'
         msg.ref    ▸ {file:'f' offset:5 length:7 kind:'tool' id:'t1'}
 
-        tool = (name) -> cocoTrans.turnOf(ai({type:'tool_use' id:'t' name:name input:{}}) ref).type
+        tool = (name) -> sessions.turnOf(ai({type:'tool_use' id:'t' name:name input:{}}) ref).type
         tool('Read')         ▸ 'read'
         tool('Write')        ▸ 'write'
         tool('MultiEdit')    ▸ 'edit'
@@ -102,18 +103,18 @@ lineInfo = file needle ->
         tool('Bash')         ▸ 'tool'
         tool('Grep')         ▸ 'tool'
 
-        cocoTrans.turnOf(ai({type:'thinking' thinking:'x'}) ref)                              ▸ null
-        cocoTrans.turnOf(ai({type:'text' text:' '}) ref)                                      ▸ null
-        cocoTrans.turnOf(ai({type:'tool_use' id:'t' name:'mcp__ked__sendKeys' input:{}}) ref) ▸ null
-        cocoTrans.turnOf(ai({type:'text' text:'x'} {isSidechain:true}) ref)                   ▸ null
-        cocoTrans.turnOf({type:'permission-mode'} ref)                                        ▸ null
-        cocoTrans.turnOf(null ref)                                                            ▸ null
-        cocoTrans.turnOf({type:'assistant' message:{content:'str'}} ref)                      ▸ null
+        sessions.turnOf(ai({type:'thinking' thinking:'x'}) ref)                              ▸ null
+        sessions.turnOf(ai({type:'text' text:' '}) ref)                                      ▸ null
+        sessions.turnOf(ai({type:'tool_use' id:'t' name:'mcp__ked__sendKeys' input:{}}) ref) ▸ null
+        sessions.turnOf(ai({type:'text' text:'x'} {isSidechain:true}) ref)                   ▸ null
+        sessions.turnOf({type:'permission-mode'} ref)                                        ▸ null
+        sessions.turnOf(null ref)                                                            ▸ null
+        sessions.turnOf({type:'assistant' message:{content:'str'}} ref)                      ▸ null
 
   ▸ a transcript is read from the start
 
         file   = fixture()
-        reader = new cocoTrans file 0
+        reader = new sessions file 0
         msgs   = reader.read()
 
         msgs.map((m) -> m.type)   ▸ ['task' 'tool' 'edit' 'answer' 'task' 'read']
@@ -132,9 +133,9 @@ lineInfo = file needle ->
   ▸ the body is read from the transcript
 
         file   = fixture()
-        reader = new cocoTrans file 0
+        reader = new sessions file 0
         msgs   = reader.read()
-        body   = (i) -> cocoTrans.bodyOf msgs[i].ref
+        body   = (i) -> sessions.bodyOf msgs[i].ref
 
         body(0) ▸ 'first prompt\nsecond line'
         body(1) ▸ 'ls -la\n\nfile1\nfile2'
@@ -143,42 +144,42 @@ lineInfo = file needle ->
         body(4) ▸ 'prompt as a list'
         body(5) ▸ '/p/long/path/name.kode'
 
-        cocoTrans.bodyOf(undefined)                            ▸ ''
-        cocoTrans.bodyOf({file:'/nope/none' offset:0 length:5}) ▸ ''
-        cocoTrans.bodyOf({file:file offset:0 length:5})         ▸ ''
-        cocoTrans.bodyOf({file:file offset:-1 length:5})        ▸ ''
-        cocoTrans.bodyOf({file:5 offset:0 length:5})            ▸ ''
+        sessions.bodyOf(undefined)                            ▸ ''
+        sessions.bodyOf({file:'/nope/none' offset:0 length:5}) ▸ ''
+        sessions.bodyOf({file:file offset:0 length:5})         ▸ ''
+        sessions.bodyOf({file:file offset:-1 length:5})        ▸ ''
+        sessions.bodyOf({file:5 offset:0 length:5})            ▸ ''
 
   ▸ the language of every part of a body
 
-        cocoTrans.langOf('/a/b.kode') ▸ 'kode'
-        cocoTrans.langOf('/a/b.js')   ▸ 'js'
-        cocoTrans.langOf('/a/b.sh')   ▸ 'sh'
-        cocoTrans.langOf('/a/b.xyz')  ▸ 'txt'
-        cocoTrans.langOf('/a/Makefile') ▸ 'txt'
-        cocoTrans.langOf(undefined)   ▸ 'txt'
-        cocoTrans.langOf('/a.b/c')    ▸ 'txt'
+        sessions.langOf('/a/b.kode') ▸ 'kode'
+        sessions.langOf('/a/b.js')   ▸ 'js'
+        sessions.langOf('/a/b.sh')   ▸ 'sh'
+        sessions.langOf('/a/b.xyz')  ▸ 'txt'
+        sessions.langOf('/a/Makefile') ▸ 'txt'
+        sessions.langOf(undefined)   ▸ 'txt'
+        sessions.langOf('/a.b/c')    ▸ 'txt'
 
-        cocoTrans.resultLang('cat kode/ked/a.kode' 'x = 1')              ▸ 'kode'
-        cocoTrans.resultLang('cd ~/s && head -20 js/a.js | wc' 'x')      ▸ 'js'
-        cocoTrans.resultLang('sed -n 1,5p a.noon' 'x')                   ▸ 'noon'
-        cocoTrans.resultLang('cat a.txt' 'x')                            ▸ 'txt'
-        cocoTrans.resultLang('ls a.kode' 'a.kode')                       ▸ 'txt'
-        cocoTrans.resultLang('grep -n x a.kode' '1:x')                   ▸ 'txt'
-        cocoTrans.resultLang('curl -s http://x/y' '{"a":1}')             ▸ 'json'
-        cocoTrans.resultLang('echo' '[1 2')                              ▸ 'txt'
-        cocoTrans.resultLang('echo' '')                                  ▸ 'txt'
-        cocoTrans.resultLang(undefined undefined)                        ▸ 'txt'
+        sessions.resultLang('cat kode/ked/a.kode' 'x = 1')              ▸ 'kode'
+        sessions.resultLang('cd ~/s && head -20 js/a.js | wc' 'x')      ▸ 'js'
+        sessions.resultLang('sed -n 1,5p a.noon' 'x')                   ▸ 'noon'
+        sessions.resultLang('cat a.txt' 'x')                            ▸ 'txt'
+        sessions.resultLang('ls a.kode' 'a.kode')                       ▸ 'txt'
+        sessions.resultLang('grep -n x a.kode' '1:x')                   ▸ 'txt'
+        sessions.resultLang('curl -s http://x/y' '{"a":1}')             ▸ 'json'
+        sessions.resultLang('echo' '[1 2')                              ▸ 'txt'
+        sessions.resultLang('echo' '')                                  ▸ 'txt'
+        sessions.resultLang(undefined undefined)                        ▸ 'txt'
 
-        ref = (i) -> new cocoTrans(fixture() 0).read()[i].ref
-        cocoTrans.partsOf(ref(0)) ▸ [{text:'first prompt\nsecond line' ext:'md'}]
-        cocoTrans.partsOf(ref(1)) ▸ [{text:'ls -la' ext:'sh'} {text:'file1\nfile2' ext:'txt'}]
-        cocoTrans.partsOf(ref(2)) ▸ [{text:'/p/a.kode' ext:'txt'} {text:'x' ext:'kode'} {text:'y' ext:'kode'}] #{text:'edited\ntwice' ext:'txt'}]
-        cocoTrans.partsOf(ref(3)) ▸ [{text:'All done.\n\nMore detail below.' ext:'md'}]
-        cocoTrans.partsOf(ref(5)) ▸ [{text:'/p/long/path/name.kode' ext:'txt'}]
-        cocoTrans.partsOf(undefined) ▸ []
+        ref = (i) -> new sessions(fixture() 0).read()[i].ref
+        sessions.partsOf(ref(0)) ▸ [{text:'first prompt\nsecond line' ext:'md'}]
+        sessions.partsOf(ref(1)) ▸ [{text:'ls -la' ext:'sh'} {text:'file1\nfile2' ext:'txt'}]
+        sessions.partsOf(ref(2)) ▸ [{text:'/p/a.kode' ext:'txt'} {text:'x' ext:'kode'} {text:'y' ext:'kode'}] #{text:'edited\ntwice' ext:'txt'}]
+        sessions.partsOf(ref(3)) ▸ [{text:'All done.\n\nMore detail below.' ext:'md'}]
+        sessions.partsOf(ref(5)) ▸ [{text:'/p/long/path/name.kode' ext:'txt'}]
+        sessions.partsOf(undefined) ▸ []
 
-        tool =(name input) -> cocoTrans.toolParts name input ''
+        tool =(name input) -> sessions.toolParts name input ''
         tool('Write' {file_path:'/a/b.py' content:'print(1)'}) ▸ [{text:'/a/b.py' ext:'txt'} {text:'print(1)' ext:'py'}]
         tool('Grep' {pattern:'x'}) ▸ [{text:JSON.stringify({pattern:'x'} null 2) ext:'json'}]
         tool('Bash' {command:'ls'}) ▸ [{text:'ls' ext:'sh'}]
@@ -186,11 +187,11 @@ lineInfo = file needle ->
 
   ▸ a growing transcript is read in pieces
 
-        file = util.testFile 'cocoTrans/grow.jsonl'
+        file = util.testFile 'sessions/grow.jsonl'
         full = fs.readFileSync(fixture()).toString().split('\n')
         fs.writeFileSync file ''
 
-        reader = new cocoTrans file
+        reader = new sessions file
         reader.pos ▸ 0
         reader.read() ▸ []
 
@@ -204,12 +205,12 @@ lineInfo = file needle ->
         msgs = reader.read()
         msgs.map((m) -> m.text) ▸ ['list files']
 
-        cocoTrans.bodyOf(msgs[0].ref) ▸ 'ls -la'
+        sessions.bodyOf(msgs[0].ref) ▸ 'ls -la'
 
         fs.appendFileSync file full[5] + '\n'
         reader.read() ▸ []
         msgs[0].ref.resOffset? ▸ true
-        cocoTrans.bodyOf(msgs[0].ref) ▸ 'ls -la\n\nfile1\nfile2'
+        sessions.bodyOf(msgs[0].ref) ▸ 'ls -la\n\nfile1\nfile2'
 
         fs.appendFileSync file 'äö 😀 broken\n'
         fs.appendFileSync file full[6] + '\n'
@@ -223,10 +224,10 @@ lineInfo = file needle ->
 
   ▸ a turn with edits ends with a delta
 
-        root = util.testDir 'cocoTrans-delta'
+        root = util.testDir 'sessions-delta'
         src  = slash.path root 'a.kode'
         fs.writeFileSync src 'a\nB\nc\n'
-        file = util.testFile 'cocoTrans/delta.jsonl'
+        file = util.testFile 'sessions/delta.jsonl'
         time = '2026-12-11T06:00:00.000Z'
         prompt = (text) -> {type:'user' timestamp:time cwd:root message:{content:text}}
         answer = (text) -> {type:'assistant' timestamp:time message:{content:[{type:'text' text:text}]}}
@@ -238,7 +239,7 @@ lineInfo = file needle ->
         write  = (entries) -> fs.writeFileSync file entries.map((e) -> JSON.stringify(e)).join('\n') + '\n'
 
         write [prompt('change it') edit('t1') result('t1' {filePath:src structuredPatch:hunks}) answer('changed') done]
-        msgs = new cocoTrans(file 0).read()
+        msgs = new sessions(file 0).read()
         msgs.map((m) -> m.type) ▸ ['task' 'edit' 'answer' 'delta']
         msgs[-1].text ▸ 'a.kode'
         msgs[-1].root ▸ root
@@ -247,19 +248,19 @@ lineInfo = file needle ->
         msgs[-1].body.includes('-b\n+B') ▸ true
 
         write [prompt('first') edit('t1') result('t1' {filePath:src structuredPatch:hunks}) prompt('second') answer('ok') done]
-        new cocoTrans(file 0).read().map((m) -> m.type) ▸ ['task' 'edit' 'delta' 'task' 'answer']
+        new sessions(file 0).read().map((m) -> m.type) ▸ ['task' 'edit' 'delta' 'task' 'answer']
 
         write [prompt('nothing') answer('ok') done]
-        new cocoTrans(file 0).read().map((m) -> m.type) ▸ ['task' 'answer']
+        new sessions(file 0).read().map((m) -> m.type) ▸ ['task' 'answer']
 
         write [prompt('same') edit('t1') result('t1' {filePath:src structuredPatch:[] originalFile:'a\nB\nc\n'}) answer('ok') done]
-        new cocoTrans(file 0).read().map((m) -> m.type) ▸ ['task' 'edit' 'answer']
+        new sessions(file 0).read().map((m) -> m.type) ▸ ['task' 'edit' 'answer']
 
         fs.writeFileSync src 'a\nB\nc\nD\n'
         one = [{oldStart:1 oldLines:3 newStart:1 newLines:3 lines:[' a' '-b' '+B' ' c']}]
         two = [{oldStart:3 oldLines:2 newStart:3 newLines:2 lines:[' c' '-d' '+D']}]
         write [prompt('twice') edit('t1') result('t1' {filePath:src structuredPatch:one}) edit('t2') result('t2' {filePath:src structuredPatch:two}) answer('ok') done]
-        reader = new cocoTrans file 0
+        reader = new sessions file 0
         reader.read().map((m) -> m.type) ▸ ['task' 'edit' 'answer' 'delta']
         ups = reader.takeUpdates().filter (u) -> u.update
         ups.map((u) -> u.update)        ▸ ['t1' 't1']
@@ -272,12 +273,12 @@ lineInfo = file needle ->
         reader.takeUpdates()            ▸ []
 
         write [prompt('apart') edit('t1') result('t1' {filePath:src structuredPatch:one}) bash('b1') result('b1') edit('t2') result('t2' {filePath:src structuredPatch:two}) done]
-        reader = new cocoTrans file 0
+        reader = new sessions file 0
         reader.read().map((m) -> m.type) ▸ ['task' 'edit' 'tool' 'edit' 'delta']
         reader.takeUpdates().filter((u) -> u.update).map((u) -> u.update) ▸ ['t1' 'b1' 't2']
 
         write [prompt('end') answer('first') answer('last') done]
-        reader = new cocoTrans file 0
+        reader = new sessions file 0
         msgs   = reader.read()
         ups    = reader.takeUpdates().filter (u) -> not u.turn
         ups.length       ▸ 1
@@ -286,33 +287,33 @@ lineInfo = file needle ->
         ups[0].offset    ▸ msgs[2].ref.offset
 
         write [prompt('silent') done]
-        reader = new cocoTrans file 0
+        reader = new sessions file 0
         reader.read()
         reader.takeUpdates() ▸ [{turn:'start'} {turn:'end'}]
 
         stop    = {type:'user' timestamp:time cwd:root message:{content:[{type:'text' text:'[Request interrupted by user]'}]}}
         summary = {type:'user' timestamp:time cwd:root isCompactSummary:true message:{content:'This session is being continued'}}
         write [prompt('stopped') bash('b1') stop summary prompt('again')]
-        reader = new cocoTrans file 0
+        reader = new sessions file 0
         reader.read().map((m) -> m.type) ▸ ['task' 'tool' 'task' 'task']
         reader.takeUpdates().filter((u) -> u.turn).map((u) -> u.turn) ▸ ['start' 'end' 'start']
 
         acts = (r) -> r.takeUpdates().filter((u) -> u.hasOwnProperty('action')).map((u) -> "#{u.action} #{u.tool}")
         write [prompt('act') bash('b1') result('b1') edit('t1') edit('t2') result('t1' {filePath:src structuredPatch:one}) result('t2') answer('ok') done]
-        reader = new cocoTrans file 0
+        reader = new sessions file 0
         reader.read()
         acts(reader) ▸ ['tool Bash' 'null null' 'edit Edit' 'edit Edit' 'edit Edit' 'null null']
 
         write [prompt('parallel') bash('b1') edit('t1') result('t1') result('b1') done]
-        reader = new cocoTrans file 0
+        reader = new sessions file 0
         reader.read()
         acts(reader) ▸ ['tool Bash' 'edit Edit' 'tool Bash' 'null null']
 
         write [prompt('two files') edit('t1') edit('t2' slash.path(root 'b.kode')) edit('t3') done]
-        new cocoTrans(file 0).read().map((m) -> m.text) ▸ ['two files' 'a.kode' 'b.kode' 'a.kode']
+        new sessions(file 0).read().map((m) -> m.text) ▸ ['two files' 'a.kode' 'b.kode' 'a.kode']
 
         write [prompt('failed') edit('t1') result('t1') edit('t2') result('t2') done]
-        reader = new cocoTrans file 0
+        reader = new sessions file 0
         reader.read().map((m) -> m.type) ▸ ['task' 'edit']
         reader.takeUpdates().filter((u) -> u.update).map((u) -> [u.update u.body]) ▸ [['t1' undefined]]
 
@@ -321,25 +322,25 @@ lineInfo = file needle ->
 
   ▸ the reader starts at the end without a position
 
-        file = util.testFile 'cocoTrans/end.jsonl'
+        file = util.testFile 'sessions/end.jsonl'
         fs.copyFileSync fixture() file
-        reader = new cocoTrans file
+        reader = new sessions file
         reader.pos ▸ fs.statSync(file).size
         reader.read() ▸ []
 
         fs.appendFileSync file fs.readFileSync(fixture()).toString().split('\n')[2] + '\n'
         reader.read().map((m) -> m.text) ▸ ['first prompt']
 
-        reader = new cocoTrans file 10
+        reader = new sessions file 10
         reader.pos ▸ 10
 
-        reader = new cocoTrans slash.path(util.testDir('cocoTrans') 'missing.jsonl')
+        reader = new sessions slash.path(util.testDir('sessions') 'missing.jsonl')
         reader.pos    ▸ 0
         reader.read() ▸ []
 
   ▸ coco follows the transcript of its claude
 
-        dir  = util.testDir 'cocoTrans-follow'
+        dir  = util.testDir 'sessions-follow'
         fs.rmSync dir recursive:true force:true
         fs.mkdirSync dir recursive:true
         file = slash.path dir 'session.jsonl'
@@ -351,7 +352,7 @@ lineInfo = file needle ->
         grabUpdate = (u) -> ups.push(u.update ? u.turn) if u.update or u.turn
         post.on 'nutshell.update' grabUpdate
 
-        server = new coco dir:util.testDir('cocoTrans-coco')
+        server = new coco dir:util.testDir('sessions-coco')
         server.feeding() ▸ false
         server.pollFeed()
         got ▸ []
@@ -389,15 +390,15 @@ lineInfo = file needle ->
         got.length ▸ 2
 
         server.follow '/x/y'
-        server.feedDir ▸ cocoTrans.projectDir('/x/y')
+        server.feedDir ▸ sessions.projectDir('/x/y')
         server.unfollow()
 
-        server = new coco dir:util.testDir('cocoTrans-coco') folders:['/x/z'] kitty:{prompt:(◯-> true)}
+        server = new coco dir:util.testDir('sessions-coco') folders:['/x/z'] kitty:{prompt:(◯-> true)}
         ◯ server.onPrompt 'hi' {startTurn:true}
-        server.feedDir ▸ cocoTrans.projectDir('/x/z')
+        server.feedDir ▸ sessions.projectDir('/x/z')
         server.useClaude pid:1 cwd:'/x/w'
         ◯ server.onPrompt 'hi' {}
-        server.feedDir ▸ cocoTrans.projectDir('/x/w')
+        server.feedDir ▸ sessions.projectDir('/x/w')
         server.unfollow()
         post.removeListener 'nutshell.message' grab
         post.removeListener 'nutshell.update' grabUpdate

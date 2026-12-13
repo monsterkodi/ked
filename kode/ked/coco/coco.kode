@@ -15,7 +15,7 @@
 
 use ../../kxk    ◆ events slash post
 use ../../kxk    ▪ noon nfs
-use              ◆ cocoTools cocoTrans
+use              ◆ kedTools sessions
 use child_process net os readline
 
 DIR = '/tmp/coco'
@@ -66,7 +66,7 @@ toolSchemas = text ->
     # log "schemas" noon(schemas)
     schemas
 
-TOOLS = toolSchemas cocoTools.tools
+TOOLS = toolSchemas kedTools.tools
 
 ■coco
 
@@ -153,7 +153,7 @@ TOOLS = toolSchemas cocoTools.tools
 
     follow: cwd =>
 
-        dir = cocoTrans.projectDir cwd
+        dir = sessions.projectDir cwd
         ⮐ if dir == @feedDir and @feedTimer
         @unfollow()
         @feedDir   = dir
@@ -171,10 +171,10 @@ TOOLS = toolSchemas cocoTools.tools
     pollFeed: =>
 
         ⮐ if not @feedDir
-        file = cocoTrans.latest @feedDir
+        file = sessions.latest @feedDir
         ⮐ if not file
         if file != @feed?.file
-            @feed = new cocoTrans file (@feed ? 0 : undefined)
+            @feed = new sessions file (@feed ? 0 : undefined)
         for msg in @feed.read()
             post.emit 'nutshell.message' msg.text msg
         for update in @feed.takeUpdates()
@@ -185,7 +185,7 @@ TOOLS = toolSchemas cocoTools.tools
         ⮐ errorResult "unknown tool: #{name}" if not TOOLS[name]
         log "⚙ #{name}" if @log
         try
-            answer =◯ cocoTools[name] (args ? {}) @claudeCwd
+            answer =◯ kedTools[name] (args ? {}) @claudeCwd
         catch err
             ⮐ errorResult err.message
         ⮐ errorResult answer.error if answer?.error
@@ -212,7 +212,7 @@ TOOLS = toolSchemas cocoTools.tools
         @socket  = null
         @pending = new Map
         @nextId  = 1
-        @kedTools = null
+        @served = null
         @listed  = false
         @closed  = false
 
@@ -251,12 +251,12 @@ TOOLS = toolSchemas cocoTools.tools
             'ping'       ➜ ⮐ {}
         null
 
-    toolList: => @kedTools ? toolList(TOOLS)
+    toolList: => @served ? toolList(TOOLS)
 
     setTools: list =>
 
         changed = JSON.stringify(list) != JSON.stringify(@toolList())
-        @kedTools = list
+        @served = list
         @write jsonrpc:'2.0' method:'notifications/tools/list_changed' if changed and @listed
 
     call: name args ◯=>

@@ -1,7 +1,8 @@
 
 use ../kxk          ▪ keyinfo kstr slash post kseg karg nfs sleep watcher profile noon
 use ./index         ◆ prjcts indexer
-use ./util          ◆ logfile session help frecent git config dumpstate leak fileutil fishy coco cocoTools
+use ./util          ◆ logfile session help frecent git config dumpstate leak fileutil fishy
+use ./coco          ◆ coco kedTools
 use ./util/img      ◆ rounded squares sircels
 use ./edit          ◆ mode susan state
 use ./edit/tool     ◆ belt sue layout
@@ -422,13 +423,13 @@ FOCUS_HISTORY = 8
     nextCocoTurnPrompt: =>
 
         ⮐ @nutshell.send() if @nutshell.visible() and @nutshell.prompt.hasFocus()
-        text = cocoTools.promptText false
+        text = kedTools.promptText false
         ⮐ @nutshell.open() if empty text.trim()
         @nutshell.fill text
 
     appendCocoPrompt: =>
 
-        text = cocoTools.promptText()
+        text = kedTools.promptText()
         ⮐ if empty text.trim()
         @nutshell.append text
 

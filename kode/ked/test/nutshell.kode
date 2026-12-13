@@ -1,7 +1,8 @@
 use ../../kxk    ▪ kseg post keyinfo noon
 use ../edit      ◆ mode
 use ../theme     ◆ theme
-use ../util      ◆ cocoTools cocoTrans config syntax harness
+use ../util      ◆ config syntax harness
+use ../coco      ◆ kedTools sessions
 use ../view/base ◆ msg
 use ../view/menu ◆ differfile
 use fs
@@ -42,13 +43,13 @@ posted = events f ->
     post.emit = orig
     sent
 
-session = -> for m in new cocoTrans(fixture 0).read() ➜ say m.text m
+session = -> for m in new sessions(fixture 0).read() ➜ say m.text m
 
 answer = text ->
     file = ked.testFile "coco/answer#{Date.now()}#{Math.random()}.jsonl"
     entry = type:'assistant' timestamp:'2026-12-11T06:00:00.000Z' message:{content:[{type:'text' text:text}]}
     fs.writeFileSync file JSON.stringify(entry) + '\n'
-    for m in new cocoTrans(file 0).read() ➜ say m.text m
+    for m in new sessions(file 0).read() ➜ say m.text m
 
 reset = ->
     nutshell.setActive false
@@ -460,16 +461,16 @@ outsideBody = """
         shown = ked.title.msg
         ked.title.clearMessage()
 
-        cocoTools.showMessage title:'both'
+        kedTools.showMessage title:'both'
         shown.text         ▸ 'both'
         turns.msgs.length  ▸ 1
         ked.title.clearMessage()
 
-        cocoTools.showMessage title:'only here' nutshellOnly:true
+        kedTools.showMessage title:'only here' nutshellOnly:true
         shown.text         ▸ undefined
         turns.msgs.map((m) -> m.text) ▸ ['both' 'only here']
 
-        cocoTools.showMessage title:'with body' body:'b' nutshellOnly:true
+        kedTools.showMessage title:'with body' body:'b' nutshellOnly:true
         ked.title.titletabs.tabs.length ▸ 0
         turns.msgs[-1].body ▸ 'b'
 
@@ -1248,7 +1249,7 @@ outsideBody = """
     ▸ alt+cmd+c fills the prompt and focuses it
 
         setup hidden:true editor:['alpha' 'beta'] tab:{text:''}
-        text = cocoTools.promptText()
+        text = kedTools.promptText()
         text ▸ 'alpha\nbeta'
         nutshell.hidden() ▸ true
 
@@ -1269,8 +1270,8 @@ outsideBody = """
     ▸ alt+cmd+c without a selection only opens the prompt
 
         setup hidden:true editor:['alpha' 'beta'] tab:null
-        cocoTools.promptText(false) ▸ ''
-        cocoTools.promptText()      ▸ 'alpha'
+        kedTools.promptText(false) ▸ ''
+        kedTools.promptText()      ▸ 'alpha'
         nutshell.hidden() ▸ true
 
         prompt.state.loadLines ['first' 'last line']
@@ -1285,7 +1286,7 @@ outsideBody = """
 
         editor.grabFocus()
         editor.state.setSelections [[0 1 4 1]]
-        cocoTools.promptText(false) ▸ 'beta'
+        kedTools.promptText(false) ▸ 'beta'
         press 'alt+cmd+c'
         prompt.state.getText()       ▸ 'beta'
         prompt.state.mainCursor()    ▸ [4 0]
@@ -1516,7 +1517,7 @@ outsideBody = """
     ▸ ctrl+alt+cmd+c appends without focus
 
         setup hidden:true editor:['alpha' 'beta']
-        text = cocoTools.promptText()
+        text = kedTools.promptText()
         valid(text) ▸ true
         nutshell.hidden() ▸ true
 

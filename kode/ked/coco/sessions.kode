@@ -3,9 +3,10 @@ use ../../kxk ▪ slash kstr
 use ../../kolor/extlang ▪ exts
 use ../edit/tool ◆ belt
 use ../edit/mode ◆ markd
-use ◆ detector cocoDelta
+use ../util ◆ detector
+use         ◆ dodo
 
-■cocoTrans
+■sessions
 ###
     reads the transcript of a claude code session, the jsonl file claude writes for every session
     each line is one entry: a prompt, a block of an answer, a tool call, a tool result
@@ -19,7 +20,7 @@ use ◆ detector cocoDelta
 
     @mangle: cwd -> cwd.replace /[^a-zA-Z0-9]/g '-'
 
-    @projectDir: cwd -> slash.path slash.untilde('~/.claude/projects') cocoTrans.mangle(cwd)
+    @projectDir: cwd -> slash.path slash.untilde('~/.claude/projects') sessions.mangle(cwd)
 
     @latest: dir ->
 
@@ -43,7 +44,7 @@ use ◆ detector cocoDelta
 
         input ?= {}
         file   = typeof(input.file_path) == 'string' ? input.file_path.split('/').pop() : ''
-        detail = file or cocoTrans.title(input.description) or cocoTrans.title(input.pattern) or cocoTrans.title(input.command)
+        detail = file or sessions.title(input.description) or sessions.title(input.pattern) or sessions.title(input.command)
         detail or name
 
     @toolType: name ->
@@ -81,7 +82,7 @@ use ◆ detector cocoDelta
     @isInterrupt: entry ->
 
         ⮐ false if entry?.type != 'user' or entry.isSidechain
-        cocoTrans.textOf(entry.message?.content).startsWith '[Request interrupted'
+        sessions.textOf(entry.message?.content).startsWith '[Request interrupted'
 
     @turnOf: entry ref ->
 
@@ -92,17 +93,17 @@ use ◆ detector cocoDelta
         content = entry.message?.content
 
         if entry.type == 'user'
-            text = cocoTrans.unwrapped cocoTrans.textOf(content)
+            text = sessions.unwrapped sessions.textOf(content)
             ⮐ null if empty(text) or text.startsWith('<') or text.startsWith('[Request interrupted')
-            type = cocoTrans.isQuestion(text) ? 'ask' : 'task'
-            ⮐ text:markd.visibleText(cocoTrans.title(text)) type:type time:time ref:Object.assign({} ref {kind:'prompt'})
+            type = sessions.isQuestion(text) ? 'ask' : 'task'
+            ⮐ text:markd.visibleText(sessions.title(text)) type:type time:time ref:Object.assign({} ref {kind:'prompt'})
 
         if entry.type == 'assistant' and Array.isArray content
             for block in content
                 if block?.type == 'text' and block.text is str and valid(block.text.trim())
-                    ⮐ text:markd.visibleText(cocoTrans.title(block.text)) type:'answer' time:time ref:Object.assign({} ref {kind:'answer'})
+                    ⮐ text:markd.visibleText(sessions.title(block.text)) type:'answer' time:time ref:Object.assign({} ref {kind:'answer'})
                 if block?.type == 'tool_use' and block.name is str and not block.name.startsWith('mcp__ked__')
-                    ⮐ text:cocoTrans.toolTitle(block.name block.input) type:cocoTrans.toolType(block.name) time:time ref:Object.assign({} ref {kind:'tool' id:block.id})
+                    ⮐ text:sessions.toolTitle(block.name block.input) type:sessions.toolType(block.name) time:time ref:Object.assign({} ref {kind:'tool' id:block.id})
 
         null
 
@@ -121,11 +122,11 @@ use ◆ detector cocoDelta
     @entryAt: file offset length ->
 
         try
-            JSON.parse cocoTrans.slice(file offset length)
+            JSON.parse sessions.slice(file offset length)
         catch err
             null
 
-    @bodyOf: ref -> cocoTrans.partsOf(ref).map((p) -> p.text).join('\n\n')
+    @bodyOf: ref -> sessions.partsOf(ref).map((p) -> p.text).join('\n\n')
 
     @langOf: file ->
 
@@ -143,9 +144,9 @@ use ◆ detector cocoDelta
         if command is str
             for part in command.split(/&&|\|\||;|\|/)
                 words = part.trim().split(/\s+/)
-                continue if words[0] not in cocoTrans.READERS
+                continue if words[0] not in sessions.READERS
                 for word in words.slice(1).reverse()
-                    lang = cocoTrans.langOf word
+                    lang = sessions.langOf word
                     ⮐ lang if lang != 'txt'
         ⮐ 'json' if text is str and detector.looksLikeJSON text
         'txt'
@@ -160,49 +161,49 @@ use ◆ detector cocoDelta
             'Bash'
                 add input.command 'sh'
             'Edit'
-                lang = cocoTrans.langOf input.file_path
+                lang = sessions.langOf input.file_path
                 add input.file_path 'txt'
                 add input.old_string lang
                 add input.new_string lang
             'Write'
                 add input.file_path 'txt'
-                add input.content cocoTrans.langOf(input.file_path)
+                add input.content sessions.langOf(input.file_path)
             'Read'
                 add input.file_path 'txt'
             ➜
                 add JSON.stringify(input null 2) 'json'
 
-        # add result (name == 'Bash' ? cocoTrans.resultLang(input.command result) : 'txt')
+        # add result (name == 'Bash' ? sessions.resultLang(input.command result) : 'txt')
         if name == 'Bash'
-            add result cocoTrans.resultLang(input.command result) # 'txt'
+            add result sessions.resultLang(input.command result) # 'txt'
         parts
 
     @partsOf: ref ->
 
         ⮐ [] if not ref
-        entry = cocoTrans.entryAt ref.file ref.offset ref.length
+        entry = sessions.entryAt ref.file ref.offset ref.length
         ⮐ [] if not entry
 
         content = entry.message?.content
 
         switch ref.kind
             'prompt' 'answer'
-                text = cocoTrans.unwrapped cocoTrans.textOf(content)
+                text = sessions.unwrapped sessions.textOf(content)
                 valid(text) ? [{text:text ext:'md'}] : []
             'tool'
                 block = Array.isArray(content) ? content.find((b) -> b?.type == 'tool_use' and b.id == ref.id) : null
                 ⮐ [] if not block
-                cocoTrans.toolParts block.name block.input cocoTrans.resultOf(ref)
+                sessions.toolParts block.name block.input sessions.resultOf(ref)
             ➜ []
 
     @resultOf: ref ->
 
         ⮐ '' if not Number.isInteger(ref.resOffset)
-        entry = cocoTrans.entryAt ref.file ref.resOffset ref.resLength
+        entry = sessions.entryAt ref.file ref.resOffset ref.resLength
         blocks = entry?.message?.content
         ⮐ '' if not Array.isArray blocks
         block = blocks.find (b) -> b?.type == 'tool_result' and b.tool_use_id == ref.id
-        cocoTrans.resultText block?.content
+        sessions.resultText block?.content
 
     @: @file pos ->
 
@@ -280,17 +281,17 @@ use ◆ detector cocoDelta
             @updates.push turn:'end'
             ⮐
 
-        if cocoTrans.isInterrupt entry
+        if sessions.isInterrupt entry
             @open = []
             @updates.push turn:'end'
 
-        msg = cocoTrans.turnOf entry ref
+        msg = sessions.turnOf entry ref
         ⮐ if not msg
         if msg.type in ['ask' 'task'] and not entry.isCompactSummary
             @open = []
             @updates.push turn:'start'
         if msg.ref.kind == 'tool'
-            tool = cocoTrans.toolName entry msg.ref.id
+            tool = sessions.toolName entry msg.ref.id
             @open.push id:msg.ref.id type:msg.type tool:tool
             @updates.push action:msg.type tool:tool
         @flushDelta msgs entry if msg.type in ['ask' 'task']
@@ -298,7 +299,7 @@ use ◆ detector cocoDelta
         @lastAnswer = msg.ref if msg.type == 'answer'
 
         id   = msg.ref.kind == 'tool' ? msg.ref.id : null
-        path = cocoTrans.toolPath entry id if msg.type in ['edit' 'write']
+        path = sessions.toolPath entry id if msg.type in ['edit' 'write']
 
         if path and @run?.path == path
             @runs[id] = @run
@@ -331,12 +332,12 @@ use ◆ detector cocoDelta
 
         if run = @runs[id]
             delete @runs[id]
-            op = cocoTrans.editOp res
+            op = sessions.editOp res
             if op and res.filePath == run.path
                 run.ops.push op
                 edits = {}
                 edits[run.path] = run.ops
-                body = cocoDelta.turnDiff edits @root
+                body = dodo.turnDiff edits @root
                 if valid body
                     update ?= update:run.id
                     update.body = body
@@ -370,7 +371,7 @@ use ◆ detector cocoDelta
 
     addEdit: res =>
 
-        ⮐ if not op = cocoTrans.editOp res
+        ⮐ if not op = sessions.editOp res
         @edits[res.filePath] ?= []
         @edits[res.filePath].push op
 
@@ -378,7 +379,7 @@ use ◆ detector cocoDelta
 
         paths  = Object.keys @edits
         ⮐ if empty paths
-        body   = cocoDelta.turnDiff @edits @root
+        body   = dodo.turnDiff @edits @root
         @edits = {}
         ⮐ if empty body
 
@@ -386,6 +387,6 @@ use ◆ detector cocoDelta
         time = Date.now() if time != time
         names = belt.patchForGitDiff(body).map (f) -> f.newPath ? f.oldPath
         @run = null
-        msgs.push text:cocoDelta.names(names) type:'delta' time:time body:body root:@root
+        msgs.push text:dodo.names(names) type:'delta' time:time body:body root:@root
 
-export cocoTrans
+export sessions

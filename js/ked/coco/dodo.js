@@ -1,6 +1,6 @@
 var _k_ = {isStr: function (o) {return typeof o === 'string' || o instanceof String}, list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, in: function (a,l) {return (typeof l === 'string' && typeof a === 'string' && a.length ? '' : []).indexOf.call(l,a) >= 0}, max: function (x,y) { if (arguments.length === 2 && typeof x === 'number' && typeof y === 'number' && x === x && y === y) {return (y > x ? y : x) + 0}; var m = -Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.max.apply(_k_.max,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n > m ? n : m}}}; return m }, empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}}
 
-var cocoDelta
+var dodo
 
 import fs from "fs"
 import os from "os"
@@ -13,12 +13,12 @@ let slash = kxk.slash
 import belt from "../edit/tool/belt.js"
 
 
-cocoDelta = (function ()
+dodo = (function ()
 {
-    function cocoDelta ()
+    function dodo ()
     {}
 
-    cocoDelta["reverse"] = function (text, hunks)
+    dodo["reverse"] = function (text, hunks)
     {
         var at, hunk, lines, news, olds
 
@@ -62,7 +62,7 @@ cocoDelta = (function ()
         return lines.join('\n')
     }
 
-    cocoDelta["original"] = function (ops, final)
+    dodo["original"] = function (ops, final)
     {
         var op, text
 
@@ -75,7 +75,7 @@ cocoDelta = (function ()
             {
                 return null
             }
-            text = cocoDelta.reverse(text,op.hunks)
+            text = dodo.reverse(text,op.hunks)
             if (!(text != null))
             {
                 return undefined
@@ -88,7 +88,7 @@ cocoDelta = (function ()
         return text
     }
 
-    cocoDelta["diff"] = function (rel, old, now)
+    dodo["diff"] = function (rel, old, now)
     {
         var dir, file, lines, out, res, side, start, text, _51_29_
 
@@ -100,7 +100,7 @@ cocoDelta = (function ()
         {
             return belt.gitDiffForNewFile(rel,now)
         }
-        dir = fs.mkdtempSync(slash.path(os.tmpdir(),'cocoDelta-'))
+        dir = fs.mkdtempSync(slash.path(os.tmpdir(),'dodo-'))
         try
         {
             var list = [['a',old],['b',now]]
@@ -135,7 +135,7 @@ cocoDelta = (function ()
         return [`diff --git a/${rel} b/${rel}`,`--- a/${rel}`,`+++ b/${rel}`].concat(lines.slice(start)).join('\n')
     }
 
-    cocoDelta["fallback"] = function (rel, hunks)
+    dodo["fallback"] = function (rel, hunks)
     {
         var hunk, out
 
@@ -150,7 +150,7 @@ cocoDelta = (function ()
         return out.join('\n') + '\n'
     }
 
-    cocoDelta["relative"] = function (path, root)
+    dodo["relative"] = function (path, root)
     {
         if (_k_.isStr(root) && path.startsWith(root + '/'))
         {
@@ -159,7 +159,7 @@ cocoDelta = (function ()
         return path
     }
 
-    cocoDelta["turnDiff"] = function (edits, root)
+    dodo["turnDiff"] = function (edits, root)
     {
         var hunks, now, old, op, ops, path, rel, text, texts
 
@@ -171,7 +171,7 @@ cocoDelta = (function ()
             {
                 continue
             }
-            rel = cocoDelta.relative(path,root)
+            rel = dodo.relative(path,root)
             now = ops.slice(-1)[0].content
             if (!(_k_.isStr(now)))
             {
@@ -184,7 +184,7 @@ cocoDelta = (function ()
                     now = null
                 }
             }
-            old = ((now != null) ? cocoDelta.original(ops,now) : undefined)
+            old = ((now != null) ? dodo.original(ops,now) : undefined)
             if (old === undefined)
             {
                 hunks = []
@@ -196,12 +196,12 @@ cocoDelta = (function ()
                 }
                 if (!_k_.empty(hunks))
                 {
-                    texts.push(cocoDelta.fallback(rel,hunks))
+                    texts.push(dodo.fallback(rel,hunks))
                 }
             }
             else
             {
-                text = cocoDelta.diff(rel,old,now)
+                text = dodo.diff(rel,old,now)
                 if (!_k_.empty(text))
                 {
                     texts.push(text)
@@ -214,7 +214,7 @@ cocoDelta = (function ()
         }).join('')
     }
 
-    cocoDelta["names"] = function (paths)
+    dodo["names"] = function (paths)
     {
         var name, names, path
 
@@ -232,9 +232,9 @@ cocoDelta = (function ()
         return names.join(' ')
     }
 
-    return cocoDelta
+    return dodo
 })()
 
-export default cocoDelta;
+export default dodo;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiY29jb0RlbHRhLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi9rb2RlL2tlZC91dGlsL2NvY29EZWx0YS5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQUksU0FBQTtPQUFHLFNBQUE7O09BQ0gsb0JBQUE7O09BQ00sVUFBQTtJQUFTOztPQUNBLFdBQVA7OztBQUVYLGFBQUQ7Ozs7O0lBU0ksV0FBQyxzQkFBUyxNQUFLOzs7O2NBRVcsVUFBUixXQUFtQixNQUFNLFFBQVE7O21CQUE3Qzs7UUFFRixRQUFRLEtBQUssTUFBTTs0QkFDUCxNQUFNLFFBQVEsZUFBTSxHQUFFOzttQkFBTSxFQUFFLFdBQVcsRUFBRTs7OztZQUFuRDtpQkFDYyxNQUFNLFNBQVEsZUFBQSxLQUFNLHdCQUFjLE9BQU8sVUFBVSxLQUFLOzt1QkFBcEU7O1lBQ0YsT0FBTyxLQUFLLE1BQU0saUJBQVE7OzhCQUFNLEVBQUUsR0FBTTtlQUFNLGNBQUs7O3VCQUFNLEVBQUUsTUFBTTs7WUFDakUsT0FBTyxLQUFLLE1BQU0saUJBQVE7OzhCQUFNLEVBQUUsR0FBTTtlQUFNLGNBQUs7O3VCQUFNLEVBQUUsTUFBTTs7WUFDakUsYUFBVyxFQUFFLEtBQUssV0FBUztnQkFDakIsTUFBTSxNQUFNLEdBQUcsS0FBRyxLQUFLLFFBQVEsS0FBSyxVQUFTLEtBQUssS0FBSzs7dUJBQS9EOztZQUNGLE1BQU0sT0FBTyxHQUFHLEtBQUssVUFBTzs7ZUFDaEMsTUFBTSxLQUFLOzs7SUFFZixXQUFDLHVCQUFVLEtBQUk7Ozs7UUFFWCxPQUFPOzRCQUNHLElBQUksUUFBUTs7O1lBQWxCO2dCQUNVLEdBQUc7O3VCQUFYOztZQUNGLE9BQU8sVUFBVSxRQUFRLEtBQUssR0FBRztrQkFDZDs7dUJBQWpCOztnQkFDNEIsVUFBZixHQUFHLGFBQW9CLEdBQUcsYUFBWTs7dUJBQW5EOzs7ZUFDTjs7O0lBRUosV0FBQyxtQkFBTSxLQUFJLEtBQUk7Ozs7WUFFSCxRQUFPOzttQkFBYjs7Y0FDc0M7O21CQUF0QyxLQUFLLGtCQUFrQixJQUFJOztRQUU3QixNQUFNLEdBQUcsWUFBWSxNQUFNLEtBQUssR0FBRyxTQUFTOzs7eUJBRW5CLElBQUksTUFBTSxJQUFJOzs7Z0JBQTlCO2dCQUFLO2dCQUNOLE9BQU8sTUFBTSxLQUFLLElBQUksS0FBSztnQkFDM0IsR0FBRyxVQUFVLE1BQU0sSUFBSSxPQUFNLFVBQVU7Z0JBQ3ZDLEdBQUcsY0FBYyxLQUFLOztZQUMxQixNQUFNLGNBQWMsVUFBVSxPQUFPLE9BQU8sYUFBYSxhQUFhLGNBQWMsTUFBTSxNQUFNLFFBQU8sSUFBSSxJQUFJLFNBQVM7WUFDeEgsZ0JBQU0sSUFBSSw0QkFBUzs7OztZQUVuQixHQUFHLE9BQU8sS0FBSSxVQUFVLEtBQUssTUFBTTs7c0JBRXpCOzttQkFBWjs7UUFDRixRQUFRLElBQUksTUFBTTtRQUNsQixRQUFRLE1BQU0sb0JBQVc7O21CQUFNLEVBQUUsV0FBVzs7WUFDcEMsUUFBUTs7bUJBQWQ7O2dDQUNlLFNBQVMsZUFBZSxlQUFlLE9BQU8sT0FBTyxNQUFNLE1BQU0sUUFBUSxLQUFLOzs7SUFFbkcsV0FBQyx1QkFBVSxLQUFJOzs7O1FBRVgsdUJBQXVCLFNBQVMsZUFBZSxlQUFlOzRCQUNsRDs7O1lBQVI7WUFDQSxJQUFJLFlBQVksS0FBSyxZQUFZLEtBQUssYUFBYSxLQUFLLFlBQVksS0FBSztZQUN6RSxNQUFNLElBQUksT0FBTyxLQUFLOztlQUMxQixJQUFJLEtBQUssUUFBUTs7O0lBRXJCLFdBQUMsdUJBQVUsTUFBSzs7WUFFMEIsVUFBUixTQUFnQixLQUFLLFdBQVcsT0FBTzs7bUJBQW5FLE1BQU0sU0FBUyxLQUFLOztlQUN0Qjs7O0lBRUosV0FBQyx1QkFBVSxPQUFNOzs7O1FBRWI7YUFDSSxRQUFZOztZQUFQLE1BQU87MEJBQ007O2dCQUFsQjs7WUFDQSxNQUFPLFVBQVUsU0FBUyxLQUFLO1lBQy9CLE1BQU8saUJBQVE7a0JBQ0QsVUFBUDs7OztvQkFFQyxNQUFNLEdBQUcsYUFBYSxNQUFNOzt1QkFDMUI7O29CQUNGLE1BQU07OztZQUNkLFFBQU0sZUFBTyxVQUFVLFNBQVMsSUFBSSxPQUFPO2dCQUN4QyxRQUFPOztnQkFDTjtvQ0FDd0M7OztvQkFBTjtvQkFBbEMsUUFBUSxNQUFNLE9BQU8sR0FBRzs7K0JBQzBCOztvQkFBbEQsTUFBTSxLQUFLLFVBQVUsU0FBUyxJQUFJOzs7OztnQkFFbEMsT0FBTyxVQUFVLEtBQUssSUFBSSxJQUFJOytCQUNMOztvQkFBekIsTUFBTSxLQUFLOzs7O2VBQ25CLE1BQU0sY0FBSzs7b0JBQU0sRUFBRSxTQUFTLFFBQVEsSUFBSSxJQUFJO1dBQU0sS0FBSzs7O0lBRTNELFdBQUMsb0JBQU87Ozs7UUFFSjs0QkFDWTs7O1lBQVI7WUFDQSxPQUFPLE1BQU0sS0FBSzt5QkFDQyxLQUFZOztnQkFBL0IsTUFBTSxLQUFLOzs7ZUFDZixNQUFNLEtBQUs7OztXQWhHbEI7OztlQWtHTSJ9
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZG9kby5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4va29kZS9rZWQvY29jby9kb2RvLmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7T0FBSSxTQUFBO09BQUcsU0FBQTs7T0FDSCxvQkFBQTs7T0FDTSxVQUFBO0lBQVM7O09BQ0EsV0FBUDs7O0FBRVgsUUFBRDs7Ozs7SUFTSSxNQUFDLHNCQUFTLE1BQUs7Ozs7Y0FFVyxVQUFSLFdBQW1CLE1BQU0sUUFBUTs7bUJBQTdDOztRQUVGLFFBQVEsS0FBSyxNQUFNOzRCQUNQLE1BQU0sUUFBUSxlQUFNLEdBQUU7O21CQUFNLEVBQUUsV0FBVyxFQUFFOzs7O1lBQW5EO2lCQUNjLE1BQU0sU0FBUSxlQUFBLEtBQU0sd0JBQWMsT0FBTyxVQUFVLEtBQUs7O3VCQUFwRTs7WUFDRixPQUFPLEtBQUssTUFBTSxpQkFBUTs7OEJBQU0sRUFBRSxHQUFNO2VBQU0sY0FBSzs7dUJBQU0sRUFBRSxNQUFNOztZQUNqRSxPQUFPLEtBQUssTUFBTSxpQkFBUTs7OEJBQU0sRUFBRSxHQUFNO2VBQU0sY0FBSzs7dUJBQU0sRUFBRSxNQUFNOztZQUNqRSxhQUFXLEVBQUUsS0FBSyxXQUFTO2dCQUNqQixNQUFNLE1BQU0sR0FBRyxLQUFHLEtBQUssUUFBUSxLQUFLLFVBQVMsS0FBSyxLQUFLOzt1QkFBL0Q7O1lBQ0YsTUFBTSxPQUFPLEdBQUcsS0FBSyxVQUFPOztlQUNoQyxNQUFNLEtBQUs7OztJQUVmLE1BQUMsdUJBQVUsS0FBSTs7OztRQUVYLE9BQU87NEJBQ0csSUFBSSxRQUFROzs7WUFBbEI7Z0JBQ1UsR0FBRzs7dUJBQVg7O1lBQ0YsT0FBTyxLQUFLLFFBQVEsS0FBSyxHQUFHO2tCQUNUOzt1QkFBakI7O2dCQUM0QixVQUFmLEdBQUcsYUFBb0IsR0FBRyxhQUFZOzt1QkFBbkQ7OztlQUNOOzs7SUFFSixNQUFDLG1CQUFNLEtBQUksS0FBSTs7OztZQUVILFFBQU87O21CQUFiOztjQUNzQzs7bUJBQXRDLEtBQUssa0JBQWtCLElBQUk7O1FBRTdCLE1BQU0sR0FBRyxZQUFZLE1BQU0sS0FBSyxHQUFHLFNBQVM7Ozt5QkFFbkIsSUFBSSxNQUFNLElBQUk7OztnQkFBOUI7Z0JBQUs7Z0JBQ04sT0FBTyxNQUFNLEtBQUssSUFBSSxLQUFLO2dCQUMzQixHQUFHLFVBQVUsTUFBTSxJQUFJLE9BQU0sVUFBVTtnQkFDdkMsR0FBRyxjQUFjLEtBQUs7O1lBQzFCLE1BQU0sY0FBYyxVQUFVLE9BQU8sT0FBTyxhQUFhLGFBQWEsY0FBYyxNQUFNLE1BQU0sUUFBTyxJQUFJLElBQUksU0FBUztZQUN4SCxnQkFBTSxJQUFJLDRCQUFTOzs7O1lBRW5CLEdBQUcsT0FBTyxLQUFJLFVBQVUsS0FBSyxNQUFNOztzQkFFekI7O21CQUFaOztRQUNGLFFBQVEsSUFBSSxNQUFNO1FBQ2xCLFFBQVEsTUFBTSxvQkFBVzs7bUJBQU0sRUFBRSxXQUFXOztZQUNwQyxRQUFROzttQkFBZDs7Z0NBQ2UsU0FBUyxlQUFlLGVBQWUsT0FBTyxPQUFPLE1BQU0sTUFBTSxRQUFRLEtBQUs7OztJQUVuRyxNQUFDLHVCQUFVLEtBQUk7Ozs7UUFFWCx1QkFBdUIsU0FBUyxlQUFlLGVBQWU7NEJBQ2xEOzs7WUFBUjtZQUNBLElBQUksWUFBWSxLQUFLLFlBQVksS0FBSyxhQUFhLEtBQUssWUFBWSxLQUFLO1lBQ3pFLE1BQU0sSUFBSSxPQUFPLEtBQUs7O2VBQzFCLElBQUksS0FBSyxRQUFROzs7SUFFckIsTUFBQyx1QkFBVSxNQUFLOztZQUUwQixVQUFSLFNBQWdCLEtBQUssV0FBVyxPQUFPOzttQkFBbkUsTUFBTSxTQUFTLEtBQUs7O2VBQ3RCOzs7SUFFSixNQUFDLHVCQUFVLE9BQU07Ozs7UUFFYjthQUNJLFFBQVk7O1lBQVAsTUFBTzswQkFDTTs7Z0JBQWxCOztZQUNBLE1BQU8sS0FBSyxTQUFTLEtBQUs7WUFDMUIsTUFBTyxpQkFBUTtrQkFDRCxVQUFQOzs7O29CQUVDLE1BQU0sR0FBRyxhQUFhLE1BQU07O3VCQUMxQjs7b0JBQ0YsTUFBTTs7O1lBQ2QsUUFBTSxlQUFPLEtBQUssU0FBUyxJQUFJLE9BQU87Z0JBQ25DLFFBQU87O2dCQUNOO29DQUN3Qzs7O29CQUFOO29CQUFsQyxRQUFRLE1BQU0sT0FBTyxHQUFHOzsrQkFDcUI7O29CQUE3QyxNQUFNLEtBQUssS0FBSyxTQUFTLElBQUk7Ozs7O2dCQUU3QixPQUFPLEtBQUssS0FBSyxJQUFJLElBQUk7K0JBQ0E7O29CQUF6QixNQUFNLEtBQUs7Ozs7ZUFDbkIsTUFBTSxjQUFLOztvQkFBTSxFQUFFLFNBQVMsUUFBUSxJQUFJLElBQUk7V0FBTSxLQUFLOzs7SUFFM0QsTUFBQyxvQkFBTzs7OztRQUVKOzRCQUNZOzs7WUFBUjtZQUNBLE9BQU8sTUFBTSxLQUFLO3lCQUNDLEtBQVk7O2dCQUEvQixNQUFNLEtBQUs7OztlQUNmLE1BQU0sS0FBSzs7O1dBaEdsQjs7O2VBa0dNIn0=

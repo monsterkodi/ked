@@ -1,4 +1,5 @@
-use ../util     ◆ coco cocoTools config
+use ../util     ◆ config
+use ../coco     ◆ coco kedTools
 use ../index    ◆ prjcts
 use ../edit     ◆ mode
 use ../edit/tool ◆ belt
@@ -94,54 +95,54 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         ◯ ked.load 'coco/prompt.txt'
         state = ked.editor.state
         state.setCursors [[1 1]]
-        cocoTools.promptText() ▸ 'alpha'
+        kedTools.promptText() ▸ 'alpha'
 
         state.setSelections [[0 0 2 2]]
-        cocoTools.promptText() ▸ 'one\nalpha\nbe'
+        kedTools.promptText() ▸ 'one\nalpha\nbe'
 
         ked.newFile()
         state.insert 'first\nsecond\nthird'
         state.setCursors [[1 1]]
-        cocoTools.promptText() ▸ 'first\nsecond\nthird'
+        kedTools.promptText() ▸ 'first\nsecond\nthird'
 
         state.setSelections [[0 0 3 0]]
-        cocoTools.promptText() ▸ 'first\nsecond\nthird'
+        kedTools.promptText() ▸ 'first\nsecond\nthird'
 
         ked.addMessageTab 'note' 'body one\nbody two\n'
         ◯ ked.loadTab ked.title.titletabs.tabs[0] 'drop'
         state.setCursors [[1 0]]
-        cocoTools.promptText() ▸ 'body one\nbody two'
+        kedTools.promptText() ▸ 'body one\nbody two'
 
-        cocoTools.cleanPrompt('\n\n  lead  \n\n\n\npara   \n \n\t\nlast  \n\n\n') ▸ '  lead\n\npara\n\nlast'
-        cocoTools.cleanPrompt('a\n\nb')       ▸ 'a\n\nb'
-        cocoTools.cleanPrompt('a\n\n\n\nb')   ▸ 'a\n\nb'
-        cocoTools.cleanPrompt('a  \nb')       ▸ 'a\nb'
-        cocoTools.cleanPrompt('\n \n\t\n')    ▸ ''
-        cocoTools.cleanPrompt('')             ▸ ''
-        cocoTools.cleanPrompt('x\r\n\r\n\r\ny') ▸ 'x\n\ny'
+        kedTools.cleanPrompt('\n\n  lead  \n\n\n\npara   \n \n\t\nlast  \n\n\n') ▸ '  lead\n\npara\n\nlast'
+        kedTools.cleanPrompt('a\n\nb')       ▸ 'a\n\nb'
+        kedTools.cleanPrompt('a\n\n\n\nb')   ▸ 'a\n\nb'
+        kedTools.cleanPrompt('a  \nb')       ▸ 'a\nb'
+        kedTools.cleanPrompt('\n \n\t\n')    ▸ ''
+        kedTools.cleanPrompt('')             ▸ ''
+        kedTools.cleanPrompt('x\r\n\r\n\r\ny') ▸ 'x\n\ny'
 
     ▸ hexPrivate
 
-        cocoTools.hexPrivate('a\u{F075} b')       ▸ 'aU+F075 b'
-        cocoTools.hexPrivate('\u{E000}\u{F8FF}')  ▸ 'U+E000U+F8FF'
-        cocoTools.hexPrivate('\u{F0361}')         ▸ 'U+0F0361'
-        cocoTools.hexPrivate('\u{10FFFD}')        ▸ 'U+10FFFD'
-        cocoTools.hexPrivate('plain ✔ 🗩 text')   ▸ 'plain ✔ 🗩 text'
+        kedTools.hexPrivate('a\u{F075} b')       ▸ 'aU+F075 b'
+        kedTools.hexPrivate('\u{E000}\u{F8FF}')  ▸ 'U+E000U+F8FF'
+        kedTools.hexPrivate('\u{F0361}')         ▸ 'U+0F0361'
+        kedTools.hexPrivate('\u{10FFFD}')        ▸ 'U+10FFFD'
+        kedTools.hexPrivate('plain ✔ 🗩 text')   ▸ 'plain ✔ 🗩 text'
 
     ▸ unhexPrivate
 
-        cocoTools.unhexPrivate('aU+F075 b')       ▸ 'a\u{F075} b'
-        cocoTools.unhexPrivate('U+E000U+F8FF')    ▸ '\u{E000}\u{F8FF}'
-        cocoTools.unhexPrivate('U+0F0361')        ▸ '\u{F0361}'
-        cocoTools.unhexPrivate('U+F0361')         ▸ '\u{F0361}'
-        cocoTools.unhexPrivate('U+10FFFD')        ▸ '\u{10FFFD}'
-        cocoTools.unhexPrivate('U+1F5E9 U+41 U+D800 U+F075') ▸ 'U+1F5E9 U+41 U+D800 \u{F075}'
+        kedTools.unhexPrivate('aU+F075 b')       ▸ 'a\u{F075} b'
+        kedTools.unhexPrivate('U+E000U+F8FF')    ▸ '\u{E000}\u{F8FF}'
+        kedTools.unhexPrivate('U+0F0361')        ▸ '\u{F0361}'
+        kedTools.unhexPrivate('U+F0361')         ▸ '\u{F0361}'
+        kedTools.unhexPrivate('U+10FFFD')        ▸ '\u{10FFFD}'
+        kedTools.unhexPrivate('U+1F5E9 U+41 U+D800 U+F075') ▸ 'U+1F5E9 U+41 U+D800 \u{F075}'
         for s in ['a\u{F075}b' '\u{F0361}' '\u{10FFFD}\u{E000}' 'x']
-            cocoTools.unhexPrivate(cocoTools.hexPrivate(s)) ▸ s
+            kedTools.unhexPrivate(kedTools.hexPrivate(s)) ▸ s
 
         ked.addMessageTab 'messy' '\n\n  lead  \n\n\n\npara   \n \n\t\nlast  \n\n\n'
         ◯ ked.loadTab ked.title.titletabs.tabs[0] 'drop'
-        cocoTools.promptText() ▸ '  lead\n\npara\n\nlast'
+        kedTools.promptText() ▸ '  lead\n\npara\n\nlast'
 
         leave()
 
@@ -782,14 +783,14 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         zero =◯ query from:0 to:1
         zero                         ▸ all[0]
 
-        max = cocoTools.SCREEN_MAX
-        cocoTools.SCREEN_MAX = coloredRows.length + 1
+        max = kedTools.SCREEN_MAX
+        kedTools.SCREEN_MAX = coloredRows.length + 1
         big =◯ query fg:true
         big.startsWith('screen too large') ▸ true
         big.includes('from and to')        ▸ true
         small =◯ query fg:true from:1 to:1
         small.startsWith('screen too large') ▸ false
-        cocoTools.SCREEN_MAX = max
+        kedTools.SCREEN_MAX = max
 
         onlyFg =◯ query fg:true
         onlyFg.includes('\x1b[38;2;') ▸ true

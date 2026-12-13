@@ -3,7 +3,7 @@ use child_process
 use ../../kxk    ▪ slash
 use ../edit/tool ◆ belt
 
-■cocoDelta
+■dodo
 ###
     the diff of the files claude changed in one turn, made from the Edit and Write results of the transcript
 
@@ -31,7 +31,7 @@ use ../edit/tool ◆ belt
         text = final
         for op in ops.slice().reverse()
             ⮐ null if op.create
-            text = cocoDelta.reverse text op.hunks
+            text = dodo.reverse text op.hunks
             ⮐ undefined if not text?
             ⮐ undefined if op.original is str and op.original != text
         text
@@ -41,7 +41,7 @@ use ../edit/tool ◆ belt
         ⮐ '' if old == now
         ⮐ belt.gitDiffForNewFile rel now if not old?
 
-        dir = fs.mkdtempSync slash.path(os.tmpdir() 'cocoDelta-')
+        dir = fs.mkdtempSync slash.path(os.tmpdir() 'dodo-')
         try
             for [side text] in [['a' old] ['b' now]]
                 file = slash.path dir side 'f'
@@ -76,20 +76,20 @@ use ../edit/tool ◆ belt
         texts = []
         for path,ops of edits
             continue if empty ops
-            rel  = cocoDelta.relative path root
+            rel  = dodo.relative path root
             now  = ops[-1].content
             if not now is str
                 try
                     now = fs.readFileSync(path).toString()
                 catch err
                     now = null
-            old = now? ? cocoDelta.original(ops now) : undefined
+            old = now? ? dodo.original(ops now) : undefined
             if old == undefined
                 hunks = []
                 hunks = hunks.concat op.hunks for op in ops
-                texts.push cocoDelta.fallback(rel hunks) if valid hunks
+                texts.push dodo.fallback(rel hunks) if valid hunks
             else
-                text = cocoDelta.diff rel old now
+                text = dodo.diff rel old now
                 texts.push text if valid text
         texts.map((t) -> t.endsWith('\n') ? t : t + '\n').join ''
 
@@ -101,4 +101,4 @@ use ../edit/tool ◆ belt
             names.push name if name not in names
         names.join ' '
 
-export cocoDelta
+export dodo
