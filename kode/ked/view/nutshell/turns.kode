@@ -118,11 +118,20 @@ use ../../util   ◆ cocoTrans cocoTools syntax config
 
     layout: x y w h =>
 
+        was    = @cells.rows
+        bottom = @state.viewTopRow() + was
         super x y w h
         cols = @cells.cols
         if cols != @syncedCols
             @syncedCols = cols
             @sync()
+        @keepBottom bottom if was > 0 and @cells.rows > 0 and @cells.rows != was
+
+    keepBottom: bottom =>
+
+        top = clamp 0 @state.maxTopRow() bottom-@cells.rows
+        li  = @state.lineAtAbsoluteRow top
+        @state.setView [0 li] top-@state.rowsBeforeLine(li)
 
     sync: follow =>
 

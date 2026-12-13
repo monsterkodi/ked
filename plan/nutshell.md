@@ -49,7 +49,8 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
   - a body is the text itself or a `ref` the owner fetches it with. the `timeout` only counts in the title
 - the same message may go to both views, there is no rule which message goes where. whoever wants it in turns posts it
 - turns listens to `nutshell.message` and holds a list of `msg` views, `turns.entries()` are their plain data for the session.
-  newest at the bottom, the view follows unless scrolled up
+  newest at the bottom, the view follows unless scrolled up. when the turns change height (the prompt grows or shrinks, a resize)
+  `turns.keepBottom` keeps the absolute bottom row in place, clamped to the top and the end
 - a bubble with a body expands inline on click: the body below the clicked bubble, all later bubbles move down.
   a second click folds it. multiline texts of bubbles come in a later phase.
   asks and answers arrive expanded (`turns.OPEN_TYPES`), a click folds them. the restored history opens them too, the open state is not stored

@@ -1100,6 +1100,53 @@ outsideBody = """
         prompt.cells.x + prompt.cells.cols ▸ nutshell.cells.x + nutshell.cells.cols - 1
         reset()
 
+    ▸ the turns scroll with the prompt when it grows and shrinks
+
+        reset()
+        open()
+        rows = turns.cells.rows
+        for i in 0...rows*2
+            post.emit 'nutshell.message' "m#{i}"
+        turns.sync true
+        bottom = -> turns.state.viewTopRow() + turns.cells.rows
+        end    = bottom()
+        end ▸ turns.state.totalRows()
+
+        prompt.grabFocus()
+        prompt.state.loadLines ['a' 'b' 'c']
+        ked.arrange()
+        turns.cells.rows ▸ rows-2
+        bottom() ▸ end
+
+        prompt.state.loadLines ['a']
+        ked.arrange()
+        turns.cells.rows ▸ rows
+        bottom() ▸ end
+
+        for i in 0...rows
+            turns.onWheel type:'wheel' dir:'up' cell:[3 turns.cells.y+1]
+        mid = bottom()
+        prompt.state.loadLines ['a' 'b' 'c']
+        ked.arrange()
+        bottom() ▸ mid
+        reset()
+
+    ▸ the turns don't scroll above their top when the prompt shrinks
+
+        reset()
+        open()
+        rows = turns.cells.rows
+        for i in 0...rows*2
+            post.emit 'nutshell.message' "m#{i}"
+        prompt.grabFocus()
+        prompt.state.loadLines ['a' 'b' 'c']
+        ked.arrange()
+        turns.state.setView [0 1] 0
+        prompt.state.loadLines ['a']
+        ked.arrange()
+        turns.state.viewTopRow() ▸ 0
+        reset()
+
     ▸ keys go to the prompt while it has the focus
 
         reset()
