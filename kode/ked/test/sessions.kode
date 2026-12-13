@@ -439,8 +439,14 @@ lineInfo = file needle ->
         old   = pid:2 cwd:'/w' session:'old'
         live  = pid:3 cwd:'/w' session:'live'
 
+        named = []
+        grabSession = (s) -> named.push s
+        post.on 'coco.session' grabSession
         server.adopts(spare) ▸ true
         server.useClaude spare
+        server.useClaude spare
+        named ▸ ['spare']
+        post.removeListener 'coco.session' grabSession
         server.feedDir ▸ proj
         server.adopts(old)   ▸ true
         server.useClaude old

@@ -70,6 +70,8 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
   - a sync replaces the text, so it drops a selection. the selection of the bubble text includes the padding spaces of the bubble
   - `▾` inside a kode string is dropped by the renderer (the assert marker), tests build it with `String.fromCharCode 0x25be`
 - the history in the session `nutshell▸turns`, the last `turns.MAX` messages, comes back after a restart
+- the turns belong to one claude session, saved as `nutshell▸claude`. restored turns are held until coco posts `coco.session`
+  for the same session, another session drops them. when the feed moves to another session the turns are cleared
 - later: a dense mode, one line at the bottom like a very wide bottommsg, the last bubbles move out of turns into it
 
 ## prompt

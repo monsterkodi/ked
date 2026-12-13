@@ -128,6 +128,7 @@ use fs net readline
         @unfollow()
         @feedDir     = dir
         @feedSession = session
+        post.emit 'coco.session' session
         @feedTimer = setInterval @pollFeed 500
         @feedTimer.unref()
 

@@ -28,6 +28,17 @@ use              ◆ turns prompt spinner
         post.on 'nutshell.toggle' @toggleActive
         post.on 'nutshell.update' @onUpdate
         post.on 'session.merge'   @onSessionMerge
+        post.on 'coco.session'    @onClaudeSession
+
+    onClaudeSession: session => # the turns belong to one claude session: held ones come back for it, others go
+
+        ⮐ if not (session is str)
+        if @held
+            @turns.setMsgs @held.turns if @held.session == session
+            delete @held
+        else if @claude and @claude != session
+            @turns.clear()
+        @claude = session
 
     onSessionMerge: recent =>
 
@@ -45,6 +56,7 @@ use              ◆ turns prompt spinner
         post.removeListener 'nutshell.toggle' @toggleActive
         post.removeListener 'nutshell.update' @onUpdate
         post.removeListener 'session.merge'   @onSessionMerge
+        post.removeListener 'coco.session'    @onClaudeSession
         @spinner.setBusy false
         @turns.stop()
         @prompt.del()
@@ -119,7 +131,8 @@ use              ◆ turns prompt spinner
     save: =>
 
         s = ked.session
-        s.set 'nutshell▸turns'  @turns.entries()
+        s.set 'nutshell▸turns'  @held?.turns ? @turns.entries()
+        s.set 'nutshell▸claude' @held?.session ? @claude
         s.set 'nutshell▸draft'  @prompt.text()
         s.set 'nutshell▸sent'   @lastSent
         s.set 'nutshell▸active' @active
@@ -131,7 +144,12 @@ use              ◆ turns prompt spinner
         s = ked.session
         sized = s.get 'nutshell▸height'
         @sized = int(sized) if sized?
-        @turns.setMsgs s.get('nutshell▸turns')
+        claude = s.get 'nutshell▸claude'
+        if claude is str
+            @turns.clear()
+            @held = session:claude turns:s.get('nutshell▸turns')
+        else
+            @turns.setMsgs s.get('nutshell▸turns')
         draft = s.get 'nutshell▸draft'
         if draft is str
             @prompt.state.loadLines draft.split('\n')

@@ -61,6 +61,8 @@ reset = ->
     delete nutshell.lastSent
     delete nutshell.sized
     delete nutshell.unmaxed
+    delete nutshell.claude
+    delete nutshell.held
     delete ked.coco
     ked.session.del 'nutshell'
     ked.title.titletabs.active = tab
@@ -372,6 +374,37 @@ outsideBody = """
         nutshell.restoreFocus()
         prompt.hasFocus()           ▸ true
         forget()
+
+    ▸ restored turns wait for the claude session they came from
+
+        setup msgs:['one' 'two']
+        post.emit 'coco.session' 'abc'
+        nutshell.save()
+        ked.session.get('nutshell▸claude') ▸ 'abc'
+        saved = ked.session.get 'nutshell▸turns'
+
+        turns.clear()
+        nutshell.restore()
+        turns.msgs ▸ []
+        nutshell.save()
+        ked.session.get('nutshell▸turns') ▸ saved
+        ked.session.get('nutshell▸claude') ▸ 'abc'
+        post.emit 'coco.session' 'abc'
+        turns.msgs.map((m) -> m.text) ▸ ['one' 'two']
+
+        nutshell.save()
+        turns.clear()
+        nutshell.restore()
+        post.emit 'coco.session' 'other'
+        turns.msgs ▸ []
+        post.emit 'coco.session' 'abc'
+        turns.msgs ▸ []
+
+        say 'three'
+        post.emit 'coco.session' undefined
+        turns.msgs.length ▸ 1
+        post.emit 'coco.session' 'next'
+        turns.msgs ▸ []
 
     ▸ a new process takes the nutshell over from the old session
 
