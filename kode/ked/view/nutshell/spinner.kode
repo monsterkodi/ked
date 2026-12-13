@@ -11,7 +11,7 @@ use ../base      ◆ view
     ticks between redraws write only the spinner cells to the terminal
 ###
 
-    @SCRIPTS: [[0x1000 0x1020] [0x0c15 0x0c39] [0x0b15 0x0b39] [0x0d9a 0x0dc6] [0x4dc0 0x4dff]]
+    @SCRIPTS: [[0x1000 0x1020] [0x0c15 0x0c39] [0x0b15 0x0b39] [0x0d9a 0x0dc6]]
 
     @ANIMATION:thinking:'raider' bash:'radar' edit:'bolide'
     
