@@ -274,12 +274,12 @@ lineInfo = file needle ->
         write [prompt('apart') edit('t1') result('t1' {filePath:src structuredPatch:one}) bash('b1') result('b1') edit('t2') result('t2' {filePath:src structuredPatch:two}) done]
         reader = new cocoTrans file 0
         reader.read().map((m) -> m.type) ▸ ['task' 'edit' 'tool' 'edit' 'delta']
-        reader.takeUpdates().map((u) -> u.update) ▸ ['t1' 'b1' 't2']
+        reader.takeUpdates().filter((u) -> u.update).map((u) -> u.update) ▸ ['t1' 'b1' 't2']
 
         write [prompt('end') answer('first') answer('last') done]
         reader = new cocoTrans file 0
         msgs   = reader.read()
-        ups    = reader.takeUpdates()
+        ups    = reader.takeUpdates().filter (u) -> not u.turn
         ups.length       ▸ 1
         ups[0].final     ▸ true
         ups[0].file      ▸ file
@@ -288,7 +288,14 @@ lineInfo = file needle ->
         write [prompt('silent') done]
         reader = new cocoTrans file 0
         reader.read()
-        reader.takeUpdates() ▸ []
+        reader.takeUpdates() ▸ [{turn:'start'} {turn:'end'}]
+
+        stop    = {type:'user' timestamp:time cwd:root message:{content:[{type:'text' text:'[Request interrupted by user]'}]}}
+        summary = {type:'user' timestamp:time cwd:root isCompactSummary:true message:{content:'This session is being continued'}}
+        write [prompt('stopped') bash('b1') stop summary prompt('again')]
+        reader = new cocoTrans file 0
+        reader.read().map((m) -> m.type) ▸ ['task' 'tool' 'task' 'task']
+        reader.takeUpdates().filter((u) -> u.turn).map((u) -> u.turn) ▸ ['start' 'end' 'start']
 
         write [prompt('two files') edit('t1') edit('t2' slash.path(root 'b.kode')) edit('t3') done]
         new cocoTrans(file 0).read().map((m) -> m.text) ▸ ['two files' 'a.kode' 'b.kode' 'a.kode']
@@ -296,7 +303,7 @@ lineInfo = file needle ->
         write [prompt('failed') edit('t1') result('t1') edit('t2') result('t2') done]
         reader = new cocoTrans file 0
         reader.read().map((m) -> m.type) ▸ ['task' 'edit']
-        reader.takeUpdates().map((u) -> [u.update u.body]) ▸ [['t1' undefined]]
+        reader.takeUpdates().filter((u) -> u.update).map((u) -> [u.update u.body]) ▸ [['t1' undefined]]
 
         fs.rmSync root recursive:true force:true
         fs.rmSync file force:true
@@ -330,7 +337,7 @@ lineInfo = file needle ->
         grab = (text opt) -> got.push [text opt.type opt.ref?.file]
         post.on 'nutshell.message' grab
         ups  = []
-        grabUpdate = (u) -> ups.push u.update
+        grabUpdate = (u) -> ups.push u.update ? u.turn
         post.on 'nutshell.update' grabUpdate
 
         server = new coco dir:util.testDir('cocoTrans-coco')
@@ -365,6 +372,7 @@ lineInfo = file needle ->
 
         server.unfollow()
         server.feeding() ▸ false
+        ups[-1] ▸ 'end'
         fs.appendFileSync other full[2] + '\n'
         server.pollFeed()
         got.length ▸ 2

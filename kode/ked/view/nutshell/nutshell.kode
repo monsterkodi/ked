@@ -3,7 +3,7 @@ use ../../theme  ◆ theme
 use ../../util   ◆ cocoTools config
 use ../base      ◆ view
 use ../base      ◆ resizer
-use              ◆ turns prompt
+use              ◆ turns prompt spinner
 
 ■nutshell□view
 
@@ -15,6 +15,7 @@ use              ◆ turns prompt
         @turns     = new turns   @screen 'nutshell_turns'
         @prompt    = new prompt  @screen 'nutshell_prompt'
         @resizer   = new resizer @screen 'nutshell_resizer' 'horizontal'
+        @spinner   = new spinner @screen
         @resizer.on 'resize' @onResizer
 
         @mouseItems = [@resizer @prompt @turns]
@@ -24,16 +25,21 @@ use              ◆ turns prompt
         @setColor 'frame' theme.nutshell.frame
 
         post.on 'nutshell.toggle' @toggleActive
+        post.on 'nutshell.update' @onUpdate
         post.on 'session.merge'   @onSessionMerge
 
     onSessionMerge: recent =>
 
         ked.session.set 'nutshell' recent.nutshell if valid recent?.nutshell
 
+    onUpdate: update => @spinner.setBusy(update.turn == 'start') if update?.turn
+
     stop: =>
 
         post.removeListener 'nutshell.toggle' @toggleActive
+        post.removeListener 'nutshell.update' @onUpdate
         post.removeListener 'session.merge'   @onSessionMerge
+        @spinner.setBusy false
         @turns.stop()
         @prompt.del()
 
@@ -90,10 +96,16 @@ use              ◆ turns prompt
         ked?.session?.set 'nutshell▸active' true
         post.emit 'redraw'
 
+    show: ->
+
+        @spinner.show()
+        super()
+
     hide: ->
 
         ked?.editor?.grabFocus() if @prompt.hasFocus()
         ked?.session?.set 'nutshell▸active' @active
+        @spinner.hide()
         super()
 
     showIfActive: -> @show() if @active
@@ -153,6 +165,7 @@ use              ◆ turns prompt
         ⮐ post.emit 'message' info:'this prompt was sent already' if text == @lastSent
 
         @lastSent = text
+        @spinner.setBusy true
         post.emit 'coco.prompt' text startTurn:true
         lines = text.split '\n'
         if not ked.coco.feeding?()
@@ -171,6 +184,7 @@ use              ◆ turns prompt
         rows = min rows max(1 h-2)
 
         @prompt.layout x+px y+h-rows w-px-1 rows
+        @spinner.layout x+1 y+h-rows max(0 px-2) 1
         @turns.layout  x+1 y+1 w-1 max(0 h-1-rows)
 
     onKey: key event =>
@@ -222,5 +236,6 @@ use              ◆ turns prompt
         bg = @prompt.bgColor()
         @cells.fill_rect 0 py @cells.cols-1 py+@prompt.cells.rows-1 ' ' bg bg
         @prompt.draw()
+        @spinner.draw()
 
 export nutshell

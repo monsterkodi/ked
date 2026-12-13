@@ -72,6 +72,11 @@ use ◆ detector cocoDelta
         plain = text.replace(/```[\s\S]*?```/g ' ').replace(/`[^`\n]*`/g ' ')
         /[\p{L}\p{N})\]]\?+(?=\s|$)/u.test plain
 
+    @isInterrupt: entry ->
+
+        ⮐ false if entry?.type != 'user' or entry.isSidechain
+        cocoTrans.textOf(entry.message?.content).startsWith '[Request interrupted'
+
     @turnOf: entry ref ->
 
         ⮐ null if not entry or entry.isSidechain or entry.isMeta
@@ -262,10 +267,14 @@ use ◆ detector cocoDelta
             @flushDelta msgs entry
             @updates.push final:true file:@lastAnswer.file offset:@lastAnswer.offset if @lastAnswer
             @lastAnswer = null
+            @updates.push turn:'end'
             ⮐
+
+        @updates.push turn:'end' if cocoTrans.isInterrupt entry
 
         msg = cocoTrans.turnOf entry ref
         ⮐ if not msg
+        @updates.push turn:'start' if msg.type in ['ask' 'task'] and not entry.isCompactSummary
         @flushDelta msgs entry if msg.type in ['ask' 'task']
         @lastAnswer = null   if msg.type in ['ask' 'task']
         @lastAnswer = msg.ref if msg.type == 'answer'

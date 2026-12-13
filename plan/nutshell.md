@@ -102,6 +102,8 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 - `nutshell.minHeight` (2): the least rows, for the config height and the drag: the divider and one prompt row
 - `nutshell.maxHeight` (30): the most rows, for the config height and the drag, and never more than the screen rows: at full height the divider is in the top row, over the title, and the editor gets 0 rows
 - `nutshell.maxAutoExpandRows` (6): the rows the prompt grows to, then it scrolls
+- `nutshell.maxMessageRows` (1000): the most body rows of a message, then `… N more lines`
+- `nutshell.spinnerFps` (30): the frames per second of the spinner, read when a turn starts
 - both are read on every layout, so a change in the config file is live
 - the nutshell keeps one cell of margin left and right (`nutshell.MARGIN`)
 
@@ -193,6 +195,19 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
   `turns.onUpdate` finds the answer by its ref and sets its symbol, the session keeps it
 - an expanded body of an ask, task or answer ends with a blank row (`turns.SPACED_TYPES`), it belongs to the message and folds with it
 - code blocks keep the nutshell background in the indent, except its last `turns.CODE_PAD` (2) columns: a padding of block background before the code
+
+## spinner
+
+- `view/nutshell/spinner.kode` sits left of the top prompt row, in the indent minus one cell on each side (5 cells for an indent of 7)
+- a comet of `spinner.LENGTH` (8) braille dots runs clockwise around the edge of the 2×4 dot grid of its cells.
+  theme `nutshell.spinnerHead` for the head, `spinnerBody` for the first half of the tail, `spinnerTail` for the rest, bg is `prompt.bgColor()`
+- busy from a send in the nutshell and `{turn:'start'}`, idle at `{turn:'end'}`. the reader pushes those as `nutshell.update`:
+  start for an ask or task (not the compaction summary), end at `turn_duration` and at `[Request interrupted…`
+  (an interrupt often has no `turn_duration`). `coco.unfollow` ends it too
+- full redraws draw it into the screen buffer. the timer ticks only write its own cells to the terminal (cursor saved and restored),
+  no ked redraw. a tick skips cells whose char in the buffer isn't the one it drew there, so a popup over it stays intact.
+  hidden with the nutshell
+- later: colors and animation per state (thinking, tool running)
 
 ## claude's answers
 

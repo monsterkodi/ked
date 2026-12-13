@@ -1,0 +1,92 @@
+use ../../../kxk ▪ post
+use ../../theme  ◆ theme color
+use ../../util   ◆ config
+use ../base      ◆ view
+
+■spinner□view
+###
+    a comet of braille dots that runs around its cells while a turn is active
+    ticks between redraws write only the spinner cells to the terminal
+###
+
+    @LENGTH: 8
+    @BITS: [[0x01 0x08] [0x02 0x10] [0x04 0x20] [0x40 0x80]]
+
+    @: screen ->
+
+        super screen 'nutshell_spinner'
+
+        @busy  = false
+        @step  = 0
+        @timer = null
+        @drawn = []
+
+    @path: cols ->
+
+        w = cols*2
+        dots = []
+        dots.push [x 0]   for x in 0...w
+        dots.push [w-1 y] for y in 1...4
+        dots.push [w-2-i 3] for i in 0..w-2
+        dots.push [0 y]   for y in 2..1
+        dots
+
+    @frame: step cols ->
+
+        path  = spinner.path cols
+        cells = [0...cols].map -> bits:0 age:null
+        for i in 0...min(spinner.LENGTH path.length)
+            [x y] = path[((step-i) % path.length + path.length) % path.length]
+            cell = cells[int(x/2)]
+            cell.bits |= spinner.BITS[y][x%2]
+            cell.age = i if not cell.age?
+        cells.map (c) -> char:(c.bits ? String.fromCharCode(0x2800+c.bits) : ' ') age:c.age
+
+    @colorOf: age ->
+
+        ⮐ theme.nutshell.spinnerHead if age == 0
+        ⮐ theme.nutshell.spinnerBody if age < spinner.LENGTH/2
+        theme.nutshell.spinnerTail
+
+    setBusy: busy =>
+
+        busy = busy == true
+        ⮐ if busy == @busy
+        @busy = busy
+        if @busy
+            fps    = max 1 config.get('nutshell.spinnerFps' 30)
+            @timer = setInterval @tick 1000/fps
+            @timer.unref?()
+        else
+            clearInterval @timer if @timer
+            @timer = null
+            post.emit 'redraw'
+
+    bg: => ked?.nutshell?.prompt.bgColor() ? theme.nutshell.prompt
+
+    draw: =>
+
+        @drawn = []
+        ⮐ if not @busy or @hidden() or @cells.cols < 1
+        bg = @bg()
+        for cell,i in spinner.frame @step @cells.cols
+            @cells.set i 0 cell.char spinner.colorOf(cell.age) bg
+            @drawn[i] = cell.char
+
+    tick: =>
+
+        ⮐ if not @busy or @hidden() or @cells.cols < 1 or empty(@drawn)
+        @step += 1
+        bg  = color.bg_rgb @bg()
+        out = ''
+        for cell,i in spinner.frame @step @cells.cols
+            x = @cells.x + i
+            y = @cells.y
+            continue if @screen.get_char(x y) != @drawn[i]
+            fg = spinner.colorOf cell.age
+            @screen.set x y cell.char fg @bg()
+            @drawn[i] = cell.char
+            out += "\x1b[#{y+1};#{x+1}H" + color.fg_rgb(fg) + bg + cell.char
+        @screen.t.write "\x1b7#{out}\x1b[0m\x1b8" if out.length
+
+export spinner

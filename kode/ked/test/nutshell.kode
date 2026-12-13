@@ -15,6 +15,7 @@ indent   = turns.constructor.INDENT
 reset = ->
     nutshell.setActive false
     nutshell.hide()
+    nutshell.spinner.setBusy false
     turns.clear()
     prompt.state.loadLines ['']
     prompt.state.clearHistory()
@@ -1177,6 +1178,87 @@ outsideBody = """
         prompt.cells.x + prompt.cells.cols ▸ nutshell.cells.x + nutshell.cells.cols - 1
         reset()
 
+    ▸ the spinner shows the turn activity
+
+        reset()
+        open()
+        spin  = nutshell.spinner
+        chars = -> [0...spin.cells.cols].map((i) -> ked.screen.get_char(spin.cells.x+i spin.cells.y))
+        spin.cells.x    ▸ nutshell.cells.x + 1
+        spin.cells.cols ▸ prompt.cells.x - nutshell.cells.x - 2
+        spin.cells.cols ▸ indent - 1
+        spin.cells.y    ▸ prompt.cells.y
+        spin.cells.rows ▸ 1
+        prompt.state.loadLines ['a' 'b' 'c']
+        ked.arrange()
+        spin.cells.y    ▸ prompt.cells.y
+
+        spin.busy ▸ false
+        ked.screen.init()
+        nutshell.draw()
+        chars().join('').trim() ▸ ''
+
+        post.emit 'nutshell.update' turn:'start'
+        spin.busy ▸ true
+        ked.screen.init()
+        nutshell.draw()
+        chars().join('').trim().length > 0 ▸ true
+        chars().every((c) -> c == ' ' or 0x2800 <= c.charCodeAt(0) <= 0x28ff) ▸ true
+        ked.screen.get_char(nutshell.cells.x spin.cells.y)  ▸ ' '
+        ked.screen.get_char(prompt.cells.x-1 spin.cells.y)  ▸ ' '
+        ked.screen.get_bg(spin.cells.x spin.cells.y)        ▸ prompt.bgColor()
+        ked.screen.get_fg(spin.cells.x spin.cells.y)        ▸ theme.nutshell.spinnerHead
+        shown = chars().join('')
+
+        [sent orig] = capture()
+        ked.t.out = []
+        spin.tick()
+        post.emit = orig
+        sent.filter((s) -> s[0] == 'redraw') ▸ []
+        out = ked.t.written()
+        out.includes("\x1b[#{spin.cells.y+1};#{spin.cells.x+1}H") ▸ true
+        chars().join('') == shown ▸ false
+
+        ked.screen.set spin.cells.x spin.cells.y 'X'
+        ked.t.out = []
+        spin.tick()
+        ked.t.written().includes("\x1b[#{spin.cells.y+1};#{spin.cells.x+1}H") ▸ false
+        ked.screen.get_char(spin.cells.x spin.cells.y) ▸ 'X'
+
+        nutshell.hide()
+        ked.t.out = []
+        spin.tick()
+        ked.t.written() ▸ ''
+        nutshell.show()
+        ked.arrange()
+
+        post.emit 'nutshell.update' turn:'end'
+        spin.busy ▸ false
+        ked.screen.init()
+        nutshell.draw()
+        chars().join('').trim() ▸ ''
+        reset()
+
+    ▸ the comet runs around the braille dots
+
+        spinner = nutshell.spinner.constructor
+        spinner.path(5).length ▸ 24
+        spinner.path(5)[0]     ▸ [0 0]
+        spinner.path(5)[10]    ▸ [9 1]
+        cells = spinner.frame 0 5
+        cells.length  ▸ 5
+        cells[0].char ▸ String.fromCharCode(0x28c7)
+        cells[0].age  ▸ 0
+        cells[1].char ▸ String.fromCharCode(0x28c0)
+        cells[1].age  ▸ 5
+        cells[2].char ▸ String.fromCharCode(0x2840)
+        cells[3].char ▸ ' '
+        spinner.frame(1 5)[0].char  ▸ String.fromCharCode(0x28cf)
+        spinner.frame(10 5)[4].char ▸ String.fromCharCode(0x2819)
+        spinner.frame(10 5)[4].age  ▸ 0
+        spinner.frame(10 5)[0].char ▸ ' '
+        spinner.frame(34 5)         ▸ spinner.frame(10 5)
+
     ▸ the turns scroll with the prompt when it grows and shrinks
 
         reset()
@@ -1375,6 +1457,7 @@ outsideBody = """
         turns.msgs[0].body     ▸ 'hello\n\nworld'
         nutshell.lastSent      ▸ 'hello\n\nworld'
         prompt.hasFocus()      ▸ true
+        nutshell.spinner.busy  ▸ true
         delete ked.coco
         reset()
 

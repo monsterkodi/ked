@@ -163,6 +163,7 @@ TOOLS = toolSchemas cocoTools.tools
     unfollow: =>
 
         clearInterval @feedTimer if @feedTimer
+        post.emit 'nutshell.update' turn:'end' if @feed
         @feedTimer = null
         @feedDir   = null
         @feed      = null
