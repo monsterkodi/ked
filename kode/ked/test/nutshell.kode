@@ -282,7 +282,7 @@ outsideBody = """
         grip.cells.cols ▸ ked.t.cols()
 
         draw()
-        row(grip.cells.y).slice(0 4).trim() ▸ ''
+        row(grip.cells.y).slice(0 1).trim() ▸ ''
 
         mouse 'move' grip.cells.y
         grip.hover ▸ true

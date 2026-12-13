@@ -4,7 +4,7 @@ use ../../util   ◆ config
 use ../../coco   ◆ kedmcp sessions
 use ../base      ◆ view
 use ../base      ◆ resizer
-use              ◆ turns prompt spinner status
+use              ◆ turns prompt spinner status nutmenu
 
 ■nutshell□view
 
@@ -18,9 +18,10 @@ use              ◆ turns prompt spinner status
         @resizer   = new resizer @screen 'nutshell_resizer' 'horizontal'
         @spinner   = new spinner @screen
         @status    = new status  @screen
+        @nutmenu   = new nutmenu @screen
         @resizer.on 'resize' @onResizer
 
-        @mouseItems = [@resizer @prompt @turns]
+        @mouseItems = [@nutmenu @resizer @prompt @turns]
         @wheelItems = [@prompt @turns]
 
         @setColor 'bg'    theme.nutshell.bg
@@ -226,6 +227,7 @@ use              ◆ turns prompt spinner status
 
         @resizer.layout x y w 1
         half = int w/2
+        @nutmenu.layout x+1 y half-1 1
         @status.layout x+half y w-half-1 1
 
         px = 1 + turns.INDENT
@@ -281,6 +283,7 @@ use              ◆ turns prompt spinner status
         @cells.fill_rect 0 0 @cells.cols-1 @cells.rows-1 ' ' @color.bg @color.bg
         @cells.fill_row  0 0 @cells.cols-1 ' ' @color.frame @color.frame
         @resizer.draw()
+        @nutmenu.draw()
         @status.draw()
         @turns.draw()
         py = @prompt.cells.y - @cells.y

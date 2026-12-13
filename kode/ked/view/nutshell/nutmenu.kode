@@ -1,0 +1,45 @@
+use ../../theme ◆ theme
+use ../base     ◆ view radio msg
+
+■nutmenu□view
+###
+    the menu in the left half of the resizer row of the nutshell
+    action selects what happens: filter expand collapse
+    msgtyp selects the message type it applies to
+###
+
+    @ACTIONS: ['filter' 'expand' 'collapse']
+    @MSGTYPS: ['ask' 'answer' 'tool' 'edit' 'compact']
+
+    @: @screen ->
+
+        super @screen 'nutmenu'
+
+        @action = new radio @screen 'nutmenu_action'
+        @msgtyp = new radio @screen 'nutmenu_msgtyp'
+
+        for r in [@action @msgtyp]
+            r.setColor 'bg' theme.nutshell.frame
+
+        @action.setOptions nutmenu.ACTIONS.map((a) -> color:theme.nutshell.hover label:msg.ICONS[a])
+        @msgtyp.setOptions nutmenu.MSGTYPS.map((t) -> color:theme.message[t].bg  label:msg.ICONS[t])
+
+        @mouseItems = [@action @msgtyp]
+
+    layout: x y w h ->
+
+        super x y w h
+
+        aw = min nutmenu.ACTIONS.length*3 int(w/2)
+        mw = min nutmenu.MSGTYPS.length*3 max(0 w-aw-1)
+        @action.layout x    y aw h
+        @msgtyp.layout x+aw+1 y mw h
+
+    draw: =>
+
+        ⮐ if @hidden() or @collapsed()
+
+        @action.draw()
+        @msgtyp.draw()
+
+export nutmenu

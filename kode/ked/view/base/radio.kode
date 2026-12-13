@@ -6,9 +6,9 @@ use             ◆ view
     ☎ selected  index               # the selected option changed
     ###
 
-    @: screen name ->
+    @: @screen @name ->
 
-        super screen name
+        super @screen @name
 
         @setColor 'bg' theme.colorpicker.bg
         @setColor 'fg' theme.colorpicker.fg

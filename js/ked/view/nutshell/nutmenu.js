@@ -1,0 +1,71 @@
+var _k_ = {extend: function (c,p) {for (var k in p) { if (Object.hasOwn(p, k)) c[k] = p[k] } function ctor() { this.constructor = c; } ctor.prototype = p.prototype; c.prototype = new ctor(); c.__super__ = p.prototype; return c;}, min: function (x,y) { if (arguments.length === 2 && typeof x === 'number' && typeof y === 'number' && x === x && y === y) {return (y < x ? y : x) + 0}; var m = Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.min.apply(_k_.min,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n < m ? n : m}}}; return m }, max: function (x,y) { if (arguments.length === 2 && typeof x === 'number' && typeof y === 'number' && x === x && y === y) {return (y > x ? y : x) + 0}; var m = -Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.max.apply(_k_.max,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n > m ? n : m}}}; return m }}
+
+var nutmenu
+
+import theme from "../../theme/theme.js"
+
+import view from "../base/view.js"
+import radio from "../base/radio.js"
+import msg from "../base/msg.js"
+
+
+nutmenu = (function ()
+{
+    _k_.extend(nutmenu, view)
+    nutmenu["ACTIONS"] = ['filter','expand','collapse']
+    nutmenu["MSGTYPS"] = ['ask','answer','tool','edit','compact']
+    function nutmenu (screen)
+    {
+        this.screen = screen
+    
+        var r
+
+        this["draw"] = this["draw"].bind(this)
+        nutmenu.__super__.constructor.call(this,this.screen,'nutmenu')
+        this.action = new radio(this.screen,'nutmenu_action')
+        this.msgtyp = new radio(this.screen,'nutmenu_msgtyp')
+        var list = [this.action,this.msgtyp]
+        for (var _a_ = 0; _a_ < list.length; _a_++)
+        {
+            r = list[_a_]
+            r.setColor('bg',theme.nutshell.frame)
+        }
+        this.action.setOptions(nutmenu.ACTIONS.map(function (a)
+        {
+            return {color:theme.nutshell.hover,label:msg.ICONS[a]}
+        }))
+        this.msgtyp.setOptions(nutmenu.MSGTYPS.map(function (t)
+        {
+            return {color:theme.message[t].bg,label:msg.ICONS[t]}
+        }))
+        this.mouseItems = [this.action,this.msgtyp]
+    }
+
+    nutmenu.prototype["layout"] = function (x, y, w, h)
+    {
+        nutmenu.__super__.layout.call(this,x,y,w,h)
+    
+        var aw, mw
+
+        aw = _k_.min(nutmenu.ACTIONS.length * 3,parseInt(w / 2))
+        mw = _k_.min(nutmenu.MSGTYPS.length * 3,_k_.max(0,w - aw - 1))
+        this.action.layout(x,y,aw,h)
+        return this.msgtyp.layout(x + aw + 1,y,mw,h)
+    }
+
+    nutmenu.prototype["draw"] = function ()
+    {
+        if (this.hidden() || this.collapsed())
+        {
+            return
+        }
+        this.action.draw()
+        return this.msgtyp.draw()
+    }
+
+    return nutmenu
+})()
+
+export default nutmenu;
+
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoibnV0bWVudS5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4va29kZS9rZWQvdmlldy9udXRzaGVsbC9udXRtZW51LmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7T0FBa0IsWUFBUjs7T0FDUSxXQUFYO09BQWdCLFlBQWhCO09BQXNCLFVBQXRCOzs7QUFFTixXQUFEOzt3QkFBUztJQU9MLFNBQUMsYUFBVSxTQUFTLFNBQVM7SUFDN0IsU0FBQyxhQUFVLE1BQU0sU0FBUyxPQUFPLE9BQU87YUFFeEMsU0FBSTs7UUFBRDs7Ozs7Z0RBRU8sS0FBQyxPQUFPO1FBRWQsS0FBQyxhQUFhLE1BQU0sS0FBQyxPQUFPO1FBQzVCLEtBQUMsYUFBYSxNQUFNLEtBQUMsT0FBTztvQkFFbEIsS0FBQyxPQUFPLEtBQUM7OztZQUFmO1lBQ0EsRUFBRSxTQUFTLEtBQUssTUFBTSxTQUFTOztRQUVuQyxLQUFDLE9BQU8sV0FBVyxRQUFRLFFBQVEsY0FBSzs7b0JBQU0sTUFBTSxNQUFNLFNBQVMsTUFBTSxNQUFNLElBQUksTUFBTTs7UUFDekYsS0FBQyxPQUFPLFdBQVcsUUFBUSxRQUFRLGNBQUs7O29CQUFNLE1BQU0sTUFBTSxRQUFRLEdBQUcsR0FBSSxNQUFNLElBQUksTUFBTTs7UUFFekYsS0FBQyxjQUFjLEtBQUMsT0FBTyxLQUFDOzs7dUJBRTVCLHFCQUFRLEdBQUUsR0FBRSxHQUFFOzsyQ0FFSixFQUFFLEVBQUUsRUFBRTs7OztRQUVaLGFBQVMsUUFBUSxRQUFRLFNBQU8sV0FBTSxJQUFFO1FBQ3hDLGFBQVMsUUFBUSxRQUFRLFNBQU8sVUFBTSxFQUFFLElBQUUsS0FBRztRQUM3QyxLQUFDLE9BQU8sT0FBTyxFQUFLLEVBQUUsR0FBRztlQUN6QixLQUFDLE9BQU8sT0FBTyxJQUFFLEtBQUcsRUFBRSxFQUFFLEdBQUc7Ozt1QkFFL0I7O1lBRVMsS0FBQyxZQUFZLEtBQUM7Ozs7UUFFbkIsS0FBQyxPQUFPO2VBQ1IsS0FBQyxPQUFPOzs7V0F2Q2Y7OztlQXlDTSJ9
