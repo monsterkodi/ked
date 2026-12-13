@@ -1,9 +1,12 @@
+var _k_ = {isObj: function (o) {return !(o == null || typeof o != 'object' || o.constructor.name !== 'Object')}, empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}}
+
 var status
 
 import kxk from "../../kxk.js"
 let slash = kxk.slash
 let post = kxk.post
 let watcher = kxk.watcher
+let noon = kxk.noon
 
 
 status = (function ()
@@ -43,16 +46,24 @@ status = (function ()
         return slash.dir(path) === this.dir && status.SESSION.test(slash.file(path))
     }
 
-    status.prototype["onFileChange"] = function (event)
+    status.prototype["onFileChange"] = async function (event)
     {
+        var stats
+
         if (!this.isSession(event.path))
         {
             return
         }
-        if (this.log)
+        if (event.change === 'delete')
         {
-            console.log('status',event.change,event.path)
+            return
         }
+        stats = await noon.load(event.path)
+        if (!(_k_.isObj(stats)) || _k_.empty(stats))
+        {
+            return
+        }
+        return post.emit('coco.status',stats)
     }
 
     return status
@@ -60,4 +71,4 @@ status = (function ()
 
 export default status;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoic3RhdHVzLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi9rb2RlL2tlZC9jb2NvL3N0YXR1cy5rb2RlIl0sIm1hcHBpbmdzIjoiOztPQUFVLFVBQUE7SUFBTTtJQUFNO0lBQUs7OztBQUUxQixVQUFEOztJQU1JLFFBQUMsWUFBUzthQUVWLFFBQUc7Ozs7O1FBRUMsS0FBQyxPQUFNLGNBQUEsSUFBSztRQUNaLEtBQUMsT0FBTSxjQUFBLElBQUs7OztzQkFFaEI7O2FBRWEsS0FBQzs7OztRQUNWLEtBQUMsTUFBTSxNQUFNLFFBQVEsS0FBQztRQUN0QixLQUFLLEdBQUcsY0FBYyxLQUFDO2NBQ3JCLFFBQVEsTUFBTSxLQUFDLEtBQUksVUFBVTtZQUNELEtBQUM7O1lBQS9CLFlBQUksa0JBQWtCLEtBQUM7Ozs7c0JBRTNCOztlQUVJLEtBQUssZUFBZSxjQUFjLEtBQUM7OztzQkFFdkMsd0JBQVc7O2VBQVEsTUFBTSxJQUFJLFVBQVMsS0FBQyxPQUFRLE9BQU8sUUFBUSxLQUFLLE1BQU0sS0FBSzs7O3NCQUU5RSwyQkFBYzs7YUFFRCxLQUFDLFVBQVUsTUFBTTs7OztZQUNjLEtBQUM7O1lBQXpDLFlBQUksU0FBUyxNQUFNLE9BQU8sTUFBTTs7OztXQTlCdkM7OztlQWdDTSJ9
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoic3RhdHVzLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi9rb2RlL2tlZC9jb2NvL3N0YXR1cy5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQVUsVUFBQTtJQUFNO0lBQU07SUFBSztJQUFROzs7QUFFbEMsVUFBRDs7SUFNSSxRQUFDLFlBQVM7YUFFVixRQUFHOzs7OztRQUVDLEtBQUMsT0FBTSxjQUFBLElBQUs7UUFDWixLQUFDLE9BQU0sY0FBQSxJQUFLOzs7c0JBRWhCOzthQUVhLEtBQUM7Ozs7UUFDVixLQUFDLE1BQU0sTUFBTSxRQUFRLEtBQUM7UUFDdEIsS0FBSyxHQUFHLGNBQWMsS0FBQztjQUNyQixRQUFRLE1BQU0sS0FBQyxLQUFJLFVBQVU7WUFDRCxLQUFDOztZQUEvQixZQUFJLGtCQUFrQixLQUFDOzs7O3NCQUUzQjs7ZUFFSSxLQUFLLGVBQWUsY0FBYyxLQUFDOzs7c0JBRXZDLHdCQUFXOztlQUFRLE1BQU0sSUFBSSxVQUFTLEtBQUMsT0FBUSxPQUFPLFFBQVEsS0FBSyxNQUFNLEtBQUs7OztzQkFFOUUsaUNBQWM7Ozs7YUFFRCxLQUFDLFVBQVUsTUFBTTs7OztZQUNyQixNQUFNLFdBQVU7Ozs7UUFDckIsY0FBUyxLQUFLLEtBQUssTUFBTTtjQUNOLFVBQVQscUJBQXVCOzs7O2VBQ2pDLEtBQUssS0FBSyxjQUFjOzs7V0FqQy9COzs7ZUFtQ00ifQ==

@@ -1,5 +1,5 @@
 use ../util     ◆ config
-use ../coco     ◆ coco bridge kitty kedmcp
+use ../coco     ◆ coco bridge kitty kedmcp status
 use ../index    ◆ prjcts
 use ../edit     ◆ mode
 use ../edit/tool ◆ belt
@@ -84,6 +84,31 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         ◯ server.stop()
         fs.existsSync(server.socketFile) ▸ false
         fs.existsSync(server.lockFile) ▸ false
+
+  ▸ the status of a session
+
+        dir  = util.testDir 'coco-status'
+        id   = '9676c99d-c416-4c98-835f-b981fb4318e5'
+        file = slash.path dir "#{id}.noon"
+        got  = []
+        take = (stats) -> got.push stats
+        post.on 'coco.status' take
+        stat = new status dir:dir
+
+        fs.writeFileSync file "session_id  #{id}\ncontext_window\n    used_percentage  11\n"
+        ◯ stat.onFileChange path:file change:'modify'
+        got ▸ [{session_id:id context_window:{used_percentage:11}}]
+
+        ◯ stat.onFileChange path:file change:'delete'
+        ◯ stat.onFileChange path:slash.path(dir 'data.noon') change:'modify'
+        ◯ stat.onFileChange path:slash.path(dir "other/#{id}.noon") change:'modify'
+        got.length ▸ 1
+
+        fs.writeFileSync file ''
+        ◯ stat.onFileChange path:file change:'modify'
+        got.length ▸ 1
+
+        post.removeListener 'coco.status' take
 
   ▸ the tests never reach a real kitty
 

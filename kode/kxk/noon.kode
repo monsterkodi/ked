@@ -472,7 +472,7 @@ load = p ext ◯->
         # log "noon load" str
         parseStr str p ext
     else
-        log 'noon load null'
+        # log 'noon load null'
         null
                     
 save = p data strOpt ◯->

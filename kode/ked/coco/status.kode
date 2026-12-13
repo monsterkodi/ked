@@ -1,4 +1,4 @@
-use ../../kxk ▪ slash post watcher
+use ../../kxk ▪ slash post watcher noon
 
 ■status
     ###
@@ -27,9 +27,12 @@ use ../../kxk ▪ slash post watcher
 
     isSession: path => slash.dir(path) == @dir and status.SESSION.test slash.file(path)
 
-    onFileChange: event =>
+    onFileChange: event ◯=>
 
         ⮐ if not @isSession event.path
-        log 'status' event.change event.path if @log
+        ⮐ if event.change == 'delete'
+        stats =◯ noon.load event.path
+        ⮐ if not (stats is obj) or empty stats
+        post.emit 'coco.status' stats
 
 export status
