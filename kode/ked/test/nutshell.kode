@@ -421,7 +421,7 @@ outsideBody = """
         post.emit 'session.merge' {files:{} nutshell:{draft:'kept' active:true height:9 turns:[{text:'t' type:'info' symbol:'' time:1}]}}
         ked.session.get('nutshell▸draft')  ▸ 'kept'
         ked.session.get('nutshell▸active') ▸ true
-        ked.session.get('nutshell▸height') ▸ 9
+        ked.session.get('nutshell▸height') ▸ undefined
         ked.session.get('nutshell▸turns').length ▸ 1
 
         ked.session.del 'nutshell'

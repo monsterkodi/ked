@@ -42,7 +42,10 @@ use              ◆ turns prompt spinner
 
     onSessionMerge: recent =>
 
-        ked.session.set 'nutshell' recent.nutshell if valid recent?.nutshell
+        ⮐ if not valid recent?.nutshell
+        nut = Object.assign {} recent.nutshell
+        delete nut.height
+        ked.session.set 'nutshell' nut
 
     onUpdate: update =>
 
