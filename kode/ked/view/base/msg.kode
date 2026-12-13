@@ -11,16 +11,19 @@ use ../base      ◆ bubble
 ###
 
     @ICONS: 
-        info:    '⦿' 
-        error:   '⚠'         
-        ask:     '' #   󰘥  ❯
-        task:    ''
-        answer:  '🗩' #  🗩 
-        tool:    ''
-        read:    '👁︎'
-        write:   ''
-        edit:    ''
-        compact: ''
+        info:     '⦿' 
+        error:    '⚠'         
+        ask:      '' #   󰘥  ❯
+        task:     ''
+        answer:   '🗩' #  🗩 
+        tool:     ''
+        read:     '👁︎'
+        write:    ''
+        edit:     ''
+        compact:  ''
+        filter:   '󰈲'
+        expand:   '' 
+        collapse: '' #     
         delta:   icons.diff
 
     @FINAL: String.fromCharCode(0xf075)

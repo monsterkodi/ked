@@ -108,6 +108,7 @@ the defaults are in the code, next to where each value is read
 - `nutshell.maxAutoExpandRows`: the rows the prompt grows to, then it scrolls
 - `nutshell.maxMessageRows`: the most body rows of a message, then `… N more lines`
 - `nutshell.spinnerFps`: the frames per second of the spinner, read when a turn starts
+- `nutshell.promptSaveMs`: the milliseconds between saves of the unsent prompt into the session, 1000 by default, at least 50, read when the nutshell is restored
 - `nutshell.spinnerFollowsAction`: the spinner takes the colors of the running tool's bubble, read every frame
 - `nutshell.spinner.animation.<key>`: the animation per tool or bubble type, see the spinner
 - the heights are read on every layout, so a change in the config file is live

@@ -44,9 +44,7 @@ use              ◆ turns prompt spinner status
     onSessionMerge: recent =>
 
         ⮐ if not valid recent?.nutshell
-        nut = Object.assign {} recent.nutshell
-        delete nut.height
-        ked.session.set 'nutshell' nut
+        ked.session.set 'nutshell' recent.nutshell
 
     onUpdate: update =>
 
@@ -55,8 +53,26 @@ use              ◆ turns prompt spinner status
             @spinner.setBusy true if update.action
             @spinner.setAction update.action update.tool
 
+    saveDraft: =>
+
+        ⮐ if @stopped or not ked?.session
+        text = @prompt.text()
+        ⮐ if text == @savedDraft
+        @savedDraft = text
+        ked.session.set 'nutshell▸draft' text
+
+    startDraft: =>
+
+        ⮐ if @draftTimer
+        @draftTimer = setInterval @saveDraft nutshell.configInt('nutshell.promptSaveMs' 1000 50)
+        @draftTimer.unref?()
+
     stop: =>
 
+        @saveDraft()
+        @stopped = true
+        clearInterval @draftTimer if @draftTimer
+        @draftTimer = null
         post.removeListener 'nutshell.toggle' @toggleActive
         post.removeListener 'nutshell.update' @onUpdate
         post.removeListener 'session.merge'   @onSessionMerge
@@ -138,7 +154,7 @@ use              ◆ turns prompt spinner status
         s = ked.session
         s.set 'nutshell▸turns'  @held?.turns ? @turns.entries()
         s.set 'nutshell▸claude' @held?.session ? @claude
-        s.set 'nutshell▸draft'  @prompt.text()
+        @saveDraft()
         s.set 'nutshell▸sent'   @lastSent
         s.set 'nutshell▸active' @active
         s.set 'nutshell▸height' @sized
@@ -160,6 +176,8 @@ use              ◆ turns prompt spinner status
         if draft is str
             @prompt.state.loadLines draft.split('\n')
             @prompt.toEnd()
+            @savedDraft = draft
+        @startDraft()
         @lastSent = s.get 'nutshell▸sent'
         @wantFocus = s.get('nutshell▸focus') == true
         if s.get 'nutshell▸active'
