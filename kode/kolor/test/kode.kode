@@ -57,7 +57,29 @@ lang 'kode'
     
         rgs = ranges "switch a"
         inc rgs, 0 "switch"     ▸ 'keyword'
-        
+
+    ▸ by
+
+        rgs = ranges "for i in 0..10 by 5"
+        inc rgs, 0  "for"       ▸ 'keyword'
+        inc rgs, 6  "in"        ▸ 'keyword'
+        inc rgs, 15 "by"        ▸ 'keyword'
+
+        rgs = ranges "for i in a...b by -1"
+        inc rgs, 15 "by"        ▸ 'keyword'
+
+        rgs = ranges "    for i in 0...n by 2"
+        inc rgs, 19 "by"        ▸ 'keyword'
+
+        rgs = ranges "x = by + 1"
+        inc rgs, 4 "by"         ▸ 'text'
+
+        rgs = ranges "for by in list"
+        inc rgs, 4 "by"         ▸ 'text'
+
+        rgs = ranges "for i in list by"
+        inc rgs, 14 "by"        ▸ 'text'
+
     ▸ dictionary
         
         rgs = ranges " a: b"

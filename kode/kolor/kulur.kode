@@ -576,8 +576,13 @@ kodeWord = ->
             setValue 0 'text'
             ⮐ 0
 
+    if chunk.match == 'by' and getChunk(-chunkIndex)?.match == 'for'
+        if line.chunks.slice(0 chunkIndex).some((c) -> c.clss.endsWith('range'))
+            setValue 0 'keyword'
+            ⮐ 1
+
     if prev = getChunk -1
-        
+
         if prev.match == 'use'
             setValue 0 'require'
             ⮐ 1
