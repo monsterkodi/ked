@@ -33,6 +33,8 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 - `cmd+return` sends it too, only while the prompt is focused, otherwise the editor keeps its own `cmd+return`
 - the prompt never sends the same text twice: after a send the text is remembered until the prompt changes
 - `ctrl+alt+cmd+c` appends the text to the prompt after a blank line without raising and without the focus
+- `ctrl+alt+cmd+c` in the prompt is `nutshell.toggleMaximized`: full height (`limit Infinity`), again restores the height from before,
+  `nutshell.height` from the config when it got to full height by a drag. a drag forgets the restore height
 - `shift+alt+cmd+c` shows and hides the nutshell
 - `esc` doesn't hide it
 - `esc` in the prompt without a selection or extra cursors gives the focus back to the view that had it (`view.returnFocus`),

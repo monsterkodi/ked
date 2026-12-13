@@ -60,7 +60,21 @@ use              ◆ turns prompt
         ked?.session?.set 'nutshell▸height' @sized
         post.emit 'redraw'
 
-    onResizer: cell => @resize @cells.screen.t.rows()-(@resizer.cells.y+cell[1])
+    onResizer: cell =>
+
+        delete @unmaxed
+        @resize @cells.screen.t.rows()-(@resizer.cells.y+cell[1])
+
+    toggleMaximized: =>
+
+        full = @limit Infinity
+        if @height() >= full
+            rows = @unmaxed ? nutshell.configInt('nutshell.height' 10 1)
+            delete @unmaxed
+            @resize rows
+        else
+            @unmaxed = @height()
+            @resize full
 
     toggleActive: =>
 

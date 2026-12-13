@@ -1595,6 +1595,33 @@ outsideBody = """
         nutshell.lastSent ▸ undefined
         reset()
 
+    ▸ ctrl+alt+cmd+c in the prompt maximizes the nutshell and restores it
+
+        reset()
+        delete config.data.nutshell
+        nutshell.sized = 7
+        open()
+        prompt.grabFocus()
+        prompt.state.loadLines ['draft']
+        press 'ctrl+alt+cmd+c'
+        ked.arrange()
+        nutshell.height()      ▸ ked.t.rows()
+        nutshell.cells.y       ▸ 0
+        prompt.state.getText() ▸ 'draft'
+        prompt.hasFocus()      ▸ true
+
+        press 'ctrl+alt+cmd+c'
+        ked.arrange()
+        nutshell.height()      ▸ 7
+        ked.session.get('nutshell▸height') ▸ 7
+
+        nutshell.resize ked.t.rows()
+        press 'ctrl+alt+cmd+c'
+        nutshell.height()      ▸ 10
+        prompt.state.getText() ▸ 'draft'
+        delete nutshell.sized
+        reset()
+
     ▸ ctrl+alt+cmd+c appends without focus
 
         reset()

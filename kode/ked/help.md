@@ -37,7 +37,7 @@
     cmd+i                               differ: status
     alt+cmd+c       alt+ctrl+c          put the selection into the nutshell prompt and focus it, without a selection just focus it, in the prompt: send it to claude
     cmd+return                          in the nutshell prompt: send it to claude
-    ctrl+alt+cmd+c                      append the selection or the cursor line to the nutshell prompt
+    ctrl+alt+cmd+c                      append the selection or the cursor line to the nutshell prompt, in the prompt: maximize the nutshell or restore its size
     shift+alt+cmd+c                     toggle the nutshell
     cmd+m   cmd+;   ctrl+;              macro
     cmd+\           ctrl+\              toggle dir column
