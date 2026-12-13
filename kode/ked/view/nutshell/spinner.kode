@@ -87,10 +87,11 @@ use ../base      ◆ view
         tide: (a) ->
 
             parts = ' ▏▎▍▌▋▊▉█'
-            full  = a.cols*8
-            fill  = Math.round full*(1-Math.cos(a.step*Math.PI/40))/2
+            head = (a.cols-1)*(1-Math.cos(a.step*Math.PI/30))/2
             [0...a.cols].map (i) ->
-                char:parts[max(0 min(8 fill-i*8))] fg:a.colors[0]
+                d     = i - head
+                level = max 0 Math.round(8 - Math.abs(d)*5)
+                char:parts[level] fg:a.colors[0]
 
         pulse: (a) ->
 

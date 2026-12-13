@@ -7,7 +7,8 @@ nutshell
                         maxMessageRows     2000
                         spinner     
                             animation
-                                thinking  crazy
+                                thinking  tide
+                                bash      crazy
 cursor
                         topOffset       8
                         bottomOffset    33%
