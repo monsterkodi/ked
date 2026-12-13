@@ -74,9 +74,9 @@ use ../base      ◆ bubble
     icon:       => @symbol ? msg.ICONS[@type]
     hasBody:    => @body? or @ref?
     expanded:   => @item.expanded and @hasBody()
-    gap:        => ' '.repeat(@expanded() ? 1 : max(1 (@indent ? 0) - 1 - kseg(@icon()).length))
+    gap:        => ' '.repeat(@expanded() ? 1 : max(1 (@indent ? 0) - 1 - kseg.width(@icon())))
     symbolText: => @icon() + @gap() + (@expanded() ? '' : @text)
-    want:       => kseg(@symbolText()).length + 2
+    want:       => kseg.width(@symbolText()) + 2
 
     draw: ->
 
@@ -85,14 +85,16 @@ use ../base      ◆ bubble
         colors = theme.message[@type]
         bg     = @hover ? color.brighten(colors.bg 0.5) : colors.bg
         edge   = @color.empty
-        w      = min kseg(@symbolText()).length+2 max(3 @cells.cols)
+        w      = min kseg.width(@symbolText())+2 max(3 @cells.cols)
         segs   = kseg @symbolText()
-        segs   = (w > 3 ? segs.slice(0 w-3).concat(['…']) : [segs[0]]) if segs.length > w-2
+        segs   = (w > 3 ? segs[0...kseg.segiAtWidth(segs w-3)].concat(['…']) : [segs[0]]) if kseg.width(segs) > w-2
+        x      = 1
 
         @cells.set 0 0 '' bg edge
         for ch,i in segs
             fg = i == 0 ? (@fg ? colors.symbol) : colors.fg
-            @cells.set i+1 0 ch fg bg
+            @cells.set x 0 ch fg bg
+            x += max 1 kseg.segWidth(ch)
         @cells.set w-1 0 '' bg edge
 
 export msg
