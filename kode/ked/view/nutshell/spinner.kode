@@ -71,6 +71,17 @@ use ../base      ◆ view
                 l = min 7 int(h*8)
                 char:bars[l] fg:a.colors[l > 5 ? 0 : l > 2 ? 1 : 2]
 
+        tide: (a) ->
+
+            parts = ' ▏▎▍▌▋▊▉█'
+            full  = a.cols*8
+            n     = a.step % (2*full)
+            fill  = n < full ? n : 2*full-n
+            front = Math.floor(fill/8)
+            [0...a.cols].map (i) ->
+                units = max 0 min(8 fill-i*8)
+                char:parts[units] fg:a.colors[i >= front-1 ? 0 : i >= front-3 ? 1 : 2]
+
         pulse: (a) ->
 
             w    = a.cols*2

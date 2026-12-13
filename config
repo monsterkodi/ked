@@ -1,3 +1,13 @@
+nutshell
+                        spinnerFollowsAction  true
+                        maxHeight          1000
+                        height             10
+                        minHeight          1
+                        maxAutoExpandRows  1000
+                        maxMessageRows     2000
+                        spinner     
+                            animation
+                                thinking  equalizer
 cursor
                         topOffset       8
                         bottomOffset    33%
@@ -30,16 +40,6 @@ scale
                             obj     2
 zen
                         enable  false
-nutshell
-                        spinnerFollowsAction  true
-                        maxHeight          1000
-                        height             10
-                        minHeight          1
-                        maxAutoExpandRows  1000
-                        maxMessageRows     2000
-                        # spinner     
-                        #     animation
-                        #         thinking  bolide
 fishy
                         log  true
                         ipc  true
