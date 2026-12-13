@@ -44,7 +44,7 @@ coco, the co-coder, is claude seen from ked. `kode/ked/util/coco.kode` is the wh
 - it fills `repo` with claude's cwd for the tools that have it
 - the tool list is ked's: after connecting the bridge asks `{id list:true}`, ked answers `{id tools}` from its own table.
   without a ked the bridge lists its own table. `initialize` announces `tools.listChanged`
-- when the connection closes the bridge reconnects by itself (every 300ms, 30 times), a restarted ked is found again.
+- when the connection closes the bridge reconnects by itself (a short retry loop), a restarted ked is found again.
   a list that differs from the one claude got sends `notifications/tools/list_changed`, claude asks `tools/list` again.
   so a new tool needs a ked restart, not `/mcp`. a change of the bridge itself still needs `/mcp`
 - tested in process: the lock dir is injected, the bridge's stdio is a pair of streams, its pid is given
@@ -88,7 +88,7 @@ coco, the co-coder, is claude seen from ked. `kode/ked/util/coco.kode` is the wh
 - `queryKedLog {amount match}`: the last lines (default 10) of the log, optionally those that contain `match` (case insensitive).
   `logfile` keeps the last 1000 lines in memory, so the log of other keds writing to the same file doesn't mix in
 - `queryKedScreen {fg bg from to img imgs}`: the last frame fed through a `vterm`, plain text. `from` and `to` limit the rows (1-based),
-  an answer over `cocoTools.SCREEN_MAX` (100000 characters, a colored animation) is refused with `screen too large`. `fg` and `bg` keep the colors (`ansi.stripFG`/`stripBG`).
+  an answer over `cocoTools.SCREEN_MAX` characters (a colored animation, for example) is refused with `screen too large`. `fg` and `bg` keep the colors (`ansi.stripFG`/`stripBG`).
   `img` adds a block `images` with the kitty placements, one per line: `name id I pl P row R col C WxHpx +x,y zZ` (kitty's image and placement id), or `none`.
   `ttio.write` feeds short writes (under 200 chars: cursor moves and graphics commands, not frames or image data) to a tracker vterm
 - `queryKedConfig {value values}`: json, the whole config without `sourceFileExtensions` by default. missing keys: `no such key: …`
@@ -103,7 +103,7 @@ coco, the co-coder, is claude seen from ked. `kode/ked/util/coco.kode` is the wh
 - editors have names and `editor.instances` maps them, the entry is removed only by its own instance.
   `editor` of `queryKedEditor` and `queryKedModes` takes any name, the overlays list theirs (`finder_input`, `differ_diffed`,
   `differ_diffed_gamma`, …). an unknown name answers with the known ones
-- `queryKedPosts {match since amount}`: the recent posts of the bus, `#n HH:MM:SS.mmm name args`, kept by a ring of 500 in `kxk/post`.
+- `queryKedPosts {match since amount}`: the recent posts of the bus, `#n HH:MM:SS.mmm name args`, kept by a ring buffer in `kxk/post`.
   `redraw` is not recorded. `since` is a number `#n` from an earlier answer
 - `sendKeys {keys delay screen}`: key combos or `type:text` sent as key events, `delay` ms after each key (default 20, 0..2000).
   refused: quit and save combos (`not allowed: …`, checked before anything is sent), and `unsaved changes`. `screen` answers with the screen

@@ -39,8 +39,7 @@ nutshell
                         maxMessageRows     2000
                         spinner     
                             animation
-                                thinking  pulse
-                                edit      comet
+                                thinking  wave
 fishy
                         log  true
                         ipc  true

@@ -45,7 +45,7 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 
 - the first phase: message bubbles only, one line each, the way the title shows one
 - one message is a `msg` view (`view/base/msg.kode`, extends `bubble`): the title owns one, `turns` owns a list. one mechanism, two places, the display matches
-  - its `type` (`info` `error` `ask` `answer` `tool`) decides the icon (`msg.ICONS`) and the colors (`theme.message`), hovering brightens the bubble (`msg.HOVER`),
+  - its `type` (a key of `msg.ICONS`) decides the icon and the colors (`theme.message`), hovering brightens the bubble (`msg.HOVER`),
     a click emits the `action` `click`. `msg.parse` turns the arguments of the `message` post into the fields `{text type symbol fg body timeout}`,
     `symbol` and `fg` override the icon of the type for one message. the owner keeps its own data in `msg.item`
   - a body is the text itself or a `ref` the owner fetches it with. the `timeout` only counts in the title
@@ -56,7 +56,7 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 - a bubble with a body expands inline on click: the body below the clicked bubble, all later bubbles move down.
   a second click folds it. multiline texts of bubbles come in a later phase.
   asks and answers arrive expanded (`turns.OPEN_TYPES`), a click folds them. the restored history opens them too, the open state is not stored
-- turns is a readonly editor (`turns□editor`, features `mouse` `scrllr`), the way the delta panes are: the messages stay in `turns.msgs`,
+- turns is a readonly editor (`turns□editor`, with wrap, mouse, scrollbar and markd), the way the delta panes are: the messages stay in `turns.msgs`,
   `turns.sync` turns `rowList()` into the text of the state in `turns.loadRows`
   - a bubble is an empty line, its msg view is laid out and drawn over it in `postDraw` (a hook of the draw base class). the body marker `▸` `▾` is `msg.mark`.
     turns hands the mouse events to the msgs it shows, which gives hover and click. bubbles are cut to the width with `…`
@@ -69,7 +69,7 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
   - focus follows the mouse like in every editor. while turns has the focus the nutshell routes the keys to it, `esc` gives the focus back
   - a sync replaces the text, so it drops a selection. the selection of the bubble text includes the padding spaces of the bubble
   - `▾` inside a kode string is dropped by the renderer (the assert marker), tests build it with `String.fromCharCode 0x25be`
-- the history in the session `nutshell▸turns`, the last ~200, comes back after a restart
+- the history in the session `nutshell▸turns`, the last `turns.MAX` messages, comes back after a restart
 - later: a dense mode, one line at the bottom like a very wide bottommsg, the last bubbles move out of turns into it
 
 ## prompt
@@ -81,7 +81,7 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 ## step 3 as built
 
 - `view/nutshell/prompt.kode` is an `editor` with wrap, mouse, brckts and markd, `md` syntax, no gutter, no minimap, color `nutshell.prompt`, `nutshell.promptFocus` while it has the focus (the task bubble bg). its text starts in the column of the turns body texts (`1 + turns.INDENT`), the padding left and right is filled with `prompt.bgColor()` by the nutshell
-- the nutshell gives it the bottom rows: as many as the wrapped text needs, at most 6 (`nutshell.PROMPT_MAX`), turns takes the rest
+- the nutshell gives it the bottom rows: as many as the wrapped text needs, at most `nutshell.maxAutoExpandRows`, turns takes the rest
 - `ked.nextCocoTurnPrompt`: with the prompt focused it is `nutshell.send()`, else `nutshell.fill text` (raise, replace undoably, focus)
 - `ked.appendCocoPrompt` (ctrl+alt+cmd+c) is `nutshell.append text`
 - send: cleaned text, refused when empty, without coco, or when it equals `nutshell.lastSent`. it emits `coco.prompt`, adds a `❯` bubble
@@ -90,7 +90,7 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 
 ## focus history
 
-- ked records every focus change: `ked.focusHistory`, the last 8 names before the current one, newest last, without duplicates
+- ked records every focus change: `ked.focusHistory`, the last names before the current one (`FOCUS_HISTORY`), newest last, without duplicates
 - `view.returnFocus()` posts `focus.return`, ked focuses the newest name that is not the caller and is still a visible view
   (`view.available name`, from `view.registry`), else `editor`. the change itself pushes the caller, so esc and the key that opened it toggle
 - there is no borrowFocus: `grabFocus` already is one, the history is automatic. the shelf's own `prevFocus` and the many
@@ -98,25 +98,28 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 
 ## config
 
-- `nutshell.height` (10): the rows when raised, between `minHeight` and `maxHeight`
-- `nutshell.minHeight` (2): the least rows, for the config height and the drag: the divider and one prompt row
-- `nutshell.maxHeight` (30): the most rows, for the config height and the drag, and never more than the screen rows: at full height the divider is in the top row, over the title, and the editor gets 0 rows
-- `nutshell.maxAutoExpandRows` (6): the rows the prompt grows to, then it scrolls
-- `nutshell.maxMessageRows` (1000): the most body rows of a message, then `… N more lines`
-- `nutshell.spinnerFps` (30): the frames per second of the spinner, read when a turn starts
-- `nutshell.spinnerFollowsAction` (true): the spinner takes the colors of the running tool's bubble, read every frame
-- both are read on every layout, so a change in the config file is live
-- the nutshell keeps one cell of margin left and right (`nutshell.MARGIN`)
+the defaults are in the code, next to where each value is read
+
+- `nutshell.height`: the rows when raised, between `minHeight` and `maxHeight`
+- `nutshell.minHeight`: the least rows, for the config height and the drag
+- `nutshell.maxHeight`: the most rows, for the config height and the drag, never more than the screen rows: at full height the divider is in the top row, over the title, and the editor gets 0 rows. no limit by default
+- `nutshell.maxAutoExpandRows`: the rows the prompt grows to, then it scrolls
+- `nutshell.maxMessageRows`: the most body rows of a message, then `… N more lines`
+- `nutshell.spinnerFps`: the frames per second of the spinner, read when a turn starts
+- `nutshell.spinnerFollowsAction`: the spinner takes the colors of the running tool's bubble, read every frame
+- `nutshell.spinner.animation.<key>`: the animation per tool or bubble type, see the spinner
+- the heights are read on every layout, so a change in the config file is live
+- the turns keep one cell of margin on the left, the scrollbar takes the right one
 
 ## steps
 
 1. the shared message view: done, `view/base/msg` replaces `msgbubble` and `titlemsg`. the title keeps the timer, the log and the click
-2. done: `view/nutshell/nutshell.kode` (divider row, theme `nutshell.bg/frame/hover`, height 10 at most half the screen,
+2. done: `view/nutshell/nutshell.kode` (divider row, theme `nutshell.bg/frame/hover`, its height from the config,
    `ked.arrange` takes its rows off the editor and the columns, `shift+alt+cmd+c` or the post `nutshell.toggle`, `nutshell▸active` in the session)
-   and `turns.kode` (the list, 200 entries, wheel scroll, follows the newest). the `showMessage` tool posts `nutshell.message` too.
+   and `turns.kode` (the list, wheel scroll, follows the newest). the `showMessage` tool posts `nutshell.message` too.
    the original step: `turns` with `nutshell.message`, and the layout in `ked.arrange`
 3. done: the prompt and the keys, see above
-4. the session part is done: `nutshell.save()` at shutdown writes `nutshell▸turns` (the last 200), `draft` (the prompt text),
+4. the session part is done: `nutshell.save()` at shutdown writes `nutshell▸turns`, `draft` (the prompt text),
    `sent` (the guard against a second send), `active`, `height` and `focus` (the prompt had it). empty values remove their key.
    `nutshell.restore()` runs in `ked.startup` after the tabs, `restoreFocus()` at the very end, so the prompt gets the focus back
    after the editor loaded its file. the session is read in `startup`, after it is loaded: the constructor is too early.
@@ -125,13 +128,13 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
    missing fields out and `turns.sanitized` checks every field on restore
    the inline body is done too: a bubble with a body shows `▸` (`▾` open) after it, a click opens the body below it, a second click folds it.
    `turns.rowList()` is the flat list of bubble rows and body rows, scrolling counts those rows. a body is wrapped to the width,
-   tabs are replaced, at most `nutshell.maxMessageRows` lines are shown (config, default 1000) and then `… N more lines`. `turns.bodyOf msg` is the one place that gets a body,
+   tabs are replaced, at most `nutshell.maxMessageRows` lines are shown and then `… N more lines`. `turns.bodyOf msg` is the one place that gets a body,
    so a reference into the transcript can replace the string later. the open state is not stored in the session
    the transcript feed: `util/cocoTrans.kode` reads the jsonl transcript claude writes (`~/.claude/projects/<mangled cwd>/<session>.jsonl`)
    and turns prompts (❯), answers (❮, the first text block) and tool calls (⚙) into messages. a message carries a `ref` {file offset length kind id
    resOffset resLength}, the bytes of its entry, and `turns.bodyOf` reads the full text from the file only when a bubble is expanded,
    a tool body is the input plus the result. thinking, meta entries, sidechains and the ked tools are skipped.
-   `coco.follow cwd` (from the bridge hello) polls the newest transcript of the project every 500ms, starts at its end and reads a new
+   `coco.follow cwd` (from the bridge hello) polls the newest transcript of the project, starts at its end and reads a new
    file from its start. while it feeds, `nutshell.send` doesn't add its own prompt bubble. the hook plugin no longer sends `tool:` messages.
    an expanded body is a list of parts `{text ext}` (`cocoTrans.partsOf ref`), each one highlighted by kulur with its own language:
    a Bash command is `sh`, Edit and Write take the language of the file for the code and `txt` for the path, a prompt or an answer is `md`,
@@ -195,18 +198,18 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 - the last answer of a turn gets the symbol `msg.FINAL` (U+F075): at `turn_duration` the reader queues `{final file offset}`,
   `turns.onUpdate` finds the answer by its ref and sets its symbol, the session keeps it
 - an expanded body of an ask, task or answer ends with a blank row (`turns.SPACED_TYPES`), it belongs to the message and folds with it
-- code blocks keep the nutshell background in the indent, except its last `turns.CODE_PAD` (2) columns: a padding of block background before the code
+- code blocks keep the nutshell background in the indent, except its last `turns.CODE_PAD` columns: a padding of block background before the code
 
 ## spinner
 
-- `view/nutshell/spinner.kode` sits left of the top prompt row, in the indent minus one cell on each side (5 cells for an indent of 7)
+- `view/nutshell/spinner.kode` sits left of the top prompt row, in the indent minus one cell on each side
 - `spinner.animations` is a dictionary of pure functions `{step t cols colors} -> cols × {char fg}`. `colors` is the palette
   [head body tail], the animation doesn't know where it comes from, nor is it tied to a character set.
   `spinner.braille dots cols colors` is a helper for braille animations: `[x y level]` dots on the 2·cols × 4 canvas, level indexes the palette,
   a cell gets the brightest level of its dots
-- `comet`: 8 dots run clockwise around the edge. `wave`: a sine of dot column heights moves left. `pulse`: a ring runs out from the middle
+- `comet`: a short trail of dots runs clockwise around the edge. `wave`: a sine of dot column heights moves left. `pulse`: a ring runs out from the middle
 - the animation: `nutshell.spinner.animation.<key>`, key the lowercased tool name (`bash`), then the bubble type (`edit`), else `thinking`.
-  defaults thinking `comet`, bash `wave`, edit `pulse`. an unknown name is the comet. read every frame
+  the defaults are `spinner.ANIMATION`. an unknown name is the comet. read every frame
 - the thinking palette is theme `nutshell.spinnerHead` `spinnerBody` `spinnerTail` (the answer bubble colors), bg is `prompt.bgColor()`
 - busy from a send in the nutshell and `{turn:'start'}`, idle at `{turn:'end'}`. the reader pushes those as `nutshell.update`:
   start for an ask or task (not the compaction summary), end at `turn_duration` and at `[Request interrupted…`
@@ -214,7 +217,7 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 - full redraws draw it into the screen buffer. the timer ticks only write its own cells to the terminal (cursor saved and restored),
   no ked redraw. a tick skips cells whose char in the buffer isn't the one it drew there, so a popup over it stays intact.
   hidden with the nutshell
-- `nutshell.spinnerFollowsAction` (true): while a tool call runs, the colors come from `theme.message[type]` of its bubble:
+- `nutshell.spinnerFollowsAction` (on by default): while a tool call runs, the colors come from `theme.message[type]` of its bubble:
   head `symbol`, body `fg`, tail `fg` darkened. the reader keeps the open calls and pushes `{action:type}` at a tool_use and
   `{action:<newest still open or null>}` at a result, null means thinking: the spinner colors. a turn start or end clears it.
   the updates carry the tool name too (`{action tool}`) for the animation key.
@@ -222,12 +225,10 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 
 ## claude's answers
 
-- the prompt goes into the claude window through kitty, the answer appears there, ked doesn't see it
-- the events plugin knows when a turn ends (`session.state`): it can send the last assistant text with it,
-  so the answer lands in turns too. later, big
+- the prompt goes into the claude window through kitty. the answers come back through the transcript feed, like everything else claude does
 
 ## open
 
-- the state of the turn (working, waiting for permission, done) from the events plugin
+- the turn state is only busy or idle, from the transcript. waiting for permission is not visible yet
 - which claude window is the target. one window for now
 - where the nutshell goes later: the right side, a tab of its own
