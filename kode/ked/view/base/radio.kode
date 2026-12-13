@@ -71,6 +71,10 @@ use              ◆ view
 
         false
 
+    bgColorAtIndex: idx => @items[idx].color
+
+    fgColorAtIndex: idx => color.adjustForBackground @color.fg @bgColorAtIndex(idx)
+
     draw: =>
 
         ⮐ if @hidden() or @collapsed()
@@ -90,7 +94,7 @@ use              ◆ view
             starts.push int(idx*w/n)
             ends.push   int((idx+1)*w/n)
             for x in starts[idx]...ends[idx]
-                @cells.set_bg x 0 @items[idx].color
+                @cells.set_bg x 0 @bgColorAtIndex(idx)
 
         used = []
 
@@ -113,11 +117,12 @@ use              ◆ view
 
             pad = max 0 int((segw - kseg.width(segs))/2)
             x   = starts[idx] + pad
-            fg  = color.adjustForBackground @color.fg item.color
+            fg  = @fgColorAtIndex idx
+            bg  = @bgColorAtIndex idx
 
             for seg in segs
                 sw = kseg.segWidth seg
-                @cells.set x 0 seg fg item.color
+                @cells.set x 0 seg fg bg
                 for k in 0...sw
                     used[x+k] = true
                 x += sw
@@ -128,7 +133,7 @@ use              ◆ view
             capRight = not used[w-1]
 
             if capLeft and capRight
-                @cells.set 0 0 '◖' @items[0].color @color.bg
-                @cells.set w-1 0 '◗' @items[-1].color @color.bg
+                @cells.set 0 0 '◖' @bgColorAtIndex(0) @color.bg
+                @cells.set w-1 0 '◗' @bgColorAtIndex(n-1) @color.bg
 
 export radio
