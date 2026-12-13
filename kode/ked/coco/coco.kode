@@ -11,6 +11,8 @@
 
     the coco of ked listens on /tmp/coco/<pid>.sock beside its lock. the hello of a bridge tells it claude's pid and cwd,
     a prompt from the nutshell starts the feed as well, so the turns show up even before a bridge said hello.
+    many claudes may connect: background hosts and pre-warmed spares have bridges too. the first one owns the feed,
+    another takes it over only when its transcript was written after the owner's, so a spare without one never does.
 ###
 
 use ../../kxk ▪ slash post nfs
@@ -26,6 +28,7 @@ use fs net readline
         @log         = opt?.log
         @kitty       = opt?.kitty ? new kitty
         @tools       = opt?.tools ? kedmcp.schemas()
+        @projects    = opt?.projects
         @clients     = new Set
 
     start: ◯->
@@ -83,14 +86,31 @@ use fs net readline
             ⮐
         if msg.pid?
             socket.claude = pid:msg.pid cwd:msg.cwd session:msg.session
-            @useClaude socket.claude
+            @useClaude socket.claude if @adopts socket.claude
             ⮐
-        @useClaude socket.claude if socket.claude
+        @useClaude socket.claude if socket.claude and @adopts(socket.claude)
         if msg.list
             socket.write JSON.stringify(id:msg.id tools:bridge.toolList(@tools)) + '\n' if not socket.destroyed
             ⮐
-        result =◯ @call msg.name msg.args
+        result =◯ @call msg.name msg.args socket.claude?.cwd
         socket.write JSON.stringify(id:msg.id result:result) + '\n' if not socket.destroyed
+
+    projectDir: cwd => @projects ? slash.path(@projects sessions.mangle(cwd)) : sessions.projectDir(cwd)
+
+    transcriptTime: cwd session =>
+
+        ⮐ 0 if not (cwd is str) or not (session is str)
+        try
+            fs.statSync(slash.path(@projectDir(cwd) "#{session}.jsonl")).mtimeMs
+        catch err
+            0
+
+    adopts: claude => # the first claude owns the feed, another one only when its transcript was written after the owner's
+
+        ⮐ true if not @claudePid
+        ⮐ true if claude.pid == @claudePid and claude.session == @claudeSession
+        time = @transcriptTime claude.cwd claude.session
+        time > 0 and time > @transcriptTime(@claudeCwd @claudeSession)
 
     useClaude: claude =>
 
@@ -103,7 +123,7 @@ use fs net readline
 
     follow: cwd session =>
 
-        dir = sessions.projectDir cwd
+        dir = @projectDir cwd
         ⮐ if dir == @feedDir and session == @feedSession and @feedTimer
         @unfollow()
         @feedDir     = dir
@@ -133,12 +153,12 @@ use fs net readline
         for update in @feed.takeUpdates()
             post.emit 'nutshell.update' update
 
-    call: name args ◯=>
+    call: name args cwd ◯=>
 
         ⮐ bridge.errorResult "unknown tool: #{name}" if not kedmcp.schemas()[name]
         log "⚙ #{name}" if @log
         try
-            answer =◯ kedmcp[name] (args ? {}) @claudeCwd
+            answer =◯ kedmcp[name] (args ? {}) (cwd ? @claudeCwd)
         catch err
             ⮐ bridge.errorResult err.message
         ⮐ bridge.errorResult answer.error if answer?.error

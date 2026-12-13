@@ -422,3 +422,39 @@ lineInfo = file needle ->
         post.removeListener 'nutshell.message' grab
         post.removeListener 'nutshell.update' grabUpdate
         fs.rmSync dir recursive:true force:true
+
+  ▸ coco stays with the claude whose transcript is alive
+
+        server = new coco dir:util.testDir('sessions-own-coco') projects:util.testDir('sessions-own')
+        proj   = server.projectDir '/w'
+        proj ▸ slash.path(util.testDir('sessions-own') sessions.mangle('/w'))
+        fs.mkdirSync proj recursive:true
+        touch = (session time) ->
+            f = slash.path proj "#{session}.jsonl"
+            fs.writeFileSync f ''
+            fs.utimesSync f time time
+        touch 'old'  1000
+        touch 'live' 2000
+        spare = pid:1 cwd:'/w' session:'spare'
+        old   = pid:2 cwd:'/w' session:'old'
+        live  = pid:3 cwd:'/w' session:'live'
+
+        server.adopts(spare) ▸ true
+        server.useClaude spare
+        server.feedDir ▸ proj
+        server.adopts(old)   ▸ true
+        server.useClaude old
+        server.adopts(spare) ▸ false
+        server.adopts(live)  ▸ true
+        server.useClaude live
+        server.adopts(old)   ▸ false
+        server.adopts(live)  ▸ true
+
+        ◯ server.onLine {} JSON.stringify(old)
+        ◯ server.onLine {} JSON.stringify(spare)
+        server.claudeSession ▸ 'live'
+
+        touch 'old' 3000
+        ◯ server.onLine {} JSON.stringify(old)
+        server.claudeSession ▸ 'old'
+        server.unfollow()
