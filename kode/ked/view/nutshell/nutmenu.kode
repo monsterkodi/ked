@@ -9,7 +9,7 @@ use ../base     ◆ view radio msg
 ###
 
     @ACTIONS: ['filter' 'expand' 'collapse']
-    @MSGTYPS: ['ask' 'answer' 'tool' 'edit' 'compact']
+    @MSGTYPS: ['ask' 'answer' 'compact' 'delta' 'edit' 'tool']
 
     @: @screen ->
 
@@ -22,7 +22,7 @@ use ../base     ◆ view radio msg
             r.setColor 'bg' theme.nutshell.frame
 
         @action.setItems nutmenu.ACTIONS.map((a) -> color:theme.nutshell.hover label:msg.ICONS[a])
-        @msgtyp.setItems nutmenu.MSGTYPS.map((t) -> color:theme.message[t].bg  label:msg.ICONS[t])
+        @msgtyp.setItems nutmenu.MSGTYPS.map((t) -> color:theme.message[t].bg fg:theme.message[t].symbol label:msg.ICONS[t])
 
         @mouseItems = [@action @msgtyp]
 
@@ -30,8 +30,8 @@ use ../base     ◆ view radio msg
 
         super x y w h
 
-        aw = min nutmenu.ACTIONS.length*3 int(w/2)
-        mw = min nutmenu.MSGTYPS.length*3 max(0 w-aw-1)
+        aw = min nutmenu.ACTIONS.length*4 int(w/2)
+        mw = min nutmenu.MSGTYPS.length*6 max(0 w-aw-1)
         @action.layout x      y aw h
         @msgtyp.layout x+aw+1 y mw h
 

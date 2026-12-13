@@ -214,7 +214,7 @@ message
     ask                                            
         bg                                  #234   
         fg                                  #9bd   
-        symbol                              #7690ab
+        symbol                              #99bbde
     task
         bg                                  #234   
         fg                                  #9bd   
@@ -224,7 +224,7 @@ message
         fg                                  #9c9   
         symbol                              #8f8   
     compact
-        bg                                  #243   
+        bg                                  #1b3629
         fg                                  #9c9   
         symbol                              #8f8   
     info
@@ -234,7 +234,7 @@ message
     tool
         bg                                  #222   
         fg                                  #666   
-        symbol                              #555   
+        symbol                              #888   
     read                                           
         bg                                  #020   
         fg                                  #050   
@@ -242,11 +242,11 @@ message
     edit                                           
         bg                                  #451717
         fg                                  #955   
-        symbol                              #844   
+        symbol                              #a66   
     write
         bg                                  #422   
         fg                                  #844   
-        symbol                              #a55   
+        symbol                              #a66   
     delta
         bg                                  #522   
         fg                                  #a55   
