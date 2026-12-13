@@ -200,8 +200,14 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 ## spinner
 
 - `view/nutshell/spinner.kode` sits left of the top prompt row, in the indent minus one cell on each side (5 cells for an indent of 7)
-- a comet of `spinner.LENGTH` (8) braille dots runs clockwise around the edge of the 2×4 dot grid of its cells.
-  theme `nutshell.spinnerHead` for the head, `spinnerBody` for the first half of the tail, `spinnerTail` for the rest, bg is `prompt.bgColor()`
+- `spinner.animations` is a dictionary of pure functions `{step t cols colors} -> cols × {char fg}`. `colors` is the palette
+  [head body tail], the animation doesn't know where it comes from, nor is it tied to a character set.
+  `spinner.braille dots cols colors` is a helper for braille animations: `[x y level]` dots on the 2·cols × 4 canvas, level indexes the palette,
+  a cell gets the brightest level of its dots
+- `comet`: 8 dots run clockwise around the edge. `wave`: a sine of dot column heights moves left. `pulse`: a ring runs out from the middle
+- the animation: `nutshell.spinner.animation.<key>`, key the lowercased tool name (`bash`), then the bubble type (`edit`), else `thinking`.
+  defaults thinking `comet`, bash `wave`, edit `pulse`. an unknown name is the comet. read every frame
+- the thinking palette is theme `nutshell.spinnerHead` `spinnerBody` `spinnerTail` (the answer bubble colors), bg is `prompt.bgColor()`
 - busy from a send in the nutshell and `{turn:'start'}`, idle at `{turn:'end'}`. the reader pushes those as `nutshell.update`:
   start for an ask or task (not the compaction summary), end at `turn_duration` and at `[Request interrupted…`
   (an interrupt often has no `turn_duration`). `coco.unfollow` ends it too
@@ -211,8 +217,8 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 - `nutshell.spinnerFollowsAction` (true): while a tool call runs, the colors come from `theme.message[type]` of its bubble:
   head `symbol`, body `fg`, tail `fg` darkened. the reader keeps the open calls and pushes `{action:type}` at a tool_use and
   `{action:<newest still open or null>}` at a result, null means thinking: the spinner colors. a turn start or end clears it.
+  the updates carry the tool name too (`{action tool}`) for the animation key.
   an action also starts the spinner: a ked restarted in the middle of a turn misses the turn start
-- later: an animation per state
 
 ## claude's answers
 

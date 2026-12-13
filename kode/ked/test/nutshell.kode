@@ -1239,17 +1239,19 @@ outsideBody = """
         headFg = ->
             ked.screen.init()
             nutshell.draw()
-            x = spin.constructor.frame(spin.step spin.cells.cols).findIndex (c) -> c.age == 0
+            cells = spin.animation() step:spin.step t:0 cols:spin.cells.cols colors:['h' 'b' 't']
+            x = cells.findIndex (c) -> c.fg == 'h'
             ked.screen.get_fg spin.cells.x+x spin.cells.y
         config.data = nutshell:{spinnerFollowsAction:false}
-        post.emit 'nutshell.update' action:'read'
+        post.emit 'nutshell.update' action:'read' tool:'Read'
         spin.action ▸ 'read'
+        spin.tool   ▸ 'Read'
         headFg() ▸ theme.nutshell.spinnerHead
         config.data = {}
         headFg() ▸ theme.message.read.symbol
-        post.emit 'nutshell.update' action:null
+        post.emit 'nutshell.update' action:null tool:null
         headFg() ▸ theme.nutshell.spinnerHead
-        post.emit 'nutshell.update' action:'edit'
+        post.emit 'nutshell.update' action:'edit' tool:'Edit'
         headFg() ▸ theme.message.edit.symbol
 
         post.emit 'nutshell.update' turn:'end'
@@ -1267,25 +1269,55 @@ outsideBody = """
         chars().join('').trim() ▸ ''
         reset()
 
-    ▸ the comet runs around the braille dots
+    ▸ the spinner animations
 
         spinner = nutshell.spinner.constructor
+        pal  = ['h' 'b' 't']
+        run  = (name step cols=5) -> spinner.animations[name] step:step t:step/30 cols:cols colors:pal
+        char = (c) -> String.fromCharCode c
+
         spinner.path(5).length ▸ 24
         spinner.path(5)[0]     ▸ [0 0]
         spinner.path(5)[10]    ▸ [9 1]
-        cells = spinner.frame 0 5
-        cells.length  ▸ 5
-        cells[0].char ▸ String.fromCharCode(0x28c7)
-        cells[0].age  ▸ 0
-        cells[1].char ▸ String.fromCharCode(0x28c0)
-        cells[1].age  ▸ 5
-        cells[2].char ▸ String.fromCharCode(0x2840)
-        cells[3].char ▸ ' '
-        spinner.frame(1 5)[0].char  ▸ String.fromCharCode(0x28cf)
-        spinner.frame(10 5)[4].char ▸ String.fromCharCode(0x2819)
-        spinner.frame(10 5)[4].age  ▸ 0
-        spinner.frame(10 5)[0].char ▸ ' '
-        spinner.frame(34 5)         ▸ spinner.frame(10 5)
+        spinner.braille([[0 0 0] [1 3 2] [2 1 1]] 2 pal) ▸ [{char:char(0x2881) fg:'h'} {char:char(0x2802) fg:'b'}]
+        spinner.braille([] 1 pal) ▸ [{char:' ' fg:'t'}]
+
+        run('comet' 0).map((c) -> c.char) ▸ [char(0x28c7) char(0x28c0) char(0x2840) ' ' ' ']
+        run('comet' 0).map((c) -> c.fg)   ▸ ['h' 't' 't' 't' 't']
+        run('comet' 1)[0].char  ▸ char(0x28cf)
+        run('comet' 10)[4]      ▸ {char:char(0x2819) fg:'h'}
+        run('comet' 10)[0].char ▸ ' '
+        run('comet' 34)         ▸ run('comet' 10)
+
+        for name in ['comet' 'wave' 'pulse']
+            for cols in [1 5 9]
+                for step in [0 7 13]
+                    cells = run name step cols
+                    cells.length ▸ cols
+                    cells.every((c) -> c.char.length == 1 and c.fg in pal) ▸ true
+            JSON.stringify(run(name 0)) == JSON.stringify(run(name 5)) ▸ false
+
+    ▸ the animation follows the action
+
+        spin  = nutshell.spinner
+        saved = config.data
+        name  = (action tool) -> spin.setAction(action tool); spin.animationName()
+        config.data = {}
+        name(null null)        ▸ 'comet'
+        name('tool' 'Bash')    ▸ 'wave'
+        name('edit' 'Edit')    ▸ 'pulse'
+        name('edit' 'MultiEdit') ▸ 'pulse'
+        name('read' 'Read')    ▸ 'comet'
+        name('tool' 'Grep')    ▸ 'comet'
+
+        config.data = nutshell:{spinner:{animation:{thinking:'pulse' read:'wave' bash:'nope'}}}
+        name(null null)        ▸ 'pulse'
+        name('read' 'Read')    ▸ 'wave'
+        name('edit' 'Edit')    ▸ 'pulse'
+        name('tool' 'Bash')    ▸ 'nope'
+        spin.animation() == spinner.animations.comet ▸ true
+        spin.setAction null null
+        config.data = saved
 
     ▸ the turns scroll with the prompt when it grows and shrinks
 

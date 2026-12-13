@@ -297,16 +297,16 @@ lineInfo = file needle ->
         reader.read().map((m) -> m.type) ▸ ['task' 'tool' 'task' 'task']
         reader.takeUpdates().filter((u) -> u.turn).map((u) -> u.turn) ▸ ['start' 'end' 'start']
 
-        acts = (r) -> r.takeUpdates().filter((u) -> u.hasOwnProperty('action')).map((u) -> u.action)
+        acts = (r) -> r.takeUpdates().filter((u) -> u.hasOwnProperty('action')).map((u) -> "#{u.action} #{u.tool}")
         write [prompt('act') bash('b1') result('b1') edit('t1') edit('t2') result('t1' {filePath:src structuredPatch:one}) result('t2') answer('ok') done]
         reader = new cocoTrans file 0
         reader.read()
-        acts(reader) ▸ ['tool' null 'edit' 'edit' 'edit' null]
+        acts(reader) ▸ ['tool Bash' 'null null' 'edit Edit' 'edit Edit' 'edit Edit' 'null null']
 
         write [prompt('parallel') bash('b1') edit('t1') result('t1') result('b1') done]
         reader = new cocoTrans file 0
         reader.read()
-        acts(reader) ▸ ['tool' 'edit' 'tool' null]
+        acts(reader) ▸ ['tool Bash' 'edit Edit' 'tool Bash' 'null null']
 
         write [prompt('two files') edit('t1') edit('t2' slash.path(root 'b.kode')) edit('t3') done]
         new cocoTrans(file 0).read().map((m) -> m.text) ▸ ['two files' 'a.kode' 'b.kode' 'a.kode']

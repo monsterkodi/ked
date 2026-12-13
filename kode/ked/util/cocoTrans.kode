@@ -72,6 +72,12 @@ use ◆ detector cocoDelta
         plain = text.replace(/```[\s\S]*?```/g ' ').replace(/`[^`\n]*`/g ' ')
         /[\p{L}\p{N})\]]\?+(?=\s|$)/u.test plain
 
+    @toolName: entry id ->
+
+        for block in entry?.message?.content ? []
+            ⮐ block.name if block?.type == 'tool_use' and block.id == id
+        null
+
     @isInterrupt: entry ->
 
         ⮐ false if entry?.type != 'user' or entry.isSidechain
@@ -284,8 +290,9 @@ use ◆ detector cocoDelta
             @open = []
             @updates.push turn:'start'
         if msg.ref.kind == 'tool'
-            @open.push id:msg.ref.id type:msg.type
-            @updates.push action:msg.type
+            tool = cocoTrans.toolName entry msg.ref.id
+            @open.push id:msg.ref.id type:msg.type tool:tool
+            @updates.push action:msg.type tool:tool
         @flushDelta msgs entry if msg.type in ['ask' 'task']
         @lastAnswer = null   if msg.type in ['ask' 'task']
         @lastAnswer = msg.ref if msg.type == 'answer'
@@ -310,7 +317,7 @@ use ◆ detector cocoDelta
         index = @open.findIndex (o) -> o.id == id
         ⮐ if index < 0
         @open.splice index 1
-        @updates.push action:(@open[-1]?.type ? null)
+        @updates.push action:(@open[-1]?.type ? null) tool:(@open[-1]?.tool ? null)
 
     takeResult: id res ref =>
 
