@@ -264,6 +264,24 @@ outsideBody = """
         editor.state.loadLines lines
         placed ▸ []
 
+        mouse 'drag' nutshell.cells.y+5
+        ked.arrange()
+        map     = editor.mapscr
+        map.show()
+        hide    = ked.t.hideImage
+        overlay = ked.t.hideImageOverlay
+        hidden  = []
+        ked.t.hideImage        = (id) -> hidden.push id
+        ked.t.hideImageOverlay = (id) -> hidden.push 'knob'
+        map.placedImgs = [41 42]
+        mouse 'drag' 0
+        ked.arrange()
+        ked.t.hideImage        = hide
+        ked.t.hideImageOverlay = overlay
+        map.hide()
+        hidden ▸ [41 42 'knob']
+        map.placedImgs ▸ []
+
         mouse 'drag' ked.t.rows()-1
         ked.arrange()
 

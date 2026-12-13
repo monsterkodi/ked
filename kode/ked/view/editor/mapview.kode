@@ -71,6 +71,8 @@ use ../base         ◆ view
         
         super()
         
+    hideImages: => @hideUnplacedImages []
+
     clearImages: =>
         
         ⮐ if not @imgSeq
@@ -90,7 +92,8 @@ use ../base         ◆ view
         super x y w h
 
         ⮐ if @hidden()
-        
+        ⮐ @hideImages() if @cells.rows < 1
+
         if @redraw or resized
             @createImages() if @redraw or resized
             delete @redraw

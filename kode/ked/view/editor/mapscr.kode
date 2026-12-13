@@ -327,8 +327,13 @@ use                 ◆ mapview
         
         @cells.screen.t.placeImageOverlay @knobId @cells.x @cells.y ky @mapWidth @knobHeight
 
+    hideImages: =>
+
+        super()
+        @cells.screen.t.hideImageOverlay @knobId
+
     hide: =>
-        
+
         ⮐ if @hidden()
         
         @cells.screen.t.hideImageOverlay @knobId
