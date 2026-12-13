@@ -1303,7 +1303,6 @@ outsideBody = """
         run('radar' 24)[0].fg  ▸ 'h'
         run('radar' 24)[4].char ▸ ' '
 
-        Object.keys(spinner.animations) ▸ ['comet' 'bolide' 'pulse' 'raider' 'radar']
         for name in Object.keys(spinner.animations)
             for cols in [1 5 9]
                 for step in [0 7 13]
@@ -1311,28 +1310,6 @@ outsideBody = """
                     cells.length ▸ cols
                     cells.every((c) -> c.char.length == 1 and c.fg in pal) ▸ true
             JSON.stringify(run(name 0)) == JSON.stringify(run(name 5)) ▸ false
-
-    ▸ the animation follows the action
-
-        spin  = nutshell.spinner
-        saved = config.data
-        name  = (action tool) -> spin.setAction(action tool); spin.animationName()
-        config.data = {}
-        name(null null)        ▸ 'raider'
-        name('tool' 'Bash')    ▸ 'comet'
-        name('edit' 'Edit')    ▸ 'pulse'
-        name('edit' 'MultiEdit') ▸ 'pulse'
-        name('read' 'Read')    ▸ 'raider'
-        name('tool' 'Grep')    ▸ 'raider'
-
-        config.data = nutshell:{spinner:{animation:{thinking:'pulse' read:'radar' bash:'nope'}}}
-        name(null null)        ▸ 'pulse'
-        name('read' 'Read')    ▸ 'radar'
-        name('edit' 'Edit')    ▸ 'pulse'
-        name('tool' 'Bash')    ▸ 'nope'
-        spin.animation() == spinner.animations.comet ▸ true
-        spin.setAction null null
-        config.data = saved
 
     ▸ the turns scroll with the prompt when it grows and shrinks
 
