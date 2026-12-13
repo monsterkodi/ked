@@ -4,7 +4,7 @@ use ../../util   ◆ config
 use ../../coco   ◆ kedmcp
 use ../base      ◆ view
 use ../base      ◆ resizer
-use              ◆ turns prompt spinner
+use              ◆ turns prompt spinner status
 
 ■nutshell□view
 
@@ -17,6 +17,7 @@ use              ◆ turns prompt spinner
         @prompt    = new prompt  @screen 'nutshell_prompt'
         @resizer   = new resizer @screen 'nutshell_resizer' 'horizontal'
         @spinner   = new spinner @screen
+        @status    = new status  @screen
         @resizer.on 'resize' @onResizer
 
         @mouseItems = [@resizer @prompt @turns]
@@ -61,6 +62,7 @@ use              ◆ turns prompt spinner
         post.removeListener 'session.merge'   @onSessionMerge
         post.removeListener 'coco.session'    @onClaudeSession
         @spinner.setBusy false
+        @status.stop()
         @turns.stop()
         @prompt.del()
 

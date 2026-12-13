@@ -150,7 +150,19 @@ outsideBody = """
         nutshell.active    ▸ false
         ked.session.get('nutshell▸active') ▸ false
 
-  
+  ▸ status
+
+        nutshell.status.stats = {}
+        post.emit 'coco.status' session_id:'s1' context_window:{used_percentage:11}
+        post.emit 'coco.status' session_id:'s2' context_window:{used_percentage:22}
+        post.emit 'coco.status' session_id:'s1' context_window:{used_percentage:33}
+        post.emit 'coco.status' {}
+        nutshell.status.stats.s1.context_window.used_percentage ▸ 33
+        nutshell.status.stats.s2.context_window.used_percentage ▸ 22
+        Object.keys(nutshell.status.stats).length ▸ 2
+        nutshell.status.stats = {}
+
+
   ▸▸ messages
 
         setup hidden:true msgs:['one' {error:'two' symbol:'✘'} ['three' {body:'more'}]]

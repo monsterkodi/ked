@@ -1,0 +1,27 @@
+use ../../../kxk ▪ post
+use ../base      ◆ view
+
+■status□view
+###
+    the status of sessions in the nutshell
+    coco.status posts the payload of the statusline of a session, the latest one per session is kept here
+###
+
+    @: @screen ->
+
+        super @screen 'nutshell_status'
+
+        @stats = {}
+
+        post.on 'coco.status' @onStatus
+
+    stop: =>
+
+        post.removeListener 'coco.status' @onStatus
+
+    onStatus: stats =>
+
+        ⮐ if not (stats?.session_id is str)
+        @stats[stats.session_id] = stats
+
+export status
