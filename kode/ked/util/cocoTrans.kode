@@ -205,6 +205,7 @@ use ◆ detector cocoDelta
         @edits   = {}
         @runs    = {}
         @run     = null
+        @open    = []
         @updates = []
         @pos   = pos ? @size()
 
@@ -260,21 +261,31 @@ use ◆ detector cocoDelta
         blocks = entry?.message?.content
         if entry?.type == 'user' and Array.isArray blocks
             for block in blocks
-                @takeResult block.tool_use_id entry.toolUseResult ref if block?.type == 'tool_result'
+                if block?.type == 'tool_result'
+                    @takeResult block.tool_use_id entry.toolUseResult ref
+                    @closeAction block.tool_use_id
             @addEdit entry.toolUseResult
 
         if entry?.type == 'system' and entry.subtype == 'turn_duration'
             @flushDelta msgs entry
             @updates.push final:true file:@lastAnswer.file offset:@lastAnswer.offset if @lastAnswer
             @lastAnswer = null
+            @open = []
             @updates.push turn:'end'
             ⮐
 
-        @updates.push turn:'end' if cocoTrans.isInterrupt entry
+        if cocoTrans.isInterrupt entry
+            @open = []
+            @updates.push turn:'end'
 
         msg = cocoTrans.turnOf entry ref
         ⮐ if not msg
-        @updates.push turn:'start' if msg.type in ['ask' 'task'] and not entry.isCompactSummary
+        if msg.type in ['ask' 'task'] and not entry.isCompactSummary
+            @open = []
+            @updates.push turn:'start'
+        if msg.ref.kind == 'tool'
+            @open.push id:msg.ref.id type:msg.type
+            @updates.push action:msg.type
         @flushDelta msgs entry if msg.type in ['ask' 'task']
         @lastAnswer = null   if msg.type in ['ask' 'task']
         @lastAnswer = msg.ref if msg.type == 'answer'
@@ -293,6 +304,13 @@ use ◆ detector cocoDelta
                 @run = id:id path:path ops:[]
                 @runs[id] = @run
         msgs.push msg
+
+    closeAction: id =>
+
+        index = @open.findIndex (o) -> o.id == id
+        ⮐ if index < 0
+        @open.splice index 1
+        @updates.push action:(@open[-1]?.type ? null)
 
     takeResult: id res ref =>
 

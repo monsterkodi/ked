@@ -32,7 +32,10 @@ use              ◆ turns prompt spinner
 
         ked.session.set 'nutshell' recent.nutshell if valid recent?.nutshell
 
-    onUpdate: update => @spinner.setBusy(update.turn == 'start') if update?.turn
+    onUpdate: update =>
+
+        @spinner.setBusy(update.turn == 'start') if update?.turn
+        @spinner.setAction(update.action) if update?.hasOwnProperty('action')
 
     stop: =>
 

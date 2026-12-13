@@ -16,8 +16,9 @@ use ../base      ◆ view
 
         super screen 'nutshell_spinner'
 
-        @busy  = false
-        @step  = 0
+        @busy   = false
+        @action = null
+        @step   = 0
         @timer = null
         @drawn = []
 
@@ -42,15 +43,25 @@ use ../base      ◆ view
             cell.age = i if not cell.age?
         cells.map (c) -> char:(c.bits ? String.fromCharCode(0x2800+c.bits) : ' ') age:c.age
 
-    @colorOf: age ->
+    @colorOf: age colors ->
 
-        ⮐ theme.nutshell.spinnerHead if age == 0
-        ⮐ theme.nutshell.spinnerBody if age < spinner.LENGTH/2
-        theme.nutshell.spinnerTail
+        ⮐ colors[0] if age == 0
+        ⮐ colors[1] if age < spinner.LENGTH/2
+        colors[2]
+
+    colors: =>
+
+        if @action and config.get('nutshell.spinnerFollowsAction')
+            if m = theme.message[@action]
+                ⮐ [m.symbol m.fg color.darken(m.fg)]
+        [theme.nutshell.spinnerHead theme.nutshell.spinnerBody theme.nutshell.spinnerTail]
+
+    setAction: @action =>
 
     setBusy: busy =>
 
         busy = busy == true
+        @action = null
         ⮐ if busy == @busy
         @busy = busy
         if @busy
@@ -68,22 +79,24 @@ use ../base      ◆ view
 
         @drawn = []
         ⮐ if not @busy or @hidden() or @cells.cols < 1
-        bg = @bg()
+        bg     = @bg()
+        colors = @colors()
         for cell,i in spinner.frame @step @cells.cols
-            @cells.set i 0 cell.char spinner.colorOf(cell.age) bg
+            @cells.set i 0 cell.char spinner.colorOf(cell.age colors) bg
             @drawn[i] = cell.char
 
     tick: =>
 
         ⮐ if not @busy or @hidden() or @cells.cols < 1 or empty(@drawn)
         @step += 1
-        bg  = color.bg_rgb @bg()
-        out = ''
+        bg     = color.bg_rgb @bg()
+        colors = @colors()
+        out    = ''
         for cell,i in spinner.frame @step @cells.cols
             x = @cells.x + i
             y = @cells.y
             continue if @screen.get_char(x y) != @drawn[i]
-            fg = spinner.colorOf cell.age
+            fg = spinner.colorOf cell.age colors
             @screen.set x y cell.char fg @bg()
             @drawn[i] = cell.char
             out += "\x1b[#{y+1};#{x+1}H" + color.fg_rgb(fg) + bg + cell.char

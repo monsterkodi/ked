@@ -297,6 +297,17 @@ lineInfo = file needle ->
         reader.read().map((m) -> m.type) ▸ ['task' 'tool' 'task' 'task']
         reader.takeUpdates().filter((u) -> u.turn).map((u) -> u.turn) ▸ ['start' 'end' 'start']
 
+        acts = (r) -> r.takeUpdates().filter((u) -> u.hasOwnProperty('action')).map((u) -> u.action)
+        write [prompt('act') bash('b1') result('b1') edit('t1') edit('t2') result('t1' {filePath:src structuredPatch:one}) result('t2') answer('ok') done]
+        reader = new cocoTrans file 0
+        reader.read()
+        acts(reader) ▸ ['tool' null 'edit' 'edit' 'edit' null]
+
+        write [prompt('parallel') bash('b1') edit('t1') result('t1') result('b1') done]
+        reader = new cocoTrans file 0
+        reader.read()
+        acts(reader) ▸ ['tool' 'edit' 'tool' null]
+
         write [prompt('two files') edit('t1') edit('t2' slash.path(root 'b.kode')) edit('t3') done]
         new cocoTrans(file 0).read().map((m) -> m.text) ▸ ['two files' 'a.kode' 'b.kode' 'a.kode']
 
@@ -337,7 +348,7 @@ lineInfo = file needle ->
         grab = (text opt) -> got.push [text opt.type opt.ref?.file]
         post.on 'nutshell.message' grab
         ups  = []
-        grabUpdate = (u) -> ups.push u.update ? u.turn
+        grabUpdate = (u) -> ups.push(u.update ? u.turn) if u.update or u.turn
         post.on 'nutshell.update' grabUpdate
 
         server = new coco dir:util.testDir('cocoTrans-coco')

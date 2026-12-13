@@ -1232,8 +1232,27 @@ outsideBody = """
         nutshell.show()
         ked.arrange()
 
+        saved = config.data
+        headFg = ->
+            ked.screen.init()
+            nutshell.draw()
+            x = spin.constructor.frame(spin.step spin.cells.cols).findIndex (c) -> c.age == 0
+            ked.screen.get_fg spin.cells.x+x spin.cells.y
+        config.data = {}
+        post.emit 'nutshell.update' action:'read'
+        spin.action ▸ 'read'
+        headFg() ▸ theme.nutshell.spinnerHead
+        config.data = nutshell:{spinnerFollowsAction:true}
+        headFg() ▸ theme.message.read.symbol
+        post.emit 'nutshell.update' action:null
+        headFg() ▸ theme.nutshell.spinnerHead
+        post.emit 'nutshell.update' action:'edit'
+        headFg() ▸ theme.message.edit.symbol
+
         post.emit 'nutshell.update' turn:'end'
-        spin.busy ▸ false
+        spin.busy   ▸ false
+        spin.action ▸ null
+        config.data = saved
         ked.screen.init()
         nutshell.draw()
         chars().join('').trim() ▸ ''

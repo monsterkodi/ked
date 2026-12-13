@@ -104,6 +104,7 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 - `nutshell.maxAutoExpandRows` (6): the rows the prompt grows to, then it scrolls
 - `nutshell.maxMessageRows` (1000): the most body rows of a message, then `… N more lines`
 - `nutshell.spinnerFps` (30): the frames per second of the spinner, read when a turn starts
+- `nutshell.spinnerFollowsAction` (false): the spinner takes the colors of the running tool's bubble, read every frame
 - both are read on every layout, so a change in the config file is live
 - the nutshell keeps one cell of margin left and right (`nutshell.MARGIN`)
 
@@ -207,7 +208,10 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 - full redraws draw it into the screen buffer. the timer ticks only write its own cells to the terminal (cursor saved and restored),
   no ked redraw. a tick skips cells whose char in the buffer isn't the one it drew there, so a popup over it stays intact.
   hidden with the nutshell
-- later: colors and animation per state (thinking, tool running)
+- `nutshell.spinnerFollowsAction` (false): while a tool call runs, the colors come from `theme.message[type]` of its bubble:
+  head `symbol`, body `fg`, tail `fg` darkened. the reader keeps the open calls and pushes `{action:type}` at a tool_use and
+  `{action:<newest still open or null>}` at a result, null means thinking: the spinner colors. a turn start or end clears it
+- later: an animation per state
 
 ## claude's answers
 
