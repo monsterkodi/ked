@@ -162,6 +162,26 @@ outsideBody = """
         Object.keys(nutshell.status.stats).length ▸ 2
         nutshell.status.stats = {}
 
+  ▸ status bars at tiny widths
+
+        setup()
+        status = nutshell.status
+        for g in status.gauges ➜ g.set 100
+
+        status.layout 0 0 7 1
+        draw()
+        row(0).slice(0 7) ▸ '██ ██ █'
+
+        status.layout 0 0 6 1
+        draw()
+        row(0).slice(0 6) ▸ '██ █ █'
+
+        status.layout 0 0 5 1
+        draw()
+        row(0).slice(0 5) ▸ '█ █ █'
+
+        for g in status.gauges ➜ g.set 0
+        ked.arrange()
 
   ▸▸ messages
 
