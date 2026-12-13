@@ -13,7 +13,7 @@ use ../base      ◆ view
 
     @SCRIPTS: [[0x1000 0x1020] [0x0c15 0x0c39] [0x0b15 0x0b39] [0x0d9a 0x0dc6]]
 
-    @ANIMATION:thinking:'raider' bash:'radar' edit:'bolide'
+    @ANIMATION: thinking:'raider' bash:'radar' edit:'bolide' compact:'pulse'
     
     @animations:
         
@@ -130,6 +130,7 @@ use ../base      ◆ view
         @busy    = false
         @action  = null
         @tool    = null
+        @mode    = null
         @step    = 0
         @started = Date.now()
         @timer   = null
@@ -154,7 +155,7 @@ use ../base      ◆ view
 
     animationName: =>
 
-        for key in [@tool?.toLowerCase() @action]
+        for key in [@mode @tool?.toLowerCase() @action]
             continue if not key
             name = config.get "nutshell.spinner.animation.#{key}" spinner.ANIMATION[key]
             ⮐ name if name
@@ -171,6 +172,7 @@ use ../base      ◆ view
         busy    = busy == true
         @action = null
         @tool   = null
+        @mode   = null if not busy
         ⮐ if busy == @busy
         @busy = busy
         if @busy

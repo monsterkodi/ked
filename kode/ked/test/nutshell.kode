@@ -1391,6 +1391,17 @@ outsideBody = """
         prompt.hasFocus()      ▸ true
         nutshell.spinner.busy  ▸ true
 
+    ▸ the /compact prompt overrides the thinking animation until the turn ends
+
+        setup coco:{} prompt:['/compact'] focus:'prompt'
+        press 'alt+cmd+c'
+        nutshell.spinner.animationName() ▸ 'pulse'
+        nutshell.spinner.setBusy false
+        nutshell.spinner.animationName() ▸ 'raider'
+        nutshell.prompt.setText 'compact it'
+        press 'alt+cmd+c'
+        nutshell.spinner.animationName() ▸ 'raider'
+
     ▸ the prompt bubble shows at once and adopts the transcript echo
 
         setup coco:{feeding:(-> true)} prompt:['from the feed'] focus:'prompt'

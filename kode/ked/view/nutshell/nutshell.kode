@@ -196,6 +196,7 @@ use              ◆ turns prompt spinner status
 
         @lastSent = text
         @spinner.setBusy true
+        @spinner.mode = /^\/compact(\s|$)/.test(text) ? 'compact' : null
         post.emit 'coco.prompt' text startTurn:true
         lines = text.split '\n'
         post.emit 'nutshell.message' lines[0] type:(sessions.isQuestion(text) ? 'ask' : 'task') body:(lines.length > 1 ? text : undefined) local:true
