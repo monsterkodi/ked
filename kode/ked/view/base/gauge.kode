@@ -1,0 +1,59 @@
+use ../../../kxk ◆ sds
+use ../../theme  ◆ theme color
+use              ◆ view
+
+■gauge□view
+###
+    shows a level from 0 to 100 as a percentage and a bar
+    the bar is filled in eighths, the unfilled rest is a darker shade of the same color
+###
+
+    @EIGHTHS: ' ▏▎▍▌▋▊▉█'
+
+    @: @screen @name @opt ->
+
+        super @screen @name
+
+        @opt ?= {}
+        @opt.fg ?= 'label.fg'
+        @value = 0
+
+        @setColor 'fg'   sds.get(theme @opt.fg)
+        @setColor 'rest' color.darken(@color.fg 0.3)
+
+    set: value =>
+
+        @value = clamp 0 100 (value is num ? value : 0)
+
+    width: => @opt.width ? 24
+
+    label: => "#{Math.round(@value)}%".padStart 4
+
+    fill: bar =>
+
+        eighths = Math.round @value / 100 * bar * 8
+        [int(eighths / 8) eighths % 8]
+
+    draw: ->
+
+        ⮐ if @hidden() or @collapsed()
+
+        super()
+
+        text = @label()
+        bar  = @cells.cols - text.length - 1
+        for ch,x in text
+            @cells.set_ch_fg x 0 ch @color.fg
+        ⮐ if bar < 1
+
+        [full part] = @fill bar
+        for i in 0...bar
+            x = text.length + 1 + i
+            if i < full
+                @cells.set_ch_fg x 0 '█' @color.fg
+            else if i == full and part
+                @cells.set_ch_fg x 0 gauge.EIGHTHS[part] @color.fg
+            else
+                @cells.set_ch_fg x 0 '█' @color.rest
+
+export gauge
