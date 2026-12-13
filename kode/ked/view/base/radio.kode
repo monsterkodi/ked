@@ -73,7 +73,13 @@ use              ◆ view
 
     bgColorAtIndex: idx => @items[idx].color
 
-    fgColorAtIndex: idx => color.adjustForBackground @color.fg @bgColorAtIndex(idx)
+    fgColorAtIndex: idx => 
+        
+        if @items[idx].fg
+            @items[idx].fg
+        else
+            bg = @bgColorAtIndex idx
+            color.adjustForBackground bg bg
 
     draw: =>
 
