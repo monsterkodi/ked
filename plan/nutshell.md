@@ -115,6 +115,10 @@ the defaults are in the code, next to where each value is read
 
 ## steps
 
+next, top priority: the turns of every claude session in a map, `nutshell▸claudes` {session: turns}.
+today one slot (`nutshell▸turns` + `nutshell▸claude`): a switch to another session clears the turns and going back shows nothing.
+with the map a `coco.session` shows the turns of that session and keeps the others, pruned to a few recent sessions.
+
 1. the shared message view: done, `view/base/msg` replaces `msgbubble` and `titlemsg`. the title keeps the timer, the log and the click
 2. done: `view/nutshell/nutshell.kode` (divider row, theme `nutshell.bg/frame/hover`, its height from the config,
    `ked.arrange` takes its rows off the editor and the columns, `shift+alt+cmd+c` or the post `nutshell.toggle`, `nutshell▸active` in the session)
