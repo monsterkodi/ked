@@ -6,9 +6,11 @@ use             ◆ view
     ☎ selected  index               # the selected option changed
     ###
 
-    @: @screen @name ->
+    @: @screen @name @opt ->
 
         super @screen @name
+        
+        @opt ?= {}
 
         @setColor 'bg' theme.colorpicker.bg
         @setColor 'fg' theme.colorpicker.fg
@@ -25,7 +27,7 @@ use             ◆ view
 
     setSelectedIndex: idx =>
 
-        ▴ valid @items
+        # ▴ valid @items
         @selectedIndex = clamp 0 (@items.length-1) int(idx)
 
     select: idx =>
@@ -95,8 +97,8 @@ use             ◆ view
 
         label = hex
 
-        if @focused
-            for candidate in ['● '+hex+' ●' '●'+hex+'●']
+        if @focused and @opt.focusWrap
+            for candidate in [@opt.focusWrap+' '+hex+' '+@opt.focusWrap @opt.focusWrap+hex+@opt.focusWrap]
                 if candidate.length <= segw
                     label = candidate
                     break

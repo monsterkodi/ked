@@ -32,7 +32,7 @@ use ../base         ◆ view colorslider rgbinput radio palette
         @green  = new rgbinput @screen "#{@name}_green"
         @blue   = new rgbinput @screen "#{@name}_blue"
                 
-        @radio  = new radio @screen "#{@name}_radio"
+        @radio  = new radio @screen "#{@name}_radio" focusWrap:'●' hideUnfocused:true
 
         @paletteView = new palette @screen "#{@name}_palette"
 
