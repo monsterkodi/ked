@@ -718,6 +718,54 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         mode.stop differ.diffed.state 'delta'
         leave()
 
+  ▸ the differ searches its delta pane
+
+        differ  = ked.differ
+        patch   = belt.patchForGitDiff ['diff --git a/f.txt b/f.txt' '--- a/f.txt' '+++ b/f.txt' '@@ -1,3 +1,3 @@' ' one' '-two' '+TWO' ' three' 'diff --git a/g.txt b/g.txt' '--- a/g.txt' '+++ b/g.txt' '@@ -1,1 +1,1 @@' '-a' '+one more' '@@ -9,1 +9,1 @@' '-c' '+d'].join('\n')
+        sources = [{old:'one\ntwo\nthree\n' new:'one\nTWO\nthree\n'} {old:'a\n' new:'one more\n'}]
+        tab     = -> differ.onKey 'tab' {combo:'tab'}
+        infos   = -> differ.subInfo().map (b) -> b.text
+
+        differ.show()
+        differ.diffOnly = true
+        differ.input.set '▸'
+        differ.showDiff patch '/work' sources false
+        differ.input.grabFocus()
+
+        tab()
+        differ.input2.hasFocus() ▸ true
+
+        ked.type 'TWO' differ.input2
+        differ.diffed.state.s.highlights.length ▸ 1
+        differ.diffed.state.mainCursor()        ▸ [0 3]
+        infos() ▸ ['1/1']
+
+        differ.input2.set ''
+        differ.diffed.state.setCursors [[0 0]]
+        ked.type 'one' differ.input2
+        differ.diffed.state.s.highlights.length ▸ 2
+        differ.diffed.state.mainCursor()[1]     ▸ 2
+        infos() ▸ ['1/2']
+
+        differ.onInput2Action 'down' 'one'
+        differ.diffed.state.mainCursor()[1] > 2 ▸ true
+        infos() ▸ ['2/2']
+
+        differ.onInput2Action 'up' 'one'
+        infos() ▸ ['1/2']
+
+        tab()
+        differ.diffed.hasFocus() ▸ true
+        tab()
+        differ.input.hasFocus() ▸ true
+
+        differ.diffOnly = false
+        differ.input2.set ''
+        differ.showDiffed false
+        differ.hide()
+        mode.stop differ.diffed.state 'delta'
+        leave()
+
   ▸ the modes of ked
 
         server = new coco dir:util.testDir('coco-modes')

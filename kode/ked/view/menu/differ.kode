@@ -57,7 +57,7 @@ editorClass = editor
 
         if visible
             @diffed.show()
-            @mouseItems = @diffOnly ? [@input @diffed] : [@diffed]
+            @mouseItems = @diffOnly ? [@input @input2 @diffed] : [@diffed]
         else
             @diffed.hide()
             @mouseItems = @listMouseItems
@@ -437,8 +437,66 @@ editorClass = editor
 
     ownsFocus: =>
 
-        ⮐ true if @hasFocus() or @diffed.hasFocus()
+        ⮐ true if @hasFocus() or @input.hasFocus() or @input2.hasFocus() or @diffed.hasFocus()
         mode.get(@diffed.state 'delta')?.gammaEditor?.hasFocus() ? false
+
+    moveDiffFocus: dir =>
+
+        ring = [@input @input2 @diffed]
+        i    = ring.findIndex (v) -> v.hasFocus()
+        next = ring[(max(i 0)+dir+ring.length) % ring.length]
+        next.grabFocus()
+        next.selectAll() if next != @diffed
+
+    subInfo: =>
+
+        ⮐ super() if @diffed.hidden()
+        ⮐ [] if empty @subText()
+
+        spans = @diffed.state.s.highlights
+        [x y] = @diffed.state.mainCursor()
+        index = spans.filter((s) -> s[1] < y or (s[1] == y and s[0] <= x)).length
+
+        [@infoBubble('index' index spans.length)]
+
+    highlightDiffed: text =>
+
+        if empty text
+            @diffed.state.clearHighlights()
+        else
+            @diffed.state.highlightText text
+
+    selectMatch: dir inclusive =>
+
+        state = @diffed.state
+        spans = state.s.highlights
+        ⮐ if empty spans
+
+        [x y] = state.mainCursor()
+
+        if dir > 0
+            span = spans.find (s) -> s[1] > y or (s[1] == y and (inclusive ? s[0] >= x : s[0] > x))
+            span ?= spans[0]
+        else
+            span = spans.findLast (s) -> s[1] < y or (s[1] == y and s[0] < x)
+            span ?= spans[-1]
+
+        state.setCursors [[span[0] span[1]]] adjust:'jump'
+
+    onInput2Action: action text =>
+
+        ⮐ super action text if @diffed.hidden()
+
+        switch action
+
+            'change'
+                @highlightDiffed text
+                @selectMatch 1 true
+                post.emit 'redraw'
+
+            'down'   ➜ @selectMatch 1 false
+            'up'     ➜ @selectMatch -1 false
+            'submit' ➜ @diffed.grabFocus()
 
     onKey: key event =>
 
@@ -454,11 +512,17 @@ editorClass = editor
             ⮐ true
 
         if @diffOnly
+            if event.combo in ['tab' 'shift+tab']
+                @moveDiffFocus event.combo == 'tab' ? 1 : -1
+                ⮐ true
             if @input.hasFocus() and not @claimsKey(key) and key not in ['alt+,' 'alt+.' 'alt+up' 'alt+down']
                 if event.combo == 'down'
                     @diffed.grabFocus()
                     ⮐ true
                 @input.onKey key event
+                ⮐ true
+            if @input2.hasFocus() and not @claimsKey(key) and key not in ['alt+,' 'alt+.' 'alt+up' 'alt+down']
+                @input2.onKey key event
                 ⮐ true
             if key == 'cmd+['
                 delta = mode.get @diffed.state 'delta'
