@@ -1749,6 +1749,32 @@ outsideBody = """
         nutshell.height()      ▸ 10
         prompt.state.getText() ▸ 'draft'
 
+    ▸ ctrl+cmd+up and down resize the nutshell
+
+        setup()
+        h = nutshell.height()
+
+        press 'ctrl+cmd+up'
+        nutshell.height() ▸ h+1
+        press 'ctrl+cmd+up'
+        nutshell.height() ▸ h+2
+        press 'ctrl+cmd+down'
+        nutshell.height() ▸ h+1
+        ked.session.get('nutshell▸height') ▸ h+1
+
+        nutshell.resize ked.t.rows()
+        press 'ctrl+cmd+up'
+        nutshell.height() ▸ ked.t.rows()
+
+        nutshell.resize 1
+        press 'ctrl+cmd+down'
+        nutshell.height() ▸ 1
+
+        nutshell.hide()
+        h = nutshell.height()
+        press 'ctrl+cmd+up'
+        nutshell.height() ▸ h
+
     ▸ ctrl+alt+cmd+c appends without focus
 
         setup hidden:true editor:['alpha' 'beta']

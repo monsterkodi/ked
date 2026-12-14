@@ -39,6 +39,7 @@
     cmd+return                          in the nutshell prompt: send it to claude
     ctrl+alt+cmd+c                      append the selection or the cursor line to the nutshell prompt, in the prompt: maximize the nutshell or restore its size
     shift+alt+cmd+c                     toggle the nutshell
+    ctrl+cmd+up     ctrl+cmd+down       make the nutshell taller or shorter by a row
     cmd+m   cmd+;   ctrl+;              macro
     cmd+\           ctrl+\              toggle dir column
     cmd+'           ctrl+'              toggle function column

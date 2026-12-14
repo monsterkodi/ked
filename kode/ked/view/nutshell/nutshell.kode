@@ -127,6 +127,11 @@ use              ◆ turns prompt spinner status nutmenu
         delete @unmaxed
         @resize @cells.screen.t.rows()-(@resizer.cells.y+cell[1])
 
+    resizeBy: delta =>
+
+        delete @unmaxed
+        @resize @height()+delta
+
     toggleMaximized: =>
 
         full = @limit Infinity
