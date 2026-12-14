@@ -1775,6 +1775,25 @@ outsideBody = """
         press 'ctrl+cmd+up'
         nutshell.height() ▸ h
 
+    ▸ ctrl+cmd+left and right maximize and restore
+
+        setup()
+        nutshell.resize 7
+        press 'ctrl+cmd+left'
+        nutshell.height() ▸ ked.t.rows()
+
+        press 'ctrl+cmd+right'
+        nutshell.height() ▸ 7
+
+        press 'ctrl+cmd+right'
+        nutshell.height() ▸ ked.t.rows()
+        press 'ctrl+cmd+left'
+        nutshell.height() ▸ 7
+
+        nutshell.hide()
+        press 'ctrl+cmd+left'
+        nutshell.height() ▸ 7
+
     ▸ ctrl+alt+cmd+c appends without focus
 
         setup hidden:true editor:['alpha' 'beta']
