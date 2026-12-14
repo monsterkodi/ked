@@ -62,6 +62,11 @@ log
 coco
                         enable  true
 dirtree
+                        maxFollowDepth      0
+                        followKeepRoot      true
+                        followCollapses     true
+                        followTargetScroll  center
+                        follow              true
                         allow
                             ~
                             /tmp

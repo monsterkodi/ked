@@ -1,9 +1,10 @@
 1. [✔] glow like md display
 2. [✔] clickable file links (sue) 
-3. [ ] better history and differ
+3. [✔] better differ
+6. [ ] config for sheet esc -> novim or focus
+3. [ ] better history
 4. [ ] finder and searcher results should wrap
 5. [ ] config ui
-6. [ ] config for sheet esc -> novim or focus
 7. [ ] uniko matrix colors
 8. [ ] add new quicky colors to searcher/status result crumbs
 9. [ ] investigate fontmap.noon loading slowness
@@ -12,7 +13,7 @@
 12. [ ] mail viewer/client
 13. [ ] pretty path rendering
 14. [ ] birds eye view of posts/calls?
-15. [ ] cmd+\ in the shelf should close it
+15. [✔] cmd+\ in the shelf should close it
 16. [ ] config toggle that links dircol to currentFile
 17. [✔] tabs
 18. [ ] untitled tabs wrap mode persistance

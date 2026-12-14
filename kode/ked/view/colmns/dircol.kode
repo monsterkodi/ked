@@ -1,5 +1,5 @@
 
-use ../../../kxk    ▪ post slash
+use ../../../kxk    ▪ post slash nfs
 use ../../edit/tool ◆ belt
 use ../../theme     ◆ color theme icons
 use ../../util      ◆ config
@@ -57,6 +57,7 @@ use                 ◆ dirtree shelf
         post.on 'shelf.hide'        @onShelfHide
         post.on 'shelf.add'         @onShelfAdd
         post.on 'focus'             @onFocus
+        post.on 'file.loaded'       @onFileLoaded
 
         post.on 'session.merge' @onSessionMerge
 
@@ -78,6 +79,7 @@ use                 ◆ dirtree shelf
         post.removeListener 'shelf.add'       @onShelfAdd
         post.removeListener 'session.merge'   @onSessionMerge
         post.removeListener 'focus'           @onFocus
+        post.removeListener 'file.loaded'     @onFileLoaded
 
         @shelf.stop()
         @dirtree.stop()
@@ -154,16 +156,69 @@ use                 ◆ dirtree shelf
             @setActive true
             @show()
 
-    setRoot: path =>
-    
+    setRoot: path ◯=>
+
         ⮐ if empty path
-    
+
         path = slash.absolute path process.cwd()
         path = slash.tilde path
         @crumbs.set path
-        @dirtree.setRoot path redraw:true
-        
         ked.session.set 'dircol▸root' path
+        ◯ @dirtree.setRoot path redraw:true
+
+    onFileLoaded: file =>
+
+        ⮐ if empty file
+        ⮐ if not config.get('dirtree.follow' false)
+        ⮐ if ked.focusName != 'editor'
+        @following = @queuedFollow @following file
+
+    queuedFollow: prev file ◯=>
+
+        if prev
+            try
+                ◯ prev
+            catch err
+                error 'dircol.follow' err
+
+        try
+            ◯ @follow file
+        catch err
+            error 'dircol.follow' err
+
+    follow: file ◯=>
+
+        depth = config.get 'dirtree.maxFollowDepth' Infinity
+        depth = Infinity if not (depth is num) or depth != depth
+        root  =◯ @followRoot file depth
+
+        if not slash.samePath(@dirtree.currentRoot ? '' root)
+            ◯ @setRoot root
+
+        rel = slash.relative slash.dir(file) root
+        ◯ @dirtree.openRelPath rel if valid(rel) and rel != '.'
+
+        if item = @dirtree.itemForPath file
+            @dirtree.highlight @dirtree.rowForChoice(item)
+        @dirtree.redraw()
+
+    followRoot: file depth=Infinity ◯=>
+
+        dir  = slash.dir file
+        root =◯ nfs.prj file
+
+        if empty(root) or root == '/'
+            home = slash.home()
+            root = (valid(home) and file.startsWith(home + '/')) ? home : '/'
+
+        top = dir
+        for i in 0...depth
+            ⮐ root if top == root or top == '/'
+            up = slash.dir top
+            break if up == top
+            top = up
+
+        top.startsWith(root) and top.length > root.length ? top : root
         
     layout: x y w h =>
 

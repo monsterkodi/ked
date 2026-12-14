@@ -178,6 +178,81 @@ indexed = files ◯->
         dircol.crumbs.path ▸ '~/s/ked'
         dircol.crumbs.split[0] ▸ '~'
 
+    ▸ follow
+
+        base = util.testDir 'follow'
+        fs.rmSync base recursive:true force:true
+        fs.mkdirSync "#{base}/home/prj/a/b/c" recursive:true
+        fs.writeFileSync "#{base}/home/prj/package.json" '{}'
+        fs.mkdirSync "#{base}/home/loose/x"   recursive:true
+        fs.mkdirSync "#{base}/other/y"        recursive:true
+        for f in ['home/prj/a/b/c/f.txt' 'home/loose/x/g.txt' 'other/y/h.txt']
+            fs.writeFileSync "#{base}/#{f}" 'x'
+
+        savedHome = globalThis.homeDir
+        globalThis.homeDir = "#{base}/home"
+
+        ◯ dircol.followRoot("#{base}/home/prj/a/b/c/f.txt" Infinity) ▸ "#{base}/home/prj"
+        ◯ dircol.followRoot("#{base}/home/prj/a/b/c/f.txt" 0)        ▸ "#{base}/home/prj/a/b/c"
+        ◯ dircol.followRoot("#{base}/home/prj/a/b/c/f.txt" 1)        ▸ "#{base}/home/prj/a/b"
+        ◯ dircol.followRoot("#{base}/home/prj/a/b/c/f.txt" 2)        ▸ "#{base}/home/prj/a"
+        ◯ dircol.followRoot("#{base}/home/prj/a/b/c/f.txt" 9)        ▸ "#{base}/home/prj"
+        ◯ dircol.followRoot("#{base}/home/loose/x/g.txt" Infinity)   ▸ "#{base}/home"
+        ◯ dircol.followRoot("#{base}/other/y/h.txt" Infinity)        ▸ '/'
+        ◯ dircol.followRoot("#{base}/other/y/h.txt" 1)               ▸ "#{base}/other"
+
+        saved      = config.data
+        savedRoot  = dirtree.currentRoot
+        savedGit   = git.status
+        savedWatch = watcher.watch
+        git.status = ->
+        watcher.watch = ->
+        config.data = dirtree:{follow:true}
+        ◯ dircol.follow "#{base}/home/prj/a/b/c/f.txt"
+        dirtree.currentRoot ▸ "#{base}/home/prj"
+        dirtree.current()?.path ▸ "#{base}/home/prj/a/b/c/f.txt"
+
+        ◯ dircol.follow "#{base}/other/y/h.txt"
+        dirtree.currentRoot ▸ '/'
+        dirtree.current()?.path ▸ "#{base}/other/y/h.txt"
+
+        config.data = dirtree:{follow:true maxFollowDepth:0}
+        ◯ dircol.follow "#{base}/home/prj/a/b/c/f.txt"
+        dirtree.currentRoot ▸ "#{base}/home/prj/a/b/c"
+
+        ◯ dircol.setRoot savedRoot
+        globalThis.homeDir = savedHome
+        config.data   = saved
+        git.status    = savedGit
+        watcher.watch = savedWatch
+        fs.rmSync base recursive:true force:true
+
+    ▸ file.loaded follows only when enabled and the editor has focus
+
+        followed = []
+        orig = dircol.follow
+        dircol.follow = (file) -> followed.push file
+        saved = config.data
+        savedFocus = ked.focusName
+
+        ked.focusName = 'editor'
+        config.data = {}
+        post.emit 'file.loaded' '/x/a.txt'
+        followed ▸ []
+
+        config.data = dirtree:{follow:true}
+        post.emit 'file.loaded' '/x/a.txt'
+        followed ▸ ['/x/a.txt']
+
+        ked.focusName = 'dircol_dirtree'
+        post.emit 'file.loaded' '/x/b.txt'
+        post.emit 'file.loaded' null
+        followed ▸ ['/x/a.txt']
+
+        dircol.follow = orig
+        config.data = saved
+        ked.focusName = savedFocus
+
     ▸ git status
 
         rootA = util.testDir 'ked-dirtree-a'
