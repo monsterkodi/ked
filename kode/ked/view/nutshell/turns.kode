@@ -215,6 +215,13 @@ use ../../coco   ◆ sessions kedmcp
 
     rowBg: y -> @items[y]?.bg
 
+    drawWrapGutter: row width scale =>
+
+        fg = theme.gutter.fg
+        bg = theme.nutshell.bg
+        @cells.fill_rect 0 row width-1 row+scale-1 ' ' fg bg
+        @cells.set width-2 row '⮐' fg bg if width >= 2
+
     bgSpans: y ->
 
         item  = @items[y]

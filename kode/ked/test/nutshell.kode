@@ -1055,6 +1055,14 @@ outsideBody = """
         layout.indent ▸ indent
         turns.state.wrapRowIndent(layout 1) ▸ indent
 
+        x  = turns.cells.x
+        y  = turns.cells.y + turns.state.rowOfLine(li)
+        ked.screen.get_char(x+indent-2 y+1) ▸ '⮐'
+        ked.screen.get_bg(x+indent-2 y+1)   ▸ theme.nutshell.bg
+        ked.screen.get_bg(x+1 y+1)          ▸ theme.nutshell.bg
+        (ked.screen.get_bg(x+indent y+1) != theme.nutshell.bg) ▸ true
+        ked.screen.get_char(x+indent-2 y)   ▸ '2'
+
     ▸ the rows of the solo diff
 
         setup msgs:[['a.kode' {type:'delta' body:deltaBody root:'/r'}]]

@@ -239,6 +239,7 @@ use              ◆ mode
 
             continue if grid
             @drawRowBackground y pr linel scale block
+            @drawWrapGutter?(pr indent*scale-vx scale) if wrow > 0 and @state.wrapGutter and indent*scale-vx > 0
             @drawRule y pr markup.rule if markup?.rule
             @drawTable pr markup.table if markup?.table
 
