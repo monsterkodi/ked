@@ -23,7 +23,7 @@ use ../base     ◆ view radio msg
         for a in nutmenu.ACTIONS
             @states[a] = {}
             for t in nutmenu.MSGTYPS
-                @states[a][t] = (a == 'expand' and t in ['ask' 'answer'])
+                @states[a][t] = a == 'filter' or (a == 'expand' and t in ['ask' 'answer'])
         @current = nutmenu.ACTIONS[0]
 
         for r in [@action @msgtyp]
@@ -51,7 +51,7 @@ use ../base     ◆ view radio msg
 
         @states[@current][item.id] = item.state
         @applyExpand() if @current == 'expand'
-        @turns.setHidden item.id item.state if @current == 'filter'
+        @turns.setHidden item.id not(item.state) if @current == 'filter'
         @turns.setExpanded item.id item.state if @current == 'collapse'
         if @current in nutmenu.PERSISTED
             ked?.session?.set "nutshell▸menu▸#{@current}" Object.assign({} @states[@current])
@@ -70,7 +70,7 @@ use ../base     ◆ view radio msg
     applyHidden: =>
 
         for t in nutmenu.MSGTYPS
-            @turns.hiddenTypes[t] = @states.filter[t]
+            @turns.hiddenTypes[t] = not @states.filter[t]
 
     applyExpand: =>
 
