@@ -329,7 +329,27 @@ use ../../coco   ◆ sessions kedmcp
                 @toggle item.msg
                 ⮐ true
 
+        ⮐ @jumpToBlock -1 if key == 'alt+up'
+        ⮐ @jumpToBlock 1  if key == 'alt+down'
+
         super key event
+
+    isBlockRow: y =>
+
+        item = @items[y]
+        ⮐ false if not item
+        not item.line? or item.drow?.kind == 'file'
+
+    jumpToBlock: dir =>
+
+        y = @state.mainCursor()[1] + dir
+        y += dir while 0 <= y < @items.length and not @isBlockRow(y)
+        ⮐ true if not (0 <= y < @items.length)
+
+        item = @items[y]
+        x    = item.drow?.kind == 'file' ? differfile.bubbleCol(item.drow.text) : 0
+        @state.moveMainCursor [x y]
+        true
 
     jumpToWord: word =>
 

@@ -1123,6 +1123,34 @@ outsideBody = """
         posted('jumpToWord' -> click {}) ▸ []
         turns.msgs[0].item.expanded ▸ true
 
+    ▸ alt+up and alt+down move between bubbles and file rows
+
+        setup msgs:[['a.kode' {type:'delta' body:deltaBody root:'/r'}] 'after'] focus:'turns'
+        turns.toggle turns.msgs[0]
+        bottom = turns.items.length-1
+        cur    = -> turns.state.mainCursor()
+        turns.state.setCursors [[0 0]]
+
+        turns.onKey('alt+down' {}) ▸ true
+        cur() ▸ [differfile.bubbleCol('src/a.kode') 1]
+        turns.onKey 'alt+down' {}
+        cur() ▸ [0 bottom]
+        turns.onKey 'alt+down' {}
+        cur() ▸ [0 bottom]
+        turns.onKey 'alt+up' {}
+        cur() ▸ [differfile.bubbleCol('src/a.kode') 1]
+        turns.onKey 'alt+up' {}
+        cur() ▸ [0 0]
+        turns.onKey 'alt+up' {}
+        cur() ▸ [0 0]
+
+        turns.state.setCursors [[3 4]]
+        turns.onKey 'alt+up' {}
+        cur()[1] ▸ 1
+        turns.state.setCursors [[3 4]]
+        turns.onKey 'alt+down' {}
+        cur()[1] ▸ bottom
+
     ▸ return opens the file at the row
 
         setup msgs:[['a.kode' {type:'delta' body:deltaBody root:'/r'}]] focus:'turns'
