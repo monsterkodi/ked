@@ -55,13 +55,11 @@ use                ◆ state draw complete mode susan keys
         
         @mapscr?.hide()
         @gutter?.hide()
-        @feats.focusCursor = true
         @state.nodeCount = 0
         @state.setSheetTree rectree
 
     delRectree: =>
 
-        delete @feats.focusCursor
         delete @state.nodeCount
         @mapscr?.showIfEnabled()
         @gutter?.showIfEnabled()

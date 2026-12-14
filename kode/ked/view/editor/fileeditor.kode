@@ -64,6 +64,14 @@ use                 ◆ mapscr
 
         @state.syncCellRect @popupVisible() @cellRectColor()
 
+    drawCursors: =>
+
+        if @state.rectree? and (@state.popoEditorWithFocus() or @state.popoViewWithFocus())
+            @cursorIds = {}
+            ⮐
+
+        super()
+
     grabFocus: =>
 
         super()

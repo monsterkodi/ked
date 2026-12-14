@@ -58,6 +58,21 @@ dims = node      -> [node.w node.h]
         ked.editor.cells.cellRect ▸ bg.rect.abs
         ked.editor.state.cellRectId? ▸ true
 
+  ▸ the sheet editor hides its cursor while a node has focus
+
+        node = sheet([{text:'md' lines:['x'] x:1 y:1 w:5 h:2}])
+        ked.editor.grabFocus()
+        ked.draw()
+        Object.keys(ked.editor.cursorIds).length ▸ 1
+
+        node.editor.grabFocus()
+        ked.draw()
+        Object.keys(ked.editor.cursorIds).length ▸ 0
+
+        ked.editor.grabFocus()
+        ked.draw()
+        Object.keys(ked.editor.cursorIds).length ▸ 1
+
   ▸ a loaded sheet selects its first node
 
         sheet []
