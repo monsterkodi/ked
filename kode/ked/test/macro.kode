@@ -43,6 +43,40 @@ shown = ->
 
         config.data = data
 
+  ▸ vibrant is stored in the config
+
+        data = config.data
+        file = config.file
+        config.file = '/tmp/ked-macro-vibrant-config'
+        config.data = {}
+        macro.show()
+        macro.input.set 'vibrant 0.5'
+
+        run = -> macro.applyChoice ''
+        posted('theme.vibrant' run) ▸ [['theme.vibrant' 0.5 1]]
+        config.get('theme.vibrant') ▸ 0.5
+
+        macro.input.set 'vibrant x'
+        posted('theme.vibrant' run) ▸ [['theme.vibrant' NaN 1]]
+        config.get('theme.vibrant') ▸ 0.5
+
+        macro.input.set 'vibrant 0.4 0.8'
+        posted('theme.vibrant' run) ▸ [['theme.vibrant' 0.4 0.8]]
+        config.get('theme.vibrant')  ▸ 0.4
+        config.get('theme.lightness') ▸ 0.8
+
+        macro.input.set 'vibrant 0.3'
+        posted('theme.vibrant' run) ▸ [['theme.vibrant' 0.3 0.8]]
+        config.get('theme.lightness') ▸ 0.8
+
+        macro.input.set 'vibrant 0.3 x'
+        posted('theme.vibrant' run) ▸ [['theme.vibrant' 0.3 0.8]]
+        config.get('theme.lightness') ▸ 0.8
+
+        macro.hide()
+        config.data = data
+        config.file = file
+
   ▸ appended items run the actions of the menu
 
         data = config.data

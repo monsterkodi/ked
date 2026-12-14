@@ -111,7 +111,10 @@ use                 ◆ inputchoice
                 
                     sp = input.split /\s+/
                     sf = parseFloat sp[1]
-                    lf = (sp.length > 2) ? parseFloat(sp[2]) : 1
+                    lf = parseFloat sp[2]
+                    lf = config.get('theme.lightness' 1) if lf != lf
+                    config.set 'theme.vibrant' sf if sf == sf
+                    config.set 'theme.lightness' lf if sp.length > 2 and lf == lf and lf != config.get('theme.lightness' 1)
                     post.emit 'theme.vibrant' sf lf
                     
                 input.startsWith 'class '

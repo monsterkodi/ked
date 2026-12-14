@@ -1,11 +1,11 @@
 nutshell
-                        spinnerFollowsAction  true
-                        maxHeight          1000
-                        height             10
-                        minHeight          1
-                        maxAutoExpandRows  1000
-                        maxMessageRows     2000
-                        spinner     
+                        spinnerFollowsAction    true
+                        maxHeight               1000
+                        height                  10
+                        minHeight               1
+                        maxAutoExpandRows       1000
+                        maxMessageRows          2000
+                        spinner
                             animation
                                 thinking  kitt
 cursor
@@ -41,15 +41,11 @@ scale
 zen
                         enable  false
 fishy
-                        log  true
-                        ipc  true
+                        log     true
+                        ipc     true
 markd
-                        autostart  true
-                       #frame      ┌─┬┐│ ││├─┼┤└─┴┘
-                       # frame      |                |
-                        frame      ╭─┬╮│ ││─┼╰─┴╯
-                       # frame      ╭──╮│  │──╰──╯
-                       #frame      ╭──╮│  ││  │╰──╯
+                        autostart   true
+                        frame       ╭─┬╮│ ││─┼╰─┴╯
 novim
                         autoStart           false
                         autoEnableOnEscape  false
@@ -73,8 +69,8 @@ searcher
                         exclude
                             js
 diff
-                        similarity   0.4
-                        soloShowsDeletedLines  true
+                        similarity              0.4
+                        soloShowsDeletedLines   true
                         ignore
                             js
                             json
@@ -135,3 +131,6 @@ sourceFileExtensions
                         gitignore
                         plist
                         todo
+theme
+                        vibrant     0.85
+                        lightness   1.05

@@ -1,6 +1,6 @@
 use ../../kxk   ▪ post
 use ../../kolor ◆ kulur
-use ../theme    ◆ theme
+use ../theme    ◆ theme color
 use ../util     ◆ syntax
 
 missing = lines ext filter ->
@@ -24,6 +24,57 @@ missing = lines ext filter ->
         post.emit 'theme.vibrant' NaN 1
         gray(theme.message.error.fg) ▸ true
         post.emit 'theme.vibrant' 1 NaN
+        theme.message.error.fg ▸ original
+
+    ▸ vibrant keeps channels in range
+
+        inRange = (d) ->
+            for k,v of d
+                if v is arr
+                    return false if not v.every((n) -> n >= 0 and n <= 255 and n == Math.round(n))
+                else if v is obj
+                    return false if not inRange v
+            true
+
+        for lf in [0 0.3 2 5 100]
+            post.emit 'theme.vibrant' 1 lf
+            inRange(theme) ▸ true
+            post.emit 'theme.vibrant' 0.5 lf
+            inRange(theme) ▸ true
+
+        post.emit 'theme.vibrant' 1 1
+        original = clone theme.message.error.fg
+
+        post.emit 'theme.vibrant' 1 0
+        theme.message.error.fg ▸ color.saturate(original 1 0.5)
+        post.emit 'theme.vibrant' 1 2
+        theme.message.error.fg ▸ color.saturate(original 1 1.5)
+        post.emit 'theme.vibrant' 1 100
+        theme.message.error.fg ▸ color.saturate(original 1 1.5)
+        post.emit 'theme.vibrant' 1 -3
+        theme.message.error.fg ▸ color.saturate(original 1 0.5)
+        post.emit 'theme.vibrant' 1 1
+        theme.message.error.fg ▸ original
+
+    ▸ vibrant from the config
+
+        original = clone theme.message.error.fg
+        gray = (c) -> c[0] == c[1] == c[2]
+
+        post.emit 'config.loaded' theme:{vibrant:0}
+        gray(theme.message.error.fg) ▸ true
+        post.emit 'config.loaded' theme:{vibrant:1}
+        theme.message.error.fg ▸ original
+
+        post.emit 'config.loaded' theme:{vibrant:1 lightness:0}
+        theme.message.error.fg ▸ color.saturate(original 1 0.5)
+        post.emit 'config.loaded' theme:{vibrant:1}
+        theme.message.error.fg ▸ original
+
+        post.emit 'config.loaded' {}
+        gray(theme.message.error.fg) ▸ false
+        (theme.message.error.fg[1] != original[1]) ▸ true
+        post.emit 'theme.vibrant' 1 1
         theme.message.error.fg ▸ original
 
     ▸ md punct

@@ -36,8 +36,11 @@ setVibrant = vf lf=1.0 ->
 
     ⮐ if not (vf is num) or vf != vf
     lf = 1 if not (lf is num) or lf != lf
-    vibrate full_vibrant theme clamp(0 1 vf) lf
+    vibrate full_vibrant theme clamp(0 1 vf) 0.5+clamp(0 2 lf)/2
+
+onConfigLoaded = data -> setVibrant (data?.theme?.vibrant ? 0.8) (data?.theme?.lightness ? 1)
 
 post.on 'theme.vibrant' setVibrant
+post.on 'config.loaded' onConfigLoaded
 
 export theme
