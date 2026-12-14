@@ -76,6 +76,7 @@ use              ◆ view label
         @laber.draw()
         ⮐ if @barCols < 1
 
+        @setColor 'rest' color.darken(@color.fg 0.3)
         [full part] = @fill @barCols
         for i in 0...@barCols
             x = @barX + i

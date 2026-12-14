@@ -1,3 +1,4 @@
+use ../../kxk   ▪ post
 use ../../kolor ◆ kulur
 use ../theme    ◆ theme
 use ../util     ◆ syntax
@@ -12,6 +13,19 @@ missing = lines ext filter ->
 
 ▸ theme
 
+    ▸ vibrant
+
+        original = clone theme.message.error.fg
+        post.emit 'theme.vibrant' 0 1
+        gray = (c) -> c[0] == c[1] == c[2]
+        gray(theme.message.error.fg) ▸ true
+        gray(theme.novim.cursor.main) ▸ true
+        gray(theme.syntax.text) ▸ true
+        post.emit 'theme.vibrant' NaN 1
+        gray(theme.message.error.fg) ▸ true
+        post.emit 'theme.vibrant' 1 NaN
+        theme.message.error.fg ▸ original
+
     ▸ md punct
 
         lines = [
@@ -22,6 +36,18 @@ missing = lines ext filter ->
             "```"
             ]
         missing(lines, 'md', (c) -> c.startsWith 'punct') ▸ []
+
+    ▸ bold italic headings
+
+        lines = []
+        for h in ['#' '##' '###' '####' '#####']
+            lines.push h + ' a ***both*** b'
+        missing(lines, 'md', (c) -> true) ▸ []
+
+    ▸ this calls
+
+        lines = ['@error "x"' '@fail' '@nil' '@a.b()']
+        missing(lines, 'kode', (c) -> true) ▸ []
 
     ▸ md files and urls
 

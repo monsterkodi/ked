@@ -21,22 +21,23 @@ for key,value of theme.syntax # generate colors for file ext and punct
         
 full_vibrant = clone theme
 
-setVibrant = vf lf=1.0 -> 
+vibrate = full live vf lf ->
 
-    vf = clamp 0 1 vf
-    for key,val of full_vibrant
+    for key,val of full
         if val is arr
             c = color.saturate val vf lf
-            theme[key][0] = c[0]
-            theme[key][1] = c[1]
-            theme[key][2] = c[2]
-        else
-            for k,v of val
-                c = color.saturate v vf lf
-                theme[key][k][0] = c[0]
-                theme[key][k][1] = c[1]
-                theme[key][k][2] = c[2]
-                
+            live[key][0] = c[0]
+            live[key][1] = c[1]
+            live[key][2] = c[2]
+        else if val is obj
+            vibrate val live[key] vf lf
+
+setVibrant = vf lf=1.0 ->
+
+    ⮐ if not (vf is num) or vf != vf
+    lf = 1 if not (lf is num) or lf != lf
+    vibrate full_vibrant theme clamp(0 1 vf) lf
+
 post.on 'theme.vibrant' setVibrant
 
 export theme

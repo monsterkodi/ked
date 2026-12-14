@@ -172,6 +172,20 @@ outsideBody = """
         Object.keys(nutshell.status.stats).length ▸ 2
         nutshell.status.stats = {}
 
+  ▸ the unfilled part of a gauge follows the theme
+
+        setup()
+        g = nutshell.status.daily
+        g.set 0
+        g.layout 0 0 20 1
+        draw()
+        gray = (c) -> c[0] == c[1] == c[2]
+        gray(g.cells.get_fg(g.barX 0)) ▸ false
+        post.emit 'theme.vibrant' 0 1
+        draw()
+        gray(g.cells.get_fg(g.barX 0)) ▸ true
+        post.emit 'theme.vibrant' 1 1
+
   ▸ status bars at tiny widths
 
         setup()

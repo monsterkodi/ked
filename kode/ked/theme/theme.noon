@@ -389,7 +389,9 @@ syntax
     punct escape regexp                     #902   
     punct regexp                            #802   
     nil                                     #f04   
-    text this                               #f88   
+    nil this                                #f46
+    function call this                      #f84
+    text this                               #f88
     property                                #fa8   
     punct obj                               #aa4   
     punct method class                      #663   
@@ -540,7 +542,18 @@ syntax
     punct h4 strike                         #452e2e
     punct h5 strike                         #3d2929
 
-    text bold under                         #fc6   
+    text h1 bold italic                     #e5b2c4
+    text h2 bold italic                     #c292a9
+    text h3 bold italic                     #9e758e
+    text h4 bold italic                     #87637b
+    text h5 bold italic                     #62435f
+    punct h1 bold italic                    #444
+    punct h2 bold italic                    #393937
+    punct h3 bold italic                    #2e2e2a
+    punct h4 bold italic                    #24241d
+    punct h5 bold italic                    #202019
+
+    text bold under                         #fc6
     punct bold under                        #530   
     punct minor bold under                  #530   
     text italic under                       #8cf   
