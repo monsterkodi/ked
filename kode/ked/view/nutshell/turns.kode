@@ -431,6 +431,16 @@ use ../../coco   ◆ sessions kedmcp
         rows.push {msg:m line:''} if valid(rows) and m.type in turns.SPACED_TYPES
         rows
 
+    anyExpanded: group => @msgs.some (m) -> turns.groupOf(m.type) == group and m.expanded()
+
+    setExpanded: group expanded =>
+
+        for m in @msgs
+            continue if turns.groupOf(m.type) != group or not m.hasBody()
+            m.item.expanded = expanded
+        @sync()
+        post.emit 'redraw'
+
     isHidden: m => @hiddenTypes[turns.groupOf(m.type)] == true
 
     setHidden: group hidden =>

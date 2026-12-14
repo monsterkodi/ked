@@ -52,6 +52,7 @@ use ../base     ◆ view radio msg
         @states[@current][item.id] = item.state
         @applyExpand() if @current == 'expand'
         @turns.setHidden item.id item.state if @current == 'filter'
+        @turns.setExpanded item.id item.state if @current == 'collapse'
         if @current in nutmenu.PERSISTED
             ked?.session?.set "nutshell▸menu▸#{@current}" Object.assign({} @states[@current])
 
@@ -79,7 +80,7 @@ use ../base     ◆ view radio msg
     loadStates: =>
 
         for item in @msgtyp.items
-            item.state = @states[@current][item.id]
+            item.state = @current == 'collapse' ? @turns.anyExpanded(item.id) : @states[@current][item.id]
 
     layout: x y w h ->
 
@@ -95,6 +96,7 @@ use ../base     ◆ view radio msg
 
         ⮐ if @hidden() or @collapsed()
 
+        @loadStates() if @current == 'collapse'
         @action.draw()
         @msgtyp.draw()
 
