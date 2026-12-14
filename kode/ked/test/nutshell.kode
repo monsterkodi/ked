@@ -1132,13 +1132,13 @@ outsideBody = """
         turns.state.setCursors [[0 0]]
 
         turns.onKey('alt+down' {}) ▸ true
-        cur() ▸ [differfile.bubbleCol('src/a.kode') 1]
+        cur() ▸ [indent 1]
         turns.onKey 'alt+down' {}
         cur() ▸ [0 bottom]
         turns.onKey 'alt+down' {}
         cur() ▸ [0 bottom]
         turns.onKey 'alt+up' {}
-        cur() ▸ [differfile.bubbleCol('src/a.kode') 1]
+        cur() ▸ [indent 1]
         turns.onKey 'alt+up' {}
         cur() ▸ [0 0]
         turns.onKey 'alt+up' {}

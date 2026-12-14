@@ -347,7 +347,7 @@ use ../../coco   ◆ sessions kedmcp
         ⮐ true if not (0 <= y < @items.length)
 
         item = @items[y]
-        x    = item.drow?.kind == 'file' ? differfile.bubbleCol(item.drow.text) : 0
+        x    = item.drow?.kind == 'file' ? turns.INDENT : 0
         @state.moveMainCursor [x y]
         true
 
