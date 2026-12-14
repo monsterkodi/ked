@@ -1832,12 +1832,13 @@ outsideBody = """
         nutshell.height() ▸ 7
 
         click {}
+        nutshell.height() ▸ ked.t.rows()
+        click shift:true
+        nutshell.height() ▸ 7
+
         click shift:true
         nutshell.height() ▸ 2
         click {}
-        nutshell.height() ▸ ked.t.rows()
-        click shift:true
-        click shift:true
         nutshell.height() ▸ 7
 
         click {} 30

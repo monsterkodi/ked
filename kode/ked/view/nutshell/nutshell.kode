@@ -155,14 +155,15 @@ use              ◆ turns prompt spinner status nutmenu
                 delete @unmaxed
                 @resize rows
 
-    toggleSize: target => @setSize(@sizeState() == target ? 'normal' : target)
-
     toggleMaximized: dir=1 =>
 
         order = dir > 0 ? {normal:'max' max:'min' min:'normal'} : {normal:'min' min:'max' max:'normal'}
         @setSize order[@sizeState()]
 
-    onTitleClick: event => @toggleSize(event.shift ? 'min' : 'max')
+    onTitleClick: event =>
+
+        ⮐ @setSize 'normal' if @sizeState() != 'normal'
+        @setSize event.shift ? 'min' : 'max'
 
     toggleActive: =>
 
