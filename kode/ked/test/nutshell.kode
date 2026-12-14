@@ -1091,6 +1091,17 @@ outsideBody = """
         posted('jumpToWord' -> turns.onKey combo keyinfo.forCombo(combo)) ▸ []
         turns.msgs[0].item.expanded ▸ false
 
+    ▸ cmd+click jumps to the word under the mouse
+
+        setup msgs:[['head' {type:'answer' body:'call popoLayout now'}]] focus:'turns'
+        draw()
+        click = mods -> turns.onMouse Object.assign({type:'press' button:'left' cell:turns.cells.screenForCell(indent+8 1)} mods)
+
+        posted('jumpToWord' -> click cmd:true) ▸ [['jumpToWord' 'popoLayout']]
+        posted('jumpToWord' -> click ctrl:true) ▸ [['jumpToWord' 'popoLayout']]
+        posted('jumpToWord' -> click {}) ▸ []
+        turns.msgs[0].item.expanded ▸ true
+
     ▸ return opens the file at the row
 
         setup msgs:[['a.kode' {type:'delta' body:deltaBody root:'/r'}]] focus:'turns'

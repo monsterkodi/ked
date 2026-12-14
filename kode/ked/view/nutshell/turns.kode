@@ -323,6 +323,11 @@ use ../../coco   ◆ sessions kedmcp
 
         super key event
 
+    jumpToWord: word =>
+
+        post.emit 'jumpToWord' word
+        true
+
     jumpTo: y =>
 
         item = @items[y]
