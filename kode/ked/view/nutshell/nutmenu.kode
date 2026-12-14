@@ -8,8 +8,8 @@ use ../base     ◆ view radio msg
     msgtyp selects the message type it applies to
 ###
 
-    @ACTIONS: ['filter' 'expand' 'collapse']
-    @MSGTYPS: ['ask' 'answer' 'compact' 'delta' 'edit' 'tool']
+    @ACTIONS:   ['filter' 'expand' 'collapse']
+    @MSGTYPS:   ['ask' 'answer' 'compact' 'delta' 'edit' 'tool']
     @PERSISTED: ['filter' 'expand']
 
     @: @screen @turns ->
@@ -23,7 +23,7 @@ use ../base     ◆ view radio msg
             r.setColor 'bg' theme.nutshell.frame
 
         @action.setItems nutmenu.ACTIONS.map((a i) -> id:a state:(i == 0) color:theme.nutshell.actions label:msg.ICONS[a])
-        @msgtyp.setItems nutmenu.MSGTYPS.map((t) -> id:t state:false color:theme.message[t].bg fg:theme.message[t].symbol label:msg.ICONS[t])
+        @msgtyp.setItems nutmenu.MSGTYPS.map((t)   -> id:t state:false color:theme.message[t].bg fg:theme.message[t].symbol label:msg.ICONS[t])
 
         @reset()
 
