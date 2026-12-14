@@ -1,9 +1,9 @@
-use ../../../kxk ▪ post
+use ../../../kxk ▪ post kseg
 use ../../theme  ◆ theme
 use ../../util   ◆ config
 use ../../coco   ◆ kedmcp sessions
 use ../base      ◆ view
-use ../base      ◆ resizer
+use ../base      ◆ resizer label
 use              ◆ turns prompt spinner status nutmenu
 
 ■nutshell□view
@@ -12,13 +12,14 @@ use              ◆ turns prompt spinner status nutmenu
 
         super @screen 'nutshell'
 
-        @isVisible = false
-        @turns     = new turns   @screen 'nutshell_turns'
-        @prompt    = new prompt  @screen 'nutshell_prompt'
-        @resizer   = new resizer @screen 'nutshell_resizer' 'horizontal'
-        @spinner   = new spinner @screen
-        @status    = new status  @screen
-        @nutmenu   = new nutmenu @screen @turns
+        @isVisible  = false
+        @turns      = new turns   @screen 'nutshell_turns'
+        @prompt     = new prompt  @screen 'nutshell_prompt'
+        @resizer    = new resizer @screen 'nutshell_resizer' 'horizontal'
+        @spinner    = new spinner @screen
+        @status     = new status  @screen
+        @nutmenu    = new nutmenu @screen @turns
+        @titleLabel = new label   @screen 'nutshell_title' fg:'nutshell.title' bg:'nutshell.frame'
         @resizer.on 'resize' @onResizer
 
         @mouseItems = [@nutmenu @resizer @prompt @turns]
@@ -36,10 +37,14 @@ use              ◆ turns prompt spinner status nutmenu
 
         ⮐ if not (session is str)
         if @held
-            @turns.setMsgs @held.turns if @held.session == session
+            if @held.session == session
+                @turns.setMsgs @held.turns
+            else
+                delete @title
             delete @held
         else if @claude and @claude != session
             @turns.clear()
+            delete @title
         @claude = session
 
     onSessionMerge: recent =>
@@ -49,6 +54,10 @@ use              ◆ turns prompt spinner status nutmenu
 
     onUpdate: update =>
 
+        if update?.title is str
+            @title = update.title
+            post.emit 'redraw'
+            ⮐
         @spinner.setBusy(update.turn == 'start') if update?.turn
         if update?.hasOwnProperty('action')
             @spinner.setBusy true if update.action
@@ -155,33 +164,43 @@ use              ◆ turns prompt spinner status nutmenu
         s = ked.session
         s.set 'nutshell▸turns'  @held?.turns ? @turns.entries()
         s.set 'nutshell▸claude' @held?.session ? @claude
-        @saveDraft()
+        s.set 'nutshell▸title'  @title
         s.set 'nutshell▸sent'   @lastSent
         s.set 'nutshell▸active' @active
         s.set 'nutshell▸height' @sized
         s.set 'nutshell▸focus'  (@visible() and @prompt.hasFocus())
+        @saveDraft()
 
     restore: =>
 
         s = ked.session
         @nutmenu.restore()
+        
         sized = s.get 'nutshell▸height'
         @sized = int(sized) if sized?
+        
+        title = s.get 'nutshell▸title'
+        @title = title if title is str
+        
         claude = s.get 'nutshell▸claude'
+        
         if claude is str
             @turns.clear()
             @held = session:claude turns:s.get('nutshell▸turns')
             @onClaudeSession @claude if @claude
         else
             @turns.setMsgs s.get('nutshell▸turns')
+            
         draft = s.get 'nutshell▸draft'
         if draft is str
             @prompt.state.loadLines draft.split('\n')
             @prompt.toEnd()
             @savedDraft = draft
+            
         @startDraft()
         @lastSent = s.get 'nutshell▸sent'
         @wantFocus = s.get('nutshell▸focus') == true
+        
         if s.get 'nutshell▸active'
             @setActive true
             @show()
@@ -217,9 +236,13 @@ use              ◆ turns prompt spinner status nutmenu
         @lastSent = text
         @spinner.setBusy true
         @spinner.mode = /^\/compact(\s|$)/.test(text) ? 'compact' : null
+        
         post.emit 'coco.prompt' text startTurn:true
+        
         lines = text.split '\n'
+        
         post.emit 'nutshell.message' lines[0] type:(sessions.isQuestion(text) ? 'ask' : 'task') body:(lines.length > 1 ? text : undefined) local:true
+        
         @prompt.setText ''
 
     layout: x y w h ->
@@ -229,6 +252,8 @@ use              ◆ turns prompt spinner status nutmenu
         @resizer.layout x y w 1
         half = int w/2
         @nutmenu.layout x+1 y half-1 1
+        tx = x+2+@nutmenu.cells.cols
+        @titleLabel.layout tx y max(0 x+half-1-tx) 1
         @status.layout x+half y w-half-1 1
 
         px = 1 + turns.INDENT
@@ -239,6 +264,17 @@ use              ◆ turns prompt spinner status nutmenu
         @prompt.layout x+px y+h-rows w-px-1 rows
         @spinner.layout x+1 y+h-rows max(0 px-2) 1
         @turns.layout  x+1 y+1 w-1 max(0 h-1-rows)
+
+    titleText: => @title ? (@held?.session ? @claude ? '').slice(0 8)
+
+    drawTitle: =>
+
+        w = @titleLabel.cells.cols
+        ⮐ if w < 4
+        segs = kseg @titleText()
+        segs = segs[0...kseg.segiAtWidth(segs w-1)].concat(['…']) if kseg.width(segs) > w
+        @titleLabel.set segs.join('')
+        @titleLabel.draw()
 
     onKey: key event =>
 
@@ -285,6 +321,7 @@ use              ◆ turns prompt spinner status nutmenu
         @cells.fill_row  0 0 @cells.cols-1 ' ' @color.frame @color.frame
         @resizer.draw()
         @nutmenu.draw()
+        @drawTitle()
         @status.draw()
         @turns.draw()
         py = @prompt.cells.y - @cells.y

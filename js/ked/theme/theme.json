@@ -205,7 +205,8 @@
     "gaugeDaily": "#d7af00",
     "gaugeWeekly": "#0087d7",
     "frame": "#111",
-    "actions": "#444"
+    "actions": "#444",
+    "title": "#666"
   },
   "message": {
     "error": {

@@ -266,6 +266,11 @@ use         ◆ dodo
 
         @root = entry.cwd if entry?.cwd is str
 
+        if entry?.type in ['ai-title' 'custom-title']
+            title = entry.customTitle ? entry.aiTitle
+            @updates.push title:title if title is str and valid(title)
+            ⮐
+
         blocks = entry?.message?.content
         if entry?.type == 'user' and Array.isArray blocks
             for block in blocks
