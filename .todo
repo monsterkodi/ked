@@ -3,21 +3,21 @@
 3. [✔] better differ
 4. [✔] cmd+\ in the shelf should close it
 5. [✔] tabs
-6. [ ] config for sheet esc -> novim or focus
-7. [ ] better history
-8. [ ] finder and searcher results should wrap
-9. [ ] config ui
-10. [ ] uniko matrix colors
-11. [ ] add new quicky colors to searcher/status result crumbs
-12. [ ] investigate fontmap.noon loading slowness
-13. [ ] funtree should indent nested functions
-14. [ ] syntax: fix index.noon pos and emit argument colors
-15. [ ] mail viewer/client
-16. [ ] pretty path rendering
-17. [ ] birds eye view of posts/calls?
-18. [ ] config toggle that links dircol to currentFile
+6. [✔] config toggle that links dircol to currentFile
+7. [ ] config for sheet esc -> novim or focus
+8. [ ] better history
+9. [ ] finder and searcher results should wrap
+10. [ ] config ui
+11. [ ] uniko matrix colors
+12. [ ] add new quicky colors to searcher/status result crumbs
+13. [ ] investigate fontmap.noon loading slowness
+14. [ ] funtree should indent nested functions
+15. [ ] syntax: fix index.noon pos and emit argument colors
+16. [ ] mail viewer/client
+17. [ ] pretty path rendering
+18. [ ] birds eye view of posts/calls?
 19. [ ] untitled tabs wrap mode persistance
-### markd
+#### markd
 1. [✔] add links
 2. [✔] table wrap
 3. [✔] search highlights
