@@ -603,7 +603,7 @@ outsideBody = """
         menu.msgtyp.items.map((i) -> i.state) ▸ [true true false false false false]
 
         turns.toggle turns.msgs[6]
-        draw()
+        menu.loadStates()
         menu.msgtyp.items.map((i) -> i.state) ▸ [true true false false false true]
 
   ▸ the collapse presses fold and unfold a group

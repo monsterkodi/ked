@@ -89,6 +89,8 @@ use ../base     ◆ view radio msg
 
     layout: x y w h ->
 
+        ⮐ super x y 0 h if w < 32
+
         aw = min nutmenu.ACTIONS.length*4 int(w/2)
         mw = min nutmenu.MSGTYPS.length*6 max(0 w-aw-1)
 
