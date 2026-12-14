@@ -693,6 +693,31 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         mode.stop differ.diffed.state 'delta'
         leave()
 
+  ▸ the differ counts files and ghunks
+
+        differ  = ked.differ
+        patch   = belt.patchForGitDiff ['diff --git a/f.txt b/f.txt' '--- a/f.txt' '+++ b/f.txt' '@@ -1,3 +1,3 @@' ' one' '-two' '+TWO' ' three' 'diff --git a/g.txt b/g.txt' '--- a/g.txt' '+++ b/g.txt' '@@ -1,1 +1,1 @@' '-a' '+b' '@@ -9,1 +9,1 @@' '-c' '+d'].join('\n')
+        sources = [{old:'one\ntwo\nthree\n' new:'one\nTWO\nthree\n'} {old:'a\n' new:'b\n'}]
+        texts   = -> differ.mainInfo().map (b) -> b.text
+
+        differ.show()
+        differ.input.set '▸'
+        differ.showDiff patch '/work' sources false
+
+        ked.editor.grabFocus()
+        texts() ▸ ['2 files' '3 ghunks']
+
+        differ.diffed.grabFocus()
+        texts() ▸ ['1/2 files' '1/3 ghunks']
+
+        differ.diffed.state.setCursors [[0 differ.diffed.state.s.lines.length-1]]
+        texts() ▸ ['2/2 files' '3/3 ghunks']
+
+        differ.showDiffed false
+        differ.hide()
+        mode.stop differ.diffed.state 'delta'
+        leave()
+
   ▸ the modes of ked
 
         server = new coco dir:util.testDir('coco-modes')

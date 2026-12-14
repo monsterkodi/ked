@@ -1,6 +1,7 @@
 
 use ../../../kxk    ▪ post kseg slash nfs
 use ../../edit/tool ◆ belt
+use ../../theme     ◆ theme
 use ../../index     ◆ prjcts
 use ../../util      ◆ git config
 use ../../edit      ◆ editor mode
@@ -175,7 +176,7 @@ editorClass = editor
 
         @diffOnly = true
         @showDiff patch gitDir sources false
-        @input.grabFocus()
+        @diffed.grabFocus()
 
     ignoreSpec: ->
 
@@ -396,9 +397,43 @@ editorClass = editor
         @erase()
         @drawFrame()
         if @diffOnly
+            @updateInfo()
             @input.draw()
             @input2.draw()
         @diffed.draw()
+
+    diffRow: delta =>
+
+        if delta.gammaEditor?.hasFocus() and not delta.solo
+            delta.gamma.drows[delta.gammaEditor.state.mainCursor()[1]]
+        else if @diffed.hasFocus()
+            delta.drows[@diffed.state.mainCursor()[1]]
+
+    mainInfo: =>
+
+        ⮐ super() if @diffed.hidden()
+
+        delta = mode.get @diffed.state 'delta'
+        ⮐ [] if not delta?.patch?
+
+        patch  = delta.patch
+        row    = @diffRow delta
+        files  = patch.length
+        ghunks = patch.reduce ((n f) -> n + f.ghunks.length) 0
+
+        fileText = "#{files} #{files == 1 ? 'file' : 'files'}"
+        fileText = "#{row.fi+1}/#{fileText}" if row?.fi?
+
+        info = [text:fileText fg:theme.inputinfo.files_fg bg:theme.inputinfo.files_bg]
+
+        if ghunks > 0
+            text = "#{ghunks} #{ghunks == 1 ? 'ghunk' : 'ghunks'}"
+            if row?.fi?
+                before = patch.slice(0 row.fi).reduce ((n f) -> n + f.ghunks.length) 0
+                text   = "#{before+(row.gi ? 0)+1}/#{text}"
+            info.push text:text fg:theme.inputinfo.index_fg bg:theme.inputinfo.index_bg
+
+        info
 
     ownsFocus: =>
 
