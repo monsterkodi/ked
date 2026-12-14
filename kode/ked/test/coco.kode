@@ -673,6 +673,26 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         one =◯ query overlays:['differ']
         one.differ ▸ visible:false
 
+  ▸ the differ leaves keys to the focused view
+
+        differ  = ked.differ
+        patch   = belt.patchForGitDiff ['diff --git a/f.txt b/f.txt' '--- a/f.txt' '+++ b/f.txt' '@@ -1,3 +1,3 @@' ' one' '-two' '+TWO' ' three'].join('\n')
+        sources = [{old:'one\ntwo\nthree\n' new:'one\nTWO\nthree\n'}]
+
+        differ.show()
+        differ.showDiff patch '/work' sources false
+
+        differ.diffed.grabFocus()
+        differ.onKey('down' {combo:'down'}) ▸ true
+
+        ked.editor.grabFocus()
+        differ.onKey('down' {combo:'down'}) ▸ false
+
+        differ.showDiffed false
+        differ.hide()
+        mode.stop differ.diffed.state 'delta'
+        leave()
+
   ▸ the modes of ked
 
         server = new coco dir:util.testDir('coco-modes')

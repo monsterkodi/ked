@@ -400,10 +400,16 @@ editorClass = editor
             @input2.draw()
         @diffed.draw()
 
+    ownsFocus: =>
+
+        ⮐ true if @hasFocus() or @diffed.hasFocus()
+        mode.get(@diffed.state 'delta')?.gammaEditor?.hasFocus() ? false
+
     onKey: key event =>
 
         ⮐ if @hidden()
         ⮐ super(key event) if @diffed.hidden()
+        ⮐ false if not @ownsFocus()
 
         if event.combo == 'esc'
             if @diffOnly and not @input.hasFocus()
