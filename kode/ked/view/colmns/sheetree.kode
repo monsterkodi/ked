@@ -135,7 +135,17 @@ use ../menu         ◆ filterchoice
                 @highlight item.index
                 @showRect()
                 @emit 'tree.node' @current()
-            
+                ⮐ true
+        false
+
+    highlightFirst: =>
+
+        ⮐ if empty @fuzzied
+
+        @highlight 0
+        @showRect()
+        @emit 'tree.node' @current()
+
     jumpTo: choice => 
         
         state = @editor.state

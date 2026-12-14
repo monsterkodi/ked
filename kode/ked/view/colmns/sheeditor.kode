@@ -27,7 +27,7 @@ use              ◆ sheetree sheenode
         if @editor.state.rectree?
             @sheetree.reloadTree()
             @show()
-            @sheetree.highlightCursorNode()
+            @sheetree.highlightFirst() if not @sheetree.highlightCursorNode()
         else
             delete @sheenode.node # don't hold on to nodes of the closed sheet
             @sheetree.set [] 'title'

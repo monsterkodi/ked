@@ -58,7 +58,14 @@ dims = node      -> [node.w node.h]
         ked.editor.cells.cellRect ▸ bg.rect.abs
         ked.editor.state.cellRectId? ▸ true
 
-  ▸ sue areas of a sheet span the rows of a box
+  ▸ a loaded sheet selects its first node
+
+        sheet [{bg:'#333' x:2 y:1 w:10 h:4 children:[{label:'hi' x:1 y:1}]}]
+        ked.editor.state.setMainCursor 0 0
+        post.emit 'file.loaded' 'x.sheet'
+
+        sheetree.current().bg ▸ '#333'
+        ked.editor.cells.cellRect ▸ {x:2 y:1 w:10 h:4}
 
         sheet [{bg:'#333' x:0 y:0 r:0 b:0 children:[{bg:'#123' x:3 y:2 w:4 h:3}]}]
 
