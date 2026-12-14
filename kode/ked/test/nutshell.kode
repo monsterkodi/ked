@@ -1809,6 +1809,40 @@ outsideBody = """
         press 'ctrl+cmd+left'
         nutshell.height() ▸ 7
 
+    ▸ the title toggles maximized and minimized by mouse
+
+        setup()
+        nutshell.resize 7
+        label = nutshell.titleLabel
+        click = (mods col=1) ->
+            ked.arrange()
+            label.layout nutshell.cells.x+20 nutshell.cells.y 20 1
+            label.set 'a title'
+            nutshell.onMouse Object.assign({type:'press' button:'left' cell:label.cells.screenForCell(col 0)} mods)
+            ked.arrange()
+
+        click {}
+        nutshell.height() ▸ ked.t.rows()
+        click {}
+        nutshell.height() ▸ 7
+
+        click shift:true
+        nutshell.height() ▸ 2
+        click shift:true
+        nutshell.height() ▸ 7
+
+        click {}
+        click shift:true
+        nutshell.height() ▸ 2
+        click {}
+        nutshell.height() ▸ ked.t.rows()
+        click shift:true
+        click shift:true
+        nutshell.height() ▸ 7
+
+        click {} 30
+        nutshell.height() ▸ 7
+
     ▸ ctrl+alt+cmd+c appends without focus
 
         setup hidden:true editor:['alpha' 'beta']

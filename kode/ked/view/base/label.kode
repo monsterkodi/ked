@@ -1,5 +1,5 @@
 use ../../../kxk ◆ sds
-use ../../../kxk ▪ kseg
+use ../../../kxk ▪ kseg post
 use ../../theme  ◆ theme color
 use              ◆ view
 
@@ -28,6 +28,26 @@ use              ◆ view
     set: @text ->
 
     width: -> kseg.width @text
+
+    onMouse: event =>
+
+        ⮐ if @hidden() or @collapsed()
+
+        ret = super event
+        ⮐ ret if not @opt.clickable
+
+        over = @hover and @eventCell(event)[0] < @width()
+
+        if over != @over
+            @over = over
+            post.emit 'pointer' (over ? 'pointer' : 'default')
+            @redraw()
+
+        if over and event.type == 'press' and event.button == 'left'
+            @emit 'click' event
+            ⮐ redraw:true
+
+        over
 
     shade: section =>
 
@@ -69,6 +89,7 @@ use              ◆ view
         while x < @cells.cols
             seg = segs[si] ? ' '
             fg  = colors[si] ? @color.fg
+            fg  = color.brighten fg if @over and si < segs.length
             if @color.bg
                 @cells.set x 0 seg fg @color.bg
             else

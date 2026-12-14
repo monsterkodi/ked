@@ -6,6 +6,7 @@ import sds from "../../../kxk/sds.js"
 
 import kxk from "../../../kxk.js"
 let kseg = kxk.kseg
+let post = kxk.post
 
 import theme from "../../theme/theme.js"
 import color from "../../theme/color.js"
@@ -26,6 +27,7 @@ label = (function ()
 
         this["colors"] = this["colors"].bind(this)
         this["shade"] = this["shade"].bind(this)
+        this["onMouse"] = this["onMouse"].bind(this)
         label.__super__.constructor.call(this,this.screen,this.name)
         this.opt = ((_20_13_=this.opt) != null ? _20_13_ : {})
         this.opt.fg = ((_21_16_=this.opt.fg) != null ? _21_16_ : 'label.fg')
@@ -47,9 +49,37 @@ label = (function ()
         return kseg.width(this.text)
     }
 
+    label.prototype["onMouse"] = function (event)
+    {
+        var over, ret
+
+        if (this.hidden() || this.collapsed())
+        {
+            return
+        }
+        ret = label.__super__.onMouse.call(this,event)
+        if (!this.opt.clickable)
+        {
+            return ret
+        }
+        over = this.hover && this.eventCell(event)[0] < this.width()
+        if (over !== this.over)
+        {
+            this.over = over
+            post.emit('pointer',((over ? 'pointer' : 'default')))
+            this.redraw()
+        }
+        if (over && event.type === 'press' && event.button === 'left')
+        {
+            this.emit('click',event)
+            return {redraw:true}
+        }
+        return over
+    }
+
     label.prototype["shade"] = function (section)
     {
-        var _36_84_
+        var _56_84_
 
         if (section === 'dim')
         {
@@ -59,19 +89,19 @@ label = (function ()
         {
             return color.brighten(this.color.fg,0.5)
         }
-        return ((_36_84_=((_k_.isStr(section) && section.startsWith('#') ? color.values(section) : null))) != null ? _36_84_ : this.color.fg)
+        return ((_56_84_=((_k_.isStr(section) && section.startsWith('#') ? color.values(section) : null))) != null ? _56_84_ : this.color.fg)
     }
 
     label.prototype["colors"] = function ()
     {
-        var chars, clr, colors, fgc, fgs, i, j, part, plen, pos, section, sections, seg, segs, splitter, _42_23_, _53_23_
+        var chars, clr, colors, fgc, fgs, i, j, part, plen, pos, section, sections, seg, segs, splitter, _62_23_, _73_23_
 
         segs = kseg(this.text)
         colors = segs.map((function ()
         {
             return this.color.fg
         }).bind(this))
-        fgs = ((_42_23_=this.opt.fgs) != null ? _42_23_ : {})
+        fgs = ((_62_23_=this.opt.fgs) != null ? _62_23_ : {})
         for (splitter in fgs)
         {
             sections = fgs[splitter]
@@ -94,7 +124,7 @@ label = (function ()
             }
             break
         }
-        fgc = ((_53_23_=this.opt.fgc) != null ? _53_23_ : {})
+        fgc = ((_73_23_=this.opt.fgc) != null ? _73_23_ : {})
         for (chars in fgc)
         {
             section = fgc[chars]
@@ -114,7 +144,7 @@ label = (function ()
 
     label.prototype["draw"] = function ()
     {
-        var colors, fg, seg, segs, si, x, _70_27_, _71_29_
+        var colors, fg, seg, segs, si, x, _90_27_, _91_29_
 
         if (this.hidden() || this.collapsed())
         {
@@ -126,8 +156,12 @@ label = (function ()
         x = si = 0
         while (x < this.cells.cols)
         {
-            seg = ((_70_27_=segs[si]) != null ? _70_27_ : ' ')
-            fg = ((_71_29_=colors[si]) != null ? _71_29_ : this.color.fg)
+            seg = ((_90_27_=segs[si]) != null ? _90_27_ : ' ')
+            fg = ((_91_29_=colors[si]) != null ? _91_29_ : this.color.fg)
+            if (this.over && si < segs.length)
+            {
+                fg = color.brighten(fg)
+            }
             if (this.color.bg)
             {
                 this.cells.set(x,0,seg,fg,this.color.bg)
@@ -146,4 +180,4 @@ label = (function ()
 
 export default label;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoibGFiZWwuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL3ZpZXcvYmFzZS9sYWJlbC5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQW1CLFVBQU47O09BQ0EsVUFBQTtJQUFNOztPQUNBLFlBQVQ7T0FBZSxZQUFmOztPQUNTLFdBQUE7OztBQUVsQixTQUFEOztzQkFBTzthQVVILE9BQUksUUFBUSxNQUFNOztRQUFmO1FBQVE7UUFBTTs7Ozs7OzhDQUVQLEtBQUMsT0FBTyxLQUFDO1FBRWYsS0FBQyxnQkFBRCxLQUFDO1FBQ0QsS0FBQyxJQUFJLGVBQUwsS0FBQyxJQUFJLHdCQUFNO1FBQ1gsS0FBQyxpQkFBTyxLQUFDLElBQUksMEJBQU87WUFFakIsSUFBSTs7WUFDSCxLQUFDLFNBQVMsS0FBSyxJQUFJLElBQUksTUFBTSxJQUFJOztRQUNyQyxLQUFDLFNBQVMsS0FBSyxJQUFJLElBQUksTUFBTSxJQUFJOzs7cUJBRXJDLGtCQUFNOztRQUFEOzs7cUJBRUw7O2VBQVUsS0FBSyxNQUFNLEtBQUM7OztxQkFFdEIsb0JBQU87Ozs7WUFFOEIsWUFBVzs7bUJBQTFDLE1BQU0sT0FBTyxLQUFDLE1BQU0sR0FBRzs7WUFDVSxZQUFXOzttQkFBNUMsTUFBTSxTQUFTLEtBQUMsTUFBTSxHQUFHOzsyQkFDZixVQUFYLFlBQW1CLFFBQVEsV0FBVyxPQUFPLE1BQU0sT0FBTyxXQUFXLDRCQUFRLEtBQUMsTUFBTTs7O3FCQUV6Rjs7OztRQUVJLE9BQVMsS0FBSyxLQUFDO1FBQ2YsU0FBUyxLQUFLOzttQkFBTyxLQUFDLE1BQU07O1FBQzVCLGdCQUFNLEtBQUMsSUFBSTthQUNQLFlBQXFCOztZQUFaLFdBQVk7aUJBQ0wsS0FBQyxLQUFLLFNBQVM7O2dCQUEvQjs7WUFDQSxNQUFNO2dDQUNRLEtBQUMsS0FBSyxNQUFNO2lCQUFqQjs7Z0JBQUw7Z0JBQ0EsTUFBTyxLQUFDLE1BQU0sU0FBUztnQkFDdkIsT0FBTyxLQUFLLE1BQU07cUJBQ2QsSUFBSyxPQUFJOztvQkFDVCxPQUFPLE1BQUksS0FBSzs7Z0JBQ3BCLE9BQU8sT0FBTyxLQUFLLFVBQVU7O1lBQ2pDOztRQUNKLGdCQUFNLEtBQUMsSUFBSTthQUNQLFNBQWlCOztZQUFYLFVBQVc7WUFDakIsTUFBTSxLQUFDLE1BQU07aUNBQ0E7aUJBQUw7O2dCQUFKO29CQUNtQixNQUFNLFNBQVM7O29CQUFsQyxPQUFPLEtBQUs7Ozs7ZUFDcEI7OztxQkFFSjs7OztZQUVTLEtBQUMsWUFBWSxLQUFDOzs7OztRQUluQixTQUFTLEtBQUM7UUFDVixPQUFTLEtBQUssS0FBQztRQUNmLElBQUksS0FBSztlQUNILElBQUksS0FBQyxNQUFNOztZQUNiLGdCQUFNLEtBQUsseUJBQU07WUFDakIsZUFBTSxPQUFPLHlCQUFNLEtBQUMsTUFBTTtnQkFDdkIsS0FBQyxNQUFNOztnQkFDTixLQUFDLE1BQU0sSUFBSSxFQUFFLEVBQUUsSUFBSSxHQUFHLEtBQUMsTUFBTTs7OztnQkFFN0IsS0FBQyxNQUFNLFVBQVUsRUFBRSxFQUFFLElBQUk7O1lBQzdCLGFBQVUsRUFBRSxLQUFLLFNBQVM7WUFDMUIsTUFBTTs7OztXQXZFakI7OztlQXlFTSJ9
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoibGFiZWwuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL3ZpZXcvYmFzZS9sYWJlbC5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQW1CLFVBQU47O09BQ0EsVUFBQTtJQUFNO0lBQUs7O09BQ0wsWUFBVDtPQUFlLFlBQWY7O09BQ1MsV0FBQTs7O0FBRWxCLFNBQUQ7O3NCQUFPO2FBVUgsT0FBSSxRQUFRLE1BQU07O1FBQWY7UUFBUTtRQUFNOzs7Ozs7OzhDQUVQLEtBQUMsT0FBTyxLQUFDO1FBRWYsS0FBQyxnQkFBRCxLQUFDO1FBQ0QsS0FBQyxJQUFJLGVBQUwsS0FBQyxJQUFJLHdCQUFNO1FBQ1gsS0FBQyxpQkFBTyxLQUFDLElBQUksMEJBQU87WUFFakIsSUFBSTs7WUFDSCxLQUFDLFNBQVMsS0FBSyxJQUFJLElBQUksTUFBTSxJQUFJOztRQUNyQyxLQUFDLFNBQVMsS0FBSyxJQUFJLElBQUksTUFBTSxJQUFJOzs7cUJBRXJDLGtCQUFNOztRQUFEOzs7cUJBRUw7O2VBQVUsS0FBSyxNQUFNLEtBQUM7OztxQkFFdEIsc0JBQVM7Ozs7WUFFQSxLQUFDLFlBQVksS0FBQzs7OztRQUVuQix3Q0FBWTthQUNDLEtBQUMsSUFBSTs7bUJBQWhCOztRQUVGLE9BQU8sS0FBQyxTQUFVLEtBQUMsVUFBVSxPQUFPLEtBQUssS0FBQztZQUV2QyxTQUFRLEtBQUM7O1lBQ1IsS0FBQyxPQUFPO1lBQ1IsS0FBSyxLQUFLLFlBQVcsT0FBTyxZQUFZO1lBQ3hDLEtBQUM7O1lBRUYsUUFBUyxNQUFNLFNBQVEsV0FBWSxNQUFNLFdBQVU7O1lBQ2xELEtBQUMsS0FBSyxRQUFRO29CQUNaLE9BQU87O2VBRWI7OztxQkFFSixvQkFBTzs7OztZQUU4QixZQUFXOzttQkFBMUMsTUFBTSxPQUFPLEtBQUMsTUFBTSxHQUFHOztZQUNVLFlBQVc7O21CQUE1QyxNQUFNLFNBQVMsS0FBQyxNQUFNLEdBQUc7OzJCQUNmLFVBQVgsWUFBbUIsUUFBUSxXQUFXLE9BQU8sTUFBTSxPQUFPLFdBQVcsNEJBQVEsS0FBQyxNQUFNOzs7cUJBRXpGOzs7O1FBRUksT0FBUyxLQUFLLEtBQUM7UUFDZixTQUFTLEtBQUs7O21CQUFPLEtBQUMsTUFBTTs7UUFDNUIsZ0JBQU0sS0FBQyxJQUFJO2FBQ1AsWUFBcUI7O1lBQVosV0FBWTtpQkFDTCxLQUFDLEtBQUssU0FBUzs7Z0JBQS9COztZQUNBLE1BQU07Z0NBQ1EsS0FBQyxLQUFLLE1BQU07aUJBQWpCOztnQkFBTDtnQkFDQSxNQUFPLEtBQUMsTUFBTSxTQUFTO2dCQUN2QixPQUFPLEtBQUssTUFBTTtxQkFDZCxJQUFLLE9BQUk7O29CQUNULE9BQU8sTUFBSSxLQUFLOztnQkFDcEIsT0FBTyxPQUFPLEtBQUssVUFBVTs7WUFDakM7O1FBQ0osZ0JBQU0sS0FBQyxJQUFJO2FBQ1AsU0FBaUI7O1lBQVgsVUFBVztZQUNqQixNQUFNLEtBQUMsTUFBTTtpQ0FDQTtpQkFBTDs7Z0JBQUo7b0JBQ21CLE1BQU0sU0FBUzs7b0JBQWxDLE9BQU8sS0FBSzs7OztlQUNwQjs7O3FCQUVKOzs7O1lBRVMsS0FBQyxZQUFZLEtBQUM7Ozs7O1FBSW5CLFNBQVMsS0FBQztRQUNWLE9BQVMsS0FBSyxLQUFDO1FBQ2YsSUFBSSxLQUFLO2VBQ0gsSUFBSSxLQUFDLE1BQU07O1lBQ2IsZ0JBQU0sS0FBSyx5QkFBTTtZQUNqQixlQUFNLE9BQU8seUJBQU0sS0FBQyxNQUFNO2dCQUNDLEtBQUMsUUFBUyxLQUFLLEtBQUs7O2dCQUEvQyxLQUFNLE1BQU0sU0FBUzs7Z0JBQ2xCLEtBQUMsTUFBTTs7Z0JBQ04sS0FBQyxNQUFNLElBQUksRUFBRSxFQUFFLElBQUksR0FBRyxLQUFDLE1BQU07Ozs7Z0JBRTdCLEtBQUMsTUFBTSxVQUFVLEVBQUUsRUFBRSxJQUFJOztZQUM3QixhQUFVLEVBQUUsS0FBSyxTQUFTO1lBQzFCLE1BQU07Ozs7V0E1RmpCOzs7ZUE4Rk0ifQ==

@@ -19,10 +19,11 @@ use              ◆ turns prompt spinner status nutmenu
         @spinner    = new spinner @screen
         @status     = new status  @screen
         @nutmenu    = new nutmenu @screen @turns
-        @titleLabel = new label   @screen 'nutshell_title' fg:'nutshell.title' bg:'nutshell.frame'
+        @titleLabel = new label   @screen 'nutshell_title' fg:'nutshell.title' bg:'nutshell.frame' clickable:true
         @resizer.on 'resize' @onResizer
+        @titleLabel.on 'click' @onTitleClick
 
-        @mouseItems = [@nutmenu @resizer @prompt @turns]
+        @mouseItems = [@titleLabel @nutmenu @resizer @prompt @turns]
         @wheelItems = [@prompt @turns]
 
         @setColor 'bg'    theme.nutshell.bg
@@ -132,23 +133,36 @@ use              ◆ turns prompt spinner status nutmenu
         delete @unmaxed
         @resize @height()+delta
 
-    toggleMaximized: dir=1 =>
+    sizeState: =>
 
-        full   = @limit Infinity
-        small  = @limit 2
         height = @height()
-        state  = height >= full ? 'max' : (height <= small ? 'min' : 'normal')
-        order  = dir > 0 ? {normal:'max' max:'min' min:'normal'} : {normal:'min' min:'max' max:'normal'}
+        ⮐ 'max' if height >= @limit(Infinity)
+        ⮐ 'min' if height <= @limit(2)
+        'normal'
 
-        @unmaxed = height if state == 'normal'
+    setSize: target =>
 
-        switch order[state]
-            'max' ➜ @resize full
-            'min' ➜ @resize small
+        state = @sizeState()
+        ⮐ if state == target
+
+        @unmaxed = @height() if state == 'normal'
+
+        switch target
+            'max' ➜ @resize @limit(Infinity)
+            'min' ➜ @resize @limit(2)
             'normal'
                 rows = @unmaxed ? nutshell.configInt('nutshell.height' 10 1)
                 delete @unmaxed
                 @resize rows
+
+    toggleSize: target => @setSize(@sizeState() == target ? 'normal' : target)
+
+    toggleMaximized: dir=1 =>
+
+        order = dir > 0 ? {normal:'max' max:'min' min:'normal'} : {normal:'min' min:'max' max:'normal'}
+        @setSize order[@sizeState()]
+
+    onTitleClick: event => @toggleSize(event.shift ? 'min' : 'max')
 
     toggleActive: =>
 
