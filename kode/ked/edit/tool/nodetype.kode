@@ -50,6 +50,8 @@
 
         max 1 int(node.scale ? 1)
 
+    @isNodeType: name -> nodetype.TYPES.hasOwnProperty name
+
     @nodePaints: node -> nodetype.TYPES[nodetype.typeOfNode(node)]?.paints
 
     @nodeScales: node -> nodetype.TYPES[nodetype.typeOfNode(node)]?.scales == true

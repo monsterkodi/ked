@@ -2,7 +2,7 @@
 use ../../../kxk    ◆ post
 use ../../theme     ◆ theme
 use ../base         ◆ view input tripleinput
-use ../../edit/tool ◆ layout
+use ../../edit/tool ◆ layout nodetype
 
 ■sheenode□view
     # editor for a single sheetree node
@@ -86,8 +86,9 @@ use ../../edit/tool ◆ layout
 
         if empty text
             delete @node[old] if old?
-        else if text in ['erase''text''pattern''spinner''bg''fg']
+        else if nodetype.isNodeType text
             delete @node[old] if old? and old != text
+            delete @node.scale if not nodetype.TYPES[text].scales
             @node[text] = @typeArg.inputs[1].current()
         else
             ⮐

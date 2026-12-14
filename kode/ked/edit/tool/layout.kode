@@ -1,5 +1,5 @@
 use ../../../kxk  ▪ noon kseg
-use               ◆ belt sue 
+use               ◆ belt sue nodetype
 
 ■layout
 
@@ -490,7 +490,7 @@ use               ◆ belt sue
         ⮐ false if empty data
 
         for key,value of data
-            ⮐ false if key not in ['x' 'y' 'w' 'h' 'r' 'b' 'text' 'lines' 'pattern' 'spinner' 'image' 'erase' 'bg' 'fg' 'scale' 'flows' 'blocks' 'type' 'children']
+            ⮐ false if key not in ['x' 'y' 'w' 'h' 'r' 'b' 'lines' 'scale' 'flows' 'blocks' 'type' 'children'] and not nodetype.isNodeType(key)
 
         if data.children?
             ⮐ false if not (data.children is arr)
