@@ -64,7 +64,10 @@ highlight
     string_ul                               #050   
 
 fishy
-    sul                                     #f00   
+    sul                                     #f00
+
+spell
+    ul                                      #fa0
 
 link
     ul                                      #f84   

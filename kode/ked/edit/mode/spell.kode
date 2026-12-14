@@ -1,0 +1,135 @@
+use ../../../kxk ▪ kseg slash post
+use ../../util   ◆ config
+use ../../theme  ◆ theme
+use ../tool      ◆ sue belt
+use ..           ◆ mode
+use child_process ▪ spawn
+
+■spell
+###
+    squiggles the misspelled words of a text file, the words come from hunspell
+
+    the lines are scanned for words, urls, paths, `code`, md code blocks and ALLCAPS are skipped
+    the words that were not seen before go to the checker in one go, the answers are remembered
+    the squiggles are sul areas, they are replaced after the lines stopped changing for a moment
+
+    config:
+        spell.types   file extensions that get checked, default md txt todo
+        spell.dict    the hunspell dictionary, default en_US
+###
+
+    @DELAY: 400
+
+    @known:    new Map
+    @knownDict: null
+
+    @WORD: new RegExp("[\\p{L}\\p{M}]+(?:['’][\\p{L}\\p{M}]+)*" 'gu')
+    @SKIP: new RegExp("https?:\\/\\/\\S+|`[^`]*`|\\S*[\\/_@\\\\]\\S*" 'g')
+
+    @types: -> config.get 'spell.types' ['md' 'txt' 'todo']
+    @dict:  -> config.get 'spell.dict' 'en_US'
+
+    @wordsOfLines: lines md ->
+
+        found = []
+        fence = false
+
+        for line,y in lines
+
+            text = kseg.str line
+
+            if md and /^\s*```/.test text
+                fence = not fence
+                continue
+            continue if fence
+
+            masked = text.replace spell.SKIP (m) -> ' '.repeat m.length
+
+            for m in Array.from(masked.matchAll(spell.WORD))
+                word = m[0]
+                continue if word.length < 2 or word == word.toUpperCase()
+                x1 = belt.segiForCodeunitIndex line m.index
+                x2 = belt.segiForCodeunitIndex line m.index+word.length
+                found.push word:word x:x1 y:y w:x2-x1
+
+        found
+
+    @hunspell: words ->
+
+        new Promise (resolve) ->
+
+            out = ''
+            p   = spawn 'hunspell' ['-l' '-i' 'UTF-8' '-d' spell.dict()]
+            p.on 'error' -> resolve null
+            p.stdin.on 'error' ->
+            p.stdout.on 'data' (d) -> out += d
+            p.on 'close' -> resolve new Set(out.split('\n').filter((w) -> w.length))
+            p.stdin.end words.join('\n') + '\n'
+
+    @checker: (words) -> spell.hunspell words
+
+    @: @state ->
+
+        @name    = 'spell'
+        @version = 0
+
+    start: ->
+
+        @state.on 'lines.changed' @onChange
+        @schedule 0
+
+    stop: ->
+
+        @state.removeListener 'lines.changed' @onChange
+        clearTimeout @timer
+        @version++
+        @state.setSul @withoutSquiggles()
+        post.emit 'redraw'
+
+    fileLoaded: -> @schedule()
+
+    onChange: => @schedule()
+
+    schedule: delay=spell.DELAY ->
+
+        @version++
+        clearTimeout @timer
+        @timer = setTimeout @check delay
+        @timer.unref?()
+
+    enabled: => slash.ext(ked.currentFile ? '') in spell.types()
+
+    withoutSquiggles: => (@state.s.sul ? []).filter (a) -> not (a.value[0] == sue.STYLE and a.value[4] == '~')
+
+    check: ◯=>
+
+        version = @version
+
+        if not @enabled()
+            @state.setSul @withoutSquiggles()
+            post.emit 'redraw'
+            ⮐
+
+        dict = spell.dict()
+        if spell.knownDict != dict
+            spell.known.clear()
+            spell.knownDict = dict
+
+        words   = spell.wordsOfLines @state.s.lines slash.ext(ked.currentFile) == 'md'
+        unknown = Array.from(new Set(words.map((w) -> w.word))).filter (w) -> not spell.known.has w
+
+        if valid unknown
+            bad =◯ spell.checker unknown
+            if not bad
+                post.emit 'message' error:'spell: hunspell failed'
+                ⮐
+            for w in unknown ➜ spell.known.set w bad.has(w)
+
+        ⮐ if version != @version
+
+        areas = words.filter((w) -> spell.known.get w.word).map (w) -> x:w.x y:w.y value:[sue.STYLE w.w 1 theme.spell.ul '~']
+
+        @state.setSul @withoutSquiggles().concat(areas)
+        post.emit 'redraw'
+
+export spell

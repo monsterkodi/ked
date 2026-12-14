@@ -11,6 +11,7 @@ use ../theme  ◆ theme
     brckts   insert and highlight matching surround 
     replex   replaces certain input strings with others
     salter   ascii-headers
+    spell    squiggles misspelled words of text files
     unype    unicode type writer
 ###
 
