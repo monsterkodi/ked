@@ -295,6 +295,17 @@ valid [] or valid {} or valid '' or valid null or valid NaN         ▸ false
 first [1 2 3]   ▸ 1
 last [1 2 3]    ▸ 3
 ```
+
+They are operators when an operand follows. Anywhere else, in assignments, parameters, `for` variables, destructuring and `use` items, they are plain variable names:
+
+```kode
+last = 3
+last + 1        ▸ 4
+f = (first) -> first
+```
+
+`last [1 2]` and `last a` stay the operator even when a variable `last` exists. A bare `last` that is declared nowhere in the file is still an error.
+
 ### negative indexing
 
 ```kode

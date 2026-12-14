@@ -491,8 +491,6 @@ use ./utils ▪ firstLineCol lastLineCol
                     token = tokens.shift()
                     item += token.text
 
-                @kode.errors.firstLast itemTok if item in ['first' 'last']
-
                 items.push
                     type: 'var'
                     text: item

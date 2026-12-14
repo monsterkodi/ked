@@ -11,10 +11,14 @@
         
     collect: tl ->
         
-        @maps = []
-        @args = []
-        @vars = []
+        @maps     = []
+        @args     = []
+        @vars     = []
+        @declared = {}
+        @bare     = []
         @scope tl
+        for tok in @bare
+            @kode.errors.firstLast tok if not @declared[tok.text]
         tl
 
     scope: body ->
@@ -37,10 +41,13 @@
         for arg in f.args?.parens.exps
             if t = arg.text
                 @args[-1][t] = t
+                @declared[t] = true
             else if t = arg.operation?.lhs?.text
                 @args[-1][t] = t
+                @declared[t] = true
             else if t = arg.spread?.exp.text
                 @args[-1][t] = t
+                @declared[t] = true
             else
                 @verb 'todo: scoper handle complex arg?' arg if arg.prop?.obj?.text != '@'
 
@@ -56,6 +63,7 @@
             
         insert = (v,t) =>
 
+            @declared[v] = true
             ⮐ if map[v] for map in @maps
             ⮐ if arg[v] for arg in @args
 
@@ -72,7 +80,16 @@
                 else if val.array
                     insertArray val.array.items
 
-        if e.type 
+        if e.use
+            for u in [].concat(e.use.items ? [] e.use.toUse ? [] e.use.name ? [])
+                @declared[u.text] = true
+                @declared[u.text.split('/')[-1]] = true
+
+        if e.bare
+            @bare.push e
+            ⮐
+
+        if e.type
             if e.type == 'code'
                 @exp e.exps
             ⮐ 
@@ -114,8 +131,10 @@
             if e.func
                 @func e.func
             else
-                @exp val for key,val of e
-        ⮐ 
+                for key,val of e
+                    continue if key == 'operator'
+                    @exp val
+        ⮐
         
     verb: args… -> console.log args… if @debug 
 

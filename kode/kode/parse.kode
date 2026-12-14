@@ -467,7 +467,8 @@ plusString = op next -> op.text == '+' and next?.type in ['single' 'double' 'tri
                             if @firstLastOperand e nxt, unspaced
                                 e = @operation(null, e, tokens)
                             else
-                                @kode.errors.firstLast e
+                                e.type = 'var'
+                                e.bare = true
                         e.text in ['++''--'] and unspaced
                             @verb 'rhs increment'
                             e = @operation null e tokens
@@ -509,7 +510,9 @@ plusString = op next -> op.text == '+' and next?.type in ['single' 'double' 'tri
                 @verb 'rhs no token consumed, break!'
                 break
 
-        @kode.errors.firstLast e if e?.text in ['first''last'] and e.type == 'keyword' # alone at the end
+        if e?.text in ['first''last'] and e.type == 'keyword' # alone at the end
+            e.type = 'var'
+            e.bare = true
 
         @sheapPop 'rhs' 'rhs'
         e

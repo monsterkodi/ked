@@ -117,8 +117,27 @@ use ./utils ▪ kc ke
         ke  "first [1 2]  == 1" ▸ true
         ke  "a = [1 2]; first a == 1" ▸ true
 
+    ▸ first and last as variables
+
+        ke  "last = 3; last + 1"                       ▸ 4
+        ke  "last = 3; last - 1"                       ▸ 2
+        ke  "first = [1 2]; first[1]"                  ▸ 2
+        ke  "first = [1 2]; first.length"              ▸ 2
+        ke  "last = 5; [last]"                         ▸ [5]
+        ke  "last = 5; last?"                          ▸ true
+        ke  "f = (a last) -> a + last\nf 1 2"          ▸ 3
+        ke  "f = (last) -> last * 2\nf 4"              ▸ 8
+        ke  "r = 0\nfor last in [1 2 3]\n    r += last\nr"   ▸ 6
+        ke  "o = {last:1 first:2}; o.last + o.first"   ▸ 3
+        ke  "[last] = [2]; last"                       ▸ 2
+        ke  "o = {last:3}; {last} = o; last"           ▸ 3
+        ke  "last = [1 2]; last [3 4]"                 ▸ 4
+        ke  "last = 3; a = [1 2]; last a"              ▸ 2
+
+        kc "last = 3"                                   ▸ "last = 3"
+
     ▸ last
-    
+
         ke  "last []"           ▸ undefined
         ke  "last [1]"          ▸ 1
         ke  "last [1 2]"        ▸ 2

@@ -183,8 +183,7 @@ isName = tok -> tok?.type in ['var' 'keyword' 'op'] and /^[A-Za-z_$][\w$]*$/.tes
                 @onError "missing expression before ','" tok:nxt
 
             if alone
-                if tok.text in ['first' 'last'] and tok.type == 'keyword'
-                    @firstLast tok
+                tok.bare = true if tok.text in ['first' 'last'] and tok.type == 'keyword'
                 if m = needsPair[tok.text]
                     @onError m tok:tok
                 if tok.text in ['++' '--']
@@ -236,7 +235,6 @@ isName = tok -> tok?.type in ['var' 'keyword' 'op'] and /^[A-Za-z_$][\w$]*$/.tes
 
         @destructName key if not isName(key)
         @destructName target ? key if target != key and not isName(target)
-        @firstLast target if target.text in ['first' 'last'] and target.type == 'keyword'
         @reservedName target
 
     destructName: tok ->

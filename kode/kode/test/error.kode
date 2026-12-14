@@ -888,21 +888,16 @@ plain = c ->
         codemsg 'x = (p == g b)'      'did you mean [p == g b]?'
         codemsg 'x = (p < g b)'       'did you mean [p < g b]?'
 
-  ▸ first and last are operators
+  ▸ first and last are operators unless declared
 
         codemsg 'for i in 0...last\n    log i'  "'last' is an operator"
         codemsg 'x = last?'                     "'last' is an operator"
         codemsg 'a = b if last?'                "'last' is an operator"
         codemsg 'x = [last[0] last[1]]'         "'last' is an operator"
         codemsg 'f = last[0]'                   "'last' is an operator"
-        codemsg 'last = 3'                      "'last' is an operator"
         codemsg 'log last'                      "'last' is an operator"
         codemsg 'x = last - 1'                  "'last' is an operator"
         codemsg 'x = first.length'              "'first' is an operator"
-        codemsg 'f = (a last) ->'               "'last' is an operator"
-        codemsg 'for last in xs\n    log 1'     "'last' is an operator"
-        codemsg '[a first] = f()'               "'first' is an operator"
-        codemsg 'use ./x ▪ last'                "'last' is an operator"
 
   ▸ destructuring target
 
@@ -933,7 +928,6 @@ plain = c ->
         codemsg "{'a'} = o"         'only names and renames can be destructured'
         codemsg '{} = o'            'only names and renames can be destructured'
         codemsg '{a:class} = o'     'class is a javascript reserved word'
-        codemsg '{last} = o'        "'last' is an operator"
         codemsg '{a b} ='           'missing expression on the right'
 
   ▸ spread
