@@ -1558,6 +1558,26 @@ outsideBody = """
         press 'esc'
         ked.focusName ▸ 'editor'
 
+    ▸ the macro menu acts on the focus owner and gives the focus back
+
+        setup()
+        prompt.grabFocus()
+        ked.macro.show()
+        ked.macro.applyChoice 'spell'
+
+        mode.isActive(prompt.state 'spell')  ▸ false
+        mode.isActive(editor.state 'spell')  ▸ false
+        ked.focusName ▸ 'nutshell_prompt'
+
+        mode.start prompt.state 'spell'
+
+        editor.grabFocus()
+        ked.macro.show()
+        ked.macro.applyChoice 'spell'
+        mode.isActive(editor.state 'spell')  ▸ true
+        ked.focusName ▸ 'editor'
+        mode.stop editor.state 'spell'
+
     ▸ the focus returns to the last view that is still there
 
         setup()

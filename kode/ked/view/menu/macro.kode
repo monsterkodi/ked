@@ -1,6 +1,7 @@
 
 use ../../../kxk    ▪ post
 use ../../edit/tool ◆ belt
+use ../../edit      ◆ editor
 use ../../theme     ◆ theme 
 use                 ◆ inputchoice
 ■macro□inputchoice
@@ -31,7 +32,9 @@ use                 ◆ inputchoice
         @cells.layout    x     y        w    h
 
     show: =>
-    
+
+        @previous = ked.focusName
+
         items = belt.linesForText
             """
             status
@@ -66,9 +69,14 @@ use                 ◆ inputchoice
         super()
         
     hide: =>
-    
-        post.emit 'focus' 'editor'    
+
+        @returnFocus()
         super()
+
+    modeState: name =>
+
+        state = editor.instances[@previous]?.state
+        state?.allowedModes[name] ? state : @editor.state
         
     applyChoice: choice ->
         
@@ -102,8 +110,8 @@ use                 ◆ inputchoice
             switch choice
                 'zen'     ➜ post.emit 'config.toggle' 'zen.enable'
                 'scale'   ➜ post.emit 'config.toggle' 'scale.enable'
-                'brckts'  ➜ @editor.state.toggleMode 'brckts'
-                'spell'   ➜ @editor.state.toggleMode 'spell'
+                'brckts'  ➜ @modeState('brckts').toggleMode 'brckts'
+                'spell'   ➜ @modeState('spell').toggleMode 'spell'
                 'mapscr'  ➜ post.emit 'config.toggle' 'mapScroll.enable'
                 'diff'    ➜ post.emit 'differ.file'
                 'status'  ➜ post.emit 'differ.status'
