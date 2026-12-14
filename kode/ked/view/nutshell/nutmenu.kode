@@ -19,27 +19,32 @@ use ../base     ◆ view radio msg
         @action = new radio @screen 'nutmenu_action' hoverBrightness:0.5 offDarkness:0.5 radio:true
         @msgtyp = new radio @screen 'nutmenu_msgtyp' hoverBrightness:0.5 offDarkness:0.5 check:true
 
-        @states  = {}
-        for a in nutmenu.ACTIONS
-            @states[a] = {}
-            for t in nutmenu.MSGTYPS
-                @states[a][t] = a == 'filter' or (a == 'expand' and t in ['ask' 'answer'])
-        @current = nutmenu.ACTIONS[0]
-
         for r in [@action @msgtyp]
             r.setColor 'bg' theme.nutshell.frame
 
         @action.setItems nutmenu.ACTIONS.map((a i) -> id:a state:(i == 0) color:theme.nutshell.actions label:msg.ICONS[a])
         @msgtyp.setItems nutmenu.MSGTYPS.map((t) -> id:t state:false color:theme.message[t].bg fg:theme.message[t].symbol label:msg.ICONS[t])
 
-        @loadStates()
-        @applyExpand()
-        @applyHidden()
+        @reset()
 
         @action.on 'state.change' @onActionState
         @msgtyp.on 'state.change' @onMsgtypState
 
         @mouseItems = [@action @msgtyp]
+
+    reset: =>
+
+        @states = {}
+        for a in nutmenu.ACTIONS
+            @states[a] = {}
+            for t in nutmenu.MSGTYPS
+                @states[a][t] = a == 'filter' or (a == 'expand' and t in ['ask' 'answer'])
+        @current = nutmenu.ACTIONS[0]
+        for item in @action.items
+            item.state = item.id == @current
+        @loadStates()
+        @applyExpand()
+        @applyHidden()
 
     onActionState: item =>
 

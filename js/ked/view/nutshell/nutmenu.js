@@ -20,7 +20,7 @@ nutmenu = (function ()
         this.screen = screen
         this.turns = turns
     
-        var a, r, t
+        var r
 
         this["draw"] = this["draw"].bind(this)
         this["loadStates"] = this["loadStates"].bind(this)
@@ -29,9 +29,34 @@ nutmenu = (function ()
         this["restore"] = this["restore"].bind(this)
         this["onMsgtypState"] = this["onMsgtypState"].bind(this)
         this["onActionState"] = this["onActionState"].bind(this)
+        this["reset"] = this["reset"].bind(this)
         nutmenu.__super__.constructor.call(this,this.screen,'nutmenu')
         this.action = new radio(this.screen,'nutmenu_action',{hoverBrightness:0.5,offDarkness:0.5,radio:true})
         this.msgtyp = new radio(this.screen,'nutmenu_msgtyp',{hoverBrightness:0.5,offDarkness:0.5,check:true})
+        var list = [this.action,this.msgtyp]
+        for (var _a_ = 0; _a_ < list.length; _a_++)
+        {
+            r = list[_a_]
+            r.setColor('bg',theme.nutshell.frame)
+        }
+        this.action.setItems(nutmenu.ACTIONS.map(function (a, i)
+        {
+            return {id:a,state:(i === 0),color:theme.nutshell.actions,label:msg.ICONS[a]}
+        }))
+        this.msgtyp.setItems(nutmenu.MSGTYPS.map(function (t)
+        {
+            return {id:t,state:false,color:theme.message[t].bg,fg:theme.message[t].symbol,label:msg.ICONS[t]}
+        }))
+        this.reset()
+        this.action.on('state.change',this.onActionState)
+        this.msgtyp.on('state.change',this.onMsgtypState)
+        this.mouseItems = [this.action,this.msgtyp]
+    }
+
+    nutmenu.prototype["reset"] = function ()
+    {
+        var a, item, t
+
         this.states = {}
         var list = _k_.list(nutmenu.ACTIONS)
         for (var _a_ = 0; _a_ < list.length; _a_++)
@@ -46,26 +71,15 @@ nutmenu = (function ()
             }
         }
         this.current = nutmenu.ACTIONS[0]
-        var list2 = [this.action,this.msgtyp]
+        var list2 = _k_.list(this.action.items)
         for (var _c_ = 0; _c_ < list2.length; _c_++)
         {
-            r = list2[_c_]
-            r.setColor('bg',theme.nutshell.frame)
+            item = list2[_c_]
+            item.state = item.id === this.current
         }
-        this.action.setItems(nutmenu.ACTIONS.map(function (a, i)
-        {
-            return {id:a,state:(i === 0),color:theme.nutshell.actions,label:msg.ICONS[a]}
-        }))
-        this.msgtyp.setItems(nutmenu.MSGTYPS.map(function (t)
-        {
-            return {id:t,state:false,color:theme.message[t].bg,fg:theme.message[t].symbol,label:msg.ICONS[t]}
-        }))
         this.loadStates()
         this.applyExpand()
-        this.applyHidden()
-        this.action.on('state.change',this.onActionState)
-        this.msgtyp.on('state.change',this.onMsgtypState)
-        this.mouseItems = [this.action,this.msgtyp]
+        return this.applyHidden()
     }
 
     nutmenu.prototype["onActionState"] = function (item)
@@ -80,7 +94,7 @@ nutmenu = (function ()
 
     nutmenu.prototype["onMsgtypState"] = function (item)
     {
-        var _57_24_
+        var _62_24_
 
         this.states[this.current][item.id] = item.state
         if (this.current === 'expand')
@@ -97,19 +111,19 @@ nutmenu = (function ()
         }
         if (_k_.in(this.current,nutmenu.PERSISTED))
         {
-            return (ked != null ? (_57_24_=ked.session) != null ? _57_24_.set(`nutshell▸menu▸${this.current}`,Object.assign({},this.states[this.current])) : undefined : undefined)
+            return (ked != null ? (_62_24_=ked.session) != null ? _62_24_.set(`nutshell▸menu▸${this.current}`,Object.assign({},this.states[this.current])) : undefined : undefined)
         }
     }
 
     nutmenu.prototype["restore"] = function ()
     {
-        var a, saved, t, _62_32_
+        var a, saved, t, _67_32_
 
         var list = _k_.list(nutmenu.PERSISTED)
         for (var _a_ = 0; _a_ < list.length; _a_++)
         {
             a = list[_a_]
-            saved = (ked != null ? (_62_32_=ked.session) != null ? _62_32_.get(`nutshell▸menu▸${a}`) : undefined : undefined)
+            saved = (ked != null ? (_67_32_=ked.session) != null ? _67_32_.get(`nutshell▸menu▸${a}`) : undefined : undefined)
             if (!saved)
             {
                 continue
@@ -195,4 +209,4 @@ nutmenu = (function ()
 
 export default nutmenu;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoibnV0bWVudS5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4va29kZS9rZWQvdmlldy9udXRzaGVsbC9udXRtZW51LmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7T0FBa0IsWUFBUjs7T0FDUSxXQUFYO09BQWdCLFlBQWhCO09BQXNCLFVBQXRCOzs7QUFFTixXQUFEOzt3QkFBUztJQU9MLFNBQUMsYUFBVSxTQUFTLFNBQVM7SUFDN0IsU0FBQyxhQUFVLE1BQU0sU0FBUyxVQUFVLFFBQVEsT0FBTztJQUNuRCxTQUFDLGVBQVksU0FBUzthQUV0QixTQUFJLFFBQVE7O1FBQVQ7UUFBUTs7Ozs7Ozs7Ozs7Z0RBRUQsS0FBQyxPQUFPO1FBRWQsS0FBQyxhQUFhLE1BQU0sS0FBQyxPQUFPLGtCQUFpQixnQkFBZ0IsSUFBSSxZQUFZLElBQUksTUFBTTtRQUN2RixLQUFDLGFBQWEsTUFBTSxLQUFDLE9BQU8sa0JBQWlCLGdCQUFnQixJQUFJLFlBQVksSUFBSSxNQUFNO1FBRXZGLEtBQUM7NEJBQ1EsUUFBUTs7O1lBQWI7WUFDQSxLQUFDLE9BQU87aUNBQ0MsUUFBUTs7O2dCQUFiO2dCQUNBLEtBQUMsT0FBTyxHQUFHLEtBQUssTUFBSyxhQUFhLE1BQUssbUJBQWEsR0FBTSxNQUFNOzs7UUFDeEUsS0FBQyxVQUFVLFFBQVEsUUFBUTtxQkFFakIsS0FBQyxPQUFPLEtBQUM7OztZQUFmO1lBQ0EsRUFBRSxTQUFTLEtBQUssTUFBTSxTQUFTOztRQUVuQyxLQUFDLE9BQU8sU0FBUyxRQUFRLFFBQVEsY0FBSyxHQUFFOztvQkFBTSxHQUFHLEVBQUUsT0FBTyxNQUFLLEdBQUcsTUFBTSxNQUFNLFNBQVMsUUFBUSxNQUFNLElBQUksTUFBTTs7UUFDL0csS0FBQyxPQUFPLFNBQVMsUUFBUSxRQUFRLGNBQUs7O29CQUFNLEdBQUcsRUFBRSxNQUFNLE1BQU0sTUFBTSxNQUFNLFFBQVEsR0FBRyxHQUFHLEdBQUcsTUFBTSxRQUFRLEdBQUcsT0FBTyxNQUFNLElBQUksTUFBTTs7UUFFbEksS0FBQztRQUNELEtBQUM7UUFDRCxLQUFDO1FBRUQsS0FBQyxPQUFPLEdBQUcsZUFBZSxLQUFDO1FBQzNCLEtBQUMsT0FBTyxHQUFHLGVBQWUsS0FBQztRQUUzQixLQUFDLGNBQWMsS0FBQyxPQUFPLEtBQUM7Ozt1QkFFNUIsNEJBQWU7O2FBRUYsS0FBSzs7OztRQUNkLEtBQUMsVUFBVSxLQUFLO2VBQ2hCLEtBQUM7Ozt1QkFFTCw0QkFBZTs7OztRQUVYLEtBQUMsT0FBTyxLQUFDLFNBQVMsS0FBSyxNQUFNLEtBQUs7WUFDaEIsS0FBQyxZQUFXOztZQUE5QixLQUFDOztZQUMyQyxLQUFDLFlBQVc7O1lBQXhELEtBQUMsTUFBTSxVQUFVLEtBQUssS0FBTyxLQUFLOztZQUNPLEtBQUMsWUFBVzs7WUFBckQsS0FBQyxNQUFNLFlBQVksS0FBSyxHQUFHLEtBQUs7O21CQUM3QixLQUFDLFFBQVcsUUFBUTs7b0JBQ25CLHVCQUFBLElBQUssMkJBQVMscUJBQXFCLEtBQUMsVUFBVSxPQUFPLFVBQVUsS0FBQyxPQUFPLEtBQUM7Ozs7dUJBRWhGOzs7OzRCQUVhLFFBQVE7OztZQUFiO1lBQ0EsU0FBUSx1QkFBQSxJQUFLLDJCQUFTLHFCQUFxQjtpQkFDM0I7O2dCQUFoQjs7aUNBQ1MsUUFBUTs7O2dCQUFiOzJCQUM0QixNQUFNLFFBQU07O29CQUF4QyxLQUFDLE9BQU8sR0FBRyxLQUFLLE1BQU07Ozs7UUFDOUIsS0FBQztRQUNELEtBQUM7ZUFDRCxLQUFDOzs7dUJBRUw7Ozs7NEJBRWEsUUFBUTs7O1lBQWI7WUFDQSxLQUFDLE1BQU0sWUFBWSxNQUFTLEtBQUMsT0FBTyxPQUFPOzs7O3VCQUVuRDs7Ozs0QkFFYSxRQUFROzs7WUFBYjtZQUNBLEtBQUMsTUFBTSxVQUFVLEtBQUssS0FBQyxPQUFPLE9BQU87Ozs7dUJBRTdDOzs7OzRCQUVnQixLQUFDLE9BQU87OztZQUFoQjtZQUNBLEtBQUssU0FBUSxLQUFDLFlBQVcsYUFBYSxLQUFDLE1BQU0sWUFBWSxLQUFLLE1BQU0sS0FBQyxPQUFPLEtBQUMsU0FBUyxLQUFLOzs7O3VCQUVuRyxxQkFBUSxHQUFFLEdBQUUsR0FBRTs7OztRQUVWLGFBQVMsUUFBUSxRQUFRLFNBQU8sV0FBTSxJQUFFO1FBQ3hDLGFBQVMsUUFBUSxRQUFRLFNBQU8sVUFBTSxFQUFFLElBQUUsS0FBRzsyQ0FFdkMsRUFBRSxFQUFFLEtBQUcsSUFBRSxHQUFHO1FBRWxCLEtBQUMsT0FBTyxPQUFPLEVBQU8sRUFBRSxHQUFHO2VBQzNCLEtBQUMsT0FBTyxPQUFPLElBQUUsS0FBRyxFQUFFLEVBQUUsR0FBRzs7O3VCQUUvQjs7WUFFUyxLQUFDLFlBQVksS0FBQzs7OztZQUVGLEtBQUMsWUFBVzs7WUFBN0IsS0FBQzs7UUFDRCxLQUFDLE9BQU87ZUFDUixLQUFDLE9BQU87OztXQWpHZjs7O2VBbUdNIn0=
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoibnV0bWVudS5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4va29kZS9rZWQvdmlldy9udXRzaGVsbC9udXRtZW51LmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7T0FBa0IsWUFBUjs7T0FDUSxXQUFYO09BQWdCLFlBQWhCO09BQXNCLFVBQXRCOzs7QUFFTixXQUFEOzt3QkFBUztJQU9MLFNBQUMsYUFBVSxTQUFTLFNBQVM7SUFDN0IsU0FBQyxhQUFVLE1BQU0sU0FBUyxVQUFVLFFBQVEsT0FBTztJQUNuRCxTQUFDLGVBQVksU0FBUzthQUV0QixTQUFJLFFBQVE7O1FBQVQ7UUFBUTs7Ozs7Ozs7Ozs7O2dEQUVELEtBQUMsT0FBTztRQUVkLEtBQUMsYUFBYSxNQUFNLEtBQUMsT0FBTyxrQkFBaUIsZ0JBQWdCLElBQUksWUFBWSxJQUFJLE1BQU07UUFDdkYsS0FBQyxhQUFhLE1BQU0sS0FBQyxPQUFPLGtCQUFpQixnQkFBZ0IsSUFBSSxZQUFZLElBQUksTUFBTTtvQkFFN0UsS0FBQyxPQUFPLEtBQUM7OztZQUFmO1lBQ0EsRUFBRSxTQUFTLEtBQUssTUFBTSxTQUFTOztRQUVuQyxLQUFDLE9BQU8sU0FBUyxRQUFRLFFBQVEsY0FBSyxHQUFFOztvQkFBTSxHQUFHLEVBQUUsT0FBTyxNQUFLLEdBQUcsTUFBTSxNQUFNLFNBQVMsUUFBUSxNQUFNLElBQUksTUFBTTs7UUFDL0csS0FBQyxPQUFPLFNBQVMsUUFBUSxRQUFRLGNBQUs7O29CQUFNLEdBQUcsRUFBRSxNQUFNLE1BQU0sTUFBTSxNQUFNLFFBQVEsR0FBRyxHQUFHLEdBQUcsTUFBTSxRQUFRLEdBQUcsT0FBTyxNQUFNLElBQUksTUFBTTs7UUFFbEksS0FBQztRQUVELEtBQUMsT0FBTyxHQUFHLGVBQWUsS0FBQztRQUMzQixLQUFDLE9BQU8sR0FBRyxlQUFlLEtBQUM7UUFFM0IsS0FBQyxjQUFjLEtBQUMsT0FBTyxLQUFDOzs7dUJBRTVCOzs7O1FBRUksS0FBQzs0QkFDUSxRQUFROzs7WUFBYjtZQUNBLEtBQUMsT0FBTztpQ0FDQyxRQUFROzs7Z0JBQWI7Z0JBQ0EsS0FBQyxPQUFPLEdBQUcsS0FBSyxNQUFLLGFBQWEsTUFBSyxtQkFBYSxHQUFNLE1BQU07OztRQUN4RSxLQUFDLFVBQVUsUUFBUSxRQUFROzZCQUNmLEtBQUMsT0FBTzs7O1lBQWhCO1lBQ0EsS0FBSyxRQUFRLEtBQUssT0FBTSxLQUFDOztRQUM3QixLQUFDO1FBQ0QsS0FBQztlQUNELEtBQUM7Ozt1QkFFTCw0QkFBZTs7YUFFRixLQUFLOzs7O1FBQ2QsS0FBQyxVQUFVLEtBQUs7ZUFDaEIsS0FBQzs7O3VCQUVMLDRCQUFlOzs7O1FBRVgsS0FBQyxPQUFPLEtBQUMsU0FBUyxLQUFLLE1BQU0sS0FBSztZQUNoQixLQUFDLFlBQVc7O1lBQTlCLEtBQUM7O1lBQzJDLEtBQUMsWUFBVzs7WUFBeEQsS0FBQyxNQUFNLFVBQVUsS0FBSyxLQUFPLEtBQUs7O1lBQ08sS0FBQyxZQUFXOztZQUFyRCxLQUFDLE1BQU0sWUFBWSxLQUFLLEdBQUcsS0FBSzs7bUJBQzdCLEtBQUMsUUFBVyxRQUFROztvQkFDbkIsdUJBQUEsSUFBSywyQkFBUyxxQkFBcUIsS0FBQyxVQUFVLE9BQU8sVUFBVSxLQUFDLE9BQU8sS0FBQzs7Ozt1QkFFaEY7Ozs7NEJBRWEsUUFBUTs7O1lBQWI7WUFDQSxTQUFRLHVCQUFBLElBQUssMkJBQVMscUJBQXFCO2lCQUMzQjs7Z0JBQWhCOztpQ0FDUyxRQUFROzs7Z0JBQWI7MkJBQzRCLE1BQU0sUUFBTTs7b0JBQXhDLEtBQUMsT0FBTyxHQUFHLEtBQUssTUFBTTs7OztRQUM5QixLQUFDO1FBQ0QsS0FBQztlQUNELEtBQUM7Ozt1QkFFTDs7Ozs0QkFFYSxRQUFROzs7WUFBYjtZQUNBLEtBQUMsTUFBTSxZQUFZLE1BQVMsS0FBQyxPQUFPLE9BQU87Ozs7dUJBRW5EOzs7OzRCQUVhLFFBQVE7OztZQUFiO1lBQ0EsS0FBQyxNQUFNLFVBQVUsS0FBSyxLQUFDLE9BQU8sT0FBTzs7Ozt1QkFFN0M7Ozs7NEJBRWdCLEtBQUMsT0FBTzs7O1lBQWhCO1lBQ0EsS0FBSyxTQUFRLEtBQUMsWUFBVyxhQUFhLEtBQUMsTUFBTSxZQUFZLEtBQUssTUFBTSxLQUFDLE9BQU8sS0FBQyxTQUFTLEtBQUs7Ozs7dUJBRW5HLHFCQUFRLEdBQUUsR0FBRSxHQUFFOzs7O1FBRVYsYUFBUyxRQUFRLFFBQVEsU0FBTyxXQUFNLElBQUU7UUFDeEMsYUFBUyxRQUFRLFFBQVEsU0FBTyxVQUFNLEVBQUUsSUFBRSxLQUFHOzJDQUV2QyxFQUFFLEVBQUUsS0FBRyxJQUFFLEdBQUc7UUFFbEIsS0FBQyxPQUFPLE9BQU8sRUFBTyxFQUFFLEdBQUc7ZUFDM0IsS0FBQyxPQUFPLE9BQU8sSUFBRSxLQUFHLEVBQUUsRUFBRSxHQUFHOzs7dUJBRS9COztZQUVTLEtBQUMsWUFBWSxLQUFDOzs7O1lBRUYsS0FBQyxZQUFXOztZQUE3QixLQUFDOztRQUNELEtBQUMsT0FBTztlQUNSLEtBQUMsT0FBTzs7O1dBdEdmOzs7ZUF3R00ifQ==
