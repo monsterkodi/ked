@@ -12,7 +12,7 @@ use ../base     ◆ view radio msg
     @MSGTYPS: ['ask' 'answer' 'compact' 'delta' 'edit' 'tool']
     @PERSISTED: ['filter' 'expand']
 
-    @: @screen ->
+    @: @screen @turns ->
 
         super @screen 'nutmenu'
 
@@ -33,6 +33,7 @@ use ../base     ◆ view radio msg
         @msgtyp.setItems nutmenu.MSGTYPS.map((t) -> id:t state:false color:theme.message[t].bg fg:theme.message[t].symbol label:msg.ICONS[t])
 
         @loadStates()
+        @applyExpand()
 
         @action.on 'state.change' @onActionState
         @msgtyp.on 'state.change' @onMsgtypState
@@ -48,6 +49,7 @@ use ../base     ◆ view radio msg
     onMsgtypState: item =>
 
         @states[@current][item.id] = item.state
+        @applyExpand() if @current == 'expand'
         if @current in nutmenu.PERSISTED
             ked?.session?.set "nutshell▸menu▸#{@current}" Object.assign({} @states[@current])
 
@@ -59,6 +61,12 @@ use ../base     ◆ view radio msg
             for t in nutmenu.MSGTYPS
                 @states[a][t] = saved[t] if saved[t] is 'boolean'
         @loadStates()
+        @applyExpand()
+
+    applyExpand: =>
+
+        for t in nutmenu.MSGTYPS
+            @turns.expandNew[t] = @states.expand[t]
 
     loadStates: =>
 

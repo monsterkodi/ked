@@ -19,8 +19,10 @@ use ../../coco   ◆ sessions kedmcp
     @MAX_DELTA_ROWS: 1000
     @INDENT:         6
     @CODE_PAD:       2
-    @OPEN_TYPES:     ['ask' 'task' 'answer' 'compact']
+    @GROUP:          task:'ask' read:'edit' write:'edit'
     @SPACED_TYPES:   ['ask' 'task' 'answer' 'compact']
+
+    @groupOf: type -> turns.GROUP[type] ? type
 
     @: @screen @name ->
 
@@ -28,7 +30,8 @@ use ../../coco   ◆ sessions kedmcp
 
         @state.readOnly = true
 
-        @msgs  = []
+        @msgs      = []
+        @expandNew = ask:true answer:true
         @items = []
         @shown = []
         @files = []
@@ -57,7 +60,7 @@ use ../../coco   ◆ sessions kedmcp
         ref    = turns.sanitizedRef opt?.ref
         m.ref  = ref if ref
         m.root = opt.root if opt?.root is str
-        m.item = expanded:(m.type in turns.OPEN_TYPES)
+        m.item = expanded:(@expandNew[turns.groupOf(m.type)] == true)
         m.indent = turns.INDENT
         m.pointerOut = 'text'
         m.setColor 'empty' theme.nutshell.bg
