@@ -31,6 +31,7 @@ use ../../coco   ◆ sessions kedmcp
         @state.readOnly = true
 
         @msgs      = []
+        @hiddenTypes = {}
         @expandNew = ask:true answer:true
         @items = []
         @shown = []
@@ -430,10 +431,19 @@ use ../../coco   ◆ sessions kedmcp
         rows.push {msg:m line:''} if valid(rows) and m.type in turns.SPACED_TYPES
         rows
 
+    isHidden: m => @hiddenTypes[turns.groupOf(m.type)] == true
+
+    setHidden: group hidden =>
+
+        @hiddenTypes[group] = hidden
+        @sync()
+        post.emit 'redraw'
+
     rowList: =>
 
         list = []
         for m in @msgs
+            continue if @isHidden m
             m.mark = turns.markOf m
             list.push msg:m
             rows = @bodyItems m
