@@ -1,0 +1,212 @@
+children
+    .
+        bg          |#181818|
+        children
+            .
+                text    md
+                lines
+                    spinners
+                x       2
+                y       0
+                w       12
+                h       1
+                fg      |#888888|
+            .
+                text    md
+                lines
+                    raider
+                x       2
+                y       2
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     raider
+                fg      |#88ff88|
+                x       15
+                y       2
+                w       30
+                h       1
+            .
+                text    md
+                lines
+                    kitt
+                x       2
+                y       4
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     kitt
+                fg      |#ff4444|
+                x       15
+                y       4
+                w       30
+                h       1
+            .
+                text    md
+                lines
+                    bolide
+                x       2
+                y       6
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     bolide
+                fg      |#ffbb33|
+                x       15
+                y       6
+                w       30
+                h       1
+            .
+                text    md
+                lines
+                    radar
+                x       2
+                y       8
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     radar
+                fg      |#44ddff|
+                x       15
+                y       8
+                w       30
+                h       1
+            .
+                text    md
+                lines
+                    equalizer
+                x       2
+                y       10
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     equalizer
+                fg      |#ff77cc|
+                x       15
+                y       10
+                w       30
+                h       1
+            .
+                text    md
+                lines
+                    crazy
+                x       2
+                y       12
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     crazy
+                fg      |#bb99ff|
+                x       15
+                y       12
+                w       30
+                h       1
+            .
+                text    md
+                lines
+                    tide
+                x       2
+                y       14
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     tide
+                fg      |#55aaff|
+                x       15
+                y       14
+                w       30
+                h       1
+            .
+                text    md
+                lines
+                    pulse
+                x       2
+                y       16
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     pulse
+                fg      |#ffffff|
+                x       15
+                y       16
+                w       30
+                h       1
+            .
+                text    md
+                lines
+                    comet
+                x       2
+                y       18
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     comet
+                fg      |#ffee66|
+                x       15
+                y       18
+                w       30
+                h       1
+            .
+                text    md
+                lines
+                    raider x2
+                x       2
+                y       21
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     raider
+                scale   2
+                fg      |#88ff88|
+                x       15
+                y       21
+                w       30
+                h       2
+            .
+                text    md
+                lines
+                    kitt x3
+                x       2
+                y       24
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     kitt
+                scale   3
+                fg      |#ff4444|
+                x       15
+                y       24
+                w       30
+                h       3
+            .
+                text    md
+                lines
+                    pulse x4
+                x       2
+                y       28
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     pulse
+                scale   4
+                fg      |#ffffff|
+                x       15
+                y       28
+                w       32
+                h       4
+        x           0
+        y           0
+        r           0
+        b           0

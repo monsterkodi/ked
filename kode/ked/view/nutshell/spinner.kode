@@ -31,6 +31,20 @@ use ../base      ◆ view
                 dots.push [x y min(i 2)] for y in 1...3
             spinner.braille dots a.cols a.colors
         
+        kitt: (a) ->
+
+            w    = a.cols*2
+            n    = max 1 2*(w-1)
+            p    = int(a.step/2) % n
+            head = p < w ? p : n-p
+            back = p < w ? -1 : 1
+            dots = []
+            for i in 0...4
+                x = head + back*i
+                continue if x < 0 or x >= w
+                dots.push [x y min(i 2)] for y in 0...4
+            spinner.braille dots a.cols a.colors
+
         bolide: (a) ->
 
             w    = a.cols*2
@@ -146,6 +160,16 @@ use ../base      ◆ view
             cell.bits |= spinner.BITS[y][x%2]
             cell.level = min cell.level level
         cells.map (c) -> char:(c.bits ? String.fromCharCode(0x2800+c.bits) : ' ') fg:colors[c.level]
+
+    @palette: fg ->
+
+        ⮐ [theme.nutshell.spinnerHead theme.nutshell.spinnerBody theme.nutshell.spinnerTail] if empty fg
+        fg = color.values fg
+        [fg color.darken(fg 0.75) color.darken(fg 0.4)]
+
+    @cells: name step cols colors ->
+
+        (spinner.animations[name] ? spinner.animations.comet) step:step t:step/30 cols:cols colors:colors
 
     colors: =>
 

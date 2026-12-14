@@ -134,7 +134,7 @@ export ->
         pos = @mainCursor()
         node = layout.topmostIn @rectree pos
 
-        ⮐ if not node?.text?
+        ⮐ if not (node?.text? or node?.spinner?)
 
         old   = layout.scaleOf node
         scale = delta == 0 ? 1 : clamp(1 7 old+delta)

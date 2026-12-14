@@ -17,6 +17,20 @@ use               ◆ belt sue
     #      rect.abs   absolute rect in cell coordinates
     #      rect.rel   rect relative to the parent node
 
+    @KINDS:
+
+        label:    {arg:'text'      view:  'label'       height:1 }
+        matrix:   {arg:'chars'     view:  'matrix'                                                        focus:true  emits:['submit']}
+        slider:   {arg:'gradient'  view:  'colorslider' height:1                                          focus:true  emits:['valueChange']}
+        input:    {arg:'text'      view:  'input'       height:1                           editable:true  focus:true  emits:['valueChange' 'action']}
+        text:     {arg:'syntax'    paints:'editor'                flows:true  scales:true  editable:true  focus:true  }
+        spinner:  {arg:'animation' paints:'live'        height:1  flows:true  scales:true  }
+        pattern:  {arg:'chars'     paints:'chars'                 flows:true  }
+        image:    {arg:'path'      paints:'image'                 flows:true  }
+        bg:       {arg:'color'     paints:'colors' }
+        fg:       {arg:'color'     paints:'colors' }
+        erase:    {arg:'channels'                  }
+
     @absolutize: state ->
 
         @inBox state.cells.zwh() state.rectree
@@ -60,6 +74,7 @@ use               ◆ belt sue
 
         scale = @scaleOf node
 
+        ⮐ min(scale room) if node.spinner?
         ⮐ h if scale <= 1
 
         h = max scale h if node.h?
@@ -147,7 +162,7 @@ use               ◆ belt sue
 
         ⮐ false if node.flows == false
 
-        node.text? or valid node.pattern or valid node.image
+        node.text? or node.spinner? or valid node.pattern or valid node.image
 
     @intervalsOf: node ->
 
@@ -220,7 +235,7 @@ use               ◆ belt sue
 
     @typeOf: node ->
 
-        for type in ['text''erase''pattern''bg''fg']
+        for type in ['text''erase''pattern''spinner''bg''fg']
             ⮐ type if node[type]?
 
         null
@@ -274,8 +289,6 @@ use               ◆ belt sue
         []
 
     @textOf: node -> @linesOf(node).join '\n'
-
-    @scaleOf: node -> max 1 int(node.scale ? 1)
 
     @fitSize: node lines room ->
 
@@ -491,7 +504,7 @@ use               ◆ belt sue
         ⮐ false if empty data
 
         for key,value of data
-            ⮐ false if key not in ['x' 'y' 'w' 'h' 'r' 'b' 'text' 'lines' 'pattern' 'image' 'erase' 'bg' 'fg' 'scale' 'flows' 'blocks' 'type' 'children']
+            ⮐ false if key not in ['x' 'y' 'w' 'h' 'r' 'b' 'text' 'lines' 'pattern' 'spinner' 'image' 'erase' 'bg' 'fg' 'scale' 'flows' 'blocks' 'type' 'children']
 
         if data.children?
             ⮐ false if not (data.children is arr)
@@ -634,7 +647,7 @@ use               ◆ belt sue
 
     @scaleOf: node ->
 
-        ⮐ 1 if not node.text?
+        ⮐ 1 if not (node.text? or node.spinner?)
 
         max 1 int(node.scale ? 1)
 

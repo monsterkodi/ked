@@ -76,6 +76,32 @@ dims = node      -> [node.w node.h]
 
         sheet []
 
+  ▸ spinner nodes
+
+        sx      = node dx -> ked.editor.cells.x+node.rect.abs.x+dx
+        sy      = node    -> ked.editor.cells.y+node.rect.abs.y
+        charAt  = node dx -> ked.screen.get_char sx(node dx) sy(node)
+        bgAt    = node dx -> ked.screen.get_bg   sx(node dx) sy(node)
+        braille = c -> c? and 0x2800 < c.codePointAt(0) < 0x2900
+        shown   = node -> [0...node.rect.abs.w].filter((dx) -> braille charAt(node dx)).length
+
+        node = sheet([{spinner:'raider' fg:'#f00' bg:'#123' x:2 y:1 w:10 h:5}])
+        ked.draw()
+
+        node.rect.abs ▸ {x:2 y:1 w:10 h:1}
+        shown(node) > 0 ▸ true
+        bgAt(node 9) ▸ [0x11 0x22 0x33]
+        layout.typeOf(node) ▸ 'spinner'
+
+        node = sheet([{spinner:'kitt' scale:3 x:2 y:1 w:12 h:9}])
+        node.rect.abs ▸ {x:2 y:1 w:12 h:3}
+
+        node = sheet([{spinner:'nothing' fg:'#0f0' x:0 y:0 w:6}])
+        ked.draw()
+        shown(node) > 0 ▸ true
+
+        sheet []
+
   ▸▸ fit mode
 
     # TODO fails with --all

@@ -1,6 +1,8 @@
 use ../../../kxk  ▪ kseg post
 use ../tool       ◆ belt sue layout
 use ../../theme   ◆ color
+use ../../util    ◆ config
+use ../../view/nutshell ◆ spinner
 use ..            ◆ editor
 
 #!popo
@@ -27,8 +29,12 @@ export ->
 
         ⮐ if not node?
 
+        @spinSeen = false if node == @rectree
+
         bg = node.bg if valid node.bg
         fg = node.fg if valid node.fg
+
+        @popoSpin node bg fg if node.spinner?
 
         if ed = node.editor
             if ed.cells.cols > 0 and ed.cells.rows > 0
@@ -40,6 +46,53 @@ export ->
 
         for child in node.children ? []
             @popoDraw bg fg child
+
+    popoSpin: node bg fg =>
+
+        rect = node.rect?.abs
+        ⮐ if not rect?
+
+        scale = layout.scaleOf node
+        cx    = rect.x - @s.view[0]
+        cy    = rect.y - @s.view[1]
+        cols  = min floor(rect.w/scale) floor((@cells.cols-cx)/scale)
+
+        ⮐ if cx < 0 or cy < 0 or cols < 1 or cy+scale > @cells.rows
+
+        @spinSeen = true
+        @popoSpinStart()
+
+        step   = floor Date.now()*@popoSpinFps()/1000
+        colors = spinner.palette fg
+        bg     = color.values bg
+        row    = node.regions?.find (r) -> r[1] == rect.y
+
+        for cell,i in spinner.cells(node.spinner step cols colors)
+            x = cx + i*scale
+            continue if row? and not (row[0] <= rect.x+i*scale < row[2])
+            if scale > 1
+                @cells.add_scaled x cy cell.char cell.fg bg scale
+            else
+                @cells.set x cy cell.char cell.fg bg
+
+    popoSpinFps: => max 1 config.get('nutshell.spinnerFps' 30)
+
+    popoSpinStart: =>
+
+        ⮐ if @spinTimer?
+
+        @spinTimer = setInterval @popoSpinTick 1000/@popoSpinFps()
+        @spinTimer.unref?()
+
+    popoSpinTick: =>
+
+        if not @spinSeen
+            clearInterval @spinTimer
+            @spinTimer = null
+            ⮐
+
+        @spinSeen = false
+        post.emit 'redraw'
 
     cellRectShowable: popup =>
 

@@ -86,7 +86,7 @@ use ../../edit/tool ◆ layout
 
         if empty text
             delete @node[old] if old?
-        else if text in ['erase''text''pattern''bg''fg']
+        else if text in ['erase''text''pattern''spinner''bg''fg']
             delete @node[old] if old? and old != text
             @node[text] = @typeArg.inputs[1].current()
         else
