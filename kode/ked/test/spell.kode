@@ -72,3 +72,21 @@ words = text md=false -> spell.wordsOfLines(belt.linesForText(text) md).map (w) 
         config.data = data
 
         spell.checker = saved
+
+  ▸ the nutshell prompt
+
+        prompt = ked.nutshell.prompt
+        saved  = spell.checker
+        spell.checker = fake ['helo']
+        spell.known.clear()
+
+        mode.isActive(prompt.state 'spell') ▸ true
+        prompt.susan? ▸ true
+
+        prompt.state.loadLines ['helo there']
+        ◯ sleep 700
+
+        (prompt.state.s.sul ? []).filter((a) -> a.value[4] == '~').map((a) -> [a.x a.y a.value[1]]) ▸ [[0 0 4]]
+
+        prompt.state.loadLines ['']
+        spell.checker = saved

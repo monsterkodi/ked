@@ -34,7 +34,7 @@ use                ◆ state draw complete mode susan keys
         if @feats.mapscr   ➜ @mapscr   = new mapscr   @
         if @feats.gutter   ➜ @gutter   = new gutter   @
         if @feats.complete ➜ @complete = new complete @
-        if @feats.susan    ➜ @susan    = new susan    @
+        if @feats.susan or @feats.spell ➜ @susan = new susan @
         
         @mouseItems = [@gutter @mapscr @scroll @complete]
             

@@ -97,7 +97,9 @@ use child_process ▪ spawn
         @timer = setTimeout @check delay
         @timer.unref?()
 
-    enabled: => slash.ext(ked.currentFile ? '') in spell.types()
+    enabled: => @state.spellAlways or slash.ext(ked.currentFile ? '') in spell.types()
+
+    markdown: => @state.spellAlways or slash.ext(ked.currentFile ? '') == 'md'
 
     withoutSquiggles: => (@state.s.sul ? []).filter (a) -> not (a.value[0] == sue.STYLE and a.value[4] == '~')
 
@@ -115,7 +117,7 @@ use child_process ▪ spawn
             spell.known.clear()
             spell.knownDict = dict
 
-        words   = spell.wordsOfLines @state.s.lines slash.ext(ked.currentFile) == 'md'
+        words   = spell.wordsOfLines @state.s.lines @markdown()
         unknown = Array.from(new Set(words.map((w) -> w.word))).filter (w) -> not spell.known.has w
 
         if valid unknown
