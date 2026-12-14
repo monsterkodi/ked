@@ -142,9 +142,10 @@ use ../menu         ◆ filterchoice
 
         ⮐ if empty @fuzzied
 
+        @editor.state.redrawSheet()
         @highlight 0
+        @jumpTo @current()
         @showRect()
-        @emit 'tree.node' @current()
 
     jumpTo: choice => 
         
