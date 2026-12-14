@@ -132,16 +132,23 @@ use              ◆ turns prompt spinner status nutmenu
         delete @unmaxed
         @resize @height()+delta
 
-    toggleMaximized: =>
+    toggleMaximized: dir=1 =>
 
-        full = @limit Infinity
-        if @height() >= full
-            rows = @unmaxed ? nutshell.configInt('nutshell.height' 10 1)
-            delete @unmaxed
-            @resize rows
-        else
-            @unmaxed = @height()
-            @resize full
+        full   = @limit Infinity
+        small  = @limit 2
+        height = @height()
+        state  = height >= full ? 'max' : (height <= small ? 'min' : 'normal')
+        order  = dir > 0 ? {normal:'max' max:'min' min:'normal'} : {normal:'min' min:'max' max:'normal'}
+
+        @unmaxed = height if state == 'normal'
+
+        switch order[state]
+            'max' ➜ @resize full
+            'min' ➜ @resize small
+            'normal'
+                rows = @unmaxed ? nutshell.configInt('nutshell.height' 10 1)
+                delete @unmaxed
+                @resize rows
 
     toggleActive: =>
 

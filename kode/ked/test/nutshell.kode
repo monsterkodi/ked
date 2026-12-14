@@ -1729,7 +1729,7 @@ outsideBody = """
         prompt.state.getText() ▸ 'keep me'
         nutshell.lastSent ▸ undefined
 
-    ▸ ctrl+alt+cmd+c in the prompt maximizes the nutshell and restores it
+    ▸ ctrl+alt+cmd+c in the prompt cycles the size of the nutshell
 
         setup sized:7 prompt:['draft'] focus:'prompt'
         press 'ctrl+alt+cmd+c'
@@ -1740,11 +1740,15 @@ outsideBody = """
         prompt.hasFocus()      ▸ true
 
         press 'ctrl+alt+cmd+c'
+        nutshell.height()      ▸ 2
+
+        press 'ctrl+alt+cmd+c'
         ked.arrange()
         nutshell.height()      ▸ 7
         ked.session.get('nutshell▸height') ▸ 7
 
         nutshell.resize ked.t.rows()
+        press 'ctrl+alt+cmd+c'
         press 'ctrl+alt+cmd+c'
         nutshell.height()      ▸ 10
         prompt.state.getText() ▸ 'draft'
@@ -1775,21 +1779,32 @@ outsideBody = """
         press 'ctrl+cmd+up'
         nutshell.height() ▸ h
 
-    ▸ ctrl+cmd+left and right maximize and restore
+    ▸ ctrl+cmd+left and right loop through remembered, maximized and minimized
 
         setup()
         nutshell.resize 7
-        press 'ctrl+cmd+left'
+        press 'ctrl+cmd+right'
         nutshell.height() ▸ ked.t.rows()
-
+        press 'ctrl+cmd+right'
+        nutshell.height() ▸ 2
         press 'ctrl+cmd+right'
         nutshell.height() ▸ 7
 
-        press 'ctrl+cmd+right'
+        press 'ctrl+cmd+left'
+        nutshell.height() ▸ 2
+        press 'ctrl+cmd+left'
         nutshell.height() ▸ ked.t.rows()
         press 'ctrl+cmd+left'
         nutshell.height() ▸ 7
 
+        press 'ctrl+cmd+right'
+        press 'ctrl+cmd+up'
+        press 'ctrl+cmd+right'
+        nutshell.height() ▸ 2
+        press 'ctrl+cmd+right'
+        nutshell.height() ▸ 10
+
+        nutshell.resize 7
         nutshell.hide()
         press 'ctrl+cmd+left'
         nutshell.height() ▸ 7

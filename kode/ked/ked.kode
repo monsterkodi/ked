@@ -1262,7 +1262,8 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
             'cmd+return'                 ➜ ⮐ @nutshell.send() if @nutshell.visible() and @nutshell.prompt.hasFocus()
             'ctrl+cmd+up'                ➜ ⮐ @nutshell.resizeBy(1) ? true if @nutshell.visible()
             'ctrl+cmd+down'              ➜ ⮐ @nutshell.resizeBy(-1) ? true if @nutshell.visible()
-            'ctrl+cmd+left' 'ctrl+cmd+right' ➜ ⮐ @nutshell.toggleMaximized() ? true if @nutshell.visible()
+            'ctrl+cmd+right'             ➜ ⮐ @nutshell.toggleMaximized(1) ? true if @nutshell.visible()
+            'ctrl+cmd+left'              ➜ ⮐ @nutshell.toggleMaximized(-1) ? true if @nutshell.visible()
             'alt+c'                      ➜ ⮐ post.emit 'colorpicker.show'
             'alt+u'                      ➜ ⮐ post.emit 'uniko.show'
             'alt+p'                      ➜ ⮐ @toggleProfile()

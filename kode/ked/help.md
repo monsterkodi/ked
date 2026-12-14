@@ -37,10 +37,10 @@
     cmd+i                               differ: status
     alt+cmd+c       alt+ctrl+c          put the selection into the nutshell prompt and focus it, without a selection just focus it, in the prompt: focus the turns
     cmd+return                          in the nutshell prompt: send it to claude
-    ctrl+alt+cmd+c                      append the selection or the cursor line to the nutshell prompt, in the prompt: maximize the nutshell or restore its size
+    ctrl+alt+cmd+c                      append the selection or the cursor line to the nutshell prompt, in the prompt: cycle the nutshell size like ctrl+cmd+right
     shift+alt+cmd+c                     toggle the nutshell
     ctrl+cmd+up     ctrl+cmd+down       make the nutshell taller or shorter by a row
-    ctrl+cmd+left   ctrl+cmd+right      maximize the nutshell or restore its size
+    ctrl+cmd+right  ctrl+cmd+left       cycle the nutshell size: remembered, maximized, minimized (left goes the other way)
     cmd+m   cmd+;   ctrl+;              macro
     cmd+\           ctrl+\              toggle dir column
     cmd+'           ctrl+'              toggle function column
