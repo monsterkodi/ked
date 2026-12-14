@@ -298,6 +298,12 @@ lineInfo = file needle ->
         reader.read().map((m) -> m.type) ▸ ['task' 'tool' 'compact' 'task']
         reader.takeUpdates().filter((u) -> u.turn).map((u) -> u.turn) ▸ ['start' 'end' 'end' 'start']
 
+        local = {type:'system' subtype:'local_command' timestamp:time content:'<local-command-stdout>Session renamed to: x</local-command-stdout>'}
+        write [prompt('renamed') local prompt('after')]
+        reader = new sessions file 0
+        reader.read().map((m) -> m.type) ▸ ['task' 'task']
+        reader.takeUpdates().filter((u) -> u.turn).map((u) -> u.turn) ▸ ['start' 'end' 'start']
+
         acts = (r) -> r.takeUpdates().filter((u) -> u.hasOwnProperty('action')).map((u) -> "#{u.action} #{u.tool}")
         write [prompt('act') bash('b1') result('b1') edit('t1') edit('t2') result('t1' {filePath:src structuredPatch:one}) result('t2') answer('ok') done]
         reader = new sessions file 0

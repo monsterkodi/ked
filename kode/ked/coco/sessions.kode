@@ -113,6 +113,11 @@ use         ◆ dodo
             ⮐ block.name if block?.type == 'tool_use' and block.id == id
         null
 
+    @isLocalCommandEnd: entry ->
+
+        ⮐ false if entry?.type != 'system' or entry.subtype != 'local_command'
+        entry.content is str and entry.content.startsWith '<local-command-stdout>'
+
     @isInterrupt: entry ->
 
         ⮐ false if entry?.type != 'user' or entry.isSidechain
@@ -321,7 +326,7 @@ use         ◆ dodo
             @updates.push turn:'end'
             ⮐
 
-        if sessions.isInterrupt entry
+        if sessions.isInterrupt(entry) or sessions.isLocalCommandEnd(entry)
             @open = []
             @updates.push turn:'end'
 
