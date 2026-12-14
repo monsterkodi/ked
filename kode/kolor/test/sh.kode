@@ -1,0 +1,15 @@
+use ../../kxk ▪ kstr
+use ..        ◆ kulur
+
+clsses = line -> kulur.dissect([line] 'sh')[0].map (c) -> c.clss
+
+▸ sh
+
+    ▸ properties are no files
+
+        clsses("kulur.dissect(a)")   ▸ ['text' 'punct' 'text' 'punct minor' 'text' 'punct minor']
+        clsses("d.map(c => c.match)") ▸ ['text' 'punct' 'text' 'punct minor' 'text' 'punct' 'punct' 'text' 'punct' 'text' 'punct minor']
+
+    ▸ known extensions are files
+
+        clsses("cat file.kode")      ▸ ['keyword' 'file_kode' 'file_punct_kode' 'file_ext_kode']

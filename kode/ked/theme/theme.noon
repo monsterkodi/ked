@@ -632,14 +632,17 @@ syntax
     file_styl                               #f08   
     file_mov                                #b05   
     file_css                                #a04   
+    file_sh                                 #a04   
     file_pug                                #a5a   
     file_html                               #838   
     file_md                                 #f4f   
     file_py                                 #e0e   
     file_json                               #d0d   
+    file_conf                               #c0c   
     file_plist                              #c0c   
     file_cast                               #b0b   
     file_js                                 #a0a   
+    file_mjs                                #a0a   
     file_toml                               #909   
     file_kode                               #dc0   
     file_noon                               #f3a   
@@ -650,6 +653,7 @@ syntax
     file_kim                                #0e0   
     file_kua                                #0e0   
     file_mm                                 #0d0   
+    file_c                                  #0d0   
     file_h                                  #090   
     file_svg                                #0b6   
     file_png                                #0a0   
