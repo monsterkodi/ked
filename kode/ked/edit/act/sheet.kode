@@ -1,6 +1,6 @@
 
 use ../../../kxk ▪ kseg post
-use ../tool      ◆ belt sue layout nodetype
+use ../tool      ◆ belt sue layout nodeinfo
 use ..           ◆ mode
 
 #!sheet
@@ -12,10 +12,10 @@ export ->
 
         node = layout.nodeAtPos @ pos
 
-        ⮐ node if nodetype.nodePaints(node) == 'editor'
+        ⮐ node if nodeinfo.nodePaints(node) == 'editor'
 
         left = layout.nodeAtPos @ [pos[0]-1 pos[1]]
-        if nodetype.nodePaints(left) == 'editor' and left.editor?
+        if nodeinfo.nodePaints(left) == 'editor' and left.editor?
             if pos[0] == left.editor.state.s.lines[pos[1]]?.length
                 ⮐ left
 
@@ -134,9 +134,9 @@ export ->
         pos = @mainCursor()
         node = layout.topmostIn @rectree pos
 
-        ⮐ if not nodetype.nodeScales node
+        ⮐ if not nodeinfo.nodeScales node
 
-        old   = nodetype.scaleOfNode node
+        old   = nodeinfo.scaleOfNode node
         scale = delta == 0 ? 1 : clamp(1 7 old+delta)
 
         ⮐ if scale == old

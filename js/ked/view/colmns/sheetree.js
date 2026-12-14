@@ -15,7 +15,7 @@ import icons from "../../theme/icons.js"
 
 import belt from "../../edit/tool/belt.js"
 import layout from "../../edit/tool/layout.js"
-import nodetype from "../../edit/tool/nodetype.js"
+import nodeinfo from "../../edit/tool/nodeinfo.js"
 
 import indexer from "../../index/indexer.js"
 
@@ -251,7 +251,7 @@ sheetree = (function ()
         rect = choice.rect.abs
         if (!layout.holds(choice,state.mainCursor()))
         {
-            pos = [rect.x,rect.y + nodetype.scaleOfNode(choice) - 1]
+            pos = [rect.x,rect.y + nodeinfo.scaleOfNode(choice) - 1]
             this.jumping = true
             post.emit('goto.line',pos[1],pos[0])
             this.jumping = false

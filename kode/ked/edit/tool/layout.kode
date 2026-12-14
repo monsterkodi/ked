@@ -1,5 +1,5 @@
 use ../../../kxk  ▪ noon kseg
-use               ◆ belt sue nodetype
+use               ◆ belt sue nodeinfo
 
 ■layout
 
@@ -58,9 +58,9 @@ use               ◆ belt sue nodetype
 
     @linesHeight: node h room ->
 
-        scale = nodetype.scaleOfNode node
+        scale = nodeinfo.scaleOfNode node
 
-        ⮐ min(scale room) if nodetype.nodeHeight(node) == 1
+        ⮐ min(scale room) if nodeinfo.nodeHeight(node) == 1
         ⮐ h if scale <= 1
 
         h = max scale h if node.h?
@@ -135,7 +135,7 @@ use               ◆ belt sue nodetype
 
         node.regions = @intervalsOf node
 
-        if nodetype.nodeFlows node
+        if nodeinfo.nodeFlows node
             for blocker in blockers
                 continue if blocker == node
                 continue if blocker in ancestors
@@ -206,7 +206,7 @@ use               ◆ belt sue nodetype
 
         ⮐ if not node?
 
-        node.title = lpad(depth+2) + nodetype.roleOfNode(node)
+        node.title = lpad(depth+2) + nodeinfo.roleOfNode(node)
 
         for child in node.children ? []
             @titleIn child depth+2
@@ -257,7 +257,7 @@ use               ◆ belt sue nodetype
 
     @fitSize: node lines room ->
 
-        scale = nodetype.scaleOfNode node
+        scale = nodeinfo.scaleOfNode node
         cols  = 0
         for line in lines
             cols = max cols kseg.width(line)
@@ -360,7 +360,7 @@ use               ◆ belt sue nodetype
 
         box  = @parentOf(state.rectree node)?.rect.abs ? state.cells.zwh()
         rect = node.rect.abs
-        step = nodetype.scaleOfNode node
+        step = nodeinfo.scaleOfNode node
         roomW = box.w - (rect.x - box.x)
         roomH = box.h - (rect.y - box.y)
 
@@ -469,7 +469,7 @@ use               ◆ belt sue nodetype
         ⮐ false if empty data
 
         for key,value of data
-            ⮐ false if key not in ['x' 'y' 'w' 'h' 'r' 'b' 'lines' 'scale' 'flows' 'blocks' 'type' 'children'] and not nodetype.isNodeType(key)
+            ⮐ false if key not in ['x' 'y' 'w' 'h' 'r' 'b' 'lines' 'scale' 'flows' 'blocks' 'type' 'children'] and not nodeinfo.isNodeType(key)
 
         if data.children?
             ⮐ false if not (data.children is arr)
@@ -673,13 +673,13 @@ use               ◆ belt sue nodetype
 
     @paintNode: node grid rows ->
 
-        ⮐ if not node.regions? or nodetype.nodePaints(node) == 'editor'
+        ⮐ if not node.regions? or nodeinfo.nodePaints(node) == 'editor'
 
         masked = @channelMaskOf node
 
         strings = null
 
-        if nodetype.nodePaints(node) == 'chars' and valid nodetype.argOfNode(node)
+        if nodeinfo.nodePaints(node) == 'chars' and valid nodeinfo.argOfNode(node)
             strings = belt.pattern(node node.regions)
 
         for i in 0...node.regions.length

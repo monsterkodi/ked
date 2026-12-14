@@ -11,7 +11,7 @@ import input from "../base/input.js"
 import tripleinput from "../base/tripleinput.js"
 
 import layout from "../../edit/tool/layout.js"
-import nodetype from "../../edit/tool/nodetype.js"
+import nodeinfo from "../../edit/tool/nodeinfo.js"
 
 
 sheenode = (function ()
@@ -132,7 +132,7 @@ sheenode = (function ()
         {
             return
         }
-        old = nodetype.typeOfNode(this.node)
+        old = nodeinfo.typeOfNode(this.node)
         if (_k_.empty(text))
         {
             if ((old != null))
@@ -140,13 +140,13 @@ sheenode = (function ()
                 delete this.node[old]
             }
         }
-        else if (nodetype.isNodeType(text))
+        else if (nodeinfo.isNodeType(text))
         {
             if ((old != null) && old !== text)
             {
                 delete this.node[old]
             }
-            if (!nodetype.TYPES[text].scales)
+            if (!nodeinfo.TYPES[text].scales)
             {
                 delete this.node.scale
             }
@@ -167,7 +167,7 @@ sheenode = (function ()
         {
             return
         }
-        type = nodetype.typeOfNode(this.node)
+        type = nodeinfo.typeOfNode(this.node)
         if (!(type != null))
         {
             return
@@ -191,8 +191,8 @@ sheenode = (function ()
     
         var arg, idx, type, _125_51_, _126_51_, _127_51_, _129_51_, _131_51_
 
-        type = nodetype.typeOfNode(node)
-        arg = nodetype.argOfNode(node)
+        type = nodeinfo.typeOfNode(node)
+        arg = nodeinfo.argOfNode(node)
         this.typeArg.inputs[0].showText(String((type != null ? type : '')))
         this.typeArg.inputs[1].showText(String((arg != null ? arg : '')))
         this.xwrInput.inputs[0].showText(String(((_125_51_=node.x) != null ? _125_51_ : '')))

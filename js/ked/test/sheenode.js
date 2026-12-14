@@ -2,7 +2,7 @@ var toExport = {}
 var fitted, hin, node, plain, s, sheenode, shown, tin, xin, yin
 
 import layout from "../edit/tool/layout.js"
-import nodetype from "../edit/tool/nodetype.js"
+import nodeinfo from "../edit/tool/nodeinfo.js"
 
 import harness from "../util/harness.js"
 
@@ -51,7 +51,7 @@ toExport["sheenode"] = async function ()
         sheenode.onTypeAction('change','')
         compare((node.pattern != null),false)
         sheenode.onTypeAction('change','nonsense')
-        compare(nodetype.typeOfNode(node),undefined)
+        compare(nodeinfo.typeOfNode(node),undefined)
         node = plain()
         ked.type('pattern',tin[0])
         compare(node.pattern,'hi')

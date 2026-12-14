@@ -1,5 +1,5 @@
 use ../../kxk      ◆ sds
-use ../edit/tool   ◆ layout nodetype
+use ../edit/tool   ◆ layout nodeinfo
 use ../view/screen ◆ cells
 
 zwh     = clls -> c = new cells null ; c.cols=clls.cols ; c.rows=clls.rows; c
@@ -299,12 +299,12 @@ fst     = clls tree -> s = mkst(clls tree) ; layout.absolutize s ; s
         text.title ▸ '      text'
         text.rect.abs ▸ {x:6 y:5 w:3 h:1}
         
-        nodetype.typeOfNode(tree) ▸ 'bg'
-        nodetype.argOfNode(tree) ▸ '#000'
-        nodetype.typeOfNode(container) ▸ undefined
-        nodetype.typeOfNode(text) ▸ 'text'
-        nodetype.argOfNode(text) ▸ 'hi'
-        nodetype.typeOfNode({text:'md' erase:'bg'}) ▸ 'text'
+        nodeinfo.typeOfNode(tree) ▸ 'bg'
+        nodeinfo.argOfNode(tree) ▸ '#000'
+        nodeinfo.typeOfNode(container) ▸ undefined
+        nodeinfo.typeOfNode(text) ▸ 'text'
+        nodeinfo.argOfNode(text) ▸ 'hi'
+        nodeinfo.typeOfNode({text:'md' erase:'bg'}) ▸ 'text'
         
         tree = { bg:'#000' children:[{ x:2 y:1 w:10 h:5 children:[{ text:'hi' x:1 y:1 r:1 b:1 }] }] }
         

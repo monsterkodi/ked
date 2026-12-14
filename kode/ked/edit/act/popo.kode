@@ -1,5 +1,5 @@
 use ../../../kxk  ▪ kseg post
-use ../tool       ◆ belt sue layout nodetype
+use ../tool       ◆ belt sue layout nodeinfo
 use ../../theme   ◆ color
 use ../../util    ◆ config
 use ../../view/nutshell ◆ spinner
@@ -34,7 +34,7 @@ export ->
         bg = node.bg if valid node.bg
         fg = node.fg if valid node.fg
 
-        @popoSpin node bg fg if nodetype.nodePaints(node) == 'live'
+        @popoSpin node bg fg if nodeinfo.nodePaints(node) == 'live'
 
         if ed = node.editor
             if ed.cells.cols > 0 and ed.cells.rows > 0
@@ -52,7 +52,7 @@ export ->
         rect = node.rect?.abs
         ⮐ if not rect?
 
-        scale = nodetype.scaleOfNode node
+        scale = nodeinfo.scaleOfNode node
         cx    = rect.x - @s.view[0]
         cy    = rect.y - @s.view[1]
         cols  = min floor(rect.w/scale) floor((@cells.cols-cx)/scale)
@@ -67,7 +67,7 @@ export ->
         bg     = color.values bg
         row    = node.regions?.find (r) -> r[1] == rect.y
 
-        for cell,i in spinner.cells(nodetype.argOfNode(node) step cols colors)
+        for cell,i in spinner.cells(nodeinfo.argOfNode(node) step cols colors)
             x = cx + i*scale
             continue if row? and not (row[0] <= rect.x+i*scale < row[2])
             if scale > 1
@@ -203,7 +203,7 @@ export ->
     attachEditors: node=@rectree =>
 
         ⮐ if not node?
-        if nodetype.nodePaints(node) == 'editor'
+        if nodeinfo.nodePaints(node) == 'editor'
             @attachEditorToNode node
 
         for child in node.children ? []
@@ -241,7 +241,7 @@ export ->
             st.syntax.setExt @extOfNode(node)
             st.syntax.setSegls st.s.lines
 
-        scale = nodetype.scaleOfNode node
+        scale = nodeinfo.scaleOfNode node
         if st.nodeScale != scale
             st.nodeScale = scale
             st.rowCache  = null

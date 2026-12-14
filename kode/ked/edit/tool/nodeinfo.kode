@@ -1,5 +1,5 @@
 
-■nodetype
+■nodeinfo
 
     @TYPES:
 
@@ -33,35 +33,35 @@
 
         ⮐ if not node?
 
-        for type of nodetype.TYPES
+        for type of nodeinfo.TYPES
             ⮐ type if node[type]?
 
     @argOfNode: node ->
 
-        type = nodetype.typeOfNode node
+        type = nodeinfo.typeOfNode node
 
         ⮐ node[type] if type?
 
-    @roleOfNode: node -> nodetype.typeOfNode(node) ? (valid(node.children) ? 'box' : 'rect')
+    @roleOfNode: node -> nodeinfo.typeOfNode(node) ? (valid(node.children) ? 'box' : 'rect')
 
     @scaleOfNode: node ->
 
-        ⮐ 1 if not nodetype.TYPES[nodetype.typeOfNode(node)]?.scales
+        ⮐ 1 if not nodeinfo.TYPES[nodeinfo.typeOfNode(node)]?.scales
 
         max 1 int(node.scale ? 1)
 
-    @isNodeType: name -> nodetype.TYPES.hasOwnProperty name
+    @isNodeType: name -> nodeinfo.TYPES.hasOwnProperty name
 
-    @nodePaints: node -> nodetype.TYPES[nodetype.typeOfNode(node)]?.paints
+    @nodePaints: node -> nodeinfo.TYPES[nodeinfo.typeOfNode(node)]?.paints
 
-    @nodeHeight: node -> nodetype.TYPES[nodetype.typeOfNode(node)]?.height
+    @nodeHeight: node -> nodeinfo.TYPES[nodeinfo.typeOfNode(node)]?.height
 
-    @nodeScales: node -> nodetype.TYPES[nodetype.typeOfNode(node)]?.scales == true
+    @nodeScales: node -> nodeinfo.TYPES[nodeinfo.typeOfNode(node)]?.scales == true
 
     @nodeFlows: node ->
 
         ⮐ false if node.flows == false
 
-        nodetype.TYPES[nodetype.typeOfNode(node)]?.flows == true
+        nodeinfo.TYPES[nodeinfo.typeOfNode(node)]?.flows == true
 
-export nodetype
+export nodeinfo

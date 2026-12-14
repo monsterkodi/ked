@@ -5,7 +5,7 @@ var dumpstate
 import mode from "../edit/mode.js"
 
 import layout from "../edit/tool/layout.js"
-import nodetype from "../edit/tool/nodetype.js"
+import nodeinfo from "../edit/tool/nodeinfo.js"
 
 
 dumpstate = (function ()
@@ -172,7 +172,7 @@ dumpstate = (function ()
             return '-'
         }
         path = ((_97_43_=layout.pathOf(rectree,node)) != null ? _97_43_ : [])
-        text = `${path.join('.')} ${nodetype.roleOfNode(node)}`
+        text = `${path.join('.')} ${nodeinfo.roleOfNode(node)}`
         if (rect = (node.rect != null ? node.rect.abs : undefined))
         {
             text += ` ${rect.x}:${rect.y} ${rect.w}x${rect.h}`

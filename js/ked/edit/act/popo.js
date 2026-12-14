@@ -7,7 +7,7 @@ let post = kxk.post
 import belt from "../tool/belt.js"
 import sue from "../tool/sue.js"
 import layout from "../tool/layout.js"
-import nodetype from "../tool/nodetype.js"
+import nodeinfo from "../tool/nodeinfo.js"
 
 import color from "../../theme/color.js"
 
@@ -67,7 +67,7 @@ export default function ()
         {
             fg = node.fg
         }
-        if (nodetype.nodePaints(node) === 'live')
+        if (nodeinfo.nodePaints(node) === 'live')
         {
             this.popoSpin(node,bg,fg)
         }
@@ -97,7 +97,7 @@ export default function ()
         {
             return
         }
-        scale = nodetype.scaleOfNode(node)
+        scale = nodeinfo.scaleOfNode(node)
         cx = rect.x - this.s.view[0]
         cy = rect.y - this.s.view[1]
         cols = _k_.min(Math.floor(rect.w / scale),Math.floor((this.cells.cols - cx) / scale))
@@ -114,7 +114,7 @@ export default function ()
         {
             return r[1] === rect.y
         }) : undefined)
-        var list = _k_.list(spinner.cells(nodetype.argOfNode(node),step,cols,colors))
+        var list = _k_.list(spinner.cells(nodeinfo.argOfNode(node),step,cols,colors))
         for (i = 0; i < list.length; i++)
         {
             cell = list[i]
@@ -334,7 +334,7 @@ export default function ()
         {
             return
         }
-        if (nodetype.nodePaints(node) === 'editor')
+        if (nodeinfo.nodePaints(node) === 'editor')
         {
             this.attachEditorToNode(node)
         }
@@ -382,7 +382,7 @@ export default function ()
             st.syntax.setExt(this.extOfNode(node))
             st.syntax.setSegls(st.s.lines)
         }
-        scale = nodetype.scaleOfNode(node)
+        scale = nodeinfo.scaleOfNode(node)
         if (st.nodeScale !== scale)
         {
             st.nodeScale = scale

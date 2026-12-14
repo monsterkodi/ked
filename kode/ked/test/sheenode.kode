@@ -1,4 +1,4 @@
-use ../edit/tool   ◆ layout nodetype
+use ../edit/tool   ◆ layout nodeinfo
 use ../util        ◆ harness
 
 sheenode = ked.funcol.sheeditor.sheenode
@@ -47,7 +47,7 @@ plain = -> shown { text:'hi' x:1 y:2 w:3 h:1 }
         node.pattern? ▸ false
 
         sheenode.onTypeAction 'change' 'nonsense'
-        nodetype.typeOfNode(node) ▸ undefined
+        nodeinfo.typeOfNode(node) ▸ undefined
 
         node = plain()
 

@@ -7,7 +7,7 @@ let post = kxk.post
 import belt from "../tool/belt.js"
 import sue from "../tool/sue.js"
 import layout from "../tool/layout.js"
-import nodetype from "../tool/nodetype.js"
+import nodeinfo from "../tool/nodeinfo.js"
 
 import mode from "../mode.js"
 
@@ -21,12 +21,12 @@ export default function ()
         var left, node
 
         node = layout.nodeAtPos(this,pos)
-        if (nodetype.nodePaints(node) === 'editor')
+        if (nodeinfo.nodePaints(node) === 'editor')
         {
             return node
         }
         left = layout.nodeAtPos(this,[pos[0] - 1,pos[1]])
-        if (nodetype.nodePaints(left) === 'editor' && (left.editor != null))
+        if (nodeinfo.nodePaints(left) === 'editor' && (left.editor != null))
         {
             if (pos[0] === (left.editor.state.s.lines[pos[1]] != null ? left.editor.state.s.lines[pos[1]].length : undefined))
             {
@@ -208,11 +208,11 @@ export default function ()
         layout.absolutize(this)
         pos = this.mainCursor()
         node = layout.topmostIn(this.rectree,pos)
-        if (!nodetype.nodeScales(node))
+        if (!nodeinfo.nodeScales(node))
         {
             return
         }
-        old = nodetype.scaleOfNode(node)
+        old = nodeinfo.scaleOfNode(node)
         scale = (delta === 0 ? 1 : _k_.clamp(1,7,old + delta))
         if (scale === old)
         {

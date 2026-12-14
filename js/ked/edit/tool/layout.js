@@ -8,7 +8,7 @@ let kseg = kxk.kseg
 
 import belt from "./belt.js"
 import sue from "./sue.js"
-import nodetype from "./nodetype.js"
+import nodeinfo from "./nodeinfo.js"
 
 
 layout = (function ()
@@ -66,8 +66,8 @@ layout = (function ()
     {
         var scale
 
-        scale = nodetype.scaleOfNode(node)
-        if (nodetype.nodeHeight(node) === 1)
+        scale = nodeinfo.scaleOfNode(node)
+        if (nodeinfo.nodeHeight(node) === 1)
         {
             return _k_.min(scale,room)
         }
@@ -196,7 +196,7 @@ layout = (function ()
         var blocker, child, _144_35_
 
         node.regions = this.intervalsOf(node)
-        if (nodetype.nodeFlows(node))
+        if (nodeinfo.nodeFlows(node))
         {
             var list = _k_.list(blockers)
             for (var _a_ = 0; _a_ < list.length; _a_++)
@@ -311,7 +311,7 @@ layout = (function ()
         {
             return
         }
-        node.title = _k_.lpad(depth + 2) + nodetype.roleOfNode(node)
+        node.title = _k_.lpad(depth + 2) + nodeinfo.roleOfNode(node)
         var list = ((_211_35_=node.children) != null ? _211_35_ : [])
         for (var _a_ = 0; _a_ < list.length; _a_++)
         {
@@ -412,7 +412,7 @@ layout = (function ()
     {
         var cols, h, line, scale, w
 
-        scale = nodetype.scaleOfNode(node)
+        scale = nodeinfo.scaleOfNode(node)
         cols = 0
         var list = _k_.list(lines)
         for (var _a_ = 0; _a_ < list.length; _a_++)
@@ -573,7 +573,7 @@ layout = (function ()
 
         box = ((_361_55_=((_361_44_=this.parentOf(state.rectree,node)) != null ? _361_44_.rect.abs : undefined)) != null ? _361_55_ : state.cells.zwh())
         rect = node.rect.abs
-        step = nodetype.scaleOfNode(node)
+        step = nodeinfo.scaleOfNode(node)
         roomW = box.w - (rect.x - box.x)
         roomH = box.h - (rect.y - box.y)
         switch (dir)
@@ -764,7 +764,7 @@ layout = (function ()
         for (key in data)
         {
             value = data[key]
-            if (!(_k_.in(key,['x','y','w','h','r','b','lines','scale','flows','blocks','type','children'])) && !nodetype.isNodeType(key))
+            if (!(_k_.in(key,['x','y','w','h','r','b','lines','scale','flows','blocks','type','children'])) && !nodeinfo.isNodeType(key))
             {
                 return false
             }
@@ -1097,13 +1097,13 @@ layout = (function ()
     {
         var cell, chars, gone, i, j, masked, rng, strings, x, y, _691_43_, _701_43_, _703_37_
 
-        if (!(node.regions != null) || nodetype.nodePaints(node) === 'editor')
+        if (!(node.regions != null) || nodeinfo.nodePaints(node) === 'editor')
         {
             return
         }
         masked = this.channelMaskOf(node)
         strings = null
-        if (nodetype.nodePaints(node) === 'chars' && !_k_.empty(nodetype.argOfNode(node)))
+        if (nodeinfo.nodePaints(node) === 'chars' && !_k_.empty(nodeinfo.argOfNode(node)))
         {
             strings = belt.pattern(node,node.regions)
         }

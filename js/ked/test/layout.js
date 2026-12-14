@@ -6,7 +6,7 @@ var absol, absrect, bad, clls, container, fit, fst, i, mkst, nap, node, nodes, p
 import sds from "../../kxk/sds.js"
 
 import layout from "../edit/tool/layout.js"
-import nodetype from "../edit/tool/nodetype.js"
+import nodeinfo from "../edit/tool/nodeinfo.js"
 
 import cells from "../view/screen/cells.js"
 
@@ -387,12 +387,12 @@ toExport["layout"] = async function ()
         text = sds.get(tree,'children.0.children.0')
         compare(text.title,'      text')
         compare(text.rect.abs,{x:6,y:5,w:3,h:1})
-        compare(nodetype.typeOfNode(tree),'bg')
-        compare(nodetype.argOfNode(tree),'#000')
-        compare(nodetype.typeOfNode(container),undefined)
-        compare(nodetype.typeOfNode(text),'text')
-        compare(nodetype.argOfNode(text),'hi')
-        compare(nodetype.typeOfNode({text:'md',erase:'bg'}),'text')
+        compare(nodeinfo.typeOfNode(tree),'bg')
+        compare(nodeinfo.argOfNode(tree),'#000')
+        compare(nodeinfo.typeOfNode(container),undefined)
+        compare(nodeinfo.typeOfNode(text),'text')
+        compare(nodeinfo.argOfNode(text),'hi')
+        compare(nodeinfo.typeOfNode({text:'md',erase:'bg'}),'text')
         tree = {bg:'#000',children:[{x:2,y:1,w:10,h:5,children:[{text:'hi',x:1,y:1,r:1,b:1}]}]}
         layout.titlify(mkst({cols:30,rows:20},tree))
         compare(sds.get(tree,'children.0.children.0.rect.abs'),{x:3,y:2,w:8,h:3})

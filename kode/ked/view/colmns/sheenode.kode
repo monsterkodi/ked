@@ -2,7 +2,7 @@
 use ../../../kxk    ◆ post
 use ../../theme     ◆ theme
 use ../base         ◆ view input tripleinput
-use ../../edit/tool ◆ layout nodetype
+use ../../edit/tool ◆ layout nodeinfo
 
 ■sheenode□view
     # editor for a single sheetree node
@@ -82,13 +82,13 @@ use ../../edit/tool ◆ layout nodetype
 
         ⮐ if action != 'change'
 
-        old = nodetype.typeOfNode @node
+        old = nodeinfo.typeOfNode @node
 
         if empty text
             delete @node[old] if old?
-        else if nodetype.isNodeType text
+        else if nodeinfo.isNodeType text
             delete @node[old] if old? and old != text
-            delete @node.scale if not nodetype.TYPES[text].scales
+            delete @node.scale if not nodeinfo.TYPES[text].scales
             @node[text] = @typeArg.inputs[1].current()
         else
             ⮐
@@ -99,7 +99,7 @@ use ../../edit/tool ◆ layout nodetype
 
         ⮐ if action != 'change'
 
-        type = nodetype.typeOfNode @node
+        type = nodeinfo.typeOfNode @node
 
         ⮐ if not type?
 
@@ -116,8 +116,8 @@ use ../../edit/tool ◆ layout nodetype
         
     onNode: @node =>
     
-        type = nodetype.typeOfNode node
-        arg  = nodetype.argOfNode node
+        type = nodeinfo.typeOfNode node
+        arg  = nodeinfo.argOfNode node
 
         @typeArg.inputs[0].showText String(type ? '')
         @typeArg.inputs[1].showText String(arg ? '')

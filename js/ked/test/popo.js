@@ -15,7 +15,7 @@ import mode from "../edit/mode.js"
 
 import belt from "../edit/tool/belt.js"
 import layout from "../edit/tool/layout.js"
-import nodetype from "../edit/tool/nodetype.js"
+import nodeinfo from "../edit/tool/nodeinfo.js"
 
 import vterm from "../view/screen/vterm.js"
 
@@ -155,7 +155,7 @@ toExport["popo"] = async function ()
         compare(node.rect.abs,{x:2,y:1,w:10,h:1})
         compare(shown(node) > 0,true)
         compare(bgAt(node,9),[0x11,0x22,0x33])
-        compare(nodetype.typeOfNode(node),'spinner')
+        compare(nodeinfo.typeOfNode(node),'spinner')
         node = sheet([{spinner:'kitt',scale:3,x:2,y:1,w:12,h:9}])
         compare(node.rect.abs,{x:2,y:1,w:12,h:3})
         node = sheet([{spinner:'nothing',fg:'#0f0',x:0,y:0,w:6}])
