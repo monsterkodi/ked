@@ -10,6 +10,7 @@ use ../base     ◆ view radio msg
 
     @ACTIONS: ['filter' 'expand' 'collapse']
     @MSGTYPS: ['ask' 'answer' 'compact' 'delta' 'edit' 'tool']
+    @PERSISTED: ['filter' 'expand']
 
     @: @screen ->
 
@@ -22,7 +23,7 @@ use ../base     ◆ view radio msg
         for a in nutmenu.ACTIONS
             @states[a] = {}
             for t in nutmenu.MSGTYPS
-                @states[a][t] = false
+                @states[a][t] = (a == 'expand' and t in ['ask' 'answer'])
         @current = nutmenu.ACTIONS[0]
 
         for r in [@action @msgtyp]
@@ -44,7 +45,20 @@ use ../base     ◆ view radio msg
         @current = item.id
         @loadStates()
 
-    onMsgtypState: item => @states[@current][item.id] = item.state
+    onMsgtypState: item =>
+
+        @states[@current][item.id] = item.state
+        if @current in nutmenu.PERSISTED
+            ked?.session?.set "nutshell▸menu▸#{@current}" Object.assign({} @states[@current])
+
+    restore: =>
+
+        for a in nutmenu.PERSISTED
+            saved = ked?.session?.get "nutshell▸menu▸#{a}"
+            continue if not saved
+            for t in nutmenu.MSGTYPS
+                @states[a][t] = saved[t] if saved[t] is 'boolean'
+        @loadStates()
 
     loadStates: =>
 

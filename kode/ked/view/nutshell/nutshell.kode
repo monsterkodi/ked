@@ -179,6 +179,7 @@ use              ◆ turns prompt spinner status nutmenu
             @prompt.toEnd()
             @savedDraft = draft
         @startDraft()
+        @nutmenu.restore()
         @lastSent = s.get 'nutshell▸sent'
         @wantFocus = s.get('nutshell▸focus') == true
         if s.get 'nutshell▸active'
