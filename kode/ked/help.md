@@ -117,6 +117,10 @@
     shift+cmd+g     shift+ctrl+g        select word, select prev highlight
     alt+cmd+d       alt+ctrl+d          select word, select all highlights
 
+## spell
+
+toggle it in the macro menu. it underlines misspelled words with squiggles through hunspell, in the file types of the config `spell.types` (default md txt todo) and always in the nutshell prompt
+
 ## brckts
 
     alt+cmd+'                           swap ' and " around cursor

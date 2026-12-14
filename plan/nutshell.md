@@ -33,8 +33,14 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 - `cmd+return` sends it too, only while the prompt is focused, otherwise the editor keeps its own `cmd+return`
 - the prompt never sends the same text twice: after a send the text is remembered until the prompt changes
 - `ctrl+alt+cmd+c` appends the text to the prompt after a blank line without raising and without the focus
-- `ctrl+alt+cmd+c` in the prompt is `nutshell.toggleMaximized`: full height (`limit Infinity`), again restores the height from before,
-  `nutshell.height` from the config when it got to full height by a drag. a drag forgets the restore height
+- the size has three states (`nutshell.sizeState`): `normal`, `max` (`limit Infinity`) and `min` (2 rows). `setSize target` goes to one of them,
+  leaving `normal` remembers the height (`@unmaxed`), going back restores it, `nutshell.height` from the config when it got out of normal by a drag.
+  a drag or `resizeBy` forgets the remembered height
+- `toggleMaximized dir` loops the states: `ctrl+cmd+right` and `ctrl+alt+cmd+c` in the prompt go normal ➜ max ➜ min ➜ normal,
+  `ctrl+cmd+left` goes the other way. they work with any focus while the nutshell is visible
+- `ctrl+cmd+up` and `ctrl+cmd+down` make the nutshell one row taller or shorter (`resizeBy`)
+- the title is a clickable `label` (`clickable:true`, emits `click`) in front of the nutshell's mouse items, its whole area up to the status counts and brightens on hover.
+  a click in `normal` maximizes, shift+click minimizes, a click in `max` or `min` restores the remembered size (`onTitleClick`)
 - `shift+alt+cmd+c` shows and hides the nutshell
 - `esc` doesn't hide it
 - `esc` in the prompt without a selection or extra cursors gives the focus back to the view that had it (`view.returnFocus`),

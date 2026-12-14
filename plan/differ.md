@@ -226,8 +226,13 @@ it has the width of the crumbs and the bubble, so a cursor x on the row is a col
 cmd+i is the diff editor for the working tree, `git diff HEAD` and the untracked files, both filtered by `diff.ignore`.
 an untracked file becomes an added fpatch through `gitDiffForNewFile`, binary and larger than 1MB are skipped.
 the old sources come from `HEAD:path`, the new ones from the files on disk.
-it starts in dual mode, the commit message input `▸` above the panes has the focus, down moves into the right pane.
+it starts in dual mode, the delta pane has the focus (`status` ends with `@diffed.grabFocus()`).
 esc closes the whole differ, not only the diff.
+
+the differ only handles keys while it owns the focus (`ownsFocus`: its inputs, the delta or gamma editor), otherwise `onKey` returns false so the focused view gets them.
+tab and shift+tab cycle the left input, the right input and the diff.
+the left input shows the info bubbles `N files` (when delta or gamma has focus with the file index of the cursor row) and `N ghunks`.
+the right input searches inside the delta pane like the searcher: it shows the match index and total, return, down and up jump between matches.
 
 ## solo and dual
 
