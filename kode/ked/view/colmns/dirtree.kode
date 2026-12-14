@@ -153,14 +153,40 @@ use ../menu      ◆ filterchoice
         if focus ➜ @grabFocus()
                  ➜ @redraw()
     
-    openRelPath: rel ◯=>
+    openRelPath: rel opt ◯=>
 
         spl = slash.split rel
         for sub,idx in spl
             pth = slash.path @currentRoot spl[0..idx].join('/')
             pi = @itemForPath pth
             ⮐ if not pi
-            ◯ @openDir pi
+            ◯ @openDir pi opt
+
+    collapseExcept: file =>
+
+        for item in @items.slice()
+            continue if item.type != 'dir' or not item.open or item.parent
+            continue if file.startsWith item.path + '/'
+            continue if @items.indexOf(item) < 0
+            @closeDir item
+
+        state = ked.session.get @name {}
+        for key,value of state.open ? {}
+            continue if file.startsWith key + '/'
+            continue if not key.startsWith @currentRoot
+            ked.session.del "#{@name}▸open▸#{key}"
+
+    scrollTarget: item mode =>
+
+        row  = @rowForChoice item
+        rows = @cells.rows
+        ⮐ if row < 0 or not (rows > 0)
+
+        ⮐ if mode not in ['center' 'top']
+
+        top = mode == 'center' ? row - int(rows/2) : row
+
+        @state.setView [0 clamp(0 max(0 @state.s.lines.length-rows) top)]
 
     setRoot: path opt ◯=>
         
@@ -189,8 +215,8 @@ use ../menu      ◆ filterchoice
         @set items opt.index ? 0
         @applyGitStatusCache()
         
-        ◯ @restoreSessionState opt
-        
+        ◯ @restoreSessionState opt if not opt.fresh
+
         post.emit 'redraw' if opt.redraw
 
     dirItems: dir info ◯=>
@@ -257,6 +283,7 @@ use ../menu      ◆ filterchoice
         git.status dirItem.path
         
         for item in items
+            continue if opt.fresh
             if item.type == 'dir' and state.open?[item.path]
                 if empty opt.select and empty opt.index
                     opt.select = dirItem

@@ -156,7 +156,7 @@ use                 ◆ dirtree shelf
             @setActive true
             @show()
 
-    setRoot: path ◯=>
+    setRoot: path opt ◯=>
 
         ⮐ if empty path
 
@@ -164,7 +164,7 @@ use                 ◆ dirtree shelf
         path = slash.tilde path
         @crumbs.set path
         ked.session.set 'dircol▸root' path
-        ◯ @dirtree.setRoot path redraw:true
+        ◯ @dirtree.setRoot path Object.assign({redraw:true} opt ? {})
 
     onFileLoaded: file =>
 
@@ -190,16 +190,23 @@ use                 ◆ dirtree shelf
 
         depth = config.get 'dirtree.maxFollowDepth' Infinity
         depth = Infinity if not (depth is num) or depth != depth
-        root  =◯ @followRoot file depth
 
-        if not slash.samePath(@dirtree.currentRoot ? '' root)
-            ◯ @setRoot root
+        current = @dirtree.currentRoot ? ''
+        keep    = config.get('dirtree.followKeepRoot' true) and valid(current) and (current == '/' or file.startsWith(current + '/'))
+        root    = keep ? current : ◯ @followRoot(file depth)
+        fresh   = config.get 'dirtree.followCollapses' true
+
+        if not slash.samePath(current root)
+            ◯ @setRoot root fresh:fresh
+        else if fresh
+            @dirtree.collapseExcept file
 
         rel = slash.relative slash.dir(file) root
-        ◯ @dirtree.openRelPath rel if valid(rel) and rel != '.'
+        ◯ @dirtree.openRelPath rel fresh:fresh if valid(rel) and rel != '.'
 
         if item = @dirtree.itemForPath file
             @dirtree.highlight @dirtree.rowForChoice(item)
+            @dirtree.scrollTarget item config.get('dirtree.followTargetScroll' 'center')
         @dirtree.redraw()
 
     followRoot: file depth=Infinity ◯=>

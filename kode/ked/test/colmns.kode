@@ -216,12 +216,79 @@ indexed = files ◯->
         dirtree.currentRoot ▸ '/'
         dirtree.current()?.path ▸ "#{base}/other/y/h.txt"
 
-        config.data = dirtree:{follow:true maxFollowDepth:0}
+        config.data = dirtree:{follow:true maxFollowDepth:0 followKeepRoot:false}
         ◯ dircol.follow "#{base}/home/prj/a/b/c/f.txt"
         dirtree.currentRoot ▸ "#{base}/home/prj/a/b/c"
 
         ◯ dircol.setRoot savedRoot
         globalThis.homeDir = savedHome
+        config.data   = saved
+        git.status    = savedGit
+        watcher.watch = savedWatch
+        fs.rmSync base recursive:true force:true
+
+    ▸ follow options
+
+        base = util.testDir 'follow2'
+        fs.rmSync base recursive:true force:true
+        fs.mkdirSync "#{base}/prj/a/b/c"  recursive:true
+        fs.mkdirSync "#{base}/prj/d1/e1"  recursive:true
+        fs.writeFileSync "#{base}/prj/package.json" '{}'
+        fs.writeFileSync "#{base}/prj/d1/e1/k.txt" 'x'
+        for i in 0...60
+            fs.writeFileSync "#{base}/prj/a/b/c/f#{String(i).padStart(2 '0')}.txt" 'x'
+        target = "#{base}/prj/a/b/c/f30.txt"
+
+        saved      = config.data
+        savedRoot  = dirtree.currentRoot
+        savedGit   = git.status
+        savedWatch = watcher.watch
+        git.status = ->
+        watcher.watch = ->
+        dircol.layout 0 0 100 30
+
+        config.data = dirtree:{follow:true followTargetScroll:'default'}
+        ◯ dircol.setRoot "#{base}"
+        ◯ dircol.follow target
+        dirtree.currentRoot ▸ base
+
+        config.data = dirtree:{follow:true followKeepRoot:false followTargetScroll:'default'}
+        ◯ dircol.follow target
+        dirtree.currentRoot ▸ "#{base}/prj"
+
+        ◯ dircol.setRoot "#{base}/prj"
+        ◯ dirtree.openDir dirtree.itemForPath("#{base}/prj/d1")
+        ◯ dirtree.openDir dirtree.itemForPath("#{base}/prj/d1/e1")
+        dirtree.itemForPath("#{base}/prj/d1/e1/k.txt")?.path ▸ "#{base}/prj/d1/e1/k.txt"
+
+        config.data = dirtree:{follow:true followCollapses:false followTargetScroll:'default'}
+        ◯ dircol.follow target
+        dirtree.itemForPath("#{base}/prj/d1").open ▸ true
+        dirtree.itemForPath(target)?.path ▸ target
+
+        config.data = dirtree:{follow:true followTargetScroll:'default'}
+        ◯ dircol.follow target
+        dirtree.itemForPath("#{base}/prj/d1").open ▸ false
+        dirtree.itemForPath("#{base}/prj/d1/e1/k.txt") ▸ undefined
+        ked.session.get("#{dirtree.name}▸open▸#{base}/prj/d1/e1" null) ▸ null
+        dirtree.itemForPath("#{base}/prj/a").open ▸ true
+
+        rows = dirtree.cells.rows
+        row  = -> dirtree.rowForChoice dirtree.itemForPath(target)
+
+        config.data = dirtree:{follow:true followTargetScroll:'center'}
+        ◯ dircol.follow target
+        dirtree.state.s.view[1] ▸ row() - int(rows/2)
+
+        config.data = dirtree:{follow:true followTargetScroll:'top'}
+        ◯ dircol.follow target
+        dirtree.state.s.view[1] ▸ row()
+
+        config.data = dirtree:{follow:true}
+        ◯ dircol.follow target
+        dirtree.state.s.view[1] ▸ row() - int(rows/2)
+
+        ◯ dircol.setRoot savedRoot
         config.data   = saved
         git.status    = savedGit
         watcher.watch = savedWatch

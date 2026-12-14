@@ -1,13 +1,20 @@
 nutshell
-                        spinnerFollowsAction    true
-                        maxHeight               1000
-                        height                  10
-                        minHeight               1
-                        maxAutoExpandRows       1000
+                        height                  20
+                        # minHeight               1
                         maxMessageRows          2000
-                        spinner
-                            animation
-                                thinking  kitt
+                        spinnerFollowsAction    true
+                        # spinner
+                        #     animation
+                        #         thinking  kitt
+dirtree
+                        follow              true
+                        maxFollowDepth      0
+                        # followKeepRoot      true
+                        # followCollapses     true
+                        # followTargetScroll  center
+                        allow
+                            ~
+                            /tmp
 cursor
                         topOffset       8
                         bottomOffset    33%
@@ -61,15 +68,6 @@ log
                         memory  false
 coco
                         enable  true
-dirtree
-                        maxFollowDepth      0
-                        followKeepRoot      true
-                        followCollapses     true
-                        followTargetScroll  center
-                        follow              true
-                        allow
-                            ~
-                            /tmp
 searcher
                         exclude
                             js
