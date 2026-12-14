@@ -1,7 +1,8 @@
 
-use ../../../kxk    ▪ post
+use ../../../kxk    ▪ post slash
 use ../../edit/tool ◆ belt
 use ../../edit      ◆ editor
+use ../../util      ◆ config
 use ../../theme     ◆ theme 
 use                 ◆ inputchoice
 ■macro□inputchoice
@@ -53,7 +54,12 @@ use                 ◆ inputchoice
         if indices.length > 1
             items.push 'count'
             items.push 'sort'
-                    
+
+        if config.get 'macro.appendMenu' true
+            tail = ['open ...' 'new' 'help' 'quit']
+            tail.unshift 'recent ...' if valid ked.session.recentFiles()
+            items = items.concat tail
+
         items = items.map (i) -> ' ' + i # padding for  
             
         ccol = int(@screen.cols/2) - 5
@@ -72,6 +78,19 @@ use                 ◆ inputchoice
 
         @returnFocus()
         super()
+
+    runMenuChoice: choice =>
+
+        @hide()
+
+        switch choice
+            'new'        ➜ post.emit 'file.new'
+            'open ...'   ➜ post.emit 'browse.dir' process.cwd()
+            'recent ...' ➜ ked.quicky.showRecentFiles()
+            'help'       ➜ post.emit 'file.open' slash.path(◆dir '../../../../kode/ked/help.md')
+            'quit'       ➜ post.emit 'quit'
+
+        true
 
     modeState: name =>
 
@@ -108,6 +127,7 @@ use                 ◆ inputchoice
         else
             # log "macro.applyChoice ▸#{choice}◂"
             switch choice
+                'new' 'open ...' 'recent ...' 'help' 'quit' ➜ ⮐ @runMenuChoice choice
                 'zen'     ➜ post.emit 'config.toggle' 'zen.enable'
                 'scale'   ➜ post.emit 'config.toggle' 'scale.enable'
                 'brckts'  ➜ @modeState('brckts').toggleMode 'brckts'
