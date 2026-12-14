@@ -314,6 +314,9 @@ use ../../coco   ◆ sessions kedmcp
             y    = @state.mainCursor()[1]
             item = @items[y]
             ⮐ @jumpTo y if item?.drow
+            if key == 'cmd+return' and item?.line? and @state.wordAtCursor()
+                @state.jumpToWordAtCursor()
+                ⮐ true
             if item?.msg
                 @toggle item.msg
                 ⮐ true

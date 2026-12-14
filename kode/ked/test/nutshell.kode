@@ -1078,6 +1078,19 @@ outsideBody = """
         draw()
         turns.files[0].visible()          ▸ false
 
+    ▸ cmd+return jumps to the word at the cursor
+
+        setup msgs:[['head' {type:'answer' body:'call popoLayout now'}]] focus:'turns'
+        draw()
+        turns.state.setCursors [[indent+8 1]]
+        combo = 'cmd+return'
+        posted('jumpToWord' -> turns.onKey combo keyinfo.forCombo(combo)) ▸ [['jumpToWord' 'popoLayout']]
+
+        turns.msgs[0].item.expanded ▸ true
+        turns.state.setCursors [[0 0]]
+        posted('jumpToWord' -> turns.onKey combo keyinfo.forCombo(combo)) ▸ []
+        turns.msgs[0].item.expanded ▸ false
+
     ▸ return opens the file at the row
 
         setup msgs:[['a.kode' {type:'delta' body:deltaBody root:'/r'}]] focus:'turns'
