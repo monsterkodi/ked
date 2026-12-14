@@ -8,7 +8,7 @@ use ../../edit  ◆ editor mode
 
     @: @screen @name ->
 
-        super @screen @name ['wrap' 'mouse' 'brckts' 'markd' 'replex' 'spell' 'focusCursor']
+        super @screen @name ['wrap' 'mouse' 'brckts' 'markd' 'replex' 'spell' 'susan' 'focusCursor']
 
         @state.syntax.setExt 'md'
         @state.spellAlways = true
@@ -37,13 +37,14 @@ use ../../edit  ◆ editor mode
         @wrapAll()
         total = 0
         for li in 0...@state.s.lines.length
-            total += @state.lineRows li
+            total += @state.lineHeight li
         clamp 1 max total
 
     text: => @state.getText()
 
     setText: text =>
 
+        @state.loadSue []
         @state.setLines text.split('\n')
         @toEnd()
 

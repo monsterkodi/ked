@@ -1161,6 +1161,27 @@ outsideBody = """
         prompt.state.syntax.ext ▸ 'md'
         mode.isActive(prompt.state 'markd') ▸ true
 
+    ▸ the prompt scales its lines
+
+        setup()
+        prompt.grabFocus()
+        prompt.state.loadLines ['hi' 'there']
+        prompt.state.setCursors [[0 0]]
+        scale = combo -> prompt.onKey combo keyinfo.forCombo(combo)
+
+        scale 'shift+alt+='
+        prompt.state.lineScale(0) ▸ 2
+        prompt.state.lineScale(1) ▸ 1
+        prompt.rows(20)           ▸ 3
+
+        scale 'shift+alt+-'
+        prompt.state.lineScale(0) ▸ 1
+        prompt.rows(20)           ▸ 2
+
+        scale 'shift+alt+='
+        prompt.setText ''
+        prompt.state.lineScale(0) ▸ 1
+
     ▸ the prompt gets a different background while it has the focus
 
         setup draw:true
