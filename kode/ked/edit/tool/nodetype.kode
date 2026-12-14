@@ -31,6 +31,8 @@
 
     @typeOfNode: node ->
 
+        ⮐ if not node?
+
         for type of nodetype.TYPES
             ⮐ type if node[type]?
 
@@ -47,6 +49,10 @@
         ⮐ 1 if not nodetype.TYPES[nodetype.typeOfNode(node)]?.scales
 
         max 1 int(node.scale ? 1)
+
+    @nodePaints: node -> nodetype.TYPES[nodetype.typeOfNode(node)]?.paints
+
+    @nodeScales: node -> nodetype.TYPES[nodetype.typeOfNode(node)]?.scales == true
 
     @nodeFlows: node ->
 

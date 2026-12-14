@@ -2,7 +2,7 @@
 use ../../../kxk    ▪ post slash nfs
 use ../../../kxk    ◆ clip
 use ../../theme     ◆ color theme icons
-use ../../edit/tool ◆ belt layout
+use ../../edit/tool ◆ belt layout nodetype
 use ../../index     ◆ indexer
 use ../menu         ◆ filterchoice
 
@@ -142,7 +142,7 @@ use ../menu         ◆ filterchoice
         rect  = choice.rect.abs
 
         if not layout.holds choice, state.mainCursor()
-            pos = [rect.x rect.y+layout.scaleOf(choice)-1]
+            pos = [rect.x rect.y+nodetype.scaleOfNode(choice)-1]
             @jumping = true
             post.emit 'goto.line' pos[1] pos[0]
             @jumping = false
