@@ -38,15 +38,21 @@ use         ◆ dodo
             fs.readSync fd buf 0 len size-len
             fs.closeSync fd
             lines = buf.toString().split '\n'
+            found = undefined
             i = lines.length
             while i > 0
                 i -= 1
                 continue if not (lines[i].includes('"ai-title"') or lines[i].includes('"custom-title"'))
                 try
-                    title = sessions.entryTitle JSON.parse(lines[i])
-                    ⮐ title if title
+                    entry = JSON.parse lines[i]
+                    title = sessions.entryTitle entry
+                    continue if not title
+                    custom = entry.type == 'custom-title'
+                    ⮐ {title:title custom:true} if custom
+                    found ?= {title:title custom:false}
                 catch err
                     continue
+            found
         catch err
             undefined
 
@@ -296,7 +302,7 @@ use         ◆ dodo
 
         if entry?.type in ['ai-title' 'custom-title']
             title = sessions.entryTitle entry
-            @updates.push title:title if title
+            @updates.push title:title custom:(entry.type == 'custom-title') if title
             ⮐
 
         blocks = entry?.message?.content

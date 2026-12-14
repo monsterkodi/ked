@@ -153,8 +153,8 @@ use fs net readline
         ⮐ if not file
         if file != @feed?.file
             @feed = new sessions file (@feed ? 0 : undefined)
-            title = sessions.titleOf file
-            post.emit 'nutshell.update' title:title if title
+            found = sessions.titleOf file
+            post.emit 'nutshell.update' title:found.title custom:found.custom if found
         for msg in @feed.read()
             post.emit 'nutshell.message' msg.text msg
         for update in @feed.takeUpdates()

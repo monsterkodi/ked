@@ -40,12 +40,17 @@ use              ◆ turns prompt spinner status nutmenu
             if @held.session == session
                 @turns.setMsgs @held.turns
             else
-                delete @title
+                @clearTitle()
             delete @held
         else if @claude and @claude != session
             @turns.clear()
-            delete @title
+            @clearTitle()
         @claude = session
+
+    clearTitle: =>
+
+        delete @title
+        delete @titleCustom
 
     onSessionMerge: recent =>
 
@@ -55,7 +60,9 @@ use              ◆ turns prompt spinner status nutmenu
     onUpdate: update =>
 
         if update?.title is str
-            @title = update.title
+            ⮐ if @titleCustom and not update.custom
+            @title       = update.title
+            @titleCustom = update.custom == true
             post.emit 'redraw'
             ⮐
         @spinner.setBusy(update.turn == 'start') if update?.turn
@@ -165,6 +172,7 @@ use              ◆ turns prompt spinner status nutmenu
         s.set 'nutshell▸turns'  @held?.turns ? @turns.entries()
         s.set 'nutshell▸claude' @held?.session ? @claude
         s.set 'nutshell▸title'  @title
+        s.set 'nutshell▸titleCustom' @titleCustom
         s.set 'nutshell▸sent'   @lastSent
         s.set 'nutshell▸active' @active
         s.set 'nutshell▸height' @sized
@@ -181,6 +189,7 @@ use              ◆ turns prompt spinner status nutmenu
         
         title = s.get 'nutshell▸title'
         @title = title if title is str
+        @titleCustom = s.get('nutshell▸titleCustom') == true
         
         claude = s.get 'nutshell▸claude'
         
