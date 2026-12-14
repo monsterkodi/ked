@@ -1042,6 +1042,19 @@ outsideBody = """
         turns.msgs[0].item.expanded  ▸ false
         turns.msgs[0].mark           ▸ '▸'
 
+    ▸ the rows of a diff wrap behind the gutter
+
+        long = ('word' for i in 0...40).join ' '
+        body = deltaBody.replace('x = 2' long)
+        setup msgs:[['a.kode' {type:'delta' body:body root:'/r'}]]
+        turns.toggle turns.msgs[0]
+        draw()
+        li = turns.items.findIndex (i) -> i.drow?.kind == 'add'
+        layout = turns.state.lineLayout li
+        (layout.starts.length > 1) ▸ true
+        layout.indent ▸ indent
+        turns.state.wrapRowIndent(layout 1) ▸ indent
+
     ▸ the rows of the solo diff
 
         setup msgs:[['a.kode' {type:'delta' body:deltaBody root:'/r'}]]

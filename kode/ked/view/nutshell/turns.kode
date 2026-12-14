@@ -29,6 +29,7 @@ use ../../coco   ◆ sessions kedmcp
         super @screen @name ['wrap' 'mouse' 'scrllr' 'markd' 'focusCursor']
 
         @state.readOnly = true
+        @state.wrapGutter = turns.INDENT
 
         @msgs      = []
         @hiddenTypes = {}

@@ -33,6 +33,7 @@ use ../tool ◆ belt sue
            - graphemes of class punct plus comment or h1–h5. A run of graphemes with the same class counts as one marker, so ## and // count as one.
            - the * at the start of a block comment line.
            - a ▸ followed by a section
+        4b. lineWrapIndent raises the indent to state.wrapGutter when it is set, capped at cols/2. the nutshell turns set it to their fake gutter
         5. wrapLayout / wrapStarts - use the indent in two ways: every row after the first is indent cells narrower when breaking, and the indent is stored in the layout as layout.indent.
         6. wrapRowIndent layout wrow - returns layout.indent for wrow > 0 and 0 for the first row. Everything visual goes through it:
            - wrapCell and wrapPos add or subtract it, which is where negative dx in the indent area comes from
@@ -183,7 +184,9 @@ export ->
 
         same = line == @s.lines[li]
         clss = (gi) => same ? @syntax?.getClass(gi li) : null
-        @wrapIndent line cols clss hide
+        indent = @wrapIndent line cols clss hide
+        ⮐ indent if not @wrapGutter
+        min max(indent @wrapGutter) int(cols/2)
 
     lineBreaks: li line =>
 
