@@ -424,7 +424,7 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
 
     nextCocoTurnPrompt: =>
 
-        ⮐ @nutshell.send() if @nutshell.visible() and @nutshell.prompt.hasFocus()
+        ⮐ @nutshell.turns.grabFocus() if @nutshell.visible() and @nutshell.prompt.hasFocus()
         text = kedmcp.promptText false
         ⮐ @nutshell.open() if empty text.trim()
         @nutshell.fill text

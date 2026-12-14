@@ -1496,10 +1496,18 @@ outsideBody = """
         press 'ctrl+alt+cmd+c'
         prompt.state.getText() ▸ 'beta\n\nalp'
 
-    ▸ alt+cmd+c in the prompt sends it
+    ▸ alt+cmd+c in the prompt focuses the turns
+
+        setup coco:{} prompt:['hi'] focus:'prompt'
+        posted('coco.prompt' -> press 'alt+cmd+c') ▸ []
+        turns.hasFocus()       ▸ true
+        prompt.hasFocus()      ▸ false
+        prompt.state.getText() ▸ 'hi'
+
+    ▸ cmd+return in the prompt sends it
 
         setup coco:{} prompt:['hello' '' '' 'world' '' ''] focus:'prompt'
-        posted('coco.prompt' -> press 'alt+cmd+c') ▸ [['coco.prompt' 'hello\n\nworld' {startTurn:true}]]
+        posted('coco.prompt' -> press 'cmd+return') ▸ [['coco.prompt' 'hello\n\nworld' {startTurn:true}]]
         prompt.state.getText() ▸ ''
         turns.msgs.length      ▸ 1
         turns.msgs[0].text     ▸ 'hello'
@@ -1511,18 +1519,18 @@ outsideBody = """
     ▸ the /compact prompt overrides the thinking animation until the turn ends
 
         setup coco:{} prompt:['/compact'] focus:'prompt'
-        press 'alt+cmd+c'
+        press 'cmd+return'
         nutshell.spinner.animationName() ▸ 'pulse'
         nutshell.spinner.setBusy false
         nutshell.spinner.animationName() ▸ 'raider'
         nutshell.prompt.setText 'compact it'
-        press 'alt+cmd+c'
+        press 'cmd+return'
         nutshell.spinner.animationName() ▸ 'raider'
 
     ▸ the prompt bubble shows at once and adopts the transcript echo
 
         setup coco:{feeding:(-> true)} prompt:['from the feed'] focus:'prompt'
-        press 'alt+cmd+c'
+        press 'cmd+return'
         turns.msgs.length ▸ 1
         turns.msgs[0].local ▸ true
         nutshell.lastSent ▸ 'from the feed'
@@ -1698,7 +1706,7 @@ outsideBody = """
         setup coco:{} focus:'prompt'
         send = text ->
             prompt.state.loadLines text.split('\n')
-            posted('coco.prompt' -> press 'alt+cmd+c').length
+            posted('coco.prompt' -> press 'cmd+return').length
 
         send('same')  ▸ 1
         send('same')  ▸ 0
@@ -1711,13 +1719,13 @@ outsideBody = """
     ▸ an empty prompt is not sent
 
         setup coco:{} prompt:['  ' ''] focus:'prompt'
-        posted('coco.prompt' -> press 'alt+cmd+c') ▸ []
+        posted('coco.prompt' -> press 'cmd+return') ▸ []
         turns.msgs.length ▸ 0
 
     ▸ without coco the prompt stays
 
         setup prompt:['keep me'] focus:'prompt'
-        posted(['coco.prompt' 'message'] -> press 'alt+cmd+c').map((s) -> s[0]) ▸ ['message']
+        posted(['coco.prompt' 'message'] -> press 'cmd+return').map((s) -> s[0]) ▸ ['message']
         prompt.state.getText() ▸ 'keep me'
         nutshell.lastSent ▸ undefined
 
