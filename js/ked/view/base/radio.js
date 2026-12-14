@@ -20,19 +20,21 @@ radio = (function ()
         this.name = name
         this.opt = opt
     
-        var _14_13_
+        var _20_13_
 
         this["draw"] = this["draw"].bind(this)
         this["fgColorAtIndex"] = this["fgColorAtIndex"].bind(this)
         this["bgColorAtIndex"] = this["bgColorAtIndex"].bind(this)
         this["onKey"] = this["onKey"].bind(this)
+        this["onMouseLeave"] = this["onMouseLeave"].bind(this)
+        this["toggleState"] = this["toggleState"].bind(this)
         this["onMouse"] = this["onMouse"].bind(this)
         this["itemIndexAt"] = this["itemIndexAt"].bind(this)
         this["select"] = this["select"].bind(this)
         this["setSelectedIndex"] = this["setSelectedIndex"].bind(this)
         this["setItems"] = this["setItems"].bind(this)
         radio.__super__.constructor.call(this,this.screen,this.name)
-        this.opt = ((_14_13_=this.opt) != null ? _14_13_ : {})
+        this.opt = ((_20_13_=this.opt) != null ? _20_13_ : {})
         this.setColor('bg',theme.colorpicker.bg)
         this.setColor('fg',theme.colorpicker.fg)
         this.items = []
@@ -78,6 +80,8 @@ radio = (function ()
 
     radio.prototype["onMouse"] = function (event)
     {
+        var idx
+
         if (this.hidden() || this.collapsed())
         {
             return
@@ -85,10 +89,67 @@ radio = (function ()
         radio.__super__.onMouse.call(this,event)
         if (event.type === 'press' && this.hover && this.focusable)
         {
-            this.select(this.itemIndexAt(this.eventCell(event)[0]))
+            idx = this.itemIndexAt(this.eventCell(event)[0])
+            if (this.opt.radio || this.opt.check)
+            {
+                this.toggleState(idx)
+            }
+            else
+            {
+                this.select(idx)
+            }
             return {redraw:true}
         }
+        if (this.hover && this.opt.hoverBrightness)
+        {
+            idx = this.itemIndexAt(this.eventCell(event)[0])
+            if (idx !== this.hoverIndex)
+            {
+                this.hoverIndex = idx
+                return {redraw:true}
+            }
+        }
         return this.hover
+    }
+
+    radio.prototype["toggleState"] = function (idx)
+    {
+        var item, other
+
+        item = this.items[idx]
+        if (!item)
+        {
+            return
+        }
+        if (this.opt.radio)
+        {
+            if (item.state)
+            {
+                return
+            }
+            var list = _k_.list(this.items)
+            for (var _a_ = 0; _a_ < list.length; _a_++)
+            {
+                other = list[_a_]
+                if (other !== item && other.state)
+                {
+                    other.state = false
+                    this.emit('state.change',other)
+                }
+            }
+            item.state = true
+        }
+        else
+        {
+            item.state = !item.state
+        }
+        return this.emit('state.change',item)
+    }
+
+    radio.prototype["onMouseLeave"] = function (event)
+    {
+        this.hoverIndex = undefined
+        return radio.__super__.onMouseLeave.call(this,event)
     }
 
     radio.prototype["onKey"] = function (key, event)
@@ -116,27 +177,45 @@ radio = (function ()
 
     radio.prototype["bgColorAtIndex"] = function (idx)
     {
-        return this.items[idx].color
+        var bg, item
+
+        item = this.items[idx]
+        bg = item.color
+        if (this.opt.hoverBrightness && idx === this.hoverIndex)
+        {
+            bg = color.brighten(bg,this.opt.hoverBrightness)
+        }
+        if (this.opt.offDarkness && (this.opt.radio || this.opt.check) && !item.state)
+        {
+            bg = color.darken(bg,this.opt.offDarkness)
+        }
+        return bg
     }
 
     radio.prototype["fgColorAtIndex"] = function (idx)
     {
-        var bg
+        var bg, fg, item
 
-        if (this.items[idx].fg)
+        item = this.items[idx]
+        if (item.fg)
         {
-            return this.items[idx].fg
+            fg = item.fg
         }
         else
         {
             bg = this.bgColorAtIndex(idx)
-            return color.adjustForBackground(bg,bg)
+            fg = color.adjustForBackground(bg,bg)
         }
+        if (this.opt.offDarkness && (this.opt.radio || this.opt.check) && !item.state)
+        {
+            fg = color.darken(fg,this.opt.offDarkness)
+        }
+        return fg
     }
 
     radio.prototype["draw"] = function ()
     {
-        var bg, candidate, capLeft, capRight, ends, fg, idx, item, k, label, n, pad, seg, segs, segw, starts, sw, text, used, w, x, _111_31_
+        var bg, candidate, capLeft, capRight, ends, fg, idx, item, k, label, n, pad, seg, segs, segw, starts, sw, text, used, w, x, _163_31_
 
         if (this.hidden() || this.collapsed())
         {
@@ -172,7 +251,7 @@ radio = (function ()
                 continue
             }
             item = this.items[idx]
-            text = ((_111_31_=item.label) != null ? _111_31_ : '')
+            text = ((_163_31_=item.label) != null ? _163_31_ : '')
             segw = ends[idx] - starts[idx]
             label = text
             if (idx === this.selectedIndex && this.focused && this.opt.focusWrap)
@@ -224,4 +303,4 @@ radio = (function ()
 
 export default radio;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoicmFkaW8uanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL3ZpZXcvYmFzZS9yYWRpby5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ2EsVUFBQTtJQUFNOztPQUNBLFlBQVQ7T0FBZSxZQUFmOztPQUNTLFdBQUE7OztBQUNsQixTQUFEOztzQkFBTzthQUtILE9BQUksUUFBUSxNQUFNOztRQUFmO1FBQVE7UUFBTTs7Ozs7Ozs7Ozs7Ozs4Q0FFUCxLQUFDLE9BQU8sS0FBQztRQUVmLEtBQUMsZ0JBQUQsS0FBQztRQUVELEtBQUMsU0FBUyxLQUFLLE1BQU0sWUFBWTtRQUNqQyxLQUFDLFNBQVMsS0FBSyxNQUFNLFlBQVk7UUFFakMsS0FBQztRQUNELEtBQUMsZ0JBQWdCO1FBQ2pCLEtBQUMsY0FBYztRQUVmLEtBQUM7OztxQkFFTCx1QkFBVzs7UUFBRDs7ZUFFTixLQUFDLGlCQUFpQixLQUFDOzs7cUJBRXZCLCtCQUFrQjs7ZUFHZCxLQUFDLDBCQUFzQixHQUFHLEtBQUMsTUFBTSxTQUFPLFlBQU87OztxQkFFbkQscUJBQVE7O1lBRUQsUUFBTyxLQUFDOztZQUNQLEtBQUMsaUJBQWlCO1lBQ2xCLEtBQUMsS0FBSyxXQUFXLEtBQUM7O2VBQ3RCOzs7cUJBRUosMEJBQWE7Ozs7c0JBRUksS0FBQzs7bUJBQVo7O1FBRUYsWUFBUSxFQUFFLEtBQUMsTUFBTTtRQUNqQixlQUFVLElBQUksS0FBQyxNQUFNLFNBQVM7eUJBRXhCLEVBQUUsS0FBQyxNQUFNLFNBQU8sRUFBRTs7O3FCQUU1QixzQkFBUzs7WUFFQSxLQUFDLFlBQVksS0FBQzs7OzswQ0FFYjtZQUVILE1BQU0sU0FBUSxXQUFZLEtBQUMsU0FBVSxLQUFDOztZQUVyQyxLQUFDLE9BQU8sS0FBQyxZQUFZLEtBQUMsVUFBVSxPQUFPO29CQUNyQyxPQUFPOztlQUViLEtBQUM7OztxQkFFTCxvQkFBTyxLQUFJOzthQUVRLEtBQUM7O21CQUFkOztZQUNTLEtBQUMsWUFBWSxLQUFDOzttQkFBdkI7O2dCQUVLLE1BQU07O2lCQUNUO3VCQUFZLEtBQUMsT0FBTyxLQUFLLElBQUksS0FBQyxnQkFBYyxFQUFHOztpQkFDL0M7dUJBQVksS0FBQyxPQUFPLEtBQUssSUFBSSxLQUFDLGdCQUFjLEVBQUcsS0FBQyxNQUFNLFNBQU87Ozs7ZUFFakU7OztxQkFFSiw2QkFBZ0I7O2VBQU8sS0FBQyxNQUFNLEtBQUs7OztxQkFFbkMsNkJBQWdCOzs7O1lBRVQsS0FBQyxNQUFNLEtBQUs7O21CQUNYLEtBQUMsTUFBTSxLQUFLOzs7O1lBRVosS0FBSyxLQUFDLGVBQWU7bUJBQ3JCLE1BQU0sb0JBQW9CLEdBQUc7Ozs7cUJBRXJDOzs7O1lBRVMsS0FBQyxZQUFZLEtBQUM7Ozs7UUFFbkIsSUFBSSxLQUFDLE1BQU07WUFDTixJQUFJOzs7O1FBRVQsS0FBQyxNQUFNLFVBQVUsRUFBRSxFQUFFLEdBQUcsR0FBRyxJQUFJLEtBQUssS0FBQyxNQUFNO1FBRTNDLElBQUksS0FBQyxNQUFNO1lBQ04sSUFBSTs7OztRQUVUO1FBQ0E7YUFFSSxNQUFPLFNBQUk7O1lBQ1gsT0FBTyxjQUFTLE1BQUksSUFBRTtZQUN0QixLQUFLLGVBQVksTUFBSSxLQUFHLElBQUU7aUJBQ3RCLElBQUssT0FBTyxVQUFPLEtBQUs7O2dCQUN4QixLQUFDLE1BQU0sT0FBTyxFQUFFLEVBQUUsS0FBQyxlQUFlOzs7UUFFMUM7YUFFSSxNQUFPLFNBQUk7O2dCQUNDLEtBQUMsSUFBSSxpQkFBa0IsUUFBTyxLQUFDOztnQkFBM0M7O1lBRUEsT0FBUSxLQUFDLE1BQU07WUFDZixrQkFBUSxLQUFLLDRCQUFRO1lBQ3JCLE9BQVEsS0FBSyxPQUFLLE9BQU87WUFDekIsUUFBUTtnQkFFTCxRQUFPLEtBQUMsaUJBQWtCLEtBQUMsV0FBWSxLQUFDLElBQUk7OzRCQUN6QixLQUFDLElBQUksWUFBVSxNQUFJLE9BQUssTUFBSSxLQUFDLElBQUksVUFBVSxLQUFDLElBQUksWUFBVSxPQUFLLEtBQUMsSUFBSTs7O29CQUFsRjt3QkFDRyxLQUFLLE1BQU0sY0FBYzs7d0JBQ3hCLFFBQVE7d0JBQ1I7Ozs7WUFFWixPQUFPLEtBQUs7WUFDWixPQUFPLFdBQUssVUFBSSxLQUFLLFlBQVksS0FBSyxxQkFBdEIsS0FBSyxZQUFZLEtBQUs7WUFFdEMsY0FBVSxZQUFPLE9BQU8sS0FBSyxNQUFNLFNBQU87WUFDMUMsSUFBTSxPQUFPLE9BQU87WUFDcEIsS0FBTSxLQUFDLGVBQWU7WUFDdEIsS0FBTSxLQUFDLGVBQWU7aUNBRVg7OztnQkFBUDtnQkFDQSxLQUFLLEtBQUssU0FBUztnQkFDbkIsS0FBQyxNQUFNLElBQUksRUFBRSxFQUFFLElBQUksR0FBRztxQkFDbEIsSUFBSyxPQUFJOztvQkFDVCxLQUFLLElBQUUsS0FBSzs7Z0JBQ2hCLEtBQUs7OztZQUVWLElBQUk7O1lBRUgsV0FBZSxLQUFLO1lBQ3BCLFlBQWUsS0FBSyxJQUFFO2dCQUVuQixXQUFZOztnQkFDWCxLQUFDLE1BQU0sSUFBSSxFQUFFLEVBQUUsSUFBSSxLQUFDLGVBQWUsR0FBRyxLQUFDLE1BQU07dUJBQzdDLEtBQUMsTUFBTSxJQUFJLElBQUUsRUFBRSxFQUFFLElBQUksS0FBQyxlQUFlLElBQUUsR0FBRyxLQUFDLE1BQU07Ozs7O1dBMUloRTs7O2VBNElNIn0=
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoicmFkaW8uanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL3ZpZXcvYmFzZS9yYWRpby5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ2EsVUFBQTtJQUFNOztPQUNBLFlBQVQ7T0FBZSxZQUFmOztPQUNTLFdBQUE7OztBQUNsQixTQUFEOztzQkFBTzthQVdILE9BQUksUUFBUSxNQUFNOztRQUFmO1FBQVE7UUFBTTs7Ozs7Ozs7Ozs7Ozs7OzhDQUVQLEtBQUMsT0FBTyxLQUFDO1FBRWYsS0FBQyxnQkFBRCxLQUFDO1FBRUQsS0FBQyxTQUFTLEtBQUssTUFBTSxZQUFZO1FBQ2pDLEtBQUMsU0FBUyxLQUFLLE1BQU0sWUFBWTtRQUVqQyxLQUFDO1FBQ0QsS0FBQyxnQkFBZ0I7UUFDakIsS0FBQyxjQUFjO1FBRWYsS0FBQzs7O3FCQUVMLHVCQUFXOztRQUFEOztlQUVOLEtBQUMsaUJBQWlCLEtBQUM7OztxQkFFdkIsK0JBQWtCOztlQUdkLEtBQUMsMEJBQXNCLEdBQUcsS0FBQyxNQUFNLFNBQU8sWUFBTzs7O3FCQUVuRCxxQkFBUTs7WUFFRCxRQUFPLEtBQUM7O1lBQ1AsS0FBQyxpQkFBaUI7WUFDbEIsS0FBQyxLQUFLLFdBQVcsS0FBQzs7ZUFDdEI7OztxQkFFSiwwQkFBYTs7OztzQkFFSSxLQUFDOzttQkFBWjs7UUFFRixZQUFRLEVBQUUsS0FBQyxNQUFNO1FBQ2pCLGVBQVUsSUFBSSxLQUFDLE1BQU0sU0FBUzt5QkFFeEIsRUFBRSxLQUFDLE1BQU0sU0FBTyxFQUFFOzs7cUJBRTVCLHNCQUFTOzs7O1lBRUEsS0FBQyxZQUFZLEtBQUM7Ozs7MENBRWI7WUFFSCxNQUFNLFNBQVEsV0FBWSxLQUFDLFNBQVUsS0FBQzs7WUFFckMsTUFBTSxLQUFDLFlBQVksS0FBQyxVQUFVLE9BQU87Z0JBQ2xDLEtBQUMsSUFBSSxTQUFTLEtBQUMsSUFBSTs7Z0JBQ2xCLEtBQUMsWUFBWTs7OztnQkFFYixLQUFDLE9BQU87O29CQUNWLE9BQU87O1lBRVYsS0FBQyxTQUFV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

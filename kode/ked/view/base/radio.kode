@@ -4,7 +4,13 @@ use ../../theme  ◆ color theme
 use              ◆ view
 ■radio□view
     ###
-    ☎ selected  index               # the selected option changed
+    ☎ selected      index           # the selected option changed
+    ☎ state.change  item            # the state of an item changed, with opt.radio or opt.check
+
+    opt.radio:          a press sets the state of an item to true if it is false and clears the states of the others
+    opt.check:          a press toggles the state of an item
+    opt.offDarkness:    darkens the fg of the items with a false state by this amount
+    opt.hoverBrightness brightens the bg of the hovered item by this amount
     ###
 
     @: @screen @name @opt ->
@@ -55,10 +61,42 @@ use              ◆ view
 
         if event.type == 'press' and @hover and @focusable
 
-            @select @itemIndexAt(@eventCell(event)[0])
+            idx = @itemIndexAt @eventCell(event)[0]
+            if @opt.radio or @opt.check
+                @toggleState idx
+            else
+                @select idx
             ⮐ redraw:true
 
+        if @hover and @opt.hoverBrightness
+            idx = @itemIndexAt @eventCell(event)[0]
+            if idx != @hoverIndex
+                @hoverIndex = idx
+                ⮐ redraw:true
+
         @hover
+
+    toggleState: idx =>
+
+        item = @items[idx]
+        ⮐ if not item
+
+        if @opt.radio
+            ⮐ if item.state
+            for other in @items
+                if other != item and other.state
+                    other.state = false
+                    @emit 'state.change' other
+            item.state = true
+        else
+            item.state = not item.state
+
+        @emit 'state.change' item
+
+    onMouseLeave: event =>
+
+        @hoverIndex = undefined
+        super event
 
     onKey: key event =>
 
@@ -71,15 +109,29 @@ use              ◆ view
 
         false
 
-    bgColorAtIndex: idx => @items[idx].color
+    bgColorAtIndex: idx =>
 
-    fgColorAtIndex: idx => 
-        
-        if @items[idx].fg
-            @items[idx].fg
+        item = @items[idx]
+        bg = item.color
+        if @opt.hoverBrightness and idx == @hoverIndex
+            bg = color.brighten bg @opt.hoverBrightness
+
+        if @opt.offDarkness and (@opt.radio or @opt.check) and not item.state
+            bg = color.darken bg @opt.offDarkness
+        bg
+
+    fgColorAtIndex: idx =>
+
+        item = @items[idx]
+        if item.fg
+            fg = item.fg
         else
             bg = @bgColorAtIndex idx
-            color.adjustForBackground bg bg
+            fg = color.adjustForBackground bg bg
+
+        if @opt.offDarkness and (@opt.radio or @opt.check) and not item.state
+            fg = color.darken fg @opt.offDarkness
+        fg
 
     draw: =>
 

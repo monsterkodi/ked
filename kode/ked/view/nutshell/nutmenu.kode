@@ -15,16 +15,41 @@ use ../base     ◆ view radio msg
 
         super @screen 'nutmenu'
 
-        @action = new radio @screen 'nutmenu_action' {}
-        @msgtyp = new radio @screen 'nutmenu_msgtyp' {}
+        @action = new radio @screen 'nutmenu_action' hoverBrightness:0.5 offDarkness:0.5 radio:true
+        @msgtyp = new radio @screen 'nutmenu_msgtyp' hoverBrightness:0.5 offDarkness:0.5 check:true
+
+        @states  = {}
+        for a in nutmenu.ACTIONS
+            @states[a] = {}
+            for t in nutmenu.MSGTYPS
+                @states[a][t] = false
+        @current = nutmenu.ACTIONS[0]
 
         for r in [@action @msgtyp]
             r.setColor 'bg' theme.nutshell.frame
 
-        @action.setItems nutmenu.ACTIONS.map((a) -> color:theme.nutshell.hover label:msg.ICONS[a])
-        @msgtyp.setItems nutmenu.MSGTYPS.map((t) -> color:theme.message[t].bg fg:theme.message[t].symbol label:msg.ICONS[t])
+        @action.setItems nutmenu.ACTIONS.map((a i) -> id:a state:(i == 0) color:theme.nutshell.actions label:msg.ICONS[a])
+        @msgtyp.setItems nutmenu.MSGTYPS.map((t) -> id:t state:false color:theme.message[t].bg fg:theme.message[t].symbol label:msg.ICONS[t])
+
+        @loadStates()
+
+        @action.on 'state.change' @onActionState
+        @msgtyp.on 'state.change' @onMsgtypState
 
         @mouseItems = [@action @msgtyp]
+
+    onActionState: item =>
+
+        ⮐ if not item.state
+        @current = item.id
+        @loadStates()
+
+    onMsgtypState: item => @states[@current][item.id] = item.state
+
+    loadStates: =>
+
+        for item in @msgtyp.items
+            item.state = @states[@current][item.id]
 
     layout: x y w h ->
 

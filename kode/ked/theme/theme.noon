@@ -196,15 +196,15 @@ unype
 nutshell
     bg                                      #111   
     prompt                                  #0a0a0a
-    promptFocus                             #234
-    spinnerHead                             #8f8
-    spinnerBody                             #9c9
+    promptFocus                             #234   
+    spinnerHead                             #8f8   
+    spinnerBody                             #9c9   
     spinnerTail                             #4c664c
     gaugeContext                            #808080
     gaugeDaily                              #d7af00
     gaugeWeekly                             #0087d7
     frame                                   #111   
-    hover                                   #555   
+    actions                                 #444   
 
 message
     error
