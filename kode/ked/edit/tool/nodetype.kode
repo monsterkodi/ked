@@ -54,6 +54,8 @@
 
     @nodePaints: node -> nodetype.TYPES[nodetype.typeOfNode(node)]?.paints
 
+    @nodeHeight: node -> nodetype.TYPES[nodetype.typeOfNode(node)]?.height
+
     @nodeScales: node -> nodetype.TYPES[nodetype.typeOfNode(node)]?.scales == true
 
     @nodeFlows: node ->

@@ -58,9 +58,9 @@ use               ◆ belt sue nodetype
 
     @linesHeight: node h room ->
 
-        scale = @scaleOf node
+        scale = nodetype.scaleOfNode node
 
-        ⮐ min(scale room) if node.spinner?
+        ⮐ min(scale room) if nodetype.nodeHeight(node) == 1
         ⮐ h if scale <= 1
 
         h = max scale h if node.h?
@@ -135,7 +135,7 @@ use               ◆ belt sue nodetype
 
         node.regions = @intervalsOf node
 
-        if @flows node
+        if nodetype.nodeFlows node
             for blocker in blockers
                 continue if blocker == node
                 continue if blocker in ancestors
@@ -143,12 +143,6 @@ use               ◆ belt sue nodetype
 
         for child in node.children ? []
             @addRegions(child blockers ancestors.concat([node]))
-
-    @flows: node ->
-
-        ⮐ false if node.flows == false
-
-        node.text? or node.spinner? or valid node.pattern or valid node.image
 
     @intervalsOf: node ->
 
@@ -212,25 +206,10 @@ use               ◆ belt sue nodetype
 
         ⮐ if not node?
 
-        node.title = lpad(depth+2) + @roleOf(node)
+        node.title = lpad(depth+2) + nodetype.roleOfNode(node)
 
         for child in node.children ? []
             @titleIn child depth+2
-
-    @roleOf: node -> @typeOf(node) ? (valid(node.children) ? 'box' : 'rect')
-
-    @typeOf: node ->
-
-        for type in ['text''erase''pattern''spinner''bg''fg']
-            ⮐ type if node[type]?
-
-        null
-
-    @argOf: node ->
-
-        type = @typeOf node
-
-        ⮐ node[type] if type?
 
     @sourceOf: rectree ->
 
@@ -278,7 +257,7 @@ use               ◆ belt sue nodetype
 
     @fitSize: node lines room ->
 
-        scale = @scaleOf node
+        scale = nodetype.scaleOfNode node
         cols  = 0
         for line in lines
             cols = max cols kseg.width(line)
@@ -381,7 +360,7 @@ use               ◆ belt sue nodetype
 
         box  = @parentOf(state.rectree node)?.rect.abs ? state.cells.zwh()
         rect = node.rect.abs
-        step = @scaleOf node
+        step = nodetype.scaleOfNode node
         roomW = box.w - (rect.x - box.x)
         roomH = box.h - (rect.y - box.y)
 
@@ -631,12 +610,6 @@ use               ◆ belt sue nodetype
 
         found
 
-    @scaleOf: node ->
-
-        ⮐ 1 if not (node.text? or node.spinner?)
-
-        max 1 int(node.scale ? 1)
-
     @holds: node pos ->
 
         rect = node.rect.abs
@@ -700,13 +673,13 @@ use               ◆ belt sue nodetype
 
     @paintNode: node grid rows ->
 
-        ⮐ if not node.regions? or node.text?
+        ⮐ if not node.regions? or nodetype.nodePaints(node) == 'editor'
 
         masked = @channelMaskOf node
 
         strings = null
 
-        if valid node.pattern
+        if nodetype.nodePaints(node) == 'chars' and valid nodetype.argOfNode(node)
             strings = belt.pattern(node node.regions)
 
         for i in 0...node.regions.length

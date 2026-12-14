@@ -1,7 +1,7 @@
 use fs v8 vm
 use ../../kxk      ▪ sleep slash util post
 use ../edit        ◆ mode
-use ../edit/tool   ◆ belt layout
+use ../edit/tool   ◆ belt layout nodetype
 use ../view/screen ◆ vterm
 use ../util        ◆ harness
 
@@ -91,7 +91,7 @@ dims = node      -> [node.w node.h]
         node.rect.abs ▸ {x:2 y:1 w:10 h:1}
         shown(node) > 0 ▸ true
         bgAt(node 9) ▸ [0x11 0x22 0x33]
-        layout.typeOf(node) ▸ 'spinner'
+        nodetype.typeOfNode(node) ▸ 'spinner'
 
         node = sheet([{spinner:'kitt' scale:3 x:2 y:1 w:12 h:9}])
         node.rect.abs ▸ {x:2 y:1 w:12 h:3}

@@ -82,7 +82,7 @@ use ../../edit/tool ◆ layout nodetype
 
         ⮐ if action != 'change'
 
-        old = layout.typeOf @node
+        old = nodetype.typeOfNode @node
 
         if empty text
             delete @node[old] if old?
@@ -99,7 +99,7 @@ use ../../edit/tool ◆ layout nodetype
 
         ⮐ if action != 'change'
 
-        type = layout.typeOf @node
+        type = nodetype.typeOfNode @node
 
         ⮐ if not type?
 
@@ -116,8 +116,8 @@ use ../../edit/tool ◆ layout nodetype
         
     onNode: @node =>
     
-        type = layout.typeOf node
-        arg  = layout.argOf node
+        type = nodetype.typeOfNode node
+        arg  = nodetype.argOfNode node
 
         @typeArg.inputs[0].showText String(type ? '')
         @typeArg.inputs[1].showText String(arg ? '')

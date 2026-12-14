@@ -1,6 +1,6 @@
 
 use ../edit ◆ mode
-use ../edit/tool ◆ layout
+use ../edit/tool ◆ layout nodetype
 ■dumpstate
     @tags: state file focus ->
 
@@ -95,7 +95,7 @@ use ../edit/tool ◆ layout
         ⮐ '-' if not node?
 
         path = layout.pathOf(rectree node) ? []
-        text = "#{path.join('.')} #{layout.roleOf(node)}"
+        text = "#{path.join('.')} #{nodetype.roleOfNode(node)}"
         if rect = node.rect?.abs
             text += " #{rect.x}:#{rect.y} #{rect.w}x#{rect.h}"
         text
