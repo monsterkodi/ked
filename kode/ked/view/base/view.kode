@@ -97,13 +97,17 @@ use ../screen    ◆ cells
         
         if valid @mouseItems
             # log "VIEW #{@name} #{@mouseItems.length}"
+            handled = event.handled
             for item in @mouseItems
                 continue if empty item
                 ret = item.onMouse event
                 if ret?.redraw
                     # log "onMouse handled by #{item.name}"
-                    ⮐ ret 
-    
+                    event.handled = handled
+                    ⮐ ret
+                event.handled = true if ret
+            event.handled = handled
+
         @handleHover event
     
     onWheel: event =>

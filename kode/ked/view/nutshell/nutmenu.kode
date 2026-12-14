@@ -28,10 +28,11 @@ use ../base     ◆ view radio msg
 
     layout: x y w h ->
 
-        super x y w h
-
         aw = min nutmenu.ACTIONS.length*4 int(w/2)
         mw = min nutmenu.MSGTYPS.length*6 max(0 w-aw-1)
+
+        super x y aw+1+mw h
+
         @action.layout x      y aw h
         @msgtyp.layout x+aw+1 y mw h
 

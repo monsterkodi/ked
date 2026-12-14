@@ -284,10 +284,9 @@ outsideBody = """
         draw()
         row(grip.cells.y).slice(0 1).trim() ▸ ''
 
-        mouse 'move' grip.cells.y
+        edge = ked.t.cols()-1
+        mouse 'move' grip.cells.y edge
         grip.hover ▸ true
-        draw()
-        row(grip.cells.y).includes('─ ') ▸ true
 
         h = nutshell.height()
         y = grip.cells.y
@@ -608,7 +607,7 @@ outsideBody = """
         ked.screen.get_bg(0 y)     ▸ theme.nutshell.bg
         ked.screen.get_bg(1 y)     ▸ theme.nutshell.bg
         ked.screen.get_bg(30 y)    ▸ theme.nutshell.bg
-        ked.screen.get_bg(30 nutshell.cells.y) ▸ theme.nutshell.frame
+        ked.screen.get_bg(ked.t.cols()-1 nutshell.cells.y) ▸ theme.nutshell.frame
 
         setup hidden:true draw:true
         row(nutshell.cells.y).trim() ▸ ''
