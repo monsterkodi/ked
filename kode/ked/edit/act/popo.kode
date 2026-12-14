@@ -205,6 +205,11 @@ export ->
             @popoViews child out
         out
 
+    popoViewForEvent: event =>
+
+        for node in @popoViews().reverse()
+            ⮐ node.view if node.view.cells.isInsideEvent event
+
     popoViewNodeAtPos: pos =>
 
         for node in @popoViews().reverse()

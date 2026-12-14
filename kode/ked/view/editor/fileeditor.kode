@@ -301,6 +301,8 @@ use                 ◆ mapscr
 
         if @state.rectree?
             ⮐ if not @cells.isInsideEvent event
+            if view = @state.popoViewForEvent event
+                ⮐ ret if ret = view.onWheel event
             child = @state.popoEditorWithFocus() ? @state.popoEditorForEvent(event)
             ⮐ child.wheelScroll(event) if child?
             ⮐
