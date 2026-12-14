@@ -954,6 +954,32 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         ◯ again.stop()
         b.close()
 
+  ▸ names the session of the newest transcript
+
+        projects = util.testDir 'coco-newest'
+        dir      = slash.path projects '-work'
+        fs.mkdirSync dir recursive:true
+        fs.writeFileSync slash.path(dir 'old.jsonl') ''
+        fs.writeFileSync slash.path(dir 'fresh.jsonl') ''
+        fs.utimesSync slash.path(dir 'old.jsonl') 1 1
+
+        server =◯ serving 'coco-newest' projects:projects
+        seen = []
+        take = session -> seen.push session if session is str
+        post.on 'coco.session' take
+        server.follow '/work'
+        server.pollFeed()
+        server.pollFeed()
+        seen ▸ ['fresh']
+        server.unfollow()
+
+        server.follow '/work' 'old'
+        server.pollFeed()
+        seen ▸ ['fresh' 'old']
+        server.unfollow()
+        post.removeListener 'coco.session' take
+        ◯ server.stop()
+
   ▸▸ calls the tools of ked
 
         ◯ ked.load 'files/text/multi.txt'

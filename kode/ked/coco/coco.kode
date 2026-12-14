@@ -153,6 +153,7 @@ use fs net readline
         ⮐ if not file
         if file != @feed?.file
             @feed = new sessions file (@feed ? 0 : undefined)
+            post.emit 'coco.session' slash.name(file) if not (@feedSession is str)
             found = sessions.titleOf file
             post.emit 'nutshell.update' title:found.title custom:found.custom if found
         for msg in @feed.read()
