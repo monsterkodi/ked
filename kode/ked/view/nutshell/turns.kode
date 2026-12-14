@@ -349,6 +349,10 @@ use ../../coco   ◆ sessions kedmcp
         item = @items[y]
         x    = item.drow?.kind == 'file' ? turns.INDENT : 0
         @state.moveMainCursor [x y]
+
+        tail = y + 1
+        tail += 1 while tail < @items.length and not @isBlockRow(tail)
+        @revealRows y tail @state.viewTopRow()
         true
 
     jumpToWord: word =>
