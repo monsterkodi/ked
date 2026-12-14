@@ -392,7 +392,10 @@ use                ◆ state draw complete mode susan keys
                 post.emit 'sheet.focus'
                 ⮐ true
             ⮐ popoEditor.onKey key event
-        
+
+        if popoView = @state.popoViewWithFocus()
+            ⮐ popoView.onKey key event
+
         ⮐ if not @hasFocus()
         
         if key == 'alt+g' and @gutter?

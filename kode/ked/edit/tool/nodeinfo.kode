@@ -13,14 +13,14 @@
         image:    {paints:'image'                 flows:true  }
         bg:       {paints:'colors' }
         fg:       {paints:'colors' }
-        erase:    {}
+        erase:    {paints:'none'}
 
     @ARGS:
 
         label:    [{type:'string'  name:'text'}]
         matrix:   [{type:'string'  name:'chars'}]
-        slider:   [{type:'string'  name:'gradient'}]
-        input:    [{type:'string'  name:'text'}]
+        slider:   [{type:'strings' name:'gradient' values:['hue' 'sat' 'val' 'red' 'green' 'blue']} {type:'int' name:'max'} {type:'int' name:'value'}]
+        input:    [{type:'string'  name:'text'} {type:'int' name:'max'}]
         text:     [{type:'string'  name:'syntax'}]
         erase:    [{type:'strings' name:'channels' values:['bg' 'fg' 'char'] multi:true}]
         pattern:  [{type:'string'  name:'chars'}]
@@ -51,6 +51,8 @@
         max 1 int(node.scale ? 1)
 
     @isNodeType: name -> nodeinfo.TYPES.hasOwnProperty name
+
+    @nodeView: node -> nodeinfo.TYPES[nodeinfo.typeOfNode(node)]?.view
 
     @nodePaints: node -> nodeinfo.TYPES[nodeinfo.typeOfNode(node)]?.paints
 

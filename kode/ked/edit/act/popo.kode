@@ -3,6 +3,7 @@ use ../tool       ◆ belt sue layout nodeinfo
 use ../../theme   ◆ color
 use ../../util    ◆ config
 use ../../view/nutshell ◆ spinner
+use ../../view/base ◆ label input colorslider matrix
 use ..            ◆ editor
 
 #!popo
@@ -13,17 +14,18 @@ export ->
 
         ⮐ if not @rectree?
 
-        for node in @popoEditors()
+        for node in @popoEditors().concat(@popoViews())
+            host = node.editor ? node.view
             rect = node.rect?.abs
             if not rect?
-                node.editor.layout 0 0 0 0
+                host.layout 0 0 0 0
                 continue
             cx = rect.x - @s.view[0]
             cy = rect.y - @s.view[1]
             cw = max 0 min(rect.w @cells.cols-cx)
             ch = max 0 min(rect.h @cells.rows-cy)
             if cx < 0 or cy < 0 ➜ cw = ch = 0
-            node.editor.layout @cells.x+cx @cells.y+cy cw ch
+            host.layout @cells.x+cx @cells.y+cy cw ch
 
     popoDraw: bg fg node=@rectree =>
 
@@ -44,8 +46,48 @@ export ->
                 ed.cells.erase_blocks 0 0 -1 -1
                 ed.draw()
 
+        @popoDrawView node bg fg if node.view?
+
         for child in node.children ? []
             @popoDraw bg fg child
+
+    popoDrawView: node bg fg =>
+
+        v = node.view
+
+        ⮐ if v.cells.cols < 1 or v.cells.rows < 1
+
+        v.setColor 'bg' bg if bg?
+
+        switch nodeinfo.nodeView node
+            'label' 'matrix'
+                v.setColor 'fg' fg if fg?
+            'input'
+                v.setColor 'bg_blur' bg if bg?
+                v.setColor 'empty'   bg if bg?
+                v.textFg = fg? ? color.values(fg) : null
+
+        v.cells.erase_blocks 0 0 -1 -1
+        v.draw()
+
+    popoGradient: node v =>
+
+        base = color.values(node.fg ? '#ff0000')
+        [h s b] = color.rgbToHsv base
+        max  = @popoSliderMax node
+
+        switch nodeinfo.argOfNode node
+            'hue'   ➜ ⮐ color.hsvToRgb [v 100 100]
+            'sat'   ➜ ⮐ color.hsvToRgb [h v b]
+            'val'   ➜ ⮐ color.hsvToRgb [h s v]
+            'red'   ➜ ⮐ [v 0 0]
+            'green' ➜ ⮐ [0 v 0]
+            'blue'  ➜ ⮐ [0 0 v]
+
+        g = round v/max*255
+        [g g g]
+
+    popoSliderMax: node => node.max ? ({hue:360 red:255 green:255 blue:255}[nodeinfo.argOfNode(node)] ? 100)
 
     popoSpin: node bg fg =>
 
@@ -151,10 +193,28 @@ export ->
             ⮐ node if node.editor.hasFocus()
             
     popoEditorWithFocus: =>
-    
+
         if node = @popoEditorNodeWithFocus()
             ⮐ node.editor
-            
+
+    popoViews: node=@rectree out=[] =>
+
+        ⮐ out if not node?
+        out.push node if node.view?
+        for child in node.children ? []
+            @popoViews child out
+        out
+
+    popoViewNodeAtPos: pos =>
+
+        for node in @popoViews().reverse()
+            ⮐ node if node.rect?.abs and layout.holds node pos
+
+    popoViewWithFocus: =>
+
+        for node in @popoViews()
+            ⮐ node.view if node.view.hasFocus()
+
     popoEditorPosForPos: node pos =>
 
         rect  = node.rect.abs
@@ -178,7 +238,7 @@ export ->
 
     popoTab: dir =>
 
-        nodes = @popoEditors().filter (node) -> node.rect?.abs
+        nodes = @popoEditors().concat(@popoViews()).filter (node) -> node.rect?.abs
 
         if node = layout.tabNode nodes @mainCursor() dir
             rect = node.rect.abs
@@ -191,6 +251,9 @@ export ->
             node.editor.state.setCursors [@popoEditorPosForPos(node @mainCursor())]
             node.editor.grabFocus()
             post.emit 'sheet.focus' node
+        else if node = @popoViewNodeAtPos @mainCursor()
+            node.view.grabFocus()
+            post.emit 'sheet.focus' node
         true
 
     mainCursorFromPopoEditor: =>
@@ -198,18 +261,76 @@ export ->
         if node = @popoEditorNodeWithFocus()
             @setMainCursor @posForPopoEditorPos(node node.editor.state.mainCursor())
 
-    extOfNode: node => node.text ? 'md'
+    extOfNode: node => nodeinfo.argOfNode(node) ? 'md'
 
     attachEditors: node=@rectree =>
 
         ⮐ if not node?
         if nodeinfo.nodePaints(node) == 'editor'
             @attachEditorToNode node
+        else if nodeinfo.nodeView node
+            @attachViewToNode node
+        else if node.view?
+            @disposeView node
 
         for child in node.children ? []
             @attachEditors child
 
         node
+
+    attachViewToNode: node =>
+
+        kind = nodeinfo.nodeView node
+
+        @disposeView node if node.view? and node.view.nodeView != kind
+
+        if not node.view?
+
+            @nodeCount++
+            name   = "node_#{@nodeCount}"
+            screen = @cells.screen
+
+            switch kind
+                'label'       ➜ v = new label screen name {}
+                'input'       ➜ v = new input screen name {}
+                'matrix'      ➜ v = new matrix screen name
+                'colorslider' ➜ v = new colorslider screen name 100 ((x) => @popoGradient node x)
+
+            v.nodeView = kind
+            node.view  = v
+
+            if kind == 'colorslider'
+                v.on 'valueChange' => node.value = v.getValue()
+            else if kind == 'input'
+                v.state.on 'lines.changed' => node[nodeinfo.typeOfNode(node)] = v.current()
+
+        @syncView node
+
+    syncView: node =>
+
+        v   = node.view
+        arg = nodeinfo.argOfNode node
+
+        switch nodeinfo.nodeView node
+            'label'       ➜ v.set String(arg ? '')
+            'input'
+                v.opt = Object.assign {} v.opt number:node.max? min:0 max:node.max
+                v.showText String(arg ? '')
+            'matrix'
+                items = Array.from String(arg ? '')
+                v.setItems items if items.join('') != v.items.join('')
+            'colorslider'
+                v.max = @popoSliderMax node
+                v.setValue node.value ? 0
+
+    disposeView: node =>
+
+        v = node.view
+        ⮐ if not v?
+
+        v.del?()
+        v.setFocusable false
+        delete node.view
 
     attachEditorToNode: node =>
 

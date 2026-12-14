@@ -222,7 +222,7 @@ use               ◆ belt sue nodeinfo
         out = {}
 
         for key,value of node
-            continue if key in ['rect' 'title' 'index' 'regions' 'rendered' 'grid' 'rows' 'editor']
+            continue if key in ['rect' 'title' 'index' 'regions' 'rendered' 'grid' 'rows' 'editor' 'view']
             if key == 'children'
                 out.children = value.map (child) => @plainNode child
             else
@@ -235,15 +235,17 @@ use               ◆ belt sue nodeinfo
 
     @dataNode: node ->
 
-        out = {}
+        out    = {}
+        type   = nodeinfo.typeOfNode node
+        editor = nodeinfo.nodePaints(node) == 'editor'
 
         for key,value of node
-            continue if key in ['rect' 'title' 'index' 'regions' 'rendered' 'grid' 'rows' 'editor' 's' 'lines']
+            continue if key in ['rect' 'title' 'index' 'regions' 'rendered' 'grid' 'rows' 'editor' 'view' 's' 'lines']
             if key == 'children'
                 out.children = value.map (child) => @dataNode child
             else
                 out[key] = value
-            out.lines = @linesOf(node) if key == 'text'
+            out.lines = @linesOf(node) if editor and key == type
 
         out
 
@@ -469,7 +471,7 @@ use               ◆ belt sue nodeinfo
         ⮐ false if empty data
 
         for key,value of data
-            ⮐ false if key not in ['x' 'y' 'w' 'h' 'r' 'b' 'lines' 'scale' 'flows' 'blocks' 'type' 'children'] and not nodeinfo.isNodeType(key)
+            ⮐ false if key not in ['x' 'y' 'w' 'h' 'r' 'b' 'lines' 'scale' 'flows' 'blocks' 'type' 'value' 'max' 'children'] and not nodeinfo.isNodeType(key)
 
         if data.children?
             ⮐ false if not (data.children is arr)
@@ -666,7 +668,7 @@ use               ◆ belt sue nodeinfo
 
         ⮐ if not node?
 
-        @paintNode(node grid rows) if not node.erase?
+        @paintNode(node grid rows) if nodeinfo.nodePaints(node) != 'none'
 
         for child in node.children ? []
             @paintTree child grid rows
@@ -711,9 +713,9 @@ use               ◆ belt sue nodeinfo
 
         for child in node.children ? []
 
-            continue if not child.erase?
+            continue if nodeinfo.nodePaints(child) != 'none'
 
-            channels = child.erase
+            channels = nodeinfo.argOfNode child
             channels = [channels] if channels is str
 
             for rng in child.regions ? []

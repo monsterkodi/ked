@@ -1,0 +1,64 @@
+children
+    .
+        bg          |#161616|
+        x           2
+        y           1
+        w           46
+        h           9
+        children
+            .
+                label   |● #3c3cf0|
+                fg      |#3c3cf0|
+                x       1
+                y       1
+                w       14
+            .
+                label   |○ #3ecc12|
+                fg      |#3ecc12|
+                x       16
+                y       1
+                w       14
+            .
+                slider  hue
+                value   240
+                x       1
+                y       3
+                r       1
+            .
+                slider  sat
+                value   75
+                fg      |#3c3cf0|
+                x       1
+                y       4
+                r       1
+            .
+                slider  val
+                value   94
+                fg      |#3c3cf0|
+                x       1
+                y       5
+                r       1
+            .
+                input   60
+                max     255
+                fg      |#f55555|
+                bg      |#161616|
+                x       1
+                y       7
+                w       4
+            .
+                input   60
+                max     255
+                fg      |#55f555|
+                bg      |#161616|
+                x       21
+                y       7
+                w       4
+            .
+                input   240
+                max     255
+                fg      |#5555ff|
+                bg      |#161616|
+                x       41
+                y       7
+                w       4

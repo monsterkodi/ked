@@ -220,6 +220,9 @@ export ->
         for node in @popoEditors()
             node.editor.del()
 
+        for node in @popoViews()
+            @disposeView node
+
         delete @rectree
         delete @sheetSize
 
