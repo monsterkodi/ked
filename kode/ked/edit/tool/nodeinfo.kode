@@ -1,6 +1,8 @@
 
 ■nodeinfo
 
+    @VIEWS: {}
+
     @TYPES:
 
         label:    {view:  'label'       height:1 }

@@ -5,9 +5,9 @@ use ./util          ◆ logfile session help frecent git config dumpstate leak f
 use ./coco          ◆ coco kedmcp
 use ./util/img      ◆ rounded squares sircels
 use ./edit          ◆ mode susan state
-use ./edit/tool     ◆ belt sue layout
+use ./edit/tool     ◆ belt sue layout nodeinfo
 use ./edit/mode     ◆ filepos
-use ./view/base     ◆ view input
+use ./view/base     ◆ view input label colorslider matrix radio
 use ./view/title    ◆ title 
 use ./view/editor   ◆ fileeditor
 use ./view/screen   ◆ screen ttio vterm
@@ -18,6 +18,8 @@ use child_process   ▪ exec
 
 FRAME_MS = 16
 FOCUS_HISTORY = 8
+
+Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider matrix:matrix radio:radio
 
 ■KED
 

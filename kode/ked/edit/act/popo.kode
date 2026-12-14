@@ -3,7 +3,6 @@ use ../tool       ◆ belt sue layout nodeinfo
 use ../../theme   ◆ color
 use ../../util    ◆ config
 use ../../view/nutshell ◆ spinner
-use ../../view/base ◆ label input colorslider matrix radio
 use ..            ◆ editor
 
 #!popo
@@ -296,12 +295,14 @@ export ->
             name   = "node_#{@nodeCount}"
             screen = @cells.screen
 
+            cls = nodeinfo.VIEWS[kind]
+
             switch kind
-                'label'       ➜ v = new label screen name {}
-                'input'       ➜ v = new input screen name {}
-                'matrix'      ➜ v = new matrix screen name
-                'radio'       ➜ v = new radio screen name {focusWrap:'●' hideUnfocused:true}
-                'colorslider' ➜ v = new colorslider screen name 100 ((x) => @popoGradient node x)
+                'label'       ➜ v = new cls screen name {}
+                'input'       ➜ v = new cls screen name {}
+                'matrix'      ➜ v = new cls screen name
+                'radio'       ➜ v = new cls screen name {focusWrap:'●' hideUnfocused:true}
+                'colorslider' ➜ v = new cls screen name 100 ((x) => @popoGradient node x)
 
             v.nodeView = kind
             node.view  = v
