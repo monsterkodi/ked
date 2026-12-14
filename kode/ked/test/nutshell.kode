@@ -1841,7 +1841,12 @@ outsideBody = """
         click {}
         nutshell.height() ▸ 7
 
-        click {} 30
+        click {} 15
+        nutshell.height() ▸ ked.t.rows()
+        click {} 15
+        nutshell.height() ▸ 7
+
+        click {} 25
         nutshell.height() ▸ 7
 
     ▸ ctrl+alt+cmd+c appends without focus

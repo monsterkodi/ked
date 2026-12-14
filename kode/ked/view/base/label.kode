@@ -36,7 +36,7 @@ use              ◆ view
         ret = super event
         ⮐ ret if not @opt.clickable
 
-        over = @hover and @eventCell(event)[0] < @width()
+        over = @hover
 
         if over != @over
             @over = over
