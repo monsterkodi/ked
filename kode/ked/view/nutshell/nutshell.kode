@@ -20,8 +20,9 @@ use              ◆ turns prompt spinner status nutmenu
         @status     = new status  @screen
         @nutmenu    = new nutmenu @screen @turns
         @titleLabel = new label   @screen 'nutshell_title' fg:'nutshell.title' bg:'nutshell.frame' clickable:true
-        @resizer.on 'resize' @onResizer
-        @titleLabel.on 'click' @onTitleClick
+        
+        @resizer.on    'resize' @onResizer
+        @titleLabel.on 'click'  @onTitleClick
 
         @mouseItems = [@titleLabel @nutmenu @resizer @prompt @turns]
         @wheelItems = [@prompt @turns]
@@ -29,10 +30,14 @@ use              ◆ turns prompt spinner status nutmenu
         @setColor 'bg'    theme.nutshell.bg
         @setColor 'frame' theme.nutshell.frame
 
-        post.on 'nutshell.toggle' @toggleActive
-        post.on 'nutshell.update' @onUpdate
-        post.on 'session.merge'   @onSessionMerge
-        post.on 'coco.session'    @onClaudeSession
+        post.on 'nutshell.toggle'     @toggleActive
+        post.on 'nutshell.update'     @onUpdate
+        post.on 'session.merge'       @onSessionMerge
+        post.on 'coco.session'        @onClaudeSession
+        post.on 'nutshell.unmaximize' @unmaximize
+        post.on 'file.open'           @unmaximize
+        post.on 'file.new'            @unmaximize
+        post.on 'goto.line'           @unmaximize
 
     onClaudeSession: session => # the turns belong to one claude session: held ones come back for it, others go
 
@@ -95,6 +100,10 @@ use              ◆ turns prompt spinner status nutmenu
         post.removeListener 'nutshell.update' @onUpdate
         post.removeListener 'session.merge'   @onSessionMerge
         post.removeListener 'coco.session'    @onClaudeSession
+        post.removeListener 'nutshell.unmaximize' @unmaximize
+        post.removeListener 'file.open'       @unmaximize
+        post.removeListener 'file.new'        @unmaximize
+        post.removeListener 'goto.line'       @unmaximize
         @spinner.setBusy false
         @status.stop()
         @turns.stop()
@@ -159,6 +168,13 @@ use              ◆ turns prompt spinner status nutmenu
 
         order = dir > 0 ? {normal:'max' max:'min' min:'normal'} : {normal:'min' min:'max' max:'normal'}
         @setSize order[@sizeState()]
+
+    unmaximize: =>
+
+        # ⮐ if @sizeState() != 'max'
+        half = int (@cells.screen.t.rows()-1)/2
+        @setSize 'normal'
+        @resize half if @height() > half
 
     onTitleClick: event =>
 

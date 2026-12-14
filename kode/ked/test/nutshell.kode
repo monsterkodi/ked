@@ -1895,6 +1895,34 @@ outsideBody = """
         press 'ctrl+cmd+left'
         nutshell.height() ▸ 7
 
+    ▸ opening files unmaximizes the nutshell below half the screen
+
+        setup()
+        half = int (ked.t.rows()-1)/2
+        path = ked.testFile 'tabs/disk.txt'
+        for name in ['file.open' 'file.new' 'goto.line']
+            nutshell.resize 7
+            nutshell.setSize 'max'
+            post.emit name path 0
+            nutshell.height() ▸ 7
+
+        nutshell.resize ked.t.rows()-4
+        nutshell.setSize 'max'
+        post.emit 'nutshell.unmaximize'
+        nutshell.height() ▸ half
+
+        nutshell.resize 7
+        post.emit 'file.open' path
+        nutshell.height() ▸ 7
+
+        nutshell.resize 2
+        post.emit 'file.open' path
+        nutshell.height() ▸ 10
+
+        nutshell.resize ked.t.rows()-6
+        post.emit 'file.open' path
+        nutshell.height() ▸ half
+
     ▸ the title toggles maximized and minimized by mouse
 
         setup()
