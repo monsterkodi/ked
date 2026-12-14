@@ -6,6 +6,7 @@
         label:    {view:  'label'       height:1 }
         matrix:   {view:  'matrix'                                                        focus:true  emits:['submit']}
         slider:   {view:  'colorslider' height:1                                          focus:true  emits:['valueChange']}
+        radio:    {view:  'radio'       height:1                                          focus:true  emits:['selected']}
         input:    {view:  'input'       height:1                           editable:true  focus:true  emits:['valueChange' 'action']}
         text:     {paints:'editor'                flows:true  scales:true  editable:true  focus:true  }
         spinner:  {paints:'live'        height:1  flows:true  scales:true  }
@@ -20,6 +21,7 @@
         label:    [{type:'string'  name:'text'}]
         matrix:   [{type:'string'  name:'chars'}]
         slider:   [{type:'strings' name:'gradient' values:['hue' 'sat' 'val' 'red' 'green' 'blue']} {type:'int' name:'max'} {type:'int' name:'value'}]
+        radio:    [{type:'items'   name:'items'} {type:'int' name:'value'}]
         input:    [{type:'string'  name:'text'} {type:'int' name:'max'}]
         text:     [{type:'string'  name:'syntax'}]
         erase:    [{type:'strings' name:'channels' values:['bg' 'fg' 'char'] multi:true}]

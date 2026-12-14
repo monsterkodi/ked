@@ -3,7 +3,7 @@ use ../tool       ◆ belt sue layout nodeinfo
 use ../../theme   ◆ color
 use ../../util    ◆ config
 use ../../view/nutshell ◆ spinner
-use ../../view/base ◆ label input colorslider matrix
+use ../../view/base ◆ label input colorslider matrix radio
 use ..            ◆ editor
 
 #!popo
@@ -60,7 +60,7 @@ export ->
         v.setColor 'bg' bg if bg?
 
         switch nodeinfo.nodeView node
-            'label' 'matrix'
+            'label' 'matrix' 'radio'
                 v.setColor 'fg' fg if fg?
             'input'
                 v.setColor 'bg_blur' bg if bg?
@@ -299,6 +299,7 @@ export ->
                 'label'       ➜ v = new label screen name {}
                 'input'       ➜ v = new input screen name {}
                 'matrix'      ➜ v = new matrix screen name
+                'radio'       ➜ v = new radio screen name {focusWrap:'●' hideUnfocused:true}
                 'colorslider' ➜ v = new colorslider screen name 100 ((x) => @popoGradient node x)
 
             v.nodeView = kind
@@ -306,6 +307,8 @@ export ->
 
             if kind == 'colorslider'
                 v.on 'valueChange' => node.value = v.getValue()
+            else if kind == 'radio'
+                v.on 'selected' => node.value = v.selectedIndex
             else if kind == 'input'
                 v.state.on 'lines.changed' => node[nodeinfo.typeOfNode(node)] = v.current()
 
@@ -324,6 +327,11 @@ export ->
             'matrix'
                 items = Array.from String(arg ? '')
                 v.setItems items if items.join('') != v.items.join('')
+            'radio'
+                base  = color.values(node.fg ? '#888888')
+                items = (arg ? []).map((item) -> {label:(item.label ? item) color:color.values(item.color ? base)})
+                v.setItems items
+                v.setSelectedIndex node.value ? 0
             'colorslider'
                 v.max = @popoSliderMax node
                 v.setValue node.value ? 0

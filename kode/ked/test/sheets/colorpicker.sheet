@@ -7,17 +7,17 @@ children
         h           9
         children
             .
-                label   |● #3c3cf0|
-                fg      |#3c3cf0|
+                radio
+                    .
+                        label   |#3c3cf0|
+                        color   |#3c3cf0|
+                    .
+                        label   |#3ecc12|
+                        color   |#3ecc12|
+                value   0
                 x       1
                 y       1
-                w       14
-            .
-                label   |○ #3ecc12|
-                fg      |#3ecc12|
-                x       16
-                y       1
-                w       14
+                r       1
             .
                 slider  hue
                 value   240
