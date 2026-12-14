@@ -97,7 +97,8 @@ use ../base      ◆ view
 
             w    = a.cols*2
             mid  = (w-1)/2
-            r    = (a.step*0.25) % (Math.ceil(w/2) + 3)
+            span = Math.ceil(w/2) + 3
+            r    = span - (a.step*0.25) % span
             dots = []
             for x in 0...w
                 behind = r - Math.abs(x-mid)
