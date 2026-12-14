@@ -162,9 +162,10 @@ export ->
         if not @cellRectShowable popup
             @cells.hide_cell_rect @cellRectId
             delete @cellRectId
-        else if not @cellRectId? or not (color eql @cellRectFg)
+        else if not @cellRectId? or not (color eql @cellRectFg) or not ([@cells.x @cells.y] eql @cellRectOrigin)
             @cells.hide_cell_rect @cellRectId
-            @cellRectFg = color
+            @cellRectFg     = color
+            @cellRectOrigin = [@cells.x @cells.y]
             @cellRectId = @cells.draw_cell_rect @cells.cellRect color
 
     popoEditors: node=@rectree out=[] =>
