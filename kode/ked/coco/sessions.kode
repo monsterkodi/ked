@@ -22,6 +22,34 @@ use         ◆ dodo
 
     @projectDir: cwd -> slash.path slash.untilde('~/.claude/projects') sessions.mangle(cwd)
 
+    @entryTitle: entry ->
+
+        ⮐ if not (entry?.type in ['ai-title' 'custom-title'])
+        title = entry.customTitle ? entry.aiTitle
+        title if title is str and valid(title)
+
+    @titleOf: file ->
+
+        try
+            size = fs.statSync(file).size
+            len  = min size 1048576
+            buf  = Buffer.alloc len
+            fd   = fs.openSync file 'r'
+            fs.readSync fd buf 0 len size-len
+            fs.closeSync fd
+            lines = buf.toString().split '\n'
+            i = lines.length
+            while i > 0
+                i -= 1
+                continue if not (lines[i].includes('"ai-title"') or lines[i].includes('"custom-title"'))
+                try
+                    title = sessions.entryTitle JSON.parse(lines[i])
+                    ⮐ title if title
+                catch err
+                    continue
+        catch err
+            undefined
+
     @latest: dir ->
 
         best = undefined
@@ -267,8 +295,8 @@ use         ◆ dodo
         @root = entry.cwd if entry?.cwd is str
 
         if entry?.type in ['ai-title' 'custom-title']
-            title = entry.customTitle ? entry.aiTitle
-            @updates.push title:title if title is str and valid(title)
+            title = sessions.entryTitle entry
+            @updates.push title:title if title
             ⮐
 
         blocks = entry?.message?.content
