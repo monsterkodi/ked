@@ -135,6 +135,8 @@ use              ◆ view crumbs bubble
             if cw > room
                 dropped = @dirs.length
                 cw = 0
+            else if @padLast and bw == 0
+                cw = room
 
         row:row text:text bw:bw cw:cw dropped:dropped
 
@@ -179,6 +181,7 @@ use              ◆ view crumbs bubble
 
         @cells.layout x y w h
 
+        @crumbs.padLast = @padLast
         @crumbs.set m.cw ? @dirs[m.dropped..].join('/') : ''
         @crumbs.layout x0 y m.cw 1
 

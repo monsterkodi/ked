@@ -115,6 +115,18 @@ actions = c ->
         draw c 40
         c.crumbs.path       ▸ 'aaaa/bbbb/cc'
 
+    ▸ padLast fills the width of dir crumps
+
+        c = mk 'a/bb' dirOnly:true
+        c.padLast = true
+        row = draw c 20
+        c.crumbs.cells.cols ▸ 20
+        row.length ▸ 20
+
+        c = mk 'a/bb' dirOnly:true
+        row = draw c 20
+        c.crumbs.cells.cols ▸ 7
+
     ▸ limiting shortens the file name
 
         c = mk 'a/long-name.txt'

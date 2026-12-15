@@ -5,7 +5,7 @@ use ../../util      ◆ fileutil frecent config diritem
 use ../../edit/tool ◆ belt
 use ../../edit/mode ◆ filepos
 use ../../theme     ◆ icons
-use ../base         ◆ crumbs 
+use ../base         ◆ crumps
 use ../menu         ◆ inputchoice
   
 ■quicky□inputchoice
@@ -14,10 +14,12 @@ use ../menu         ◆ inputchoice
 
         super @screen @name ['mapview' 'scroll']
         
-        @crumbs = new crumbs  @screen "#{@name}_crumbs"
+        @crumps = new crumps  @screen "#{@name}_crumps"
 
-        @crumbs.padLast = true
-        @crumbs.setColor 'empty' @color.bg
+        @crumps.dirOnly = true
+        @crumps.padLast = true
+        @crumps.setColor 'empty' @color.bg
+        @crumps.hide()
 
         @choices.useSpans()
         @choices.on 'select' @preview
@@ -25,7 +27,7 @@ use ../menu         ◆ inputchoice
         @choices.mapscr.rowOffset = 0
         @choices.frontRoundOffset = 0
         
-        @crumbs.on 'action' @onCrumbsAction
+        @crumps.on 'action' @onCrumpsAction
 
         post.on 'quicky.files' @showFiles if @name == 'quicky'
 
@@ -40,8 +42,8 @@ use ../menu         ◆ inputchoice
         hs = int @screen.rows/2
         y  = int scy - hs/2 - ih
         
-        cr = @crumbs.visible() ? 1 : 0
-        ch = @crumbs.visible() ? hs : min(hs @choices.numFiltered())
+        cr = @crumps.visible() ? 1 : 0
+        ch = @crumps.visible() ? hs : min(hs @choices.numFiltered())
         h  = ch + ih + cr + 2
 
         cw = @choicesWidth
@@ -49,7 +51,7 @@ use ../menu         ◆ inputchoice
         x  = int scx-w/2
         
         @input.layout    x+2      y+1        w-4   iz
-        @crumbs.layout   x+2      y+1+ih     w-4   cr
+        @crumps.layout   x+2      y+1+ih     w-4   cr
         @choices.layout  x+1      y+1+ih+cr  cw    ch
         @cells.layout    x        y          w     h
 
@@ -60,13 +62,13 @@ use ../menu         ◆ inputchoice
         @arrange()
         @erase()
         @drawFrame()
-        @crumbs.draw()
+        @crumps.draw()
         @drawChoices()
                 
     onMouse: event =>
 
         ⮐ if @hidden()
-        ret = @crumbs.onMouse event ; ⮐ ret if ret?.redraw
+        ret = @crumps.onMouse event ; ⮐ ret if ret?.redraw
         ret = super event           ; ⮐ ret if ret?.redraw
         @hover
                 
@@ -75,7 +77,7 @@ use ../menu         ◆ inputchoice
         items = files.map (path) -> path:path type:'file' 
         for item in items
             diritem.tilde item ' '
-        @crumbs.hide()
+        @crumps.hide()
         @calcWidthAndShowPathItems items
         
     showRecentFiles: =>
@@ -102,7 +104,7 @@ use ../menu         ◆ inputchoice
         @currentDir = slash.dir currentFile
         @currentDir = process.cwd() if empty @currentDir
         
-        @crumbs.hide()
+        @crumps.hide()
         @choices.mapscr.rowOffset = 0
         
         weight = item =>
@@ -244,11 +246,16 @@ use ../menu         ◆ inputchoice
             @openFileInEditor choice.path 
         redraw:true
                 
-    onCrumbsAction: action path =>
+    showCrumps: path =>
+
+        @crumps.set slash.tilde(path)
+        @crumps.show()
+
+    onCrumpsAction: action path =>
 
         switch action
-            
-            'click' ➜ ⮐ @applyChoice tilde:path path:slash.untilde(path)
+
+            'dir' ➜ ⮐ @applyChoice tilde:path path:slash.untilde(path)
     
     onInputAction: action text =>
         

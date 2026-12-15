@@ -39,8 +39,8 @@ use                 ◆ quicky brocol
         hs = int @screen.rows/2
         y  = int scy - hs/2 - ih
         
-        cr = @crumbs.visible() ? 1 : 0
-        ch = @crumbs.visible() ? hs : min(hs @choices.numFiltered())
+        cr = @crumps.visible() ? 1 : 0
+        ch = @crumps.visible() ? hs : min(hs @choices.numFiltered())
 
         w  = min min(@screen.cols 42) max(32 int(@screen.cols/2))
         bw = @brocol.visible() ? w/2 : 0
@@ -52,7 +52,7 @@ use                 ◆ quicky brocol
         fh = @brocol.visible() ? ch : 0
         
         @input.layout    x+2      y+1        w-4   iz
-        @crumbs.layout   x+2      y+1+ih     w-4   cr
+        @crumps.layout   x+2      y+1+ih     w-4   cr
         @choices.layout  x+1      y+1+ih+cr  cw    ch
         @brocol.layout   x+1+cw   y+1+ih+cr  bw    fh
         @cells.layout    x        y           w     h
@@ -63,11 +63,11 @@ use                 ◆ quicky brocol
          
         super()
         
-        if @crumbs.visible()
-            # add left and right padding to crumbs
-            cry = @crumbs.cells.wy(0)-@cells.y
+        if @crumps.visible()
+            # add left and right padding to crumps
+            cry = @crumps.cells.wy(0)-@cells.y
             @cells.set 1                    cry ' ' null @color.bg
-            @cells.set @crumbs.cells.cols+2 cry ' ' null @color.bg
+            @cells.set @crumps.cells.cols+2 cry ' ' null @color.bg
         
         if @brocol.visible()
         
@@ -100,7 +100,7 @@ use                 ◆ quicky brocol
             ⮐ 
 
         @currentDir = dir
-        @crumbs.show @currentDir
+        @showCrumps @currentDir
         
         select ?= items[1]?.path
                

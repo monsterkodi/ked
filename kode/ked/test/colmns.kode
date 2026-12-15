@@ -147,6 +147,26 @@ indexed = files ◯->
 
   ▸ browse
 
+    ▸ the dir crumps open the clicked dir
+
+        browse = ked.browse
+        browse.crumps.visible() ▸ false
+
+        got  = null
+        orig = browse.applyChoice
+        browse.applyChoice = (choice) -> got = choice
+        browse.onCrumpsAction 'dir' '~/x/y'
+        browse.applyChoice = orig
+
+        got.tilde ▸ '~/x/y'
+        got.path  ▸ slash.untilde('~/x/y')
+
+        browse.showCrumps '~/s/ked'
+        browse.crumps.visible() ▸ true
+        browse.crumps.value    ▸ '~/s/ked'
+        browse.crumps.padLast  ▸ true
+        browse.crumps.hide()
+
     ▸ right on the parent row selects the next row
 
         browse = ked.browse

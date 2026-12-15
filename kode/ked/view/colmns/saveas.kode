@@ -44,7 +44,7 @@ use              ◆ browse
     doSaveAs: =>
     
         ⮐ if empty @input.current()
-        path = slash.path @crumbs.path @input.current()
+        path = slash.path @crumps.value @input.current()
         post.emit 'file.saveas' path
         @closeDialog()
         
