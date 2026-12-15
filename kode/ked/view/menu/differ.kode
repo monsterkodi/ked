@@ -5,7 +5,7 @@ use ../../theme     ◆ theme
 use ../../index     ◆ prjcts
 use ../../util      ◆ git config
 use ../../edit      ◆ editor mode
-use ../base         ◆ view
+use ../base         ◆ view crumps
 use                 ◆ searcher
 
 editorClass = editor
@@ -37,6 +37,8 @@ editorClass = editor
                 
         @choices.pageDownRow = @pageDownRow
         @choices.pageUpRow   = @pageUpRow
+
+        @histFile = new crumps @screen "#{@name}_hist"
 
         @diffed = new editorClass @screen "#{@name}_diffed" ['scrllr' 'gutter' 'mouse' 'delta' 'focusCursor']
         @listMouseItems = @mouseItems
@@ -214,16 +216,21 @@ editorClass = editor
         currentFile = ked.currentFile
         gitDir =◯ git.dir currentFile
         
+        @choices.append @historyItems(history gitDir) 'md'
+        post.emit 'redraw'
+
+    historyItems: history gitDir =>
+
         items = []
-        for h in history 
-            items.push 
+        for h in history
+            items.push
                 line:   ' ● ' + h.msg
                 commit: h.commit
                 ext:  'txt'
                 type: 'commit'
 
             for f in h.files
-                
+
                 symbol = switch f.type[0]
                     'D' ➜ @symbol.deleted
                     'A' ➜ @symbol.added
@@ -232,13 +239,26 @@ editorClass = editor
                         ➜ '?'
                 if symbol != '?'
                     items.push
-                        line:  '      ' + symbol + ' ' + f.path
+                        line:  '      ' + symbol + ' '
                         path:   slash.path(gitDir f.path)
+                        file:   f.path
                         commit: h.commit
-        
-        @choices.append items 'md'
-        post.emit 'redraw'
-        
+        items
+
+    drawHistoryFiles: =>
+
+        x = @choices.cells.x + 8
+        w = @choices.cells.x + @choices.cells.cols - x
+
+        for row in 0...@choices.cells.rows
+            item = @choices.fuzzied[@choices.state.s.view[1]+row]
+            break if not item
+            continue if empty item.file
+            @histFile.setColor 'empty' @choices.color.bg
+            @histFile.set item.file
+            @histFile.layout x @choices.cells.y+row w 1
+            @histFile.draw()
+
     showPatch: rev path ◯=>
 
         currentFile = ked.currentFile
@@ -391,7 +411,9 @@ editorClass = editor
     draw: =>
 
         ⮐ if @hidden()
-        ⮐ super() if @diffed.hidden()
+        if @diffed.hidden()
+            super()
+            ⮐ @drawHistoryFiles()
 
         @arrange()
         @erase()

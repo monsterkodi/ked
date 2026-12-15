@@ -230,6 +230,28 @@ actions = c ->
         f.draw()
         f.color.rule     ▸ f.color.selection
 
+    ▸ differ history file rows
+
+        differ = ked.differ
+        differ.show()
+        history = [{commit:'c1' msg:'first' files:[{type:'A' path:'src/a/f.kode'} {type:'M' path:'g.txt'}]}]
+        items = differ.historyItems history '/root'
+        items.map((i) -> i.line) ▸ [' ● first' '      ✔ ' '      ◆ ']
+        items[1].file ▸ 'src/a/f.kode'
+        items[1].path ▸ '/root/src/a/f.kode'
+
+        differ.choices.append items 'md'
+        differ.arrange()
+        ked.screen.init()
+        differ.draw()
+        row = ked.screen.row differ.choices.cells.y+1
+        row.includes('✔') ▸ true
+        row.indexOf('f.kode') > row.indexOf('src') > row.indexOf('✔') ▸ true
+        row.includes('src/a') ▸ false
+        ked.screen.row(differ.choices.cells.y+2).includes('g.txt') ▸ true
+
+        differ.hide()
+
     ▸ text geometry for rows made of text
 
         crumps.partsOfPath('a/bb/f.txt') ▸ ['a' 'bb' 'f.txt']
