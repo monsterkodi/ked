@@ -1,7 +1,7 @@
 use fs
 use ../../kxk      ▪ kseg watcher util post slash
 use ../util        ◆ harness git config diritem
-use ../theme       ◆ icons
+use ../theme       ◆ icons theme
 use ../index       ◆ indexer
 
 
@@ -557,6 +557,28 @@ indexed = files ◯->
         resetShelf()
         dircol.layout 0 0 40 30
         shelf.cells.rows ▸ 0
+
+    ▸ dir rows are crumps
+
+        resetShelf()
+        dir = util.testDir 'shelf-c'
+        shelf.open()
+        shelf.add dir 'dir'
+        dircol.layout 0 0 60 30
+        shelf.draw()
+
+        shelf.crumps.dirOnly ▸ true
+        shelf.crumps.crumbs.color.fg ▸ theme.crumbs.fg
+        shelf.crumps.crumbs.color.hover ▸ theme.dirtree.crumbs.hover
+
+        item = shelf.fuzzied[0]
+        shelf.splitAtCol(item 0)[0] ▸ 0
+        shelf.splitAtCol(item 0)[1] ▸ '/tmp'
+        [si path] = shelf.splitAtCol item 200
+        si   ▸ 2
+        path ▸ dir
+
+        resetShelf()
 
     ▸ navigation
 

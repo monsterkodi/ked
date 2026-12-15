@@ -1,7 +1,7 @@
 use ../../../kxk ▪ post slash
 use ../../theme  ◆ theme
 use ../../util   ◆ config diritem
-use ../base      ◆ crumbs
+use ../base      ◆ crumps
 use ../menu      ◆ choices
 
 ■shelf□choices
@@ -15,13 +15,16 @@ use ../menu      ◆ choices
 
         @useSpans()
 
-        @crumbs     = new crumbs @screen "#{@name}_crumbs"
+        @crumps     = new crumps @screen "#{@name}_crumps"
         @entries    = []
         @prevFocus  = null
         @hoverRow   = -1
         @hoverSplit = -1
 
-        @crumbs.setColor 'hover' theme.dirtree.crumbs.hover
+        @crumps.dirOnly = true
+        @crumps.crumbs.setColor 'fg'    theme.crumbs.fg
+        @crumps.crumbs.setColor 'bg'    theme.crumbs.bg
+        @crumps.crumbs.setColor 'hover' theme.dirtree.crumbs.hover
 
         @loadSession ked.session.get('shelf')
 
@@ -59,7 +62,7 @@ use ../menu      ◆ choices
         @setColor 'cursor_main'  bg
         @setColor 'cursor_empty' bg
         @scroll.setColor 'bg'    bg
-        @crumbs.setColor 'empty' bg
+        @crumps.setColor 'empty' bg
 
     layout: x y w h =>
 
@@ -169,17 +172,17 @@ use ../menu      ◆ choices
 
 #!crumbs
 
-    crumbsForItem: item =>
+    crumpsForItem: item =>
 
-        @crumbs.set slash.tilde(item.path)
-        @crumbs.layout @cells.x-1 @cells.y @cells.cols+1 1
-        @crumbs
+        @crumps.set slash.tilde(item.path)
+        @crumps.layout @cells.x-1 @cells.y @cells.cols+1 1
+        @crumps
 
     splitAtCol: item col =>
 
-        crumbs = @crumbsForItem item
-        si = crumbs.splitIndexAtCol col+1
-        [si crumbs.pathAtSplitIndex(si)]
+        crumps = @crumpsForItem item
+        si = crumps.partAtCol(col+1)?.dir ? crumps.dirs.length-1
+        [si crumps.dirPath(si)]
 
     draw: =>
 
@@ -197,11 +200,11 @@ use ../menu      ◆ choices
             break if not item
             continue if item.type != 'dir'
 
-            @crumbs.setColor 'bg' (index == selected ? @color.hover.bg : theme.crumbs.bg)
-            @crumbs.set slash.tilde(item.path)
-            @crumbs.layout @cells.x-1 @cells.y+row @cells.cols+1 1
-            @crumbs.hoverIndex = index == @hoverRow ? @hoverSplit : null
-            @crumbs.draw()
+            @crumps.crumbs.setColor 'bg' (index == selected ? @color.hover.bg : theme.crumbs.bg)
+            @crumps.set slash.tilde(item.path)
+            @crumps.layout @cells.x-1 @cells.y+row @cells.cols+1 1
+            @crumps.crumbs.hoverIndex = index == @hoverRow ? @hoverSplit-@crumps.dropped : null
+            @crumps.draw()
 
 #!mouse
 
