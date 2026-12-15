@@ -1,4 +1,4 @@
-var _k_ = {extend: function (c,p) {for (var k in p) { if (Object.hasOwn(p, k)) c[k] = p[k] } function ctor() { this.constructor = c; } ctor.prototype = p.prototype; c.prototype = new ctor(); c.__super__ = p.prototype; return c;}, list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, isStr: function (o) {return typeof o === 'string' || o instanceof String}, empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}}
+var _k_ = {extend: function (c,p) {for (var k in p) { if (Object.hasOwn(p, k)) c[k] = p[k] } function ctor() { this.constructor = c; } ctor.prototype = p.prototype; c.prototype = new ctor(); c.__super__ = p.prototype; return c;}, list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, isStr: function (o) {return typeof o === 'string' || o instanceof String}, isArr: function (o) {return Array.isArray(o)}, empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}, in: function (a,l) {return (typeof l === 'string' && typeof a === 'string' && a.length ? '' : []).indexOf.call(l,a) >= 0}}
 
 var sheenode
 
@@ -13,6 +13,8 @@ import tripleinput from "../base/tripleinput.js"
 import layout from "../../edit/tool/layout.js"
 import nodeinfo from "../../edit/tool/nodeinfo.js"
 
+import spinner from "../nutshell/spinner.js"
+
 
 sheenode = (function ()
 {
@@ -23,39 +25,73 @@ sheenode = (function ()
         this.name = name
         this.funcol = funcol
     
-        var input, label
+        var i, input, label, row
 
         this["draw"] = this["draw"].bind(this)
         this["layout"] = this["layout"].bind(this)
         this["onNode"] = this["onNode"].bind(this)
         this["onMouseEnter"] = this["onMouseEnter"].bind(this)
         this["onArgAction"] = this["onArgAction"].bind(this)
-        this["onTypeAction"] = this["onTypeAction"].bind(this)
+        this["parseArg"] = this["parseArg"].bind(this)
+        this["argKey"] = this["argKey"].bind(this)
         this["onHeightChange"] = this["onHeightChange"].bind(this)
         this["onInputChange"] = this["onInputChange"].bind(this)
+        this["setArgs"] = this["setArgs"].bind(this)
         sheenode.__super__.constructor.call(this,this.editor.screen,this.name)
-        this.height = 7
         this.setColor('bg',theme.uniko.bg)
         label = {width:1}
-        this.typeArg = new tripleinput(this.screen,`${this.name}_typearg`,['type','arg'])
+        this.argRows = []
+        for (i = 0; i < 3; i++)
+        {
+            row = new tripleinput(this.screen,`${this.name}_arg${i}`,['arg'],{minWidth:4,label:{width:9}})
+            row.inputs[0].on('action',this.argAction(i))
+            this.argRows.push(row)
+        }
         this.xwrInput = new tripleinput(this.screen,`${this.name}_xwr`,['x','w','r'],{number:true,minWidth:4,min:0,max:999,percent:true,label:label})
         this.yhbInput = new tripleinput(this.screen,`${this.name}_yhb`,['y','h','b'],{number:true,minWidth:4,min:0,max:999,percent:true,label:label})
         this.yhbInput.inputs[1].opt = Object.assign({},this.yhbInput.inputs[1].opt,{scaled:true})
-        this.items = [this.typeArg,this.xwrInput,this.yhbInput]
-        this.focusRing = this.typeArg.inputs.concat(this.xwrInput.inputs).concat(this.yhbInput.inputs)
-        this.mouseItems = this.items
-        this.wheelItems = [this.xwrInput,this.yhbInput]
-        var list = _k_.list(this.focusRing)
+        this.posInputs = this.xwrInput.inputs.concat(this.yhbInput.inputs)
+        var list = _k_.list(this.posInputs)
         for (var _a_ = 0; _a_ < list.length; _a_++)
         {
             input = list[_a_]
             input.on('valueChange',this.onInputChange)
+        }
+        var list1 = _k_.list(this.posInputs.concat(this.argRows.map(function (r)
+        {
+            return r.inputs[0]
+        })))
+        for (var _b_ = 0; _b_ < list1.length; _b_++)
+        {
+            input = list1[_b_]
             input.focusAction = 'selectAll'
             input.blurAction = 'deselect'
         }
-        this.typeArg.inputs[0].on('action',this.onTypeAction)
-        this.typeArg.inputs[1].on('action',this.onArgAction)
+        this.args = []
+        this.setArgs([])
         this.isVisible = false
+    }
+
+    sheenode.prototype["argAction"] = function (idx)
+    {
+        return (function (action, text)
+        {
+            return this.onArgAction(idx,action,text)
+        }).bind(this)
+    }
+
+    sheenode.prototype["setArgs"] = function (args)
+    {
+        this.args = args
+        this.argCount = args.length
+        this.height = 1 + 2 * (this.argCount + 2)
+        this.items = this.argRows.slice(0,this.argCount).concat([this.xwrInput,this.yhbInput])
+        this.focusRing = this.argRows.slice(0,this.argCount).map(function (r)
+        {
+            return r.inputs[0]
+        }).concat(this.posInputs)
+        this.mouseItems = this.items
+        return this.wheelItems = [this.xwrInput,this.yhbInput]
     }
 
     sheenode.prototype["onInputChange"] = function (value, name)
@@ -124,55 +160,135 @@ sheenode = (function ()
         return this.emit('shee.node',this.node)
     }
 
-    sheenode.prototype["onTypeAction"] = function (action, text)
+    sheenode.prototype["argKey"] = function (idx)
     {
-        var old
+        return (idx === 0 ? nodeinfo.typeOfNode(this.node) : this.args[idx].name)
+    }
+
+    sheenode.prototype["argValues"] = function (arg)
+    {
+        if (_k_.isArr(arg.values))
+        {
+            return arg.values
+        }
+        if (arg.values === 'spinner.animations')
+        {
+            return Object.keys(spinner.animations)
+        }
+        return []
+    }
+
+    sheenode.prototype["argText"] = function (arg, value)
+    {
+        if (!(value != null))
+        {
+            return ''
+        }
+        switch (arg.type)
+        {
+            case 'items':
+                return ((_k_.isArr(value) ? value : [value])).map(function (i)
+                {
+                    var _109_78_
+
+                    return ((_109_78_=i.label) != null ? _109_78_ : i)
+                }).join(' ')
+
+            case 'strings':
+                return (_k_.isArr(value) ? value.join(' ') : String(value))
+
+        }
+
+        return String(value)
+    }
+
+    sheenode.prototype["parseArg"] = function (arg, text, old)
+    {
+        var known, values, words, _127_55_
+
+        words = text.trim().split(/\s+/).filter(function (w)
+        {
+            return w.length
+        })
+        switch (arg.type)
+        {
+            case 'int':
+                if (_k_.empty(words))
+                {
+                    return null
+                }
+                if (!/^\d+$/.test(words[0]))
+                {
+                    return undefined
+                }
+                return parseInt(words[0])
+
+            case 'strings':
+                values = this.argValues(arg)
+                if (words.some(function (w)
+                    {
+                        return !(_k_.in(w,values))
+                    }))
+                {
+                    return undefined
+                }
+                if (words.length > 1 && !arg.multi)
+                {
+                    return undefined
+                }
+                return (words.length > 1 ? words : (((_127_55_=words[0]) != null ? _127_55_ : '')))
+
+            case 'items':
+                known = ((_k_.isArr(old) ? old : [])).filter(function (i)
+                {
+                    return (i.label != null)
+                })
+                return words.map(function (w)
+                {
+                    var _130_67_
+
+                    return ((_130_67_=known.find(function (i)
+                    {
+                        return i.label === w
+                    })) != null ? _130_67_ : w)
+                })
+
+        }
+
+        return text
+    }
+
+    sheenode.prototype["onArgAction"] = function (idx, action, text)
+    {
+        var arg, key, value
 
         if (action !== 'change')
         {
             return
         }
-        old = nodeinfo.typeOfNode(this.node)
-        if (_k_.empty(text))
+        if (!(this.node != null))
         {
-            if ((old != null))
-            {
-                delete this.node[old]
-            }
+            return
         }
-        else if (nodeinfo.isNodeType(text))
+        arg = this.args[idx]
+        key = this.argKey(idx)
+        if (!(arg != null) || !(key != null))
         {
-            if ((old != null) && old !== text)
-            {
-                delete this.node[old]
-            }
-            if (!nodeinfo.TYPES[text].scales)
-            {
-                delete this.node.scale
-            }
-            this.node[text] = this.typeArg.inputs[1].current()
+            return
+        }
+        value = this.parseArg(arg,text,this.node[key])
+        if (value === undefined)
+        {
+            return
+        }
+        if (value === null)
+        {
+            delete this.node[key]
         }
         else
         {
-            return
+            this.node[key] = value
         }
-        return this.emit('shee.node',this.node)
-    }
-
-    sheenode.prototype["onArgAction"] = function (action, text)
-    {
-        var type
-
-        if (action !== 'change')
-        {
-            return
-        }
-        type = nodeinfo.typeOfNode(this.node)
-        if (!(type != null))
-        {
-            return
-        }
-        this.node[type] = text
         return this.emit('shee.node',this.node)
     }
 
@@ -189,18 +305,24 @@ sheenode = (function ()
     {
         this.node = node
     
-        var arg, idx, type, _125_51_, _126_51_, _127_51_, _129_51_, _131_51_
+        var arg, i, idx, row, type, _166_37_, _173_51_, _174_51_, _175_51_, _177_51_, _179_51_
 
         type = nodeinfo.typeOfNode(node)
-        arg = nodeinfo.argOfNode(node)
-        this.typeArg.inputs[0].showText(String((type != null ? type : '')))
-        this.typeArg.inputs[1].showText(String((arg != null ? arg : '')))
-        this.xwrInput.inputs[0].showText(String(((_125_51_=node.x) != null ? _125_51_ : '')))
-        this.xwrInput.inputs[1].showText(String(((_126_51_=node.w) != null ? _126_51_ : '')))
-        this.xwrInput.inputs[2].showText(String(((_127_51_=node.r) != null ? _127_51_ : '')))
-        this.yhbInput.inputs[0].showText(String(((_129_51_=node.y) != null ? _129_51_ : '')))
+        this.setArgs(((_166_37_=nodeinfo.ARGS[type]) != null ? _166_37_ : []))
+        var list = _k_.list(this.args)
+        for (i = 0; i < list.length; i++)
+        {
+            arg = list[i]
+            row = this.argRows[i]
+            row.items[0].set(arg.name)
+            row.inputs[0].showText(this.argText(arg,node[this.argKey(i)]))
+        }
+        this.xwrInput.inputs[0].showText(String(((_173_51_=node.x) != null ? _173_51_ : '')))
+        this.xwrInput.inputs[1].showText(String(((_174_51_=node.w) != null ? _174_51_ : '')))
+        this.xwrInput.inputs[2].showText(String(((_175_51_=node.r) != null ? _175_51_ : '')))
+        this.yhbInput.inputs[0].showText(String(((_177_51_=node.y) != null ? _177_51_ : '')))
         this.yhbInput.inputs[1].showText(layout.heightText(node))
-        this.yhbInput.inputs[2].showText(String(((_131_51_=node.b) != null ? _131_51_ : '')))
+        this.yhbInput.inputs[2].showText(String(((_179_51_=node.b) != null ? _179_51_ : '')))
         idx = (this.node.bg && !this.node.fg ? 1 : 0)
         if ((this.funcol != null ? this.funcol.visible() : undefined) && this.funcol.active && !this.funcol.collapsed())
         {
@@ -238,4 +360,4 @@ sheenode = (function ()
 
 export default sheenode;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoic2hlZW5vZGUuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL3ZpZXcvY29sbW5zL3NoZWVub2RlLmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7T0FDc0IsV0FBVDs7T0FDUyxZQUFaOztPQUNZLFdBQWY7T0FBb0IsWUFBcEI7T0FBMEIsa0JBQTFCOztPQUNlLGFBQVA7T0FBYyxlQUFkOzs7QUFFZCxZQUFEOzt5QkFBVTthQU9OLFVBQUksUUFBUSxNQUFNOztRQUFmO1FBQVE7UUFBTTs7Ozs7Ozs7Ozs7O2lEQUVQLEtBQUMsT0FBTyxPQUFPLEtBQUM7UUFFdEIsS0FBQyxTQUFTO1FBRVYsS0FBQyxTQUFTLEtBQUssTUFBTSxNQUFNO1FBRTNCLFNBQVEsTUFBTTtRQUVkLEtBQUMsY0FBaUIsWUFBWSxLQUFDLFVBQVUsS0FBQyxnQkFBaUIsT0FBTztRQUNsRSxLQUFDLGVBQWlCLFlBQVksS0FBQyxVQUFVLEtBQUMsWUFBYSxJQUFJLElBQUksTUFBSyxPQUFPLEtBQUssU0FBUyxFQUFFLElBQUksRUFBRSxJQUFJLElBQUksUUFBUSxLQUFLLE1BQU07UUFDNUgsS0FBQyxlQUFpQixZQUFZLEtBQUMsVUFBVSxLQUFDLFlBQWEsSUFBSSxJQUFJLE1BQUssT0FBTyxLQUFLLFNBQVMsRUFBRSxJQUFJLEVBQUUsSUFBSSxJQUFJLFFBQVEsS0FBSyxNQUFNO1FBRTVILEtBQUMsU0FBUyxPQUFPLEdBQUcsTUFBTSxPQUFPLFVBQVUsS0FBQyxTQUFTLE9BQU8sR0FBRyxLQUFLLE9BQU87UUFFM0UsS0FBQyxTQUFjLEtBQUMsUUFBUSxLQUFDLFNBQVMsS0FBQztRQUNuQyxLQUFDLFlBQWEsS0FBQyxRQUFRLE9BQU8sT0FBTyxLQUFDLFNBQVMsUUFBUSxPQUFPLEtBQUMsU0FBUztRQUN4RSxLQUFDLGFBQWEsS0FBQztRQUNmLEtBQUMsY0FBYyxLQUFDLFNBQVMsS0FBQzs0QkFFYixLQUFDOzs7WUFBVjtZQUNBLE1BQU0sR0FBRyxjQUFjLEtBQUM7WUFDeEIsTUFBTSxjQUFjO1lBQ3BCLE1BQU0sYUFBYzs7UUFFeEIsS0FBQyxRQUFRLE9BQU8sR0FBRyxHQUFHLFNBQVMsS0FBQztRQUNoQyxLQUFDLFFBQVEsT0FBTyxHQUFHLEdBQUcsU0FBUyxLQUFDO1FBRWhDLEtBQUMsWUFBWTs7O3dCQUVqQiw0QkFBZSxPQUFNOztZQUVkLEtBQUssU0FBUzs7bUJBQ1gsS0FBQyxlQUFlOztjQUVMLFVBQVQsVUFBaUIsTUFBTSxTQUFTOztZQUNwQyxpQkFBWTs7WUFHWixLQUFLLFNBQVM7O1lBQVUsS0FBQyxLQUFLLElBQUk7O2lCQUNsQyxLQUFLLFNBQVM7O1lBQVUsS0FBQyxLQUFLLElBQUk7bUJBQWUsS0FBQyxLQUFLO21CQUFXLEtBQUMsS0FBSztZQUFNLEtBQUMsU0FBUyxPQUFPLEdBQUcsSUFBSTs7aUJBQ3RHLEtBQUssU0FBUzs7WUFBVSxLQUFDLEtBQUssSUFBSTttQkFBZSxLQUFDLEtBQUs7bUJBQVcsS0FBQyxLQUFLO1lBQU0sS0FBQyxTQUFTLE9BQU8sR0FBRyxJQUFJOztpQkFDdEcsS0FBSyxTQUFTOztZQUFVLEtBQUMsS0FBSyxJQUFJOztpQkFDbEMsS0FBSyxTQUFTOztZQUFVLEtBQUMsS0FBSyxJQUFJO21CQUFlLEtBQUMsS0FBSzttQkFBVyxLQUFDLEtBQUs7WUFBTSxLQUFDLFNBQVMsT0FBTyxHQUFHLElBQUk7O2VBRTFHLEtBQUMsS0FBSyxZQUFZLEtBQUM7Ozt3QkFFdkIsNkJBQWdCOzs7O1FBRVosU0FBUyxPQUFPLFlBQVk7Y0FFbkI7Ozs7UUFFVCxLQUFDLEtBQUssSUFBSSxPQUFPO1lBRWQsT0FBTyxRQUFROztZQUNkLEtBQUMsS0FBSyxRQUFRLE9BQU87Ozs7bUJBRWQsS0FBQyxLQUFLOztlQUVWLEtBQUMsS0FBSztlQUNOLEtBQUMsS0FBSztRQUNiLEtBQUMsU0FBUyxPQUFPLEdBQUcsSUFBSTtlQUV4QixLQUFDLEtBQUssWUFBWSxLQUFDOzs7d0JBRXZCLDJCQUFjLFFBQU87Ozs7WUFFWixXQUFVOzs7O1FBRWYsTUFBTSxTQUFTLFdBQVcsS0FBQztzQkFFbEI7O2lCQUNnQjs7dUJBQWQsS0FBQyxLQUFLOzs7aUJBQ1QsU0FBUyxXQUFXOztpQkFDSCxnQkFBUyxRQUFPOzt1QkFBOUIsS0FBQyxLQUFLOztpQkFDYSxTQUFTLE1BQU0sTUFBTTs7dUJBQXhDLEtBQUMsS0FBSzs7WUFDYixLQUFDLEtBQUssUUFBUSxLQUFDLFFBQVEsT0FBTyxHQUFHOzs7Ozs7ZUFJckMsS0FBQyxLQUFLLFlBQVksS0FBQzs7O3dCQUV2QiwwQkFBYSxRQUFPOzs7O1lBRVgsV0FBVTs7OztRQUVmLE9BQU8sU0FBUyxXQUFXLEtBQUM7Y0FFbkI7Ozs7UUFFVCxLQUFDLEtBQUssUUFBUTtlQUVkLEtBQUMsS0FBSyxZQUFZLEtBQUM7Ozt3QkFFdkIsMkJBQWM7O1lBRVAsS0FBQzs7WUFDQSxLQUFLLEtBQUssa0JBQWtCLEtBQUMsS0FBSzs7eURBRWhDOzs7d0JBRVYscUJBQVM7O1FBQUQ7Ozs7UUFFSixPQUFPLFNBQVMsV0FBVztRQUMzQixNQUFPLFNBQVMsVUFBVTtRQUUxQixLQUFDLFFBQVEsT0FBTyxHQUFHLFNBQVMsUUFBTyxlQUFBLE9BQU87UUFDMUMsS0FBQyxRQUFRLE9BQU8sR0FBRyxTQUFTLFFBQU8sY0FBQSxNQUFNO1FBRXpDLEtBQUMsU0FBUyxPQUFPLEdBQUcsU0FBUyxrQkFBTyxLQUFLLHdCQUFJO1FBQzdDLEtBQUMsU0FBUyxPQUFPLEdBQUcsU0FBUyxrQkFBTyxLQUFLLHdCQUFJO1FBQzdDLEtBQUMsU0FBUyxPQUFPLEdBQUcsU0FBUyxrQkFBTyxLQUFLLHdCQUFJO1FBRTdDLEtBQUMsU0FBUyxPQUFPLEdBQUcsU0FBUyxrQkFBTyxLQUFLLHdCQUFJO1FBQzdDLEtBQUMsU0FBUyxPQUFPLEdBQUcsU0FBUyxPQUFPLFdBQVc7UUFDL0MsS0FBQyxTQUFTLE9BQU8sR0FBRyxTQUFTLGtCQUFPLEtBQUssd0JBQUk7UUFFN0MsT0FBTSxLQUFDLEtBQUssT0FBVyxLQUFDLEtBQUssS0FBSyxJQUFJO2FBQ25DLEtBQUMsaUJBQUQsS0FBQyxPQUFRLDBCQUFjLEtBQUMsT0FBTyxXQUFlLEtBQUMsT0FBTzs7bUJBQ3JELEtBQUssS0FBSyxvQkFBb0IsS0FBQyxLQUFLLEdBQUcsS0FBQyxLQUFLLEtBQUksTUFBTSxNQUFNLE9BQU8sSUFBSSxLQUFLLEtBQUM7Ozs7d0JBRXRGLHFCQUFRLEdBQUUsR0FBRSxHQUFFOzs0Q0FFSixFQUFFLEVBQUUsRUFBRTs7ZUFFWixLQUFDLFlBQVksRUFBRSxFQUFFLEVBQUUsRUFBRSxLQUFDOzs7d0JBRTFCOzs7O1lBRVMsS0FBQyxZQUFZLEtBQUM7Ozs7UUFFbkIsS0FBQyxNQUFNLFVBQVUsRUFBRSxFQUFFLEdBQUcsR0FBRyxJQUFJLEtBQUssS0FBQyxNQUFNOzRCQUUvQixLQUFDOzs7WUFBVDtZQUNBLEtBQUs7Ozs7O1dBL0loQjs7O2VBbUpNIn0=
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoic2hlZW5vZGUuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL3ZpZXcvY29sbW5zL3NoZWVub2RlLmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7T0FDc0IsV0FBVDs7T0FDUyxZQUFaOztPQUNZLFdBQWY7T0FBb0IsWUFBcEI7T0FBMEIsa0JBQTFCOztPQUNlLGFBQVA7T0FBYyxlQUFkOztPQUNPLGNBQWY7OztBQUVOLFlBQUQ7O3lCQUFVO2FBT04sVUFBSSxRQUFRLE1BQU07O1FBQWY7UUFBUTtRQUFNOzs7Ozs7Ozs7Ozs7OztpREFFUCxLQUFDLE9BQU8sT0FBTyxLQUFDO1FBRXRCLEtBQUMsU0FBUyxLQUFLLE1BQU0sTUFBTTtRQUUzQixTQUFRLE1BQU07UUFFZCxLQUFDO2FBQ0csSUFBSyxPQUFJOztZQUNULFVBQVUsWUFBWSxLQUFDLFVBQVUsS0FBQyxXQUFXLEtBQUssUUFBTyxTQUFTLEVBQUUsT0FBTyxNQUFNO1lBQ2pGLElBQUksT0FBTyxHQUFHLEdBQUcsU0FBUyxLQUFDLFVBQVU7WUFDckMsS0FBQyxRQUFRLEtBQUs7O1FBRWxCLEtBQUMsZUFBaUIsWUFBWSxLQUFDLFVBQVUsS0FBQyxZQUFhLElBQUksSUFBSSxNQUFLLE9BQU8sS0FBSyxTQUFTLEVBQUUsSUFBSSxFQUFFLElBQUksSUFBSSxRQUFRLEtBQUssTUFBTTtRQUM1SCxLQUFDLGVBQWlCLFlBQVksS0FBQyxVQUFVLEtBQUMsWUFBYSxJQUFJLElBQUksTUFBSyxPQUFPLEtBQUssU0FBUyxFQUFFLElBQUksRUFBRSxJQUFJLElBQUksUUFBUSxLQUFLLE1BQU07UUFFNUgsS0FBQyxTQUFTLE9BQU8sR0FBRyxNQUFNLE9BQU8sVUFBVSxLQUFDLFNBQVMsT0FBTyxHQUFHLEtBQUssT0FBTztRQUUzRSxLQUFDLFlBQVksS0FBQyxTQUFTLE9BQU8sT0FBTyxLQUFDLFNBQVM7NEJBRWxDLEtBQUM7OztZQUFWO1lBQ0EsTUFBTSxHQUFHLGNBQWMsS0FBQzs7NkJBRWYsS0FBQyxVQUFVLE9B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

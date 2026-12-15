@@ -16,19 +16,24 @@
         image:    {paints:'image'                 flows:true  }
         bg:       {paints:'colors' }
         fg:       {paints:'colors' }
-        erase:    {paints:'none'}
+        erase:    {paints:'none'   }
 
     @ARGS:
 
         label:    [{type:'string'  name:'text'}]
         matrix:   [{type:'string'  name:'chars'}]
-        slider:   [{type:'strings' name:'gradient' values:['hue' 'sat' 'val' 'red' 'green' 'blue']} {type:'int' name:'max'} {type:'int' name:'value'}]
-        radio:    [{type:'items'   name:'items'} {type:'int' name:'value'}]
-        input:    [{type:'string'  name:'text'} {type:'int' name:'max'}]
+        slider:   [{type:'strings' name:'gradient'  values:['hue' 'sat' 'val' 'red' 'green' 'blue']} 
+                   {type:'int'     name:'max'} 
+                   {type:'int'     name:'value'}]
+        radio:    [{type:'items'   name:'items'} 
+                   {type:'int'     name:'value'}]
+        input:    [{type:'string'  name:'text'}  
+                   {type:'int'     name:'max'  }]
         text:     [{type:'string'  name:'syntax'}]
-        erase:    [{type:'strings' name:'channels' values:['bg' 'fg' 'char'] multi:true}]
+        erase:    [{type:'strings' name:'channels'  values:['bg' 'fg' 'char'] multi:true}]
         pattern:  [{type:'string'  name:'chars'}]
-        spinner:  [{type:'strings' name:'animation' values:'spinner.animations'} {type:'int' name:'fps'}]
+        spinner:  [{type:'strings' name:'animation' values:'spinner.animations'} 
+                   {type:'int'     name:'fps'}]
         image:    [{type:'file'    name:'path'}]
         bg:       [{type:'color'   name:'color'}]
         fg:       [{type:'color'   name:'color'}]

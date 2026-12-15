@@ -17,11 +17,17 @@ use              ◆ sheetree sheenode
         @mouseItems = [@sheetree @sheenode]
         @wheelItems = @mouseItems
         
-        @sheetree.on 'tree.node' @sheenode.onNode
+        @sheetree.on 'tree.node' @onTreeNode
         @sheenode.on 'shee.node' @sheetree.onNode
-        
+
         post.on 'file.loaded' @onFileLoaded
-                
+
+    onTreeNode: node =>
+
+        height = @sheenode.height
+        @sheenode.onNode node
+        @relayout() if @sheenode.height != height
+
     onFileLoaded: path =>
     
         if @editor.state.rectree?
