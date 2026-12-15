@@ -110,9 +110,8 @@ crumps
         bg                                  #44a   
         hover                               #88f   
     file
-        fg                                  #aaa   
         bg                                  #222   
-        hover                               #888   
+        hover                               #555   
     
 shelf
     bg                                      #181818

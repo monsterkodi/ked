@@ -15,8 +15,6 @@ use ../base      ◆ crumps
         @setColor 'bg'   theme.diff['divider bg']
         @setColor 'rule' theme.diff.divider
 
-        @crumbs.setColor 'bg'    theme.dirtree.crumbs.bg
-        @crumbs.setColor 'hover' theme.dirtree.crumbs.hover
         @setColor 'empty' @color.bg
 
         @key = null
@@ -32,13 +30,13 @@ use ../base      ◆ crumps
         @base = root
         super path
 
-    draw: =>
-
-        ⮐ if @hidden()
-
-        @bubble.setColor 'bg' theme.diff["file #{@status}"] ? theme.hover.blur
-
-        super()
+#     draw: =>
+# 
+#         ⮐ if @hidden()
+# 
+#         # @bubble.setColor 'bg' theme.diff["file #{@status}"] ? theme.hover.blur
+# 
+#         super()
 
     onMouse: event =>
 

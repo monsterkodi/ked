@@ -209,7 +209,7 @@ actions = c ->
         f.layout 0 0 30 1
         f.draw()
         f.bubble.item.tilde ▸ 'a.kode'
-        f.bubble.color.bg   ▸ theme.diff['file added']
+        # f.bubble.color.bg   ▸ theme.diff['file added']
         ked.screen.get_fg(29 0) ▸ theme.diff.divider
         f.crumbs.hoverIndex = 0
         f.onCrumbsAction 'click' 'src' {}

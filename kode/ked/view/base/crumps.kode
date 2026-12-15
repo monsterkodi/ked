@@ -26,6 +26,12 @@ use              ◆ view crumbs bubble
         @crumbs = new crumbs screen "#{@name}_crumbs"
         @bubble = new bubble screen "#{@name}_bubble"
 
+        @crumbs.setColor 'fg'    theme.crumps.dir.fg
+        @crumbs.setColor 'bg'    theme.crumps.dir.bg
+        @crumbs.setColor 'hover' theme.crumps.dir.hover
+        @bubble.setColor 'bg'    theme.crumps.file.bg
+        @bubble.setColor 'hover' theme.crumps.file.hover
+
         @crumbs.dotlessRelative = true
         @crumbs.on 'action' @onCrumbsAction
         @bubble.on 'action' @onBubbleAction

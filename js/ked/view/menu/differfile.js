@@ -16,13 +16,10 @@ differfile = (function ()
     function differfile (screen, name)
     {
         this["onMouse"] = this["onMouse"].bind(this)
-        this["draw"] = this["draw"].bind(this)
         this["set"] = this["set"].bind(this)
         differfile.__super__.constructor.call(this,screen,name)
         this.setColor('bg',theme.diff['divider bg'])
         this.setColor('rule',theme.diff.divider)
-        this.crumbs.setColor('bg',theme.dirtree.crumbs.bg)
-        this.crumbs.setColor('hover',theme.dirtree.crumbs.hover)
         this.setColor('empty',this.color.bg)
         this.key = null
     }
@@ -40,18 +37,6 @@ differfile = (function ()
         this.key = key
         this.base = root
         return differfile.__super__.set.call(this,path)
-    }
-
-    differfile.prototype["draw"] = function ()
-    {
-        var _39_60_
-
-        if (this.hidden())
-        {
-            return
-        }
-        this.bubble.setColor('bg',((_39_60_=theme.diff[`file ${this.status}`]) != null ? _39_60_ : theme.hover.blur))
-        return differfile.__super__.draw.call(this)
     }
 
     differfile.prototype["onMouse"] = function (event)
@@ -72,4 +57,4 @@ differfile = (function ()
 
 export default differfile;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZGlmZmVyZmlsZS5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4va29kZS9rZWQvdmlldy9tZW51L2RpZmZlcmZpbGUua29kZSJdLCJtYXBwaW5ncyI6Ijs7OztPQUFhLFVBQUE7SUFBTTs7T0FDQSxZQUFUOztPQUNTLGFBQVo7OztBQUVOLGNBQUQ7OzJCQUFZO2FBTVIsWUFBRyxRQUFPOzs7OzttREFFQSxPQUFPO1FBRWIsS0FBQyxTQUFTLEtBQU8sTUFBTSxLQUFLO1FBQzVCLEtBQUMsU0FBUyxPQUFPLE1BQU0sS0FBSztRQUU1QixLQUFDLE9BQU8sU0FBUyxLQUFRLE1BQU0sUUFBUSxPQUFPO1FBQzlDLEtBQUMsT0FBTyxTQUFTLFFBQVEsTUFBTSxRQUFRLE9BQU87UUFDOUMsS0FBQyxTQUFTLFFBQVEsS0FBQyxNQUFNO1FBRXpCLEtBQUMsTUFBTTs7OzBCQUVYLGtCQUFLLE1BQUssTUFBSzs7OztRQUVYLEtBQUMsU0FBUztRQUVWLFNBQVMsUUFBUTtZQUNaLFFBQU8sS0FBQzs7OztRQUNiLEtBQUMsTUFBTTtRQUVQLEtBQUMsT0FBTztrREFDRjs7OzBCQUVWOzs7O1lBRVMsS0FBQzs7OztRQUVOLEtBQUMsT0FBTyxTQUFTLGVBQUssTUFBTSxhQUFhLEtBQUMsK0JBQVksTUFBTSxNQUFNOzs7OzBCQUl0RSxzQkFBUzs7OztRQUVMLDZDQUFZO1lBQ1QsTUFBTSxTQUFRLFVBQVcsS0FBQzs7WUFDekIsU0FBUyxLQUFDLE9BQU8sTUFBTSxjQUFjLFVBQVUsS0FBQyxPQUFPLE1BQU0sY0FBYztZQUMzRSxLQUFLLEtBQUssWUFBVyxTQUFTLFlBQVk7O2VBQzlDOzs7V0E1Q1A7OztlQThDTSJ9
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZGlmZmVyZmlsZS5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4va29kZS9rZWQvdmlldy9tZW51L2RpZmZlcmZpbGUua29kZSJdLCJtYXBwaW5ncyI6Ijs7OztPQUFhLFVBQUE7SUFBTTs7T0FDQSxZQUFUOztPQUNTLGFBQVo7OztBQUVOLGNBQUQ7OzJCQUFZO2FBTVIsWUFBRyxRQUFPOzs7O21EQUVBLE9BQU87UUFFYixLQUFDLFNBQVMsS0FBTyxNQUFNLEtBQUs7UUFDNUIsS0FBQyxTQUFTLE9BQU8sTUFBTSxLQUFLO1FBRTVCLEtBQUMsU0FBUyxRQUFRLEtBQUMsTUFBTTtRQUV6QixLQUFDLE1BQU07OzswQkFFWCxrQkFBSyxNQUFLLE1BQUs7Ozs7UUFFWCxLQUFDLFNBQVM7UUFFVixTQUFTLFFBQVE7WUFDWixRQUFPLEtBQUM7Ozs7UUFDYixLQUFDLE1BQU07UUFFUCxLQUFDLE9BQU87a0RBQ0Y7OzswQkFVVixzQkFBUzs7OztRQUVMLDZDQUFZO1lBQ1QsTUFBTSxTQUFRLFVBQVcsS0FBQzs7WUFDekIsU0FBUyxLQUFDLE9BQU8sTUFBTSxjQUFjLFVBQVUsS0FBQyxPQUFPLE1BQU0sY0FBYztZQUMzRSxLQUFLLEtBQUssWUFBVyxTQUFTLFlBQVk7O2VBQzlDOzs7V0ExQ1A7OztlQTRDTSJ9
