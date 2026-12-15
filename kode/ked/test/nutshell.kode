@@ -1917,7 +1917,7 @@ outsideBody = """
 
         nutshell.resize 2
         post.emit 'file.open' path
-        nutshell.height() ▸ 10
+        nutshell.height() ▸ 2
 
         nutshell.resize ked.t.rows()-6
         post.emit 'file.open' path

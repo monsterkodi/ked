@@ -12,9 +12,8 @@ use ../base      ◆ crumps
 
         super screen name
 
-        @setColor 'bg'   theme.diff['divider bg']
-        @setColor 'rule' theme.diff.divider
-
+        @setColor 'bg'    theme.diff['divider bg']
+        @setColor 'rule'  theme.diff.divider
         @setColor 'empty' @color.bg
 
         @key = null
@@ -29,14 +28,6 @@ use ../base      ◆ crumps
 
         @base = root
         super path
-
-#     draw: =>
-# 
-#         ⮐ if @hidden()
-# 
-#         # @bubble.setColor 'bg' theme.diff["file #{@status}"] ? theme.hover.blur
-# 
-#         super()
 
     onMouse: event =>
 

@@ -172,6 +172,7 @@ use              ◆ turns prompt spinner status nutmenu
     unmaximize: =>
 
         # ⮐ if @sizeState() != 'max'
+        ⮐ if @sizeState() == 'min'
         half = int (@cells.screen.t.rows()-1)/2
         @setSize 'normal'
         @resize half if @height() > half
