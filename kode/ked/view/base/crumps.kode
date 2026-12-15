@@ -74,6 +74,7 @@ use              ◆ view crumbs bubble
         @label = opt?.label
         @abs   = @value[0] == '/'
         @itemKey = null
+        @stale = true
 
         dir = @dirOnly ? @value : slash.dir(@value)
         @dirs = @omitDir ? [] : slash.split(dir)
@@ -176,6 +177,8 @@ use              ◆ view crumbs bubble
         m   = @measure w-icw
         x0  = x + icw
 
+        @box     = [x y w h]
+        @stale   = false
         @lay     = m
         @dropped = m.dropped
 
@@ -221,6 +224,8 @@ use              ◆ view crumbs bubble
     draw: =>
 
         ⮐ if @hidden()
+
+        @layout @box… if @stale and @box
 
         @applyCursor()
 

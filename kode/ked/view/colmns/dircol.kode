@@ -3,7 +3,7 @@ use ../../../kxk    ▪ post slash nfs
 use ../../edit/tool ◆ belt
 use ../../theme     ◆ color theme icons
 use ../../util      ◆ config
-use ../base         ◆ view resizer crumbs input
+use ../base         ◆ view resizer crumps input
 use ../menu         ◆ context
 use                 ◆ dirtree shelf
 
@@ -19,16 +19,17 @@ use                 ◆ dirtree shelf
         @pointerType = 'pointer'
         
         @resizer = new resizer screen "#{@name}_resizer" 'vertical'
-        @crumbs  = new crumbs  screen "#{@name}_crumbs"
+        @crumps  = new crumps  screen "#{@name}_crumps"
+        @crumps.dirOnly = true
         @dirtree = new dirtree screen "#{@name}_dirtree" ['scroll']
         @shelf   = new shelf   screen "#{@name}_shelf"
 
-        @mouseItems = [@resizer @shelf @crumbs @dirtree]
+        @mouseItems = [@resizer @shelf @crumps @dirtree]
         @wheelItems = [@shelf @dirtree]
         
-        @crumbs.on 'action' @onCrumbsAction
-        @crumbs.setColor 'bg'    theme.dirtree.crumbs.bg
-        @crumbs.setColor 'hover' theme.dirtree.crumbs.hover
+        @crumps.on 'action' @onCrumpsAction
+        @crumps.crumbs.setColor 'bg'    theme.dirtree.crumbs.bg
+        @crumps.crumbs.setColor 'hover' theme.dirtree.crumbs.hover
         
         bg = theme.dirtree.bg
         
@@ -44,7 +45,7 @@ use                 ◆ dirtree shelf
         @resizer.setColor 'bg'            bg
         @resizer.on 'resize' @onResizer
         
-        @crumbs .setColor 'empty'         theme.gutter.bg
+        @crumps .setColor 'empty'         theme.gutter.bg
         
         post.on 'dircol.reveal'     @onReveal
         post.on 'dircol.resize'     @onResize
@@ -87,9 +88,9 @@ use                 ◆ dirtree shelf
     onFocus: name =>
 
         if name == 'dircol_shelf'
-            @crumbs.setColor 'bg'    theme.crumbs.bg
+            @crumps.crumbs.setColor 'bg'    theme.crumbs.bg
         else
-            @crumbs.setColor 'bg'    theme.dirtree.crumbs.bg
+            @crumps.crumbs.setColor 'bg'    theme.dirtree.crumbs.bg
 
     @isParentItem: item -> item?.parent == true
     @isRootItem: item root -> valid item and slash.samePath(item.path root)    
@@ -132,9 +133,9 @@ use                 ◆ dirtree shelf
             ⮐ choice == icons.dir_open
         true
         
-    onCrumbsAction: action path =>
+    onCrumpsAction: action path =>
 
-        if action == 'click'
+        if action == 'dir'
             @setRoot path
             
     onSessionMerge: recent =>
@@ -162,7 +163,7 @@ use                 ◆ dirtree shelf
 
         path = slash.absolute path process.cwd()
         path = slash.tilde path
-        @crumbs.set path
+        @crumps.set path
         ked.session.set 'dircol▸root' path
         ◯ @dirtree.setRoot path Object.assign({redraw:true} opt ? {})
 
@@ -233,7 +234,7 @@ use                 ◆ dirtree shelf
         sr = max 0 sr
 
         @shelf.layout   x     y      w   sr
-        @crumbs.layout  x     y+sr   w   1
+        @crumps.layout  x     y+sr   w   1
         @dirtree.layout x     y+sr+1 w h-sr-1
         @resizer.layout x+w-1 y+sr+1 1 h-sr-1
 
@@ -246,10 +247,10 @@ use                 ◆ dirtree shelf
         sr = @shelf.cells.rows
 
         @cells.fill_rect 0 0  -1 -1 ' ' null @dirtree.color.bg
-        @cells.fill_rect 0 sr -1 sr ' ' null @crumbs.color.empty
+        @cells.fill_rect 0 sr -1 sr ' ' null @crumps.color.empty
 
         @shelf.draw()
-        @crumbs.draw()
+        @crumps.draw()
         @dirtree.draw()
         @resizer.draw()
     

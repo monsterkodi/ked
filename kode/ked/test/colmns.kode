@@ -185,18 +185,28 @@ indexed = files ◯->
         dircol.layout 0 0 100 30
         dircol.setRoot 'kode'
 
-        dircol.crumbs.path ▸ slash.tilde(slash.path(process.cwd() 'kode'))
-        dircol.crumbs.split[0] ▸ '~'
+        dircol.crumps.value ▸ slash.tilde(slash.path(process.cwd() 'kode'))
+        dircol.crumps.dirs[0] ▸ '~'
 
         dircol.setRoot './kode'
 
-        dircol.crumbs.path ▸ slash.tilde(slash.path(process.cwd() 'kode'))
-        dircol.crumbs.split[0] ▸ '~'
+        dircol.crumps.value ▸ slash.tilde(slash.path(process.cwd() 'kode'))
+        dircol.crumps.dirs[0] ▸ '~'
 
         dircol.setRoot '~/s/ked'
 
-        dircol.crumbs.path ▸ '~/s/ked'
-        dircol.crumbs.split[0] ▸ '~'
+        dircol.crumps.value ▸ '~/s/ked'
+        dircol.crumps.dirs[0] ▸ '~'
+
+    ▸ clicking a dir crumb sets the root
+
+        dircol.layout 0 0 100 30
+        dircol.setRoot '~/s/ked'
+        dircol.onCrumpsAction 'dir' '~/s'
+        dircol.crumps.value ▸ '~/s'
+        dircol.onCrumpsAction 'enter' '~/s/ked'
+        dircol.crumps.value ▸ '~/s'
+        dircol.setRoot '~/s/ked'
 
     ▸ follow
 
@@ -561,7 +571,7 @@ indexed = files ◯->
 
         resetShelf()
         dircol.layout 0 0 40 30
-        dircol.crumbs.cells.y ▸ 0
+        dircol.crumps.cells.y ▸ 0
         dirtree.cells.y ▸ 1
 
         shelf.open()
@@ -571,7 +581,7 @@ indexed = files ◯->
 
         shelf.cells.y ▸ 0
         shelf.cells.rows ▸ 2
-        dircol.crumbs.cells.y ▸ 2
+        dircol.crumps.cells.y ▸ 2
         dirtree.cells.y ▸ 3
 
         resetShelf()

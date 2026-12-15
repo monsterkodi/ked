@@ -28,7 +28,7 @@ import rounded from "../util/img/rounded.js"
 import fs from "fs"
 
 editor = ked.editor
-crumbs = ked.dircol.crumbs
+crumbs = ked.dircol.crumps
 choices = ked.quicky.choices
 input = ked.input
 greet = ked.menu.greet
