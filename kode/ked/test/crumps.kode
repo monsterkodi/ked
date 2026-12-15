@@ -2,7 +2,7 @@ use ../../kxk       ◆ kseg
 use ../util         ◆ harness
 use ../view/base    ◆ crumps bubbles
 use ../view/menu    ◆ differfile searcherfile
-use ../theme        ◆ theme icons
+use ../theme        ◆ theme icons color
 
 L = bubbles.LEFT
 R = bubbles.RIGHT
@@ -86,6 +86,36 @@ actions = c ->
         c.want() ▸ 3+3+6
         draw c
         c.bubble.item.tilde ▸ 'diff'
+
+    ▸ symbols by name
+
+        crumps.symbolChar('added')    ▸ '✔'
+        crumps.symbolChar('modified') ▸ '◆'
+        crumps.symbolChar('deleted')  ▸ '✘'
+        crumps.symbolChar('renamed')  ▸ '➜'
+        crumps.symbolChar('nope')     ▸ undefined
+        crumps.symbolColor('✘')       ▸ [155 0 0]
+        crumps.symbolColor('?')       ▸ undefined
+
+        c = mk 'a/f.txt'
+        c.setSymbol 'added'
+        c.want() ▸ 3+7+2
+        row = draw c
+        row[0..1] ▸ '✔ '
+        ked.screen.get_fg(0 0) ▸ [0 200 0]
+        ked.screen.get_bg(0 0) ▸ [3 3 3]
+        ked.screen.get_bg(1 0) ▸ [3 3 3]
+
+        c.setSymbol 'deleted'
+        row = draw c
+        row[0] ▸ '✘'
+        ked.screen.get_fg(0 0) ▸ [155 0 0]
+
+        c.setSymbol 'nope'
+        c.want() ▸ 3+7
+        c.setSymbol 'renamed'
+        c.setSymbol null
+        c.want() ▸ 3+7
 
     ▸ rule fills the rest of the row
 
@@ -189,6 +219,26 @@ actions = c ->
         c.onCrumbsAction 'click' 'cc' {}
         sent[0][1] ▸ 'aaaa/bbbb/cc'
 
+    ▸ selected looks like all parts are hovered
+
+        c = mk 'a/bb/f.txt'
+        draw c
+        plainDir  = ked.screen.get_bg 1 0
+        plainFile = ked.screen.get_bg 8 0
+        plainDir  != c.crumbs.color.hover  ▸ true
+        plainFile != c.bubble.color.hover  ▸ true
+
+        c.setSelected()
+        draw c
+        ked.screen.get_bg(4 0) ▸ c.crumbs.color.hover
+        ked.screen.get_bg(1 0) ▸ color.darken(c.crumbs.color.hover 0.7)
+        ked.screen.get_bg(8 0) ▸ c.bubble.color.hover
+
+        c.setSelected false
+        draw c
+        ked.screen.get_bg(1 0) ▸ plainDir
+        ked.screen.get_bg(8 0) ▸ plainFile
+
     ▸ the cursor column lights up a part
 
         c = mk 'a/bb/f.txt'
@@ -240,6 +290,9 @@ actions = c ->
         f.layout 0 0 30 1
         f.draw()
         f.bubble.item.tilde ▸ 'a.kode'
+        ked.screen.row(0)[0..1] ▸ '✔ '
+        differfile.textForPath('src/a.kode') ▸ '   src  a.kode '
+        differfile.bubbleCol('src/a.kode')   ▸ 2+crumps.bubbleCol('src/a.kode')
         # f.bubble.color.bg   ▸ theme.diff['file added']
         ked.screen.get_fg(29 0) ▸ theme.diff.divider
         f.crumbs.hoverIndex = 0
@@ -267,7 +320,8 @@ actions = c ->
         differ.show()
         history = [{commit:'c1' msg:'first' files:[{type:'A' path:'src/a/f.kode'} {type:'M' path:'g.txt'}]}]
         items = differ.historyItems history '/root'
-        items.map((i) -> i.line) ▸ [' ● first' '      ✔ ' '      ◆ ']
+        items.map((i) -> i.line)   ▸ [' ● first' '      ' '      ']
+        items.map((i) -> i.status) ▸ [undefined 'added' 'modified']
         items[1].file ▸ 'src/a/f.kode'
         items[1].path ▸ '/root/src/a/f.kode'
 
@@ -280,6 +334,20 @@ actions = c ->
         row.indexOf('f.kode') > row.indexOf('src') > row.indexOf('✔') ▸ true
         row.includes('src/a') ▸ false
         ked.screen.row(differ.choices.cells.y+2).includes('g.txt') ▸ true
+
+        differ.choices.select 1
+        ked.screen.init()
+        differ.draw()
+        x   = ked.screen.row(differ.choices.cells.y+1).indexOf '✔'
+        ked.screen.get_char(x-1 differ.choices.cells.y+1) ▸ ' '
+        ked.screen.get_bg(x+3 differ.choices.cells.y+1) ▸ color.darken(differ.histFile.crumbs.color.hover 0.7)
+        ked.screen.get_bg(x+3 differ.choices.cells.y+2) != differ.histFile.crumbs.color.hover ▸ true
+
+        differ.choices.select 0
+        ked.screen.init()
+        differ.draw()
+        x = ked.screen.row(differ.choices.cells.y).indexOf '●'
+        ked.screen.get_char(x-1 differ.choices.cells.y) != ' ' ▸ true
 
         differ.hide()
 

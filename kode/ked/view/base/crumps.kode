@@ -18,13 +18,25 @@ use              ◆ view crumbs bubble
     ☎ action  action path extra   # action is 'dir' or 'file' for clicks with the full path of the part and the mouse event of a dir click,
                                   # or 'enter' and 'leave' for dirs with the path of the dir and extra {index cols}
 ###
+    
+    @SYMBOLS:
+        modified: '◆'
+        added:    '✔'
+        deleted:  '✘'
+        renamed:  '➜'
 
-    @: screen name ->
+    @SYMBOL_COLORS:
+        modified: [50 50 50]
+        added:    [0 200 0]
+        deleted:  [155 0 0]
+        renamed:  [150 150 250]
 
-        super screen name
+    @: @screen @name ->
 
-        @crumbs = new crumbs screen "#{@name}_crumbs"
-        @bubble = new bubble screen "#{@name}_bubble"
+        super @screen @name
+
+        @crumbs = new crumbs @screen "#{@name}_crumbs"
+        @bubble = new bubble @screen "#{@name}_bubble"
 
         @crumbs.setColor 'fg'    theme.crumps.dir.fg
         @crumbs.setColor 'bg'    theme.crumps.dir.bg
@@ -51,6 +63,19 @@ use              ◆ view crumbs bubble
     @textForPath: path -> crumps.partsOfPath(path).map((p) -> " #{p} ").join('')
 
     @bubbleCol: path -> kseg.width(crumps.textForPath(path)) - kseg.width(slash.file(path)) - 1
+
+    @symbolChar: name -> crumps.SYMBOLS[name]
+
+    @symbolColor: char ->
+
+        for name,c of crumps.SYMBOLS
+            ⮐ crumps.SYMBOL_COLORS[name] if c == char
+        undefined
+
+    setSymbol: name =>
+
+        char = crumps.symbolChar name
+        @setIcon 'front' char (char ? crumps.SYMBOL_COLORS[name] : null)
 
     setColor: key clr =>
 
@@ -236,6 +261,19 @@ use              ◆ view crumbs bubble
             @bubble.hover = false
             @lit = false
 
+    setSelected: selected=true => @selected = selected
+
+    applySelected: =>
+
+        if @selected
+            @crumbs.allHover = true
+            @bubble.hover    = true
+            @selLit          = true
+        else if @selLit
+            @crumbs.allHover = false
+            @bubble.hover    = false
+            @selLit          = false
+
     draw: =>
 
         ⮐ if @hidden()
@@ -243,6 +281,7 @@ use              ◆ view crumbs bubble
         @layout @box… if @stale and @box
 
         @applyCursor()
+        @applySelected()
 
         if @color.rule
             @cells.fill_row 0 0 @cells.cols-1 '─' @color.rule @color.bg
@@ -250,8 +289,9 @@ use              ◆ view crumbs bubble
         if icon = @icons.front
             x = 0
             for seg in kseg(icon.text)
-                @cells.set x 0 kseg.str(seg) icon.fg @color.bg
+                @cells.set x 0 kseg.str(seg) icon.fg @color.empty
                 x += kseg.segWidth seg
+            @cells.set x 0 ' ' icon.fg @color.empty
 
         @crumbs.draw()
         @bubble.draw()

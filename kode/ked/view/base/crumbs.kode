@@ -36,8 +36,9 @@ use              ◆ bubbles
 
         @items = @split.map (seg,si) =>
 
-            if si == @hoverIndex
+            if si == @hoverIndex or @allHover
                 bg = @color.hover
+                bg = color.darken(bg 0.4+0.6*(si+1)/@split.length) if @allHover and si != @hoverIndex
                 fg = color.adjustForBackground @color.fg bg
             else
                 bg = color.darken(@color.bg 0.4+0.6*(si+1)/@split.length)

@@ -17,23 +17,11 @@ editorClass = editor
     
         super @screen @editor 'differ'
         
-        @symbol = 
-            changed: '◆'
-            added:   '✔'
-            deleted: '✘'
-            renamed: '➜'
-            
-        @symbolColors =
-            '✘': [155 0 0] 
-            '✔': [0 200 0] 
-            '◆': [50 50 50] 
-            '➜': [150 150 250] 
-        
-        @choices.gutter.fgcolor = (x y c) => 
+        @choices.gutter.fgcolor = (x y c) =>
             if y == @choices.currentIndex()
                 [255 255 0]
             else
-                @symbolColors[c]
+                crumps.symbolColor c
                 
         @choices.pageDownRow = @pageDownRow
         @choices.pageUpRow   = @pageUpRow
@@ -231,23 +219,24 @@ editorClass = editor
 
             for f in h.files
 
-                symbol = switch f.type[0]
-                    'D' ➜ @symbol.deleted
-                    'A' ➜ @symbol.added
-                    'R' ➜ @symbol.renamed
-                    'M' ➜ @symbol.changed
-                        ➜ '?'
-                if symbol != '?'
+                status = switch f.type[0]
+                    'D' ➜ 'deleted'
+                    'A' ➜ 'added'
+                    'R' ➜ 'renamed'
+                    'M' ➜ 'modified'
+                if status
                     items.push
-                        line:  '      ' + symbol + ' '
+                        line:  '      '
+                        status: status
                         path:   slash.path(gitDir f.path)
                         file:   f.path
+                        noHighlight: true
                         commit: h.commit
         items
 
     drawHistoryFiles: =>
 
-        x = @choices.cells.x + 8
+        x = @choices.cells.x + 6
         w = @choices.cells.x + @choices.cells.cols - x
 
         for row in 0...@choices.cells.rows
@@ -256,6 +245,8 @@ editorClass = editor
             continue if empty item.file
             @histFile.setColor 'empty' @choices.color.bg
             @histFile.set item.file
+            @histFile.setSymbol item.status
+            @histFile.setSelected @choices.state.s.view[1]+row == @choices.currentIndex()
             @histFile.layout x @choices.cells.y+row w 1
             @histFile.draw()
 

@@ -96,8 +96,9 @@ use ../../edit      ◆ editor
                 
         li = sel[1]
         y  = li-@state.s.view[1]
-        
+
         ⮐ if y >= @cells.rows
+        ⮐ if @fuzzied[li]?.noHighlight
         
         xs = max sel[0] kseg.headCount(@state.s.lines[li] ' ')
         xs += @frontRoundOffset if xs == 0

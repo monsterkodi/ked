@@ -18,9 +18,14 @@ use ../base      ◆ crumps
 
         @key = null
 
+    @textForPath: path -> '  ' + crumps.textForPath(path)
+
+    @bubbleCol: path -> 2 + crumps.bubbleCol(path)
+
     set: root path status =>
 
         @status = status
+        @setSymbol status
 
         key = "#{root} #{path}"
         ⮐ if key == @key
