@@ -25,8 +25,16 @@ lang 'kode'
         inc rgs, 7  '□'         ▸ 'punct keyword extends'
         inc rgs, 9  'Base'      ▸ 'class'
     
+    ▸ class as a property or key names no class
+
+        plain = inc ranges("a.other color") 8 'color'
+        inc(ranges("a.class color")   8 'color') ▸ plain
+        inc(ranges("a.extends color") 10 'color') ▸ inc(ranges("a.extendz color") 10 'color')
+        inc(ranges("a.class color")   2 'class') ▸ 'property'
+        inc(ranges("x class:a b")     2 'class') ▸ 'dictionary key'
+
     ▸ property
-        
+
         rgs = ranges "exist?.prop"
         inc rgs, 7 'prop'       ▸ 'property'
                             

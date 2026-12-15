@@ -450,7 +450,7 @@ editorClass = editor
 
     ownsFocus: =>
 
-        ⮐ true if @hasFocus() or @input.hasFocus() or @input2.hasFocus() or @diffed.hasFocus()
+        ⮐ true if @hasFocus() or @input.hasFocus() or @input2.hasFocus() or @choices.hasFocus() or @diffed.hasFocus()
         mode.get(@diffed.state 'delta')?.gammaEditor?.hasFocus() ? false
 
     moveDiffFocus: dir =>
@@ -514,8 +514,8 @@ editorClass = editor
     onKey: key event =>
 
         ⮐ if @hidden()
-        ⮐ super(key event) if @diffed.hidden()
         ⮐ false if not @ownsFocus()
+        ⮐ super(key event) if @diffed.hidden()
 
         if event.combo == 'esc'
             if @diffOnly and not @input.hasFocus()

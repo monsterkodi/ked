@@ -593,7 +593,7 @@ kodeWord = ->
                     c.clss = 'section' + (prev.start == 0 ? ' top' : '')
                 ⮐ line.chunks.length - chunkIndex
                 
-        if prev.match in ['class' 'extends' 'function' '■' '□']
+        if prev.match in ['class' 'extends' 'function' '■' '□'] and prev.clss != 'property'
             setValue 0 'class'
             ⮐ 1
             
@@ -675,7 +675,7 @@ coffeeWord = ->
                 setValue 0 'meta'
                 ⮐ 0 # give switch a chance
 
-        if prev.match in ['class', 'extends']
+        if prev.match in ['class', 'extends'] and prev.clss != 'property'
             setValue 0 'class'
             ⮐ 1
 

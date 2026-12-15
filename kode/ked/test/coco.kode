@@ -1,10 +1,10 @@
-use ../util     ◆ config
-use ../coco     ◆ coco bridge kitty kedmcp status
-use ../index    ◆ prjcts
-use ../edit     ◆ mode
+use ../util      ◆ config
+use ../coco      ◆ coco bridge kitty kedmcp status
+use ../index     ◆ prjcts
+use ../edit      ◆ mode
 use ../edit/tool ◆ belt
-use ../../kxk   ◆ slash util post kseg
-use ../../kxk   ▪ sleep
+use ../../kxk    ◆ slash util post kseg
+use ../../kxk    ▪ sleep
 use fs net stream readline
 
 request = id method params -> jsonrpc:'2.0' id:id method:method params:params
@@ -512,6 +512,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         one =◯ query syntax:true
         one.syntax       ▸ line:1 col:1 class:sx.class color:sx.color
 
+        
         state.setCursors [[2 1]]
         sx = ked.editor.syntaxAtPos [2 1]
         one =◯ query syntax:true
@@ -764,6 +765,29 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         differ.showDiffed false
         differ.hide()
         mode.stop differ.diffed.state 'delta'
+        leave()
+
+  ▸ the differ history leaves keys to the focused view
+
+        differ = ked.differ
+
+        differ.show()
+        differ.diffed.hidden() ▸ true
+        differ.onKey('down' {combo:'down'}) ▸ true
+
+        differ.choices.grabFocus()
+        differ.onKey('down' {combo:'down'}) ▸ true
+
+        differ.input2.grabFocus()
+        differ.onKey('down' {combo:'down'}) ▸ true
+
+        ked.editor.grabFocus()
+        differ.onKey('down' {combo:'down'}) ▸ false
+
+        ked.dircol.dirtree.grabFocus()
+        differ.onKey('down' {combo:'down'}) ▸ false
+
+        differ.hide()
         leave()
 
   ▸ the modes of ked
