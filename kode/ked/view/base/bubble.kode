@@ -35,7 +35,7 @@ use ../base      ◆ view
             
         bg = @hover ? @color.hover : @color.bg 
         
-        for ch,x in @rounded
+        for ch,x in kseg(@rounded)
             if ch in ''
                 @cells.set x 0 ch bg @color.empty
             else

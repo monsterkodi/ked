@@ -2,7 +2,7 @@ use ../../kxk       ◆ kseg
 use ../util         ◆ harness
 use ../view/base    ◆ crumps bubbles
 use ../view/menu    ◆ differfile searcherfile
-use ../theme        ◆ theme
+use ../theme        ◆ theme icons
 
 L = bubbles.LEFT
 R = bubbles.RIGHT
@@ -67,6 +67,25 @@ actions = c ->
         c = mk 'a/b' set:{label:'message'}
         draw c
         c.bubble.item.tilde ▸ 'message'
+
+    ▸ ext and dir options
+
+        c = mk 'first' omitDir:true fileStyle:'row' set:{ext:'msg'}
+        c.fileText() ▸ "#{icons.msg} first"
+        c.textWidth() ▸ 7
+        c.extraWidth() ▸ 2
+        c.setIcon 'file' '●' [1 2 3]
+        c.extraWidth() ▸ 4
+        c.setLimit 4
+        c.want() ▸ 8
+        draw c
+        c.bubble.item.tilde.startsWith("#{icons.msg} f…") ▸ true
+
+        c = mk '/ignored' set:{dir:'x/y' label:'diff'}
+        c.dirs ▸ ['x' 'y']
+        c.want() ▸ 3+3+6
+        draw c
+        c.bubble.item.tilde ▸ 'diff'
 
     ▸ rule fills the rest of the row
 

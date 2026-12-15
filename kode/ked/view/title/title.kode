@@ -4,8 +4,8 @@ use ../../edit/tool ◆ belt
 use ../../edit/mode ◆ filepos
 use ../../edit      ◆ mode
 use ../../theme     ◆ color theme
-use ../base         ◆ view crumbs bubble msg
-use                 ◆ titlefile titlenovim titletabs
+use ../base         ◆ view crumps bubble msg
+use                 ◆ titlenovim titletabs
 ■fileposSyntax
     @: ->
     
@@ -42,8 +42,7 @@ use                 ◆ titlefile titlenovim titletabs
         
         @setColor 'gutter' theme.gutter.bg
            
-        @crumbs     = new crumbs      @screen 'title_crumbs'
-        @titlefile  = new titlefile   @screen 'title_file'
+        @crumps     = new crumps      @screen 'title_crumps'
         @titlenovim = new titlenovim  @screen 'title_novim' @state.name
         @msg        = new msg         @screen 'title_msg'
         @filepos   = new bubble      @screen "title_bubble"
@@ -52,16 +51,19 @@ use                 ◆ titlefile titlenovim titletabs
         @titlenovim.on 'action' @onNovimAction
         @titlenovim.on 'vinder' @onVinderAction
         
-        @crumbs.setColor 'empty_left'  @color.gutter
-        @crumbs.setColor 'empty_right' theme.title.empty
-        
+        @crumps.fileStyle = 'row'
+        @crumps.setColor 'empty' theme.title.empty
+        @crumps.crumbs.setColor 'empty_left'  @color.gutter
+        @crumps.crumbs.setColor 'empty_right' theme.title.empty
+        @crumps.bubble.setColor 'bg'    theme.title.bg
+        @crumps.bubble.setColor 'hover' theme.hover.bg
+
         @filepos.setColor 'empty' theme.title.empty
         @filepos.syntax = new fileposSyntax
         
         @msg.setColor 'empty' theme.title.dark
 
-        @crumbs.on     'action' @onCrumbsAction
-        @titlefile.on  'action' @onFileAction
+        @crumps.on     'action' @onCrumpsAction
         @filepos.on    'action' @onFileposAction
         @titletabs.on  'action' @onTabsAction
         @msg.on        'action' @onMsgAction
@@ -140,18 +142,20 @@ use                 ◆ titlefile titlenovim titletabs
         switch action
             'click' ➜ post.emit 'tab.load' tab
         
-    onCrumbsAction: action path event =>
-    
+    onCrumpsAction: action path event =>
+
         switch action
-        
-            'click'  
-                
+
+            'dir'
+
                 clearTimeout @droopTimer
                 if valid event.mods
                     post.emit 'browse.dir' path
                 else
                     post.emit 'dircol.root' path
-                    
+
+            'file' ➜ post.emit 'browse.dir' slash.dir(path) path
+
             'enter'
                 
                 post.emit 'droop.hide'
@@ -170,14 +174,9 @@ use                 ◆ titlefile titlenovim titletabs
     
         path = slash.untilde path
         files =◯ nfs.list path recursive:false
-        x = @crumbs.cells.x+int((crumb.cols[1]+crumb.cols[0])/2)
-        post.emit 'droop.show' files:files pos:[x @crumbs.cells.y+1]
+        x = @crumps.cells.x+int((crumb.cols[1]+crumb.cols[0])/2)
+        post.emit 'droop.show' files:files pos:[x @crumps.cells.y+1]
 
-    onFileAction: action file =>
-        
-        switch action
-            'click' ➜ post.emit 'browse.dir' slash.dir(file) file
-            
     onNovimAction: action text =>
 
         novim = mode.get @state 'novim'
@@ -224,13 +223,12 @@ use                 ◆ titlefile titlenovim titletabs
 
         ⮐ redraw:true if @msg.onMouse event
 
-        cret = @crumbs    .onMouse event
-        sret = @titlefile .onMouse event
+        cret = @crumps    .onMouse event
         fret = @filepos   .onMouse event
         tret = @titletabs .onMouse event
         nret = @titlenovim.onMouse event
 
-        ⮐ sret or cret or fret or tret or nret if sret or cret or fret or tret or nret
+        ⮐ cret or fret or tret or nret if cret or fret or tret or nret
 
         super event
         
@@ -254,17 +252,11 @@ use                 ◆ titlefile titlenovim titletabs
         
     setFile: @file =>
 
-        if empty @file
-            @crumbs.set ''
-            @titlefile.set 'untitled'
-            ⮐
-        @crumbs.set slash.dir(@file)
-        @titlefile.set @file
+        @crumps.set (valid(@file) ? @file : 'untitled')
 
     setDiff: @file label ext='' =>
 
-        @crumbs.set @file
-        @titlefile.set label false ext
+        @crumps.set @file dir:@file label:label ext:ext
 
     layout: x y w h =>
 
@@ -273,18 +265,17 @@ use                 ◆ titlefile titlenovim titletabs
 
     fit: =>
 
-        @titlefile.set (@titlefile.file ? '') @state.isDirty() (@titlefile.ext ? '')
+        @crumps.setIcon 'file' (@state.isDirty() ? '●' : null) theme.title.dirty
 
         marks = @marks()
         x     = @cells.x + @gutter + 1
         y     = @cells.y
 
-        @crumbs.layout x y 9999 1
-        crumbsWant = @crumbs.rounded.length
-        crumbsMin  = crumbsWant ? min(crumbsWant @crumbs.split[-1].length+2) : 0
+        crumbsWant = @crumps.want()
+        crumbsMin  = @crumps.min()
         novimWant  = mode.isActive(@state 'novim') ? @titlenovim.want() : 0
 
-        fixed = @gutter + 1 + @titlefile.width + @filepos.rounded.length + marks.length + 2
+        fixed = @gutter + 1 + @filepos.rounded.length + marks.length + 2
         @titletabs.fit @cells.cols - fixed - crumbsMin - @msgMin()
         fixed += @titletabs.width
         items = [{want:novimWant} {want:@msgWant() min:@msgMin()} {want:crumbsWant min:crumbsMin}]
@@ -292,11 +283,8 @@ use                 ◆ titlefile titlenovim titletabs
         [nw mw cw] = @hbox_shrink items @cells.cols-fixed
         @widths = novim:nw message:mw crumbs:cw
 
-        @crumbs.layout x y cw 1
-        @crumbs.layout x y @crumbs.rounded.length 1
-        x += @crumbs.rounded.length
-        @titlefile.layout x y @titlefile.width 1
-        x += @titlefile.width
+        @crumps.layout x y cw 1
+        x += @crumps.used()
         @filepos.layout x y @filepos.rounded.length 1
         x += @filepos.rounded.length + marks.length
         @titletabs.layout x y @titletabs.width 1
@@ -345,13 +333,11 @@ use                 ◆ titlefile titlenovim titletabs
             add (ci-1 < colno.length) ? colno[ci-1] : ' ' fg 'col'
         add '' 'col' @color.gutter # column number end
               
-        @crumbs.draw() # dir path
-        @titlefile.draw() # file        
+        @crumps.draw()
         @filepos.draw()
         @titletabs.draw()
 
-        x += @crumbs.rounded.length
-        x += @titlefile.width
+        x += @crumps.used()
         x += @filepos.rounded.length
 
         for [ch fg bg] in marks

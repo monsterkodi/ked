@@ -62,6 +62,8 @@ use              ◆ view crumbs bubble
 
     setIcon: place text fg =>
 
+        ⮐ if @icons[place]?.text == (valid(text) ? text : undefined) and @icons[place]?.fg == fg
+
         if valid text
             @icons[place] = text:text fg:fg
         else
@@ -72,11 +74,12 @@ use              ◆ view crumbs bubble
 
         @value = trim(path ? '')
         @label = opt?.label
-        @abs   = @value[0] == '/'
+        @ext   = opt?.ext ? ''
+        @abs   = (opt?.dir ? @value)[0] == '/'
         @itemKey = null
         @stale = true
 
-        dir = @dirOnly ? @value : slash.dir(@value)
+        dir = opt?.dir ? (@dirOnly ? @value : slash.dir(@value))
         @dirs = @omitDir ? [] : slash.split(dir)
         @file = @dirOnly ? '' : slash.file(@value)
 
@@ -103,8 +106,20 @@ use              ◆ view crumbs bubble
         ⮐ null if @dirOnly or (empty(@label) and empty(@file))
         name = @label ? @file
         if @fileStyle == 'row'
-            ⮐ diritem.row path:name type:'file' false
+            ⮐ diritem.row path:(valid(@ext) ? "#{name}.#{@ext}" : name) type:'file' false
         text:name
+
+    fileText: => @fileRow()?.text ? ''
+
+    textWidth: => kseg.width @fileText()
+
+    extraWidth: => 2 + (@icons.file ? 1 + kseg.width(@icons.file.text) : 0)
+
+    setLimit: limit =>
+
+        ⮐ if @limit == limit
+        @limit = limit
+        @itemKey = null
 
     clip: text cols =>
 

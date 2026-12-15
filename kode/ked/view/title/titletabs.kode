@@ -2,11 +2,10 @@ use ../../../kxk    ▪ slash kseg
 use ../../edit/tool ◆ belt
 use ../../edit      ◆ mode state
 use ../../theme     ◆ theme
-use ../base         ◆ view
-use                 ◆ titlefile
+use ../base         ◆ view crumps
 
 ■titletabs□view
-    # used by title to park buffers of the fileeditor, each tab is displayed by a titlefile
+    # used by title to park buffers of the fileeditor, each tab is displayed by a crumps with only the file bubble
 
     ###
     ☎ action  action tab                  # action is 'click', tab the clicked tab
@@ -176,11 +175,15 @@ use                 ◆ titlefile
 
     fileView: tab =>
 
-        tf = new titlefile @screen 'title_tab'
-        tf.setColor 'bg'    theme.title.tabs
+        tf = new crumps @screen 'title_tab'
+        tf.omitDir   = true
+        tf.fileStyle = 'row'
+        tf.bubble.setColor 'bg'    theme.title.tabs
+        tf.bubble.setColor 'hover' theme.hover.bg
         tf.setColor 'empty' theme.title.dark
-        tf.set (tab.label ? (tab.file ? slash.tilde(tab.file) : 'untitled')) @isDirty(tab) (tab.text? and valid(tab.label) ? 'msg' : '')
-        tf.on 'action' (action) => @emit 'action' action tab
+        tf.setIcon 'file' '●' theme.title.dirty if @isDirty(tab)
+        tf.set (tab.label ? (tab.file ? slash.tilde(tab.file) : 'untitled')) ext:(tab.text? and valid(tab.label) ? 'msg' : '')
+        tf.on 'action' (action) => @emit 'action' 'click' tab if action == 'file'
         tf
 
     adjustText: =>
@@ -190,13 +193,16 @@ use                 ◆ titlefile
 
     rejoin: =>
 
-        @rounded = @files.map((tf) -> tf.rounded).join ''
-        @width   = @files.reduce ((s tf) -> s + tf.width) 0
+        for tf in @files
+            tf.layout tf.cells.x tf.cells.y tf.want() 1
+
+        @rounded = @files.map((tf) -> tf.bubble.rounded).join ''
+        @width   = @files.reduce ((s tf) -> s + tf.want()) 0
 
     fit: w =>
 
-        lens  = @files.map (tf) -> kseg(tf.row.text).length
-        extra = @files.map (tf) -> tf.width - kseg(tf.text).length
+        lens  = @files.map (tf) -> tf.textWidth()
+        extra = @files.map (tf) -> tf.extraWidth()
 
         width = limit -> lens.reduce ((s l i) -> s + extra[i] + (limit and l > limit ? limit : l)) 0
 
@@ -214,8 +220,9 @@ use                 ◆ titlefile
 
         super x y w h
         for tf in @files
-            tf.layout x y tf.width 1
-            x += tf.width
+            w = tf.want()
+            tf.layout x y w 1
+            x += w
 
     draw: =>
 

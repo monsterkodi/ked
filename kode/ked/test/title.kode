@@ -11,7 +11,6 @@ setup  = editor.setup
 state  = editor.state
 title  = ked.title
 novim  = title.titlenovim
-crumbs = title.crumbs
 
 press = c ->
     ⮐ true if title.onKey c {combo:c char:c}
@@ -61,26 +60,31 @@ titleRow = w ->
 
     ▸ the title file has an icon and file colors
 
-        titlefile = title.titlefile
+        titlefile = title.crumps
+        titlefile.omitDir = true
 
         titlefile.set '~/s/ked/kode/foo.kode'
-        titlefile.rounded.includes(' foo') ▸ true
-        titlefile.rounded.includes('.kode') ▸ false
-        titlefile.syntax.getClass(0 0) ▸ 'file_icon_kode'
-        titlefile.syntax.getClass(2 0) ▸ 'file_kode'
-
         titlefile.layout 0 0 20 1
+        titlefile.bubble.rounded.includes(' foo') ▸ true
+        titlefile.bubble.rounded.includes('.kode') ▸ false
+        titlefile.bubble.syntax.getClass(1 0) ▸ 'file_icon_kode'
+        titlefile.bubble.syntax.getClass(3 0) ▸ 'file_kode'
+
         ked.screen.init()
         titlefile.draw()
         ked.screen.get_fg(1 0) ▸ theme.syntax.file_icon_kode
         ked.screen.get_fg(3 0) ▸ theme.syntax.file_kode
 
         titlefile.set '~/s/ked/kode/foo.txt'
-        titlefile.rounded.includes(' foo.txt') ▸ true
-        titlefile.syntax.getClass(5 0) ▸ 'file_ext_txt'
+        titlefile.layout 0 0 20 1
+        titlefile.bubble.rounded.includes(' foo.txt') ▸ true
+        titlefile.bubble.syntax.getClass(6 0) ▸ 'file_ext_txt'
 
         titlefile.set '~/s/ked/.todo'
-        titlefile.syntax.getClass(2 0) ▸ 'file_todo'
+        titlefile.layout 0 0 20 1
+        titlefile.bubble.syntax.getClass(3 0) ▸ 'file_todo'
+
+        titlefile.omitDir = false
 
     ▸ the novim command line
 
@@ -556,7 +560,7 @@ titleRow = w ->
         tabs.tabs[1].state.wrap.ranges ▸ [[0 0]]
         tabs.tabs.map((t) -> t.state.syntax.ext) ▸ ['md' 'md']
         tabs.tabs.map((t) -> t.modes)            ▸ [['markd'] ['markd']]
-        tabs.files.map((f) -> f.row.text) ▸ ["#{icons.msg} first" "#{icons.msg} second"]
+        tabs.files.map((f) -> f.fileText()) ▸ ["#{icons.msg} first" "#{icons.msg} second"]
 
         title.msg.text ▸ 'shown'
         ked.currentFile     ▸ file
@@ -570,9 +574,9 @@ titleRow = w ->
         state.wrapsAll()                     ▸ true
         state.syntax.ext                     ▸ 'md'
         mode.isActive(state 'markd')         ▸ true
-        title.titlefile.row.text             ▸ "#{icons.msg} first"
+        title.crumps.fileText()              ▸ "#{icons.msg} first"
         title.fit()
-        title.titlefile.row.text             ▸ "#{icons.msg} first"
+        title.crumps.fileText()              ▸ "#{icons.msg} first"
 
         state.insert 'X'
         state.isDirty() ▸ true

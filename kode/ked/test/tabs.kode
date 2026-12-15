@@ -189,7 +189,7 @@ titleRow = w=200 ->
 
         tabs.isDirty(tabs.tabs[0])        ▸ false
         tabs.anyDirty()                   ▸ false
-        tabs.files[0].rounded.includes '●' ▸ false
+        tabs.files[0].bubble.rounded.includes '●' ▸ false
 
         ked.loadTab tabs.tabs[0]
         state.insert 'x'
@@ -200,9 +200,9 @@ titleRow = w=200 ->
 
         tf  = tabs.files[0]
         row = titleRow()
-        dot = tf.rounded.indexOf '●'
+        dot = tf.bubble.rounded.indexOf '●'
         row[tf.cells.x+dot]                  ▸ '●'
-        tf.rounded.slice(-1)                 ▸ title.titlefile.rounded.slice(-1)
+        tf.bubble.rounded.slice(-1)          ▸ title.crumps.bubble.rounded.slice(-1)
         ked.screen.get_fg(tf.cells.x+dot 0)  ▸ theme.title.dirty
 
     ▸ a parked file that changes on disk
@@ -230,7 +230,7 @@ titleRow = w=200 ->
         post.emit 'file.change' path:moved oldPath:file change:'rename'
 
         tabs.tabs[0].file           ▸ moved
-        tabs.files[0].file.endsWith 'moved.txt' ▸ true
+        tabs.files[0].value.endsWith 'moved.txt' ▸ true
 
         file =◯ parkDisk 'before'
         post.emit 'file.change' path:file change:'delete'
@@ -378,9 +378,9 @@ titleRow = w=200 ->
         ked.newTab()
 
         row = titleRow()
-        tabs.files.map((f) -> f.file.split('/').pop()) ▸ ['single.txt' 'ipsum.txt']
-        tabs.files.map((f) -> row[f.cells.x+2...f.cells.x+f.rounded.length-1].trim()) ▸ ['single.txt' 'ipsum.txt']
-        title.titlefile.file ▸ 'untitled'
+        tabs.files.map((f) -> f.value.split('/').pop()) ▸ ['single.txt' 'ipsum.txt']
+        tabs.files.map((f) -> row[f.cells.x+2...f.cells.x+f.bubble.rounded.length-1].trim()) ▸ ['single.txt' 'ipsum.txt']
+        title.crumps.value ▸ 'untitled'
 
     ▸ the bubbles follow the marks
 
@@ -393,7 +393,7 @@ titleRow = w=200 ->
         x   = tabs.files[0].cells.x
         row.indexOf('<') < x ▸ true
         row.indexOf('♦') < x ▸ true
-        row[x+2...x+tabs.files[0].rounded.length-1].trim() ▸ 'ipsum.txt'
+        row[x+2...x+tabs.files[0].bubble.rounded.length-1].trim() ▸ 'ipsum.txt'
 
     # TODO fails with --all
     # ▸ the bubbles shorten with …
@@ -426,12 +426,12 @@ titleRow = w=200 ->
         ◯ fresh()
 
         titleRow()
-        title.titlefile.rounded.includes '●' ▸ false
+        title.crumps.bubble.rounded.includes '●' ▸ false
 
         state.insert 'x'
 
         row = titleRow()
-        tf  = title.titlefile
+        tf  = title.crumps.bubble
         dot = tf.rounded.indexOf '●'
         row[tf.cells.x+dot]                 ▸ '●'
         ked.screen.get_fg(tf.cells.x+dot 0) ▸ theme.title.dirty
@@ -439,7 +439,7 @@ titleRow = w=200 ->
         state.undo()
 
         titleRow()
-        title.titlefile.rounded.includes '●' ▸ false
+        title.crumps.bubble.rounded.includes '●' ▸ false
 
     ▸ a tab loads by its position
 
