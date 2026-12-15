@@ -1,5 +1,5 @@
 #!theme
-hover                                       
+hover
     bg                                      #44a   
     blur                                    #222   
 
@@ -100,6 +100,20 @@ dirtree
         bg                                  #44a   
         hover                               #88f   
 
+crumbs
+    fg                                      #88f   
+    bg                                      #222   
+
+crumps
+    dir
+        fg                                  #88f   
+        bg                                  #44a   
+        hover                               #88f   
+    file
+        fg                                  #aaa   
+        bg                                  #222   
+        hover                               #888   
+    
 shelf
     bg                                      #181818
 
@@ -284,11 +298,7 @@ filter
 
 droop    
     bg                                      #222   
-    
-crumbs
-    fg                                      #88f   
-    bg                                      #222   
-    
+        
 context
     fg                                      #88f   
     bg                                      #222   

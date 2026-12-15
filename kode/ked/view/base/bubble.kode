@@ -39,8 +39,8 @@ use ../base      ◆ view
             if ch in ''
                 @cells.set x 0 ch bg @color.empty
             else
-                fg = @syntax.getColor x 0
-                @cells.set x 0 ch fg bg 
+                fg = @item?.fgAt?[x] ? @syntax.getColor(x 0)
+                @cells.set x 0 ch fg bg
                 @cells.adjustContrastForHighlight x 0 bg if @hover
                 
     set: @item ->
@@ -48,7 +48,13 @@ use ../base      ◆ view
         if empty @item
             @rounded = ''
         else
-            @syntax.setSegls? @item.segls ? [kseg(item.tilde)]
+            if @item.spans
+                spans = @item.spans.map (s) -> start:s.start+1 length:s.length clss:s.clss
+                @syntax.setSpans (y) -> spans
+                @syntax.setSegls [kseg(' ' + @item.tilde)]
+            else
+                @syntax.setSpans? null
+                @syntax.setSegls? @item.segls ? [kseg(item.tilde)]
             @rounded = '' + @item.tilde + ''
         
     onMouseEnter: event => 

@@ -1,0 +1,237 @@
+use ../../kxk       ◆ kseg
+use ../util         ◆ harness
+use ../view/base    ◆ crumps bubbles
+use ../view/menu    ◆ differfile searcherfile
+use ../theme        ◆ theme
+
+L = bubbles.LEFT
+R = bubbles.RIGHT
+
+count = 0
+
+mk = (path opt={}) ->
+    ked.screen.init()
+    c = new crumps ked.screen "test_crumps_#{count++}"
+    c.setColor 'empty' [3 3 3]
+    c.omitDir = opt.omitDir
+    c.dirOnly = opt.dirOnly
+    c.limit   = opt.limit
+    c.base    = opt.base
+    c.fileStyle = opt.fileStyle
+    c.set path opt.set
+    c
+
+draw = (c w=40) ->
+    c.layout 0 0 w 1
+    c.draw()
+    ked.screen.row 0
+
+actions = c ->
+    sent = []
+    c.on 'action' (args...) -> sent.push args
+    sent
+
+▸ crumps
+
+    ▸ dirs and file
+
+        c = mk 'a/bb/f.txt'
+        c.want() ▸ 14
+        c.min()  ▸ 11
+        row = draw c
+        c.crumbs.cells.x    ▸ 0
+        c.crumbs.cells.cols ▸ 7
+        c.bubble.cells.x    ▸ 7
+        c.bubble.cells.cols ▸ 7
+        c.used() ▸ 14
+        row.indexOf('a') < row.indexOf('bb') < row.indexOf('f.txt') ▸ true
+
+    ▸ dir only and file only
+
+        c = mk 'a/bb' dirOnly:true
+        c.want() ▸ 7
+        draw c
+        c.bubble.cells.cols ▸ 0
+        c.crumbs.cells.cols ▸ 7
+
+        c = mk 'a/bb/f.txt' omitDir:true
+        c.want() ▸ 7
+        row = draw c
+        c.crumbs.cells.cols ▸ 0
+        c.bubble.cells.x    ▸ 0
+        row.includes('bb') ▸ false
+        row.includes('f.txt') ▸ true
+
+    ▸ label replaces the file name
+
+        c = mk 'a/b' set:{label:'message'}
+        draw c
+        c.bubble.item.tilde ▸ 'message'
+
+    ▸ rule fills the rest of the row
+
+        c = mk 'a/bb/f.txt'
+        c.setColor 'rule' [7 7 7]
+        row = draw c 30
+        row.split('─').length-1 ▸ 16
+        ked.screen.get_fg(29 0) ▸ [7 7 7]
+
+        c = mk 'a/bb/f.txt'
+        row = draw c 30
+        row.includes('─') ▸ false
+
+    ▸ icons
+
+        c = mk 'a/bb/f.txt'
+        c.setIcon 'front' '●' [1 2 3]
+        c.want() ▸ 16
+        row = draw c
+        row[0..1] ▸ '● '
+        ked.screen.get_fg(0 0) ▸ [1 2 3]
+        c.crumbs.cells.x ▸ 2
+
+        c.setIcon 'file' '+' [4 5 6]
+        c.want() ▸ 18
+        row = draw c
+        c.bubble.item.tilde ▸ 'f.txt +'
+        c.bubble.cells.cols ▸ 9
+        ked.screen.get_fg(c.bubble.cells.x+7 0) ▸ [4 5 6]
+
+        c.setIcon 'front' null
+        c.setIcon 'file'  null
+        c.want() ▸ 14
+
+    ▸ shrinking drops leading dirs
+
+        c = mk 'aaaa/bbbb/cc/f.txt'
+        c.want() ▸ 6+6+4+7
+        c.min()  ▸ 4+7
+        draw c 12
+        c.crumbs.cells.cols ▸ 4
+        c.crumbs.path       ▸ 'cc'
+        c.bubble.cells.x    ▸ 4
+        draw c 17
+        c.crumbs.path       ▸ 'bbbb/cc'
+        draw c 40
+        c.crumbs.path       ▸ 'aaaa/bbbb/cc'
+
+    ▸ limiting shortens the file name
+
+        c = mk 'a/long-name.txt'
+        draw c 6
+        c.bubble.item.tilde ▸ 'lon…'
+        c.bubble.cells.cols ▸ 6
+        c.crumbs.cells.cols ▸ 0
+
+        c = mk 'a/long-name.txt' limit:5
+        draw c 40
+        c.bubble.item.tilde ▸ 'long…'
+        c.want() ▸ 3+7
+
+    ▸ actions carry the path of the part
+
+        c = mk 'src/a/f.kode' base:'/root'
+        sent = actions c
+        c.crumbs.hoverIndex = 1
+        c.onCrumbsAction 'click' 'src/a' {}
+        c.onBubbleAction 'click' {}
+        sent ▸ [['dir' '/root/src/a' {}] ['file' '/root/src/a/f.kode']]
+
+        c = mk '/x/y/f.kode'
+        sent = actions c
+        c.crumbs.hoverIndex = 1
+        c.onCrumbsAction 'click' 'y' {}
+        sent[0][1] ▸ '/x/y'
+
+        c = mk '~/x/f.kode'
+        sent = actions c
+        c.crumbs.hoverIndex = 0
+        c.onCrumbsAction 'click' '~' {}
+        sent[0][1] ▸ '~'
+
+    ▸ shrunken crumbs keep their real index
+
+        c = mk 'aaaa/bbbb/cc/f.txt'
+        sent = actions c
+        draw c 12
+        c.crumbs.hoverIndex = 0
+        c.onCrumbsAction 'click' 'cc' {}
+        sent[0][1] ▸ 'aaaa/bbbb/cc'
+
+    ▸ the cursor column lights up a part
+
+        c = mk 'a/bb/f.txt'
+        draw c
+        c.setCursorCol 0
+        draw c
+        c.crumbs.hoverIndex ▸ 0
+        c.bubble.hover      ▸ false
+        c.setCursorCol 4
+        draw c
+        c.crumbs.hoverIndex ▸ 1
+        c.setCursorCol 9
+        draw c
+        c.crumbs.hoverIndex ▸ undefined
+        c.bubble.hover      ▸ true
+        c.setCursorCol 20
+        draw c
+        c.bubble.hover      ▸ false
+        c.setCursorCol null
+        draw c
+        c.bubble.hover      ▸ false
+
+    ▸ the cursor column counts the front icon
+
+        c = mk 'a/f.txt'
+        c.setIcon 'front' '●' [1 2 3]
+        draw c
+        c.setCursorCol 0
+        draw c
+        c.crumbs.hoverIndex ▸ undefined
+        c.setCursorCol 2
+        draw c
+        c.crumbs.hoverIndex ▸ 0
+
+    ▸ file rows carry the file icon
+
+        c = mk 'a/f.kode' fileStyle:'row'
+        draw c
+        c.bubble.item.spans.length > 0 ▸ true
+        c.bubble.item.tilde.includes('f') ▸ true
+        c.bubble.syntax.getClass(1 0) ▸ 'file_icon_kode'
+
+    ▸ differfile
+
+        f = new differfile ked.screen 'test_differfile'
+        sent = actions f
+        f.set '/root' 'src/a.kode' 'added'
+        ked.screen.init()
+        f.layout 0 0 30 1
+        f.draw()
+        f.bubble.item.tilde ▸ 'a.kode'
+        f.bubble.color.bg   ▸ theme.diff['file added']
+        ked.screen.get_fg(29 0) ▸ theme.diff.divider
+        f.crumbs.hoverIndex = 0
+        f.onCrumbsAction 'click' 'src' {}
+        f.onBubbleAction 'click' {}
+        sent.map((s) -> s[1]) ▸ ['/root/src' '/root/src/a.kode']
+        sent.map((s) -> s[0]) ▸ ['dir' 'file']
+
+    ▸ searcherfile
+
+        f = new searcherfile ked.screen 'test_searcherfile'
+        f.set 'src/a.kode'
+        ked.screen.init()
+        f.layout 0 0 30 1
+        f.draw()
+        f.crumbs.cells.x ▸ 0
+        f.color.rule     ▸ f.color.frame
+        f.selected = true
+        f.draw()
+        f.color.rule     ▸ f.color.selection
+
+    ▸ text geometry for rows made of text
+
+        crumps.partsOfPath('a/bb/f.txt') ▸ ['a' 'bb' 'f.txt']
+        crumps.textForPath('a/bb/f.txt')  ▸ ' a  bb  f.txt '
+        crumps.bubbleCol('a/bb/f.txt')    ▸ 8

@@ -1,0 +1,250 @@
+use ../../../kxk ▪ slash kseg
+use ../../theme  ◆ theme
+use ../../util   ◆ diritem
+use              ◆ view crumbs bubble
+
+■crumps□view
+###
+    a path as clickable dir segments (crumbs) followed by a bubble with the file name
+    the optional parts, left to right: a front icon, the dirs, the file bubble, a rule that fills the rest of the row
+    ▪ omitDir shows only the file bubble, dirOnly only the dirs
+    ▪ label replaces the file name, fileStyle 'row' adds the file type icon and colors the name like the dirtree does
+    ▪ limit shortens the file name to that many columns with …
+    ▪ icons: setIcon 'front' text fg stands before the dirs, setIcon 'file' text fg after the file name
+    ▪ base is the directory that relative paths belong to, the paths of the actions are resolved against it
+    ▪ layout drops leading dirs and shortens the file name when the width is too small, want and min tell how much is needed
+    ▪ setCursorCol lights up the part below a column of a text cursor, the mouse does the same by hovering
+
+    ☎ action  action path extra   # action is 'dir' or 'file' for clicks with the full path of the part and the mouse event of a dir click,
+                                  # or 'enter' and 'leave' for dirs with the path of the dir and extra {index cols}
+###
+
+    @: screen name ->
+
+        super screen name
+
+        @crumbs = new crumbs screen "#{@name}_crumbs"
+        @bubble = new bubble screen "#{@name}_bubble"
+
+        @crumbs.dotlessRelative = true
+        @crumbs.on 'action' @onCrumbsAction
+        @bubble.on 'action' @onBubbleAction
+
+        @mouseItems = [@crumbs @bubble]
+
+        @icons      = {}
+        @value      = ''
+        @dirs       = []
+        @dropped    = 0
+        @lay        = cw:0 bw:0 text:''
+        @cursorCol  = null
+        @lit        = false
+
+    @partsOfPath: path -> slash.split(slash.dir(path)).concat [slash.file(path)]
+
+    @textForPath: path -> crumps.partsOfPath(path).map((p) -> " #{p} ").join('')
+
+    @bubbleCol: path -> kseg.width(crumps.textForPath(path)) - kseg.width(slash.file(path)) - 1
+
+    setColor: key clr =>
+
+        if key == 'empty'
+            @crumbs.setColor 'empty' clr
+            @bubble.setColor 'empty' clr
+
+        super key clr
+
+    setIcon: place text fg =>
+
+        if valid text
+            @icons[place] = text:text fg:fg
+        else
+            delete @icons[place]
+        @itemKey = null
+
+    set: path opt =>
+
+        @value = trim(path ? '')
+        @label = opt?.label
+        @abs   = @value[0] == '/'
+        @itemKey = null
+
+        dir = @dirOnly ? @value : slash.dir(@value)
+        @dirs = @omitDir ? [] : slash.split(dir)
+        @file = @dirOnly ? '' : slash.file(@value)
+
+    resolve: rel =>
+
+        ⮐ slash.path(@base rel) if valid @base
+        @abs ? '/' + rel : rel
+
+    dirPath: index => @resolve @dirs[0..index].join('/')
+
+    filePath: => valid(@base) ? slash.path(@base @value) : @value
+
+    iconWidth: => @icons.front ? kseg.width(@icons.front.text) + 1 : 0
+
+    dirsWidth: from=0 =>
+
+        w = 0
+        for d in @dirs[from..]
+            w += 2 + kseg.width(d)
+        w
+
+    fileRow: =>
+
+        ⮐ null if @dirOnly or (empty(@label) and empty(@file))
+        name = @label ? @file
+        if @fileStyle == 'row'
+            ⮐ diritem.row path:name type:'file' false
+        text:name
+
+    clip: text cols =>
+
+        ⮐ text if kseg.width(text) <= cols
+        kseg.str(kseg(text).slice(0 max(1 cols)-1)) + '…'
+
+    measure: avail =>
+
+        row   = @fileRow()
+        extra = @icons.file ? 1 + kseg.width(@icons.file.text) : 0
+        text  = ''
+        bw    = 0
+
+        if row
+            text = row.text
+            text = @clip text @limit if @limit
+            bw   = 2 + extra + kseg.width(text)
+            if bw > avail
+                text = @clip text max(1 avail-2-extra)
+                bw   = 2 + extra + kseg.width(text)
+
+        room    = avail - bw
+        dropped = 0
+        cw      = 0
+
+        if @dirs.length
+            dropped++ while dropped < @dirs.length-1 and @dirsWidth(dropped) > room
+            cw = @dirsWidth dropped
+            if cw > room
+                dropped = @dirs.length
+                cw = 0
+
+        row:row text:text bw:bw cw:cw dropped:dropped
+
+    want: =>
+
+        m = @measure Infinity
+        @iconWidth() + m.cw + m.bw
+
+    min: =>
+
+        m = @measure Infinity
+        last = @dirs.length ? 2 + kseg.width(@dirs[-1]) : 0
+        @iconWidth() + last + m.bw
+
+    used: => @iconWidth() + @lay.cw + @lay.bw
+
+    bubbleItem: m =>
+
+        text = m.text
+        icon = @icons.file
+        item = tilde:text path:@filePath()
+
+        if icon
+            item.tilde = text + ' ' + icon.text
+            item.fgAt  = {}
+            item.fgAt[1 + kseg.width(text) + 1] = icon.fg
+
+        if m.row?.spans
+            item.spans = m.row.spans
+        else
+            item.segls = kseg.segls('/' + item.tilde)
+        item
+
+    layout: x y w h =>
+
+        icw = @iconWidth()
+        m   = @measure w-icw
+        x0  = x + icw
+
+        @lay     = m
+        @dropped = m.dropped
+
+        @cells.layout x y w h
+
+        @crumbs.set m.cw ? @dirs[m.dropped..].join('/') : ''
+        @crumbs.layout x0 y m.cw 1
+
+        key = "#{m.text}|#{@value}|#{@fileStyle}|#{@icons.file?.text}"
+        if key != @itemKey
+            @itemKey = key
+            @bubble.set m.bw ? @bubbleItem(m) : null
+        @bubble.layout x0+m.cw y m.bw 1
+
+    partAtCol: col =>
+
+        x = @iconWidth()
+        ⮐ null if col < x
+
+        if @lay.cw > 0
+            for i in @dropped...@dirs.length
+                x += 2 + kseg.width(@dirs[i])
+                ⮐ dir:i if col < x
+
+        ⮐ file:true if @lay.bw > 0 and col < x + @lay.bw
+        null
+
+    setCursorCol: @cursorCol =>
+
+    applyCursor: =>
+
+        if @cursorCol?
+            part = @partAtCol @cursorCol
+            if part?.dir? ➜ @crumbs.hoverIndex = part.dir - @dropped else delete @crumbs.hoverIndex
+            @bubble.hover = part?.file == true
+            @lit = true
+        else if @lit
+            delete @crumbs.hoverIndex
+            @bubble.hover = false
+            @lit = false
+
+    draw: =>
+
+        ⮐ if @hidden()
+
+        @applyCursor()
+
+        if @color.rule
+            @cells.fill_row 0 0 @cells.cols-1 '─' @color.rule @color.bg
+
+        if icon = @icons.front
+            x = 0
+            for seg in kseg(icon.text)
+                @cells.set x 0 kseg.str(seg) icon.fg @color.bg
+                x += kseg.segWidth seg
+
+        @crumbs.draw()
+        @bubble.draw()
+
+    onCrumbsAction: action path extra =>
+
+        switch action
+
+            'click'
+                ⮐ if not @crumbs.hoverIndex?
+                @emit 'action' 'dir' @dirPath(@dropped+@crumbs.hoverIndex) extra
+
+            'enter'
+            'leave'
+                ⮐ if not extra?.index?
+                index = @dropped + extra.index
+                icw   = @iconWidth()
+                @emit 'action' action @dirPath(index) index:index cols:[extra.cols[0]+icw extra.cols[1]+icw]
+
+    onBubbleAction: action item =>
+
+        ⮐ if action != 'click'
+        @emit 'action' 'file' @filePath()
+
+export crumps

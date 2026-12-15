@@ -1,12 +1,12 @@
-use ../../../kxk ▪ post kseg kstr slash
-use ../../theme  ◆ theme
-use ../../edit   ◆ editor
-use ../base      ◆ msg
-use ../menu      ◆ differfile
-use ../../edit/mode ◆ gamma
+use ../../../kxk    ▪ kseg post kstr slash
+use ../../edit      ◆ editor
 use ../../edit/tool ◆ belt
-use ../../util   ◆ syntax config
-use ../../coco   ◆ sessions kedmcp
+use ../../edit/mode ◆ gamma
+use ../../theme     ◆ theme
+use ../../util      ◆ syntax config
+use ../../coco      ◆ sessions kedmcp
+use ../menu         ◆ differfile
+use ../base         ◆ msg
 
 ■turns□editor
 ###
