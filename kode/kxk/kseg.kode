@@ -115,16 +115,15 @@ kseg.join = args... ->
 kseg.detab = a tw=4 ->
     
     ⮐ a if not a is arr
-    
-    i = 0
-    while i < a.length
-        if a[i] == '\t'
-            n = tw-(i%tw)
-            util.replace a i 1 rpad(n).split('')
-            i += n
+    ⮐ a if not a.includes '\t'
+
+    r = []
+    for g in a
+        if g == '\t'
+            r = r.concat rpad(tw-(r.length%tw)).split('')
         else
-            i += 1
-    a
+            r.push g
+    r
     
 ###
     returns chunks for any

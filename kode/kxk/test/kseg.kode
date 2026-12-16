@@ -1,5 +1,5 @@
 
-use .. ◆ kstr kseg
+use .. ◆ kstr kseg immutable
 
 ▸ kseg
 
@@ -57,7 +57,11 @@ use .. ◆ kstr kseg
     ▸ detab
     
         kseg.detab(kseg("ta\tb\tb\ty")) ▸ kseg("ta  b   b   y")
-    
+
+        imm = immutable lines:[kseg("ta\tb")]
+        kseg.detab(imm.lines[0]) ▸ kseg("ta  b")
+        imm.lines[0]             ▸ kseg("ta\tb")
+
     ▸ chunks
     
         kseg.chunks 'a'      ▸ [chunk:'a' index:0 segl:['a']]
