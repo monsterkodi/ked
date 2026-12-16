@@ -22,6 +22,8 @@ use fs net readline
 
 ■coco
 
+    @REPLAY: 200
+
     @: opt ->
 
         @dir         = opt?.dir ? kedbridge.DIR
@@ -105,12 +107,13 @@ use fs net readline
             result =◯ @call msg.name msg.args socket.claude?.cwd
         socket.write JSON.stringify(id:msg.id result:result) + '\n' if not socket.destroyed
 
-    announce: transcript claude => # the session a prompt was submitted to owns the feed, from then on only announcements move it
+    announce: transcript claude =>
 
         ⮐ kedbridge.errorResult 'no transcript' if not (transcript is str) or slash.ext(transcript) != 'jsonl'
         session = slash.name transcript
         dir     = slash.dir transcript
         log 'announce' session if @log
+        @replay        = true if @claudeSession is str and session != @claudeSession
         @announced     = true
         @claudePid     = claude?.pid
         @claudeCwd     = claude?.cwd
@@ -175,12 +178,17 @@ use fs net readline
         ⮐ if @announced and file and not fs.existsSync(file)
         file = sessions.latest @feedDir if not file or not fs.existsSync(file)
         ⮐ if not file
+        replay = false
         if file != @feed?.file
-            @feed = new sessions file (@feed ? 0 : @resumePos(file))
+            replay = @replay == true
+            delete @replay
+            @feed = new sessions file ((@feed or replay) ? 0 : @resumePos(file)) replay
             post.emit 'coco.session' slash.name(file) if not (@feedSession is str)
             found = sessions.titleOf file
             post.emit 'nutshell.update' title:found.title custom:found.custom if found
-        for msg in @feed.read()
+        msgs = @feed.read()
+        msgs = msgs.slice -coco.REPLAY if replay
+        for msg in msgs
             post.emit 'nutshell.message' msg.text msg
         for update in @feed.takeUpdates()
             post.emit 'nutshell.update' update
@@ -206,7 +214,7 @@ use fs net readline
         ⮐ kedbridge.errorResult answer.error if answer?.error
         kedbridge.textResult answer
 
-    liveSessions: => # the sessions other running claudes work in
+    liveSessions: =>
 
         live = new Set
         try
@@ -224,7 +232,7 @@ use fs net readline
                 live.add info.session if err.code == 'EPERM'
         live
 
-    sessionList: => # the sessions of claude's project that can be resumed: its own and those no other claude runs
+    sessionList: =>
 
         ⮐ [] if not (@claudeCwd is str)
         live = @liveSessions()
@@ -248,7 +256,7 @@ use fs net readline
         catch err
             null
 
-    claudeOf: pid => # the claude of a window: the freshest transcript of the pid and the claudes below it, the window's own claude may only front a daemon
+    claudeOf: pid =>
 
         best     = null
         bestTime = 0

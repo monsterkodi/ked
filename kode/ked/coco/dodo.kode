@@ -71,14 +71,14 @@ use ../edit/tool ◆ belt
         ⮐ slash.relative path root if root is str and path.startsWith(root + '/')
         path
 
-    @turnDiff: edits root ->
+    @turnDiff: edits root disk=true ->
 
         texts = []
         for path,ops of edits
             continue if empty ops
             rel  = dodo.relative path root
             now  = ops[-1].content
-            if not now is str
+            if not now is str and disk
                 try
                     now = fs.readFileSync(path).toString()
                 catch err

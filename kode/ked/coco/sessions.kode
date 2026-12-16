@@ -74,7 +74,7 @@ use         ◆ dodo
             null
         null
 
-    @list: dir -> # the sessions of a project dir, newest first, without the ones nobody prompted
+    @list: dir ->
 
         list = []
         try
@@ -283,7 +283,7 @@ use         ◆ dodo
         block = blocks.find (b) -> b?.type == 'tool_result' and b.tool_use_id == ref.id
         sessions.resultText block?.content
 
-    @: @file pos ->
+    @: @file pos @history=false ->
 
         @carry = Buffer.alloc 0
         @tools   = {}
@@ -330,7 +330,8 @@ use         ◆ dodo
             @take line {file:@file offset:base+from length:end-from} msgs
             from = end + 1
 
-        @carry = data.slice from
+        @carry   = data.slice from
+        @history = false
         msgs
 
     take: line ref msgs =>
@@ -465,7 +466,7 @@ use         ◆ dodo
 
         paths  = Object.keys @edits
         ⮐ if empty paths
-        body   = dodo.turnDiff @edits @root
+        body   = dodo.turnDiff @edits @root not @history
         @edits = {}
         ⮐ if empty body
 

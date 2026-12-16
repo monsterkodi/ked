@@ -54,6 +54,10 @@ coco, the co-coder, is claude seen from ked. the module `kode/ked/coco` is the w
   itself (`announce`, `▸ announce <session>` in the log): that session owns the feed, even before its transcript exists, and from then on
   only announcements move it. hellos and tool calls of other claudes, the pid lookup of a prompt and the fallback to the newest transcript
   are off. a prompt typed into any claude, a spare of the background sessions view included, takes the feed with it
+- an announcement of another session than the one followed (`/resume`, the session dropdown of the nutshell) replays it: the feed
+  reads that transcript from its start and emits the last `coco.REPLAY` (200) turns. the first read is history (`sessions.history`):
+  its deltas come from the hunks of the transcript only, `dodo.turnDiff edits root false`, the files on disk changed since.
+  the first announcement after a start doesn't replay, the restored turns and the saved position cover that
 - the nutshell saves the feed's `{file pos}` with its turns as `nutshell▸feed`. a restarted ked restores the nutshell before coco starts
   and the first feed of that file starts there, so what claude wrote while no ked was running shows up. otherwise a feed starts at the end
 - the tests never reach a real kitty: the harness replaces `kitty.run`. ked reruns `kk -tP ked` on saves, a leaked test listener

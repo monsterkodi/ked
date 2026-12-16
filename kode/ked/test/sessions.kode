@@ -534,6 +534,45 @@ lineInfo = file needle ->
         out[-1].result.isError ▸ true
         server.unfollow()
 
+  ▸ an announced switch to another session replays its transcript
+
+        server = new coco dir:util.testDir('sessions-replay-coco') projects:util.testDir('sessions-replay')
+        proj   = server.projectDir '/w'
+        fs.mkdirSync proj recursive:true
+        line   = (text) -> JSON.stringify(type:'user' timestamp:'2026-12-17T10:00:00Z' message:{role:'user' content:text})
+        write  = (s texts) -> fs.writeFileSync slash.path(proj "#{s}.jsonl") texts.map(line).join('\n') + '\n'
+        write 'a' ['a one' 'a two']
+        write 'b' ['b one' 'b two']
+        write 'c' ("c #{i}" for i in 0...coco.REPLAY+50)
+
+        got  = []
+        grab = (text) -> got.push text
+        post.on 'nutshell.message' grab
+        sock = claude:{pid:1 cwd:'/w' session:'a'}, write:(->)
+        announce = (s) -> server.onLine sock JSON.stringify(id:1 name:'followSession' args:{transcript:slash.path(proj "#{s}.jsonl")})
+
+        ◯ announce 'a'
+        server.pollFeed()
+        got ▸ []
+
+        ◯ announce 'b'
+        server.pollFeed()
+        got ▸ ['b one' 'b two']
+        server.feed.history ▸ false
+
+        ◯ announce 'b'
+        server.pollFeed()
+        got.length ▸ 2
+
+        got = []
+        ◯ announce 'c'
+        server.pollFeed()
+        got.length ▸ coco.REPLAY
+        got[-1]    ▸ "c #{coco.REPLAY+49}"
+
+        post.removeListener 'nutshell.message' grab
+        server.unfollow()
+
   ▸ the sessions of a project are listed newest first with their names
 
         dir = util.testDir 'sessions-list'

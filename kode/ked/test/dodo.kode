@@ -76,6 +76,10 @@ hunk = oldStart newStart lines ->
         patch = belt.patchForGitDiff dodo.turnDiff(edits root)
         patch[0].ghunks[0].dlines.map((d) -> d.op + d.text) ▸ [' a' '-b' '+B' ' c']
 
+        fs.writeFileSync file 'a\nB\nc\nd\n'
+        dodo.turnDiff(edits root false) ▸ dodo.fallback('src/a.kode' edits[file][0].hunks) + dodo.diff('/elsewhere/x.txt' null 'new\n')
+        dodo.turnDiff(edits root) == dodo.turnDiff(edits root false) ▸ false
+
         edits[file] = [{original:'a\n' content:'a\n' hunks:[]}]
         delete edits[out]
         dodo.turnDiff(edits root) ▸ ''
