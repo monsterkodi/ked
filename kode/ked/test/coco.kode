@@ -3,6 +3,7 @@ use ../coco      ◆ coco bridge kitty kedmcp status
 use ../index     ◆ prjcts
 use ../edit      ◆ mode
 use ../edit/tool ◆ belt
+use ../view/menu ◆ differfile
 use ../../kxk    ◆ slash util post kseg
 use ../../kxk    ▪ sleep
 use fs net stream readline
@@ -713,6 +714,34 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
 
         differ.diffed.state.setCursors [[0 differ.diffed.state.s.lines.length-1]]
         texts() ▸ ['2/2 files' '3/3 ghunks']
+
+        differ.showDiffed false
+        differ.hide()
+        mode.stop differ.diffed.state 'delta'
+        leave()
+
+  ▸ the differ jumps from a file header
+
+        differ  = ked.differ
+        patch   = belt.patchForGitDiff ['diff --git a/src/f.txt b/src/f.txt' '--- a/src/f.txt' '+++ b/src/f.txt' '@@ -1,1 +1,1 @@' '-a' '+b'].join('\n')
+        sources = [{old:'a\n' new:'b\n'}]
+        sent    = []
+
+        differ.show()
+        differ.showDiff patch '/work' sources false
+        differ.diffed.grabFocus()
+        differ.draw()
+
+        delta = mode.get differ.diffed.state 'delta'
+        delta.activate = (action path) -> sent.push [action path]
+        state = differ.diffed.state
+        state.setCursors [[differfile.bubbleCol('src/f.txt') 0]]
+        differ.onKey 'return' {combo:'return'}
+        state.setCursors [[4 0]]
+        differ.onKey 'return' {combo:'return'}
+        delete delta.activate
+
+        sent ▸ [['file' '/work/src/f.txt'] ['dir' '/work/src']]
 
         differ.showDiffed false
         differ.hide()

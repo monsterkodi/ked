@@ -41,10 +41,10 @@ handleKey = key event -> # will be bound to state
         'shift+ctrl+h'                      ➜ ⮐ @moveCursorsAndSelect 'bof'
         'shift+ctrl+j'                      ➜ ⮐ @moveCursorsAndSelect 'eof'
                                                  
-        'shift+alt+cmd+up'                  ➜ ⮐ @moveMainCursorInDirection 'up'    keep:true # 'paint' cursors
-        'shift+alt+cmd+down'                ➜ ⮐ @moveMainCursorInDirection 'down'  keep:true # 'paint' cursors
-        'shift+alt+cmd+left'                ➜ ⮐ @moveMainCursorInDirection 'left'  keep:true # 'paint' cursors
-        'shift+alt+cmd+right'               ➜ ⮐ @moveMainCursorInDirection 'right' keep:true # 'paint' cursors
+        'shift+alt+cmd+up'                  ➜ ⮐ @moveMainCursorInDirection 'up'    keep:true # paint cursors
+        'shift+alt+cmd+down'                ➜ ⮐ @moveMainCursorInDirection 'down'  keep:true # paint cursors
+        'shift+alt+cmd+left'                ➜ ⮐ @moveMainCursorInDirection 'left'  keep:true # paint cursors
+        'shift+alt+cmd+right'               ➜ ⮐ @moveMainCursorInDirection 'right' keep:true # paint cursors
                                                  
         'alt+up'        'shift+ctrl+up'     ➜ ⮐ @moveSelectionOrCursorLines   'up'
         'alt+down'      'shift+ctrl+down'   ➜ ⮐ @moveSelectionOrCursorLines   'down'

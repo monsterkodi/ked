@@ -69,7 +69,7 @@ use child_process
         new Promise (resolve reject) ->
         
             try
-                cmd = '/usr/bin/git ' + args
+                cmd = '/usr/bin/git -c diff.mnemonicPrefix=false -c diff.noprefix=false ' + args
                 child_process.exec cmd opt (err stdout stderr) ->
 
                     if empty err

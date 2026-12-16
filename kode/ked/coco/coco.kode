@@ -176,6 +176,6 @@ use fs net readline
 
         @follow (@claudeCwd ? @folders[0]) @claudeSession
         sent =◯ @kitty.prompt msg Object.assign({pid:@claudePid} opt)
-        post.emit 'message' error:'claude window not found' if not sent
+        post.emit 'message' error:'coco not found' if not sent
 
 export coco

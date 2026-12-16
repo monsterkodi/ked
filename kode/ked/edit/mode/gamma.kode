@@ -97,9 +97,10 @@ use ../../view/menu ◆ differfile
         [x y] = @state.mainCursor()
         drow  = @drows[y]
         if drow?.kind == 'file'
-            part = differfile.partAtCol drow.text x
+            dfile = @files.find (f) -> f.visible() and f.fi == drow.fi
+            part  = dfile?.partAtCol x
             if part
-                @activate (part.file ? 'file' : 'dir') differfile.pathOfPart(@root drow.text part) drow.fi
+                @activate (part.file ? 'file' : 'dir') (part.file ? dfile.filePath() : dfile.dirPath(part.dir)) drow.fi
                 ⮐ true
         @jumpToFile()
 

@@ -1,0 +1,25 @@
+use fs
+use ../../kxk    ▪ slash util
+use ../edit/tool ◆ belt
+use ../util      ◆ git
+
+repo = name ◯->
+    root = util.testDir name
+    fs.mkdirSync slash.path(root 'src') recursive:true
+    fs.writeFileSync slash.path(root 'src/a.txt') 'a\n'
+    opt = cwd:root
+    ◯ git.exec 'init -q' opt
+    ◯ git.exec 'config diff.mnemonicPrefix true' opt
+    ◯ git.exec 'add .' opt
+    ◯ git.exec '-c user.name=t -c user.email=t@t commit -q -m init' opt
+    fs.writeFileSync slash.path(root 'src/a.txt') 'b\n'
+    root
+
+▸ git
+
+  ▸ diff prefixes
+
+        root =◯ repo 'git-prefixes'
+        text =◯ git.exec '--no-pager diff HEAD --no-color --no-ext-diff -U3 -M' cwd:root
+        patch = belt.patchForGitDiff text
+        [patch[0].oldPath patch[0].newPath] ▸ ['src/a.txt' 'src/a.txt']
