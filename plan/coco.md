@@ -46,6 +46,8 @@ coco, the co-coder, is claude seen from ked. the module `kode/ked/coco` is the w
   a prompt from the nutshell starts the feed too, before any hello, of the claude it was typed into: the pid of the claude
   in the kitty window leads to `~/.claude/sessions/<pid>.json`, so the ked you prompt from follows, whichever ked the bridge talks to. `coco.session` tells the nutshell which session its turns belong to,
   `▸ follow <session> <cwd>` in ked's log shows every switch
+- the nutshell saves the feed's `{file pos}` with its turns as `nutshell▸feed`. a restarted ked restores the nutshell before coco starts
+  and the first feed of that file starts there, so what claude wrote while no ked was running shows up. otherwise a feed starts at the end
 - the tests never reach a real kitty: the harness replaces `kitty.run`. ked reruns `kk -tP ked` on saves, a leaked test listener
   once typed a test prompt into claude's window
 

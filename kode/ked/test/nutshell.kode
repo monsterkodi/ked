@@ -471,6 +471,23 @@ outsideBody = """
         post.emit 'coco.session' 'next'
         turns.msgs ▸ []
 
+    ▸ the feed position is saved with the turns
+
+        setup msgs:['one'] coco:{feed:{file:'/t/abc.jsonl' pos:42}}
+        post.emit 'coco.session' 'abc'
+        nutshell.save()
+        ked.session.get('nutshell▸feed') ▸ file:'/t/abc.jsonl' pos:42
+
+        delete ked.coco
+        delete nutshell.claude
+        nutshell.restore()
+        nutshell.save()
+        ked.session.get('nutshell▸feed') ▸ file:'/t/abc.jsonl' pos:42
+
+        reset()
+        nutshell.save()
+        ked.session.get('nutshell▸feed') ▸ undefined
+
     ▸ a new process takes the nutshell over from the old session
 
         setup hidden:true

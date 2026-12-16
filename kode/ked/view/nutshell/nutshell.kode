@@ -213,8 +213,10 @@ use              ◆ turns prompt spinner status nutmenu
     save: =>
 
         s = ked.session
+        cf = ked?.coco?.feed
         s.set 'nutshell▸turns'  @held?.turns ? @turns.entries()
         s.set 'nutshell▸claude' @held?.session ? @claude
+        s.set 'nutshell▸feed'   @held ? @held.feed : (cf ? {file:cf.file pos:cf.pos} : undefined)
         s.set 'nutshell▸title'  @title
         s.set 'nutshell▸titleCustom' @titleCustom
         s.set 'nutshell▸sent'   @lastSent
@@ -239,7 +241,7 @@ use              ◆ turns prompt spinner status nutmenu
         
         if claude is str
             @turns.clear()
-            @held = session:claude turns:s.get('nutshell▸turns')
+            @held = session:claude turns:s.get('nutshell▸turns') feed:s.get('nutshell▸feed')
             @onClaudeSession @claude if @claude
         else
             @turns.setMsgs s.get('nutshell▸turns')

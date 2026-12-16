@@ -31,6 +31,7 @@ use fs net readline
         @tools       = opt?.tools ? kedmcp.schemas()
         @projects    = opt?.projects
         @claudes     = opt?.claudes ? slash.untilde('~/.claude/sessions')
+        @resume      = opt?.resume
         @clients     = new Set
         @status      = new status dir:opt?.statusDir log:@log
 
@@ -154,7 +155,7 @@ use fs net readline
         file = sessions.latest @feedDir if not file or not fs.existsSync(file)
         ⮐ if not file
         if file != @feed?.file
-            @feed = new sessions file (@feed ? 0 : undefined)
+            @feed = new sessions file (@feed ? 0 : @resumePos(file))
             post.emit 'coco.session' slash.name(file) if not (@feedSession is str)
             found = sessions.titleOf file
             post.emit 'nutshell.update' title:found.title custom:found.custom if found
@@ -162,6 +163,16 @@ use fs net readline
             post.emit 'nutshell.message' msg.text msg
         for update in @feed.takeUpdates()
             post.emit 'nutshell.update' update
+
+    resumePos: file => # the position the nutshell saved for the first feed, so a restarted ked reads what claude wrote while it was gone
+
+        resume = @resume
+        delete @resume
+        ⮐ if resume?.file != file or not (resume.pos is 'number')
+        try
+            ⮐ resume.pos if resume.pos <= fs.statSync(file).size
+        catch err
+            undefined
 
     call: name args cwd ◯=>
 

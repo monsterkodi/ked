@@ -388,6 +388,8 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
         
         leak.start @args if config.get('log.memory')
 
+        @nutshell.restore() if not @args.fresh
+
         ◯ @startCoco()
 
         watcher.watch slash.path(◆dir '../../kode') if not @args.headless
@@ -395,8 +397,6 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
         ⮐ if @args.fresh
 
         ◯ @restoreTabs()
-
-        @nutshell.restore()
 
         if not @args.new
             ◯ @restoreCurrent()
@@ -418,7 +418,8 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
     startCoco: ◯=>
 
         ⮐ if @args.headless or not config.get('coco.enable')
-        @coco = new coco log:true folders:Object.keys(prjcts.projects) statusDir:'~/.claude/js'
+        resume = @session.get 'nutshell▸feed' if not @args.fresh
+        @coco = new coco log:true folders:Object.keys(prjcts.projects) statusDir:'~/.claude/js' resume:resume
         post.on 'project.indexed' @onProjectIndexed
         ◯ @coco.start()
 
