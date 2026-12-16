@@ -299,7 +299,7 @@ droop
     bg                                      #222   
 
 dropdown    
-    bg                                      #181818
+    bg                                      #121212
     fg                                      #888   
     arrow                                   #555   
     focus                                   

@@ -17,9 +17,10 @@ use                 ◆ inputchoice
 
     @: @screen name='poplist' ->
 
-        super @screen name
+        super @screen name ['scrllr']
 
         @setColor 'bg' theme.context.bg
+        @choices.scroll.setColor 'bg' @color.bg
 
         post.on "#{@name}.show" @show
 
@@ -27,7 +28,7 @@ use                 ◆ inputchoice
 
         items  = (@opt.items ? []).map (i) -> ' ' + i
         @width = belt.widthOfLines items
-        @width = max @width @opt.below[2] if @opt.below
+        @width = max @width @opt.below[2]-1 if @opt.below
 
         @input.set ''
         @input.hide()
@@ -44,7 +45,7 @@ use                 ◆ inputchoice
 
         if @opt?.below
             [bx by] = @opt.below
-            x     = clamp 0 @screen.cols-w bx-2
+            x     = clamp 0 @screen.cols-w bx-1
             under = bottom-by-1-frame
             over  = by-frame
             if n <= under or under >= over
@@ -58,15 +59,28 @@ use                 ◆ inputchoice
 
     arrange: =>
 
+        n  = @choices.numChoices()
         w  = @width+3
         ih = @inputIsActive() ? 2 : 0
         iz = max 0 ih-1
-        [x y c] = @place w @choices.numChoices() 2+ih
+        [x y c] = @place w n 2+ih
+        w += 1 if c < n
         h  = c+2+ih
 
         @input.layout    x+2   y+1      w-4  iz
         @choices.layout  x+1   y+1+ih   w-2  c
         @cells.layout    x     y        w    h
+
+    onMouse: event =>
+
+        if @visible() and event.type == 'press' and @opt?.below
+            [bx by bw] = @opt.below
+            [ex ey] = event.cell
+            if ey == by and bx <= ex < bx+bw
+                @onEscape()
+                ⮐ redraw:true
+
+        super event
 
     applyChoice: choice ->
 

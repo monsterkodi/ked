@@ -37,9 +37,9 @@ listed = -> poplist.choices.items.map (i) -> i.trim()
         poplist.visible()         ▸ true
         listed()                  ▸ ['a' 'b' 'c']
         poplist.choices.current() ▸ 'b'
-        poplist.cells.x           ▸ 8
+        poplist.cells.x           ▸ 9
         poplist.cells.y           ▸ 6
-        poplist.cells.cols        ▸ 15
+        poplist.cells.cols        ▸ 14
 
         ked.key 'down'
         ked.key 'return'
@@ -81,6 +81,9 @@ listed = -> poplist.choices.items.map (i) -> i.trim()
         poplist.cells.y + poplist.cells.rows ▸ rows-1
         view = -> poplist.choices.state.s.view[1]
         view() ▸ 0
+        poplist.choices.scroll?          ▸ true
+        poplist.choices.scroll.cells.y    ▸ poplist.choices.cells.y
+        poplist.choices.scroll.cells.rows ▸ poplist.choices.cells.rows
 
         ked.onMouse type:'wheel' dir:'down' cell:[poplist.cells.x+2 poplist.cells.y+2]
         view() ▸ 1
@@ -92,28 +95,38 @@ listed = -> poplist.choices.items.map (i) -> i.trim()
         view() + poplist.choices.cells.rows ▸ values.length
         ked.key 'esc'
 
-  ▸ a click opens the list
+  ▸ a click opens the list and a click on the field closes it
 
         d = field ['a' 'b'] 'b'
-        d.onMouse type:'press' cell:[12 5] button:'left' count:1
+        press = type:'press' cell:[12 5] button:'left' count:1
+        d.onMouse press
         poplist.visible()         ▸ true
         poplist.choices.current() ▸ 'b'
-        ked.key 'esc'
+        ked.onMouse press
+        poplist.visible()         ▸ false
+        d.hasFocus()              ▸ true
 
-  ▸ the colors come from the dropdown theme
+  ▸ the field has rounded caps and takes its colors from the dropdown theme
 
         d = field ['abc'] 'abc'
         ked.editor.grabFocus()
         d.draw()
-        d.cells.get_bg(0 0)  ▸ color.values(theme.dropdown.bg)
-        d.cells.get_fg(0 0)  ▸ color.values(theme.dropdown.fg)
-        d.cells.get_fg(11 0) ▸ color.values(theme.dropdown.arrow)
+        d.cells.get_char(0 0)  ▸ ''
+        d.cells.get_char(11 0) ▸ ''
+        d.cells.get_fg(0 0)    ▸ color.values(theme.dropdown.bg)
+        d.cells.get_fg(11 0)   ▸ color.values(theme.dropdown.bg)
+        d.cells.get_char(1 0)  ▸ 'a'
+        d.cells.get_bg(1 0)    ▸ color.values(theme.dropdown.bg)
+        d.cells.get_fg(1 0)    ▸ color.values(theme.dropdown.fg)
+        d.cells.get_char(10 0) ▸ '▾'
+        d.cells.get_fg(10 0)   ▸ color.values(theme.dropdown.arrow)
 
         d.grabFocus()
         d.draw()
-        d.cells.get_bg(0 0)  ▸ color.values(theme.dropdown.focus.bg)
-        d.cells.get_fg(0 0)  ▸ color.values(theme.dropdown.focus.fg)
-        d.cells.get_fg(11 0) ▸ color.values(theme.dropdown.focus.arrow)
+        d.cells.get_fg(0 0)    ▸ color.values(theme.dropdown.focus.bg)
+        d.cells.get_bg(1 0)    ▸ color.values(theme.dropdown.focus.bg)
+        d.cells.get_fg(1 0)    ▸ color.values(theme.dropdown.focus.fg)
+        d.cells.get_fg(10 0)   ▸ color.values(theme.dropdown.focus.arrow)
 
   ▸ the context menu is a poplist too
 

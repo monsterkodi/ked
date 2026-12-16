@@ -89,15 +89,19 @@ use              ◆ view
         fg    = focus ? @color.focus_fg    : @color.fg
         arrow = focus ? @color.focus_arrow : @color.arrow
         segs  = kseg @value
+        right = @cells.cols-1
+        empty = @cells.get_bg 0 0
 
-        @cells.fill_rect 0 0 -1 -1 ' ' null bg
+        @cells.fill_rect 1 0 right-1 0 ' ' null bg
 
-        x = 0
+        x = 1
         for seg in segs
-            break if x >= @cells.cols-2
+            break if x >= right-2
             @cells.set x 0 seg fg bg
             x += max 1 kseg.segWidth(seg)
 
-        @cells.set @cells.cols-1 0 '▾' arrow bg
+        @cells.set right-1 0 '▾' arrow bg
+        @cells.set 0     0 '' bg empty
+        @cells.set right 0 '' bg empty
 
 export dropdown
