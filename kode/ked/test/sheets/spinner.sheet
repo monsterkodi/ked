@@ -83,7 +83,7 @@ children
                 spinner     equalizer
                 fg          |#ff77cc|
                 x           15
-                y           18
+                y           17
                 w           32
                 h           2
                 scale       2

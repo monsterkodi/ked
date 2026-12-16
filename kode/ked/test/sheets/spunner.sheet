@@ -5,16 +5,7 @@ children
             .
                 text    md
                 lines
-                    spunners
-                x       2
-                y       0
-                w       12
-                h       1
-                fg      |#888888|
-            .
-                text    md
-                lines
-                    crazy x4
+                    crazy
                 x       2
                 y       2
                 w       12
@@ -25,12 +16,14 @@ children
                 fg          |#ffcc44|
                 x           15
                 y           2
-                w           32
+                w           16
                 h           1
+                fps         4
             .
                 text    md
                 lines
-                    wave x4
+                    wave
+                    wave
                 x       2
                 y       8
                 w       12
@@ -41,12 +34,13 @@ children
                 fg          |#44ccff|
                 x           15
                 y           8
-                w           32
+                w           16
                 h           1
+                fps         2
             .
                 text    md
                 lines
-                    rain x4
+                    rain
                 x       2
                 y       14
                 w       12
@@ -57,12 +51,13 @@ children
                 fg          |#88ff88|
                 x           15
                 y           14
-                w           32
+                w           16
                 h           1
+                fps         30
             .
                 text    md
                 lines
-                    dna x4
+                    |dna |
                 x       2
                 y       20
                 w       12
@@ -73,8 +68,9 @@ children
                 fg          |#ff66cc|
                 x           15
                 y           20
-                w           32
+                w           16
                 h           1
+                fps         15
         x           0
         y           0
         r           0

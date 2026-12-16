@@ -148,19 +148,7 @@ use ../base      ◆ view
 
         rain: (a) -> spinner.cellular a spinner.CELLS.rain {speed:[0.8 1.25]}
 
-        dna: (a) ->
-
-            w    = a.cols*2
-            dots = []
-            for x in 0...w
-                s  = Math.sin x*0.6 + a.step*0.15
-                y1 = Math.round 1.5 + 1.5*s
-                y2 = 3 - y1
-                if x%3 == 0
-                    dots.push [x y 2] for y in Math.min(y1 y2)..Math.max(y1 y2)
-                dots.push [x y1 0]
-                dots.push [x y2 1]
-            spinner.braille dots a.cols a.colors
+        dna: (a) -> spinner.cellular a spinner.CELLS.dna {sync:true}
 
     @BITS: [[0x01 0x08] [0x02 0x10] [0x04 0x20] [0x40 0x80]]
 
@@ -170,6 +158,23 @@ use ../base      ◆ view
     @CELLS:
 
         rain: {frames:34 play:(frame) -> spinner.falling(0 frame spinner.DROPS).concat(spinner.falling(1 frame+17 spinner.DROPS))}
+        dna:  {frames:12 play:(frame i) -> spinner.helix frame i}
+
+    @HELIX:
+
+        period:  12
+        strands: [{dir:1 gap:4 phase:0} {dir:-1 gap:3 phase:Math.PI}]
+
+    @helix: frame i ->
+
+        dots = []
+        for x in 0...2
+            gx = i*2 + x
+            for s in spinner.HELIX.strands
+                y = Math.round 1.5 + 1.5*Math.sin(2*Math.PI*gx/spinner.HELIX.period + s.phase)
+                for k in 0...2
+                    dots.push [x y k] if (((gx + k*s.dir - frame*s.dir) % s.gap) + s.gap) % s.gap == 0
+        dots
 
     @rand: n ->
 
@@ -195,10 +200,10 @@ use ../base      ◆ view
         speed = opt?.speed ? [1 1]
         dots  = []
         for i in 0...a.cols
-            offset = Math.floor spinner.rand(i*2)*cell.frames
-            factor = speed[0] + (speed[1]-speed[0])*spinner.rand(i*2+1)
+            offset = opt?.sync ? 0 : Math.floor(spinner.rand(i*2)*cell.frames)
+            factor = opt?.sync ? 1 : speed[0] + (speed[1]-speed[0])*spinner.rand(i*2+1)
             frame  = (Math.floor(a.step*factor) + offset) % cell.frames
-            for [x y level] in cell.play(frame)
+            for [x y level] in cell.play(frame i)
                 dots.push [i*2+x y level]
         spinner.braille dots a.cols a.colors
 
