@@ -56,6 +56,44 @@ use         ◆ dodo
         catch err
             undefined
 
+    @firstPrompt: file ->
+
+        try
+            fd  = fs.openSync file 'r'
+            buf = Buffer.alloc 262144
+            len = fs.readSync fd buf 0 buf.length 0
+            fs.closeSync fd
+            for line in buf.toString('utf8' 0 len).split('\n')
+                continue if not line.includes '"user"'
+                try
+                    turn = sessions.turnOf JSON.parse(line)
+                    ⮐ turn.text if turn?.ref?.kind == 'prompt' and turn.type != 'compact'
+                catch err
+                    continue
+        catch err
+            null
+        null
+
+    @list: dir -> # the sessions of a project dir, newest first, without the ones nobody prompted
+
+        list = []
+        try
+            names = fs.readdirSync dir
+        catch err
+            ⮐ list
+        for name in names
+            continue if not name.endsWith '.jsonl'
+            file = slash.path dir name
+            try
+                time = fs.statSync(file).mtimeMs
+            catch err
+                continue
+            prompt = sessions.firstPrompt file
+            continue if not prompt
+            title = sessions.titleOf(file)?.title ? prompt
+            list.push session:name.slice(0 -6) file:file time:time title:title
+        list.sort (a b) -> b.time - a.time
+
     @latest: dir ->
 
         best = undefined

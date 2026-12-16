@@ -151,6 +151,38 @@ listed = -> poplist.choices.items.map (i) -> i.trim()
         poplist.visible() ▸ false
         d.current()       ▸ 'a'
 
+  ▸ values can show as labels and the list is filled when it opens
+
+        d = field ['a' 'b'] 'b'
+        d.setValues ['a' 'b'] ['first' 'second']
+        d.draw()
+        d.cells.get_char(1 0) ▸ 's'
+        d.on 'open' -> d.setValues ['a' 'b' 'c'] ['first' 'second' 'third']
+        ked.key 'return' d
+        listed()                  ▸ ['first' 'second' 'third']
+        poplist.choices.current() ▸ 'second'
+        ked.key 'down'
+        ked.key 'return'
+        d.current() ▸ 'c'
+        d.picked    ▸ [['change' 'c']]
+
+        d.setLabel 'xyz'
+        d.draw()
+        d.cells.get_char(1 0) ▸ 'x'
+        d.setLabel null
+        d.draw()
+        d.cells.get_char(1 0) ▸ 't'
+
+  ▸ the list can give the focus to another view when it closes
+
+        d = new dropdown ked.screen 'test_dropdown_focus' focus:'editor'
+        d.setValues ['a' 'b']
+        d.set 'a'
+        d.layout 10 5 12 1
+        ked.key 'return' d
+        ked.key 'esc'
+        ked.editor.hasFocus() ▸ true
+
   ▸ the context menu is a poplist too
 
         got = []

@@ -1952,17 +1952,17 @@ outsideBody = """
 
         setup()
         nutshell.resize 7
-        label = nutshell.titleLabel
+        label = nutshell.titleDrop
         click = (mods col=1) ->
             ked.arrange()
             label.layout nutshell.cells.x+20 nutshell.cells.y 20 1
-            label.set 'a title'
+            label.setLabel 'a title'
             nutshell.onMouse Object.assign({type:'press' button:'left' cell:label.cells.screenForCell(col 0)} mods)
             ked.arrange()
 
-        click {}
+        click alt:true
         nutshell.height() ▸ ked.t.rows()
-        click {}
+        click alt:true
         nutshell.height() ▸ 7
 
         click shift:true
@@ -1970,23 +1970,59 @@ outsideBody = """
         click shift:true
         nutshell.height() ▸ 7
 
-        click {}
+        click alt:true
         nutshell.height() ▸ ked.t.rows()
         click shift:true
         nutshell.height() ▸ 7
 
         click shift:true
         nutshell.height() ▸ 2
-        click {}
+        click alt:true
         nutshell.height() ▸ 7
 
-        click {} 15
+        click {alt:true} 15
         nutshell.height() ▸ ked.t.rows()
-        click {} 15
+        click {alt:true} 15
         nutshell.height() ▸ 7
 
-        click {} 25
+        click {alt:true} 25
         nutshell.height() ▸ 7
+        ked.poplist.visible() ▸ false
+
+    ▸ the title lists the sessions of claude and resumes the picked one
+
+        got = []
+        list = [{session:'s1' title:'one'} {session:'s2' title:'two'} {session:'s3' title:'one'}]
+        setup coco:{sessionList:(-> list) resumeSession:((id) -> got.push id)}
+        nutshell.resize 7
+        nutshell.onClaudeSession 's1'
+        drop = nutshell.titleDrop
+        open = ->
+            ked.arrange()
+            drop.layout nutshell.cells.x+20 nutshell.cells.y 20 1
+            nutshell.onMouse type:'press' button:'left' cell:drop.cells.screenForCell(1 0)
+
+        open()
+        ked.poplist.visible() ▸ true
+        ked.poplist.choices.items.map((i) -> i.trim()) ▸ ['one' 'two' 'one 2']
+        ked.poplist.choices.current().trim() ▸ 'one'
+        ked.key 'down'
+        ked.key 'return'
+        got ▸ ['s2']
+        ked.poplist.visible()    ▸ false
+        nutshell.prompt.hasFocus() ▸ true
+        drop.current() ▸ 's1'
+
+        nutshell.spinner.setBusy true
+        open()
+        ked.key 'down'
+        ked.key 'return'
+        got ▸ ['s2']
+        nutshell.spinner.setBusy false
+
+        list = []
+        open()
+        ked.poplist.visible() ▸ false
 
     ▸ ctrl+alt+cmd+c appends without focus
 

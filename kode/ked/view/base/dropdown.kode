@@ -7,7 +7,11 @@ use              ◆ view
     a field that shows one value of a list, the list pops up below it to pick another one
     return, space, alt+down or a click open the list, left and right step through the values
 
+    values may show as labels, setLabel shows a text of its own until it is set to null
+
+    ☎ open                 # before the list opens, setValues there fills it
     ☎ action  what value   # what is 'change', value the picked value
+    ❖ opt     {focus}      # the view that gets the focus when the list closes, the field itself without
 ###
 
     @: @screen @name @opt={} ->
@@ -28,7 +32,20 @@ use              ◆ view
 
         @setFocusable()
 
-    setValues: @values =>
+    setValues: @values @labels=null =>
+
+    setLabel: @label =>
+
+    labelOf: value =>
+
+        index = @values.indexOf value
+        (@labels and index >= 0) ? @labels[index] : value
+
+    valueOf: label =>
+
+        ⮐ label if not @labels
+        index = @labels.indexOf label
+        index >= 0 ? @values[index] : label
 
     set: value => @value = value ? ''
 
@@ -38,9 +55,11 @@ use              ◆ view
 
     open: =>
 
+        @emit 'open'
         ⮐ if empty @values
 
-        post.emit 'poplist.show' items:@values select:@value below:[@cells.x @cells.y @cells.cols] focus:@name cb:@pick owner:@
+        items = @values.map @labelOf
+        post.emit 'poplist.show' items:items select:@labelOf(@value) below:[@cells.x @cells.y @cells.cols] focus:(@opt.focus ? @name) cb:((label) => @pick @valueOf(label)) owner:@
 
     isOpen: => view.currentPopup?.opt?.owner == @
 
@@ -90,7 +109,7 @@ use              ◆ view
         bg    = focus ? @color.focus_bg    : @color.bg
         fg    = focus ? @color.focus_fg    : @color.fg
         arrow = focus ? @color.focus_arrow : @color.arrow
-        segs  = kseg @value
+        segs  = kseg (@label ? @labelOf(@value))
         right = @cells.cols-1
         empty = @cells.get_bg 0 0
 

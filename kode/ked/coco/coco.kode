@@ -206,6 +206,32 @@ use fs net readline
         ⮐ kedbridge.errorResult answer.error if answer?.error
         kedbridge.textResult answer
 
+    liveSessions: => # the sessions other running claudes work in
+
+        live = new Set
+        try
+            names = fs.readdirSync @claudes
+        catch err
+            ⮐ live
+        for name in names
+            continue if not name.endsWith '.json'
+            info = @claudeInfo parseInt(name)
+            continue if not info or info.pid == @claudePid
+            try
+                process.kill info.pid 0
+                live.add info.session
+            catch err
+                live.add info.session if err.code == 'EPERM'
+        live
+
+    sessionList: => # the sessions of claude's project that can be resumed: its own and those no other claude runs
+
+        ⮐ [] if not (@claudeCwd is str)
+        live = @liveSessions()
+        sessions.list(@projectDir(@claudeCwd)).filter (s) => s.session == @claudeSession or not live.has(s.session)
+
+    resumeSession: session ◯=> @onPrompt "/resume #{session}" startTurn:true
+
     @children: pid ->
 
         try

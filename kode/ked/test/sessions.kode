@@ -534,6 +534,55 @@ lineInfo = file needle ->
         out[-1].result.isError ▸ true
         server.unfollow()
 
+  ▸ the sessions of a project are listed newest first with their names
+
+        dir = util.testDir 'sessions-list'
+        write = (session time entries) ->
+            f = slash.path dir "#{session}.jsonl"
+            fs.writeFileSync f entries.map((e) -> JSON.stringify e).join('\n') + '\n'
+            fs.utimesSync f time time
+        prompt = (content) -> type:'user' message:{role:'user' content:content}
+        write 'named' 3000 [prompt('first one') {type:'custom-title' customTitle:'ked'}]
+        write 'plain' 2000 [{type:'mode'} prompt('<command-name>/clear</command-name>') prompt([{type:'text' text:'fix the\nspinner please'}])]
+        write 'spare' 4000 [{type:'agent-setting'} {type:'user' isMeta:true message:{content:'meta'}}]
+        fs.writeFileSync slash.path(dir 'notes.txt') 'x'
+
+        list = sessions.list dir
+        list.map((s) -> s.session) ▸ ['named' 'plain']
+        list[0].title ▸ 'ked'
+        list[1].title ▸ 'fix the'
+        list[0].time  ▸ 3000000
+        list[0].file  ▸ slash.path(dir 'named.jsonl')
+        sessions.list(slash.path dir 'nope') ▸ []
+
+  ▸ the sessions of claude's project can be resumed
+
+        claudes = util.testDir 'sessions-resumable-claudes'
+        proj    = util.testDir 'sessions-resumable-projects'
+        dir     = slash.path proj sessions.mangle('/r')
+        fs.mkdirSync dir recursive:true
+        for s,t of {a:1000 b:2000 c:3000}
+            f = slash.path dir "#{s}.jsonl"
+            fs.writeFileSync f JSON.stringify(type:'user' message:{content:"task #{s}"}) + '\n'
+            fs.utimesSync f t t
+        fs.writeFileSync slash.path(claudes "#{process.pid}.json") JSON.stringify(pid:process.pid sessionId:'b' cwd:'/r')
+        fs.writeFileSync slash.path(claudes '999999999.json') JSON.stringify(pid:999999999 sessionId:'a' cwd:'/r')
+
+        sent = []
+        kit =
+            findWindow: (pid) -> Promise.resolve socket:'unix:k' id:1 pid:1
+            send: (win msg opt) -> sent.push([msg opt]) ; Promise.resolve true
+
+        server = new coco dir:util.testDir('sessions-resumable-coco') projects:proj claudes:claudes kitty:kit
+        server.sessionList() ▸ []
+        server.useClaude pid:1 cwd:'/r' session:'c'
+        server.sessionList().map((s) -> s.session) ▸ ['c' 'a']
+        server.sessionList()[1].title ▸ 'task a'
+
+        ◯ server.resumeSession 'a'
+        sent ▸ [['/resume a' {startTurn:true}]]
+        server.unfollow()
+
   ▸ a restarted ked resumes the feed where it saved
 
         proj = util.testDir 'sessions-resume'

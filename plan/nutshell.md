@@ -39,8 +39,12 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 - `toggleMaximized dir` loops the states: `ctrl+cmd+right` and `ctrl+alt+cmd+c` in the prompt go normal ➜ max ➜ min ➜ normal,
   `ctrl+cmd+left` goes the other way. they work with any focus while the nutshell is visible
 - `ctrl+cmd+up` and `ctrl+cmd+down` make the nutshell one row taller or shorter (`resizeBy`)
-- the title is a clickable `label` (`clickable:true`, emits `click`) in front of the nutshell's mouse items, its whole area up to the status counts and brightens on hover.
-  a click in `normal` maximizes, shift+click minimizes, a click in `max` or `min` restores the remembered size (`onTitleClick`)
+- the title is a `dropdown` (`titleDrop`) in front of the nutshell's mouse items, its value the claude session, its label the title.
+  a click lists the sessions of claude's project (`coco.sessionList`: `sessions.list` of the project dir, newest first, named by their
+  title or first prompt, without the ones nobody prompted and the ones another live claude runs). picking one types `/resume <id>`
+  into claude (`coco.resumeSession`), not while claude works. the plugin announces the resumed transcript on `session.load`,
+  the feed follows it. equal titles get a number. the list gives the focus to the prompt when it closes.
+  alt+click in `normal` maximizes, shift+click minimizes, alt/shift+click in `max` or `min` restores the remembered size (`onTitleClick`)
 - `shift+alt+cmd+c` shows and hides the nutshell
 - `esc` doesn't hide it
 - `esc` in the prompt without a selection or extra cursors gives the focus back to the view that had it (`view.returnFocus`),

@@ -3,7 +3,7 @@ use ../../theme  ◆ theme
 use ../../util   ◆ config
 use ../../coco   ◆ kedmcp sessions
 use ../base      ◆ view
-use ../base      ◆ resizer label
+use ../base      ◆ resizer dropdown
 use              ◆ turns prompt spinner status nutmenu
 
 ■nutshell□view
@@ -19,12 +19,13 @@ use              ◆ turns prompt spinner status nutmenu
         @spinner    = new spinner @screen
         @status     = new status  @screen
         @nutmenu    = new nutmenu @screen @turns
-        @titleLabel = new label   @screen 'nutshell_title' fg:'nutshell.title' bg:'nutshell.frame' clickable:true
-        
-        @resizer.on    'resize' @onResizer
-        @titleLabel.on 'click'  @onTitleClick
+        @titleDrop  = new dropdown @screen 'nutshell_title' focus:'nutshell_prompt'
 
-        @mouseItems = [@titleLabel @nutmenu @resizer @prompt @turns]
+        @resizer.on   'resize' @onResizer
+        @titleDrop.on 'open'   @onTitleOpen
+        @titleDrop.on 'action' @onTitlePick
+
+        @mouseItems = [@titleDrop @nutmenu @resizer @prompt @turns]
         @wheelItems = [@prompt @turns]
 
         @setColor 'bg'    theme.nutshell.bg
@@ -308,7 +309,7 @@ use              ◆ turns prompt spinner status nutmenu
         half = int w/2
         @nutmenu.layout x+1 y half-1 1
         tx = x+2+@nutmenu.cells.cols
-        @titleLabel.layout tx y max(0 x+half-1-tx) 1
+        @titleDrop.layout  tx y max(0 x+half-1-tx) 1
         @status.layout x+half y w-half-1 1
 
         px = 1 + turns.INDENT
@@ -324,12 +325,37 @@ use              ◆ turns prompt spinner status nutmenu
 
     drawTitle: =>
 
-        w = @titleLabel.cells.cols
-        ⮐ if w < 4
+        w = @titleDrop.cells.cols-4
+        ⮐ if w < 2
         segs = kseg @titleText()
         segs = segs[0...kseg.segiAtWidth(segs w-1)].concat(['…']) if kseg.width(segs) > w
-        @titleLabel.set segs.join('')
-        @titleLabel.draw()
+        @titleDrop.set @claude
+        @titleDrop.setLabel segs.join('')
+        @titleDrop.draw()
+
+    onTitleOpen: =>
+
+        list   = ked?.coco?.sessionList?() ? []
+        seen   = {}
+        labels = list.map (s) ->
+            seen[s.title] = (seen[s.title] ? 0) + 1
+            seen[s.title] > 1 ? "#{s.title} #{seen[s.title]}" : s.title
+        @titleDrop.set @claude
+        @titleDrop.setValues list.map((s) -> s.session) labels
+
+    onTitlePick: what session =>
+
+        ⮐ if what != 'change'
+        @titleDrop.set @claude
+        ⮐ post.emit('message' 'claude is working') if @spinner.busy
+        ked?.coco?.resumeSession? session
+
+    onMouse: event =>
+
+        if event.type == 'press' and (event.shift or event.alt) and @titleDrop.cells.isInsideEvent(event)
+            @onTitleClick event
+            ⮐ redraw:true
+        super event
 
     onKey: key event =>
 

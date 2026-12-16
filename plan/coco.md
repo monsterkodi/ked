@@ -154,6 +154,7 @@ coco, the co-coder, is claude seen from ked. the module `kode/ked/coco` is the w
 
 - a claude code plugin `ked-events` (hooks module, `$.mcp.call('ked' 'showMessage' {title})`), no kitty, no screen reading
 - `prompt.submit` ➜ `followSession {transcript}`, see the feed above
+- `session.load` ➜ `followSession {transcript}` once the swapped conversation is bound: `/resume`, `/clear`, `/branch`, `/rewind`
 - `prompt.submit` ➜ `claude works on: <first line>`, `tool.call` ➜ `claude: Edit ked.kode`, the tools of ked itself are skipped
 - `session.state` ➜ `claude waits for permission`, `claude waits for your answer`, `claude is done` when a turn ends
 - the plugin no longer sends tool messages: the tool calls reach the nutshell turns through the transcript feed (`sessions`), see plan/nutshell.md.
