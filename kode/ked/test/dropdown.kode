@@ -1,0 +1,88 @@
+use ../view/base ◆ dropdown
+use ../view/menu ◆ context
+use ../util      ◆ harness
+
+poplist = ked.poplist
+
+field = values value ->
+    d = new dropdown ked.screen 'test_dropdown'
+    d.setValues values
+    d.set value
+    d.layout 10 5 12 1
+    d.picked = []
+    d.on 'action' (what value) -> d.picked.push [what value]
+    d
+
+listed = -> poplist.choices.items.map (i) -> i.trim()
+
+▸ dropdown
+
+  ▸ left and right step through the values
+
+        d = field ['a' 'b' 'c'] 'a'
+        ked.key 'right' d
+        d.current() ▸ 'b'
+        ked.key 'right' d
+        ked.key 'right' d
+        d.current() ▸ 'c'
+        ked.key 'left' d
+        d.current() ▸ 'b'
+        d.picked ▸ [['change' 'b'] ['change' 'c'] ['change' 'b']]
+
+  ▸ the list opens below the field with the value selected
+
+        d = field ['a' 'b' 'c'] 'b'
+        ked.key 'return' d
+        poplist.visible()         ▸ true
+        listed()                  ▸ ['a' 'b' 'c']
+        poplist.choices.current() ▸ 'b'
+        poplist.cells.x           ▸ 8
+        poplist.cells.y           ▸ 6
+        poplist.cells.cols        ▸ 15
+
+        ked.key 'down'
+        ked.key 'return'
+        poplist.visible() ▸ false
+        d.current()       ▸ 'c'
+        d.picked          ▸ [['change' 'c']]
+        d.hasFocus()      ▸ true
+
+  ▸ esc closes the list without a change
+
+        d = field ['a' 'b'] 'a'
+        ked.key 'space' d
+        poplist.visible() ▸ true
+        ked.key 'down'
+        ked.key 'esc'
+        poplist.visible() ▸ false
+        d.current()       ▸ 'a'
+        d.picked          ▸ []
+        d.hasFocus()      ▸ true
+
+  ▸ the list opens above a field at the bottom
+
+        d = field ['a' 'b' 'c'] 'a'
+        rows = ked.screen.rows
+        d.layout 10 rows-1 12 1
+        ked.key 'alt+down' d
+        poplist.cells.y ▸ rows-6
+        ked.key 'esc'
+
+  ▸ a click opens the list
+
+        d = field ['a' 'b'] 'b'
+        d.onMouse type:'press' cell:[12 5] button:'left' count:1
+        poplist.visible()         ▸ true
+        poplist.choices.current() ▸ 'b'
+        ked.key 'esc'
+
+  ▸ the context menu is a poplist too
+
+        got = []
+        context.show [3 4] ((c) -> got.push c) ['one' 'two']
+        context.menu.cells.x ▸ 3
+        context.menu.cells.y ▸ 3
+        ked.key 'down'
+        ked.key 'return'
+        got ▸ ['two']
+        context.menu.visible() ▸ false

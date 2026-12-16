@@ -238,7 +238,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         query = args ◯->
             result =◯ server.call 'queryKedOverlays' args
             JSON.parse textOf(result)
-        names = ['menu' 'quicky' 'browse' 'saveas' 'droop' 'macro' 'clippo' 'context' 'finder' 'searcher' 'replacer' 'differ']
+        names = ['menu' 'quicky' 'browse' 'saveas' 'droop' 'macro' 'clippo' 'context' 'poplist' 'finder' 'searcher' 'replacer' 'differ']
         hideAll = -> ked[name].hide() for name in names
 
         file = ked.testFile 'coco/overlay.txt'
@@ -253,6 +253,11 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         shown =◯ query {}
         shown ▸ ['quicky']
         ked.quicky.hide()
+
+        ked.poplist.show items:['a' 'b'] pos:[1 1]
+        shown =◯ query {}
+        shown ▸ ['poplist']
+        ked.poplist.hide()
 
         ked.finder.show 'zebra'
         shown =◯ query {}

@@ -1,0 +1,99 @@
+use ../../../kxk    ▪ post
+use ../../edit/tool ◆ belt
+use ../../theme     ◆ theme
+use                 ◆ inputchoice
+
+■poplist□inputchoice
+###
+    a list that pops up at a cell or below a field, the picked item goes to a callback
+    the context menu is one, the dropdown fields open the one of ked with the post poplist.show
+
+    ❖ popopt {items cb pos below select focus}  # items: the strings to pick from, cb gets the picked one
+                                                # pos: the cell of the top left corner
+                                                # below: [x y w] of a field, the list opens under it, or above it when there is no room, and is at least as wide
+                                                # select: the item that is selected when the list opens
+                                                # focus: the name of the view that gets the focus back after a pick or esc
+###
+
+    @: @screen name='poplist' ->
+
+        super @screen name
+
+        @setColor 'bg' theme.context.bg
+
+        post.on "#{@name}.show" @show
+
+    show: @opt =>
+
+        items  = (@opt.items ? []).map (i) -> ' ' + i
+        @width = belt.widthOfLines items
+        @width = max @width @opt.below[2] if @opt.below
+
+        @input.set ''
+        @input.hide()
+        @choices.set items
+        @choices.select max(0 (@opt.items ? []).indexOf(@opt.select))
+        @choices.state.setView [0 0]
+
+        super()
+
+    place: w h =>
+
+        if @opt?.below
+            [bx by] = @opt.below
+            x = clamp 0 @screen.cols-w bx-2
+            y = by+1
+            y = by-h if y+h > @screen.rows and by-h >= 0
+            ⮐ [x y]
+
+        pos = @opt?.pos ? [0 0]
+        [pos[0] clamp(0 @screen.rows-h pos[1])]
+
+    arrange: =>
+
+        w  = @width+3
+        c  = min @choices.numChoices() max(1 @screen.rows-2)
+        ih = @inputIsActive() ? 2 : 0
+        iz = max 0 ih-1
+        h  = c+2+ih
+        [x y] = @place w h
+
+        @input.layout    x+2   y+1      w-4  iz
+        @choices.layout  x+1   y+1+ih   w-2  c
+        @cells.layout    x     y        w    h
+
+    applyChoice: choice ->
+
+        opt = @opt
+        @hide()
+        post.emit 'focus' opt.focus if opt?.focus
+        opt?.cb? choice
+
+    onEscape: ->
+
+        focus = @opt?.focus ? 'editor'
+        @hide()
+        post.emit 'focus' focus
+
+    onWheel: ->
+
+    draw: =>
+
+        ⮐ if @hidden()
+
+        @arrange()
+        @erase()
+        @drawFrame()
+        @drawChoices()
+
+    drawFrame: ->
+
+        cy = 0
+
+        if @input.visible()
+            @cells.draw_rounded_border 0 0 -1 2 fg:@color.bg
+            cy = 2
+
+        @cells.draw_rounded_border 0 cy -1 -1 fg:@color.bg
+
+export poplist

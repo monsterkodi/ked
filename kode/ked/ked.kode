@@ -11,7 +11,7 @@ use ./view/base     ◆ view input label colorslider matrix radio
 use ./view/title    ◆ title 
 use ./view/editor   ◆ fileeditor
 use ./view/screen   ◆ screen ttio vterm
-use ./view/menu     ◆ context menu macro finder searcher replacer clippo differ
+use ./view/menu     ◆ context poplist menu macro finder searcher replacer clippo differ
 use ./view/colmns   ◆ browse dircol funcol quicky droop saveas
 use ./view/nutshell ◆ nutshell
 use child_process   ▪ exec
@@ -83,6 +83,7 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
         @title    = new title      @screen @editor
         @nutshell = new nutshell   @screen
         @context  = new context    @screen
+        @poplist  = new poplist    @screen
         @input    = new input      @screen 'ked_input'
 
         @input.on 'action' @onInputAction
@@ -114,9 +115,9 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
         post.on 'focus.return'      @onFocusReturn
 
         @contextHandlers = [                                                                                                         @dircol @funcol @editor        ]
-        @mouseHandlers   = [ @input @context @finder @searcher @replacer @clippo @differ @quicky @browse @saveas @droop @menu @macro @nutshell @dircol @funcol @editor @title ]
+        @mouseHandlers   = [ @input @context @poplist @finder @searcher @replacer @clippo @differ @quicky @browse @saveas @droop @menu @macro @nutshell @dircol @funcol @editor @title ]
         @wheelHandlers   = [                 @finder @searcher @replacer @clippo @differ @quicky @browse @saveas @droop       @macro @nutshell @dircol @funcol @editor        ]
-        @keyHandlers     = [ @input @context @finder @searcher @replacer @clippo @differ @quicky @browse @saveas @droop @menu @macro @nutshell @dircol @funcol @editor @title ]
+        @keyHandlers     = [ @input @context @poplist @finder @searcher @replacer @clippo @differ @quicky @browse @saveas @droop @menu @macro @nutshell @dircol @funcol @editor @title ]
 
         @t.on 'key'   @onKey
         @t.on 'mouse'  @onMouse
@@ -1409,6 +1410,7 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
         @clippo.draw()
         @differ.draw()
         @context.draw()
+        @poplist.draw()
         @input.draw()
         # ●▪ draw
         # ●▸ render

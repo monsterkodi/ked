@@ -63,7 +63,7 @@ use child_process
             editor          string: the name of the editor, default editor, the main one. an unknown name answers with the known names
             
         queryKedOverlays
-            the popups of ked: menu quicky browse saveas droop macro clippo context finder searcher replacer differ. without parameters the names of the shown ones as a json list. with overlays the state of each: its input text, the number of choices, the current choice and the first rows, and the names of its editors, to use with the editor parameter of queryKedEditor and queryKedModes. the differ has a view, list or diff, and in the diff view the files and the visible rows of the new and old pane
+            the popups of ked: menu quicky browse saveas droop macro clippo context poplist finder searcher replacer differ. without parameters the names of the shown ones as a json list. with overlays the state of each: its input text, the number of choices, the current choice and the first rows, and the names of its editors, to use with the editor parameter of queryKedEditor and queryKedModes. the differ has a view, list or diff, and in the diff view the files and the visible rows of the new and old pane
             overlays        strings: the names of the overlays to inspect
             rows            int: how many rows to list per overlay and per diff pane, default 10
 
@@ -489,7 +489,7 @@ use child_process
 
 #!overlays
 
-    @OVERLAYS: ['menu' 'quicky' 'browse' 'saveas' 'droop' 'macro' 'clippo' 'context' 'finder' 'searcher' 'replacer' 'differ']
+    @OVERLAYS: ['menu' 'quicky' 'browse' 'saveas' 'droop' 'macro' 'clippo' 'context' 'poplist' 'finder' 'searcher' 'replacer' 'differ']
 
     @queryKedOverlays: args ->
 

@@ -1,7 +1,7 @@
 
 use ../../../kxk ▪ post
 use ../../theme  ◆ theme
-use              ◆ label input view
+use              ◆ label input view dropdown
 
 ■tripleinput□view
     @: @screen @name @fields @opt={} ->
@@ -18,8 +18,11 @@ use              ◆ label input view
                 lbl.set field
                 @items.push lbl
             
-            inp = new input @screen "#{@name}_#{field}" @opt
-            inp.drawUnfocusedCursors = false
+            if @opt.dropdown
+                inp = new dropdown @screen "#{@name}_#{field}" @opt
+            else
+                inp = new input @screen "#{@name}_#{field}" @opt
+                inp.drawUnfocusedCursors = false
             @inputs.push inp
             @items.push  inp
             

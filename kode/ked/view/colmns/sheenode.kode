@@ -20,11 +20,15 @@ use ../nutshell     ◆ spinner
 
         label = width:1
 
-        @argRows = []
+        @argRows  = []
+        @dropRows = []
         for i in 0...3
             row = new tripleinput @screen "#{@name}_arg#{i}" ['arg'] minWidth:4 label:{width:9}
             row.inputs[0].on 'action' @argAction(i)
             @argRows.push row
+            row = new tripleinput @screen "#{@name}_drop#{i}" ['arg'] minWidth:4 label:{width:9} dropdown:true
+            row.inputs[0].on 'action' @argAction(i)
+            @dropRows.push row
 
         @xwrInput   = new tripleinput @screen "#{@name}_xwr"  ['x' 'w' 'r'] number:true minWidth:4 min:0 max:999 percent:true label:label
         @yhbInput   = new tripleinput @screen "#{@name}_yhb"  ['y' 'h' 'b'] number:true minWidth:4 min:0 max:999 percent:true label:label
@@ -47,13 +51,16 @@ use ../nutshell     ◆ spinner
 
     argAction: idx -> (action text) => @onArgAction idx action text
 
+    rowFor: arg i => (arg.type == 'strings' and not arg.multi) ? @dropRows[i] : @argRows[i]
+
     setArgs: args =>
 
         @args       = args
         @argCount   = args.length
         @height     = 1 + 2*(@argCount+2)
-        @items      = @argRows.slice(0 @argCount).concat [@xwrInput @yhbInput]
-        @focusRing  = @argRows.slice(0 @argCount).map((r) -> r.inputs[0]).concat @posInputs
+        @rows       = args.map (arg i) => @rowFor arg i
+        @items      = @rows.concat [@xwrInput @yhbInput]
+        @focusRing  = @rows.map((r) -> r.inputs[0]).concat @posInputs
         @mouseItems = @items
         @wheelItems = [@xwrInput @yhbInput]
 
@@ -166,8 +173,9 @@ use ../nutshell     ◆ spinner
         @setArgs nodeinfo.ARGS[type] ? []
 
         for arg,i in @args
-            row = @argRows[i]
+            row = @rows[i]
             row.items[0].set arg.name
+            row.inputs[0].setValues @argValues(arg) if row == @dropRows[i]
             row.inputs[0].showText @argText(arg node[@argKey(i)])
 
         @xwrInput.inputs[0].showText String(node.x ? '')

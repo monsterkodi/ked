@@ -1,0 +1,98 @@
+use ../../../kxk ▪ kseg post
+use ../../theme  ◆ theme color
+use              ◆ view
+
+■dropdown□view
+###
+    a field that shows one value of a list, the list pops up below it to pick another one
+    return, space, alt+down or a click open the list, left and right step through the values
+
+    ☎ action  what value   # what is 'change', value the picked value
+###
+
+    @: @screen @name @opt={} ->
+
+        super @screen @name
+
+        @values = []
+        @value  = ''
+
+        @pointerType = 'pointer'
+
+        @setColor 'fg'       theme.syntax.text
+        @setColor 'bg'       theme.quicky.bg
+        @setColor 'bg_focus' theme.editor.bg
+
+        @setFocusable()
+
+    setValues: @values =>
+
+    set: value => @value = value ? ''
+
+    showText: text => @set text
+
+    current: => @value
+
+    open: =>
+
+        ⮐ if empty @values
+
+        post.emit 'poplist.show' items:@values select:@value below:[@cells.x @cells.y @cells.cols] focus:@name cb:@pick
+
+    pick: value =>
+
+        ⮐ if value == @value
+        @value = value
+        @emit 'action' 'change' value
+        @redraw()
+
+    step: delta =>
+
+        ⮐ if empty @values
+        index = @values.indexOf @value
+        index = if index < 0 ➜ 0 ➜ clamp(0 @values.length-1 index+delta)
+        @pick @values[index]
+
+    onKey: key event =>
+
+        ⮐ false if @hidden() or not @hasFocus()
+
+        switch event.combo
+            'return' 'space' 'alt+down' ➜ @open()   ; ⮐ true
+            'left'                      ➜ @step -1  ; ⮐ true
+            'right'                     ➜ @step 1   ; ⮐ true
+
+        false
+
+    onMouse: event =>
+
+        ⮐ if @hidden() or @collapsed()
+
+        super event
+
+        if @hover and event.type == 'press' and event.button == 'left'
+            @grabFocus()
+            @open()
+            ⮐ redraw:true
+
+        @hover
+
+    draw: =>
+
+        ⮐ if @hidden() or @collapsed()
+
+        bg   = @hasFocus() ? @color.bg_focus : @color.bg
+        segs = kseg @value
+        dim  = color.darken @color.fg 0.5
+
+        @cells.fill_rect 0 0 -1 -1 ' ' null bg
+
+        x = 0
+        for seg in segs
+            break if x >= @cells.cols-2
+            @cells.set x 0 seg @color.fg bg
+            x += max 1 kseg.segWidth(seg)
+
+        @cells.set @cells.cols-1 0 '▾' dim bg
+
+export dropdown
