@@ -459,7 +459,7 @@ editorClass = editor
         i    = ring.findIndex (v) -> v.hasFocus()
         next = ring[(max(i 0)+dir+ring.length) % ring.length]
         next.grabFocus()
-        next.selectAll() if next != @diffed
+        next.selectAll() if next == @input2
 
     subInfo: =>
 

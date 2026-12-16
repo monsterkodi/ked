@@ -75,9 +75,9 @@ handleKey = key event -> # will be bound to state
         'shift+tab'                         ➜ ⮐ @shiftTab()
         'tab'                               ➜ ⮐ @insertTab()
                                                  
-        'cmd+x'         'ctrl+x'            ➜ ⮐ @cut()
-        'cmd+c'         'ctrl+c'            ➜ ⮐ @copy()
-        'cmd+v'         'ctrl+v'            ➜ ⮐ @paste() if not mode.isActive @ 'novim' 
+        'cmd+x'     'ctrl+x'                ➜ ⮐ @cut()
+        'cmd+c'     'ctrl+c' 'shift+ctrl+c' ➜ ⮐ @copy()
+        'cmd+v'     'ctrl+v' 'shift+ctrl+v' ➜ ⮐ @paste() if not mode.isActive @ 'novim' 
                                                  
         'cmd+z'         'ctrl+z'            ➜ ⮐ @undo()
         'shift+cmd+z'                            

@@ -724,7 +724,7 @@ differ = (function ()
         })
         next = ring[(_k_.max(i,0) + dir + ring.length) % ring.length]
         next.grabFocus()
-        if (next !== this.diffed)
+        if (next === this.input2)
         {
             return next.selectAll()
         }

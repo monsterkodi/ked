@@ -1,0 +1,436 @@
+children
+    .
+        bg          |#181818|
+        children
+            .
+                text    md
+                lines
+                    lanka
+                x       2
+                y       2
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     lanka
+                fg          |#ffaa55|
+                x           15
+                y           2
+                w           16
+                h           1
+                bg          |#2e1d0e|
+            .
+                text    md
+                lines
+                    cherokee
+                x       2
+                y       4
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     cherokee
+                fg          |#66ddaa|
+                x           15
+                y           4
+                w           16
+                h           1
+                bg          |#0f2a20|
+            .
+                text    md
+                lines
+                    tails
+                x       2
+                y       6
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     tails
+                fg          |#aa88ff|
+                x           15
+                y           6
+                w           16
+                h           1
+                bg          |#1c1430|
+            .
+                text    md
+                lines
+                    hook
+                x       2
+                y       8
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     hook
+                fg          |#ff6633|
+                x           15
+                y           8
+                w           16
+                h           1
+                bg          |#2a0f08|
+            .
+                text    md
+                lines
+                    critter
+                x       2
+                y       10
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     critter
+                fg          |#55aaff|
+                x           15
+                y           10
+                w           16
+                h           1
+                bg          |#111a2e|
+            .
+                text    md
+                lines
+                    rune
+                x       2
+                y       12
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     rune
+                fg          |#ffee66|
+                x           15
+                y           12
+                w           16
+                h           1
+                bg          |#2a2610|
+            .
+                text    md
+                lines
+                    mongol
+                x       2
+                y       14
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     mongol
+                fg          |#ffaa55|
+                x           15
+                y           14
+                w           16
+                h           1
+                bg          |#2e1d0e|
+            .
+                text    md
+                lines
+                    scrawl
+                x       2
+                y       16
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     scrawl
+                fg          |#66ddaa|
+                x           15
+                y           16
+                w           16
+                h           1
+                bg          |#0f2a20|
+            .
+                text    md
+                lines
+                    tai
+                x       2
+                y       18
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     tai
+                fg          |#aa88ff|
+                x           39
+                y           33
+                w           16
+                h           4
+                bg          |#1c1430|
+                scale       4
+                fps         10
+            .
+                text    md
+                lines
+                    lue
+                x       2
+                y       29
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     lue
+                fg          |#ff6633|
+                x           15
+                y           29
+                w           14
+                h           2
+                bg          |#2a0f08|
+                scale       2
+                fps         15
+            .
+                text    md
+                lines
+                    bugis
+                x       39
+                y       31
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     bugis
+                fg          |#55aaff|
+                x           15
+                y           18
+                w           16
+                h           2
+                bg          |#111a2e|
+                scale       2
+                fps         10
+            .
+                text    md
+                lines
+                    stars
+                x       2
+                y       24
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     stars
+                fg          |#ffee66|
+                x           15
+                y           25
+                w           16
+                h           1
+                bg          |#2a2610|
+            .
+                text    md
+                lines
+                    subset
+                x       36
+                y       2
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     subset
+                fg          |#ffaa55|
+                x           49
+                y           2
+                w           16
+                h           1
+                bg          |#2e1d0e|
+            .
+                text    md
+                lines
+                    tack
+                x       36
+                y       4
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     tack
+                fg          |#66ddaa|
+                x           49
+                y           4
+                w           16
+                h           1
+                bg          |#0f2a20|
+            .
+                text    md
+                lines
+                    square
+                x       36
+                y       6
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     square
+                fg          |#aa88ff|
+                x           49
+                y           6
+                w           16
+                h           1
+                bg          |#1c1430|
+            .
+                text    md
+                lines
+                    bali
+                x       36
+                y       8
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     bali
+                fg          |#ff6633|
+                x           49
+                y           8
+                w           32
+                h           4
+                bg          |#2a0f08|
+                scale       4
+                fps         2
+            .
+                text    md
+                lines
+                    amhara
+                x       58
+                y       31
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     amhara
+                fg          |#55aaff|
+                x           58
+                y           32
+                w           18
+                h           6
+                bg          |#111a2e|
+                scale       6
+                fps         10
+            .
+                text    md
+                lines
+                    tigre
+                x       78
+                y       31
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     tigre
+                fg          |#ffee66|
+                x           78
+                y           32
+                w           18
+                h           6
+                bg          |#2a2610|
+                scale       6
+                fps         3
+            .
+                text    md
+                lines
+                    colon
+                x       36
+                y       14
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     colon
+                fg          |#ffaa55|
+                x           49
+                y           14
+                w           17
+                h           2
+                bg          |#2e1d0e|
+            .
+                text    md
+                lines
+                    numeral
+                x       36
+                y       16
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     numeral
+                fg          |#66ddaa|
+                x           49
+                y           16
+                w           16
+                h           1
+                bg          |#0f2a20|
+            .
+                text    md
+                lines
+                    swirl
+                x       36
+                y       18
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     swirl
+                fg          |#aa88ff|
+                x           49
+                y           18
+                w           32
+                h           2
+                bg          |#1c1430|
+                scale       2
+                fps         5
+            .
+                text    md
+                lines
+                    tibet
+                x       59
+                y       21
+                w       7
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     tibet
+                fg          |#ff6633|
+                x           59
+                y           22
+                w           7
+                h           7
+                bg          |#2a0f08|
+                fps         15
+                scale       7
+            .
+                text    md
+                lines
+                    shad
+                x       69
+                y       21
+                w       7
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     shad
+                fg          |#55aaff|
+                x           69
+                y           22
+                w           7
+                h           7
+                bg          |#111a2e|
+                scale       7
+                fps         15
+            .
+                text    md
+                lines
+                    yig
+                x       49
+                y       21
+                w       7
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     yig
+                fg          |#ffee66|
+                x           49
+                y           22
+                w           7
+                h           7
+                bg          |#2a2610|
+                scale       7
+                fps         10
+        x           0
+        y           0
+        r           0
+        b           0

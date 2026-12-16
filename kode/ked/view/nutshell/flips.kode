@@ -50,4 +50,78 @@ flips =
         glyph:  seq:['✳' ' '] pick:'cell'
         color:  seq:['head' 'tail'] fade:12 order:'flipflop' phase:2
 
+    lanka:
+        glyph:  seq:['෧෯' 'මඹව' '༂༃༂᪥᪣'] pick:'cell' speed:0.25 phase:'random'
+
+    cherokee:
+        glyph:  seq:['ᎣᏱᎹ๛' 'ᏈᏑᏜᏪᏬ᪤෧'] pick:'cell' speed:0.25 phase:'random'
+
+    tails:
+        glyph:  seq:['ᘎᘚ' 'ᘛ' 'ᘜ' '෧ᘝᘏ' 'ᘞᘟᘠᘗᘘᘙ'] pick:'cell' speed:0.25 phase:'random'
+
+    hook:
+        glyph:  seq:'ᓌᓋᓍᓎᓏᓈᢼᓇ' speed:0.25 phase:'random'
+
+    critter:
+        glyph:  seq:['ᙎᙡᙛᙧᙜᙔᙡ' 'ᙏᙢᙜᙨᙜᙕᙢ'] pick:'cell' speed:0.2
+
+    rune:
+        glyph:  seq:['ᘼᘽᘾ' 'ᚢᚤᚥ'] pick:'cell' order:'flipflop' speed:0.2 phase:'random'
+
+    mongol:
+        glyph:  seq:'ᢛᢝᢞᢟᢪᡱᡲ' speed:0.25 phase:'random'
+
+    scrawl:
+        glyph:  seq:'ᣃᡷᡭᣅᣢᢾᣡᢿ' speed:0.25 phase:'random'
+
+    tai:
+        glyph:  seq:['ᢜᢤᢥ' 'ᦠᦜᦄᦗᦐᦛᦖᦜᦠ'] pick:'cell' speed:0.25 phase:'random'
+
+    lue:
+        glyph:  seq:['ᦻᦽᦻᦽᦼᦽᧀᦿᧀᦽ' 'ᨄᨁᨄᨇᨄᨋᨄᨌ'] pick:'cell' speed:0.25 phase:'random'
+
+    bugis:
+        glyph:  seq:['ᨆᨉ' 'ᨈᨊ'] pick:'cell' speed:0.2 phase:'random'
+
+    stars:
+        glyph:  seq:['✳✴❄❇⚜☘⚒⚔' ' '] pick:'cell' speed:0.15 phase:1
+        color:  seq:['head' 'body' 'tail'] fade:6 order:'flipflop' phase:1
+
+    subset:
+        glyph:  seq:['⊏⊑⊆⊂' '⊐⊒⊇⊃'] pick:'cell' order:'flipflop' speed:0.2
+
+    tack:
+        glyph:  seq:'⊢⊤⊣⊥' speed:0.25 phase:1
+
+    square:
+        glyph:  seq:'⊏⊓⊐⊔' speed:0.25 phase:-1
+
+    bali:
+        glyph:  seq:'ᬡᬢᬤᬓᬕᬖᬔ' speed:0.25 phase:'random'
+
+    amhara:
+        glyph:  seq:['ኰᎇᎄኲኵ' 'ኺኼዀዂዅኹ' 'ዃዄ'] pick:'cell' order:'flipflop' speed:0.25 phase:'random'
+
+    tigre:
+        glyph:  seq:'ጨጩጪጫጬጭጮጯ' order:'flipflop' speed:0.3 phase:'random'
+        color:  seq:['head' 'body'] fade:4 order:'flipflop' speed:0.3 phase:'random'
+
+    colon:
+        glyph:  seq:'፡፣፥፤፥፧' speed:0.25 phase:'random'
+
+    numeral:
+        glyph:  seq:'፩፫፬፲፱፭፮፯፺፷፰፳፴፶፵፸፪፻፼' speed:0.2 phase:'random'
+
+    swirl:
+        glyph:  seq:['ႎ࿉' '࿙࿚'] pick:'cell' speed:0.2 phase:'random'
+
+    tibet:
+        glyph:  seq:'࿎༛༜࿏༞༟༚༝' speed:0.25 phase:'random'
+
+    shad:
+        glyph:  seq:'།༏༐༑' order:'flipflop' speed:0.2 phase:1
+
+    yig:
+        glyph:  seq:'࿓༄࿓༄࿓࿔࿔༅༆༄' speed:0.2 phase:'random'
+
 export flips

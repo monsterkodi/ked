@@ -1427,7 +1427,9 @@ outsideBody = """
         run('raider' 20)[3]    ▸ {char:' ' fg:'t'}
         run('raider' 36)       ▸ run('raider' 0)
 
-        for name in ['wave' 'rain' 'dna' 'crazy' 'equalizer' 'tide' 'wag' 'geez' 'orbit' 'ember']
+        for name in ['wave' 'rain' 'dna' 'crazy' 'equalizer' 'tide' 'wag' 'geez' 'orbit' 'ember'
+                     'lanka' 'cherokee' 'tails' 'hook' 'critter' 'rune' 'mongol' 'scrawl' 'tai' 'lue' 'bugis' 'stars'
+                     'subset' 'tack' 'square' 'bali' 'amhara' 'tigre' 'colon' 'numeral' 'swirl' 'tibet' 'shad' 'yig']
             name in Object.keys(spinner.animations) ▸ true
 
         run('radar' 0)[4].fg   ▸ 'h'
