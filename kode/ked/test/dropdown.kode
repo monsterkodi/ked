@@ -128,6 +128,29 @@ listed = -> poplist.choices.items.map (i) -> i.trim()
         d.cells.get_fg(1 0)    ▸ color.values(theme.dropdown.focus.fg)
         d.cells.get_fg(10 0)   ▸ color.values(theme.dropdown.focus.arrow)
 
+  ▸ the field keeps the focus colors while its list is open
+
+        d = field ['abc' 'def'] 'abc'
+        ked.key 'return' d
+        d.hasFocus() ▸ false
+        d.draw()
+        d.cells.get_bg(1 0)  ▸ color.values(theme.dropdown.focus.bg)
+        d.cells.get_fg(1 0)  ▸ color.values(theme.dropdown.focus.fg)
+        d.cells.get_fg(10 0) ▸ color.values(theme.dropdown.focus.arrow)
+        ked.key 'esc'
+        ked.editor.grabFocus()
+        d.draw()
+        d.cells.get_bg(1 0)  ▸ color.values(theme.dropdown.bg)
+
+  ▸ an open list without focus closes and leaves the key to others
+
+        d = field ['a' 'b'] 'a'
+        ked.key 'return' d
+        ked.editor.grabFocus()
+        poplist.onKey('down' {key:'down' combo:'down'}) ▸ false
+        poplist.visible() ▸ false
+        d.current()       ▸ 'a'
+
   ▸ the context menu is a poplist too
 
         got = []

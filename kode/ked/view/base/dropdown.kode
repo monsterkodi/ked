@@ -40,7 +40,9 @@ use              ◆ view
 
         ⮐ if empty @values
 
-        post.emit 'poplist.show' items:@values select:@value below:[@cells.x @cells.y @cells.cols] focus:@name cb:@pick
+        post.emit 'poplist.show' items:@values select:@value below:[@cells.x @cells.y @cells.cols] focus:@name cb:@pick owner:@
+
+    isOpen: => view.currentPopup?.opt?.owner == @
 
     pick: value =>
 
@@ -84,7 +86,7 @@ use              ◆ view
 
         ⮐ if @hidden() or @collapsed()
 
-        focus = @hasFocus()
+        focus = @hasFocus() or @isOpen()
         bg    = focus ? @color.focus_bg    : @color.bg
         fg    = focus ? @color.focus_fg    : @color.fg
         arrow = focus ? @color.focus_arrow : @color.arrow

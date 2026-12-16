@@ -71,6 +71,16 @@ use                 ◆ inputchoice
         @choices.layout  x+1   y+1+ih   w-2  c
         @cells.layout    x     y        w    h
 
+    onKey: key event =>
+
+        ⮐ false if @hidden()
+
+        if not (@choices.hasFocus() or @input.hasFocus())
+            @hide()
+            ⮐ false
+
+        super key event
+
     onMouse: event =>
 
         if @visible() and event.type == 'press' and @opt?.below
