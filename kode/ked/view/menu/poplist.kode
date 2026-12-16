@@ -32,31 +32,37 @@ use                 ◆ inputchoice
         @input.set ''
         @input.hide()
         @choices.set items
-        @choices.select max(0 (@opt.items ? []).indexOf(@opt.select))
         @choices.state.setView [0 0]
 
         super()
 
-    place: w h =>
+        @choices.select max(0 (@opt.items ? []).indexOf(@opt.select))
+
+    place: w n frame =>
+
+        bottom = @screen.rows-1
 
         if @opt?.below
             [bx by] = @opt.below
-            x = clamp 0 @screen.cols-w bx-2
-            y = by+1
-            y = by-h if y+h > @screen.rows and by-h >= 0
-            ⮐ [x y]
+            x     = clamp 0 @screen.cols-w bx-2
+            under = bottom-by-1-frame
+            over  = by-frame
+            if n <= under or under >= over
+                ⮐ [x by+1 max(1 min(n under))]
+            c = max 1 min(n over)
+            ⮐ [x by-c-frame c]
 
         pos = @opt?.pos ? [0 0]
-        [pos[0] clamp(0 @screen.rows-h pos[1])]
+        c   = max 1 min(n bottom-frame)
+        [pos[0] clamp(0 bottom-c-frame pos[1]) c]
 
     arrange: =>
 
         w  = @width+3
-        c  = min @choices.numChoices() max(1 @screen.rows-2)
         ih = @inputIsActive() ? 2 : 0
         iz = max 0 ih-1
+        [x y c] = @place w @choices.numChoices() 2+ih
         h  = c+2+ih
-        [x y] = @place w h
 
         @input.layout    x+2   y+1      w-4  iz
         @choices.layout  x+1   y+1+ih   w-2  c
@@ -74,8 +80,6 @@ use                 ◆ inputchoice
         focus = @opt?.focus ? 'editor'
         @hide()
         post.emit 'focus' focus
-
-    onWheel: ->
 
     draw: =>
 

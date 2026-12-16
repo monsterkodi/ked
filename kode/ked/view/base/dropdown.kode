@@ -19,10 +19,12 @@ use              ◆ view
 
         @pointerType = 'pointer'
 
-        @setColor 'bg'    theme.dropdown.bg
-        @setColor 'fg'    theme.dropdown.fg
-        @setColor 'focus' theme.dropdown.focus
-        @setColor 'arrow' theme.dropdown.arrow
+        @setColor 'bg'          theme.dropdown.bg
+        @setColor 'fg'          theme.dropdown.fg
+        @setColor 'arrow'       theme.dropdown.arrow
+        @setColor 'focus_bg'    theme.dropdown.focus.bg
+        @setColor 'focus_fg'    theme.dropdown.focus.fg
+        @setColor 'focus_arrow' theme.dropdown.focus.arrow
 
         @setFocusable()
 
@@ -82,9 +84,11 @@ use              ◆ view
 
         ⮐ if @hidden() or @collapsed()
 
-        bg   = @color.bg
-        fg   = @hasFocus() ? @color.focus : @color.fg
-        segs = kseg @value
+        focus = @hasFocus()
+        bg    = focus ? @color.focus_bg    : @color.bg
+        fg    = focus ? @color.focus_fg    : @color.fg
+        arrow = focus ? @color.focus_arrow : @color.arrow
+        segs  = kseg @value
 
         @cells.fill_rect 0 0 -1 -1 ' ' null bg
 
@@ -94,6 +98,6 @@ use              ◆ view
             @cells.set x 0 seg fg bg
             x += max 1 kseg.segWidth(seg)
 
-        @cells.set @cells.cols-1 0 '▾' @color.arrow bg
+        @cells.set @cells.cols-1 0 '▾' arrow bg
 
 export dropdown

@@ -116,7 +116,7 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
 
         @contextHandlers = [                                                                                                         @dircol @funcol @editor        ]
         @mouseHandlers   = [ @input @context @poplist @finder @searcher @replacer @clippo @differ @quicky @browse @saveas @droop @menu @macro @nutshell @dircol @funcol @editor @title ]
-        @wheelHandlers   = [                 @finder @searcher @replacer @clippo @differ @quicky @browse @saveas @droop       @macro @nutshell @dircol @funcol @editor        ]
+        @wheelHandlers   = [        @poplist @finder @searcher @replacer @clippo @differ @quicky @browse @saveas @droop       @macro @nutshell @dircol @funcol @editor        ]
         @keyHandlers     = [ @input @context @poplist @finder @searcher @replacer @clippo @differ @quicky @browse @saveas @droop @menu @macro @nutshell @dircol @funcol @editor @title ]
 
         @t.on 'key'   @onKey

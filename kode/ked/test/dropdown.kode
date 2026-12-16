@@ -69,6 +69,29 @@ listed = -> poplist.choices.items.map (i) -> i.trim()
         poplist.cells.y ▸ rows-6
         ked.key 'esc'
 
+  ▸ a long list stays above the last row and scrolls
+
+        rows   = ked.screen.rows
+        values = ("v#{i}" for i in 0...rows+10)
+
+        d = field values 'v0'
+        d.layout 10 1 12 1
+        ked.key 'return' d
+        poplist.cells.y                      ▸ 2
+        poplist.cells.y + poplist.cells.rows ▸ rows-1
+        view = -> poplist.choices.state.s.view[1]
+        view() ▸ 0
+
+        ked.onMouse type:'wheel' dir:'down' cell:[poplist.cells.x+2 poplist.cells.y+2]
+        view() ▸ 1
+        ked.key 'esc'
+
+        d.set values[-1]
+        ked.key 'return' d
+        poplist.choices.current() ▸ values[-1]
+        view() + poplist.choices.cells.rows ▸ values.length
+        ked.key 'esc'
+
   ▸ a click opens the list
 
         d = field ['a' 'b'] 'b'
@@ -88,8 +111,9 @@ listed = -> poplist.choices.items.map (i) -> i.trim()
 
         d.grabFocus()
         d.draw()
-        d.cells.get_bg(0 0)  ▸ color.values(theme.dropdown.bg)
-        d.cells.get_fg(0 0)  ▸ color.values(theme.dropdown.focus)
+        d.cells.get_bg(0 0)  ▸ color.values(theme.dropdown.focus.bg)
+        d.cells.get_fg(0 0)  ▸ color.values(theme.dropdown.focus.fg)
+        d.cells.get_fg(11 0) ▸ color.values(theme.dropdown.focus.arrow)
 
   ▸ the context menu is a poplist too
 
