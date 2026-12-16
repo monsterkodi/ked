@@ -177,11 +177,11 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
 
         @nutshell.stop()
 
-        ◯ @coco?.stop()
-
         if @title and not @args.test
             @saveTabs()
             @nutshell.save()
+
+        ◯ @coco?.stop()
 
         @clippo?.stopWatch()
         @dircol?.stop()
