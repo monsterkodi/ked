@@ -28,7 +28,7 @@ use                 ◆ inputchoice
 
         items  = (@opt.items ? []).map (i) -> ' ' + i
         @width = belt.widthOfLines items
-        @width = max @width @opt.below[2]-1 if @opt.below
+        @width = max @width @opt.below[2]-4 if @opt.below
 
         @input.set ''
         @input.hide()
@@ -45,7 +45,7 @@ use                 ◆ inputchoice
 
         if @opt?.below
             [bx by] = @opt.below
-            x     = clamp 0 @screen.cols-w bx-1
+            x     = clamp 0 @screen.cols-w bx
             under = bottom-by-1-frame
             over  = by-frame
             if n <= under or under >= over

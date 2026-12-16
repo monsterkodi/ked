@@ -37,9 +37,9 @@ listed = -> poplist.choices.items.map (i) -> i.trim()
         poplist.visible()         ▸ true
         listed()                  ▸ ['a' 'b' 'c']
         poplist.choices.current() ▸ 'b'
-        poplist.cells.x           ▸ 9
+        poplist.cells.x           ▸ 10
         poplist.cells.y           ▸ 6
-        poplist.cells.cols        ▸ 14
+        poplist.cells.cols        ▸ 11
 
         ked.key 'down'
         ked.key 'return'
