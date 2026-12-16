@@ -130,6 +130,27 @@ dims = node      -> [node.w node.h]
 
         sheet []
 
+    ▸ spinner fps
+
+        row = node -> [0...node.rect.abs.w].map((dx) -> ked.screen.get_char(ked.editor.cells.x+node.rect.abs.x+dx ked.editor.cells.y+node.rect.abs.y)).join('')
+
+        now      = Date.now
+        Date.now = -> 1000
+
+        sheet [{spinner:'raider' fps:2 x:0 y:0 w:10}
+               {spinner:'raider' fps:10 x:0 y:2 w:10}
+               {spinner:'raider' fps:30 x:0 y:4 w:10}
+               {spinner:'raider' x:0 y:6 w:10}]
+        ked.draw()
+        nodes = ked.editor.state.rectree.children
+
+        row(nodes[0]) == row(nodes[1]) ▸ false
+        row(nodes[1]) == row(nodes[2]) ▸ false
+        row(nodes[2]) ▸ row(nodes[3])
+
+        Date.now = now
+        sheet []
+
   ▸▸ fit mode
 
     # TODO fails with --all

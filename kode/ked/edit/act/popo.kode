@@ -100,10 +100,12 @@ export ->
 
         ⮐ if cx < 0 or cy < 0 or cols < 1 or cy+scale > @cells.rows
 
-        @spinSeen = true
-        @popoSpinStart()
+        fps = @popoSpinFpsOf node
 
-        step   = floor Date.now()*@popoSpinFps()/1000
+        @spinSeen = true
+        @popoSpinStart fps
+
+        step   = floor Date.now()*fps/1000
         colors = spinner.palette fg
         bg     = color.values bg
         row    = node.regions?.find (r) -> r[1] == rect.y
@@ -118,11 +120,15 @@ export ->
 
     popoSpinFps: => max 1 config.get('nutshell.spinnerFps' 30)
 
-    popoSpinStart: =>
+    popoSpinFpsOf: node => node.fps > 0 ? node.fps : @popoSpinFps()
 
-        ⮐ if @spinTimer?
+    popoSpinStart: fps =>
 
-        @spinTimer = setInterval @popoSpinTick 1000/@popoSpinFps()
+        ⮐ if @spinTimer? and fps <= @spinTimerFps
+
+        clearInterval @spinTimer if @spinTimer?
+        @spinTimerFps = fps
+        @spinTimer    = setInterval @popoSpinTick 1000/fps
         @spinTimer.unref?()
 
     popoSpinTick: =>
