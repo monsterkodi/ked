@@ -5,15 +5,6 @@ children
             .
                 text    md
                 lines
-                    spinners
-                x       2
-                y       0
-                w       12
-                h       1
-                fg      |#888888|
-            .
-                text    md
-                lines
                     raider
                 x       2
                 y       2
@@ -22,11 +13,12 @@ children
                 fg      |#aaaaaa|
             .
                 spinner     raider
-                fg      |#88ff88|
-                x       15
-                y       2
-                w       30
-                h       1
+                fg          |#88ff88|
+                x           15
+                y           2
+                w           16
+                h           1
+                bg          |#212121|
             .
                 text    md
                 lines
@@ -38,75 +30,63 @@ children
                 fg      |#aaaaaa|
             .
                 spinner     kitt
-                fg      |#ff4444|
-                x       15
-                y       4
-                w       30
-                h       1
+                fg          |#ff4444|
+                x           15
+                y           4
+                w           16
+                h           1
+                bg          |#212121|
             .
                 text    md
                 lines
                     bolide
                 x       2
-                y       6
+                y       7
                 w       12
                 h       1
                 fg      |#aaaaaa|
             .
                 spinner     bolide
-                fg      |#ffbb33|
-                x       15
-                y       6
-                w       30
-                h       1
+                fg          |#ffbb33|
+                x           15
+                y           7
+                w           16
+                h           1
+                bg          |#212121|
             .
                 text    md
                 lines
                     radar
                 x       2
-                y       8
+                y       12
                 w       12
                 h       1
                 fg      |#aaaaaa|
             .
                 spinner     radar
-                fg      |#44ddff|
-                x       15
-                y       8
-                w       30
-                h       1
+                fg          |#44ddff|
+                x           15
+                y           12
+                w           16
+                h           1
+                bg          |#111a2e|
             .
                 text    md
                 lines
                     equalizer
                 x       2
-                y       10
+                y       18
                 w       12
                 h       1
                 fg      |#aaaaaa|
             .
                 spinner     equalizer
-                fg      |#ff77cc|
-                x       15
-                y       10
-                w       30
-                h       1
-            .
-                text    md
-                lines
-                    crazy
-                x       2
-                y       12
-                w       12
-                h       1
-                fg      |#aaaaaa|
-            .
-                spinner     crazy
-                fg      |#bb99ff|
-                x       15
-                y       12
-                w       30
-                h       1
+                fg          |#ff77cc|
+                x           15
+                y           18
+                w           32
+                h           2
+                scale       2
             .
                 text    md
                 lines
@@ -118,43 +98,46 @@ children
                 fg      |#aaaaaa|
             .
                 spinner     tide
-                fg      |#55aaff|
-                x       15
-                y       14
-                w       30
-                h       1
+                fg          |#55aaff|
+                x           15
+                y           14
+                w           16
+                h           1
+                bg          |#111a2e|
             .
                 text    md
                 lines
                     pulse
                 x       2
-                y       16
+                y       30
                 w       12
                 h       1
                 fg      |#aaaaaa|
             .
                 spinner     pulse
-                fg      |#ffffff|
-                x       15
-                y       16
-                w       30
-                h       1
+                fg          |#ffffff|
+                x           15
+                y           30
+                w           16
+                h           1
+                bg          |#050505|
             .
                 text    md
                 lines
                     comet
                 x       2
-                y       18
+                y       9
                 w       12
                 h       1
                 fg      |#aaaaaa|
             .
                 spinner     comet
-                fg      |#ffee66|
-                x       15
-                y       18
-                w       30
-                h       1
+                fg          |#ffee66|
+                x           15
+                y           9
+                w           16
+                h           1
+                bg          |#212121|
             .
                 text    md
                 lines
@@ -166,12 +149,13 @@ children
                 fg      |#aaaaaa|
             .
                 spinner     raider
-                scale   2
-                fg      |#88ff88|
-                x       15
-                y       21
-                w       30
-                h       2
+                scale       2
+                fg          |#88ff88|
+                x           15
+                y           21
+                w           16
+                h           2
+                bg          |#274a27|
             .
                 text    md
                 lines
@@ -182,13 +166,14 @@ children
                 h       1
                 fg      |#aaaaaa|
             .
-                spinner     kitt
-                scale   3
-                fg      |#ff4444|
-                x       15
-                y       24
-                w       30
-                h       3
+                spinner     bolide
+                scale       2
+                fg          |#ff4444|
+                x           15
+                y           24
+                w           16
+                h           2
+                bg          |#521616|
             .
                 text    md
                 lines
@@ -200,12 +185,20 @@ children
                 fg      |#aaaaaa|
             .
                 spinner     pulse
-                scale   4
-                fg      |#ffffff|
-                x       15
-                y       28
-                w       32
-                h       4
+                fg          |#ffffff|
+                x           15
+                y           28
+                w           8
+                h           1
+                bg          |#030202|
+            .
+                spinner     pulse
+                fg          |#ffffff|
+                x           23
+                y           28
+                w           8
+                h           1
+                bg          |#050505|
         x           0
         y           0
         r           0
