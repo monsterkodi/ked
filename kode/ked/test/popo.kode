@@ -130,6 +130,31 @@ dims = node      -> [node.w node.h]
 
         sheet []
 
+    ▸ spinner animation field
+
+        sheenode = ked.funcol.sheeditor.sheenode
+        row      = node -> [0...node.rect.abs.w].map((dx) -> ked.screen.get_char(ked.editor.cells.x+node.rect.abs.x+dx ked.editor.cells.y+node.rect.abs.y)).join('')
+
+        now      = Date.now
+        Date.now = -> 1000
+
+        sheet [{spinner:'comet' x:0 y:0 w:10} {spinner:'rainbands' x:0 y:2 w:10}]
+        ked.draw()
+        nodes = ked.editor.state.rectree.children
+
+        row(nodes[0]) == row(nodes[1]) ▸ false
+
+        sheenode.onNode nodes[0]
+        sheenode.onArgAction 0 'change' 'rainbands'
+        ked.draw()
+        nodes = ked.editor.state.rectree.children
+
+        nodes[0].spinner ▸ 'rainbands'
+        row(nodes[0]) ▸ row(nodes[1])
+
+        Date.now = now
+        sheet []
+
     ▸ spinner fps
 
         row = node -> [0...node.rect.abs.w].map((dx) -> ked.screen.get_char(ked.editor.cells.x+node.rect.abs.x+dx ked.editor.cells.y+node.rect.abs.y)).join('')

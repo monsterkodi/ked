@@ -124,6 +124,10 @@ plain = -> shown { pattern:'hi' x:1 y:2 w:3 h:1 }
         sheenode.onArgAction 0 'change' 'nonsense'
         node.spinner ▸ 'comet'
 
+        ked.type 'rainbands' ain[0]
+        node.spinner ▸ 'rainbands'
+        ain[0].current() ▸ 'rainbands'
+
         node = shown { text:'md' }
         sheenode.onArgAction 0 'submit' 'kode'
         node.text ▸ 'md'
