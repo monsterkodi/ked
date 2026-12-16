@@ -1101,7 +1101,10 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
 
         ◯ server.stop()
         ◯ sleep 100
-        again =◯ serving 'coco-late' tools:{only:{description:'the only tool' inputSchema:{type:'object'}}}
+        projects = util.testDir 'coco-late-projects'
+        fs.mkdirSync slash.path(projects '-work') recursive:true
+        fs.writeFileSync slash.path(projects '-work' 's42.jsonl') ''
+        again =◯ serving 'coco-late' projects:projects tools:{only:{description:'the only tool' inputSchema:{type:'object'}}}
         reply =◯ b.next()
         reply ▸ jsonrpc:'2.0' method:'notifications/tools/list_changed'
         again.claudeCwd     ▸ '/work'

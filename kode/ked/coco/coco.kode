@@ -12,8 +12,8 @@
     the coco of ked listens on /tmp/coco/<pid>.sock beside its lock. the hello of a bridge tells it claude's pid and cwd,
     a prompt from the nutshell starts the feed as well, of the claude it was typed into, so the ked you prompt from shows the turns,
     even when the bridge of that claude talks to another ked. the pid of the claude window leads to ~/.claude/sessions/<pid>.json.
-    many claudes may connect: background hosts and pre-warmed spares have bridges too. the first one owns the feed,
-    another takes it over only when its transcript was written after the owner's, so a spare without one never does.
+    many claudes may connect: background hosts and pre-warmed spares have bridges too. the first one with a transcript owns the feed,
+    another takes it over only when its transcript was written after the owner's, so a spare without one never does, not even first.
 ###
 
 use ../../kxk ▪ slash post nfs
@@ -111,12 +111,13 @@ use fs net readline
         catch err
             0
 
-    adopts: claude => # the first claude owns the feed, another one only when its transcript was written after the owner's
+    adopts: claude => # only a claude with a transcript owns the feed, another one only when its transcript was written after the owner's
 
-        ⮐ true if not @claudePid
-        ⮐ true if claude.pid == @claudePid and claude.session == @claudeSession
+        ⮐ true if @claudePid and claude.pid == @claudePid and claude.session == @claudeSession
         time = @transcriptTime claude.cwd claude.session
-        time > 0 and time > @transcriptTime(@claudeCwd @claudeSession)
+        ⮐ false if time <= 0
+        ⮐ true if not @claudePid
+        time > @transcriptTime(@claudeCwd @claudeSession)
 
     useClaude: claude =>
 

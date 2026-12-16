@@ -451,14 +451,16 @@ lineInfo = file needle ->
         named = []
         grabSession = (s) -> named.push s
         post.on 'coco.session' grabSession
-        server.adopts(spare) ▸ true
-        server.useClaude spare
-        server.useClaude spare
-        named ▸ ['spare']
-        post.removeListener 'coco.session' grabSession
-        server.feedDir ▸ proj
+        server.adopts(spare) ▸ false
+        ◯ server.onLine {} JSON.stringify(spare)
+        named ▸ []
+        server.feedDir? ▸ false
         server.adopts(old)   ▸ true
         server.useClaude old
+        server.useClaude old
+        named ▸ ['old']
+        post.removeListener 'coco.session' grabSession
+        server.feedDir ▸ proj
         server.adopts(spare) ▸ false
         server.adopts(live)  ▸ true
         server.useClaude live
@@ -502,6 +504,21 @@ lineInfo = file needle ->
         feedFrom(file:'/else/s1.jsonl' pos:0)  ▸ []
         feedFrom()                             ▸ []
         post.removeListener 'nutshell.message' grab
+
+        nutshell = ked.nutshell
+        delete nutshell.claude
+        ked.session.set 'nutshell▸claude' 's1'
+        ked.session.set 'nutshell▸turns' [{type:'task' text:'held'}]
+        nutshell.restore()
+        server = new coco dir:util.testDir('sessions-resume-coco') projects:proj resume:{file:file pos:pos}
+        ◯ server.onLine {} JSON.stringify(pid:1 cwd:'/r' session:'spare')
+        ◯ server.onLine {} JSON.stringify(pid:2 cwd:'/r' session:'s1')
+        server.pollFeed()
+        nutshell.turns.msgs.map((m) -> m.text) ▸ ['held' 'first prompt']
+        server.unfollow()
+        nutshell.turns.clear()
+        delete nutshell.claude
+        ked.session.del 'nutshell'
 
   ▸ the ked that sends a prompt feeds its claude
 

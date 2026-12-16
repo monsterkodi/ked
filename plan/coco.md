@@ -40,8 +40,9 @@ coco, the co-coder, is claude seen from ked. the module `kode/ked/coco` is the w
 - one json object per line: the bridge sends the hello `{pid cwd session}` first, then calls `{id name args}`, ked answers `{id result}`.
   the result is an mcp tool result, the bridge passes it on as it is. the session is `CLAUDE_CODE_SESSION_ID`, the name of claude's transcript
 - many claudes connect: the window's claude, background hosts and pre-warmed `bg-spare` claudes all start a bridge.
-  one claude owns the feed and the prompts: the first one, another takes over only when its transcript was written after the owner's
-  (`coco.adopts`), so a spare without a transcript never does. the others still get their tool calls answered, relative to their own cwd
+  one claude owns the feed and the prompts: the first one with a transcript, another takes over only when its transcript was written
+  after the owner's (`coco.adopts`), so a spare without a transcript never does, not even as the first hello after a restart, where it
+  would drop the restored turns. the others still get their tool calls answered, relative to their own cwd
 - the feed follows the owner's transcript `<project dir>/<session>.jsonl`, the newest transcript without a session.
   a prompt from the nutshell starts the feed too, before any hello, of the claude it was typed into: the pid of the claude
   in the kitty window leads to `~/.claude/sessions/<pid>.json`, so the ked you prompt from follows, whichever ked the bridge talks to. `coco.session` tells the nutshell which session its turns belong to,
