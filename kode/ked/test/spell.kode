@@ -90,3 +90,11 @@ words = text md=false -> spell.wordsOfLines(belt.linesForText(text) md).map (w) 
 
         prompt.state.loadLines ['']
         spell.checker = saved
+
+  ▸ missing dictionary
+
+        data = config.data
+        config.data = Object.assign {} data spell:{dict:'xx_NODICT'}
+        bad =◯ spell.hunspell ['helo']
+        bad ▸ null
+        config.data = data

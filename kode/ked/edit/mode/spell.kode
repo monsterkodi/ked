@@ -63,7 +63,7 @@ use child_process ▪ spawn
             p.on 'error' -> resolve null
             p.stdin.on 'error' ->
             p.stdout.on 'data' (d) -> out += d
-            p.on 'close' -> resolve new Set(out.split('\n').filter((w) -> w.length))
+            p.on 'close' (code) -> resolve if code ➜ null ➜ new Set(out.split('\n').filter((w) -> w.length))
             p.stdin.end words.join('\n') + '\n'
 
     @checker: (words) -> spell.hunspell words
@@ -123,7 +123,7 @@ use child_process ▪ spawn
         if valid unknown
             bad =◯ spell.checker unknown
             if not bad
-                post.emit 'message' error:'spell: hunspell failed'
+                post.emit 'message' error:"spell: hunspell failed, is the #{dict} dictionary installed?"
                 ⮐
             for w in unknown ➜ spell.known.set w bad.has(w)
 
