@@ -545,3 +545,30 @@ lineInfo = file needle ->
         server.claudePid?  ▸ false
         server.feedDir     ▸ sessions.projectDir('/x/z')
         server.unfollow()
+
+        proj = util.testDir 'sessions-prompt-projects'
+        tdir = slash.path proj sessions.mangle('/t')
+        fs.mkdirSync tdir recursive:true
+        touch = (session time) ->
+            f = slash.path tdir "#{session}.jsonl"
+            fs.writeFileSync f ''
+            fs.utimesSync f time time
+        touch 'old'  1000
+        touch 'live' 2000
+        fs.writeFileSync slash.path(claudes '10.json') JSON.stringify(pid:10 sessionId:'old'   cwd:'/t')
+        fs.writeFileSync slash.path(claudes '12.json') JSON.stringify(pid:12 sessionId:'live'  cwd:'/t')
+        fs.writeFileSync slash.path(claudes '13.json') JSON.stringify(pid:13 sessionId:'spare' cwd:'/t')
+        tree = {10:[11] 11:[12 13]}
+
+        server = new coco dir:util.testDir('sessions-prompt-coco') projects:proj claudes:claudes children:((pid) -> tree[pid] ? [])
+        server.claudeOf(10) ▸ pid:12 cwd:'/t' session:'live'
+        server.claudeOf(13) ▸ pid:13 cwd:'/t' session:'spare'
+
+        windowPid = 10
+        server = new coco dir:util.testDir('sessions-prompt-coco') projects:proj claudes:claudes children:(-> []) kitty:kit
+        server.useClaude pid:12 cwd:'/t' session:'live'
+        ◯ server.onPrompt 'hey' {startTurn:true}
+        sent[-1]           ▸ [1 'hey']
+        server.feedSession ▸ 'live'
+        server.claudePid   ▸ 12
+        server.unfollow()

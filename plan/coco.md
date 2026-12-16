@@ -45,7 +45,9 @@ coco, the co-coder, is claude seen from ked. the module `kode/ked/coco` is the w
   would drop the restored turns. the others still get their tool calls answered, relative to their own cwd
 - the feed follows the owner's transcript `<project dir>/<session>.jsonl`, the newest transcript without a session.
   a prompt from the nutshell starts the feed too, before any hello, of the claude it was typed into: the pid of the claude
-  in the kitty window leads to `~/.claude/sessions/<pid>.json`, so the ked you prompt from follows, whichever ked the bridge talks to. `coco.session` tells the nutshell which session its turns belong to,
+  in the kitty window leads to `~/.claude/sessions/<pid>.json`, so the ked you prompt from follows, whichever ked the bridge talks to.
+  the window's claude may only front a daemon (`bg-pty-host`) whose claude runs the session, the pid file of the front stays stale.
+  so the pid and all claudes below it are asked and the freshest transcript wins, and a prompt never switches to an older transcript. `coco.session` tells the nutshell which session its turns belong to,
   `▸ follow <session> <cwd>` in ked's log shows every switch
 - the nutshell saves the feed's `{file pos}` with its turns as `nutshell▸feed`. a restarted ked restores the nutshell before coco starts
   and the first feed of that file starts there, so what claude wrote while no ked was running shows up. otherwise a feed starts at the end

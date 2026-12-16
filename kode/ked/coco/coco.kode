@@ -32,6 +32,7 @@ use fs net readline
         @projects    = opt?.projects
         @claudes     = opt?.claudes ? slash.untilde('~/.claude/sessions')
         @resume      = opt?.resume
+        @children    = opt?.children ? coco.children
         @clients     = new Set
         @status      = new status dir:opt?.statusDir log:@log
 
@@ -186,7 +187,15 @@ use fs net readline
         ⮐ kedbridge.errorResult answer.error if answer?.error
         kedbridge.textResult answer
 
-    claudeOf: pid => # the claude of a pid, from the file claude keeps for its process
+    @children: pid ->
+
+        try
+            text = fs.readFileSync "/proc/#{pid}/task/#{pid}/children" 'utf8'
+            text.trim().split(/\s+/).filter((s) -> s.length).map (s) -> parseInt s
+        catch err
+            []
+
+    claudeInfo: pid => # the claude of a pid, from the file claude keeps for its process
 
         try
             info = JSON.parse fs.readFileSync(slash.path(@claudes "#{pid}.json") 'utf8')
@@ -194,13 +203,33 @@ use fs net readline
         catch err
             null
 
-    onPrompt: msg opt ◯=> # opt: {startTurn}, types msg into claude's prompt, the return key starts the turn. the ked that sends feeds that claude
+    claudeOf: pid => # the claude of a window: the freshest transcript of the pid and the claudes below it, the window's own claude may only front a daemon
+
+        best     = null
+        bestTime = 0
+        todo     = [pid]
+        seen     = new Set
+        while todo.length
+            p = todo.shift()
+            continue if seen.has p
+            seen.add p
+            info = @claudeInfo p
+            if info
+                time = @transcriptTime info.cwd info.session
+                if time > bestTime
+                    best     = info
+                    bestTime = time
+            todo = todo.concat @children(p)
+        best ? @claudeInfo(pid)
+
+    onPrompt: msg opt ◯=> # opt: {startTurn}, types msg into claude's prompt, the return key starts the turn. the ked that sends feeds that claude, unless its transcript is older than the one fed
 
         win =◯ @kitty.findWindow @claudePid
         ⮐ post.emit 'message' error:'coco not found' if not win
         claude = @claudeOf win.pid if win.pid
-        if claude ➜ @useClaude claude
-                  ➜ @follow (@claudeCwd ? @folders[0]) @claudeSession
+        fresh  = claude and (not @claudePid or @transcriptTime(claude.cwd claude.session) >= @transcriptTime(@claudeCwd @claudeSession))
+        if fresh ➜ @useClaude claude
+                 ➜ @follow (@claudeCwd ? @folders[0]) @claudeSession
         ◯ @kitty.send win msg opt
 
 export coco
