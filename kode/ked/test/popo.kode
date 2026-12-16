@@ -138,18 +138,18 @@ dims = node      -> [node.w node.h]
         now      = Date.now
         Date.now = -> 1000
 
-        sheet [{spinner:'comet' x:0 y:0 w:10} {spinner:'rainbands' x:0 y:2 w:10}]
+        sheet [{spinner:'comet' x:0 y:0 w:10} {spinner:'wave' x:0 y:2 w:10}]
         ked.draw()
         nodes = ked.editor.state.rectree.children
 
         row(nodes[0]) == row(nodes[1]) ▸ false
 
         sheenode.onNode nodes[0]
-        sheenode.onArgAction 0 'change' 'rainbands'
+        sheenode.onArgAction 0 'change' 'wave'
         ked.draw()
         nodes = ked.editor.state.rectree.children
 
-        nodes[0].spinner ▸ 'rainbands'
+        nodes[0].spinner ▸ 'wave'
         row(nodes[0]) ▸ row(nodes[1])
 
         Date.now = now

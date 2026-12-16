@@ -136,17 +136,15 @@ use ../base      ◆ view
                 dots.push [x y (i == 0 ? 0 : i < 4 ? 1 : 2)]
             spinner.braille dots a.cols a.colors
 
-        wave:      (a) -> spinner.cellular a spinner.CELLS.wave      {sync:true}
-        rain:      (a) -> spinner.cellular a spinner.CELLS.rain      {speed:[0.75 1]}
-        rainbands: (a) -> spinner.cellular a spinner.CELLS.rainbands {speed:[0.75 1]}
-        dna:       (a) -> spinner.cellular a spinner.CELLS.dna       {sync:true}
+        wave: (a) -> spinner.cellular a spinner.CELLS.wave {sync:true}
+        rain: (a) -> spinner.cellular a spinner.CELLS.rain {speed:[0.75 1]}
+        dna:  (a) -> spinner.cellular a spinner.CELLS.dna  {sync:true}
 
     @CELLS:
 
-        rain:      {frames:40 play:(frame i round) -> spinner.rainCell frame Math.floor(spinner.rand(round*101+i*7+1)*3)}
-        rainbands: {frames:40 play:(frame i round) -> spinner.rainCell frame (round+i)%3}
-        dna:       {frames:8  play:(frame i)       -> spinner.track spinner.HELIX frame i}
-        wave:      {frames:8  play:(frame i)       -> spinner.track spinner.WAVE  frame i}
+        rain: {frames:40 play:(frame i round) -> spinner.rainCell frame Math.floor(spinner.rand(round*101+i*7+1)*3)}
+        dna:  {frames:8  play:(frame i)       -> spinner.track spinner.HELIX frame i}
+        wave: {frames:8  play:(frame i)       -> spinner.track spinner.WAVE  frame i}
 
     @WAVE:
 
