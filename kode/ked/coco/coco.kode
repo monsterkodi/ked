@@ -99,8 +99,24 @@ use fs net readline
         if msg.list
             socket.write JSON.stringify(id:msg.id tools:kedbridge.toolList(@tools)) + '\n' if not socket.destroyed
             ⮐
-        result =◯ @call msg.name msg.args socket.claude?.cwd
+        if msg.name == 'followSession'
+            result = @announce msg.args?.transcript socket.claude
+        else
+            result =◯ @call msg.name msg.args socket.claude?.cwd
         socket.write JSON.stringify(id:msg.id result:result) + '\n' if not socket.destroyed
+
+    announce: transcript claude => # the session a prompt was submitted to owns the feed, from then on only announcements move it
+
+        ⮐ kedbridge.errorResult 'no transcript' if not (transcript is str) or slash.ext(transcript) != 'jsonl'
+        session = slash.name transcript
+        dir     = slash.dir transcript
+        log 'announce' session if @log
+        @announced     = true
+        @claudePid     = claude?.pid
+        @claudeCwd     = claude?.cwd
+        @claudeSession = session
+        @followDir dir session
+        kedbridge.textResult "ked follows #{session}"
 
     projectDir: cwd => @projects ? slash.path(@projects sessions.mangle(cwd)) : sessions.projectDir(cwd)
 
@@ -115,6 +131,7 @@ use fs net readline
     adopts: claude => # only a claude with a transcript owns the feed, another one only when its transcript was written after the owner's
 
         ⮐ true if @claudePid and claude.pid == @claudePid and claude.session == @claudeSession
+        ⮐ false if @announced
         time = @transcriptTime claude.cwd claude.session
         ⮐ false if time <= 0
         ⮐ true if not @claudePid
@@ -129,14 +146,15 @@ use fs net readline
 
     feeding: => @feed?
 
-    follow: cwd session =>
+    follow: cwd session => @followDir @projectDir(cwd) session
 
-        dir = @projectDir cwd
+    followDir: dir session =>
+
         ⮐ if dir == @feedDir and session == @feedSession and @feedTimer
         @unfollow()
         @feedDir     = dir
         @feedSession = session
-        log 'follow' (session ? 'newest') cwd if @log
+        log 'follow' (session ? 'newest') dir if @log
         post.emit 'coco.session' session
         @feedTimer = setInterval @pollFeed 500
         @feedTimer.unref()
@@ -154,6 +172,7 @@ use fs net readline
 
         ⮐ if not @feedDir
         file = slash.path @feedDir "#{@feedSession}.jsonl" if @feedSession is str
+        ⮐ if @announced and file and not fs.existsSync(file)
         file = sessions.latest @feedDir if not file or not fs.existsSync(file)
         ⮐ if not file
         if file != @feed?.file
@@ -226,6 +245,7 @@ use fs net readline
 
         win =◯ @kitty.findWindow @claudePid
         ⮐ post.emit 'message' error:'coco not found' if not win
+        ⮐ ◯ @kitty.send win msg opt if @announced
         claude = @claudeOf win.pid if win.pid
         fresh  = claude and (not @claudePid or @transcriptTime(claude.cwd claude.session) >= @transcriptTime(@claudeCwd @claudeSession))
         if fresh ➜ @useClaude claude

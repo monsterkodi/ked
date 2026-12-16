@@ -34,6 +34,10 @@ use child_process
             timeout       int: optional milliseconds after which the message clears itself. without it the message stays until the user clicks it
             nutshellOnly  bool: show the message in the nutshell turns only, not in the title and without opening a tab for a body
 
+        followSession
+            tell ked which session the nutshell turns show. the ked-events plugin calls it when a prompt is submitted, there is no need to call it yourself
+            transcript    string: absolute path of the session's transcript, a jsonl file (required)
+
         diagnostics
             the fishy smells of a kode file: the style problems ked marks in the code, one per line as line:column rule message. reads the unsaved text when the file is open in ked. use it after editing kode files
             filePath      string: absolute path of a .kode file, the file open in ked when missing

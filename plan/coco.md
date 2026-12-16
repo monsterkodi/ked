@@ -48,7 +48,12 @@ coco, the co-coder, is claude seen from ked. the module `kode/ked/coco` is the w
   in the kitty window leads to `~/.claude/sessions/<pid>.json`, so the ked you prompt from follows, whichever ked the bridge talks to.
   the window's claude may only front a daemon (`bg-pty-host`) whose claude runs the session, the pid file of the front stays stale.
   so the pid and all claudes below it are asked and the freshest transcript wins, and a prompt never switches to an older transcript. `coco.session` tells the nutshell which session its turns belong to,
-  `▸ follow <session> <cwd>` in ked's log shows every switch
+  `▸ follow <session> <dir>` in ked's log shows every switch
+- all of the above is guessing from the outside. the session itself knows: the `ked-events` plugin calls `followSession {transcript}`
+  on every `prompt.submit` (not for slash commands and meta prompts), with the path from `$.session.info()`. coco handles the call
+  itself (`announce`, `▸ announce <session>` in the log): that session owns the feed, even before its transcript exists, and from then on
+  only announcements move it. hellos and tool calls of other claudes, the pid lookup of a prompt and the fallback to the newest transcript
+  are off. a prompt typed into any claude, a spare of the background sessions view included, takes the feed with it
 - the nutshell saves the feed's `{file pos}` with its turns as `nutshell▸feed`. a restarted ked restores the nutshell before coco starts
   and the first feed of that file starts there, so what claude wrote while no ked was running shows up. otherwise a feed starts at the end
 - the tests never reach a real kitty: the harness replaces `kitty.run`. ked reruns `kk -tP ked` on saves, a leaked test listener
@@ -148,6 +153,7 @@ coco, the co-coder, is claude seen from ked. the module `kode/ked/coco` is the w
 ## events from claude
 
 - a claude code plugin `ked-events` (hooks module, `$.mcp.call('ked' 'showMessage' {title})`), no kitty, no screen reading
+- `prompt.submit` ➜ `followSession {transcript}`, see the feed above
 - `prompt.submit` ➜ `claude works on: <first line>`, `tool.call` ➜ `claude: Edit ked.kode`, the tools of ked itself are skipped
 - `session.state` ➜ `claude waits for permission`, `claude waits for your answer`, `claude is done` when a turn ends
 - the plugin no longer sends tool messages: the tool calls reach the nutshell turns through the transcript feed (`sessions`), see plan/nutshell.md.

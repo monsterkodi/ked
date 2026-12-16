@@ -477,6 +477,63 @@ lineInfo = file needle ->
         server.claudeSession ▸ 'old'
         server.unfollow()
 
+  ▸ the session a prompt was submitted to announces itself and owns the feed
+
+        server = new coco dir:util.testDir('sessions-announce-coco') projects:util.testDir('sessions-announce')
+        proj   = server.projectDir '/w'
+        fs.mkdirSync proj recursive:true
+        touch = (session time) ->
+            f = slash.path proj "#{session}.jsonl"
+            fs.writeFileSync f ''
+            fs.utimesSync f time time
+            f
+        touch 'old'  1000
+        touch 'live' 2000
+        server.useClaude pid:3 cwd:'/w' session:'live'
+
+        out   = []
+        sock  = (claude) -> claude:claude, write:((s) -> out.push JSON.parse(s))
+        spare = sock pid:1 cwd:'/w' session:'spare'
+        old   = sock pid:2 cwd:'/w' session:'old'
+        file  = slash.path proj 'spare.jsonl'
+
+        ◯ server.onLine spare JSON.stringify(id:7 name:'followSession' args:{transcript:file})
+        out[-1].id           ▸ 7
+        out[-1].result.isError? ▸ false
+        server.claudeSession ▸ 'spare'
+        server.claudePid     ▸ 1
+        server.feedSession   ▸ 'spare'
+        server.feedDir       ▸ proj
+
+        server.pollFeed()
+        server.feed?         ▸ false
+        touch 'spare' 500
+        server.pollFeed()
+        server.feed.file     ▸ file
+
+        touch 'old' 3000
+        ◯ server.onLine old JSON.stringify(id:8 name:'queryKedLog' args:{})
+        ◯ server.onLine old JSON.stringify(pid:2 cwd:'/w' session:'old')
+        server.claudeSession ▸ 'spare'
+
+        sent = []
+        kit =
+            findWindow: (pid) -> Promise.resolve socket:'unix:k' id:1 pid:2
+            send: (win msg opt) -> sent.push(msg) ; Promise.resolve true
+        server.kitty   = kit
+        server.claudeOf = (pid) -> pid:2 cwd:'/w' session:'old'
+        ◯ server.onPrompt 'hi' {startTurn:true}
+        sent                 ▸ ['hi']
+        server.claudeSession ▸ 'spare'
+
+        ◯ server.onLine old JSON.stringify(id:9 name:'followSession' args:{transcript:slash.path(proj 'old.jsonl')})
+        server.claudeSession ▸ 'old'
+        server.feedSession   ▸ 'old'
+
+        ◯ server.onLine old JSON.stringify(id:10 name:'followSession' args:{})
+        out[-1].result.isError ▸ true
+        server.unfollow()
+
   ▸ a restarted ked resumes the feed where it saved
 
         proj = util.testDir 'sessions-resume'
