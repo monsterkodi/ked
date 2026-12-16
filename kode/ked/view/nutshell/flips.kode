@@ -38,7 +38,6 @@ flips =
 
     wag:
         glyph:  seq:['ᘎᘏ' 'ᘚᘛ' 'ᘜᘝ' 'ᘞᘟᘠ' 'ᘗᘘᘙ'] pick:'cell' order:'flipflop' speed:0.25 phase:'random'
-        color:  seq:['head' 'body'] by:'edge' order:'clamp'
 
     geez:
         glyph:  seq:['ዠዡዢዣዤዥዦዧ' 'ተቱቲታቴትቶ' 'ቸቹቺቻቼቿቾ'] pick:'cell' order:'flipflop' speed:0.3 phase:'random'
@@ -46,10 +45,9 @@ flips =
 
     orbit:
         glyph:  seq:'⊕⊗⊛⊝⊜⊘⊖' speed:0.2 phase:1
-        color:  seq:['head' 'body'] by:'edge' order:'clamp'
 
     ember:
-        glyph:  seq:'✳'
+        glyph:  seq:['✳' ' '] pick:'cell'
         color:  seq:['head' 'tail'] fade:12 order:'flipflop' phase:2
 
 export flips
