@@ -3,8 +3,8 @@
 ###
     coco, the co-coder: claude seen from ked. the coco of ked coordinates the parts:
 
-    bridge    the claude end: claude runs it as its mcp server, it forwards the tool calls to the socket of ked
-    kedmcp  the tools ked serves to claude, the calls arrive here and run there
+    kedbridge the claude end: claude runs it as its mcp server, it forwards the tool calls to the socket of ked
+    kedmcp    the ked end: the tools ked serves to claude, the calls arrive here and run there
     kitty     the prompts go the other way, typed into claude's terminal
     sessions  reads claude's transcript, the turns of the nutshell come from there
     dodo      the diff of the files claude changed in a turn, for sessions
@@ -17,14 +17,14 @@
 ###
 
 use ../../kxk ▪ slash post nfs
-use           ◆ bridge kitty kedmcp sessions status
+use           ◆ kedbridge kitty kedmcp sessions status
 use fs net readline
 
 ■coco
 
     @: opt ->
 
-        @dir         = opt?.dir ? bridge.DIR
+        @dir         = opt?.dir ? kedbridge.DIR
         @folders     = opt?.folders ? [process.cwd()]
         @log         = opt?.log
         @kitty       = opt?.kitty ? new kitty
@@ -95,7 +95,7 @@ use fs net readline
             ⮐
         @useClaude socket.claude if socket.claude and @adopts(socket.claude)
         if msg.list
-            socket.write JSON.stringify(id:msg.id tools:bridge.toolList(@tools)) + '\n' if not socket.destroyed
+            socket.write JSON.stringify(id:msg.id tools:kedbridge.toolList(@tools)) + '\n' if not socket.destroyed
             ⮐
         result =◯ @call msg.name msg.args socket.claude?.cwd
         socket.write JSON.stringify(id:msg.id result:result) + '\n' if not socket.destroyed
@@ -165,14 +165,14 @@ use fs net readline
 
     call: name args cwd ◯=>
 
-        ⮐ bridge.errorResult "unknown tool: #{name}" if not kedmcp.schemas()[name]
+        ⮐ kedbridge.errorResult "unknown tool: #{name}" if not kedmcp.schemas()[name]
         log "⚙ #{name}" if @log
         try
             answer =◯ kedmcp[name] (args ? {}) (cwd ? @claudeCwd)
         catch err
-            ⮐ bridge.errorResult err.message
-        ⮐ bridge.errorResult answer.error if answer?.error
-        bridge.textResult answer
+            ⮐ kedbridge.errorResult err.message
+        ⮐ kedbridge.errorResult answer.error if answer?.error
+        kedbridge.textResult answer
 
     claudeOf: pid => # the claude of a pid, from the file claude keeps for its process
 

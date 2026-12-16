@@ -1,7 +1,7 @@
 
-#!bridge
+#!kedbridge
 ###
-    the claude end of coco. claude starts this file as its mcp server named ked:
+    the claude end of coco, the other half of the mcp is kedmcp. claude starts this file as its mcp server named ked:
     ◆main runs a bridge that speaks mcp over stdio and forwards the tool calls to the socket of the ked it belongs to.
     when ked goes away, the bridge reconnects: quickly at first, then slowly, until a ked is there again.
 
@@ -14,7 +14,7 @@ use ../../kxk ▪ slash nfs
 use           ◆ kedmcp
 use net readline
 
-■bridge
+■kedbridge
 
     @DIR: '/tmp/coco'
 
@@ -32,7 +32,7 @@ use net readline
 
     @: opt ->
 
-        @dir     = opt?.dir ? bridge.DIR
+        @dir     = opt?.dir ? kedbridge.DIR
         @cwd     = opt?.cwd ? process.cwd()
         @pid     = opt?.pid ? process.ppid
         @session = opt?.session ? process.env.CLAUDE_CODE_SESSION_ID
@@ -83,7 +83,7 @@ use net readline
             'ping'       ➜ ⮐ {}
         null
 
-    toolList: => @served ? bridge.toolList(kedmcp.schemas())
+    toolList: => @served ? kedbridge.toolList(kedmcp.schemas())
 
     setTools: list =>
 
@@ -97,10 +97,10 @@ use net readline
         args = Object.assign {repo:@cwd} args if schema?.inputSchema?.properties?.repo? and not args?.repo
         for attempt in 0...2
             socket =◯ @connect()
-            ⮐ bridge.errorResult 'ked is not running' if not socket
+            ⮐ kedbridge.errorResult 'ked is not running' if not socket
             reply =◯ @request socket name:name args:(args ? {})
             ⮐ reply.result if reply
-        bridge.errorResult 'ked closed the connection'
+        kedbridge.errorResult 'ked closed the connection'
 
     request: socket msg ->
 
@@ -184,7 +184,7 @@ use net readline
                 lock = JSON.parse text
             catch err
                 continue
-            continue if not lock.pid or not bridge.alive(lock.pid)
+            continue if not lock.pid or not kedbridge.alive(lock.pid)
             info =◯ nfs.info item.path
             continue if not info?.mtimeMs?
             lock.socket = slash.path @dir "#{lock.pid}.sock"
@@ -214,6 +214,6 @@ use net readline
         @socket = null
 
 ◆main
-    new bridge()
+    new kedbridge()
 
-export bridge
+export kedbridge

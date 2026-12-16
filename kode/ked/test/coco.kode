@@ -1,5 +1,5 @@
 use ../util      ◆ config
-use ../coco      ◆ coco bridge kitty kedmcp status
+use ../coco      ◆ coco kedbridge kitty kedmcp status
 use ../index     ◆ prjcts
 use ../edit      ◆ mode
 use ../edit/tool ◆ belt
@@ -19,7 +19,7 @@ bridged = dir cwd opt ->
     replies.on 'line' (line) ->
         msg = JSON.parse line
         if waiting.length ➜ waiting.shift()(msg) else queue.push msg
-    b = new bridge Object.assign({dir:dir cwd:cwd pid:4242 session:'s42' input:input output:output retryMs:10} opt)
+    b = new kedbridge Object.assign({dir:dir cwd:cwd pid:4242 session:'s42' input:input output:output retryMs:10} opt)
     send:  (msg) -> input.push JSON.stringify(msg) + '\n'
     raw:   (text) -> input.push text + '\n'
     next:  -> queue.length ? Promise.resolve(queue.shift()) : new Promise((resolve) -> waiting.push resolve)
@@ -41,7 +41,7 @@ writeLock = dir pid folders ->
     fs.writeFileSync slash.path(dir "#{pid}.json") JSON.stringify(pid:pid folders:folders)
 
 findPid = dir cwd ◯->
-    b = new bridge dir:dir cwd:cwd input:new stream.PassThrough
+    b = new kedbridge dir:dir cwd:cwd input:new stream.PassThrough
     lock =◯ b.findKed()
     lock?.pid
 
@@ -1020,7 +1020,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
 
         leave()
 
-▸ bridge
+▸ kedbridge
 
   ▸ finds its ked
 
@@ -1039,7 +1039,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         (◯ findPid(dir '/elsewhere'))   ▸ process.ppid
         (◯ findPid(slash.path(dir 'none') '/work')) ▸ undefined
 
-        b = new bridge dir:dir cwd:'/work/deep' input:new stream.PassThrough
+        b = new kedbridge dir:dir cwd:'/work/deep' input:new stream.PassThrough
         found =◯ b.findKed()
         found.socket ▸ slash.path(dir "#{process.ppid}.sock")
 

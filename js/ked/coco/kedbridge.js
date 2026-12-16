@@ -1,6 +1,6 @@
 var _k_ = {list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, max: function (x,y) { if (arguments.length === 2 && typeof x === 'number' && typeof y === 'number' && x === x && y === y) {return (y > x ? y : x) + 0}; var m = -Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.max.apply(_k_.max,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n > m ? n : m}}}; return m }}
 
-var bridge
+var kedbridge
 
 import kxk from "../../kxk.js"
 let slash = kxk.slash
@@ -12,20 +12,20 @@ import net from "net"
 import readline from "readline"
 
 
-bridge = (function ()
+kedbridge = (function ()
 {
-    bridge["DIR"] = '/tmp/coco'
-    bridge["textResult"] = function (text)
+    kedbridge["DIR"] = '/tmp/coco'
+    kedbridge["textResult"] = function (text)
     {
         return {content:[{type:'text',text:text}]}
     }
 
-    bridge["errorResult"] = function (text)
+    kedbridge["errorResult"] = function (text)
     {
         return {content:[{type:'text',text:text}],isError:true}
     }
 
-    bridge["toolList"] = function (table)
+    kedbridge["toolList"] = function (table)
     {
         return Object.keys(table).map(function (name)
         {
@@ -33,7 +33,7 @@ bridge = (function ()
         })
     }
 
-    bridge["alive"] = function (pid)
+    kedbridge["alive"] = function (pid)
     {
         try
         {
@@ -46,7 +46,7 @@ bridge = (function ()
         }
     }
 
-    function bridge (opt)
+    function kedbridge (opt)
     {
         var lines, _35_28_, _36_28_, _37_28_, _38_32_, _39_30_, _40_31_, _41_32_, _42_32_, _43_31_
 
@@ -65,7 +65,7 @@ bridge = (function ()
         this["toolList"] = this["toolList"].bind(this)
         this["onRequest"] = this["onRequest"].bind(this)
         this["write"] = this["write"].bind(this)
-        this.dir = ((_35_28_=(opt != null ? opt.dir : undefined)) != null ? _35_28_ : bridge.DIR)
+        this.dir = ((_35_28_=(opt != null ? opt.dir : undefined)) != null ? _35_28_ : kedbridge.DIR)
         this.cwd = ((_36_28_=(opt != null ? opt.cwd : undefined)) != null ? _36_28_ : process.cwd())
         this.pid = ((_37_28_=(opt != null ? opt.pid : undefined)) != null ? _37_28_ : process.ppid)
         this.session = ((_38_32_=(opt != null ? opt.session : undefined)) != null ? _38_32_ : process.env.CLAUDE_CODE_SESSION_ID)
@@ -94,12 +94,12 @@ bridge = (function ()
         }).bind(this))
     }
 
-    bridge.prototype["write"] = function (msg)
+    kedbridge.prototype["write"] = function (msg)
     {
         return this.output.write(JSON.stringify(msg) + '\n')
     }
 
-    bridge.prototype["onRequest"] = async function (line)
+    kedbridge.prototype["onRequest"] = async function (line)
     {
         var msg, params, result, _65_28_
 
@@ -141,7 +141,7 @@ bridge = (function ()
         }
     }
 
-    bridge.prototype["answer"] = function (method, params)
+    kedbridge.prototype["answer"] = function (method, params)
     {
         var _82_69_
 
@@ -158,14 +158,14 @@ bridge = (function ()
         return null
     }
 
-    bridge.prototype["toolList"] = function ()
+    kedbridge.prototype["toolList"] = function ()
     {
         var _86_25_
 
-        return ((_86_25_=this.served) != null ? _86_25_ : bridge.toolList(kedmcp.schemas()))
+        return ((_86_25_=this.served) != null ? _86_25_ : kedbridge.toolList(kedmcp.schemas()))
     }
 
-    bridge.prototype["setTools"] = function (list)
+    kedbridge.prototype["setTools"] = function (list)
     {
         var changed
 
@@ -177,7 +177,7 @@ bridge = (function ()
         }
     }
 
-    bridge.prototype["call"] = async function (name, args)
+    kedbridge.prototype["call"] = async function (name, args)
     {
         var attempt, reply, schema, socket, _97_68_, _97_80_
 
@@ -194,7 +194,7 @@ bridge = (function ()
             socket = await this.connect()
             if (!socket)
             {
-                return bridge.errorResult('ked is not running')
+                return kedbridge.errorResult('ked is not running')
             }
             reply = await this.request(socket,{name:name,args:((args != null ? args : {}))})
             if (reply)
@@ -202,10 +202,10 @@ bridge = (function ()
                 return reply.result
             }
         }
-        return bridge.errorResult('ked closed the connection')
+        return kedbridge.errorResult('ked closed the connection')
     }
 
-    bridge.prototype["request"] = function (socket, msg)
+    kedbridge.prototype["request"] = function (socket, msg)
     {
         var id
 
@@ -217,7 +217,7 @@ bridge = (function ()
         }).bind(this))
     }
 
-    bridge.prototype["onReply"] = function (line)
+    kedbridge.prototype["onReply"] = function (line)
     {
         var msg, resolve
 
@@ -236,7 +236,7 @@ bridge = (function ()
         }
     }
 
-    bridge.prototype["failPending"] = function ()
+    kedbridge.prototype["failPending"] = function ()
     {
         var resolve
 
@@ -249,7 +249,7 @@ bridge = (function ()
         return this.pending.clear()
     }
 
-    bridge.prototype["connect"] = async function ()
+    kedbridge.prototype["connect"] = async function ()
     {
         var socket, _131_20_
 
@@ -263,7 +263,7 @@ bridge = (function ()
         return socket
     }
 
-    bridge.prototype["open"] = async function ()
+    kedbridge.prototype["open"] = async function ()
     {
         var lock, reply, socket
 
@@ -308,7 +308,7 @@ bridge = (function ()
         return socket
     }
 
-    bridge.prototype["onClose"] = function (socket)
+    kedbridge.prototype["onClose"] = function (socket)
     {
         if (this.socket !== socket)
         {
@@ -319,7 +319,7 @@ bridge = (function ()
         return this.retry(this.retries)
     }
 
-    bridge.prototype["retry"] = function (left)
+    kedbridge.prototype["retry"] = function (left)
     {
         clearTimeout(this.retryTimer)
         if (this.closed)
@@ -332,7 +332,7 @@ bridge = (function ()
         }).bind(this)),((left > 0 ? this.retryMs : this.slowMs)))
     }
 
-    bridge.prototype["reconnect"] = async function (left)
+    kedbridge.prototype["reconnect"] = async function (left)
     {
         var socket
 
@@ -347,7 +347,7 @@ bridge = (function ()
         }
     }
 
-    bridge.prototype["locks"] = async function ()
+    kedbridge.prototype["locks"] = async function ()
     {
         var found, info, isDir, item, items, lock, text
 
@@ -375,7 +375,7 @@ bridge = (function ()
             {
                 continue
             }
-            if (!lock.pid || !bridge.alive(lock.pid))
+            if (!lock.pid || !kedbridge.alive(lock.pid))
             {
                 continue
             }
@@ -391,7 +391,7 @@ bridge = (function ()
         return found
     }
 
-    bridge.prototype["findKed"] = async function ()
+    kedbridge.prototype["findKed"] = async function ()
     {
         var best, bestDepth, depth, folder, lock, locks, _202_40_
 
@@ -421,7 +421,7 @@ bridge = (function ()
         return best
     }
 
-    bridge.prototype["close"] = function ()
+    kedbridge.prototype["close"] = function ()
     {
         this.closed = true
         clearTimeout(this.retryTimer)
@@ -429,13 +429,13 @@ bridge = (function ()
         return this.socket = null
     }
 
-    return bridge
+    return kedbridge
 })()
 
 if (((globalThis.process != null ? globalThis.process.argv : undefined) != null) && import.meta.filename === process.argv[1])
 {
-    new bridge()
+    new kedbridge()
 }
-export default bridge;
+export default kedbridge;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiYnJpZGdlLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi9rb2RlL2tlZC9jb2NvL2JyaWRnZS5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BWVUsVUFBQTtJQUFNO0lBQU07O09BQ04sYUFBQTs7T0FDWixVQUFBO09BQUksZUFBQTs7O0FBRVAsVUFBRDs7SUFFSSxRQUFDLFFBQUs7SUFFTixRQUFDLHlCQUFhOztnQkFBUSxVQUFVLEtBQUssT0FBTyxLQUFLOzs7SUFDakQsUUFBQywwQkFBYTs7Z0JBQVEsVUFBVSxLQUFLLE9BQU8sS0FBSyxPQUFPLFFBQVE7OztJQUVoRSxRQUFDLHVCQUFVOztlQUFTLE9BQU8sS0FBSyxPQUFPLGNBQUs7O21CQUFTLE9BQU8sUUFBUSxLQUFLLE1BQU0sTUFBTTs7OztJQUVyRixRQUFDLG9CQUFPOzs7O1lBRUEsUUFBUSxLQUFLLElBQUk7bUJBQ2pCOztlQUNFOzttQkFDRixJQUFJLFNBQVE7Ozs7YUFFcEIsUUFBRzs7Ozs7Ozs7Ozs7Ozs7Ozs7OztRQUVDLEtBQUMsaUJBQVUsY0FBQSxJQUFLLHNDQUFNLE9BQU87UUFDN0IsS0FBQyxpQkFBVSxjQUFBLElBQUssc0NBQU0sUUFBUTtRQUM5QixLQUFDLGlCQUFVLGNBQUEsSUFBSyxzQ0FBTSxRQUFRO1FBQzlCLEtBQUMscUJBQVUsY0FBQSxJQUFLLDBDQUFVLFFBQVEsSUFBSTtRQUN0QyxLQUFDLG1CQUFVLGNBQUEsSUFBSyx3Q0FBUSxRQUFRO1FBQ2hDLEtBQUMsb0JBQVUsY0FBQSxJQUFLLHlDQUFTLFFBQVE7UUFDakMsS0FBQyxxQkFBVSxjQUFBLElBQUssMENBQVU7UUFDMUIsS0FBQyxxQkFBVSxjQUFBLElBQUssMENBQVU7UUFDMUIsS0FBQyxvQkFBVSxjQUFBLElBQUsseUNBQVM7UUFDekIsS0FBQyxTQUFVO1FBQ1gsS0FBQyxjQUFjO1FBQ2YsS0FBQyxTQUFVO1FBQ1gsS0FBQyxTQUFVO1FBQ1gsS0FBQyxTQUFVO1FBQ1gsS0FBQyxTQUFVO1FBRVgsUUFBUSxTQUFTLGlCQUFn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
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoia2VkYnJpZGdlLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi9rb2RlL2tlZC9jb2NvL2tlZGJyaWRnZS5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BWVUsVUFBQTtJQUFNO0lBQU07O09BQ04sYUFBQTs7T0FDWixVQUFBO09BQUksZUFBQTs7O0FBRVAsYUFBRDs7SUFFSSxXQUFDLFFBQUs7SUFFTixXQUFDLHlCQUFhOztnQkFBUSxVQUFVLEtBQUssT0FBTyxLQUFLOzs7SUFDakQsV0FBQywwQkFBYTs7Z0JBQVEsVUFBVSxLQUFLLE9BQU8sS0FBSyxPQUFPLFFBQVE7OztJQUVoRSxXQUFDLHVCQUFVOztlQUFTLE9BQU8sS0FBSyxPQUFPLGNBQUs7O21CQUFTLE9BQU8sUUFBUSxLQUFLLE1BQU0sTUFBTTs7OztJQUVyRixXQUFDLG9CQUFPOzs7O1lBRUEsUUFBUSxLQUFLLElBQUk7bUJBQ2pCOztlQUNFOzttQkFDRixJQUFJLFNBQVE7Ozs7YUFFcEIsV0FBRzs7Ozs7Ozs7Ozs7Ozs7Ozs7OztRQUVDLEtBQUMsaUJBQVUsY0FBQSxJQUFLLHNDQUFNLFVBQVU7UUFDaEMsS0FBQyxpQkFBVSxjQUFBLElBQUssc0NBQU0sUUFBUTtRQUM5QixLQUFDLGlCQUFVLGNBQUEsSUFBSyxzQ0FBTSxRQUFRO1FBQzlCLEtBQUMscUJBQVUsY0FBQSxJQUFLLDBDQUFVLFFBQVEsSUFBSTtRQUN0QyxLQUFDLG1CQUFVLGNBQUEsSUFBSyx3Q0FBUSxRQUFRO1FBQ2hDLEtBQUMsb0JBQVUsY0FBQSxJQUFLLHlDQUFTLFFBQVE7UUFDakMsS0FBQyxxQkFBVSxjQUFBLElBQUssMENBQVU7UUFDMUIsS0FBQyxxQkFBVSxjQUFBLElBQUssMENBQVU7UUFDMUIsS0FBQyxvQkFBVSxjQUFBLElBQUsseUNBQVM7UUFDekIsS0FBQyxTQUFVO1FBQ1gsS0FBQyxjQUFjO1FBQ2YsS0FBQyxTQUFVO1FBQ1gsS0FBQyxTQUFVO1FBQ1gsS0FBQyxTQUFVO1FBQ1gsS0FBQyxTQUFVO1FBRVgsUUFBUSxTQUFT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

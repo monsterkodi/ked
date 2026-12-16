@@ -2,9 +2,9 @@
 
 coco, the co-coder, is claude seen from ked. the module `kode/ked/coco` is the whole connection:
 
-- `coco`     the orchestrator in ked: the socket, the lock, the tool calls, the transcript feed, the prompts
-- `bridge`   the claude end: claude runs `js/ked/coco/bridge.js` as its mcp server, it forwards the tool calls to the socket of ked
-- `kedmcp` the tools ked serves to claude and their schemas
+- `coco`      the orchestrator in ked: the socket, the lock, the tool calls, the transcript feed, the prompts
+- `kedbridge` the claude end of the mcp: claude runs `js/ked/coco/kedbridge.js` as its mcp server, it forwards the tool calls to the socket of ked
+- `kedmcp`    the ked end of the mcp: the tools ked serves to claude and their schemas
 - `kitty`    types the prompts into claude's terminal
 - `sessions` reads claude's transcripts, see plan/nutshell.md
 - `dodo`     the diff of the files claude changed in a turn
@@ -18,7 +18,7 @@ coco, the co-coder, is claude seen from ked. the module `kode/ked/coco` is the w
 
 ## names
 
-- in claude the server is `ked`: registered with `claude mcp add -s user ked -- node ~/s/ked/js/ked/coco/bridge.js`,
+- in claude the server is `ked`: registered with `claude mcp add -s user ked -- node ~/s/ked/js/ked/coco/kedbridge.js`,
   the tools are `mcp__ked__revealFile` …, the bridge answers `initialize` with `serverInfo.name` ked
 - in ked it is `coco`: the module, the class, the config switch `coco.enable`, the post `coco.prompt`
 
@@ -43,14 +43,15 @@ coco, the co-coder, is claude seen from ked. the module `kode/ked/coco` is the w
   one claude owns the feed and the prompts: the first one, another takes over only when its transcript was written after the owner's
   (`coco.adopts`), so a spare without a transcript never does. the others still get their tool calls answered, relative to their own cwd
 - the feed follows the owner's transcript `<project dir>/<session>.jsonl`, the newest transcript without a session.
-  a prompt from the nutshell starts the feed too, before any hello. `coco.session` tells the nutshell which session its turns belong to,
+  a prompt from the nutshell starts the feed too, before any hello, of the claude it was typed into: the pid of the claude
+  in the kitty window leads to `~/.claude/sessions/<pid>.json`, so the ked you prompt from follows, whichever ked the bridge talks to. `coco.session` tells the nutshell which session its turns belong to,
   `▸ follow <session> <cwd>` in ked's log shows every switch
 - the tests never reach a real kitty: the harness replaces `kitty.run`. ked reruns `kk -tP ked` on saves, a leaked test listener
   once typed a test prompt into claude's window
 
 ## the bridge
 
-- claude starts `bridge.js`, `◆main` runs the bridge, one per claude: mcp over stdio, stdout is the protocol
+- claude starts `kedbridge.js`, `◆main` runs the bridge, one per claude: mcp over stdio, stdout is the protocol
 - it answers `initialize`, `ping` and `tools/list` itself from the `tools` table, the tools are there before ked runs.
   only `tools/call` goes to ked
 - it finds its ked in `/tmp/coco/*.json`: the pid alive, the longest folder that holds claude's cwd, else the newest lock
