@@ -255,7 +255,20 @@ use ./utils ▪ kc ke
                     ;(typeof a === "function" ? a() : undefined)
                 }
                 """
-                
+
+            # TODO an optional call in a for body has no leading ; so js calls the result of the line before:
+            #     a.set(b)
+            #     (typeof c.d === "function" ? c.d(e) : undefined)
+            # found in ked/view/colmns/sheenode.kode (onNode), worked around with an if.
+            # ke  """
+            #     r = []
+            #     o = set: (v) -> r.push v
+            #     for x in [1]
+            #         o.set x
+            #         o.d? x
+            #     r
+            #     """ ▸ [1]
+
     ▸ assign
         
             kc  """
