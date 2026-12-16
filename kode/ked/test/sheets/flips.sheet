@@ -1,0 +1,153 @@
+children
+    .
+        bg          |#181818|
+        children
+            .
+                text    md
+                lines
+                    wag
+                x       2
+                y       2
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     wag
+                fg          |#ffaa55|
+                x           15
+                y           2
+                w           6
+                h           2
+                bg          |#2e1d0e|
+                scale       2
+            .
+                text    md
+                lines
+                    geez
+                x       2
+                y       4
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     geez
+                fg          |#66ddaa|
+                x           15
+                y           4
+                w           6
+                h           2
+                bg          |#0f2a20|
+                scale       2
+            .
+                text    md
+                lines
+                    orbit
+                x       2
+                y       6
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     orbit
+                fg          |#aa88ff|
+                x           15
+                y           6
+                w           6
+                h           2
+                bg          |#1c1430|
+                scale       2
+            .
+                text    md
+                lines
+                    ember
+                x       2
+                y       8
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     ember
+                fg          |#ff6633|
+                x           15
+                y           8
+                w           6
+                h           2
+                bg          |#2a0f08|
+                scale       2
+                fps         12
+            .
+                text    md
+                lines
+                    wag
+                x       2
+                y       12
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     wag
+                fg          |#ffaa55|
+                x           15
+                y           12
+                w           20
+                h           1
+                bg          |#2e1d0e|
+            .
+                text    md
+                lines
+                    geez
+                x       2
+                y       15
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     geez
+                scale       2
+                fg          |#66ddaa|
+                x           15
+                y           15
+                w           16
+                h           2
+                bg          |#0f2a20|
+                fps         10
+            .
+                text    md
+                lines
+                    orbit
+                x       2
+                y       18
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     orbit
+                fg          |#aa88ff|
+                x           15
+                y           18
+                w           21
+                h           7
+                bg          |#1c1430|
+                fps         10
+                scale       7
+            .
+                text    md
+                lines
+                    ember
+                x       2
+                y       26
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     ember
+                fg          |#ff6633|
+                x           15
+                y           26
+                w           19
+                h           1
+                bg          |#2a0f08|
+        x           0
+        y           0
+        r           0
+        b           0
