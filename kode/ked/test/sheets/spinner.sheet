@@ -141,7 +141,7 @@ children
             .
                 text    md
                 lines
-                    raider x2
+                    |raider |
                 x       2
                 y       21
                 w       12
@@ -159,7 +159,7 @@ children
             .
                 text    md
                 lines
-                    kitt x3
+                    kitt
                 x       2
                 y       24
                 w       12
@@ -177,7 +177,7 @@ children
             .
                 text    md
                 lines
-                    pulse x4
+                    pulse
                 x       2
                 y       28
                 w       12

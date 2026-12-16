@@ -1,0 +1,55 @@
+use ◆ flip
+
+SCRIPTS = [[0x1000 0x1020] [0x0c15 0x0c39] [0x0b15 0x0b39] [0x0d9a 0x0dc6]]
+DROPS   = [{div:1 tail:2} {div:2 tail:1} {div:3 tail:0}]
+WAVE    = period:12 strands:[{dir:1 gap:8 phase:0 trail:4}]
+HELIX   = period:12 strands:[{dir:1 gap:8 phase:0 trail:4} {dir:1 gap:8 phase:Math.PI trail:4}]
+
+wave = flip.bake 12 8  (f i) -> flip.track WAVE f i
+dna  = flip.bake 12 8  (f i) -> flip.track HELIX f i
+rain = flip.bake 3  40 (f s) -> flip.rain f s DROPS
+
+flips =
+
+    equalizer:
+        render: 'equalizer'
+        glyph:  seq:'▁▂▃▄▅▆▇█'
+        color:  seq:['tail' 'tail' 'tail' 'body' 'body' 'body' 'head' 'head'] order:'clamp'
+
+    tide:
+        render: 'tide'
+        glyph:  seq:' ▏▎▍▌▋▊▉█'
+
+    crazy:
+        glyph:  seq:SCRIPTS filter:/^[\p{L}\p{So}]$/u order:'random' speed:0.25 phase:1 pick:24
+        color:  seq:['head' 'body'] by:'edge' order:'clamp'
+
+    wave:
+        glyph:  seq:wave.glyph pick:'cell'
+        color:  seq:wave.level pick:'cell'
+
+    dna:
+        glyph:  seq:dna.glyph pick:'cell'
+        color:  seq:dna.level pick:'cell'
+
+    rain:
+        glyph:  seq:rain.glyph[0] speed:[0.75 1] phase:'random'
+        color:  seq:rain.level    speed:[0.75 1] phase:'random' pick:'round'
+
+    wag:
+        glyph:  seq:['ᘎᘏ' 'ᘚᘛ' 'ᘜᘝ' 'ᘞᘟᘠ' 'ᘗᘘᘙ'] pick:'cell' order:'flipflop' speed:0.25 phase:'random'
+        color:  seq:['head' 'body'] by:'edge' order:'clamp'
+
+    geez:
+        glyph:  seq:['ዠዡዢዣዤዥዦዧ' 'ተቱቲታቴትቶ' 'ቸቹቺቻቼቿቾ'] pick:'cell' order:'flipflop' speed:0.3 phase:'random'
+        color:  seq:['head' 'body' 'tail'] fade:4 order:'flipflop' speed:0.3 phase:'random'
+
+    orbit:
+        glyph:  seq:'⊕⊗⊛⊝⊜⊘⊖' speed:0.2 phase:1
+        color:  seq:['head' 'body'] by:'edge' order:'clamp'
+
+    ember:
+        glyph:  seq:'✳'
+        color:  seq:['head' 'tail'] fade:12 order:'flipflop' phase:2
+
+export flips

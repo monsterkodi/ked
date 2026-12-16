@@ -2,6 +2,7 @@ use ../../../kxk ▪ post
 use ../../theme  ◆ theme color
 use ../../util   ◆ config
 use ../base      ◆ view
+use              ◆ flip flips
 
 ■spinner□view
 ###
@@ -10,8 +11,6 @@ use ../base      ◆ view
     colors is the palette [head body tail], step counts the frames, t the seconds since the turn started
     ticks between redraws write only the spinner cells to the terminal
 ###
-
-    @SCRIPTS: [[0x1000 0x1020] [0x0c15 0x0c39] [0x0b15 0x0b39] [0x0d9a 0x0dc6]]
 
     @ANIMATION: thinking:'raider' bash:'radar' edit:'bolide' compact:'pulse'
     
@@ -29,7 +28,7 @@ use ../base      ◆ view
                 x = head + back*i
                 continue if x < 0 or x >= w
                 dots.push [x y min(i 2)] for y in 1...3
-            spinner.braille dots a.cols a.colors
+            flip.braille dots a.cols a.colors
         
         kitt: (a) ->
 
@@ -43,7 +42,7 @@ use ../base      ◆ view
                 x = head + back*i
                 continue if x < 0 or x >= w
                 dots.push [x y min(i 2)] for y in 0...4
-            spinner.braille dots a.cols a.colors
+            flip.braille dots a.cols a.colors
 
         bolide: (a) ->
 
@@ -63,7 +62,7 @@ use ../base      ◆ view
                     y == 3 ➜ dots.push [x 2 level]
                     x == 0 ➜ dots.push [1 y level]
                            ➜ dots.push [x-1 y level]
-            spinner.braille dots a.cols a.colors
+            flip.braille dots a.cols a.colors
             
         radar: (a) ->
 
@@ -77,35 +76,7 @@ use ../base      ◆ view
                         behind < 0.35 ➜ dots.push [x y 0]
                         behind < 1    ➜ dots.push [x y 1]
                         behind < 1.8  ➜ dots.push [x y 2]
-            spinner.braille dots a.cols a.colors
-
-        equalizer: (a) ->
-
-            bars = '▁▂▃▄▅▆▇█'
-            [0...a.cols].map (i) ->
-                h = (Math.sin(a.step*0.11 + i*1.9) + Math.sin(a.step*0.23*(1+i%3) + i*0.7) + 2) / 4
-                l = min 7 int(h*8)
-                char:bars[l] fg:a.colors[l > 5 ? 0 : l > 2 ? 1 : 2]
-
-        crazy: (a) ->
-
-            spinner.glyphs ?= spinner.SCRIPTS.map (span) ->
-                [span[0]..span[1]].map((c) -> String.fromCharCode c).filter (g) -> /^[\p{L}\p{So}]$/u.test g
-            pos = Math.floor a.step/4
-            [0...a.cols].map (i) ->
-                k     = pos + i
-                set   = spinner.glyphs[Math.floor(k/24) % spinner.glyphs.length]
-                glyph = set[(Math.imul(k 2654435761) >>> 0) % set.length]
-                char:glyph fg:a.colors[i == a.cols-1 ? 0 : 1]
-
-        tide: (a) ->
-
-            parts = ' ▏▎▍▌▋▊▉█'
-            head = (a.cols-1)*(1-Math.cos(a.step*Math.PI/30))/2
-            [0...a.cols].map (i) ->
-                d     = i - head
-                level = max 0 Math.round(8 - Math.abs(d)*5)
-                char:parts[level] fg:a.colors[0]
+            flip.braille dots a.cols a.colors
 
         pulse: (a) ->
 
@@ -120,7 +91,7 @@ use ../base      ◆ view
                     0 <= behind < 1 ➜ dots.push [x y 0] for y in 0...4
                     1 <= behind < 2 ➜ dots.push [x y 1] for y in 1...3
                     2 <= behind < 3 ➜ dots.push [x (x%2 ? 1 : 2) 2]
-            spinner.braille dots a.cols a.colors
+            flip.braille dots a.cols a.colors
 
         comet: (a) ->
 
@@ -134,77 +105,7 @@ use ../base      ◆ view
             for i in 0...min(8 path.length)
                 [x y] = path[((a.step-i) % path.length + path.length) % path.length]
                 dots.push [x y (i == 0 ? 0 : i < 4 ? 1 : 2)]
-            spinner.braille dots a.cols a.colors
-
-        wave: (a) -> spinner.cellular a spinner.CELLS.wave {sync:true}
-        rain: (a) -> spinner.cellular a spinner.CELLS.rain {speed:[0.75 1]}
-        dna:  (a) -> spinner.cellular a spinner.CELLS.dna  {sync:true}
-
-    @CELLS:
-
-        rain: {frames:40 play:(frame i round) -> spinner.rainCell frame Math.floor(spinner.rand(round*101+i*7+1)*3)}
-        dna:  {frames:8  play:(frame i)       -> spinner.track spinner.HELIX frame i}
-        wave: {frames:8  play:(frame i)       -> spinner.track spinner.WAVE  frame i}
-
-    @WAVE:
-
-        period:  12
-        strands: [{dir:1 gap:8 phase:0 trail:4}]
-
-    @HELIX:
-
-        period:  12
-        strands: [{dir:1 gap:8 phase:0 trail:4} {dir:1 gap:8 phase:Math.PI trail:4}]
-
-    @track: spec frame i ->
-
-        dots = []
-        for x in 0...2
-            gx = i*2 + x
-            for s in spec.strands
-                y = Math.round 1.5 + 1.5*Math.sin(2*Math.PI*gx/spec.period + s.phase)
-                for k in 0...s.trail
-                    dots.push [x y min(k 2)] if (((gx + k*s.dir - (frame-(s.shift ? 0))*s.dir) % s.gap) + s.gap) % s.gap == 0
-        dots
-
-    @rainCell: frame shade ->
-        
-        drops = [{div:1 tail:2} {div:2 tail:1} {div:3 tail:0}]
-        dots = spinner.falling(0 frame drops).concat spinner.falling(1 frame+7 drops)
-        dots.map (d) -> [d[0] d[1] min(d[2]+shade 2)]
-
-    @rand: n ->
-
-        x = Math.sin(n*12.9898 + 78.233) * 43758.5453
-        x - Math.floor x
-
-    @falling: x frame drops ->
-
-        total = 0
-        gap   = 4
-        total += (4+d.tail)*d.div + gap for d in drops
-        t = ((frame % total) + total) % total
-        for d in drops
-            len = (4+d.tail)*d.div
-            if t < len
-                head = Math.floor t/d.div
-                ⮐ [0..d.tail].map((k) -> [x head-k k]).filter (p) -> p[1] >= 0 and p[1] < 4
-            t -= len + gap
-            ⮐ [] if t < 0
-        []
-
-    @cellular: a cell opt ->
-
-        speed = opt?.speed ? [1 1]
-        dots  = []
-        for i in 0...a.cols
-            offset = opt?.sync ? 0 : Math.floor(spinner.rand(i*2)*cell.frames)
-            factor = opt?.sync ? 1 : speed[0] + (speed[1]-speed[0])*spinner.rand(i*2+1)
-            raw    = Math.floor(a.step*factor) + offset
-            frame  = raw % cell.frames
-            for [x y level] in cell.play(frame i Math.floor(raw/cell.frames))
-                dots.push [i*2+x y level]
-        spinner.braille dots a.cols a.colors
+            flip.braille dots a.cols a.colors
 
     @: screen ->
 
@@ -218,18 +119,6 @@ use ../base      ◆ view
         @started = Date.now()
         @step    = 0
         @drawn   = []
-
-    @braille: dots cols colors ->
-        
-        bits = [[0x01 0x08] [0x02 0x10] [0x04 0x20] [0x40 0x80]]
-
-        cells = [0...cols].map -> bits:0 level:colors.length-1
-        for [x y level] in dots
-            cell = cells[int(x/2)]
-            continue if not cell or y < 0 or y > 3
-            cell.bits |= bits[y][x%2]
-            cell.level = min cell.level level
-        cells.map (c) -> char:(c.bits ? String.fromCharCode(0x2800+c.bits) : ' ') fg:colors[c.level]
 
     @palette: fg ->
 
@@ -305,5 +194,7 @@ use ../base      ◆ view
             @drawn[i] = cell.char
             out += "\x1b[#{y+1};#{x+1}H" + color.fg_rgb(cell.fg) + bg + cell.char
         @screen.t.write "\x1b7#{out}\x1b[0m\x1b8" if out.length
+
+spinner.animations[name] = flip.player rec for name,rec of flips
 
 export spinner

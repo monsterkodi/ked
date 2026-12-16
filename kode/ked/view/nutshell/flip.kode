@@ -1,0 +1,179 @@
+use ../../theme ◆ color
+
+■flip
+
+    @LEVELS: ['head' 'body' 'tail']
+    @SHADE:  head:0 body:1 tail:2
+    @HEAD:   seq:'head'
+    @cache:  new WeakMap()
+
+    @player: rec -> (run) -> flip.play rec run
+
+    @play: rec run -> (flip.renders[rec.render] ? flip.renders.cells) rec run
+
+    @renders:
+
+        cells: rec run ->
+
+            [0...run.cols].map (i) -> char:flip.at(rec.glyph run i 'glyph') fg:flip.at(rec.color run i 'color')
+
+        equalizer: rec run ->
+
+            [0...run.cols].map (i) ->
+                h    = (Math.sin(run.step*0.11 + i*1.9) + Math.sin(run.step*0.23*(1+i%3) + i*0.7) + 2) / 4
+                bars = flip.values rec.glyph run i 0 'glyph'
+                k    = min bars.length-1 int(h*bars.length)
+                char:bars[k] fg:flip.at(rec.color run i 'color' k)
+
+        tide: rec run ->
+
+            parts = flip.values rec.glyph run 0 0 'glyph'
+            head  = (run.cols-1)*(1-Math.cos(run.step*Math.PI/30))/2
+            [0...run.cols].map (i) ->
+                k = max 0 Math.round(parts.length-1 - Math.abs(i-head)*5)
+                char:parts[k] fg:flip.at(rec.color run i 'color')
+
+    @at: layer run i kind k ->
+
+        layer ?= flip.HEAD
+        k ?= flip.time layer run i
+        set = flip.values layer run i k kind
+        set[flip.index layer.order set.length k]
+
+    @values: layer run i k kind ->
+
+        ⮐ flip.pick(layer flip.sets(layer flip.glyphSets) i k) if kind == 'glyph'
+        set = flip.pick layer flip.sets(layer flip.colorSets) i k
+        flip.fade set.map((c) -> flip.color c run.colors) layer.fade
+
+    @time: layer run i ->
+
+        ⮐ i            if layer.by == 'cell'
+        ⮐ run.cols-1-i if layer.by == 'edge'
+        speed = layer.speed ? 1
+        speed = speed[0] + (speed[1]-speed[0])*flip.rand(i*2+1) if speed is arr
+        phase = layer.phase == 'random' ? Math.floor(flip.rand(i*2)*997) : i*(layer.phase ? 0)
+        Math.floor(run.step*speed + phase)
+
+    @index: order n k ->
+
+        ⮐ 0 if n < 2
+        ⮐ n-1-flip.mod(k n)                 if order == 'reverse'
+        ⮐ Math.floor(flip.rand(k)*n)        if order == 'random'
+        ⮐ max(0 min(n-1 k))                 if order == 'clamp'
+        if order == 'flipflop'
+            m = flip.mod k 2*n-2
+            ⮐ m < n ? m : 2*n-2-m
+        flip.mod k n
+
+    @pick: layer sets i k ->
+
+        p = layer.pick
+        ⮐ sets[0]                                   if sets.length < 2 or not p?
+        ⮐ sets[i % sets.length]                     if p == 'cell'
+        ⮐ sets[flip.mod(Math.floor(k/p) sets.length)] if p is 'number'
+        seed = Math.floor(k/sets[0].length)*101 + i*7 + 1
+        sets[Math.floor(flip.rand(seed)*sets.length)]
+
+    @sets: layer split ->
+
+        flip.cache.set layer split(layer) if not flip.cache.has layer
+        flip.cache.get layer
+
+    @glyphSets: layer ->
+
+        seq = layer.seq
+        seq = [seq] if seq is str or flip.isRange seq
+        seq.map (s) -> flip.glyphs s layer.filter
+
+    @colorSets: layer ->
+
+        seq = layer.seq
+        ⮐ [[seq]] if flip.isColor seq
+        ⮐ [seq]   if seq.every (c) -> flip.isColor c
+        seq.map (s) -> flip.isColor(s) ? [s] : s
+
+    @glyphs: item filter ->
+
+        chars = item is str ? [item…] : [item[0]..item[1]].map((c) -> String.fromCodePoint c)
+        filter ? chars.filter((g) -> filter.test g) : chars
+
+    @isRange: s -> s is arr and s.length == 2 and s[0] is 'number'
+
+    @isColor: c -> c is str or (c is arr and c.length == 3 and c[0] is 'number')
+
+    @color: c colors -> flip.SHADE[c]? ? colors[flip.SHADE[c]] : color.values(c)
+
+    @fade: set n ->
+
+        ⮐ set if not (n > 1) or set.length < 2
+        out = []
+        for i in 0...set.length-1
+            a = set[i]
+            b = set[i+1]
+            for s in 0...n
+                out.push a.map((v j) -> Math.round v + (b[j]-v)*s/n)
+        out.push last set
+        out
+
+    @rand: n ->
+
+        x = Math.sin(n*12.9898 + 78.233) * 43758.5453
+        x - Math.floor x
+
+    @mod: k n -> ((k % n) + n) % n
+
+    @braille: dots cols colors ->
+
+        bits = [[0x01 0x08] [0x02 0x10] [0x04 0x20] [0x40 0x80]]
+
+        cells = [0...cols].map -> bits:0 level:colors.length-1
+        for [x y level] in dots
+            cell = cells[int(x/2)]
+            continue if not cell or y < 0 or y > 3
+            cell.bits |= bits[y][x%2]
+            cell.level = min cell.level level
+        cells.map (c) -> char:(c.bits ? String.fromCharCode(0x2800+c.bits) : ' ') fg:colors[c.level]
+
+    @bake: cells frames play ->
+
+        glyph = []
+        level = []
+        for i in 0...cells
+            cs = [0...frames].map (f) -> flip.braille(play(f i) 1 flip.LEVELS)[0]
+            glyph.push cs.map((c) -> c.char).join('')
+            level.push cs.map((c) -> c.fg)
+        glyph:glyph level:level
+
+    @track: spec frame i ->
+
+        dots = []
+        for x in 0...2
+            gx = i*2 + x
+            for s in spec.strands
+                y = Math.round 1.5 + 1.5*Math.sin(2*Math.PI*gx/spec.period + s.phase)
+                for k in 0...s.trail
+                    dots.push [x y min(k 2)] if (((gx + k*s.dir - frame*s.dir) % s.gap) + s.gap) % s.gap == 0
+        dots
+
+    @rain: frame shade drops ->
+
+        dots = flip.falling(0 frame drops).concat flip.falling(1 frame+7 drops)
+        dots.map (d) -> [d[0] d[1] min(d[2]+shade 2)]
+
+    @falling: x frame drops ->
+
+        total = 0
+        gap   = 4
+        total += (4+d.tail)*d.div + gap for d in drops
+        t = flip.mod frame total
+        for d in drops
+            len = (4+d.tail)*d.div
+            if t < len
+                head = Math.floor t/d.div
+                ⮐ [0..d.tail].map((k) -> [x head-k k]).filter (p) -> p[1] >= 0 and p[1] < 4
+            t -= len + gap
+            ⮐ [] if t < 0
+        []
+
+export flip
