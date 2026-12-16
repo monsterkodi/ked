@@ -1,0 +1,85 @@
+children
+    .
+        bg          |#181818|
+        children
+            .
+                text    md
+                lines
+                    spunners
+                x       2
+                y       0
+                w       12
+                h       1
+                fg      |#888888|
+            .
+                text    md
+                lines
+                    crazy x4
+                x       2
+                y       2
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     crazy
+                scale   4
+                fg      |#ffcc44|
+                x       15
+                y       2
+                w       32
+                h       4
+            .
+                text    md
+                lines
+                    wave x4
+                x       2
+                y       8
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     wave
+                scale   4
+                fg      |#44ccff|
+                x       15
+                y       8
+                w       32
+                h       4
+            .
+                text    md
+                lines
+                    rain x4
+                x       2
+                y       14
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     rain
+                scale   4
+                fg      |#88ff88|
+                x       15
+                y       14
+                w       32
+                h       4
+            .
+                text    md
+                lines
+                    dna x4
+                x       2
+                y       20
+                w       12
+                h       1
+                fg      |#aaaaaa|
+            .
+                spinner     dna
+                scale   4
+                fg      |#ff66cc|
+                x       15
+                y       20
+                w       32
+                h       4
+        x           0
+        y           0
+        r           0
+        b           0

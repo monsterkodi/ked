@@ -136,6 +136,42 @@ use ../base      ◆ view
                 dots.push [x y (i == 0 ? 0 : i < 4 ? 1 : 2)]
             spinner.braille dots a.cols a.colors
 
+        wave: (a) ->
+
+            w    = a.cols*2
+            dots = []
+            for x in 0...w
+                for k in 0...3
+                    y = Math.round 1.5 + 1.5*Math.sin(x*0.7 - (a.step-k*3)*0.25)
+                    dots.push [x y k]
+            spinner.braille dots a.cols a.colors
+
+        rain: (a) ->
+
+            w    = a.cols*2
+            dots = []
+            for x in 0...w
+                h    = (Math.imul(x+1 2654435761) >>> 16) % 97
+                head = Math.floor(a.step*(1+h%3)*0.2 + h) % 9
+                for k in 0...3
+                    y = head - k
+                    dots.push [x y k] if y >= 0 and y < 4
+            spinner.braille dots a.cols a.colors
+
+        dna: (a) ->
+
+            w    = a.cols*2
+            dots = []
+            for x in 0...w
+                s  = Math.sin x*0.6 + a.step*0.15
+                y1 = Math.round 1.5 + 1.5*s
+                y2 = 3 - y1
+                if x%3 == 0
+                    dots.push [x y 2] for y in Math.min(y1 y2)..Math.max(y1 y2)
+                dots.push [x y1 0]
+                dots.push [x y2 1]
+            spinner.braille dots a.cols a.colors
+
     @BITS: [[0x01 0x08] [0x02 0x10] [0x04 0x20] [0x40 0x80]]
 
     @: screen ->
