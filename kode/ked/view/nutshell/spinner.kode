@@ -136,45 +136,51 @@ use ../base      ◆ view
                 dots.push [x y (i == 0 ? 0 : i < 4 ? 1 : 2)]
             spinner.braille dots a.cols a.colors
 
-        wave: (a) ->
+        wave: (a) -> spinner.cellular a spinner.CELLS.wave {sync:true}
 
-            w    = a.cols*2
-            dots = []
-            for x in 0...w
-                for k in 0...3
-                    y = Math.round 1.5 + 1.5*Math.sin(x*0.7 - (a.step-k*3)*0.25)
-                    dots.push [x y k]
-            spinner.braille dots a.cols a.colors
+        rain:      (a) -> spinner.cellular a spinner.CELLS.rain      {speed:[0.75 1]}
 
-        rain: (a) -> spinner.cellular a spinner.CELLS.rain {speed:[0.8 1.25]}
+        rainbands: (a) -> spinner.cellular a spinner.CELLS.rainbands {speed:[0.75 1]}
 
         dna: (a) -> spinner.cellular a spinner.CELLS.dna {sync:true}
 
     @BITS: [[0x01 0x08] [0x02 0x10] [0x04 0x20] [0x40 0x80]]
 
     @DROPS: [{div:1 tail:2} {div:2 tail:1} {div:3 tail:0}]
-    @GAP:   2
+    @GAP:   4
 
     @CELLS:
 
-        rain: {frames:34 play:(frame) -> spinner.falling(0 frame spinner.DROPS).concat(spinner.falling(1 frame+17 spinner.DROPS))}
-        dna:  {frames:12 play:(frame i) -> spinner.helix frame i}
+        rain:      {frames:40 play:(frame i round) -> spinner.rainCell frame Math.floor(spinner.rand(round*101+i*7+1)*3)}
+        rainbands: {frames:40 play:(frame i round) -> spinner.rainCell frame (round+i)%3}
+        dna:  {frames:8  play:(frame i) -> spinner.track spinner.HELIX frame i}
+        wave: {frames:8  play:(frame i) -> spinner.track spinner.WAVE  frame i}
+
+    @WAVE:
+
+        period:  12
+        strands: [{dir:1 gap:8 phase:0 trail:4}]
 
     @HELIX:
 
         period:  12
-        strands: [{dir:1 gap:4 phase:0} {dir:-1 gap:3 phase:Math.PI}]
+        strands: [{dir:1 gap:8 phase:0 trail:4} {dir:1 gap:8 phase:Math.PI trail:4}]
 
-    @helix: frame i ->
+    @track: spec frame i ->
 
         dots = []
         for x in 0...2
             gx = i*2 + x
-            for s in spinner.HELIX.strands
-                y = Math.round 1.5 + 1.5*Math.sin(2*Math.PI*gx/spinner.HELIX.period + s.phase)
-                for k in 0...2
-                    dots.push [x y k] if (((gx + k*s.dir - frame*s.dir) % s.gap) + s.gap) % s.gap == 0
+            for s in spec.strands
+                y = Math.round 1.5 + 1.5*Math.sin(2*Math.PI*gx/spec.period + s.phase)
+                for k in 0...s.trail
+                    dots.push [x y min(k 2)] if (((gx + k*s.dir - (frame-(s.shift ? 0))*s.dir) % s.gap) + s.gap) % s.gap == 0
         dots
+
+    @rainCell: frame shade ->
+
+        dots = spinner.falling(0 frame spinner.DROPS).concat spinner.falling(1 frame+7 spinner.DROPS)
+        dots.map (d) -> [d[0] d[1] min(d[2]+shade 2)]
 
     @rand: n ->
 
@@ -202,8 +208,9 @@ use ../base      ◆ view
         for i in 0...a.cols
             offset = opt?.sync ? 0 : Math.floor(spinner.rand(i*2)*cell.frames)
             factor = opt?.sync ? 1 : speed[0] + (speed[1]-speed[0])*spinner.rand(i*2+1)
-            frame  = (Math.floor(a.step*factor) + offset) % cell.frames
-            for [x y level] in cell.play(frame i)
+            raw    = Math.floor(a.step*factor) + offset
+            frame  = raw % cell.frames
+            for [x y level] in cell.play(frame i Math.floor(raw/cell.frames))
                 dots.push [i*2+x y level]
         spinner.braille dots a.cols a.colors
 
