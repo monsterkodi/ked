@@ -15,6 +15,7 @@ kitty = (function ()
     {
         var _17_24_, _18_24_
 
+        this["send"] = this["send"].bind(this)
         this["prompt"] = this["prompt"].bind(this)
         this["findWindow"] = this["findWindow"].bind(this)
         this["sockets"] = this["sockets"].bind(this)
@@ -52,7 +53,7 @@ kitty = (function ()
 
     kitty.prototype["findWindow"] = async function (pid)
     {
-        var guesses, osWindow, osWindows, procs, socket, sockets, tab, text, win, _45_57_
+        var guesses, osWindow, osWindows, proc, procs, socket, sockets, tab, text, win, _45_57_
 
         guesses = []
         sockets = await this.sockets()
@@ -91,16 +92,17 @@ kitty = (function ()
                                 return p.pid === pid
                             }))
                         {
-                            return {socket:socket,id:win.id}
+                            return {socket:socket,id:win.id,pid:pid}
                         }
-                        if (procs.some(function (p)
-                            {
-                                var _47_107_
-
-                                return slash.file(((_47_107_=(p.cmdline != null ? p.cmdline[0] : undefined)) != null ? _47_107_ : '')) === 'claude'
-                            }))
+                        proc = procs.find(function (p)
                         {
-                            guesses.push({socket:socket,id:win.id})
+                            var _47_74_
+
+                            return slash.file(((_47_74_=(p.cmdline != null ? p.cmdline[0] : undefined)) != null ? _47_74_ : '')) === 'claude'
+                        })
+                        if (proc)
+                        {
+                            guesses.push({socket:socket,id:win.id,pid:proc.pid})
                         }
                     }
                 }
@@ -111,13 +113,20 @@ kitty = (function ()
 
     kitty.prototype["prompt"] = async function (msg, opt)
     {
-        var match, win
+        var win
 
         win = await this.findWindow((opt != null ? opt.pid : undefined))
         if (!win)
         {
             return false
         }
+        return this.send(win,msg,opt)
+    }
+
+    kitty.prototype["send"] = async function (win, msg, opt)
+    {
+        var match
+
         match = `id:${win.id}`
         await this.run(['--to',win.socket,'send-text','--match',match,'--stdin','--bracketed-paste','enable'],msg)
         if ((opt != null ? opt.startTurn : undefined))
@@ -132,4 +141,4 @@ kitty = (function ()
 
 export default kitty;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoia2l0dHkuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uL2tvZGUva2VkL2NvY28va2l0dHkua29kZSJdLCJtYXBwaW5ncyI6Ijs7OztPQVNVLFVBQUE7SUFBTTtJQUFNOztPQUNsQixvQkFBQTs7O0FBRUgsU0FBRDs7YUFFSSxPQUFHOzs7Ozs7O1FBRUMsS0FBQyxpQkFBTSxjQUFBLElBQUssc0NBQU07UUFDbEIsS0FBQyxpQkFBTSxjQUFBLElBQUssc0NBQU0sTUFBTTs7O0lBRTVCLE9BQUMsa0JBQUssTUFBSzs7bUJBRUgsa0JBQVM7Ozs7WUFDVCxRQUFRLGNBQWMsU0FBUyxTQUFTLEtBQUssT0FBTyxPQUFPLFFBQVEsZ0JBQU8sS0FBSTs7dUJBQVcsVUFBUyxNQUFNLE9BQU87O21CQUMvRyxNQUFNLE1BQU0sS0FBSSxnQkFBQSxRQUFROzs7O3FCQUVoQzs7OztRQUVJLGNBQVMsSUFBSSxRQUFRLEtBQUMsS0FBSSxVQUFVO2VBQ3BDLE1BQU0saUJBQVE7O21CQUFTLGNBQWMsS0FBSyxLQUFLO1dBQU0sY0FBSzs7MkJBQWlCLEtBQUs7Ozs7cUJBRXBGLCtCQUFZOzs7O1FBRVI7UUFDQSxnQkFBVyxLQUFDOzRCQUNFOzs7WUFBVjtZQUNBLGFBQVEsS0FBQyxLQUFLLE9BQU8sT0FBTztpQkFDWjs7Z0JBQWhCOzs7O2dCQUVJLFlBQVksS0FBSyxNQUFNOzttQkFDckI7O2dCQUNGOztpQ0FDWTs7O2dCQUFaO3FDQUNXLFNBQVM7OztvQkFBaEI7eUNBQ1csSUFBSTs7O3dCQUFYO3dCQUNBLGtCQUFRLElBQUk7NEJBQ2lCLE9BQVEsTUFBTSxlQUFNOzt1Q0FBTSxFQUFFLFFBQU87OztvQ0FBOUQsT0FBTyxPQUFPLEdBQUcsSUFBSTs7NEJBQ2lCLE1BQU0sZUFBTTs7Ozt1Q0FBTSxNQUFNLGlCQUFLLEVBQUUsa0JBQUYsRUFBRSxRQUFTLHNDQUFLLFNBQU87Ozs0QkFBNUYsUUFBUSxNQUFLLE9BQU8sT0FBTyxHQUFHLElBQUk7Ozs7OztnQkFDbEQsUUFBUSxXQUFVLElBQUksUUFBUSxLQUFLOzs7cUJBRXZDLDJCQUFRLEtBQUk7Ozs7UUFFUixZQUFPLEtBQUMsWUFBVyxjQUFBLElBQUs7YUFDVDs7bUJBQWI7O1FBQ0YsY0FBYyxJQUFJO2NBQ2hCLEtBQUMsS0FBSyxPQUFPLElBQUksT0FBTyxZQUFZLFVBQVUsTUFBTSxVQUFVLG9CQUFvQixVQUFVO2FBQzdCLGNBQUEsSUFBSzs7a0JBQXBFLEtBQUMsS0FBSyxPQUFPLElBQUksT0FBTyxXQUFXLFVBQVUsTUFBTTs7ZUFDckQ7OztXQTVDUDs7O2VBOENNIn0=
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoia2l0dHkuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uL2tvZGUva2VkL2NvY28va2l0dHkua29kZSJdLCJtYXBwaW5ncyI6Ijs7OztPQVNVLFVBQUE7SUFBTTtJQUFNOztPQUNsQixvQkFBQTs7O0FBRUgsU0FBRDs7YUFFSSxPQUFHOzs7Ozs7OztRQUVDLEtBQUMsaUJBQU0sY0FBQSxJQUFLLHNDQUFNO1FBQ2xCLEtBQUMsaUJBQU0sY0FBQSxJQUFLLHNDQUFNLE1BQU07OztJQUU1QixPQUFDLGtCQUFLLE1BQUs7O21CQUVILGtCQUFTOzs7O1lBQ1QsUUFBUSxjQUFjLFNBQVMsU0FBUyxLQUFLLE9BQU8sT0FBTyxRQUFRLGdCQUFPLEtBQUk7O3VCQUFXLFVBQVMsTUFBTSxPQUFPOzttQkFDL0csTUFBTSxNQUFNLEtBQUksZ0JBQUEsUUFBUTs7OztxQkFFaEM7Ozs7UUFFSSxjQUFTLElBQUksUUFBUSxLQUFDLEtBQUksVUFBVTtlQUNwQyxNQUFNLGlCQUFROzttQkFBUyxjQUFjLEtBQUssS0FBSztXQUFNLGNBQUs7OzJCQUFpQixLQUFLOzs7O3FCQUVwRiwrQkFBWTs7OztRQUVSO1FBQ0EsZ0JBQVcsS0FBQzs0QkFDRTs7O1lBQVY7WUFDQSxhQUFRLEtBQUMsS0FBSyxPQUFPLE9BQU87aUJBQ1o7O2dCQUFoQjs7OztnQkFFSSxZQUFZLEtBQUssTUFBTTs7bUJBQ3JCOztnQkFDRjs7aUNBQ1k7OztnQkFBWjtxQ0FDVyxTQUFTOzs7b0JBQWhCO3lDQUNXLElBQUk7Ozt3QkFBWDt3QkFDQSxrQkFBUSxJQUFJOzRCQUN5QixPQUFRLE1BQU0sZUFBTTs7dUNBQU0sRUFBRSxRQUFPOzs7b0NBQXRFLE9BQU8sT0FBTyxHQUFHLElBQUksR0FBRyxJQUFJOzt3QkFDOUIsT0FBTyxNQUFNLGVBQU07Ozs7bUNBQU0sTUFBTSxnQkFBSyxFQUFFLGtCQUFGLEVBQUUsUUFBUyxxQ0FBSyxTQUFPOzs0QkFDTjs7NEJBQXJELFFBQVEsTUFBSyxPQUFPLE9BQU8sR0FBRyxJQUFJLEdBQUcsSUFBSSxLQUFLOzs7Ozs7Z0JBQzlELFFBQVEsV0FBVSxJQUFJLFFBQVEsS0FBSzs7O3FCQUV2QywyQkFBUSxLQUFJOzs7O1FBRVIsWUFBTyxLQUFDLFlBQVcsY0FBQSxJQUFLO2FBQ1Q7O21CQUFiOztlQUNGLEtBQUMsS0FBSyxJQUFJLElBQUk7OztxQkFFbEIseUJBQU0sS0FBSSxLQUFJOzs7O1FBRVYsY0FBYyxJQUFJO2NBQ2hCLEtBQUMsS0FBSyxPQUFPLElBQUksT0FBTyxZQUFZLFVBQVUsTUFBTSxVQUFVLG9CQUFvQixVQUFVO2FBQzdCLGNBQUEsSUFBSzs7a0JBQXBFLEtBQUMsS0FBSyxPQUFPLElBQUksT0FBTyxXQUFXLFVBQVUsTUFBTTs7ZUFDckQ7OztXQWpEUDs7O2VBbURNIn0=

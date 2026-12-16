@@ -4,7 +4,7 @@
     the way of the prompts into claude: through kitty's remote control into claude's terminal.
     every kitty listens on /tmp/kitty-<pid> (listen_on unix:/tmp/kitty).
 
-    ❖ win {socket id}          # a kitty window: the socket of its kitty and the window id
+    ❖ win {socket id pid}      # a kitty window: the socket of its kitty, the window id and the pid of its claude
 ###
 
 use ../../kxk ▪ slash nfs
@@ -43,14 +43,19 @@ use child_process
                 for tab in osWindow.tabs
                     for win in tab.windows
                         procs = win.foreground_processes ? []
-                        ⮐ socket:socket id:win.id if pid and procs.some((p) -> p.pid == pid)
-                        guesses.push socket:socket id:win.id if procs.some((p) -> slash.file(p.cmdline?[0] ? '') == 'claude')
+                        ⮐ socket:socket id:win.id pid:pid if pid and procs.some((p) -> p.pid == pid)
+                        proc = procs.find (p) -> slash.file(p.cmdline?[0] ? '') == 'claude'
+                        guesses.push socket:socket id:win.id pid:proc.pid if proc
         guesses.length == 1 ? guesses[0] : null
 
     prompt: msg opt ◯=> # opt: {pid startTurn}, resolves to true when the text was sent
 
         win =◯ @findWindow opt?.pid
         ⮐ false if not win
+        @send win msg opt
+
+    send: win msg opt ◯=> # opt: {startTurn}, types msg into the claude of the window
+
         match = "id:#{win.id}"
         ◯ @run ['--to' win.socket 'send-text' '--match' match '--stdin' '--bracketed-paste' 'enable'] msg
         ◯ @run ['--to' win.socket 'send-key' '--match' match 'enter'] if opt?.startTurn

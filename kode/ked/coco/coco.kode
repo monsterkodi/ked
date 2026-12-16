@@ -10,7 +10,8 @@
     dodo      the diff of the files claude changed in a turn, for sessions
 
     the coco of ked listens on /tmp/coco/<pid>.sock beside its lock. the hello of a bridge tells it claude's pid and cwd,
-    a prompt from the nutshell starts the feed as well, so the turns show up even before a bridge said hello.
+    a prompt from the nutshell starts the feed as well, of the claude it was typed into, so the ked you prompt from shows the turns,
+    even when the bridge of that claude talks to another ked. the pid of the claude window leads to ~/.claude/sessions/<pid>.json.
     many claudes may connect: background hosts and pre-warmed spares have bridges too. the first one owns the feed,
     another takes it over only when its transcript was written after the owner's, so a spare without one never does.
 ###
@@ -29,6 +30,7 @@ use fs net readline
         @kitty       = opt?.kitty ? new kitty
         @tools       = opt?.tools ? kedmcp.schemas()
         @projects    = opt?.projects
+        @claudes     = opt?.claudes ? slash.untilde('~/.claude/sessions')
         @clients     = new Set
         @status      = new status dir:opt?.statusDir log:@log
 
@@ -172,10 +174,21 @@ use fs net readline
         ⮐ bridge.errorResult answer.error if answer?.error
         bridge.textResult answer
 
-    onPrompt: msg opt ◯=> # opt: {startTurn}, types msg into claude's prompt, the return key starts the turn
+    claudeOf: pid => # the claude of a pid, from the file claude keeps for its process
 
-        @follow (@claudeCwd ? @folders[0]) @claudeSession
-        sent =◯ @kitty.prompt msg Object.assign({pid:@claudePid} opt)
-        post.emit 'message' error:'coco not found' if not sent
+        try
+            info = JSON.parse fs.readFileSync(slash.path(@claudes "#{pid}.json") 'utf8')
+            ⮐ pid:pid cwd:info.cwd session:info.sessionId if info.cwd is str and info.sessionId is str
+        catch err
+            null
+
+    onPrompt: msg opt ◯=> # opt: {startTurn}, types msg into claude's prompt, the return key starts the turn. the ked that sends feeds that claude
+
+        win =◯ @kitty.findWindow @claudePid
+        ⮐ post.emit 'message' error:'coco not found' if not win
+        claude = @claudeOf win.pid if win.pid
+        if claude ➜ @useClaude claude
+                  ➜ @follow (@claudeCwd ? @folders[0]) @claudeSession
+        ◯ @kitty.send win msg opt
 
 export coco

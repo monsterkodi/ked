@@ -116,6 +116,15 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         (◯ kitty.run(['ls'])) ▸ null
         (◯ new kitty().prompt('typed by a test' startTurn:true)) ▸ false
 
+  ▸ the kitty window of claude
+
+        k = fakeKitty 'kitty-1':[kittyWin(3 50 'bash') kittyWin(4 77 '/usr/bin/claude')]
+        socket = "unix:#{slash.path(k.dir 'kitty-1')}"
+        (◯ k.kitty.findWindow()) ▸ socket:socket id:4 pid:77
+        (◯ k.kitty.findWindow(50)) ▸ socket:socket id:3 pid:50
+        ◯ k.kitty.prompt 'hi' startTurn:true
+        sentTo(k.calls) ▸ [['send-text' '--match' 'id:4' '--stdin' '--bracketed-paste' 'enable' 'hi'] ['send-key' '--match' 'id:4' 'enter']]
+
   ▸ the prompt text of ked
 
         file  = ked.testFile 'coco/prompt.txt'

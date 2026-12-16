@@ -474,3 +474,29 @@ lineInfo = file needle ->
         ◯ server.onLine {} JSON.stringify(old)
         server.claudeSession ▸ 'old'
         server.unfollow()
+
+  ▸ the ked that sends a prompt feeds its claude
+
+        claudes = util.testDir 'sessions-claudes'
+        fs.writeFileSync slash.path(claudes '77.json') JSON.stringify(pid:77 sessionId:'s77' cwd:'/c/w')
+        sent = []
+        windowPid = 77
+        kit =
+            findWindow: (pid) -> Promise.resolve socket:'unix:k' id:1 pid:windowPid
+            send: (win msg opt) -> sent.push([win.id msg]) ; Promise.resolve true
+
+        server = new coco dir:util.testDir('sessions-prompt-coco') folders:['/x/z'] kitty:kit claudes:claudes
+        ◯ server.onPrompt 'hi' {startTurn:true}
+        sent               ▸ [[1 'hi']]
+        server.claudePid   ▸ 77
+        server.feedSession ▸ 's77'
+        server.feedDir     ▸ sessions.projectDir('/c/w')
+        server.unfollow()
+
+        server = new coco dir:util.testDir('sessions-prompt-coco') folders:['/x/z'] kitty:kit claudes:claudes
+        windowPid = 88
+        ◯ server.onPrompt 'ho' {startTurn:true}
+        sent[-1]           ▸ [1 'ho']
+        server.claudePid?  ▸ false
+        server.feedDir     ▸ sessions.projectDir('/x/z')
+        server.unfollow()
