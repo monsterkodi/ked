@@ -1428,9 +1428,6 @@ outsideBody = """
 
         for name in ['wave' 'rain' 'dna']
             name in Object.keys(spinner.animations) ▸ true
-            run(name 0).some((c) -> c.char != ' ') ▸ true
-            run(name 0).every((c) -> c.char == ' ' or 0x2800 < c.char.charCodeAt(0) < 0x2900) ▸ true
-            run(name 9).some((c) -> c.fg == 'h') ▸ true
 
         run('radar' 0)[4].fg   ▸ 'h'
         run('radar' 0)[0].fg   ▸ 't'

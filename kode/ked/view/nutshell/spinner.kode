@@ -146,17 +146,7 @@ use ../base      ◆ view
                     dots.push [x y k]
             spinner.braille dots a.cols a.colors
 
-        rain: (a) ->
-
-            w    = a.cols*2
-            dots = []
-            for x in 0...w
-                h    = (Math.imul(x+1 2654435761) >>> 16) % 97
-                head = Math.floor(a.step*(1+h%3)*0.2 + h) % 9
-                for k in 0...3
-                    y = head - k
-                    dots.push [x y k] if y >= 0 and y < 4
-            spinner.braille dots a.cols a.colors
+        rain: (a) -> spinner.cellular a spinner.CELLS.rain {speed:[0.8 1.25]}
 
         dna: (a) ->
 
@@ -173,6 +163,44 @@ use ../base      ◆ view
             spinner.braille dots a.cols a.colors
 
     @BITS: [[0x01 0x08] [0x02 0x10] [0x04 0x20] [0x40 0x80]]
+
+    @DROPS: [{div:1 tail:2} {div:2 tail:1} {div:3 tail:0}]
+    @GAP:   2
+
+    @CELLS:
+
+        rain: {frames:34 play:(frame) -> spinner.falling(0 frame spinner.DROPS).concat(spinner.falling(1 frame+17 spinner.DROPS))}
+
+    @rand: n ->
+
+        x = Math.sin(n*12.9898 + 78.233) * 43758.5453
+        x - Math.floor x
+
+    @falling: x frame drops ->
+
+        total = 0
+        total += (4+d.tail)*d.div + spinner.GAP for d in drops
+        t = ((frame % total) + total) % total
+        for d in drops
+            len = (4+d.tail)*d.div
+            if t < len
+                head = Math.floor t/d.div
+                ⮐ [0..d.tail].map((k) -> [x head-k k]).filter (p) -> p[1] >= 0 and p[1] < 4
+            t -= len + spinner.GAP
+            ⮐ [] if t < 0
+        []
+
+    @cellular: a cell opt ->
+
+        speed = opt?.speed ? [1 1]
+        dots  = []
+        for i in 0...a.cols
+            offset = Math.floor spinner.rand(i*2)*cell.frames
+            factor = speed[0] + (speed[1]-speed[0])*spinner.rand(i*2+1)
+            frame  = (Math.floor(a.step*factor) + offset) % cell.frames
+            for [x y level] in cell.play(frame)
+                dots.push [i*2+x y level]
+        spinner.braille dots a.cols a.colors
 
     @: screen ->
 
