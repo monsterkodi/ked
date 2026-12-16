@@ -1,6 +1,7 @@
 use ../view/base ◆ dropdown
 use ../view/menu ◆ context
 use ../util      ◆ harness
+use ../theme     ◆ theme color
 
 poplist = ked.poplist
 
@@ -75,6 +76,20 @@ listed = -> poplist.choices.items.map (i) -> i.trim()
         poplist.visible()         ▸ true
         poplist.choices.current() ▸ 'b'
         ked.key 'esc'
+
+  ▸ the colors come from the dropdown theme
+
+        d = field ['abc'] 'abc'
+        ked.editor.grabFocus()
+        d.draw()
+        d.cells.get_bg(0 0)  ▸ color.values(theme.dropdown.bg)
+        d.cells.get_fg(0 0)  ▸ color.values(theme.dropdown.fg)
+        d.cells.get_fg(11 0) ▸ color.values(theme.dropdown.arrow)
+
+        d.grabFocus()
+        d.draw()
+        d.cells.get_bg(0 0)  ▸ color.values(theme.dropdown.bg)
+        d.cells.get_fg(0 0)  ▸ color.values(theme.dropdown.focus)
 
   ▸ the context menu is a poplist too
 

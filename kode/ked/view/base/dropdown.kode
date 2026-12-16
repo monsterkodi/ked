@@ -1,5 +1,5 @@
 use ../../../kxk ▪ kseg post
-use ../../theme  ◆ theme color
+use ../../theme  ◆ theme
 use              ◆ view
 
 ■dropdown□view
@@ -19,9 +19,10 @@ use              ◆ view
 
         @pointerType = 'pointer'
 
-        @setColor 'fg'       theme.syntax.text
-        @setColor 'bg'       theme.quicky.bg
-        @setColor 'bg_focus' theme.editor.bg
+        @setColor 'bg'    theme.dropdown.bg
+        @setColor 'fg'    theme.dropdown.fg
+        @setColor 'focus' theme.dropdown.focus
+        @setColor 'arrow' theme.dropdown.arrow
 
         @setFocusable()
 
@@ -81,18 +82,18 @@ use              ◆ view
 
         ⮐ if @hidden() or @collapsed()
 
-        bg   = @hasFocus() ? @color.bg_focus : @color.bg
+        bg   = @color.bg
+        fg   = @hasFocus() ? @color.focus : @color.fg
         segs = kseg @value
-        dim  = color.darken @color.fg 0.5
 
         @cells.fill_rect 0 0 -1 -1 ' ' null bg
 
         x = 0
         for seg in segs
             break if x >= @cells.cols-2
-            @cells.set x 0 seg @color.fg bg
+            @cells.set x 0 seg fg bg
             x += max 1 kseg.segWidth(seg)
 
-        @cells.set @cells.cols-1 0 '▾' dim bg
+        @cells.set @cells.cols-1 0 '▾' @color.arrow bg
 
 export dropdown
