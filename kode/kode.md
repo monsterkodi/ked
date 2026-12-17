@@ -164,6 +164,16 @@ use fs os                  ▸ import fs from "fs"
                              import os from "os"
 ```
 
+### export
+
+```kode
+export ked                 ▸ export default ked;
+export ▪ register shorten  ▸ export { register, shorten };
+```
+
+`export` alone is the default export. `export ▪` lists names for named exports, it takes only names.
+Both can be in the same module.
+
 ### ◆dir & ◆file
 
 ```kode

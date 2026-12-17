@@ -433,7 +433,10 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
         s
 
     export: n ->
-        
+
+        if n.names
+            ⮐ "export { #{n.names.join ', '} };"
+
         s = ''
         s += 'export '
         if n.args is arr

@@ -562,7 +562,10 @@ use ./utils ▪ firstLineCol lastLineCol
         
         if not start
             @onError "export is missing what to export" tok:obj
-            
+
+        if start.text == '▪'
+            ⮐ @exportNames start tokens
+
         if start.text == '{'
             toExport = @object 'export' start.tokens
             # while token = tokens.shift()
@@ -578,7 +581,23 @@ use ./utils ▪ firstLineCol lastLineCol
 
         export:
             args: toExport
-            
+
+    exportNames: start tokens ->
+
+        names = []
+
+        while tokens.length and tokens[0].type != 'nl'
+            tok = tokens.shift()
+            if not (tok.type == 'var' or tok.text in ['first' 'last'])
+                @onError "export ▪ takes only names" tok:tok
+            names.push tok.text
+
+        if empty names
+            @onError "export is missing what to export" tok:start
+
+        export:
+            names: names
+
 #!dirfile
     
     dirFile: tok tokens ->

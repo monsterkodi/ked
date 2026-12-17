@@ -408,6 +408,17 @@ lang 'kode'
         inc rgs, 6 "A"      ▸ 'text require string'
         inc rgs, 8 "bC"     ▸ 'text require string'
         inc rgs, 11 "d"     ▸ 'text require string'
+
+    ▸ export ▪
+
+        rgs = ranges "export ▪ register shorten"
+        inc rgs, 0 "export"     ▸ 'keyword require'
+        inc rgs, 7 "▪"          ▸ 'punct require'
+        inc rgs, 9 "register"   ▸ 'text require string'
+        inc rgs, 18 "shorten"   ▸ 'text require string'
+
+        rgs = ranges "export ▪ first"
+        inc rgs, 9 "first"      ▸ 'text require string'
     
     ▸ no comma
         

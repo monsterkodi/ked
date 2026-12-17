@@ -1,5 +1,5 @@
 
-use ./utils ▪ kc ke
+use ./utils ▪ kc ke codemsg
 
 ▸ import
     
@@ -79,7 +79,35 @@ use ./utils ▪ kc ke
             """
             
         kc 'export single' ▸ 'export default single;'
-        
+
         kc 'd = { export:1 }' ▸ 'd = {export:1}'
+
+    ▸ named export
+
+        kc 'export ▪ register'      ▸ 'export { register };'
+        kc 'export ▪ a b c'         ▸ 'export { a, b, c };'
+        kc 'export ▪ first last'    ▸ 'export { first, last };'
+
+        kc  """
+            a = 1
+            b = -> a
+            export ▪ a b
+            export b
+            """ ▸
+            """
+            a = 1
+
+            b = function ()
+            {
+                return a
+            }
+            export { a, b };
+            export default b;
+            """
+
+        codemsg 'export ▪'          'export is missing what to export'
+        codemsg 'export ▪ a = 1'    'export ▪ takes only names'
+        codemsg 'export ▪ 1'        'export ▪ takes only names'
+        codemsg 'export ▪ a.b'      'export ▪ takes only names'
         kc 'd = export:2' ▸ 'd = {export:2}'
         

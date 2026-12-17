@@ -576,6 +576,13 @@ kodeWord = ->
             setValue 0 'text'
             ⮐ 0
 
+    if chunk.match == 'export' and chunkIndex == 0 and getChunk(1)?.match == '▪'
+        setValue 0 'keyword require'
+        setValue 1 'punct require'
+        for c in line.chunks[2..]
+            c.clss = 'text require string'
+        ⮐ line.chunks.length
+
     if chunk.match == 'by' and getChunk(-chunkIndex)?.match == 'for'
         if line.chunks.slice(0 chunkIndex).some((c) -> c.clss.endsWith('range'))
             setValue 0 'keyword'

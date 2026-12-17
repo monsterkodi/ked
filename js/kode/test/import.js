@@ -2,6 +2,7 @@ var toExport = {}
 import utils from "./utils.js"
 let kc = utils.kc
 let ke = utils.ke
+let codemsg = utils.codemsg
 
 toExport["import"] = async function ()
 {
@@ -52,6 +53,27 @@ import b from './b'`)
 }`)
         compare(kc('export single'),'export default single;')
         compare(kc('d = { export:1 }'),'d = {export:1}')
+    })
+    await section("named export", async function ()
+    {
+        compare(kc('export ▪ register'),'export { register };')
+        compare(kc('export ▪ a b c'),'export { a, b, c };')
+        compare(kc('export ▪ first last'),'export { first, last };')
+        compare(kc(`a = 1
+b = -> a
+export ▪ a b
+export b`),`a = 1
+
+b = function ()
+{
+    return a
+}
+export { a, b };
+export default b;`)
+        codemsg('export ▪','export is missing what to export')
+        codemsg('export ▪ a = 1','export ▪ takes only names')
+        codemsg('export ▪ 1','export ▪ takes only names')
+        codemsg('export ▪ a.b','export ▪ takes only names')
         compare(kc('d = export:2'),'d = {export:2}')
     })
 }
@@ -60,4 +82,4 @@ toExport._test_ = true
 export default toExport
 
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiaW1wb3J0LmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi9rb2RlL2tvZGUvdGVzdC9pbXBvcnQua29kZSJdLCJtYXBwaW5ncyI6IjtPQUNNLFlBQUE7SUFBUTtJQUFHOzs7O0lBSThDLFFBQTNELEdBQUcsMkJBQTBEO0lBQ0YsUUFBM0QsR0FBRyxzQ0FBMEQ7SUFDRixRQUEzRCxHQUFHLGtDQUEwRDtJQUNGLFFBQTNELEdBQUcsb0NBQTBEO0lBQ0YsUUFBM0QsR0FBRyw4Q0FBMEQ7SUFDRixRQUEzRCxHQUFHLDZDQUEwRDtJQUNGLFFBQTNELEdBQUcsNkNBQTBEO0lBQ0YsUUFBM0QsR0FBRyx1REFBMEQ7SUFDRixRQUEzRCxHQUFHLG1EQUEwRDtJQUNGLFFBQTNELEdBQUcsbURBQTBEO0lBQ0YsUUFBM0QsR0FBRyxpREFBMEQ7SUFDRixRQUEzRCxHQUFHLGdDQUEwRDs7OztJQU1GLFFBQTNELEdBQUcsNkNBQTBEOzs7OztJQU9GLFFBQTNELEdBQUcseUJBQTBEO0lBRXhDLFFBQXJCLEdBQUcsbUJBQW9CO0lBQ3VDLFFBQTlELEdBQUcsNERBQTZEO0lBSXhELFFBSFIsR0FBSTtzQkFJQTs7SUFLa0IsUUFBdEIsR0FBRyxvQkFBcUI7OztRQVFaLFFBSlIsR0FBSTs7V0FLQTs7OztRQVNJLFFBRlIsR0FBSSwwQkFHQTtRQVFJLFFBSlIsR0FBRzs7c0JBS0M7Ozs7Ozs7UUFVZSxRQUFuQixHQUFHLGlCQUFrQjtRQUVDLFFBQXRCLEdBQUcsb0JBQXFCO1FBQ04sUUFBbEIsR0FBRyxnQkFBaUIifQ==
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiaW1wb3J0LmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi9rb2RlL2tvZGUvdGVzdC9pbXBvcnQua29kZSJdLCJtYXBwaW5ncyI6IjtPQUNNLFlBQUE7SUFBUTtJQUFHO0lBQUc7Ozs7SUFJMkMsUUFBM0QsR0FBRywyQkFBMEQ7SUFDRixRQUEzRCxHQUFHLHNDQUEwRDtJQUNGLFFBQTNELEdBQUcsa0NBQTBEO0lBQ0YsUUFBM0QsR0FBRyxvQ0FBMEQ7SUFDRixRQUEzRCxHQUFHLDhDQUEwRDtJQUNGLFFBQTNELEdBQUcsNkNBQTBEO0lBQ0YsUUFBM0QsR0FBRyw2Q0FBMEQ7SUFDRixRQUEzRCxHQUFHLHVEQUEwRDtJQUNGLFFBQTNELEdBQUcsbURBQTBEO0lBQ0YsUUFBM0QsR0FBRyxtREFBMEQ7SUFDRixRQUEzRCxHQUFHLGlEQUEwRDtJQUNGLFFBQTNELEdBQUcsZ0NBQTBEOzs7O0lBTUYsUUFBM0QsR0FBRyw2Q0FBMEQ7Ozs7O0lBT0YsUUFBM0QsR0FBRyx5QkFBMEQ7SUFFeEMsUUFBckIsR0FBRyxtQkFBb0I7SUFDdUMsUUFBOUQsR0FBRyw0REFBNkQ7SUFJeEQsUUFIUixHQUFJO3NCQUlBOztJQUtrQixRQUF0QixHQUFHLG9CQUFxQjs7O1FBUVosUUFKUixHQUFJOztXQUtBOzs7O1FBU0ksUUFGUixHQUFJLDBCQUdBO1FBUUksUUFKUixHQUFHOztzQkFLQzs7Ozs7OztRQVVlLFFBQW5CLEdBQUcsaUJBQWtCO1FBRUMsUUFBdEIsR0FBRyxvQkFBcUI7Ozs7UUFJSSxRQUE1QixHQUFHLHFCQUEyQjtRQUNGLFFBQTVCLEdBQUcsa0JBQTJCO1FBQ0YsUUFBNUIsR0FBRyx1QkFBMkI7UUFPdEIsUUFMUixHQUFJOzs7V0FNQTs7Ozs7Ozs7UUFXSixRQUFRLFdBQW9CO1FBQzVCLFFBQVEsaUJBQW9CO1FBQzVCLFFBQVEsYUFBb0I7UUFDNUIsUUFBUSxlQUFvQjtRQUNWLFFBQWxCLEdBQUcsZ0JBQWlCIn0=
