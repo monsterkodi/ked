@@ -2,7 +2,7 @@ use ../../../kxk    ▪ kseg post kstr slash
 use ../../edit      ◆ editor
 use ../../edit/tool ◆ belt
 use ../../edit/mode ◆ gamma
-use ../../theme     ◆ theme
+use ../../theme     ◆ theme color
 use ../../util      ◆ syntax config
 use ../../coco      ◆ sessions kedmcp
 use ../menu         ◆ differfile
@@ -18,6 +18,7 @@ use ../base         ◆ msg
     @MAX:            200
     @MAX_DELTA_ROWS: 1000
     @INDENT:         6
+    @SPIN:           ['⠋' '⠙' '⠹' '⠸' '⠼' '⠴' '⠦' '⠧' '⠇' '⠏']
     @CODE_PAD:       2
     @GROUP:          task:'ask' read:'edit' write:'edit'
     @SPACED_TYPES:   ['ask' 'task' 'answer' 'compact']
@@ -52,6 +53,8 @@ use ../base         ◆ msg
 
         post.removeListener 'nutshell.message' @onMessage
         post.removeListener 'nutshell.update'  @onUpdate
+        clearInterval @spinTimer if @spinTimer
+        delete @spinTimer
         @del()
 
     makeMsg: text opt =>
@@ -97,6 +100,14 @@ use ../base         ◆ msg
         post.emit 'redraw'
 
     onUpdate: update =>
+
+        if update?.running?
+            @setRunning update.running update.on
+            ⮐
+        if update?.turn == 'end'
+            @running = {}
+            @setRunning()
+            ⮐
 
         if update?.final
             m = @msgs.find (m) -> m.ref?.file == update.file and m.ref.offset == update.offset
@@ -262,10 +273,37 @@ use ../base         ◆ msg
         @state.setCursors [[x cy]]
         @state.initView()
 
+    setRunning: id on =>
+
+        @running ?= {}
+        if id?
+            if on ➜ @running[id] = true ➜ delete @running[id]
+        if valid(@running) and not @spinTimer
+            @spinTimer = setInterval @spinTick 100
+            @spinTimer.unref?()
+        else if empty(@running) and @spinTimer
+            clearInterval @spinTimer
+            delete @spinTimer
+        post.emit 'redraw'
+
+    spinFrame: => turns.SPIN[int(Date.now()/100) % turns.SPIN.length]
+
+    spinTick: =>
+
+        frame = @spinFrame()
+        out   = ''
+        for s in @spun ? []
+            continue if @screen.get_char(s.x s.y) != s.char
+            @screen.set s.x s.y frame s.fg s.bg
+            s.char = frame
+            out += "\x1b[#{s.y+1};#{s.x+1}H" + color.fg_rgb(s.fg) + color.bg_rgb(s.bg) + frame
+        @screen.t.write "\x1b7#{out}\x1b[0m\x1b8" if out.length
+
     postDraw: =>
 
         shown = []
         used  = 0
+        @spun = []
         [cx cy] = @state.mainCursor()
 
         for y in @state.s.view[1]...@items.length
@@ -278,8 +316,12 @@ use ../base         ◆ msg
                 used += 1
             continue if item.line?
             m = item.msg
+            id     = m.ref?.id
+            m.spin = (id? and @running and @running[id]) ? @spinFrame() : null
             m.layout @cells.x @cells.y+row min(@cells.cols m.want()) 1
             m.draw()
+            if m.spin and m.cells.cols > 1
+                @spun.push x:m.cells.x+1 y:m.cells.y char:m.spin fg:m.cells.get_fg(1 0) bg:m.cells.get_bg(1 0)
             shown.push m
 
         for m in @shown

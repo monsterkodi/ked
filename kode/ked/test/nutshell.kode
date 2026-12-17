@@ -1242,6 +1242,29 @@ outsideBody = """
         turns.msgs[0].body ▸ outsideBody
         turns.msgs[0].ref.resOffset ▸ 10
 
+    ▸ a running tool spins in place of its icon
+
+        setup msgs:[['ls' {type:'tool' ref:{file:'/t.jsonl' offset:0 length:5 kind:'tool' id:'t1'}}] ['cat' {type:'tool' ref:{file:'/t.jsonl' offset:5 length:5 kind:'tool' id:'t2'}}]]
+        m = turns.msgs[0]
+        update running:'t1' on:true
+        turns.spinTimer? ▸ true
+        ked.draw()
+        m.icon() in turns.constructor.SPIN ▸ true
+        turns.msgs[1].icon() ▸ msg.ICONS.tool
+        char = m.cells.get_char 1 0
+        char in turns.constructor.SPIN ▸ true
+
+        update running:'t1' on:false
+        turns.spinTimer? ▸ false
+        ked.draw()
+        m.icon() ▸ msg.ICONS.tool
+
+        update running:'t2' on:true
+        update turn:'end'
+        turns.spinTimer? ▸ false
+        ked.draw()
+        turns.msgs[1].icon() ▸ msg.ICONS.tool
+
     ▸ the final answer gets its own icon
 
         setup msgs:[

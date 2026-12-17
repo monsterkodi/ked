@@ -71,7 +71,7 @@ use ../base      ◆ bubble
         post.emit 'pointer' @pointerOut if @pointerOut
         super event
 
-    icon:       => @symbol ? msg.ICONS[@type]
+    icon:       => @spin ? @symbol ? msg.ICONS[@type]
     hasBody:    => @body? or @ref?
     expanded:   => @item.expanded and @hasBody()
     gap:        => ' '.repeat(@expanded() ? 1 : max(1 (@indent ? 0) - 1 - kseg.width(@icon())))

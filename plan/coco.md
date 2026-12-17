@@ -49,8 +49,8 @@ coco, the co-coder, is claude seen from ked. the module `kode/ked/coco` is the w
   the window's claude may only front a daemon (`bg-pty-host`) whose claude runs the session, the pid file of the front stays stale.
   so the pid and all claudes below it are asked and the freshest transcript wins, and a prompt never switches to an older transcript. `coco.session` tells the nutshell which session its turns belong to,
   `▸ follow <session> <dir>` in ked's log shows every switch
-- all of the above is guessing from the outside. the session itself knows: the `ked-events` plugin calls `followSession {transcript}`
-  on every `prompt.submit` (not for slash commands and meta prompts), with the path from `$.session.info()`. coco handles the call
+- all of the above is guessing from the outside. the session itself knows: the `ked-events` plugin sends the events `promptSubmit`
+  and `sessionLoad` with the transcript path from `$.session.info()` (see events from claude). coco handles the call
   itself (`announce`, `▸ announce <session>` in the log): that session owns the feed, even before its transcript exists, and from then on
   only announcements move it. hellos and tool calls of other claudes, the pid lookup of a prompt and the fallback to the newest transcript
   are off. a prompt typed into any claude, a spare of the background sessions view included, takes the feed with it
@@ -156,15 +156,25 @@ coco, the co-coder, is claude seen from ked. the module `kode/ked/coco` is the w
 
 ## events from claude
 
-- a claude code plugin `ked-events` (hooks module, `$.mcp.call('ked' 'showMessage' {title})`), no kitty, no screen reading
-- `prompt.submit` ➜ `followSession {transcript}`, see the feed above
-- `session.load` ➜ `followSession {transcript}` once the swapped conversation is bound: `/resume`, `/clear`, `/branch`, `/rewind`
-- `prompt.submit` ➜ `claude works on: <first line>`, `tool.call` ➜ `claude: Edit ked.kode`, the tools of ked itself are skipped
-- `session.state` ➜ `claude waits for permission`, `claude waits for your answer`, `claude is done` when a turn ends
-- the plugin no longer sends tool messages: the tool calls reach the nutshell turns through the transcript feed (`sessions`), see plan/nutshell.md.
-  `showMessage` keeps `nutshellOnly:true` for messages that show in the turns and not in the title
-- each message replaces the last in the title and stays, the same title is not sent twice. errors are swallowed,
-  a missing ked never slows claude
+- a claude code plugin `ked-events` (hooks module), no kitty, no screen reading. it reports facts, ked decides what they mean:
+  one tool `sendEvent {event transcript data}`, the transcript path from `$.session.info()` names the session.
+  the plugin sends in order (one promise chain), errors are swallowed, a missing ked never slows claude
+- the events, hook ➜ event {data}:
+  `session.start` ➜ `sessionStart {cwd}`, `session.end` ➜ `sessionEnd {reason}`,
+  `prompt.submit` ➜ `promptSubmit {text command isMeta}`, `session.load` ➜ `sessionLoad` once the swapped conversation is bound
+  (`/resume`, `/clear`, `/branch`, `/rewind`), `session.state` ➜ `sessionState {status waitingFor}`,
+  `turn.start` ➜ `turnStart {turn agent}`, `turn.complete` ➜ `turnComplete {turn agent reason}`, `session.compact` ➜ `compact {trigger agent}`,
+  `session.append` ➜ `toolCall {id name agent}` for a `tool_use` block and `toolResult {id isError agent}` for a `tool_result` block.
+  `session.append` fires for each row before it is stored, so tool calls arrive without the 500 ms of the feed's poll.
+  `tool.call` and `tool.run` are not hooked: a hook there turns off the background move of web fetches and the live output of mcp calls
+- `coco.onEvent` posts every event as `coco.event name data` (`queryKedPosts` shows them), unknown ones are answered and ignored.
+  `promptSubmit` and `sessionLoad` announce the session, see the feed above. the others count only for the followed session:
+  `sessionState`: busy after idle ➜ `nutshell.update turn:'start'`, idle ➜ `turn:'end'` and the message `done`, waiting ➜
+  `waiting for permission` or `waiting for an answer`. `toolCall` and `toolResult` of the main loop (no agent, not ked's own tools)
+  set the spinner's action and `nutshell.update running:id on:bool`. once events arrive (`coco.live`) the feed's own `turn` and `action`
+  updates are dropped, the feed still brings the bubbles
+- the turns show a running tool with a braille spinner in place of its icon (`turns.SPIN`, `msg.spin`). a 100 ms timer writes only those
+  cells, like the spinner of the prompt. `turn:'end'` stops all
 - it lives in `~/.claude/hooks/ked-events`, versioned with `~/.claude`, not in the ked repo.
   `CLAUDE_CODE_PLUGIN_DIRS` in the env of `~/.claude/settings.json` loads it in every session and reloads it on save
 

@@ -101,11 +101,62 @@ use fs net readline
         if msg.list
             socket.write JSON.stringify(id:msg.id tools:kedbridge.toolList(@tools)) + '\n' if not socket.destroyed
             ⮐
-        if msg.name == 'followSession'
-            result = @announce msg.args?.transcript socket.claude
+        if msg.name == 'sendEvent'
+            result = @onEvent msg.args socket.claude
         else
             result =◯ @call msg.name msg.args socket.claude?.cwd
         socket.write JSON.stringify(id:msg.id result:result) + '\n' if not socket.destroyed
+
+    @WAITING:
+        'permission prompt': 'waiting for permission'
+        'input needed':      'waiting for an answer'
+
+    onEvent: args claude =>
+
+        name = args?.event
+        ⮐ kedbridge.errorResult 'no event' if not (name is str) or empty(name)
+        data = args.data ? {}
+        post.emit 'coco.event' name data
+        switch name
+            'promptSubmit' 'sessionLoad' ➜ ⮐ @announce args.transcript claude
+        ⮐ kedbridge.textResult 'not followed' if not (args.transcript is str) or slash.name(args.transcript) != @claudeSession
+        switch name
+            'sessionState' ➜ @onSessionState data
+            'toolCall'     ➜ @onToolCall data
+            'toolResult'   ➜ @onToolResult data
+        kedbridge.textResult 'ok'
+
+    onSessionState: data =>
+
+        @live = true
+        state = data.status
+        was   = @claudeState ? 'idle'
+        ⮐ if state == was
+        @claudeState = state
+        post.emit 'nutshell.update' turn:'start' if was == 'idle'
+        kedmcp.say (coco.WAITING[data.waitingFor] ? "waiting: #{data.waitingFor ? 'input'}") true if state == 'waiting'
+        if state == 'idle'
+            @running = []
+            post.emit 'nutshell.update' turn:'end'
+            kedmcp.say 'done' true
+
+    onToolCall: data =>
+
+        ⮐ if data.agent or not (data.id is str) or not (data.name is str) or data.name.startsWith('mcp__ked__')
+        @live = true
+        @running ?= []
+        @running.push id:data.id name:data.name
+        post.emit 'nutshell.update' action:sessions.toolType(data.name) tool:data.name
+        post.emit 'nutshell.update' running:data.id on:true
+
+    onToolResult: data =>
+
+        index = (@running ? []).findIndex (r) -> r.id == data.id
+        ⮐ if index < 0
+        @running.splice index 1
+        post.emit 'nutshell.update' running:data.id on:false
+        last = @running[-1]
+        post.emit 'nutshell.update' action:(last ? sessions.toolType(last.name) : null) tool:(last?.name ? null)
 
     announce: transcript claude =>
 
@@ -114,6 +165,7 @@ use fs net readline
         dir     = slash.dir transcript
         log 'announce' session if @log
         @replay        = true if @claudeSession is str and session != @claudeSession
+        @running       = [] if session != @claudeSession
         @announced     = true
         @claudePid     = claude?.pid
         @claudeCwd     = claude?.cwd
@@ -191,6 +243,7 @@ use fs net readline
         for msg in msgs
             post.emit 'nutshell.message' msg.text msg
         for update in @feed.takeUpdates()
+            continue if @live and (update.turn? or update.hasOwnProperty('action'))
             post.emit 'nutshell.update' update
 
     resumePos: file => # the position the nutshell saved for the first feed, so a restarted ked reads what claude wrote while it was gone

@@ -497,7 +497,7 @@ lineInfo = file needle ->
         old   = sock pid:2 cwd:'/w' session:'old'
         file  = slash.path proj 'spare.jsonl'
 
-        ◯ server.onLine spare JSON.stringify(id:7 name:'followSession' args:{transcript:file})
+        ◯ server.onLine spare JSON.stringify(id:7 name:'sendEvent' args:{event:'promptSubmit' transcript:file})
         out[-1].id           ▸ 7
         out[-1].result.isError? ▸ false
         server.claudeSession ▸ 'spare'
@@ -526,12 +526,22 @@ lineInfo = file needle ->
         sent                 ▸ ['hi']
         server.claudeSession ▸ 'spare'
 
-        ◯ server.onLine old JSON.stringify(id:9 name:'followSession' args:{transcript:slash.path(proj 'old.jsonl')})
+        ◯ server.onLine old JSON.stringify(id:9 name:'sendEvent' args:{event:'sessionLoad' transcript:slash.path(proj 'old.jsonl')})
         server.claudeSession ▸ 'old'
         server.feedSession   ▸ 'old'
 
-        ◯ server.onLine old JSON.stringify(id:10 name:'followSession' args:{})
+        ◯ server.onLine old JSON.stringify(id:10 name:'sendEvent' args:{event:'promptSubmit'})
         out[-1].result.isError ▸ true
+        ◯ server.onLine old JSON.stringify(id:11 name:'sendEvent' args:{})
+        out[-1].result.isError ▸ true
+
+        events = []
+        grabEvent = (name data) -> events.push [name data]
+        post.on 'coco.event' grabEvent
+        ◯ server.onLine old JSON.stringify(id:12 name:'sendEvent' args:{event:'somethingNew' transcript:slash.path(proj 'old.jsonl') data:{a:1}})
+        out[-1].result.isError? ▸ false
+        events ▸ [['somethingNew' {a:1}]]
+        post.removeListener 'coco.event' grabEvent
         server.unfollow()
 
   ▸ an announced switch to another session replays its transcript
@@ -549,7 +559,7 @@ lineInfo = file needle ->
         grab = (text) -> got.push text
         post.on 'nutshell.message' grab
         sock = claude:{pid:1 cwd:'/w' session:'a'}, write:(->)
-        announce = (s) -> server.onLine sock JSON.stringify(id:1 name:'followSession' args:{transcript:slash.path(proj "#{s}.jsonl")})
+        announce = (s) -> server.onLine sock JSON.stringify(id:1 name:'sendEvent' args:{event:'promptSubmit' transcript:slash.path(proj "#{s}.jsonl")})
 
         ◯ announce 'a'
         server.pollFeed()
@@ -571,6 +581,60 @@ lineInfo = file needle ->
         got[-1]    ▸ "c #{coco.REPLAY+49}"
 
         post.removeListener 'nutshell.message' grab
+        server.unfollow()
+
+  ▸ the events of the followed session drive the spinner and the running tool
+
+        server = new coco dir:util.testDir('sessions-live-coco') projects:util.testDir('sessions-live')
+        proj   = server.projectDir '/w'
+        fs.mkdirSync proj recursive:true
+        file   = slash.path proj 'live.jsonl'
+        fs.writeFileSync file ''
+        sock   = claude:{pid:1 cwd:'/w' session:'live'}, write:(->)
+        send   = (event data transcript=file) -> server.onLine sock JSON.stringify(id:1 name:'sendEvent' args:{event:event transcript:transcript data:data})
+
+        updates = []
+        texts   = []
+        grabUpdate = (u) -> updates.push u
+        grabText   = (t) -> texts.push t
+        post.on 'nutshell.update'  grabUpdate
+        post.on 'nutshell.message' grabText
+
+        ◯ send 'promptSubmit' {}
+        server.pollFeed()
+        updates = []
+        ◯ send 'sessionState' {status:'busy'}
+        updates ▸ [{turn:'start'}]
+
+        updates = []
+        ◯ send 'toolCall' {id:'t1' name:'Bash'}
+        ◯ send 'toolCall' {id:'t2' name:'Read'}
+        ◯ send 'toolCall' {id:'k' name:'mcp__ked__queryKedLog'}
+        ◯ send 'toolCall' {id:'s' name:'Bash' agent:'sub'}
+        ◯ send 'toolCall' {id:'x' name:'Bash'} slash.path(proj 'other.jsonl')
+        updates ▸ [{action:'tool' tool:'Bash'} {running:'t1' on:true} {action:'read' tool:'Read'} {running:'t2' on:true}]
+
+        updates = []
+        ◯ send 'toolResult' {id:'t2'}
+        ◯ send 'toolResult' {id:'t1'}
+        updates ▸ [{running:'t2' on:false} {action:'tool' tool:'Bash'} {running:'t1' on:false} {action:null tool:null}]
+
+        fs.appendFileSync file JSON.stringify(type:'user' message:{role:'user' content:'go'}) + '\n'
+        updates = []
+        server.pollFeed()
+        updates.filter((u) -> u.turn? or u.hasOwnProperty('action')) ▸ []
+
+        texts = []
+        ◯ send 'sessionState' {status:'waiting' waitingFor:'permission prompt'}
+        ◯ send 'sessionState' {status:'busy'}
+        updates = []
+        ◯ send 'sessionState' {status:'idle'}
+        ◯ send 'sessionState' {status:'idle'}
+        texts   ▸ ['waiting for permission' 'done']
+        updates ▸ [{turn:'end'}]
+
+        post.removeListener 'nutshell.update'  grabUpdate
+        post.removeListener 'nutshell.message' grabText
         server.unfollow()
 
   ▸ the sessions of a project are listed newest first with their names
