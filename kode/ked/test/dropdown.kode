@@ -1,3 +1,4 @@
+use ../../kxk    ▪ kseg
 use ../view/base ◆ dropdown
 use ../view/menu ◆ context
 use ../util      ◆ harness
@@ -193,3 +194,15 @@ listed = -> poplist.choices.items.map (i) -> i.trim()
         ked.key 'return'
         got ▸ ['two']
         context.menu.visible() ▸ false
+
+  ▸ the selection of the widest item keeps its right half circle
+
+        for items in [['a' 'longest'] ("item #{i}" for i in 0...ked.screen.rows+5)]
+            context.show [3 4] (->) items
+            menu = context.menu
+            ked.key 'down'
+            menu.draw()
+            text  = menu.choices.state.s.lines[1]
+            right = kseg.width(text) - menu.choices.state.s.view[0]
+            menu.choices.cells.get_char(right menu.choices.currentIndex()-menu.choices.state.s.view[1]) ▸ ''
+            ked.key 'esc'

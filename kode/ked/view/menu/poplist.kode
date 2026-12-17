@@ -28,7 +28,7 @@ use                 ◆ inputchoice
 
         items  = (@opt.items ? []).map (i) -> ' ' + i
         @width = belt.widthOfLines items
-        @width = max @width @opt.below[2]-4 if @opt.below
+        @width = max @width @opt.below[2]-5 if @opt.below
 
         @input.set ''
         @input.hide()
@@ -60,11 +60,10 @@ use                 ◆ inputchoice
     arrange: =>
 
         n  = @choices.numChoices()
-        w  = @width+3
+        w  = @width+4
         ih = @inputIsActive() ? 2 : 0
         iz = max 0 ih-1
         [x y c] = @place w n 2+ih
-        w += 1 if c < n
         h  = c+2+ih
 
         @input.layout    x+2   y+1      w-4  iz
