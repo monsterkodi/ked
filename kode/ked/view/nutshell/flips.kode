@@ -126,5 +126,9 @@ flips =
 
     commit:
         glyph:  seq:'▤▥▦▧▨▩' speed:0.2 phase:'random'
+        
+    compile:
+        glyph:  seq:'࿎༛༜࿏༞༟' speed:0.25 phase:'random'
+        
 
 export flips

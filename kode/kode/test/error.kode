@@ -69,10 +69,22 @@ plain = c ->
         codemsg 'for n in l\n    a:n b:2\n    log n'            'object literal does nothing here'
         codemsg 'if a\n    b:1\n    c'                          'object literal does nothing here'
         codemsg 'while a\n    b:1'                              'object literal does nothing here'
+        codemsg 'if a ➜ b:1 ➜ 2'                                'object literal does nothing here'
+        codemsg 'f = ->\n    if a\n        b:1\n    2'             'object literal does nothing here'
+        codemsg 'x = if a\n    if b\n        c:1\n    2\nelse\n    3' 'object literal does nothing here'
+        codemsg 'switch a\n    1 ➜ b:1\nx'                       'object literal does nothing here'
+        codemsg 'x = if a\n    b:1\n    2\nelse\n    3'         'object literal does nothing here'
 
         errmsg 'f = ->\n    a:1'                                ▸ ''
         errmsg 'f = ->\n    x = a:1\n    x'                     ▸ ''
         errmsg 'f a:1'                                          ▸ ''
+        errmsg 'x = if a ➜ b:1 ➜ 2'                             ▸ ''
+        errmsg 'x = if a then {b:1} else 2'                     ▸ ''
+        errmsg 'x = if a\n    b:1\nelse\n    2'                  ▸ ''
+        errmsg 'f(if a ➜ b:1 ➜ 2)'                              ▸ ''
+        errmsg 'x = [if a ➜ b:1 ➜ 2]'                           ▸ ''
+        errmsg 'x = 1 + if a ➜ b:1 ➜ 2'                         ▸ ''
+        errmsg 'x = switch a\n    1 ➜ b:1\n    2 ➜ 3'           ▸ ''
 
   ▸ return not at the start of a statement
 

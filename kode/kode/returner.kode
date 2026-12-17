@@ -24,7 +24,21 @@ isBareValue = v ->
         @verbose = @kode.args.verbose
         @debug   = @kode.args.debug
         
-    collect: tl -> @scope tl
+    collect: tl ->
+
+        @stmts = new Set
+        @mark tl?.exps
+        @scope tl
+
+    mark: exps ->
+
+        for s in exps ? []
+            @stmts.add s if s
+
+    branch: exps stmt ->
+
+        ⮐ if not exps is Array
+        @statements if stmt then exps else exps[0...-1]
 
     scope: body ->
 
@@ -111,6 +125,7 @@ isBareValue = v ->
 
     statements: exps ->
 
+        @mark exps
         for s in exps ? []
             if s?.object
                 @kode.onError 'object literal does nothing here' tok:firstLineCol(s)
@@ -138,21 +153,23 @@ isBareValue = v ->
             e is Object
             
                 if e.func
+                    @mark e.func.body?.exps
                     @func e.func
                     @statements e.func.body?.exps
                 else
+                    stmt = @stmts.has e
                     @statements e.for.then   if e.for
                     @statements e.while.then if e.while
                     if e.if
-                        @statements e.if.then
-                        @statements ei.elif.then for ei in e.if.elifs ? []
-                        @statements e.if.else
+                        @branch e.if.then, stmt
+                        @branch ei.elif.then, stmt for ei in e.if.elifs ? []
+                        @branch e.if.else, stmt
                     if e.switch
-                        @statements w.when.then for w in e.switch.whens ? []
-                        @statements e.switch.else
+                        @branch w.when.then, stmt for w in e.switch.whens ? []
+                        @branch e.switch.else, stmt
                     if e.try
-                        @statements e.try.exps
-                        @statements e.try.catch?.exps
+                        @branch e.try.exps, stmt
+                        @branch e.try.catch?.exps, stmt
                         @statements e.try.finally
                     for key,val of e
                         if val
