@@ -988,6 +988,38 @@ outsideBody = """
         draw()
         row(y+rows-1).includes('fresh') ▸ true
 
+  ▸ appended rows follow the end only from the bottom
+
+        setup()
+        rows     = turns.cells.rows
+        atBottom = -> turns.state.viewTopRow() == max(0 turns.state.totalRows()-rows)
+        lines    = n -> ("line #{i}" for i in 0...n).join '\n'
+        stream   = text -> post.emit 'nutshell.stream' key:'u:0:0' text:text
+        fill rows+5
+        atBottom() ▸ true
+
+        stream lines(2)
+        atBottom() ▸ true
+        stream lines(rows+3)
+        atBottom() ▸ true
+        stream lines(rows+9)
+        atBottom() ▸ true
+
+        wheel 'up' 3
+        atBottom() ▸ false
+        top = turns.state.viewTopRow()
+        stream lines(rows+15)
+        turns.state.viewTopRow() ▸ top
+        say 'away'
+        turns.state.viewTopRow() ▸ top
+
+        wheel 'down' 100
+        atBottom() ▸ true
+        say 'back'
+        atBottom() ▸ true
+        stream lines(rows+20)
+        atBottom() ▸ true
+
   ▸ md bodies
 
     ▸ answers are drawn with markd

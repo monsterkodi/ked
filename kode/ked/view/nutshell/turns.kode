@@ -129,14 +129,14 @@ use                 ◆ spinner
         at   = @items.length if at < 0
         rows = @msgRows m
 
-        @items.splice at 0 rows…
-        @items.splice 0 drop
-        @spliceRows [[at 0 rows] [0 drop []]]
+        @keepView =>
+            @items.splice at 0 rows…
+            @items.splice 0 drop
+            @spliceRows [[at 0 rows] [0 drop []]]
 
-        if atEnd or not @hasFocus()
-            y = @state.s.lines.length-1
-            @state.setCursors [[min(cx @state.s.lines[y].length) y]]
-        @scrollToEnd()
+            if atEnd or not @hasFocus()
+                y = @state.s.lines.length-1
+                @state.setCursors [[min(cx @state.s.lines[y].length) y]]
 
     onUpdate: update =>
 
@@ -179,8 +179,9 @@ use                 ◆ spinner
         count = 1
         count += 1 while @items[y+count]?.msg == old
         rows = @msgRows m
-        @items.splice y count rows…
-        @spliceRows [[y count rows]]
+        @keepView =>
+            @items.splice y count rows…
+            @spliceRows [[y count rows]]
 
     onStream: data =>
 
@@ -269,11 +270,25 @@ use                 ◆ spinner
         @state.setSelections []
         @scrollToEnd() if follow
 
-    scrollToEnd: =>
+    scrollToEnd: => @scrollToRow max(0 @state.totalRows()-@cells.rows)
 
-        top = max 0 @state.totalRows()-@cells.rows
-        li  = @state.lineAtAbsoluteRow top
+    scrollToRow: top =>
+
+        li = @state.lineAtAbsoluteRow top
         @state.setView [0 li] top-@state.rowsBeforeLine(li)
+
+    atBottom: => @state.viewTopRow() >= @state.totalRows()-@cells.rows
+
+    keepView: f =>
+
+        bottom = @atBottom()
+        top    = @state.viewTopRow()
+        item   = @items[@state.s.view[1]]
+        offset = @state.s.scrollOffset
+        f()
+        ⮐ @scrollToEnd() if bottom
+        li = @items.indexOf item
+        if li >= 0 ➜ @state.setView [0 li] offset ➜ @scrollToRow top
 
     @lineOf: item ->
 
