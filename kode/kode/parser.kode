@@ -1014,19 +1014,21 @@ use ./utils ▪ firstLineCol lastLineCol
 
         @push '{'
 
-        flc = firstLineCol key
+        flc  = firstLineCol key
+        line = flc.line
 
         exps = [@keyval(key tokens)]
-        
+
         literals = @kode.atoms.concat ['keyword''op']
-        
+
         while tokens.length
-            
+
             if tokens[0]?.type == 'nl'
                 break if tokens[1]?.type not in literals
                 break if tokens[2]?.text not in ': ' # ◂ the space checks for newline!
-                
+
                 if tokens[1]?.col >= flc.col and tokens[1].text not in '])'
+                    line = tokens[1].line
                     @shiftNewline 'continue implicit object on nl...' tokens
                     exps.push @exp(tokens)
                     continue
@@ -1037,7 +1039,7 @@ use ./utils ▪ firstLineCol lastLineCol
                     tokens = block.tokens
                     exps = exps.concat @exps('object' block.tokens)
                 break
-            else if tokens[0]?.line == flc.line and tokens[0].text not in '])};'
+            else if tokens[0]?.line == line and tokens[0].text not in '])};'
 
                 break if tokens[0].type == 'keyword' and tokens[0].text in ['if' 'for' 'while'] and tokens[1]?.text != ':'
 
@@ -1049,9 +1051,11 @@ use ./utils ▪ firstLineCol lastLineCol
                 exps = exps.concat @exps('object' tokens, ';')
                 @implicitDepth = depth
 
-                @kode.errors.objectValue tokens if tokens.length == rest
-                    
-                break
+                if tokens.length == rest
+                    @kode.errors.objectValue tokens
+                    break
+                break if @stack[-2] == '['
+                continue
             else
                 break if tokens[0].text in '])};'
                 break if tokens[0].type not in literals
@@ -1059,7 +1063,7 @@ use ./utils ▪ firstLineCol lastLineCol
                 log 'object ... exps?' key tokens if @debug
                 break
 
-        if @endsObject(tokens, exps) and tokens[0].line == flc.line and @stack[-2]?.startsWith 'op'
+        if @endsObject(tokens, exps) and tokens[0].line == line and @stack[-2]?.startsWith 'op'
             @kode.errors.chain tokens[0]
 
         @pop '{'

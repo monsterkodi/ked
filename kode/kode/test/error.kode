@@ -17,6 +17,9 @@ plain = c ->
         codemsg  "x = y or a:1 'b'"  "unexpected 'b' after the object"
         codemsg  "x = a:1 [2]"       "unexpected [ after the object"
         codemsg  "x = a:1 (2)"       "unexpected ( after the object"
+        codemsg  "x =\n    a: o.f 1 2\n    b: 3"           "unexpected 1 after the object"
+        codemsg  "x =\n    y: 0\n    a: o.f 1 2\n    b: 3" "unexpected 1 after the object"
+        codemsg  "x =\n    y: 0\n    a: 1 'b'"           "unexpected 'b' after the object"
         errmsg   "x = [a:1 'b']"     ▸ ''
         errmsg   "x = f a:1 'b'"     ▸ ''
         errmsg   "f a:1 'b'"         ▸ ''
