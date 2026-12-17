@@ -1697,7 +1697,6 @@ outsideBody = """
         spinner.clock ▸ null
         spinner.busy.size ▸ 0
 
-        spinner.FPS ▸ 10
         config.data.nutshell = spinnerFps:10
         a.setBusy true
         draw()

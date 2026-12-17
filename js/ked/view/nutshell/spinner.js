@@ -376,7 +376,7 @@ spinner = (function ()
         this.tool = tool
     }
 
-    spinner["FPS"] = 10
+    spinner["FPS"] = 30
     spinner["busy"] = new Set
     spinner["clock"] = null
     spinner["fps"] = function ()

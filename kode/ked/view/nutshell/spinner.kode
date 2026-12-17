@@ -191,7 +191,7 @@ use              ◆ flip flips
 
     setAction: @action @tool =>
 
-    @FPS: 10
+    @FPS: 30
 
     @busy: new Set
 
