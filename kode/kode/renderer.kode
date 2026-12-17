@@ -54,8 +54,11 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
             
         s += 'var _k_\n\n'
         
-        if valid ast.vars
-            vl = @sortVars ast.vars
+        @decls = @declarations ast
+
+        vars = (ast.vars ? []).filter (v) => not @decls.has v.text
+        if valid vars
+            vl = @sortVars vars
             s += "var #{vl}\n\n"
 
         s += @nodes ast.exps '\n' true
@@ -216,6 +219,57 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
         s = s.replace "var _k_\n\n" ht
         s
                 
+    declarations: ast ->
+
+        decls = new Map
+        top   = new Set (v.text for v in ast.vars ? [])
+
+        for e in ast.exps ? []
+            op = e.operation
+            continue if op?.operator.text != '=' or op.lhs?.type not in ['var' 'keyword']
+            continue if not top.has(op.lhs.text) or op.rhs?.func?.arrow.text not in ['->' '◯->']
+            decls.set op.lhs.text, op
+
+        ⮐ decls if not decls.size
+
+        counts = {}
+        @countAssigns ast.exps counts
+        for name in Array.from decls.keys()
+            decls.delete name if counts[name] != 1
+        decls
+
+    countAssigns: n counts ->
+
+        ⮐ if not n or not (n is Object) or (n.type? and n.text?)
+
+        count = t => counts[t.text] = (counts[t.text] ? 0) + 1 if t?.text
+
+        if n is Array
+            @countAssigns v counts for v in n
+            ⮐
+
+        if op = n.operation
+            if op.operator.text in ['++' '--']
+                count op.lhs
+                count op.rhs
+            else if op.operator.text.endsWith('=') and op.operator.text not in ['==' '!=' '<=' '>=']
+                count op.lhs
+                count v for v in op.lhs?.array?.items ? []
+
+        count k.target for k in n.destruct?.keys ? []
+
+        if fv = n.for?.vals
+            count fv
+            count v for v in fv.array?.items ? (fv is Array ? fv : [])
+
+        count n.function?.name
+        count n.class?.name
+
+        for k,v of n
+            @countAssigns v counts if k != 'operator'
+
+    isDecl: e -> e?.operation? and @decls?.get(e.operation.lhs?.text) == e.operation
+
     nodes: nodes sep=',' tl ->
 
         if not nodes?
@@ -232,7 +286,7 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
                 
                 stripped = kstr.lstrip a
                 if stripped[0] in '([' then a = ';'+a
-                else if stripped.startsWith 'function' then a = "(#{a})"
+                else if stripped.startsWith('function') and not @isDecl(nodes[i]) then a = "(#{a})"
                 
             a += if i<nodes.length-1 then sep else ''
             s += a
@@ -1288,6 +1342,10 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
 #!operation
 
     operation: op ->
+
+        if op.operator.text == '=' and @decls?.get(op.lhs?.text) == op
+            prfx = if firstLineCol(op.lhs).col == 0 then '\n' else ''
+            ⮐ prfx + @func op.rhs.func, 'function ' + @mark(op.lhs.text, op.lhs)
 
         opmap = o ->
             omp =

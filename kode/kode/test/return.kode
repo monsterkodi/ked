@@ -12,7 +12,7 @@ use ./utils ▪ kc ke kf
 
     kc  'f = -> 1'       ▸ """
         
-        f = function ()
+        function f ()
         {
             return 1
         }
@@ -20,7 +20,7 @@ use ./utils ▪ kc ke kf
 
     kc  'f = -> ⮐ 2'       ▸ """
         
-        f = function ()
+        function f ()
         {
             return 2
         }
@@ -28,7 +28,7 @@ use ./utils ▪ kc ke kf
 
     kc  'f = -> if true ➜ 4 else 5'       ▸ """
         
-        f = function ()
+        function f ()
         {
             if (true)
             {
@@ -43,7 +43,7 @@ use ./utils ▪ kc ke kf
 
     kc  'f = -> if true ➜ 4 else ⮐ 5'       ▸ """
         
-        f = function ()
+        function f ()
         {
             if (true)
             {
@@ -62,7 +62,7 @@ use ./utils ▪ kc ke kf
                 ⮐ 4 
             else ⮐ 5"""  ▸ """
         
-        f = function ()
+        function f ()
         {
             if (true)
             {
@@ -82,7 +82,7 @@ use ./utils ▪ kc ke kf
                 '2' ➜ ⮐ 5 
         """ ▸ """
         
-        f = function ()
+        function f ()
         {
             switch (a)
             {

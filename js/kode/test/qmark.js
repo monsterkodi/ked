@@ -124,14 +124,14 @@ toExport["qmark"] = async function ()
     {
         compare(kc(`f = ->
     a.b?`),`
-f = function ()
+function f ()
 {
     return (a.b != null)
 }`)
         compare(kc(`f = ->
     x = 1
     o?.g? x`),`
-f = function ()
+function f ()
 {
     var x
 
@@ -140,7 +140,7 @@ f = function ()
 }`)
         compare(kc(`f = ->
     a?.b?.c`),`
-f = function ()
+function f ()
 {
     var _2_8_
 
@@ -249,7 +249,7 @@ b = c:'x'
     if b?.e?.l
         hua
     oga`),`
-a = function ()
+function a ()
 {
     var _2_11_
 

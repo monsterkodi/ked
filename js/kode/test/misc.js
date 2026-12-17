@@ -110,7 +110,7 @@ finally
         p
     catch err
        err`),`
-a = function ()
+function a ()
 {
     try
     {
@@ -130,7 +130,7 @@ a = function ()
             p
         catch err
            err`),`
-a = function ()
+function a ()
 {
     if (1)
     {

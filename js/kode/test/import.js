@@ -64,7 +64,7 @@ b = -> a
 export ▪ a b
 export b`),`a = 1
 
-b = function ()
+function b ()
 {
     return a
 }

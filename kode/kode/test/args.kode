@@ -10,7 +10,7 @@ use ./utils ▪ kc ke kd
             """ ▸
             """
             
-            f = function (a)
+            function f (a)
             {
                 return a
             }
@@ -21,7 +21,7 @@ use ./utils ▪ kc ke kd
             """ ▸
             """
             
-            f = function (a, b)
+            function f (a, b)
             {
                 return a + b
             }
@@ -32,7 +32,7 @@ use ./utils ▪ kc ke kd
             """ ▸
             """
             
-            f = function (a, b = 0)
+            function f (a, b = 0)
             {
                 return a + b
             }
@@ -43,7 +43,7 @@ use ./utils ▪ kc ke kd
             """ ▸
             """
 
-            f = function (from, to)
+            function f (from, to)
             {
                 return from
             }
@@ -54,15 +54,15 @@ use ./utils ▪ kc ke kd
             """ ▸
             """
             s = 1
-            cmp = function (a, b)
+            function cmp (a, b)
             {
                 return a > b
             }
             """
 
-        kc  's = 1 ; c = -> 2'        ▸ 's = 1\nc = function ()\n{\n    return 2\n}'
-        kc  's = 1 ; c = a -> a'      ▸ 's = 1\nc = function (a)\n{\n    return a\n}'
-        kc  'x = 1 ; y = a b -> a b'  ▸ 'x = 1\ny = function (a, b)\n{\n    return a(b)\n}'
+        kc  's = 1 ; c = -> 2'        ▸ 's = 1\nfunction c ()\n{\n    return 2\n}'
+        kc  's = 1 ; c = a -> a'      ▸ 's = 1\nfunction c (a)\n{\n    return a\n}'
+        kc  'x = 1 ; y = a b -> a b'  ▸ 'x = 1\nfunction y (a, b)\n{\n    return a(b)\n}'
 
         kc  """
             f a cb: res -> res
@@ -318,7 +318,7 @@ use ./utils ▪ kc ke kd
             """ ▸
             """
 
-            f = function (a = [1,2], b)
+            function f (a = [1,2], b)
             {
                 return a
             }

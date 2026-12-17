@@ -379,7 +379,7 @@ use ./utils ▪ kc ke
             """ ▸
             """
             
-            f = function ()
+            function f ()
             {
                 var a
             

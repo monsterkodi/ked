@@ -97,7 +97,7 @@ use ./utils ▪ kc ke codemsg
             """
             a = 1
 
-            b = function ()
+            function b ()
             {
                 return a
             }

@@ -11,17 +11,17 @@ toExport["return"] = async function ()
     return 1
 })`)
     compare(kc('f = -> 1'),`
-f = function ()
+function f ()
 {
     return 1
 }`)
     compare(kc('f = -> ⮐ 2'),`
-f = function ()
+function f ()
 {
     return 2
 }`)
     compare(kc('f = -> if true ➜ 4 else 5'),`
-f = function ()
+function f ()
 {
     if (true)
     {
@@ -33,7 +33,7 @@ f = function ()
     }
 }`)
     compare(kc('f = -> if true ➜ 4 else ⮐ 5'),`
-f = function ()
+function f ()
 {
     if (true)
     {
@@ -48,7 +48,7 @@ f = function ()
     if true 
         ⮐ 4 
     else ⮐ 5`),`
-f = function ()
+function f ()
 {
     if (true)
     {
@@ -63,7 +63,7 @@ f = function ()
     switch a
         '1' ➜ ⮐ 4 
         '2' ➜ ⮐ 5 `),`
-f = function ()
+function f ()
 {
     switch (a)
     {

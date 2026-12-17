@@ -195,7 +195,7 @@ c(d,2)`)
     a = x
         c:1
         d:2`),`
-f = function ()
+function f ()
 {
     var a
 

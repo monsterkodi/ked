@@ -3,8 +3,56 @@ import utils from "./utils.js"
 let kc = utils.kc
 let ke = utils.ke
 
+import kode from "../kode.js"
+
+
+function raw (c)
+{
+    return new kode({header:false}).compile(c)
+}
 toExport["func"] = async function ()
 {
+    await section("declaration", async function ()
+    {
+        compare(kc('add = a b -> a + b'),'\nfunction add (a, b)\n{\n    return a + b\n}')
+        compare(kc('load = f ◯-> ◯ g f'),'\nasync function load (f)\n{\n    return await g(f)\n}')
+        compare(kc('clamp = a -> a'),'\nfunction clamp (a)\n{\n    return a\n}')
+        compare(raw('MAX = 1\nadd = -> MAX'),'var MAX\n\nMAX = 1\n\nfunction add ()\n{\n    return MAX\n}')
+        compare(raw('add = -> 1'),'\nfunction add ()\n{\n    return 1\n}')
+        compare(ke('x = add 1 2\nadd = a b -> a + b\nx'),3)
+        compare(kc('f = => 1'),'\nf = (function ()\n{\n    return 1\n}).bind(this)')
+        compare(kc('f ?= -> 1'),'f = (f != null ? f : function ()\n{\n    return 1\n})')
+        compare(kc(`f = -> 1
+f = -> 2`),`
+f = function ()
+{
+    return 1
+}
+
+f = function ()
+{
+    return 2
+}`)
+        compare(kc(`f = -> 1
+g = -> f = 2`),`
+f = function ()
+{
+    return 1
+}
+
+function g ()
+{
+    return f = 2
+}`)
+        compare(kc(`if a
+    f = -> 1`),`if (a)
+{
+    f = function ()
+    {
+        return 1
+    }
+}`)
+    })
     await section("async", async function ()
     {
         compare(kc('◯->'),'async function ()\n{}')
@@ -15,7 +63,7 @@ toExport["func"] = async function ()
         compare(kc('->'),'(function ()\n{})')
         compare(kc('(a) ->'),'(function (a)\n{})')
         compare(kc('(a,b,c) ->'),'(function (a, b, c)\n{})')
-        compare(kc('a = (a,b) ->'),'\na = function (a, b)\n{}')
+        compare(kc('a = (a,b) ->'),'\nfunction a (a, b)\n{}')
         await section("return", async function ()
         {
             compare(kc(`-> return 1`),`(function ()
@@ -44,7 +92,7 @@ toExport["func"] = async function ()
     return 2
 })`)
             compare(kc(`a = (a,b,c) -> d`),`
-a = function (a, b, c)
+function a (a, b, c)
 {
     return d
 }`)
@@ -55,7 +103,7 @@ a.x = function (y, z)
 }`)
             compare(kc(`a = ->
     b = ->`),`
-a = function ()
+function a ()
 {
     var b
 
@@ -65,7 +113,7 @@ a = function ()
             compare(kc(`a = (b,c) ->
     b = (e, f) -> g
     b`),`
-a = function (b, c)
+function a (b, c)
 {
     b = function (e, f)
     {
@@ -75,7 +123,7 @@ a = function (b, c)
 }`)
             compare(kc(`a = (b,c) ->
     b = (e, f) -> h`),`
-a = function (b, c)
+function a (b, c)
 {
     return b = function (e, f)
     {
@@ -84,7 +132,7 @@ a = function (b, c)
 }`)
             compare(kc(`a = (b,c) ->
     (e, f) -> j`),`
-a = function (b, c)
+function a (b, c)
 {
     return function (e, f)
     {
@@ -93,7 +141,7 @@ a = function (b, c)
 }`)
             compare(kc(`f = ->
     (a) -> 1`),`
-f = function ()
+function f ()
 {
     return function (a)
     {
@@ -104,12 +152,12 @@ f = function ()
     'a'
 1
 `),`
-a = function ()
+function a ()
 {
     return 'a'
 }
 1`)
-            kc("a = ( a, b=1 c=2 ) ->","\na = function (a, b = 1, c = 2)\n{}")
+            kc("a = ( a, b=1 c=2 ) ->","\nfunction a (a, b = 1, c = 2)\n{}")
             compare(kc(`if 1 then return`),`if (1)
 {
     return
@@ -128,12 +176,12 @@ a`)
 
 b = ->
     log 'b'`),`
-a = function ()
+function a ()
 {
     console.log('a')
 }
 
-b = function ()
+function b ()
 {
     console.log('b')
 }`)
@@ -167,17 +215,17 @@ b = function ()
     await section("ellipsis", async function ()
     {
         compare(kc(`f = (a1, args...) -> 2`),`
-f = function (a1, ...args)
+function f (a1, ...args)
 {
     return 2
 }`)
         compare(kc(`f = (a2 args...) -> 2`),`
-f = function (a2, ...args)
+function f (a2, ...args)
 {
     return 2
 }`)
         compare(kc(`f = a3 args... -> 2`),`
-f = function (a3, ...args)
+function f (a3, ...args)
 {
     return 2
 }`)
@@ -186,7 +234,7 @@ f = function (a3, ...args)
     {
         compare(kc(`ff = ->
     if 232 then return`),`
-ff = function ()
+function ff ()
 {
     if (232)
     {
@@ -196,7 +244,7 @@ ff = function ()
         compare(kc(`fff = ->
     if 3
         log '42'`),`
-fff = function ()
+function fff ()
 {
     if (3)
     {
@@ -206,7 +254,7 @@ fff = function ()
         compare(kc(`ffff = ->
     if 4
         '42'`),`
-ffff = function ()
+function ffff ()
 {
     if (4)
     {
@@ -252,7 +300,7 @@ ffff = function ()
         'return me!'
     catch e
         error e`),`
-fffff = function ()
+function fffff ()
 {
     try
     {
@@ -270,4 +318,4 @@ toExport._test_ = true
 export default toExport
 
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZnVuYy5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4va29kZS9rb2RlL3Rlc3QvZnVuYy5rb2RlIl0sIm1hcHBpbmdzIjoiO09BQ00sWUFBQTtJQUFRO0lBQUc7Ozs7OztRQU1lLFFBQXhCLEdBQUksT0FBd0I7UUFDSixRQUF4QixHQUFJLE9BQXdCOzs7O1FBSUosUUFBeEIsR0FBSSxNQUF3QjtRQUNKLFFBQXhCLEdBQUksVUFBd0I7UUFDSixRQUF4QixHQUFJLGNBQXdCO1FBQ0osUUFBeEIsR0FBSSxnQkFBd0I7OztZQU1oQixRQUZSLEdBQUksZUFHQTs7OztZQVdJLFFBSlIsR0FBSTs7UUFLQTs7Ozs7WUFZSSxRQUpSLEdBQUk7O1FBS0E7Ozs7O1lBWUksUUFKUixHQUFJOztlQUtBOzs7OztZQVVJLFFBRlIsR0FBSSxvQkFHQTs7Ozs7WUFVSSxRQUZSLEdBQUksb0JBR0E7Ozs7O1lBV0ksUUFIUixHQUFJO2FBSUE7Ozs7Ozs7O1lBZUksUUFKUixHQUFJOztRQUtBOzs7Ozs7Ozs7WUFlSSxRQUhSLEdBQUk7c0JBSUE7Ozs7Ozs7O1lBY0ksUUFIUixHQUFJO2tCQUlBOzs7Ozs7OztZQWNJLFFBSFIsR0FBSTtlQUlBOzs7Ozs7OztZQWdCSSxRQUxSLEdBQUk7OztHQU1BOzs7Ozs7WUFTSixHQUFJLHdCQUEwQjtZQUl0QixRQUZSLEdBQUksb0JBR0E7Ozs7WUFVSSxRQUhSLEdBQUk7SUFJQTs7Ozs7Ozs7WUFnQkksUUFOUixHQUFJOzs7O2NBT0E7Ozs7Ozs7Ozs7Ozs7WUFlUSxRQUFaLEdBQUksU0FDQTs7OztZQU9hLFFBQWpCLEdBQUksY0FDQTs7Ozs7O1lBU21CLFFBQXZCLEdBQUksb0JBQ0E7Ozs7OztZQVNtQixRQUF2QixHQUFJLG9CQUNBOzs7Ozs7Ozs7O1FBYUEsUUFGUixHQUFJLDBCQUdBOzs7OztRQVVJLFFBRlIsR0FBSSx5QkFHQTs7Ozs7UUFVSSxRQUZSLEdBQUksdUJBR0E7Ozs7Ozs7O1FBYUksUUFIUixHQUFJO3lCQUlBOzs7Ozs7OztRQWVJLFFBSlIsR0FBSTs7bUJBS0E7Ozs7Ozs7O1FBZUksUUFKUixHQUFJOztlQUtBOzs7Ozs7OztRQWlCSSxRQU5SLEdBQUk7Ozs7YUFPQTs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7OztRQTJCSSxRQUZSLEdBQUksMEJBR0E7Ozs7UUFTSSxRQUZSLEdBQUkscUJBR0E7Ozs7UUFhSSxRQU5SLEdBQUk7Ozs7a0JBT0EifQ==
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZnVuYy5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4va29kZS9rb2RlL3Rlc3QvZnVuYy5rb2RlIl0sIm1hcHBpbmdzIjoiO09BQ00sWUFBQTtJQUFRO0lBQUc7O09BQ1YsV0FBQTs7O1NBRVAsS0FBTTs7ZUFBUyxNQUFLLE9BQU8sUUFBTyxRQUFROzs7Ozs7UUFNTixRQUE1QixHQUFJLHNCQUE0QjtRQUNKLFFBQTVCLEdBQUksc0JBQTRCO1FBQ0osUUFBNUIsR0FBSSxrQkFBNEI7UUFFSixRQUE1QixJQUFJLHlCQUE0QjtRQUNKLFFBQTVCLElBQUksY0FBNEI7UUFFVyxRQUEzQyxHQUFJLHNDQUF5QztRQUVqQixRQUE1QixHQUFJLFlBQTRCO1FBQ0osUUFBNUIsR0FBSSxhQUE0QjtRQUt4QixRQUhSLEdBQUk7V0FJQTs7Ozs7Ozs7OztRQWdCSSxRQUhSLEdBQUk7ZUFJQTs7Ozs7Ozs7OztRQWdCSSxRQUhSLEdBQUk7ZUFJQTs7Ozs7Ozs7OztRQVlvQixRQUF4QixHQUFJLE9BQXdCO1FBQ0osUUFBeEIsR0FBSSxPQUF3Qjs7OztRQUlKLFFBQXhCLEdBQUksTUFBd0I7UUFDSixRQUF4QixHQUFJLFVBQXdCO1FBQ0osUUFBeEIsR0FBSSxjQUF3QjtRQUNKLFFBQXhCLEdBQUksZ0JBQXdCOzs7WUFNaEIsUUFGUixHQUFJLGVBR0E7Ozs7WUFXSSxRQUpSLEdBQUk7O1FBS0E7Ozs7O1lBWUksUUFKUixHQUFJOztRQUtBOzs7OztZQVlJLFFBSlIsR0FBSTs7ZUFLQTs7Ozs7WUFVSSxRQUZSLEdBQUksb0JBR0E7Ozs7O1lBVUksUUFGUixHQUFJLG9CQUdBOzs7OztZQVdJLFFBSFIsR0FBSTthQUlBOzs7Ozs7OztZQWVJLFFBSlIsR0FBSTs7UUFLQTs7Ozs7Ozs7O1lBZUksUUFIUixHQUFJO3NCQUlBOzs7Ozs7OztZQWNJLFFBSFIsR0FBSTtrQkFJQTs7Ozs7Ozs7WUFjSSxRQUhSLEdBQUk7ZUFJQTs7Ozs7Ozs7WUFnQkksUUFMUixHQUFJOzs7R0FNQTs7Ozs7O1lBU0osR0FBSSx3QkFBMEI7WUFJdEIsUUFGUixHQUFJLG9CQUdBOzs7O1lBVUksUUFIUixHQUFJO0lBSUE7Ozs7Ozs7O1lBZ0JJLFFBTlIsR0FBSTs7OztjQU9BOzs7Ozs7Ozs7Ozs7O1lBZVEsUUFBWixHQUFJLFNBQ0E7Ozs7WUFPYSxRQUFqQixHQUFJLGNBQ0E7Ozs7OztZQVNtQixRQUF2QixHQUFJLG9CQUNBOzs7Ozs7WUFTbUIsUUFBdkIsR0FBSSxvQkFDQTs7Ozs7Ozs7OztRQWFBLFFBRlIsR0FBSSwwQkFHQTs7Ozs7UUFVSSxRQUZSLEdBQUkseUJBR0E7Ozs7O1FBVUksUUFGUixHQUFJLHVCQUdBOzs7Ozs7OztRQWFJLFFBSFIsR0FBSTt5QkFJQTs7Ozs7Ozs7UUFlSSxRQUpSLEdBQUk7O21CQUtBOzs7Ozs7OztRQWVJLFFBSlIsR0FBSTs7ZUFLQTs7Ozs7Ozs7UUFpQkksUUFOUixHQUFJOzs7O2FBT0E7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7UUEyQkksUUFGUixHQUFJLDBCQUdBOzs7O1FBU0ksUUFGUixHQUFJLHFCQUdBOzs7O1FBYUksUUFOUixHQUFJOzs7O2tCQU9BIn0=

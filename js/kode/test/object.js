@@ -47,24 +47,24 @@ toExport["object"] = async function ()
     await section("a default call is followed by more parameters", async function ()
     {
         compare(kc('f = (a=g(1) b) -> a'),`
-f = function (a = g(1), b)
+function f (a = g(1), b)
 {
     return a
 }`)
         compare(kc('f = a=g b=c -> a'),`
-f = function (a = g, b = c)
+function f (a = g, b = c)
 {
     return a
 }`)
         compare(kc('f = (a=g(1) b=2) -> a'),`
-f = function (a = g(1), b = 2)
+function f (a = g(1), b = 2)
 {
     return a
 }`)
-        compare(kc('f = (a b=g(1) c) -> a'),'\nf = function (a, b = g(1), c)\n{\n    return a\n}')
-        compare(kc('f = (a=g(h(1) c) b) -> a'),'\nf = function (a = g(h(1),c), b)\n{\n    return a\n}')
-        compare(kc('f = (a=g.h(1) b) -> a'),'\nf = function (a = g.h(1), b)\n{\n    return a\n}')
-        compare(kc('f = (a=g(1).x b) -> a'),'\nf = function (a = g(1).x, b)\n{\n    return a\n}')
+        compare(kc('f = (a b=g(1) c) -> a'),'\nfunction f (a, b = g(1), c)\n{\n    return a\n}')
+        compare(kc('f = (a=g(h(1) c) b) -> a'),'\nfunction f (a = g(h(1),c), b)\n{\n    return a\n}')
+        compare(kc('f = (a=g.h(1) b) -> a'),'\nfunction f (a = g.h(1), b)\n{\n    return a\n}')
+        compare(kc('f = (a=g(1).x b) -> a'),'\nfunction f (a = g(1).x, b)\n{\n    return a\n}')
         compare(kc('x = g(1) b'),'x = g(1)(b)')
     })
     await section("object", async function ()
@@ -196,7 +196,7 @@ x = 1`)
         compare(kc(`f = ->
     o = get: -> 1
     o`),`
-f = function ()
+function f ()
 {
     var o
 
@@ -208,7 +208,7 @@ f = function ()
 }`)
         compare(kc(`d = r opt=join:false -> opt
 x = 1`),`
-d = function (r, opt = {join:false})
+function d (r, opt = {join:false})
 {
     return opt
 }

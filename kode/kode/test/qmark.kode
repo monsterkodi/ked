@@ -188,7 +188,7 @@ use ./utils ▪ kc ke
             """ ▸
             """
 
-            f = function ()
+            function f ()
             {
                 return (a.b != null)
             }
@@ -201,7 +201,7 @@ use ./utils ▪ kc ke
             """ ▸
             """
 
-            f = function ()
+            function f ()
             {
                 var x
 
@@ -216,7 +216,7 @@ use ./utils ▪ kc ke
             """ ▸
             """
 
-            f = function ()
+            function f ()
             {
                 var _2_8_
 
@@ -410,7 +410,7 @@ use ./utils ▪ kc ke
             """ ▸
             """
 
-            a = function ()
+            function a ()
             {
                 var _2_11_
             

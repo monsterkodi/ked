@@ -60,7 +60,7 @@ use ./utils ▪ kc ke
             }
             """
 
-        kc  'f = -> ⮐ a == 0 and b == c ? 1 : 0' ▸ '\nf = function ()\n{\n    return (a === 0 && b === c ? 1 : 0)\n}'
+        kc  'f = -> ⮐ a == 0 and b == c ? 1 : 0' ▸ '\nfunction f ()\n{\n    return (a === 0 && b === c ? 1 : 0)\n}'
         kc  't = o ? (l == 1 and not b ? 4 : 0)' ▸ 't = (o != null ? o : ((l === 1 && !b ? 4 : 0)))'
 
         kc  """
@@ -314,8 +314,8 @@ use ./utils ▪ kc ke
             kc  '-a * b'        ▸   '-a * b'
             kc  'a - -b * c'    ▸   'a - -b * c'
             kc  '~a & b'        ▸   '~a & b'
-            kc  'f = -> ~b'     ▸   '\nf = function ()\n{\n    return ~b\n}'
-            kc  'f = -> - b'    ▸   '\nf = function ()\n{\n    return -b\n}'
+            kc  'f = -> ~b'     ▸   '\nfunction f ()\n{\n    return ~b\n}'
+            kc  'f = -> - b'    ▸   '\nfunction f ()\n{\n    return -b\n}'
             
     ▸ assign
 

@@ -156,7 +156,7 @@ use ./utils   ▪ kc ke
                 """ ▸
                 """
                 
-                a = function ()
+                function a ()
                 {
                     try
                     {
@@ -181,7 +181,7 @@ use ./utils   ▪ kc ke
                 """ ▸
                 """
                 
-                a = function ()
+                function a ()
                 {
                     if (1)
                     {

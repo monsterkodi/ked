@@ -53,7 +53,7 @@ use ./utils ▪ kc ke
         kc  'f = (a=g(1) b) -> a'  ▸
             """
         
-            f = function (a = g(1), b)
+            function f (a = g(1), b)
             {
                 return a
             }
@@ -62,7 +62,7 @@ use ./utils ▪ kc ke
         kc  'f = a=g b=c -> a'  ▸
             """
         
-            f = function (a = g, b = c)
+            function f (a = g, b = c)
             {
                 return a
             }
@@ -71,16 +71,16 @@ use ./utils ▪ kc ke
         kc  'f = (a=g(1) b=2) -> a'  ▸
             """
         
-            f = function (a = g(1), b = 2)
+            function f (a = g(1), b = 2)
             {
                 return a
             }
             """
 
-        kc  'f = (a b=g(1) c) -> a'          ▸ '\nf = function (a, b = g(1), c)\n{\n    return a\n}'
-        kc  'f = (a=g(h(1) c) b) -> a'       ▸ '\nf = function (a = g(h(1),c), b)\n{\n    return a\n}'
-        kc  'f = (a=g.h(1) b) -> a'          ▸ '\nf = function (a = g.h(1), b)\n{\n    return a\n}'
-        kc  'f = (a=g(1).x b) -> a'          ▸ '\nf = function (a = g(1).x, b)\n{\n    return a\n}'
+        kc  'f = (a b=g(1) c) -> a'          ▸ '\nfunction f (a, b = g(1), c)\n{\n    return a\n}'
+        kc  'f = (a=g(h(1) c) b) -> a'       ▸ '\nfunction f (a = g(h(1),c), b)\n{\n    return a\n}'
+        kc  'f = (a=g.h(1) b) -> a'          ▸ '\nfunction f (a = g.h(1), b)\n{\n    return a\n}'
+        kc  'f = (a=g(1).x b) -> a'          ▸ '\nfunction f (a = g(1).x, b)\n{\n    return a\n}'
         kc  'x = g(1) b'                     ▸ 'x = g(1)(b)'
 
     ▸ object
@@ -382,7 +382,7 @@ use ./utils ▪ kc ke
             """ ▸
             """
 
-            f = function ()
+            function f ()
             {
                 var o
 
@@ -400,7 +400,7 @@ use ./utils ▪ kc ke
             """ ▸
             """
 
-            d = function (r, opt = {join:false})
+            function d (r, opt = {join:false})
             {
                 return opt
             }

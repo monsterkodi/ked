@@ -139,7 +139,7 @@ for (var _a_ = 0; _a_ < list.length; _a_++)
     console.log(a,b)
 }`)
                 compare(kc(`empty = (a) -> a in ['' null undefined] or b`),`
-empty = function (a)
+function empty (a)
 {
     return _k_.in(a,['',null,undefined]) || b
 }`)

@@ -9,33 +9,33 @@ toExport["args"] = async function ()
     await section("func", async function ()
     {
         compare(kc(`f = a -> a`),`
-f = function (a)
+function f (a)
 {
     return a
 }`)
         compare(kc(`f = a b -> a + b`),`
-f = function (a, b)
+function f (a, b)
 {
     return a + b
 }`)
         compare(kc(`f = a b=0 -> a + b`),`
-f = function (a, b = 0)
+function f (a, b = 0)
 {
     return a + b
 }`)
         compare(kc(`f = from to -> from`),`
-f = function (from, to)
+function f (from, to)
 {
     return from
 }`)
         compare(kc(`s = 1 ; cmp = a b -> a > b`),`s = 1
-cmp = function (a, b)
+function cmp (a, b)
 {
     return a > b
 }`)
-        compare(kc('s = 1 ; c = -> 2'),'s = 1\nc = function ()\n{\n    return 2\n}')
-        compare(kc('s = 1 ; c = a -> a'),'s = 1\nc = function (a)\n{\n    return a\n}')
-        compare(kc('x = 1 ; y = a b -> a b'),'x = 1\ny = function (a, b)\n{\n    return a(b)\n}')
+        compare(kc('s = 1 ; c = -> 2'),'s = 1\nfunction c ()\n{\n    return 2\n}')
+        compare(kc('s = 1 ; c = a -> a'),'s = 1\nfunction c (a)\n{\n    return a\n}')
+        compare(kc('x = 1 ; y = a b -> a b'),'x = 1\nfunction y (a, b)\n{\n    return a(b)\n}')
         compare(kc(`f a cb: res -> res`),`f(a,{cb:function (res)
 {
     return res
@@ -178,7 +178,7 @@ D = (function ()
     await section("default", async function ()
     {
         compare(kc(`f = a=[1 2] b -> a`),`
-f = function (a = [1,2], b)
+function f (a = [1,2], b)
 {
     return a
 }`)

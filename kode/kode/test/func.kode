@@ -1,7 +1,72 @@
 
 use ./utils ▪ kc ke
+use ../kode
+
+raw = c -> new kode(header:false).compile c
 
 ▸ func
+
+    ▸ declaration
+
+        kc  'add = a b -> a + b'    ▸   '\nfunction add (a, b)\n{\n    return a + b\n}'
+        kc  'load = f ◯-> ◯ g f'    ▸   '\nasync function load (f)\n{\n    return await g(f)\n}'
+        kc  'clamp = a -> a'        ▸   '\nfunction clamp (a)\n{\n    return a\n}'
+
+        raw 'MAX = 1\nadd = -> MAX' ▸   'var MAX\n\nMAX = 1\n\nfunction add ()\n{\n    return MAX\n}'
+        raw 'add = -> 1'            ▸   '\nfunction add ()\n{\n    return 1\n}'
+
+        ke  'x = add 1 2\nadd = a b -> a + b\nx'   ▸ 3
+
+        kc  'f = => 1'              ▸   '\nf = (function ()\n{\n    return 1\n}).bind(this)'
+        kc  'f ?= -> 1'             ▸   'f = (f != null ? f : function ()\n{\n    return 1\n})'
+
+        kc  """
+            f = -> 1
+            f = -> 2
+            """ ▸
+            """
+
+            f = function ()
+            {
+                return 1
+            }
+
+            f = function ()
+            {
+                return 2
+            }
+            """
+
+        kc  """
+            f = -> 1
+            g = -> f = 2
+            """ ▸
+            """
+
+            f = function ()
+            {
+                return 1
+            }
+
+            function g ()
+            {
+                return f = 2
+            }
+            """
+
+        kc  """
+            if a
+                f = -> 1
+            """ ▸
+            """
+            if (a)
+            {
+                f = function ()
+                {
+                    return 1
+                }
+            }
+            """
 
     ▸ async
     
@@ -13,7 +78,7 @@ use ./utils ▪ kc ke
         kc  '->'                ▸   '(function ()\n{})'
         kc  '(a) ->'            ▸   '(function (a)\n{})'
         kc  '(a,b,c) ->'        ▸   '(function (a, b, c)\n{})'
-        kc  'a = (a,b) ->'      ▸   '\na = function (a, b)\n{}'
+        kc  'a = (a,b) ->'      ▸   '\nfunction a (a, b)\n{}'
 
         ▸ return
             
@@ -71,7 +136,7 @@ use ./utils ▪ kc ke
                 """ ▸
                 """
     
-                a = function (a, b, c)
+                function a (a, b, c)
                 {
                     return d
                 }
@@ -94,7 +159,7 @@ use ./utils ▪ kc ke
                 """ ▸
                 """
     
-                a = function ()
+                function a ()
                 {
                     var b
     
@@ -110,7 +175,7 @@ use ./utils ▪ kc ke
                 """ ▸
                 """
     
-                a = function (b, c)
+                function a (b, c)
                 {
                     b = function (e, f)
                     {
@@ -126,7 +191,7 @@ use ./utils ▪ kc ke
                 """ ▸
                 """
     
-                a = function (b, c)
+                function a (b, c)
                 {
                     return b = function (e, f)
                     {
@@ -141,7 +206,7 @@ use ./utils ▪ kc ke
                 """ ▸
                 """
     
-                a = function (b, c)
+                function a (b, c)
                 {
                     return function (e, f)
                     {
@@ -156,7 +221,7 @@ use ./utils ▪ kc ke
                 """ ▸
                 """
     
-                f = function ()
+                function f ()
                 {
                     return function (a)
                     {
@@ -173,14 +238,14 @@ use ./utils ▪ kc ke
                 """ ▸
                 """
     
-                a = function ()
+                function a ()
                 {
                     return 'a'
                 }
                 1
                 """
 
-            kc  "a = ( a, b=1 c=2 ) ->",  "\na = function (a, b = 1, c = 2)\n{}"
+            kc  "a = ( a, b=1 c=2 ) ->",  "\nfunction a (a, b = 1, c = 2)\n{}"
     
             kc  """
                 if 1 then return
@@ -215,12 +280,12 @@ use ./utils ▪ kc ke
                 """ ▸
                 """
     
-                a = function ()
+                function a ()
                 {
                     console.log('a')
                 }
     
-                b = function ()
+                function b ()
                 {
                     console.log('b')
                 }
@@ -273,7 +338,7 @@ use ./utils ▪ kc ke
             """ ▸
             """
             
-            f = function (a1, ...args)
+            function f (a1, ...args)
             {
                 return 2
             }
@@ -284,7 +349,7 @@ use ./utils ▪ kc ke
             """ ▸
             """
             
-            f = function (a2, ...args)
+            function f (a2, ...args)
             {
                 return 2
             }
@@ -295,7 +360,7 @@ use ./utils ▪ kc ke
             """ ▸
             """
             
-            f = function (a3, ...args)
+            function f (a3, ...args)
             {
                 return 2
             }
@@ -309,7 +374,7 @@ use ./utils ▪ kc ke
             """ ▸
             """
             
-            ff = function ()
+            function ff ()
             {
                 if (232)
                 {
@@ -325,7 +390,7 @@ use ./utils ▪ kc ke
             """ ▸
             """
 
-            fff = function ()
+            function fff ()
             {
                 if (3)
                 {
@@ -341,7 +406,7 @@ use ./utils ▪ kc ke
             """ ▸
             """
 
-            ffff = function ()
+            function ffff ()
             {
                 if (4)
                 {
@@ -411,7 +476,7 @@ use ./utils ▪ kc ke
             """ ▸
             """
             
-            fffff = function ()
+            function fffff ()
             {
                 try
                 {
