@@ -54,12 +54,16 @@ use ../base      ◆ bubble
         fg     = opt.fg is str ? color.values(opt.fg) : opt.fg
         body   = valid(opt.body) ? opt.body : undefined
 
-        text:   text 
-        type:   type 
-        symbol: symbol 
-        fg:     fg 
-        body:   body 
-        timeout:opt.timeout
+        m = 
+            text:   text 
+            type:   type 
+            symbol: symbol 
+            fg:     fg 
+            body:   body 
+            timeout:opt.timeout
+        
+        m.click = opt.click if opt.click
+        m
 
     fill: text opt =>
 

@@ -52,7 +52,8 @@ use fs net readline
         ◯ @writeLock()
         post.on 'coco.prompt' @onPrompt
         ◯ @status.start()
-        log 'ked listening' @socketFile if @log
+        # log 'ked listening' @socketFile if @log
+        log 'ked listening' if @log
 
     writeLock: ◯->
 

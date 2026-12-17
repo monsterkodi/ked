@@ -19,7 +19,7 @@ use ../../kxk ▪ slash post watcher noon
         @dir = slash.untilde @dir
         post.on 'file.change' @onFileChange
         ◯ watcher.watch @dir recursive:false
-        log 'status watching' @dir if @log
+        # log 'status watching' @dir if @log
 
     stop: =>
 

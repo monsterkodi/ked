@@ -22,7 +22,7 @@ mapScroll
 indent
                         scaled  true
 scale
-                        enable  true
+                        enable  false
                         md
                             h1  7
                             h2  4

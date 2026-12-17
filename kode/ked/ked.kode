@@ -1,9 +1,9 @@
 
 use ../kxk          ▪ keyinfo kstr slash post kseg karg nfs sleep watcher profile noon
 use ./index         ◆ prjcts indexer
+use ./util/img      ◆ rounded squares sircels
 use ./util          ◆ logfile session help frecent git config dumpstate leak fileutil fishy
 use ./coco          ◆ coco kedmcp
-use ./util/img      ◆ rounded squares sircels
 use ./edit          ◆ mode susan state
 use ./edit/tool     ◆ belt sue layout nodeinfo
 use ./edit/mode     ◆ filepos
@@ -113,10 +113,11 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
         post.on 'config.loaded'     @onConfigLoaded
         post.on 'focus'             @onFocusName
         post.on 'focus.return'      @onFocusReturn
+        post.on 'restart'           @restart
 
         @contextHandlers = [                                                                                                         @dircol @funcol @editor        ]
         @mouseHandlers   = [ @input @context @poplist @finder @searcher @replacer @clippo @differ @quicky @browse @saveas @droop @menu @macro @nutshell @dircol @funcol @editor @title ]
-        @wheelHandlers   = [        @poplist @finder @searcher @replacer @clippo @differ @quicky @browse @saveas @droop       @macro @nutshell @dircol @funcol @editor        ]
+        @wheelHandlers   = [                 @poplist @finder @searcher @replacer @clippo @differ @quicky @browse @saveas @droop       @macro @nutshell @dircol @funcol @editor        ]
         @keyHandlers     = [ @input @context @poplist @finder @searcher @replacer @clippo @differ @quicky @browse @saveas @droop @menu @macro @nutshell @dircol @funcol @editor @title ]
 
         @t.on 'key'   @onKey
@@ -128,7 +129,6 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
         # log 'ked args:' @args
         
         @session.set 'ked▸args' @args
-        # post.emit 'message' info:'restarted' if restarted
         post.emit 'message' info:'' symbol:'✔' fg:'#0f0' if restarted
         
         if valid @args.options
@@ -175,6 +175,7 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
         post.removeListener 'focus'             @onFocusName
         post.removeListener 'focus.return'      @onFocusReturn
         post.removeListener 'project.indexed'   @onProjectIndexed
+        post.removeListener 'restart'           @restart
 
         @nutshell.stop()
 
@@ -774,8 +775,7 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
                 log stderr if valid stderr
                 ⮐
 
-            post.emit 'message' info:'alt+R' timeout:0 symbol:'↻'
-            # @restart()
+            post.emit 'message' info:'alt+cmd+r' timeout:0 symbol:'↻' click:->post.emit('restart')
             
     onGitStatus: => git.diff @currentFile
     

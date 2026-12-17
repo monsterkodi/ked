@@ -4,20 +4,21 @@ use ../../theme  ◆ color theme
 use ../base      ◆ view input
 
 ■titlenovim□view
-    # used by title to display the novim status
     
-    ###
-    ☎ action  action text           # an action of the command line input
-    ☎ vinder  action text           # an action of the search input. text is the current choice for the actions that pick one
-    ###
+###
+    used by title to display the novim status
+    
+    ☎ action  action text   # an action of the command line input
+    ☎ vinder  action text   # an action of the search input. text is the current choice for the actions that pick one
+###
 
-    @: screen name stateName ->
+    @: @screen @name stateName ->
         
-        super screen name
+        super @screen @name
 
         @stateName = stateName
-        @input     = new input @screen "#{name}_input"
-        @vinder    = new input @screen "#{name}_vinder"
+        @input     = new input @screen "#{@name}_input"
+        @vinder    = new input @screen "#{@name}_vinder"
 
         @input.on  'action' @onInputAction
         @vinder.on 'action' @onVinderAction

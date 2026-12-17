@@ -6,7 +6,9 @@ use ../../edit      ◆ mode
 use ../../theme     ◆ color theme
 use ../base         ◆ view crumps bubble msg
 use                 ◆ titlenovim titletabs
+
 ■fileposSyntax
+
     @: ->
     
         @color = {}
@@ -44,9 +46,9 @@ use                 ◆ titlenovim titletabs
            
         @crumps     = new crumps      @screen 'title_crumps'
         @titlenovim = new titlenovim  @screen 'title_novim' @state.name
-        @msg        = new msg         @screen 'title_msg'
-        @filepos   = new bubble      @screen "title_bubble"
+        @filepos    = new bubble      @screen "title_bubble"
         @titletabs  = new titletabs   @screen 'title_tabs' @editor
+        @msg        = new msg         @screen 'title_msg'
 
         @titlenovim.on 'action' @onNovimAction
         @titlenovim.on 'vinder' @onVinderAction
@@ -82,7 +84,11 @@ use                 ◆ titlenovim titletabs
         post.removeListener 'message'       @onMessage
         post.removeListener 'message.clear' @onMessageClear
 
-    onMsgAction: action => @clearMessage() if action == 'click'
+    onMsgAction: action => 
+        
+        if action == 'click'
+            if @msg.click is func ➜ @msg.click()
+            @clearMessage() 
 
     onMessageClear: text => @clearMessage() if @msg.text == text
 
