@@ -1345,7 +1345,7 @@ outsideBody = """
         delete spinner.animations.toolTest
         delete spinner.animations.toolFind
 
-    ▸ a running tool plays its animation from the icon to two cells before its title
+    ▸ a running tool plays its animation from the icon to one cell before its title
 
         spinner = nutshell.spinner.constructor
         setup msgs:[['Run the tests' {type:'tool' ref:{file:'/t.jsonl' offset:0 length:5 kind:'tool' id:'t1'}}] ['cat' {type:'tool' ref:{file:'/t.jsonl' offset:5 length:5 kind:'tool' id:'t2'}}]]
@@ -1358,9 +1358,10 @@ outsideBody = """
         spin.animationName()    ▸ spinner.toolAnimation('Run the tests' 'Bash' 'tool')
         spin.cells.x            ▸ m.cells.x+1
         spin.cells.y            ▸ m.cells.y
-        spin.cells.cols         ▸ 3
+        spin.cells.cols         ▸ 4
         spin.bg()               ▸ m.cells.get_bg(1 0)
-        (m.cells.get_char(1+i 0) for i in 0...3) ▸ spin.drawn
+        (m.cells.get_char(1+i 0) for i in 0...4) ▸ spin.drawn
+        m.cells.get_char(5 0) ▸ ' '
         m.cells.get_char(6 0) ▸ 'R'
         turns.msgs[1].cells.get_char(1 0) ▸ msg.ICONS.tool
         nutshell.spinner.animationName() == spin.animationName() ▸ false

@@ -333,7 +333,7 @@ use                 ◆ spinner
             name   = spinner.toolAnimation(m.text run.tool m.type)
             run.spin = new spinner(@screen "#{@name}_spin_#{m.ref.id}" {animation:name colors:pal})
             run.spin.setBusy true
-        cols = max 1 min(kseg.width(m.icon())+m.gap().length-2 m.cells.cols-2)
+        cols = max 1 min(kseg.width(m.icon())+m.gap().length-1 m.cells.cols-2)
         run.spin.opt.bg = m.cells.get_bg(1 0)
         run.spin.layout m.cells.x+1 m.cells.y cols 1
         run.spin.draw()

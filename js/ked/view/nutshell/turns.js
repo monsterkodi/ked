@@ -645,7 +645,7 @@ turns = (function ()
             run.spin = new spinner(this.screen,`${this.name}_spin_${m.ref.id}`,{animation:name,colors:pal})
             run.spin.setBusy(true)
         }
-        cols = _k_.max(1,_k_.min(kseg.width(m.icon()) + m.gap().length - 2,m.cells.cols - 2))
+        cols = _k_.max(1,_k_.min(kseg.width(m.icon()) + m.gap().length - 1,m.cells.cols - 2))
         run.spin.opt.bg = m.cells.get_bg(1,0)
         run.spin.layout(m.cells.x + 1,m.cells.y,cols,1)
         run.spin.draw()
