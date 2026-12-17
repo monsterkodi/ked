@@ -53,8 +53,7 @@ use                 ◆ spinner
 
         post.removeListener 'nutshell.message' @onMessage
         post.removeListener 'nutshell.update'  @onUpdate
-        clearInterval @spinTimer if @spinTimer
-        delete @spinTimer
+        @stopRunning()
         @del()
 
     makeMsg: text opt =>
@@ -105,8 +104,8 @@ use                 ◆ spinner
             @setRunning update.running update.on update.tool
             ⮐
         if update?.turn == 'end'
-            @running = {}
-            @setRunning()
+            @stopRunning()
+            post.emit 'redraw'
             ⮐
 
         if update?.final
@@ -277,57 +276,40 @@ use                 ◆ spinner
 
         @running ?= {}
         if id?
-            if on ➜ @running[id] = start:Date.now() tool:tool ➜ delete @running[id]
-        if valid(@running) and not @spinTimer
-            fps = max 1 config.get('nutshell.spinnerFps' 30)
-            @spinTimer = setInterval @spinTick 1000/fps
-            @spinTimer.unref?()
-        else if empty(@running) and @spinTimer
-            clearInterval @spinTimer
-            delete @spinTimer
+            @running[id]?.spin?.setBusy false
+            if on
+                @running[id] = {tool:tool}
+            else
+                delete @running[id]
         post.emit 'redraw'
 
-    spinFrame: s =>
+    stopRunning: =>
 
-        fps   = max 1 config.get('nutshell.spinnerFps' 30)
-        step  = int (Date.now()-s.start)*fps/1000
-        cells = spinner.cells s.name step s.chars.length s.colors
-        s.chars.map (c,i) -> cells?[i] ? {char:' ' fg:s.colors[0]}
-
-    spinTick: =>
-
-        out = ''
-        for s in @spun ? []
-            frame = @spinFrame s
-            for cell,i in frame
-                x = s.x+i
-                continue if @screen.get_char(x s.y) != s.chars[i]
-                @screen.set x s.y cell.char cell.fg s.bg
-                s.chars[i] = cell.char
-                out += "\x1b[#{s.y+1};#{x+1}H" + color.fg_rgb(cell.fg) + color.bg_rgb(s.bg) + cell.char
-        @screen.t.write "\x1b7#{out}\x1b[0m\x1b8" if out.length
+        for id,run of @running ? {}
+            run.spin.setBusy false if run.spin
+        @running = {}
 
     spinMsg: m run =>
 
         ⮐ if m.cells.cols < 3
+        if not run.spin
+            colors = theme.message[m.type] ? theme.message.tool
+            fg     = color.values colors.fg
+            pal    = [color.values(colors.symbol) fg color.darken(fg)]
+            name   = spinner.toolAnimation(m.text run.tool m.type)
+            run.spin = new spinner(@screen "#{@name}_spin_#{m.ref.id}" {animation:name colors:pal})
+            run.spin.setBusy true
         cols = max 1 min(kseg.width(m.icon())+m.gap().length-2 m.cells.cols-2)
-        colors = theme.message[m.type] ? theme.message.tool
-        fg     = color.values colors.fg
-        bg    = m.cells.get_bg(1 0)
-        name  = spinner.toolAnimation(m.text run.tool m.type)
-        chars = (' ' for i in 0...cols)
-        pal   = [color.values(colors.symbol) fg color.darken(fg)]
-        s = x:m.cells.x+1, y:m.cells.y, bg:bg, start:run.start, name:name, colors:pal, chars:chars
-        for cell,i in @spinFrame(s)
-            m.cells.set 1+i 0 cell.char cell.fg s.bg
-            s.chars[i] = cell.char
-        @spun.push s
+        run.spin.opt.bg = m.cells.get_bg(1 0)
+        run.spin.layout m.cells.x+1 m.cells.y cols 1
+        run.spin.draw()
+        run.spin
 
     postDraw: =>
 
         shown = []
+        spins = []
         used  = 0
-        @spun = []
         [cx cy] = @state.mainCursor()
 
         for y in @state.s.view[1]...@items.length
@@ -343,7 +325,9 @@ use                 ◆ spinner
             id = m.ref?.id
             m.layout @cells.x @cells.y+row min(@cells.cols m.want()) 1
             m.draw()
-            @spinMsg m @running[id] if id? and @running and @running[id]
+            if id? and @running and @running[id]
+                spin = @spinMsg m @running[id]
+                spins.push spin if spin
             shown.push m
 
         for m in @shown
@@ -351,6 +335,11 @@ use                 ◆ spinner
                 m.layout 0 0 0 0
                 m.hover = false
         @shown = shown
+
+        for id,run of @running ? {}
+            if run.spin and run.spin not in spins
+                run.spin.layout 0 0 0 0
+                run.spin.drawn = []
 
         dfile.hide() for dfile in @files[used..]
 

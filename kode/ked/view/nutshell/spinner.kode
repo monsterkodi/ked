@@ -10,6 +10,9 @@ use              ◆ flip flips
     an animation is a pure function {step t cols colors} -> cols cells {char fg}
     colors is the palette [head body tail], step counts the frames, t the seconds since the turn started
     ticks between redraws write only the spinner cells to the terminal
+    the turns run one in the bubble of each running tool, with a fixed animation, palette and background
+
+    ❖ opt  {animation colors bg}   # fixed instead of following the prompt's action and background
 ###
 
     @ANIMATION: thinking:'raider' bash:'radar' edit:'bolide' compact:'pulse'
@@ -123,9 +126,9 @@ use              ◆ flip flips
                 dots.push [x y (i == 0 ? 0 : i < 4 ? 1 : 2)]
             flip.braille dots a.cols a.colors
 
-    @: screen ->
+    @: screen name='nutshell_spinner' @opt={} ->
 
-        super screen 'nutshell_spinner'
+        super screen name
 
         @busy    = false
         @action  = null
@@ -148,6 +151,7 @@ use              ◆ flip flips
 
     colors: =>
 
+        ⮐ @opt.colors if @opt.colors
         if @action and config.get('nutshell.spinnerFollowsAction' true)
             if m = theme.message[@action]
                 ⮐ [m.symbol m.fg color.darken(m.fg)]
@@ -155,6 +159,7 @@ use              ◆ flip flips
 
     animationName: =>
 
+        ⮐ @opt.animation if @opt.animation
         for key in [@mode @tool?.toLowerCase() @action]
             continue if not key
             name = config.get "nutshell.spinner.animation.#{key}" spinner.ANIMATION[key]
@@ -185,7 +190,10 @@ use              ◆ flip flips
             @timer = null
             post.emit 'redraw'
 
-    bg: => ked?.nutshell?.prompt.bgColor() ? theme.nutshell.prompt
+    bg: =>
+
+        ⮐ @opt.bg if @opt.bg
+        ked?.nutshell?.prompt.bgColor() ? theme.nutshell.prompt
 
     draw: =>
 

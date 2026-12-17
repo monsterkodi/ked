@@ -175,8 +175,9 @@ coco, the co-coder, is claude seen from ked. the module `kode/ked/coco` is the w
   updates are dropped, the feed still brings the bubbles
 - the bubble of a running tool plays a spinner animation from its icon cell to two cells before its title (3 cells with the indent of 6).
   `spinner.toolAnimation title tool type` picks it: the first word of the title, then the tool name, then the bubble type, that
-  `nutshell.spinner.tool` of the config (over `spinner.TOOL`) names, else its `fallback`. a timer at `nutshell.spinnerFps` writes only
-  those cells (`turns.spinTick`), like the spinner of the prompt. `turn:'end'` stops all
+  `nutshell.spinner.tool` of the config (over `spinner.TOOL`) names, else its `fallback`. each running tool has its own `spinner`
+  (`turns.running[id].spin`, opt `{animation colors bg}`), laid out over those cells in `postDraw`, it ticks like the one of the prompt.
+  a spinner whose bubble is scrolled away is laid out empty. the tool's end stops its spinner, `turn:'end'` stops all
 - it lives in `~/.claude/hooks/ked-events`, versioned with `~/.claude`, not in the ked repo.
   `CLAUDE_CODE_PLUGIN_DIRS` in the env of `~/.claude/settings.json` loads it in every session and reloads it on save
 

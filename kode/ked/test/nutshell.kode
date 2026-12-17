@@ -1266,28 +1266,32 @@ outsideBody = """
         setup msgs:[['Run the tests' {type:'tool' ref:{file:'/t.jsonl' offset:0 length:5 kind:'tool' id:'t1'}}] ['cat' {type:'tool' ref:{file:'/t.jsonl' offset:5 length:5 kind:'tool' id:'t2'}}]]
         m = turns.msgs[0]
         update running:'t1' on:true tool:'Bash'
-        turns.spinTimer? ▸ true
         ked.draw()
-        turns.spun.length   ▸ 1
-        spun = turns.spun[0]
-        spun.name           ▸ spinner.TOOL.run
-        spun.x              ▸ m.cells.x+1
-        spun.chars.length   ▸ 3
-        (m.cells.get_char(1+i 0) for i in 0...3) ▸ spun.chars
+        spin = turns.running.t1.spin
+        spin instanceof spinner ▸ true
+        spin.busy               ▸ true
+        spin.animationName()    ▸ spinner.TOOL.run
+        spin.cells.x            ▸ m.cells.x+1
+        spin.cells.y            ▸ m.cells.y
+        spin.cells.cols         ▸ 3
+        spin.bg()               ▸ m.cells.get_bg(1 0)
+        (m.cells.get_char(1+i 0) for i in 0...3) ▸ spin.drawn
         m.cells.get_char(6 0) ▸ 'R'
         turns.msgs[1].cells.get_char(1 0) ▸ msg.ICONS.tool
+        nutshell.spinner.animationName() == spin.animationName() ▸ false
 
         update running:'t1' on:false
-        turns.spinTimer? ▸ false
+        spin.busy ▸ false
+        turns.running.t1? ▸ false
         ked.draw()
-        turns.spun ▸ []
         m.cells.get_char(1 0) ▸ msg.ICONS.tool
 
         update running:'t2' on:true
-        update turn:'end'
-        turns.spinTimer? ▸ false
         ked.draw()
-        turns.spun ▸ []
+        spin = turns.running.t2.spin
+        update turn:'end'
+        spin.busy  ▸ false
+        turns.running ▸ {}
 
     ▸ the final answer gets its own icon
 
