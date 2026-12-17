@@ -191,6 +191,33 @@ use              ◆ flip flips
 
     setAction: @action @tool =>
 
+    @FPS: 10
+
+    @busy: new Set
+
+    @clock: null
+
+    @fps: -> max 1 config.get('nutshell.spinnerFps' spinner.FPS)
+
+    @tickAll: ->
+
+        spins = Array.from spinner.busy
+        out   = ''
+        out  += s.tickOut() for s in spins
+        spins[0].screen.t.write "\x1b7#{out}\x1b[0m\x1b8" if out.length
+
+    @startClock: ->
+
+        ⮐ if spinner.clock
+        spinner.clock = setInterval spinner.tickAll, 1000/spinner.fps()
+        spinner.clock.unref?()
+
+    @stopClock: ->
+
+        ⮐ if spinner.busy.size
+        clearInterval spinner.clock if spinner.clock
+        spinner.clock = null
+
     setBusy: busy =>
 
         busy    = busy == true
@@ -200,13 +227,13 @@ use              ◆ flip flips
         ⮐ if busy == @busy
         @busy = busy
         if @busy
-            @started = Date.now()
-            fps      = max 1 config.get('nutshell.spinnerFps' 30)
-            @timer   = setInterval @tick 1000/fps
-            @timer.unref?()
+            @started  = Date.now()
+            @stepSize = max 1 Math.round(30/spinner.fps())
+            spinner.busy.add this
+            spinner.startClock()
         else
-            clearInterval @timer if @timer
-            @timer = null
+            spinner.busy.delete this
+            spinner.stopClock()
             post.emit 'redraw'
 
     bg: =>
@@ -225,8 +252,13 @@ use              ◆ flip flips
 
     tick: =>
 
-        ⮐ if not @busy or @hidden() or @cells.cols < 1 or empty(@drawn)
-        @step += 1
+        out = @tickOut()
+        @screen.t.write "\x1b7#{out}\x1b[0m\x1b8" if out.length
+
+    tickOut: =>
+
+        ⮐ '' if not @busy or @hidden() or @cells.cols < 1 or empty(@drawn)
+        @step += @stepSize ? 1
         bg  = color.bg_rgb @bg()
         out = ''
         for cell,i in @frame()
@@ -236,7 +268,7 @@ use              ◆ flip flips
             @screen.set x y cell.char cell.fg @bg()
             @drawn[i] = cell.char
             out += "\x1b[#{y+1};#{x+1}H" + color.fg_rgb(cell.fg) + bg + cell.char
-        @screen.t.write "\x1b7#{out}\x1b[0m\x1b8" if out.length
+        out
 
 spinner.animations[name] = flip.player rec for name,rec of flips
 

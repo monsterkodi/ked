@@ -235,7 +235,7 @@ toExport["popo"] = async function ()
         nodes = ked.editor.state.rectree.children
         compare(row(nodes[0]) === row(nodes[1]),false)
         compare(row(nodes[1]) === row(nodes[2]),false)
-        compare(row(nodes[2]),row(nodes[3]))
+        compare(row(nodes[1]),row(nodes[3]))
         Date.now = now
         sheet([])
     })

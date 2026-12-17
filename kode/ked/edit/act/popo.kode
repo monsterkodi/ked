@@ -118,7 +118,7 @@ export ->
             else
                 @cells.set x cy cell.char cell.fg bg
 
-    popoSpinFps: => max 1 config.get('nutshell.spinnerFps' 30)
+    popoSpinFps: => spinner.fps()
 
     popoSpinFpsOf: node => node.fps > 0 ? node.fps : @popoSpinFps()
 

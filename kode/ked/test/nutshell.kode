@@ -1489,6 +1489,47 @@ outsideBody = """
         draw()
         chars().join('').trim() ▸ ''
 
+    ▸ the spinners share one clock
+
+        setup()
+        spinner = nutshell.spinner.constructor
+        a = nutshell.spinner
+        b = new spinner(ked.screen 'clock_b' {animation:'comet' colors:['h' 'b' 't'] bg:[0 0 0]})
+        b.layout 0 0 4 1
+        a.setBusy true
+        b.setBusy true
+        draw()
+        b.draw()
+        spinner.busy.size ▸ 2
+        clock = spinner.clock
+        (clock?) ▸ true
+        ked.t.out = []
+        spinner.tickAll()
+        ked.t.out.length ▸ 1
+        ked.t.written().includes("\x1b[#{a.cells.y+1};#{a.cells.x+1}H") ▸ true
+        ked.t.written().includes("\x1b[1;1H") ▸ true
+        b.setBusy false
+        spinner.clock ▸ clock
+        a.setBusy false
+        spinner.clock ▸ null
+        spinner.busy.size ▸ 0
+
+        spinner.FPS ▸ 10
+        config.data.nutshell = spinnerFps:10
+        a.setBusy true
+        draw()
+        step = a.step
+        a.tick()
+        a.step ▸ step+3
+        a.setBusy false
+        config.data.nutshell = spinnerFps:30
+        a.setBusy true
+        draw()
+        step = a.step
+        a.tick()
+        a.step ▸ step+1
+        a.setBusy false
+
     ▸ the spinner animations
 
         spinner = nutshell.spinner.constructor

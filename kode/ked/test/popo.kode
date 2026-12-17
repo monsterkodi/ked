@@ -171,7 +171,7 @@ dims = node      -> [node.w node.h]
 
         row(nodes[0]) == row(nodes[1]) ▸ false
         row(nodes[1]) == row(nodes[2]) ▸ false
-        row(nodes[2]) ▸ row(nodes[3])
+        row(nodes[1]) ▸ row(nodes[3])
 
         Date.now = now
         sheet []
