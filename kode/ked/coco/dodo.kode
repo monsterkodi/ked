@@ -1,5 +1,4 @@
-use fs os
-use child_process
+use fs
 use ../../kxk    ▪ slash
 use ../edit/tool ◆ belt
 
@@ -36,27 +35,132 @@ use ../edit/tool ◆ belt
             ⮐ undefined if op.original is str and op.original != text
         text
 
+    @CONTEXT: 3
+
+    @MAX_EDITS: 2000
+
     @diff: rel old now ->
 
         ⮐ '' if old == now
         ⮐ belt.gitDiffForNewFile rel now if not old?
 
-        dir = fs.mkdtempSync slash.path(os.tmpdir() 'dodo-')
-        try
-            for [side text] in [['a' old] ['b' now]]
-                file = slash.path dir side 'f'
-                fs.mkdirSync slash.dir(file) recursive:true
-                fs.writeFileSync file text
-            res = child_process.spawnSync 'git' ['diff' '--no-index' '--no-color' '--no-prefix' '-U3' 'a/f' 'b/f'] cwd:dir encoding:'utf8'
-            out = res.stdout ? ''
-        finally
-            fs.rmSync dir recursive:true force:true
+        a = dodo.lines old
+        b = dodo.lines now
+        out = ["diff --git a/#{rel} b/#{rel}" "--- a/#{rel}" "+++ b/#{rel}"].concat dodo.hunks(dodo.ops(a b) a b)
+        out.join('\n') + '\n'
 
-        ⮐ '' if empty out
-        lines = out.split '\n'
-        start = lines.findIndex (l) -> l.startsWith '@@ '
-        ⮐ '' if start < 0
-        ["diff --git a/#{rel} b/#{rel}" "--- a/#{rel}" "+++ b/#{rel}"].concat(lines.slice(start)).join '\n'
+    @lines: text ->
+
+        ⮐ [] if empty text
+        parts = text.split '\n'
+        lines = parts.slice(0 -1).map (l) -> l + '\n'
+        lines.push parts[-1] if parts[-1].length
+        lines
+
+    @ops: a b ->
+
+        pre = 0
+        pre += 1 while pre < a.length and pre < b.length and a[pre] == b[pre]
+        suf = 0
+        suf += 1 while suf < a.length-pre and suf < b.length-pre and a[a.length-1-suf] == b[b.length-1-suf]
+
+        mid = dodo.myers a.slice(pre a.length-suf) b.slice(pre b.length-suf)
+        Array(pre).fill(' ').concat mid, Array(suf).fill(' ')
+
+    @myers: a b ->
+
+        n   = a.length
+        m   = b.length
+        max = n + m
+        ⮐ [] if max == 0
+        off   = max + 1
+        v     = new Int32Array 2*max+3
+        trace = []
+
+        for d in 0..max
+            ⮐ Array(n).fill('-').concat Array(m).fill('+') if d > dodo.MAX_EDITS
+            trace.push v.slice(off-d-1 off+d+2)
+            k = -d
+            while k <= d
+                if k == -d or (k != d and v[off+k-1] < v[off+k+1])
+                    x = v[off+k+1]
+                else
+                    x = v[off+k-1] + 1
+                y = x - k
+                while x < n and y < m and a[x] == b[y]
+                    x += 1
+                    y += 1
+                v[off+k] = x
+                ⮐ dodo.backtrack trace d n m if x >= n and y >= m
+                k += 2
+        []
+
+    @backtrack: trace depth n m ->
+
+        ops = []
+        x   = n
+        y   = m
+        d   = depth
+        while d > 0
+            vv   = trace[d]
+            base = d + 1
+            k    = x - y
+            if k == -d or (k != d and vv[k-1+base] < vv[k+1+base])
+                prev = k + 1
+            else
+                prev = k - 1
+            px = vv[prev+base]
+            py = px - prev
+            while x > px and y > py
+                ops.push ' '
+                x -= 1
+                y -= 1
+            ops.push(prev == k+1 ? '+' : '-')
+            x = px
+            y = py
+            d -= 1
+        while x > 0 and y > 0
+            ops.push ' '
+            x -= 1
+            y -= 1
+        ops.reverse()
+
+    @hunks: ops a b ->
+
+        rows = []
+        oi = 0
+        ni = 0
+        for op in ops
+            rows.push [op oi ni]
+            oi += 1 if op != '+'
+            ni += 1 if op != '-'
+
+        changed = []
+        for row,i in rows
+            changed.push i if row[0] != ' '
+        ⮐ [] if empty changed
+
+        ctx    = dodo.CONTEXT
+        groups = [[changed[0] changed[0]]]
+        for c in changed.slice(1)
+            if c - groups[-1][1] - 1 <= 2*ctx ➜ groups[-1][1] = c else groups.push [c c]
+
+        out = []
+        for [lo hi] in groups
+            s = max 0 lo-ctx
+            e = min rows.length-1 hi+ctx
+            span = rows.slice s e+1
+            olds = span.filter((r) -> r[0] != '+').length
+            news = span.filter((r) -> r[0] != '-').length
+            os   = olds ? rows[s][1]+1 : rows[s][1]
+            ns   = news ? rows[s][2]+1 : rows[s][2]
+            range = (start count) -> count == 1 ? "#{start}" : "#{start},#{count}"
+            out.push "@@ -#{range(os olds)} +#{range(ns news)} @@"
+            for [op ai bi] in span
+                line = op == '+' ? b[bi] : a[ai]
+                out.push op + line.replace(/\n$/ '')
+                out.push '\\ No newline at end of file' if not line.endsWith('\n')
+        out
 
     @fallback: rel hunks ->
 

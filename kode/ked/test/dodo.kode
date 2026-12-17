@@ -1,4 +1,4 @@
-use fs
+use fs child_process
 use ../../kxk    ▪ slash util
 use ../edit/tool ◆ belt
 use ../coco      ◆ dodo
@@ -55,6 +55,43 @@ hunk = oldStart newStart lines ->
         patch[0].newPath        ▸ 'f.txt'
         patch[0].ghunks[0].newStart ▸ 2
         patch[0].ghunks[0].dlines.map((d) -> d.op + d.text) ▸ [' a' '-b' '+B']
+
+  ▸ the diff of two texts is made in js like git makes it
+
+        dir = util.testDir 'gitdiff'
+        git = old now ->
+            fs.mkdirSync slash.path(dir 'a') recursive:true
+            fs.mkdirSync slash.path(dir 'b') recursive:true
+            fs.writeFileSync slash.path(dir 'a/f') old
+            fs.writeFileSync slash.path(dir 'b/f') now
+            out = child_process.spawnSync('git' ['diff' '--no-index' '--no-color' '--no-prefix' '-U3' 'a/f' 'b/f'] cwd:dir encoding:'utf8').stdout
+            lines = out.split '\n'
+            ['diff --git a/f b/f' '--- a/f' '+++ b/f'].concat(lines.slice(lines.findIndex((l) -> l.startsWith('@@ ')))).join '\n'
+
+        nums = (n) -> ("#{i}" for i in 1..n)
+        long = nums(20)
+        cases = [
+            ['a\nb\nc\n' 'a\nB\nc\n']
+            [long.join('\n')+'\n' long.map((l) -> l in ['2' '18'] ? 'x' : l).join('\n')+'\n']
+            [long.join('\n')+'\n' long.map((l) -> l in ['2' '8'] ? 'x' : l).join('\n')+'\n']
+            ['a\nb' 'a\nc']
+            ['a' 'a\n']
+            ['a\n' 'a']
+            ['a\n' 'x\na\n']
+            ['a\nb\n' '']
+            ['' 'a\n']
+            [nums(50).join('\n')+'\n' nums(50).filter((l) -> l not in ['10' '11' '30']).concat(['new']).join('\n')+'\n']
+            ]
+        for [old now] in cases
+            dodo.diff('f' old now) ▸ git(old now)
+
+        spawn = child_process.spawnSync
+        child_process.spawnSync = -> throw new Error 'spawned'
+        try
+            text = dodo.diff 'f' 'a\nb\n' 'a\nc\n'
+        finally
+            child_process.spawnSync = spawn
+        text ▸ git('a\nb\n' 'a\nc\n')
 
   ▸ the diff of a turn
 
