@@ -116,6 +116,7 @@ use fs net readline
         name = args?.event
         ⮐ kedbridge.errorResult 'no event' if not (name is str) or empty(name)
         data = args.data ? {}
+        log coco.eventLine(name data) if @log
         post.emit 'coco.event' name data
         switch name
             'promptSubmit' 'sessionLoad' ➜ ⮐ @announce args.transcript claude
@@ -125,6 +126,14 @@ use fs net readline
             'toolCall'     ➜ @onToolCall data
             'toolResult'   ➜ @onToolResult data
         kedbridge.textResult 'ok'
+
+    @eventLine: name data ->
+
+        parts = ["✉ #{name}"]
+        for k,v of data
+            if v?
+                parts.push "#{k}:#{v is obj ? JSON.stringify(v) : v}"
+        parts.join ' '
 
     onSessionState: data =>
 

@@ -17,7 +17,7 @@ mouse
                         wheelSteps      4
                         wheelSpeedup    2
 mapScroll
-                        enable          true
+                        enable          false
                         clickOffset     5
 indent
                         scaled  true
