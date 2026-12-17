@@ -743,7 +743,8 @@ use ./utils ▪ firstLineCol lastLineCol
             if tokens[0].type == 'block'
                 @blockAssign = true
                 tokens = tokens.shift().tokens
-        
+                blockTokens = tokens
+
         @push "op#{op.text}"
 
         wasPrefix = @prefixOperand
@@ -752,6 +753,13 @@ use ./utils ▪ firstLineCol lastLineCol
         rhs = @exp tokens
 
         @prefixOperand = wasPrefix
+
+        if blockTokens
+            t = blockTokens[0]
+            t = blockTokens[1] if t?.type == 'nl'
+            if t
+                if rhs?.object ➜ @kode.errors.chain t
+                else             @onError "unexpected #{t.text} after the value" tok:t
 
         @kode.errors.boolArg op, [rhs] if not lhs and op.text in ['first' 'last']
 

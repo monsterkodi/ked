@@ -924,6 +924,22 @@ plain = c ->
         codemsg 'f()[-1] = 1'       'negative index assignment without plain receiver'
         codemsg 'a[f()][-1] = 1'    'negative index assignment without plain receiver'
 
+  ▸ assigned block with more than one value
+
+        codemsg 'r =\n    files: d.map (f) -> f*2\n    n: 1'          "unexpected ( after the object"
+        codemsg 'r =\n    x: 0\n    files: d.map (f) -> f*2'        "unexpected ( after the object"
+        codemsg 'r =\n    x: 0\n    files: d.map -> 2\n    n: 1'    "unexpected -> after the object"
+        codemsg 'r =\n    a:1\n    -> 2'                            "unexpected -> after the object"
+        codemsg 'r =\n    1\n    2'                                 "unexpected 2 after the value"
+        codemsg 'r =\n    f 1\n    g 2'                             "unexpected g after the value"
+
+        errmsg  'r =\n    a:1\n    b:2'                             ▸ ''
+        errmsg  'r =\n    f 1'                                      ▸ ''
+        errmsg  'r =\n    1 +\n    2'                               ▸ ''
+        errmsg  'r =\n    [\n        1\n    ]'                      ▸ ''
+        errmsg  'r =\n    f\n        a:1'                           ▸ ''
+        errmsg  'f\n    x: 0\n    files: d.map (f) -> f*2\n    n: 1' ▸ ''
+
   ▸ slice as assignment target
 
         codemsg 'o[1..] = v'        "can't assign to a slice"

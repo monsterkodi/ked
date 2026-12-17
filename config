@@ -1,20 +1,10 @@
 nutshell
                         height                  20
-                        # minHeight               1
                         maxMessageRows          2000
                         spinnerFollowsAction    true
-                        # spinner
-                        #     animation
-                        #         thinking  kitt
-                        #     tool
-                        #         pulse     \bcommit\b
-                        #         toolTest  \b(tests?|kk -t)\b
 dirtree
-                        follow              true
-                        maxFollowDepth      0
-                        # followKeepRoot      true
-                        # followCollapses     true
-                        # followTargetScroll  center
+                        follow          true
+                        maxFollowDepth  0
                         allow
                             ~
                             /tmp
