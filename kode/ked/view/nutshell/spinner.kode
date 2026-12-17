@@ -18,12 +18,17 @@ use              ◆ flip flips
     @ANIMATION: thinking:'raider' bash:'radar' edit:'bolide' compact:'pulse'
 
     @TOOL:
-        run:     'kitt'
-        bash:    'radar'
-        edit:    'bolide'
-        write:   'bolide'
-        read:    'pulse'
+        run:      'kitt'
+        bash:     'radar'
+        edit:     'bolide'
+        write:    'bolide'
+        read:     'pulse'
         fallback: 'comet'
+        
+    # @TOOL:
+    #     toolTest: /[ ^]tests?[ $]/i
+    #     toolRead: /[ ^](read|inspect)[ $]/i
+    #     toolFind: /[ ^](find|look)[ $]/i
 
     @toolAnimation: title tool type ->
 

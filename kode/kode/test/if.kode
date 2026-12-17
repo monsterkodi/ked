@@ -804,6 +804,17 @@ use ./utils ▪ kc ke
                 g: -> 3
             """
 
+        # TODO an implicit object in the then of a one-line if swallows the else branch as keys:
+        #     o[k] = {t:t,then:then,delete o[k]:delete o[k]}
+        # found in ked/view/nutshell/turns.kode (setRunning), worked around with an if else block.
+        # ke  """
+        #     o = {k:1}
+        #     t = 2
+        #     f = (on) -> if on ➜ o.k = t:t ➜ delete o.k
+        #     f false
+        #     o
+        #     """ ▸ {}
+
     ▸ nicer
               
         kc  """
