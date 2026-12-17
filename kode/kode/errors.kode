@@ -31,7 +31,7 @@ needsPair =
     '[':  'array is missing closing ]'
     '{':  'curly is missing closing }'
     ',':  "missing expression after ','"
-    '.':  'property access is missing property name'
+    '.':  'missing property name'
     ':':  ': is missing a key and a value'
     '▴':  'assert is missing what to assert'
     '◯':  'await is missing an operand'
@@ -239,7 +239,7 @@ isName = tok -> tok?.type in ['var' 'keyword' 'op'] and /^[A-Za-z_$][\w$]*$/.tes
 
     destructName: tok ->
 
-        @onError "only names and renames can be destructured from an object" tok:tok
+        @onError "invalid object destructuring" tok:tok
 
 #!object
 
@@ -297,7 +297,7 @@ isName = tok -> tok?.type in ['var' 'keyword' 'op'] and /^[A-Za-z_$][\w$]*$/.tes
     increment: e op ->
 
         if e?.type != 'var' and not (e?.prop or e?.index)
-            @onError "#{op.text} is missing a variable to increment" tok:op
+            @onError "#{op.text} is missing its variable" tok:op
 
     unglued: op ->
 
@@ -326,34 +326,38 @@ isName = tok -> tok?.type in ['var' 'keyword' 'op'] and /^[A-Za-z_$][\w$]*$/.tes
             atEnd = i == args.length-1
             if  a.spread and not atEnd or
                 a.text == '...' and (not atEnd or i == 0 or args[i-1].type != 'var')
-                    @onError "rest parameters are written (a b…) -> and go last" a.spread?.dots ? a
+                    @onError "rest parameters go last as a…" a.spread?.dots ? a
 
     parens: p ->
 
         for e in p.exps
-            if e.spread ➜ @onError "… only spreads into call arguments and arrays" e.spread.dots
+            if e.spread ➜ @onError "… only spreads into calls and arrays" e.spread.dots
 
     isType: op ->
 
         if op.operator.text == 'is' and (op.rhs?.operation or op.rhs?.qmrkcolon)
-            @onError "'is' expects a type on its right side, not an expression" tok:op.operator
+            @onError "'is' needs a type on its right" tok:op.operator
 
     assign: op ->
 
         o = op.operator.text
 
         if o == '=' and op.lhs?.array
-            for val in op.lhs.array.items
-                @optionalKey val
-                @destructTarget val
+            @destructTarget val for val in op.lhs.array.items
             ⮐
 
         ⮐ if not o.endsWith('=') or o in ['==' '!=' '<=' '>=']
+        @sliceTarget op.lhs
         @optionalKey op.lhs
         ⮐ if o == '=' and containsAssert op.lhs
 
         if negativeIndex(op.lhs) and not @plainChain(op.lhs.index.idxee)
-            @onError "negative index assignment needs a plain receiver (names, members and indices)" firstLineCol(op.lhs)
+            @onError "negative index assignment without plain receiver" firstLineCol(op.lhs)
+
+    sliceTarget: e ->
+
+        if e?.index?.slidx?.slice
+            @onError "can't assign to a slice" firstLineCol(e)
 
     optionalKey: e ->
 
@@ -361,7 +365,7 @@ isName = tok -> tok?.type in ['var' 'keyword' 'op'] and /^[A-Za-z_$][\w$]*$/.tes
         if e.index
             k = e.index.slidx
             if k and not k.slice and not k.assert and containsAssert k
-                @onError "optional chain as key in an assignment target: a missing key becomes 'undefined'" firstLineCol(k)
+                @onError "optional chain in assignment target key" firstLineCol(k)
             @optionalKey e.index.idxee
         else if e.prop
             @optionalKey e.prop.obj
@@ -376,11 +380,14 @@ isName = tok -> tok?.type in ['var' 'keyword' 'op'] and /^[A-Za-z_$][\w$]*$/.tes
             @destructTarget v for v in val.array.items
             ⮐
 
+        @sliceTarget val
+        @optionalKey val
+
         if negativeIndex val
             @onError "negative indices can't be destructured into" firstLineCol(val)
 
         if not (val.prop or val.index) or containsAssert(val)
-            @onError "invalid destructuring target: only names, members, indices and arrays can be assigned" firstLineCol(val)
+            @onError "invalid destructuring target" firstLineCol(val)
 
     plainChain: e ->
 
@@ -404,7 +411,7 @@ isName = tok -> tok?.type in ['var' 'keyword' 'op'] and /^[A-Za-z_$][\w$]*$/.tes
 
     firstLast: tok ->
 
-        @onError "'#{tok.text}' is an operator (#{tok.text} [1 2 3] ▸ #{tok.text == 'first' ? 1 : 3}) and can't be a variable name" tok:tok
+        @onError "'#{tok.text}' is an operator, not a variable" tok:tok
 
     leftOperand: tok nxt ->
 
@@ -484,7 +491,7 @@ isName = tok -> tok?.type in ['var' 'keyword' 'op'] and /^[A-Za-z_$][\w$]*$/.tes
 
         op = e.operation
         if op?.operator.text == '=' and (op.lhs.type in ['var' 'keyword'] or @thisProp(op.lhs))
-            @onError 'a default value that is a call needs ( )' tok:op.operator if op.rhs?.call
+            @onError 'call as default value needs ( )' tok:op.operator if op.rhs?.call
             ⮐
 
         @onError "#{@srcText firstLineCol(e), lastLineCol(e)} is not a parameter" firstLineCol(e)
@@ -504,7 +511,7 @@ isName = tok -> tok?.type in ['var' 'keyword' 'op'] and /^[A-Za-z_$][\w$]*$/.tes
             else if t.text in [')' ']' '}']
                 depth--
             else if t.type == 'func' and depth == 0
-                @onError 'a default value that is a call needs ( )' tok:tokens[0] if call
+                @onError 'call as default value needs ( )' tok:tokens[0] if call
                 ⮐
 
     bracketParam: open tokens ->

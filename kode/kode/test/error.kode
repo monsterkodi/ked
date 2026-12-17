@@ -221,8 +221,8 @@ plain = c ->
         codemsg 'x = a[.5]'                 'did you mean 0.5?'
         codemsg 'x = {a:.5}'                'did you mean 0.5?'
 
-        codemsg 'a.5'                       'property access is missing property name'
-        codemsg 'x = a[0].5'                'property access is missing property name'
+        codemsg 'a.5'                       'missing property name'
+        codemsg 'x = a[0].5'                'missing property name'
 
         errmsg 'x = 0.5'                    ▸ ''
         errmsg 'x = -0.5'                   ▸ ''
@@ -272,20 +272,20 @@ plain = c ->
         codemsg 'x = [1, 2\n'       'array is missing closing ]'
         codemsg 'a[0'               'index is missing closing ]'   
         codemsg '{{'                'curly is missing closing }'   
-        codemsg 'a(1,'              'explicit call is missing closing bracket )' 
-        codemsg 'r = a.b((rg)'      'explicit call is missing closing bracket )'
+        codemsg 'a(1,'              'call is missing closing )' 
+        codemsg 'r = a.b((rg)'      'call is missing closing )'
 
         codemsg '['                 'array is missing closing ]'
         codemsg '{'                 'curly is missing closing }'
         codemsg '[ \n]\n◯-'         'array is missing closing ]'
 
-        codemsg 'f('                'explicit call is missing closing bracket )'
-        codemsg 'f(a'               'explicit call is missing closing bracket )'
-        codemsg 'f(a,'              'explicit call is missing closing bracket )'
-        codemsg '[a]('              'explicit call is missing closing bracket )'
-        codemsg '{a:1}('            'explicit call is missing closing bracket )'
-        codemsg 'a.b('              'explicit call is missing closing bracket )'
-        codemsg 'a?.b('             'explicit call is missing closing bracket )'
+        codemsg 'f('                'call is missing closing )'
+        codemsg 'f(a'               'call is missing closing )'
+        codemsg 'f(a,'              'call is missing closing )'
+        codemsg '[a]('              'call is missing closing )'
+        codemsg '{a:1}('            'call is missing closing )'
+        codemsg 'a.b('              'call is missing closing )'
+        codemsg 'a?.b('             'call is missing closing )'
 
   ▸ unmatched closing bracket
 
@@ -392,7 +392,7 @@ plain = c ->
         codemsg '[0] ^\n)'          'unmatched closing bracket'
         codemsg 'y \\\n%\n)'        'unmatched closing bracket'
 
-        codemsg 'f(a % )'           'explicit call is missing closing bracket )'
+        codemsg 'f(a % )'           'call is missing closing )'
 
         kc  'f(a + b)'              ▸ 'f(a + b)'
 
@@ -415,22 +415,22 @@ plain = c ->
 
   ▸ property access is missing
 
-        codemsg 'a.'                'property access is missing property name' 
-        codemsg 'a.b.'              'property access is missing property name' 
-        codemsg '@.'                'property access is missing property name' 
-        codemsg '?.'                'property access is missing property name' 
-        codemsg '.'                 'property access is missing property name' 
-        codemsg 'a ?.'              'property access is missing property name'
+        codemsg 'a.'                'missing property name' 
+        codemsg 'a.b.'              'missing property name' 
+        codemsg '@.'                'missing property name' 
+        codemsg '?.'                'missing property name' 
+        codemsg '.'                 'missing property name' 
+        codemsg 'a ?.'              'missing property name'
 
-        codemsg 'f.('               'property access is missing property name'
-        codemsg 'f?.('              'property access is missing property name'
-        codemsg 'a.@'               'property access is missing property name'
-        codemsg 'a.@b'              'property access is missing property name'
-        codemsg '?. ]'              'property access is missing property name'
-        codemsg '?. )'              'property access is missing property name'
-        codemsg 'y . }'             'property access is missing property name'
+        codemsg 'f.('               'missing property name'
+        codemsg 'f?.('              'missing property name'
+        codemsg 'a.@'               'missing property name'
+        codemsg 'a.@b'              'missing property name'
+        codemsg '?. ]'              'missing property name'
+        codemsg '?. )'              'missing property name'
+        codemsg 'y . }'             'missing property name'
 
-        codemsg '1.2.3'             'property access is missing property name'
+        codemsg '1.2.3'             'missing property name'
 
   ▸ keywords missing operands
 
@@ -648,21 +648,21 @@ plain = c ->
 
   ▸ postfix needs something assignable
 
-        codemsg '1++'               '++ is missing a variable to increment'
-        codemsg '1--'               '-- is missing a variable to increment'
-        codemsg '"s"++'             '++ is missing a variable to increment'
-        codemsg '"s"--'             '-- is missing a variable to increment'
+        codemsg '1++'               '++ is missing its variable'
+        codemsg '1--'               '-- is missing its variable'
+        codemsg '"s"++'             '++ is missing its variable'
+        codemsg '"s"--'             '-- is missing its variable'
 
-        codemsg '[a]++'             '++ is missing a variable to increment'
-        codemsg '[a]--'             '-- is missing a variable to increment'
-        codemsg '{a:1}++'           '++ is missing a variable to increment'
-        codemsg '{a:1}--'           '-- is missing a variable to increment'
+        codemsg '[a]++'             '++ is missing its variable'
+        codemsg '[a]--'             '-- is missing its variable'
+        codemsg '{a:1}++'           '++ is missing its variable'
+        codemsg '{a:1}--'           '-- is missing its variable'
 
-        codemsg '++'                '++ is missing a variable to increment'
-        codemsg '--'                '-- is missing a variable to increment'
-        codemsg 'a++++'             '++ is missing a variable to increment'
-        codemsg 'a++ ++'            '++ is missing a variable to increment'
-        codemsg 'a-- --'            '-- is missing a variable to increment'
+        codemsg '++'                '++ is missing its variable'
+        codemsg '--'                '-- is missing its variable'
+        codemsg 'a++++'             '++ is missing its variable'
+        codemsg 'a++ ++'            '++ is missing its variable'
+        codemsg 'a-- --'            '-- is missing its variable'
 
         codemsg 'x = ++ a'          '++ must be glued to its variable'
         codemsg 'x = -- a'          '-- must be glued to its variable'
@@ -671,15 +671,15 @@ plain = c ->
         codemsg 'x = a++b'          "++ can't be glued to both sides"
         codemsg 'x = a--b'          "-- can't be glued to both sides"
 
-        codemsg 'f()++'             '++ is missing a variable to increment'
-        codemsg 'f()--'             '-- is missing a variable to increment'
-        codemsg 'f(a)++'            '++ is missing a variable to increment'
-        codemsg 'a.b()++'           '++ is missing a variable to increment'
-        codemsg 'x = f()++'         '++ is missing a variable to increment'
-        codemsg '++f()'             '++ is missing a variable to increment'
-        codemsg '--a.b()'           '-- is missing a variable to increment'
-        codemsg '++1'               '++ is missing a variable to increment'
-        codemsg "--'s'"             '-- is missing a variable to increment'
+        codemsg 'f()++'             '++ is missing its variable'
+        codemsg 'f()--'             '-- is missing its variable'
+        codemsg 'f(a)++'            '++ is missing its variable'
+        codemsg 'a.b()++'           '++ is missing its variable'
+        codemsg 'x = f()++'         '++ is missing its variable'
+        codemsg '++f()'             '++ is missing its variable'
+        codemsg '--a.b()'           '-- is missing its variable'
+        codemsg '++1'               '++ is missing its variable'
+        codemsg "--'s'"             '-- is missing its variable'
 
         errmsg 'a++'                ▸ ''
         errmsg 'a.b++'              ▸ ''
@@ -842,7 +842,7 @@ plain = c ->
 
   ▸ unreachable code
 
-        codemsg 'return 1 2'        'unreachable code after return statement?' 
+        codemsg 'return 1 2'        'unreachable code after return' 
 
   ▸ misc fails
 
@@ -921,19 +921,30 @@ plain = c ->
         codemsg '[1 c] = g()'       'invalid destructuring target'
         codemsg '[a [b.c()]] = g()' 'invalid destructuring target'
         codemsg '[a[-1] b] = f()'   "negative indices can't be destructured into"
-        codemsg 'f()[-1] = 1'       'negative index assignment needs a plain receiver'
-        codemsg 'a[f()][-1] = 1'    'negative index assignment needs a plain receiver'
+        codemsg 'f()[-1] = 1'       'negative index assignment without plain receiver'
+        codemsg 'a[f()][-1] = 1'    'negative index assignment without plain receiver'
+
+  ▸ slice as assignment target
+
+        codemsg 'o[1..] = v'        "can't assign to a slice"
+        codemsg 'o[1..2] = v'       "can't assign to a slice"
+        codemsg 'o[a...b] += v'     "can't assign to a slice"
+        codemsg '[o[1..] b] = v'    "can't assign to a slice"
+
+        errmsg  'v = o[1..]'        ▸ ''
+        errmsg  'o[1..].x = v'      ▸ ''
+        errmsg  'o[1] = v'          ▸ ''
 
   ▸ optional chain as key of an assignment target
 
-        codemsg 'o[x?.id] = v'      'optional chain as key in an assignment target'
-        codemsg 'o?[x?.id] = v'     'optional chain as key in an assignment target'
-        codemsg 'o[x?()] = v'       'optional chain as key in an assignment target'
-        codemsg 'o[x?.id] += 1'     'optional chain as key in an assignment target'
-        codemsg 'o[x?.id] ?= v'     'optional chain as key in an assignment target'
-        codemsg 'o[x?.id].y = v'    'optional chain as key in an assignment target'
-        codemsg 'o.a[x?.id].b = v'  'optional chain as key in an assignment target'
-        codemsg '[o[x?.id] b] = v'  'optional chain as key in an assignment target'
+        codemsg 'o[x?.id] = v'      'optional chain in assignment target key'
+        codemsg 'o?[x?.id] = v'     'optional chain in assignment target key'
+        codemsg 'o[x?()] = v'       'optional chain in assignment target key'
+        codemsg 'o[x?.id] += 1'     'optional chain in assignment target key'
+        codemsg 'o[x?.id] ?= v'     'optional chain in assignment target key'
+        codemsg 'o[x?.id].y = v'    'optional chain in assignment target key'
+        codemsg 'o.a[x?.id].b = v'  'optional chain in assignment target key'
+        codemsg '[o[x?.id] b] = v'  'optional chain in assignment target key'
 
         errmsg  'o[x.id] = v'       ▸ ''
         errmsg  'o[x?] = v'         ▸ ''
@@ -946,8 +957,8 @@ plain = c ->
 
   ▸ is needs a type
 
-        codemsg 'v = a is new B'    "'is' expects a type on its right side"
-        codemsg 'v = a is not B'    "'is' expects a type on its right side"
+        codemsg 'v = a is new B'    "'is' needs a type on its right"
+        codemsg 'v = a is not B'    "'is' needs a type on its right"
 
   ▸ range step
 
@@ -956,31 +967,31 @@ plain = c ->
 
   ▸ object destructuring
 
-        codemsg '{a = 1} = o'       'only names and renames can be destructured'
-        codemsg '{a {b}} = o'       'only names and renames can be destructured'
-        codemsg '{...r} = o'        'only names and renames can be destructured'
-        codemsg '{a:@x} = o'        'only names and renames can be destructured'
-        codemsg "{'a'} = o"         'only names and renames can be destructured'
-        codemsg '{} = o'            'only names and renames can be destructured'
+        codemsg '{a = 1} = o'       'invalid object destructuring'
+        codemsg '{a {b}} = o'       'invalid object destructuring'
+        codemsg '{...r} = o'        'invalid object destructuring'
+        codemsg '{a:@x} = o'        'invalid object destructuring'
+        codemsg "{'a'} = o"         'invalid object destructuring'
+        codemsg '{} = o'            'invalid object destructuring'
         codemsg '{a:class} = o'     'class is a javascript reserved word'
         codemsg '{a b} ='           'missing expression on the right'
 
   ▸ spread
 
-        codemsg 'f 1…'              '… spreads arrays'
-        codemsg 'f true…'           '… spreads arrays'
-        codemsg 'f /a/…'            '… spreads arrays'
-        codemsg 'x = [1 … 5]'       '… spreads arrays'
-        codemsg 'f null…'           '… spreads arrays'
-        codemsg 'f a + b…'          '… only spreads into call arguments and arrays'
-        codemsg 'x = y…'            '… only spreads into call arguments and arrays'
-        codemsg 'y…'                '… only spreads into call arguments and arrays'
-        codemsg 'x[a…]'             '… only spreads into call arguments and arrays'
-        codemsg 'x = (a…)'          '… only spreads into call arguments and arrays'
-        codemsg 'x = a:b…'          '… only spreads into call arguments and arrays'
+        codemsg 'f 1…'              '… only spreads arrays'
+        codemsg 'f true…'           '… only spreads arrays'
+        codemsg 'f /a/…'            '… only spreads arrays'
+        codemsg 'x = [1 … 5]'       '… only spreads arrays'
+        codemsg 'f null…'           '… only spreads arrays'
+        codemsg 'f a + b…'          '… only spreads into calls and arrays'
+        codemsg 'x = y…'            '… only spreads into calls and arrays'
+        codemsg 'y…'                '… only spreads into calls and arrays'
+        codemsg 'x[a…]'             '… only spreads into calls and arrays'
+        codemsg 'x = (a…)'          '… only spreads into calls and arrays'
+        codemsg 'x = a:b…'          '… only spreads into calls and arrays'
         codemsg 'x = [… a]'         '… goes after what it spreads'
-        codemsg 'f = (a… b) -> 1'   'rest parameters are written (a b…) -> and go last'
-        codemsg 'f = (a ...b) -> 1' 'rest parameters are written (a b…) -> and go last'
+        codemsg 'f = (a… b) -> 1'   'rest parameters go last as a…'
+        codemsg 'f = (a ...b) -> 1' 'rest parameters go last as a…'
 
   ▸ parameters without parens are names
 
@@ -988,7 +999,7 @@ plain = c ->
         codemsg 'x = y ? a b -> a'      'y ? a is not a parameter'
         codemsg 'f = [a b] -> a'        '[a b] is not a parameter'
         codemsg 'f = {a b} -> a'        '{a b} is not a parameter'
-        codemsg 'f = a=g(1) b -> a'     'a default value that is a call needs ( )'
+        codemsg 'f = a=g(1) b -> a'     'call as default value needs ( )'
 
   ▸ a call is not a key
 

@@ -661,8 +661,8 @@ use ./utils ▪ firstLineCol lastLineCol
         if tokens[0]?.type != 'nl'        
             val = @block 'return' tokens
             if val?.length > 1
-                # log 'unreachable code after return statement?' tok tokens noon(val)
-                @onError 'unreachable code after return statement?' tok:tok tokens:tokens
+                # log 'unreachable code after return' tok tokens noon(val)
+                @onError 'unreachable code after return' tok:tok tokens:tokens
             val = val?[0]
             
         e = return: ret: tok
@@ -712,7 +712,7 @@ use ./utils ▪ firstLineCol lastLineCol
                 close = tokens.shift()
 
         if open and not close
-            @onError "explicit call is missing closing bracket )" tok:tok tokens:tokens
+            @onError "call is missing closing )" tok:tok tokens:tokens
 
         @pop 'call'
 
@@ -857,10 +857,10 @@ use ./utils ▪ firstLineCol lastLineCol
 
         dots = tokens.shift()
         if e.type in ['num' 'regex' 'bool'] or e.text in ['null' 'undefined' 'Infinity' 'NaN']
-            @onError "… spreads arrays and strings (ranges are written 1..5)" tok:dots
+            @onError "… only spreads arrays and strings" tok:dots
 
         if @stack[-1] not in ['▸args' 'args(' '[' '◯rgs' '(']
-            @onError "… only spreads into call arguments and arrays" tok:dots
+            @onError "… only spreads into calls and arrays" tok:dots
 
         spread:
             exp:  e
@@ -1142,7 +1142,7 @@ use ./utils ▪ firstLineCol lastLineCol
         prop = tokens.shift()
         
         if not prop or prop.type not in ['var' 'keyword' 'bool' 'op']
-            @onError "property access is missing property name" tok:dot
+            @onError "missing property name" tok:dot
             
         prop.type = 'var'
         
