@@ -194,7 +194,8 @@ coco, the co-coder, is claude seen from ked. the module `kode/ked/coco` is the w
   `~/s/ked/kk -k kode/ked-events.kode` (run in `~/.claude`) to `~/.claude/js/ked-events.js`, `js/hooks/hooks.json` names it.
   `claude plugin validate ~/.claude/js` checks it: a streaming hook must be an `async function*`, every hook a function literal.
   `CLAUDE_CODE_PLUGIN_DIRS` in the env of `~/.claude/settings.json` loads `~/.claude/js` in every session, a change reloads it
-  when the turn that made it ends. its own failures go to `ked-events.err`, the last event's name to `ked-events.last`, both in `~/.claude/js`
+  when the turn that made it ends. its own failures go to `ked-events.err` in `~/.claude/js`.
+  a send is one mcp call: the transcript path is asked once and again after `session.load`, the sends queue behind each other
 
 ## open
 
