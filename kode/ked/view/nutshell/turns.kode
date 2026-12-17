@@ -94,9 +94,35 @@ use                 ◆ spinner
         m = @makeMsg text opt
         m.local = true if opt?.local
         if m.type == 'delta' ➜ @msgs.splice turns.deltaIndex(@msgs) 0 m else @msgs.push m
-        @msgs.shift() while @msgs.length > turns.MAX
-        @sync true
+        removed = []
+        removed.push @msgs.shift() while @msgs.length > turns.MAX
+        @addRows m removed
         post.emit 'redraw'
+
+    addRows: m removed =>
+
+        ⮐ if @cells.cols < 1
+        gone = new Set removed
+        drop = 0
+        drop += 1 while drop < @items.length and gone.has(@items[drop].msg)
+        ⮐ @sync true if empty(@items) or drop == @items.length
+
+        [cx cy] = @state.mainCursor()
+        atEnd   = cy >= @items.length-1
+
+        next = new Set @msgs.slice(@msgs.indexOf(m)+1)
+        at   = @items.findIndex (item) -> next.has item.msg
+        at   = @items.length if at < 0
+        rows = @msgRows m
+
+        @items.splice at 0 rows…
+        @items.splice 0 drop
+        @spliceRows [[at 0 rows] [0 drop []]]
+
+        if atEnd or not @hasFocus()
+            y = @state.s.lines.length-1
+            @state.setCursors [[min(cx @state.s.lines[y].length) y]]
+        @scrollToEnd()
 
     onUpdate: update =>
 
@@ -126,7 +152,13 @@ use                 ◆ spinner
             m.root = update.root if update.root is str
 
         delete m.item.bodyKey
-        @sync()
+        y = @items.findIndex (item) -> item.msg == m
+        if y >= 0 and @cells.cols >= 1
+            count = 1
+            count += 1 while @items[y+count]?.msg == m
+            rows = @msgRows m
+            @items.splice y count rows…
+            @spliceRows [[y count rows]]
         post.emit 'redraw'
 
     @deltaIndex: msgs ->
@@ -217,9 +249,9 @@ use                 ◆ spinner
     dissAt: y =>
 
         item = @items[y]
-        ⮐ [] if not item?.diss
+        ⮐ [] if not item
         indent = turns.INDENT
-        item.diss.map (d) -> start:d.start+indent length:d.length clss:d.clss
+        item.spanDiss ?= (item.diss ? []).map (d) -> start:d.start+indent length:d.length clss:d.clss
 
     extAt: y => @items[y]?.ext
 
@@ -250,20 +282,25 @@ use                 ◆ spinner
         @state.setSegls kseg.segls(lines)
         @state.clearHistory()
 
-    spliceRows: at count rows =>
+    spliceRows: splices =>
 
         [cx cy] = @state.mainCursor()
 
         lines = Array.from @state.s.lines
-        segls = valid(rows) ? kseg.segls(rows.map((item) -> turns.lineOf(item))) : []
-        runs  = rows.map (item) -> turns.runsOf(item)
-        lines.splice at count segls…
-        @state.syntax.colors.splice at count runs…
 
-        if cy >= at+count
-            cy += rows.length - count
-        else if cy >= at
-            cy = at-1
+        for [at count rows] in splices.slice().sort((a b) -> b[0]-a[0])
+            continue if count == 0 and empty rows
+            segls = valid(rows) ? kseg.segls(rows.map((item) -> turns.lineOf(item))) : []
+            runs  = rows.map (item) -> turns.runsOf(item)
+            lines.splice at count segls…
+            @state.syntax.colors.splice at count runs…
+
+            if cy >= at+count
+                cy += rows.length - count
+            else if cy >= at
+                cy = min cy at+rows.length-1
+
+        cy = clamp 0 max(0 lines.length-1) cy
 
         @state.setSelections []
         @state.setSegls lines
@@ -441,7 +478,7 @@ use                 ◆ spinner
         rows = @bodyItems m
         view = @state.viewTopRow()
         @items.splice y+1 count rows…
-        @spliceRows y+1 count rows
+        @spliceRows [[y+1 count rows]]
         @revealRows y y+1+rows.length view if m.item.expanded
         post.emit 'redraw'
 
@@ -541,16 +578,18 @@ use                 ◆ spinner
     rowList: =>
 
         list = []
-        for m in @msgs
-            continue if @isHidden m
-            m.mark = turns.markOf m
-            list.push msg:m
-            rows = @bodyItems m
-            if empty rows
-                delete m.item.bodyRows
-                delete m.item.bodyKey
-            list = list.concat rows
+        list = list.concat @msgRows(m) for m in @msgs
         list
+
+    msgRows: m =>
+
+        ⮐ [] if @isHidden m
+        m.mark = turns.markOf m
+        rows = @bodyItems m
+        if empty rows
+            delete m.item.bodyRows
+            delete m.item.bodyKey
+        [{msg:m}].concat rows
 
     partsOf: m =>
 

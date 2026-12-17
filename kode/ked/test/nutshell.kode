@@ -1223,6 +1223,69 @@ outsideBody = """
         turns.toggle turns.msgs[0]
         posted('file.open' -> retAt 3) ▸ [['file.open' '/x/x.txt' 0 0]]
 
+    ▸ a new message only adds its own rows
+
+        texts = -> turns.state.s.lines.map (l) -> kseg.str l
+        same  = ->
+            now = texts()
+            turns.sync true
+            texts() ▸ now
+
+        setup()
+        say 'do' type:'task'
+        say 'ok' type:'answer' body:'some *answer*'
+        turns.toggle turns.msgs[1] if not turns.msgs[1].item.expanded
+        first = turns.state.s.lines[0]
+        last  = turns.state.s.lines[-1]
+        say 'more' type:'task'
+        turns.state.s.lines[0] == first ▸ true
+        turns.state.s.lines.includes(last) ▸ true
+        same()
+
+        first = turns.state.s.lines[0]
+        say 'a.kode' type:'delta' body:deltaBody root:'/r'
+        turns.state.s.lines[0] == first ▸ true
+        turns.msgs.map((m) -> m.type) ▸ ['task' 'answer' 'task' 'delta']
+        same()
+
+        say 'x' type:'answer'
+        say 'b.kode' type:'delta' body:deltaBody root:'/r'
+        turns.msgs.map((m) -> m.type)[-2..] ▸ ['delta' 'answer']
+        same()
+
+        turns.setHidden 'edit' true
+        say 'c.kode' type:'edit'
+        same()
+        turns.setHidden 'edit' false
+        same()
+
+        max = turns.constructor.MAX
+        turns.constructor.MAX = 3
+        say 'y' type:'task'
+        turns.msgs.length ▸ 3
+        same()
+        turns.constructor.MAX = max
+
+        (turns.items.at(-1).msg) ▸ turns.msgs.at(-1)
+        ked.arrange()
+        turns.state.viewTopRow() ▸ turns.state.maxTopRow()
+
+    ▸ an update only replaces the rows of its bubble
+
+        setup msgs:[['do' {type:'task'}] ['a.kode' {type:'edit' ref:{file:'/t.jsonl' offset:0 length:5 kind:'tool' id:'t1'}}] ['ok' {type:'answer'}]]
+        first = turns.state.s.lines[0]
+        last  = turns.state.s.lines[-1]
+        update update:'t1' body:deltaBody root:'/r'
+        turns.toggle turns.msgs[1]
+        rows = turns.items.length
+        update update:'t1' body:outsideBody root:'/r'
+        turns.state.s.lines[0] == first ▸ true
+        turns.state.s.lines[-1] == last ▸ true
+        turns.items.length < rows ▸ true
+        now = turns.state.s.lines.map (l) -> kseg.str l
+        turns.sync()
+        turns.state.s.lines.map((l) -> kseg.str l) ▸ now
+
     ▸ an update fills an edit bubble
 
         setup msgs:[['a.kode' {type:'edit' ref:{file:'/t.jsonl' offset:0 length:5 kind:'tool' id:'t1'}}]]
