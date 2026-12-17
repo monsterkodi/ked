@@ -166,7 +166,8 @@ with the map a `coco.session` shows the turns of that session and keeps the othe
 5. done: drag resizing. a horizontal `resizer` is the divider row, a dashed `╌` line shows on hover and while dragging.
    the divider follows the mouse: the height is the screen rows below it, between `minHeight` and `maxHeight`.
    the height is kept in `nutshell▸height` of the session and wins over `nutshell.height` of the config
-6. the tool calls of claude go to the nutshell only. they come from the transcript feed as `⚙` bubbles titled `Edit a.kode`, `Bash list files` (`sessions.toolTitle`, no `tool:` prefix).
+6. the tool calls of claude go to the nutshell only, as `⚙` bubbles titled `Edit a.kode`, `Bash list files` (`sessions.toolTitle`, no `tool:` prefix).
+   they come from the `tool.run` event first, the feed's bubble takes their place, see live bubbles.
    `showMessage` still takes `nutshellOnly` for messages that belong in the turns and not in the title
 7. the delta bubble: the files claude changed in a turn, see below
 
@@ -241,14 +242,29 @@ with the map a `coco.session` shows the turns of that session and keeps the othe
   head `symbol`, body `fg`, tail `fg` darkened. the reader keeps the open calls and pushes `{action:type}` at a tool_use and
   `{action:<newest still open or null>}` at a result, null means thinking: the spinner colors. a turn start or end clears it.
   the updates carry the tool name too (`{action tool}`) for the animation key.
-  an action also starts the spinner: a ked restarted in the middle of a turn misses the turn start
+  an action also starts the spinner: a ked restarted in the middle of a turn misses the turn start.
+  with events (`coco.live`) the actions come from `tool.run` and `tool.run.done` instead of the reader
 
 ## claude's answers
 
-- the prompt goes into the claude window through kitty. the answers come back through the transcript feed, like everything else claude does
+- the prompt goes into the claude window through kitty. the answers stream back through the events while they are written,
+  the transcript feed brings the finished ones, see live bubbles
+
+## live bubbles
+
+- the events come before the transcript: what an event carries makes its bubble right away, the feed's bubble takes its place
+  in the same position (`turns.takePlace`) and brings the `ref` for the expanded body. no event carries tool results, diffs,
+  the final answer icon, the session title or compact summaries, those come from the feed only
+- answers: `nutshell.stream {key text}` makes a live `answer` bubble (`m.live` is the key) and replaces only its rows as it grows.
+  the feed's next answer takes the place of the oldest live one, later text for a replaced key is ignored (`turns.streamed`)
+- tools: a `nutshell.message` with `toolId` makes a live tool bubble, the spinner finds it by `m.ref?.id ? m.toolId`.
+  the feed's bubble with that tool id takes its place. a tool id that already has a bubble makes none
+- prompts: `prompt.submit` makes a local prompt bubble like a send from the nutshell. the newest prompt bubble being local with the same text
+  makes it a double of the nutshell's own, it is skipped. the feed's prompt attaches its ref to the local one, matched by text
+- live bubbles are not saved with the session, a turn start drops the ones the feed never replaced (an interrupted answer)
+- appended or grown rows follow the end only when the view was at the bottom before (`turns.keepView`), a scrolled up view stays on its line
 
 ## open
 
-- the turn state is only busy or idle, from the transcript. waiting for permission is not visible yet
 - which claude window is the target. one window for now
 - where the nutshell goes later: the right side, a tab of its own

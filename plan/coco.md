@@ -49,8 +49,8 @@ coco, the co-coder, is claude seen from ked. the module `kode/ked/coco` is the w
   the window's claude may only front a daemon (`bg-pty-host`) whose claude runs the session, the pid file of the front stays stale.
   so the pid and all claudes below it are asked and the freshest transcript wins, and a prompt never switches to an older transcript. `coco.session` tells the nutshell which session its turns belong to,
   `▸ follow <session> <dir>` in ked's log shows every switch
-- all of the above is guessing from the outside. the session itself knows: the `ked-events` plugin sends the events `promptSubmit`
-  and `sessionLoad` with the transcript path from `$.session.info()` (see events from claude). coco handles the call
+- all of the above is guessing from the outside. the session itself knows: the `ked-events` plugin sends the events `prompt.submit`
+  and `session.load` with the transcript path from `$.session.info()` (see events from claude). coco handles the call
   itself (`announce`, `▸ announce <session>` in the log): that session owns the feed, even before its transcript exists, and from then on
   only announcements move it. hellos and tool calls of other claudes, the pid lookup of a prompt and the fallback to the newest transcript
   are off. a prompt typed into any claude, a spare of the background sessions view included, takes the feed with it
@@ -159,21 +159,29 @@ coco, the co-coder, is claude seen from ked. the module `kode/ked/coco` is the w
 - a claude code plugin `ked-events` (hooks module), no kitty, no screen reading. it reports facts, ked decides what they mean:
   one tool `sendEvent {event transcript data}`, the transcript path from `$.session.info()` names the session.
   the plugin sends in order (one promise chain), errors are swallowed, a missing ked never slows claude
-- the events, hook ➜ event {data}:
-  `session.start` ➜ `sessionStart {cwd}`, `session.end` ➜ `sessionEnd {reason}`,
-  `prompt.submit` ➜ `promptSubmit {text command isMeta}`, `session.load` ➜ `sessionLoad` once the swapped conversation is bound
-  (`/resume`, `/clear`, `/branch`, `/rewind`), `session.state` ➜ `sessionState {status waitingFor}`,
-  `turn.start` ➜ `turnStart {turn agent}`, `turn.complete` ➜ `turnComplete {turn agent reason}`, `session.compact` ➜ `compact {trigger agent}`,
-  `session.append` ➜ `toolCall {id name agent}` for a `tool_use` block and `toolResult {id isError agent}` for a `tool_result` block.
-  `session.append` fires for each row before it is stored, so tool calls arrive without the 500 ms of the feed's poll.
-  `tool.call` and `tool.run` are not hooked: a hook there turns off the background move of web fetches and the live output of mcp calls
-- `coco.onEvent` posts every event as `coco.event name data` (`queryKedPosts` shows them), unknown ones are answered and ignored.
-  `promptSubmit` and `sessionLoad` announce the session, see the feed above. the others count only for the followed session:
-  `sessionState`: busy after idle ➜ `nutshell.update turn:'start'`, idle ➜ `turn:'end'` and the message `done`, waiting ➜
-  `waiting for permission` or `waiting for an answer`. `toolCall` and `toolResult` of the main loop (no agent, not ked's own tools)
-  set the spinner's action and `nutshell.update running:id on:bool`. once events arrive (`coco.live`) the feed's own `turn` and `action`
-  updates are dropped, the feed still brings the bubbles
-- the bubble of a running tool plays a spinner animation from its icon cell to two cells before its title (3 cells with the indent of 6).
+- an event is named after the hook that sends it, a hook that sends twice adds a suffix. hook ➜ event {data}:
+  `session.start` ➜ `{cwd}` (also at every reload of the plugin), `session.end` ➜ `{reason}`,
+  `session.load` ➜ `{}` once the swapped conversation is bound (`/resume`, `/clear`, `/branch`, `/rewind`),
+  `session.state` ➜ `{status waitingFor}`, `session.attach` ➜ `{surface client}`, `session.detach` ➜ `{surface client reason}`,
+  `session.compact` ➜ `{trigger agent}`, `prompt.submit` ➜ `{text command isMeta}` (the full prompt, up to 20000 chars),
+  `turn.start` ➜ `{turn agent}`, `turn.complete` ➜ `{turn agent reason}`,
+  `tool.run` ➜ `tool.run {id name agent file pattern command description}` before the run and `tool.run.done` with `denied isError` after it
+  (only calls that were allowed reach it; ked's own `sendEvent` is skipped). `turn.step` (one model request, an async generator hook)
+  ➜ `turn.step {turn index model agent}`, `turn.step.text {turn index block text agent}` and `turn.step.done {turn index stop agent}`
+- `turn.step.text` batches the streamed text of a block: when `FLUSH` (100 ms) has passed only the complete lines are sent, the rest
+  waits for its line break. a new block, any other chunk and the end of the stream send everything. every chunk is passed on unchanged
+- `tool.call` and `session.append` are commented out in the plugin: `tool.run` and the stream carry the same. any `tool.*` hook turns off
+  the background move of web fetches and searches and the live output of served calls, for every tool it may match
+- `coco.onEvent` logs every event as one `✉ name key:value …` line (newlines as `⏎`, values cut at `coco.LOGMAX`) and posts it as
+  `coco.event name data`, unknown ones are answered and ignored. `prompt.submit` and `session.load` announce the session, see the feed above.
+  the others count only for the followed session and the main loop (no agent):
+  `session.state`: busy after idle ➜ `nutshell.update turn:'start'` and the stream texts reset, idle ➜ `turn:'end'` and the message `done`,
+  waiting ➜ `waiting for permission` or `waiting for an answer`.
+  `prompt.submit` posts a local prompt bubble (not meta, no commands, nothing that starts with `<`).
+  `tool.run` posts a live tool bubble `{type toolId}` titled by `sessions.toolTitle`, sets the spinner's action and `running:id on:true`,
+  `tool.run.done` turns it off (not ked's own tools). `turn.step.text` adds up the text per block and posts `nutshell.stream {key text}`
+  with the whole text so far, key `turn:index:block`. once events arrive (`coco.live`) the feed's own `turn` and `action` updates are dropped
+- the bubble of a running tool plays a spinner animation from its icon cell to one cell before its title (4 cells with the indent of 6).
   `spinner.toolAnimation title tool type` picks it: `spinner.TOOL` maps an animation name to `[regex alias]`, the first one whose regex
   matches the title wins. it plays the animation of that name, the alias while there is none of that name yet: try out existing ones
   as the alias, give the settled one its name (a flip in `flips.kode`) to hardwire it. the config's `nutshell.spinner.tool`
@@ -182,8 +190,11 @@ coco, the co-coder, is claude seen from ked. the module `kode/ked/coco` is the w
   `nutshell.spinner.animation` and `spinner.ANIMATION`, else `spinner.FALLBACK`. each running tool has its own `spinner`
   (`turns.running[id].spin`, opt `{animation colors bg}`), laid out over those cells in `postDraw`, it ticks like the one of the prompt.
   a spinner whose bubble is scrolled away is laid out empty. the tool's end stops its spinner, `turn:'end'` stops all
-- it lives in `~/.claude/hooks/ked-events`, versioned with `~/.claude`, not in the ked repo.
-  `CLAUDE_CODE_PLUGIN_DIRS` in the env of `~/.claude/settings.json` loads it in every session and reloads it on save
+- it lives in `~/.claude`, versioned there, not in the ked repo: the source `~/.claude/kode/ked-events.kode`, compiled with
+  `~/s/ked/kk -k kode/ked-events.kode` (run in `~/.claude`) to `~/.claude/js/ked-events.js`, `js/hooks/hooks.json` names it.
+  `claude plugin validate ~/.claude/js` checks it: a streaming hook must be an `async function*`, every hook a function literal.
+  `CLAUDE_CODE_PLUGIN_DIRS` in the env of `~/.claude/settings.json` loads `~/.claude/js` in every session, a change reloads it
+  when the turn that made it ends. its own failures go to `ked-events.err`, the last event's name to `ked-events.last`, both in `~/.claude/js`
 
 ## open
 

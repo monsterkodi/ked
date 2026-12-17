@@ -51,6 +51,40 @@ for a in x
 
 A `for` loop is never an implicit return value: it doesn't collect its results, use `map` or a list comprehension instead.
 
+### for ◯
+
+```kode
+f = ◯->
+    for ◯ chunk in stream()
+        log chunk
+```
+
+`for ◯ x in y` is `for await (x of y)`: it waits for each item of an async iterable, a stream or an async generator.
+`y` is iterated as it is, not through the list guard of a plain `for`. The variable is declared at the top of the function, no `const`.
+Only the `in` form, a single variable or an array pattern (`for ◯ [a b] in y`), and only inside a `◯->` function: anything else is a compile error.
+
+### generators
+
+```kode
+count = n ->
+    for i in 1..n
+        yield i
+    'done'
+
+relay = (next) ◯->
+    result = yield* next()
+    result
+```
+
+A function that contains `yield` or `yield*` is a generator: `->` becomes `function*`, `◯->` becomes `async function*`,
+methods get their `*` (`*a ()`, `static async *b ()`). Only the innermost function counts: a `yield` in a nested function
+makes that one the generator. `yield` alone yields nothing, `yield* g()` hands on every item of `g` and is the value `g` returns.
+`yield` outside of a function is a compile error, and it is no name.
+
+The implicit return still applies: the last expression is the generator's return value, which `yield*` hands to its caller.
+A generator whose return value matters to someone else, like a streaming hook whose result an engine takes,
+ends with a bare `⮐` unless it means to return something.
+
 ### each
 
 ```kode
@@ -315,6 +349,9 @@ f = (first) -> first
 ```
 
 `last [1 2]` and `last a` stay the operator even when a variable `last` exists. A bare `last` that is declared nowhere in the file is still an error.
+
+The same holds inside an implicit object: `send a:first b:x` is `send({a:first({b:x})})`, the rest of the line becomes the operand.
+Don't name a variable `first` or `last` when it is used as a value in front of more arguments.
 
 ### negative indexing
 
