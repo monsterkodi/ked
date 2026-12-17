@@ -277,10 +277,7 @@ use                 ◆ spinner
         @running ?= {}
         if id?
             @running[id]?.spin?.setBusy false
-            if on
-                @running[id] = {tool:tool}
-            else
-                delete @running[id]
+            if on ➜ @running[id] = tool:tool ➜ delete @running[id]
         post.emit 'redraw'
 
     stopRunning: =>

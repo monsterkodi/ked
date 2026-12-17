@@ -804,16 +804,36 @@ use ./utils ▪ kc ke
                 g: -> 3
             """
 
-        # TODO an implicit object in the then of a one-line if swallows the else branch as keys:
-        #     o[k] = {t:t,then:then,delete o[k]:delete o[k]}
-        # found in ked/view/nutshell/turns.kode (setRunning), worked around with an if else block.
-        # ke  """
-        #     o = {k:1}
-        #     t = 2
-        #     f = (on) -> if on ➜ o.k = t:t ➜ delete o.k
-        #     f false
-        #     o
-        #     """ ▸ {}
+        ke  """
+            o = {k:1}
+            t = 2
+            f = (on) -> if on ➜ o.k = t:t ➜ delete o.k
+            f false
+            o
+            """ ▸ {}
+
+        ke  """
+            o = {}
+            t = 2
+            f = (on) -> if on ➜ o.k = t:t u:3 ➜ delete o.k
+            f true
+            o
+            """ ▸ {k:{t:2 u:3}}
+
+        ke  """
+            o = {}
+            f = (on) -> if on then o.k = t:1 else o.k = 2
+            f false
+            o
+            """ ▸ {k:2}
+
+        ke  """
+            g = (v) -> v
+            f = (on) -> if on ➜ g t:1 ➜ 2
+            [f(true) f(false)]
+            """ ▸ [{t:1} 2]
+
+        ke  "x = then:1 else:2" ▸ {then:1 else:2}
 
     ▸ nicer
               
