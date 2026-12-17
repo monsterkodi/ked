@@ -614,16 +614,18 @@ lineInfo = file needle ->
         updates ▸ [{turn:'start'}]
 
         updates = []
-        ◯ send 'session.append.tool_use' {id:'t1' name:'Bash'}
-        ◯ send 'session.append.tool_use' {id:'t2' name:'Read'}
-        ◯ send 'session.append.tool_use' {id:'k' name:'mcp__ked__queryKedLog'}
-        ◯ send 'session.append.tool_use' {id:'s' name:'Bash' agent:'sub'}
-        ◯ send 'session.append.tool_use' {id:'x' name:'Bash'} slash.path(proj 'other.jsonl')
+        ◯ send 'session.append.tool_use' {id:'a' name:'Bash'}
+        ◯ send 'tool.run' {id:'t1' name:'Bash'}
+        ◯ send 'tool.run' {id:'t2' name:'Read'}
+        ◯ send 'tool.run' {id:'k' name:'mcp__ked__queryKedLog'}
+        ◯ send 'tool.run' {id:'s' name:'Bash' agent:'sub'}
+        ◯ send 'tool.run' {id:'x' name:'Bash'} slash.path(proj 'other.jsonl')
         updates ▸ [{action:'tool' tool:'Bash'} {running:'t1' on:true tool:'Bash'} {action:'read' tool:'Read'} {running:'t2' on:true tool:'Read'}]
 
         updates = []
-        ◯ send 'session.append.tool_result' {id:'t2'}
+        ◯ send 'tool.run.done' {id:'t2'}
         ◯ send 'session.append.tool_result' {id:'t1'}
+        ◯ send 'tool.run.done' {id:'t1'}
         updates ▸ [{running:'t2' on:false} {action:'tool' tool:'Bash'} {running:'t1' on:false} {action:null tool:null}]
 
         fs.appendFileSync file JSON.stringify(type:'user' message:{role:'user' content:'go'}) + '\n'

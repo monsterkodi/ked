@@ -122,9 +122,9 @@ use fs net readline
             'prompt.submit' 'session.load' ➜ ⮐ @announce args.transcript claude
         ⮐ kedbridge.textResult 'not followed' if not (args.transcript is str) or slash.name(args.transcript) != @claudeSession
         switch name
-            'session.state'              ➜ @onSessionState data
-            'session.append.tool_use'    ➜ @onToolCall data
-            'session.append.tool_result' ➜ @onToolResult data
+            'session.state' ➜ @onSessionState data
+            'tool.run'      ➜ @onToolRun data
+            'tool.run.done' ➜ @onToolRunDone data
         kedbridge.textResult 'ok'
 
     @eventLine: name data ->
@@ -149,7 +149,7 @@ use fs net readline
             post.emit 'nutshell.update' turn:'end'
             kedmcp.say 'done' true
 
-    onToolCall: data =>
+    onToolRun: data =>
 
         ⮐ if data.agent or not (data.id is str) or not (data.name is str) or data.name.startsWith('mcp__ked__')
         @live = true
@@ -158,7 +158,7 @@ use fs net readline
         post.emit 'nutshell.update' action:sessions.toolType(data.name) tool:data.name
         post.emit 'nutshell.update' running:data.id on:true tool:data.name
 
-    onToolResult: data =>
+    onToolRunDone: data =>
 
         index = (@running ? []).findIndex (r) -> r.id == data.id
         ⮐ if index < 0
