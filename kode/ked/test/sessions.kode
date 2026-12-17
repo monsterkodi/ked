@@ -497,7 +497,7 @@ lineInfo = file needle ->
         old   = sock pid:2 cwd:'/w' session:'old'
         file  = slash.path proj 'spare.jsonl'
 
-        ◯ server.onLine spare JSON.stringify(id:7 name:'sendEvent' args:{event:'promptSubmit' transcript:file})
+        ◯ server.onLine spare JSON.stringify(id:7 name:'sendEvent' args:{event:'prompt.submit' transcript:file})
         out[-1].id           ▸ 7
         out[-1].result.isError? ▸ false
         server.claudeSession ▸ 'spare'
@@ -526,11 +526,11 @@ lineInfo = file needle ->
         sent                 ▸ ['hi']
         server.claudeSession ▸ 'spare'
 
-        ◯ server.onLine old JSON.stringify(id:9 name:'sendEvent' args:{event:'sessionLoad' transcript:slash.path(proj 'old.jsonl')})
+        ◯ server.onLine old JSON.stringify(id:9 name:'sendEvent' args:{event:'session.load' transcript:slash.path(proj 'old.jsonl')})
         server.claudeSession ▸ 'old'
         server.feedSession   ▸ 'old'
 
-        ◯ server.onLine old JSON.stringify(id:10 name:'sendEvent' args:{event:'promptSubmit'})
+        ◯ server.onLine old JSON.stringify(id:10 name:'sendEvent' args:{event:'prompt.submit'})
         out[-1].result.isError ▸ true
         ◯ server.onLine old JSON.stringify(id:11 name:'sendEvent' args:{})
         out[-1].result.isError ▸ true
@@ -546,10 +546,10 @@ lineInfo = file needle ->
 
   ▸ the log line of an event
 
-        coco.eventLine('toolCallEnd' {id:'t1' name:'Bash' denied:false isError:true}) ▸ '✉ toolCallEnd id:t1 name:Bash denied:false isError:true'
-        coco.eventLine('turnStart' {turn:'u2' agent:undefined}) ▸ '✉ turnStart turn:u2'
-        coco.eventLine('sessionLoad' {})                       ▸ '✉ sessionLoad'
-        coco.eventLine('promptSubmit' {text:'a b' nested:{x:1}}) ▸ '✉ promptSubmit text:a b nested:{"x":1}'
+        coco.eventLine('tool.call.done' {id:'t1' name:'Bash' denied:false isError:true}) ▸ '✉ tool.call.done id:t1 name:Bash denied:false isError:true'
+        coco.eventLine('turn.start' {turn:'u2' agent:undefined})   ▸ '✉ turn.start turn:u2'
+        coco.eventLine('session.load' {})                          ▸ '✉ session.load'
+        coco.eventLine('prompt.submit' {text:'a b' nested:{x:1}})  ▸ '✉ prompt.submit text:a b nested:{"x":1}'
 
   ▸ an announced switch to another session replays its transcript
 
@@ -566,7 +566,7 @@ lineInfo = file needle ->
         grab = (text) -> got.push text
         post.on 'nutshell.message' grab
         sock = claude:{pid:1 cwd:'/w' session:'a'}, write:(->)
-        announce = (s) -> server.onLine sock JSON.stringify(id:1 name:'sendEvent' args:{event:'promptSubmit' transcript:slash.path(proj "#{s}.jsonl")})
+        announce = (s) -> server.onLine sock JSON.stringify(id:1 name:'sendEvent' args:{event:'prompt.submit' transcript:slash.path(proj "#{s}.jsonl")})
 
         ◯ announce 'a'
         server.pollFeed()
@@ -607,23 +607,23 @@ lineInfo = file needle ->
         post.on 'nutshell.update'  grabUpdate
         post.on 'nutshell.message' grabText
 
-        ◯ send 'promptSubmit' {}
+        ◯ send 'prompt.submit' {}
         server.pollFeed()
         updates = []
-        ◯ send 'sessionState' {status:'busy'}
+        ◯ send 'session.state' {status:'busy'}
         updates ▸ [{turn:'start'}]
 
         updates = []
-        ◯ send 'toolCall' {id:'t1' name:'Bash'}
-        ◯ send 'toolCall' {id:'t2' name:'Read'}
-        ◯ send 'toolCall' {id:'k' name:'mcp__ked__queryKedLog'}
-        ◯ send 'toolCall' {id:'s' name:'Bash' agent:'sub'}
-        ◯ send 'toolCall' {id:'x' name:'Bash'} slash.path(proj 'other.jsonl')
+        ◯ send 'session.append.tool_use' {id:'t1' name:'Bash'}
+        ◯ send 'session.append.tool_use' {id:'t2' name:'Read'}
+        ◯ send 'session.append.tool_use' {id:'k' name:'mcp__ked__queryKedLog'}
+        ◯ send 'session.append.tool_use' {id:'s' name:'Bash' agent:'sub'}
+        ◯ send 'session.append.tool_use' {id:'x' name:'Bash'} slash.path(proj 'other.jsonl')
         updates ▸ [{action:'tool' tool:'Bash'} {running:'t1' on:true tool:'Bash'} {action:'read' tool:'Read'} {running:'t2' on:true tool:'Read'}]
 
         updates = []
-        ◯ send 'toolResult' {id:'t2'}
-        ◯ send 'toolResult' {id:'t1'}
+        ◯ send 'session.append.tool_result' {id:'t2'}
+        ◯ send 'session.append.tool_result' {id:'t1'}
         updates ▸ [{running:'t2' on:false} {action:'tool' tool:'Bash'} {running:'t1' on:false} {action:null tool:null}]
 
         fs.appendFileSync file JSON.stringify(type:'user' message:{role:'user' content:'go'}) + '\n'
@@ -632,11 +632,11 @@ lineInfo = file needle ->
         updates.filter((u) -> u.turn? or u.hasOwnProperty('action')) ▸ []
 
         texts = []
-        ◯ send 'sessionState' {status:'waiting' waitingFor:'permission prompt'}
-        ◯ send 'sessionState' {status:'busy'}
+        ◯ send 'session.state' {status:'waiting' waitingFor:'permission prompt'}
+        ◯ send 'session.state' {status:'busy'}
         updates = []
-        ◯ send 'sessionState' {status:'idle'}
-        ◯ send 'sessionState' {status:'idle'}
+        ◯ send 'session.state' {status:'idle'}
+        ◯ send 'session.state' {status:'idle'}
         texts   ▸ ['waiting for permission' 'done']
         updates ▸ [{turn:'end'}]
 

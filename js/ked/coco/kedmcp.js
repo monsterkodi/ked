@@ -57,7 +57,7 @@ showMessage
 
 sendEvent
     tell ked what happens in a claude session. the ked-events plugin sends these, there is no need to call it yourself
-    event         string: the name of the event, promptSubmit sessionLoad sessionState toolCall toolResult and others (required)
+    event         string: the name of the event, named after the hook that sends it: prompt.submit session.load session.state session.append.tool_use tool.call tool.call.done and others (required)
     transcript    string: absolute path of the session's transcript, a jsonl file
     data          object: the fields of the event
 
