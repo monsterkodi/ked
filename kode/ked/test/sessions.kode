@@ -612,7 +612,7 @@ lineInfo = file needle ->
         ◯ send 'toolCall' {id:'k' name:'mcp__ked__queryKedLog'}
         ◯ send 'toolCall' {id:'s' name:'Bash' agent:'sub'}
         ◯ send 'toolCall' {id:'x' name:'Bash'} slash.path(proj 'other.jsonl')
-        updates ▸ [{action:'tool' tool:'Bash'} {running:'t1' on:true} {action:'read' tool:'Read'} {running:'t2' on:true}]
+        updates ▸ [{action:'tool' tool:'Bash'} {running:'t1' on:true tool:'Bash'} {action:'read' tool:'Read'} {running:'t2' on:true tool:'Read'}]
 
         updates = []
         ◯ send 'toolResult' {id:'t2'}

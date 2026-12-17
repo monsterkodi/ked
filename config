@@ -6,6 +6,10 @@ nutshell
                         # spinner
                         #     animation
                         #         thinking  kitt
+                        #     tool
+                        #         test      pulse
+                        #         commit    bolide
+                        #         fallback  comet
 dirtree
                         follow              true
                         maxFollowDepth      0

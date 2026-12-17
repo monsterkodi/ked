@@ -173,8 +173,10 @@ coco, the co-coder, is claude seen from ked. the module `kode/ked/coco` is the w
   `waiting for permission` or `waiting for an answer`. `toolCall` and `toolResult` of the main loop (no agent, not ked's own tools)
   set the spinner's action and `nutshell.update running:id on:bool`. once events arrive (`coco.live`) the feed's own `turn` and `action`
   updates are dropped, the feed still brings the bubbles
-- the turns show a running tool with a braille spinner in place of its icon (`turns.SPIN`, `msg.spin`). a 100 ms timer writes only those
-  cells, like the spinner of the prompt. `turn:'end'` stops all
+- the bubble of a running tool plays a spinner animation from its icon cell to two cells before its title (3 cells with the indent of 6).
+  `spinner.toolAnimation title tool type` picks it: the first word of the title, then the tool name, then the bubble type, that
+  `nutshell.spinner.tool` of the config (over `spinner.TOOL`) names, else its `fallback`. a timer at `nutshell.spinnerFps` writes only
+  those cells (`turns.spinTick`), like the spinner of the prompt. `turn:'end'` stops all
 - it lives in `~/.claude/hooks/ked-events`, versioned with `~/.claude`, not in the ked repo.
   `CLAUDE_CODE_PLUGIN_DIRS` in the env of `~/.claude/settings.json` loads it in every session and reloads it on save
 

@@ -13,6 +13,22 @@ use              ◆ flip flips
 ###
 
     @ANIMATION: thinking:'raider' bash:'radar' edit:'bolide' compact:'pulse'
+
+    @TOOL:
+        run:     'kitt'
+        bash:    'radar'
+        edit:    'bolide'
+        write:   'bolide'
+        read:    'pulse'
+        fallback: 'comet'
+
+    @toolAnimation: title tool type ->
+
+        table = Object.assign {} spinner.TOOL config.get('nutshell.spinner.tool' {})
+        words = (title ? '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter (w) -> w.length
+        for key in words.concat([tool?.toLowerCase() type])
+            ⮐ table[key] if key and table[key] is str
+        table.fallback
     
     @animations:
         

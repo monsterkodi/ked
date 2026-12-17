@@ -7,6 +7,7 @@ use ../../util      ◆ syntax config
 use ../../coco      ◆ sessions kedmcp
 use ../menu         ◆ differfile
 use ../base         ◆ msg
+use                 ◆ spinner
 
 ■turns□editor
 ###
@@ -18,7 +19,6 @@ use ../base         ◆ msg
     @MAX:            200
     @MAX_DELTA_ROWS: 1000
     @INDENT:         6
-    @SPIN:           ['⠋' '⠙' '⠹' '⠸' '⠼' '⠴' '⠦' '⠧' '⠇' '⠏']
     @CODE_PAD:       2
     @GROUP:          task:'ask' read:'edit' write:'edit'
     @SPACED_TYPES:   ['ask' 'task' 'answer' 'compact']
@@ -102,7 +102,7 @@ use ../base         ◆ msg
     onUpdate: update =>
 
         if update?.running?
-            @setRunning update.running update.on
+            @setRunning update.running update.on update.tool
             ⮐
         if update?.turn == 'end'
             @running = {}
@@ -273,31 +273,55 @@ use ../base         ◆ msg
         @state.setCursors [[x cy]]
         @state.initView()
 
-    setRunning: id on =>
+    setRunning: id on tool =>
 
         @running ?= {}
         if id?
-            if on ➜ @running[id] = true ➜ delete @running[id]
+            if on ➜ @running[id] = start:Date.now() tool:tool ➜ delete @running[id]
         if valid(@running) and not @spinTimer
-            @spinTimer = setInterval @spinTick 100
+            fps = max 1 config.get('nutshell.spinnerFps' 30)
+            @spinTimer = setInterval @spinTick 1000/fps
             @spinTimer.unref?()
         else if empty(@running) and @spinTimer
             clearInterval @spinTimer
             delete @spinTimer
         post.emit 'redraw'
 
-    spinFrame: => turns.SPIN[int(Date.now()/100) % turns.SPIN.length]
+    spinFrame: s =>
+
+        fps   = max 1 config.get('nutshell.spinnerFps' 30)
+        step  = int (Date.now()-s.start)*fps/1000
+        cells = spinner.cells s.name step s.chars.length s.colors
+        s.chars.map (c,i) -> cells?[i] ? {char:' ' fg:s.colors[0]}
 
     spinTick: =>
 
-        frame = @spinFrame()
-        out   = ''
+        out = ''
         for s in @spun ? []
-            continue if @screen.get_char(s.x s.y) != s.char
-            @screen.set s.x s.y frame s.fg s.bg
-            s.char = frame
-            out += "\x1b[#{s.y+1};#{s.x+1}H" + color.fg_rgb(s.fg) + color.bg_rgb(s.bg) + frame
+            frame = @spinFrame s
+            for cell,i in frame
+                x = s.x+i
+                continue if @screen.get_char(x s.y) != s.chars[i]
+                @screen.set x s.y cell.char cell.fg s.bg
+                s.chars[i] = cell.char
+                out += "\x1b[#{s.y+1};#{x+1}H" + color.fg_rgb(cell.fg) + color.bg_rgb(s.bg) + cell.char
         @screen.t.write "\x1b7#{out}\x1b[0m\x1b8" if out.length
+
+    spinMsg: m run =>
+
+        ⮐ if m.cells.cols < 3
+        cols = max 1 min(kseg.width(m.icon())+m.gap().length-2 m.cells.cols-2)
+        colors = theme.message[m.type] ? theme.message.tool
+        fg     = color.values colors.fg
+        bg    = m.cells.get_bg(1 0)
+        name  = spinner.toolAnimation(m.text run.tool m.type)
+        chars = (' ' for i in 0...cols)
+        pal   = [color.values(colors.symbol) fg color.darken(fg)]
+        s = x:m.cells.x+1, y:m.cells.y, bg:bg, start:run.start, name:name, colors:pal, chars:chars
+        for cell,i in @spinFrame(s)
+            m.cells.set 1+i 0 cell.char cell.fg s.bg
+            s.chars[i] = cell.char
+        @spun.push s
 
     postDraw: =>
 
@@ -316,12 +340,10 @@ use ../base         ◆ msg
                 used += 1
             continue if item.line?
             m = item.msg
-            id     = m.ref?.id
-            m.spin = (id? and @running and @running[id]) ? @spinFrame() : null
+            id = m.ref?.id
             m.layout @cells.x @cells.y+row min(@cells.cols m.want()) 1
             m.draw()
-            if m.spin and m.cells.cols > 1
-                @spun.push x:m.cells.x+1 y:m.cells.y char:m.spin fg:m.cells.get_fg(1 0) bg:m.cells.get_bg(1 0)
+            @spinMsg m @running[id] if id? and @running and @running[id]
             shown.push m
 
         for m in @shown

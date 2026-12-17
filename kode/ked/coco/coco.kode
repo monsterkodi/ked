@@ -147,7 +147,7 @@ use fs net readline
         @running ?= []
         @running.push id:data.id name:data.name
         post.emit 'nutshell.update' action:sessions.toolType(data.name) tool:data.name
-        post.emit 'nutshell.update' running:data.id on:true
+        post.emit 'nutshell.update' running:data.id on:true tool:data.name
 
     onToolResult: data =>
 
