@@ -1084,9 +1084,29 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
 
         if not n.then ➜ @verb 'for expected then' n
 
+        ⮐ @for_await n if n.await
+
         switch n.inof.text
             'in' ➜ @for_in n
             'of' ➜ @for_of n
+
+    for_await: n ->
+
+        gi = @ind()
+
+        if n.vals.array?.items
+            vals = '[' + n.vals.array.items.map((v) => @mark(v.text v)).join(', ') + ']'
+        else
+            vals = @mark n.vals.text n.vals
+
+        s  = "for await (#{vals} of #{@node n.list})\n"
+        s += gi + "{\n"
+        for e in n.then
+            s += @indent + @stmt(e) + '\n'
+        s += gi + "}"
+
+        @ded()
+        s
 
     for_in: n varPrefix='' lastPrefix='' lastPostfix='' lineBreak ->
 

@@ -2,6 +2,7 @@ var toExport = {}
 import utils from "./utils.js"
 let kc = utils.kc
 let ke = utils.ke
+let codemsg = utils.codemsg
 
 import kxk from "../../kxk.js"
 let sleep = kxk.sleep
@@ -52,10 +53,35 @@ toExport["await"] = async function ()
     {
         compare(await (delayed(42)),await (42))
     })
+    await section("for ◯ waits for each item", async function ()
+    {
+        compare(kc('f = ◯->\n    for ◯ c in g()\n        log c'),'\nasync function f ()\n{\n    var c\n\n    for await (c of g())\n    {\n        console.log(c)\n    }\n}')
+        compare(kc('f = ◯->\n    for ◯ c in g()\n        yield c'),'\nasync function* f ()\n{\n    var c\n\n    for await (c of g())\n    {\n        yield c\n    }\n}')
+        compare(kc('f = ◯->\n    for ◯ [a b] in g()\n        log a b'),'\nasync function f ()\n{\n    var a, b\n\n    for await ([a, b] of g())\n    {\n        console.log(a,b)\n    }\n}')
+        compare(kc('f = ◯->\n    for ◯ c in g() ➜ log c'),'\nasync function f ()\n{\n    var c\n\n    for await (c of g())\n    {\n        console.log(c)\n    }\n}')
+    })
+    await section("for ◯ needs an async function and in", async function ()
+    {
+        codemsg('f = ->\n    for ◯ c in g() ➜ log c','for ◯ needs a ◯-> function')
+        codemsg('for ◯ c in g() ➜ log c','for ◯ needs a ◯-> function')
+        codemsg('f = ◯->\n    for ◯ k,v of o ➜ log k',"for ◯ iterates with 'in'")
+    })
+    await section("for ◯ runs", async function ()
+    {
+        compare(await (ke(`src = ◯->
+    yield 1
+    yield 2
+collect = ◯->
+    r = []
+    for ◯ v in src()
+        r.push v*10
+    r
+collect()`)),await ([10,20]))
+    })
 }
 toExport["await"]._section_ = true
 toExport._test_ = true
 export default toExport
 
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiYXdhaXQuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uL2tvZGUva29kZS90ZXN0L2F3YWl0LmtvZGUiXSwibWFwcGluZ3MiOiI7T0FDTSxZQUFBO0lBQVE7SUFBRzs7T0FDUCxVQUFBO0lBQU07OztlQUVoQixTQUFVOztVQUNKLE1BQU07V0FDUjs7OztJQUltQyxRQUFuQyxHQUFHLDRCQUFrQztJQUNGLFFBQW5DLEdBQUcsK0JBQWtDO0lBQ0YsUUFBbkMsR0FBRywrQkFBa0M7SUFFaEIsUUFBckIsR0FBRyxtQkFBb0I7SUFDSixRQUFuQixHQUFHLGlCQUFrQjtJQUVLLFFBQTFCLEdBQUcsd0JBQXlCO0lBRWIsUUFBZixHQUFHLGFBQWM7SUFDRSxRQUFuQixHQUFHLGlCQUFrQjtJQUNILFFBQWxCLEdBQUcsZ0JBQWlCO0lBTW1CLFFBQXZDLEdBQUcscUNBQXNDO0lBSVYsUUFBL0IsR0FBRyw2QkFBOEI7Ozs7SUFPWCxRQUF0QixHQUFHLG9CQUFxQjtJQUNILFFBQXJCLEdBQUcsbUJBQW9CO0lBQ0YsUUFBckIsR0FBRyxtQkFBb0I7SUFFQyxRQUF4QixHQUFHLHNCQUF1Qjs7OztJQU1ILFFBQXZCLEdBQUcscUJBQXNCOzs7O0lBTUYsUUFBdkIsR0FBRyxxQkFBc0I7Ozs7OztRQVNULFFBQVosR0FBRyxVQUFXO1FBQ0QsUUFBYixHQUFHLFNBQVk7Ozs7UUFJSixlQUFYLFFBQVEsWUFBTSJ9
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiYXdhaXQuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uL2tvZGUva29kZS90ZXN0L2F3YWl0LmtvZGUiXSwibWFwcGluZ3MiOiI7T0FDTSxZQUFBO0lBQVE7SUFBRztJQUFHOztPQUNWLFVBQUE7SUFBTTs7O2VBRWhCLFNBQVU7O1VBQ0osTUFBTTtXQUNSOzs7O0lBSW1DLFFBQW5DLEdBQUcsNEJBQWtDO0lBQ0YsUUFBbkMsR0FBRywrQkFBa0M7SUFDRixRQUFuQyxHQUFHLCtCQUFrQztJQUVoQixRQUFyQixHQUFHLG1CQUFvQjtJQUNKLFFBQW5CLEdBQUcsaUJBQWtCO0lBRUssUUFBMUIsR0FBRyx3QkFBeUI7SUFFYixRQUFmLEdBQUcsYUFBYztJQUNFLFFBQW5CLEdBQUcsaUJBQWtCO0lBQ0gsUUFBbEIsR0FBRyxnQkFBaUI7SUFNbUIsUUFBdkMsR0FBRyxxQ0FBc0M7SUFJVixRQUEvQixHQUFHLDZCQUE4Qjs7OztJQU9YLFFBQXRCLEdBQUcsb0JBQXFCO0lBQ0gsUUFBckIsR0FBRyxtQkFBb0I7SUFDRixRQUFyQixHQUFHLG1CQUFvQjtJQUVDLFFBQXhCLEdBQUcsc0JBQXVCOzs7O0lBTUgsUUFBdkIsR0FBRyxxQkFBc0I7Ozs7SUFNRixRQUF2QixHQUFHLHFCQUFzQjs7Ozs7O1FBU1QsUUFBWixHQUFHLFVBQVc7UUFDRCxRQUFiLEdBQUcsU0FBWTs7OztRQUlKLGVBQVgsUUFBUSxZQUFNOzs7O1FBSWtDLFFBQWhELEdBQUcsOENBQStDO1FBQ0EsUUFBbEQsR0FBRyxnREFBaUQ7UUFDRSxRQUF0RCxHQUFHLG9EQUFxRDtRQUNmLFFBQXpDLEdBQUcsdUNBQXdDOzs7O1FBSTNDLFFBQVEscUNBQXVDO1FBQy9DLFFBQVEseUJBQXFDO1FBQzdDLFFBQVEsc0NBQXNDOzs7O1FBY3RDLGVBVlIsR0FBSTs7Ozs7Ozs7cUJBVVEsR0FBRyJ9

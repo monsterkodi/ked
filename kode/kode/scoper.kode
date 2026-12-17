@@ -110,6 +110,9 @@
                 for k in e.destruct.keys
                     insert k.target.text, 'curly'
 
+            if e.for?.await and @funcs[-1]?.arrow.text[0] != '◯'
+                @kode.errors.onError 'for ◯ needs a ◯-> function' tok:e.for.await
+
             if fv = e.for?.vals
                 
                 if fv.text

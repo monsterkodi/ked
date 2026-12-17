@@ -131,17 +131,22 @@ use ./utils ▪ firstLineCol lastLineCol
         
         @push 'for'
 
+        awt = tokens.shift() if tokens[0]?.text == '◯'
+
         vals = @exps 'for vals' tokens
-        
+
         if not vals?.length
             @onError "for is missing the variable to iterate" tok:tok
-            
+
         vals = vals[0] if vals.length == 1
 
         inof = tokens.shift()
 
         if inof?.text not in ['in' 'of']
             @onError "for is missing 'in' or 'of'" tok:tok
+
+        if awt and inof.text != 'in'
+            @onError "for ◯ iterates with 'in'" tok:inof
 
         list = @exp tokens
 
@@ -159,7 +164,8 @@ use ./utils ▪ firstLineCol lastLineCol
             inof:   inof
             list:   list
             then:   thn
-        f.step = step if step
+        f.step  = step if step
+        f.await = awt if awt
         for:f
 
     forStep: list tokens ->

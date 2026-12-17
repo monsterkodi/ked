@@ -1,5 +1,5 @@
 
-use ./utils ▪ kc ke
+use ./utils ▪ kc ke codemsg
 use ../../kxk ▪ sleep
     
 delayed = value ◯->
@@ -67,4 +67,30 @@ delayed = value ◯->
     ▸ an async comparison waits for both sides
     
         delayed 42 ◯▸ 42
-    
+
+    ▸ for ◯ waits for each item
+
+        kc 'f = ◯->\n    for ◯ c in g()\n        log c' ▸ '\nasync function f ()\n{\n    var c\n\n    for await (c of g())\n    {\n        console.log(c)\n    }\n}'
+        kc 'f = ◯->\n    for ◯ c in g()\n        yield c' ▸ '\nasync function* f ()\n{\n    var c\n\n    for await (c of g())\n    {\n        yield c\n    }\n}'
+        kc 'f = ◯->\n    for ◯ [a b] in g()\n        log a b' ▸ '\nasync function f ()\n{\n    var a, b\n\n    for await ([a, b] of g())\n    {\n        console.log(a,b)\n    }\n}'
+        kc 'f = ◯->\n    for ◯ c in g() ➜ log c' ▸ '\nasync function f ()\n{\n    var c\n\n    for await (c of g())\n    {\n        console.log(c)\n    }\n}'
+
+    ▸ for ◯ needs an async function and in
+
+        codemsg 'f = ->\n    for ◯ c in g() ➜ log c'   'for ◯ needs a ◯-> function'
+        codemsg 'for ◯ c in g() ➜ log c'             'for ◯ needs a ◯-> function'
+        codemsg 'f = ◯->\n    for ◯ k,v of o ➜ log k' "for ◯ iterates with 'in'"
+
+    ▸ for ◯ runs
+
+        ke  """
+            src = ◯->
+                yield 1
+                yield 2
+            collect = ◯->
+                r = []
+                for ◯ v in src()
+                    r.push v*10
+                r
+            collect()
+            """ ◯▸ [10 20]
