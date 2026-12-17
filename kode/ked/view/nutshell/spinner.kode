@@ -20,11 +20,12 @@ use              ◆ flip flips
     @FALLBACK: 'comet'
 
     @TOOL:
-        toolTest: [/\btests?\b/i         'square']
-        toolRead: [/\b(read|inspect)\b/i 'colon' ]
-        toolFind: [/\b(find|look)\b/i    'radar' ]
-        compile:  [/\b(compile|transpile)\b/i    ]
-        commit:   [/\b(commit)\b/i               ]
+        toolTest:  [/\btests?\b/i         'square']
+        toolRead:  [/\b(read|inspect)\b/i 'colon' ]
+        toolFind:  [/\b(find|look)\b/i    'radar' ]
+        compile:   [/\b(compile|transpile)\b/i    ]
+        commit:    [/\b(commit)\b/i               ]
+        WebSearch: ['websearch']
         
     @animations:
         
@@ -149,9 +150,11 @@ use              ◆ flip flips
 
         text = title ? ''
         for [name rx alias] in spinner.toolRules()
+            ⮐ rx if name == tool
             continue if not (rx instanceof RegExp) or not rx.test(text)
             ⮐ name  if spinner.animations[name]
             ⮐ alias if alias and spinner.animations[alias]
+            
         spinner.FALLBACK
 
     @palette: fg ->

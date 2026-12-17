@@ -130,5 +130,7 @@ flips =
     compile:
         glyph:  seq:'࿎༛༜࿏༞༟' speed:0.25 phase:'random'
         
+    websearch:
+        glyph:  seq:['ᡲᢞᢟᢪᢜᢥᢤᡱ''මඹමව''ᣃᡷᡭᣅᣢᢾᣡᢿ''ጨጩጪጨጮጭጫጨጬ'] pick:'cell' speed:0.25 phase:'random'
 
 export flips

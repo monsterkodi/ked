@@ -1337,12 +1337,10 @@ outsideBody = """
         turns.msgs[0].body ▸ outsideBody
         turns.msgs[0].ref.resOffset ▸ 10
 
+    
     ▸ the animation of a running tool is picked by the words of its title
 
         spinner = nutshell.spinner.constructor
-        for name,rx of spinner.TOOL
-            rx[0] instanceof RegExp ▸ true
-
         saved = spinner.TOOL
         spinner.TOOL =
             toolTest: [/\btests?\b/i     'square']

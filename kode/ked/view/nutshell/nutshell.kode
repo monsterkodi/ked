@@ -13,12 +13,12 @@ use              ◆ turns prompt spinner status nutmenu
         super @screen 'nutshell'
 
         @isVisible  = false
-        @turns      = new turns   @screen 'nutshell_turns'
-        @prompt     = new prompt  @screen 'nutshell_prompt'
-        @resizer    = new resizer @screen 'nutshell_resizer' 'horizontal'
-        @spinner    = new spinner @screen
-        @status     = new status  @screen
-        @nutmenu    = new nutmenu @screen @turns
+        @turns      = new turns    @screen 'nutshell_turns'
+        @prompt     = new prompt   @screen 'nutshell_prompt'
+        @resizer    = new resizer  @screen 'nutshell_resizer' 'horizontal'
+        @spinner    = new spinner  @screen
+        @status     = new status   @screen
+        @nutmenu    = new nutmenu  @screen @turns
         @titleDrop  = new dropdown @screen 'nutshell_title' focus:'nutshell_prompt'
 
         @resizer.on   'resize' @onResizer
