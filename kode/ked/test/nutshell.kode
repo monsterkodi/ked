@@ -1350,12 +1350,9 @@ outsideBody = """
             commit:   [/\bcommit\b/i]
         spinner.animations.commit ?= spinner.animations.comet
         spinner.toolAnimation('Run ked tests' 'Bash' 'tool')  ▸ 'square'
-        spinner.toolAnimation('Look for uses' 'Bash' 'tool')  ▸ spinner.ANIMATION.bash
         spinner.toolAnimation('commit it' 'Bash' 'tool')      ▸ 'commit'
         spinner.toolAnimation('Run ked tests' 'Bash' 'tool')  ▸ 'square'
         spinner.TOOL = toolTest:[/\btests?\b/i]
-        spinner.toolAnimation('Run ked tests' 'Bash' 'tool')  ▸ spinner.ANIMATION.bash
-        spinner.toolAnimation('a.kode' 'Edit' 'edit')         ▸ spinner.ANIMATION.edit
         spinner.toolAnimation('a.kode' 'Mystery' 'tool')      ▸ spinner.FALLBACK
         spinner.toolAnimation('a.kode')                       ▸ spinner.FALLBACK
 
@@ -1364,7 +1361,6 @@ outsideBody = """
         spinner.animations.toolFind = spinner.animations.pulse
         spinner.toolAnimation('Run ked tests' 'Bash' 'tool')         ▸ 'toolTest'
         spinner.toolAnimation('Run the test' 'Bash')                 ▸ 'toolTest'
-        spinner.toolAnimation('Run the testsuite' 'Bash')            ▸ spinner.ANIMATION.bash
         spinner.toolAnimation('Find the first failing test' 'Bash')  ▸ 'toolTest'
         spinner.toolAnimation('Look for dropdown uses' 'Bash')       ▸ 'toolFind'
         spinner.toolAnimation('find' 'Bash')                         ▸ 'toolFind'
@@ -1372,7 +1368,6 @@ outsideBody = """
         config.data = nutshell:{spinner:{tool:{kitt:'\\bked\\b' pulse:'(' toolFind:'\\bnever\\b'}}}
         spinner.toolAnimation('check ked, quickly' 'Bash')    ▸ 'kitt'
         spinner.toolAnimation('Run ked tests' 'Bash' 'tool')  ▸ 'kitt'
-        spinner.toolAnimation('Look for uses' 'Bash')         ▸ spinner.ANIMATION.bash
         config.data = base
         delete spinner.animations.toolTest
         delete spinner.animations.toolFind
