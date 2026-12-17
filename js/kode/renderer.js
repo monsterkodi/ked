@@ -2358,7 +2358,7 @@ ${i}})(${this.node(n.lhs)})
         var s
 
         s = this.node(e)
-        if (!prefix && _k_.in(kstr.lstrip(s)[0],'(['))
+        if (!prefix && _k_.in(kstr.lstrip(s)[0],'([▾'))
         {
             s = ';' + s
         }

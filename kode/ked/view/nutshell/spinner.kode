@@ -23,6 +23,7 @@ use              ◆ flip flips
         toolTest: [/\btests?\b/i         'square']
         toolRead: [/\b(read|inspect)\b/i 'colon' ]
         toolFind: [/\b(find|look)\b/i    'radar' ]
+        compile:  [/\b(compile|transpile)\b/i    ]
         commit:   [/\b(commit)\b/i               ]
         
     @animations:

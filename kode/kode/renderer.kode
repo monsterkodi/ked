@@ -1575,7 +1575,7 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
     stmt: e prefix='' ->
 
         s = @node e
-        if not prefix and kstr.lstrip(s)[0] in '(['
+        if not prefix and kstr.lstrip(s)[0] in '([▾'
             s = ';' + s
         prefix + s
 

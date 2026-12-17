@@ -256,18 +256,42 @@ use ./utils ▪ kc ke
                 }
                 """
 
-            # TODO an optional call in a for body has no leading ; so js calls the result of the line before:
-            #     a.set(b)
-            #     (typeof c.d === "function" ? c.d(e) : undefined)
-            # found in ked/view/colmns/sheenode.kode (onNode), worked around with an if.
-            # ke  """
-            #     r = []
-            #     o = set: (v) -> r.push v
-            #     for x in [1]
-            #         o.set x
-            #         o.d? x
-            #     r
-            #     """ ▸ [1]
+            ke  """
+                r = []
+                o = set: (v) -> r.push v
+                for x in [1]
+                    o.set x
+                    o.d? x
+                r
+                """ ▸ [1]
+
+            ke  """
+                r = []
+                o = set: (v) -> r.push v
+                for k,v of {a:1}
+                    o.set v
+                    v.s?.b false
+                r
+                """ ▸ [1]
+
+            ke  """
+                r = []
+                o = set: (v) -> r.push v
+                for x in [1..2]
+                    o.set x
+                    o.d?.e x
+                r
+                """ ▸ [1 2]
+
+            ke  """
+                r = []
+                o = set: (v) -> r.push v
+                f = ->
+                    o.set 1
+                    o.d? 2
+                f()
+                r
+                """ ▸ [1]
 
             # TODO an optional index whose index is an optional chain puts a ▾ into the js:
             #     (_a_=a) != null ? (_b_=_a_[▾b) != null ? _b_.c] : undefined : undefined

@@ -286,7 +286,7 @@ use                 ◆ spinner
     stopRunning: =>
 
         for id,run of @running ? {}
-            run.spin.setBusy false if run.spin
+            run.spin?.setBusy false
         @running = {}
 
     spinMsg: m run =>
