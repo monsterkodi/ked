@@ -7,6 +7,7 @@ use                ◆ vterm
 TRACKED = 200
 
 ■TTIO□events
+
 ###
     interfaces with the terminal
     handles mouse and keyboard input and
@@ -120,6 +121,15 @@ TRACKED = 200
     write: str =>
 
         @tracker.feedPlacements str if str.length < TRACKED
+
+        if @frame
+            @frame.push str
+            ⮐
+
+        @unframed = true
+        @send str
+
+    send: str =>
 
         if @headless
             @out.push str
@@ -432,8 +442,19 @@ TRACKED = 200
         else
             @hideCursor()
 
-    syncStart: => @write '\x1b[?2026h'
-    syncEnd:   => @write '\x1b[?2026l'
+    syncStart: => @frame = []
+
+    syncEnd: =>
+
+        ⮐ @send '\x1b[?2026l' if not @frame
+
+        frame  = @frame.join ''
+        @frame = null
+        ⮐ if empty frame
+        ⮐ if frame == @lastFrame and not @unframed
+        @lastFrame = frame
+        @unframed  = false
+        @send '\x1b[?2026h' + frame + '\x1b[?2026l'
             
     store:    => @write '\x1b7'
     restore:  => @write '\x1b8'

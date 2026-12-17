@@ -211,8 +211,8 @@ unype
 
 nutshell
     bg                                      #111   
-    prompt                                  #0a0a0a
-    promptFocus                             #234   
+    prompt                                  #111   
+    promptFocus                             #223   
     spinnerHead                             #8f8   
     spinnerBody                             #9c9   
     spinnerTail                             #4c664c
@@ -220,8 +220,8 @@ nutshell
     gaugeDaily                              #d7af00
     gaugeWeekly                             #0087d7
     frame                                   #111   
-    actions                                 #444
-    title                                   #666
+    actions                                 #444   
+    title                                   #666   
 
 message
     error

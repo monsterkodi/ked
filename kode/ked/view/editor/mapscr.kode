@@ -12,7 +12,7 @@ use                 ◆ mapview
         
         super @editor.screen @editor.state
         
-        @state.on 'view.changed' @drawKnob
+        @state.on 'view.changed' -> post.emit 'redraw'
         
         @pointerType = 'pointer'
         

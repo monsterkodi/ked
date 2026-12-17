@@ -24,7 +24,7 @@ pasteKeys = (chunks) ->
         t.cellsz ▸ [10 20]
         t.syncStart()
         t.syncEnd()
-        t.written() ▸ '\x1b[?2026h\x1b[?2026l'
+        t.written() ▸ ''
 
         seqs = t.parseData Buffer.from('\x1b[B\r')
         seqs.length ▸ 2
@@ -259,6 +259,43 @@ cell = ->
         s.set_attr 0 0 '~' [255 0 0]
 
         s.renderString().includes('\x1b[4:3m\x1b[58:2::255:0:0m') ▸ true
+
+  ▸ a frame is one write, an unchanged frame none
+
+        t = new ttio headless:true input:false cols:6 rows:1
+        s = new screen t
+        frame = (char extra) ->
+            t.out = []
+            s.init()
+            s.set 0 0 char null null
+            t.syncStart()
+            t.write extra if extra
+            s.render()
+            t.syncEnd()
+            t.out
+
+        out = frame 'a'
+        out.length ▸ 1
+        out[0].startsWith('\x1b[?2026h') ▸ true
+        out[0].endsWith('\x1b[?2026l')   ▸ true
+        out[0].includes('a')             ▸ true
+
+        frame('a') ▸ []
+
+        img = '\x1b_Gq=1,a=p,i=1,p=1,X=0,Y=0,w=1,h=1,z=1,C=1\x1b\\'
+        frame('a' img)[0].includes(img) ▸ true
+        frame('a' img) ▸ []
+        frame('a').length ▸ 1
+
+        t.write '\x1b[1;1Hz'
+        frame('a').length ▸ 1
+        frame('a') ▸ []
+
+        frame('b')[0].includes('b') ▸ true
+
+        t.out = []
+        t.syncEnd()
+        t.out ▸ ['\x1b[?2026l']
 
   ▸ init makes a new grid when the size changes
 

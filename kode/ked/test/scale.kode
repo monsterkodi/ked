@@ -1586,6 +1586,25 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
             screen.t.pixels = undefined
 
+        ▸ a view change moves the knob in the next frame
+
+            setup layout:[0 0 80 10] show:'mapscr' view:[0 0] lines:("l#{i}" for i in 0...40)
+
+            screen.t.pixels = pixels
+            mapscr.createImages()
+            mapscr.calcView()
+            mapscr.drawImages()
+
+            clearTimeout ked.redrawId
+            ked.redrawId = null
+            screen.t.out = []
+            state.setView [0 5]
+
+            screen.t.out      ▸ []
+            (ked.redrawId?)   ▸ true
+
+            screen.t.pixels = undefined
+
         ▸ the map follows inserted and removed lines
 
             setup layout:[0 0 80 10] show:'mapscr' lines:['aaa' 'bbb' 'ccc']

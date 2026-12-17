@@ -214,8 +214,8 @@
   },
   "nutshell": {
     "bg": "#111",
-    "prompt": "#0a0a0a",
-    "promptFocus": "#234",
+    "prompt": "#111",
+    "promptFocus": "#223",
     "spinnerHead": "#8f8",
     "spinnerBody": "#9c9",
     "spinnerTail": "#4c664c",

@@ -16,7 +16,7 @@ use ./view/colmns   ◆ browse dircol funcol quicky droop saveas
 use ./view/nutshell ◆ nutshell
 use child_process   ▪ exec
 
-FRAME_MS = 16
+FRAME_MS = 33
 FOCUS_HISTORY = 8
 
 Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider matrix:matrix radio:radio
@@ -1364,6 +1364,10 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
 
         ⮐ 0 if not @lastDraw?
         Math.max 0 @lastDraw + FRAME_MS - now
+
+    frameDue: => @redrawId? or @redrawWait(performance.now()+2) > 0
+
+    framed: => @lastDraw = performance.now()
 
     draw: =>
 

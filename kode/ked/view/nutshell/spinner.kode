@@ -201,9 +201,15 @@ use              ◆ flip flips
     @tickAll: ->
 
         spins = Array.from spinner.busy
+        ⮐ if empty spins
+        if ked?.frameDue?()
+            s.step += s.stepSize ? 1 for s in spins
+            ⮐
         out   = ''
         out  += s.tickOut() for s in spins
-        spins[0].screen.t.write "\x1b7#{out}\x1b[0m\x1b8" if out.length
+        ⮐ if not out.length
+        spins[0].screen.t.write "\x1b7#{out}\x1b[0m\x1b8"
+        ked?.framed?()
 
     @startClock: ->
 

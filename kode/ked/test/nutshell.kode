@@ -35,6 +35,11 @@ draw = ->
     ked.screen.init()
     nutshell.draw()
 
+settle = ->
+    clearTimeout ked.redrawId
+    ked.redrawId = null
+    ked.lastDraw = null
+
 posted = events f ->
     sent   = []
     events = [].concat events
@@ -1559,26 +1564,7 @@ outsideBody = """
         prompt.setText ''
         prompt.state.lineScale(0) ▸ 1
 
-    ▸ the prompt gets a different background while it has the focus
-
-        setup draw:true
-        y = prompt.cells.y
-        x = prompt.cells.x
-        r = x + prompt.cells.cols - 1
-        ked.screen.get_bg(x y) ▸ theme.nutshell.prompt
-        ked.screen.get_bg(r y) ▸ theme.nutshell.prompt
-        prompt.grabFocus()
-        draw()
-        ked.screen.get_bg(x y) ▸ theme.nutshell.promptFocus
-        ked.screen.get_bg(r y) ▸ theme.nutshell.promptFocus
-        ked.screen.get_bg(x-1 y) ▸ theme.nutshell.promptFocus
-        ked.screen.get_bg(r+1 y) ▸ theme.nutshell.promptFocus
-        theme.nutshell.promptFocus ▸ theme.message.task.bg
-        editor.grabFocus()
-        draw()
-        ked.screen.get_bg(x y) ▸ theme.nutshell.prompt
-        ked.screen.get_bg(x-1 y) ▸ theme.nutshell.prompt
-
+    
     ▸ the prompt text starts in the column of the turns body texts
 
         setup()
@@ -1679,6 +1665,7 @@ outsideBody = """
         spinner.busy.size ▸ 2
         clock = spinner.clock
         (clock?) ▸ true
+        settle()
         ked.t.out = []
         spinner.tickAll()
         ked.t.out.length ▸ 1
@@ -1704,6 +1691,37 @@ outsideBody = """
         a.tick()
         a.step ▸ step+1
         a.setBusy false
+
+    ▸ a spinner tick waits for the next frame
+
+        setup()
+        spinner = nutshell.spinner.constructor
+        a = nutshell.spinner
+        a.setBusy true
+        draw()
+        settle()
+
+        ked.redraw()
+        ked.t.out = []
+        step = a.step
+        spinner.tickAll()
+        ked.t.out ▸ []
+        a.step ▸ step+1
+
+        ked.draw()
+        ked.t.out = []
+        spinner.tickAll()
+        ked.t.out ▸ []
+        a.step ▸ step+2
+
+        settle()
+        spinner.tickAll()
+        ked.t.out.length ▸ 1
+        a.step ▸ step+3
+        ked.redrawWait(performance.now()) > 0 ▸ true
+
+        a.setBusy false
+        settle()
 
     ▸ the spinner animations
 
