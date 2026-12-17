@@ -152,10 +152,6 @@ use              ◆ flip flips
             continue if not (rx instanceof RegExp) or not rx.test(text)
             ⮐ name  if spinner.animations[name]
             ⮐ alias if alias and spinner.animations[alias]
-        # for key in [tool?.toLowerCase() type]
-        #     continue if not key
-        #     name = config.get "nutshell.spinner.animation.#{key}" spinner.ANIMATION[key]
-        #     ⮐ name if name and spinner.animations[name]
         spinner.FALLBACK
 
     @palette: fg ->
