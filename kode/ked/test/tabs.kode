@@ -116,20 +116,6 @@ titleRow = w=200 ->
         state.getText() ▸ 'new'
         ked.currentFile ▸ undefined
 
-    # TODO fails with --all
-    # ▸ the parked buffer becomes the first tab
-    #
-    #     ◯ fresh()
-    #     ked.newTab()
-    #     ◯ ked.load 'files/text/single.txt'
-    #     ked.newTab()
-    #
-    #     files().map((f) -> f?.split('/').pop()) ▸ ['single.txt' 'ipsum.txt']
-    #
-    #     ked.loadTab tabs.tabs[1]
-    #
-    #     files().map((f) -> f?.split('/').pop()) ▸ [undefined 'single.txt']
-
     ▸ listeners hear the swap
 
         ◯ fresh()
@@ -285,26 +271,6 @@ titleRow = w=200 ->
 
         state.mainCursor() ▸ [2 3]
 
-    # TODO fails with --all
-    # ▸ the session keeps the clean file tabs
-    #
-    #     ◯ fresh()
-    #     ked.newTab()
-    #     ◯ ked.load 'files/text/single.txt'
-    #     state.insert 'x'
-    #     ked.newTab()
-    #
-    #     tabs.paths().map((f) -> f.split('/').pop()) ▸ ['ipsum.txt']
-    #
-    #     ked.saveTabs()
-    #
-    #     ked.session.get('editor▸tabs').map((f) -> f.split('/').pop()) ▸ ['ipsum.txt']
-    #
-    #     tabs.clear()
-    #     ked.saveTabs()
-    #
-    #     ked.session.get('editor▸tabs') ▸ undefined
-
     ▸ restored tabs load when they are loaded
 
         ◯ fresh()
@@ -394,32 +360,6 @@ titleRow = w=200 ->
         row.indexOf('<') < x ▸ true
         row.indexOf('♦') < x ▸ true
         row[x+2...x+tabs.files[0].bubble.rounded.length-1].trim() ▸ 'ipsum.txt'
-
-    # TODO fails with --all
-    # ▸ the bubbles shorten with …
-    #
-    #     ◯ fresh()
-    #     ked.newTab()
-    #     ◯ ked.load 'files/text/single.txt'
-    #     ked.newTab()
-    #
-    #     tabs.fit 200
-    #     full = tabs.rounded.length
-    #     tabs.rounded.includes '…' ▸ false
-    #
-    #     tabs.fit full-4
-    #
-    #     tabs.rounded.length <= full-4                ▸ true
-    #     tabs.files.map((f) -> f.rounded.includes '…') ▸ [true true]
-    #     tabs.files.map((f) -> f.file)                ▸ tabs.tabs.map((t) -> slash.tilde t.file)
-    #
-    #     tabs.fit 200
-    #     tabs.rounded.length ▸ full
-    #
-    #     row = titleRow 40
-    #     end = tabs.files[-1]
-    #     end.cells.x + end.rounded.length <= 40 ▸ true
-    #     tabs.rounded.includes '…'               ▸ true
 
     ▸ the current file shows the dirty dot
 

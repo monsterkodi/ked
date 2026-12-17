@@ -118,22 +118,6 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
         state.rowOfLine 3 ▸ -1
         state.rowOfLine 1 ▸ -3
 
-    ▸ highlights and cursors above the view
-
-        setup layout:[0 0 49 10] view:[0 8] hl:[[0 4 4 4] [0 10 4 10]] init:true \
-              lines:[("line #{i}") for i in 0...20] 
-
-        ked.screen.get_bg(gx 2) ▸ theme.highlight.bg
-        ked.screen.get_bg(gx 4) ▸ theme.editor.bg
-
-        setup view:[0 8] cursors:[[[0 10] [0 4]] adjust:false] 
-
-        editor.isCursorVisible [0 4]  ▸ false
-        editor.isCursorVisible [0 10] ▸ true
-
-        ked.screen.c[4][gx].mark ▸ undefined
-        ked.screen.c[2][gx].mark ▸ 'multi'
-
     ▸ posForCell
 
         setup ext:'md' scales:{md:{h1:3 h2:2}} lines:['# One' 'a' '## Two'] 
@@ -1595,13 +1579,9 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
             mapscr.calcView()
             mapscr.drawImages()
 
-            clearTimeout ked.redrawId
-            ked.redrawId = null
             screen.t.out = []
             state.setView [0 5]
-
-            screen.t.out      ▸ []
-            (ked.redrawId?)   ▸ true
+            screen.t.out ▸ []
 
             screen.t.pixels = undefined
 

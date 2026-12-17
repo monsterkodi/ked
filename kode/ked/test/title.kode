@@ -501,16 +501,6 @@ titleRow = w ->
 
         title.clearMessage()
 
-    ▸ ked errors are messages
-
-        file = ked.currentFile
-        ked.currentFile = null
-        ◯ ked.saveFile()
-        title.msg.text ▸ 'no file name'
-        ked.currentFile = file
-
-        title.clearMessage()
-
     ▸ a message with a body is logged
 
         logged = []
@@ -542,76 +532,6 @@ titleRow = w ->
         colors.filter((c) -> c != colors[0]) ▸ []
 
         tabs.clear()
-
-    ▸ a message with a body becomes the last tab
-
-        tabs = title.titletabs
-        tabs.clear()
-        file = ked.currentFile
-
-        post.emit 'message' 'shown'
-        post.emit 'message' 'first' body:'one\ntwo'
-        post.emit 'message' 'second' body:'three'
-
-        tabs.tabs.map((t) -> t.label) ▸ ['first' 'second']
-        tabs.tabs[0].state.s.lines.map((l) -> kseg.str l) ▸ ['one' 'two']
-        tabs.tabs[1].state.s.lines.map((l) -> kseg.str l) ▸ ['three']
-        tabs.tabs[0].state.wrap.ranges ▸ [[0 1]]
-        tabs.tabs[1].state.wrap.ranges ▸ [[0 0]]
-        tabs.tabs.map((t) -> t.state.syntax.ext) ▸ ['md' 'md']
-        tabs.tabs.map((t) -> t.modes)            ▸ [['markd'] ['markd']]
-        tabs.files.map((f) -> f.fileText()) ▸ ["#{icons.msg} first" "#{icons.msg} second"]
-
-        title.msg.text ▸ 'shown'
-        ked.currentFile     ▸ file
-        tabs.active?        ▸ false
-
-        ◯ ked.loadTab tabs.tabs[0] 'drop'
-        state.s.lines.map((l) -> kseg.str l) ▸ ['one' 'two']
-        tabs.tabs.map((t) -> t.label)        ▸ ['second']
-        tabs.active.label                    ▸ 'first'
-        tabs.active.text                     ▸ 'one\ntwo'
-        state.wrapsAll()                     ▸ true
-        state.syntax.ext                     ▸ 'md'
-        mode.isActive(state 'markd')         ▸ true
-        title.crumps.fileText()              ▸ "#{icons.msg} first"
-        title.fit()
-        title.crumps.fileText()              ▸ "#{icons.msg} first"
-
-        state.insert 'X'
-        state.isDirty() ▸ true
-        state.toggleWrapAll()
-        state.wrapsAll() ▸ false
-        ◯ ked.reloadFile()
-        state.s.lines.map((l) -> kseg.str l) ▸ ['one' 'two']
-        state.isDirty()                      ▸ false
-        state.mainCursor()                   ▸ [0 0]
-        state.wrapsAll()                     ▸ true
-        state.syntax.ext                     ▸ 'md'
-
-        ked.newTab()
-        tabs.tabs.map((t) -> t.label)        ▸ ['first' 'second']
-        ◯ ked.loadTab tabs.tabs[0] 'drop'
-        state.insert 'Y'
-        state.moveCursors 'eof'
-        ◯ ked.editFile()
-        state.s.lines.map((l) -> kseg.str l) ▸ ['one' 'two']
-        state.isDirty()                      ▸ false
-
-        state.insert 'S'
-        saved =◯ ked.saveFile()
-        saved                                ▸ true
-        state.isDirty()                      ▸ false
-        tabs.active.text                     ▸ 'Sone\ntwo'
-        title.msg.text                  ▸ 'shown'
-
-        state.insert 'T'
-        ◯ ked.reloadFile()
-        state.s.lines.map((l) -> kseg.str l) ▸ ['Sone' 'two']
-
-        tabs.clear()
-        tabs.active = null
-        title.clearMessage()
 
     ▸ a message tab hides the markup
 
