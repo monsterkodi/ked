@@ -23,6 +23,7 @@ use fs net readline
 ■coco
 
     @REPLAY: 200
+    @LOGMAX: 160
 
     @: opt ->
 
@@ -119,7 +120,10 @@ use fs net readline
         log coco.eventLine(name data) if @log
         post.emit 'coco.event' name data
         switch name
-            'prompt.submit' 'session.load' ➜ ⮐ @announce args.transcript claude
+            'prompt.submit' 'session.load'
+                result = @announce args.transcript claude
+                @onPromptSubmit data if name == 'prompt.submit' and not result.isError
+                ⮐ result
         ⮐ kedbridge.textResult 'not followed' if not (args.transcript is str) or slash.name(args.transcript) != @claudeSession
         switch name
             'session.state'  ➜ @onSessionState data
@@ -133,7 +137,9 @@ use fs net readline
         parts = ["✉ #{name}"]
         for k,v of data
             if v?
-                parts.push "#{k}:#{v is obj ? JSON.stringify(v) : v}"
+                s = String(v is obj ? JSON.stringify(v) : v).replace /\n/g '⏎'
+                s = s.slice(0 coco.LOGMAX-1) + '…' if s.length > coco.LOGMAX
+                parts.push "#{k}:#{s}"
         parts.join ' '
 
     onSessionState: data =>
@@ -152,6 +158,16 @@ use fs net readline
             post.emit 'nutshell.update' turn:'end'
             kedmcp.say 'done' true
 
+    onPromptSubmit: data =>
+
+        ⮐ if data.isMeta or data.command or not (data.text is str)
+        text = sessions.unwrapped data.text
+        ⮐ if empty(text) or text.startsWith('<') or text.startsWith('[Request interrupted')
+        opt = type:(sessions.isQuestion(text) ? 'ask' : 'task')
+        opt.body  = text if text.includes '\n'
+        opt.local = true
+        post.emit 'nutshell.message' sessions.bubbleTitle(text) opt
+
     onStepText: data =>
 
         ⮐ if data.agent or not (data.text is str)
@@ -167,6 +183,8 @@ use fs net readline
         @live = true
         @running ?= []
         @running.push id:data.id name:data.name
+        input = file_path:data.file description:data.description pattern:data.pattern command:data.command
+        post.emit 'nutshell.message' sessions.toolTitle(data.name input) type:sessions.toolType(data.name) toolId:data.id
         post.emit 'nutshell.update' action:sessions.toolType(data.name) tool:data.name
         post.emit 'nutshell.update' running:data.id on:true tool:data.name
 

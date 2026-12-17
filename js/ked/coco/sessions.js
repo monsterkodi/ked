@@ -227,7 +227,7 @@ sessions = (function ()
         })) != null ? _113_68_ : '')
     }
 
-    sessions["answerTitle"] = function (text)
+    sessions["bubbleTitle"] = function (text)
     {
         return markd.visibleText(sessions.title(text))
     }
@@ -380,7 +380,7 @@ sessions = (function ()
                 block = list[_a_]
                 if ((block != null ? block.type : undefined) === 'text' && _k_.isStr(block.text) && !_k_.empty((block.text.trim())))
                 {
-                    return {text:sessions.answerTitle(block.text),type:'answer',time:time,ref:Object.assign({},ref,{kind:'answer'})}
+                    return {text:sessions.bubbleTitle(block.text),type:'answer',time:time,ref:Object.assign({},ref,{kind:'answer'})}
                 }
                 if ((block != null ? block.type : undefined) === 'tool_use' && _k_.isStr(block.name) && !block.name.startsWith('mcp__ked__'))
                 {

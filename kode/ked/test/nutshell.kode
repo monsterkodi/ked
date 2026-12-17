@@ -1457,6 +1457,50 @@ outsideBody = """
         turns.sync()
         turns.state.s.lines.map((l) -> kseg.str l) ▸ now
 
+    ▸ a tool bubble from the event gives way to the transcript's
+
+        setup msgs:[['do' {type:'task'}]]
+        tref = id -> file:'/t.jsonl' offset:0 length:5 kind:'tool' id:id
+
+        say 'Run tests' {type:'tool' toolId:'t1'}
+        update running:'t1' on:true tool:'Bash'
+        draw()
+        heads() ▸ ['do' 'Run tests']
+        turns.running.t1.spin.busy ▸ true
+        turns.entries().map((e) -> e.text) ▸ ['do']
+
+        say 'Run tests' {type:'tool' toolId:'t1'}
+        heads() ▸ ['do' 'Run tests']
+
+        say 'Run tests' {type:'tool' ref:tref('t1')}
+        heads() ▸ ['do' 'Run tests']
+        turns.msgs[1].ref.id ▸ 't1'
+        turns.msgs[1].toolId? ▸ false
+        draw()
+        turns.running.t1.spin.busy ▸ true
+
+        say 'Run tests' {type:'tool' toolId:'t1'}
+        heads() ▸ ['do' 'Run tests']
+
+        say 'ls' {type:'tool' ref:tref('t2')}
+        say 'ls' {type:'tool' toolId:'t2'}
+        heads() ▸ ['do' 'Run tests' 'ls']
+
+        say 'gone' {type:'tool' toolId:'t9'}
+        update turn:'start'
+        heads() ▸ ['do' 'Run tests' 'ls']
+
+    ▸ a prompt from the event is not doubled
+
+        setup()
+        say 'fix it' {type:'task' local:true}
+        say 'fix it' {type:'task' local:true}
+        heads() ▸ ['fix it']
+        say 'fix it' {type:'task' ref:{file:'/t.jsonl' offset:0 length:5 kind:'prompt'}}
+        heads() ▸ ['fix it']
+        say 'fix it' {type:'task' local:true}
+        heads() ▸ ['fix it' 'fix it']
+
     ▸ a new turn drops the streamed answers the transcript never wrote
 
         setup msgs:[['do' {type:'task'}]]

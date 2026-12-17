@@ -95,22 +95,36 @@ use                 ◆ spinner
                 post.emit 'redraw'
                 ⮐
 
+        if opt?.local
+            last = @msgs.findLast (l) -> l.type in ['ask' 'task']
+            ⮐ if last?.local and last.text == text
+
         if opt?.type == 'answer' and opt.ref
             live = @msgs.find (l) -> l.live
             if live
-                m = @makeMsg text opt
                 @streamed.add live.live
-                @msgs[@msgs.indexOf(live)] = m
-                @replaceRows live m
-                post.emit 'redraw'
-                ⮐
+                ⮐ @takePlace live @makeMsg(text opt)
+
+        if opt?.ref?.kind == 'tool' and opt.ref.id?
+            live = @msgs.find (l) -> l.toolId == opt.ref.id
+            ⮐ @takePlace live @makeMsg(text opt) if live
+
+        if opt?.toolId?
+            ⮐ if @msgs.some (l) -> l.toolId == opt.toolId or l.ref?.id == opt.toolId
 
         m = @makeMsg text opt
-        m.local = true if opt?.local
+        m.local  = true if opt?.local
+        m.toolId = opt.toolId if opt?.toolId?
         if m.type == 'delta' ➜ @msgs.splice turns.deltaIndex(@msgs) 0 m else @msgs.push m
         removed = []
         removed.push @msgs.shift() while @msgs.length > turns.MAX
         @addRows m removed
+        post.emit 'redraw'
+
+    takePlace: live m =>
+
+        @msgs[@msgs.indexOf(live)] = m
+        @replaceRows live m
         post.emit 'redraw'
 
     addRows: m removed =>
@@ -186,7 +200,7 @@ use                 ◆ spinner
     onStream: data =>
 
         ⮐ if not (data?.key is str) or not (data.text is str) or @streamed.has(data.key)
-        title = sessions.answerTitle data.text
+        title = sessions.bubbleTitle data.text
         opt   = type:'answer' body:data.text
         m = @msgs.find (m) -> m.live == data.key
         if m
@@ -204,7 +218,7 @@ use                 ◆ spinner
     dropLive: =>
 
         @streamed.clear()
-        live = @msgs.filter (m) -> m.live
+        live = @msgs.filter (m) -> m.live or m.toolId
         ⮐ if empty live
         for m in live
             @msgs.splice @msgs.indexOf(m) 1
@@ -401,7 +415,7 @@ use                 ◆ spinner
             fg     = color.values colors.fg
             pal    = [color.values(colors.symbol) fg color.darken(fg)]
             name   = spinner.toolAnimation(m.text run.tool m.type)
-            run.spin = new spinner(@screen "#{@name}_spin_#{m.ref.id}" {animation:name colors:pal})
+            run.spin = new spinner(@screen "#{@name}_spin_#{m.ref?.id ? m.toolId}" {animation:name colors:pal})
             run.spin.setBusy true
         cols = max 1 min(kseg.width(m.icon())+m.gap().length-1 m.cells.cols-2)
         run.spin.opt.bg = m.cells.get_bg(1 0)
@@ -428,7 +442,7 @@ use                 ◆ spinner
             m = item.msg
             m.layout @cells.x @cells.y+row min(@cells.cols m.want()) 1
             m.draw()
-            if run = @running?[m.ref?.id]
+            if run = @running?[m.ref?.id ? m.toolId]
                 spin = @spinMsg m run
                 spins.push spin if spin
             shown.push m
@@ -603,7 +617,7 @@ use                 ◆ spinner
 
     entries: =>
 
-        @msgs.filter((m) -> not m.live).map (m) ->
+        @msgs.filter((m) -> not m.live and not m.toolId).map (m) ->
             entry = {}
             for k in ['type' 'symbol' 'text' 'fg' 'body' 'timeout' 'time' 'ref' 'root']
                 entry[k] = m[k] if m[k]?

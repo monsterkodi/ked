@@ -550,6 +550,8 @@ lineInfo = file needle ->
         coco.eventLine('turn.start' {turn:'u2' agent:undefined})   ▸ '✉ turn.start turn:u2'
         coco.eventLine('session.load' {})                          ▸ '✉ session.load'
         coco.eventLine('prompt.submit' {text:'a b' nested:{x:1}})  ▸ '✉ prompt.submit text:a b nested:{"x":1}'
+        coco.eventLine('tool.run' {command:'ls\nwc'})              ▸ '✉ tool.run command:ls⏎wc'
+        coco.eventLine('prompt.submit' {text:'x'.repeat(200)})     ▸ "✉ prompt.submit text:#{'x'.repeat(coco.LOGMAX-1)}…"
 
   ▸ an announced switch to another session replays its transcript
 
@@ -676,6 +678,47 @@ lineInfo = file needle ->
         streams ▸ [{key:'u:0:0' text:'again'}]
 
         post.removeListener 'nutshell.stream' grab
+        server.unfollow()
+
+  ▸ prompts and running tools post their bubbles
+
+        server = new coco dir:util.testDir('sessions-bubble-coco') projects:util.testDir('sessions-bubble')
+        proj   = server.projectDir '/w'
+        fs.mkdirSync proj recursive:true
+        file   = slash.path proj 'live.jsonl'
+        fs.writeFileSync file ''
+        sock   = claude:{pid:1 cwd:'/w' session:'live'}, write:(->)
+        send   = (event data transcript=file) -> server.onLine sock JSON.stringify(id:1 name:'sendEvent' args:{event:event transcript:transcript data:data})
+
+        msgs = []
+        grab = (text opt) -> msgs.push [text opt]
+        post.on 'nutshell.message' grab
+
+        ◯ send 'prompt.submit' {text:'fix the\nbug please'}
+        ◯ send 'prompt.submit' {text:'why?'}
+        ◯ send 'prompt.submit' {text:'<command-name>/x</command-name>' command:true}
+        ◯ send 'prompt.submit' {text:'meta' isMeta:true}
+        ◯ send 'prompt.submit' {text:'<local-command-stdout>x</local-command-stdout>'}
+        ◯ send 'prompt.submit' {}
+        server.pollFeed()
+
+        ◯ send 'tool.run' {id:'t1' name:'Bash' description:'Run the tests' command:'kk -t'}
+        ◯ send 'tool.run' {id:'t2' name:'Read' file:'/a/b.kode'}
+        ◯ send 'tool.run' {id:'t3' name:'Grep' pattern:'foo'}
+        ◯ send 'tool.run' {id:'t4' name:'Bash' command:'ls\nwc'}
+        ◯ send 'tool.run' {id:'k' name:'mcp__ked__queryKedLog'}
+        ◯ send 'tool.run' {id:'s' name:'Bash' agent:'a'}
+
+        msgs ▸ [
+            ['fix the' {type:'task' body:'fix the\nbug please' local:true}]
+            ['why?'    {type:'ask' local:true}]
+            ['Run the tests' {type:'tool' toolId:'t1'}]
+            ['b.kode'  {type:'read' toolId:'t2'}]
+            ['foo'     {type:'tool' toolId:'t3'}]
+            ['ls'      {type:'tool' toolId:'t4'}]
+            ]
+
+        post.removeListener 'nutshell.message' grab
         server.unfollow()
 
   ▸ the sessions of a project are listed newest first with their names
