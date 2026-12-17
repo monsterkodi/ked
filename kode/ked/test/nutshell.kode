@@ -1245,20 +1245,42 @@ outsideBody = """
     ▸ the animation of a running tool is picked by the words of its title
 
         spinner = nutshell.spinner.constructor
-        spinner.toolAnimation('Run ked tests' 'Bash' 'tool')  ▸ spinner.TOOL.run
-        spinner.toolAnimation('list the files' 'Bash' 'tool') ▸ spinner.TOOL.bash
-        spinner.toolAnimation('a.kode' 'Edit' 'edit')         ▸ spinner.TOOL.edit
-        spinner.toolAnimation('a.kode' 'Mystery' 'tool')      ▸ spinner.TOOL.fallback
-        spinner.toolAnimation('a.kode')                       ▸ spinner.TOOL.fallback
+        for name,rx of spinner.TOOL
+            rx[0] instanceof RegExp ▸ true
 
-        config.data = nutshell:{spinner:{tool:{ked:'kitt' bash:'pulse'}}}
-        spinner.toolAnimation('Run ked tests' 'Bash' 'tool')  ▸ spinner.TOOL.run
+        saved = spinner.TOOL
+        spinner.TOOL =
+            toolTest: [/\btests?\b/i     'square']
+            toolFind: [/\b(find|look)\b/i 'nope']
+            commit:   [/\bcommit\b/i]
+        spinner.animations.commit ?= spinner.animations.comet
+        spinner.toolAnimation('Run ked tests' 'Bash' 'tool')  ▸ 'square'
+        spinner.toolAnimation('Look for uses' 'Bash' 'tool')  ▸ spinner.ANIMATION.bash
+        spinner.toolAnimation('commit it' 'Bash' 'tool')      ▸ 'commit'
+        spinner.toolAnimation('Run ked tests' 'Bash' 'tool')  ▸ 'square'
+        spinner.TOOL = toolTest:[/\btests?\b/i]
+        spinner.toolAnimation('Run ked tests' 'Bash' 'tool')  ▸ spinner.ANIMATION.bash
+        spinner.toolAnimation('a.kode' 'Edit' 'edit')         ▸ spinner.ANIMATION.edit
+        spinner.toolAnimation('a.kode' 'Mystery' 'tool')      ▸ spinner.FALLBACK
+        spinner.toolAnimation('a.kode')                       ▸ spinner.FALLBACK
+
+        spinner.TOOL = saved
+        spinner.animations.toolTest = spinner.animations.comet
+        spinner.animations.toolFind = spinner.animations.pulse
+        spinner.toolAnimation('Run ked tests' 'Bash' 'tool')         ▸ 'toolTest'
+        spinner.toolAnimation('Run the test' 'Bash')                 ▸ 'toolTest'
+        spinner.toolAnimation('Run the testsuite' 'Bash')            ▸ spinner.ANIMATION.bash
+        spinner.toolAnimation('Find the first failing test' 'Bash')  ▸ 'toolTest'
+        spinner.toolAnimation('Look for dropdown uses' 'Bash')       ▸ 'toolFind'
+        spinner.toolAnimation('find' 'Bash')                         ▸ 'toolFind'
+
+        config.data = nutshell:{spinner:{tool:{kitt:'\\bked\\b' pulse:'(' toolFind:'\\bnever\\b'}}}
         spinner.toolAnimation('check ked, quickly' 'Bash')    ▸ 'kitt'
-        spinner.toolAnimation('list the files' 'Bash' 'tool') ▸ 'pulse'
+        spinner.toolAnimation('Run ked tests' 'Bash' 'tool')  ▸ 'kitt'
+        spinner.toolAnimation('Look for uses' 'Bash')         ▸ spinner.ANIMATION.bash
         config.data = base
-
-        for name in Object.values(spinner.TOOL)
-            name in Object.keys(spinner.animations) ▸ true
+        delete spinner.animations.toolTest
+        delete spinner.animations.toolFind
 
     ▸ a running tool plays its animation from the icon to two cells before its title
 
@@ -1270,7 +1292,7 @@ outsideBody = """
         spin = turns.running.t1.spin
         spin instanceof spinner ▸ true
         spin.busy               ▸ true
-        spin.animationName()    ▸ spinner.TOOL.run
+        spin.animationName()    ▸ spinner.toolAnimation('Run the tests' 'Bash' 'tool')
         spin.cells.x            ▸ m.cells.x+1
         spin.cells.y            ▸ m.cells.y
         spin.cells.cols         ▸ 3

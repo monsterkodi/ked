@@ -17,27 +17,14 @@ use              ◆ flip flips
 
     @ANIMATION: thinking:'raider' bash:'radar' edit:'bolide' compact:'pulse'
 
+    @FALLBACK: 'comet'
+
     @TOOL:
-        run:      'kitt'
-        bash:     'radar'
-        edit:     'bolide'
-        write:    'bolide'
-        read:     'pulse'
-        fallback: 'comet'
+        toolTest: [/\btests?\b/i         'square']
+        toolRead: [/\b(read|inspect)\b/i 'colon' ]
+        toolFind: [/\b(find|look)\b/i    'radar' ]
+        commit:   [/\b(commit)\b/i               ]
         
-    # @TOOL:
-    #     toolTest: /[ ^]tests?[ $]/i
-    #     toolRead: /[ ^](read|inspect)[ $]/i
-    #     toolFind: /[ ^](find|look)[ $]/i
-
-    @toolAnimation: title tool type ->
-
-        table = Object.assign {} spinner.TOOL config.get('nutshell.spinner.tool' {})
-        words = (title ? '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter (w) -> w.length
-        for key in words.concat([tool?.toLowerCase() type])
-            ⮐ table[key] if key and table[key] is str
-        table.fallback
-    
     @animations:
         
         raider: (a) ->
@@ -130,7 +117,7 @@ use              ◆ flip flips
                 [x y] = path[((a.step-i) % path.length + path.length) % path.length]
                 dots.push [x y (i == 0 ? 0 : i < 4 ? 1 : 2)]
             flip.braille dots a.cols a.colors
-
+            
     @: screen name='nutshell_spinner' @opt={} ->
 
         super screen name
@@ -143,6 +130,32 @@ use              ◆ flip flips
         @started = Date.now()
         @step    = 0
         @drawn   = []
+        
+    @toolRules: ->
+
+        rules = []
+        own   = config.get 'nutshell.spinner.tool' {}
+        for name,rx of own
+            try
+                rules.push [name (rx is str ? new RegExp(rx 'i') : rx)]
+            catch err
+                continue
+        for name,rule of spinner.TOOL
+            rules.push [name rule[0] rule[1]] if not own[name]?
+        rules
+
+    @toolAnimation: title tool type ->
+
+        text = title ? ''
+        for [name rx alias] in spinner.toolRules()
+            continue if not (rx instanceof RegExp) or not rx.test(text)
+            ⮐ name  if spinner.animations[name]
+            ⮐ alias if alias and spinner.animations[alias]
+        for key in [tool?.toLowerCase() type]
+            continue if not key
+            name = config.get "nutshell.spinner.animation.#{key}" spinner.ANIMATION[key]
+            ⮐ name if name and spinner.animations[name]
+        spinner.FALLBACK
 
     @palette: fg ->
 
@@ -225,5 +238,9 @@ use              ◆ flip flips
         @screen.t.write "\x1b7#{out}\x1b[0m\x1b8" if out.length
 
 spinner.animations[name] = flip.player rec for name,rec of flips
+
+for toolAnim,rx in spinner.TOOL
+    anim = spinner.animations[animName]
+    if rx[1] and anim ➜ spinner.animations[toolAnim] = anim
 
 export spinner

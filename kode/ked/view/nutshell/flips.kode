@@ -124,4 +124,7 @@ flips =
     yig:
         glyph:  seq:'࿓༄࿓༄࿓࿔࿔༅༆༄' speed:0.2 phase:'random'
 
+    commit:
+        glyph:  seq:'▤▥▦▧▨▩' speed:0.2 phase:'random'
+
 export flips

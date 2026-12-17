@@ -7,9 +7,8 @@ nutshell
                         #     animation
                         #         thinking  kitt
                         #     tool
-                        #         test      pulse
-                        #         commit    bolide
-                        #         fallback  comet
+                        #         pulse     \bcommit\b
+                        #         toolTest  \b(tests?|kk -t)\b
 dirtree
                         follow              true
                         maxFollowDepth      0

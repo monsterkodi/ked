@@ -174,8 +174,12 @@ coco, the co-coder, is claude seen from ked. the module `kode/ked/coco` is the w
   set the spinner's action and `nutshell.update running:id on:bool`. once events arrive (`coco.live`) the feed's own `turn` and `action`
   updates are dropped, the feed still brings the bubbles
 - the bubble of a running tool plays a spinner animation from its icon cell to two cells before its title (3 cells with the indent of 6).
-  `spinner.toolAnimation title tool type` picks it: the first word of the title, then the tool name, then the bubble type, that
-  `nutshell.spinner.tool` of the config (over `spinner.TOOL`) names, else its `fallback`. each running tool has its own `spinner`
+  `spinner.toolAnimation title tool type` picks it: `spinner.TOOL` maps an animation name to `[regex alias]`, the first one whose regex
+  matches the title wins. it plays the animation of that name, the alias while there is none of that name yet: try out existing ones
+  as the alias, give the settled one its name (a flip in `flips.kode`) to hardwire it. the config's `nutshell.spinner.tool`
+  (name: regex string, case insensitive) comes first and replaces a default of the same name. a rule that has neither an animation
+  nor an alias is skipped, so are broken regexes. then the tool name and the bubble type through
+  `nutshell.spinner.animation` and `spinner.ANIMATION`, else `spinner.FALLBACK`. each running tool has its own `spinner`
   (`turns.running[id].spin`, opt `{animation colors bg}`), laid out over those cells in `postDraw`, it ticks like the one of the prompt.
   a spinner whose bubble is scrolled away is laid out empty. the tool's end stops its spinner, `turn:'end'` stops all
 - it lives in `~/.claude/hooks/ked-events`, versioned with `~/.claude`, not in the ked repo.
