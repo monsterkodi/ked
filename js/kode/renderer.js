@@ -2152,9 +2152,9 @@ ${i}})(${this.node(n.lhs)})
 
         if (slice = p.slidx.slice)
         {
-            from = (slice.from != null) ? this.node(slice.from) : '0'
+            from = (slice.from != null) ? this.atom(slice.from) : '0'
             addOne = slice.dots.text === '..'
-            upto = (slice.upto != null) ? this.node(slice.upto) : '-1'
+            upto = (slice.upto != null) ? this.atom(slice.upto) : '-1'
             if ((slice.upto != null ? slice.upto.type : undefined) === 'num' || (slice.upto != null ? slice.upto.operation : undefined) || upto === '-1')
             {
                 u = parseInt(upto)
@@ -2208,7 +2208,7 @@ ${i}})(${this.node(n.lhs)})
                     return `${this.node(p.idxee)}.slice(${ni},${ni + 1})[0]`
                 }
             }
-            return `${this.node(p.idxee)}[${this.node(p.slidx)}]`
+            return `${this.node(p.idxee)}[${this.atom(p.slidx)}]`
         }
     }
 

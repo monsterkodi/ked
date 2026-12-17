@@ -343,14 +343,30 @@ isName = tok -> tok?.type in ['var' 'keyword' 'op'] and /^[A-Za-z_$][\w$]*$/.tes
         o = op.operator.text
 
         if o == '=' and op.lhs?.array
-            @destructTarget val for val in op.lhs.array.items
+            for val in op.lhs.array.items
+                @optionalKey val
+                @destructTarget val
             ⮐
 
         ⮐ if not o.endsWith('=') or o in ['==' '!=' '<=' '>=']
+        @optionalKey op.lhs
         ⮐ if o == '=' and containsAssert op.lhs
 
         if negativeIndex(op.lhs) and not @plainChain(op.lhs.index.idxee)
             @onError "negative index assignment needs a plain receiver (names, members and indices)" firstLineCol(op.lhs)
+
+    optionalKey: e ->
+
+        ⮐ if not e
+        if e.index
+            k = e.index.slidx
+            if k and not k.slice and not k.assert and containsAssert k
+                @onError "optional chain as key in an assignment target: a missing key becomes 'undefined'" firstLineCol(k)
+            @optionalKey e.index.idxee
+        else if e.prop
+            @optionalKey e.prop.obj
+        else if e.assert
+            @optionalKey e.assert.obj
 
     destructTarget: val ->
 

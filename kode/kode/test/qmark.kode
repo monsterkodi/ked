@@ -293,14 +293,55 @@ use ./utils ▪ kc ke
                 r
                 """ ▸ [1]
 
-            # TODO an optional index whose index is an optional chain puts a ▾ into the js:
-            #     (_a_=a) != null ? (_b_=_a_[▾b) != null ? _b_.c] : undefined : undefined
-            # found in ked/view/nutshell/turns.kode (postDraw), worked around with a local.
-            # ke  """
-            #     a = x:1
-            #     b = c:'x'
-            #     a?[b?.c]
-            #     """ ▸ 1
+    ▸ optional chain as index
+
+            ke  """
+                a = x:1
+                b = c:'x'
+                a?[b?.c]
+                """ ▸ 1
+
+            ke  """
+                a = x:1
+                b = null
+                a?[b?.c]
+                """ ▸ undefined
+
+            ke  """
+                a = null
+                b = c:'x'
+                a?[b?.c]
+                """ ▸ undefined
+
+            ke  """
+                a = x:1
+                b = c:'x'
+                a[b?.c]
+                """ ▸ 1
+
+            ke  """
+                a = x:1
+                b = -> 'x'
+                a[b?()]
+                """ ▸ 1
+
+            ke  """
+                a = [1 2 3]
+                b = c:1
+                a[b?.c..]
+                """ ▸ [2 3]
+
+            ke  """
+                a = [1 2 3]
+                b = c:1
+                a[..b?.c]
+                """ ▸ [1 2]
+
+            ke  """
+                a = x:1
+                b = c:'x'
+                [a?[b?.c] a?[b?.c]]
+                """ ▸ [1 1]
 
     ▸ assign
         

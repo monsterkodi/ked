@@ -319,11 +319,10 @@ use                 ◆ spinner
                 used += 1
             continue if item.line?
             m = item.msg
-            id = m.ref?.id
             m.layout @cells.x @cells.y+row min(@cells.cols m.want()) 1
             m.draw()
-            if id? and @running and @running[id]
-                spin = @spinMsg m @running[id]
+            if run = @running?[m.ref?.id]
+                spin = @spinMsg m run
                 spins.push spin if spin
             shown.push m
 

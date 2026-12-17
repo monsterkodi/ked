@@ -1457,11 +1457,11 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
 
         if slice = p.slidx.slice
 
-            from = if slice.from? ➜ @node slice.from else '0'
+            from = if slice.from? ➜ @atom slice.from else '0'
 
             addOne = slice.dots.text == '..'
 
-            upto = if slice.upto? ➜ @node slice.upto else '-1'
+            upto = if slice.upto? ➜ @atom slice.upto else '-1'
 
             if slice.upto?.type == 'num' or slice.upto?.operation or upto == '-1'
                 u = parseInt upto
@@ -1486,7 +1486,7 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
                 else
                     ⮐ "#{@node(p.idxee)}.slice(#{ni},#{ni+1})[0]"
 
-            "#{@node(p.idxee)}[#{@node p.slidx}]"
+            "#{@node(p.idxee)}[#{@atom p.slidx}]"
 
 #!array
 

@@ -924,6 +924,26 @@ plain = c ->
         codemsg 'f()[-1] = 1'       'negative index assignment needs a plain receiver'
         codemsg 'a[f()][-1] = 1'    'negative index assignment needs a plain receiver'
 
+  ▸ optional chain as key of an assignment target
+
+        codemsg 'o[x?.id] = v'      'optional chain as key in an assignment target'
+        codemsg 'o?[x?.id] = v'     'optional chain as key in an assignment target'
+        codemsg 'o[x?()] = v'       'optional chain as key in an assignment target'
+        codemsg 'o[x?.id] += 1'     'optional chain as key in an assignment target'
+        codemsg 'o[x?.id] ?= v'     'optional chain as key in an assignment target'
+        codemsg 'o[x?.id].y = v'    'optional chain as key in an assignment target'
+        codemsg 'o.a[x?.id].b = v'  'optional chain as key in an assignment target'
+        codemsg '[o[x?.id] b] = v'  'optional chain as key in an assignment target'
+
+        errmsg  'o[x.id] = v'       ▸ ''
+        errmsg  'o[x?] = v'         ▸ ''
+        errmsg  'o[f(x?.id)] = v'   ▸ ''
+        errmsg  'o[x?.id ? 0] = v'  ▸ ''
+        errmsg  'o[k].y?.z = v'     ▸ ''
+        errmsg  'f(o[x?.id]).y = v' ▸ ''
+        errmsg  'v = o[x?.id]'      ▸ ''
+        errmsg  'v == o[x?.id]'     ▸ ''
+
   ▸ is needs a type
 
         codemsg 'v = a is new B'    "'is' expects a type on its right side"
