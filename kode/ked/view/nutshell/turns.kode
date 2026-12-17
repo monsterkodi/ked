@@ -46,13 +46,17 @@ use                 ◆ spinner
         @setColor        'empty' theme.nutshell.bg
         @scroll.setColor 'bg'    theme.nutshell.bg
 
+        @streamed = new Set
+
         post.on 'nutshell.message' @onMessage
         post.on 'nutshell.update'  @onUpdate
+        post.on 'nutshell.stream'  @onStream
 
     stop: =>
 
         post.removeListener 'nutshell.message' @onMessage
         post.removeListener 'nutshell.update'  @onUpdate
+        post.removeListener 'nutshell.stream'  @onStream
         @stopRunning()
         @del()
 
@@ -88,6 +92,16 @@ use                 ◆ spinner
                 local.local = false
                 local.time  = opt.time if opt.time is num
                 @sync true
+                post.emit 'redraw'
+                ⮐
+
+        if opt?.type == 'answer' and opt.ref
+            live = @msgs.find (l) -> l.live
+            if live
+                m = @makeMsg text opt
+                @streamed.add live.live
+                @msgs[@msgs.indexOf(live)] = m
+                @replaceRows live m
                 post.emit 'redraw'
                 ⮐
 
@@ -133,6 +147,9 @@ use                 ◆ spinner
             @stopRunning()
             post.emit 'redraw'
             ⮐
+        if update?.turn == 'start'
+            @dropLive()
+            ⮐
 
         if update?.final
             m = @msgs.find (m) -> m.ref?.file == update.file and m.ref.offset == update.offset
@@ -151,14 +168,51 @@ use                 ◆ spinner
             m.body = update.body
             m.root = update.root if update.root is str
 
+        @replaceRows m
+        post.emit 'redraw'
+
+    replaceRows: old m=old =>
+
         delete m.item.bodyKey
-        y = @items.findIndex (item) -> item.msg == m
-        if y >= 0 and @cells.cols >= 1
+        y = @items.findIndex (item) -> item.msg == old
+        ⮐ if y < 0 or @cells.cols < 1
+        count = 1
+        count += 1 while @items[y+count]?.msg == old
+        rows = @msgRows m
+        @items.splice y count rows…
+        @spliceRows [[y count rows]]
+
+    onStream: data =>
+
+        ⮐ if not (data?.key is str) or not (data.text is str) or @streamed.has(data.key)
+        title = sessions.answerTitle data.text
+        opt   = type:'answer' body:data.text
+        m = @msgs.find (m) -> m.live == data.key
+        if m
+            m.fill title opt
+            @replaceRows m
+        else
+            m = @makeMsg title opt
+            m.live = data.key
+            @msgs.push m
+            removed = []
+            removed.push @msgs.shift() while @msgs.length > turns.MAX
+            @addRows m removed
+        post.emit 'redraw'
+
+    dropLive: =>
+
+        @streamed.clear()
+        live = @msgs.filter (m) -> m.live
+        ⮐ if empty live
+        for m in live
+            @msgs.splice @msgs.indexOf(m) 1
+            y = @items.findIndex (item) -> item.msg == m
+            continue if y < 0
             count = 1
             count += 1 while @items[y+count]?.msg == m
-            rows = @msgRows m
-            @items.splice y count rows…
-            @spliceRows [[y count rows]]
+            @items.splice y count
+            @spliceRows [[y count []]]
         post.emit 'redraw'
 
     @deltaIndex: msgs ->
@@ -173,6 +227,7 @@ use                 ◆ spinner
     clear: =>
 
         @msgs = []
+        @streamed.clear()
         @sync()
 
     layout: x y w h =>
@@ -533,7 +588,7 @@ use                 ◆ spinner
 
     entries: =>
 
-        @msgs.map (m) ->
+        @msgs.filter((m) -> not m.live).map (m) ->
             entry = {}
             for k in ['type' 'symbol' 'text' 'fg' 'body' 'timeout' 'time' 'ref' 'root']
                 entry[k] = m[k] if m[k]?

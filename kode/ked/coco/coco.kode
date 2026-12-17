@@ -122,9 +122,10 @@ use fs net readline
             'prompt.submit' 'session.load' ➜ ⮐ @announce args.transcript claude
         ⮐ kedbridge.textResult 'not followed' if not (args.transcript is str) or slash.name(args.transcript) != @claudeSession
         switch name
-            'session.state' ➜ @onSessionState data
-            'tool.run'      ➜ @onToolRun data
-            'tool.run.done' ➜ @onToolRunDone data
+            'session.state'  ➜ @onSessionState data
+            'tool.run'       ➜ @onToolRun data
+            'tool.run.done'  ➜ @onToolRunDone data
+            'turn.step.text' ➜ @onStepText data
         kedbridge.textResult 'ok'
 
     @eventLine: name data ->
@@ -142,12 +143,23 @@ use fs net readline
         was   = @claudeState ? 'idle'
         ⮐ if state == was
         @claudeState = state
-        post.emit 'nutshell.update' turn:'start' if was == 'idle'
+        if was == 'idle'
+            @streams = {}
+            post.emit 'nutshell.update' turn:'start'
         kedmcp.say (coco.WAITING[data.waitingFor] ? "waiting: #{data.waitingFor ? 'input'}") true if state == 'waiting'
         if state == 'idle'
             @running = []
             post.emit 'nutshell.update' turn:'end'
             kedmcp.say 'done' true
+
+    onStepText: data =>
+
+        ⮐ if data.agent or not (data.text is str)
+        key = "#{data.turn}:#{data.index}:#{data.block}"
+        @streams ?= {}
+        @streams[key] = (@streams[key] ? '') + data.text
+        ⮐ if empty @streams[key].trim()
+        post.emit 'nutshell.stream' key:key text:@streams[key]
 
     onToolRun: data =>
 

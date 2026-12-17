@@ -646,6 +646,38 @@ lineInfo = file needle ->
         post.removeListener 'nutshell.message' grabText
         server.unfollow()
 
+  ▸ the streamed text of a block is posted as it grows
+
+        server = new coco dir:util.testDir('sessions-stream-coco') projects:util.testDir('sessions-stream')
+        proj   = server.projectDir '/w'
+        fs.mkdirSync proj recursive:true
+        file   = slash.path proj 'live.jsonl'
+        fs.writeFileSync file ''
+        sock   = claude:{pid:1 cwd:'/w' session:'live'}, write:(->)
+        send   = (event data transcript=file) -> server.onLine sock JSON.stringify(id:1 name:'sendEvent' args:{event:event transcript:transcript data:data})
+
+        streams = []
+        grab = (s) -> streams.push s
+        post.on 'nutshell.stream' grab
+
+        ◯ send 'prompt.submit' {}
+        server.pollFeed()
+        ◯ send 'turn.step.text' {turn:'u' index:0 block:0 text:'\n'}
+        ◯ send 'turn.step.text' {turn:'u' index:0 block:0 text:'Hel'}
+        ◯ send 'turn.step.text' {turn:'u' index:0 block:0 text:'lo\nworld'}
+        ◯ send 'turn.step.text' {turn:'u' index:1 block:2 text:'next'}
+        ◯ send 'turn.step.text' {turn:'u' index:1 block:2 text:'sub' agent:'a'}
+        ◯ send 'turn.step.text' {turn:'u' index:1 block:2 text:'other'} slash.path(proj 'other.jsonl')
+        streams ▸ [{key:'u:0:0' text:'\nHel'} {key:'u:0:0' text:'\nHello\nworld'} {key:'u:1:2' text:'next'}]
+
+        streams = []
+        ◯ send 'session.state' {status:'busy'}
+        ◯ send 'turn.step.text' {turn:'u' index:0 block:0 text:'again'}
+        streams ▸ [{key:'u:0:0' text:'again'}]
+
+        post.removeListener 'nutshell.stream' grab
+        server.unfollow()
+
   ▸ the sessions of a project are listed newest first with their names
 
         dir = util.testDir 'sessions-list'

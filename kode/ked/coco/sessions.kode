@@ -112,6 +112,8 @@ use         ◆ dodo
         ⮐ '' if not text is str
         text.split('\n').map((l) -> l.trim()).find((l) -> l.length) ? ''
 
+    @answerTitle: text -> markd.visibleText sessions.title(text)
+
     @toolTitle: name input ->
 
         input ?= {}
@@ -179,7 +181,7 @@ use         ◆ dodo
         if entry.type == 'assistant' and Array.isArray content
             for block in content
                 if block?.type == 'text' and block.text is str and valid(block.text.trim())
-                    ⮐ text:markd.visibleText(sessions.title(block.text)) type:'answer' time:time ref:Object.assign({} ref {kind:'answer'})
+                    ⮐ text:sessions.answerTitle(block.text) type:'answer' time:time ref:Object.assign({} ref {kind:'answer'})
                 if block?.type == 'tool_use' and block.name is str and not block.name.startsWith('mcp__ked__')
                     ⮐ text:sessions.toolTitle(block.name block.input) type:sessions.toolType(block.name) time:time ref:Object.assign({} ref {kind:'tool' id:block.id})
 

@@ -1392,6 +1392,49 @@ outsideBody = """
         turns.setMsgs turns.entries()
         turns.msgs[1].symbol ▸ msg.FINAL
 
+    ▸ a streamed answer grows until the transcript answer takes its place
+
+        setup msgs:[['do' {type:'task'}]]
+        stream = key text -> post.emit 'nutshell.stream' key:key text:text
+        bodyOf = m -> turns.items.filter((i) -> i.msg == m and i.line?).map((i) -> i.line)
+
+        stream 'u:0:0' 'Hel'
+        heads() ▸ ['do' 'Hel']
+        turns.msgs[1].type ▸ 'answer'
+        first = turns.state.s.lines[0]
+        stream 'u:0:0' '\nHello\nworld'
+        heads() ▸ ['do' 'Hello']
+        bodyOf(turns.msgs[1]) ▸ ['' 'Hello' 'world' '']
+        turns.state.s.lines[0] == first ▸ true
+
+        stream 'u:0:1' 'second'
+        heads() ▸ ['do' 'Hello' 'second']
+        turns.entries().map((e) -> e.text) ▸ ['do']
+
+        answer 'Hello\nworld'
+        heads() ▸ ['do' 'Hello' 'second']
+        turns.msgs[1].live? ▸ false
+        turns.msgs[1].ref.kind ▸ 'answer'
+        stream 'u:0:0' 'Hello\nworld, late'
+        heads() ▸ ['do' 'Hello' 'second']
+
+        answer 'second'
+        heads() ▸ ['do' 'Hello' 'second']
+        turns.msgs.filter((m) -> m.live).length ▸ 0
+        now = turns.state.s.lines.map (l) -> kseg.str l
+        turns.sync()
+        turns.state.s.lines.map((l) -> kseg.str l) ▸ now
+
+    ▸ a new turn drops the streamed answers the transcript never wrote
+
+        setup msgs:[['do' {type:'task'}]]
+        post.emit 'nutshell.stream' key:'u:0:0' text:'cut short'
+        heads() ▸ ['do' 'cut short']
+        update turn:'start'
+        heads() ▸ ['do']
+        post.emit 'nutshell.stream' key:'u:0:0' text:'next turn'
+        heads() ▸ ['do' 'next turn']
+
     ▸ the session keeps the diff and the root
 
         setup msgs:[['a.kode' {type:'delta' body:deltaBody root:'/r'}]]
