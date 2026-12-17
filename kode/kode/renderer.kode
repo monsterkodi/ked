@@ -733,6 +733,13 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
             else
                 name = 'async ' + name
 
+        if n.generator
+            if name.indexOf('function') >= 0
+                name = name.replace 'function' 'function*'
+            else
+                at   = name.lastIndexOf(' ') + 1
+                name = name[...at] + '*' + name[at..]
+
         if n.name?.text and valid n.name.line
             
             mark = n.name.text
@@ -854,7 +861,13 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
 
         s = 'await ' + @node(n.exp)
         trim s
-        
+
+    yield: n ->
+
+        s = n.delegate ? 'yield*' : 'yield'
+        s += ' ' + @node(n.exp) if n.exp
+        s
+
     call: p ->
         
         if p.callee.text in ['log''warn''error']

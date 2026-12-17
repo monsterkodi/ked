@@ -697,7 +697,21 @@ use ./utils ▪ firstLineCol lastLineCol
 
         e = await: exp: @exp(tokens)
         e
-        
+
+#!yield
+
+    yield: tok tokens ->
+
+        e = yield: tok:tok
+        nxt = tokens[0]
+        if nxt?.text == '*' and nxt.line == tok.line and nxt.col == tok.col + 5
+            tokens.shift()
+            e.yield.delegate = true
+        nxt = tokens[0]
+        if nxt and nxt.type != 'nl' and nxt.text not in [')' ']' '}' ';' ',']
+            e.yield.exp = @exp tokens
+        e
+
 #!call
 
     call: tok tokens qmrk ->

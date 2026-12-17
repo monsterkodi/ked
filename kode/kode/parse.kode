@@ -291,6 +291,7 @@ plusString = op next -> op.text == '+' and next?.type in ['single' 'double' 'tri
                                     'class'    ➜ ⮐ @class(   tok tokens)
                                     'function' ➜ ⮐ @function(tok tokens)
                                     'await'    ➜ ⮐ @await    tok tokens
+                                    'yield'    ➜ ⮐ @yield    tok tokens
                                     'import'   ➜ ⮐ @import   tok tokens
                                     'export'   ➜ ⮐ @export   tok tokens
                                     'while'    ➜ ⮐ @while    tok tokens

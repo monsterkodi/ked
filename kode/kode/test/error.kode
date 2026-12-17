@@ -491,7 +491,6 @@ plain = c ->
         codemsg 'let = 1'           'let is a javascript reserved word'
         codemsg 'log let'           'let is a javascript reserved word'
 
-        codemsg 'yield'             'yield is a javascript reserved word'
         codemsg 'public'            'public is a javascript reserved word'
         codemsg 'static'            'static is a javascript reserved word'
         codemsg 'package'           'package is a javascript reserved word'

@@ -51,8 +51,15 @@ lang 'kode'
         inc rgs, 13 "."         ▸ 'punct property'
         inc rgs, 14 "someProp"  ▸ 'property'
     
+    ▸ yield
+
+        rgs = ranges "r = yield* next e"
+        inc rgs, 4 "yield"      ▸ 'keyword'
+        rgs = ranges "yield x"
+        inc rgs, 0 "yield"      ▸ 'keyword'
+
     ▸ logic
-        
+
         rgs = ranges "a and b"
         inc rgs, 0 "a"          ▸ 'text'
         inc rgs, 2 "and"        ▸ 'keyword'

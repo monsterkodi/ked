@@ -1,0 +1,117 @@
+use ./utils ▪ kc ke codemsg
+
+▸ yield
+
+    ▸ a yield makes its function a generator
+
+        kc 'f = -> yield 1'          ▸ '\nfunction* f ()\n{\n    return yield 1\n}'
+        kc 'f = -> x = yield 1'      ▸ '\nfunction* f ()\n{\n    var x\n\n    return x = yield 1\n}'
+        kc 'f = (a) ◯-> yield* g(a)' ▸ '\nasync function* f (a)\n{\n    return yield* g(a)\n}'
+        kc 'f = ◯-> r = yield* g()'  ▸ '\nasync function* f ()\n{\n    var r\n\n    return r = yield* g()\n}'
+        kc '-> yield 1'              ▸ '(function* ()\n{\n    return yield 1\n})'
+
+    ▸ a yield on its own
+
+        kc 'f = ->\n    yield\n    1' ▸ '\nfunction* f ()\n{\n    yield\n    return 1\n}'
+
+    ▸ only the innermost function
+
+        kc 'f = -> g = -> yield 1' ▸ '\nfunction f ()\n{\n    var g\n\n    return g = function* ()\n    {\n        return yield 1\n    }\n}'
+        kc 'f = -> 1'              ▸ '\nfunction f ()\n{\n    return 1\n}'
+
+    ▸ bound
+
+        kc 'f = => yield 1' ▸ '\nf = (function* ()\n{\n    return yield 1\n}).bind(this)'
+        kc 'g = -> h => yield 1' ▸ '\nfunction g ()\n{\n    return h((function* ()\n    {\n        return yield 1\n    }).bind(this))\n}'
+
+    ▸ methods
+
+        kc  """
+            class C
+                a: -> yield 1
+                @b: -> yield 2
+                c: ◯-> yield* d()
+                @e: ◯-> yield 3
+            """ ▸
+            """
+            class C
+            {
+                *a ()
+                {
+                    return yield 1
+                }
+
+                static *b ()
+                {
+                    return yield 2
+                }
+
+                async *c ()
+                {
+                    return yield* d()
+                }
+
+                static async *e ()
+                {
+                    return yield 3
+                }
+            }
+
+            """
+
+        kc  """
+            ■C
+                a: -> yield 1
+                @b: ◯-> yield 2
+            """ ▸
+            """
+
+            C = (function ()
+            {
+                function C ()
+                {}
+
+                C.prototype["a"] = function* ()
+                {
+                    return yield 1
+                }
+
+                C["b"] = async function* ()
+                {
+                    return yield 2
+                }
+
+                return C
+            })()
+
+            """
+
+    ▸ yield is no name
+
+        codemsg 'yield = 1' "can't assign to yield"
+
+    ▸ yield outside of a function
+
+        codemsg 'yield'       'yield is only allowed inside a function'
+        codemsg 'x = yield 1' 'yield is only allowed inside a function'
+
+    ▸ generators run
+
+        ke  """
+            count = n ->
+                for i in 1..n
+                    yield i
+                'done'
+            Array.from count(3)
+            """ ▸ [1 2 3]
+
+        ke  """
+            inner = ->
+                yield 'a'
+                yield 'b'
+                'inner done'
+            outer = ->
+                r = yield* inner()
+                yield r
+            Array.from outer()
+            """ ▸ ['a' 'b' 'inner done']
