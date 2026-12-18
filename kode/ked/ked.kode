@@ -898,14 +898,20 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
         ◯ config.loaded if config.loaded
         ◯ mode.loaded
         
-        exists =◯ nfs.fileExists @loadingFile
-        
+        exists =◯ nfs.fileExists absFile
+
+        ⮐ if @loadingFile != absFile
+
         if not exists
             @loadMissingFile absFile
-            ⮐ 
-        
-        @loadingFile =◯ nfs.resolveSymlink @loadingFile
-        
+            ⮐
+
+        resolved =◯ nfs.resolveSymlink absFile
+
+        ⮐ if @loadingFile != absFile
+
+        @loadingFile = resolved
+
         if empty @loadingFile
             warn "ked.loadFile - #{absFile} resolved to empty!"
             ⮐ 

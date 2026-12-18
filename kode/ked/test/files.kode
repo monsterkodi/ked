@@ -1,0 +1,36 @@
+use ../../kxk ▪ nfs
+use fs
+
+editor = ked.editor
+state  = editor.state
+
+tick = -> new Promise (resolve) -> setTimeout resolve 0
+
+gated = path ->
+    orig = nfs.fileExists
+    gate = {}
+    gate.done = new Promise (resolve) -> gate.open = resolve
+    nfs.fileExists = (p) -> p == path ? gate.done : orig(p)
+    gate.restore = -> nfs.fileExists = orig
+    gate
+
+▸ files
+
+    ▸ a missing file does not cancel the next load
+
+        missing = ked.testPath 'files/text/missing.txt'
+        single  = ked.testPath 'files/text/single.txt'
+        gate    = gated missing
+
+        first = ked.loadFile missing
+        ◯ tick()
+        second = ked.loadFile single
+        ◯ tick()
+        gate.open false
+        ◯ first
+        ◯ second
+        gate.restore()
+
+        ked.currentFile  ▸ single
+        state.getText()  ▸ fs.readFileSync(single 'utf8').replace(/\n$/ '')
+        (ked.loadingFile?) ▸ false
