@@ -2,6 +2,7 @@
 use ◆ slash post nfs
 use fs
 
+
 ■watcher
     ###
     watches for file system changes and posts normalized notifications
@@ -10,19 +11,19 @@ use fs
      fileChange  {path change watcher oldPath}   # the file.change payload: change is 'modify', 'rename', 'delete' or 'create', oldPath is only set for 'rename'
     ###
 
-    @watchers: {}
-    @recurse: {}
-    @known: {}
-    @pending: {}
-    @rescans: {}
-    @quietTimer: null
-    @maxTimer: null
-    @debounce: 75
-    @maxDelay: 250
-    @ignoreDirs: ['node_modules' '.git']
-    @ignoreFiles: ['.DS_Store' '.localized' 'ked.log']
-    @ignorePaths: ['.claude/worktrees'] # other checkouts of the project, watched by their own sessions
-    @ignoredWatchErrors: ['EACCES' 'EPERM' 'ENOENT' 'ENOSPC']
+    @watchers:      {}
+    @recurse:       {}
+    @known:         {}
+    @pending:       {}
+    @rescans:       {}
+    @quietTimer:    null
+    @maxTimer:      null
+    @debounce:      75
+    @maxDelay:      250
+    @ignoreDirs:    ['node_modules' '.git']
+    @ignoreFiles:   ['.DS_Store' '.localized' 'ked.log']
+    @ignorePaths:   ['.claude/worktrees'] # other checkouts of the project, watched by their own sessions
+    @ignoredErrors: ['EACCES' 'EPERM' 'ENOENT' 'ENOSPC']
     
     @watch: path opt ◯->
 
@@ -71,8 +72,9 @@ use fs
 
     @close: ->
 
-        for dir,wtch of @watchers
-            wtch.close()
+        @closed   = true
+        
+        for d,w of @watchers ➜ w.close()
 
         @watchers = {}
         @recurse  = {}
@@ -90,19 +92,20 @@ use fs
         try
             ⮐ fs.watch path
         catch err
-            if err.code in @ignoredWatchErrors
+            if err.code in @ignoredErrors
                 ⮐ null
             error "watch:'#{path}' error: #{err}"
             ⮐ null
 
     @onWatchError: path err ->
 
-        if err.code in @ignoredWatchErrors
+        if err.code in @ignoredErrors
             ⮐
         error "watch:'#{path}' error: #{err}"
 
     @watchDir: dir recursive ->
 
+        ⮐ if @closed
         ⮐ if empty dir
         ⮐ if @ignoredPath dir
 
