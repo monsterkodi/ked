@@ -33,7 +33,7 @@ use              ◆ flip flips
 
             w    = a.cols*2
             n    = max 1 2*(w-1)
-            p    = int(a.step/2) % n
+            p    = int(a.frame/2) % n
             head = p < w ? p : n-p
             back = p < w ? -1 : 1
             dots = []
@@ -47,7 +47,7 @@ use              ◆ flip flips
 
             w    = a.cols*2
             n    = max 1 2*(w-1)
-            p    = int(a.step/2) % n
+            p    = int(a.frame/2) % n
             head = p < w ? p : n-p
             back = p < w ? -1 : 1
             dots = []
@@ -67,7 +67,7 @@ use              ◆ flip flips
             path.push [0 y]     for y in 2..1
             dots = []
             for i in 0...min(8 path.length)
-                [x y] = path[((a.step-i) % path.length + path.length) % path.length]
+                [x y] = path[((a.frame-i) % path.length + path.length) % path.length]
                 level = i == 0 ? 0 : i < 4 ? 1 : 2
                 dots.push [x y level]
                 if 
@@ -79,7 +79,7 @@ use              ◆ flip flips
             
         radar: (a) ->
 
-            front = a.step * Math.PI / 24
+            front = a.frame * Math.PI / 24
             mid   = a.cols - 0.5
             dots  = []
             for x in 0...a.cols*2
@@ -96,7 +96,7 @@ use              ◆ flip flips
             w    = a.cols*2
             mid  = (w-1)/2
             span = Math.ceil(w/2) + 3
-            r    = span - (a.step*0.25) % span
+            r    = span - (a.frame*0.25) % span
             dots = []
             for x in 0...w
                 behind = r - Math.abs(x-mid)
@@ -116,7 +116,7 @@ use              ◆ flip flips
             path.push [0 y]     for y in 2..1
             dots = []
             for i in 0...min(8 path.length)
-                [x y] = path[((a.step-i) % path.length + path.length) % path.length]
+                [x y] = path[((a.frame-i) % path.length + path.length) % path.length]
                 dots.push [x y (i == 0 ? 0 : i < 4 ? 1 : 2)]
             flip.braille dots a.cols a.colors
             
@@ -131,6 +131,7 @@ use              ◆ flip flips
         @timer   = null
         @started = Date.now()
         @step    = 0
+        @frame     = 0
         @drawn   = []
         
     @toolRules: ->
@@ -186,17 +187,13 @@ use              ◆ flip flips
 
     animation: => spinner.animations[@animationName()] ? spinner.animations.comet
 
-    frame: => @animation() step:@step t:(Date.now()-@started)/1000 cols:@cells.cols colors:@colors()
-
-    setAction: @action @tool =>
-
-    @FPS: 30
+    animationFrame: => @animation() step:@step frame:@frame t:(Date.now()-@started)/1000 cols:@cells.cols colors:@colors()
 
     @busy: new Set
 
     @clock: null
 
-    @fps: -> max 1 config.get('nutshell.spinnerFps' spinner.FPS)
+    @fps: -> max 1 config.get('nutshell.spinnerFps' 30)
 
     @tickAll: ->
 
@@ -251,7 +248,7 @@ use              ◆ flip flips
         @drawn = []
         ⮐ if not @busy or @hidden() or @cells.cols < 1
         bg = @bg()
-        for cell,i in @frame()
+        for cell,i in @animationFrame()
             @cells.set i 0 cell.char cell.fg bg
             @drawn[i] = cell.char
 
@@ -264,9 +261,10 @@ use              ◆ flip flips
 
         ⮐ '' if not @busy or @hidden() or @cells.cols < 1 or empty(@drawn)
         @step += @stepSize ? 1
+        @frame++
         bg  = color.bg_rgb @bg()
         out = ''
-        for cell,i in @frame()
+        for cell,i in @animationFrame()
             x = @cells.x + i
             y = @cells.y
             continue if @screen.get_char(x y) != @drawn[i]

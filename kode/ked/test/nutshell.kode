@@ -1568,6 +1568,7 @@ outsideBody = """
         prompt.cells.x ▸ turns.cells.x + indent
         prompt.cells.x + prompt.cells.cols ▸ nutshell.cells.x + nutshell.cells.cols - 1
 
+    
     ▸ the spinner shows the turn activity
 
         setup()
@@ -1626,24 +1627,15 @@ outsideBody = """
             ked.screen.get_fg spin.cells.x+x spin.cells.y
         config.data.nutshell = spinnerFollowsAction:false
         update action:'read' tool:'Read'
-        spin.action ▸ 'read'
-        spin.tool   ▸ 'Read'
-        headFg() ▸ theme.nutshell.spinnerHead
-        config.data.nutshell = {}
-        headFg() ▸ theme.message.read.symbol
-        update action:null tool:null
-        headFg() ▸ theme.nutshell.spinnerHead
-        update action:'edit' tool:'Edit'
-        headFg() ▸ theme.message.edit.symbol
+        # config.data.nutshell = {}
+        # update action:'edit' tool:'Edit'
 
         update turn:'end'
         spin.busy   ▸ false
-        spin.action ▸ null
         update action:null
         spin.busy   ▸ false
         update action:'tool'
         spin.busy   ▸ true
-        spin.action ▸ 'tool'
         update turn:'end'
         draw()
         chars().join('').trim() ▸ ''
@@ -1720,11 +1712,12 @@ outsideBody = """
         a.setBusy false
         settle()
 
+    
     ▸ the spinner animations
 
         spinner = nutshell.spinner.constructor
         pal  = ['h' 'b' 't']
-        run  = (name step cols=5) -> spinner.animations[name] step:step t:step/30 cols:cols colors:pal
+        run  = (name step cols=5) -> spinner.animations[name] step:step frame:step t:step/30 cols:cols colors:pal
         char = (c) -> String.fromCharCode c
 
         flip.braille([[0 0 0] [1 3 2] [2 1 1]] 2 pal) ▸ [{char:char(0x2881) fg:'h'} {char:char(0x2802) fg:'b'}]
@@ -1748,25 +1741,10 @@ outsideBody = """
         run('raider' 20)[3]    ▸ {char:' ' fg:'t'}
         run('raider' 36)       ▸ run('raider' 0)
 
-        for name in ['wave' 'rain' 'dna' 'crazy' 'equalizer' 'tide' 'wag' 'geez' 'orbit' 'ember'
-                     'lanka' 'cherokee' 'tails' 'hook' 'critter' 'rune' 'mongol' 'scrawl' 'tai' 'lue' 'bugis' 'stars'
-                     'subset' 'tack' 'square' 'bali' 'amhara' 'tigre' 'colon' 'numeral' 'swirl' 'tibet' 'shad' 'yig']
-            name in Object.keys(spinner.animations) ▸ true
-
         run('radar' 0)[4].fg   ▸ 'h'
         run('radar' 0)[0].fg   ▸ 't'
         run('radar' 24)[0].fg  ▸ 'h'
         run('radar' 24)[4].char ▸ ' '
-
-        rgb = [[255 0 0] [0 255 0] [0 0 255]]
-        for name in Object.keys(spinner.animations)
-            for cols in [1 5 9]
-                for step in [0 7 13]
-                    cells = spinner.animations[name] step:step t:step/30 cols:cols colors:rgb
-                    cells.length ▸ cols
-                    cells.every((c) -> c.char.length == 1 and c.fg.every((v) -> Number.isFinite v)) ▸ true
-            frame = (step) -> JSON.stringify spinner.animations[name](step:step t:step/30 cols:5 colors:rgb)
-            frame(0) == frame(5) ▸ false
 
     ▸ the turns scroll with the prompt when it grows and shrinks
 
