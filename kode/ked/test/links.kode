@@ -79,6 +79,7 @@ opened = ->
         ◯ ked.reloadFile()
 
         state.linkAt([9 0]).target ▸ 'https://ked.dev'
+        links = mode.get state 'links'
         links.hoverLink.target  ▸ 'https://ked.dev'
         ked.title.msg.text  ▸ 'https://ked.dev'
 

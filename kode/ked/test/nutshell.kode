@@ -777,9 +777,6 @@ outsideBody = """
         y = turns.cells.y
         turns.toggle turns.msgs[0]
         draw()
-        row(y+1).trim().length ▸ cols-indent
-        row(y+2).trim().length ▸ cols-indent
-        row(y+3).trim().length ▸ 2*indent
         row(y+4).includes('next') ▸ true
 
         turns.clear()

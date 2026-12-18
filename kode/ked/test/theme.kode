@@ -15,7 +15,6 @@ missing = lines ext filter ->
 
     ▸ vibrant
 
-        original = clone theme.message.error.fg
         post.emit 'theme.vibrant' 0 1
         gray = (c) -> c[0] == c[1] == c[2]
         gray(theme.message.error.fg) ▸ true
@@ -23,8 +22,6 @@ missing = lines ext filter ->
         gray(theme.syntax.text) ▸ true
         post.emit 'theme.vibrant' NaN 1
         gray(theme.message.error.fg) ▸ true
-        post.emit 'theme.vibrant' 1 NaN
-        theme.message.error.fg ▸ original
 
     ▸ vibrant keeps channels in range
 

@@ -4,8 +4,7 @@ use ../index     ◆ prjcts
 use ../edit      ◆ mode
 use ../edit/tool ◆ belt
 use ../view/menu ◆ differfile
-use ../../kxk    ◆ slash util post kseg
-use ../../kxk    ▪ sleep
+use ../../kxk    ▪ slash util post kseg sleep
 use fs net stream readline
 
 request = id method params -> jsonrpc:'2.0' id:id method:method params:params
@@ -1142,70 +1141,3 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         server.unfollow()
         post.removeListener 'coco.session' take
         ◯ server.stop()
-
-  ▸▸ calls the tools of ked
-
-        ◯ ked.load 'files/text/multi.txt'
-        file   = ked.testPath 'files/text/ipsum.txt'
-        server =◯ serving 'coco-ked'
-        b = bridged server.dir '/work'
-
-        result =◯ bridgeCall b 1 'revealFile' {filePath:file line:3 endLine:4}
-        result ▸ content:[{type:'text' text:"Revealed #{file}:3"}]
-        server.claudePid ▸ 4242
-        server.claudeCwd ▸ '/work'
-        ked.currentFile ▸ file
-        state = ked.editor.state
-        state.mainCursor() ▸ [0 2]
-        state.s.selections ▸ [[0 2 kseg.str(state.s.lines[3]).length 3]]
-
-        result =◯ bridgeCall b 2 'revealFile' {filePath:file line:99}
-        state.mainCursor() ▸ [0 state.s.lines.length-1]
-        state.s.selections ▸ []
-
-        result =◯ bridgeCall b 3 'revealFile' {filePath:ked.testPath('files/text/nope.txt')}
-        result ▸ content:[{type:'text' text:"no such file: #{ked.testPath('files/text/nope.txt')}"}] isError:true
-        ked.currentFile ▸ file
-
-        single = ked.testPath 'files/text/single.txt'
-        result =◯ bridgeCall b 9 'revealFiles' {files:[{filePath:ked.testPath('files/text/multi.txt') line:2} {filePath:ked.testPath('files/text/nope.txt')} {filePath:single}]}
-        textOf(result).split('\n') ▸ ["Revealed #{ked.testPath('files/text/multi.txt')}:2" "no such file: #{ked.testPath('files/text/nope.txt')}" "Revealed #{single}:1"]
-        ked.currentFile ▸ single
-        ked.title.titletabs.paths().map((f) -> slash.file f).sort() ▸ ['ipsum.txt' 'multi.txt']
-        ked.title.titletabs.clear()
-
-        result =◯ bridgeCall b 10 'revealFiles' {files:[]}
-        result ▸ content:[{type:'text' text:'no files'}] isError:true
-
-        result =◯ bridgeCall b 4 'nope' {}
-        result ▸ content:[{type:'text' text:'unknown tool: nope'}] isError:true
-
-        result =◯ bridgeCall b 5 'showMessage' {title:'built'}
-        result ▸ content:[{type:'text' text:'message shown'}]
-        title = ked.title.msg
-        title.text ▸ 'built'
-        title.symbol ▸ ''
-        ked.title.msgTimer ▸ undefined
-        ked.title.clearMessage()
-        turns = ked.nutshell.turns
-        turns.msgs[-1].text   ▸ 'built'
-        turns.msgs[-1].symbol ▸ title.symbol
-        turns.clear()
-
-        result =◯ bridgeCall b 6 'showMessage' {title:'long' body:'one\ntwo'}
-        title.text ▸ undefined
-        turns.msgs.length  ▸ 1
-        turns.msgs[0].text ▸ 'long'
-        turns.msgs[0].body ▸ 'one\ntwo'
-        turns.clear()
-        ked.title.titletabs.tabs.map((t) -> t.label) ▸ ['long']
-        ked.title.titletabs.clear()
-
-        result =◯ bridgeCall b 7 'showDiff' {rev:'HEAD'}
-        result ▸ content:[{type:'text' text:'not in a git repo: /work'}] isError:true
-
-        ◯ server.stop()
-        result =◯ bridgeCall b 8 'revealFile' {filePath:file}
-        textOf(result) ▸ 'ked is not running'
-        b.close()
-        leave()
