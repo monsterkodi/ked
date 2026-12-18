@@ -312,6 +312,22 @@ cell = ->
 
 ▸ cells
 
+  ▸ marks and rows in cells coordinates
+
+        [s c] = cell()
+
+        s.set_mark 3 2 'main'
+        c.get_mark 1 1 ▸ 'main'
+        c.get_mark 0 1 ▸ undefined
+        c.get_mark 20 1 ▸ undefined
+
+        s.set 0 2 'x' null null
+        s.set 2 2 'a' null null
+        s.set 4 2 'b' null null
+        s.set 12 2 'y' null null
+        c.row 1 ▸ 'a b'
+        c.row 0 ▸ ''
+
   ▸ rect
 
         [s c] = cell()

@@ -4,13 +4,14 @@ use ../util        ◆ harness config
 use ../view/screen ◆ vterm
 use ../util/img    ◆ squares
 
-editor = ked.editor
-setup  = editor.setup
-state  = editor.state
-gx     = editor.cells.x
-screen = ked.screen
-scroll = editor.scroll
-csz    = ked.screen.t.cellsz
+editor    = ked.editor
+setup     = editor.setup
+state     = editor.state
+cells     = editor.cells
+gutter    = editor.gutter.cells
+screen    = ked.screen
+scroll    = editor.scroll
+csz       = ked.screen.t.cellsz
 
 mapscr    = editor.mapscr
 quickmap  = ked.quicky.choices.mapscr
@@ -34,11 +35,11 @@ runScale = sel steps=2 clear=true ->
 blockArea = ->
     rows = []
     for r in 0...3
-        rows.push ([screen.get_char(gx+x r) screen.get_fg(gx+x r) screen.get_bg(gx+x r)] for x in 3...12)
+        rows.push ([cells.get_char(x r) cells.get_fg(x r) cells.get_bg(x r)] for x in 3...12)
     rows
 
 placements = -> new vterm(ked.screen.t.cols() ked.screen.t.rows()).feed(ked.screen.t.written()).placements()
-placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
+placedAt   = x y -> placements().some (img) -> img.x == cells.wx(x) and img.y == cells.wy(y)
 
 ▸ scale
 
@@ -140,52 +141,52 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
             setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 49 10] lines:['# One' 'a' '## Two' 'b'] 
     
-            ked.screen.get_char(gx    0) ▸ ked.screen.scaled_char('#' 3 1)
-            ked.screen.get_char(gx+3  0) ▸ ked.screen.scaled_char(' ' 3 1)
-            ked.screen.get_char(gx+6  0) ▸ ked.screen.scaled_char('O' 3 1)
-            ked.screen.get_char(gx+12 0) ▸ ked.screen.scaled_char('e' 3 1)
-            ked.screen.get_char(gx    3) ▸ 'a'
-            ked.screen.get_char(gx    4) ▸ ked.screen.scaled_char('#' 2 1)
-            ked.screen.get_char(gx+2  4) ▸ ked.screen.scaled_char('#' 2 1)
-            ked.screen.get_char(gx+6  4) ▸ ked.screen.scaled_char('T' 2 1)
-            ked.screen.get_char(gx    6) ▸ 'b'
+            cells.get_char(0  0) ▸ screen.scaled_char('#' 3 1)
+            cells.get_char(3  0) ▸ screen.scaled_char(' ' 3 1)
+            cells.get_char(6  0) ▸ screen.scaled_char('O' 3 1)
+            cells.get_char(12 0) ▸ screen.scaled_char('e' 3 1)
+            cells.get_char(0  3) ▸ 'a'
+            cells.get_char(0  4) ▸ screen.scaled_char('#' 2 1)
+            cells.get_char(2  4) ▸ screen.scaled_char('#' 2 1)
+            cells.get_char(6  4) ▸ screen.scaled_char('T' 2 1)
+            cells.get_char(0  6) ▸ 'b'
 
         ▸ a scaled character at the right edge
 
             setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 20 6] lines:['# abc'] hide:'mapscr'
             
             editor.cells.cols ▸ 15
-            ked.screen.get_char(gx+12 0) ▸ ked.screen.scaled_char('c' 3 1)
+            cells.get_char(12 0) ▸ screen.scaled_char('c' 3 1)
             
             setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 19 6] init:true
             
             editor.cells.cols ▸ 14
-            ked.screen.get_char(gx+12 0) ▸ ' '                                       
+            cells.get_char(12 0) ▸ ' '
 
         ▸ the cursor sits on the scaled line
 
             setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 49 10] lines:['# One' '## Two' 'text'] mc:[0 1]
             
-            ked.screen.c[3][gx].mark ▸ 'main'
+            cells.get_mark(0 3) ▸ 'main'
 
         ▸ horizontal scrolling
 
             setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 25 8] lines:['# abc' 'abc'] view:[0 0] hide:'mapscr' 
             
-            ked.screen.get_char(gx+6 0) ▸ ked.screen.scaled_char('a' 3 1)
-            ked.screen.get_char(gx+1 3) ▸ 'b'
+            cells.get_char(6 0)         ▸ screen.scaled_char('a' 3 1)
+            cells.get_char(1 3)         ▸ 'b'
             editor.cells.cols           ▸ 20
             
             setup ext:'md' scales:{md:{h1:3 h2:2}} view:[1 0]
             
-            ked.screen.get_char(gx+5 0) ▸ ked.screen.scaled_char('a' 3 1)
-            ked.screen.get_char(gx   3) ▸ 'b'
+            cells.get_char(5 0)         ▸ screen.scaled_char('a' 3 1)
+            cells.get_char(0 3)         ▸ 'b'
             state.posForCell 0 0        ▸ [0 0]
             state.posForCell 5 0        ▸ [2 0]
             
             setup ext:'md' scales:{md:{h1:3 h2:2}} cursors:[[[2 0]] main:0 adjust:false]
             
-            ked.screen.c[0][gx+5].mark   ▸ 'main'
+            cells.get_mark(5 0)          ▸ 'main'
             editor.isCursorVisible [2 0] ▸ true
             
             setup ext:'md' scales:{md:{h1:3 h2:2}} view:[0 0] cursors:[[[10 0]] main:0 adjust:true]
@@ -200,7 +201,8 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
             
             state.scrollView 'down'
             editor.draw()
-            ked.screen.renderString().startsWith("\x1b[1;#{gx+1}H\x1b[15X\x1b[2;#{gx+1}H\x1b[15X\x1b[3;#{gx+1}H\x1b[15X\x1b[H") ▸ true
+            col = cells.x+1
+            ked.screen.renderString().startsWith("\x1b[1;#{col}H\x1b[15X\x1b[2;#{col}H\x1b[15X\x1b[3;#{col}H\x1b[15X\x1b[H") ▸ true
 
     ▸ a popup over a scaled line erases the block under it
 
@@ -208,8 +210,8 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
               lines:['fu' '# funky1' '# funky2'] \
               func: -> editor.complete.complete()
               
-        ked.screen.renderString().startsWith("\x1b[2;#{gx+1}H\x1b[11X") ▸ true
-        ked.screen.get_char(gx+11 1) ▸ ' '
+        ked.screen.renderString().startsWith("\x1b[2;#{cells.x+1}H\x1b[11X") ▸ true
+        cells.get_char(11 1) ▸ ' '
 
     ▸ a cleared rectangle never leaves half a block
 
@@ -525,37 +527,37 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
             setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 35 10] hide:'mapscr' lines:['# One' 'a' 'b']
 
-            screen.row(0).startsWith('   1 ')   ▸ true
-            screen.row(1).slice(0 gx).trim()    ▸ ''
-            screen.row(2).slice(0 gx).trim()    ▸ ''
-            screen.row(3).startsWith('   2 ')   ▸ true
-            screen.row(4).startsWith('   3 ')   ▸ true
+            gutter.row(0).trim()   ▸ '1'
+            gutter.row(1).trim()   ▸ ''
+            gutter.row(2).trim()   ▸ ''
+            gutter.row(3).trim()   ▸ '2'
+            gutter.row(4).trim()   ▸ '3'
 
         ▸ a cut top line is blanked while the rest moves
 
             setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 25 8] hide:'mapscr' \
                   lines:['# abc' 'a' 'b' 'c' 'd' 'e' 'f' 'g' 'h' 'i' 'j']
 
-            screen.get_char gx 0  ▸ screen.scaled_char('#' 3 1)
-            screen.get_char gx 3  ▸ 'a'
+            cells.get_char 0 0  ▸ screen.scaled_char('#' 3 1)
+            cells.get_char 0 3  ▸ 'a'
 
             setup ext:'md' scales:{md:{h1:3 h2:2}} func: -> state.setScrollTop 1
 
-            screen.get_char gx 0  ▸ ' '
-            screen.get_char gx 1  ▸ ' '
-            screen.get_char gx 2  ▸ 'a'
-            screen.get_char gx 3  ▸ 'b'
+            cells.get_char 0 0  ▸ ' '
+            cells.get_char 0 1  ▸ ' '
+            cells.get_char 0 2  ▸ 'a'
+            cells.get_char 0 3  ▸ 'b'
 
             setup ext:'md' scales:{md:{h1:3 h2:2}} func: -> state.setScrollTop 2
 
-            screen.get_char gx 0  ▸ ' '
-            screen.get_char gx 1  ▸ 'a'
-            screen.get_char gx 2  ▸ 'b'
+            cells.get_char 0 0  ▸ ' '
+            cells.get_char 0 1  ▸ 'a'
+            cells.get_char 0 2  ▸ 'b'
 
             setup ext:'md' scales:{md:{h1:3 h2:2}} func: -> state.setScrollTop 3
 
-            screen.get_char gx 0  ▸ 'a'
-            screen.get_char gx 1  ▸ 'b'
+            cells.get_char 0 0  ▸ 'a'
+            cells.get_char 0 1  ▸ 'b'
 
         ▸ layout keeps the row offset
 
@@ -610,9 +612,9 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
             state.s.view[1]       ▸ 0
             state.s.scrollOffset  ▸ 1
             state.viewTopRow()    ▸ 1
-            screen.get_char gx 0  ▸ ' '
-            screen.get_char gx 1  ▸ ' '
-            screen.get_char gx 2  ▸ 'a'
+            cells.get_char 0 0    ▸ ' '
+            cells.get_char 0 1    ▸ ' '
+            cells.get_char 0 2    ▸ 'a'
 
             config.data = saved
 
@@ -624,11 +626,11 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
                   lines:['aaa' 'bbb' 'xx BIG yy'] \
                   func: -> runScale [[3 2 6 2]]
 
-            screen.get_char(gx+3 0).includes(']66;s=3') ▸ true
-            screen.get_char(gx+4 0)                     ▸ null
-            screen.get_char(gx+9 0).includes(']66;s=3') ▸ true
-            screen.get_char(gx+3 2)                     ▸ "\x1b[3C"
-            screen.get_char(gx+12 2)                    ▸ ' '
+            cells.get_char(3 0).includes(']66;s=3') ▸ true
+            cells.get_char(4 0)                     ▸ null
+            cells.get_char(9 0).includes(']66;s=3') ▸ true
+            cells.get_char(3 2)                     ▸ "\x1b[3C"
+            cells.get_char(12 2)                    ▸ ' '
 
         ▸ a wide character in a run starts at its cell
 
@@ -636,15 +638,15 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
                   lines:['aaa' 'bbb' 'xx 🧑‍🌾 yy'] \
                   func: -> runScale [[3 2 4 2]]
 
-            screen.get_char(gx+3 0).includes(']66;s=3:w=2;🧑‍🌾') ▸ true
-            screen.get_char(gx+10 2) ▸ 'y'
+            cells.get_char(3 0).includes(']66;s=3:w=2;🧑‍🌾') ▸ true
+            cells.get_char(10 2) ▸ 'y'
 
             setup layout:[0 0 45 10] hide:'mapscr' init:true \
                   lines:['aaa' 'bbb' 'x 字 🧑‍🌾 yy'] \
                   func: -> runScale [[4 2 5 2]]
 
-            screen.get_char(gx+5 0).includes(']66;s=3:w=2;🧑‍🌾') ▸ true
-            screen.get_char(gx+12 2) ▸ 'y'
+            cells.get_char(5 0).includes(']66;s=3:w=2;🧑‍🌾') ▸ true
+            cells.get_char(12 2) ▸ 'y'
 
         ▸ a run below removes the glyphs it overlaps
 
@@ -654,25 +656,25 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
                       {x:0 y:2 value:[41 -1 1 3]} {x:6 y:2 value:[99 -1 1 41]}
                       {x:4 y:5 value:[41 -1 1 6]} {x:5 y:5 value:[99 -1 1 41]}]
 
-            screen.get_char(gx+0 0).includes(']66;s=3:w=1;a') ▸ true
-            screen.get_char(gx+3 0)  ▸ ' '
-            screen.get_char(gx+3 1)  ▸ ' '
-            screen.get_char(gx+3 2)  ▸ ' '
-            screen.get_char(gx+4 0).includes(']66;s=6:w=2;🧑‍🌾') ▸ true
-            screen.get_char(gx+16 0) ▸ ' '
-            screen.get_char(gx+17 2) ▸ ' '
-            screen.get_char(gx+0 1)  ▸ '\x1b[3C'
+            cells.get_char(0 0).includes(']66;s=3:w=1;a') ▸ true
+            cells.get_char(3 0)  ▸ ' '
+            cells.get_char(3 1)  ▸ ' '
+            cells.get_char(3 2)  ▸ ' '
+            cells.get_char(4 0).includes(']66;s=6:w=2;🧑‍🌾') ▸ true
+            cells.get_char(16 0) ▸ ' '
+            cells.get_char(17 2) ▸ ' '
+            cells.get_char(0 1)  ▸ '\x1b[3C'
 
         ▸ a run does not shift the syntax after it
 
             setup ext:'kode' layout:[0 0 65 10] hide:'mapscr' mc:[0 8] init:true \
                   lines:["x = 'hi' # note"]
 
-            plain = screen.get_fg(gx+14 0)
+            plain = cells.get_fg(14 0)
 
             setup ext:'kode' init:true func: -> runScale [[0 0 1 0]] 1
 
-            screen.get_fg(gx+15 0) ▸ plain
+            cells.get_fg(15 0) ▸ plain
 
         ▸ a colour after a run lands on its grapheme
 
@@ -680,9 +682,9 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
                   lines:['aa FOO bb'] \
                   func: -> runScale([[3 0 6 0]] 1) ; state.setSue 7 0 [31 2 1 '#ff0000']
 
-            screen.get_fg(gx+9 0)  ▸ [255 255 255]
-            screen.get_fg(gx+10 0) ▸ [255 0 0]
-            screen.get_fg(gx+11 0) ▸ [255 0 0]
+            cells.get_fg(9 0)  ▸ [255 255 255]
+            cells.get_fg(10 0) ▸ [255 0 0]
+            cells.get_fg(11 0) ▸ [255 0 0]
 
         ▸ a cursor in a run grows with it, at both ends
 
@@ -701,11 +703,11 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
             setup init:true cursors:[[5 2]]
 
-            screen.c[0][gx+9].mark ▸ 'main'
+            cells.get_mark(9 0) ▸ 'main'
 
             setup init:true cursors:[[3 2]]
 
-            screen.c[0][gx+3].mark ▸ 'main'
+            cells.get_mark(3 0) ▸ 'main'
 
         ▸ typing at the start of a run is drawn in the run
 
@@ -713,8 +715,8 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
                   lines:['aaa' 'bbb' 'xx BIG yy'] \
                   func: -> runScale([[3 2 6 2]]) ; state.setMainCursor(3 2) ; state.insert 'X'
 
-            screen.get_char(gx+3 0).includes(']66;s=3') ▸ true
-            screen.get_char(gx+6 0).includes(']66;s=3') ▸ true
+            cells.get_char(3 0).includes(']66;s=3') ▸ true
+            cells.get_char(6 0).includes(']66;s=3') ▸ true
 
         ▸ cursors past the end of a line are drawn there
 
@@ -722,11 +724,11 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
                   lines:['abcdef' 'ab' 'abcd'] \
                   cursors:[[[5 0] [5 1] [5 2]] main:0]
 
-            screen.c[0][gx+5].mark ▸ 'main'
-            screen.c[1][gx+5].mark ▸ 'multi'
-            screen.c[2][gx+5].mark ▸ 'multi'
-            screen.c[1][gx+2].mark ▸ undefined
-            screen.c[2][gx+4].mark ▸ undefined
+            cells.get_mark(5 0) ▸ 'main'
+            cells.get_mark(5 1) ▸ 'multi'
+            cells.get_mark(5 2) ▸ 'multi'
+            cells.get_mark(2 1) ▸ undefined
+            cells.get_mark(4 2) ▸ undefined
 
         ▸ a selection over a run shows on the scaled text
 
@@ -734,8 +736,8 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
                   lines:['aaa' 'bbb' 'xx BIG yy'] \
                   func: -> runScale [[3 2 6 2]] 2 false
 
-            screen.get_bg(gx+3 0) ▸ editor.color.selection.span
-            screen.get_bg(gx+9 0) ▸ editor.color.selection.span
+            cells.get_bg(3 0) ▸ editor.color.selection.span
+            cells.get_bg(9 0) ▸ editor.color.selection.span
 
         ▸ every cell of a block belongs to the block
 
@@ -821,10 +823,10 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
                       stepScales:2 selections:[[0 0 2 0]] \
                       func: -> state.setCursors [[0 1]]
 
-                screen.get_bg gx+0 0 ▸ editor.color.selection.span
-                screen.get_bg gx+1 0 ▸ editor.color.selection.span
-                screen.get_bg gx+3 0 ▸ editor.color.selection.span
-                screen.get_bg gx+6 0 ▸ editor.color.bg
+                cells.get_bg 0 0 ▸ editor.color.selection.span
+                cells.get_bg 1 0 ▸ editor.color.selection.span
+                cells.get_bg 3 0 ▸ editor.color.selection.span
+                cells.get_bg 6 0 ▸ editor.color.bg
 
             ▸ a background fills them
 
@@ -832,10 +834,10 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
                       stepScales:2 \
                       func: -> state.setSue(0 0 [32 2 1 '#00ff00']) ; state.setCursors [[0 1]]
 
-                screen.get_bg gx+0 0 ▸ [0 255 0]
-                screen.get_bg gx+1 0 ▸ [0 255 0]
-                screen.get_bg gx+3 0 ▸ [0 255 0]
-                screen.get_bg gx+6 0 ▸ editor.color.bg
+                cells.get_bg 0 0 ▸ [0 255 0]
+                cells.get_bg 1 0 ▸ [0 255 0]
+                cells.get_bg 3 0 ▸ [0 255 0]
+                cells.get_bg 6 0 ▸ editor.color.bg
 
             ▸ a colour reaches them
 
@@ -843,10 +845,10 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
                       stepScales: 2 \
                       func: -> state.setSue(0 0 [31 4 1 '#ff0000']) ; state.setCursors [[0 1]]
 
-                screen.get_fg gx+0 0 ▸ [255 0 0]
-                screen.get_fg gx+3 0 ▸ [255 0 0]
-                screen.get_fg gx+6 0 ▸ [255 0 0]
-                screen.get_fg gx+9 0 ▸ [255 0 0]
+                cells.get_fg 0 0 ▸ [255 0 0]
+                cells.get_fg 3 0 ▸ [255 0 0]
+                cells.get_fg 6 0 ▸ [255 0 0]
+                cells.get_fg 9 0 ▸ [255 0 0]
 
             ▸ a yank flash reaches them
 
@@ -854,9 +856,9 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
                       stepScales: 2 \
                       func: -> state.setCursors [[0 1]] ; state.novim.yankFlash = [[0 0 4 0]]
 
-                screen.get_bg gx+0 0 ▸ editor.color.yank
-                screen.get_bg gx+3 0 ▸ editor.color.yank
-                screen.get_bg gx+6 0 ▸ editor.color.yank
+                cells.get_bg 0 0 ▸ editor.color.yank
+                cells.get_bg 3 0 ▸ editor.color.yank
+                cells.get_bg 6 0 ▸ editor.color.yank
 
             ▸ a highlight reaches them
 
@@ -864,10 +866,10 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
                       stepScales: 2 \
                       func: -> state.setCursors([[0 1]]) ; state.setHighlights [[0 0 2]]
 
-                screen.get_bg gx+0 0 ▸ editor.color.highlight.bg
-                screen.get_bg gx+3 0 ▸ editor.color.highlight.bg
-                screen.get_bg gx+6 0 ▸ editor.color.bg
-                screen.c[0][gx].mark ▸ 'highlight'
+                cells.get_bg 0 0 ▸ editor.color.highlight.bg
+                cells.get_bg 3 0 ▸ editor.color.highlight.bg
+                cells.get_bg 6 0 ▸ editor.color.bg
+                cells.get_mark 0 0 ▸ 'highlight'
 
         ▸ the blocks of a run
 
@@ -877,9 +879,9 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
                       lines:['a' 'b' 'c' 'xx BIG yy'] \
                       func: -> runScale [[3 3 6 3]] 2 false ; state.setCursors [[0 2]]
 
-                screen.get_bg gx+3 1 ▸ editor.color.selection.span
-                screen.get_bg gx+4 1 ▸ editor.color.selection.span
-                screen.get_bg gx+6 1 ▸ editor.color.selection.span
+                cells.get_bg 3 1 ▸ editor.color.selection.span
+                cells.get_bg 4 1 ▸ editor.color.selection.span
+                cells.get_bg 6 1 ▸ editor.color.selection.span
 
             ▸ a colour reaches them
 
@@ -887,11 +889,11 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
                       lines:['a' 'b' 'c' 'xx BIG yy'] \
                       func: -> runScale [[3 3 6 3]] ; state.setCursors([[0 2]]) ; state.setSue 3 3 [32 3 1 '#00ff00']
 
-                screen.get_bg gx+3 1 ▸ [0 255 0]
-                screen.get_bg gx+4 1 ▸ [0 255 0]
-                screen.get_bg gx+6 1 ▸ [0 255 0]
-                screen.get_bg gx+7 1 ▸ [0 255 0]
-                screen.get_bg gx+9 1 ▸ [0 255 0]
+                cells.get_bg 3 1 ▸ [0 255 0]
+                cells.get_bg 4 1 ▸ [0 255 0]
+                cells.get_bg 6 1 ▸ [0 255 0]
+                cells.get_bg 7 1 ▸ [0 255 0]
+                cells.get_bg 9 1 ▸ [0 255 0]
 
             ▸ a yank flash reaches them
 
@@ -899,10 +901,10 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
                       lines:['a' 'b' 'c' 'xx BIG yy'] \
                       func: -> runScale [[3 3 6 3]] ; state.setCursors([[0 2]]) ; state.novim.yankFlash = [[3 3 6 3]]
 
-                screen.get_bg gx+3 1 ▸ editor.color.yank
-                screen.get_bg gx+4 1 ▸ editor.color.yank
-                screen.get_bg gx+6 1 ▸ editor.color.yank
-                screen.get_bg gx+9 1 ▸ editor.color.yank
+                cells.get_bg 3 1 ▸ editor.color.yank
+                cells.get_bg 4 1 ▸ editor.color.yank
+                cells.get_bg 6 1 ▸ editor.color.yank
+                cells.get_bg 9 1 ▸ editor.color.yank
 
             ▸ a highlight reaches them
 
@@ -910,10 +912,10 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
                       lines:['a' 'b' 'c' 'xx BIG yy'] \
                       func: -> runScale [[3 3 6 3]] ; state.setCursors([[0 2]]) ; state.setHighlights [[3 3 6]]
 
-                screen.get_bg gx+3 1 ▸ editor.color.highlight.bg
-                screen.get_bg gx+4 1 ▸ editor.color.highlight.bg
-                screen.get_bg gx+6 1 ▸ editor.color.highlight.bg
-                screen.get_bg gx+1 2 ▸ editor.color.bg
+                cells.get_bg 3 1 ▸ editor.color.highlight.bg
+                cells.get_bg 4 1 ▸ editor.color.highlight.bg
+                cells.get_bg 6 1 ▸ editor.color.highlight.bg
+                cells.get_bg 1 2 ▸ editor.color.bg
 
         
         ▸ the cells of plain lines
@@ -923,29 +925,29 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
                 setup layout:[0 0 45 10] hide:'mapscr' init:true lines:['aaaaaa' 'bbbb'] \
                       func: -> state.setSue(1 0 [33 3 1 '#ff0000' '#00ff00']) ; state.setCursors [[0 1]]
 
-                screen.get_bg gx+0 0 ▸ editor.color.bg
-                screen.get_bg gx+1 0 ▸ [0 255 0]
-                screen.get_bg gx+3 0 ▸ [0 255 0]
-                screen.get_fg gx+3 0 ▸ [255 0 0]
-                screen.get_bg gx+4 0 ▸ editor.color.bg
-                screen.get_fg gx+4 0 ▸ screen.get_fg(gx+0 0)
+                cells.get_bg 0 0 ▸ editor.color.bg
+                cells.get_bg 1 0 ▸ [0 255 0]
+                cells.get_bg 3 0 ▸ [0 255 0]
+                cells.get_fg 3 0 ▸ [255 0 0]
+                cells.get_bg 4 0 ▸ editor.color.bg
+                cells.get_fg 4 0 ▸ cells.get_fg(0 0)
 
             ▸ a background is clipped by the view
 
                 setup layout:[0 0 45 10] hide:'mapscr' init:true lines:['a'.repeat(80) 'bbbb'] \
                       func: -> state.setSue(1 0 [32 6 1 '#00ff00']) ; state.setCursors([[0 1]]) ; state.setView [3 0]
 
-                screen.get_bg gx+0 0 ▸ [0 255 0]
-                screen.get_bg gx+3 0 ▸ [0 255 0]
-                screen.get_bg gx+4 0 ▸ editor.color.bg
+                cells.get_bg 0 0 ▸ [0 255 0]
+                cells.get_bg 3 0 ▸ [0 255 0]
+                cells.get_bg 4 0 ▸ editor.color.bg
 
             ▸ a background ends with its line
 
                 setup layout:[0 0 45 10] hide:'mapscr' init:true lines:['aaa' 'bbbb'] \
                       func: -> state.setSue(1 0 [32 9 1 '#00ff00']) ; state.setCursors [[0 1]]
 
-                screen.get_bg gx+2 0 ▸ [0 255 0]
-                screen.get_bg gx+3 0 ▸ editor.color.empty
+                cells.get_bg 2 0 ▸ [0 255 0]
+                cells.get_bg 3 0 ▸ editor.color.empty
 
 ▸▸ scaled indent
 
@@ -1451,11 +1453,11 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
             func: -> editor.complete.complete()
 
         editor.complete.posForCursor [3 2]   ▸ [3 2]
-        ked.screen.row(2).slice(gx gx+6)     ▸ 'funky1'
+        cells.row(2).slice(0 6)              ▸ 'funky1'
         ked.screen.row(4).includes('funky1') ▸ true
         ked.screen.row(5).includes('funky2') ▸ true
-        ked.screen.get_bg(gx+4 2)            ▸ theme.selection.span
-        ked.screen.get_bg(gx+5 2)            ▸ theme.selection.span
+        cells.get_bg(4 2)                    ▸ theme.selection.span
+        cells.get_bg(5 2)                    ▸ theme.selection.span
 
         setup ext:'kode' lines:['funky1 = 1' 'funky2 = 2' 'fun']
 
@@ -1480,17 +1482,17 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
               func: -> editor.complete.complete()
         
         ked.screen.t.removeImgs()
-        placedAt gx 3     ▸ true
-        placedAt gx 6     ▸ true
+        placedAt 0 3      ▸ true
+        placedAt 0 6      ▸ true
         
         setup ext:'kode' layout:[0 0 25 12] mc:[16 2] init:true \ 
               lines:['funky1 = 1' 'funky2 = 2' '...........funky'] \
               func: -> editor.complete.complete() 
         
         ked.screen.t.removeImgs()
-        placedAt gx+9 3   ▸ true
-        placedAt gx+8 3   ▸ false
-        placedAt gx+19 3  ▸ true
+        placedAt 9 3      ▸ true
+        placedAt 8 3      ▸ false
+        placedAt 19 3     ▸ true
         
         setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 45 14] mc:[4 0] init:true \
               lines:['# fu' '' 'funky1 = 1' 'funky2 = 2']  \
@@ -1498,8 +1500,8 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
             
         ked.screen.t.removeImgs()
         state.lineHeight 0  ▸ 3
-        placedAt gx+8 3     ▸ true
-        placedAt gx+8 6     ▸ true
+        placedAt 8 3        ▸ true
+        placedAt 8 6        ▸ true
         placements().filter((img) -> img.y in [1 2]).length ▸ 0
     
     
@@ -1861,9 +1863,9 @@ placedAt   = x y -> placements().some (img) -> img.x == x and img.y == y
 
             setup ext:'md' scales:{md:{h1:7}} init:true
 
-            screen.get_char gx 0 ▸ ' '
-            screen.get_char gx 3 ▸ ' '
-            screen.get_char gx 4 ▸ 't'
+            cells.get_char 0 0 ▸ ' '
+            cells.get_char 0 3 ▸ ' '
+            cells.get_char 0 4 ▸ 't'
 
         ▸ the map cuts a line at its top edge
 

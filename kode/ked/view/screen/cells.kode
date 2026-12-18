@@ -58,6 +58,9 @@ use ../../util/img  ◆ rounded
     get_char: x y => @screen.get_char @wx(x) @wy(y)
     get_bg:   x y => @screen.get_bg   @wx(x) @wy(y)
     get_fg:   x y => @screen.get_fg   @wx(x) @wy(y)
+    get_mark: x y => @inside(x y) ? @screen.get_mark(@wx(x) @wy(y)) : undefined
+
+    row: y => (@screen.dumpChar(@wx(x) @wy(y)) for x in 0...@cols).join('').replace /\s+$/ ''
         
     isInsideCell:    x y => [x y] = belt.pos(x y); (0 <= x < @cols) and (0 <= y < @rows)
     isOutsideCell:   x y => [x y] = belt.pos(x y); x < 0 or x >= @cols or y < 0 or y >= @rows

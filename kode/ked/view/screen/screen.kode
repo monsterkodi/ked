@@ -366,9 +366,11 @@ NONE = Object.freeze []
         lines
     
     set_mark: x y kind =>
-        
+
         if 0 <= x < @cols and 0 <= y < @rows
             @c[y][x].mark = kind
+
+    get_mark: x y => @c[y]?[x]?.mark
         
     render: =>
         

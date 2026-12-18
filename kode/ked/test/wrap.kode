@@ -5,8 +5,8 @@ use ../theme ◆ theme
 editor = ked.editor
 setup  = editor.setup
 state  = editor.state
-screen = ked.screen
-gx     = editor.cells.x
+cells  = editor.cells
+gutter = editor.gutter.cells
 
 cursorCells = -> state.s.cursors.map (c i) -> editor.cursorCell i
 mainCell    = -> editor.cursorCell state.s.main
@@ -97,9 +97,9 @@ roundTripPositions = (l) ->
         state.lineLayout(2).starts ▸ [0 9]
 
         setup ext:'noon' layout:[0 0 40 8] hide:'mapscr' lines:[' 4 ■box 8 ❖pos [x y] 9 ❖n number']
-        screen.get_fg gx+10 0  ▸ theme.syntax['punct type index']
-        screen.get_fg gx+11 0  ▸ theme.syntax['type index']
-        screen.get_fg gx+16 0  ▸ theme.syntax['type value index']
+        cells.get_fg 10 0  ▸ theme.syntax['punct type index']
+        cells.get_fg 11 0  ▸ theme.syntax['type index']
+        cells.get_fg 16 0  ▸ theme.syntax['type value index']
 
         setup ext:'noon' layout:[0 0 40 8] hide:'mapscr' wrap:true word:false lines:[' 4 ■box 8 @a x 12 ◯go z']
         state.lineLayout(0).starts ▸ [0 8 15]
@@ -170,21 +170,21 @@ roundTripPositions = (l) ->
         editor.cells.cols        ▸ 10
         state.lineHeight 0       ▸ 3
         state.lineHeight 1       ▸ 1
-        screen.get_char gx 0     ▸ 'a'
-        screen.get_char gx 1     ▸ 'b'
-        screen.get_char gx 2     ▸ 'c'
-        screen.get_char gx+3 2   ▸ ' '
-        screen.get_char gx 3     ▸ 'z'
+        cells.get_char 0 0       ▸ 'a'
+        cells.get_char 0 1       ▸ 'b'
+        cells.get_char 0 2       ▸ 'c'
+        cells.get_char 3 2       ▸ ' '
+        cells.get_char 0 3       ▸ 'z'
 
     ▸ the gutter numbers the first row and marks the others
 
         setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaaaaaaaaaaaaaaaaaa' 'z']
 
-        screen.row(0).slice(0 gx).trim()  ▸ '1'
-        screen.row(1).slice(0 gx).trim()  ▸ '⮐'
-        screen.row(2).slice(0 gx).trim()  ▸ '⮐'
-        screen.row(3).slice(0 gx).trim()  ▸ '2'
-        screen.row(1).slice(0 gx)         ▸ screen.row(0).slice(0 gx).replace('1' '⮐')
+        gutter.row(0).trim()  ▸ '1'
+        gutter.row(1).trim()  ▸ '⮐'
+        gutter.row(2).trim()  ▸ '⮐'
+        gutter.row(3).trim()  ▸ '2'
+        gutter.row(1)         ▸ gutter.row(0).replace('1' '⮐')
 
     ▸ continuation rows are indented
 
@@ -196,20 +196,20 @@ roundTripPositions = (l) ->
         editor.posCell 12 0              ▸ [2 2]
         editor.posCell 0 1               ▸ [0 3]
         editor.screenCells 0 5 8         ▸ [[5 0 1] [6 0 1] [2 1 1]]
-        screen.row(1).slice(gx gx+7)     ▸ '  bbbb'
+        cells.row(1)                     ▸ '  bbbb'
         state.posAndOffsetForCell 0 1    ▸ [[7 0] [-2 0]]
         state.posAndOffsetForCell 3 1    ▸ [[8 0] [0 0]]
 
         setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['  aaaa bbbb cccc' 'z'] \
               func: -> state.setSue(5 0 [32 4 1 '#00ff00']) ; state.setCursors [[0 1]]
 
-        screen.get_bg gx+4 0 ▸ editor.color.bg
-        screen.get_bg gx+5 0 ▸ [0 255 0]
-        screen.get_bg gx+6 0 ▸ [0 255 0]
-        screen.get_bg gx+1 1 ▸ editor.color.bg
-        screen.get_bg gx+2 1 ▸ [0 255 0]
-        screen.get_bg gx+3 1 ▸ [0 255 0]
-        screen.get_bg gx+4 1 ▸ editor.color.bg
+        cells.get_bg 4 0 ▸ editor.color.bg
+        cells.get_bg 5 0 ▸ [0 255 0]
+        cells.get_bg 6 0 ▸ [0 255 0]
+        cells.get_bg 1 1 ▸ editor.color.bg
+        cells.get_bg 2 1 ▸ [0 255 0]
+        cells.get_bg 3 1 ▸ [0 255 0]
+        cells.get_bg 4 1 ▸ editor.color.bg
 
         setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbb cccc' 'z']
 
@@ -333,14 +333,15 @@ roundTripPositions = (l) ->
 
         setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaaaaaaaaaaaaaaaaaa' 'z'] mc:[1 0]
 
-        mainFg = screen.get_fg gx-2 0
-        dimFg  = screen.get_fg gx-2 1
+        mark   = y -> gutter.get_fg gutter.cols-2 y
+        mainFg = mark 0
+        dimFg  = mark 1
 
         setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaaaaaaaaaaaaaaaaaa' 'z'] mc:[12 0]
 
-        screen.get_fg gx-2 1  ▸ mainFg
-        screen.get_fg gx-2 0  ▸ screen.get_fg(gx-2 3)
-        screen.get_fg gx-2 2  ▸ dimFg
+        mark 1                ▸ mainFg
+        mark 0                ▸ mark(3)
+        mark 2                ▸ dimFg
         mainFg != dimFg       ▸ true
 
     ▸ cursors and clicks map to rows
@@ -365,13 +366,13 @@ roundTripPositions = (l) ->
 
         setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaaaa bbbb']
 
-        screen.get_char gx 1     ▸ 'b'
-        screen.get_char gx+8 0   ▸ ' '
+        cells.get_char 0 1       ▸ 'b'
+        cells.get_char 8 0       ▸ ' '
 
         setup layout:[0 0 15 8] hide:'mapscr' wrap:true word:false lines:['aaaaaaaa bbbb']
 
-        screen.get_char gx+9 0   ▸ 'b'
-        screen.get_char gx 1     ▸ 'b'
+        cells.get_char 9 0       ▸ 'b'
+        cells.get_char 0 1       ▸ 'b'
 
     ▸ a tall line is cut by row
 
@@ -379,9 +380,9 @@ roundTripPositions = (l) ->
               lines:['aaaaaaaaaabbbbbbbbbbcccccccccc' 'z' '1' '2' '3' '4' '5' '6' '7' '8'] \
               func: -> state.setScrollTop 1
 
-        screen.get_char gx 0     ▸ 'b'
-        screen.get_char gx 1     ▸ 'c'
-        screen.get_char gx 2     ▸ 'z'
+        cells.get_char 0 0       ▸ 'b'
+        cells.get_char 0 1       ▸ 'c'
+        cells.get_char 0 2       ▸ 'z'
 
     ▸ the last line can be scrolled into
 
@@ -399,15 +400,15 @@ roundTripPositions = (l) ->
 
         setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaaaaaaaaaaaaaaaa'] selections:[[10 0 12 0]]
 
-        screen.get_bg(gx 1) != screen.get_bg(gx+5 1)  ▸ true
-        screen.get_bg(gx 0) == screen.get_bg(gx+5 1)  ▸ true
+        cells.get_bg(0 1) != cells.get_bg(5 1)  ▸ true
+        cells.get_bg(0 0) == cells.get_bg(5 1)  ▸ true
 
     ▸ single wrapped lines scroll sideways
 
         setup layout:[0 0 15 8] hide:'mapscr' wrap:[[0 0]] view:[2 0] lines:['0123456789'.repeat(3) 'xyz']
 
         state.s.view[0]          ▸ 2
-        screen.get_char gx 0     ▸ '2'
+        cells.get_char 0 0       ▸ '2'
 
     ▸ up and down move by rows
 

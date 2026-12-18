@@ -6,15 +6,14 @@ use ../util  ◆ config
 editor = ked.editor
 setup  = editor.setup
 state  = editor.state
-screen = ked.screen
-gx     = editor.cells.x
+cells  = editor.cells
 
 md = o ->
     setup Object.assign({layout:[0 0 30 8] hide:'mapscr' init:true ext:'md' mode:'markd'} o)
 
-row = r n=8 -> (screen.get_char(gx+i r) for i in 0...n).join('').replace /\x1b\[[\d;:]*m/g ''
+row = r n=8 -> (cells.get_char(i r) for i in 0...n).join('').replace /\x1b\[[\d;:]*m/g ''
 
-attrs = r n=8 -> (editor.cells.get_attr(i r)[0] ? '-' for i in 0...n)
+attrs = r n=8 -> (cells.get_attr(i r)[0] ? '-' for i in 0...n)
 
 press = key ->
     ked.key key editor
@@ -64,7 +63,7 @@ press = key ->
         row 6 8                     ▸ '- [ ] t '
         row 7 5                     ▸ '-not '
         row 8 8                     ▸ '    ★ s '
-        screen.get_fg(gx 4)         ▸ state.syntax.getColor(0 0 'punct quote marker')
+        cells.get_fg(0 4)           ▸ state.syntax.getColor(0 0 'punct quote marker')
 
         md lines:['- a' '> q' 'end'] cursors:[[0 0]] selections:[[0 1 3 1]]
 
@@ -88,10 +87,10 @@ press = key ->
 
         rule = clss -> state.syntax.getColor 0 0 clss
 
-        screen.get_fg(gx 1)         ▸ rule('punct rule dash')
-        screen.get_fg(gx+cols-1 2)  ▸ rule('punct rule star')
-        screen.get_fg(gx+5 3)       ▸ rule('punct rule dash')
-        screen.get_fg(gx 4)         ▸ rule('punct rule under')
+        cells.get_fg(0 1)           ▸ rule('punct rule dash')
+        cells.get_fg(cols-1 2)      ▸ rule('punct rule star')
+        cells.get_fg(5 3)           ▸ rule('punct rule dash')
+        cells.get_fg(0 4)           ▸ rule('punct rule under')
 
         md lines:['a' '---' 'end'] cursors:[[0 1]]
 
@@ -144,8 +143,8 @@ press = key ->
         row 0 12                    ▸ 'a gone too b'
         attrs 0 4                   ▸ ['-' '-' 's' 's']
         attrs(0 12)[6]              ▸ 's'
-        screen.get_fg(gx+6 0)       ▸ state.syntax.getColor(0 0 'text strike')
-        screen.get_fg(gx+11 0)      ▸ state.syntax.getColor(0 0 'text')
+        cells.get_fg(6 0)           ▸ state.syntax.getColor(0 0 'text strike')
+        cells.get_fg(11 0)          ▸ state.syntax.getColor(0 0 'text')
         row 1 9                     ▸ 'a under b'
         attrs 1 8                   ▸ ['-' '-' 'u' 'u' 'u' 'u' 'u' '-']
         row 2                       ▸ '<u>x</u>'
@@ -163,19 +162,19 @@ press = key ->
         row 2 9                     ▸ 'let a = 1'
         row 4 4                     ▸ '    '
         row 7 3                     ▸ '# x'
-        screen.get_bg(gx 1)         ▸ code('js')
-        screen.get_bg(gx+cols-1 2)  ▸ code('js')
-        screen.get_bg(gx+cols-1 3)  ▸ code('js')
-        screen.get_bg(gx 4)         ▸ code('js')
-        screen.get_bg(gx 0)         ▸ editor.color.bg
-        screen.get_bg(gx+cols-1 5)  ▸ editor.color.empty
-        screen.get_bg(gx 7)         ▸ code()
-        screen.get_bg(gx+cols-1 10) ▸ code('js')
+        cells.get_bg(0 1)           ▸ code('js')
+        cells.get_bg(cols-1 2)      ▸ code('js')
+        cells.get_bg(cols-1 3)      ▸ code('js')
+        cells.get_bg(0 4)           ▸ code('js')
+        cells.get_bg(0 0)           ▸ editor.color.bg
+        cells.get_bg(cols-1 5)      ▸ editor.color.empty
+        cells.get_bg(0 7)           ▸ code()
+        cells.get_bg(cols-1 10)     ▸ code('js')
 
         md lines:['```js' 'x' '```' 'end'] cursors:[[0 0]]
 
         row 0 5                     ▸ '```js'
-        screen.get_bg(gx 0)         ▸ code('js')
+        cells.get_bg(0 0)           ▸ code('js')
 
     ▸ tables
 
@@ -190,10 +189,10 @@ press = key ->
         row 3 17                    ▸ '│ 1    │   2    │'
         row 4 17                    ▸ '└──────┴────────┘'
         row 4 18                    ▸ '└──────┴────────┘ '
-        screen.get_bg(gx+2 1)       ▸ theme.markd['table header']
-        screen.get_bg(gx+16 3)      ▸ editor.color.bg
-        screen.get_bg(gx+2 3)       ▸ theme.markd['table row']
-        screen.get_fg(gx 1)         ▸ theme.markd['table line']
+        cells.get_bg(2 1)           ▸ theme.markd['table header']
+        cells.get_bg(16 3)          ▸ editor.color.bg
+        cells.get_bg(2 3)           ▸ theme.markd['table row']
+        cells.get_fg(0 1)           ▸ theme.markd['table line']
         state.posForCell 2 3        ▸ [2 3]
         state.posForCell 11 3       ▸ [6 3]
 
@@ -217,7 +216,7 @@ press = key ->
         row 2 17                    ▸ '┌──────┬────────┐'
         row 3 17                    ▸ '│ a    │ bb     │'
         row 4 17                    ▸ '└──────┴────────┘'
-        screen.get_bg(gx+2 1)       ▸ editor.color.bg
+        cells.get_bg(2 1)           ▸ editor.color.bg
 
         md lines:['' '| |  |' '|-|-|' '| a | bb |' '' 'end'] cursors:[[0 1]] layout:[0 0 60 10]
 

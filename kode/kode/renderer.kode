@@ -493,7 +493,7 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
 
         s = ''
         s += 'export '
-        if n.args is arr
+        if n.args is arr and valid n.args
 
             if n.args[0].object
                 a = @object n.args[0].object ',\n' true

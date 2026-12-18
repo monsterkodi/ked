@@ -85,6 +85,7 @@
 
         if e.use
             for u in [].concat(e.use.items ? [] e.use.toUse ? [] e.use.name ? [])
+                continue if empty u.text
                 @declared[u.text] = true
                 @declared[u.text.split('/')[-1]] = true
 

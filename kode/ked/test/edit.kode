@@ -7,7 +7,7 @@ use ../theme     ◆ color theme
 editor = ked.editor
 setup  = editor.setup
 state  = editor.state
-gx     = editor.cells.x
+cells  = editor.cells
 
 key = combo char='' ->
     editor.grabFocus()
@@ -16,7 +16,7 @@ key = combo char='' ->
 typed = keys ->
     key k (k.length == 1 ? k : '') for k in keys.split ' '
     editor.draw()
-    ked.screen.row(state.mainCursor()[1]).slice(gx).trim()
+    cells.row(state.mainCursor()[1]).trim()
 
 mouse = type x y opt={} ->
     cell = [editor.cells.x+x editor.cells.y+y]
@@ -29,7 +29,7 @@ mouse = type x y opt={} ->
         line = 'ab🌾' + 'x'.repeat(40) + 'EN🌾z'
         row  = vx ->
             setup layout:[0 0 30 6] lines:[line 'b'] view:[vx 0] hide:'mapscr'
-            ked.screen.row(0).slice(gx)
+            cells.row 0
 
         row 0  ▸ 'ab🌾 xxxxxxxxxxxxxxxxxxxxx'
         row 2  ▸ '🌾 xxxxxxxxxxxxxxxxxxxxxxx'
@@ -137,28 +137,28 @@ mouse = type x y opt={} ->
         setup layout:[0 0 45 10] hide:'mapscr' init:true lines:['abcdef'] \
               cursors:[[2 0]] selections:[[0 0 2 0]]
 
-        ked.screen.c[0][gx].mark   ▸ 'selection'
-        ked.screen.c[0][gx+1].mark ▸ 'selection'
-        ked.screen.c[0][gx+2].mark ▸ 'main'
-        ked.screen.c[0][gx+3].mark ▸ undefined
+        cells.get_mark 0 0 ▸ 'selection'
+        cells.get_mark 1 0 ▸ 'selection'
+        cells.get_mark 2 0 ▸ 'main'
+        cells.get_mark 3 0 ▸ undefined
 
         setup layout:[0 0 45 10] hide:'mapscr' init:true lines:['abcdef' '' 'ghijkl' 'mnopqr'] \
               cursors:[[4 3]] selections:[[0 0 4 3]]
 
-        ked.screen.c[0][gx].mark   ▸ 'selection'
-        ked.screen.c[2][gx].mark   ▸ 'selection'
-        ked.screen.c[3][gx].mark   ▸ 'selection'
-        ked.screen.c[3][gx+3].mark ▸ 'selection'
-        ked.screen.c[3][gx+4].mark ▸ 'main'
+        cells.get_mark 0 0 ▸ 'selection'
+        cells.get_mark 0 2 ▸ 'selection'
+        cells.get_mark 0 3 ▸ 'selection'
+        cells.get_mark 3 3 ▸ 'selection'
+        cells.get_mark 4 3 ▸ 'main'
 
   ▸ highlight cells
 
         setup layout:[0 0 45 10] hide:'mapscr' init:true lines:['abcdef'] \
               highlights:[[0 0 3 0]] cursors:[[5 0]]
 
-        ked.screen.c[0][gx].mark   ▸ 'highlight'
-        ked.screen.c[0][gx+2].mark ▸ 'highlight'
-        ked.screen.c[0][gx+3].mark ▸ undefined
+        cells.get_mark 0 0 ▸ 'highlight'
+        cells.get_mark 2 0 ▸ 'highlight'
+        cells.get_mark 3 0 ▸ undefined
 
   ▸ cursor images
 
