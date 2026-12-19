@@ -1233,15 +1233,15 @@ use ./utils ▪ firstLineCol lastLineCol
     
     qmrkcolon: qmrkop tokens ->
         
-        @push ':'
-        
+        @push '?:'
+
         colon = tokens.shift()
         rhs = @exp tokens
 
         if not rhs
             @onError "#{colon.text} is missing a right operand" tok:colon
 
-        @pop  ':'
+        @pop  '?:'
         
         qmrkcolon:
             lhs:    qmrkop.lhs

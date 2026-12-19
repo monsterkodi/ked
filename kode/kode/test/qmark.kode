@@ -135,7 +135,18 @@ use ./utils ▪ kc ke
         kc  'x = a and b - c <= d < e ? 1 : 0'         ▸ 'x = (a && (b - c <= d && d < e) ? 1 : 0)'
         kc  'x = a ? b - c <= d < e and f : g'         ▸ 'x = (a ? (b - c <= d && d < e) && f : g)'
         kc  'x = a == 0 and b ? c - d < e < f : 0'     ▸ 'x = (a === 0 && b ? (c - d < e && e < f) : 0)'
-            
+
+  ▸ qmrkcolon calls
+
+        kc  'x = a ? 1 : f b'           ▸ 'x = (a ? 1 : f(b))'
+        kc  'x = a ? 1 : f b c'         ▸ 'x = (a ? 1 : f(b,c))'
+        kc  'x = a ? 1 : max 1 b'       ▸ 'x = (a ? 1 : _k_.max(1,b))'
+        kc  'x = a ? f b : 2'           ▸ 'x = (a ? f(b) : 2)'
+        kc  'x = a ? f b c : g d'       ▸ 'x = (a ? f(b,c) : g(d))'
+        kc  'g a ? 1 : f b'             ▸ 'g((a ? 1 : f(b)))'
+        kc  'o = k: a ? 1 : f b'        ▸ 'o = {k:(a ? 1 : f(b))}'
+        ke  'f = (x) -> x * 2\nt = true ? 1 : f 3\nt'  ▸ 1
+
   ▸ assert
         
         kc  "e?.d"                  ▸   ";(e != null ? e.d : undefined)"

@@ -1316,14 +1316,14 @@ Parser = (function ()
     {
         var colon, rhs
 
-        this.push(':')
+        this.push('?:')
         colon = tokens.shift()
         rhs = this.exp(tokens)
         if (!rhs)
         {
             this.onError(`${colon.text} is missing a right operand`,{tok:colon})
         }
-        this.pop(':')
+        this.pop('?:')
         return {qmrkcolon:{lhs:qmrkop.lhs,qmrk:qmrkop.qmrk,mid:qmrkop.rhs,colon:colon,rhs:rhs}}
     }
 

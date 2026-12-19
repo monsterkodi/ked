@@ -212,7 +212,7 @@ use              ◆ mode
                     continue
 
                 tab = line[si] == '\t'
-                cw  = tab ? cells[si+1] - cells[si] : max(1 kseg.segWidth(line[si]))
+                cw  = tab ? cells[si+1] - cells[si] : max 1 kseg.segWidth(line[si])
                 px  = (indent + cells[si] - cells[start] + (pads?[si]?[0] ? 0))*scale - vx
 
                 break if px >= @cells.cols

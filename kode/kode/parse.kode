@@ -88,7 +88,7 @@ plusString = op next -> op.text == '+' and next?.type in ['single' 'double' 'tri
                               @stack.length == @implicitDepth and @loneLiteral tokens
                 '('         ➜ tok.text == ')'
                 '◯rgs'      ➜ tok.type == 'func'
-                '▸args'     ➜ tok.text in [']' ';' 'else' 'then']
+                '▸args'     ➜ tok.text in [']' ';' 'else' 'then'] or tok.text == ':' and '?' in @stack
                 '▸return'   ➜ tok.text == 'if'
                 'call'      ➜ tok.text in ';' # bail out for implicit calls
                 rule        ➜ tok.text == stop and tok.type != 'var'
