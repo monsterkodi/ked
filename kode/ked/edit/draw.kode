@@ -197,8 +197,12 @@ use              ◆ mode
                                     break
                             ch = glyphs?[gi] ? syntax.getChar(gi y line[gi] clss)
                             selbg = @selectionBackgroundFor(gi y)
-                            @cells.add_scaled px top ch fg (selbg ? bg) rs y
-                            @cells.set_attr px top attrs[gi] null if attrs?[gi]
+                            if line[gi] == '\t'
+                                for t in 0...(cells[gi+1] - cells[gi]) / rs
+                                    @cells.add_scaled px+t*rs top ' ' fg (selbg ? bg) rs y
+                            else
+                                @cells.add_scaled px top ch fg (selbg ? bg) rs y
+                                @cells.set_attr px top attrs[gi] null if attrs?[gi]
 
                     si = stop
                     continue
@@ -207,8 +211,9 @@ use              ◆ mode
                     si += 1
                     continue
 
-                cw = max 1 kseg.segWidth(line[si])
-                px = (indent + cells[si] - cells[start] + (pads?[si]?[0] ? 0))*scale - vx
+                tab = line[si] == '\t'
+                cw  = tab ? cells[si+1] - cells[si] : max(1 kseg.segWidth(line[si]))
+                px  = (indent + cells[si] - cells[start] + (pads?[si]?[0] ? 0))*scale - vx
 
                 break if px >= @cells.cols
 
@@ -229,8 +234,12 @@ use              ◆ mode
                     else if ch in '0█'
                         if clss.endsWith('header') ➜ headerClass = clss
 
-                    @cells.add_scaled px pr ch fg bg scale y
-                    @cells.set_attr px pr attrs[si] null if attrs?[si]
+                    if tab
+                        for t in 0...cw
+                            @cells.add_scaled px+t*scale pr ' ' fg bg scale y
+                    else
+                        @cells.add_scaled px pr ch fg bg scale y
+                        @cells.set_attr px pr attrs[si] null if attrs?[si]
 
                     if clss == 'invert_bg'
                         bg = block ? @color.bg

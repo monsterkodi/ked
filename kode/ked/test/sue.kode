@@ -318,6 +318,15 @@ adjusted = before after areas -> sue.adjust areas before.map((l) -> kseg l) afte
 
         sue.cellPositionsForLine(lines 0 []) ▸ [0 2 3 4]
 
+  ▸ cell positions stretch tabs to the next tab stop
+
+        sue.cellPositionsForLine([['\t' 'a']] 0 [])          ▸ [0 4 5]
+        sue.cellPositionsForLine([['a' '\t' 'b']] 0 [])      ▸ [0 1 4 5]
+        sue.cellPositionsForLine([['a' 'b' 'c' 'd' '\t' 'e']] 0 []) ▸ [0 1 2 3 4 8 9]
+        sue.cellPositionsForLine([['\t' '\t' 'x']] 0 [])     ▸ [0 4 8 9]
+        sue.cellPositionsForLine([['漢' '\t' 'b']] 0 [])     ▸ [0 2 4 5]
+        sue.cellPositionsForLine([['\t' 'a']] 0 [[0 1 2]])   ▸ [0 8 9]
+
   ▸ style values keep flags and underline colour apart
 
         sue.styleOfValues(['u'])         ▸ ['u' null]

@@ -109,20 +109,27 @@ kseg.join = args... ->
     r
     
 ###
-    replaces tabs with up to 4 spaces in list of graphemes a
+    replaces tabs with the spaces up to the next tab stop in list of graphemes a,
+    tab stops are every tw display columns
 ###
 
+kseg.tabWidth = col tw=4 -> tw - col % tw
+
 kseg.detab = a tw=4 ->
-    
+
     ⮐ a if not a is arr
     ⮐ a if not a.includes '\t'
 
-    r = []
+    r   = []
+    col = 0
     for g in a
         if g == '\t'
-            r = r.concat rpad(tw-(r.length%tw)).split('')
+            n = kseg.tabWidth col tw
+            r = r.concat rpad(n).split('')
+            col += n
         else
             r.push g
+            col += kseg.segWidth g
     r
     
 ###

@@ -354,6 +354,20 @@ placedAt   = x y -> placements().some (img) -> img.x == cells.wx(x) and img.y ==
             screen.get_char 5 1  ▸ '\x1b[4C'
             screen.get_char 8 1  ▸ null
 
+        ▸ control characters render as spaces
+
+            screen.init()
+            screen.set 0 0 '\t' null null
+            screen.set 1 0 '\r' null null
+            screen.set 2 0 '\x7f' null null
+            screen.set 3 0 'x' null null
+            frame = screen.renderString()
+
+            frame.includes('\t')   ▸ false
+            frame.includes('\r')   ▸ false
+            frame.includes('\x7f') ▸ false
+            frame.includes('   x') ▸ true
+
         ▸ erase_scaled
 
             screen.init()

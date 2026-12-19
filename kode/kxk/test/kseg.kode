@@ -57,6 +57,8 @@ use .. ◆ kstr kseg immutable
     ▸ detab
     
         kseg.detab(kseg("ta\tb\tb\ty")) ▸ kseg("ta  b   b   y")
+        kseg.detab(kseg("中\tx"))       ▸ kseg("中  x")
+        kseg.detab(kseg("中中\tx"))     ▸ kseg("中中    x")
 
         imm = immutable lines:[kseg("ta\tb")]
         kseg.detab(imm.lines[0]) ▸ kseg("ta  b")

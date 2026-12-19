@@ -9,7 +9,7 @@ toIndices = segl dss -> # kulur chunks count display columns, ked indexes graphe
 
     idx = [] # grapheme index of every column, a tab spans the columns to the next tab stop like kseg.detab
     for seg,i in segl
-        w = seg == '\t' ? 4 - idx.length % 4 : kseg.segWidth(seg)
+        w = seg == '\t' ? kseg.tabWidth(idx.length) : kseg.segWidth(seg)
         for c in 0...w
             idx.push i
     ⮐ dss if idx.length == segl.length # every grapheme is one column wide

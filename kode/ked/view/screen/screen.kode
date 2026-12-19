@@ -437,13 +437,15 @@ NONE = Object.freeze []
                         s += fg
                         pfg = fg
                     pfgc = fgc
-                
-                s += char
+
+                s += CONTROL.test(char) ? ' ' : char
                 
             s += '\n' if y != @rows-1
 
         s
         
+CONTROL = /^[\x00-\x1f\x7f]$/ # a lone control character would move the terminal's cursor, escape sequences in cells are longer
+
 sameColor = (a b) ->
 
     ⮐ true if a == b

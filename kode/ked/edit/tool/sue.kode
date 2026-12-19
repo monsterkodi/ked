@@ -318,14 +318,20 @@ use ◆ colorspans
         scale = 1
         ri    = 0
         hi    = 0
+        col   = 0 # display column in the text, tab stops count from it
 
         for gi in 0...line.length
 
             if ri < runs.length and gi == runs[ri][0]
                 scale = runs[ri][2]
 
-            cw = kseg.segWidth(line[gi])
-            cw = 1 if not (cw >= 1)
+            if line[gi] == '\t'
+                cw = kseg.tabWidth col
+                col += cw
+            else
+                cw = kseg.segWidth(line[gi])
+                col += cw
+                cw = 1 if not (cw >= 1)
 
             if hide?[hi] == gi
                 cw  = 0
