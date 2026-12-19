@@ -191,6 +191,20 @@ use ./utils ▪ kc ke
         kc  "x = a[0]?.b"           ▸   "x = (a[0] != null ? a[0].b : undefined)"
         kc  "x = (a.b)?.c"          ▸   "x = ((a.b) != null ? (a.b).c : undefined)"
 
+    ▸ assert after a function argument
+
+        ke  'a = [{o:1} {o:2}]\nf = -> a.find((i) -> i.o == 2)?.o\nf()'            ▸ 2
+        ke  'a = [{o:5}]\nf = -> return a.find((i) -> i.o == 5)?.o\nf()'          ▸ 5
+        ke  'a = [{o:3}]\ng = -> yield a.find((i) -> i.o)?.o\ng().next().value'    ▸ 3
+        ke  'a = [{o:4}]\ng = ◯-> ◯ a.find((i) -> i.o)?.o\ng()'                   ◯▸ 4
+        kc  '◯ a.find((i) -> i.o)?.o' ▸
+            """
+            await ((_1_20_=a.find(function (i)
+            {
+                return i.o
+            })) != null ? _1_20_.o : undefined)
+            """
+
     ▸ temps
 
         kc  """

@@ -375,8 +375,7 @@ indexed = files ◯->
         pb = dircol.setRoot "#{base}/b"
         ◯ pa
         ◯ pb
-        opening = dirtree.items.find((i) -> i.opening)?.opening
-        ◯ opening
+        ◯ dirtree.items.find((i) -> i.opening)?.opening
 
         dirtree.currentRoot ▸ "#{base}/b"
         dirtree.items[0].parent ▸ true

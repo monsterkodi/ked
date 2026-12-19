@@ -1336,7 +1336,7 @@ Renderer = (function ()
     {
         var s
 
-        s = 'return ' + this.node(n.val)
+        s = 'return ' + this.atom(n.val)
         return _k_.trim(s)
     }
 
@@ -1344,7 +1344,7 @@ Renderer = (function ()
     {
         var s
 
-        s = 'await ' + this.node(n.exp)
+        s = 'await ' + this.atom(n.exp)
         return _k_.trim(s)
     }
 
@@ -1355,7 +1355,7 @@ Renderer = (function ()
         s = (n.delegate ? 'yield*' : 'yield')
         if (n.exp)
         {
-            s += ' ' + this.node(n.exp)
+            s += ' ' + this.atom(n.exp)
         }
         return s
     }

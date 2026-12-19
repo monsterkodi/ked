@@ -854,18 +854,18 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
 
     return: n ->
 
-        s = 'return ' + @node(n.val)
+        s = 'return ' + @atom(n.val)
         trim s
 
     await: n ->
 
-        s = 'await ' + @node(n.exp)
+        s = 'await ' + @atom(n.exp)
         trim s
 
     yield: n ->
 
         s = n.delegate ? 'yield*' : 'yield'
-        s += ' ' + @node(n.exp) if n.exp
+        s += ' ' + @atom(n.exp) if n.exp
         s
 
     call: p ->
