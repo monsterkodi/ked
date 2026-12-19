@@ -59,8 +59,22 @@ delayed = value ◯->
         }
         """
     
+    ▸ await binds like not
+
+        kc 'x = ◯ a ? 1 : 2'       ▸ 'x = (await a ? 1 : 2)'
+        kc 'x = ◯ a < b < c'       ▸ 'x = (await a < b && b < c)'
+        kc 'if ◯ a ? 1 : 2 ➜ 3'    ▸ 'if ((await a ? 1 : 2))\n{\n    3\n}'
+        kc 'x = a ? ◯ b : ◯ c'     ▸ 'x = (a ? await b : await c)'
+        kc 'x = ◯ a and ◯ b'       ▸ 'x = await a && await b'
+        kc 'x = ◯ a + b * c'       ▸ 'x = await a + b * c'
+        kc 'x = ◯ f a'             ▸ 'x = await f(a)'
+        kc 'x = not ◯ a'           ▸ 'x = !await a'
+        kc 'x = ◯ not a'           ▸ 'x = await !a'
+        kc 'x =◯ a ? 1 : 2'        ▸ 'x = (await a ? 1 : 2)'
+        ke 'f = (v) ◯-> v\ng = ◯-> ◯ f(false) ? 1 : 2\ng()' ◯▸ 2
+
     ▸ the async comparison
-    
+
         kc 'x ◯▸ y' ▸ 'compare(await (x),await (y))'
         kc 'x ▸ y'   ▸ 'compare(x,y)'
     

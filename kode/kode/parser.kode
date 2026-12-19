@@ -701,8 +701,9 @@ use ./utils ▪ firstLineCol lastLineCol
         if tokens[0]?.text == 'return'
             @onError '⮐ must start a statement' tok:tokens[0]
 
-        e = await: exp: @exp(tokens)
-        e
+        operation:
+            operator: tok
+            rhs:      @exp(tokens)
 
 #!yield
 

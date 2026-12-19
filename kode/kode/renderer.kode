@@ -1376,6 +1376,8 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
 
     operation: op ->
 
+        ⮐ @await exp:op.rhs if op.operator.text in ['◯' 'await']
+
         if op.operator.text == '=' and @decls?.get(op.lhs?.text) == op
             prfx = if firstLineCol(op.lhs).col == 0 then '\n' else ''
             ⮐ prfx + @func op.rhs.func, 'function ' + @mark(op.lhs.text, op.lhs)

@@ -17,7 +17,8 @@ precedence = o ->
         'last' 'first'
         'is' 'equals' 'noon'                      ➜  0
         'copy' 'clone' 
-        'not' 'delete' 'empty' 'valid' '~'        ➜  1
+        'not' 'delete' 'empty' 'valid' '~'
+        '◯' 'await'                               ➜  1
         '*' '/' '%'                               ➜  2
         '+' '-'                                   ➜  3
         '<<' '>>' '>>>'                           ➜  4

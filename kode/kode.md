@@ -63,6 +63,17 @@ f = ◯->
 `y` is iterated as it is, not through the list guard of a plain `for`. The variable is declared at the top of the function, no `const`.
 Only the `in` form, a single variable or an array pattern (`for ◯ [a b] in y`), and only inside a `◯->` function: anything else is a compile error.
 
+### ◯
+
+`◯ x` and `await x` bind like `not`: the operand is the next value with its calls, properties and `?.` chain, operators after it are outside.
+
+```kode
+◯ f(x) ? 1 : 2      ▸ (await f(x) ? 1 : 2)
+◯ a and ◯ b         ▸ await a && await b
+a ? ◯ b : ◯ c       ▸ (a ? await b : await c)
+◯ f a b             ▸ await f(a,b)
+```
+
 ### generators
 
 ```kode
