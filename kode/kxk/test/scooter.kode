@@ -42,8 +42,8 @@ scoot = s -> Number.parseFloat scooter(s)
         scoot   '2^0.5'         ▸ Math.sqrt 2
               
         scoot   '2^2^2'         ▸ 16
-        scoot   '2^3^4'         ▸ Math.pow(2, Math.pow(3, 4))
-        scoot   '2^(3^4)'       ▸ Math.pow(2, Math.pow(3, 4))
+        scoot   '2^3^4'         ▸ Math.pow(2 Math.pow(3 4))
+        scoot   '2^(3^4)'       ▸ Math.pow(2 Math.pow(3 4))
         scoot   '(2^3)^4'       ▸ 4096
         
         scoot   '2^3+1'         ▸ 9
@@ -80,7 +80,7 @@ scoot = s -> Number.parseFloat scooter(s)
         scoot   'sqrt(9)'       ▸ 3     
         scoot   'sqrt(8+1)'     ▸ 3 
         scoot   'sqrt(E^2)'     ▸ Math.E 
-        near scoot('sqrt(E)^2'), Math.E ▸ true
+        near scoot('sqrt(E)^2') Math.E ▸ true
         
     ▸ unicode 
     
@@ -105,14 +105,14 @@ scoot = s -> Number.parseFloat scooter(s)
             scoot 'cos(0°)'     ▸  1
             scoot 'cos(180°)'   ▸ -1
             scoot 'sin(0°)'     ▸  0
-            near scoot('sin(180°)'), 0 ▸ true
+            near scoot('sin(180°)') 0 ▸ true
             
     ▸ bigint 
     
         scooter '2^3^4'         ▸ '2417851639229258349412352'
         scooter '3*2^3^4'       ▸ '7253554917687775048237056'
         scooter '4*2^3^4'       ▸ '9671406556917033397649408'
-        scooter '(3*2)^3^4'     ▸ String(BigInt(Math.pow(6, Math.pow(3,4))))
+        scooter '(3*2)^3^4'     ▸ String(BigInt(Math.pow(6 Math.pow(3 4))))
         scooter '(4*2)^3^4'     ▸ '14134776518227074636666380005943348126619871175004951664972849610340958208'
         
     ▸ smallfloat
@@ -129,8 +129,8 @@ scoot = s -> Number.parseFloat scooter(s)
         
     ▸ misc
     
-        near scoot('log(1/√(𝒆^(16)))'), -8 ▸ true
-        near scoot('log(1/√(𝒆^(6)))'),  -3 ▸ true
+        near scoot('log(1/√(𝒆^(16)))') -8 ▸ true
+        near scoot('log(1/√(𝒆^(6)))')  -3 ▸ true
         
         scooter('1/0')          ▸ '∞'
         scooter('1/(∞)')        ▸ '0'
