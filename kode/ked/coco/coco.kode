@@ -135,13 +135,14 @@ use fs net readline
 
     @eventLine: name data ->
 
-        parts = ["✉ #{name}"]
+        parts = []
         for k,v of data
             if v?
                 s = String(v is obj ? JSON.stringify(v) : v).replace /\n/g '⏎'
                 s = s.slice(0 coco.LOGMAX-1) + '…' if s.length > coco.LOGMAX
                 parts.push "#{k}:#{s}"
-        parts.join ' '
+        ⮐ "✉ #{w2 name}" if empty parts
+        "✉ #{w2 name.padEnd(16)} #{parts.join ' '}"
 
     onSessionState: data =>
 

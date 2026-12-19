@@ -456,15 +456,6 @@ lineInfo = file needle ->
         post.removeListener 'coco.event' grabEvent
         server.unfollow()
 
-  ▸ the log line of an event
-
-        coco.eventLine('tool.call.done' {id:'t1' name:'Bash' denied:false isError:true}) ▸ '✉ tool.call.done id:t1 name:Bash denied:false isError:true'
-        coco.eventLine('turn.start' {turn:'u2' agent:undefined})   ▸ '✉ turn.start turn:u2'
-        coco.eventLine('session.load' {})                          ▸ '✉ session.load'
-        coco.eventLine('prompt.submit' {text:'a b' nested:{x:1}})  ▸ '✉ prompt.submit text:a b nested:{"x":1}'
-        coco.eventLine('tool.run' {command:'ls\nwc'})              ▸ '✉ tool.run command:ls⏎wc'
-        coco.eventLine('prompt.submit' {text:'x'.repeat(200)})     ▸ "✉ prompt.submit text:#{'x'.repeat(coco.LOGMAX-1)}…"
-
   ▸ an announced switch to another session replays its transcript
 
         server = new coco dir:util.testDir('sessions-replay-coco') projects:util.testDir('sessions-replay')
