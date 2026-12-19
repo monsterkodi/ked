@@ -118,7 +118,9 @@ use fs net readline
         name = args?.event
         ⮐ kedbridge.errorResult 'no event' if not (name is str) or empty(name)
         data = args.data ? {}
-        log coco.eventLine(name data) if @log
+        if @log
+            line = coco.eventLine name data 
+            log line if line
         post.emit 'coco.event' name data
         switch name
             'prompt.submit' 'session.load'
@@ -135,21 +137,39 @@ use fs net readline
 
     @eventLine: name data ->
 
+        ⮐  if name in ['turn.step''turn.step.done']
+        ⮐  if name.startsWith('tool.run') and data.name.startsWith('mcp__ked__')
         parts = []
         for k,v of data
             if v?
                 s = String(v is obj ? JSON.stringify(v) : v).replace /\n/g '⏎'
                 s = s.slice(0 coco.LOGMAX-1) + '…' if s.length > coco.LOGMAX
-                parts.push "#{k}:#{s}"
-        ⮐ "✉ #{w2 name}" if empty parts
-        "✉ #{w2 name.padEnd(16)} #{parts.join ' '}"
+                switch k
+                    'denied'
+                    'command'
+                    'block'
+                    'index'       ➜ 
+                    'isError'     ➜ if s == 'true' ➜ parts.push r5('✘')
+                    'turn'        
+                    'id'          ➜ parts.push b6(s[-4..])
+                    'text'
+                    'description' ➜ parts.push w5(s)
+                    'stop'        
+                    'status'      ➜ parts.push w3(s)
+                    'file'
+                    'model'
+                    'name'        ➜ parts.push s
+                                  ➜ parts.push "#{k}:#{s}"
+                
+        ⮐  "#{w3 ''} #{w2 name}" if empty parts
+        "#{w3 ''} #{w2 name.padEnd(16)} #{parts.join ' '}"
 
     onSessionState: data =>
 
         @live = true
         state = data.status
         was   = @claudeState ? 'idle'
-        ⮐ if state == was
+        ⮐  if state == was
         @claudeState = state
         if was == 'idle'
             @streams = {}
@@ -204,7 +224,7 @@ use fs net readline
         ⮐ kedbridge.errorResult 'no transcript' if not (transcript is str) or slash.ext(transcript) != 'jsonl'
         session = slash.name transcript
         dir     = slash.dir transcript
-        log 'announce' session if @log
+        log "#{w3 ''} #{w2 'announce'.padEnd(16)} #{b8 session[...8]}" if @log
         @replay        = true if @claudeSession is str and session != @claudeSession
         @running       = [] if session != @claudeSession
         @announced     = true
@@ -250,7 +270,7 @@ use fs net readline
         @unfollow()
         @feedDir     = dir
         @feedSession = session
-        log 'follow' (session ? 'newest') dir if @log
+        log "#{w3 ''} #{w2 'follow'.padEnd(16)} #{b8 (session ? session[...8] : 'newest')} #{dir}" if @log
         post.emit 'coco.session' session
         @feedTimer = setInterval @pollFeed 500
         @feedTimer.unref()
