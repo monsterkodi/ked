@@ -22,7 +22,9 @@ use child_process
 
         ⮐ Clip.tool if valid Clip.tool
 
-        if process.env.WAYLAND_DISPLAY and Clip.has('wl-copy') and Clip.has('wl-paste')
+        if process.platform == 'darwin' and Clip.has('pbcopy') and Clip.has('pbpaste')
+            Clip.tool = 'pb'
+        else if process.env.WAYLAND_DISPLAY and Clip.has('wl-copy') and Clip.has('wl-paste')
             Clip.tool = 'wl'
         else if Clip.has 'xsel'
             Clip.tool = 'xsel'
@@ -33,11 +35,20 @@ use child_process
 
         Clip.tool
 
+    @env: ->
+
+        env = Object.assign {} process.env
+        env.LC_CTYPE ?= 'en_US.UTF-8'
+        env
+
     @write: text ->
 
         tool = Clip.detect()
 
-        if tool == 'wl'
+        if tool == 'pb'
+            cmd = 'pbcopy'
+            args = []
+        else if tool == 'wl'
             cmd = 'wl-copy'
             args = []
         else if tool == 'xsel'
@@ -47,10 +58,10 @@ use child_process
             cmd = 'xclip'
             args = ['-selection' 'clipboard']
         else
-            error 'clip.copy -- no clipboard tool found (tried wl-copy, xsel, xclip)'
+            error 'clip.copy -- no clipboard tool found (tried pbcopy, wl-copy, xsel, xclip)'
             ⮐
         
-        proc = child_process.spawn cmd args {stdio:['pipe' 'ignore' 'ignore']}
+        proc = child_process.spawn cmd args {stdio:['pipe' 'ignore' 'ignore'] env:Clip.env()}
 
         proc.on 'error' (err) -> error "clip.copy -- #{cmd}: #{err}"
 
@@ -63,7 +74,10 @@ use child_process
 
         tool = Clip.detect()
 
-        if tool == 'wl'
+        if tool == 'pb'
+            cmd = 'pbpaste'
+            args = []
+        else if tool == 'wl'
             cmd = 'wl-paste'
             args = ['--no-newline'] # otherwise it appends one to the result
         else if tool == 'xsel'
@@ -73,11 +87,11 @@ use child_process
             cmd = 'xclip'
             args = ['-o' '-selection' 'clipboard']
         else
-            error 'clip.paste -- no clipboard tool found (tried wl-copy, xsel, xclip)'
+            error 'clip.paste -- no clipboard tool found (tried pbpaste, wl-paste, xsel, xclip)'
             ⮐ ''
 
         try
-            child_process.execSync([cmd].concat(args).join(' ')).toString 'utf8'
+            child_process.execSync([cmd].concat(args).join(' '), env:Clip.env()).toString 'utf8'
         catch err
             error "clip.paste -- #{cmd}: #{err}" if err.status == null
             ''

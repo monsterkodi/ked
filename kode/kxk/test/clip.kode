@@ -17,9 +17,14 @@ use .. ◆ clip
     ▸ detect
 
         tool = clip.detect()
-        known = tool in ['wl' 'xsel' 'xclip' 'none']
+        known = tool in ['wl' 'xsel' 'xclip' 'pb' 'none']
         known ▸ true
 
         # the answer is cached, so a second call cannot change it
         clip.detect() ▸ tool
+
+    ▸ macos
+
+        mac = process.platform == 'darwin' and clip.has('pbcopy') and clip.has('pbpaste')
+        (clip.detect() == 'pb') ▸ mac
 

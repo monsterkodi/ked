@@ -42,7 +42,11 @@ Clip = (function ()
         {
             return Clip.tool
         }
-        if (process.env.WAYLAND_DISPLAY && Clip.has('wl-copy') && Clip.has('wl-paste'))
+        if (process.platform === 'darwin' && Clip.has('pbcopy') && Clip.has('pbpaste'))
+        {
+            Clip.tool = 'pb'
+        }
+        else if (process.env.WAYLAND_DISPLAY && Clip.has('wl-copy') && Clip.has('wl-paste'))
         {
             Clip.tool = 'wl'
         }
@@ -61,12 +65,26 @@ Clip = (function ()
         return Clip.tool
     }
 
+    Clip["env"] = function ()
+    {
+        var env, _41_21_
+
+        env = Object.assign({},process.env)
+        env.LC_CTYPE = ((_41_21_=env.LC_CTYPE) != null ? _41_21_ : 'en_US.UTF-8')
+        return env
+    }
+
     Clip["write"] = function (text)
     {
         var args, cmd, proc, tool
 
         tool = Clip.detect()
-        if (tool === 'wl')
+        if (tool === 'pb')
+        {
+            cmd = 'pbcopy'
+            args = []
+        }
+        else if (tool === 'wl')
         {
             cmd = 'wl-copy'
             args = []
@@ -83,10 +101,10 @@ Clip = (function ()
         }
         else
         {
-            console.error('clip.copy -- no clipboard tool found (tried wl-copy, xsel, xclip)')
+            console.error('clip.copy -- no clipboard tool found (tried pbcopy, wl-copy, xsel, xclip)')
             return
         }
-        proc = child_process.spawn(cmd,args,{stdio:['pipe','ignore','ignore']})
+        proc = child_process.spawn(cmd,args,{stdio:['pipe','ignore','ignore'],env:Clip.env()})
         proc.on('error',function (err)
         {
             console.error(`clip.copy -- ${cmd}: ${err}`)
@@ -104,7 +122,12 @@ Clip = (function ()
         var args, cmd, tool
 
         tool = Clip.detect()
-        if (tool === 'wl')
+        if (tool === 'pb')
+        {
+            cmd = 'pbpaste'
+            args = []
+        }
+        else if (tool === 'wl')
         {
             cmd = 'wl-paste'
             args = ['--no-newline']
@@ -121,12 +144,12 @@ Clip = (function ()
         }
         else
         {
-            console.error('clip.paste -- no clipboard tool found (tried wl-copy, xsel, xclip)')
+            console.error('clip.paste -- no clipboard tool found (tried pbpaste, wl-paste, xsel, xclip)')
             return ''
         }
         try
         {
-            return child_process.execSync([cmd].concat(args).join(' ')).toString('utf8')
+            return child_process.execSync([cmd].concat(args).join(' '),{env:Clip.env()}).toString('utf8')
         }
         catch (err)
         {
@@ -169,4 +192,4 @@ Clip = (function ()
 
 export default Clip;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiY2xpcC5qcyIsInNvdXJjZXMiOlsiLi4vLi4va29kZS9reGsvY2xpcC5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ00sWUFBQTs7T0FDRixTQUFBOztPQUNBLG9CQUFBOzs7QUFFSCxRQUFEOzs7OztJQUdJLE1BQUMsU0FBTTtJQUNQLE1BQUMsU0FBTTtJQUVQLE1BQUMsa0JBQUs7Ozs7c0JBRWU7O21CQUFmOzt1Q0FFVSxRQUFRLElBQUksMEJBQU8sS0FBSSxNQUFNOzs7WUFBckM7Z0JBQ1UsR0FBRyxXQUFXLE1BQU0sS0FBSyxJQUFLOzt1QkFBdEM7OztlQUVOOzs7SUFFSixNQUFDOzt1QkFFd0IsS0FBSzs7bUJBQXhCLEtBQUs7O1lBRUosUUFBUSxJQUFJLG1CQUFvQixLQUFLLElBQUksY0FBZSxLQUFLLElBQUk7O1lBQ2hFLEtBQUssT0FBTzs7aUJBQ1IsS0FBSyxJQUFJOztZQUNiLEtBQUssT0FBTzs7aUJBQ1IsS0FBSyxJQUFJOztZQUNiLEtBQUssT0FBTzs7OztZQUVaLEtBQUssT0FBTzs7ZUFFaEIsS0FBSzs7O0lBRVQsTUFBQyxvQkFBTzs7OztRQUVKLE9BQU8sS0FBSztZQUVULFNBQVE7O1lBQ1AsTUFBTTtZQUNOOztpQkFDSSxTQUFROztZQUNaLE1BQU07WUFDTixRQUFRLEtBQUs7O2lCQUNULFNBQVE7O1lBQ1osTUFBTTtZQUNOLFFBQVEsYUFBYTs7OztZQUVyQixjQUFNOzs7UUFHVixPQUFPLGNBQWMsTUFBTSxJQUFJLE1BQU0sT0FBTyxPQUFPLFNBQVM7UUFFNUQsS0FBSyxHQUFHLGtCQUFTOztZQUFRLDhCQUFzQixRQUFROztRQUV2RCxLQUFLLE1BQU0sR0FBRyxrQkFBUzs7WUFBUSw4QkFBc0IsUUFBUTs7UUFFN0QsS0FBSyxNQUFNLE1BQU07ZUFDakIsS0FBSyxNQUFNOzs7SUFFZixNQUFDOzs7O1FBRUcsT0FBTyxLQUFLO1lBRVQsU0FBUTs7WUFDUCxNQUFNO1lBQ04sUUFBUTs7aUJBQ0osU0FBUTs7WUFDWixNQUFNO1lBQ04sUUFBUSxLQUFLOztpQkFDVCxTQUFROztZQUNaLE1BQU07WUFDTixRQUFRLEtBQUssYUFBYTs7OztZQUUxQixjQUFNO21CQUNKOzs7O21CQUdGLGNBQWMsVUFBVSxLQUFLLE9BQU8sTUFBTSxLQUFLLE1BQU0sU0FBUzs7ZUFDNUQ7O2dCQUNzQyxJQUFJLFdBQVU7O2dCQUF0RCwrQkFBdUIsUUFBUTs7bUJBQy9COzs7O0lBRVIsTUFBQyxtQkFBTTs7c0JBRVE7Ozs7WUFDTixTQUFROzs7O1FBRWIsS0FBSyxPQUFPO2VBRVosS0FBSyxNQUFNOzs7SUFFZixNQUFDOzs7O1FBRUcsT0FBTyxLQUFLO3VCQUVJOzttQkFBZDs7ZUFFRixLQUFLOzs7V0E5Rlo7OztlQWdHTSJ9
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiY2xpcC5qcyIsInNvdXJjZXMiOlsiLi4vLi4va29kZS9reGsvY2xpcC5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ00sWUFBQTs7T0FDRixTQUFBOztPQUNBLG9CQUFBOzs7QUFFSCxRQUFEOzs7OztJQUdJLE1BQUMsU0FBTTtJQUNQLE1BQUMsU0FBTTtJQUVQLE1BQUMsa0JBQUs7Ozs7c0JBRWU7O21CQUFmOzt1Q0FFVSxRQUFRLElBQUksMEJBQU8sS0FBSSxNQUFNOzs7WUFBckM7Z0JBQ1UsR0FBRyxXQUFXLE1BQU0sS0FBSyxJQUFLOzt1QkFBdEM7OztlQUVOOzs7SUFFSixNQUFDOzt1QkFFd0IsS0FBSzs7bUJBQXhCLEtBQUs7O1lBRUosUUFBUSxhQUFZLFlBQWEsS0FBSyxJQUFJLGFBQWMsS0FBSyxJQUFJOztZQUNoRSxLQUFLLE9BQU87O2lCQUNSLFFBQVEsSUFBSSxtQkFBb0IsS0FBSyxJQUFJLGNBQWUsS0FBSyxJQUFJOztZQUNyRSxLQUFLLE9BQU87O2lCQUNSLEtBQUssSUFBSTs7WUFDYixLQUFLLE9BQU87O2lCQUNSLEtBQUssSUFBSTs7WUFDYixLQUFLLE9BQU87Ozs7WUFFWixLQUFLLE9BQU87O2VBRWhCLEtBQUs7OztJQUVULE1BQUM7Ozs7UUFFRyxNQUFNLE9BQU8sVUFBVSxRQUFRO1FBQy9CLElBQUkscUJBQUosSUFBSSw4QkFBWTtlQUNoQjs7O0lBRUosTUFBQyxvQkFBTzs7OztRQUVKLE9BQU8sS0FBSztZQUVULFNBQVE7O1lBQ1AsTUFBTTtZQUNOOztpQkFDSSxTQUFROztZQUNaLE1BQU07WUFDTjs7aUJBQ0ksU0FBUTs7WUFDWixNQUFNO1lBQ04sUUFBUSxLQUFLOztpQkFDVCxTQUFROztZQUNaLE1BQU07WUFDTixRQUFRLGFBQWE7Ozs7WUFFckIsY0FBTTs7O1FBR1YsT0FBTyxjQUFjLE1BQU0sSUFBSSxNQUFNLE9BQU8sT0FBTyxTQUFTLFVBQVUsSUFBSSxLQUFLO1FBRS9FLEtBQUssR0FBRyxrQkFBUzs7WUFBUSw4QkFBc0IsUUFBUTs7UUFFdkQsS0FBSyxNQUFNLEdBQUcsa0JBQVM7O1lBQVEsOEJBQXNCLFFBQVE7O1FBRTdELEtBQUssTUFBTSxNQUFNO2VBQ2pCLEtBQUssTUFBTTs7O0lBRWYsTUFBQzs7OztRQUVHLE9BQU8sS0FBSztZQUVULFNBQVE7O1lBQ1AsTUFBTTtZQUNOOztpQkFDSSxTQUFROztZQUNaLE1BQU07WUFDTixRQUFROztpQkFDSixTQUFROztZQUNaLE1BQU07WUFDTixRQUFRLEtBQUs7O2lCQUNULFNBQVE7O1lBQ1osTUFBTTtZQUNOLFFBQVEsS0FBSyxhQUFhOzs7O1lBRTFCLGNBQU07bUJBQ0o7Ozs7bUJBR0YsY0FBYyxVQUFVLEtBQUssT0FBTyxNQUFNLEtBQUssTUFBTSxJQUFJLEtBQUssUUFBTyxTQUFTOztlQUM1RTs7Z0JBQ3NDLElBQUksV0FBVTs7Z0JBQXRELCtCQUF1QixRQUFROzttQkFDL0I7Ozs7SUFFUixNQUFDLG1CQUFNOztzQkFFUTs7OztZQUNOLFNBQVE7Ozs7UUFFYixLQUFLLE9BQU87ZUFFWixLQUFLLE1BQU07OztJQUVmLE1BQUM7Ozs7UUFFRyxPQUFPLEtBQUs7dUJBRUk7O21CQUFkOztlQUVGLEtBQUs7OztXQTVHWjs7O2VBOEdNIn0=
