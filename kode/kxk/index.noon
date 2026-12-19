@@ -1,0 +1,69 @@
+󠀡󠀰󠀰󠀱󠀰󠁛󠀴󠀲󠀬󠀭󠀱󠀬󠀶󠀹󠁝ansi
+ 44 toHexString num 49 initStyles
+ 67 ■Ansi 69 @strip s 76 @stripFG s 81 @stripBG s 86 @link url text 92 @html s 109 @colors 133 @bg c s 139 @fg c s 145 @scale size s 150 @reset kinds 155 @bg256 c 159 @idx256 c 171 @log256Colors 190 dissect @input 197 tokenize
+clip
+ 6 ■Clip 12 @has cmd 21 @detect 36 @write text 62 @read 85 @copy text 94 @paste
+events
+ 2 ■events 4 @ 8 on eventName cb 16 emit eventName args 28 removeListener eventName listener
+gonzo
+ 28 gonzo str
+immutable
+ 7 isObject obj 8 isFileObject obj 9 isBlobObject obj 10 isPromise obj 11 isError obj 13 instantiateEmptyObject obj 20 addPropertyTo target methodName value 28 banProperty target methodName 35 addImmutabilityTag target 37 isImmutable target 46 isEqual a b 48 isMergableObject target 55 ImmutableError message 64 makeImmutable obj bannedMethods 75 makeImmutableObject obj 89 makeImmutableArray array 119 Immutable obj options stackRemaining 154 makeMethodReturnImmutable obj methodName 160 arraySet idx value config 177 arraySetIn pth value config 212 flatMap iterator 235 without remove 260 asMutableArray opts 275 asObject iterator 294 asDeepMutable obj 300 quickCopy src dest 318 merge other config 335 addToResult currentObj otherObj key 358 clearDroppedKeys currentObj otherObj 387 objectReplace value config 401 objectSetIn path value config 426 objectSet property value config 440 update property updater restArgs 445 getInPath obj path 453 updateIn path updater restArgs 459 getIn path defaultValue 468 asMutableObject opts 479 toStatic fn 481 staticWrapper 491 toStaticObjectOrArray fnObject fnArray 493 staticWrapper
+karg
+ 6 expand l 16 error msg 34 parse config options 204 addParam arg 210 addIgnored arg 214 addParamOrIgnore arg
+kermit
+ 5 wrapIndex ctx offset 7 hasStrongMatch splt ctx d 9 splitWords words splitBy 21 lineMatch line pt splitlist 99 addMatch line ctx 162 traverse ctx 170 collect ctx 227 pattern kmt 231 parseGonzo gzo 247 kermit kmt str
+keyinfo
+ 2 ■Keyinfo 4 @forEvent event 22 @forCombo combo 37 @isModifier key 39 @modifiersForEvent event 48 @comboForEvent event 60 @convertCmdCtrl combo 68 @keynameForEvent event 100 @characterForEvent event 107 @short combo
+klor
+ 2 f r g b 3 F r g b 5 r i 6 R i 7 g i 8 G i 9 b i 10 B i 11 y i 12 Y i 13 m i 14 M i 15 c i 16 C i 17 w i 18 W i 23 noop s 24 wrap open close searchRegex replaceValue 27 init open close 29 F256 open 30 B256 open 70 exports.globalize enabled 97 exports.strip s
+kpos
+ 2 clamp r1 r2 v
+ 11 ■Pos 13 @ @x @y 32 copy o 33 clone 35 reset 37 plus val 44 minus val 51 times val 53 clamped lower upper 54 rounded v 56 to other 57 mid other 58 interpolate other f 60 min val 67 max val 74 normal 75 neg 76 length 77 dot o 78 cross o 79 square 80 distSquare o 81 dist o 82 equals o 83 deg2rad d 84 rad2deg r 86 isClose o dist 87 isZero e 89 angle o Pos 91 perp 93 rotation o 101 check 107 _str 111 @isPos o 115 fade o val 120 scale val 125 mul other 130 div other 135 add other 140 sub other 145 clamp lower upper 151 normalize 159 negate 164 rotate angle
+krzl
+ 1 ■Krzl 7 @ @values opt 19 match abbrv exstr 45 sort pairs 47 calcWeight pair 61 filter abbrv
+kseg
+ 11 kseg s 25 kseg.lines s 45 kseg.segl any 70 kseg.segls any 89 kseg.str any 104 kseg.join args 115 kseg.detab a tw 137 kseg.chunks any 150 kseg.words any 168 kseg.infos any key test 203 kseg.startsWith a prefix 218 kseg.endsWith a postfix 236 kseg.headCount a c 242 kseg.tailCount a c 248 kseg.headCountWord a 254 kseg.tailCountWord a 260 kseg.headCountTurd a 266 kseg.tailCountTurd a 272 kseg.headCountChunk a 278 kseg.tailCountChunk a 284 kseg.collectGraphemes a 296 kseg.spanForClosestWordAtIndex a c 324 kseg.numIndent a 326 kseg.splitAtIndent a 331 kseg.repeat n s 340 kseg.trim s c 353 kseg.segiAtWidth segs w 366 kseg.widthAtSegi segs segi 373 kseg.width s 385 kseg.segWidth seg 392 kseg.indexAtWidth segs w 400 kseg.hash s 542 intable table c 560 wcwidth c 572 dumptable table
+kstr
+ 10 str o 24 str.stripTags s 30 str.lines s 32 str.graphemes s 37 str.segments s 54 str.fillet s wordCharacterSet 81 str.unfillet fillets 89 str.blockFillets lineFillets 131 str.unfilletBlock block 139 str.unfilletBlocks blocks 146 str.indexOfClosestNonWhitespace s x 169 str.indexOfPreviousWhitespace s x 179 str.indexOfNextWhitespace s x 189 str.isAlphaNumeric s 195 str.indexOfClosestAlphaNumeric s x 218 str.indexOfPreviousNonAlphaNumeric s x 228 str.indexOfNextNonAlphaNumeric s x 238 str.rangeOfClosestWord s x 252 str.rangeOfClosestChunk s x 268 str.splice s i c r 270 str.clean s 272 str.encode s spaces 284 str.escapeRegexp s 285 str.escapeRegExp s 289 str.hex s 294 str.scaleColor s f 299 str.hexColor s 324 str.rgbaToHexColor s 339 str.hash s 346 str.colorRanges s 363 str.rstrip s cs 369 str.lstrip s cs 375 str.strip s cs 381 str.lcnt s c 390 str.rcnt s c 399 str.cnt s c 403 str.lpad s l c 408 str.rpad s l c 419 str.crop s len 429 str.detab s 438 str.time t 474 str.now 479 str.stripAnsi s 480 str.ansi2html s 483 str.levensthein a b 516 _min d0 d1 d2 bx ay 553 str.weight s
+linediff
+ 5 lineDiff oldLine newLine 40 lineDiff.isBoring oldLine newLine
+matchr
+ 4 config patterns flags 6 sortRanges rgs 32 ranges regexes text flags 112 dissect ranges opt 180 merge dssA dssB
+nfs
+ 9 ■NFS 10 ◯@listdir dir opt 67 ◯@resolveSymlink p 84 ◯@read p 91 ◯@mode p 103 ◯@write p text opt 124 ◯@info p 131 ◯@mkdir p opt 143 ◯@exists p 153 ◯@type p 158 ◯@fileExists p 163 ◯@isFile p 165 ◯@dirExists p 170 ◯@isDir p 172 ◯@remove p 174 ◯@copy from to 181 ◯@move from to 189 ◯@duplicate p 204 ◯@copyPath p 248 ◯@git p 258 ◯@pkg p 268 ◯@prj p 285 ◯@readText p 293 ◯@hfsPath p 301 @trashImmediate p 318 ◯@trash p 364 ◯@exec cmd 376 ◯@isWritable p 384 ◯@isReadable p
+noon
+ 8 parse s 18 isArray a 20 undense d s 83 makeObject t 99 key k 112 value v 122 insert t k v 136 indent t k v 158 addLine d k v 181 inspect l 331 pad s l 337 stringify obj options 339 def o d 357 escape k arry 371 pretty o ind visited 423 toStr o ind arry visited 459 parseStr str p ext 467 ◯load p ext 478 ◯save p data strOpt
+os
+ 2 ■OS
+pepe
+ 31 pepe str opt 49 isGreedy 50 contentPush 51 advance 107 pepe.depepe pep cb 133 pepe.flatten pep 144 pepe.pairs s 146 pepe.pairsAtCol s col
+post
+ 11 short text 13 keysOf obj 20 summary value inner 38 record event args
+ 44 ■post□events 46 post event args 48 dispose
+ 58 emit event args 62 on event cb 68 removeListener event cb 70 counter 72 recent opt
+pretty
+ 4 ■pretty 6 @age dateOrString opt 41 @duration ms 55 @bytes bytes 69 @number number opt 90 @deplural plural num 97 @shortCount num 105 @path p c 106 @ext e c 107 @file f c e 108 @filePath p c d e 116 @ranges rgs
+profile
+ 5 ■profile 9 ◯@post session method params 18 ◯@cpuStart interval 27 ◯@cpuStop session 34 @shortPath url 42 @summary data 113 @report data top 136 ◯@save data file 140 @funcText row 155 @callText row 165 @iconText txt 173 @fileText row 193 @msText ms 202 ◯@start id 206 ◯@end id threshold
+salter
+ 5 salter text opt 439 salter.hasChar c 441 salter.desalt text
+scooter
+ 12 noTrailingZeros str 18 precise str precision 28 descience str 38 pow str 46 deg str 63 build str 75 scooter str opt 120 scooter.near a b
+sds
+ 3 regexp s 29 collect object filter map count keyPath result
+ 58 ■find 63 @key object key 67 @path object path 71 @value object val 78 @keyValue object key val 83 @pathValue object path val 88 @traverse object func 90 @matchPath a r 92 @match a r 98 @reg s
+ 103 get object keypath defaultValue 121 set object keypath value 154 del object keypath
+slash
+ 4 ■Slash 10 @path p 32 @normalize path 59 @unslash p 76 @relative rel to 107 @absolute p cwd 117 @split p 119 @contains p d 121 @splitDrive p 134 @removeDrive p 138 @isRoot p 140 @splitFileLine p 152 @hasFilePos p 153 @sameFilePos a b 154 @sameFileLine a b 155 @removeFilePos p 157 @splitFilePos p 162 @removeLinePos p 163 @removeColumn p 168 @ext p 169 @removeExt p 170 @splitExt p 171 @swapExt p ext 173 @joinFilePos file pos 183 @joinFileLine file line col 190 @pathlist p 215 @dir p 216 @file p 217 @name p 219 @isAbsolute p 220 @isRelative p 222 @parse p 247 @home 248 @user 249 @tmpdir 256 @tmpfile ext 260 @tmpsib p 265 @tilde p 266 @untilde p 267 @unenv p 279 @fileUrl p 281 @samePath a b 283 @escape p 285 @encode p 292 @sanitize p 308 @win 310 @error msg
+stash
+ 4 ■Stash 63 ✉ stashLoaded 65 ✉ stashMissing 9 @ @name opt 23 keypath key 25 get key value 31 set key value 45 del key 47 isEmpty 49 clear 56 ◯load file 69 save
+util
+ 11 isEqual a b 30 zip args 40 fold l a 49 reversed arr 51 max arr 52 min arr 54 pull arr item 62 pullIf arr pred 69 keepIf arr pred 71 splitWith arr pred 87 findIf arr pred 88 findIndex arr pred 90 pullAll arr items cmp 100 uniq arr 108 uniqEqual arr 120 uniqBy arr prop 136 sortBy arr prop 150 replace array index numToRemove arrayToInsert 155 insert array index arrayToInsert 157 defaults obj def 163 pickBy obj pred 171 deleteBy obj pred 178 toPairs obj 189 fromPairs pairs 196 ◯sleep ms 198 uuid 200 sessionId 208 pidAlive pid 219 rad2deg r 220 deg2rad d 222 randInt r 223 randIntRange l h 224 randRange l h 226 absMax a b 227 absMin a b 229 fade a b v 231 testDir path 242 testFile path 246 testDirName 248 testPath path
+walkdir
+ 3 ■walkdir 5 @ @cfg 16 ignore p 18 ◯start
+watcher
+ 6 ■watcher 11  fileChange {path change watcher oldPath} 367 ✉ file.change fileChange 28 ◯@watch path opt 53 ◯@snapshot file 60 @onRaw dir change name 73 @close 90 @openWatch path 100 @onWatchError path err 106 @watchDir dir recursive 130 @watchChildren dir 137 @readdir dir 144 @statPath p 157 @seedDir dir 165 @ignoredPath p 173 @markPending path 184 @scheduleFlush 194 @flush 319 @underAny path roots 325 @closeWatchedUnder path 333 @pruneKnownUnder path 339 @collectPaths dir into 347 @walkPaths dir into recursive 360 @emitChange change path opt
+wsock
+ 7 ■wsconn□events 9 @ @socket 19 onData data 27 onFrame frame 40 onMessage payload 45 send text 50 close 57 onSocketClose
+ 63 ■wsock□events 65 @ opt 72 @acceptKey key 74 @encode opcode payload fin 91 @decode buf 122 ◯listen port host 134 onUpgrade req socket head 158 accept socket 165 ◯close

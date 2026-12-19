@@ -1,5 +1,5 @@
 use ◆ slash
-use os fs
+use fs
 #!util
 
 tmpTestDir = null            
@@ -231,7 +231,7 @@ util =
     testDir: path -> 
         
         if not tmpTestDir
-            tmpTestDir = fs.mkdtempSync slash.path(os.tmpdir() 'test-')
+            tmpTestDir = fs.mkdtempSync slash.path(slash.tmpdir() 'test-')
         dir = tmpTestDir
         if path 
             dir = util.testPath path

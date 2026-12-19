@@ -83,7 +83,7 @@ use .. ◆ slash
         slash.parse('/a')         ▸ path:'/a'         dir: '/'    file: 'a'     name: 'a' ext: ''
         
         user = slash.user()
-        slash.parse('~') ▸ path:'~' dir:'/home' file:user, name:user, ext: ''
+        slash.parse('~') ▸ path:'~' dir:slash.dir(slash.home()) file:user, name:user, ext: ''
         
         if slash.win()
             
@@ -207,6 +207,33 @@ use .. ◆ slash
         slash.tilde home + '/sub'   ▸ '~/sub'
         slash.untilde '~/sub'       ▸ home + '/sub'
 
+    ▸ tmpdir
+
+        saved = TMPDIR:process.env.TMPDIR TEMP:process.env.TEMP TMP:process.env.TMP
+
+        process.env.TMPDIR = '/var/folders/xy/T/'
+        process.env.TEMP   = '/temp'
+        slash.tmpdir()                  ▸ '/var/folders/xy/T'
+
+        delete process.env.TMPDIR
+        slash.tmpdir()                  ▸ '/temp'
+
+        delete process.env.TEMP
+        process.env.TMP = '/tmp2'
+        slash.tmpdir()                  ▸ '/tmp2'
+
+        delete process.env.TMP
+        slash.tmpdir()                  ▸ (slash.win() ? 'C:/Windows/Temp' : '/tmp')
+
+        globalThis.tmpDir = '/override'
+        slash.tmpdir()                  ▸ '/override'
+        slash.dir(slash.tmpfile('txt')) ▸ '/override'
+        delete globalThis.tmpDir
+
+        for k,v of saved
+            if v? ➜ process.env[k] = v
+            else  ➜ delete process.env[k]
+
     ▸ unenv
         
         slash.unenv 'C:/$Recycle.bin'   ▸ 'C:/$Recycle.bin'
@@ -239,8 +266,8 @@ use .. ◆ slash
     
         slash.absolute '/some/path'         ▸ '/some/path'
         slash.absolute './child' '/parent'  ▸ '/parent/child'
-        slash.untilde  '~/child'            ▸ '/home/kodi/child'
-        slash.absolute '~/child'            ▸ '/home/kodi/child'
+        slash.untilde  '~/child'            ▸ slash.home() + '/child'
+        slash.absolute '~/child'            ▸ slash.home() + '/child'
                             
     ▸ split
         

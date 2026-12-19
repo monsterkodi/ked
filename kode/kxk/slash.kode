@@ -246,7 +246,12 @@ class Slash
     
     @home:   -> globalThis.homeDir ? process.env.HOME  
     @user:   -> globalThis.useName ? process.env.USER  
-    @tmpdir: -> globalThis.tmpDir  ? '/home/kodi/tmp' # process.env.TMPDIR
+    @tmpdir: ->
+
+        ⮐ globalThis.tmpDir if globalThis.tmpDir
+        env = globalThis.process?.env ? {}
+        dir = env.TMPDIR or env.TEMP or env.TMP or (Slash.win() ? 'C:/Windows/Temp' : '/tmp')
+        Slash.path(dir).replace /(.)\/+$/ '$1'
     
     @tmpfile: ext ->
 

@@ -165,7 +165,7 @@ use os fs child_process
         root = util.testDir()
     
         fs.existsSync(root) ▸ true
-        slash.dir(root)     ▸ slash.path os.tmpdir()
+        slash.dir(root)     ▸ slash.tmpdir()
     
         util.testDir()      ▸ util.testDir()
     

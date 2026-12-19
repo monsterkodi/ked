@@ -1,5 +1,5 @@
 
-use fs os
+use fs
 use child_process ▪ spawnSync
 use ../../../kxk  ▪ noon slash
 
@@ -19,7 +19,7 @@ use ../../../kxk  ▪ noon slash
     @out:     slash.path(◆dir '../../../../img')
     @mapFile: slash.path(◆dir '../../../../kode/ked/util/img/fontmap.noon')
 
-    @tmp: name -> slash.path(os.tmpdir(), "ked-fontmap-#{name}.png")
+    @tmp: name -> slash.path(slash.tmpdir(), "ked-fontmap-#{name}.png")
 
     @exec: cmd args ->
         

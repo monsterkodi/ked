@@ -26,6 +26,19 @@ use .. ◆ nfs slash util
         lines.length ▸ 0
         items.length ▸ 0
 
+    ▸ a linked directory lists its items below the link
+
+        root = util.testDir 'kxk-nfs-link'
+        fs.mkdirSync slash.path(root 'real' 'sub') recursive:true
+        fs.writeFileSync slash.path(root 'real' 'a.txt') 'a'
+        fs.symlinkSync slash.path(root 'real') slash.path(root 'link')
+
+        items =◯ nfs.list slash.path(root 'link') recursive:false
+        items.map((i) -> i.path) ▸ [slash.path(root 'link' 'a.txt') slash.path(root 'link' 'sub')]
+
+        items =◯ nfs.list slash.path(root 'link')
+        items.map((i) -> i.path) ▸ [slash.path(root 'link' 'a.txt') slash.path(root 'link' 'sub')]
+
     ▸ mkdir takes a mode and a recursive flag
 
         root = util.testDir 'kxk-nfs-mkdir'
@@ -138,6 +151,11 @@ use .. ◆ nfs slash util
         nfs.trashImmediate '/tmp/a.txt' ▸ true
         nfs.trashImmediate '/tmp' ▸ true
         nfs.trashImmediate '/tmpfoo/a.txt' ▸ false
+
+        globalThis.tmpDir = '/var/folders/xy/T'
+        nfs.trashImmediate '/var/folders/xy/T/a.txt' ▸ true
+        nfs.trashImmediate '/var/folders/xy/Tx/a.txt' ▸ false
+        delete globalThis.tmpDir
 
         nfs.trashImmediate(slash.path(slash.home() 'tmp/a.txt')) ▸ true
         nfs.trashImmediate(slash.path(slash.home() '.local/share/Trash/files/a.txt')) ▸ true

@@ -14,12 +14,12 @@ import fsp from 'fs/promises'
         opt.found ?= []
         opt.ignoreDirs ?= []
          
-        dir =◯ NFS.resolveSymlink dir
-        
+        real =◯ NFS.resolveSymlink dir
+
         # log 'nfs.listdir' dir
         
         try
-            dirents =◯ fsp.readdir dir withFileTypes:true
+            dirents =◯ fsp.readdir real withFileTypes:true
         catch err
             log err if err.code not in ['EACCES' 'EPERM' 'ENOENT']
             ⮐ opt.found
@@ -34,7 +34,7 @@ import fsp from 'fs/promises'
             if dirent.isSymbolicLink()
                 resolved =◯ fsp.readlink absPath
                 if not slash.isAbsolute resolved
-                    resolved = slash.path dir resolved
+                    resolved = slash.path real resolved
                 # log 'symlink' absPath resolved
                 isDir =◯ @isDir resolved
              
@@ -305,6 +305,7 @@ import fsp from 'fs/promises'
         home = slash.home()
         dirs = [
             '/tmp'
+            slash.tmpdir()
             slash.path(home 'tmp')
             slash.path(home '.local/share/Trash')
             ]
