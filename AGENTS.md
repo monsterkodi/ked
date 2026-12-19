@@ -59,6 +59,12 @@ Read a folder's `index.noon` first when you start working in it: it is a cheap m
 - `ked/edit/act/*.kode` are collections of methods that get bound to state
 - `ked/edit/tool/*.kode` are collections of static functions, most of them collected under belt 
 
+## ked.log
+
+`ked.log` is written with ansi colors on purpose, it is read with `tail -F`. Don't remove them.
+Strip them before grepping: `perl -pe 's/\e\[[0-9;]*m//g' ked.log | grep ...`
+`queryKedLog` of the `ked` MCP returns the uncolored recent lines of the running instance, use the file for older runs.
+
 # kode
 
 Read `~/s/ked/kode/kode.md` if you haven't already.
