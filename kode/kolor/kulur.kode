@@ -1649,6 +1649,8 @@ mdTag = -> # tags the name and attributes of a <tag …> that is closed on the s
 
 xmlPunct = ->
 
+    ⮐ if topType == 'comment triple'
+
     if ext == 'md' and chunk.match == '<' and empty topType
         mdTag()
 
@@ -1658,8 +1660,47 @@ xmlPunct = ->
     if chunk.turd == '</'
         ⮐ addValues 2 'keyword'
 
+    if chunk.turd?[..1] in ['<?' '?>' '<!']
+        ⮐ addValues 2 'keyword'
+
     if chunk.match in ['<''>']
         ⮐ addValue 0 'keyword'
+
+xmlComment = ->
+
+    ⮐ if not chunk.turd
+
+    type = 'comment triple'
+
+    ⮐ if topType and topType != type
+
+    if chunk.turd.startsWith('<!--') and not topType
+        pushStack type:type strong:true
+        ⮐ addValues 4 type
+    if chunk.turd.startsWith('-->') and topType == type
+        popStack()
+        ⮐ addValues 3 type
+
+xmlWord = ->
+
+    ⮐ if notCode
+
+    chunks = line.chunks
+    glued  = k -> chunks[k] and chunks[k-1].start+chunks[k-1].length == chunks[k].start
+    e = chunkIndex+1
+    while glued(e) and glued(e+1) and chunks[e].match in [':' '-' '.' '_'] and not chunks[e+1].clss.startsWith('punct')
+        e += 2
+
+    prev = getChunk -1
+    type = if prev and glued(chunkIndex) and prev.match in ['<' '/' '?' '!'] and prev.clss.endsWith('keyword')
+        'keyword'
+    else if chunks[e]?.match == '='
+        'property'
+    ⮐ if not type
+
+    for k in chunkIndex...e
+        chunks[k].clss = if chunks[k].clss.startsWith('punct') ➜ "punct #{type}" else type
+    e - chunkIndex
 
 cppMacro = ->
 
@@ -1816,7 +1857,8 @@ handlers =
     svg:    punct:[              simpleString xmlPunct                                      ] word:[ keyword number                 ]
     html:   punct:[              simpleString xmlPunct                                      ] word:[ keyword number                 ]
     htm:    punct:[              simpleString xmlPunct                                      ] word:[ keyword number                 ]
-    xml:    punct:[              simpleString xmlPunct                                      ] word:[ number                         ]
+    xml:    punct:[ xmlComment   simpleString xmlPunct                                      ] word:[ xmlWord number                 ]
+    plist:  punct:[ xmlComment   simpleString xmlPunct                                      ] word:[ xmlWord number                 ]
     sh:     punct:[ hashComment  simpleString urlPunct shPunct                              ] word:[ keyword urlWord number         ]
     json:   punct:[              simpleString jsonPunct urlPunct                            ] word:[ keyword jsonWord urlWord number ]
     yml:    punct:[ hashComment  simpleString urlPunct shPunct dict                         ] word:[ keyword jsonWord urlWord number property ]
@@ -1849,7 +1891,7 @@ for ext,handler of handlers
     else if slashComment in punct
         commentStyles[ext] = start:'//' end:''
 
-for ext in ['html' 'htm' 'xml' 'svg' 'md']
+for ext in ['html' 'htm' 'xml' 'plist' 'svg' 'md']
     commentStyles[ext] = start:'<!--' end:'-->'
 
 KODESYMS = [] # languages whose handlers treat the UNICODE.kode symbols as punctuation

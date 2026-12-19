@@ -449,11 +449,84 @@ parse   = (c,e) -> kulur.parse kstr.lines(c), e ? ext
         inc rgs 2 "div"  ▸ 'keyword'
         inc rgs 5 ">"    ▸ 'punct keyword'
     
-        rgs = ranges "<div>" 
+        rgs = ranges "<div>"
         inc rgs 0 "<"    ▸ 'punct keyword'
         inc rgs 1 "div"  ▸ 'keyword'
-        inc rgs 4 ">"    ▸ 'punct keyword'  
-        
+        inc rgs 4 ">"    ▸ 'punct keyword'
+
+  ▸ xml
+
+        lang 'xml'
+
+        rgs = ranges '<a:b c-d="1.0">x 2</a:b>'
+        inc rgs 0  '<'   ▸ 'punct keyword'
+        inc rgs 1  'a'   ▸ 'keyword'
+        inc rgs 2  ':'   ▸ 'punct keyword'
+        inc rgs 3  'b'   ▸ 'keyword'
+        inc rgs 5  'c'   ▸ 'property'
+        inc rgs 6  '-'   ▸ 'punct property'
+        inc rgs 7  'd'   ▸ 'property'
+        inc rgs 9  '"'   ▸ 'punct string double'
+        inc rgs 10 '1'   ▸ 'string double'
+        inc rgs 14 '>'   ▸ 'punct keyword'
+        inc rgs 15 'x'   ▸ 'text'
+        inc rgs 17 '2'   ▸ 'number'
+        inc rgs 18 '<'   ▸ 'punct keyword'
+        inc rgs 19 '/'   ▸ 'punct keyword'
+        inc rgs 20 'a'   ▸ 'keyword'
+        inc rgs 22 'b'   ▸ 'keyword'
+
+        rgs = ranges '<?xml version="1.0"?>'
+        inc rgs 0  '<'       ▸ 'punct keyword'
+        inc rgs 1  '?'       ▸ 'punct keyword'
+        inc rgs 2  'xml'     ▸ 'keyword'
+        inc rgs 6  'version' ▸ 'property'
+        inc rgs 15 '1'       ▸ 'string double'
+        inc rgs 19 '?'       ▸ 'punct keyword'
+        inc rgs 20 '>'       ▸ 'punct keyword'
+
+        rgs = ranges '<!DOCTYPE plist>'
+        inc rgs 1  '!'       ▸ 'punct keyword'
+        inc rgs 2  'DOCTYPE' ▸ 'keyword'
+        inc rgs 10 'plist'   ▸ 'text'
+
+        rgs = ranges '<true/>'
+        inc rgs 1 'true' ▸ 'keyword'
+        inc rgs 5 '/'    ▸ 'punct keyword'
+        inc rgs 6 '>'    ▸ 'punct keyword'
+
+        dss = dissect '<!-- a\n<b x="y"> -->\n<c>'
+        inc dss[0] 0 '<'  ▸ 'punct comment triple'
+        inc dss[0] 3 '-'  ▸ 'punct comment triple'
+        inc dss[0] 5 'a'  ▸ 'comment triple'
+        inc dss[1] 0 '<'  ▸ 'comment triple'
+        inc dss[1] 1 'b'  ▸ 'comment triple'
+        inc dss[1] 3 'x'  ▸ 'comment triple'
+        inc dss[1] 5 '"'  ▸ 'comment triple'
+        inc dss[1] 10 '-' ▸ 'punct comment triple'
+        inc dss[1] 12 '>' ▸ 'punct comment triple'
+        inc dss[2] 0 '<'  ▸ 'punct keyword'
+        inc dss[2] 1 'c'  ▸ 'keyword'
+
+        kulur.commentStyle('xml') ▸ start:'<!--' end:'-->'
+
+  ▸ plist
+
+        lang 'plist'
+
+        rgs = ranges '<key>CFBundleName</key>'
+        inc rgs 0  '<'            ▸ 'punct keyword'
+        inc rgs 1  'key'          ▸ 'keyword'
+        inc rgs 5  'CFBundleName' ▸ 'text'
+        inc rgs 18 '/'            ▸ 'punct keyword'
+        inc rgs 19 'key'          ▸ 'keyword'
+
+        rgs = ranges '<string>a key string</string>'
+        inc rgs 10 'key'    ▸ 'text'
+        inc rgs 14 'string' ▸ 'text'
+
+        kulur.commentStyle('plist') ▸ start:'<!--' end:'-->'
+
   ▸ css
         
         lang 'css'

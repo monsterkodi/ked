@@ -724,7 +724,26 @@ plist
         key
         string
         plist
-      
+        integer
+        real
+        date
+        data
+        true
+        false
+
+# ███   ███  ██     ██  ███
+#  ███ ███   ███   ███  ███
+#   █████    █████████  ███
+#  ███ ███   ███ █ ███  ███
+# ███   ███  ███   ███  ███████
+
+xml
+    keyword
+        xml
+        DOCTYPE
+        version
+        encoding
+
 # ████████   ███   ███  
 # ███   ███   ███ ███   
 # ████████     █████    

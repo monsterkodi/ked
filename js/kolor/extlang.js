@@ -31,6 +31,7 @@ export default {
         "sass",
         "svg",
         "plist",
+        "xml",
         "py",
         "sh",
         "bash",
@@ -2724,7 +2725,19 @@ export default {
             "dict": "keyword",
             "key": "keyword",
             "string": "keyword",
-            "plist": "keyword"
+            "plist": "keyword",
+            "integer": "keyword",
+            "real": "keyword",
+            "date": "keyword",
+            "data": "keyword",
+            "true": "keyword",
+            "false": "keyword"
+        },
+        "xml": {
+            "xml": "keyword",
+            "DOCTYPE": "keyword",
+            "version": "keyword",
+            "encoding": "keyword"
         },
         "py": {
             "class": "keyword",
