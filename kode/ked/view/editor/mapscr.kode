@@ -135,11 +135,11 @@ use                 ◆ mapview
         
         row  = @topRow + int((pixel[1] - clickOffset * @pixelsPerRow - @mapY) / @pixelsPerRow)
         crow = @topRow + int((pixel[1] + clickOffset * @pixelsPerRow - @mapY) / @pixelsPerRow)
+        row  = clamp 0 @state.maxTopRow() row
         li   = @state.lineAtAbsoluteRow row
         cli  = @state.lineAtAbsoluteRow crow
         scrollOffset = row - @state.rowsBeforeLine(li)
         view[1] = li
-        view[1] = clamp 0 @state.maxViewLine() view[1]
         
         mc = @state.mainCursor()
         

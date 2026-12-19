@@ -444,6 +444,27 @@ placedAt   = x y -> placements().some (img) -> img.x == cells.wx(x) and img.y ==
             state.s.view[1] ▸ state.maxViewLine()
             state.s.view[1] ▸ 13
 
+        ▸ the map knob stops at the end of the file
+
+            setup layout:[0 0 45 10] lines:['a' 'b' 'c'] view:[0 0]
+            mapscr.onResize()
+
+            mapscr.scrollToPixel [mapscr.mapX mapscr.mapY+mapscr.mapHeight*4]
+
+            state.s.view[1]       ▸ 0
+            state.s.scrollOffset  ▸ 0
+            state.viewTopRow()    ▸ 0
+
+            lines = ['text' for i in 0...20]
+            lines.push '# h1'
+
+            setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 45 10] lines:lines view:[0 0]
+            mapscr.onResize()
+
+            mapscr.scrollToPixel [mapscr.mapX mapscr.mapY+mapscr.mapHeight*4]
+
+            state.viewTopRow()    ▸ state.maxTopRow()
+
     ▸ view
 
         ▸ the view scrolls so a tall line fits
