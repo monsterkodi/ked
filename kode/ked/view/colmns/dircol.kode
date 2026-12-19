@@ -193,8 +193,9 @@ use                 ◆ dirtree shelf
         depth = Infinity if not (depth is num) or depth != depth
 
         current = @dirtree.currentRoot ? ''
-        keep    = config.get('dirtree.followKeepRoot' true) and valid(current) and (current == '/' or file.startsWith(current + '/'))
-        root    = keep ? current : ◯ @followRoot(file depth)
+        prj     =◯ @projectRoot file
+        keep    = config.get('dirtree.followKeepRoot' true) and valid(current) and @isBelow(current prj) and @isBelow(file current) and file != current
+        root    = keep ? current : ◯ @followRoot(file depth prj)
         fresh   = config.get 'dirtree.followCollapses' true
 
         if not slash.samePath(current root)
@@ -210,14 +211,22 @@ use                 ◆ dirtree shelf
             @dirtree.scrollTarget item config.get('dirtree.followTargetScroll' 'center')
         @dirtree.redraw()
 
-    followRoot: file depth=Infinity ◯=>
+    projectRoot: file ◯=>
 
-        dir  = slash.dir file
         root =◯ nfs.prj file
 
         if empty(root) or root == '/'
             home = slash.home()
             root = (valid(home) and file.startsWith(home + '/')) ? home : '/'
+        root
+
+    isBelow: p dir -> p == dir or dir == '/' or p.startsWith(dir + '/')
+
+    followRoot: file depth=Infinity prj ◯=>
+
+        dir  = slash.dir file
+        root = prj
+        root =◯ @projectRoot file if empty root
 
         top = dir
         for i in 0...depth

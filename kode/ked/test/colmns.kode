@@ -280,7 +280,11 @@ indexed = files ◯->
         config.data = dirtree:{follow:true followTargetScroll:'default'}
         ◯ dircol.setRoot "#{base}"
         ◯ dircol.follow target
-        dirtree.currentRoot ▸ base
+        dirtree.currentRoot ▸ "#{base}/prj"
+
+        ◯ dircol.setRoot "#{base}/prj/a"
+        ◯ dircol.follow target
+        dirtree.currentRoot ▸ "#{base}/prj/a"
 
         config.data = dirtree:{follow:true followKeepRoot:false followTargetScroll:'default'}
         ◯ dircol.follow target
