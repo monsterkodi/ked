@@ -172,9 +172,9 @@ use                 ◆ dirtree shelf
         ⮐ if empty file
         ⮐ if not config.get('dirtree.follow' false)
         ⮐ if ked.focusName != 'editor'
-        @following = @queuedFollow @following file
+        @following = @queuedFollow @following file restored:ked.restoring
 
-    queuedFollow: prev file ◯=>
+    queuedFollow: prev file opt ◯=>
 
         if prev
             try
@@ -183,11 +183,17 @@ use                 ◆ dirtree shelf
                 error 'dircol.follow' err
 
         try
-            ◯ @follow file
+            ◯ @follow file opt
         catch err
             error 'dircol.follow' err
 
-    follow: file ◯=>
+    follow: file opt ◯=>
+
+        if opt?.restored ? ked.restoring
+            if item = @dirtree.itemForPath file
+                @dirtree.highlight @dirtree.rowForChoice(item)
+                @dirtree.redraw()
+            ⮐
 
         depth = config.get 'dirtree.maxFollowDepth' Infinity
         depth = Infinity if not (depth is num) or depth != depth

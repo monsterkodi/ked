@@ -398,10 +398,14 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
 
         ⮐ if @args.fresh
 
-        ◯ @restoreTabs()
+        @restoring = true
+        try
+            ◯ @restoreTabs()
 
-        if not @args.new
-            ◯ @restoreCurrent()
+            if not @args.new
+                ◯ @restoreCurrent()
+        finally
+            @restoring = false
 
         @nutshell.restoreFocus()
 

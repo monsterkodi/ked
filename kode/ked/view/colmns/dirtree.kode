@@ -195,9 +195,13 @@ use ../menu      ◆ filterchoice
         dir = slash.untilde path
         
         watcher.watch dir recursive:false
-        
+
+        gen = @rootGen = (@rootGen ? 0) + 1
+
         items =◯ @dirItems dir 'dirtree.setRoot'
-        
+
+        ⮐ if gen != @rootGen
+
         @currentRoot = dir
                         
         for item in items
@@ -265,9 +269,13 @@ use ../menu      ◆ filterchoice
             @tilde item
         
         items.sort (a b) => @weight(a) - @weight(b)
-        
+
         index = @items.indexOf dirItem
-        
+
+        if index < 0
+            dirItem.open = false
+            ⮐
+
         kutil.insert @items index+1 items
         
         if opt.index?
@@ -300,9 +308,14 @@ use ../menu      ◆ filterchoice
         
         ⮐ if empty state.open
         
+        gen    = @rootGen
+        prefix = @currentRoot == '/' ? '/' : @currentRoot + '/'
+
         for key,value of state.open
-            
-            if key.startsWith @currentRoot
+
+            ⮐ if gen != @rootGen
+
+            if key.startsWith prefix
                 ◯ @openDir @itemForPath(key) opt
         
     onSessionMerge: recent => @setState recent[@name]    

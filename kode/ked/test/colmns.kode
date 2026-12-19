@@ -354,6 +354,78 @@ indexed = files ◯->
         config.data = saved
         ked.focusName = savedFocus
 
+    ▸ racing roots keep the parent item first
+
+        base = util.testDir 'roots'
+        fs.rmSync base recursive:true force:true
+        fs.mkdirSync "#{base}/a/x/y" recursive:true
+        fs.mkdirSync "#{base}/b/z"   recursive:true
+        fs.writeFileSync "#{base}/a/x/y/f.txt" 'x'
+        fs.writeFileSync "#{base}/b/z/g.txt"   'x'
+
+        savedRoot  = dirtree.currentRoot
+        savedGit   = git.status
+        savedWatch = watcher.watch
+        git.status = ->
+        watcher.watch = ->
+        ked.session.set "#{dirtree.name}▸open▸#{base}/a/x"   '✔'
+        ked.session.set "#{dirtree.name}▸open▸#{base}/a/x/y" '✔'
+
+        pa = dircol.setRoot "#{base}/a"
+        pb = dircol.setRoot "#{base}/b"
+        ◯ pa
+        ◯ pb
+        opening = dirtree.items.find((i) -> i.opening)?.opening
+        ◯ opening
+
+        dirtree.currentRoot ▸ "#{base}/b"
+        dirtree.items[0].parent ▸ true
+        dirtree.items.map((i) -> i.path).filter((p) -> p.startsWith "#{base}/a/") ▸ []
+
+        ked.session.del "#{dirtree.name}▸open▸#{base}/a/x"
+        ked.session.del "#{dirtree.name}▸open▸#{base}/a/x/y"
+        ◯ dircol.setRoot savedRoot
+        git.status    = savedGit
+        watcher.watch = savedWatch
+        fs.rmSync base recursive:true force:true
+
+    ▸ restored files keep the restored tree
+
+        base = util.testDir 'restored'
+        fs.rmSync base recursive:true force:true
+        fs.mkdirSync "#{base}/prj/a/b" recursive:true
+        fs.mkdirSync "#{base}/prj/d"   recursive:true
+        fs.writeFileSync "#{base}/prj/package.json" '{}'
+        fs.writeFileSync "#{base}/prj/a/b/f.txt" 'x'
+        fs.writeFileSync "#{base}/prj/d/k.txt"   'x'
+
+        saved      = config.data
+        savedRoot  = dirtree.currentRoot
+        savedGit   = git.status
+        savedWatch = watcher.watch
+        git.status = ->
+        watcher.watch = ->
+        config.data = dirtree:{follow:true maxFollowDepth:0}
+
+        ◯ dircol.setRoot "#{base}/prj"
+        ◯ dirtree.openDir dirtree.itemForPath("#{base}/prj/d")
+
+        ked.restoring = true
+        ◯ dircol.follow "#{base}/prj/a/b/f.txt"
+        dirtree.currentRoot ▸ "#{base}/prj"
+        dirtree.itemForPath("#{base}/prj/d").open ▸ true
+
+        ked.restoring = false
+        ◯ dircol.follow "#{base}/prj/a/b/f.txt"
+        dirtree.itemForPath("#{base}/prj/d").open ▸ false
+
+        ked.session.del "#{dirtree.name}▸open▸#{base}/prj/d"
+        ◯ dircol.setRoot savedRoot
+        config.data   = saved
+        git.status    = savedGit
+        watcher.watch = savedWatch
+        fs.rmSync base recursive:true force:true
+
     ▸ git status
 
         rootA = util.testDir 'ked-dirtree-a'
