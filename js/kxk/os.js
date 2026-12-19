@@ -7,7 +7,7 @@ OS = (function ()
     {}
 
     OS["loaded"] = false
-    OS["platform"] = 'Darwin'
+    OS["platform"] = 'darwin'
     OS["isMac"] = true
     OS["homedir"] = null
     return OS
@@ -24,7 +24,7 @@ try
         {
             OS.homedir = os.homedir()
             OS.platform = os.platform()
-            OS.isMac = OS.platform === 'Darwin'
+            OS.isMac = OS.platform === 'darwin'
             return OS.loaded = true
         }
         else

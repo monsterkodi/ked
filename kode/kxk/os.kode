@@ -2,7 +2,7 @@
 ■OS
     
     @loaded:   false
-    @platform: 'Darwin'
+    @platform: 'darwin'
     @isMac:    true
     @homedir:  null
 
@@ -12,7 +12,7 @@ try
         if os
             OS.homedir  = os.homedir()
             OS.platform = os.platform()
-            OS.isMac    = OS.platform == 'Darwin'
+            OS.isMac    = OS.platform == 'darwin'
             OS.loaded   = true
         else
             OS.loaded   = 'not available'
