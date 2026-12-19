@@ -13,9 +13,9 @@ use ../base      ◆ bubble
     @ICONS: 
         info:     '⦿' 
         error:    '⚠'         
-        ask:      '' #   󰘥  ❯
+        ask:      '' #   󰘥
         task:     ''
-        answer:   '🗩' #  🗩 
+        answer:   '󰗣' # 󰗣 
         tool:     ''
         read:     '👁︎'
         write:    ''

@@ -23,7 +23,7 @@ use fs net readline
 ■coco
 
     @REPLAY: 200
-    @LOGMAX: 160
+    @LOGMAX: 80
 
     @: opt ->
 
@@ -52,8 +52,7 @@ use fs net readline
         ◯ @writeLock()
         post.on 'coco.prompt' @onPrompt
         ◯ @status.start()
-        # log 'ked listening' @socketFile if @log
-        log 'ked listening' if @log
+        log "#{w3 ''} #{w2 'ked listening'.padEnd(16)}" if @log
 
     writeLock: ◯->
 
@@ -139,6 +138,8 @@ use fs net readline
 
         ⮐  if name in ['turn.step''turn.step.done']
         ⮐  if name.startsWith('tool.run') and data.name.startsWith('mcp__ked__')
+        ⮐  if name == 'tool.run.done' and data.isError == false
+        # if name == 'tool.run' ➜ log data
         parts = []
         for k,v of data
             if v?
@@ -148,7 +149,8 @@ use fs net readline
                     'denied'
                     'command'
                     'block'
-                    'index'       ➜ 
+                    'index'       ➜ false
+                    'reason'      ➜ if s != 'answer' ➜ parts.push g4(s) 
                     'isError'     ➜ if s == 'true' ➜ parts.push r5('✘')
                     'turn'        
                     'id'          ➜ parts.push b6(s[-4..])
@@ -158,7 +160,7 @@ use fs net readline
                     'status'      ➜ parts.push w3(s)
                     'file'
                     'model'
-                    'name'        ➜ parts.push s
+                    'name'        ➜ parts.push r8(s)
                                   ➜ parts.push "#{k}:#{s}"
                 
         ⮐  "#{w3 ''} #{w2 name}" if empty parts

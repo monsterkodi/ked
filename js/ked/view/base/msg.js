@@ -16,7 +16,7 @@ import bubble from "../base/bubble.js"
 msg = (function ()
 {
     _k_.extend(msg, bubble)
-    msg["ICONS"] = {info:'⦿',error:'⚠',ask:'',task:'',answer:'🗩',tool:'',read:'👁︎',write:'',edit:'',compact:'',filter:'󰈲',expand:'',collapse:'',delta:icons.diff}
+    msg["ICONS"] = {info:'⦿',error:'⚠',ask:'',task:'',answer:'󰗣',tool:'',read:'👁︎',write:'',edit:'',compact:'',filter:'󰈲',expand:'',collapse:'',delta:icons.diff}
     msg["FINAL"] = String.fromCharCode(0xf075)
     function msg (screen, name)
     {
