@@ -21,7 +21,7 @@ use              ◆ view
 
     onMouse: event =>
 
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
 
         super event
 
@@ -55,8 +55,8 @@ use              ◆ view
 
     draw: =>
 
-        ⮐ if @hidden() or @collapsed()
-        ⮐ if not @hover and not @doDrag
+        ⮐  if @hidden() or @collapsed()
+        ⮐  if not @hover and not @doDrag
 
         if @orientation == 'vertical'
             @cells.fill_col 0 0 @cells.rows-1 '|' @color.fg @color.bg

@@ -29,7 +29,7 @@ use ../../../kxk ▪ kseg
 
     resize: cols rows =>
 
-        ⮐ if cols == @cols and rows == @rows
+        ⮐  if cols == @cols and rows == @rows
 
         @cols = cols
         @rows = rows
@@ -151,7 +151,7 @@ use ../../../kxk ▪ kseg
 
     osc: body =>
 
-        ⮐ if not body.startsWith '66;'
+        ⮐  if not body.startsWith '66;'
 
         semi  = body.indexOf ';' 3
         meta  = body[3...semi]
@@ -174,7 +174,7 @@ use ../../../kxk ▪ kseg
 
     apc: body =>
 
-        ⮐ if not body.startsWith 'G'
+        ⮐  if not body.startsWith 'G'
 
         semi = body.indexOf ';'
         semi = body.length if semi < 0
@@ -200,7 +200,7 @@ use ../../../kxk ▪ kseg
 
     set: x y char style =>
 
-        ⮐ if x < 0 or y < 0 or x >= @cols or y >= @rows
+        ⮐  if x < 0 or y < 0 or x >= @cols or y >= @rows
 
         @grid[y][x] = char:char style:style
 

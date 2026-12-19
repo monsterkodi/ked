@@ -49,7 +49,7 @@
 
     older: ->
 
-        ⮐ if @index <= 0
+        ⮐  if @index <= 0
 
         @index -= 1
 
@@ -57,7 +57,7 @@
 
     newer: ->
 
-        ⮐ if @index >= @entries.length-1
+        ⮐  if @index >= @entries.length-1
 
         @index += 1
 

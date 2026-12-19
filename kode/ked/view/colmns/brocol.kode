@@ -21,7 +21,7 @@ use ../menu      ◆ choices
     
     onMouse: event =>
         
-        ⮐ if @hidden()
+        ⮐  if @hidden()
         
         [col row] = @eventCell event
         

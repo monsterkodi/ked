@@ -97,7 +97,7 @@ use                 ◆ spinner
 
         if opt?.local
             last = @msgs.findLast (l) -> l.type in ['ask' 'task']
-            ⮐ if last?.local and last.text == text
+            ⮐  if last?.local and last.text == text
 
         if opt?.type == 'answer' and opt.ref
             live = @msgs.find (l) -> l.live
@@ -110,7 +110,7 @@ use                 ◆ spinner
             ⮐ @takePlace live @makeMsg(text opt) if live
 
         if opt?.toolId?
-            ⮐ if @msgs.some (l) -> l.toolId == opt.toolId or l.ref?.id == opt.toolId
+            ⮐  if @msgs.some (l) -> l.toolId == opt.toolId or l.ref?.id == opt.toolId
 
         m = @makeMsg text opt
         m.local  = true if opt?.local
@@ -129,7 +129,7 @@ use                 ◆ spinner
 
     addRows: m removed =>
 
-        ⮐ if @cells.cols < 1
+        ⮐  if @cells.cols < 1
         gone = new Set removed
         drop = 0
         drop += 1 while drop < @items.length and gone.has(@items[drop].msg)
@@ -167,13 +167,13 @@ use                 ◆ spinner
 
         if update?.final
             m = @msgs.find (m) -> m.ref?.file == update.file and m.ref.offset == update.offset
-            ⮐ if not m
+            ⮐  if not m
             m.symbol = msg.FINAL
             post.emit 'redraw'
             ⮐
 
         m = @msgs.find (m) -> m.ref?.id? and m.ref.id == update?.update
-        ⮐ if not m
+        ⮐  if not m
 
         if Number.isInteger update.resOffset
             m.ref.resOffset = update.resOffset
@@ -189,7 +189,7 @@ use                 ◆ spinner
 
         delete m.item.bodyKey
         y = @items.findIndex (item) -> item.msg == old
-        ⮐ if y < 0 or @cells.cols < 1
+        ⮐  if y < 0 or @cells.cols < 1
         count = 1
         count += 1 while @items[y+count]?.msg == old
         rows = @msgRows m
@@ -199,7 +199,7 @@ use                 ◆ spinner
 
     onStream: data =>
 
-        ⮐ if not (data?.key is str) or not (data.text is str) or @streamed.has(data.key)
+        ⮐  if not (data?.key is str) or not (data.text is str) or @streamed.has(data.key)
         title = sessions.bubbleTitle data.text
         opt   = type:'answer' body:data.text
         m = @msgs.find (m) -> m.live == data.key
@@ -219,7 +219,7 @@ use                 ◆ spinner
 
         @streamed.clear()
         live = @msgs.filter (m) -> m.live or m.toolId
-        ⮐ if empty live
+        ⮐  if empty live
         for m in live
             @msgs.splice @msgs.indexOf(m) 1
             y = @items.findIndex (item) -> item.msg == m
@@ -260,7 +260,7 @@ use                 ◆ spinner
 
     sync: follow =>
 
-        ⮐ if @cells.cols < 1
+        ⮐  if @cells.cols < 1
 
         [cx cy] = @state.mainCursor()
         atEnd   = cy >= @items.length-1
@@ -409,7 +409,7 @@ use                 ◆ spinner
 
     spinMsg: m run =>
 
-        ⮐ if m.cells.cols < 3
+        ⮐  if m.cells.cols < 3
         if not run.spin
             colors = theme.message[m.type] ? theme.message.tool
             fg     = color.values colors.fg
@@ -550,9 +550,9 @@ use                 ◆ spinner
 
     toggle: m =>
 
-        ⮐ if not m.hasBody()
+        ⮐  if not m.hasBody()
         y = @items.findIndex (item) -> item.msg == m and not item.line?
-        ⮐ if y < 0
+        ⮐  if y < 0
 
         m.item.expanded = not m.item.expanded
         m.mark = turns.markOf m
@@ -607,8 +607,8 @@ use                 ◆ spinner
 
     @sanitizedRef: ref ->
 
-        ⮐ if not ref is obj or not ref.file is str or not ref.kind is str
-        ⮐ if not Number.isInteger(ref.offset) or not Number.isInteger(ref.length)
+        ⮐  if not ref is obj or not ref.file is str or not ref.kind is str
+        ⮐  if not Number.isInteger(ref.offset) or not Number.isInteger(ref.length)
         out = file:ref.file offset:ref.offset length:ref.length kind:ref.kind
         out.id        = ref.id        if ref.id is str
         out.resOffset = ref.resOffset if Number.isInteger ref.resOffset
@@ -742,7 +742,7 @@ use                 ◆ spinner
 
     onMouse: event =>
 
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
 
         ret   = super event
         plain = event.button == 'left' and (event.count ? 1) < 2 and not (event.shift or event.alt or event.cmd or event.ctrl)

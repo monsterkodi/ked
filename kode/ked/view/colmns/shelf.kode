@@ -34,7 +34,7 @@ use ../menu      ◆ choices
 
     onSessionMerge: recent =>
 
-        ⮐ if empty recent.shelf
+        ⮐  if empty recent.shelf
 
         ked.session.set 'shelf' recent.shelf
         @loadSession recent.shelf
@@ -118,12 +118,12 @@ use ../menu      ◆ choices
 
     add: path type =>
 
-        ⮐ if empty path
-        ⮐ if type not in ['dir' 'file']
+        ⮐  if empty path
+        ⮐  if type not in ['dir' 'file']
 
         path = slash.tilde slash.absolute(slash.untilde(path))
 
-        ⮐ if @entries.find (e) -> slash.samePath slash.untilde(e.path) slash.untilde(path)
+        ⮐  if @entries.find (e) -> slash.samePath slash.untilde(e.path) slash.untilde(path)
 
         @entries.push path:path type:type
         @saveItems()
@@ -139,7 +139,7 @@ use ../menu      ◆ choices
 
         item = @items[index]
 
-        ⮐ if empty item
+        ⮐  if empty item
 
         @entries = @entries.filter (e) -> not slash.samePath(slash.untilde(e.path) item.path)
         @saveItems()
@@ -151,7 +151,7 @@ use ../menu      ◆ choices
 
         item = @items[index]
 
-        ⮐ if empty item
+        ⮐  if empty item
 
         @removeAt index
         @add item.path item.type
@@ -186,7 +186,7 @@ use ../menu      ◆ choices
 
     draw: =>
 
-        ⮐ if @hidden() or @collapsed() or not @active
+        ⮐  if @hidden() or @collapsed() or not @active
 
         super()
 
@@ -245,7 +245,7 @@ use ../menu      ◆ choices
     
     emitAction: action choice event =>
         
-        ⮐ if empty choice
+        ⮐  if empty choice
 
         if action == 'hover'
             @grabFocus()
@@ -263,7 +263,7 @@ use ../menu      ◆ choices
             switch action
 
                 'click'
-                    ⮐ if event?.button == 'right'
+                    ⮐  if event?.button == 'right'
                     [si path] = @splitAtCol choice @eventCell(event)[0]
                     ⮐ @openDir path
 
@@ -277,7 +277,7 @@ use ../menu      ◆ choices
             switch action
 
                 'click'
-                    ⮐ if event?.button == 'right'
+                    ⮐  if event?.button == 'right'
                     ⮐ post.emit 'file.open' choice.path
 
                 'return' ➜ ⮐ post.emit 'file.open' choice.path

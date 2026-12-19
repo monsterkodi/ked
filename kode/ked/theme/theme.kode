@@ -34,7 +34,7 @@ vibrate = full live vf lf ->
 
 setVibrant = vf lf=1.0 ->
 
-    ⮐ if not (vf is num) or vf != vf
+    ⮐  if not (vf is num) or vf != vf
     lf = 1 if not (lf is num) or lf != lf
     vibrate full_vibrant theme clamp(0 1 vf) 0.5+clamp(0 2 lf)/2
 

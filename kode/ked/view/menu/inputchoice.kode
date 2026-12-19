@@ -80,7 +80,7 @@ use ../menu      ◆ choices
                             
     onInputChange: text =>
         
-        ⮐ if text == @choices.filterText
+        ⮐  if text == @choices.filterText
 
         @choices.filter text
         @choices.state.selectLine 0
@@ -124,7 +124,7 @@ use ../menu      ◆ choices
             
     draw: ->
 
-        ⮐ if @hidden()
+        ⮐  if @hidden()
         
         @arrange()
         @erase()
@@ -172,7 +172,7 @@ use ../menu      ◆ choices
 
     onKey: key event =>
 
-        ⮐ if @hidden()
+        ⮐  if @hidden()
 
         switch event.combo
             
@@ -205,7 +205,7 @@ use ../menu      ◆ choices
         
     onMouse: event =>
 
-        ⮐ if @hidden()
+        ⮐  if @hidden()
 
         ret = super event
         ⮐ ret if ret?.redraw
@@ -219,7 +219,7 @@ use ../menu      ◆ choices
 
     onWheel: event =>
 
-        ⮐ if @hidden()
+        ⮐  if @hidden()
 
         for item in @mouseItems
             ret = item.onWheel event ; ⮐ ret if ret?.redraw

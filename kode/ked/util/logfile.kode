@@ -15,7 +15,7 @@ use ../../kxk/util ▪ pidAlive
         @lines    = []
         @recent   = []
 
-        ⮐ if args.test
+        ⮐  if args.test
 
         #  a headless run has no log file. ked's headless dumps capture
         #  the console instead, to show it below each dump
@@ -80,7 +80,7 @@ use ../../kxk/util ▪ pidAlive
     write: txt ->
 
         @remember txt if not @headless
-        ⮐ if @headless or not @file or @closed
+        ⮐  if @headless or not @file or @closed
 
         try
             fs.appendFileSync @file txt + '\n'
@@ -110,7 +110,7 @@ use ../../kxk/util ▪ pidAlive
     @parseMarker: line ->
 
         parts = line.replace(/\x1b\[[0-9;]*m/g '').split ' '
-        ⮐ if parts.length != 3 or parts[0][1] != '━'
+        ⮐  if parts.length != 3 or parts[0][1] != '━'
         switch parts[0][0]
             '┏' ➜ kind:'start' name:parts[1]
             '┗' ➜ kind:'end'   name:parts[1]
@@ -145,10 +145,10 @@ use ../../kxk/util ▪ pidAlive
         max = opt?.max ? logfile.max
 
         try
-            ⮐ if fs.statSync(file).size <= max
+            ⮐  if fs.statSync(file).size <= max
             text = fs.readFileSync file 'utf8'
             kept = logfile.prune text opt
-            ⮐ if kept.length == text.length
+            ⮐  if kept.length == text.length
             tmp = slash.tmpsib file
             fs.writeFileSync tmp kept
             grown = fs.readFileSync(file 'utf8')[text.length..]

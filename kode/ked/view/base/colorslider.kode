@@ -45,7 +45,7 @@ use              ◆ view
 
     onMouse: event =>
 
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
 
         super event
 
@@ -81,8 +81,8 @@ use              ◆ view
 
     onWheel: event =>
 
-        ⮐ if @hidden() or @collapsed()
-        ⮐ if not @cells.isInsideEvent event
+        ⮐  if @hidden() or @collapsed()
+        ⮐  if not @cells.isInsideEvent event
 
         dir = switch event.dir
             'up'    ➜  1
@@ -91,7 +91,7 @@ use              ◆ view
             'left'  ➜ -1
                     ➜  0
 
-        ⮐ if not dir
+        ⮐  if not dir
 
         step = 1
         step = 10 if event.shift
@@ -116,10 +116,10 @@ use              ◆ view
 
     draw: =>
 
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
 
         w = @cells.cols
-        ⮐ if w < 1
+        ⮐  if w < 1
 
         span = max 1 w-1
 

@@ -92,7 +92,7 @@ SYMBOL =
 
     onSessionMerge: recent =>
     
-        ⮐ if empty recent.funtree
+        ⮐  if empty recent.funtree
         
         @showBases = recent.funtree.showBases
             
@@ -119,13 +119,13 @@ SYMBOL =
     lineIndexOfNextFunc:    => 
     
         item = @localItems()[@currentIndex()+1]
-        ⮐ if empty item
+        ⮐  if empty item
         item.line-1
         
     lineIndexOfPrevFunc:    => 
     
         item = @localItems()[@currentIndex()-1]
-        ⮐ if empty item
+        ⮐  if empty item
         item.line-1
     
     lineIndexForFunc: func => 
@@ -145,8 +145,8 @@ SYMBOL =
         
     onFileIndexed: path info =>
         
-        ⮐ if path != ked.currentFile
-        ⮐ if empty info.classes and empty info.funcs
+        ⮐  if path != ked.currentFile
+        ⮐  if empty info.classes and empty info.funcs
     
         clssl = clone info.classes
         funcs = clone info.funcs
@@ -260,7 +260,7 @@ SYMBOL =
         
     toggleBases: =>
         
-        ⮐ if empty @dividerItem
+        ⮐  if empty @dividerItem
 
         @showBases = not @showBases
         
@@ -303,10 +303,10 @@ SYMBOL =
         
             'right'
             
-                ⮐ if choice.divider
+                ⮐  if choice.divider
                 @selectNext()
                 choice = @choiceAtRow @currentIndex()
-                ⮐ if choice.divider
+                ⮐  if choice.divider
                 @jumpTo choice
                 @grabFocus()
                 ⮐ 
@@ -339,7 +339,7 @@ SYMBOL =
                 
             'drag'
             
-                ⮐ if choice.divider or choice.inherited
+                ⮐  if choice.divider or choice.inherited
                 
                 @jumpTo choice
                 ⮐ 

@@ -316,7 +316,7 @@ use                 ◆ titlenovim titletabs
 
     draw: =>
 
-        ⮐ if @hidden() or (empty @file and empty @titletabs.tabs)
+        ⮐  if @hidden() or (empty @file and empty @titletabs.tabs)
 
         marks  = @fit()
         x      = 0

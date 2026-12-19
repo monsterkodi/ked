@@ -548,8 +548,8 @@ wcwidth_singlewidth = [
 
 intable = table c ->
   
-    ⮐ if c < table[0][0]
-    ⮐ if c > table[-1][1]
+    ⮐  if c < table[0][0]
+    ⮐  if c > table[-1][1]
   
     bot = 0
     top = table.length - 1

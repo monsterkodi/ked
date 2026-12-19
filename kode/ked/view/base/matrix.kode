@@ -162,7 +162,7 @@ use                 ◆ view
 
     draw: =>
 
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
 
         @cells.fill_rect 0 0 -1 -1 ' ' null @color.bg
 
@@ -183,13 +183,13 @@ use                 ◆ view
                     else
                         @scaledCell @scale+col*@scale*2 row*@scale @itemText(@items[idx]) @color.fg @color.bg
     
-            ⮐ if @selectedIndex < 0 or @selectedIndex >= @items.length
+            ⮐  if @selectedIndex < 0 or @selectedIndex >= @items.length
     
             [col row] = @selectedPos()
 
             y = (row - @offset) * @scale
 
-            ⮐ if y < 0 or y >= @cells.rows
+            ⮐  if y < 0 or y >= @cells.rows
     
             x  = @scale + col*(@scale*2)
             fg = @focused ? @color.selection : @color.selection_blur
@@ -228,19 +228,19 @@ use                 ◆ view
 
     drawScrollBar: ->
 
-        ⮐ if empty @items
-        ⮐ if @cells.rows < 1
-        ⮐ if empty (csz = @screen.t.cellsz)
+        ⮐  if empty @items
+        ⮐  if @cells.rows < 1
+        ⮐  if empty (csz = @screen.t.cellsz)
 
         rows = @viewportRows()
         cols = @columns()
 
-        ⮐ if rows < 1
-        ⮐ if int((@items.length + cols - 1) / cols) <= rows
+        ⮐  if rows < 1
+        ⮐  if int((@items.length + cols - 1) / cols) <= rows
 
         num = @numRows()
 
-        ⮐ if num <= rows
+        ⮐  if num <= rows
 
         regionH = @cells.rows * csz[1]
         rowH    = csz[1] * @scale

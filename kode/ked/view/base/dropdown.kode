@@ -56,7 +56,7 @@ use              ◆ view
     open: =>
 
         @emit 'open'
-        ⮐ if empty @values
+        ⮐  if empty @values
 
         items = @values.map @labelOf
         post.emit 'poplist.show' items:items select:@labelOf(@value) below:[@cells.x @cells.y @cells.cols] focus:(@opt.focus ? @name) cb:((label) => @pick @valueOf(label)) owner:@
@@ -65,14 +65,14 @@ use              ◆ view
 
     pick: value =>
 
-        ⮐ if value == @value
+        ⮐  if value == @value
         @value = value
         @emit 'action' 'change' value
         @redraw()
 
     step: delta =>
 
-        ⮐ if empty @values
+        ⮐  if empty @values
         index = @values.indexOf @value
         index = if index < 0 ➜ 0 ➜ clamp(0 @values.length-1 index+delta)
         @pick @values[index]
@@ -90,7 +90,7 @@ use              ◆ view
 
     onMouse: event =>
 
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
 
         super event
 
@@ -103,7 +103,7 @@ use              ◆ view
 
     draw: =>
 
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
 
         focus = @hasFocus() or @isOpen()
         bg    = focus ? @color.focus_bg    : @color.bg

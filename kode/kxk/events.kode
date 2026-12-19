@@ -16,7 +16,7 @@
     emit: eventName args... ->
 
         list = @listeners.get eventName
-        ⮐ if not list
+        ⮐  if not list
 
         for entry in list.slice()
             continue if entry.removed
@@ -28,7 +28,7 @@
     removeListener: eventName listener ->
 
         list = @listeners.get eventName
-        ⮐ if not list
+        ⮐  if not list
 
         for entry in list
             entry.removed = true if entry.cb == listener

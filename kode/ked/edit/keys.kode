@@ -10,7 +10,7 @@ handleKey = key event -> # will be bound to state
 
     # log 'edit.handleKey' key event
     
-    ⮐ if 'unhandled' != mode.handleKey @ key event
+    ⮐  if 'unhandled' != mode.handleKey @ key event
 
     switch key                  
                      

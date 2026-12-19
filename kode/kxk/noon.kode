@@ -279,14 +279,14 @@ parse = s ->
                 if k == '...' and not v?
                     i += 1
                     vl = []
-                    ⮐ if lineFail() 
+                    ⮐  if lineFail() 
                     while lines[i].trimLeft().substr(0 3) != '...'
                         l = lines[i].trim()
                         if l[0] == '|' then l = l.substr 1
                         if l[l.length-1] == '|' then l = l.substr 0 l.length-1
                         vl.push l
                         i += 1
-                        ⮐ if lineFail() 
+                        ⮐  if lineFail() 
                     k = vl.join '\n'
                     r = lines[i].trimLeft().substr(3).trim()
                     if r.length
@@ -294,7 +294,7 @@ parse = s ->
 
                 if v == '...'
                     i += 1
-                    ⮐ if lineFail()
+                    ⮐  if lineFail()
                     vl = []
                     while lines[i].trim() != '...'
                         l = lines[i].trim()
@@ -302,7 +302,7 @@ parse = s ->
                         if l[l.length-1] == '|' then l = l.substr 0 l.length-1
                         vl.push l
                         i += 1
-                        ⮐ if lineFail()
+                        ⮐  if lineFail()
                     v = vl.join '\n'
 
                 addLine d k v
@@ -458,7 +458,7 @@ stringify = obj options={} ->
 
 parseStr = str p ext ->
 
-    ⮐ if str.length <= 0
+    ⮐  if str.length <= 0
 
     switch ext ? slash.ext(p)
         'json' ➜ JSON.parse str

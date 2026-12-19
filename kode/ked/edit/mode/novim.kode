@@ -274,7 +274,7 @@ use ..           ◆ mode
 
     repeatFind: reverse=false ->
 
-        ⮐ if not @lastFind
+        ⮐  if not @lastFind
 
         forward = reverse ? not @lastFind.forward : @lastFind.forward
 

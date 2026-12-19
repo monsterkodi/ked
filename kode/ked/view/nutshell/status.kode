@@ -28,13 +28,13 @@ use ../base      ◆ view gauge
 
     onStatus: stats =>
 
-        ⮐ if not (stats?.session_id is str)
+        ⮐  if not (stats?.session_id is str)
         @stats[stats.session_id] = stats
         @refresh() if stats.session_id == @session
 
     onSession: session =>
 
-        ⮐ if not (session is str)
+        ⮐  if not (session is str)
         @session = session
         @refresh()
 
@@ -79,7 +79,7 @@ use ../base      ◆ view gauge
 
     draw: ->
 
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
 
         for g in @gauges
             g.draw()

@@ -52,7 +52,7 @@ use ◆ png
         
     @place: sx sy sw sh fg z name='square' ->
 
-        ⮐ if empty @csz
+        ⮐  if empty @csz
 
         key = name + fg
         img = @cache[key]

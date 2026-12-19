@@ -51,9 +51,9 @@ use fs
          
     set: key value =>
         
-        ⮐ if not key is str
-        ⮐ if @get(key) eql value
-        ⮐ if @get(key) == value
+        ⮐  if not key is str
+        ⮐  if @get(key) eql value
+        ⮐  if @get(key) == value
         ⮐ @del(key) if empty value
 
         @data ?= {}
@@ -62,13 +62,13 @@ use fs
         
     del: key => 
     
-        ⮐ if not @data
+        ⮐  if not @data
         sds.del @data @keypath(key)
         @delayedSave()
         
     delayedSave: =>
 
-        ⮐ if @closed
+        ⮐  if @closed
 
         clearTimeout @timer
         @timer = setTimeout (=> @save()) @timeout
@@ -101,8 +101,8 @@ use fs
         
     save: ◯=>
         
-        ⮐ if not @file
-        ⮐ if empty @data
+        ⮐  if not @file
+        ⮐  if empty @data
         
         clearTimeout @timer
         @timer = null
@@ -177,7 +177,7 @@ use fs
     cleanOldSessions: max=12 ◯=>
 
         files =◯ @listSessions()
-        ⮐ if files.length <= max
+        ⮐  if files.length <= max
         dead  = files.filter (f) -> not pidAlive(int(slash.name(f).split('-')[1]))
         for file in dead[0...files.length-max]
             ◯ nfs.remove file

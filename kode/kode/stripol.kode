@@ -23,7 +23,7 @@ use ./print
         
     exp: p k e ->
 
-        ⮐ if not e
+        ⮐  if not e
             
         if e.type
             if e.type in ['double' 'triple']

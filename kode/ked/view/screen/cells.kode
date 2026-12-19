@@ -51,7 +51,7 @@ use ../../util/img  ◆ rounded
 
         block = @screen.blockAt @wx(x) @wy(y)
 
-        ⮐ if not block?
+        ⮐  if not block?
 
         [block[0]-@x block[1]-@y block[2] block[3] block[4]]
     
@@ -107,7 +107,7 @@ use ../../util/img  ◆ rounded
         y1 = @rows + y1 if y1 < 0
         y2 = @rows + y2 if y2 < 0
         
-        ⮐ if x1 > x2
+        ⮐  if x1 > x2
         
         for row in y1..y2
             if row < @rows
@@ -129,32 +129,32 @@ use ../../util/img  ◆ rounded
                 
     fill_row: row x1 x2 char fg bg =>
         
-        ⮐ if x1 < 0 and x2 < 0
+        ⮐  if x1 < 0 and x2 < 0
 
         x1 = clamp 0 @cols-1 x1
         x2 = clamp 0 @cols-1 x2
         
-        ⮐ if x2 < x1
+        ⮐  if x2 < x1
         
         for col in x1..x2
             @set col row (char.length > 1 ? char[col % char.length] : char) fg bg
 
     fill_col: col y1 y2 char fg bg =>
         
-        ⮐ if y1 < 0 and y2 < 0
+        ⮐  if y1 < 0 and y2 < 0
 
         y1 = clamp 0 @rows-1 y1
         y2 = clamp 0 @rows-1 y2
         
-        ⮐ if y2 < y1
+        ⮐  if y2 < y1
         
         for row in y1..y2
             @set col row char fg bg
             
     draw_frame: x1 y1 x2 y2 opt =>
 
-        ⮐ if x1 < 0 and x2 < 0
-        ⮐ if y1 < 0 and y2 < 0
+        ⮐  if x1 < 0 and x2 < 0
+        ⮐  if y1 < 0 and y2 < 0
         
         x2 = @cols + x2 if x2 < 0
         y2 = @rows + y2 if y2 < 0
@@ -192,8 +192,8 @@ use ../../util/img  ◆ rounded
             
     draw_rounded_border: x1 y1 x2 y2 opt =>
     
-        ⮐ if x1 < 0 and x2 < 0
-        ⮐ if y1 < 0 and y2 < 0
+        ⮐  if x1 < 0 and x2 < 0
+        ⮐  if y1 < 0 and y2 < 0
         
         x2 = @cols + x2 if x2 < 0
         y2 = @rows + y2 if y2 < 0
@@ -292,7 +292,7 @@ use ../../util/img  ◆ rounded
 
     hide_cell_rect: rectid ->
 
-        ⮐ if empty rectid
+        ⮐  if empty rectid
 
         for [imgId pid] in rectid
             @screen.t.hideOverlay imgId pid
@@ -313,7 +313,7 @@ use ../../util/img  ◆ rounded
 
     img: x y name fg zLayer=1000 xe ye =>
     
-        ⮐ if @outside x y
+        ⮐  if @outside x y
         
         rounded.place @wx(x) @wy(y) name fg @wx(xe) @wy(ye) zLayer
         

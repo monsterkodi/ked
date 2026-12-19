@@ -43,7 +43,7 @@ use              ◆ browse
 
     doSaveAs: =>
     
-        ⮐ if empty @input.current()
+        ⮐  if empty @input.current()
         path = slash.path @crumps.value @input.current()
         post.emit 'file.saveas' path
         @closeDialog()
@@ -68,7 +68,7 @@ use              ◆ browse
         
     onKey: key event =>
     
-        ⮐ if @hidden()
+        ⮐  if @hidden()
 
         switch event.combo
             'tab' ➜ ⮐ @moveFocus()

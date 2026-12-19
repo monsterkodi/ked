@@ -66,7 +66,7 @@ use fs
 
         path = slash.path dir name
 
-        ⮐ if @ignoredPath path
+        ⮐  if @ignoredPath path
 
         @markPending path
 
@@ -105,9 +105,9 @@ use fs
 
     @watchDir: dir recursive ->
 
-        ⮐ if @closed
-        ⮐ if empty dir
-        ⮐ if @ignoredPath dir
+        ⮐  if @closed
+        ⮐  if empty dir
+        ⮐  if @ignoredPath dir
 
         if @watchers[dir]
             if recursive and not @recurse[dir]
@@ -116,7 +116,7 @@ use fs
             ⮐
 
         w = @openWatch dir
-        ⮐ if not w
+        ⮐  if not w
 
         @watchers[dir] = w
         @recurse[dir]  = recursive
@@ -206,7 +206,7 @@ use fs
                 @collectPaths dir pending
             @rescans = {}
 
-        ⮐ if empty pending
+        ⮐  if empty pending
 
         deletes  = []
         creates  = []

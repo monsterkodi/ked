@@ -170,7 +170,7 @@ use ./utils ▪ firstLineCol lastLineCol
 
     forStep: list tokens ->
 
-        ⮐ if tokens[0]?.text != 'by'
+        ⮐  if tokens[0]?.text != 'by'
         by = tokens.shift()
         if not (list.slice or list.array?.items[0]?.slice)
             @onError "'by' needs a range (for i in a..b by -1)" tok:by
@@ -1024,8 +1024,8 @@ use ./utils ▪ firstLineCol lastLineCol
     
     lcomp: exps ->
         
-        ⮐ if empty exps
-        ⮐ if not exps[0]['for']
+        ⮐  if empty exps
+        ⮐  if not exps[0]['for']
         
         lcomp: exps[0]
             

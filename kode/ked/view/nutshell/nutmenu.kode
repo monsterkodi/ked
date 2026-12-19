@@ -48,7 +48,7 @@ use ../base     ◆ view radio msg
 
     onActionState: item =>
 
-        ⮐ if not item.state
+        ⮐  if not item.state
         @current = item.id
         @loadStates()
 
@@ -101,7 +101,7 @@ use ../base     ◆ view radio msg
 
     draw: =>
 
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
 
         @loadStates() if @current == 'collapse'
         @action.draw()

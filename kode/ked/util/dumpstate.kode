@@ -76,11 +76,11 @@ use ../edit/tool ◆ layout nodeinfo
 
     @textCursors: state ->
 
-        ⮐ if not state.rectree?
+        ⮐  if not state.rectree?
 
         node = state.popoEditorNodeWithFocus()
 
-        ⮐ if not node
+        ⮐  if not node
 
         path    = layout.pathOf(state.rectree node) ? []
         cursors = node.editor.state.s.cursors

@@ -7,7 +7,7 @@ use ../../../kxk ◆ clip
 
     @cloneValue: value ->
 
-        ⮐ if not value
+        ⮐  if not value
 
         cloned =
             lines: copy(value.lines ? [])
@@ -30,7 +30,7 @@ use ../../../kxk ◆ clip
 
     @recordForText: text ->
 
-        ⮐ if empty text
+        ⮐  if empty text
 
         linewise = text.endsWith '\n'
         lines    = text.split '\n'
@@ -108,7 +108,7 @@ use ../../../kxk ◆ clip
 
         ⮐ { name: '"' append: false } if not name or name == '' or name == '"'
 
-        ⮐ if name.length != 1
+        ⮐  if name.length != 1
 
         ⮐ { name: name.toLowerCase() append: true } if /^[A-Z]$/.test name
         ⮐ { name: name append: false } if /^[a-z0-9\-_+*\/:%.=#]$/.test name
@@ -137,8 +137,8 @@ use ../../../kxk ◆ clip
 
         target = register.target name
 
-        ⮐ if not target
-        ⮐ if target.name not in 'abcdefghijklmnopqrstuvwxyz'
+        ⮐  if not target
+        ⮐  if target.name not in 'abcdefghijklmnopqrstuvwxyz'
 
         target
 
@@ -146,8 +146,8 @@ use ../../../kxk ◆ clip
 
         target = register.target name
 
-        ⮐ if not target
-        ⮐ if target.name == '_'
+        ⮐  if not target
+        ⮐  if target.name == '_'
         ⮐ @readClipboard() if target.name in ['+' '*']
 
         register.cloneValue @values[target.name]
@@ -158,12 +158,12 @@ use ../../../kxk ◆ clip
         
         target = register.target name
 
-        ⮐ if not target
-        ⮐ if target.name == '_'
+        ⮐  if not target
+        ⮐  if target.name == '_'
 
         value = register.cloneValue value
 
-        ⮐ if not value
+        ⮐  if not value
 
         @values['"'] = value
 

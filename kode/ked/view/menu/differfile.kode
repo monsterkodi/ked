@@ -28,7 +28,7 @@ use ../base      ◆ crumps
         @setSymbol status
 
         key = "#{root} #{path}"
-        ⮐ if key == @key
+        ⮐  if key == @key
         @key = key
 
         @base = root

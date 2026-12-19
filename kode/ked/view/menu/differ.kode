@@ -138,7 +138,7 @@ editorClass = editor
         currentFile = ked.currentFile
         gitDir =◯ git.dir currentFile
 
-        ⮐ if empty gitDir
+        ⮐  if empty gitDir
 
         ignore = @ignoreSpec()
 
@@ -179,7 +179,7 @@ editorClass = editor
         currentFile = ked.currentFile
         gitDir =◯ git.dir currentFile
         
-        ⮐ if empty gitDir
+        ⮐  if empty gitDir
         
         @hide()
         post.emit 'focus' 'editor'
@@ -197,7 +197,7 @@ editorClass = editor
         
         history =◯ git.history()
 
-        ⮐ if empty history
+        ⮐  if empty history
         
         @show()
         
@@ -255,14 +255,14 @@ editorClass = editor
         currentFile = ked.currentFile
         gitDir =◯ git.dir currentFile
 
-        ⮐ if empty gitDir
+        ⮐  if empty gitDir
 
         args  = "--no-pager show --format= --no-color --no-ext-diff -U3 -M #{rev}"
         args += path ? " -- \"#{path}\"" : @ignoreSpec()
 
         text =◯ git.exec args cwd:gitDir maxBuffer:64*1024*1024
 
-        ⮐ if empty text
+        ⮐  if empty text
 
         patch   = belt.patchForGitDiff text config.get('diff.similarity' 0.4)
         sources =◯ @sourcesForPatch patch rev gitDir
@@ -401,7 +401,7 @@ editorClass = editor
 
     draw: =>
 
-        ⮐ if @hidden()
+        ⮐  if @hidden()
         if @diffed.hidden()
             super()
             ⮐ @drawHistoryFiles()
@@ -483,7 +483,7 @@ editorClass = editor
 
         state = @diffed.state
         spans = state.s.highlights
-        ⮐ if empty spans
+        ⮐  if empty spans
 
         [x y] = state.mainCursor()
 
@@ -513,7 +513,7 @@ editorClass = editor
 
     onKey: key event =>
 
-        ⮐ if @hidden()
+        ⮐  if @hidden()
         ⮐ false if not @ownsFocus()
         ⮐ super(key event) if @diffed.hidden()
 

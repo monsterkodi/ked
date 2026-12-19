@@ -132,7 +132,7 @@ cachedWords = w ->
         
         push = s ->
             
-            ⮐ if kseg.str(s) == turd # don't include what we are trying to complete
+            ⮐  if kseg.str(s) == turd # don't include what we are trying to complete
             
             ws = cachedWords s
             ws = ws.filter (w) -> w.index+w.segl.length > turd.length

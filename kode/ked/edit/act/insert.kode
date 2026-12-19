@@ -9,7 +9,7 @@ export ->
 
         text = mode.insert @ text
 
-        ⮐ if @rectree? and @insertIntoSheet text
+        ⮐  if @rectree? and @insertIntoSheet text
 
         if valid @s.selections
             ⮐ @indentSelectedLines() if text == '\t'
@@ -29,7 +29,7 @@ export ->
     insertTab: =>
 
         ⮐ @popoTab 1 if @rectree?
-        ⮐ if @scaledTab()
+        ⮐  if @scaledTab()
         @insert '\t'
 
     scaledTab: =>

@@ -189,7 +189,7 @@ use ◆ colorspans
     @linkTarget: text ->
 
         text = text?.trim?()
-        ⮐ if empty(text) or /\s/.test(text)
+        ⮐  if empty(text) or /\s/.test(text)
         ⮐ text if /^([a-z][\w+.-]*:\/\/|mailto:)\S+$/i.test text
         ⮐ text if /^(~|\.\.?)?\/\S*$/.test text
         ⮐ text if /^[^:]+\/[^:\/]+\.\w+(:\d+){0,2}$/.test text
@@ -203,7 +203,7 @@ use ◆ colorspans
             ⮐ url:target
 
         [all file line col] = /^(.*?)(?::(\d+))?(?::(\d+))?$/.exec target
-        ⮐ if empty file
+        ⮐  if empty file
 
         file: slash.absolute(file dir)
         row:  line ? parseInt(line)-1 : 0
@@ -365,9 +365,9 @@ use ◆ colorspans
 
     @sueDecode: symbols ->
         arr = Array.from(symbols)
-        ⮐ if empty arr
+        ⮐  if empty arr
         total = @payloadTotal arr 0
-        ⮐ if total == 0 or total != arr.length
+        ⮐  if total == 0 or total != arr.length
         try
             ⮐ JSON.parse(@textOf(arr[1+@LEN...total]))
         catch err
@@ -498,10 +498,10 @@ use ◆ colorspans
 
         value = area.value
 
-        ⮐ if not (value is arr)
-        ⮐ if value.length < 3
-        ⮐ if not (value[1] is num)
-        ⮐ if @isMark value
+        ⮐  if not (value is arr)
+        ⮐  if value.length < 3
+        ⮐  if not (value[1] is num)
+        ⮐  if @isMark value
 
         cols = value[1]
         h    = value[2] ? 1

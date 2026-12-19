@@ -277,7 +277,7 @@ bangComment = n name ->
 
 hashComment = ->
 
-    ⮐ if stackTop and topType != 'regexp triple'
+    ⮐  if stackTop and topType != 'regexp triple'
     if stackTop and stackTop.lineno == line.number
         ⮐ # comments inside triple regexp only valid on internal lines?
 
@@ -297,25 +297,25 @@ fillBangComment = ->
 
 noonComment = ->
 
-    ⮐ if stackTop
+    ⮐  if stackTop
 
     if chunkIndex == 0
         fillBangComment()
 
 slashComment = ->
 
-    ⮐ if stackTop
+    ⮐  if stackTop
 
     if chunk.turd?.startsWith "//"
         fillComment 2
 
 blockComment = ->
     
-    ⮐ if not chunk.turd or chunk.turd.length < 3
+    ⮐  if not chunk.turd or chunk.turd.length < 3
 
     type = 'comment triple'
 
-    ⮐ if topType and topType not in ['interpolation' type]
+    ⮐  if topType and topType not in ['interpolation' type]
 
     if chunk.turd[0..2] == '###'
         
@@ -327,11 +327,11 @@ blockComment = ->
 
 nimComment = ->
     
-    ⮐ if not chunk.turd or chunk.turd.length < 2
+    ⮐  if not chunk.turd or chunk.turd.length < 2
 
     type = 'comment triple'
 
-    ⮐ if topType and topType not in ['interpolation' type]
+    ⮐  if topType and topType not in ['interpolation' type]
 
     if chunk.turd[0..2] in ["#[" "]#"]
         
@@ -343,15 +343,15 @@ nimComment = ->
 
 luaComment = ->
     
-    ⮐ if stackTop
+    ⮐  if stackTop
     
-    ⮐ if not chunk.turd or chunk.turd.length < 2
+    ⮐  if not chunk.turd or chunk.turd.length < 2
 
     if chunk.turd?.startsWith "--"
         fillComment 2
         ⮐ 
 
-    ⮐ if chunk.turd.length < 2
+    ⮐  if chunk.turd.length < 2
 
     type = 'comment triple'
 
@@ -366,11 +366,11 @@ luaComment = ->
         
 starComment = ->
 
-    ⮐ if not chunk.turd
+    ⮐  if not chunk.turd
 
     type = 'comment triple'
 
-    ⮐ if topType and topType != type
+    ⮐  if topType and topType != type
 
     if chunk.turd[..1] == '/*' and not topType
         pushStack type:type strong:true
@@ -381,13 +381,13 @@ starComment = ->
 
 funcArgs = ->
     
-    ⮐ if notCode
-    ⮐ if not chunk.turd
+    ⮐  if notCode
+    ⮐  if not chunk.turd
     
     turd = chunk.turd[0] == '◯' ? chunk.turd[1..2] : chunk.turd[0..1]
     if turd[0] in '=-' and turd[1] == '>'
         prev = getChunk -1
-        ⮐ if prev?.match == ':'
+        ⮐  if prev?.match == ':'
         chs = line.chunks
         if prev?.match == ')'
             depth = 0
@@ -402,10 +402,10 @@ funcArgs = ->
                         open = i
                         break
                 i--
-            ⮐ if open < 0
+            ⮐  if open < 0
             if open > 0
                 before = chs[open-1]
-                ⮐ if before.start + before.length == chs[open].start and before.match not in '(,'
+                ⮐  if before.start + before.length == chs[open].start and before.match not in '(,'
             chs[open].clss = 'punct function argument'
             prev.clss = 'punct function argument'
             for ch in chs[open+1...chunkIndex-1]
@@ -421,7 +421,7 @@ funcArgs = ->
 
 dashArrow = ->
 
-    ⮐ if notCode
+    ⮐  if notCode
     
     # log 'dashArrow' line.chunks
     # log 'dashArrow chunk' chunkIndex, chunk
@@ -481,7 +481,7 @@ dashArrow = ->
 
 cppPointer = ->
     
-    ⮐ if notCode
+    ⮐  if notCode
     
     if chunk.turd
         if chunk.turd.startsWith '->'
@@ -498,7 +498,7 @@ commentHeader = ->
 
 kolorPunct = ->
 
-    ⮐ if notCode
+    ⮐  if notCode
     
     if chunk.match in '◌'
         ⮐ addValue 0 'range'
@@ -506,7 +506,7 @@ kolorPunct = ->
 ##KODE
 kodePunct = ->
 
-    ⮐ if notCode
+    ⮐  if notCode
 
     if chunk.match in '▸➜…'
         ⮐ addValue 0 'keyword'
@@ -567,7 +567,7 @@ kodePunct = ->
 
 kodeWord = ->
 
-    ⮐ if notCode
+    ⮐  if notCode
         
     if chunk.match == 'use'
         if getChunk(1)?.start > chunk.start + chunk.length
@@ -643,7 +643,7 @@ thisCall = ->
 
 coffeePunct = ->
 
-    ⮐ if notCode
+    ⮐  if notCode
 
     if chunk.match == '▸'
         ⮐ addValue 0 'meta'
@@ -674,7 +674,7 @@ coffeePunct = ->
 
 coffeeWord = ->
 
-    ⮐ if notCode
+    ⮐  if notCode
 
     if prev = getChunk -1
 
@@ -701,7 +701,7 @@ coffeeWord = ->
 
 property = -> # word
 
-    ⮐ if notCode
+    ⮐  if notCode
 
     if getmatch(-1) in ".∙"
 
@@ -717,7 +717,7 @@ property = -> # word
 
 cppWord = ->
 
-    ⮐ if notCode
+    ⮐  if notCode
 
     if p = property() then ⮐ p
 
@@ -822,12 +822,12 @@ noonIndexStart = chunks ci ->
 
 noonIndex = -> # index.noon line: 'line name args line name args', 'line ■Class□Base ⊕ mixins line method args'
 
-    ⮐ if chunkIndex != 0 or chunk.start == 0 or not NUMBER.test chunk.match
+    ⮐  if chunkIndex != 0 or chunk.start == 0 or not NUMBER.test chunk.match
 
     chunks = line.chunks
 
-    ⮐ if chunks.length < 2
-    ⮐ if not noonIndexStart chunks 0
+    ⮐  if chunks.length < 2
+    ⮐  if not noonIndexStart chunks 0
 
     noonIndexClass = false
 
@@ -975,7 +975,7 @@ urlPunct = ->
 
 urlWord = ->
 
-    ⮐ if chunk.clss in ['keyword' 'property'] # tag and attribute names in md
+    ⮐  if chunk.clss in ['keyword' 'property'] # tag and attribute names in md
 
     if prev = getChunk -1
         if prev.match in '\\/'
@@ -990,7 +990,7 @@ urlWord = ->
 
 jsPunct = ->
 
-    ⮐ if notCode
+    ⮐  if notCode
 
     if prev = getChunk -1
         if chunk.match == '('
@@ -1007,7 +1007,7 @@ jsWord = ->
 
 dict = ->
 
-    ⮐ if notCode
+    ⮐  if notCode
 
     if chunk.match == ':' and not chunk.turd?.startsWith '::'
         if prev = getChunk -1
@@ -1025,7 +1025,7 @@ dict = ->
 
 jsonPunct = ->
 
-    ⮐ if notCode
+    ⮐  if notCode
 
     if chunk.match == ':'
         if prev = getChunk -1
@@ -1075,8 +1075,8 @@ escape = ->
 
 regexp = ->
 
-    ⮐ if topType?.startsWith 'string'
-    ⮐ if topType?.startsWith 'comment'
+    ⮐  if topType?.startsWith 'string'
+    ⮐  if topType?.startsWith 'comment'
 
     if getChunk(-1)?.escape then ⮐ stacked()
 
@@ -1091,11 +1091,11 @@ regexp = ->
             prev = getChunk -1
             next = getChunk +1
             if not prev.clss.startsWith('punct') and not prev.clss.startsWith('keyword') or prev.match in ")]"
-                ⮐ if (prev.start+prev.length <  chunk.start) and next?.start >  chunk.start+1
-                ⮐ if (prev.start+prev.length == chunk.start) and next?.start == chunk.start+1
+                ⮐  if (prev.start+prev.length <  chunk.start) and next?.start >  chunk.start+1
+                ⮐  if (prev.start+prev.length == chunk.start) and next?.start == chunk.start+1
 
-            ⮐ if next?.match == '='
-            ⮐ if prev.clss.startsWith 'number'
+            ⮐  if next?.match == '='
+            ⮐  if prev.clss.startsWith 'number'
 
         pushStack type:'regexp'
         ⮐ addValue 0 'regexp start'
@@ -1104,11 +1104,11 @@ regexp = ->
 
 tripleRegexp = ->
 
-    ⮐ if not chunk.turd or chunk.turd.length < 3
+    ⮐  if not chunk.turd or chunk.turd.length < 3
 
     type = 'regexp triple'
 
-    ⮐ if topType and topType not in ['interpolation', type]
+    ⮐  if topType and topType not in ['interpolation', type]
     if chunk.turd[..2] == '///'
         if topType == type
             popStack()
@@ -1120,7 +1120,7 @@ tripleRegexp = ->
 
 simpleString = ->
 
-    ⮐ if topType == 'regexp'
+    ⮐  if topType == 'regexp'
 
     if getChunk(-1)?.escape then ⮐ stacked()
     
@@ -1173,8 +1173,8 @@ afterWord = ->
 
 tripleString = ->
 
-    ⮐ if not chunk.turd or chunk.turd.length < 3
-    ⮐ if topType in ['regexp''string single''string double']
+    ⮐  if not chunk.turd or chunk.turd.length < 3
+    ⮐  if topType in ['regexp''string single''string double']
 
     if getChunk(-1)?.escape then ⮐ stacked()
 
@@ -1183,7 +1183,7 @@ tripleString = ->
 
     if type
 
-        ⮐ if type != topType and topType?.startsWith 'string'
+        ⮐  if type != topType and topType?.startsWith 'string'
 
         if topType == type
             popStack()
@@ -1196,8 +1196,8 @@ tripleString = ->
     
 luaString = ->
 
-    ⮐ if not chunk.turd or chunk.turd.length < 2
-    ⮐ if topType in ['regexp''string single''string double']
+    ⮐  if not chunk.turd or chunk.turd.length < 2
+    ⮐  if topType in ['regexp''string single''string double']
 
     if getChunk(-1)?.escape then ⮐ stacked()
 
@@ -1207,7 +1207,7 @@ luaString = ->
 
     if type
 
-        ⮐ if type != topType and topType?.startsWith 'string'
+        ⮐  if type != topType and topType?.startsWith 'string'
 
         if topType == type
             popStack()
@@ -1613,9 +1613,9 @@ spaced = ->
 
 keyword = ->
 
-    ⮐ if notCode
+    ⮐  if notCode
 
-    ⮐ if not lang[ext]
+    ⮐  if not lang[ext]
 
     prev = getChunk(-1)
 
@@ -1630,10 +1630,10 @@ mdTag = -> # tags the name and attributes of a <tag …> that is closed on the s
 
     i = chunkIndex+1
     i++ if chunks[i]?.match == '/' and adjacent i
-    ⮐ if not adjacent(i) or chunks[i].clss.startsWith 'punct'
+    ⮐  if not adjacent(i) or chunks[i].clss.startsWith 'punct'
 
     for j in i+1...chunks.length
-        ⮐ if chunks[j].match == '<'
+        ⮐  if chunks[j].match == '<'
         if chunks[j].match == '>'
             chunks[i].clss = 'keyword'
             str = false # attribute values, urls and paths in them get their classes later
@@ -1650,7 +1650,7 @@ mdTag = -> # tags the name and attributes of a <tag …> that is closed on the s
 
 xmlPunct = ->
 
-    ⮐ if topType == 'comment triple'
+    ⮐  if topType == 'comment triple'
 
     if ext == 'md' and chunk.match == '<' and empty topType
         mdTag()
@@ -1669,11 +1669,11 @@ xmlPunct = ->
 
 xmlComment = ->
 
-    ⮐ if not chunk.turd
+    ⮐  if not chunk.turd
 
     type = 'comment triple'
 
-    ⮐ if topType and topType != type
+    ⮐  if topType and topType != type
 
     if chunk.turd.startsWith('<!--') and not topType
         pushStack type:type strong:true
@@ -1684,7 +1684,7 @@ xmlComment = ->
 
 xmlWord = ->
 
-    ⮐ if notCode
+    ⮐  if notCode
 
     chunks = line.chunks
     glued  = k -> chunks[k] and chunks[k-1].start+chunks[k-1].length == chunks[k].start
@@ -1697,7 +1697,7 @@ xmlWord = ->
         'keyword'
     else if chunks[e]?.match == '='
         'property'
-    ⮐ if not type
+    ⮐  if not type
 
     for k in chunkIndex...e
         chunks[k].clss = if chunks[k].clss.startsWith('punct') ➜ "punct #{type}" else type
@@ -1719,7 +1719,7 @@ mmMacro = ->
         
 mmString = ->
     
-    ⮐ if not chunk.turd or chunk.turd.length < 2
+    ⮐  if not chunk.turd or chunk.turd.length < 2
     
     type = 'string double nsstring'
     
@@ -1731,7 +1731,7 @@ mmString = ->
 
 shPunct = ->
 
-    ⮐ if notCode
+    ⮐  if notCode
 
     if chunk.match == '/' and getChunk(-1)?.start + getChunk(-1)?.length == chunk.start
         ⮐ addValue -1 'dir'
@@ -1754,7 +1754,7 @@ shPunct = ->
 stacked = ->
 
     if stackTop
-        ⮐ if stackTop.weak
+        ⮐  if stackTop.weak
         if stackTop.strong
             chunk.clss = topType
         else
@@ -1903,7 +1903,7 @@ for ext,handler of handlers
             break
 
 commentStyle = (ext) ->
-    ⮐ if not ext is str
+    ⮐  if not ext is str
     ext = ext[1..] if ext[0] == '.'
     commentStyles[ext]
 

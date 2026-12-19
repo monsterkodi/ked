@@ -84,7 +84,7 @@ use ../base      ◆ bubble
 
     draw: ->
 
-        ⮐ if @hidden() or @collapsed() or @cells.cols < 3
+        ⮐  if @hidden() or @collapsed() or @cells.cols < 3
 
         colors = theme.message[@type]
         bg     = @hover ? color.brighten(colors.bg 0.5) : colors.bg

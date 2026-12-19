@@ -42,7 +42,7 @@ use              ◆ turns prompt spinner status nutmenu
 
     onClaudeSession: session => # the turns belong to one claude session: held ones come back for it, others go
 
-        ⮐ if not (session is str)
+        ⮐  if not (session is str)
         if @held
             if @held.session == session
                 @turns.setMsgs @held.turns
@@ -61,13 +61,13 @@ use              ◆ turns prompt spinner status nutmenu
 
     onSessionMerge: recent =>
 
-        ⮐ if not valid recent?.nutshell
+        ⮐  if not valid recent?.nutshell
         ked.session.set 'nutshell' recent.nutshell
 
     onUpdate: update =>
 
         if update?.title is str
-            ⮐ if @titleCustom and not update.custom
+            ⮐  if @titleCustom and not update.custom
             @title       = update.title
             @titleCustom = update.custom == true
             post.emit 'redraw'
@@ -78,15 +78,15 @@ use              ◆ turns prompt spinner status nutmenu
 
     saveDraft: =>
 
-        ⮐ if @stopped or not ked?.session
+        ⮐  if @stopped or not ked?.session
         text = @prompt.text()
-        ⮐ if text == @savedDraft
+        ⮐  if text == @savedDraft
         @savedDraft = text
         ked.session.set 'nutshell▸draft' text
 
     startDraft: =>
 
-        ⮐ if @draftTimer
+        ⮐  if @draftTimer
         @draftTimer = setInterval @saveDraft nutshell.configInt('nutshell.promptSaveMs' 1000 50)
         @draftTimer.unref?()
 
@@ -152,7 +152,7 @@ use              ◆ turns prompt spinner status nutmenu
     setSize: target =>
 
         state = @sizeState()
-        ⮐ if state == target
+        ⮐  if state == target
 
         @unmaxed = @height() if state == 'normal'
 
@@ -171,8 +171,8 @@ use              ◆ turns prompt spinner status nutmenu
 
     unmaximize: =>
 
-        # ⮐ if @sizeState() != 'max'
-        ⮐ if @sizeState() == 'min'
+        # ⮐  if @sizeState() != 'max'
+        ⮐  if @sizeState() == 'min'
         half = int (@cells.screen.t.rows()-1)/2
         @setSize 'normal'
         @resize half if @height() > half
@@ -284,7 +284,7 @@ use              ◆ turns prompt spinner status nutmenu
     send: =>
 
         text = kedmcp.hexPrivate kedmcp.cleanPrompt(@prompt.text())
-        ⮐ if empty text
+        ⮐  if empty text
         ⮐ post.emit 'message' error:'coco is not running' if not ked?.coco
         ⮐ post.emit 'message' info:'this prompt was sent already' if text == @lastSent
 
@@ -325,7 +325,7 @@ use              ◆ turns prompt spinner status nutmenu
     drawTitle: =>
 
         w = @titleDrop.cells.cols-4
-        ⮐ if w < 2
+        ⮐  if w < 2
         segs = kseg @titleText()
         segs = segs[0...kseg.segiAtWidth(segs w-1)].concat(['…']) if kseg.width(segs) > w
         @titleDrop.set @claude
@@ -344,7 +344,7 @@ use              ◆ turns prompt spinner status nutmenu
 
     onTitlePick: what session =>
 
-        ⮐ if what != 'change'
+        ⮐  if what != 'change'
         @titleDrop.set @claude
         ⮐ post.emit('message' 'claude is working') if @spinner.busy
         ked?.coco?.resumeSession? session
@@ -364,7 +364,7 @@ use              ◆ turns prompt spinner status nutmenu
                 ⮐ true
             ⮐ @turns.onKey key event
 
-        ⮐ if not @prompt.hasFocus()
+        ⮐  if not @prompt.hasFocus()
 
         if key == 'esc' and empty(@prompt.state.s.selections) and @prompt.state.s.cursors.length == 1
             @prompt.returnFocus()
@@ -390,12 +390,12 @@ use              ◆ turns prompt spinner status nutmenu
 
     onWheel: event =>
 
-        ⮐ if @hidden()
+        ⮐  if @hidden()
         @prompt.onWheel?(event) ? @turns.onWheel(event)
 
     draw: ->
 
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
 
         @cells.fill_rect 0 0 @cells.cols-1 @cells.rows-1 ' ' @color.bg @color.bg
         @cells.fill_row  0 0 @cells.cols-1 ' ' @color.frame @color.frame

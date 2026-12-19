@@ -67,7 +67,7 @@ toIndices = segl dss -> # kulur chunks count display columns, ked indexes graphe
             @clear()
             @diss = segls.map (segs y) => @spans(y) ? []
         else
-            ⮐ if @partialUpdate segls
+            ⮐  if @partialUpdate segls
         
             @clear()
             
@@ -79,7 +79,7 @@ toIndices = segl dss -> # kulur chunks count display columns, ked indexes graphe
         
     partialUpdate: segls =>
         
-        ⮐ if @lineDiss.size == 0
+        ⮐  if @lineDiss.size == 0
         
         diss = []
         

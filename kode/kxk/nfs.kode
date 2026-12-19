@@ -90,7 +90,7 @@ import fsp from 'fs/promises'
          
     @mode: p ◯->
         
-        ⮐ if empty p
+        ⮐  if empty p
         
         try
             stat = ◯ fsp.stat p
@@ -143,7 +143,7 @@ import fsp from 'fs/promises'
     @exists: p ◯->
         
         try
-            ⮐ if not p?
+            ⮐  if not p?
             p = slash.absolute slash.removeLinePos(p) process.cwd()
             ◯ fsp.stat p
                               
@@ -188,14 +188,14 @@ import fsp from 'fs/promises'
     
     @duplicate: p ◯->
         
-        ⮐ if empty p
+        ⮐  if empty p
         
         p = slash.path p
         
-        ⮐ if not ◯ NFS.exists p
+        ⮐  if not ◯ NFS.exists p
         
         target =◯ NFS.copyPath p
-        ⮐ if empty target
+        ⮐  if empty target
         
         ◯ NFS.copy p target
         

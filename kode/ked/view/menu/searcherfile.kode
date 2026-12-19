@@ -19,7 +19,7 @@ use ../base      ◆ crumps
 
     draw: =>
 
-        ⮐ if @hidden()
+        ⮐  if @hidden()
 
         @setColor 'rule' (@selected ? @color.selection : @color.frame)
 

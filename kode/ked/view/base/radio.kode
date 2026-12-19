@@ -55,7 +55,7 @@ use              ◆ view
 
     onMouse: event =>
 
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
 
         super event
 
@@ -79,10 +79,10 @@ use              ◆ view
     toggleState: idx =>
 
         item = @items[idx]
-        ⮐ if not item
+        ⮐  if not item
 
         if @opt.radio
-            ⮐ if item.state
+            ⮐  if item.state
             for other in @items
                 if other != item and other.state
                     other.state = false
@@ -135,15 +135,15 @@ use              ◆ view
 
     draw: =>
 
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
 
         w = @cells.cols
-        ⮐ if w < 1
+        ⮐  if w < 1
 
         @cells.fill_rect 0 0 -1 -1 ' ' null @color.bg
 
         n = @items.length
-        ⮐ if n < 1
+        ⮐  if n < 1
 
         starts = []
         ends   = []

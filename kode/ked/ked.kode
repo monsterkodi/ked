@@ -143,7 +143,7 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
 
     shutdown: msg ◯=>
 
-        ⮐ if @down
+        ⮐  if @down
         @down = true
         @quitting = true
 
@@ -262,7 +262,7 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
 
     restart: ◯=>
 
-        ⮐ if @args.headless
+        ⮐  if @args.headless
 
         if @editor.state.isDirty() or @title.titletabs.anyDirty()
             post.emit 'message' error:'unsaved changes'
@@ -383,7 +383,7 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
 
     startup: ◯=>
         
-        ⮐ if @args.test
+        ⮐  if @args.test
         
         ◯ config.loaded if config.loaded
         ◯ @session.loaded
@@ -396,7 +396,7 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
 
         watcher.watch slash.path(◆dir '../../kode') if not @args.headless
 
-        ⮐ if @args.fresh
+        ⮐  if @args.fresh
 
         @restoring = true
         try
@@ -411,7 +411,7 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
 
     restoreCurrent: ◯=>
 
-        ⮐ if valid(@currentFile) or valid(@loadingFile) or @title.titletabs.active?
+        ⮐  if valid(@currentFile) or valid(@loadingFile) or @title.titletabs.active?
 
         if file = @session.get "editor▸file"
             ◯ @loadFile file
@@ -423,7 +423,7 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
                 
     startCoco: ◯=>
 
-        ⮐ if @args.headless or not config.get('coco.enable')
+        ⮐  if @args.headless or not config.get('coco.enable')
         resume = @session.get 'nutshell▸feed' if not @args.fresh
         @coco = new coco log:true folders:Object.keys(prjcts.projects) statusDir:'~/.claude/js' resume:resume
         post.on 'project.indexed' @onProjectIndexed
@@ -439,12 +439,12 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
     appendCocoPrompt: =>
 
         text = kedmcp.promptText()
-        ⮐ if empty text.trim()
+        ⮐  if empty text.trim()
         @nutshell.append text
 
     onProjectIndexed: prjPath =>
 
-        ⮐ if not @coco or prjPath in @coco.folders
+        ⮐  if not @coco or prjPath in @coco.folders
         @coco.setFolders @coco.folders.concat([prjPath])
 
     arrange: =>
@@ -613,7 +613,7 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
     cycleTab: dir =>
 
         tabs = @title.titletabs.tabs
-        ⮐ if empty tabs
+        ⮐  if empty tabs
 
         if dir > 0 ➜ @loadTab tabs[-1] 'first'
                    ➜ @loadTab tabs[0]  'last'
@@ -681,7 +681,7 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
 
     loadTab: tab at='first' ◯=>
 
-        ⮐ if not @title.titletabs.load tab @currentFile at
+        ⮐  if not @title.titletabs.load tab @currentFile at
 
         if not tab.state and tab.kind != 'diff'
             ◯ @loadFile tab.file
@@ -744,11 +744,11 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
                 'modify'
                 'rename' ➜ @reloadFile()
                 
-        ⮐ if @args.headless
-        ⮐ if event.change not in ['modify' 'rename' 'create']
-        ⮐ if slash.ext(event.path) not in ['kode''noon']
-        ⮐ if slash.file(event.path) == 'index.noon'
-        ⮐ if not event.path.startsWith slash.path(◆dir '../../kode/')
+        ⮐  if @args.headless
+        ⮐  if event.change not in ['modify' 'rename' 'create']
+        ⮐  if slash.ext(event.path) not in ['kode''noon']
+        ⮐  if slash.file(event.path) == 'index.noon'
+        ⮐  if not event.path.startsWith slash.path(◆dir '../../kode/')
 
         @rebuild()
 
@@ -770,7 +770,7 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
 
             @building = false
 
-            ⮐ if @down
+            ⮐  if @down
             ⮐ @rebuild() if @buildAgain
 
             if err or stdout.includes 'failed to transpile'
@@ -816,7 +816,7 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
             
     openTab: path ◯=>
 
-        ⮐ if @currentFile and slash.samePath path @currentFile
+        ⮐  if @currentFile and slash.samePath path @currentFile
 
         if not @title.titletabs.tabFor path
             @newTab() if @currentFile or @editor.state.isDirty()
@@ -834,14 +834,14 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
         
     onQuicky: path ◯=>
         
-        ⮐ if valid @loadingFile
+        ⮐  if valid @loadingFile
         
         if slash.isAbsolute path
             file = path
         else
             file = slash.absolute path slash.dir(@currentFile)
         
-        ⮐ if slash.samePath(file @currentFile)
+        ⮐  if slash.samePath(file @currentFile)
         
         ◯ @loadFile file
 
@@ -893,7 +893,7 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
             reloadCursor = @editor.state.mainCursor()
             reloadView   = @editor.state.s.view.asMutable()
 
-        ⮐ if slash.samePath absFile @loadingFile
+        ⮐  if slash.samePath absFile @loadingFile
         
         # log "ked.loadFile absFile #{absFile}"
         
@@ -904,7 +904,7 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
         
         exists =◯ nfs.fileExists absFile
 
-        ⮐ if @loadingFile != absFile
+        ⮐  if @loadingFile != absFile
 
         if not exists
             @loadMissingFile absFile
@@ -912,7 +912,7 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
 
         resolved =◯ nfs.resolveSymlink absFile
 
-        ⮐ if @loadingFile != absFile
+        ⮐  if @loadingFile != absFile
 
         @loadingFile = resolved
 
@@ -1106,7 +1106,7 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
         
         saved =◯ @saveFile file
         
-        ⮐ if not saved
+        ⮐  if not saved
         
         @quit()
             
@@ -1225,7 +1225,7 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
             if handler.claimsKey? key
                 result = handler.onKey key event
                 @redraw() if result?.redraw != false
-                ⮐ if result
+                ⮐  if result
 
         switch key
 
@@ -1366,7 +1366,7 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
     
     redraw: =>
 
-        ⮐ if @quitting or @redrawId?
+        ⮐  if @quitting or @redrawId?
 
         @redrawId = setTimeout @draw @redrawWait(performance.now())
 
@@ -1381,7 +1381,7 @@ Object.assign nodeinfo.VIEWS label:label input:input colorslider:colorslider mat
 
     draw: =>
 
-        ⮐ if @quitting
+        ⮐  if @quitting
 
         clearTimeout @redrawId
         @redrawId = null

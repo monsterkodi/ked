@@ -58,7 +58,7 @@ use ../theme  ◆ theme
 
     @start: state name ->
     
-        ⮐ if @isActive state name
+        ⮐  if @isActive state name
 
         @active[state.name] ?= []
 
@@ -81,7 +81,7 @@ use ../theme  ◆ theme
         
         m = @get state name
 
-        ⮐ if not m?
+        ⮐  if not m?
 
         @active[state.name].splice @active[state.name].indexOf(m) 1
         
@@ -135,7 +135,7 @@ use ../theme  ◆ theme
 
         for m in @active[state.name]
             if m.handleKey is func
-                ⮐ if m.handleKey(key event) != 'unhandled'
+                ⮐  if m.handleKey(key event) != 'unhandled'
         'unhandled'
         
     @cursorsSet: state editor ->

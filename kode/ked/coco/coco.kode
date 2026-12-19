@@ -52,7 +52,7 @@ use fs net readline
 
     setFolders: folders ◯->
 
-        ⮐ if folders eql @folders
+        ⮐  if folders eql @folders
         @folders = folders
         ◯ @writeLock() if @lockFile
 
@@ -65,7 +65,7 @@ use fs net readline
             socket.destroy()
         @clients.clear()
         ◯ nfs.remove @lockFile if @lockFile
-        ⮐ if not @server
+        ⮐  if not @server
         server = @server
         @server = null
         ◯ new Promise (resolve) -> server.close resolve
@@ -176,9 +176,9 @@ use fs net readline
 
     onPromptSubmit: data =>
 
-        ⮐ if data.isMeta or data.command or not (data.text is str)
+        ⮐  if data.isMeta or data.command or not (data.text is str)
         text = sessions.unwrapped data.text
-        ⮐ if empty(text) or text.startsWith('<') or text.startsWith('[Request interrupted')
+        ⮐  if empty(text) or text.startsWith('<') or text.startsWith('[Request interrupted')
         opt = type:(sessions.isQuestion(text) ? 'ask' : 'task')
         opt.body  = text if text.includes '\n'
         opt.local = true
@@ -186,16 +186,16 @@ use fs net readline
 
     onStepText: data =>
 
-        ⮐ if data.agent or not (data.text is str)
+        ⮐  if data.agent or not (data.text is str)
         key = "#{data.turn}:#{data.index}:#{data.block}"
         @streams ?= {}
         @streams[key] = (@streams[key] ? '') + data.text
-        ⮐ if empty @streams[key].trim()
+        ⮐  if empty @streams[key].trim()
         post.emit 'nutshell.stream' key:key text:@streams[key]
 
     onToolRun: data =>
 
-        ⮐ if data.agent or not (data.id is str) or not (data.name is str) or data.name.startsWith('mcp__ked__')
+        ⮐  if data.agent or not (data.id is str) or not (data.name is str) or data.name.startsWith('mcp__ked__')
         @live = true
         @running ?= []
         @running.push id:data.id name:data.name
@@ -207,7 +207,7 @@ use fs net readline
     onToolRunDone: data =>
 
         index = (@running ? []).findIndex (r) -> r.id == data.id
-        ⮐ if index < 0
+        ⮐  if index < 0
         @running.splice index 1
         post.emit 'nutshell.update' running:data.id on:false
         last = @running[-1]
@@ -260,7 +260,7 @@ use fs net readline
 
     followDir: dir session =>
 
-        ⮐ if dir == @feedDir and session == @feedSession and @feedTimer
+        ⮐  if dir == @feedDir and session == @feedSession and @feedTimer
         @unfollow()
         @feedDir     = dir
         @feedSession = session
@@ -280,11 +280,11 @@ use fs net readline
 
     pollFeed: =>
 
-        ⮐ if not @feedDir
+        ⮐  if not @feedDir
         file = slash.path @feedDir "#{@feedSession}.jsonl" if @feedSession is str
-        ⮐ if @announced and file and not fs.existsSync(file)
+        ⮐  if @announced and file and not fs.existsSync(file)
         file = sessions.latest @feedDir if not file or not fs.existsSync(file)
-        ⮐ if not file
+        ⮐  if not file
         replay = false
         if file != @feed?.file
             replay = @replay == true
@@ -305,21 +305,21 @@ use fs net readline
 
         resume = @resume
         delete @resume
-        ⮐ if resume?.file != file or not (resume.pos is 'number')
+        ⮐  if resume?.file != file or not (resume.pos is 'number')
         try
-            ⮐ resume.pos if resume.pos <= fs.statSync(file).size
+            ⮐  resume.pos if resume.pos <= fs.statSync(file).size
         catch err
             undefined
 
     call: name args cwd ◯=>
 
-        ⮐ kedbridge.errorResult "unknown tool: #{name}" if not kedmcp.schemas()[name]
+        ⮐  kedbridge.errorResult "unknown tool: #{name}" if not kedmcp.schemas()[name]
         log "⚙ #{name}" if @log
         try
             answer =◯ kedmcp[name] (args ? {}) (cwd ? @claudeCwd)
         catch err
-            ⮐ kedbridge.errorResult err.message
-        ⮐ kedbridge.errorResult answer.error if answer?.error
+            ⮐  kedbridge.errorResult err.message
+        ⮐  kedbridge.errorResult answer.error if answer?.error
         kedbridge.textResult answer
 
     liveSessions: =>
@@ -328,7 +328,7 @@ use fs net readline
         try
             names = fs.readdirSync @claudes
         catch err
-            ⮐ live
+            ⮐  live
         for name in names
             continue if not name.endsWith '.json'
             info = @claudeInfo parseInt(name)
@@ -360,7 +360,7 @@ use fs net readline
 
         try
             info = JSON.parse fs.readFileSync(slash.path(@claudes "#{pid}.json") 'utf8')
-            ⮐ pid:pid cwd:info.cwd session:info.sessionId if info.cwd is str and info.sessionId is str
+            ⮐  pid:pid cwd:info.cwd session:info.sessionId if info.cwd is str and info.sessionId is str
         catch err
             null
 
@@ -386,8 +386,8 @@ use fs net readline
     onPrompt: msg opt ◯=> # opt: {startTurn}, types msg into claude's prompt, the return key starts the turn. the ked that sends feeds that claude, unless its transcript is older than the one fed
 
         win =◯ @kitty.findWindow @claudePid
-        ⮐ post.emit 'message' error:'coco not found' if not win
-        ⮐ ◯ @kitty.send win msg opt if @announced
+        ⮐  post.emit 'message' error:'coco not found' if not win
+        ⮐  ◯ @kitty.send win msg opt if @announced
         claude = @claudeOf win.pid if win.pid
         fresh  = claude and (not @claudePid or @transcriptTime(claude.cwd claude.session) >= @transcriptTime(@claudeCwd @claudeSession))
         if fresh ➜ @useClaude claude

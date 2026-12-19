@@ -199,7 +199,7 @@ TRACKED = 200
     
     steps: =>
         
-        ⮐ if empty @inputChunks
+        ⮐  if empty @inputChunks
         
         text = Buffer.concat(@inputChunks).toString 'utf8'
         @inputChunks = []
@@ -276,7 +276,7 @@ TRACKED = 200
     
     hideOverlay: imgId id ->
         
-        ⮐ if empty imgId
+        ⮐  if empty imgId
         
         @write "\x1b_Gq=1,a=d,d=i,i=#{imgId},p=#{id}\x1b\\"
         
@@ -344,7 +344,7 @@ TRACKED = 200
     hideImg: id pl ->
         
         # log "▪#{id} #{pl}"
-        ⮐ if @hiddenImgs[[id pl]]
+        ⮐  if @hiddenImgs[[id pl]]
         if args = @plargs[[id pl]]
             delete @plargs[[id pl]]
             @hiddenImgs[[id pl]] = args
@@ -353,7 +353,7 @@ TRACKED = 200
     showImg: id pl ->
         
         args = @hiddenImgs[[id pl]]
-        ⮐ if empty args
+        ⮐  if empty args
         
         delete @hiddenImgs[[id pl]]
         @plargs[[id pl]] = args
@@ -450,8 +450,8 @@ TRACKED = 200
 
         frame  = @frame.join ''
         @frame = null
-        ⮐ if empty frame
-        ⮐ if frame == @lastFrame and not @unframed
+        ⮐  if empty frame
+        ⮐  if frame == @lastFrame and not @unframed
         @lastFrame = frame
         @unframed  = false
         @send '\x1b[?2026h' + frame + '\x1b[?2026l'
@@ -504,7 +504,7 @@ TRACKED = 200
         if csi[-1] == 'u'
             code = int csi
 
-            ⮐ if empty code
+            ⮐  if empty code
 
             key = switch code
                 9       ➜ 'tab'
@@ -589,7 +589,7 @@ TRACKED = 200
             if 1 <= code <= 26
                 key = String.fromCharCode code + 96
                 ⮐ @keyEventForCombo "alt+cmd+#{key}"
-            ⮐ if esc == '\\' # esc\ end of kitty graphics message
+            ⮐  if esc == '\\' # esc\ end of kitty graphics message
             if 32 <= code <= 126
                 key   = esc.toLowerCase()
                 combo = 'alt'
@@ -597,7 +597,7 @@ TRACKED = 200
                 combo += "+#{key}"
                 ⮐ @keyEventForCombo combo esc
         else
-            ⮐ if esc.startsWith '_G' # start of kitty graphics message
+            ⮐  if esc.startsWith '_G' # start of kitty graphics message
         
         switch esc
         
@@ -671,7 +671,7 @@ TRACKED = 200
                 
         [code px py] = csi[1..-2].split(';').map (s) -> int s
         
-        ⮐ if empty @cellsz
+        ⮐  if empty @cellsz
         
         cx = int px/@cellsz[0]
         cy = int py/@cellsz[1]        
@@ -814,10 +814,10 @@ TRACKED = 200
 
         if @apcOpen
             end = data.indexOf @APC_END
-            ⮐ if end < 0
+            ⮐  if end < 0
             delete @apcOpen
             data = data[end+2..]
-            ⮐ if data.length == 0
+            ⮐  if data.length == 0
 
         startMarker = Buffer.from '\x1b[200~'
         endMarker   = Buffer.from '\x1b[201~'

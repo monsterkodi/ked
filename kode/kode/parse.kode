@@ -65,7 +65,7 @@ plusString = op next -> op.text == '+' and next?.type in ['single' 'double' 'tri
 
     exps: rule tokens stop ->
         
-        ⮐ if empty tokens
+        ⮐  if empty tokens
         
         @sheapPush 'exps' rule
         
@@ -257,7 +257,7 @@ plusString = op next -> op.text == '+' and next?.type in ['single' 'double' 'tri
 
     exp: tokens ->
 
-        ⮐ if empty tokens
+        ⮐  if empty tokens
 
         tok = tokens.shift()
 

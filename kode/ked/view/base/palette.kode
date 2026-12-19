@@ -24,13 +24,13 @@ use             ◆ radio
 
     draw: =>
 
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
 
         w = @cells.cols
-        ⮐ if w < 1
+        ⮐  if w < 1
 
         n = @items.length
-        ⮐ if n < 1
+        ⮐  if n < 1
 
         @cells.fill_rect 0 0 -1 -1 ' ' null @color.bg
 

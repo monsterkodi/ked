@@ -231,7 +231,7 @@ use ◆ text cell edit misc pair salt ex fill sue diff
     
     @nextSpanAfterPos: spans pos ->
         
-        ⮐ if empty spans
+        ⮐  if empty spans
         
         pos = [0 0] if @isPosAfterSpan pos spans[-1]
         
@@ -244,7 +244,7 @@ use ◆ text cell edit misc pair salt ex fill sue diff
 
     @prevSpanBeforePos: spans pos ->
         
-        ⮐ if empty spans
+        ⮐  if empty spans
         ⮐ spans[-1] if @isPosBeforeSpan pos spans[0]
         ⮐ spans[-1] if @isPosInsideSpan pos spans[0]
             

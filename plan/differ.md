@@ -339,7 +339,7 @@ git prints:
     @@ -10,7 +10,7 @@ ■editor□draw
          onKey: key event ->
      
-             ⮐ if not @hasFocus()
+             ⮐  if not @hasFocus()
     -        log 'key' key
     -        @handle key
     +        @handle key event
@@ -358,7 +358,7 @@ git prints:
 |----|-----|------|------|-------------------------------|
 | 0  | ` ` | 9    | 9    | `    onKey: key event ->`     |
 | 1  | ` ` | 10   | 10   |                               |
-| 2  | ` ` | 11   | 11   | `        ⮐ if not @hasFocus()` |
+| 2  | ` ` | 11   | 11   | `        ⮐  if not @hasFocus()` |
 | 3  | `-` | 12   | null | `        log 'key' key`       |
 | 4  | `-` | 13   | null | `        @handle key`         |
 | 5  | `+` | null | 12   | `        @handle key event`   |
@@ -380,7 +380,7 @@ plain order would have coupled `log 'key' key` with `@handle key event`.
 | 1   | ghunk `■editor□draw`        | ghunk `■editor□draw`               |
 | 2   | ctx 9 `onKey: key event ->` | ctx 9 `onKey: key event ->`        |
 | 3   | ctx 10                      | ctx 10                             |
-| 4   | ctx 11 `⮐ if not @hasFocus()` | ctx 11 `⮐ if not @hasFocus()`   |
+| 4   | ctx 11 `⮐  if not @hasFocus()` | ctx 11 `⮐  if not @hasFocus()`   |
 | 5   | del 12 `log 'key' key`      | fill                               |
 | 6   | del 13 `@handle key`        | add 12 `@handle key event`, emph `[[19 25]]` |
 | 7   | fill                        | add 13 `@redraw()`                 |

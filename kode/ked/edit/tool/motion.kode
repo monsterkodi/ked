@@ -64,7 +64,7 @@ use ◆ belt
 
     @range: lines pos spec ->
     
-        ⮐ if empty lines
+        ⮐  if empty lines
 
         [x y] = pos
 
@@ -343,7 +343,7 @@ use ◆ belt
         ⮐ [x y] if not till
 
         if forward
-            ⮐ if x <= 0
+            ⮐  if x <= 0
             [x-1 y]
         else
             [x+1 y]
@@ -375,7 +375,7 @@ use ◆ belt
 
             found.push(p) if p
 
-        ⮐ if found.length < count
+        ⮐  if found.length < count
 
         if forward
             found[count-1]
@@ -391,7 +391,7 @@ use ◆ belt
 
         pos = @charFindPosition lines [x y] target count till forward
 
-        ⮐ if pos == null
+        ⮐  if pos == null
 
         mi = pos[0]
 
@@ -584,7 +584,7 @@ use ◆ belt
 
         segs = lines[y]
 
-        ⮐ if empty segs
+        ⮐  if empty segs
 
         i = min x segs.length-1
 
@@ -654,7 +654,7 @@ use ◆ belt
         if open == '"' or open == "'"
             ⮐ @rangeForQuoteObject lines x y open inner
 
-        ⮐ if not closes[open]
+        ⮐  if not closes[open]
 
         @rangeForBracketObject lines x y open inner
 
@@ -662,7 +662,7 @@ use ◆ belt
 
         segs = lines[y]
 
-        ⮐ if empty segs
+        ⮐  if empty segs
 
         xi = min x segs.length-1
 
@@ -680,7 +680,7 @@ use ◆ belt
                 pairs.push [open i]
                 open = -1
 
-        ⮐ if empty pairs
+        ⮐  if empty pairs
 
         chosen = null
 
@@ -695,7 +695,7 @@ use ◆ belt
                     chosen = pair
                     break
 
-        ⮐ if not chosen
+        ⮐  if not chosen
 
         [o c] = chosen
 
@@ -745,7 +745,7 @@ use ◆ belt
 
         spans = @pairSpansForPosition lines x y open
 
-        ⮐ if not spans
+        ⮐  if not spans
 
         [osp csp] = spans
 

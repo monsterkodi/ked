@@ -47,8 +47,8 @@ use               ◆ inputchoice
 
         tool = clip.detect()
 
-        ⮐ if tool == 'none'
-        ⮐ if @watchProcess? or @watchTimer?
+        ⮐  if tool == 'none'
+        ⮐  if @watchProcess? or @watchTimer?
 
         if tool == 'wl'
 
@@ -98,11 +98,11 @@ use               ◆ inputchoice
 
     remember: text =>
 
-        ⮐ if empty text
+        ⮐  if empty text
 
         idx = @history.indexOf text
         
-        ⮐ if idx == 0
+        ⮐  if idx == 0
         
         @history.splice idx 1 if idx > 0
 
@@ -193,7 +193,7 @@ use               ◆ inputchoice
 
     draw: =>
 
-        ⮐ if @hidden()
+        ⮐  if @hidden()
 
         super()
 
@@ -236,12 +236,12 @@ use               ◆ inputchoice
 
     selectEntry: index =>
 
-        ⮐ if empty @history
+        ⮐  if empty @history
 
         index = clamp 0 @history.length-1 index
         row   = @entryStart[index]
 
-        ⮐ if not row is num
+        ⮐  if not row is num
 
         @selectRow row
         @scrollToRow row
@@ -275,7 +275,7 @@ use               ◆ inputchoice
 
         rows = @choices.cells.rows
 
-        ⮐ if rows <= 0
+        ⮐  if rows <= 0
 
         view = @choices.state.s.view
 
@@ -335,7 +335,7 @@ use               ◆ inputchoice
 
     onKey: key event =>
 
-        ⮐ if @hidden()
+        ⮐  if @hidden()
 
         combo = event.combo
 

@@ -83,7 +83,7 @@ use ../../edit      ◆ editor
         
     drawSelections: ->
         
-        ⮐ if empty @state.s.selections
+        ⮐  if empty @state.s.selections
         
         ⮐ super() if not @roundedSelections
         
@@ -97,8 +97,8 @@ use ../../edit      ◆ editor
         li = sel[1]
         y  = li-@state.s.view[1]
 
-        ⮐ if y >= @cells.rows
-        ⮐ if @fuzzied[li]?.noHighlight
+        ⮐  if y >= @cells.rows
+        ⮐  if @fuzzied[li]?.noHighlight
         
         xs = max sel[0] kseg.headCount(@state.s.lines[li] ' ')
         xs += @frontRoundOffset if xs == 0
@@ -171,8 +171,8 @@ use ../../edit      ◆ editor
         
     select: row -> 
     
-        ⮐ if not row is num
-        ⮐ if row < 0 or row >= @state.s.lines.length
+        ⮐  if not row is num
+        ⮐  if row < 0 or row >= @state.s.lines.length
     
         @highlight row
         
@@ -225,9 +225,9 @@ use ../../edit      ◆ editor
 
     filter: text =>
         
-        ⮐ if empty @items
+        ⮐  if empty @items
            
-        ⮐ if text == @filterText
+        ⮐  if text == @filterText
            
         ⮐ @set(@items @key) if empty text
             
@@ -283,7 +283,7 @@ use ../../edit      ◆ editor
         
     onMouse: event =>
         
-        ⮐ if @hidden()
+        ⮐  if @hidden()
         
         ret = super event; ⮐ ret if ret?.redraw
         
@@ -298,7 +298,7 @@ use ../../edit      ◆ editor
                 if valid event.delta and @hoverForSubmenu and event.type == 'move' and col > kseg.width(@state.s.lines[row])
                     dx = abs event.delta[0]
                     dy = abs event.delta[1]
-                    ⮐ if dx*2 >= dy
+                    ⮐  if dx*2 >= dy
                 
                 switch event.type
                     
@@ -340,7 +340,7 @@ use ../../edit      ◆ editor
             'alt+,' 'ctrl+alt+up'   ➜ @moveSelection 'pageup'   ; ⮐ true 
             'alt+.' 'ctrl+alt+down' ➜ @moveSelection 'pagedown' ; ⮐ true 
         
-        ⮐ if not @hasFocus()
+        ⮐  if not @hasFocus()
             
         @emitAction event.combo @current() event
                         

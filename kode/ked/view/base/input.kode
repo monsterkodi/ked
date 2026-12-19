@@ -39,11 +39,11 @@ use              ◆ bubbles
     drawInfo: =>
 
         items = @infoItems
-        ⮐ if empty items
+        ⮐  if empty items
 
         free  = @cells.cols - kseg.width(@current()) - 3
         items = items[1..] while items.length and bubbles.width(items) > free
-        ⮐ if empty items
+        ⮐  if empty items
 
         @info ?= new bubbles @screen "#{@name}_info"
         @info.pointRight = true
@@ -67,7 +67,7 @@ use              ◆ bubbles
 
     showText: text =>
 
-        ⮐ if @state.s.lines.length == 1 and @current() == text
+        ⮐  if @state.s.lines.length == 1 and @current() == text
 
         @set text
 
@@ -99,7 +99,7 @@ use              ◆ bubbles
         
     changeValue: v =>
         
-        ⮐ if not @opt.number
+        ⮐  if not @opt.number
 
         if typeof v == 'number' and @opt.scaled and @current().includes 'x'
             [n s] = @current().split 'x'
@@ -124,7 +124,7 @@ use              ◆ bubbles
     
     setValue: v =>
         
-        ⮐ if not @opt.number
+        ⮐  if not @opt.number
         value = @clampValue v
         if value != @getValue()
             @set value
@@ -146,9 +146,9 @@ use              ◆ bubbles
 
     onWheel: event =>
 
-        ⮐ if not @opt.number
-        ⮐ if @hidden() or @collapsed()
-        ⮐ if not @cells.isInsideEvent event
+        ⮐  if not @opt.number
+        ⮐  if @hidden() or @collapsed()
+        ⮐  if not @cells.isInsideEvent event
         
         dir = switch event.dir
             'up'    ➜  1
@@ -156,7 +156,7 @@ use              ◆ bubbles
             'down'  ➜ -1
             'left'  ➜ -1
 
-        ⮐ if empty dir
+        ⮐  if empty dir
 
         step = 1
         step = 10 if event.shift
@@ -217,7 +217,7 @@ use              ◆ bubbles
         
     draw: ->
         
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
 
         @setColor 'bg' @hasFocus() ? @color.bg_focus : @color.bg_blur
         @setColor 'empty' @color.bg

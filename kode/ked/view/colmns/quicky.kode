@@ -57,7 +57,7 @@ use ../menu         ◆ inputchoice
 
     draw: =>
 
-        ⮐ if @hidden()
+        ⮐  if @hidden()
          
         @arrange()
         @erase()
@@ -67,7 +67,7 @@ use ../menu         ◆ inputchoice
                 
     onMouse: event =>
 
-        ⮐ if @hidden()
+        ⮐  if @hidden()
         ret = @crumps.onMouse event ; ⮐ ret if ret?.redraw
         ret = super event           ; ⮐ ret if ret?.redraw
         @hover
@@ -176,8 +176,8 @@ use ../menu         ◆ inputchoice
     moveSelection: dir =>
         
         switch dir
-            'down' ➜ ⮐ if not @choices.hasNext()
-            'up'   ➜ ⮐ if not @choices.hasPrev()
+            'down' ➜ ⮐  if not @choices.hasNext()
+            'up'   ➜ ⮐  if not @choices.hasPrev()
         
         @hideMap()
 
@@ -190,7 +190,7 @@ use ../menu         ◆ inputchoice
     preview: item ◯=>
 
         @previewItem = item
-        ⮐ if @previewing
+        ⮐  if @previewing
 
         @previewing = true
         try
@@ -210,7 +210,7 @@ use ../menu         ◆ inputchoice
 
         if item.type == 'file' and ext in config.get('sourceFileExtensions')
             text =◯ nfs.read item.path
-            ⮐ if item != @previewItem
+            ⮐  if item != @previewItem
             segls = belt.seglsForText text
             @choices.mapscr.show()
             @choices.mapscr.setSyntaxSegls slash.ext(item.path) segls
@@ -287,7 +287,7 @@ use ../menu         ◆ inputchoice
                 
                 if choice?.path
                     upDir = slash.dir @currentDir
-                    ⮐ if empty upDir
+                    ⮐  if empty upDir
                     @hideMap()
                     ⮐ @gotoDir upDir @currentDir
             'space'            

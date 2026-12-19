@@ -29,7 +29,7 @@ use              ◆ input
 
         super()
 
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
 
         for ch, x in @current()
             @cells.set_fg x 0 @textColor

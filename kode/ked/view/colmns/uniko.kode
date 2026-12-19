@@ -164,7 +164,7 @@ import julia from '../../util/julia.json' with { type: "json" }
 
     hide: =>
 
-        ⮐ if @hidden()
+        ⮐  if @hidden()
 
         super()
 
@@ -247,7 +247,7 @@ import julia from '../../util/julia.json' with { type: "json" }
 
     draw: =>
 
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
 
         @cells.fill_rect 0 0 -1 -1 ' ' null @color.bg
 
@@ -278,7 +278,7 @@ import julia from '../../util/julia.json' with { type: "json" }
         right = @cells.cols - 1
         free  = right - 1 - kseg.width(@input.current()) - 2
         items = @infoBubbles free
-        ⮐ if empty items
+        ⮐  if empty items
 
         w = bubbles.width items
         @info.layout @cells.x+right-w @cells.y+1 w 1

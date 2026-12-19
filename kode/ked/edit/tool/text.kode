@@ -174,7 +174,7 @@ use ../../theme  ◆ color
                 newLines.push [] if idx < segls.length-1
         
         appendRange = (rng) =>
-            ⮐ if rng[0] == rng[2] and rng[1] == rng[3]
+            ⮐  if rng[0] == rng[2] and rng[1] == rng[3]
             appendSegls(@seglsForRange(lines rng))
         
         prev = [0 0]
@@ -642,7 +642,7 @@ use ../../theme  ◆ color
         
         [x y] = pos
         
-        ⮐ if @isInvalidLineIndex lines y
+        ⮐  if @isInvalidLineIndex lines y
          
         if r = kstr.rangeOfClosestChunk lines[y] x
             if 0 <= r[0] < r[1]
@@ -652,7 +652,7 @@ use ../../theme  ◆ color
         
         [x y] = pos
         
-        ⮐ if @isInvalidLineIndex lines y
+        ⮐  if @isInvalidLineIndex lines y
         
         if r = kstr.rangeOfClosestChunk lines[y][0...x] x
             if 0 <= r[0] < r[1]
@@ -662,7 +662,7 @@ use ../../theme  ◆ color
         
         [x y] = pos
         
-        ⮐ if @isInvalidLineIndex lines y
+        ⮐  if @isInvalidLineIndex lines y
         
         if r = kstr.rangeOfClosestChunk lines[y][x..] x
             if 0 <= r[0] < r[1]
@@ -693,7 +693,7 @@ use ../../theme  ◆ color
     @rangeOfClosestWordToPos: lines pos ->
         
         [x y] = pos
-        ⮐ if @isInvalidLineIndex lines y
+        ⮐  if @isInvalidLineIndex lines y
          
         if r = kseg.spanForClosestWordAtIndex lines[y] x
             if 0 <= r[0] < r[1]
@@ -719,7 +719,7 @@ use ../../theme  ◆ color
         
         [x y] = pos
         
-        ⮐ if x <= 0 or @isInvalidLineIndex lines y
+        ⮐  if x <= 0 or @isInvalidLineIndex lines y
         
         segi = min x @lineLength(lines[y])
         left = lines[y][0...segi]
@@ -736,7 +736,7 @@ use ../../theme  ◆ color
         
         [x y] = pos
         
-        ⮐ if x < 0 or @isInvalidLineIndex lines y
+        ⮐  if x < 0 or @isInvalidLineIndex lines y
         
         if r = kstr.rangeOfClosestWord lines[y][x..] 0
             if 0 == r[0] < r[1]

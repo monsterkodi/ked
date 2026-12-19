@@ -9,7 +9,7 @@ worked = """
     @@ -10,7 +10,7 @@ ■editor□draw
          onKey: key event ->
 
-             ⮐ if not @hasFocus()
+             ⮐  if not @hasFocus()
     -        log 'key' key
     -        @handle key
     +        @handle key event
@@ -91,7 +91,7 @@ ghunkFor = dels adds ->
         ops(ghunk) ▸ [
             [' ' 9    9    '    onKey: key event ->']
             [' ' 10   10   '']
-            [' ' 11   11   '        ⮐ if not @hasFocus()']
+            [' ' 11   11   '        ⮐  if not @hasFocus()']
             ['-' 12   null "        log 'key' key"]
             ['-' 13   null '        @handle key']
             ['+' null 12   '        @handle key event']

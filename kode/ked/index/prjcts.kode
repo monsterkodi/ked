@@ -31,15 +31,15 @@ use ../util   ◆ walker config fileutil
         file = slash.absolute file process.cwd()
         
         extensions = config.get 'sourceFileExtensions' []
-        ⮐ if extensions and slash.ext(file) not in extensions and slash.file(file) not in fileutil.sourceFileNames
+        ⮐  if extensions and slash.ext(file) not in extensions and slash.file(file) not in fileutil.sourceFileNames
         
         prjPath =◯ nfs.prj file
         prjPath = null if prjPath == '/'
         prjPath ?= slash.dir file
         
         project = @projects[prjPath]
-        ⮐ if not project
-        ⮐ if file in project.files
+        ⮐  if not project
+        ⮐  if file in project.files
         
         project.files.push file
         @allFiles[file] = prjPath
@@ -47,7 +47,7 @@ use ../util   ◆ walker config fileutil
     @removeFile: file ->
         
         prjPath = @allFiles[file]
-        ⮐ if not prjPath
+        ⮐  if not prjPath
         
         delete @allFiles[file]
         
@@ -91,7 +91,7 @@ use ../util   ◆ walker config fileutil
             error "prjcts.index - expected a string, got" file
             ⮐ 
             
-        ⮐ if file.startsWith 'untitled-'
+        ⮐  if file.startsWith 'untitled-'
         
         file = slash.absolute file process.cwd()
         
@@ -99,7 +99,7 @@ use ../util   ◆ walker config fileutil
         
         exists =◯ nfs.exists file
         
-        ⮐ if not exists
+        ⮐  if not exists
         
         prjPath =◯ nfs.prj file
         
@@ -112,13 +112,13 @@ use ../util   ◆ walker config fileutil
         # log 'prjcts.index ▸' prjPath
         
         if @indexing
-            ⮐ if @indexing == prjPath
+            ⮐  if @indexing == prjPath
             @queue ?= []
             if prjPath not in @queue
                 @queue.push prjPath
             ⮐ 
         
-        ⮐ if valid @projects[prjPath]
+        ⮐  if valid @projects[prjPath]
             
         @indexing = prjPath
         

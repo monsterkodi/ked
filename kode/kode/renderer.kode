@@ -240,7 +240,7 @@ kolorNames = ['r' 'g' 'b' 'c' 'm' 'y' 'w']
 
     countAssigns: n counts ->
 
-        ⮐ if not n or not (n is Object) or (n.type? and n.text?)
+        ⮐  if not n or not (n is Object) or (n.type? and n.text?)
 
         count = t => counts[t.text] = (counts[t.text] ? 0) + 1 if t?.text
 

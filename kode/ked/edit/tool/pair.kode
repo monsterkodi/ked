@@ -39,7 +39,7 @@ clos   = new Set([')' ']' '}'])
 
     @rangeOfInnerStringSurroundingRange: lines rng ->
         
-        ⮐ if @isInvalidLineIndex lines rng[1]
+        ⮐  if @isInvalidLineIndex lines rng[1]
 
         rgs = @rangesOfStringsInText lines[rng[1]] rng[1] 
         rgs = @rangesShrunkenBy rgs 1
@@ -210,7 +210,7 @@ clos   = new Set([')' ']' '}'])
         isOpen  = (c) -> opns.has(c) and (not kind or c == kind)
         isClose = (c) -> clos.has(c) and (not kind or c == open[kind])
 
-        ⮐ if @isInvalidLineIndex lines pos[1]
+        ⮐  if @isInvalidLineIndex lines pos[1]
         
         line = lines[pos[1]]
         
@@ -319,7 +319,7 @@ clos   = new Set([')' ']' '}'])
             c1 = @segiForCodeunitIndex line pair.rng[1]
             ⮐ [[c0 li c0+1] [c1 li c1+1]]
         
-        ⮐ if @isRangeInString lines [pos[0] pos[1] pos[0]+1 pos[1]]
+        ⮐  if @isRangeInString lines [pos[0] pos[1] pos[0]+1 pos[1]]
         
         idx = @bracketIndex lines
         

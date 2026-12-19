@@ -85,7 +85,7 @@ use ../nutshell     ◆ spinner
 
         parsed = layout.parseHeight value
 
-        ⮐ if not parsed?
+        ⮐  if not parsed?
 
         @node.h = parsed.h
 
@@ -140,17 +140,17 @@ use ../nutshell     ◆ spinner
 
     onArgAction: idx action text =>
 
-        ⮐ if action != 'change'
-        ⮐ if not @node?
+        ⮐  if action != 'change'
+        ⮐  if not @node?
 
         arg = @args[idx]
         key = @argKey idx
 
-        ⮐ if not arg? or not key?
+        ⮐  if not arg? or not key?
 
         value = @parseArg arg text @node[key]
 
-        ⮐ if value == undefined
+        ⮐  if value == undefined
 
         if value == null
             delete @node[key]
@@ -198,7 +198,7 @@ use ../nutshell     ◆ spinner
         
     draw: =>
 
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
 
         @cells.fill_rect 0 0 -1 -1 ' ' null @color.bg
         

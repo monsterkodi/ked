@@ -130,7 +130,7 @@ use ../base         ◆ view crumps
             @adjustText()
             ⮐
 
-        ⮐ if not tab = @tabFor(event.path)
+        ⮐  if not tab = @tabFor(event.path)
 
         switch event.change
             'modify' 'rename' ➜ tab.stale = true
@@ -144,7 +144,7 @@ use ../base         ◆ view crumps
     load: tab file at='first' => # at: where the old buffer goes, 'first' 'last' or 'drop'
 
         index = @tabs.indexOf tab
-        ⮐ if index < 0
+        ⮐  if index < 0
 
         st       = @editor.state
         oldLines = st.s.lines
@@ -227,7 +227,7 @@ use ../base         ◆ view crumps
 
     draw: =>
 
-        ⮐ if @hidden()
+        ⮐  if @hidden()
 
         for tf in @files
             tf.draw()

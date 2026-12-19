@@ -37,7 +37,7 @@ use              ◆ label input view dropdown
 
     draw: ->
         
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
 
         super()
         

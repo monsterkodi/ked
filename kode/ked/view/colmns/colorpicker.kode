@@ -97,8 +97,8 @@ use ../base         ◆ view colorslider rgbinput radio palette
     addCurrentColor: =>
 
         hex = @hex()
-        ⮐ if empty hex
-        ⮐ if @palette.includes hex
+        ⮐  if empty hex
+        ⮐  if @palette.includes hex
 
         @palette.push hex
 
@@ -111,7 +111,7 @@ use ../base         ◆ view colorslider rgbinput radio palette
     removePaletteColor: =>
 
         idx = @paletteView.selectedIndex
-        ⮐ if idx < 0 or idx >= @palette.length
+        ⮐  if idx < 0 or idx >= @palette.length
 
         @palette.splice idx 1
 
@@ -126,7 +126,7 @@ use ../base         ◆ view colorslider rgbinput radio palette
     applyPaletteColor: =>
 
         opt = @paletteView.items[@paletteView.selectedIndex]
-        ⮐ if empty opt
+        ⮐  if empty opt
 
         @setHex opt.label
 
@@ -185,7 +185,7 @@ use ../base         ◆ view colorslider rgbinput radio palette
 
         hex ?= "#000"
         rgb = color.values hex
-        ⮐ if empty rgb
+        ⮐  if empty rgb
         idx ?= @selectedIndex()
         
         @colorStates[idx] = rgb
@@ -226,7 +226,7 @@ use ../base         ◆ view colorslider rgbinput radio palette
 
     updateSheet: =>
 
-        ⮐ if not @sheetNode?
+        ⮐  if not @sheetNode?
 
         for [idx channel] in [[0 'fg'] [1 'bg']]
             if @colorVoided idx
@@ -318,10 +318,10 @@ use ../base         ◆ view colorslider rgbinput radio palette
         lines = state.s.lines
         [x y] = mc
 
-        ⮐ if y < 0 or y >= lines.length
+        ⮐  if y < 0 or y >= lines.length
 
         line = lines[y]
-        ⮐ if empty line
+        ⮐  if empty line
 
         word = state.wordAtCursor()
         rng  = belt.rangeOfClosestWordToPos lines mc
@@ -331,8 +331,8 @@ use ../base         ◆ view colorslider rgbinput radio palette
                 word = belt.wordAtPos lines [x+1 y]
                 rng  = belt.rangeOfClosestWordToPos lines [x+1 y]
 
-        ⮐ if empty word or empty rng
-        ⮐ if empty color.values(word)
+        ⮐  if empty word or empty rng
+        ⮐  if empty color.values(word)
 
         text = word
 
@@ -345,7 +345,7 @@ use ../base         ◆ view colorslider rgbinput radio palette
 
     hide: =>
 
-        ⮐ if @hidden()
+        ⮐  if @hidden()
 
         super()
 
@@ -416,15 +416,15 @@ use ../base         ◆ view colorslider rgbinput radio palette
 
     replaceColor: hex =>
 
-        ⮐ if empty hex
-        ⮐ if empty @colorReplace
+        ⮐  if empty hex
+        ⮐  if empty @colorReplace
 
         [x1 y x2] = @colorReplace.range
 
         state = @editor.state
         lines = state.s.lines.asMutable()
 
-        ⮐ if y < 0 or y >= lines.length
+        ⮐  if y < 0 or y >= lines.length
 
         text = hex
         text = text[1..] if @colorReplace.text[0] != '#' and text[0] == '#'
@@ -478,7 +478,7 @@ use ../base         ◆ view colorslider rgbinput radio palette
         
         ⮐ @removePaletteColor() if @paletteFocused()
         for input in @inputs
-            ⮐ if input.hasFocus()
+            ⮐  if input.hasFocus()
         @voidSelectedColor()
 
     layout: x y w h =>
@@ -507,7 +507,7 @@ use ../base         ◆ view colorslider rgbinput radio palette
 
     draw: =>
 
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
 
         @syncPalette()
 

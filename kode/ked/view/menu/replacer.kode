@@ -56,7 +56,7 @@ use             ◆ replacerfile searcher
                 handler = sfil
                 break
         
-        ⮐ if not handler
+        ⮐  if not handler
         
         @excludedPaths[path] = handler.excluded
         
@@ -105,7 +105,7 @@ use             ◆ replacerfile searcher
 
     onKey: key event =>
 
-        ⮐ if @hidden()
+        ⮐  if @hidden()
 
         switch event.combo
             'tab' 'shift+tab' ➜ ⮐ @moveFocus()
@@ -130,7 +130,7 @@ use             ◆ replacerfile searcher
                 ⮐ @toggleFile choice.path
             if choice?.row is num
                 ⮐ @toggleLine choice (action == 'space')
-            ⮐ if action == 'click'
+            ⮐  if action == 'click'
 
         super action choice
 
@@ -168,7 +168,7 @@ use             ◆ replacerfile searcher
 
     applyReplacement: replacement ◯=>
 
-        ⮐ if @applying
+        ⮐  if @applying
         
         @applying = true
         
@@ -181,7 +181,7 @@ use             ◆ replacerfile searcher
 
         search = @lastSearchText ? @input.current()
         
-        ⮐ if empty search
+        ⮐  if empty search
         
         changedLines = 0
         applied      = []
@@ -231,7 +231,7 @@ use             ◆ replacerfile searcher
         for err in errors
             log err
         
-        ⮐ if not empty errors
+        ⮐  if not empty errors
         
         log "\nreplacing '#{search}' with '#{replacement}' in #{applied.length} files, #{changedLines} lines"
         
@@ -251,7 +251,7 @@ use             ◆ replacerfile searcher
 
     onFileLoaded: file =>
     
-        ⮐ if @hidden()
+        ⮐  if @hidden()
     
         log "replacer.onFileLoaded (hide?) #{file}"
         # @hide()

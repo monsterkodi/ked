@@ -138,8 +138,8 @@ isName = tok -> tok?.type in ['var' 'keyword' 'op'] and /^[A-Za-z_$][\w$]*$/.tes
 
     chained: prev e rule -> # x = 1 'b' and a = b  c() are two statements and miss a ;
 
-        ⮐ if rule in listRules or @stack()[-1] in listContexts
-        ⮐ if lastLineCol(prev).line != firstLineCol(e).line or @separated(prev, e)
+        ⮐  if rule in listRules or @stack()[-1] in listContexts
+        ⮐  if lastLineCol(prev).line != firstLineCol(e).line or @separated(prev, e)
         @chains.push @firstTok(e)
 
     firstTok: e ->
@@ -159,9 +159,9 @@ isName = tok -> tok?.type in ['var' 'keyword' 'op'] and /^[A-Za-z_$][\w$]*$/.tes
 
     glued: prev e -> # a (b) and a (g b) are calls with a space too many
 
-        ⮐ if not e?.parens or not @callable(prev)
-        ⮐ if lastLineCol(prev).line != e.parens.open.line or @separated(prev, e)
-        ⮐ if not (e in @juxta or @plainGroup(e))
+        ⮐  if not e?.parens or not @callable(prev)
+        ⮐  if lastLineCol(prev).line != e.parens.open.line or @separated(prev, e)
+        ⮐  if not (e in @juxta or @plainGroup(e))
         @onError "did you mean #{@srcText firstLineCol(prev), lastLineCol(prev)}(#{@groupText e})?" tok:e.parens.open
 
 #!exp
@@ -346,10 +346,10 @@ isName = tok -> tok?.type in ['var' 'keyword' 'op'] and /^[A-Za-z_$][\w$]*$/.tes
             @destructTarget val for val in op.lhs.array.items
             ⮐
 
-        ⮐ if not o.endsWith('=') or o in ['==' '!=' '<=' '>=']
+        ⮐  if not o.endsWith('=') or o in ['==' '!=' '<=' '>=']
         @sliceTarget op.lhs
         @optionalKey op.lhs
-        ⮐ if o == '=' and containsAssert op.lhs
+        ⮐  if o == '=' and containsAssert op.lhs
 
         if negativeIndex(op.lhs) and not @plainChain(op.lhs.index.idxee)
             @onError "negative index assignment without plain receiver" firstLineCol(op.lhs)
@@ -361,7 +361,7 @@ isName = tok -> tok?.type in ['var' 'keyword' 'op'] and /^[A-Za-z_$][\w$]*$/.tes
 
     optionalKey: e ->
 
-        ⮐ if not e
+        ⮐  if not e
         if e.index
             k = e.index.slidx
             if k and not k.slice and not k.assert and containsAssert k
@@ -374,7 +374,7 @@ isName = tok -> tok?.type in ['var' 'keyword' 'op'] and /^[A-Za-z_$][\w$]*$/.tes
 
     destructTarget: val ->
 
-        ⮐ if val.type in ['var' 'keyword']
+        ⮐  if val.type in ['var' 'keyword']
 
         if val.array
             @destructTarget v for v in val.array.items
@@ -415,8 +415,8 @@ isName = tok -> tok?.type in ['var' 'keyword' 'op'] and /^[A-Za-z_$][\w$]*$/.tes
 
     leftOperand: tok nxt ->
 
-        ⮐ if tok?.type != 'op' or tok.text not in needsLeft
-        ⮐ if not nxt or nxt.type == 'nl' or nxt.line != tok.line or nxt.text in [')' ']' '}' ';' ',' ':']
+        ⮐  if tok?.type != 'op' or tok.text not in needsLeft
+        ⮐  if not nxt or nxt.type == 'nl' or nxt.line != tok.line or nxt.text in [')' ']' '}' ';' ',' ':']
         @onError "#{tok.text} is missing a left operand" tok:tok
 
     return: tok ->
@@ -425,7 +425,7 @@ isName = tok -> tok?.type in ['var' 'keyword' 'op'] and /^[A-Za-z_$][\w$]*$/.tes
         stack = @stack()[..].reverse()
 
         for s,i in stack
-            ⮐ if s == 'func'
+            ⮐  if s == 'func'
             if s == 'switch'
                 for b in stack[i+1..]
                     break if b == 'func'
@@ -436,11 +436,11 @@ isName = tok -> tok?.type in ['var' 'keyword' 'op'] and /^[A-Za-z_$][\w$]*$/.tes
     loop: tok tokens ->
 
         for s in @stack()[..].reverse()
-            ⮐ if s in ['for' 'while'] or (s == 'switch' and tok.text == 'break')
+            ⮐  if s in ['for' 'while'] or (s == 'switch' and tok.text == 'break')
             break if s in ['func' 'class']
         for t in tokens
             break if t.type in ['nl' 'block']
-            ⮐ if t.type == 'keyword' and t.text in ['for' 'while']
+            ⮐  if t.type == 'keyword' and t.text in ['for' 'while']
         @onError "#{tok.text} outside of a loop" tok:tok
 
     assert: tok tokens ->
@@ -454,7 +454,7 @@ isName = tok -> tok?.type in ['var' 'keyword' 'op'] and /^[A-Za-z_$][\w$]*$/.tes
 
     assertArgs: tok args ->
 
-        ⮐ if tok?.type != 'assert' or empty args
+        ⮐  if tok?.type != 'assert' or empty args
         isStr = (a) -> a?.type in ['single' 'double' 'triple']
         if args.length > 1 and isStr(args[0]) and isStr(args[-1])
             ⮐ @onError '▴ needs a value to check, not two strings' tok:args[-1]
@@ -465,10 +465,10 @@ isName = tok -> tok?.type in ['var' 'keyword' 'op'] and /^[A-Za-z_$][\w$]*$/.tes
 
     boolArg: tok args ->
 
-        ⮐ if not tok?.text
+        ⮐  if not tok?.text
         kind = 'a number' if tok.text in numberFuncs
         kind = 'a list'   if tok.text in listFuncs
-        ⮐ if not kind
+        ⮐  if not kind
         for a in args
             a = a.parens.exps[0] if a?.parens?.exps?.length == 1
             if a?.assert
@@ -487,7 +487,7 @@ isName = tok -> tok?.type in ['var' 'keyword' 'op'] and /^[A-Za-z_$][\w$]*$/.tes
 
     param: e ->
 
-        ⮐ if e.type in ['var' 'keyword' 'dots'] or e.spread or @thisProp(e)
+        ⮐  if e.type in ['var' 'keyword' 'dots'] or e.spread or @thisProp(e)
 
         op = e.operation
         if op?.operator.text == '=' and (op.lhs.type in ['var' 'keyword'] or @thisProp(op.lhs))
@@ -498,12 +498,12 @@ isName = tok -> tok?.type in ['var' 'keyword' 'op'] and /^[A-Za-z_$][\w$]*$/.tes
 
     defaultCall: tok tokens ->
 
-        ⮐ if tok.type != 'var' or tokens[0]?.text != '=' or tokens[0].type != 'op'
+        ⮐  if tok.type != 'var' or tokens[0]?.text != '=' or tokens[0].type != 'op'
 
         call  = no
         depth = 0
         for t,i in tokens
-            ⮐ if t.type in ['nl' 'block']
+            ⮐  if t.type in ['nl' 'block']
             if t.text in ['(' '[' '{']
                 p = tokens[i-1]
                 call = yes if t.text == '(' and p.type not in ['op' 'punct'] and p.line == t.line and p.col + p.text.length == t.col
@@ -516,11 +516,11 @@ isName = tok -> tok?.type in ['var' 'keyword' 'op'] and /^[A-Za-z_$][\w$]*$/.tes
 
     bracketParam: open tokens ->
 
-        ⮐ if open.text not in ['[' '{']
+        ⮐  if open.text not in ['[' '{']
 
         depth = 1
         for t,i in tokens
-            ⮐ if t.type in ['nl' 'block']
+            ⮐  if t.type in ['nl' 'block']
             if t.text in ['(' '[' '{']
                 depth++
             else if t.text in [')' ']' '}']

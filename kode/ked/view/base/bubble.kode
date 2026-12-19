@@ -29,7 +29,7 @@ use ../base      ◆ view
         
     draw: ->
         
-        ⮐ if @hidden()
+        ⮐  if @hidden()
     
         super()
             

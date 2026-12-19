@@ -177,14 +177,14 @@ NodeSourceMap = module.SourceMap
     sourcePosition: file line col=0 ◯-> # returns file:srcfile line:srcline col:srccol or undefined
         
         text = ◯ nfs.read file
-        ⮐ if not text
+        ⮐  if not text
                 
         mark = 'sourceMappingURL=data:application/json;base64,'
         at   = text.lastIndexOf mark
-        ⮐ if at < 0
+        ⮐  if at < 0
         
         rg = /^[A-Za-z0-9+\/=]*/.exec text[(at + mark.length)..]
-        ⮐ if not rg[0]
+        ⮐  if not rg[0]
         
         try
             map   = @decodejs rg[0]

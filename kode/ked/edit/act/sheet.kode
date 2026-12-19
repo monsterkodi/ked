@@ -61,8 +61,8 @@ export ->
 
     sheetCursorsSet: =>
 
-        ⮐ if @mcNode()
-        ⮐ if not @sheetResetViews()
+        ⮐  if @mcNode()
+        ⮐  if not @sheetResetViews()
         @redrawSheet()
 
     sheetTextNodes: =>
@@ -127,19 +127,19 @@ export ->
 
     scaleSheetNode: delta =>
 
-        ⮐ if not @rectree?
+        ⮐  if not @rectree?
 
         layout.absolutize @
 
         pos = @mainCursor()
         node = layout.topmostIn @rectree pos
 
-        ⮐ if not nodeinfo.nodeScales node
+        ⮐  if not nodeinfo.nodeScales node
 
         old   = nodeinfo.scaleOfNode node
         scale = delta == 0 ? 1 : clamp(1 7 old+delta)
 
-        ⮐ if scale == old
+        ⮐  if scale == old
 
         if scale > 1
             node.scale = scale
@@ -173,7 +173,7 @@ export ->
 
     deleteSheetNode: node =>
 
-        ⮐ if not @rectree?
+        ⮐  if not @rectree?
 
         node ?= @mcNode()
 
@@ -184,18 +184,18 @@ export ->
 
     shiftSheetNode: node dir =>
 
-        ⮐ if not @rectree?
+        ⮐  if not @rectree?
 
         layout.absolutize @
 
-        ⮐ if not layout.shiftNode @rectree node dir
+        ⮐  if not layout.shiftNode @rectree node dir
 
         layout.regionize @
         @refreshSheet()
 
     insertSheetNode: node parent =>
 
-        ⮐ if not @rectree?
+        ⮐  if not @rectree?
 
         layout.appendChild (parent ? @rectree) node
         layout.regionize @
@@ -240,11 +240,11 @@ export ->
 
     fitSheet: =>
 
-        ⮐ if not @rectree?
-        ⮐ if @cells.cols < 1 or @cells.rows < 1
+        ⮐  if not @rectree?
+        ⮐  if @cells.cols < 1 or @cells.rows < 1
 
         size = @cells.size()
-        ⮐ if @sheetSize? and @sheetSize eql size
+        ⮐  if @sheetSize? and @sheetSize eql size
         @sheetSize = size
         @redrawSheet()
 
@@ -254,7 +254,7 @@ export ->
 
     changeSheet: opt =>
         
-        ⮐ if not @rectree?
+        ⮐  if not @rectree?
 
         data  = @sheetData()
         old   = @s.lines
@@ -313,19 +313,19 @@ export ->
 
     moveSheetNode: dir =>
 
-        ⮐ if not @rectree?
+        ⮐  if not @rectree?
 
         layout.absolutize @
 
         cursor = @mainCursor()
         node   = layout.topmostIn @rectree cursor
 
-        ⮐ if not node?
+        ⮐  if not node?
 
         oldRect = clone node.rect.abs
         moved   = layout.moveNode @ node dir
 
-        ⮐ if not moved?
+        ⮐  if not moved?
 
         rect = moved.rect.abs
 
@@ -340,19 +340,19 @@ export ->
 
     resizeSheetNode: dir =>
 
-        ⮐ if not @rectree?
+        ⮐  if not @rectree?
 
         layout.absolutize @
 
         cursor = @mainCursor()
         node   = layout.topmostIn @rectree cursor
 
-        ⮐ if not node?
+        ⮐  if not node?
 
         oldRect = clone node.rect.abs
         moved   = layout.resizeNode @ node dir
 
-        ⮐ if not moved?
+        ⮐  if not moved?
 
         rect = moved.rect.abs
 

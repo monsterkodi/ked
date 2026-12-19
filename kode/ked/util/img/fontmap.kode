@@ -37,7 +37,7 @@ use ../../../kxk  ▪ noon slash
         @exec 'pango-view' ['-q' '--pixels' "--font=#{@font} #{px}" '--background=black' '--foreground=white' '--margin=0' "--text=#{text}" '-o' file]
         
         result = @exec 'magick' ['identify' '-format' '%wx%h' file]
-        ⮐ if not result
+        ⮐  if not result
 
         [w h] = String(result.stdout).trim().split 'x'
         [int(w) int(h)]
@@ -45,7 +45,7 @@ use ../../../kxk  ▪ noon slash
     @grayscale: file w h ->
 
         result = @exec 'magick' [file '-filter' 'Triangle' '-resize' "#{w}x#{h}!" '-depth' '8' 'gray:-']
-        ⮐ if not result
+        ⮐  if not result
 
         result.stdout
 
@@ -53,11 +53,11 @@ use ../../../kxk  ▪ noon slash
         
         sequence = @chars.join(' ')
         result = @render(sequence, h, @tmp('glyphs'))
-        ⮐ if not result
+        ⮐  if not result
         
         total = w * (@chars.length*2 - 1)
         data  = @grayscale(@tmp('glyphs'), total, h)
-        ⮐ if not data
+        ⮐  if not data
         
         glyphs = {}
         
@@ -146,7 +146,7 @@ use ../../../kxk  ▪ noon slash
         for [w h] in @sizes
             
             glyphs = @buildMap w h
-            ⮐ if not glyphs
+            ⮐  if not glyphs
 
             size = "#{w}x#{h}"
             log size

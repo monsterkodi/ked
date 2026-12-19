@@ -54,7 +54,7 @@ use              ◆ sheetree sheenode
         
     layout: x y w h ->
         
-        ⮐ if @hidden()
+        ⮐  if @hidden()
         
         snh = @sheenode.height
         sth = h-snh
@@ -66,7 +66,7 @@ use              ◆ sheetree sheenode
 
     draw: ->
         
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
         
         @sheetree.draw()
         @sheenode.draw()
@@ -76,7 +76,7 @@ use              ◆ sheetree sheenode
     hasFocus:  => @sheetree.hasFocus() or @sheenode.hasFocus()
     grabFocus: => 
         
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
         @sheetree.grabFocus()
                     
     moveFocus: =>
@@ -91,7 +91,7 @@ use              ◆ sheetree sheenode
         
     onKey: key event =>
 
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
 
         combo = event.combo
 

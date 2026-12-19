@@ -27,7 +27,7 @@
         
     @stampLines: cells lines x=0 y=0 ->
     
-        ⮐ if empty lines
+        ⮐  if empty lines
     
         [x y] = @pos x y
         

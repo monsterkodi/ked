@@ -25,7 +25,7 @@ use               ◆ belt sue nodeinfo
         
     @regionize: state ->
 
-        ⮐ if not state.rectree?
+        ⮐  if not state.rectree?
 
         @absolutize state
 
@@ -71,8 +71,8 @@ use               ◆ belt sue nodeinfo
 
         m = /^\s*(\d*%?)\s*(?:x\s*(\d*))?\s*$/i.exec String(text ? '')
 
-        ⮐ if not m?
-        ⮐ if empty m[1] and empty m[2]
+        ⮐  if not m?
+        ⮐  if empty m[1] and empty m[2]
 
         scale = clamp 1 7 (valid(m[2]) ? int(m[2]) : 1)
 
@@ -204,7 +204,7 @@ use               ◆ belt sue nodeinfo
 
     @titleIn: node depth ->
 
-        ⮐ if not node?
+        ⮐  if not node?
 
         node.title = lpad(depth+2) + nodeinfo.roleOfNode(node)
 
@@ -392,7 +392,7 @@ use               ◆ belt sue nodeinfo
                 value = @incrValue node.b roomH-rect.h -dh 0 roomH-step
                 if value? ➜ node.b = value
 
-        ⮐ if not valid value
+        ⮐  if not valid value
 
         @absolutize state
 
@@ -429,7 +429,7 @@ use               ◆ belt sue nodeinfo
 
         parent = @parentOf rectree node
 
-        ⮐ if not parent?
+        ⮐  if not parent?
 
         parent.children.splice parent.children.indexOf(node) 1
         delete parent.children if empty parent.children
@@ -442,11 +442,11 @@ use               ◆ belt sue nodeinfo
 
         parent = @parentOf rectree node
 
-        ⮐ if not parent?
+        ⮐  if not parent?
 
         path = @pathOf rectree parent
 
-        ⮐ if not path?
+        ⮐  if not path?
 
         path.concat [parent.children.indexOf(node)]
 
@@ -556,7 +556,7 @@ use               ◆ belt sue nodeinfo
 
     @addTextNode: state pos text ->
 
-        ⮐ if not state.rectree?
+        ⮐  if not state.rectree?
 
         node  = @nodeAtPos(state pos) ? state.rectree
         lines = text.split '\n'
@@ -570,13 +570,13 @@ use               ◆ belt sue nodeinfo
 
     @fitNode: state node ->
 
-        ⮐ if not node.fit or not node.editor?
+        ⮐  if not node.fit or not node.editor?
 
         box  = @parentOf(state.rectree node)?.rect.abs ? state.cells.zwh()
         rect = node.rect.abs
         size = @fitSize node node.editor.state.s.lines {w:box.w-(rect.x-box.x) h:box.h-(rect.y-box.y)}
 
-        ⮐ if size.w == rect.w and size.h == rect.h
+        ⮐  if size.w == rect.w and size.h == rect.h
 
         node.w = size.w
         node.h = size.h
@@ -588,7 +588,7 @@ use               ◆ belt sue nodeinfo
 
     @tabNode: nodes pos dir ->
 
-        ⮐ if empty nodes
+        ⮐  if empty nodes
 
         count = nodes.length
         index = -1
@@ -602,7 +602,7 @@ use               ◆ belt sue nodeinfo
 
     @topmostIn: node pos ->
 
-        ⮐ if not node?
+        ⮐  if not node?
 
         found = node if @holds(node pos)
 
@@ -650,7 +650,7 @@ use               ◆ belt sue nodeinfo
 
     @gridOf: rectree ->
 
-        ⮐ if not rectree?
+        ⮐  if not rectree?
 
         grid = []
         rect = rectree.rect.abs
@@ -666,7 +666,7 @@ use               ◆ belt sue nodeinfo
 
     @paintTree: node grid rows ->
 
-        ⮐ if not node?
+        ⮐  if not node?
 
         @paintNode(node grid rows) if nodeinfo.nodePaints(node) != 'none'
 
@@ -675,7 +675,7 @@ use               ◆ belt sue nodeinfo
 
     @paintNode: node grid rows ->
 
-        ⮐ if not node.regions? or nodeinfo.nodePaints(node) == 'editor'
+        ⮐  if not node.regions? or nodeinfo.nodePaints(node) == 'editor'
 
         masked = @channelMaskOf node
 

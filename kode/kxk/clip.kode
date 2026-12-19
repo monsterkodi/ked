@@ -98,8 +98,8 @@ use child_process
 
     @copy: text  ->
 
-        ⮐ if empty text
-        ⮐ if text == '\n'
+        ⮐  if empty text
+        ⮐  if text == '\n'
 
         Clip.text = text
 

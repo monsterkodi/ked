@@ -113,7 +113,7 @@ use                ◆ state draw complete mode susan keys
                 
     onMouse: event =>
 
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
 
         handled = event.handled
         for item in @mouseItemsForEvent event
@@ -169,9 +169,9 @@ use                ◆ state draw complete mode susan keys
                     [[x y] off] = @state.posAndOffsetForCell col row
 
                     if event.cmd or event.ctrl
-                        ⮐ if mode.mousePress @state [x y off[0] off[1]] event
+                        ⮐  if mode.mousePress @state [x y off[0] off[1]] event
                         if @jumpToWord? and word = belt.wordAtPos(@state.s.lines [x y])
-                            ⮐ if @jumpToWord word
+                            ⮐  if @jumpToWord word
 
                     @dragStart = [x y x]
 
@@ -224,20 +224,20 @@ use                ◆ state draw complete mode susan keys
 
     onWheel: event =>
 
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
 
         for item in @mouseItemsForEvent event
             ret = item.onWheel event
             ⮐ ret if ret?
 
-        ⮐ if event.cell[1] >= @cells.y + @cells.rows
+        ⮐  if event.cell[1] >= @cells.y + @cells.rows
                 
         inside  = @cells.isInsideEvent(event)
         inside |= @scroll?.cells.isInsideEvent(event)
         inside |= @gutter?.cells.isInsideEvent(event)
         inside |= @mapscr?.cells.isInsideEvent(event)
         
-        ⮐ if not inside
+        ⮐  if not inside
 
         if @complete?
             if res = @complete.onWheel(event)
@@ -394,7 +394,7 @@ use                ◆ state draw complete mode susan keys
         if popoView = @state.popoViewWithFocus()
             ⮐ popoView.onKey key event
 
-        ⮐ if not @hasFocus()
+        ⮐  if not @hasFocus()
         
         if key == 'alt+g' and @gutter?
             if @gutter.toggleAtLine @state.mainCursor()[1]

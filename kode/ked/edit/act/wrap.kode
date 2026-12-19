@@ -62,10 +62,10 @@ export ->
 
     toggleWrap: =>
 
-        ⮐ if not @wrappable or @rectree?
+        ⮐  if not @wrappable or @rectree?
 
         indices = belt.lineIndicesForRangesOrPositions @s.selections @s.cursors
-        ⮐ if empty indices
+        ⮐  if empty indices
 
         if indices.every((i) => @isWrapped i)
             @setWrapRanges belt.lineRangesWithoutIndices(@wrap.ranges indices)
@@ -74,7 +74,7 @@ export ->
 
     toggleWrapAll: =>
 
-        ⮐ if not @wrappable or @rectree?
+        ⮐  if not @wrappable or @rectree?
 
         all = [[0 @s.lines.length-1]]
 
@@ -82,7 +82,7 @@ export ->
 
     toggleWrapWord: =>
 
-        ⮐ if not @wrappable
+        ⮐  if not @wrappable
 
         @wrap.word = not @wrap.word
         @rowCache = null
@@ -90,8 +90,8 @@ export ->
 
     adjustWrap: oldLines newLines =>
 
-        ⮐ if empty @wrap.ranges
-        ⮐ if oldLines == newLines
+        ⮐  if empty @wrap.ranges
+        ⮐  if oldLines == newLines
 
         oldLen = oldLines.length
         newLen = newLines.length

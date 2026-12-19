@@ -92,7 +92,7 @@ use ../menu      ◆ filterchoice
 
     onFileChange: info =>
         
-        ⮐ if not info.path.startsWith @currentRoot
+        ⮐  if not info.path.startsWith @currentRoot
         
         switch info.change
             'create'
@@ -159,7 +159,7 @@ use ../menu      ◆ filterchoice
         for sub,idx in spl
             pth = slash.path @currentRoot spl[0..idx].join('/')
             pi = @itemForPath pth
-            ⮐ if not pi
+            ⮐  if not pi
             ◯ @openDir pi opt
 
     collapseExcept: file =>
@@ -180,9 +180,9 @@ use ../menu      ◆ filterchoice
 
         row  = @rowForChoice item
         rows = @cells.rows
-        ⮐ if row < 0 or not (rows > 0)
+        ⮐  if row < 0 or not (rows > 0)
 
-        ⮐ if mode not in ['center' 'top']
+        ⮐  if mode not in ['center' 'top']
 
         top = mode == 'center' ? row - int(rows/2) : row
 
@@ -200,7 +200,7 @@ use ../menu      ◆ filterchoice
 
         items =◯ @dirItems dir 'dirtree.setRoot'
 
-        ⮐ if gen != @rootGen
+        ⮐  if gen != @rootGen
 
         @currentRoot = dir
                         
@@ -234,14 +234,14 @@ use ../menu      ◆ filterchoice
 
     openDir: dirItem opt ◯=>
         
-        ⮐ if empty dirItem
+        ⮐  if empty dirItem
         
         if dirItem.opening
             ◯ dirItem.opening
             @redraw() if opt?.redraw
             ⮐
         
-        ⮐ if dirItem.open
+        ⮐  if dirItem.open
         
         dirItem.opening = @openDirItems dirItem opt
         
@@ -306,14 +306,14 @@ use ../menu      ◆ filterchoice
         
         state = ked.session.get @name {}
         
-        ⮐ if empty state.open
+        ⮐  if empty state.open
         
         gen    = @rootGen
         prefix = @currentRoot == '/' ? '/' : @currentRoot + '/'
 
         for key,value of state.open
 
-            ⮐ if gen != @rootGen
+            ⮐  if gen != @rootGen
 
             if key.startsWith prefix
                 ◯ @openDir @itemForPath(key) opt
@@ -327,8 +327,8 @@ use ../menu      ◆ filterchoice
         
     setState: state =>
         
-        ⮐ if empty state
-        ⮐ if not state is obj
+        ⮐  if empty state
+        ⮐  if not state is obj
         
         # log "dirtree.setState" state
         
@@ -357,7 +357,7 @@ use ../menu      ◆ filterchoice
                     
                     'click'
                     'space'
-                        ⮐ if event.button == 'right'
+                        ⮐  if event.button == 'right'
                         if action == 'click' and event.mods or choice.parent
                             ⮐ post.emit 'dircol.root' choice.path
                         
@@ -404,7 +404,7 @@ use ../menu      ◆ filterchoice
 
                     'click'
                     'return'
-                        ⮐ if event?.button == 'right'
+                        ⮐  if event?.button == 'right'
                         ⮐ post.emit 'file.openTab' choice.path if action == 'click' and event?.cmd
                         ⮐ post.emit 'file.open' choice.path
         
@@ -412,7 +412,7 @@ use ../menu      ◆ filterchoice
                 
     closeDir: dirItem opt =>
         
-        ⮐ if empty dirItem
+        ⮐  if empty dirItem
         
         opt ?= {}
         
@@ -493,7 +493,7 @@ use ../menu      ◆ filterchoice
     
         currentFile = ked.currentFile
         
-        ⮐ if empty currentFile
+        ⮐  if empty currentFile
         
         for item,idx in @fuzzied
             ⮐ idx if item.path == currentFile

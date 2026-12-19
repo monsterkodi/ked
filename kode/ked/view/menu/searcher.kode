@@ -79,7 +79,7 @@ use                 ◆ finder searcherfile
                     
             filet =◯ kacher.getText file
             
-            ⮐ if searchId != @searchId
+            ⮐  if searchId != @searchId
             
             segls = kseg.segls filet
             spans = belt.lineSpansForText segls text
@@ -134,14 +134,14 @@ use                 ◆ finder searcherfile
                 flushed = true
                 @highlightTextAndEmitRedraw text
                 ◯ new Promise (resolve) -> setImmediate resolve
-                ⮐ if searchId != @searchId
+                ⮐  if searchId != @searchId
             else if flushed and (idx+1) % 8 == 0
                 ◯ new Promise (resolve) -> setImmediate resolve
-                ⮐ if searchId != @searchId
+                ⮐  if searchId != @searchId
             
             break if @hidden()
 
-        ⮐ if searchId != @searchId
+        ⮐  if searchId != @searchId
 
         finalAppend = false
 
@@ -150,7 +150,7 @@ use                 ◆ finder searcherfile
             finalAppend = true
             items = []
 
-        ⮐ if @hidden()
+        ⮐  if @hidden()
 
         # log y6('▸▸▸ searcher done')
         @highlightTextAndEmitRedraw text if finalAppend or not flushed
@@ -181,7 +181,7 @@ use                 ◆ finder searcherfile
             
     draw: =>
 
-        ⮐ if @hidden()
+        ⮐  if @hidden()
 
         super()
         
@@ -194,7 +194,7 @@ use                 ◆ finder searcherfile
             
     onMouse: event =>
 
-        ⮐ if @hidden()
+        ⮐  if @hidden()
         
         for sfil in @sfils
             ret = sfil.onMouse event ; ⮐ ret if ret?.redraw
@@ -203,13 +203,13 @@ use                 ◆ finder searcherfile
         
     onFileLoaded: file =>
     
-        ⮐ if @hidden()
+        ⮐  if @hidden()
     
         @hide()
         
-        ⮐ if empty @fileToHighlight
-        ⮐ if empty @textToHighlight
-        ⮐ if empty file
+        ⮐  if empty @fileToHighlight
+        ⮐  if empty @textToHighlight
+        ⮐  if empty file
     
         post.emit 'editor.highlight' @textToHighlight
         

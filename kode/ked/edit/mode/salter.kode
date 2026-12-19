@@ -19,10 +19,10 @@ use ..           ◆ mode
     
     @checkCursorsSet: state ->
     
-        ⮐ if not state.allowedModes?.salter
-        ⮐ if state.s.cursors.length != 1
-        ⮐ if state.s.selections.length
-        ⮐ if mode.isActive state 'novim'
+        ⮐  if not state.allowedModes?.salter
+        ⮐  if state.s.cursors.length != 1
+        ⮐  if state.s.selections.length
+        ⮐  if mode.isActive state 'novim'
         cursors = belt.findPositionsForSaltInsert state.s.lines state.mainCursor()
         if valid cursors                # start the salter mode if the main
             mode.start state 'salter'   # cursor moved inside a salted line 
@@ -81,7 +81,7 @@ use ..           ◆ mode
         lineids = belt.lineIndicesForPositions cursors
         
         for idx in lineids
-            ⮐ if not @state.isFullySelectedLine idx
+            ⮐  if not @state.isFullySelectedLine idx
             
         @state.moveCursors 'bol'
         @state.delete 'eol'
@@ -117,7 +117,7 @@ use ..           ◆ mode
         lines = @state.s.lines
         selections = belt.lineRangesForPositions lines @state.s.cursors
         
-        ⮐ if empty selections
+        ⮐  if empty selections
         
         texts = selections each (rng) -> belt.textForLineRange lines rng
         indt = @indentOfLine texts[0]

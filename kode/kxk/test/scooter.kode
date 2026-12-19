@@ -64,7 +64,7 @@ scoot = s -> Number.parseFloat scooter(s)
     ▸ logarithm
         
         scoot   'log(E)'        ▸ 1
-        scooter 'log(0)'      ▸ '-∞'
+        scooter 'log(0)'        ▸ '-∞'
         scoot   'log(-1)'       ▸ NaN
         scoot   'log(10)'       ▸ Math.log 10
         
@@ -134,7 +134,7 @@ scoot = s -> Number.parseFloat scooter(s)
         
         scooter('1/0')          ▸ '∞'
         scooter('1/(∞)')        ▸ '0'
-        scooter('𝒆^(0)')       ▸ '1'
+        scooter('𝒆^(0)')        ▸ '1'
         scooter('∡(π)')         ▸ '180'
         scooter('180°-π')       ▸ '0'
         scooter('(1+√(5))/2-ϕ') ▸ '0'

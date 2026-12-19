@@ -22,13 +22,13 @@ GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
         @buffer = rest
         for frame in frames
             @onFrame frame
-            ⮐ if @closed
+            ⮐  if @closed
 
     onFrame: frame ->
 
         switch frame.opcode
             0
-                ⮐ if not @parts
+                ⮐  if not @parts
                 @parts.push frame.payload
                 @onMessage Buffer.concat(@parts) if frame.fin
             1 2
@@ -44,19 +44,19 @@ GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
 
     send: text ->
 
-        ⮐ if @closed
+        ⮐  if @closed
         @socket.write wsock.encode(1 text)
 
     close: ->
 
-        ⮐ if @closed
+        ⮐  if @closed
         @closed = true
         @socket.end wsock.encode(8 '')
         @emit 'close'
 
     onSocketClose: =>
 
-        ⮐ if @closed
+        ⮐  if @closed
         @closed = true
         @emit 'close'
 
@@ -166,7 +166,7 @@ GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
 
         for conn in Array.from(@conns)
             conn.close()
-        ⮐ if not @server
+        ⮐  if not @server
         server = @server
         @server = null
         ◯ new Promise (resolve) -> server.close resolve

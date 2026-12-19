@@ -66,7 +66,7 @@ use ..           ◆ mode
             ⮐
 
         if @state.s.highlights.length     # don't highlight brackets when other highlights exist and it's different
-            ⮐ if not (@allSpans eql @state.s.highlights.asMutable()) # from the previous brckts highlight
+            ⮐  if not (@allSpans eql @state.s.highlights.asMutable()) # from the previous brckts highlight
 
         @state.setHighlights @keepSpans()
 
@@ -90,7 +90,7 @@ use ..           ◆ mode
         
     conditionalSwapStringDelimiters: =>
     
-        ⮐ if not @stringDelimiterSpans
+        ⮐  if not @stringDelimiterSpans
         if belt.textForSpans(@state.s.lines @stringDelimiterSpans).startsWith "'"
             @swapStringDelimiters()
         

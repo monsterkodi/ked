@@ -32,7 +32,7 @@ use ../../../kxk ▪ post kutil slash
         
     cursorsSet: ->
         
-        ⮐ if @restoring
+        ⮐  if @restoring
         
         if file = ked.currentFile
 
@@ -71,7 +71,7 @@ use ../../../kxk ▪ post kutil slash
 
     @addFiles: files => # files from the command line that the editor has not opened yet
 
-        ⮐ if empty files
+        ⮐  if empty files
 
         files = files[..].reverse()
 
@@ -98,7 +98,7 @@ use ../../../kxk ▪ post kutil slash
 
     swapPrevious: =>
     
-        ⮐ if filepos.fileposl.length < 2
+        ⮐  if filepos.fileposl.length < 2
         
         if filepos.offset
             filepos.offset = 0
@@ -112,8 +112,8 @@ use ../../../kxk ▪ post kutil slash
                     
     goBackward: =>
     
-        ⮐ if filepos.fileposl.length < 2
-        ⮐ if filepos.offset >= filepos.fileposl.length-1
+        ⮐  if filepos.fileposl.length < 2
+        ⮐  if filepos.offset >= filepos.fileposl.length-1
         
         filepos.offset += 1
         
@@ -121,8 +121,8 @@ use ../../../kxk ▪ post kutil slash
     
     goForward: =>
     
-        ⮐ if filepos.fileposl.length < 2
-        ⮐ if filepos.offset <= 0
+        ⮐  if filepos.fileposl.length < 2
+        ⮐  if filepos.offset <= 0
         
         filepos.offset -= 1
 

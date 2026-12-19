@@ -50,7 +50,7 @@ use ../menu         ◆ filterchoice
     hideRect: => post.emit 'cells.rect'
     showRect: =>
 
-        ⮐ if not @editor.state.rectree
+        ⮐  if not @editor.state.rectree
         node = @editor.state.popoEditorNodeWithFocus() ? @current()
         if node?.rect?.abs
             post.emit 'cells.rect' node.rect.abs
@@ -59,7 +59,7 @@ use ../menu         ◆ filterchoice
 
     grabFocus: =>
     
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
         super()
         
     onNode: node =>
@@ -73,7 +73,7 @@ use ../menu         ◆ filterchoice
 
     onEditorResize: =>
         
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
 
         row = @currentIndex()
         @reloadTree() 
@@ -122,13 +122,13 @@ use ../menu         ◆ filterchoice
 
     onCursorsSet: =>
 
-        ⮐ if @jumping
+        ⮐  if @jumping
 
         @highlightCursorNode()
 
     highlightCursorNode: =>
 
-        ⮐ if not @editor.state.rectree?
+        ⮐  if not @editor.state.rectree?
 
         if item = layout.nodeAtPos @editor.state @editor.state.mainCursor()
             if item.index? and 0 <= item.index < @fuzzied.length
@@ -140,7 +140,7 @@ use ../menu         ◆ filterchoice
 
     highlightFirst: =>
 
-        ⮐ if empty @fuzzied
+        ⮐  if empty @fuzzied
 
         @editor.state.redrawSheet()
         @highlight 0
@@ -178,7 +178,7 @@ use ../menu         ◆ filterchoice
 
         fn()
 
-        ⮐ if empty @fuzzied
+        ⮐  if empty @fuzzied
 
         @jumpToRow @rowForRestore(old path ? [])
 

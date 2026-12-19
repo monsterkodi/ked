@@ -85,10 +85,10 @@ flush = ->
 
     section: t f slow ◯=>
 
-        ⮐ if @skips stack.length+1 t
+        ⮐  if @skips stack.length+1 t
 
         if slow
-            ⮐ if not @all
+            ⮐  if not @all
             slowRan++
 
         stack.push t
@@ -175,7 +175,7 @@ flush = ->
             
     test: testModule ◯=>
         
-        ⮐ if testModule?._test_ != true
+        ⮐  if testModule?._test_ != true
         
         comps = 0
         succs = 0

@@ -57,7 +57,7 @@ use                 ◆ mapscr
         
     draw: =>
     
-        ⮐ if not @visible()
+        ⮐  if not @visible()
         
         super()
         
@@ -86,7 +86,7 @@ use                 ◆ mapscr
 
     onScreenErased: rect =>
         
-        ⮐ if empty @cursorIds 
+        ⮐  if empty @cursorIds 
         for cursor,idx in @state.s.cursors
             if imgId = @cursorIds[idx]
                 if @isCursorVisible(cursor) and @isCursorInRect(cursor @cells.rectForScreen(rect))
@@ -221,7 +221,7 @@ use                 ◆ mapscr
             
     singleCursorAtLine: li =>
     
-        ⮐ if empty li
+        ⮐  if empty li
     
         @state.setCursors [[0 li]] main:'ind' adjust:'jump'
         
@@ -306,10 +306,10 @@ use                 ◆ mapscr
 
     onWheel: event =>
         
-        ⮐ if event.cell[1] >= @cells.y + @cells.rows
+        ⮐  if event.cell[1] >= @cells.y + @cells.rows
 
         if @state.rectree?
-            ⮐ if not @cells.isInsideEvent event
+            ⮐  if not @cells.isInsideEvent event
             if view = @state.popoViewForEvent event
                 ⮐ ret if ret = view.onWheel event
             child = @state.popoEditorWithFocus() ? @state.popoEditorForEvent(event)

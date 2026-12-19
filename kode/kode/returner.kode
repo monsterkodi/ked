@@ -37,7 +37,7 @@ isBareValue = v ->
 
     branch: exps stmt ->
 
-        ⮐ if not exps is Array
+        ⮐  if not exps is Array
         @statements if stmt then exps else exps[0...-1]
 
     scope: body ->
@@ -97,7 +97,7 @@ isBareValue = v ->
         if e is Array
 
             # an empty body has no last expression to look at
-            ⮐ if empty e
+            ⮐  if empty e
 
             lst = e[-1]
             if
@@ -145,7 +145,7 @@ isBareValue = v ->
                         
     exp: e ->
 
-        ⮐ if not e
+        ⮐  if not e
             
         if  
             e.type      ➜ ⮐

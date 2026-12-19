@@ -198,25 +198,25 @@ use              ◆ flip flips
     @tickAll: ->
 
         spins = Array.from spinner.busy
-        ⮐ if empty spins
+        ⮐  if empty spins
         if ked?.frameDue?()
             s.step += s.stepSize ? 1 for s in spins
             ⮐
         out   = ''
         out  += s.tickOut() for s in spins
-        ⮐ if not out.length
+        ⮐  if not out.length
         spins[0].screen.t.write "\x1b7#{out}\x1b[0m\x1b8"
         ked?.framed?()
 
     @startClock: ->
 
-        ⮐ if spinner.clock
+        ⮐  if spinner.clock
         spinner.clock = setInterval spinner.tickAll, 1000/spinner.fps()
         spinner.clock.unref?()
 
     @stopClock: ->
 
-        ⮐ if spinner.busy.size
+        ⮐  if spinner.busy.size
         clearInterval spinner.clock if spinner.clock
         spinner.clock = null
 
@@ -226,7 +226,7 @@ use              ◆ flip flips
         @action = null
         @tool   = null
         @mode   = null if not busy
-        ⮐ if busy == @busy
+        ⮐  if busy == @busy
         @busy = busy
         if @busy
             @started  = Date.now()
@@ -246,7 +246,7 @@ use              ◆ flip flips
     draw: =>
 
         @drawn = []
-        ⮐ if not @busy or @hidden() or @cells.cols < 1
+        ⮐  if not @busy or @hidden() or @cells.cols < 1
         bg = @bg()
         for cell,i in @animationFrame()
             @cells.set i 0 cell.char cell.fg bg

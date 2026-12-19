@@ -65,7 +65,7 @@ FRAME   = '╭─┬╮│ ││─┼╰─┴╯'
     refresh: ->
 
         s = @state.s
-        ⮐ if s.cursors == @cursors and s.selections == @selections and @state.readOnly == @readOnly
+        ⮐  if s.cursors == @cursors and s.selections == @selections and @state.readOnly == @readOnly
 
         @cursors    = s.cursors
         @selections = s.selections
@@ -87,15 +87,15 @@ FRAME   = '╭─┬╮│ ││─┼╰─┴╯'
     markup: li ->
 
         syntax = @state.syntax
-        ⮐ if syntax?.lineExt(li) != 'md'
+        ⮐  if syntax?.lineExt(li) != 'md'
 
         @refresh()
         ⮐ @tableMarkup li @revealed[li] if @tables()[li]
-        ⮐ if @revealed[li]
+        ⮐  if @revealed[li]
 
         line = @state.s.lines[li]
         diss = syntax.diss[li]
-        ⮐ if not line or not diss
+        ⮐  if not line or not diss
 
         block  = @blocks()[li]
         cached = @cache.get line
@@ -156,9 +156,9 @@ FRAME   = '╭─┬╮│ ││─┼╰─┴╯'
 
     codeBg: li ->
 
-        ⮐ if @state.syntax?.lineExt(li) != 'md'
+        ⮐  if @state.syntax?.lineExt(li) != 'md'
         block = @blocks()[li]
-        ⮐ if not block
+        ⮐  if not block
         theme.markd["code #{block.lang}"] ? theme.markd.code
 
     fence: line block -> [block.at...line.length]
@@ -191,15 +191,15 @@ FRAME   = '╭─┬╮│ ││─┼╰─┴╯'
 
     scanTable: lines li cols blocks ->
 
-        ⮐ if not rowLike lines[li]
+        ⮐  if not rowLike lines[li]
         head = parseRow lines[li]
         delim = parseRow lines[li+1]
-        ⮐ if empty(delim.pipes) or delim.cells.length != head.cells.length
+        ⮐  if empty(delim.pipes) or delim.cells.length != head.cells.length
 
         aligns = []
         for cell in delim.cells
             text = kseg.str(lines[li+1].slice(cell[0] cell[1])).trim()
-            ⮐ if not DELIM.test text
+            ⮐  if not DELIM.test text
             aligns.push text.endsWith(':') ? (text.startsWith(':') ? 'center' : 'right') : 'left'
 
         rows  = {}
@@ -280,9 +280,9 @@ FRAME   = '╭─┬╮│ ││─┼╰─┴╯'
 
     tableMarkup: li revealed ->
 
-        ⮐ if @state.syntax?.lineExt(li) != 'md'
+        ⮐  if @state.syntax?.lineExt(li) != 'md'
         table = @tables()[li]
-        ⮐ if not table
+        ⮐  if not table
 
         line = @state.s.lines[li]
         diss = @state.syntax.diss[li]
@@ -406,7 +406,7 @@ FRAME   = '╭─┬╮│ ││─┼╰─┴╯'
         gi += 1 while gi < line.length and blank(line[gi])
         s  = gi
         gi += 1 while gi < line.length and line[gi] == '#' and HEADING.test(classes[gi])
-        ⮐ if gi == s
+        ⮐  if gi == s
         gi += 1 while gi < line.length and blank(line[gi])
         [s...gi]
 
@@ -472,7 +472,7 @@ FRAME   = '╭─┬╮│ ││─┼╰─┴╯'
         for i in close[0]...close[1]
             hide.push i
 
-        ⮐ if open[2] == '`'
+        ⮐  if open[2] == '`'
 
         flag = open[2] == '~' ? 's' : ['' 'i' 'b' 'bi'][min(3 open[1]-open[0])]
         @style open[1] close[0] flag attrs

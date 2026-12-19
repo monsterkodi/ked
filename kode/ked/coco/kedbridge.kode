@@ -61,7 +61,7 @@ use net readline
         catch err
             @write jsonrpc:'2.0' id:null error:{code:-32700 message:'parse error'}
             ⮐
-        ⮐ if not msg.id?
+        ⮐  if not msg.id?
         params = msg.params ? {}
         if msg.method == 'tools/call'
             result =◯ @call params.name params.arguments
@@ -154,7 +154,7 @@ use net readline
 
     onClose: socket =>
 
-        ⮐ if @socket != socket
+        ⮐  if @socket != socket
         @socket = null
         @failPending()
         @retry @retries
@@ -162,12 +162,12 @@ use net readline
     retry: left =>
 
         clearTimeout @retryTimer
-        ⮐ if @closed
+        ⮐  if @closed
         @retryTimer = setTimeout (=> @reconnect left) (left > 0 ? @retryMs : @slowMs)
 
     reconnect: left ◯=>
 
-        ⮐ if @closed or @socket?.writable
+        ⮐  if @closed or @socket?.writable
         socket =◯ @connect()
         @retry max(0 left-1) if not socket
 

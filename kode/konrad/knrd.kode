@@ -300,7 +300,7 @@ indexDir = dir opt ◯->
     for e in entries
         ◯ indexDir e.path opt if e.type == 'dir' and e.file not in ['js' 'test']
 
-    ⮐ if empty files
+    ⮐  if empty files
 
     sections = []
     for f in files
@@ -345,7 +345,7 @@ indexRemove = file opt ◯->
     name = slash.name file
     sections =◯ indexSections dir
     kept = sections.filter (s) -> s.name != name
-    ⮐ if kept.length == sections.length
+    ⮐  if kept.length == sections.length
     if empty kept
         ◯ nfs.remove indexPath(dir)
     else
@@ -362,7 +362,7 @@ indexWrite = dir sections opt ◯->
     file = indexPath dir
     old = ''
     old =◯ nfs.read file if ◯ nfs.exists file
-    ⮐ if old == out
+    ⮐  if old == out
     ◯ nfs.write file out
     log b5('📇') w3(slash.tilde(dir)) if not opt?.quiet
 
@@ -440,7 +440,7 @@ fixtureCopied = false
 
 setupTestFixture = ->
 
-    ⮐ if fixtureCopied
+    ⮐  if fixtureCopied
     fixtureCopied = true
     fs.cpSync slash.path(◆dir '../../kode/konrad/test/files') util.testPath('files') recursive:true
 

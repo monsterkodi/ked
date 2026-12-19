@@ -40,7 +40,7 @@
 
     @typeOfNode: node ->
 
-        ⮐ if not node?
+        ⮐  if not node?
 
         for type of nodeinfo.TYPES
             ⮐ type if node[type]?

@@ -109,7 +109,7 @@ import suact from './act/sue.js'
     colorAtPos: (pos layer) =>
 
         colors = @s.colors
-        ⮐ if not colors?
+        ⮐  if not colors?
 
         colorspans.colorAtPos (colors[layer] ? []) pos
 
@@ -176,7 +176,7 @@ import suact from './act/sue.js'
 
     setLines: lines =>
 
-        ⮐ if @readOnly
+        ⮐  if @readOnly
 
         if empty lines ➜ lines = ['']
         
@@ -502,7 +502,7 @@ import suact from './act/sue.js'
 
     undo: =>
 
-        ⮐ if @h.length <= 1
+        ⮐  if @h.length <= 1
         oldLines = @s.lines
         oldSue   = @s.sue
         @r.push @h.pop()
@@ -517,7 +517,7 @@ import suact from './act/sue.js'
 
     redo: =>
 
-        ⮐ if empty @r
+        ⮐  if empty @r
         oldLines = @s.lines
         oldSue   = @s.sue
         @h.push @r.pop()
@@ -621,7 +621,7 @@ import suact from './act/sue.js'
         view[0] = clamp 0 maxOffsetX view[0]
         view[0] = 0 if @wrapsAll()
         
-        ⮐ if view eql @s.view and scrollOffset == @s.scrollOffset
+        ⮐  if view eql @s.view and scrollOffset == @s.scrollOffset
 
         @setView view scrollOffset
 
@@ -705,10 +705,10 @@ import suact from './act/sue.js'
 
         opt ?= {}
 
-        ⮐ if @cells.cols <= 0 or @cells.rows <= 0
+        ⮐  if @cells.cols <= 0 or @cells.rows <= 0
 
-        ⮐ if opt.adjust == false
-        ⮐ if @rectree?
+        ⮐  if opt.adjust == false
+        ⮐  if @rectree?
 
         adjust = @normalizeAdjust opt.adjust
         adjust = policy:'jump' if adjust.policy == 'move' and not adjust.mc
@@ -748,7 +748,7 @@ import suact from './act/sue.js'
 
         view[0] = 0 if @wrapsAll()
 
-        ⮐ if view eql @s.view and scrollOffset == @s.scrollOffset
+        ⮐  if view eql @s.view and scrollOffset == @s.scrollOffset
         
         @setView view scrollOffset
 
@@ -766,7 +766,7 @@ import suact from './act/sue.js'
 
         scrollOffset ?= 0
 
-        ⮐ if @s.view eql view and @s.scrollOffset == scrollOffset
+        ⮐  if @s.view eql view and @s.scrollOffset == scrollOffset
 
         @s = @s.set 'view' view
         @s = @s.set 'scrollOffset' scrollOffset

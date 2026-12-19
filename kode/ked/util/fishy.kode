@@ -29,7 +29,7 @@ commaSmell = parsed rule ->
 
     kept = []
     fishy.lists parsed.ast (kind nodes) ->
-        ⮐ if kind not in rule.keep
+        ⮐  if kind not in rule.keep
         for i in 1...nodes.length
             ts = edge nodes[i-1] 'close'
             te = edge nodes[i] 'open'
@@ -272,7 +272,7 @@ rules =
         if node is arr
             for n in node ➜ @walk n fn
             ⮐
-        ⮐ if not (node and node is obj) or @isToken(node)
+        ⮐  if not (node and node is obj) or @isToken(node)
         fn node
         for k,v of node ➜ @walk v fn if k != 'parent'
 
@@ -347,7 +347,7 @@ post.on 'fishy.sul' ->
 
     state = ked.editor.state
     smell = fishy.smell state.getText()
-    ⮐ if smell.error?
+    ⮐  if smell.error?
     state.setSul fishy.sul(smell.hits)
     fishy.gotoEnd fishy.nextHit(smell.hits state.mainCursor()) if valid smell.hits
     post.emit 'redraw'
@@ -362,7 +362,7 @@ post.on 'fishy.floss' ->
 post.on 'fishy.log' ->
 
     smell = fishy.smell ked.editor.state.getText()
-    ⮐ if not smell.score
+    ⮐  if not smell.score
     posl  = smell.hits.map (h) -> [h.x h.y]
     lindx = belt.lineIndicesForPositions posl
     log "smell: #{smell.score} lines: #{lindx.length} #{slash.file ked.currentFile}"

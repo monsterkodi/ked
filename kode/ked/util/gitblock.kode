@@ -103,7 +103,7 @@
 
     @revert: block lines -> 
 
-        ⮐ if not @matchesNew block lines
+        ⮐  if not @matchesNew block lines
 
         ops   = []
         delta = 0
@@ -136,7 +136,7 @@
 
     @restore: entry lines ->
 
-        ⮐ if not @matchesOld entry lines
+        ⮐  if not @matchesOld entry lines
         entry.block
 
     @matchesNew: block lines ->
@@ -231,7 +231,7 @@
             delta += hunk.old.length - hunk.new.length
 
         d = @contextShift block.before block.after block.start lines
-        ⮐ if not valid d
+        ⮐  if not valid d
         @entryAt block lines d
 
     @entryAt: block lines d ->
@@ -243,7 +243,7 @@
         for hunk in shifted.hunks
 
             for i in 0...hunk.old.length
-                ⮐ if lines[hunk.start+delta+i] != hunk.old[i]
+                ⮐  if lines[hunk.start+delta+i] != hunk.old[i]
 
             delta += hunk.old.length - hunk.new.length
 
@@ -337,7 +337,7 @@
     @reanchorEntry: entry lines ->
 
         shift = @shiftForEntry entry lines
-        ⮐ if not valid shift
+        ⮐  if not valid shift
         @shiftEntry entry shift
 
     @undoneBlock: entry lines ->
@@ -376,7 +376,7 @@
             shift = idx - op.oldStart
             ⮐ shift if @entryMatchesAt entry lines shift
 
-        ⮐ if hasOld
+        ⮐  if hasOld
 
         @contextShift entry.before entry.after entry.start lines
 
@@ -406,8 +406,8 @@
 
     @findSequence: lines seq near ->
 
-        ⮐ if empty seq
-        ⮐ if seq.length > lines.length
+        ⮐  if empty seq
+        ⮐  if seq.length > lines.length
 
         near ?= 0
 
@@ -434,7 +434,7 @@
 
         if not valid before
 
-            ⮐ if valid after and empty lines
+            ⮐  if valid after and empty lines
 
             if not valid after
                 ⮐ -start if empty lines

@@ -24,7 +24,7 @@ use ../view/base ◆ view
 
         sues  = @state.s.sue ? []
         areas = sues.concat(@state.s.sul ? [])
-        ⮐ if empty areas
+        ⮐  if empty areas
 
         @drawLinkPreviews sues if @previewsLinks()
         @drawArea area for area in areas
@@ -47,10 +47,10 @@ use ../view/base ◆ view
         ⮐ @drawImage(area) if code == sue.IMAGE
 
         box = sue.boxForAreaAndLines(area lines)
-        ⮐ if not box?
+        ⮐  if not box?
 
         y = box.y
-        ⮐ if y < 0 or y >= lines.length
+        ⮐  if y < 0 or y >= lines.length
 
         fg   = null
         bg   = null
@@ -105,19 +105,19 @@ use ../view/base ◆ view
 
     drawImage: area ->
 
-        ⮐ if view.currentPopup?.visible()
-        ⮐ if ked.loadingFile
+        ⮐  if view.currentPopup?.visible()
+        ⮐  if ked.loadingFile
 
         [code cols lines path spec] = area.value
 
         y = area.y
-        ⮐ if y < 0 or y >= @state.s.lines.length
-        ⮐ if not @editor.lineFits y
+        ⮐  if y < 0 or y >= @state.s.lines.length
+        ⮐  if not @editor.lineFits y
 
         cells = @editor.cells
         t     = cells.screen.t
 
-        ⮐ if not t.cellsz?
+        ⮐  if not t.cellsz?
 
         [cx cr] = @editor.posCell area.x y
 
@@ -128,11 +128,11 @@ use ../view/base ◆ view
         layout.inBox box node
 
         rect = node.rect.abs
-        ⮐ if rect.w < 1 or rect.h < 1
+        ⮐  if rect.w < 1 or rect.h < 1
 
         csz = t.cellsz
         img = loader.get t path rect.w*csz[0] rect.h*csz[1]
-        ⮐ if not img?
+        ⮐  if not img?
 
         cells.erase_scaled rect.x rect.y rect.x+rect.w-1 rect.y+rect.h-1
 
@@ -163,9 +163,9 @@ use ../view/base ◆ view
         block = @editor.cells.blockAt(x r)
 
         if block?
-            ⮐ if block[4] != y
+            ⮐  if block[4] != y
             key = "#{block[0]},#{block[1]}"
-            ⮐ if seen[key]
+            ⮐  if seen[key]
             seen[key] = true
             @editor.cells.bg_block block bg if bg?
             @editor.cells.set_fg block[0] block[1] fg if fg?

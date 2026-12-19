@@ -140,7 +140,7 @@ use                 ◆ dirtree shelf
             
     onSessionMerge: recent =>
         
-        ⮐ if empty recent.dircol
+        ⮐  if empty recent.dircol
 
         ked.session.set 'dircol' recent.dircol
 
@@ -159,7 +159,7 @@ use                 ◆ dirtree shelf
 
     setRoot: path opt ◯=>
 
-        ⮐ if empty path
+        ⮐  if empty path
 
         path = slash.absolute path process.cwd()
         path = slash.tilde path
@@ -169,9 +169,9 @@ use                 ◆ dirtree shelf
 
     onFileLoaded: file =>
 
-        ⮐ if empty file
-        ⮐ if not config.get('dirtree.follow' false)
-        ⮐ if ked.focusName != 'editor'
+        ⮐  if empty file
+        ⮐  if not config.get('dirtree.follow' false)
+        ⮐  if ked.focusName != 'editor'
         @following = @queuedFollow @following file restored:ked.restoring
 
     queuedFollow: prev file opt ◯=>
@@ -257,7 +257,7 @@ use                 ◆ dirtree shelf
 
     draw: =>
 
-        ⮐ if @hidden() or @collapsed() or not @active
+        ⮐  if @hidden() or @collapsed() or not @active
 
         sr = @shelf.cells.rows
 
@@ -289,7 +289,7 @@ use                 ◆ dirtree shelf
     
         if current = @contextItem
             
-            ⮐ if not dircol.contextActionAllowed(current @dirtree.currentRoot choice)
+            ⮐  if not dircol.contextActionAllowed(current @dirtree.currentRoot choice)
             
             switch choice
             
@@ -359,7 +359,7 @@ use                 ◆ dirtree shelf
 
     onShelfHide: =>
 
-        ⮐ if not @shelf.active
+        ⮐  if not @shelf.active
 
         hadFocus = @shelf.hasFocus()
         @shelf.collapse()
@@ -386,7 +386,7 @@ use                 ◆ dirtree shelf
 
         ⮐ @shelf.onKey(key event) if @shelf.hasFocus()
 
-        ⮐ if not @dirtree.hasFocus()
+        ⮐  if not @dirtree.hasFocus()
         
         switch key
             'f2'              ➜ ⮐ @rename()

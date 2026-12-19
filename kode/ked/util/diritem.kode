@@ -23,7 +23,7 @@ use ../../kxk ▪ kseg slash
 
     @testSymbol: item ->
 
-        ⮐ if not @isTest item.path
+        ⮐  if not @isTest item.path
 
         switch slash.ext item.path
             'js'   ➜ ⮐ '▸'

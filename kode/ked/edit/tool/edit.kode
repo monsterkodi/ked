@@ -195,8 +195,8 @@ use ../../util   ◆ prof
             cursors[ci][0] += delta
             ci++
             
-            ⮐ if ci >= cursors.length
-            ⮐ if cursors[ci][1] > cursor[1]
+            ⮐  if ci >= cursors.length
+            ⮐  if cursors[ci][1] > cursor[1]
             
 #!add
     

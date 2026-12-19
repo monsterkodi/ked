@@ -18,9 +18,9 @@
 
         session = ked.session
 
-        ⮐ if not valid session
-        ⮐ if not valid session.get
-        ⮐ if not valid session.set
+        ⮐  if not valid session
+        ⮐  if not valid session.get
+        ⮐  if not valid session.set
 
         session
 
@@ -79,14 +79,14 @@
 
         entries = @list()
 
-        ⮐ if empty entries
+        ⮐  if empty entries
 
         if not @active
             @draft  = text ? ''
             @index  = entries.length
             @active = true
 
-        ⮐ if @index <= 0
+        ⮐  if @index <= 0
 
         @index -= 1
 
@@ -94,7 +94,7 @@
 
     next: text ->
 
-        ⮐ if not @active
+        ⮐  if not @active
 
         entries = @list()
 

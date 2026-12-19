@@ -67,7 +67,7 @@ postArgs = (line solid from) ->
         
         addFuncInfo = funcName funcInfo ->
             
-            ⮐ if not funcName
+            ⮐  if not funcName
             
             if funcName.length > 1 and funcName.startsWith '@'
                 funcName = funcName.slice 1

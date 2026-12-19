@@ -50,9 +50,9 @@ use child_process   ▪ spawn
     postDraw: ->
 
         link = @decorated
-        ⮐ if not link?
+        ⮐  if not link?
         found = @state.linkAt [link.x link.y]
-        ⮐ if not found? or not (found eql link)
+        ⮐  if not found? or not (found eql link)
         ked.editor.susan?.drawArea x:link.x y:link.y value:[sue.STYLE link.w link.h theme.link.ul '~']
 
     handleKey: key event ->
@@ -92,13 +92,13 @@ use child_process   ▪ spawn
 
     linkAtPos: pos ->
 
-        ⮐ if empty(@state.s.sue) and empty(@state.s.sul)
+        ⮐  if empty(@state.s.sue) and empty(@state.s.sul)
         @state.linkAt pos
 
     updateLinkAtPos: pos ->
 
         link = @linkAtPos pos
-        ⮐ if link == @hoverLink or (link? and @hoverLink? and link eql @hoverLink)
+        ⮐  if link == @hoverLink or (link? and @hoverLink? and link eql @hoverLink)
         @setLink link
 
     linkPointer: -> post.emit 'pointer' (@hoverLink ? 'pointer' : (ked.editor.pointerType ? 'default'))

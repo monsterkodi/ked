@@ -30,7 +30,7 @@ use ◆ png
         
     @place: sx sy sd fg z name='circle' ->
 
-        ⮐ if empty @csz
+        ⮐  if empty @csz
 
         key = name + fg + sd
         img = @cache[key]

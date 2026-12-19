@@ -31,7 +31,7 @@ use              ◆ view
 
     onMouse: event =>
 
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
 
         ret = super event
         ⮐ ret if not @opt.clickable
@@ -79,7 +79,7 @@ use              ◆ view
 
     draw: ->
 
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
 
         super()
 

@@ -12,7 +12,7 @@ export ->
     sueAt: pos =>
 
         areas = @s.sue ? []
-        ⮐ if empty areas
+        ⮐  if empty areas
 
         [x y] = pos
 
@@ -23,7 +23,7 @@ export ->
 
     linkAt: pos =>
 
-        ⮐ if empty pos
+        ⮐  if empty pos
         
         [x y dx dy] = pos
 
@@ -120,43 +120,43 @@ export ->
     applySueAreas: next =>
 
         areas = @s.sue ? []
-        ⮐ if next eql areas
+        ⮐  if next eql areas
 
         @changeSue next
 
     clearSueForRanges: ranges =>
 
-        ⮐ if @rectree?
+        ⮐  if @rectree?
 
         areas = @s.sue ? []
-        ⮐ if empty areas or empty ranges
+        ⮐  if empty areas or empty ranges
 
         ranges = belt.splitLineRanges @s.lines ranges false
 
         cut = sue.rangesCutFromAreasInLines ranges areas @s.lines
 
-        ⮐ if cut eql areas
+        ⮐  if cut eql areas
 
         @changeSue cut
 
     toggleSueFlag: flag =>
 
-        ⮐ if @rectree?
+        ⮐  if @rectree?
 
         ranges = @selectionsOrCursorWordRanges()
-        ⮐ if empty ranges
+        ⮐  if empty ranges
 
         ranges = belt.splitLineRanges @s.lines ranges false
 
         next = sue.rangesWithToggledFlag ranges (@s.sue ? []) @s.lines flag
 
-        ⮐ if next eql @s.sue
+        ⮐  if next eql @s.sue
 
         @changeSue next
 ##scale
     stepScales: delta =>
 
-        ⮐ if @rectree?
+        ⮐  if @rectree?
 
         areas   = @s.sue ? []
         next    = areas
@@ -198,13 +198,13 @@ export ->
 
     scaledIndentOf: y =>
 
-        ⮐ if not @indentScaled() or @rectree?
+        ⮐  if not @indentScaled() or @rectree?
 
         explicit = false
         for area in @sueOnLine(y)
             explicit = true if area.value[0] == sue.LINE_SCALE
 
-        ⮐ if not explicit
+        ⮐  if not explicit
 
         scale  = @lineScale y
         n      = belt.numIndent @s.lines[y]
@@ -215,13 +215,13 @@ export ->
 
     rememberBases: bases =>
 
-        ⮐ if empty bases
+        ⮐  if empty bases
 
         @applySueAreas sue.areasWithLineBases(@s.sue bases)
 
     reindentScaledLines: indices olds bases =>
 
-        ⮐ if not @indentScaled()
+        ⮐  if not @indentScaled()
 
         shifts     = []
         remembered = []
@@ -239,13 +239,13 @@ export ->
             @setSelections selections
             @setCursors cursors main:@s.main
 
-        ⮐ if empty remembered
+        ⮐  if empty remembered
 
         @applySueAreas sue.areasWithLineBases(@s.sue remembered)
 
     clearScales: =>
 
-        ⮐ if @rectree?
+        ⮐  if @rectree?
 
         areas = @s.sue ? []
         indices = belt.lineIndicesForRangesOrPositions @s.selections @s.cursors

@@ -87,7 +87,7 @@ use              ◆ view crumbs bubble
 
     setIcon: place text fg =>
 
-        ⮐ if @icons[place]?.text == (valid(text) ? text : undefined) and @icons[place]?.fg == fg
+        ⮐  if @icons[place]?.text == (valid(text) ? text : undefined) and @icons[place]?.fg == fg
 
         if valid text
             @icons[place] = text:text fg:fg
@@ -142,7 +142,7 @@ use              ◆ view crumbs bubble
 
     setLimit: limit =>
 
-        ⮐ if @limit == limit
+        ⮐  if @limit == limit
         @limit = limit
         @itemKey = null
 
@@ -276,7 +276,7 @@ use              ◆ view crumbs bubble
 
     draw: =>
 
-        ⮐ if @hidden()
+        ⮐  if @hidden()
 
         @layout @box… if @stale and @box
 
@@ -301,19 +301,19 @@ use              ◆ view crumbs bubble
         switch action
 
             'click'
-                ⮐ if not @crumbs.hoverIndex?
+                ⮐  if not @crumbs.hoverIndex?
                 @emit 'action' 'dir' @dirPath(@dropped+@crumbs.hoverIndex) extra
 
             'enter'
             'leave'
-                ⮐ if not extra?.index?
+                ⮐  if not extra?.index?
                 index = @dropped + extra.index
                 icw   = @iconWidth()
                 @emit 'action' action @dirPath(index) index:index cols:[extra.cols[0]+icw extra.cols[1]+icw]
 
     onBubbleAction: action item =>
 
-        ⮐ if action != 'click'
+        ⮐  if action != 'click'
         @emit 'action' 'file' @filePath()
 
 export crumps

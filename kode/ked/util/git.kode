@@ -41,7 +41,7 @@ use child_process
     # refresh the status when anything in a known repository changes
 
     onFileChange: info =>
-        ⮐ if slash.file(info.path) == 'ked.log'
+        ⮐  if slash.file(info.path) == 'ked.log'
 
         for gitDir in @gitDirs
 
@@ -78,7 +78,7 @@ use child_process
                         if opt?.allowFail
                             resolve null
                             ⮐ 
-                        ⮐ if 'pager diff' in args # silent git diff errors
+                        ⮐  if 'pager diff' in args # silent git diff errors
                         error err
                         error stdout
                         error stderr

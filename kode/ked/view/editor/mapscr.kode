@@ -56,13 +56,13 @@ use                 ◆ mapview
 
     show: =>
 
-        ⮐ if @editor.state.rectree? or @editor.state.readOnly
+        ⮐  if @editor.state.rectree? or @editor.state.readOnly
 
         super()
 
     onLinesChanged: diff =>
         
-        ⮐ if @suspended
+        ⮐  if @suspended
         
         if diff.ins.length or diff.del.length
             colors = @state.s.colors
@@ -73,7 +73,7 @@ use                 ◆ mapview
         
         colors = @state.s.colors
         
-        ⮐ if not colors? or (empty colors.fg and empty colors.bg)
+        ⮐  if not colors? or (empty colors.fg and empty colors.bg)
         
         @clearImages()
         post.emit 'redraw'
@@ -120,7 +120,7 @@ use                 ◆ mapview
         
         csz = @cells.screen.t.cellsz
         
-        ⮐ if empty csz
+        ⮐  if empty csz
         
         @csz = csz
         
@@ -245,7 +245,7 @@ use                 ◆ mapview
 
     draw: =>
     
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
         
         super()
         
@@ -258,8 +258,8 @@ use                 ◆ mapview
         
         t = @cells.screen.t
         
-        ⮐ if empty t.pixels or @hidden() or @collapsed()
-        ⮐ if empty @csz
+        ⮐  if empty t.pixels or @hidden() or @collapsed()
+        ⮐  if empty @csz
         
         @calcView()
         
@@ -295,7 +295,7 @@ use                 ◆ mapview
     pruneImages: =>
         
         cache = @imageCache
-        ⮐ if not cache or cache.size == 0
+        ⮐  if not cache or cache.size == 0
         
         t     = @cells.screen.t
         lines = @getSegls()
@@ -312,12 +312,12 @@ use                 ◆ mapview
                 
     drawKnob: =>
     
-        ⮐ if @suspended
-        ⮐ if empty @csz
+        ⮐  if @suspended
+        ⮐  if empty @csz
         
         @calcView()
                 
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
         
         maxKy = max 0 @mapHeight-@knobHeight
         offsetRow = (@state.viewTopRow() - @topRow) * @pixelsPerRow
@@ -332,7 +332,7 @@ use                 ◆ mapview
 
     hide: =>
 
-        ⮐ if @hidden()
+        ⮐  if @hidden()
         
         @cells.screen.t.hideImageOverlay @knobId
         

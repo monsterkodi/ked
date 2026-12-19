@@ -569,16 +569,16 @@ use child_process
 
         kind = typeof value
         ⮐ value if kind in ['string' 'number' 'boolean']
-        ⮐ if kind != 'object' or not value? or depth <= 0
+        ⮐  if kind != 'object' or not value? or depth <= 0
         if value is Array
             items = value.map (item) -> kedmcp.plainValue item depth-1
-            ⮐ if items.some((item) -> not item?)
+            ⮐  if items.some((item) -> not item?)
             ⮐ items
-        ⮐ if Object.getPrototypeOf(value) != Object.prototype
+        ⮐  if Object.getPrototypeOf(value) != Object.prototype
         plain = {}
         for key,item of value
             inner = kedmcp.plainValue item depth-1
-            ⮐ if not inner?
+            ⮐  if not inner?
             plain[key] = inner
         plain
 

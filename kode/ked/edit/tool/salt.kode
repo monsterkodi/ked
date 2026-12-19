@@ -10,7 +10,7 @@ use ../../../kxk ◆ salter
         i = 0
         for c in [' ' '#' ' ']
             while segs[i] == c ➜ i += 1
-        ⮐ if not segs[i] or segs[i] not in '█0'
+        ⮐  if not segs[i] or segs[i] not in '█0'
 
         trimmed = kseg.trim(kseg.trim(kseg.trim(line) '#'))
         if trimmed[0] in '█0'
@@ -19,7 +19,7 @@ use ../../../kxk ◆ salter
     @findPositionsForSaltInsert: lines pos ->
     
         y = pos[1]
-        ⮐ if not @isSaltedLine lines[y]
+        ⮐  if not @isSaltedLine lines[y]
         
         sy = y
         while @isSaltedLine lines[sy-1]

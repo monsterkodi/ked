@@ -59,7 +59,7 @@ use                 ◆ quicky brocol
 
     draw: =>
 
-        ⮐ if @hidden()
+        ⮐  if @hidden()
          
         super()
         
@@ -127,7 +127,7 @@ use                 ◆ quicky brocol
         
             if slash.ext(item.path) in config.get('sourceFileExtensions' [])
                 text =◯ nfs.read item.path
-                ⮐ if @brocol.visible()
+                ⮐  if @brocol.visible()
                 segls = belt.seglsForText text
                 @choices.mapscr.setSyntaxSegls slash.ext(item.path) segls
                 @choices.mapscr.show()
@@ -150,7 +150,7 @@ use                 ◆ quicky brocol
             
     onWheel: event =>
         
-        ⮐ if @hidden()
+        ⮐  if @hidden()
         ret = @brocol.onWheel event ; ⮐ ret if ret?.redraw
         super event
                 
@@ -204,7 +204,7 @@ use                 ◆ quicky brocol
                 
                 if choice?.path
                     upDir = slash.dir @currentDir
-                    ⮐ if empty upDir
+                    ⮐  if empty upDir
                     @hideMap()
                     ⮐ @gotoDir upDir @currentDir
             'space'            

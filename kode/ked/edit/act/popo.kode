@@ -11,7 +11,7 @@ export ->
 
     popoLayout: x y w h =>
 
-        ⮐ if not @rectree?
+        ⮐  if not @rectree?
 
         for node in @popoEditors().concat(@popoViews())
             host = node.editor ? node.view
@@ -28,7 +28,7 @@ export ->
 
     popoDraw: bg fg node=@rectree =>
 
-        ⮐ if not node?
+        ⮐  if not node?
 
         @spinSeen = false if node == @rectree
 
@@ -54,7 +54,7 @@ export ->
 
         v = node.view
 
-        ⮐ if v.cells.cols < 1 or v.cells.rows < 1
+        ⮐  if v.cells.cols < 1 or v.cells.rows < 1
 
         v.setColor 'bg' bg if bg?
 
@@ -91,14 +91,14 @@ export ->
     popoSpin: node bg fg =>
 
         rect = node.rect?.abs
-        ⮐ if not rect?
+        ⮐  if not rect?
 
         scale = nodeinfo.scaleOfNode node
         cx    = rect.x - @s.view[0]
         cy    = rect.y - @s.view[1]
         cols  = min floor(rect.w/scale) floor((@cells.cols-cx)/scale)
 
-        ⮐ if cx < 0 or cy < 0 or cols < 1 or cy+scale > @cells.rows
+        ⮐  if cx < 0 or cy < 0 or cols < 1 or cy+scale > @cells.rows
 
         fps = @popoSpinFpsOf node
 
@@ -124,7 +124,7 @@ export ->
 
     popoSpinStart: fps =>
 
-        ⮐ if @spinTimer? and fps <= @spinTimerFps
+        ⮐  if @spinTimer? and fps <= @spinTimerFps
 
         clearInterval @spinTimer if @spinTimer?
         @spinTimerFps = fps
@@ -276,7 +276,7 @@ export ->
 
     attachEditors: node=@rectree =>
 
-        ⮐ if not node?
+        ⮐  if not node?
         if nodeinfo.nodePaints(node) == 'editor'
             @attachEditorToNode node
         else if nodeinfo.nodeView node
@@ -347,7 +347,7 @@ export ->
     disposeView: node =>
 
         v = node.view
-        ⮐ if not v?
+        ⮐  if not v?
 
         v.del?()
         v.setFocusable false

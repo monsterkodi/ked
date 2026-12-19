@@ -15,7 +15,7 @@ use ../../kxk ▪ slash post watcher noon
 
     start: ◯->
 
-        ⮐ if not @dir
+        ⮐  if not @dir
         @dir = slash.untilde @dir
         post.on 'file.change' @onFileChange
         ◯ watcher.watch @dir recursive:false
@@ -29,10 +29,10 @@ use ../../kxk ▪ slash post watcher noon
 
     onFileChange: event ◯=>
 
-        ⮐ if not @isSession event.path
-        ⮐ if event.change == 'delete'
+        ⮐  if not @isSession event.path
+        ⮐  if event.change == 'delete'
         stats =◯ noon.load event.path
-        ⮐ if not (stats is obj) or empty stats
+        ⮐  if not (stats is obj) or empty stats
         post.emit 'coco.status' stats
 
 export status

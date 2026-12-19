@@ -62,13 +62,13 @@
         
     exp: e ->
 
-        ⮐ if not e
+        ⮐  if not e
             
         insert = (v,t) =>
 
             @declared[v] = true
-            ⮐ if map[v] for map in @maps
-            ⮐ if arg[v] for arg in @args
+            ⮐  if map[v] for map in @maps
+            ⮐  if arg[v] for arg in @args
 
             @verb yellow(v), red(t)
 

@@ -24,7 +24,7 @@ use         ◆ dodo
 
     @entryTitle: entry ->
 
-        ⮐ if not (entry?.type in ['ai-title' 'custom-title'])
+        ⮐  if not (entry?.type in ['ai-title' 'custom-title'])
         title = entry.customTitle ? entry.aiTitle
         title if title is str and valid(title)
 
@@ -372,7 +372,7 @@ use         ◆ dodo
             @updates.push turn:'end'
 
         msg = sessions.turnOf entry ref
-        ⮐ if not msg
+        ⮐  if not msg
         if msg.type in ['ask' 'task']
             @open = []
             @updates.push turn:'start'
@@ -405,7 +405,7 @@ use         ◆ dodo
     closeAction: id =>
 
         index = @open.findIndex (o) -> o.id == id
-        ⮐ if index < 0
+        ⮐  if index < 0
         @open.splice index 1
         @updates.push action:(@open[-1]?.type ? null) tool:(@open[-1]?.tool ? null)
 
@@ -443,7 +443,7 @@ use         ◆ dodo
     @toolPath: entry id ->
 
         blocks = entry?.message?.content
-        ⮐ if not id or not Array.isArray blocks
+        ⮐  if not id or not Array.isArray blocks
         block = blocks.find (b) -> b?.type == 'tool_use' and b.id == id
         path  = block?.input?.file_path
         path if path is str
@@ -460,17 +460,17 @@ use         ◆ dodo
 
     addEdit: res =>
 
-        ⮐ if not op = sessions.editOp res
+        ⮐  if not op = sessions.editOp res
         @edits[res.filePath] ?= []
         @edits[res.filePath].push op
 
     flushDelta: msgs entry =>
 
         paths  = Object.keys @edits
-        ⮐ if empty paths
+        ⮐  if empty paths
         body   = dodo.turnDiff @edits @root not @history
         @edits = {}
-        ⮐ if empty body
+        ⮐  if empty body
 
         time = Date.parse entry.timestamp
         time = Date.now() if time != time

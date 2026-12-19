@@ -44,7 +44,7 @@ moduleTimes = []
 fail = false
 
 hdr = h ->
-    ⮐ if tester.plain
+    ⮐  if tester.plain
     if args.silent
         log B1(b7(' ' + kstr.crop(h, columns) + ' '))
     else

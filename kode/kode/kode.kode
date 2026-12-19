@@ -77,7 +77,7 @@ use ◆ lexer print parser scoper stripol returner operator renderer errors
 
     eval: text file glob ->
 
-        ⮐ if empty text
+        ⮐  if empty text
         
         js = @compile text file
         eval js

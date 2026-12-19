@@ -71,7 +71,7 @@ use ./util ▪ defaults isEqual
         clearTimeout @timer
         @timer = null
         
-        ⮐ if not @file
+        ⮐  if not @file
         
         try
             text = noon.stringify @data

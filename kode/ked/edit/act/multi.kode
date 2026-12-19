@@ -69,8 +69,8 @@ export ->
         if dir is arr
 
             switch dir[0]
-                'bos' ➜ ⮐ if @moveCursorsToStartOfSelections(); dir = dir[1..]
-                'eos' ➜ ⮐ if @moveCursorsToEndOfSelections();   dir = dir[1..]
+                'bos' ➜ ⮐  if @moveCursorsToStartOfSelections(); dir = dir[1..]
+                'eos' ➜ ⮐  if @moveCursorsToEndOfSelections();   dir = dir[1..]
                     
             dir = dir[0]
         
@@ -151,7 +151,7 @@ export ->
         
         selections = @allSelections()
         
-        ⮐ if empty selections
+        ⮐  if empty selections
         
         rngs = belt.splitLineRanges @s.lines selections false
 
@@ -163,7 +163,7 @@ export ->
         
         selections = @allSelections()
          
-        ⮐ if empty selections
+        ⮐  if empty selections
          
         rngs = belt.splitLineRanges @s.lines selections false
 

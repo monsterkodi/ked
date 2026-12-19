@@ -106,7 +106,7 @@ use              ◆ gamma
 
     viewChanged: ->
 
-        ⮐ if @solo
+        ⮐  if @solo
         @followView @gamma.state @state
 
     followView: follower leader ->
@@ -115,13 +115,13 @@ use              ◆ gamma
 
     cursorsSet: ->
 
-        ⮐ if @solo
+        ⮐  if @solo
         @followCursor @gamma.state @state
 
     followCursor: follower leader ->
 
         [x y] = leader.mainCursor()
-        ⮐ if follower.mainCursor()[1] == y
+        ⮐  if follower.mainCursor()[1] == y
         follower.setCursors [[min(x belt.lineLength(follower.s.lines[y] ? '')) y]]
 
     mouseItems: -> @solo ? super() : super().concat([@gammaEditor])
@@ -136,7 +136,7 @@ use              ◆ gamma
                 @setSolo not @solo
                 ⮐ true
 
-        ⮐ if @solo or not @gammaEditor.hasFocus()
+        ⮐  if @solo or not @gammaEditor.hasFocus()
         @gammaEditor.onKey key event
 
     jumpToFile: ->

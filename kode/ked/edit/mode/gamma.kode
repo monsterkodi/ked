@@ -207,7 +207,7 @@ use ../../view/menu ◆ differfile
 
     @rowBgOf: drow ->
 
-        ⮐ if not drow?
+        ⮐  if not drow?
 
         switch drow.kind
             'add' 'del'    ➜ ⮐ theme.diff[drow.emph ? "#{drow.kind} couple" : drow.kind]

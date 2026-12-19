@@ -46,8 +46,8 @@ use ◆ fileutil
     
     @onFileChange: event =>
 
-        ⮐ if event.path != @file
-        ⮐ if event.change not in ['modify' 'rename']
+        ⮐  if event.path != @file
+        ⮐  if event.change not in ['modify' 'rename']
 
         clearTimeout @reloadTimer if @reloadTimer
         @reloadTimer = setTimeout (=> @reload()) 100

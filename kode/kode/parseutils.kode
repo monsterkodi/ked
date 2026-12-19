@@ -77,7 +77,7 @@ argOps = ['op|' 'op&' 'op^' 'op+' 'op-' 'op*' 'op/' 'op%' 'op**' 'op<<' 'op>>' '
 
     shiftNewlineElse: rule tokens tok ->
 
-        ⮐ if tokens[0]?.type != 'nl' or tokens[1]?.text != 'else'
+        ⮐  if tokens[0]?.type != 'nl' or tokens[1]?.text != 'else'
         st = @stmtTok
         if tokens[1].col == tok.col or (st and st != tok and st.line == tok.line and tokens[1].col == st.col)
             @shiftNewline rule, tokens

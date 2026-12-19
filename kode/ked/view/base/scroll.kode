@@ -82,7 +82,7 @@ use                ◆ view
         
     scrollToPixel: pixel =>
     
-        ⮐ if empty (csz = @screen.t.cellsz)
+        ⮐  if empty (csz = @screen.t.cellsz)
 
         rows   = @cells.rows
         total  = @state.totalRows()
@@ -101,7 +101,7 @@ use                ◆ view
         
     draw: =>
 
-        ⮐ if empty (csz = @screen.t.cellsz)
+        ⮐  if empty (csz = @screen.t.cellsz)
         
         rows = @cells.rows
         
@@ -109,7 +109,7 @@ use                ◆ view
         
         total = @state.totalRows()
         
-        ⮐ if total <= rows
+        ⮐  if total <= rows
         
         kh = @knobHeight csz
         ky = @knobOffset csz

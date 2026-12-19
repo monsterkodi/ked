@@ -45,7 +45,7 @@ use ../screen    ◆ cells
 
     setActive: active =>
 
-        ⮐ if @active == active
+        ⮐  if @active == active
         @active = active
         @onViewActive()
 
@@ -93,7 +93,7 @@ use ../screen    ◆ cells
     
     onMouse: event => 
         
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
         
         if valid @mouseItems
             # log "VIEW #{@name} #{@mouseItems.length}"
@@ -112,8 +112,8 @@ use ../screen    ◆ cells
     
     onWheel: event =>
 
-        ⮐ if @hidden() or @collapsed()
-        ⮐ if not @cells.isInsideEvent event
+        ⮐  if @hidden() or @collapsed()
+        ⮐  if not @cells.isInsideEvent event
         
         for item in @wheelItems
             if item.hasFocus() 
@@ -219,7 +219,7 @@ use ../screen    ◆ cells
     
     relayout: =>
 
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
 
         @layout @cells.x @cells.y @cells.cols @cells.rows
         post.emit 'redraw'
@@ -238,7 +238,7 @@ use ../screen    ◆ cells
     
     layout_hbox: x y w h items opt={} ->
         
-        ⮐ if empty items
+        ⮐  if empty items
         allitems = items
         padding  = opt.padding ? 1
         spacing  = opt.spacing ? 1

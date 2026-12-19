@@ -54,7 +54,7 @@ use ../base         ◆ view
     
     resume: =>
         
-        ⮐ if not @suspended
+        ⮐  if not @suspended
         
         @suspended = false
         @redraw    = true
@@ -65,7 +65,7 @@ use ../base         ◆ view
         
     hide: => 
         
-        ⮐ if @hidden()
+        ⮐  if @hidden()
         
         @hideUnplacedImages []
         
@@ -75,10 +75,10 @@ use ../base         ◆ view
 
     clearImages: =>
         
-        ⮐ if not @imgSeq
+        ⮐  if not @imgSeq
         
         t = @cells?.screen?.t
-        ⮐ if not t
+        ⮐  if not t
         
         t.deleteImagesInRange @imgId @imgId+@imgSeq
         
@@ -91,7 +91,7 @@ use ../base         ◆ view
         resized = x != @cells.x or y != @cells.y or w != @cells.cols or h != @cells.rows
         super x y w h
 
-        ⮐ if @hidden()
+        ⮐  if @hidden()
         ⮐ @hideImages() if @cells.rows < 1
 
         if @redraw or resized
@@ -153,7 +153,7 @@ use ../base         ◆ view
     createImages: =>
         
         t = @cells.screen.t
-        ⮐ if empty t.cellsz
+        ⮐  if empty t.cellsz
         
         #  the pixel size of every image depends on the size of a cell
         
@@ -167,7 +167,7 @@ use ../base         ◆ view
         t    = @cells.screen.t
         line = @getSegls()[y]
         
-        ⮐ if not line?
+        ⮐  if not line?
         
         h   = @imageHeight y
         w   = @imageWidth()
@@ -184,7 +184,7 @@ use ../base         ◆ view
             t.deleteImage img.id
         
         data = @lineData y
-        ⮐ if not data?.length
+        ⮐  if not data?.length
         
         @imageForLine data line y h
         
@@ -214,12 +214,12 @@ use ../base         ◆ view
         
         csz = @cells.screen.t.cellsz
         
-        ⮐ if empty csz
+        ⮐  if empty csz
         
         w = @cells.cols * csz[0]
         bytes = w*@imageHeight(y)*3
         
-        ⮐ if bytes <= 0
+        ⮐  if bytes <= 0
         
         Buffer.alloc bytes
     
@@ -353,8 +353,8 @@ use ../base         ◆ view
         
         t = @cells.screen.t
         
-        ⮐ if empty t.pixels or @hidden() or @collapsed()
-        ⮐ if empty @csz
+        ⮐  if empty t.pixels or @hidden() or @collapsed()
+        ⮐  if empty @csz
         
         w    = @imageWidth()
         mapH = (@cells.rows-@rowOffset) * @csz[1]
@@ -388,7 +388,7 @@ use ../base         ◆ view
         
     draw: =>
         
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
         
         # @csz = @cells.screen.t.cellsz
                      

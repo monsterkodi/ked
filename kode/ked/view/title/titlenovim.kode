@@ -56,7 +56,7 @@ use ../base      ◆ view input
 
     onExStart: start =>
         
-        ⮐ if start.state != @stateName
+        ⮐  if start.state != @stateName
 
         @vinder.hide() if @vinder.visible()
 
@@ -76,7 +76,7 @@ use ../base      ◆ view input
 
     onSearchStart: start =>
 
-        ⮐ if start.state != @stateName
+        ⮐  if start.state != @stateName
 
         @input.hide() if @input.visible()
 
@@ -97,7 +97,7 @@ use ../base      ◆ view input
 
     onExText: update =>
 
-        ⮐ if update.state != @stateName
+        ⮐  if update.state != @stateName
 
         @input.set update.text
         @input.state.moveCursors 'eol'
@@ -106,7 +106,7 @@ use ../base      ◆ view input
 
     onSearchText: update =>
 
-        ⮐ if update.state != @stateName
+        ⮐  if update.state != @stateName
 
         @vinder.set update.text
         @vinder.state.moveCursors 'eol'
@@ -165,7 +165,7 @@ use ../base      ◆ view input
  
     onSearchPosition: position =>
 
-        ⮐ if position.state != @stateName
+        ⮐  if position.state != @stateName
 
         @setColor 'bg' theme.novim.execute.bg
         @setColor 'fg' theme.novim.execute.fg
@@ -173,7 +173,7 @@ use ../base      ◆ view input
 
     onMacroStart: macro =>
 
-        ⮐ if macro.state != @stateName
+        ⮐  if macro.state != @stateName
 
         @setColor 'bg' theme.novim.execute.bg
         @setColor 'fg' theme.novim.execute.fg
@@ -181,8 +181,8 @@ use ../base      ◆ view input
 
     onMacroStop: macro =>
 
-        ⮐ if macro.state != @stateName
-        ⮐ if not @novimText.startsWith 'recording @'
+        ⮐  if macro.state != @stateName
+        ⮐  if not @novimText.startsWith 'recording @'
 
         @novimText = "recorded @#{macro.register}"
 
@@ -230,7 +230,7 @@ use ../base      ◆ view input
 
     draw: x w -> 
         
-        ⮐ if @hidden()
+        ⮐  if @hidden()
         
         super()
         

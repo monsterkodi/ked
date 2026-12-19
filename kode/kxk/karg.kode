@@ -237,7 +237,7 @@ parse = (config, options={}) ->
             
             log helpText
             
-            ⮐ if options.dontExit
+            ⮐  if options.dontExit
             process.exit 0
             
         else if arg == 'version' and options.version?
@@ -251,7 +251,7 @@ parse = (config, options={}) ->
             
             log v
             
-            ⮐ if options.dontExit
+            ⮐  if options.dontExit
             process.exit 0
             
         if 

@@ -50,7 +50,7 @@ use              ◆ view
 
     draw: ->
 
-        ⮐ if @hidden() or @collapsed() or empty @items
+        ⮐  if @hidden() or @collapsed() or empty @items
 
         lii = @items.length-1
         pad = @padLast ? lpad(max(0 @cells.cols-@width())) : ''

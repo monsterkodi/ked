@@ -63,14 +63,14 @@ use ../base        ◆ view
 
     onModeStart: state name =>
     
-        ⮐ if state != @state
+        ⮐  if state != @state
         if name == 'novim'
             @setColor 'cursor_main'     theme.novim.cursor.main
             @setColor 'cursor_multi'    theme.novim.cursor.multi
 
     onModeStop: state name =>
     
-        ⮐ if state != @state
+        ⮐  if state != @state
         if name == 'novim'
             @setColor 'cursor_main'     theme.cursor.main
             @setColor 'cursor_multi'    theme.cursor.multi
@@ -170,16 +170,16 @@ use ../base        ◆ view
             
     onLinesChanged: =>
     
-        ⮐ if @busy
-        ⮐ if empty @entries
+        ⮐  if @busy
+        ⮐  if empty @entries
         @reattach(false)
         @rebuildMarks()
         post.emit 'redraw'
         
     onColorsChanged: =>
     
-        ⮐ if @busy
-        ⮐ if empty @entries and empty @blocks
+        ⮐  if @busy
+        ⮐  if empty @entries and empty @blocks
         @reattach(true)
         @rebuildMarks()
         post.emit 'redraw'
@@ -206,7 +206,7 @@ use ../base        ◆ view
 
     onMouse: event =>
         
-        ⮐ if not @visible()
+        ⮐  if not @visible()
 
         if @cells.isOutsideEvent event
             if valid @hoverBlock
@@ -227,7 +227,7 @@ use ../base        ◆ view
         if event.type == 'press'
         
             button = event.button ? 'left'
-            ⮐ if button != 'left'
+            ⮐  if button != 'left'
             
             if mark and @toggle mark
                 @editor.grabFocus()
@@ -318,14 +318,14 @@ use ../base        ◆ view
         
     shiftAfter: from delta =>
     
-        ⮐ if delta == 0
+        ⮐  if delta == 0
         
         @blocks  = @blocks.map  (b) -> (b.start >= from ? gitblock.shiftBlock(b delta) : b)
         @entries = @entries.map (e) -> (e.start >= from ? gitblock.shiftEntry(e delta) : e)
         
     refreshDiff: =>
     
-        ⮐ if not valid @gitFile
+        ⮐  if not valid @gitFile
         git.diff @gitFile
 
 #!draw
@@ -350,9 +350,9 @@ use ../base        ◆ view
 
     drawGitScroll: ->
     
-        ⮐ if empty @gitBlocks
+        ⮐  if empty @gitBlocks
         csz = @screen.t.cellsz
-        ⮐ if empty csz
+        ⮐  if empty csz
         
         sw = int csz[0]/2 
         sx = (@cells.x-1)*csz[0]
@@ -386,7 +386,7 @@ use ../base        ◆ view
         
     draw: ->
         
-        ⮐ if not @visible()
+        ⮐  if not @visible()
 
         @cells.fill_rect 0 0 @cells.cols-1 @cells.rows-1 ' ' null (@markdColors() ? @color.md_bg : @color.bg)
 

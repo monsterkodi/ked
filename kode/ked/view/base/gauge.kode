@@ -68,13 +68,13 @@ use              ◆ view label
 
     draw: ->
 
-        ⮐ if @hidden() or @collapsed()
+        ⮐  if @hidden() or @collapsed()
 
         super()
 
         @label.draw()
         @laber.draw()
-        ⮐ if @barCols < 1
+        ⮐  if @barCols < 1
 
         @setColor 'rest' color.darken(@color.fg 0.3)
         [full part] = @fill @barCols

@@ -127,7 +127,7 @@ use child_process ▪ spawn
                 ⮐
             for w in unknown ➜ spell.known.set w bad.has(w)
 
-        ⮐ if version != @version
+        ⮐  if version != @version
 
         areas = words.filter((w) -> spell.known.get w.word).map (w) -> x:w.x y:w.y value:[sue.STYLE w.w 1 theme.spell.ul '~']
 

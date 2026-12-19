@@ -237,11 +237,11 @@ str.indexOfNextNonAlphaNumeric = s x ->
     
 str.rangeOfClosestWord = s x ->
     
-    ⮐ if empty str
+    ⮐  if empty str
     
     x = str.indexOfClosestAlphaNumeric s x
     
-    ⮐ if x < 0
+    ⮐  if x < 0
     
     rs = str.indexOfPreviousNonAlphaNumeric s x
     re = str.indexOfNextNonAlphaNumeric s x
@@ -251,11 +251,11 @@ str.rangeOfClosestWord = s x ->
 
 str.rangeOfClosestChunk = s x ->
     
-    ⮐ if empty str
+    ⮐  if empty str
     
     x = str.indexOfClosestNonWhitespace s x
     
-    ⮐ if x < 0
+    ⮐  if x < 0
     
     rs = str.indexOfPreviousWhitespace s x
     re = str.indexOfNextWhitespace s x
@@ -307,10 +307,10 @@ str.hexColor = s ->
         
     if s is str           
         validate = a -> 
-            for v in a ➜ ⮐ if empty v
+            for v in a ➜ ⮐  if empty v
             a
         if s = str.rgbaToHexColor(s) if s.startsWith 'rgb'
-        ⮐ if empty s
+        ⮐  if empty s
         l = s.length
         if (l == 7 or l == 4) and s[0] == "#" ➜ s = s[1..]; l--
         if l == 6 ➜ ⮐ validate [str.hex(s[0..1]) str.hex(s[2..3]) str.hex(s[4..5])]
@@ -327,12 +327,12 @@ str.rgbaToHexColor = s ->
         
         spl = s.split('(')[1].split(')')[0].split(',')
         vls = spl[0..2].map((c) -> parseInt c)
-        ⮐ if not (3 <= vls.length <= 4)
-        for v in vls ➜ ⮐ if empty(v) or v < 0 or v > 255
+        ⮐  if not (3 <= vls.length <= 4)
+        for v in vls ➜ ⮐  if empty(v) or v < 0 or v > 255
         if spl.length > 3
             f = parseFloat(spl[3])
-            ⮐ if empty f
-            ⮐ if not (0 <= f <= 1)
+            ⮐  if empty f
+            ⮐  if not (0 <= f <= 1)
             vls.push f
         str.hexColor vls
         

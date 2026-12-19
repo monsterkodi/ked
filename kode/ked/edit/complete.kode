@@ -44,7 +44,7 @@ use           ◆ specs
     complete: -> 
 
         ⮐ @hide() if @hasScaledTextAfterCursor()
-        ⮐ if @swallow()
+        ⮐  if @swallow()
 
         before = @editor.state.chunkBeforeCursor()
         after  = @editor.state.chunkAfterCursor()
@@ -109,7 +109,7 @@ use           ◆ specs
 
         @visible = valid @words
         
-        ⮐ if empty @words
+        ⮐  if empty @words
         
         mc = @editor.state.mainCursor()
         
@@ -160,7 +160,7 @@ use           ◆ specs
         chunks
         
     hide: -> 
-        ⮐ if not @visible
+        ⮐  if not @visible
         @scaleLines = null
         @editor.state.syntax.scaleOverride = null
         @editor.state.syntax.setSegls @editor.state.s.lines
@@ -170,7 +170,7 @@ use           ◆ specs
         
     onEditorLayout: =>
     
-        ⮐ if @hidden()
+        ⮐  if @hidden()
 
 #!key        
     handleKey: key event ->
@@ -192,7 +192,7 @@ use           ◆ specs
     
     onMouse: event =>
         
-        ⮐ if @hidden()
+        ⮐  if @hidden()
         
         cret = @choices.onMouse event
         
@@ -204,7 +204,7 @@ use           ◆ specs
 
     onWheel: event => 
         
-        ⮐ if @hidden()
+        ⮐  if @hidden()
         
         @choices.onWheel event
         
@@ -266,7 +266,7 @@ use           ◆ specs
 #!draw        
     drawCompletion: ->
         
-        ⮐ if @hidden() or empty @words
+        ⮐  if @hidden() or empty @words
 
         word = @currentWord()
         
@@ -285,8 +285,8 @@ use           ◆ specs
 
     drawPopup: ->
         
-        ⮐ if @hidden() or empty @words
-        ⮐ if @words.length <= 1
+        ⮐  if @hidden() or empty @words
+        ⮐  if @words.length <= 1
         
         mc = @editor.state.mainCursor()  
          

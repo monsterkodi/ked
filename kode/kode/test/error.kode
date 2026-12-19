@@ -116,7 +116,7 @@ plain = c ->
         errmsg '⮐ x'                            ▸ ''
         errmsg 'if a ➜ ⮐ 1'                     ▸ ''
         errmsg 'f = -> ⮐ x'                     ▸ ''
-        errmsg 'f = ->\n    ⮐ if a'             ▸ ''
+        errmsg 'f = ->\n    ⮐  if a'             ▸ ''
         errmsg 'a = -> if b then ⮐ c'           ▸ ''
         errmsg 'switch x\n    1 ➜ ⮐ 2'          ▸ ''
         errmsg 'for a in b ➜ ⮐ 1'               ▸ ''

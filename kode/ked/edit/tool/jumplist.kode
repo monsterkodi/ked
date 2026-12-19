@@ -54,17 +54,17 @@
 
     older: current ->
 
-        ⮐ if empty @entries
+        ⮐  if empty @entries
 
         if @index >= @entries.length
             @removeLine current
             @entries.push current
             @trim()
             @index = @entries.length - 2
-            ⮐ if @index < 0
+            ⮐  if @index < 0
             ⮐ @entries[@index]
 
-        ⮐ if @index <= 0
+        ⮐  if @index <= 0
 
         @index -= 1
 
@@ -72,7 +72,7 @@
 
     newer: ->
 
-        ⮐ if @index >= @entries.length-1
+        ⮐  if @index >= @entries.length-1
 
         @index += 1
 
