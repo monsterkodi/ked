@@ -1,26 +1,18 @@
-
-#!coco
-###
-    coco, the co-coder: claude seen from ked. the coco of ked coordinates the parts:
-
-    kedbridge the claude end: claude runs it as its mcp server, it forwards the tool calls to the socket of ked
-    kedmcp    the ked end: the tools ked serves to claude, the calls arrive here and run there
-    kitty     the prompts go the other way, typed into claude's terminal
-    sessions  reads claude's transcript, the turns of the nutshell come from there
-    dodo      the diff of the files claude changed in a turn, for sessions
-
-    the coco of ked listens on /tmp/coco/<pid>.sock beside its lock. the hello of a bridge tells it claude's pid and cwd,
-    a prompt from the nutshell starts the feed as well, of the claude it was typed into, so the ked you prompt from shows the turns,
-    even when the bridge of that claude talks to another ked. the pid of the claude window leads to ~/.claude/sessions/<pid>.json.
-    many claudes may connect: background hosts and pre-warmed spares have bridges too. the first one with a transcript owns the feed,
-    another takes it over only when its transcript was written after the owner's, so a spare without one never does, not even first.
-###
-
-use ../../kxk ▪ slash post nfs
+use ../../kxk ▪ slash post nfs pretty
 use           ◆ kedbridge kitty kedmcp sessions status
 use fs net readline
 
 ■coco
+
+###
+    coco, the co-coder
+
+    kedbridge  the /ked mcp server
+    kedmcp     the ked end of the bridge
+    kitty      types into claude's terminal
+    sessions   reads claude code transcripts
+    dodo       the inline diff view 
+###
 
     @REPLAY: 200
     @LOGMAX: 80
@@ -158,7 +150,7 @@ use fs net readline
                     'description' ➜ parts.push w5(s)
                     'stop'        
                     'status'      ➜ parts.push w3(s)
-                    'file'
+                    'file'        ➜ parts.push pretty.filePath(s)
                     'model'
                     'name'        ➜ parts.push r8(s)
                                   ➜ parts.push "#{k}:#{s}"
