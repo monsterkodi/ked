@@ -527,6 +527,20 @@ parse   = (c,e) -> kulur.parse kstr.lines(c), e ? ext
 
         kulur.commentStyle('plist') ▸ start:'<!--' end:'-->'
 
+  ▸ tabs
+
+        lang 'plist'
+
+        rgs = ranges '\t<key>a</key>'
+        inc rgs 4  '<'   ▸ 'punct keyword'
+        inc rgs 5  'key' ▸ 'keyword'
+        inc rgs 9  'a'   ▸ 'text'
+        inc rgs 15 '>'   ▸ 'punct keyword'
+
+        rgs = ranges 'a\tb'
+        inc rgs 0 'a' ▸ 'text'
+        inc rgs 4 'b' ▸ 'text'
+
   ▸ css
         
         lang 'css'

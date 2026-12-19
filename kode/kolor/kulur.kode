@@ -163,7 +163,8 @@ chunked = segls ext ->
 
         continue if empty segs
         
-        chunks = kseg.chunks kseg.detab(segs)
+        segs   = kseg.detab segs
+        chunks = kseg.chunks segs
 
         continue if empty chunks
 
