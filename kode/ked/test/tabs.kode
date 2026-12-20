@@ -1,5 +1,4 @@
-use ../../kxk ▪ post slash noon
-use ../../kxk ◆ kseg
+use ../../kxk  ▪ kseg post slash noon
 use ../edit    ◆ mode
 use ../util    ◆ harness
 use ../theme   ◆ theme
@@ -53,8 +52,8 @@ shownFiles = shown -> shown.files.map (f) -> f.path
 
 names = -> files().map (f) -> f?.split('/').pop()
 
-titleRow = w=200 ->
-    title.layout 0 0 w 1
+titleRow = ->
+    title.layout 0 0 ked.screen.cols 1
     ked.screen.init()
     title.draw()
     ked.screen.row 0
