@@ -1189,6 +1189,29 @@ outsideBody = """
         posted('jumpToWord' -> click {}) ▸ []
         turns.msgs[0].item.expanded ▸ true
 
+    ▸ cmd+click and cmd+return on a file ref pass the ref along
+
+        setup msgs:[['head' {type:'answer' body:'see `menu/differfile.kode:21` now'}]] focus:'turns'
+        draw()
+        click = -> turns.onMouse type:'press' button:'left' cmd:true cell:turns.cells.screenForCell(indent+12 1)
+        posted('jumpToWord' -> click()) ▸ [['jumpToWord' 'differfile' {file:'menu/differfile.kode' line:21}]]
+        turns.state.setCursors [[indent+12 1]]
+        combo = 'cmd+return'
+        posted('jumpToWord' -> turns.onKey combo keyinfo.forCombo(combo)) ▸ [['jumpToWord' 'differfile' {file:'menu/differfile.kode' line:21}]]
+
+    ▸ the file editor opens a file ref at its line
+
+        file = process.cwd() + '/kode/ked/view/menu/differfile.kode'
+        sent = []
+        orig = post.emit
+        post.emit = (event args...) -> if event == 'file.open' ➜ sent.push [event].concat(args) else orig.apply post [event].concat(args)
+        hit  =◯ ked.editor.jumpToWord 'differfile' {file:file line:21}
+        hat  =◯ ked.editor.jumpToWord 'differfile' {file:file}
+        miss =◯ ked.editor.jumpToWord '' {file:'/no/such/zzz.kode' line:2}
+        post.emit = orig
+        [hit hat miss] ▸ [true true false]
+        sent ▸ [['file.open' file 20 'ind'] ['file.open' file]]
+
     ▸ alt+up and alt+down move between bubbles and file rows
 
         setup msgs:[['a.kode' {type:'delta' body:deltaBody root:'/r'}] 'after'] focus:'turns'

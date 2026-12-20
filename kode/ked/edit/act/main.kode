@@ -88,7 +88,10 @@ export ->
                    
     jumpToWordAtCursor: =>
     
-        if word = @wordAtCursor()
+        word = @wordAtCursor()
+        if ref = belt.fileRefAtPos @s.lines @mainCursor()
+            post.emit 'jumpToWord' word ref
+        else if word
             post.emit 'jumpToWord' word
 
     wordAtCursor:      => belt.wordAtPos      @s.lines @mainCursor()

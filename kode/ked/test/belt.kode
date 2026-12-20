@@ -270,6 +270,24 @@ use ../edit/tool ◆ belt
         belt.chunkBeforePos segls [5 1] ▸ ''
         belt.chunkBeforePos segls [9 1] ▸ 'x:z'
 
+  ▸ fileRefAtPos
+
+        segls = kseg.segls "from `differfile.textForPath` (`view/menu/differfile.kode:21`), which\n▸ ~/s/a.kode:3:5 and b.noon. ok:"
+        ref   = file:'view/menu/differfile.kode' line:21
+
+        belt.fileRefAtPos segls [32 0] ▸ ref
+        belt.fileRefAtPos segls [42 0] ▸ ref
+        belt.fileRefAtPos segls [57 0] ▸ ref
+        belt.fileRefAtPos segls [60 0] ▸ ref
+        belt.fileRefAtPos segls [61 0] ▸ undefined
+        belt.fileRefAtPos segls [11 0] ▸ file:'differfile.textForPath'
+        belt.fileRefAtPos segls [2 0]  ▸ undefined
+        belt.fileRefAtPos segls [64 0] ▸ undefined
+        belt.fileRefAtPos segls [4 1]  ▸ file:'~/s/a.kode' line:3
+        belt.fileRefAtPos segls [23 1] ▸ file:'b.noon'
+        belt.fileRefAtPos segls [30 1] ▸ undefined
+        belt.fileRefAtPos segls [0 5]  ▸ undefined
+
   ▸ chunkAfterPos
     
         segls = kseg.segls '\n1.4   x:z'

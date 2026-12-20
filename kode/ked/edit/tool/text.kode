@@ -675,7 +675,26 @@ use ../../theme  ◆ color
         if rng = @rangeOfClosestWordToPos lines pos
             ⮐ kseg.str @segsForLineSpan(lines rng)
         ''
-        
+
+    @fileRefAtPos: lines pos ->
+
+        [x y] = pos
+        ⮐  if @isInvalidLineIndex lines y
+        chars = lines[y].map (s) -> kseg.str s
+        isRef = (c) -> c? and /^[\w.\/~@+:-]$/.test c
+        s = x
+        s-- while isRef chars[s-1]
+        e = x
+        e++ while isRef chars[e]
+        text = chars[s...e].join ''
+        text = text.replace /[.:]+$/ ''
+        ⮐  if x > s + text.length
+        m = /^([\w.\/~@+-]*\w\.\w+)(?::(\d+))?(?::\d+)?$/.exec text
+        ⮐  if not m
+        ref = file:m[1]
+        ref.line = parseInt m[2] if m[2]
+        ref
+
     @chunkBeforePos: lines pos ->
         
         before = lines[pos[1]][0...pos[0]]

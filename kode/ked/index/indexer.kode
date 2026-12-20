@@ -42,6 +42,16 @@ use           ◆ prjcts index_utils index_kode index_noon index_json index_styl
                     ◯ @index info.path refresh:true
                 
     @file: file -> @singleton.files[file]
+
+    @fileForRef: ref files ->
+
+        ⮐  if empty ref
+        files ?= Object.keys(indexer.singleton?.files ? {})
+        ⮐ slash.untilde(ref) if ref[0] in '/~'
+        isTest = (f) -> 'test' in slash.split(slash.dir(f))
+        found  = files.filter (f) -> f.endsWith('/' + ref)
+        found.sort (a b) -> (isTest(a) - isTest(b)) or (a.length - b.length)
+        found[0]
     
     classEntry: className file ->
 

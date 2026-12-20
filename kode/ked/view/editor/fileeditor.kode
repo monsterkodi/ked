@@ -169,11 +169,18 @@ use                 ◆ mapscr
                 'status' ➜ post.emit 'differ.status'
                 
     
-    jumpToWord: word ◯=>
-    
+    jumpToWord: word ref ◯=>
+
         # log "fileeditor.jumpToWord '#{word}'"
-        
+
         currentFile = ked.currentFile
+
+        if file = indexer.fileForRef ref?.file
+            if ◯ nfs.fileExists file
+                if ref.line ➜ post.emit 'file.open' file ref.line-1 'ind' else post.emit 'file.open' file
+                ⮐ true
+
+        ⮐ false if empty word
         
         canJumpTo = fileLine => 
             ⮐ false if empty fileLine

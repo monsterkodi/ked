@@ -553,9 +553,9 @@ use                 ◆ spinner
         @revealRows y tail @state.viewTopRow()
         true
 
-    jumpToWord: word =>
+    jumpToWord: word ref =>
 
-        post.emit 'jumpToWord' word
+        if ref ➜ post.emit 'jumpToWord' word ref else post.emit 'jumpToWord' word
         true
 
     jumpTo: y =>

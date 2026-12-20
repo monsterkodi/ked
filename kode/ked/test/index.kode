@@ -35,6 +35,26 @@ indexed = name content ext='kode' ◯->
         index_utils.classNameInLine('■ Class')          ▸ 'Class'
         index_utils.classNameInLine('Foo = ■Bar')       ▸ 'Bar'
 
+  ▸ file refs prefer non-test files and then shorter paths
+
+        files = [
+            '/p/kode/ked/test/differfile.kode'
+            '/p/kode/ked/view/menu/differfile.kode'
+            '/p/old/kode/ked/view/menu/differfile.kode'
+            '/p/kode/ked/view/menu/searcherfile.kode'
+            '/p/kode/ked/test/only.kode'
+            '/p/kode/ked/test/deep/only.kode'
+        ]
+        indexer.fileForRef('differfile.kode' files)            ▸ '/p/kode/ked/view/menu/differfile.kode'
+        indexer.fileForRef('view/menu/differfile.kode' files)  ▸ '/p/kode/ked/view/menu/differfile.kode'
+        indexer.fileForRef('test/differfile.kode' files)       ▸ '/p/kode/ked/test/differfile.kode'
+        indexer.fileForRef('only.kode' files)                  ▸ '/p/kode/ked/test/only.kode'
+        indexer.fileForRef('ilefile.kode' files)               ▸ undefined
+        indexer.fileForRef('nope.kode' files)                  ▸ undefined
+        indexer.fileForRef('/p/kode/ked/test/only.kode' files) ▸ '/p/kode/ked/test/only.kode'
+        indexer.fileForRef('/elsewhere/x.kode' files)          ▸ '/elsewhere/x.kode'
+        indexer.fileForRef('~/x.kode' files)                   ▸ slash.untilde('~/x.kode')
+
   ▸ kode
 
         result = parsed index_kode """

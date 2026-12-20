@@ -170,8 +170,11 @@ use                ◆ state draw complete mode susan keys
 
                     if event.cmd or event.ctrl
                         ⮐  if mode.mousePress @state [x y off[0] off[1]] event
-                        if @jumpToWord? and word = belt.wordAtPos(@state.s.lines [x y])
-                            ⮐  if @jumpToWord word
+                        if @jumpToWord?
+                            word = belt.wordAtPos @state.s.lines [x y]
+                            ref  = belt.fileRefAtPos @state.s.lines [x y]
+                            if word or ref
+                                ⮐  if @jumpToWord word ref
 
                     @dragStart = [x y x]
 
