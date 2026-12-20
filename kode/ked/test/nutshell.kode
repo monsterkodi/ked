@@ -1719,21 +1719,25 @@ outsideBody = """
 
         ked.redraw()
         ked.t.out = []
-        step = a.step
+        step  = a.step
+        frame = a.frame
         spinner.tickAll()
         ked.t.out ▸ []
-        a.step ▸ step+1
+        a.step  ▸ step+1
+        a.frame ▸ frame+1
 
         ked.draw()
         ked.t.out = []
         spinner.tickAll()
         ked.t.out ▸ []
-        a.step ▸ step+2
+        a.step  ▸ step+2
+        a.frame ▸ frame+2
 
         settle()
         spinner.tickAll()
         ked.t.out.length ▸ 1
-        a.step ▸ step+3
+        a.step  ▸ step+3
+        a.frame ▸ frame+3
         ked.redrawWait(performance.now()) > 0 ▸ true
 
         a.setBusy false
@@ -1760,6 +1764,10 @@ outsideBody = """
         run('bolide' 0).map((c) -> c.char) ▸ [char(0x28f7) char(0x28e4) char(0x2844) ' ' ' ']
         run('bolide' 0).map((c) -> c.fg)   ▸ ['h' 't' 't' 't' 't']
         run('bolide' 34) ▸ run('bolide' 10)
+
+        spinner.cells('bolide' 3 5 pal) ▸ run('bolide' 3)
+        spinner.cells('comet' 7 5 pal)  ▸ run('comet' 7)
+        spinner.cells('raider' 4 5 pal) ▸ run('raider' 4)
 
         run('raider' 0)        ▸ [{char:char(0x2806) fg:'h'}].concat [1..4].map(-> char:' ' fg:'t')
         run('raider' 4)[1]     ▸ {char:char(0x2806) fg:'h'}

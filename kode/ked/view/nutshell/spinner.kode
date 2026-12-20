@@ -7,8 +7,8 @@ use              ◆ flip flips
 ■spinner□view
 ###
     an animation in the cells left of the prompt while a turn is active
-    an animation is a pure function {step t cols colors} -> cols cells {char fg}
-    colors is the palette [head body tail], step counts the frames, t the seconds since the turn started
+    an animation is a pure function {step frame t cols colors} -> cols cells {char fg}
+    colors is the palette [head body tail], frame counts the drawn frames, step advances by 30/fps per frame, t the seconds since the turn started
     ticks between redraws write only the spinner cells to the terminal
     the turns run one in the bubble of each running tool, with a fixed animation, palette and background
 
@@ -166,7 +166,7 @@ use              ◆ flip flips
 
     @cells: name step cols colors ->
 
-        (spinner.animations[name] ? spinner.animations.comet) step:step t:step/30 cols:cols colors:colors
+        (spinner.animations[name] ? spinner.animations.comet) step:step frame:step t:step/30 cols:cols colors:colors
 
     colors: =>
 
@@ -200,7 +200,9 @@ use              ◆ flip flips
         spins = Array.from spinner.busy
         ⮐  if empty spins
         if ked?.frameDue?()
-            s.step += s.stepSize ? 1 for s in spins
+            for s in spins
+                s.step += s.stepSize ? 1
+                s.frame++
             ⮐
         out   = ''
         out  += s.tickOut() for s in spins
@@ -274,9 +276,5 @@ use              ◆ flip flips
         out
 
 spinner.animations[name] = flip.player rec for name,rec of flips
-
-for toolAnim,rx in spinner.TOOL
-    anim = spinner.animations[animName]
-    if rx[1] and anim ➜ spinner.animations[toolAnim] = anim
 
 export spinner
