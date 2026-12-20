@@ -81,6 +81,7 @@ use ../base         ◆ view colorslider rgbinput radio palette
         @redraw()
 
     paletteFocused: => @paletteView.hasFocus()
+    inputFocused:   => @inputs.some (i) -> i.hasFocus()
 
     pickerHeight: => @height + (@palette.length ? 2 : 0)
 
@@ -459,7 +460,7 @@ use ../base         ◆ view colorslider rgbinput radio palette
             'esc'            ➜ ⮐ @onEsc()
             'return'         ➜ ⮐ @onReturn()
             'delete'     
-            'backspace'      ➜ ⮐ @onDelete()
+            'backspace'      ➜ ⮐ @onDelete() if not @inputFocused()
             'cmd+left'       
             'cmd+right'      ➜ ⮐ @swapColors()
             'ctrl+c' 'cmd+c' ➜   clip.copy @hex() ; ⮐ true
@@ -477,8 +478,6 @@ use ../base         ◆ view colorslider rgbinput radio palette
     onDelete: =>
         
         ⮐ @removePaletteColor() if @paletteFocused()
-        for input in @inputs
-            ⮐  if input.hasFocus()
         @voidSelectedColor()
 
     layout: x y w h =>
