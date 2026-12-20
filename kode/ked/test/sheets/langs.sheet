@@ -5,8 +5,8 @@ children
         y           0%
         children
             .
-                text    kode
-                lines
+                syntax  kode
+                text
                     |# kode|
                     ||
                     use ../kxk ▪ post
@@ -41,8 +41,8 @@ children
         y           0%
         children
             .
-                text    js
-                lines
+                syntax  js
+                text
                     // javascript
                     ||
                     export function debounce(fn, ms = 200) {
@@ -76,8 +76,8 @@ children
         y           0%
         children
             .
-                text    ts
-                lines
+                syntax  ts
+                text
                     // typescript
                     ||
                     interface Item {
@@ -112,8 +112,8 @@ children
         y           0%
         children
             .
-                text    swift
-                lines
+                syntax  swift
+                text
                     // swift
                     ||
                     import Foundation
@@ -149,8 +149,8 @@ children
         y           0%
         children
             .
-                text    json
-                lines
+                syntax  json
+                text
                     |{   "#": "json",|
                     |    |
                     |    "version": "0.0",|
@@ -182,8 +182,8 @@ children
         y           33%
         children
             .
-                text    cpp
-                lines
+                syntax  cpp
+                text
                     // c++
                     ||
                     |#include <iostream>|
@@ -219,8 +219,8 @@ children
         y           33%
         children
             .
-                text    html
-                lines
+                syntax  html
+                text
                     <!DOCTYPE html>
                     ||
                     <html lang="en">
@@ -254,8 +254,8 @@ children
         y           33%
         children
             .
-                text    css
-                lines
+                syntax  css
+                text
                     /* css
                     ||
                     :root {
@@ -290,8 +290,8 @@ children
         y           33%
         children
             .
-                text    py
-                lines
+                syntax  py
+                text
                     |# python|
                     ||
                     from dataclasses import dataclass, field
@@ -325,8 +325,8 @@ children
         y           33%
         children
             .
-                text    sh
-                lines
+                syntax  sh
+                text
                     |#!bash|
                     ||
                     set -euo pipefail
@@ -360,8 +360,8 @@ children
         b           0%
         children
             .
-                text    zig
-                lines
+                syntax  zig
+                text
                     // zig
                     ||
                     const std = @import("std");
@@ -395,8 +395,8 @@ children
         b           0%
         children
             .
-                text    lua
-                lines
+                syntax  lua
+                text
                     -- lua
                     ||
                     local Queue = {}
@@ -432,8 +432,8 @@ children
         b           0%
         children
             .
-                text    pug
-                lines
+                syntax  pug
+                text
                     // pug
                     ||
                     doctype html
@@ -466,8 +466,8 @@ children
         b           0%
         children
             .
-                text    styl
-                lines
+                syntax  styl
+                text
                     // stylus
                     ||
                     accent = #f80
@@ -500,8 +500,8 @@ children
         b           0%
         children
             .
-                text    md
-                lines
+                syntax  md
+                text
                     |# Sheets|
                     ||
                     Every **text node** is a full *editor state*.

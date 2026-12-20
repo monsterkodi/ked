@@ -16,8 +16,8 @@ children
                 r           2
                 b           2
             .
-                text    md
-                lines
+                syntax  md
+                text
                     heading
                 x       4
                 y       1
@@ -35,8 +35,8 @@ children
                 flows       true
                 fg          |#cc1414|
             .
-                text    md
-                lines
+                syntax  md
+                text
                     som!
                 x       40%
                 y       20
@@ -45,8 +45,8 @@ children
                 scale   3
                 blocks  true
             .
-                text    md
-                lines
+                syntax  md
+                text
                     longer text that flows and flows and flows and flows into the sea.
                 x       4
                 y       13
@@ -55,8 +55,8 @@ children
                 bg      |#000000|
                 fg      |#2e2e73|
             .
-                text    md
-                lines
+                syntax  md
+                text
                     somx
                 x       4
                 y       14

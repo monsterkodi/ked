@@ -3,8 +3,8 @@ children
         bg          |#181818|
         children
             .
-                text    md
-                lines
+                syntax  md
+                text
                     raider
                 x       2
                 y       2
@@ -20,8 +20,8 @@ children
                 h           1
                 bg          |#212121|
             .
-                text    md
-                lines
+                syntax  md
+                text
                     kitt
                 x       2
                 y       4
@@ -37,8 +37,8 @@ children
                 h           1
                 bg          |#212121|
             .
-                text    md
-                lines
+                syntax  md
+                text
                     bolide
                 x       2
                 y       7
@@ -54,8 +54,8 @@ children
                 h           1
                 bg          |#212121|
             .
-                text    md
-                lines
+                syntax  md
+                text
                     radar
                 x       2
                 y       12
@@ -71,8 +71,8 @@ children
                 h           1
                 bg          |#111a2e|
             .
-                text    md
-                lines
+                syntax  md
+                text
                     equalizer
                 x       2
                 y       18
@@ -88,8 +88,8 @@ children
                 h           2
                 scale       2
             .
-                text    md
-                lines
+                syntax  md
+                text
                     tide
                 x       2
                 y       14
@@ -105,8 +105,8 @@ children
                 h           1
                 bg          |#111a2e|
             .
-                text    md
-                lines
+                syntax  md
+                text
                     pulse
                 x       2
                 y       30
@@ -122,8 +122,8 @@ children
                 h           1
                 bg          |#050505|
             .
-                text    md
-                lines
+                syntax  md
+                text
                     comet
                 x       2
                 y       9
@@ -139,8 +139,8 @@ children
                 h           1
                 bg          |#212121|
             .
-                text    md
-                lines
+                syntax  md
+                text
                     |raider |
                 x       2
                 y       21
@@ -157,8 +157,8 @@ children
                 h           2
                 bg          |#274a27|
             .
-                text    md
-                lines
+                syntax  md
+                text
                     bolide
                 x       2
                 y       24
@@ -175,8 +175,8 @@ children
                 h           2
                 bg          |#521616|
             .
-                text    md
-                lines
+                syntax  md
+                text
                     pulse
                 x       2
                 y       28

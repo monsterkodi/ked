@@ -9,8 +9,8 @@ children
                 b       1
                 erase   bg
             .
-                text    md
-                lines
+                syntax  md
+                text
                     |# hello world|
                     ||
                     |## h2 |

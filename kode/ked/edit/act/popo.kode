@@ -272,7 +272,9 @@ export ->
         if node = @popoEditorNodeWithFocus()
             @setMainCursor @posForPopoEditorPos(node node.editor.state.mainCursor())
 
-    extOfNode: node => nodeinfo.argOfNode(node) ? 'md'
+    extOfNode: node => node.syntax ? 'md'
+
+    syncNodeText: node => node.text = node.editor.state.s.lines.map (l) -> kseg.str l
 
     attachEditors: node=@rectree =>
 
@@ -367,14 +369,17 @@ export ->
                 st.syntax.setSegls node.s.lines
                 st.clearHistory()
             else
-                st.loadLines node.lines ? ['']
+                lines = layout.linesOf node
+                st.loadLines valid(lines) ? lines : ['']
 
             delete node.s
-            delete node.lines
 
             node.editor = ed
+            @syncNodeText node
 
-            st.on 'lines.changed' => @popoFit node
+            st.on 'lines.changed' =>
+                @syncNodeText node
+                @popoFit node
 
         st = node.editor.state
         if st.syntax.ext != @extOfNode node

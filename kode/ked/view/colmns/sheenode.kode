@@ -109,7 +109,7 @@ use ../nutshell     ◆ spinner
 
         @emit 'shee.node' @node
 
-    argKey: idx => idx == 0 ? nodeinfo.typeOfNode(@node) : @args[idx].name
+    argKey: idx => @args[idx].key ? (idx == 0 ? nodeinfo.typeOfNode(@node) : @args[idx].name)
 
     argValues: arg ->
 

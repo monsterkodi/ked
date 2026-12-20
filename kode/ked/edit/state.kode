@@ -9,7 +9,7 @@ import suact from './act/sue.js'
 
 ■state□events
     ###
-  󠀡󠀰󠀰󠀱󠀱󠁛󠀴󠀰󠀬󠀭󠀱󠀬󠀱󠀬󠀲󠁝handles basic text editing for the 󠀡󠀰󠀰󠀲󠀸󠁛󠀳󠀳󠀬󠀶󠀬󠀱󠀬󠀢󠀣󠁦󠁦󠁦󠁦󠀰󠀰󠀢󠀬󠀢󠀣󠀰󠀰󠀰󠀰󠀰󠀰󠀢󠁝editor
+  󠀡󠀰󠀰󠀱󠀱󠁛󠀴󠀰󠀬󠀭󠀱󠀬󠀱󠀬󠀲󠁝handles basic text editing for the 󠀡󠀰󠀰󠀱󠀸󠁛󠀳󠀱󠀬󠀶󠀬󠀱󠀬󠀢󠀣󠁦󠁦󠁦󠁦󠀰󠀰󠀢󠁝editor
     wraps text and editor state like cursors and selections in an immutable to simplify undo
     delegates almost all text manipulation to pure functions in tool▸belt to simplify testing
 
@@ -512,6 +512,7 @@ import suact from './act/sue.js'
         @rowCache = null
         @syntax.setSegls @s.lines
         @restoreSheet()
+        @emit 'lines.changed' belt.diffLines(oldLines @s.lines) if oldLines != @s.lines
         @emit 'colors.changed'
         mode.sueChanged @ if @s.sue != oldSue
 
@@ -527,6 +528,7 @@ import suact from './act/sue.js'
         @rowCache = null
         @syntax.setSegls @s.lines
         @restoreSheet()
+        @emit 'lines.changed' belt.diffLines(oldLines @s.lines) if oldLines != @s.lines
         @emit 'colors.changed'
         mode.sueChanged @ if @s.sue != oldSue
 

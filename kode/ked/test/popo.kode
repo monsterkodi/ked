@@ -21,7 +21,7 @@ typed = x y ->
     ked.editor.state.insert 'a'
     ked.editor.state.rectree.children[0]
 
-loaded = opt -> sheet [Object.assign({text:'md' lines:['x']} opt)]
+loaded = opt -> sheet [Object.assign({syntax:'md' text:['x']} opt)]
 
 vt = new vterm 0 0
 rects = -> vt.placements().filter((p) -> ked.t.imgNames[p.i] == 'cellrect').length
@@ -48,7 +48,7 @@ dims = node      -> [node.w node.h]
         rows = ked.editor.cells.rows
 
         bg.rect.abs   ▸ {x:0 y:0 w:cols h:rows}
-        text.text     ▸ 'md'
+        text.syntax   ▸ 'md'
         text.rect.abs ▸ {x:2 y:1 w:cols-4 h:rows-2}
         text.editor?  ▸ true
         ked.editor.state.s.lines.length ▸ rows
@@ -60,7 +60,7 @@ dims = node      -> [node.w node.h]
 
   ▸ the sheet editor hides its cursor while a node has focus
 
-        node = sheet([{text:'md' lines:['x'] x:1 y:1 w:5 h:2}])
+        node = sheet([{syntax:'md' text:['x'] x:1 y:1 w:5 h:2}])
         ked.editor.grabFocus()
         ked.draw()
         Object.keys(ked.editor.cursorIds).length ▸ 1
@@ -189,7 +189,7 @@ dims = node      -> [node.w node.h]
 
     ▸ clicks in wrapped nodes
 
-        node = loaded x:1 y:1 w:10 h:4 lines:['aaaa bbbbbbbb']
+        node = loaded x:1 y:1 w:10 h:4 text:['aaaa bbbbbbbb']
         st   = node.editor.state
         st.toggleWrapAll()
         ked.draw()
@@ -207,7 +207,7 @@ dims = node      -> [node.w node.h]
 
     ▸ mouse in nodes
 
-        node = loaded x:1 y:1 w:10 h:2 lines:['alpha beta']
+        node = loaded x:1 y:1 w:10 h:2 text:['alpha beta']
         ked.draw()
 
         ed = node.editor

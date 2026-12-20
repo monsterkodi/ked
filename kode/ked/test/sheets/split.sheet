@@ -12,8 +12,8 @@ children
                 y           0%
                 children
                     .
-                        text    kode
-                        lines
+                        syntax  kode
+                        text
                             |use ../../../kxk  ▪ kseg post|
                             |use ../tool       ◆ belt sue layout|
                             |use ../../theme   ◆ color|

@@ -17,8 +17,8 @@ children
                 b           2
                 children
                     .
-                        text    md
-                        lines
+                        syntax  md
+                        text
                             header
                         x       10%
                         y       3
@@ -49,8 +49,8 @@ children
                 b           2
                 children
                     .
-                        text    md
-                        lines
+                        syntax  md
+                        text
                             ||
                         x       1%
                         y       2
@@ -60,8 +60,8 @@ children
                         fg      |#f5ff69|
                         r       0
                     .
-                        text    md
-                        lines
+                        syntax  md
+                        text
                             hello world
                         x       14%
                         y       0

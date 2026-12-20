@@ -3,8 +3,8 @@ children
         bg          |#181818|
         children
             .
-                text    md
-                lines
+                syntax  md
+                text
                     lanka
                 x       2
                 y       2
@@ -20,8 +20,8 @@ children
                 h           1
                 bg          |#2e1d0e|
             .
-                text    md
-                lines
+                syntax  md
+                text
                     cherokee
                 x       2
                 y       4
@@ -37,8 +37,8 @@ children
                 h           1
                 bg          |#0f2a20|
             .
-                text    md
-                lines
+                syntax  md
+                text
                     tails
                 x       2
                 y       6
@@ -54,8 +54,8 @@ children
                 h           1
                 bg          |#1c1430|
             .
-                text    md
-                lines
+                syntax  md
+                text
                     hook
                 x       2
                 y       8
@@ -71,8 +71,8 @@ children
                 h           1
                 bg          |#2a0f08|
             .
-                text    md
-                lines
+                syntax  md
+                text
                     critter
                 x       2
                 y       10
@@ -89,8 +89,8 @@ children
                 bg          |#111a2e|
                 fps         30
             .
-                text    md
-                lines
+                syntax  md
+                text
                     rune
                 x       2
                 y       12
@@ -106,8 +106,8 @@ children
                 h           1
                 bg          |#2a2610|
             .
-                text    md
-                lines
+                syntax  md
+                text
                     mongol
                 x       2
                 y       14
@@ -123,8 +123,8 @@ children
                 h           1
                 bg          |#2e1d0e|
             .
-                text    md
-                lines
+                syntax  md
+                text
                     scrawl
                 x       2
                 y       16
@@ -140,8 +140,8 @@ children
                 h           1
                 bg          |#0f2a20|
             .
-                text    md
-                lines
+                syntax  md
+                text
                     test
                 x       2
                 y       18
@@ -159,8 +159,8 @@ children
                 scale       4
                 fps         10
             .
-                text    md
-                lines
+                syntax  md
+                text
                     lue
                 x       2
                 y       29
@@ -178,8 +178,8 @@ children
                 scale       2
                 fps         15
             .
-                text    md
-                lines
+                syntax  md
+                text
                     bugis
                 x       39
                 y       31
@@ -197,8 +197,8 @@ children
                 scale       2
                 fps         10
             .
-                text    md
-                lines
+                syntax  md
+                text
                     stars
                 x       2
                 y       21
@@ -215,8 +215,8 @@ children
                 bg          |#2a2610|
                 fps         30
             .
-                text    md
-                lines
+                syntax  md
+                text
                     subset
                 x       36
                 y       2
@@ -232,8 +232,8 @@ children
                 h           1
                 bg          |#2e1d0e|
             .
-                text    md
-                lines
+                syntax  md
+                text
                     tack
                 x       36
                 y       4
@@ -249,8 +249,8 @@ children
                 h           1
                 bg          |#0f2a20|
             .
-                text    md
-                lines
+                syntax  md
+                text
                     square
                 x       36
                 y       6
@@ -266,8 +266,8 @@ children
                 h           1
                 bg          |#1c1430|
             .
-                text    md
-                lines
+                syntax  md
+                text
                     bali
                 x       36
                 y       8
@@ -285,8 +285,8 @@ children
                 scale       4
                 fps         2
             .
-                text    md
-                lines
+                syntax  md
+                text
                     amhara
                 x       58
                 y       31
@@ -304,8 +304,8 @@ children
                 scale       6
                 fps         10
             .
-                text    md
-                lines
+                syntax  md
+                text
                     tigre
                 x       78
                 y       31
@@ -323,8 +323,8 @@ children
                 scale       6
                 fps         20
             .
-                text    md
-                lines
+                syntax  md
+                text
                     colon
                 x       36
                 y       14
@@ -340,8 +340,8 @@ children
                 h           2
                 bg          |#2e1d0e|
             .
-                text    md
-                lines
+                syntax  md
+                text
                     numeral
                 x       36
                 y       16
@@ -357,8 +357,8 @@ children
                 h           1
                 bg          |#0f2a20|
             .
-                text    md
-                lines
+                syntax  md
+                text
                     swirl
                 x       36
                 y       18
@@ -376,8 +376,8 @@ children
                 scale       2
                 fps         5
             .
-                text    md
-                lines
+                syntax  md
+                text
                     tibet
                 x       59
                 y       21
@@ -395,8 +395,8 @@ children
                 fps         15
                 scale       7
             .
-                text    md
-                lines
+                syntax  md
+                text
                     shad
                 x       69
                 y       21
@@ -414,8 +414,8 @@ children
                 scale       7
                 fps         15
             .
-                text    md
-                lines
+                syntax  md
+                text
                     yig
                 x       49
                 y       21

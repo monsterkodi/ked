@@ -3,8 +3,8 @@ children
         bg          |#181818|
         children
             .
-                text    md
-                lines
+                syntax  md
+                text
                     crazy
                 x       2
                 y       2
@@ -20,8 +20,8 @@ children
                 h           1
                 fps         4
             .
-                text    md
-                lines
+                syntax  md
+                text
                     wave
                     wave
                 x       2
@@ -39,8 +39,8 @@ children
                 fps         20
                 scale       2
             .
-                text    md
-                lines
+                syntax  md
+                text
                     rain
                 x       2
                 y       14
@@ -56,8 +56,8 @@ children
                 h           2
                 scale       2
             .
-                text    md
-                lines
+                syntax  md
+                text
                     |dna |
                 x       2
                 y       11

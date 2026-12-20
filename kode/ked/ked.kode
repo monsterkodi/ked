@@ -726,7 +726,7 @@ Object.assign nodeinfo.VIEWS label:label input:input number:number colorslider:c
             delete tab.stale
             ◯ @reloadFile() if not @editor.state.isDirty()
 
-    newSheet: => @newFile children:[{bg:'#111' children:[{text:'md' lines:[''] x:2 y:1 r:2 b:1}]}]
+    newSheet: => @newFile children:[{bg:'#111' children:[{syntax:'md' text:[''] x:2 y:1 r:2 b:1}]}]
 
     
     onFileChange: event =>

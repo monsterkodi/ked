@@ -53,8 +53,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |👩‍🌾|
                                                         x           1
                                                         y           1
@@ -72,8 +72,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🌷|
                                                         x           1
                                                         y           1
@@ -91,8 +91,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🐝|
                                                         x           1
                                                         y           1
@@ -110,8 +110,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🌱|
                                                         x           1
                                                         y           1
@@ -129,8 +129,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🐣|
                                                         x           1
                                                         y           1
@@ -148,8 +148,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🐑|
                                                         x           1
                                                         y           1
@@ -167,8 +167,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🌸|
                                                         x           1
                                                         y           1
@@ -186,8 +186,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🐇|
                                                         x           1
                                                         y           1
@@ -205,8 +205,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🌼|
                                                         x           1
                                                         y           1
@@ -224,8 +224,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🐛|
                                                         x           1
                                                         y           1
@@ -243,8 +243,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🌈|
                                                         x           1
                                                         y           1
@@ -262,8 +262,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🦋|
                                                         x           1
                                                         y           1
@@ -281,8 +281,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🐓|
                                                         x           1
                                                         y           1
@@ -318,8 +318,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🌻|
                                                         x           1
                                                         y           1
@@ -337,8 +337,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🌞|
                                                         x           1
                                                         y           1
@@ -356,8 +356,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |👨‍🌾|
                                                         x           1
                                                         y           1
@@ -375,8 +375,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🍉|
                                                         x           1
                                                         y           1
@@ -394,8 +394,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🌽|
                                                         x           1
                                                         y           1
@@ -413,8 +413,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🚜|
                                                         x           1
                                                         y           1
@@ -432,8 +432,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🍓|
                                                         x           1
                                                         y           1
@@ -451,8 +451,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🐄|
                                                         x           1
                                                         y           1
@@ -470,8 +470,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🌾|
                                                         x           1
                                                         y           1
@@ -489,8 +489,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🐖|
                                                         x           1
                                                         y           1
@@ -508,8 +508,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🍑|
                                                         x           1
                                                         y           1
@@ -527,8 +527,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🐞|
                                                         x           1
                                                         y           1
@@ -546,8 +546,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🌵|
                                                         x           1
                                                         y           1
@@ -583,8 +583,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🍂|
                                                         x           1
                                                         y           1
@@ -602,8 +602,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🧑‍🍳|
                                                         x           1
                                                         y           1
@@ -621,8 +621,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🍎|
                                                         x           1
                                                         y           1
@@ -640,8 +640,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🐈‍⬛|
                                                         x           1
                                                         y           1
@@ -659,8 +659,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🥧|
                                                         x           1
                                                         y           1
@@ -678,8 +678,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🍄|
                                                         x           1
                                                         y           1
@@ -697,8 +697,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🦃|
                                                         x           1
                                                         y           1
@@ -716,8 +716,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🎃|
                                                         x           1
                                                         y           1
@@ -735,8 +735,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🌰|
                                                         x           1
                                                         y           1
@@ -754,8 +754,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🦔|
                                                         x           1
                                                         y           1
@@ -773,8 +773,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🍁|
                                                         x           1
                                                         y           1
@@ -792,8 +792,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🍐|
                                                         x           1
                                                         y           1
@@ -811,8 +811,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🦊|
                                                         x           1
                                                         y           1
@@ -848,8 +848,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🦉|
                                                         x           1
                                                         y           1
@@ -867,8 +867,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |☕|
                                                         x           1
                                                         y           1
@@ -886,8 +886,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🎄|
                                                         x           1
                                                         y           1
@@ -905,8 +905,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🧑‍🎄|
                                                         x           1
                                                         y           1
@@ -924,8 +924,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🍪|
                                                         x           1
                                                         y           1
@@ -943,8 +943,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🧣|
                                                         x           1
                                                         y           1
@@ -962,8 +962,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🐻‍❄️|
                                                         x           1
                                                         y           1
@@ -981,8 +981,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |⛄|
                                                         x           1
                                                         y           1
@@ -1000,8 +1000,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🦌|
                                                         x           1
                                                         y           1
@@ -1019,8 +1019,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🐧|
                                                         x           1
                                                         y           1
@@ -1038,8 +1038,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🌙|
                                                         x           1
                                                         y           1
@@ -1057,8 +1057,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🎁|
                                                         x           1
                                                         y           1
@@ -1076,8 +1076,8 @@ children
                                                 pattern     |·|
                                                 children
                                                     .
-                                                        text        md
-                                                        lines
+                                                        syntax      md
+                                                        text
                                                             |🔔|
                                                         x           1
                                                         y           1
@@ -1104,8 +1104,8 @@ children
                                         pattern     |·|
                                         children
                                             .
-                                                text        md
-                                                lines
+                                                syntax      md
+                                                text
                                                     |🧑‍🌾|
                                                 x           6
                                                 y           0
@@ -1114,8 +1114,8 @@ children
                                                 scale       7
                                                 bg          |#fff1c1|
                                             .
-                                                text        md
-                                                lines
+                                                syntax      md
+                                                text
                                                     |the farmer's year|
                                                 x           4
                                                 y           8

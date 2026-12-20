@@ -3,8 +3,8 @@ children
         bg          |#111|
         children
             .
-                text    md
-                lines
+                syntax  md
+                text
                     ||
                 x       2
                 y       1

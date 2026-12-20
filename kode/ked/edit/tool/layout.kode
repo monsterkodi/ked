@@ -235,24 +235,22 @@ use               ◆ belt sue nodeinfo
 
     @dataNode: node ->
 
-        out    = {}
-        type   = nodeinfo.typeOfNode node
-        editor = nodeinfo.nodePaints(node) == 'editor'
+        out = {}
 
         for key,value of node
-            continue if key in ['rect' 'title' 'index' 'regions' 'rendered' 'grid' 'rows' 'editor' 'view' 's' 'lines']
+            continue if key in ['rect' 'title' 'index' 'regions' 'rendered' 'grid' 'rows' 'editor' 'view' 's']
             if key == 'children'
                 out.children = value.map (child) => @dataNode child
             else
                 out[key] = value
-            out.lines = @linesOf(node) if editor and key == type
 
         out
 
-    @linesOf: node -> 
-        
-        if node?.editor?
-            ⮐ node.editor.state.s.lines.map (l) -> kseg.str l
+    @linesOf: node ->
+
+        text = node?.text
+        ⮐ text if text is arr
+        ⮐ String(text).split '\n' if text?
         []
 
     @textOf: node -> @linesOf(node).join '\n'
@@ -561,7 +559,7 @@ use               ◆ belt sue nodeinfo
         node  = @nodeAtPos(state pos) ? state.rectree
         lines = text.split '\n'
         rect  = node.rect.abs
-        child = {text:'md' lines:lines fit:true x:pos[0]-rect.x y:pos[1]-rect.y}
+        child = {syntax:'md' text:lines fit:true x:pos[0]-rect.x y:pos[1]-rect.y}
         size  = @fitSize child lines
         child.w = size.w
         child.h = size.h
