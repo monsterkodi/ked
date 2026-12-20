@@ -350,7 +350,7 @@ syntax
     section top                             #ccf   
     section                                 #aaf   
     test_icon                               #99f   
-    test_name                               #ccf   
+    test_name                               #aaf   
     argument                                #bbf   
     punct argument                          #668   
     number hex                              #aaf   
@@ -645,7 +645,7 @@ syntax
     punct dir                               #44a   
     dir_punct                               #226   
     file_log                                #bbf   
-    file_txt                                #aaf   
+    file_txt                                #ccf   
     file_text                               #aaf   
     file_styl                               #f08   
     file_mov                                #b05   
