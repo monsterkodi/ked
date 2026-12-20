@@ -120,10 +120,11 @@ use fs net readline
                 ⮐ result
         ⮐ kedbridge.textResult 'not followed' if not (args.transcript is str) or slash.name(args.transcript) != @claudeSession
         switch name
-            'session.state'  ➜ @onSessionState data
-            'tool.run'       ➜ @onToolRun data
-            'tool.run.done'  ➜ @onToolRunDone data
-            'turn.step.text' ➜ @onStepText data
+            'session.state'   ➜ @onSessionState data
+            'session.compact' ➜ post.emit 'nutshell.update' compact:true
+            'tool.run'        ➜ @onToolRun data
+            'tool.run.done'   ➜ @onToolRunDone data
+            'turn.step.text'  ➜ @onStepText data
         kedbridge.textResult 'ok'
 
     @eventLine: name data ->

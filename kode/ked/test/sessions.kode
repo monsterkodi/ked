@@ -555,6 +555,11 @@ lineInfo = file needle ->
         edits ▸ [['a.kode' '/w/a.kode']]
         post.removeListener 'nutshell.message' grabEdit
 
+        updates = []
+        ◯ send 'session.compact' {trigger:'auto'}
+        ◯ send 'session.compact' {trigger:'auto'} slash.path(proj 'other.jsonl')
+        updates ▸ [{compact:true}]
+
         post.removeListener 'nutshell.update'  grabUpdate
         post.removeListener 'nutshell.message' grabText
         server.unfollow()

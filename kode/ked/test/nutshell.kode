@@ -1947,6 +1947,21 @@ outsideBody = """
         press 'cmd+return'
         nutshell.spinner.animationName() ▸ 'raider'
 
+    ▸ an auto compaction shows the compact animation until the turn ends
+
+        setup coco:{}
+        nutshell.spinner.busy ▸ false
+        post.emit 'nutshell.update' compact:true
+        nutshell.spinner.busy ▸ true
+        nutshell.spinner.animationName() ▸ 'pulse'
+        post.emit 'nutshell.update' turn:'start'
+        post.emit 'nutshell.update' action:'tool' tool:'Bash'
+        nutshell.spinner.animationName() ▸ 'pulse'
+        post.emit 'nutshell.update' turn:'end'
+        nutshell.spinner.busy ▸ false
+        post.emit 'nutshell.update' turn:'start'
+        nutshell.spinner.animationName() ▸ 'raider'
+
     ▸ the prompt bubble shows at once and adopts the transcript echo
 
         setup coco:{feeding:(-> true)} prompt:['from the feed'] focus:'prompt'

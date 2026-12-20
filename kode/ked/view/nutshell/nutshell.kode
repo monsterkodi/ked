@@ -73,6 +73,9 @@ use              ◆ turns prompt spinner status nutmenu
             post.emit 'redraw'
             ⮐
         @spinner.setBusy(update.turn == 'start') if update?.turn
+        if update?.compact
+            @spinner.setBusy true
+            @spinner.mode = 'compact'
         if update?.hasOwnProperty('action')
             @spinner.setBusy true if update.action
 
