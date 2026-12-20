@@ -1157,7 +1157,7 @@ outsideBody = """
         ked.screen.get_bg(x+indent+9 y+5) ▸ theme.diff['add couple']
         ked.screen.get_bg(x+1 y+5)        ▸ theme.nutshell.bg
         ked.screen.get_char(x+indent+4 y+5) ▸ '2'
-        row(y+1).includes('a.kode')       ▸ true
+        row(y+1).includes(differfile.fileText('src/a.kode')) ▸ true
         turns.files[0].visible()          ▸ true
         turns.files[0].cells.y            ▸ y+1
 

@@ -1,5 +1,6 @@
-use ../../../kxk ▪ post
+use ../../../kxk ▪ post kseg
 use ../../theme  ◆ theme
+use ../../util   ◆ diritem
 use ../base      ◆ crumps
 
 ■differfile□crumps
@@ -16,11 +17,18 @@ use ../base      ◆ crumps
         @setColor 'rule'  theme.diff.divider
         @setColor 'empty' @color.bg
 
+        @fileStyle = 'row'
         @key = null
 
-    @textForPath: path -> '  ' + crumps.textForPath(path)
+    @fileText: path -> diritem.row(type:'file' path:path false).text
 
-    @bubbleCol: path -> 2 + crumps.bubbleCol(path)
+    @textForPath: path ->
+
+        parts = crumps.partsOfPath path
+        parts[parts.length-1] = differfile.fileText path
+        '  ' + parts.map((p) -> " #{p} ").join('')
+
+    @bubbleCol: path -> kseg.width(differfile.textForPath(path)) - kseg.width(differfile.fileText(path)) - 1
 
     set: root path status =>
 

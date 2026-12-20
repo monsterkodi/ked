@@ -661,12 +661,12 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         one.differ.diff.files   ▸ ['f.txt']
         one.differ.diff.cursor  ▸ 0
         one.differ.diff.top     ▸ 0
-        one.differ.diff.new     ▸ ['   f.txt ' '' 'one' 'TWO' 'three']
-        one.differ.diff.old     ▸ ['   f.txt ' '' 'one' 'two' 'three']
+        one.differ.diff.new     ▸ [differfile.textForPath('f.txt') '' 'one' 'TWO' 'three']
+        one.differ.diff.old     ▸ [differfile.textForPath('f.txt') '' 'one' 'two' 'three']
 
         one =◯ query overlays:['differ'] rows:3
-        one.differ.diff.new     ▸ ['   f.txt ' '' 'one']
-        one.differ.diff.old     ▸ ['   f.txt ' '' 'one']
+        one.differ.diff.new     ▸ [differfile.textForPath('f.txt') '' 'one']
+        one.differ.diff.old     ▸ [differfile.textForPath('f.txt') '' 'one']
 
         one =◯ query overlays:['differ'] rows:0
         one.differ.diff.new?    ▸ false

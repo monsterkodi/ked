@@ -297,10 +297,14 @@ actions = c ->
         ked.screen.init()
         f.layout 0 0 30 1
         f.draw()
-        f.bubble.item.tilde ▸ 'a.kode'
+        f.bubble.item.tilde ▸ "#{icons.kode} a"
         ked.screen.row(0)[0..1] ▸ '✔ '
-        differfile.textForPath('src/a.kode') ▸ '   src  a.kode '
-        differfile.bubbleCol('src/a.kode')   ▸ 2+crumps.bubbleCol('src/a.kode')
+        differfile.textForPath('src/a.kode') ▸ "   src  #{icons.kode} a "
+        differfile.textForPath('src/a.txt')  ▸ "   src  #{icons.txt ? icons.file} a.txt "
+        differfile.textForPath('a.kode')     ▸ "   #{icons.kode} a "
+        differfile.bubbleCol('src/a.kode')   ▸ 8
+        differfile.bubbleCol('a.kode')       ▸ 3
+        kseg.str(kseg(differfile.textForPath('src/a.kode'))[8..]) ▸ "#{f.bubble.item.tilde} "
         # f.bubble.color.bg   ▸ theme.diff['file added']
         ked.screen.get_fg(29 0) ▸ theme.diff.divider
         f.crumbs.hoverIndex = 0
@@ -308,6 +312,33 @@ actions = c ->
         f.onBubbleAction 'click' {}
         sent.map((s) -> s[1]) ▸ ['/root/src' '/root/src/a.kode']
         sent.map((s) -> s[0]) ▸ ['dir' 'file']
+
+    ▸ differfile shows test files like the dirtree
+
+        f = new differfile ked.screen 'test_differfile_test'
+        f.set '/root' 'k/test/t.kode' 'modified'
+        ked.screen.init()
+        f.layout 0 0 30 1
+        f.draw()
+        f.bubble.item.tilde ▸ '▷ t'
+        f.bubble.syntax.getClass(1 0) ▸ 'test_icon'
+        f.bubble.syntax.getClass(3 0) ▸ 'test_name'
+        differfile.textForPath('k/test/t.kode') ▸ '   k  test  ▷ t '
+
+    ▸ plain file bubbles color test files like the dirtree
+
+        c = mk 'k/test/t.js'
+        draw c
+        c.bubble.item.tilde ▸ 't.js'
+        c.bubble.syntax.getClass(1 0) ▸ 'test_name'
+
+        c = mk 'k/src/t.kode'
+        draw c
+        c.bubble.item.spans ▸ undefined
+
+        c = mk 'k/test/t.txt'
+        draw c
+        c.bubble.item.spans ▸ undefined
 
     ▸ searcherfile
 

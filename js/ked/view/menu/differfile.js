@@ -4,8 +4,11 @@ var differfile
 
 import kxk from "../../../kxk.js"
 let post = kxk.post
+let kseg = kxk.kseg
 
 import theme from "../../theme/theme.js"
+
+import diritem from "../../util/diritem.js"
 
 import crumps from "../base/crumps.js"
 
@@ -21,17 +24,30 @@ differfile = (function ()
         this.setColor('bg',theme.diff['divider bg'])
         this.setColor('rule',theme.diff.divider)
         this.setColor('empty',this.color.bg)
+        this.fileStyle = 'row'
         this.key = null
+    }
+
+    differfile["fileText"] = function (path)
+    {
+        return diritem.row({type:'file',path:path,false:false}).text
     }
 
     differfile["textForPath"] = function (path)
     {
-        return '  ' + crumps.textForPath(path)
+        var parts
+
+        parts = crumps.partsOfPath(path)
+        parts[parts.length - 1] = differfile.fileText(path)
+        return '  ' + parts.map(function (p)
+        {
+            return ` ${p} `
+        }).join('')
     }
 
     differfile["bubbleCol"] = function (path)
     {
-        return 2 + crumps.bubbleCol(path)
+        return kseg.width(differfile.textForPath(path)) - kseg.width(differfile.fileText(path)) - 1
     }
 
     differfile.prototype["set"] = function (root, path, status)
@@ -68,4 +84,4 @@ differfile = (function ()
 
 export default differfile;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZGlmZmVyZmlsZS5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4va29kZS9rZWQvdmlldy9tZW51L2RpZmZlcmZpbGUua29kZSJdLCJtYXBwaW5ncyI6Ijs7OztPQUFhLFVBQUE7SUFBTTs7T0FDQSxZQUFUOztPQUNTLGFBQVo7OztBQUVOLGNBQUQ7OzJCQUFZO2FBTVIsWUFBRyxRQUFPOzs7O21EQUVBLE9BQU87UUFFYixLQUFDLFNBQVMsS0FBUSxNQUFNLEtBQUs7UUFDN0IsS0FBQyxTQUFTLE9BQVEsTUFBTSxLQUFLO1FBQzdCLEtBQUMsU0FBUyxRQUFRLEtBQUMsTUFBTTtRQUV6QixLQUFDLE1BQU07OztJQUVYLFlBQUMsMEJBQWE7O2VBQVEsT0FBTyxPQUFPLFlBQVk7OztJQUVoRCxZQUFDLHdCQUFXOztlQUFRLElBQUksT0FBTyxVQUFVOzs7MEJBRXpDLGtCQUFLLE1BQUssTUFBSzs7OztRQUVYLEtBQUMsU0FBUztRQUNWLEtBQUMsVUFBVTtRQUVYLFNBQVMsUUFBUTtZQUNYLFFBQU8sS0FBQzs7OztRQUNkLEtBQUMsTUFBTTtRQUVQLEtBQUMsT0FBTztrREFDRjs7OzBCQUVWLHNCQUFTOzs7O1FBRUwsNkNBQVk7WUFDVCxNQUFNLFNBQVEsVUFBVyxLQUFDOztZQUN6QixTQUFTLEtBQUMsT0FBTyxNQUFNLGNBQWMsVUFBVSxLQUFDLE9BQU8sTUFBTSxjQUFjO1lBQzNFLEtBQUssS0FBSyxZQUFXLFNBQVMsWUFBWTs7ZUFDOUM7OztXQXRDUDs7O2VBd0NNIn0=
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZGlmZmVyZmlsZS5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4va29kZS9rZWQvdmlldy9tZW51L2RpZmZlcmZpbGUua29kZSJdLCJtYXBwaW5ncyI6Ijs7OztPQUFhLFVBQUE7SUFBTTtJQUFLOztPQUNMLFlBQVQ7O09BQ1MsY0FBUjs7T0FDUSxhQUFaOzs7QUFFTixjQUFEOzsyQkFBWTthQU1SLFlBQUcsUUFBTzs7OzttREFFQSxPQUFPO1FBRWIsS0FBQyxTQUFTLEtBQVEsTUFBTSxLQUFLO1FBQzdCLEtBQUMsU0FBUyxPQUFRLE1BQU0sS0FBSztRQUM3QixLQUFDLFNBQVMsUUFBUSxLQUFDLE1BQU07UUFFekIsS0FBQyxZQUFZO1FBQ2IsS0FBQyxNQUFNOzs7SUFFWCxZQUFDLHVCQUFVOztlQUFRLFFBQVEsS0FBSSxLQUFLLE9BQU8sS0FBSyxLQUFLLE1BQUEsUUFBTzs7O0lBRTVELFlBQUMsMEJBQWE7Ozs7UUFFVixRQUFRLE9BQU8sWUFBWTtRQUMzQixNQUFNLE1BQU0sU0FBTyxLQUFLLFdBQVcsU0FBUztlQUM1QyxPQUFPLE1BQU0sY0FBSzs7dUJBQVU7V0FBTSxLQUFLOzs7SUFFM0MsWUFBQyx3QkFBVzs7ZUFBUSxLQUFLLE1BQU0sV0FBVyxZQUFZLFNBQVMsS0FBSyxNQUFNLFdBQVcsU0FBUyxTQUFTOzs7MEJBRXZHLGtCQUFLLE1BQUssTUFBSzs7OztRQUVYLEtBQUMsU0FBUztRQUNWLEtBQUMsVUFBVTtRQUVYLFNBQVMsUUFBUTtZQUNYLFFBQU8sS0FBQzs7OztRQUNkLEtBQUMsTUFBTTtRQUVQLEtBQUMsT0FBTztrREFDRjs7OzBCQUVWLHNCQUFTOzs7O1FBRUwsNkNBQVk7WUFDVCxNQUFNLFNBQVEsVUFBVyxLQUFDOztZQUN6QixTQUFTLEtBQUMsT0FBTyxNQUFNLGNBQWMsVUFBVSxLQUFDLE9BQU8sTUFBTSxjQUFjO1lBQzNFLEtBQUssS0FBSyxZQUFXLFNBQVMsWUFBWTs7ZUFDOUM7OztXQTdDUDs7O2VBK0NNIn0=

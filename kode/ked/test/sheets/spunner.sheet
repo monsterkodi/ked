@@ -36,7 +36,7 @@ children
                 y           8
                 w           32
                 h           2
-                fps         15
+                fps         20
                 scale       2
             .
                 text    md
@@ -55,7 +55,6 @@ children
                 w           32
                 h           2
                 scale       2
-                fps         30
             .
                 text    md
                 lines

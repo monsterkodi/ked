@@ -33,7 +33,7 @@ flips =
         color:  seq:dna.level pick:'cell'
 
     rain:
-        glyph:  seq:rain.glyph[0] speed:[0.75 1] phase:'random'
+        glyph:  seq:rain.glyph[0] speed:[1 1.5]  phase:'random'
         color:  seq:rain.level    speed:[0.75 1] phase:'random' pick:'round'
 
     wag:

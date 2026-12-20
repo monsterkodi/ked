@@ -128,6 +128,9 @@ use              ◆ view crumbs bubble
         if @fileStyle == 'row'
             file = valid(@ext) ? "#{name}.#{@ext}" : name
             ⮐ diritem.row path:(valid(@dir) ? slash.path(@dir file) : file) type:'file' false
+        path = valid(@dir) ? slash.path(@dir @file) : @file
+        if diritem.testSymbol type:'file' path:path
+            ⮐ text:name spans:[start:0 length:kseg(name).length clss:'test_name']
         text:name
 
     fileText: => @fileRow()?.text ? ''
