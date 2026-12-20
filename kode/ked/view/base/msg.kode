@@ -78,11 +78,11 @@ use ../base      ◆ bubble
         segs   = (w > 3 ? segs[0...kseg.segiAtWidth(segs w-3)].concat(['…']) : [segs[0]]) if kseg.width(segs) > w-2
         x      = 1
 
-        @cells.set 0 0 '\ue0b6' bg edge
+        @cells.set 0 0 '' bg edge
         for ch,i in segs
             fg = i == 0 ? (@fg ? colors.symbol) : colors.fg
             @cells.set x 0 ch fg bg
             x += max 1 kseg.segWidth(ch)
-        @cells.set w-1 0 '\ue0b4' bg edge
+        @cells.set w-1 0 '' bg edge
 
 export msg
