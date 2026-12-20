@@ -27,6 +27,8 @@ use              ◆ view
 
     set: @text ->
 
+    showText: text => @set text
+
     width: -> kseg.width @text
 
     onMouse: event =>

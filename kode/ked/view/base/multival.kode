@@ -7,7 +7,7 @@ use              ◆ label input number view dropdown
 ###
     a row of labeled fields, one per field name
 
-    ❖ opt  {label dropdown number}  # number makes the fields numbers, dropdown dropdowns, the rest is passed on to them
+    ❖ opt  {label dropdown number readonly}  # number makes the fields numbers, dropdown dropdowns, readonly labels, the rest is passed on to them
 ###
 
     @: @screen @name @fields @opt={} ->
@@ -26,10 +26,11 @@ use              ◆ label input number view dropdown
             
             name = "#{@name}_#{field}"
             if
+                @opt.readonly ➜ inp = new label    @screen name Object.assign({} @opt)
                 @opt.dropdown ➜ inp = new dropdown @screen name @opt
                 @opt.number   ➜ inp = new number   @screen name @opt
                               ➜ inp = new input    @screen name @opt
-            inp.drawUnfocusedCursors = false if not @opt.dropdown
+            inp.drawUnfocusedCursors = false if inp is input
             @inputs.push inp
             @items.push  inp
             

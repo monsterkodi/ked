@@ -29,7 +29,8 @@
                    {type:'int'     name:'value'}]
         input:    [{type:'string'  name:'text'}  
                    {type:'int'     name:'max'  }]
-        text:     [{type:'string'  name:'syntax'    key:'syntax'}]
+        text:     [{type:'lines'   name:'text'}
+                   {type:'string'  name:'syntax'}]
         erase:    [{type:'strings' name:'channels'  values:['bg' 'fg' 'char'] multi:true}]
         pattern:  [{type:'string'  name:'chars'}]
         spinner:  [{type:'strings' name:'animation' values:'spinner.animations'} 

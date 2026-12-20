@@ -2,7 +2,7 @@
 use ../../../kxk    ◆ post
 use ../../theme     ◆ theme
 use ../../edit/tool ◆ layout nodeinfo
-use ../base         ◆ view input multival
+use ../base         ◆ view input label multival
 use ../nutshell     ◆ spinner
 
 ■sheenode□view
@@ -46,10 +46,13 @@ use ../nutshell     ◆ spinner
 
     rowFor: arg i =>
 
+        readonly = arg.type == 'lines'
         dropdown = arg.type == 'strings' and not arg.multi
         number   = arg.type == 'int'
-        row = new multival @screen "#{@name}_arg#{i}" [arg.name] minWidth:4 label:{width:9} dropdown:dropdown number:number min:0
+        row = new multival @screen "#{@name}_arg#{i}" [arg.name] minWidth:4 label:{width:9} dropdown:dropdown number:number readonly:readonly min:0
         input = row.inputs[0]
+        if readonly
+            ⮐ row
         if dropdown
             input.setValues @argValues(arg)
         else
@@ -69,7 +72,7 @@ use ../nutshell     ◆ spinner
         @height     = 1 + 2*(@argCount+2)
         @rows       = args.map (arg i) => @rowFor arg i
         @items      = @rows.concat [@xwrInput @yhbInput]
-        @focusRing  = @rows.map((r) -> r.inputs[0]).concat @posInputs
+        @focusRing  = @rows.map((r) -> r.inputs[0]).filter((i) -> not (i is label)).concat @posInputs
         @mouseItems = @items
         @wheelItems = @items
 
@@ -109,7 +112,7 @@ use ../nutshell     ◆ spinner
 
         @emit 'shee.node' @node
 
-    argKey: idx => @args[idx].key ? (idx == 0 ? nodeinfo.typeOfNode(@node) : @args[idx].name)
+    argKey: idx => idx == 0 ? nodeinfo.typeOfNode(@node) : @args[idx].name
 
     argValues: arg ->
 
@@ -124,6 +127,7 @@ use ../nutshell     ◆ spinner
         switch arg.type
             'items'   ➜ ⮐ (value is arr ? value : [value]).map((i) -> i.label ? i).join ' '
             'strings' ➜ ⮐ value is arr ? value.join(' ') : String(value)
+            'lines'   ➜ ⮐ layout.linesOf(text:value)[0] ? ''
 
         String value
 
@@ -132,6 +136,8 @@ use ../nutshell     ◆ spinner
         words = text.trim().split(/\s+/).filter (w) -> w.length
 
         switch arg.type
+            'lines'
+                ⮐ undefined
             'int'
                 ⮐ null if empty words
                 ⮐ undefined if not /^\d+$/.test words[0]
