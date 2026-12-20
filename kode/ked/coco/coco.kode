@@ -264,7 +264,7 @@ use fs net readline
         @unfollow()
         @feedDir     = dir
         @feedSession = session
-        log "#{w3 ''} #{w2 'follow'.padEnd(16)} #{b8 (session ? session[...8] : 'newest')} #{dir}" if @log
+        log "#{w3 ''} #{w2 'follow'.padEnd(16)} #{b8 (session ? session[...8] : 'newest')} #{pretty.path slash.tilde(dir)}" if @log
         post.emit 'coco.session' session
         @feedTimer = setInterval @pollFeed 500
         @feedTimer.unref()

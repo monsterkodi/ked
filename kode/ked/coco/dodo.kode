@@ -7,21 +7,21 @@ use ../edit/tool ◆ belt
     the diff of the files claude changed in one turn, made from the Edit and Write results of the transcript
 
     ❖ hunk   {oldStart oldLines newStart newLines lines}   # one hunk of a structuredPatch, starts are 1-based, lines start with ' ' '-' '+' or '\'
-    ❖ op     {hunks content original create}              # one Edit or Write result of a file. content: the text a Write left, original: the text before, when the transcript has it
-    ❖ edits  {path: [op…]}                                  # the ops of a turn by absolute file path, in the order they happened
+    ❖ op     {hunks content original create}               # one Edit or Write result of a file. content: the text a Write left, original: the text before, when the transcript has it
+    ❖ edits  {path: [op…]}                                 # the ops of a turn by absolute file path, in the order they happened
 ###
 
     @reverse: text hunks ->
 
-        ⮐ null if not text is str or not Array.isArray hunks
+        ⮐  if not text is str or not hunks is arr
 
         lines = text.split '\n'
         for hunk in hunks.slice().sort((a b) -> b.newStart - a.newStart)
-            ⮐ null if not Array.isArray(hunk?.lines) or not Number.isInteger(hunk.newStart)
+            ⮐  if not Array.isArray(hunk?.lines) or not Number.isInteger(hunk.newStart)
             news = hunk.lines.filter((l) -> l[0] in ' +').map((l) -> l.slice(1))
             olds = hunk.lines.filter((l) -> l[0] in ' -').map((l) -> l.slice(1))
             at   = max 0 hunk.newStart-1
-            ⮐ null if lines.slice(at at+news.length).join('\n') != news.join('\n')
+            ⮐  if lines.slice(at at+news.length).join('\n') != news.join('\n')
             lines.splice at news.length olds…
         lines.join '\n'
 
@@ -29,10 +29,10 @@ use ../edit/tool ◆ belt
 
         text = final
         for op in ops.slice().reverse()
-            ⮐ null if op.create
+            ⮐  null if op.create
             text = dodo.reverse text op.hunks
-            ⮐ undefined if not text?
-            ⮐ undefined if op.original is str and op.original != text
+            ⮐  if not text?
+            ⮐  if op.original is str and op.original != text
         text
 
     @CONTEXT: 3
@@ -41,8 +41,8 @@ use ../edit/tool ◆ belt
 
     @diff: rel old now ->
 
-        ⮐ '' if old == now
-        ⮐ belt.gitDiffForNewFile rel now if not old?
+        ⮐  '' if old == now
+        ⮐  belt.gitDiffForNewFile rel now if not old?
 
         a = dodo.lines old
         b = dodo.lines now
@@ -51,7 +51,7 @@ use ../edit/tool ◆ belt
 
     @lines: text ->
 
-        ⮐ [] if empty text
+        ⮐  [] if empty text
         parts = text.split '\n'
         lines = parts.slice(0 -1).map (l) -> l + '\n'
         lines.push parts[-1] if parts[-1].length
@@ -65,14 +65,14 @@ use ../edit/tool ◆ belt
         suf += 1 while suf < a.length-pre and suf < b.length-pre and a[a.length-1-suf] == b[b.length-1-suf]
 
         mid = dodo.myers a.slice(pre a.length-suf) b.slice(pre b.length-suf)
-        Array(pre).fill(' ').concat mid, Array(suf).fill(' ')
+        Array(pre).fill(' ').concat mid Array(suf).fill(' ')
 
     @myers: a b ->
 
         n   = a.length
         m   = b.length
         max = n + m
-        ⮐ [] if max == 0
+        ⮐  [] if max == 0
         off   = max + 1
         v     = new Int32Array 2*max+3
         trace = []
@@ -138,7 +138,7 @@ use ../edit/tool ◆ belt
         changed = []
         for row,i in rows
             changed.push i if row[0] != ' '
-        ⮐ [] if empty changed
+        ⮐  [] if empty changed
 
         ctx    = dodo.CONTEXT
         groups = [[changed[0] changed[0]]]
@@ -154,7 +154,7 @@ use ../edit/tool ◆ belt
             news = span.filter((r) -> r[0] != '-').length
             os   = olds ? rows[s][1]+1 : rows[s][1]
             ns   = news ? rows[s][2]+1 : rows[s][2]
-            range = (start count) -> count == 1 ? "#{start}" : "#{start},#{count}"
+            range = start count -> count == 1 ? "#{start}" : "#{start},#{count}"
             out.push "@@ -#{range(os olds)} +#{range(ns news)} @@"
             for [op ai bi] in span
                 line = op == '+' ? b[bi] : a[ai]
@@ -172,7 +172,7 @@ use ../edit/tool ◆ belt
 
     @relative: path root ->
 
-        ⮐ slash.relative path root if root is str and path.startsWith(root + '/')
+        ⮐  slash.relative path root if root is str and path.startsWith(root + '/')
         path
 
     @turnDiff: edits root disk=true ->
@@ -186,7 +186,7 @@ use ../edit/tool ◆ belt
                 try
                     now = fs.readFileSync(path).toString()
                 catch err
-                    now = null
+                    now = undefined
             old = now? ? dodo.original(ops now) : undefined
             if old == undefined
                 hunks = []

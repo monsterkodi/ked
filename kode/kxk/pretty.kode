@@ -48,7 +48,7 @@ use ◆ klor slash
             sec < 60*60*24  ➜ [sec/(60*60)   'hours'   1]
                             ➜ [sec/(60*60*24) 'days'   1]
 
-        numStr = @number val, decimals:decimals
+        numStr = @number val decimals:decimals
         unit = unit[0...-1] if numStr == '1'
         "#{numStr} #{unit}"
 
@@ -60,11 +60,11 @@ use ◆ klor slash
         
         UNITS = [ 'bytes' 'kB' 'MB' 'GB' 'TB' ]
 
-        exponent = Math.min Math.floor(Math.log10(number)/3), UNITS.length - 1
+        exponent = Math.min Math.floor(Math.log10(number)/3) UNITS.length - 1
         number  /= Math.pow 1000 exponent
         
-        numStr = @number number, decimals:0
-        numStr + ' ' + @deplural(UNITS[exponent], numStr)
+        numStr = @number number decimals:0
+        numStr + ' ' + @deplural(UNITS[exponent] numStr)
         
     @number: number opt={} ->
         
@@ -102,10 +102,10 @@ use ◆ klor slash
             v > 999    ➜ "#{Math.floor(v/1000)}k"
                        ➜ "#{v}"
 
-    @path:     p c=klor.y5 -> p.split('/').map((n) -> c(n)).join(klor.dim(c('/')))
+    @path:     p c=klor.b8 -> p.split('/').map((n) -> c(n)).join(klor.dim(c('/')))
     @ext:      e c=klor.y3 -> e.length ? klor.dim(c('.')) + c(e) : ''
-    @file:     f c=klor.y5, e=klor.y3 -> "#{klor.bold(c(slash.name(f)))}#{pretty.ext(slash.ext(f),e)}"
-    @filePath: p c=klor.y5, d=klor.y3, e ->
+    @file:     f c=klor.y5 e=klor.y3 -> "#{klor.bold(c(slash.name(f)))}#{pretty.ext(slash.ext(f),e)}"
+    @filePath: p c=klor.y5 d=klor.y3 e ->
 
         e ?= d
         if valid slash.dir(p)

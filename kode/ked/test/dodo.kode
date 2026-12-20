@@ -10,13 +10,14 @@ hunk = oldStart newStart lines ->
 
 ▸ dodo
 
+  
   ▸ a patch is walked back
 
         one = [hunk(1 1 [' a' '-b' '+B' ' c'])]
         dodo.reverse('a\nB\nc\n' one)       ▸ 'a\nb\nc\n'
-        dodo.reverse('x\ny\nz\n' one)       ▸ null
+        dodo.reverse('x\ny\nz\n' one)       ▸ undefined
         dodo.reverse('a\nB\nc\n' [])        ▸ 'a\nB\nc\n'
-        dodo.reverse('a\nB\nc\n' 'junk')    ▸ null
+        dodo.reverse('a\nB\nc\n' 'junk')    ▸ undefined
 
         two = [hunk(1 1 ['+top' ' a']) hunk(4 5 [' d' '-e' ' f'])]
         dodo.reverse('top\na\nb\nc\nd\nf\n' two) ▸ 'a\nb\nc\nd\ne\nf\n'
@@ -30,8 +31,8 @@ hunk = oldStart newStart lines ->
         dodo.original(ops 'c\n') ▸ 'a\n'
         dodo.original(ops 'x\n') ▸ undefined
 
-        dodo.original([{create:true hunks:[]} {hunks:[hunk(1 1 ['-b' '+c'])]}] 'c\n') ▸ null
-        dodo.original([{original:'b\n' hunks:[]} {hunks:[hunk(1 1 ['-b' '+c'])]}] 'c\n')    ▸ 'b\n'
+        dodo.original([{create:true       hunks:[]} {hunks:[hunk(1 1 ['-b' '+c'])]}] 'c\n') ▸ null
+        dodo.original([{original:'b\n'    hunks:[]} {hunks:[hunk(1 1 ['-b' '+c'])]}] 'c\n') ▸ 'b\n'
         dodo.original([{original:'zero\n' hunks:[]} {hunks:[hunk(1 1 ['-b' '+c'])]}] 'c\n') ▸ undefined
 
   ▸ a git diff of two texts
@@ -68,12 +69,12 @@ hunk = oldStart newStart lines ->
             lines = out.split '\n'
             ['diff --git a/f b/f' '--- a/f' '+++ b/f'].concat(lines.slice(lines.findIndex((l) -> l.startsWith('@@ ')))).join '\n'
 
-        nums = (n) -> ("#{i}" for i in 1..n)
+        nums = n -> ("#{i}" for i in 1..n)
         long = nums(20)
         cases = [
             ['a\nb\nc\n' 'a\nB\nc\n']
             [long.join('\n')+'\n' long.map((l) -> l in ['2' '18'] ? 'x' : l).join('\n')+'\n']
-            [long.join('\n')+'\n' long.map((l) -> l in ['2' '8'] ? 'x' : l).join('\n')+'\n']
+            [long.join('\n')+'\n' long.map((l) -> l in ['2'  '8'] ? 'x' : l).join('\n')+'\n']
             ['a\nb' 'a\nc']
             ['a' 'a\n']
             ['a\n' 'a']
