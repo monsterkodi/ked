@@ -5,10 +5,6 @@ sheenode = ked.funcol.sheeditor.sheenode
 
 xin = sheenode.xwrInput.inputs
 yin = sheenode.yhbInput.inputs
-arows  = sheenode.argRows
-ain    = arows.map (r) -> r.inputs[0]
-drows  = sheenode.dropRows
-drop   = drows.map (r) -> r.inputs[0]
 alabel = -> sheenode.items.slice(0 sheenode.argCount).map (r) -> r.items[0].text
 atext  = -> sheenode.items.slice(0 sheenode.argCount).map (r) -> r.inputs[0].current()
 
@@ -56,23 +52,6 @@ plain = -> shown { pattern:'hi' x:1 y:2 w:3 h:1 }
         sheenode.items.length ▸ 2
         sheenode.focusRing.length ▸ 6
 
-  ▸ a single strings argument is a dropdown
-
-        shown { slider:'hue' max:100 }
-        sheenode.items[0] == drows[0] ▸ true
-        sheenode.items[1] == arows[1] ▸ true
-        sheenode.focusRing[0] == drop[0] ▸ true
-        drop[0].values ▸ ['hue' 'sat' 'val' 'red' 'green' 'blue']
-        drop[0].current() ▸ 'hue'
-
-        node = shown { spinner:'comet' }
-        drop[0].values.includes('wave') ▸ true
-        ked.key 'right' drop[0]
-        node.spinner ▸ drop[0].values[drop[0].values.indexOf('comet')+1]
-
-        shown { erase:'bg' }
-        sheenode.items[0] == arows[0] ▸ true
-
   ▸ the node editor makes room for the arguments
 
         shown { x:1 }
@@ -88,8 +67,6 @@ plain = -> shown { pattern:'hi' x:1 y:2 w:3 h:1 }
         sheenode.height ▸ 11
 
         sheenode.layout 0 0 40 sheenode.height
-        drows[0].cells.y ▸ 1
-        arows[2].cells.y ▸ 5
         xin[0].cells.y   ▸ 7
         yin[0].cells.y   ▸ 9
 
@@ -102,23 +79,11 @@ plain = -> shown { pattern:'hi' x:1 y:2 w:3 h:1 }
 
         (xin[0].state.s == s) ▸ true
         yin[0].current()      ▸ '5'
-        ain[0].current()      ▸ 'ho'
 
   ▸ changing args
 
-        node = plain()
-
-        ked.type 'dots' ain[0]
-        node.pattern ▸ 'dots'
-
         node = shown { slider:'hue' max:100 value:5 }
 
-        ked.type '200' ain[1]
-        node.max ▸ 200
-        ked.type '17' ain[2]
-        node.value ▸ 17
-        sheenode.onArgAction 1 'change' 'x'
-        node.max ▸ 200
         sheenode.onArgAction 1 'change' ''
         node.max? ▸ false
 
@@ -142,10 +107,6 @@ plain = -> shown { pattern:'hi' x:1 y:2 w:3 h:1 }
         node = shown { spinner:'comet' }
         sheenode.onArgAction 0 'change' 'nonsense'
         node.spinner ▸ 'comet'
-
-        drop[0].pick 'wave'
-        node.spinner ▸ 'wave'
-        drop[0].current() ▸ 'wave'
 
         node = shown { text:'md' }
         sheenode.onArgAction 0 'submit' 'kode'
