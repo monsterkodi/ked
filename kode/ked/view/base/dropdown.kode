@@ -5,7 +5,7 @@ use              ◆ view
 ■dropdown□view
 ###
     a field that shows one value of a list, the list pops up below it to pick another one
-    return, space, alt+down or a click open the list, left and right step through the values
+    return, space, alt+down or a click open the list, left and right or the wheel step through the values
 
     values may show as labels, setLabel shows a text of its own until it is set to null
 
@@ -87,6 +87,21 @@ use              ◆ view
             'right'                     ➜ @step 1   ; ⮐ true
 
         false
+
+    onWheel: event =>
+
+        ⮐  if @hidden() or @collapsed()
+        ⮐  if not @cells.isInsideEvent event
+
+        delta = switch event.dir
+            'down' 'right' ➜  1
+            'up'   'left'  ➜ -1
+
+        ⮐  if empty delta
+
+        @step delta
+
+        redraw:true
 
     onMouse: event =>
 

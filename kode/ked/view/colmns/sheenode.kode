@@ -47,13 +47,17 @@ use ../nutshell     ◆ spinner
     rowFor: arg i =>
 
         dropdown = arg.type == 'strings' and not arg.multi
-        row = new multival @screen "#{@name}_arg#{i}" [arg.name] minWidth:4 label:{width:9} dropdown:dropdown
+        number   = arg.type == 'int'
+        row = new multival @screen "#{@name}_arg#{i}" [arg.name] minWidth:4 label:{width:9} dropdown:dropdown number:number min:0
         input = row.inputs[0]
         if dropdown
             input.setValues @argValues(arg)
         else
             @selectOnFocus input
-        input.on 'action' @argAction(i)
+        if number
+            input.on 'valueChange' (value) => @onArgAction i 'change' value
+        else
+            input.on 'action' @argAction(i)
         row
 
     setArgs: args =>
@@ -67,7 +71,7 @@ use ../nutshell     ◆ spinner
         @items      = @rows.concat [@xwrInput @yhbInput]
         @focusRing  = @rows.map((r) -> r.inputs[0]).concat @posInputs
         @mouseItems = @items
-        @wheelItems = [@xwrInput @yhbInput]
+        @wheelItems = @items
 
     onInputChange: value name =>
 
