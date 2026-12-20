@@ -276,6 +276,19 @@ export ->
 
     syncNodeText: node => node.text = node.editor.state.s.lines.map (l) -> kseg.str l
 
+    syncEditorText: node =>
+
+        st = node.editor?.state
+        ⮐  if not st?
+
+        lines = layout.linesOf node
+        lines = [''] if empty lines
+
+        ⮐  if lines eql st.s.lines.map((l) -> kseg.str l)
+
+        st.setLines lines
+        st.setCursors st.s.cursors
+
     attachEditors: node=@rectree =>
 
         ⮐  if not node?
