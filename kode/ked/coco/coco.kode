@@ -200,7 +200,9 @@ use fs net readline
         @running ?= []
         @running.push id:data.id name:data.name
         input = file_path:data.file description:data.description pattern:data.pattern command:data.command
-        post.emit 'nutshell.message' sessions.toolTitle(data.name input) type:sessions.toolType(data.name) toolId:data.id
+        opt = type:sessions.toolType(data.name) toolId:data.id
+        opt.path = data.file if data.file is str
+        post.emit 'nutshell.message' sessions.toolTitle(data.name input) opt
         post.emit 'nutshell.update' action:sessions.toolType(data.name) tool:data.name
         post.emit 'nutshell.update' running:data.id on:true tool:data.name
 

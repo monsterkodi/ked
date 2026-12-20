@@ -68,6 +68,7 @@ use                 ◆ spinner
         ref    = turns.sanitizedRef opt?.ref
         m.ref  = ref if ref
         m.root = opt.root if opt?.root is str
+        m.path = opt.path if opt?.path is str
         m.item = expanded:(@expandNew[turns.groupOf(m.type)] == true)
         m.indent = turns.INDENT
         m.pointerOut = 'text'
@@ -110,7 +111,11 @@ use                 ◆ spinner
             ⮐ @takePlace live @makeMsg(text opt) if live
 
         if opt?.toolId?
-            ⮐  if @msgs.some (l) -> l.toolId == opt.toolId or l.ref?.id == opt.toolId
+            ⮐  if @msgs.some (l) -> l.toolId == opt.toolId or l.ref?.id == opt.toolId or l.merged?.includes(opt.toolId)
+            prev = @msgs[-1]
+            if turns.sameFileEdit prev opt
+                prev.merged = (prev.merged ? []).concat [opt.toolId]
+                ⮐
 
         m = @makeMsg text opt
         m.local  = true if opt?.local
@@ -121,8 +126,11 @@ use                 ◆ spinner
         @addRows m removed
         post.emit 'redraw'
 
+    @sameFileEdit: m opt -> m?.type in ['edit' 'write'] and opt?.type in ['edit' 'write'] and opt.path is str and m.path == opt.path
+
     takePlace: live m =>
 
+        m.merged = live.merged if live.merged
         @msgs[@msgs.indexOf(live)] = m
         @replaceRows live m
         post.emit 'redraw'
@@ -407,6 +415,12 @@ use                 ◆ spinner
             run.spin?.setBusy false
         @running = {}
 
+    runOf: m =>
+
+        ⮐  if not @running
+        for id in [m.ref?.id ? m.toolId].concat(m.merged ? []).reverse()
+            ⮐ @running[id] if @running[id]
+
     spinMsg: m run =>
 
         ⮐  if m.cells.cols < 3
@@ -442,7 +456,7 @@ use                 ◆ spinner
             m = item.msg
             m.layout @cells.x @cells.y+row min(@cells.cols m.want()) 1
             m.draw()
-            if run = @running?[m.ref?.id ? m.toolId]
+            if run = @runOf m
                 spin = @spinMsg m run
                 spins.push spin if spin
             shown.push m

@@ -183,7 +183,9 @@ use         ◆ dodo
                 if block?.type == 'text' and block.text is str and valid(block.text.trim())
                     ⮐ text:sessions.bubbleTitle(block.text) type:'answer' time:time ref:Object.assign({} ref {kind:'answer'})
                 if block?.type == 'tool_use' and block.name is str and not block.name.startsWith('mcp__ked__')
-                    ⮐ text:sessions.toolTitle(block.name block.input) type:sessions.toolType(block.name) time:time ref:Object.assign({} ref {kind:'tool' id:block.id})
+                    msg = text:sessions.toolTitle(block.name block.input) type:sessions.toolType(block.name) time:time ref:Object.assign({} ref {kind:'tool' id:block.id})
+                    msg.path = block.input.file_path if block.input?.file_path is str
+                    ⮐ msg
 
         null
 

@@ -1485,6 +1485,33 @@ outsideBody = """
         update turn:'start'
         heads() ▸ ['do' 'Run tests' 'ls']
 
+    ▸ same-file edits from the event share one bubble
+
+        setup msgs:[['do' {type:'task'}]]
+        tref = id -> file:'/t.jsonl' offset:0 length:5 kind:'tool' id:id
+        edit = id file='a.kode' -> say file {type:'edit' toolId:id path:"/r/#{file}"}
+
+        edit 't1'
+        edit 't2'
+        heads() ▸ ['do' 'a.kode']
+        update running:'t2' on:true tool:'Edit'
+        draw()
+        turns.running.t2.spin.busy ▸ true
+
+        say 'a.kode' {type:'edit' ref:tref('t1') path:'/r/a.kode'}
+        heads() ▸ ['do' 'a.kode']
+        turns.msgs[1].ref.id ▸ 't1'
+        edit 't3'
+        heads() ▸ ['do' 'a.kode']
+
+        edit 't4' 'b.kode'
+        say 'ls' {type:'tool' toolId:'t5'}
+        edit 't6' 'b.kode'
+        heads() ▸ ['do' 'a.kode' 'b.kode' 'ls' 'b.kode']
+
+        update turn:'start'
+        heads() ▸ ['do' 'a.kode']
+
     ▸ a prompt from the event is not doubled
 
         setup()

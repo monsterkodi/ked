@@ -93,6 +93,7 @@ lineInfo = file needle ->
         msg = sessions.turnOf ai({type:'tool_use' id:'t1' name:'Edit' input:{file_path:'/a/b.kode'}}) ref
         msg.text   ▸ 'b.kode'
         msg.type   ▸ 'edit'
+        msg.path   ▸ '/a/b.kode'
         msg.ref    ▸ {file:'f' offset:5 length:7 kind:'tool' id:'t1'}
 
         tool = (name) -> sessions.turnOf(ai({type:'tool_use' id:'t' name:name input:{}}) ref).type
@@ -547,6 +548,13 @@ lineInfo = file needle ->
         texts   ▸ ['waiting for permission' 'done']
         updates ▸ [{turn:'end'}]
 
+        edits    = []
+        grabEdit = (t o) -> edits.push [t o.path] if o?.type == 'edit'
+        post.on 'nutshell.message' grabEdit
+        ◯ send 'tool.run' {id:'e1' name:'Edit' file:'/w/a.kode'}
+        edits ▸ [['a.kode' '/w/a.kode']]
+        post.removeListener 'nutshell.message' grabEdit
+
         post.removeListener 'nutshell.update'  grabUpdate
         post.removeListener 'nutshell.message' grabText
         server.unfollow()
@@ -616,7 +624,7 @@ lineInfo = file needle ->
             ['fix the' {type:'task' body:'fix the\nbug please' local:true}]
             ['why?'    {type:'ask' local:true}]
             ['Run the tests' {type:'tool' toolId:'t1'}]
-            ['b.kode'  {type:'read' toolId:'t2'}]
+            ['b.kode'  {type:'read' toolId:'t2' path:'/a/b.kode'}]
             ['foo'     {type:'tool' toolId:'t3'}]
             ['ls'      {type:'tool' toolId:'t4'}]
             ]
