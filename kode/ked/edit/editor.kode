@@ -47,6 +47,7 @@ use                ◆ state draw complete mode susan keys
     del: => # call when the editor is going away
 
         delete editor.instances[@name] if editor.instances[@name] == @
+        @unregister()
         post.removeListener 'focus'        @onFocus
         post.removeListener 'modes.loaded' @onModesLoaded
         mode.release @state

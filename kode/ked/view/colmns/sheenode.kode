@@ -186,9 +186,8 @@ use ../nutshell     ◆ spinner
         type = nodeinfo.typeOfNode node
 
         @setArgs nodeinfo.ARGS[type] ? []
-
-        for arg,i in @args
-            @rows[i].inputs[0].showText @argText(arg node[@argKey(i)])
+        @showArgs()
+        @watchText node.editor?.state
 
         @xwrInput.inputs[0].showText String(node.x ? '')
         @xwrInput.inputs[1].showText String(node.w ? '')
@@ -202,6 +201,23 @@ use ../nutshell     ◆ spinner
         if @funcol?.visible() and @funcol.active and not @funcol.collapsed()
             post.emit 'colorpicker.show' [@node.fg @node.bg] focus:false select:idx node:@node
         
+    showArgs: =>
+
+        for arg,i in @args
+            @rows[i].inputs[0].showText @argText(arg @node[@argKey(i)])
+
+    watchText: state =>
+
+        ⮐  if state == @watched
+        @watched?.removeListener 'lines.changed' @showArgs
+        @watched = state
+        @watched?.on 'lines.changed' @showArgs
+
+    clearNode: =>
+
+        @watchText null
+        delete @node
+
     layout: x y w h =>
 
         super x y w h

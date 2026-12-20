@@ -179,6 +179,7 @@ export ->
 
         if layout.removeNode @rectree node
 
+            @disposeSheetNodes node
             layout.regionize @
             @refreshSheet()
 
@@ -215,13 +216,17 @@ export ->
         data = @sheetData()
         sue.ensue data.text data.sue
 
-    clearSheet: =>
+    disposeSheetNodes: root=@rectree =>
 
-        for node in @popoEditors()
+        for node in @popoEditors root
             node.editor.del()
 
-        for node in @popoViews()
+        for node in @popoViews root
             @disposeView node
+
+    clearSheet: =>
+
+        @disposeSheetNodes()
 
         delete @rectree
         delete @sheetSize
@@ -233,10 +238,11 @@ export ->
 
         ⮐ @clearSheet() if not @s.rectree?
 
-        cell = @mainCursor()
+        @disposeSheetNodes()
 
         @rectree = layout.liveNode @s.rectree
         @redrawSheet()
+        post.emit 'sheet.restored' @
 
     fitSheet: =>
 

@@ -350,6 +350,7 @@ export ->
         ⮐  if not v?
 
         v.del?()
+        v.unregister()
         v.setFocusable false
         delete node.view
 

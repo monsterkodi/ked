@@ -21,6 +21,7 @@ use ../menu         ◆ filterchoice
         post.on 'editor.resize'   @onEditorResize
         post.on 'sheetree.select' @select
         post.on 'sheet.edited'    @onSheetEdited
+        post.on 'sheet.restored'  @onSheetRestored
         post.on 'popup.show'      @hideRect
         post.on 'popup.hide'      @showRect
         post.on 'sheet.focus'     @onSheetFocus
@@ -120,6 +121,21 @@ use ../menu         ◆ filterchoice
 
         @showRect()
 
+    onSheetRestored: state =>
+
+        ⮐  if state != @editor.state
+
+        row = @currentIndex()
+
+        @reloadTree()
+
+        ⮐  if @keeping or empty @fuzzied
+        ⮐  if @editor.hasAnyFocus() and @highlightCursorNode()
+
+        @highlight clamp(0 @fuzzied.length-1 row)
+        @showRect()
+        @emit 'tree.node' @current()
+
     onCursorsSet: =>
 
         ⮐  if @jumping
@@ -176,7 +192,9 @@ use ../menu         ◆ filterchoice
         old  = @current()
         path = layout.pathOf(@editor.state.rectree old) if old?
 
+        @keeping = true
         fn()
+        @keeping = false
 
         ⮐  if empty @fuzzied
 

@@ -41,6 +41,8 @@ use ../screen    ◆ cells
         # dircol and funcol persist it to the session.
         @active    = false
 
+    unregister: => delete view.registry[@name] if view.registry[@name] == @
+
     setColor: key clr => @color[key] = color.values(clr)
 
     setActive: active =>
