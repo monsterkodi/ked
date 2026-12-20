@@ -120,6 +120,7 @@ use                 ◆ spinner
         m = @makeMsg text opt
         m.local  = true if opt?.local
         m.toolId = opt.toolId if opt?.toolId?
+        @endDone m
         if m.type == 'delta' ➜ @msgs.splice turns.deltaIndex(@msgs) 0 m else @msgs.push m
         removed = []
         removed.push @msgs.shift() while @msgs.length > turns.MAX
@@ -217,6 +218,7 @@ use                 ◆ spinner
         else
             m = @makeMsg title opt
             m.live = data.key
+            @endDone m
             @msgs.push m
             removed = []
             removed.push @msgs.shift() while @msgs.length > turns.MAX
@@ -405,9 +407,21 @@ use                 ◆ spinner
 
         @running ?= {}
         if id?
-            @running[id]?.spin?.setBusy false
-            if on ➜ @running[id] = tool:tool ➜ delete @running[id]
+            if on
+                @endDone()
+                @running[id]?.spin?.setBusy false
+                @running[id] = tool:tool
+            else if @running[id]
+                @running[id].done = true
         post.emit 'redraw'
+
+    endDone: m =>
+
+        own = [m?.ref?.id ? m?.toolId].concat(m?.merged ? [])
+        for id,run of @running ? {}
+            continue if not run.done or id in own
+            run.spin?.setBusy false
+            delete @running[id]
 
     stopRunning: =>
 

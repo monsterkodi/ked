@@ -1386,10 +1386,29 @@ outsideBody = """
         nutshell.spinner.animationName() == spin.animationName() ▸ false
 
         update running:'t1' on:false
+        spin.busy ▸ true
+        turns.running.t1.done ▸ true
+        ked.draw()
+        (m.cells.get_char(1+i 0) for i in 0...4) ▸ spin.drawn
+
+        say 'next' {type:'answer'}
         spin.busy ▸ false
         turns.running.t1? ▸ false
         ked.draw()
         m.cells.get_char(1 0) ▸ icons.tool
+
+        update running:'t1' on:true tool:'Bash'
+        ked.draw()
+        spin = turns.running.t1.spin
+        update running:'t1' on:false
+        update running:'t2' on:true
+        spin.busy ▸ false
+        turns.running.t1? ▸ false
+        ked.draw()
+        spin = turns.running.t2.spin
+        update running:'t2' on:false
+        post.emit 'nutshell.stream' key:'u:0:0' text:'streamed'
+        spin.busy ▸ false
 
         update running:'t2' on:true
         ked.draw()
@@ -1397,6 +1416,19 @@ outsideBody = """
         update turn:'end'
         spin.busy  ▸ false
         turns.running ▸ {}
+
+    ▸ a finished tool keeps spinning when its own transcript bubble arrives
+
+        setup msgs:[['do' {type:'task'}]]
+        say 'Run tests' {type:'tool' toolId:'t1'}
+        update running:'t1' on:true tool:'Bash'
+        draw()
+        spin = turns.running.t1.spin
+        update running:'t1' on:false
+        say 'Run tests' {type:'tool' ref:{file:'/t.jsonl' offset:0 length:5 kind:'tool' id:'t1'}}
+        spin.busy ▸ true
+        say 'ls' {type:'tool' ref:{file:'/t.jsonl' offset:5 length:5 kind:'tool' id:'t2'}}
+        spin.busy ▸ false
 
     ▸ the final answer gets its own icon
 
