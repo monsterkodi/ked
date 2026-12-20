@@ -55,7 +55,7 @@ claude in a nutshell, the coconutshell: a place in ked to talk to claude and to 
 
 - the first phase: message bubbles only, one line each, the way the title shows one
 - one message is a `msg` view (`view/base/msg.kode`, extends `bubble`): the title owns one, `turns` owns a list. one mechanism, two places, the display matches
-  - its `type` (a key of `msg.ICONS`) decides the icon and the colors (`theme.message`), hovering brightens the bubble (`msg.HOVER`),
+  - its `type` (a key of `theme.message`) decides the icon (`icons`) and the colors (`theme.message`), hovering brightens the bubble (`msg.HOVER`),
     a click emits the `action` `click`. `msg.parse` turns the arguments of the `message` post into the fields `{text type symbol fg body timeout}`,
     `symbol` and `fg` override the icon of the type for one message. the owner keeps its own data in `msg.item`
   - a body is the text itself or a `ref` the owner fetches it with. the `timeout` only counts in the title
@@ -214,7 +214,7 @@ with the map a `coco.session` shows the turns of that session and keeps the othe
 - turns is readonly, so markd reveals no raw lines there. copy still gets the raw markdown
 - no heading scale in turns: the ext of its syntax is not md
 - the bubble titles of prompts and answers go through `markd.visibleText`: the first line without its markup
-- the last answer of a turn gets the symbol `msg.FINAL` (U+F075): at `turn_duration` the reader queues `{final file offset}`,
+- the last answer of a turn gets the symbol `icons.final` (U+F075): at `turn_duration` the reader queues `{final file offset}`,
   `turns.onUpdate` finds the answer by its ref and sets its symbol, the session keeps it
 - an expanded body of an ask, task or answer ends with a blank row (`turns.SPACED_TYPES`), it belongs to the message and folds with it
 - code blocks keep the nutshell background in the indent, except its last `turns.CODE_PAD` columns: a padding of block background before the code

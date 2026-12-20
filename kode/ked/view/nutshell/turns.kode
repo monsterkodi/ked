@@ -2,7 +2,7 @@ use ../../../kxk    ▪ kseg post kstr slash
 use ../../edit      ◆ editor
 use ../../edit/tool ◆ belt
 use ../../edit/mode ◆ gamma
-use ../../theme     ◆ theme color
+use ../../theme     ◆ theme color icons
 use ../../util      ◆ syntax config
 use ../../coco      ◆ sessions kedmcp
 use ../menu         ◆ differfile
@@ -176,7 +176,7 @@ use                 ◆ spinner
         if update?.final
             m = @msgs.find (m) -> m.ref?.file == update.file and m.ref.offset == update.offset
             ⮐  if not m
-            m.symbol = msg.FINAL
+            m.symbol = icons.final
             post.emit 'redraw'
             ⮐
 
@@ -596,7 +596,7 @@ use                 ◆ spinner
 
     setMsgs: list =>
 
-        usable = (m) -> m is obj and m.text is str and msg.ICONS[m.type]?
+        usable = (m) -> m is obj and m.text is str and msg.isType(m.type)
         plains = (list ? []).filter(usable).slice(-turns.MAX).map(turns.sanitized)
         @msgs  = plains.map (p) => @makeMsg p.text p
         @sync true
@@ -605,7 +605,7 @@ use                 ◆ spinner
 
         type = m.type
 
-        if not msg.ICONS[type]?
+        if not msg.isType type
             error "unknown message type" m
             type = 'error'
 

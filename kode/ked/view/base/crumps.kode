@@ -1,7 +1,7 @@
 use ../../../kxk ▪ slash kseg
-use ../../theme  ◆ theme
+use ../../theme  ◆ theme icons
 use ../../util   ◆ diritem
-use              ◆ view crumbs bubble msg
+use              ◆ view crumbs bubble
 
 ■crumps□view
 ###
@@ -19,12 +19,6 @@ use              ◆ view crumbs bubble msg
                                   # or 'enter' and 'leave' for dirs with the path of the dir and extra {index cols}
 ###
     
-    @SYMBOLS:
-        modified: msg.ICONS.edit
-        added:    '✔'
-        deleted:  '✘'
-        renamed:  '➜'
-
     @SYMBOL_COLORS:
         modified: [50 50 50]
         added:    [0 200 0]
@@ -64,12 +58,12 @@ use              ◆ view crumbs bubble msg
 
     @bubbleCol: path -> kseg.width(crumps.textForPath(path)) - kseg.width(slash.file(path)) - 1
 
-    @symbolChar: name -> crumps.SYMBOLS[name]
+    @symbolChar: name -> crumps.SYMBOL_COLORS[name] ? icons[name] : undefined
 
     @symbolColor: char ->
 
-        for name,c of crumps.SYMBOLS
-            ⮐ crumps.SYMBOL_COLORS[name] if c == char
+        for name,c of crumps.SYMBOL_COLORS
+            ⮐ c if icons[name] == char
         undefined
 
     setSymbol: name =>

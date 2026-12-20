@@ -3,7 +3,7 @@ use ../../../kxk    ▪ post slash kstr kseg nfs
 use ../../edit/tool ◆ belt
 use ../../edit/mode ◆ filepos
 use ../../edit      ◆ mode
-use ../../theme     ◆ color theme
+use ../../theme     ◆ color theme icons
 use ../base         ◆ view crumps bubble msg
 use                 ◆ titlenovim titletabs
 
@@ -95,7 +95,7 @@ use                 ◆ titlenovim titletabs
     onMessage: text opt =>
 
         parsed = msg.parse text opt
-        icon   = parsed.symbol ? msg.ICONS[parsed.type]
+        icon   = parsed.symbol ? icons[parsed.type]
 
         if parsed.body
             ked?.logfile?.write "#{icon} #{parsed.text}\n#{parsed.body}"

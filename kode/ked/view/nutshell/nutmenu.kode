@@ -1,5 +1,5 @@
-use ../../theme ◆ theme
-use ../base     ◆ view radio msg
+use ../../theme ◆ theme icons
+use ../base     ◆ view radio
 
 ■nutmenu□view
 ###
@@ -22,8 +22,8 @@ use ../base     ◆ view radio msg
         for r in [@action @msgtyp]
             r.setColor 'bg' theme.nutshell.frame
 
-        @action.setItems nutmenu.ACTIONS.map((a i) -> id:a state:(i == 0) color:theme.nutshell.actions label:msg.ICONS[a])
-        @msgtyp.setItems nutmenu.MSGTYPS.map((t)   -> id:t state:false color:theme.message[t].bg fg:theme.message[t].symbol label:msg.ICONS[t])
+        @action.setItems nutmenu.ACTIONS.map((a i) -> id:a state:(i == 0) color:theme.nutshell.actions label:icons[a])
+        @msgtyp.setItems nutmenu.MSGTYPS.map((t)   -> id:t state:false color:theme.message[t].bg fg:theme.message[t].symbol label:icons[t])
 
         @reset()
 

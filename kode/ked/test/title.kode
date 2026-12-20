@@ -354,10 +354,11 @@ titleRow = w ->
         msg.parse(error:'q' type:'ask').type       ▸ 'error'
         msg.parse('q' type:'tool' symbol:'x').symbol ▸ 'x'
 
-        for type,icon of msg.ICONS
+        for type,colors of theme.message
             m = new msg ked.screen 'title_test'
             m.fill 'q' type:type
-            [type m.icon()] ▸ [type icon]
+            [type m.icon()] ▸ [type icons[type]]
+            valid(m.icon()) ▸ true
 
     ▸ a message bubble measures and draws in graphemes
 

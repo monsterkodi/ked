@@ -1,6 +1,6 @@
 use ../../kxk    ▪ kseg post keyinfo noon
 use ../edit      ◆ mode
-use ../theme     ◆ theme
+use ../theme     ◆ theme icons
 use ../util      ◆ config syntax harness
 use ../coco      ◆ kedmcp sessions
 use ../view/base ◆ msg
@@ -1390,14 +1390,14 @@ outsideBody = """
         (m.cells.get_char(1+i 0) for i in 0...4) ▸ spin.drawn
         m.cells.get_char(5 0) ▸ ' '
         m.cells.get_char(6 0) ▸ 'R'
-        turns.msgs[1].cells.get_char(1 0) ▸ msg.ICONS.tool
+        turns.msgs[1].cells.get_char(1 0) ▸ icons.tool
         nutshell.spinner.animationName() == spin.animationName() ▸ false
 
         update running:'t1' on:false
         spin.busy ▸ false
         turns.running.t1? ▸ false
         ked.draw()
-        m.cells.get_char(1 0) ▸ msg.ICONS.tool
+        m.cells.get_char(1 0) ▸ icons.tool
 
         update running:'t2' on:true
         ked.draw()
@@ -1413,11 +1413,11 @@ outsideBody = """
             ['last'  {type:'answer' ref:{file:'/t.jsonl' offset:9 length:5 kind:'answer'}}]
         ]
         update final:true file:'/t.jsonl' offset:9
-        turns.msgs.map((m) -> m.symbol) ▸ [undefined msg.FINAL]
+        turns.msgs.map((m) -> m.symbol) ▸ [undefined icons.final]
         update final:true file:'/other.jsonl' offset:0
         turns.msgs[0].symbol ▸ undefined
         turns.setMsgs turns.entries()
-        turns.msgs[1].symbol ▸ msg.FINAL
+        turns.msgs[1].symbol ▸ icons.final
 
     ▸ a streamed answer grows until the transcript answer takes its place
 

@@ -7,26 +7,10 @@ use ../base      ◆ bubble
     a rounded caps bubble that represents and event
     the title bar owns one, the turns of the nutshell owns many
 
-    ❖ type  'info' 'error' 'ask' 'task' 'answer' 'compact' 'tool' 'read' 'write' 'edit' or 'delta'  # the key of msg.ICONS and of theme.message
+    ❖ type  'info' 'error' 'ask' 'task' 'answer' 'compact' 'tool' 'read' 'write' 'edit' or 'delta'  # the key of theme.message and of its icon in icons
 ###
 
-    @ICONS: 
-        info:     '⦿' 
-        error:    '⚠'         
-        ask:      '' #   󰘥
-        task:     ''
-        answer:   '󰗣' # 󰗣 
-        tool:     ''
-        read:     '👁︎'
-        write:    ''
-        edit:     ''
-        compact:  ''
-        filter:   '󰈲'
-        expand:   '' 
-        collapse: '' #     
-        delta:   icons.diff
-
-    @FINAL: String.fromCharCode(0xf075)
+    @isType: type -> type is str and theme.message[type]?
 
     @: @screen @name ->
 
@@ -46,11 +30,11 @@ use ../base      ◆ bubble
                     break
 
         opt  ?= {}
-        type = opt.type if not type? and msg.ICONS[opt.type]?
+        type = opt.type if not type? and msg.isType(opt.type)
         type ?= 'info'
 
         symbol = opt.symbol is str ? opt.symbol : undefined
-        symbol = undefined if symbol == msg.ICONS[type]
+        symbol = undefined if symbol == icons[type]
         fg     = opt.fg is str ? color.values(opt.fg) : opt.fg
         body   = valid(opt.body) ? opt.body : undefined
 
@@ -75,7 +59,7 @@ use ../base      ◆ bubble
         post.emit 'pointer' @pointerOut if @pointerOut
         super event
 
-    icon:       => @symbol ? msg.ICONS[@type]
+    icon:       => @symbol ? icons[@type]
     hasBody:    => @body? or @ref?
     expanded:   => @item.expanded and @hasBody()
     gap:        => ' '.repeat(@expanded() ? 1 : max(1 (@indent ? 0) - 1 - kseg.width(@icon())))
@@ -94,11 +78,11 @@ use ../base      ◆ bubble
         segs   = (w > 3 ? segs[0...kseg.segiAtWidth(segs w-3)].concat(['…']) : [segs[0]]) if kseg.width(segs) > w-2
         x      = 1
 
-        @cells.set 0 0 '' bg edge
+        @cells.set 0 0 '\ue0b6' bg edge
         for ch,i in segs
             fg = i == 0 ? (@fg ? colors.symbol) : colors.fg
             @cells.set x 0 ch fg bg
             x += max 1 kseg.segWidth(ch)
-        @cells.set w-1 0 '' bg edge
+        @cells.set w-1 0 '\ue0b4' bg edge
 
 export msg

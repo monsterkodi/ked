@@ -10,14 +10,14 @@ use                 ◆ dirtree shelf
 ■dircol□view
 
     @: screen @editor features ->
-        
+
         super screen 'dircol' features
-        
+
         @isVisible = false
-        
+
         @contextItem = null
         @pointerType = 'pointer'
-        
+
         @resizer = new resizer screen "#{@name}_resizer" 'vertical'
         @crumps  = new crumps  screen "#{@name}_crumps"
         @crumps.dirOnly = true
@@ -26,27 +26,27 @@ use                 ◆ dirtree shelf
 
         @mouseItems = [@resizer @shelf @crumps @dirtree]
         @wheelItems = [@shelf @dirtree]
-        
+
         @crumps.on 'action' @onCrumpsAction
         @crumps.crumbs.setColor 'bg'    theme.dirtree.crumbs.bg
         @crumps.crumbs.setColor 'hover' theme.dirtree.crumbs.hover
-        
+
         bg = theme.dirtree.bg
-        
+
         @dirtree.setColor 'bg'            bg
         @dirtree.setColor 'empty'         bg
         @dirtree.setColor 'cursor_main'   bg
         @dirtree.setColor 'cursor_empty'  bg
-        
+
         @dirtree.scroll.setColor 'bg'     bg
 
         @shelf.setColors theme.shelf.bg
 
         @resizer.setColor 'bg'            bg
         @resizer.on 'resize' @onResizer
-        
+
         @crumps .setColor 'empty'         theme.gutter.bg
-        
+
         post.on 'dircol.reveal'     @onReveal
         post.on 'dircol.resize'     @onResize
         post.on 'dircol.toggle'     @onToggle
@@ -84,7 +84,7 @@ use                 ◆ dirtree shelf
 
         @shelf.stop()
         @dirtree.stop()
-        
+
     onFocus: name =>
 
         if name == 'dircol_shelf'
@@ -93,20 +93,20 @@ use                 ◆ dirtree shelf
             @crumps.crumbs.setColor 'bg'    theme.dirtree.crumbs.bg
 
     @isParentItem: item -> item?.parent == true
-    @isRootItem: item root -> valid item and slash.samePath(item.path root)    
+    @isRootItem: item root -> valid item and slash.samePath(item.path root)
     @isInSystemRoot: item -> valid item and slash.samePath(slash.dir(item.path) '/')
-    
+
     @isAllowedPath: path ->
-        
+
         ⮐ false if empty path
         path = slash.absolute slash.untilde(path)
         allow = config.get 'dirtree.allow' []
         for part in slash.pathlist path
             for root in allow
                 if part == slash.absolute(slash.untilde(root))
-                    ⮐ true 
+                    ⮐ true
         false
-        
+
     @contextItems: item root ->
 
         ⮐ [] if empty item
@@ -116,30 +116,30 @@ use                 ◆ dirtree shelf
         ⮐ [] if @isInSystemRoot item
 
         [
-            '\uF044 ' 
-            '\uF0C5 ' 
+            icons.edit + ' '
+            icons.copy + ' '
             icons.dir_open + " "
-            '\uF014 ' 
+            icons.trash + ' '
         ]
-    
+
     @contextActionAllowed: item root choice ->
 
         ⮐ false if empty item
         ⮐ false if not @isAllowedPath(item.path)
         ⮐ false if @isParentItem item
         ⮐ false if @isInSystemRoot item
-        
+
         if @isRootItem(item root) or slash.samePath(item.path '/')
             ⮐ choice == icons.dir_open
         true
-        
+
     onCrumpsAction: action path =>
 
         if action == 'dir'
             @setRoot path
-            
+
     onSessionMerge: recent =>
-        
+
         ⮐  if empty recent.dircol
 
         ked.session.set 'dircol' recent.dircol
@@ -149,11 +149,11 @@ use                 ◆ dirtree shelf
             root = slash.dir args.options[0]
         else
             root = recent.dircol.root
-        
+
         if root
             @setRoot root
 
-        if recent.dircol.active            
+        if recent.dircol.active
             @setActive true
             @show()
 
@@ -242,7 +242,7 @@ use                 ◆ dirtree shelf
             top = up
 
         top.startsWith(root) and top.length > root.length ? top : root
-        
+
     layout: x y w h =>
 
         sr = min @shelf.rows() h-2
@@ -268,16 +268,16 @@ use                 ◆ dirtree shelf
         @crumps.draw()
         @dirtree.draw()
         @resizer.draw()
-    
+
         super()
-        
+
     onContext: event =>
 
         item = @dirtree.itemAtEvent event
         if empty item
             @dirtree.state.deselect()
             item = {type:'dir' path:@dirtree.currentRoot}
-        
+
         @contextItem = item
         items = dircol.contextItems item @dirtree.currentRoot
 
@@ -286,34 +286,34 @@ use                 ◆ dirtree shelf
         context.show event.cell @onContextChoice items
 
     onContextChoice: choice ◯=>
-    
+
         if current = @contextItem
-            
+
             ⮐  if not dircol.contextActionAllowed(current @dirtree.currentRoot choice)
-            
+
             switch choice
-            
-                ''
+
+                icons.edit
                     @rename()
-                    
-                ''
+
+                icons.copy
                     post.emit 'file.duplicate' current.path
-                    
+
                 icons.dir_open
                     dir = current.path
                     if current.type == 'file'
                         dir = slash.dir dir
                     post.emit 'file.new_folder' dir
-                    
-                '' 
+
+                icons.trash
                     post.emit 'file.trash' current.path
-                        
+
     onReveal: p ◯=>
-    
+
         ◯ @dirtree.onReveal p
-                
+
     rename: =>
-    
+
         current = @dirtree.current()
         ox = current.spans[0].start + 2
         x  = @dirtree.cells.x + ox
@@ -325,12 +325,12 @@ use                 ◆ dirtree shelf
             if res != fileName
                 post.emit 'file.rename' current.path slash.path(slash.dir(current.path) res)
 
-    focusTree: => @dirtree.grabFocus() 
-    
+    focusTree: => @dirtree.grabFocus()
+
     onResizer: cell => post.emit 'view.size' @name 'right' cell[0] if cell[0]
     onResize: => @resizer.doDrag = true
-    onToggle: => 
-        
+    onToggle: =>
+
         @toggle()
         @setActive @visible()
         ked.session.set 'dircol▸active' @active
@@ -338,19 +338,19 @@ use                 ◆ dirtree shelf
         post.emit 'view.size' @name 'right' (@hidden() ? -@cells.cols : cols-@cells.cols )
         if @hidden() ➜ post.emit 'focus' 'editor'
                      ➜ @focusTree()
-        
+
     onShow: =>
-        
+
         if @hidden() ➜ @onToggle()
                      ➜ @focusTree()
-        
+
     onShelfShow: =>
 
         if @shelf.active and @shelf.hasFocus() # 𝜏𝖍𝚒𝖘 ⫙𝕒𝛋ϵ𝖘 𝚒𝜏 onShelfToggle ∩⊚𝕎, 𝒹⊚ϵ𝖘𝓝'𝜏 𝚒𝜏?
             @shelf.focusPrevious()
             @onShelfHide()
-            ⮐ 
-        
+            ⮐
+
         if @hidden() ➜ @onToggle()
 
         @shelf.open()
@@ -372,7 +372,7 @@ use                 ◆ dirtree shelf
             ⮐ @shelf.reAdd @shelf.currentIndex()
 
         item = @dirtree.hasFocus() ? @dirtree.current() : null
-        
+
         if dircol.isParentItem item
             ⮐ @shelf.add @dirtree.currentRoot 'dir'
 
@@ -387,14 +387,14 @@ use                 ◆ dirtree shelf
         ⮐ @shelf.onKey(key event) if @shelf.hasFocus()
 
         ⮐  if not @dirtree.hasFocus()
-        
+
         switch key
             'f2'              ➜ ⮐ @rename()
-            'cmd+left'        
+            'cmd+left'
             'ctrl+left'       ➜ ⮐ @setRoot slash.dir(@dirtree.currentRoot)
             'shift+alt+cmd+[' ➜ ⮐ post.emit 'view.size' @name 'right' -1
             'shift+alt+cmd+]' ➜ ⮐ post.emit 'view.size' @name 'right'  1
-            
+
         @dirtree.onKey key event
 
 export dircol
