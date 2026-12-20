@@ -1,16 +1,16 @@
 
 use ../../../kxk    ◆ post
 use ../../theme     ◆ theme
-use ../base         ◆ view input tripleinput
 use ../../edit/tool ◆ layout nodeinfo
+use ../base         ◆ view input tripleinput
 use ../nutshell     ◆ spinner
 
 ■sheenode□view
-    # editor for a single sheetree node
+### 
+    editor for a single sheetree node
     
-    ###
-    ☎ shee.node  node               # the node was edited here, heard by sheetree
-    ###
+    ☎ shee.node  node    # the node was edited here, heard by sheetree
+###
 
     @: @editor @name @funcol ->
 
@@ -85,7 +85,7 @@ use ../nutshell     ◆ spinner
 
         parsed = layout.parseHeight value
 
-        ⮐  if not parsed?
+        ⮐ if not parsed?
 
         @node.h = parsed.h
 
