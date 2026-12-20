@@ -20,12 +20,16 @@ use              ◆ flip flips
     @FALLBACK: 'comet'
 
     @TOOL:
-        test:      [/\btests?\b/i         'rain']
-        read:      [/\b(read|inspect)\b/i 'colon' ]
-        find:      [/\b(find|look)\b/i    'radar' ]
-        compile:   [/\b(compile|transpile)\b/i    ]
-        commit:    [/\b(commit)\b/i               ]
-        WebSearch: ['websearch']
+        show:      [/\b(show|check)\b/i         'critter' ]
+        verify:    [/\b(confirm|verify)\b/i     'subset'  ]
+        read:      [/\b(read|inspect)\b/i       'tails'   ]
+        list:      [/\b(list|identify)\b/i      'colon'   ]
+        find:      [/\b(find|look|locate)\b/i   'radar'   ]
+        compile:   [/\b(compile|transpile)\b/i            ]
+        commit:    [/\b(commit)\b/i                       ]
+        test:      [/\btests?\b/i                         ]
+        run:       [/\b(run|running)\b/i        'rain'    ]
+        WebSearch: ['websearch']                    
         
     @animations:
         

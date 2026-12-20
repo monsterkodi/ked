@@ -142,7 +142,7 @@ children
             .
                 text    md
                 lines
-                    tai
+                    test
                 x       2
                 y       18
                 w       12
@@ -187,7 +187,7 @@ children
                 h       1
                 fg      |#aaaaaa|
             .
-                spinner     bugis
+                spinner     test
                 fg          |#55aaff|
                 x           15
                 y           18

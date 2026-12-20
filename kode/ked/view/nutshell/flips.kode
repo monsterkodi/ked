@@ -134,4 +134,7 @@ flips =
     websearch:
         glyph:  seq:['ᡲᢞᢟᢪᢜᢥᢤᡱ''මඹමව''ᣃᡷᡭᣅᣢᢾᣡᢿ''ጨጩጪጨጮጭጫጨጬ'] pick:'cell' speed:0.25 phase:'random'
 
+    test:
+        glyph:  seq:['⊢⊤⊣⊥' '⊏⊑⊆⊂' '⊐⊒⊇⊃' '⊏⊓⊐⊔'] pick:'round' phase:'random'
+
 export flips

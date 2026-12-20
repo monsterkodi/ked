@@ -96,6 +96,8 @@ use                 ◆ spinner
                 post.emit 'redraw'
                 ⮐
 
+        ⮐ if text == 'done'
+
         if opt?.local
             last = @msgs.findLast (l) -> l.type in ['ask' 'task']
             ⮐  if last?.local and last.text == text
