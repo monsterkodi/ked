@@ -20,9 +20,9 @@ use              ◆ flip flips
     @FALLBACK: 'comet'
 
     @TOOL:
-        toolTest:  [/\btests?\b/i         'square']
-        toolRead:  [/\b(read|inspect)\b/i 'colon' ]
-        toolFind:  [/\b(find|look)\b/i    'radar' ]
+        test:      [/\btests?\b/i         'rain']
+        read:      [/\b(read|inspect)\b/i 'colon' ]
+        find:      [/\b(find|look)\b/i    'radar' ]
         compile:   [/\b(compile|transpile)\b/i    ]
         commit:    [/\b(commit)\b/i               ]
         WebSearch: ['websearch']

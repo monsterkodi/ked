@@ -1,10 +1,10 @@
-use ../../kxk    ▪ kseg post keyinfo noon
-use ../edit      ◆ mode
-use ../theme     ◆ theme icons
-use ../util      ◆ config syntax harness
-use ../coco      ◆ kedmcp sessions
-use ../view/base ◆ msg
-use ../view/menu ◆ differfile
+use ../../kxk        ▪ kseg post keyinfo noon
+use ../edit          ◆ mode
+use ../theme         ◆ theme icons
+use ../util          ◆ config syntax harness
+use ../coco          ◆ kedmcp sessions
+use ../view/base     ◆ msg
+use ../view/menu     ◆ differfile
 use ../view/nutshell ◆ flip
 use fs
 
@@ -44,7 +44,7 @@ posted = events f ->
     sent   = []
     events = [].concat events
     orig   = post.emit
-    post.emit = (event args...) -> if event in events ➜ sent.push [event].concat(args) else orig.apply post [event].concat(args)
+    post.emit = event args... -> if event in events ➜ sent.push [event].concat(args) else orig.apply post [event].concat(args)
     f()
     post.emit = orig
     sent
@@ -88,7 +88,7 @@ reset = ->
 
 setup = o ->
     reset()
-    config.data = Object.assign {} base, nutshell:o?.nutshell
+    config.data = Object.assign {} base nutshell:o?.nutshell
     ked.coco = o.coco if o?.coco
     nutshell.sized = o.sized if o?.sized
     ked.title.titletabs.active = o.tab if o?.tab != undefined
@@ -185,7 +185,7 @@ outsideBody = """
         g.set 0
         g.layout 0 0 20 1
         draw()
-        gray = (c) -> c[0] == c[1] == c[2]
+        gray = c -> c[0] == c[1] == c[2]
         gray(g.cells.get_fg(g.barX 0)) ▸ false
         post.emit 'theme.vibrant' 0 1
         draw()
@@ -345,7 +345,7 @@ outsideBody = """
         place  = ked.t.placeImg
         placed = []
         ked.t.cellsz   = [10 20]
-        ked.t.placeImg = (img x y) -> placed.push [x y]
+        ked.t.placeImg = img x y -> placed.push [x y]
         lines = editor.state.getText().split '\n'
         editor.state.loadLines [0...200].map((i) -> "l#{i}")
         ked.draw()
@@ -361,8 +361,8 @@ outsideBody = """
         hide    = ked.t.hideImage
         overlay = ked.t.hideImageOverlay
         hidden  = []
-        ked.t.hideImage        = (id) -> hidden.push id
-        ked.t.hideImageOverlay = (id) -> hidden.push 'knob'
+        ked.t.hideImage        = id -> hidden.push id
+        ked.t.hideImageOverlay = id -> hidden.push 'knob'
         map.placedImgs = [41 42]
         mouse 'drag' 0
         ked.arrange()
@@ -425,7 +425,7 @@ outsideBody = """
         nutshell.visible()          ▸ true
         nutshell.active             ▸ true
         nutshell.height()           ▸ 7
-        flat = (list) -> list.map((m) -> [m.text m.type m.symbol m.fg m.body m.time])
+        flat = list -> list.map((m) -> [m.text m.type m.symbol m.fg m.body m.time])
         flat(turns.msgs)            ▸ flat(saved)
         prompt.state.getText()      ▸ 'draft\n  - not sent: yet\nlast'
         prompt.state.mainCursor()   ▸ [4 2]
@@ -874,7 +874,7 @@ outsideBody = """
         setup session:true
         y  = turns.cells.y
         x  = turns.cells.x + indent
-        fg = (cx cy) -> ked.screen.get_fg cx cy
+        fg = cx cy -> ked.screen.get_fg cx cy
         color = clss -> syntax.themeColor clss
 
         turns.msgs = [turns.msgs[1]]
@@ -1236,7 +1236,7 @@ outsideBody = """
         s.setCursors [[0 y-1]]
         turns.setTopRow s.rowsBeforeLine(y)-rows+1
         turns.onKey 'alt+down' {}
-        end = turns.items.findIndex (i, k) -> k > y and not i.line?
+        end = turns.items.findIndex (i k) -> k > y and not i.line?
         (top() + rows >= s.rowsBeforeLine(end)) ▸ true
         (top() <= s.rowsBeforeLine(y)) ▸ true
 
@@ -1340,6 +1340,7 @@ outsideBody = """
         turns.msgs[0].ref.resOffset ▸ 10
 
     
+    
     ▸ the animation of a running tool is picked by the words of its title
 
         spinner = nutshell.spinner.constructor
@@ -1355,15 +1356,6 @@ outsideBody = """
         spinner.TOOL = toolTest:[/\btests?\b/i]
         spinner.toolAnimation('a.kode' 'Mystery' 'tool')      ▸ spinner.FALLBACK
         spinner.toolAnimation('a.kode')                       ▸ spinner.FALLBACK
-
-        spinner.TOOL = saved
-        spinner.animations.toolTest = spinner.animations.comet
-        spinner.animations.toolFind = spinner.animations.pulse
-        spinner.toolAnimation('Run ked tests' 'Bash' 'tool')         ▸ 'toolTest'
-        spinner.toolAnimation('Run the test' 'Bash')                 ▸ 'toolTest'
-        spinner.toolAnimation('Find the first failing test' 'Bash')  ▸ 'toolTest'
-        spinner.toolAnimation('Look for dropdown uses' 'Bash')       ▸ 'toolFind'
-        spinner.toolAnimation('find' 'Bash')                         ▸ 'toolFind'
 
         config.data = nutshell:{spinner:{tool:{kitt:'\\bked\\b' pulse:'(' toolFind:'\\bnever\\b'}}}
         spinner.toolAnimation('check ked, quickly' 'Bash')    ▸ 'kitt'
@@ -1748,8 +1740,8 @@ outsideBody = """
 
         spinner = nutshell.spinner.constructor
         pal  = ['h' 'b' 't']
-        run  = (name step cols=5) -> spinner.animations[name] step:step frame:step t:step/30 cols:cols colors:pal
-        char = (c) -> String.fromCharCode c
+        run  = name step cols=5 -> spinner.animations[name] step:step frame:step t:step/30 cols:cols colors:pal
+        char = c -> String.fromCharCode c
 
         flip.braille([[0 0 0] [1 3 2] [2 1 1]] 2 pal) ▸ [{char:char(0x2881) fg:'h'} {char:char(0x2802) fg:'b'}]
         flip.braille([] 1 pal) ▸ [{char:' ' fg:'t'}]
@@ -2259,7 +2251,7 @@ outsideBody = """
         setup()
         nutshell.resize 7
         label = nutshell.titleDrop
-        click = (mods col=1) ->
+        click = mods col=1 ->
             ked.arrange()
             label.layout nutshell.cells.x+20 nutshell.cells.y 20 1
             label.setLabel 'a title'

@@ -87,6 +87,7 @@ children
                 w           16
                 h           1
                 bg          |#111a2e|
+                fps         30
             .
                 text    md
                 lines
@@ -200,7 +201,7 @@ children
                 lines
                     stars
                 x       2
-                y       24
+                y       21
                 w       12
                 h       1
                 fg      |#aaaaaa|
@@ -208,10 +209,11 @@ children
                 spinner     stars
                 fg          |#ffee66|
                 x           15
-                y           25
+                y           21
                 w           16
                 h           1
                 bg          |#2a2610|
+                fps         30
             .
                 text    md
                 lines
@@ -319,7 +321,7 @@ children
                 h           6
                 bg          |#2a2610|
                 scale       6
-                fps         3
+                fps         20
             .
                 text    md
                 lines

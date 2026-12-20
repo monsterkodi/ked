@@ -51,19 +51,20 @@ flips =
         color:  seq:['head' 'tail'] fade:12 order:'flipflop' phase:2
 
     lanka:
-        glyph:  seq:['෧෯' 'මඹව' '༂༃༂᪥᪣'] pick:'cell' speed:0.25 phase:'random'
+        glyph:  seq:['මඹව' '༂༃༂᪥᪣'] pick:'cell' speed:0.25 phase:'random'
 
     cherokee:
-        glyph:  seq:['ᎣᏱᎹ๛' 'ᏈᏑᏜᏪᏬ᪤෧'] pick:'cell' speed:0.25 phase:'random'
+        glyph:  seq:['ᎣᏱᎹ๛' 'ᏈᏑᏜᏪᏬ᪤'] pick:'cell' speed:0.25 phase:'random'
 
     tails:
-        glyph:  seq:['ᘎᘚ' 'ᘛ' 'ᘜ' '෧ᘝᘏ' 'ᘞᘟᘠᘗᘘᘙ'] pick:'cell' speed:0.25 phase:'random'
+        glyph:  seq:['ᘎᘚ' 'ᘜᘝᘏ' 'ᘞᘟᘠᘗᘘᘙ'] pick:'cell' speed:0.25 phase:'random'
 
     hook:
         glyph:  seq:'ᓌᓋᓍᓎᓏᓈᢼᓇ' speed:0.25 phase:'random'
 
     critter:
-        glyph:  seq:['ᙎᙡᙛᙧᙜᙔᙡ' 'ᙏᙢᙜᙨᙜᙕᙢ'] pick:'cell' speed:0.2
+        glyph:  seq:['ᙎᙡᙛᙧᙛᙔᙡ' 'ᙏᙢᙜᙨᙜᙕᙢ'] pick:'cell' speed:0.2
+        color:  seq:['head' 'body' 'tail'] fade:7 pick:'round' speed:1 phase:'random' order:'flipflop'
 
     rune:
         glyph:  seq:['ᘼᘽᘾ' 'ᚢᚤᚥ'] pick:'cell' order:'flipflop' speed:0.2 phase:'random'
@@ -84,7 +85,7 @@ flips =
         glyph:  seq:['ᨆᨉ' 'ᨈᨊ'] pick:'cell' speed:0.2 phase:'random'
 
     stars:
-        glyph:  seq:['✳✴❄❇⚜☘⚒⚔' ' '] pick:'cell' speed:0.15 phase:1
+        glyph:  seq:['✷✸✹✺❂✪✿❀❊❋❁❃❄❆❅❇❈✻✼✽✾✱✲❉✳✴✵✯✰✩★☆✫✭✮✬✧✦✚✙✛✜✢✣✤✥' ' '] pick:'cell' speed:0.33 phase:'random'
         color:  seq:['head' 'body' 'tail'] fade:6 order:'flipflop' phase:1
 
     subset:
