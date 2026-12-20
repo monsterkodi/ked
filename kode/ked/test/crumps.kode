@@ -1,6 +1,6 @@
 use ../../kxk       ◆ kseg
 use ../util         ◆ harness
-use ../view/base    ◆ crumps bubbles
+use ../view/base    ◆ crumps bubbles msg
 use ../view/menu    ◆ differfile searcherfile
 use ../theme        ◆ theme icons color
 
@@ -96,7 +96,8 @@ actions = c ->
     ▸ symbols by name
 
         crumps.symbolChar('added')    ▸ '✔'
-        crumps.symbolChar('modified') ▸ '◆'
+        crumps.symbolChar('modified') ▸ msg.ICONS.edit
+        crumps.symbolColor(msg.ICONS.edit) ▸ [50 50 50]
         crumps.symbolChar('deleted')  ▸ '✘'
         crumps.symbolChar('renamed')  ▸ '➜'
         crumps.symbolChar('nope')     ▸ undefined

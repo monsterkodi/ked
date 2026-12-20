@@ -1,7 +1,7 @@
 use ../../../kxk ▪ slash kseg
 use ../../theme  ◆ theme
 use ../../util   ◆ diritem
-use              ◆ view crumbs bubble
+use              ◆ view crumbs bubble msg
 
 ■crumps□view
 ###
@@ -20,7 +20,7 @@ use              ◆ view crumbs bubble
 ###
     
     @SYMBOLS:
-        modified: '◆'
+        modified: msg.ICONS.edit
         added:    '✔'
         deleted:  '✘'
         renamed:  '➜'
