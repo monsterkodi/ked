@@ -144,7 +144,9 @@ export ->
     cellRectShowable: popup =>
 
         rect = @cells.cellRect
-        rect? and rect.w > 0 and rect.h > 0 and not popup
+        ⮐ false if popup or not rect?
+        ⮐ false if rect.w <= 0 or rect.h <= 0
+        0 <= rect.x and rect.x+rect.w <= @cells.cols and 0 <= rect.y and rect.y+rect.h <= @cells.rows
 
     setCellRect: rect popup color =>
 
