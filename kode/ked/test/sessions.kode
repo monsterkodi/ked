@@ -714,6 +714,23 @@ lineInfo = file needle ->
         server.unfollow()
         nutshell.turns.clear()
         delete nutshell.claude
+
+        claudes = util.testDir 'sessions-resume-claudes'
+        fs.writeFileSync slash.path(claudes '3.json') JSON.stringify(pid:3 sessionId:'s1' cwd:'/r')
+        fs.writeFileSync slash.path(dir 'stale.jsonl') ''
+        seen = []
+        take = (session) -> seen.push session
+        post.on 'coco.session' take
+        nutshell.restore()
+        server = new coco dir:util.testDir('sessions-resume-coco') projects:proj claudes:claudes resume:{file:file pos:pos}
+        ◯ server.onLine {} JSON.stringify(pid:3 cwd:'/r' session:'stale')
+        server.pollFeed()
+        post.removeListener 'coco.session' take
+        seen ▸ ['s1']
+        nutshell.turns.msgs.map((m) -> m.text) ▸ ['held' 'first prompt']
+        server.unfollow()
+        nutshell.turns.clear()
+        delete nutshell.claude
         ked.session.del 'nutshell'
 
   ▸ the ked that sends a prompt feeds its claude

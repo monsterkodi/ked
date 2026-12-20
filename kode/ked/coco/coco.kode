@@ -87,7 +87,7 @@ use fs net readline
         catch err
             ⮐
         if msg.pid?
-            socket.claude = pid:msg.pid cwd:msg.cwd session:msg.session
+            socket.claude = @claudeInfo(msg.pid) ? pid:msg.pid cwd:msg.cwd session:msg.session
             @useClaude socket.claude if @adopts socket.claude
             ⮐
         @useClaude socket.claude if socket.claude and @adopts(socket.claude)
@@ -232,7 +232,7 @@ use fs net readline
 
     transcriptTime: cwd session =>
 
-        ⮐ 0 if not (cwd is str) or not (session is str)
+        ⮐  0 if not (cwd is str) or not (session is str)
         try
             fs.statSync(slash.path(@projectDir(cwd) "#{session}.jsonl")).mtimeMs
         catch err
@@ -240,12 +240,12 @@ use fs net readline
 
     adopts: claude => # only a claude with a transcript owns the feed, another one only when its transcript was written after the owner's
 
-        ⮐ true if @claudePid and claude.pid == @claudePid and claude.session == @claudeSession
-        ⮐ false if @announced
+        ⮐  true  if @claudePid and claude.pid == @claudePid and claude.session == @claudeSession
+        ⮐  false if @announced
         time = @transcriptTime claude.cwd claude.session
-        ⮐ false if time <= 0
-        ⮐ true if not @claudePid
-        time > @transcriptTime(@claudeCwd @claudeSession)
+        ⮐  false if time <= 0
+        ⮐  true  if not @claudePid
+        time > @transcriptTime @claudeCwd @claudeSession
 
     useClaude: claude =>
 
@@ -342,7 +342,7 @@ use fs net readline
 
     sessionList: =>
 
-        ⮐ [] if not (@claudeCwd is str)
+        ⮐  [] if not (@claudeCwd is str)
         live = @liveSessions()
         sessions.list(@projectDir(@claudeCwd)).filter (s) => s.session == @claudeSession or not live.has(s.session)
 
