@@ -292,16 +292,15 @@ export ->
     attachViewToNode: node =>
 
         kind = nodeinfo.nodeView node
+        cls  = (kind == 'input' and node.max?) ? nodeinfo.VIEWS.number : nodeinfo.VIEWS[kind]
 
-        @disposeView node if node.view? and node.view.nodeView != kind
+        @disposeView node if node.view? and node.view.constructor != cls
 
         if not node.view?
 
             @nodeCount++
             name   = "node_#{@nodeCount}"
             screen = @cells.screen
-
-            cls = nodeinfo.VIEWS[kind]
 
             switch kind
                 'label'       ➜ v = new cls screen name {}
@@ -310,8 +309,7 @@ export ->
                 'radio'       ➜ v = new cls screen name {focusWrap:'●' hideUnfocused:true}
                 'colorslider' ➜ v = new cls screen name 100 ((x) => @popoGradient node x)
 
-            v.nodeView = kind
-            node.view  = v
+            node.view = v
 
             if kind == 'colorslider'
                 v.on 'valueChange' => node.value = v.getValue()
@@ -330,7 +328,7 @@ export ->
         switch nodeinfo.nodeView node
             'label'       ➜ v.set String(arg ? '')
             'input'
-                v.opt = Object.assign {} v.opt number:node.max? min:0 max:node.max
+                v.opt = Object.assign {} v.opt min:0 max:node.max if node.max?
                 v.showText String(arg ? '')
             'matrix'
                 items = Array.from String(arg ? '')

@@ -1,4 +1,4 @@
-use ../view/base ◆ view input
+use ../view/base ◆ view input number
 
 hbox = w items opt={} ->
     v = new view null 'hbox'
@@ -12,7 +12,7 @@ item = opt={} ->
 
 numin = opt={} ->
 
-    i = new input null 'test_number' Object.assign({number:true min:0 max:5} opt)
+    i = new number null 'test_number' Object.assign({min:0 max:5} opt)
     i.layout 0 0 20 1
     i
 

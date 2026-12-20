@@ -1,9 +1,15 @@
 
 use ../../../kxk ▪ post
 use ../../theme  ◆ theme
-use              ◆ label input view dropdown
+use              ◆ label input number view dropdown
 
-■tripleinput□view
+■multival□view
+###
+    a row of labeled fields, one per field name
+
+    ❖ opt  {label dropdown number}  # number makes the fields numbers, dropdown dropdowns, the rest is passed on to them
+###
+
     @: @screen @name @fields @opt={} ->
 
         super @screen @name
@@ -18,11 +24,12 @@ use              ◆ label input view dropdown
                 lbl.set field
                 @items.push lbl
             
-            if @opt.dropdown
-                inp = new dropdown @screen "#{@name}_#{field}" @opt
-            else
-                inp = new input @screen "#{@name}_#{field}" @opt
-                inp.drawUnfocusedCursors = false
+            name = "#{@name}_#{field}"
+            if
+                @opt.dropdown ➜ inp = new dropdown @screen name @opt
+                @opt.number   ➜ inp = new number   @screen name @opt
+                              ➜ inp = new input    @screen name @opt
+            inp.drawUnfocusedCursors = false if not @opt.dropdown
             @inputs.push inp
             @items.push  inp
             
@@ -62,4 +69,4 @@ use              ◆ label input view dropdown
 
         false        
         
-export tripleinput
+export multival

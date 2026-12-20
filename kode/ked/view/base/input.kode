@@ -6,7 +6,7 @@ use ../../util   ◆ history
 use              ◆ bubbles
 ■input□editor
 ###
-    simple text and number input field
+    simple text input field, number is the one for integers
     used in 
         - inputchoice to filter choices
         - colorpicker
@@ -75,61 +75,6 @@ use              ◆ bubbles
         @state.selectLine 0
         @state.moveCursors 'eol'
         
-    clampValue: v =>
-
-        if @opt.scaled and v is str and v.includes 'x' # lines x scale, see layout.parseHeight
-            [n s] = v.split 'x'
-            n = @clampValue n if valid n
-            s = "#{clamp 1 7 int(s)}" if valid s
-            ⮐ "#{n}x#{s}"
-
-        ⮐ "#{@opt.min ? 0}" if empty v
-
-        p = @opt.percent and v is str and v.endsWith('%')
-        value = int v
-
-        if p
-            value = clamp 0 100 value
-        else
-            if valid @opt.min ➜ value = max @opt.min value
-            if valid @opt.max ➜ value = min @opt.max value
-
-        "#{value}" + (p ? '%' : '')
-        
-    changeValue: v =>
-        
-        ⮐  if not @opt.number
-
-        if typeof v == 'number' and @opt.scaled and @current().includes 'x'
-            [n s] = @current().split 'x'
-            v = "#{v}#{n.endsWith('%') ? '%' : ''}x#{s}"
-        else if typeof v == 'number' and @opt.percent and @current().endsWith '%'
-            v = "#{v}%"
-
-        v = @clampValue v
-
-        @setValue v if v != @getValue()
-        @emit 'valueChange' @current() @name
-            
-    getValue: -> @current()
-    
-    int: ->
-
-        if @opt.scaled and @current().includes 'x'
-            n = @current().split('x')[0]
-            ⮐ valid(n) ? int(n) : 1
-
-        int @current()
-    
-    setValue: v =>
-        
-        ⮐  if not @opt.number
-        value = @clampValue v
-        if value != @getValue()
-            @set value
-            if @int() == 0
-                @selectAll()
-                
     grabFocus: =>
     
         super()
@@ -145,28 +90,8 @@ use              ◆ bubbles
 
     onWheel: event =>
 
-        ⮐  if not @opt.number
-        ⮐  if @hidden() or @collapsed()
-        ⮐  if not @cells.isInsideEvent event
-        
-        dir = switch event.dir
-            'up'    ➜  1
-            'right' ➜  1
-            'down'  ➜ -1
-            'left'  ➜ -1
+    textChanged: =>
 
-        ⮐  if empty dir
-
-        step = 1
-        step = 10 if event.shift
-
-        @changeValue @int() + dir*step
-        
-        @state.moveCursors (dir > 0 ? 'eol' : 'bol')
-
-        redraw:true
-
-    
     onKey: key event ->
         
         ⮐ false if not @hasFocus()
@@ -208,7 +133,7 @@ use              ◆ bubbles
         sr = super key event
         
         if before != @current()
-            @changeValue @current() if @opt.number
+            @textChanged()
             @emit 'action' 'change' @current() 
             ⮐ true
         

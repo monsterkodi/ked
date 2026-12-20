@@ -1,4 +1,4 @@
-var _k_ = {extend: function (c,p) {for (var k in p) { if (Object.hasOwn(p, k)) c[k] = p[k] } function ctor() { this.constructor = c; } ctor.prototype = p.prototype; c.prototype = new ctor(); c.__super__ = p.prototype; return c;}, empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}, isStr: function (o) {return typeof o === 'string' || o instanceof String}, clamp: function (l,h,v) { var ll = Math.min(l,h), hh = Math.max(l,h); if (!_k_.isNum(v)) { v = ll }; if (v < ll) { v = ll }; if (v > hh) { v = hh }; if (!_k_.isNum(v)) { v = ll }; return v }, max: function (x,y) { if (arguments.length === 2 && typeof x === 'number' && typeof y === 'number' && x === x && y === y) {return (y > x ? y : x) + 0}; var m = -Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.max.apply(_k_.max,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n > m ? n : m}}}; return m }, min: function (x,y) { if (arguments.length === 2 && typeof x === 'number' && typeof y === 'number' && x === x && y === y) {return (y < x ? y : x) + 0}; var m = Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.min.apply(_k_.min,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n < m ? n : m}}}; return m }, isNum: function (o) {return !isNaN(o) && !isNaN(parseFloat(o)) && (isFinite(o) || o === Infinity || o === -Infinity)}}
+var _k_ = {extend: function (c,p) {for (var k in p) { if (Object.hasOwn(p, k)) c[k] = p[k] } function ctor() { this.constructor = c; } ctor.prototype = p.prototype; c.prototype = new ctor(); c.__super__ = p.prototype; return c;}, empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}}
 
 var input
 
@@ -23,12 +23,10 @@ input = (function ()
         this.name = name
         this.opt = opt
     
+        this["textChanged"] = this["textChanged"].bind(this)
         this["onWheel"] = this["onWheel"].bind(this)
         this["onBlur"] = this["onBlur"].bind(this)
         this["grabFocus"] = this["grabFocus"].bind(this)
-        this["setValue"] = this["setValue"].bind(this)
-        this["changeValue"] = this["changeValue"].bind(this)
-        this["clampValue"] = this["clampValue"].bind(this)
         this["selectAll"] = this["selectAll"].bind(this)
         this["showText"] = this["showText"].bind(this)
         this["set"] = this["set"].bind(this)
@@ -116,108 +114,6 @@ input = (function ()
         return this.state.moveCursors('eol')
     }
 
-    input.prototype["clampValue"] = function (v)
-    {
-        var n, p, s, value, _86_22_
-
-        if (this.opt.scaled && _k_.isStr(v) && v.includes('x'))
-        {
-            ;[n,s] = v.split('x')
-            if (!_k_.empty(n))
-            {
-                n = this.clampValue(n)
-            }
-            if (!_k_.empty(s))
-            {
-                s = `${_k_.clamp(1,7,parseInt(s))}`
-            }
-            return `${n}x${s}`
-        }
-        if (_k_.empty(v))
-        {
-            return `${((_86_22_=this.opt.min) != null ? _86_22_ : 0)}`
-        }
-        p = this.opt.percent && _k_.isStr(v) && v.endsWith('%')
-        value = parseInt(v)
-        if (p)
-        {
-            value = _k_.clamp(0,100,value)
-        }
-        else
-        {
-            if (!_k_.empty(this.opt.min))
-            {
-                value = _k_.max(this.opt.min,value)
-            }
-            if (!_k_.empty(this.opt.max))
-            {
-                value = _k_.min(this.opt.max,value)
-            }
-        }
-        return `${value}` + ((p ? '%' : ''))
-    }
-
-    input.prototype["changeValue"] = function (v)
-    {
-        var n, s
-
-        if (!this.opt.number)
-        {
-            return
-        }
-        if (typeof(v) === 'number' && this.opt.scaled && this.current().includes('x'))
-        {
-            ;[n,s] = this.current().split('x')
-            v = `${v}${(n.endsWith('%') ? '%' : '')}x${s}`
-        }
-        else if (typeof(v) === 'number' && this.opt.percent && this.current().endsWith('%'))
-        {
-            v = `${v}%`
-        }
-        v = this.clampValue(v)
-        if (v !== this.getValue())
-        {
-            this.setValue(v)
-        }
-        return this.emit('valueChange',this.current(),this.name)
-    }
-
-    input.prototype["getValue"] = function ()
-    {
-        return this.current()
-    }
-
-    input.prototype["int"] = function ()
-    {
-        var n
-
-        if (this.opt.scaled && this.current().includes('x'))
-        {
-            n = this.current().split('x')[0]
-            return (!_k_.empty((n)) ? parseInt(n) : 1)
-        }
-        return parseInt(this.current())
-    }
-
-    input.prototype["setValue"] = function (v)
-    {
-        var value
-
-        if (!this.opt.number)
-        {
-            return
-        }
-        value = this.clampValue(v)
-        if (value !== this.getValue())
-        {
-            this.set(value)
-            if (this.int() === 0)
-            {
-                return this.selectAll()
-            }
-        }
-    }
-
     input.prototype["grabFocus"] = function ()
     {
         input.__super__.grabFocus.call(this)
@@ -246,53 +142,10 @@ input = (function ()
     }
 
     input.prototype["onWheel"] = function (event)
-    {
-        var dir, step
+    {}
 
-        if (!this.opt.number)
-        {
-            return
-        }
-        if (this.hidden() || this.collapsed())
-        {
-            return
-        }
-        if (!this.cells.isInsideEvent(event))
-        {
-            return
-        }
-        dir = ((function ()
-        {
-            switch (event.dir)
-            {
-                case 'up':
-                    return 1
-
-                case 'right':
-                    return 1
-
-                case 'down':
-                    return -1
-
-                case 'left':
-                    return -1
-
-            }
-
-        }).bind(this))()
-        if (_k_.empty(dir))
-        {
-            return
-        }
-        step = 1
-        if (event.shift)
-        {
-            step = 10
-        }
-        this.changeValue(this.int() + dir * step)
-        this.state.moveCursors(((dir > 0 ? 'eol' : 'bol')))
-        return {redraw:true}
-    }
+    input.prototype["textChanged"] = function ()
+    {}
 
     input.prototype["onKey"] = function (key, event)
     {
@@ -346,10 +199,7 @@ input = (function ()
         sr = input.__super__.onKey.call(this,key,event)
         if (before !== this.current())
         {
-            if (this.opt.number)
-            {
-                this.changeValue(this.current())
-            }
+            this.textChanged()
             this.emit('action','change',this.current())
             return true
         }
@@ -373,4 +223,4 @@ input = (function ()
 
 export default input;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiaW5wdXQuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL3ZpZXcvYmFzZS9pbnB1dC5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ2EsVUFBQTtJQUFNOztPQUNBLFlBQVQ7O09BQ1MsYUFBVDs7T0FDUyxjQUFSOztPQUNRLGNBQUE7OztBQUNsQixTQUFEOztzQkFBTzthQWFILE9BQUksUUFBUSxNQUFNOztRQUFmO1FBQVE7UUFBTTs7Ozs7Ozs7Ozs7Ozs7Ozs4Q0FFUCxLQUFDLE9BQU8sS0FBQyxNQUFNLFNBQVMsU0FBUztRQUV2QyxLQUFDLHVCQUF1QjtRQUV4QixLQUFDLFNBQVMsaUJBQWtCLEtBQUMsTUFBTTtRQUNuQyxLQUFDLFNBQVMsS0FBa0IsTUFBTSxPQUFPO1FBQ3pDLEtBQUMsU0FBUyxVQUFrQixNQUFNLE9BQU87UUFDekMsS0FBQyxTQUFTLFdBQWtCLE1BQU0sT0FBTzs7O3FCQUU3Qzs7WUFFTyxLQUFDLHdCQUF3QixLQUFDOzs7Ozs7cUJBR2pDLHNCQUFTOztlQUFTLEtBQUMsYUFBWSxnQkFBQTs7O3FCQUUvQjs7OztRQUVJLFFBQVEsS0FBQztzQkFDRzs7OztRQUVaLE9BQVEsS0FBQyxNQUFNLE9BQU8sS0FBSyxNQUFNLEtBQUMsYUFBYTtlQUN0QixNQUFNLFVBQVcsUUFBUSxNQUFNLFNBQVM7O1lBQWpFLFFBQVEsWUFBTTs7c0JBQ0Y7Ozs7UUFFWixLQUFDLGlCQUFELEtBQUMsOEJBQVksUUFBUSxLQUFDLFVBQVUsS0FBQztRQUNqQyxLQUFDLEtBQUssYUFBYTtRQUVuQixJQUFJLFFBQVEsTUFBTTtRQUNsQixLQUFDLEtBQUssT0FBTyxLQUFDLE1BQU0sSUFBRSxLQUFDLE1BQU0sT0FBSyxFQUFFLEtBQUMsTUFBTSxFQUFFLEVBQUU7UUFDL0MsS0FBQyxLQUFLLFNBQVMsUUFBUSxLQUFDLE1BQU07UUFDOUIsS0FBQyxLQUFLLElBQUk7ZUFDVixLQUFDLEtBQUs7OztxQkFFViwyQkFBYzs7UUFFVixLQUFDLEtBQUssU0FBUztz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
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiaW5wdXQuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL3ZpZXcvYmFzZS9pbnB1dC5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ2EsVUFBQTtJQUFNOztPQUNBLFlBQVQ7O09BQ1MsYUFBVDs7T0FDUyxjQUFSOztPQUNRLGNBQUE7OztBQUNsQixTQUFEOztzQkFBTzthQWFILE9BQUksUUFBUSxNQUFNOztRQUFmO1FBQVE7UUFBTTs7Ozs7Ozs7Ozs7Ozs7OENBRVAsS0FBQyxPQUFPLEtBQUMsTUFBTSxTQUFTLFNBQVM7UUFFdkMsS0FBQyx1QkFBdUI7UUFFeEIsS0FBQyxTQUFTLGlCQUFrQixLQUFDLE1BQU07UUFDbkMsS0FBQyxTQUFTLEtBQWtCLE1BQU0sT0FBTztRQUN6QyxLQUFDLFNBQVMsVUFBa0IsTUFBTSxPQUFPO1FBQ3pDLEtBQUMsU0FBUyxXQUFrQixNQUFNLE9BQU87OztxQkFFN0M7O1lBRU8sS0FBQyx3QkFBd0IsS0FBQzs7Ozs7O3FCQUdqQyxzQkFBUzs7ZUFBUyxLQUFDLGFBQVksZ0JBQUE7OztxQkFFL0I7Ozs7UUFFSSxRQUFRLEtBQUM7c0JBQ0c7Ozs7UUFFWixPQUFRLEtBQUMsTUFBTSxPQUFPLEtBQUssTUFBTSxLQUFDLGFBQWE7ZUFDdEIsTUFBTSxVQUFXLFFBQVEsTUFBTSxTQUFTOztZQUFqRSxRQUFRLFlBQU07O3NCQUNGOzs7O1FBRVosS0FBQyxpQkFBRCxLQUFDLDhCQUFZLFFBQVEsS0FBQyxVQUFVLEtBQUM7UUFDakMsS0FBQyxLQUFLLGFBQWE7UUFFbkIsSUFBSSxRQUFRLE1BQU07UUFDbEIsS0FBQyxLQUFLLE9BQU8sS0FBQyxNQUFNLElBQUUsS0FBQyxNQUFNLE9BQUssRUFBRSxLQUFDLE1BQU0sRUFBRSxFQUFFO1FBQy9DLEtBQUMsS0FBSyxTQUFTLFFBQVEsS0FBQyxNQUFNO1FBQzlCLEtBQUMsS0FBSyxJQUFJO2VBQ1YsS0FBQyxLQUFLOzs7cUJBRVYsMkJBQWM7O1FBRVYsS0FBQyxLQUFLLFNBQVM7c0RBQ1Q7OztxQkFFVjs7ZUFBYSxLQUFLLElBQUksS0FBQyxNQUFNLEVBQUUsTUFBTTs7O3FCQUVyQyxrQkFBSzs7ZUFFRCxLQUFDLE1BQU0sV0FBVzs7O3FCQUV0Qix1QkFBVTs7WUFFQSxLQUFDLE1BQU0sRUFBRSxNQUFNLFdBQVUsS0FBTSxLQUFDLGNBQWE7Ozs7ZUFFbkQsS0FBQyxJQUFJOzs7cUJBRVQ7O1FBRUksS0FBQyxNQUFNLFdBQVc7ZUFDbEIsS0FBQyxNQUFNLFlBQVk7OztxQkFFdkI7Ozs7Z0JBSVcsS0FBQzs7aUJBQ0o7dUJBQWMsS0FBQzs7aUJBQ2Y7dUJBQWMsS0FBQyxNQUFNLFlBQVk7Ozs7OztxQkFFekM7O2dCQUVXLEtBQUM7O2lCQUNKO3VCQUFhLEtBQUMsTUFBTTs7Ozs7O3FCQUU1QixzQkFBUzs7O3FCQUVUOzs7cUJBRUEsb0JBQU8sS0FBSTs7OzthQUVRLEtBQUM7O21CQUFkOztnQkFFSyxNQUFNOztpQkFFVCxLQUFDLElBQUk7b0JBQ0UsT0FBTyxRQUFRLEtBQUssS0FBQyxLQUFLLEtBQUM7O29CQUMxQixLQUFDLElBQUk7b0JBQ0wsS0FBQztvQkFDRCxLQUFDLEtBQUssU0FBUyxTQUFTLEtBQUM7Ozs7aUJBR2pDO2dCQUVJLEtBQUMsS0FBSyxTQUFTLFNBQVMsS0FBQzt1QkFDdkIsUUFBUSxJQUFJLEtBQUMsS0FBSyxLQUFDOztpQkFFekI7aUJBQUs7Z0JBRUQsS0FBQyxLQUFLLFNBQVMsTUFBTTt1QkFDbkI7O2lCQUVOO29CQUVPLEtBQUMsTUFBTSxhQUFhLE1BQU0sS0FBQyxNQUFNLEVBQUUsTUFBTSxHQUFHOztvQkFDM0MsS0FBQyxLQUFLLFNBQVM7MkJBQ2I7OztpQkFFVjsrQkFDYSxLQUFDLE1BQU0sRUFBRTs7b0JBQ2QsS0FBQyxNQUFNOzs7O29CQUVQLEtBQUMsS0FBSyxTQUFTOzt1QkFDakI7Ozs7UUFFVixTQUFTLEtBQUM7UUFFVixxQ0FBVyxJQUFJO1lBRVosV0FBVSxLQUFDOztZQUNWLEtBQUM7WUFDRCxLQUFDLEtBQUssU0FBUyxTQUFTLEtBQUM7bUJBQ3ZCOztlQUVOOzs7cUJBRUo7O1lBRVUsS0FBQyxZQUFZLEtBQUM7Ozs7UUFFcEIsS0FBQyxTQUFTLE1BQUssS0FBQyxhQUFhLEtBQUMsTUFBTSxXQUFXLEtBQUMsTUFBTTtRQUN0RCxLQUFDLFNBQVMsUUFBUSxLQUFDLE1BQU07O2VBSXpCLEtBQUM7OztXQWhKUjs7O2VBa0pNIn0=
