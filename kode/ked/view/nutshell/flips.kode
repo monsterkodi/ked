@@ -135,6 +135,6 @@ flips =
         glyph:  seq:['ᡲᢞᢟᢪᢜᢥᢤᡱ''මඹමව''ᣃᡷᡭᣅᣢᢾᣡᢿ''ጨጩጪጨጮጭጫጨጬ'] pick:'cell' speed:0.25 phase:'random'
 
     test:
-        glyph:  seq:['⊢⊤⊣⊥' '⊏⊑⊆⊂' '⊐⊒⊇⊃' '⊏⊓⊐⊔'] pick:'round' phase:'random'
+        glyph:  seq:['⊢⊤⊣⊥' '⊏⊑⊆⊂' '⊐⊒⊇⊃' '⊏⊓⊐⊔'] pick:'round' phase:'random' speed:0.25
 
 export flips

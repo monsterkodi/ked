@@ -195,7 +195,7 @@ children
                 h           2
                 bg          |#111a2e|
                 scale       2
-                fps         10
+                fps         30
             .
                 syntax  md
                 text
