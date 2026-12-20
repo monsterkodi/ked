@@ -484,25 +484,25 @@ use ../base         ◆ view colorslider rgbinput radio palette
 
         super x y w h
 
-        @radio.layout  x+1 y+1 w-2 1
+        @layout_clipped @radio  x+1 y+1 w-2 1
 
-        @hue.layout    x+1 y+3 w-2 1
-        @sat.layout    x+1 y+4 w-2 1
-        @val.layout    x+1 y+5 w-2 1
+        @layout_clipped @hue    x+1 y+3 w-2 1
+        @layout_clipped @sat    x+1 y+4 w-2 1
+        @layout_clipped @val    x+1 y+5 w-2 1
 
         aw = max 1 w-2
         iw = 4
 
         if @palette.length > 0
-            @paletteView.layout x+1 y+7 w-2 1
+            @layout_clipped @paletteView x+1 y+7 w-2 1
             p = 2
         else
             @paletteView.layout x y 0 0
             p = 0
 
-        @red.layout   x+1                y+7+p iw 1
-        @green.layout x+1+int((aw-iw)/2) y+7+p iw 1
-        @blue.layout  x+1+aw-iw          y+7+p iw 1
+        @layout_clipped @red   x+1                y+7+p iw 1
+        @layout_clipped @green x+1+int((aw-iw)/2) y+7+p iw 1
+        @layout_clipped @blue  x+1+aw-iw          y+7+p iw 1
 
     draw: =>
 

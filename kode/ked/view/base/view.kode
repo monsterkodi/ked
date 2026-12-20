@@ -234,9 +234,13 @@ use ../screen    ◆ cells
     
         o = padding
         for item in items
-            item.layout x y+o w height
+            @layout_clipped item x y+o w height
             o += height
             o += spacing
+
+    layout_clipped: item x y w h ->
+
+        item.layout x y w clamp(0 h @cells.y+@cells.rows-y)
     
     layout_hbox: x y w h items opt={} ->
         

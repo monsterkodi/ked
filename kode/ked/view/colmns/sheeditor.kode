@@ -26,7 +26,7 @@ use              ◆ sheetree sheenode
 
         height = @sheenode.height
         @sheenode.onNode node
-        @relayout() if @sheenode.height != height
+        (@funcol ? @).relayout() if @sheenode.height != height
 
     onFileLoaded: path =>
     
@@ -56,7 +56,7 @@ use              ◆ sheetree sheenode
         
         ⮐  if @hidden()
         
-        snh = @sheenode.height
+        snh = clamp 0 h @sheenode.height
         sth = h-snh
         
         @sheetree.layout x y     w sth

@@ -123,13 +123,15 @@ plain = -> shown { pattern:'hi' x:1 y:2 w:3 h:1 }
 
         node = { slider:'hue' }
         sheeditor.onTreeNode node
+        bottom = -> sheeditor.cells.y + sheeditor.cells.rows
+
         sheenode.cells.rows ▸ 11
-        sheenode.cells.y    ▸ 19
+        sheenode.cells.y    ▸ bottom()-11
 
         node = { x:1 }
         sheeditor.onTreeNode node
         sheenode.cells.rows ▸ 5
-        sheenode.cells.y    ▸ 25
+        sheenode.cells.y    ▸ bottom()-5
 
         sheeditor.hide()
 

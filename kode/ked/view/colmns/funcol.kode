@@ -112,16 +112,15 @@ use                 ◆ funtree sheeditor colorpicker uniko
 
     layout: x y w h ->
         
-        ph = @colorpicker.visible() ? min(@colorpicker.pickerHeight() h-1) : 0
-        ph = 0 if ph < 1
+        keep = @sheeditor.visible() ? clamp(0 h @sheeditor.sheenode.height) : 1
 
-        uh = @uniko.visible() ? min(@uniko.height h-ph-1) : 0
-        uh = 0 if uh < 1
+        ph = @colorpicker.visible() ? clamp(0 @colorpicker.pickerHeight() h-keep) : 0
+        uh = @uniko.visible()       ? clamp(0 @uniko.height h-keep-ph)            : 0
 
         @funtree.layout     x y w h-ph-uh
         @sheeditor.layout   x y w h-ph-uh
         @uniko.layout       x y+h-ph-uh w uh if uh
-        @colorpicker.layout x y+h-ph w ph if ph
+        @colorpicker.layout x y+h-ph w ph
         @resizer.layout     x y 1 h
                 
         super x y w h
