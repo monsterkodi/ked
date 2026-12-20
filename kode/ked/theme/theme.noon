@@ -64,10 +64,10 @@ highlight
     string_ul                               #050   
 
 fishy
-    sul                                     #f00
+    sul                                     #f00   
 
 spell
-    ul                                      #fa0
+    ul                                      #fa0   
 
 link
     ul                                      #f84   
@@ -407,9 +407,9 @@ syntax
     punct escape regexp                     #902   
     punct regexp                            #802   
     nil                                     #f04   
-    nil this                                #f46
-    function call this                      #f84
-    text this                               #f88
+    nil this                                #f46   
+    function call this                      #f84   
+    text this                               #f88   
     property                                #fa8   
     punct obj                               #aa4   
     punct method class                      #663   
@@ -565,13 +565,13 @@ syntax
     text h3 bold italic                     #9e758e
     text h4 bold italic                     #87637b
     text h5 bold italic                     #62435f
-    punct h1 bold italic                    #444
+    punct h1 bold italic                    #444   
     punct h2 bold italic                    #393937
     punct h3 bold italic                    #2e2e2a
     punct h4 bold italic                    #24241d
     punct h5 bold italic                    #202019
 
-    text bold under                         #fc6
+    text bold under                         #fc6   
     punct bold under                        #530   
     punct minor bold under                  #530   
     text italic under                       #8cf   
@@ -664,6 +664,7 @@ syntax
     file_toml                               #909   
     file_kode                               #dc0   
     file_noon                               #f3a   
+    file_sheet                              #f9c   
     file_todo                               #f80   
     file_cpp                                #cbb   
     file_nim                                #cbb   

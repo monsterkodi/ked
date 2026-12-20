@@ -68,6 +68,13 @@ indexed = files ◯->
         row.text ▸ "#{icons.kode} foo.kode"
         spanl(row) ▸ [[0 1 'file_icon_kode'] [2 3 'file_kode'] [5 5 'file_ext_kode']]
 
+    ▸ sheets
+
+        icons.sheet ▸ '❉'
+        row = diritem.row path:'/a/plan.sheet' type:'file'
+        row.text ▸ '❉ plan'
+        spanl(row) ▸ [[0 1 'file_icon_sheet'] [2 4 'file_sheet']]
+
     ▸ unknown extensions use the generic classes
 
         row = diritem.row path:'/a/x.ts' type:'file'
