@@ -370,7 +370,7 @@ use              ◆ turns prompt spinner status nutmenu
             @prompt.returnFocus()
             ⮐ true
 
-        if key == 'return' and @blankEnd()
+        if key == 'return' and (@blankEnd() or @prompt.text().startsWith('/'))
             @send()
             ⮐ true
 

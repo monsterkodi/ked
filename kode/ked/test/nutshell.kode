@@ -2077,6 +2077,23 @@ outsideBody = """
         prompt.state.getText() ▸ 'x\n\n'
         editor.state.loadLines ['']
 
+    ▸ return sends a slash prompt at once
+
+        setup coco:{} prompt:['/compact'] focus:'prompt'
+        sentOf = -> posted 'coco.prompt' enter
+        prompt.state.setCursors [[3 0]]
+        sentOf() ▸ [['coco.prompt' '/compact' {startTurn:true}]]
+        prompt.state.getText() ▸ ''
+
+        prompt.state.loadLines ['/model opus']
+        prompt.toEnd()
+        sentOf() ▸ [['coco.prompt' '/model opus' {startTurn:true}]]
+
+        prompt.state.loadLines ['a /b']
+        prompt.toEnd()
+        sentOf() ▸ []
+        prompt.state.getText() ▸ 'a /b\n'
+
     ▸ cmd+return sends the prompt as well
 
         setup coco:{} prompt:['via return'] focus:'prompt'
