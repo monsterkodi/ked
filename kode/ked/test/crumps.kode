@@ -81,6 +81,12 @@ actions = c ->
         draw c
         c.bubble.item.tilde.startsWith("#{icons.msg} f…") ▸ true
 
+        c = mk 'k/test/t.kode' fileStyle:'row'
+        c.fileText() ▸ '▷ t'
+        c.fileRow().spans[0].clss ▸ 'test_icon'
+        mk('k/src/t.kode' fileStyle:'row').fileText() ▸ "#{icons.kode} t"
+        mk('t' omitDir:true fileStyle:'row' set:{dir:'k/test' ext:'kode'}).fileText() ▸ '▷ t'
+
         c = mk '/ignored' set:{dir:'x/y' label:'diff'}
         c.dirs ▸ ['x' 'y']
         c.want() ▸ 3+3+6

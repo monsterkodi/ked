@@ -105,6 +105,7 @@ use              ◆ view crumbs bubble
         @stale = true
 
         dir = opt?.dir ? (@dirOnly ? @value : slash.dir(@value))
+        @dir  = dir
         @dirs = @omitDir ? [] : slash.split(dir)
         @file = @dirOnly ? '' : slash.file(@value)
 
@@ -131,7 +132,8 @@ use              ◆ view crumbs bubble
         ⮐ null if @dirOnly or (empty(@label) and empty(@file))
         name = @label ? @file
         if @fileStyle == 'row'
-            ⮐ diritem.row path:(valid(@ext) ? "#{name}.#{@ext}" : name) type:'file' false
+            file = valid(@ext) ? "#{name}.#{@ext}" : name
+            ⮐ diritem.row path:(valid(@dir) ? slash.path(@dir file) : file) type:'file' false
         text:name
 
     fileText: => @fileRow()?.text ? ''
