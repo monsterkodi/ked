@@ -4,6 +4,7 @@ use ../../theme  ◆ theme
 use              ◆ number
 
 ■rgbinput□number
+    
     # a three digit rgb input for the colorpicker
 
     @: @screen @name ->
