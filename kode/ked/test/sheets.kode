@@ -1,6 +1,6 @@
 use ../../kxk ▪ noon
 use ../util   ◆ harness
-use ../theme  ◆ theme
+use ../theme  ◆ theme icons
 use fs
 
 sheetree = ked.funcol.sheeditor.sheetree
@@ -38,8 +38,9 @@ edit = name text ->
         sheet(12) ▸ '    inner two'
 
         tint = x y -> sheetree.cells.get_fg x y
-        [tint(4 3) tint(6 3)] ▸ [theme.syntax.sheet_icon_label theme.syntax.sheet_label]
-        [tint(4 5) tint(6 5)] ▸ [theme.syntax.sheet_icon_bg    theme.syntax.sheet_bg]
+        [tint(4 3) tint(6 3) tint(12 3)] ▸ [theme.syntax.sheet_icon_label theme.syntax.sheet_label theme.syntax.sheet_arg_label]
+        [tint(4 5) tint(6 5) tint(9 5)]  ▸ [theme.syntax.sheet_icon_bg    theme.syntax.sheet_bg    theme.syntax.sheet_arg_bg]
+        sheetree.items[1].title ▸ "    #{icons.sheetnode.text} text a = 1"
         pick 1
 
         field('text')   ▸ 'a = 1'

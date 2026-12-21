@@ -290,14 +290,14 @@ fst     = clls tree -> s = mkst(clls tree) ; layout.absolutize s ; s
         
         layout.titlify mkst({cols:30 rows:20} layout.pageOf(tree))
         
-        tree.title ▸ "  #{icons.sheetnode.bg} bg"
+        tree.title ▸ "  #{icons.sheetnode.bg} bg #000"
         tree.rect.abs ▸ {x:2 y:2 w:20 h:10}
         
         container = sds.get(tree 'children.0')
         container.title ▸ "    #{icons.sheetnode.box} box"
         
         text = sds.get(tree 'children.0.children.0')
-        text.title ▸ "      #{icons.sheetnode.text} text"
+        text.title ▸ "      #{icons.sheetnode.text} text hi"
         text.rect.abs ▸ {x:6 y:5 w:3 h:1}
         
         nodeinfo.typeOfNode(tree) ▸ 'bg'
@@ -321,6 +321,10 @@ fst     = clls tree -> s = mkst(clls tree) ; layout.absolutize s ; s
         sds.get(page 'children.0.title') ▸ "  #{icons.sheetnode.rect} rect"
         sds.get(page 'children.1.title') ▸ "  #{icons.sheetnode.box} box"
         sds.get(page 'children.1.children.0.title') ▸ "    #{icons.sheetnode.rect} rect"
+
+        page = { children:[{ text:['', 'two'] } { radio:['a' 'b'] } { input:7 } { label:'' }] }
+        layout.titlify mkst({cols:30 rows:20} page)
+        page.children.map((c) -> c.title[5..]) ▸ ['text' 'radio a' 'input 7' 'label']
 
         Object.keys(nodeinfo.TYPES).concat(['box' 'rect']).filter((t) -> not icons.sheetnode?[t]) ▸ []
 

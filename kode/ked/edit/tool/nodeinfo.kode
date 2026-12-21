@@ -52,6 +52,13 @@
 
         ⮐ node[type] if type?
 
+    @argTextOfNode: node ->
+
+        arg = nodeinfo.argOfNode node
+        arg = arg[0] if arg is arr
+        ⮐ '' if not (arg is str or arg is num)
+        String(arg).split('\n')[0]
+
     @roleOfNode: node -> nodeinfo.typeOfNode(node) ? (valid(node.children) ? 'box' : 'rect')
 
     @scaleOfNode: node ->

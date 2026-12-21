@@ -33,12 +33,16 @@ use ../menu         ◆ filterchoice
         node = @fuzzied[row]
         ⮐ [] if not node?.title
         role   = nodeinfo.roleOfNode node
-        at     = kseg(node.title).length - role.length
+        arg    = nodeinfo.argTextOfNode node
+        at     = node.title.length - node.title.trimStart().length
         themed = key fallback -> theme.syntax[key] ? key : fallback
-        [
-            start:at-2 length:1           clss:themed("sheet_icon_#{role}" 'sheet_icon')
-            start:at   length:role.length clss:themed("sheet_#{role}" 'sheet')
+        spans  = [
+            start:at   length:1           clss:themed("sheet_icon_#{role}" 'sheet_icon')
+            start:at+2 length:role.length clss:themed("sheet_#{role}" 'sheet')
         ]
+        if valid arg
+            spans.push start:at+3+role.length length:kseg(arg).length clss:themed("sheet_arg_#{role}" 'sheet_arg')
+        spans
 
     hide: =>
         post.emit 'cells.rect'

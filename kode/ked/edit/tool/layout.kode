@@ -208,7 +208,8 @@ use ../../theme   ◆ icons
         ⮐  if not node?
 
         role = nodeinfo.roleOfNode node
-        node.title = lpad(depth+2) + icons.sheetnode[role] + ' ' + role
+        arg  = nodeinfo.argTextOfNode node
+        node.title = lpad(depth+2) + icons.sheetnode[role] + ' ' + role + (valid(arg) ? ' ' + arg : '')
 
         for child in node.children ? []
             @titleIn child depth+2

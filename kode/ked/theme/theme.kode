@@ -18,9 +18,9 @@ for key,value of theme.syntax # generate colors for file ext and punct
         theme.syntax['file_ext_'+ext]   = color.darken value 0.4
         theme.syntax['file_icon_'+ext]  = color.darken value 0.5
         theme.syntax['file_punct_'+ext] = color.darken value 0.3
-    else if (key == 'sheet' or key.startsWith('sheet_')) and not key.startsWith('sheet_icon')
-        icon = 'sheet_icon' + key[5..]
-        theme.syntax[icon] ?= color.darken value 0.5
+    else if (key == 'sheet' or key.startsWith('sheet_')) and not key.startsWith('sheet_icon') and not key.startsWith('sheet_arg')
+        theme.syntax['sheet_icon' + key[5..]] ?= color.darken value 0.5
+        theme.syntax['sheet_arg'  + key[5..]] ?= color.brighten value 0.5
 
 full_vibrant = clone theme
 
