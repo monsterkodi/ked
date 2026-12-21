@@ -169,6 +169,16 @@ frames = ->
         ked.key 'cmd+z'
         spot(['one' 'md']) ▸ [[2 1] [2 4]]
 
+        at 3 1
+        ked.key 'cmd+down' for i in 0...3
+        ked.key 'ctrl+alt+right' for i in 0...2
+        spot(['one' 'md']) ▸ [[4 1] [4 4]]
+        picked() ▸ ['md' 'one']
+        state.s.cursors ▸ [[5 1] [5 2] [5 3] [5 4]]
+
+        ked.key 'cmd+z'
+        ked.key 'cmd+z'
+
         at 31 4
         shift 32 5
         ked.key 'ctrl+alt+right'

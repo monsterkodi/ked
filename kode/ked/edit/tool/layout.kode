@@ -587,13 +587,13 @@ use ../../theme   ◆ icons
 
         found
 
-    @holds: node pos ->
+    @holds: node pos -> @rectHolds node.rect.abs pos
 
-        rect = node.rect.abs
-        x    = pos[0]
-        y    = pos[1]
+    @rectHolds: rect pos ->
 
-        ⮐ x >= rect.x and x < rect.x+rect.w and y >= rect.y and y < rect.y+rect.h
+        [x y] = pos
+
+        x >= rect.x and x < rect.x+rect.w and y >= rect.y and y < rect.y+rect.h
 
     @lineOfRow: (grid y) ->
 
