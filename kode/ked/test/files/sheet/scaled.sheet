@@ -1,0 +1,26 @@
+children
+    .
+        bg          |#111111|
+        children
+            .
+                syntax  kode
+                text
+                    |a = 1|
+                x       2
+                y       1
+                w       6
+                h       1
+            .
+                syntax  md
+                text
+                    |b|
+                x       2
+                y       3
+                w       6
+                h       1
+            .
+                label   c
+                x       2
+                y       5
+                w       6
+                h       1

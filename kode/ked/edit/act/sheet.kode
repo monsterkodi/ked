@@ -190,41 +190,28 @@ export ->
 
     scaleSheetNode: delta =>
 
-        ⮐  if not @rectree?
+        rescale = (node) =>
+            ⮐ false if not nodeinfo.nodeScales node
+            old   = nodeinfo.scaleOfNode node
+            scale = delta == 0 ? 1 : clamp(1 7 old+delta)
+            ⮐ false if scale == old
+            if scale > 1 ➜ node.scale = scale else delete node.scale
+            if @sheetCellsValue node.w ➜ node.w = max(1 floor(int(node.w) / old)) * scale
+            if @sheetCellsValue node.h ➜ node.h = max(1 floor(int(node.h) / old)) * scale
+            true
 
-        layout.absolutize @
+        nodes = @changeSheetNodes rescale partial:true
 
-        pos = @mainCursor()
-        node = layout.topmostIn @rectree pos
-
-        ⮐  if not nodeinfo.nodeScales node
-
-        old   = nodeinfo.scaleOfNode node
-        scale = delta == 0 ? 1 : clamp(1 7 old+delta)
-
-        ⮐  if scale == old
-
-        if scale > 1
-            node.scale = scale
-        else
-            delete node.scale
-
-        if @sheetCellsValue node.w ➜ node.w = max(1 floor(int(node.w) / old)) * scale
-        if @sheetCellsValue node.h ➜ node.h = max(1 floor(int(node.h) / old)) * scale
+        ⮐  if not nodes
 
         layout.regionize @
         
         @attachEditors()
 
-        @sheetResetViews [node]
-
-        rect = node.rect.abs
-        mc   = [clamp(rect.x max(rect.x rect.x+rect.w-1) pos[0]) clamp(rect.y max(rect.y rect.y+rect.h-1) pos[1])]
-
-        @setMainCursor mc
+        @sheetResetViews nodes
         @refreshSheet()
 
-        node
+        nodes
 
     sheetCellsValue: value =>
 
@@ -406,7 +393,7 @@ export ->
             @sheetResetViews nodes
             @refreshSheet()
 
-    changeSheetNodes: change =>
+    changeSheetNodes: change opt={} =>
 
         ⮐  if not @rectree?
 
@@ -426,13 +413,18 @@ export ->
         before   = nodes.map (n) -> keys.map (k) -> n[k]
         cursors  = @s.cursors.map (c) -> [c[0] c[1]]
 
-        for n in nodes
-            continue if change n
-            for m,i in nodes
-                for k,j in keys
-                    if before[i][j]? ➜ m[k] = before[i][j] else delete m[k]
-            layout.absolutize @
-            ⮐
+        if opt.partial
+            ⮐  if empty nodes.filter(change)
+        else
+            for n in nodes
+                continue if change n
+                for m,i in nodes
+                    for k,j in keys
+                        if before[i][j]? ➜ m[k] = before[i][j] else delete m[k]
+                layout.absolutize @
+                ⮐
+
+        layout.absolutize @
 
         movedIn = pos -> nodes.findIndex (n i) -> layout.rectHolds oldRects[i] pos
         follow  = pos i ->

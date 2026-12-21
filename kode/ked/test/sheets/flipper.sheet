@@ -222,69 +222,77 @@ children
                     subset
                 x       36
                 y       2
-                w       8
-                h       1
+                w       13
+                h       2
                 fg      |#ab6767|
+                scale   2
             .
                 spinner     subset
                 fg          |#ffaa55|
                 x           49
                 y           2
                 w           16
-                h           1
+                h           2
                 bg          |#2e1d0e|
+                scale       2
             .
                 syntax  md
                 text
                     tack
                 x       36
                 y       4
-                w       8
-                h       1
+                w       13
+                h       2
                 fg      |#ab6767|
+                scale   2
             .
                 spinner     tack
                 fg          |#66ddaa|
                 x           49
                 y           4
                 w           16
-                h           1
+                h           2
                 bg          |#0f2a20|
+                scale       2
             .
                 syntax  md
                 text
                     square
                 x       36
                 y       6
-                w       8
-                h       1
+                w       13
+                h       2
                 fg      |#ab6767|
+                scale   2
             .
                 spinner     square
                 fg          |#aa88ff|
                 x           49
                 y           6
                 w           16
-                h           1
+                h           2
                 bg          |#1c1430|
+                scale       2
             .
                 syntax  md
                 text
                     bali
                 x       36
                 y       8
-                w       8
-                h       1
+                w       13
+                h       2
                 fg      |#ab6767|
+                scale   2
             .
                 spinner     bali
                 fg          |#ff6633|
                 x           49
                 y           8
-                w           32
-                h           1
+                w           16
+                h           2
                 bg          |#2a0f08|
                 fps         30
+                scale       2
             .
                 syntax  md
                 text

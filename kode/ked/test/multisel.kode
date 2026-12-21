@@ -339,6 +339,27 @@ frames = ->
         ked.key 'ctrl+alt+,' for i in 0...7
         size(['one' 'four']) ▸ [[3 1] [1 1]]
 
+    ▸ scaling changes all selected nodes that scale
+
+        scales = -> ['kode' 'md' 'c'].map (n) -> [find(n).scale ? 1 find(n).w find(n).h]
+
+        ◯ ked.load 'files/sheet/scaled.sheet'
+
+        at 3 5
+        alt 3 1
+        alt 3 3
+        ked.key 'shift+alt+='
+        scales() ▸ [[2 12 2] [2 12 2] [1 6 1]]
+        picked() ▸ ['c' 'kode' 'md']
+
+        ked.key 'shift+alt+='
+        ked.key 'cmd+z'
+        scales() ▸ [[2 12 2] [2 12 2] [1 6 1]]
+
+        ked.key 'shift+alt+0'
+        scales() ▸ [[1 6 1] [1 6 1] [1 6 1]]
+        picked() ▸ ['c' 'kode' 'md']
+
     ▸ cleanup
 
         ked.cleanup()
