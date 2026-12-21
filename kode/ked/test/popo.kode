@@ -4,6 +4,7 @@ use ../edit        ◆ mode
 use ../edit/tool   ◆ belt layout nodeinfo
 use ../view/screen ◆ vterm
 use ../util        ◆ harness
+use ../theme       ◆ icons
 
 editor   = ked.editor
 state    = editor.state
@@ -56,7 +57,7 @@ dims = node      -> [node.w node.h]
         state.s.lines.length ▸ rows
 
         sheetree.hidden() ▸ false
-        sheetree.items.map((item) -> item.title) ▸ ['  bg' '    text']
+        sheetree.items.map((item) -> item.title) ▸ ["  #{icons.sheetnode.bg} bg" "    #{icons.sheetnode.text} text"]
         editor.cells.cellRect ▸ bg.rect.abs
         state.cellRectId? ▸ true
 

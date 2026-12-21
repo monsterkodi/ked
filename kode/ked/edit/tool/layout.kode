@@ -1,5 +1,6 @@
 use ../../../kxk  ▪ noon kseg
 use               ◆ belt sue nodeinfo
+use ../../theme   ◆ icons
 
 ■layout
 
@@ -206,7 +207,8 @@ use               ◆ belt sue nodeinfo
 
         ⮐  if not node?
 
-        node.title = lpad(depth+2) + nodeinfo.roleOfNode(node)
+        role = nodeinfo.roleOfNode node
+        node.title = lpad(depth+2) + icons.sheetnode[role] + ' ' + role
 
         for child in node.children ? []
             @titleIn child depth+2

@@ -39,6 +39,23 @@ icons =
     kode:       ''
     msg:        '✉︎'
     sheet:      '❉'
+
+    sheetnode:
+        bg:        '󰉦'
+        fg:         '󰚞'
+        text:       '󰦨'
+        label:      '󰌕'
+        input:      '󰘎'
+        slider:     '󰘮'
+        radio:      '󰐾'
+        spinner:    '󰝲'
+        matrix:     '󰘨'
+        pattern:    '󰔇'
+        image:      '󰋩'
+        erase:      '󰇾'
+        box:        '󰌨'
+        rect:       '󰗆'
+
     noon:       ''
       
     ai:         ''
