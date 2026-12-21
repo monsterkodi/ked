@@ -94,18 +94,23 @@ use ../../edit      ◆ editor
         
         sel = @state.s.selections[0]
                 
-        li = sel[1]
-        y  = li-@state.s.view[1]
+        @drawRowHighlight sel[1] fg sel[0] sel[2]
 
-        ⮐  if y >= @cells.rows
+    drawRowHighlight: li fg x1=0 x2=null ->
+
+        y = li-@state.s.view[1]
+
+        ⮐  if y < 0 or y >= @cells.rows
         ⮐  if @fuzzied[li]?.noHighlight
+
+        x2 ?= kseg.width @state.s.lines[li]
         
-        xs = max sel[0] kseg.headCount(@state.s.lines[li] ' ')
+        xs = max x1 kseg.headCount(@state.s.lines[li] ' ')
         xs += @frontRoundOffset if xs == 0
 
         @cells.set_ch_fg xs-1-@state.s.view[0] y '' fg
         
-        for x in xs...sel[2]
+        for x in xs...x2
             @cells.set_bg x-@state.s.view[0] y fg
             @cells.adjustContrastForHighlight x-@state.s.view[0] y fg
             

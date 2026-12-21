@@ -27,6 +27,7 @@ use ../menu         ◆ filterchoice
         post.on 'popup.show'      @hideRect
         post.on 'popup.hide'      @showRect
         post.on 'sheet.focus'     @onSheetFocus
+        post.on 'sheet.selection' @onSheetSelection
                 
     spansOfRow: row =>
 
@@ -52,6 +53,19 @@ use ../menu         ◆ filterchoice
 
         super row
         @showRect()
+
+    drawSelections: =>
+
+        current = @current()
+        for node in @editor.state.selectedSheetNodes()
+            row = @fuzzied.indexOf node
+            @drawRowHighlight row theme.sheetree.selected if row >= 0 and node != current
+
+        super()
+
+    onSheetSelection: state =>
+
+        @redraw() if state == @editor.state
 
     onSelect: row =>
 

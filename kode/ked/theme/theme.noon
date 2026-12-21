@@ -130,6 +130,7 @@ funtree
 
 sheetree
     bg                                      #161616
+    selected                                #2a2a44
 
 label
     fg                                      #333   

@@ -1,8 +1,10 @@
 use ../util        ◆ harness
 use ../view/screen ◆ vterm
+use ../theme       ◆ theme
 
-editor = ked.editor
-state  = editor.state
+editor   = ked.editor
+state    = editor.state
+sheetree = ked.funcol.sheeditor.sheetree
 
 loadSheet = ◯-> ◯ ked.load 'files/sheet/multi.sheet'
 
@@ -164,6 +166,27 @@ frames = ->
         shift 32 5
         ked.key 'ctrl+alt+right'
         spot(['bg' 'inner']) ▸ [[31 4] [1 1]]
+
+    ▸ the tree shows the selected nodes
+
+        ked.key 'alt+cmd+]' if not ked.funcol.visible()
+
+        tint = n ->
+            ked.draw()
+            row   = sheetree.fuzzied.indexOf find(n)
+            title = sheetree.fuzzied[row].title
+            sheetree.cells.get_bg title.length-title.trimStart().length+2 row-sheetree.state.s.view[1]
+
+        at 3 1
+        shift 13 1
+        shift 3 4
+
+        [tint('two') tint('md')] ▸ [theme.sheetree.selected theme.sheetree.selected]
+        (tint('three') == theme.sheetree.selected) ▸ false
+        (tint('one') == theme.sheetree.selected) ▸ false
+
+        at 23 1
+        (tint('two') == theme.sheetree.selected) ▸ false
 
     ▸ cleanup
 
