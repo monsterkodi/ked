@@ -148,12 +148,12 @@ test_clean = null
             view.grabFocus()
             k.inputView = null
 
-        k.click = x y count=1 ->
+        k.click = x y count=1 mod={} ->
             k.inputView = null
             k.draw()
             k.onMouse type:'move' cell:[x y]
             for type in ['press' 'release']
-                k.onMouse type:type cell:[x y] button:'left' count:count
+                k.onMouse Object.assign({type:type cell:[x y] button:'left' count:count} mod)
             k.draw()
 
         k.wheel = x y dir n=1 ->

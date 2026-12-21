@@ -125,7 +125,7 @@ dims = node      -> [node.w node.h]
             ked.t.imgIds ▸ sent
     
             mark = ked.t.out.length
-            for w in 103...111 ➜ idsOf w
+            for w in 103...140 ➜ idsOf w
             deleted = ked.t.out.slice(mark).join('')
     
             deleted.includes("a=d,d=I,i=#{b[0]}\x1b") ▸ true

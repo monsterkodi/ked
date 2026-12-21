@@ -14,6 +14,7 @@ find = (label node=state.rectree) ->
 
 picked = -> state.selectedSheetNodes().map name
 at     = x y -> ked.click x+editor.cells.x y+editor.cells.y
+shift  = x y -> ked.click x+editor.cells.x y+editor.cells.y 1 shift:true
 
 vt   = new vterm 0 0
 seen = 0
@@ -107,6 +108,32 @@ frames = ->
         state.toggleSheetNode find('three')
         ked.key 'left'
         picked() ▸ ['md' 'three']
+
+    ▸ shift clicks toggle nodes
+
+        at 3 1
+        shift 13 1
+        picked() ▸ ['one' 'two']
+
+        shift 3 4
+        picked() ▸ ['one' 'two' 'md']
+        frames() ▸ 3
+        ked.focusName ▸ editor.name
+
+        shift 13 1
+        picked() ▸ ['one' 'md']
+        state.mainCursor() ▸ [3 1]
+
+        shift 3 1
+        picked() ▸ []
+        name(state.cursorSheetNode()) ▸ 'md'
+
+        at 23 1
+        shift 32 5
+        picked() ▸ ['three' 'inner']
+
+        at 23 1
+        picked() ▸ []
 
     ▸ cleanup
 

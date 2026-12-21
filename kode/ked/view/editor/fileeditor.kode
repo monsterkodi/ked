@@ -288,6 +288,7 @@ use                 ◆ mapscr
         items = super event
         ⮐ items if not @state.rectree? or event.type == 'wheel'
         ⮐ items if event.type == 'press' and (event.cmd or event.ctrl)
+        ⮐ items if event.type in ['press' 'drag' 'release'] and event.shift and @hasFocus()
         items = items.concat @state.popoViews().reverse().map((node) -> node.view)
         items.concat @state.popoEditors().reverse().map((node) -> node.editor)
 

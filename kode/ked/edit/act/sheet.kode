@@ -23,13 +23,12 @@ export ->
 
         ⮐ false if event.cmd or event.ctrl
 
-        hit = @sheetNodeAt pos
-
         switch type
 
             'press'
 
-                if (event.count ? 1) == 1 and event.shift and hit? and hit == @mcNode()
+                if (event.count ? 1) == 1 and event.shift
+                    @toggleSheetNode layout.nodeAtPos(@ pos)
                     ⮐ true
 
                 @sheetClear()

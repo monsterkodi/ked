@@ -168,7 +168,7 @@ toExport["popo"] = async function ()
             compare(idsOf(101),a)
             compare(ked.t.imgIds,sent)
             mark = ked.t.out.length
-            for (w = 103; w < 111; w++)
+            for (w = 103; w < 140; w++)
             {
                 idsOf(w)
             }
