@@ -84,6 +84,8 @@ export ->
 
     selectCursorNodes: =>
 
+        ⮐  if @movingSheet
+
         if @s.cursors.length > 1
             nodes = [@mainCursor()].concat(@s.cursors).map (pos) => @stickyNodeAt pos
             nodes = nodes.filter (node) -> not nodes.some (other) -> other != node and layout.contains(node other)
@@ -433,7 +435,9 @@ export ->
             else if main >= 0 ➜ [c[0]+nodes[main].rect.abs.x-oldRects[main].x c[1]+nodes[main].rect.abs.y-oldRects[main].y]
             else c
 
+        @movingSheet = true
         @setCursors moved main:@s.main
+        delete @movingSheet
 
     resizeSheetNode: dir =>
 
