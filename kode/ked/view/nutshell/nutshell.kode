@@ -297,9 +297,7 @@ use              ◆ turns prompt spinner status nutmenu
         
         post.emit 'coco.prompt' text startTurn:true
         
-        body = text.includes('\n') ? text : undefined
-
-        post.emit 'nutshell.message' sessions.bubbleTitle(text) type:(sessions.isQuestion(text) ? 'ask' : 'task') body:body local:true
+        post.emit 'nutshell.message' sessions.bubbleTitle(text) type:(sessions.isQuestion(text) ? 'ask' : 'task') body:text local:true
         
         @prompt.setText ''
 

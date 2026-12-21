@@ -2038,6 +2038,14 @@ outsideBody = """
         turns.msgs.map((m) -> m.text) ▸ ['look at foo now']
         turns.msgs[0].hasBody()       ▸ true
 
+    ▸ a sent prompt expands at once like its echo
+
+        setup coco:{feeding:(-> true)} prompt:['one line'] focus:'prompt'
+        press 'cmd+return'
+        turns.msgs[0].expanded() ▸ true
+        post.emit 'nutshell.message' 'one line' type:'task' ref:{file:'f' offset:1 length:2 kind:'prompt'}
+        turns.msgs[0].expanded() ▸ true
+
     ▸ a body is read from the transcript by its reference
 
         setup session:true
