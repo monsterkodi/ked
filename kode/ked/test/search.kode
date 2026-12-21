@@ -79,7 +79,7 @@ fixture = name files opt={} ◯->
     ▸ starting without a search text focuses the search
 
         teardown()
-        setup layout:[0 0 80 22]lines:['']
+        setup layout:[0 0 80 22] lines:['']
 
         ◯ replacer.show ''
 

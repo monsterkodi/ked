@@ -5,21 +5,23 @@ use ../edit/tool   ◆ belt layout nodeinfo
 use ../view/screen ◆ vterm
 use ../util        ◆ harness
 
+editor   = ked.editor
+state    = editor.state
 sheetree = ked.funcol.sheeditor.sheetree
 
 sheet = nodes ->
-    ked.editor.setRectree children:nodes
-    ked.editor.state.attachEditors()
-    ked.editor.state.redrawSheet()
-    ked.editor.state.rectree.children[0]
+    editor.setRectree children:nodes
+    state.attachEditors()
+    state.redrawSheet()
+    state.rectree.children[0]
 
 sheet []
 
 typed = x y ->
     sheet []
-    ked.editor.state.setMainCursor x y
-    ked.editor.state.insert 'a'
-    ked.editor.state.rectree.children[0]
+    state.setMainCursor x y
+    state.insert 'a'
+    state.rectree.children[0]
 
 loaded = opt -> sheet [Object.assign({syntax:'md' text:['x']} opt)]
 
@@ -32,67 +34,67 @@ resized = node text ->
     ked.draw()
     ked.t.out.slice(mark).join('').split(/(?=\x1b_G)/).map (cmd) -> vt.feedPlacements(cmd) ; rects()
 
-put  = node text -> node.editor.state.insert text
-back = node n    -> node.editor.state.delete('back') for i in 0...n
+put  = node text -> node.state.insert text
+back = node n    -> node.state.delete('back') for i in 0...n
 dims = node      -> [node.w node.h]
 
 ▸ popo
 
-  ▸▸ new sheet
+    ▸▸ new sheet
 
         ked.key 'shift+cmd+n'
 
-        bg   = ked.editor.state.rectree.children[0]
+        bg   = state.rectree.children[0]
         text = bg.children[0]
-        cols = ked.editor.cells.cols
-        rows = ked.editor.cells.rows
+        cols = editor.cells.cols
+        rows = editor.cells.rows
 
         bg.rect.abs   ▸ {x:0 y:0 w:cols h:rows}
         text.syntax   ▸ 'md'
         text.rect.abs ▸ {x:2 y:1 w:cols-4 h:rows-2}
         text.editor?  ▸ true
-        ked.editor.state.s.lines.length ▸ rows
+        state.s.lines.length ▸ rows
 
         sheetree.hidden() ▸ false
         sheetree.items.map((item) -> item.title) ▸ ['  bg' '    text']
-        ked.editor.cells.cellRect ▸ bg.rect.abs
-        ked.editor.state.cellRectId? ▸ true
+        editor.cells.cellRect ▸ bg.rect.abs
+        state.cellRectId? ▸ true
 
-  ▸ the sheet editor hides its cursor while a node has focus
+    ▸ the sheet editor hides its cursor while a node has focus
 
         node = sheet([{syntax:'md' text:['x'] x:1 y:1 w:5 h:2}])
-        ked.editor.grabFocus()
+        editor.grabFocus()
         ked.draw()
-        Object.keys(ked.editor.cursorIds).length ▸ 1
+        Object.keys(editor.cursorIds).length ▸ 1
 
         node.editor.grabFocus()
         ked.draw()
-        Object.keys(ked.editor.cursorIds).length ▸ 0
+        Object.keys(editor.cursorIds).length ▸ 0
 
-        ked.editor.grabFocus()
+        editor.grabFocus()
         ked.draw()
-        Object.keys(ked.editor.cursorIds).length ▸ 1
+        Object.keys(editor.cursorIds).length ▸ 1
 
-  ▸ a loaded sheet selects its first node
+    ▸ a loaded sheet selects its first node
 
         sheet []
-        ked.editor.setRectree children:[{bg:'#333' x:2 y:1 w:10 h:4 children:[{label:'hi' x:1 y:1}]}]
-        ked.editor.state.loadLines ['']
-        ked.editor.state.setMainCursor 0 0
+        editor.setRectree children:[{bg:'#333' x:2 y:1 w:10 h:4 children:[{label:'hi' x:1 y:1}]}]
+        state.loadLines ['']
+        state.setMainCursor 0 0
         post.emit 'file.loaded' 'x.sheet'
 
         sheetree.current().bg ▸ '#333'
-        ked.editor.cells.cellRect ▸ {x:2 y:1 w:10 h:4}
-        ked.editor.state.mainCursor() ▸ [2 1]
+        editor.cells.cellRect ▸ {x:2 y:1 w:10 h:4}
+        state.mainCursor() ▸ [2 1]
         sheetree.hasFocus() ▸ false
 
-  ▸ sue areas of a sheet span the rows of a box
+    ▸ sue areas of a sheet span the rows of a box
 
         sheet [{bg:'#333' x:0 y:0 r:0 b:0 children:[{bg:'#123' x:3 y:2 w:4 h:3}]}]
 
-        rows  = ked.editor.cells.rows
-        cols  = ked.editor.cells.cols
-        boxes = ked.editor.state.s.sue.map (a) -> [a.x a.y a.value[1] a.value[2] a.value[3]]
+        rows  = editor.cells.rows
+        cols  = editor.cells.cols
+        boxes = state.s.sue.map (a) -> [a.x a.y a.value[1] a.value[2] a.value[3]]
 
         boxes ▸ [
             [0 0 cols 2      '#333']
@@ -104,140 +106,143 @@ dims = node      -> [node.w node.h]
 
         sheet []
 
-  ▸▸ fit mode
+    ▸▸ fit mode
 
-    ▸ cellrect images are kept per size
-
-        cells = ked.editor.cells
-        csz   = ked.t.cellsz
-        idsOf = w -> cells.cellRectImageIdsFor {x:0 y:0 w:w h:3} csz [255 255 255]
-
-        a = idsOf 101
-        b = idsOf 102
-        sent = ked.t.imgIds
-
-        idsOf(101) ▸ a
-        idsOf(102) ▸ b
-        idsOf(101) ▸ a
-        ked.t.imgIds ▸ sent
-
-        mark = ked.t.out.length
-        for w in 103...111 ➜ idsOf w
-        deleted = ked.t.out.slice(mark).join('')
-
-        deleted.includes("a=d,d=I,i=#{b[0]}\x1b") ▸ true
-        deleted.includes("a=d,d=I,i=#{a[0]}\x1b") ▸ true
-        idsOf(110) ▸ idsOf(110)
-        deleted.includes("a=d,d=I,i=#{idsOf(109)[0]}\x1b") ▸ false
-
-    ▸ created by typing
-
-        node = typed 3 2
-
-        node.fit ▸ true
-        node.editor.hasFocus() ▸ true
-        ked.editor.state.rectree.children.length ▸ 1
-        dims node ▸ [2 1]
-        node.y ▸ 2
-
-    ▸ following the text
-
-        node = typed 3 2
-
-        put node 'bc'
-        dims node ▸ [4 1]
-        node.rect.abs.w ▸ 4
-
-        put node '\n'
-        dims node ▸ [4 2]
-
-        put node 'defgh'
-        dims node ▸ [6 2]
-
-        back node 4
-        dims node ▸ [4 2]
-
-        back node 2
-        dims node ▸ [4 1]
-
-    ▸ ending fit mode
-
-        node = typed 3 2
-
-        layout.resizeNode ked.editor.state node 'more cols'
-        node.fit? ▸ false
-
-        put node 'xyz'
-        node.w ▸ 3
-
-    ▸ room
-
-        node = typed 50 2
-
-        put node 'a long long long long text'
-        node.rect.abs.x + node.rect.abs.w ▸ ked.editor.cells.cols
-
-    ▸ loaded nodes
-
-        node = loaded x:1 y:1 w:5 h:3
-        put node 'abc'
-        dims node ▸ [5 3]
-
-        node = loaded x:1 y:1 w:2 h:1 fit:true
-        put node 'abc'
-        dims node ▸ [5 1]
-
-    ▸ clicks in wrapped nodes
-
-        node = loaded x:1 y:1 w:10 h:4 text:['aaaa bbbbbbbb']
-        st   = node.editor.state
-        st.toggleWrapAll()
-        ked.draw()
-
-        cx = node.editor.cells.x
-        cy = node.editor.cells.y
-
-        node.editor.cells.cols  ▸ 10
-        ked.editor.onMouse type:'press' cell:[cx+7 cy] button:'left' count:1
-        st.mainCursor()         ▸ [5 0]
-        node.editor.cursorCell(st.s.main) ▸ [7 0]
-
-        ked.editor.onMouse type:'press' cell:[cx+2 cy+1] button:'left' count:3
-        st.s.selections         ▸ [[5 0 13 0]]
-
-    ▸ mouse in nodes
-
-        node = loaded x:1 y:1 w:10 h:2 text:['alpha beta']
-        ked.draw()
-
-        ed = node.editor
-        st = ed.state
-        cx = ed.cells.x
-        cy = ed.cells.y
-        ked.editor.grabFocus()
-
-        ked.editor.onMouse type:'move' cell:[cx+1 cy]
-        ed.hasFocus()           ▸ false
-
-        focused = []
-        onSheetFocus = (n) -> focused.push n
-        post.on 'sheet.focus' onSheetFocus
-        ked.editor.onMouse type:'press' cell:[cx+1 cy] button:'left' count:1
-        post.removeListener 'sheet.focus' onSheetFocus
-        ed.hasFocus()           ▸ true
-        st.mainCursor()         ▸ [1 0]
-        focused[0] == node      ▸ true
-        focused.length          ▸ 1
-
-        ked.editor.onMouse type:'press' cell:[cx+4 cy] button:'left' count:1 shift:true
-        st.s.selections         ▸ [[1 0 4 0]]
-
-        ked.editor.onMouse type:'press'   cell:[cx+6 cy] button:'left' count:1
-        ked.editor.onMouse type:'drag'    cell:[cx+9 cy] button:'left'
-        ked.editor.onMouse type:'release' cell:[cx+9 cy] button:'left'
-        st.s.selections         ▸ [[6 0 9 0]]
-
-  ▸ fill
+        ▸ cellrect images are kept per size
+    
+            cells = editor.cells
+            csz   = ked.t.cellsz
+            idsOf = w -> cells.cellRectImageIdsFor {x:0 y:0 w:w h:3} csz [255 255 255]
+    
+            a = idsOf 101
+            b = idsOf 102
+            sent = ked.t.imgIds
+    
+            idsOf(101) ▸ a
+            idsOf(102) ▸ b
+            idsOf(101) ▸ a
+            ked.t.imgIds ▸ sent
+    
+            mark = ked.t.out.length
+            for w in 103...111 ➜ idsOf w
+            deleted = ked.t.out.slice(mark).join('')
+    
+            deleted.includes("a=d,d=I,i=#{b[0]}\x1b") ▸ true
+            deleted.includes("a=d,d=I,i=#{a[0]}\x1b") ▸ true
+            idsOf(110) ▸ idsOf(110)
+            deleted.includes("a=d,d=I,i=#{idsOf(109)[0]}\x1b") ▸ false
+    
+        ▸ created by typing
+    
+            node = typed 3 2
+    
+            node.fit ▸ true
+            node.editor.hasFocus() ▸ true
+            state.rectree.children.length ▸ 1
+            dims node ▸ [2 1]
+            node.y ▸ 2
+    
+        ▸ following the text
+    
+            node = typed 3 2
+    
+            put node 'bc'
+            dims node ▸ [4 1]
+            node.rect.abs.w ▸ 4
+    
+            put node '\n'
+            dims node ▸ [4 2]
+    
+            put node 'defgh'
+            dims node ▸ [6 2]
+    
+            back node 4
+            dims node ▸ [4 2]
+    
+            back node 2
+            dims node ▸ [4 1]
+    
+        ▸ ending fit mode
+    
+            node = typed 3 2
+    
+            layout.resizeNode state node 'more cols'
+            node.fit? ▸ false
+    
+            put node 'xyz'
+            node.w ▸ 3
+    
+        ▸ room
+    
+            node = typed 50 2
+    
+            put node 'a long long long long text'
+            node.rect.abs.x + node.rect.abs.w ▸ editor.cells.cols
+    
+        ▸ loaded nodes
+    
+            node = loaded x:1 y:1 w:5 h:3
+            put node 'abc'
+            dims node ▸ [5 3]
+    
+            node = loaded x:1 y:1 w:2 h:1 fit:true
+            put node 'abc'
+            dims node ▸ [5 1]
+    
+        ▸ clicks in wrapped nodes
+    
+            node = loaded x:1 y:1 w:10 h:4 text:['aaaa bbbbbbbb']
+            st   = node.state
+            st.toggleWrapAll()
+            ked.draw()
+    
+            cx = node.editor.cells.x
+            cy = node.editor.cells.y
+    
+            node.editor.cells.cols  ▸ 10
+            editor.onMouse type:'press' cell:[cx+7 cy] button:'left' count:1
+            st.mainCursor()         ▸ [5 0]
+            node.editor.cursorCell(st.s.main) ▸ [7 0]
+    
+            editor.onMouse type:'press' cell:[cx+2 cy+1] button:'left' count:3
+            st.s.selections         ▸ [[5 0 13 0]]
+    
+        ▸ mouse in nodes
+    
+            node = loaded x:1 y:1 w:10 h:2 text:['alpha beta']
+            ked.draw()
+    
+            ed = node.editor
+            st = ed.state
+            cx = ed.cells.x
+            cy = ed.cells.y
+            editor.grabFocus()
+    
+            editor.onMouse type:'move' cell:[cx+1 cy]
+            ed.hasFocus()           ▸ false
+    
+            focused = []
+            onSheetFocus = (n) -> focused.push n
+            post.on 'sheet.focus' onSheetFocus
+            editor.onMouse type:'press' cell:[cx+1 cy] button:'left' count:1
+            post.removeListener 'sheet.focus' onSheetFocus
+            ed.hasFocus()           ▸ true
+            st.mainCursor()         ▸ [1 0]
+            focused[0] == node      ▸ true
+            focused.length          ▸ 1
+    
+            editor.onMouse type:'press' cell:[cx+4 cy] button:'left' count:1 shift:true
+            st.s.selections         ▸ [[1 0 4 0]]
+    
+            editor.onMouse type:'press'   cell:[cx+6 cy] button:'left' count:1
+            editor.onMouse type:'drag'    cell:[cx+9 cy] button:'left'
+            editor.onMouse type:'release' cell:[cx+9 cy] button:'left'
+            st.s.selections         ▸ [[6 0 9 0]]
+            
+    ▸ cleanup
+            
+        ked.newFile()
+        editor.gutter.show()
 
     ▸ pattern
 
