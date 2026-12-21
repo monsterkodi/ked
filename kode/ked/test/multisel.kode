@@ -179,6 +179,25 @@ frames = ->
         ked.key 'cmd+z'
         ked.key 'cmd+z'
 
+        at 3 1
+        ked.key 'ctrl+alt+right' for i in 0...14
+        spot(['one' 'two']) ▸ [[16 1] [12 1]]
+        name(state.cursorSheetNode()) ▸ 'one'
+        name(sheetree.current()) ▸ 'one'
+        ked.key 'cmd+z' for i in 0...3
+        ked.key 'ctrl+alt+right'
+        spot(['one' 'two']) ▸ [[14 1] [12 1]]
+        ked.key 'cmd+z' for i in 0...12
+        spot(['one' 'two']) ▸ [[2 1] [12 1]]
+
+        at 3 1
+        ked.key 'cmd+down' for i in 0...3
+        ked.key 'ctrl+alt+right' for i in 0...14
+        spot(['one' 'two' 'md']) ▸ [[16 1] [12 1] [16 4]]
+        picked() ▸ ['md' 'one']
+        ked.key 'cmd+z' for i in 0...14
+        spot(['one' 'md']) ▸ [[2 1] [2 4]]
+
         at 31 4
         shift 32 5
         ked.key 'ctrl+alt+right'

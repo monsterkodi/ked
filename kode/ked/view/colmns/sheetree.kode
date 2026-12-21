@@ -183,7 +183,7 @@ use ../menu         ◆ filterchoice
 
         ⮐  if not @editor.state.rectree?
 
-        if item = layout.nodeAtPos @editor.state @editor.state.mainCursor()
+        if item = @editor.state.cursorSheetNode()
             if item.index? and 0 <= item.index < @fuzzied.length
                 @highlight item.index
                 @showRect()

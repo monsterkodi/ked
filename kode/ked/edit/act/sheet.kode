@@ -35,7 +35,16 @@ export ->
                 @setMainCursor pos
         true
 
-    cursorSheetNode: => layout.nodeAtPos @ @mainCursor() if @rectree?
+    cursorSheetNode: => @stickyNodeAt @mainCursor() if @rectree?
+
+    stickyNodeAt: pos =>
+
+        layout.absolutize @
+
+        for node in @selectedSheetNodes().concat @stickyNodes ? []
+            ⮐ node if node.rect?.abs and layout.contains(@rectree node) and layout.holds(node pos)
+
+        layout.topmostIn @rectree pos
 
     selectedSheetNodes: => @sheetSel ? []
 
@@ -76,7 +85,7 @@ export ->
     selectCursorNodes: =>
 
         if @s.cursors.length > 1
-            nodes = [@mainCursor()].concat(@s.cursors).map (pos) => layout.nodeAtPos @ pos
+            nodes = [@mainCursor()].concat(@s.cursors).map (pos) => @stickyNodeAt pos
             nodes = nodes.filter (node) -> not nodes.some (other) -> other != node and layout.contains(node other)
             @cursorSel = true
             @selectSheetNodes nodes
@@ -87,6 +96,7 @@ export ->
     sheetClear: =>
 
         delete @cursorSel
+        delete @stickyNodes
         @clearSheetSelection()
 
         for node in @sheetTextNodes()
@@ -258,6 +268,7 @@ export ->
         @rectree = layout.pageOf rectree
         delete @sheetSize
         delete @sheetSel
+        delete @stickyNodes
 
         @s = @s.set 'rectree' layout.plainNode(@rectree)
         @
@@ -283,6 +294,7 @@ export ->
         delete @rectree
         delete @sheetSize
         delete @sheetSel
+        delete @stickyNodes
 
         @s = @s.set 'rectree' null
         @
@@ -291,12 +303,17 @@ export ->
 
         ⮐ @clearSheet() if not @s.rectree?
 
-        paths = @selectedSheetNodes().map (node) => layout.pathOf @rectree node
+        pathsOf = nodes => nodes.map (node) => layout.pathOf @rectree node
+        nodesAt = paths => paths.map((path) => path? ? layout.nodeAtPath(@rectree path) : null).filter (n) -> n?
+
+        paths  = pathsOf @selectedSheetNodes()
+        sticky = pathsOf @stickyNodes ? []
 
         @disposeSheetNodes()
 
         @rectree = layout.liveNode @s.rectree
-        @sheetSel = paths.map((path) => path? ? layout.nodeAtPath(@rectree path) : null) if valid paths
+        @sheetSel = nodesAt paths if valid paths
+        @stickyNodes = nodesAt sticky if valid sticky
         @selectSheetNodes @sheetSel
         @redrawSheet()
         post.emit 'sheet.restored' @
@@ -381,11 +398,12 @@ export ->
         layout.absolutize @
 
         cursor = @mainCursor()
-        node   = layout.topmostIn @rectree cursor
+        node   = @stickyNodeAt cursor
 
         ⮐  if not node?
 
         nodes = valid(@sheetSel) ? @sheetSel : [node]
+        @stickyNodes = nodes
         nodes = nodes.filter (n) -> not nodes.some (other) -> layout.contains other n
 
         oldRects = nodes.map (n) -> clone n.rect.abs
