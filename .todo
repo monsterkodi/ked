@@ -11,6 +11,7 @@
 11. [ ] finder and searcher results should wrap
 12. [ ] config ui
 13. [ ] prerender scaled font runs with cutoffs
+14. [ ] fix messages staying too long
 #### markd
 1. [ ] add img
 #### novim
