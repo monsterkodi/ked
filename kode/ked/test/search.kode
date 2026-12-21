@@ -413,6 +413,10 @@ fixture = name files opt={} ◯->
 
         lineItem.excluded ▸ true
         replacer.visible() ▸ true
+        
+    ▸ cleanup
+    
+        replacer.onEscape()
 
   ▸ kacher
 
