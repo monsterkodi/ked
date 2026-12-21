@@ -1,0 +1,52 @@
+children
+    .
+        bg          |#111111|
+        children
+            .
+                syntax  kode
+                text
+                    |a = 1|
+                    |b = a + 1|
+                    |log b|
+                x       2
+                y       1
+                w       20
+                h       3
+            .
+                syntax  md
+                text
+                    |# title|
+                fit     true
+                x       30
+                y       1
+                w       8
+                h       1
+            .
+                label   hello
+                x       2
+                y       6
+                w       10
+                h       1
+            .
+                input   7
+                max     99
+                x       30
+                y       6
+                w       4
+                h       1
+            .
+                bg          |#222222|
+                x       2
+                y       9
+                w       40
+                h       6
+                children
+                    .
+                        syntax  md
+                        text
+                            |inner one|
+                            |inner two|
+                        x       1
+                        y       1
+                        w       20
+                        h       2

@@ -278,6 +278,12 @@ export ->
 
     syncNodeText: node => node.text = node.editor.state.s.lines.map (l) -> kseg.str l
 
+    recordNodeText: =>
+
+        ⮐  if not @rectree?
+        @s = @s.set 'rectree' layout.plainNode(@rectree)
+        @swapState()
+
     syncEditorText: node =>
 
         st = node.editor?.state
@@ -288,8 +294,10 @@ export ->
 
         ⮐  if lines eql st.s.lines.map((l) -> kseg.str l)
 
+        @syncingEditor = true
         st.setLines lines
         st.setCursors st.s.cursors
+        @syncingEditor = false
 
     attachEditors: node=@rectree =>
 
@@ -395,6 +403,7 @@ export ->
 
             st.on 'lines.changed' =>
                 @syncNodeText node
+                @recordNodeText() if not @syncingEditor
                 @popoFit node
 
         st = node.editor.state

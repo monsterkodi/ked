@@ -99,7 +99,26 @@ test_ked = null
             for ch,i in text.split ''
                 combo = ch == ' ' ? 'space' : ch
                 send combo {key:combo combo:combo char:ch mod:''} (i == 0 ? view : null)
-                
+
+        k.focus = view ->
+            view.grabFocus()
+            k.inputView = null
+
+        k.click = x y count=1 ->
+            k.inputView = null
+            k.draw()
+            k.onMouse type:'move' cell:[x y]
+            for type in ['press' 'release']
+                k.onMouse type:type cell:[x y] button:'left' count:count
+            k.draw()
+
+        k.wheel = x y dir n=1 ->
+            for i in 0...n ➜ k.onMouse type:'wheel' dir:dir cell:[x y]
+
+        k.row = y ->
+            k.draw()
+            k.screen.row y
+
     @attachFuncs: k ->
     
         load = k.loadFile

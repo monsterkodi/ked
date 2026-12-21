@@ -1,0 +1,110 @@
+use ../../kxk ▪ noon
+use ../util   ◆ harness
+use fs
+
+sheetree = ked.funcol.sheeditor.sheetree
+sheenode = ked.funcol.sheeditor.sheenode
+file     = ked.testPath 'files/sheet/nodes.sheet'
+
+loadSheet = ◯->
+    ◯ ked.load 'files/sheet/nodes.sheet'
+    ked.key 'alt+cmd+]' if not ked.funcol.visible()
+    if ked.funcol.uniko.visible()
+        ked.focus ked.funcol.uniko
+        ked.key 'down'
+        ked.key 'esc'
+
+sheet = y -> ked.row(y)[0...ked.funcol.cells.x].trimEnd()
+pick  = row -> ked.click sheetree.cells.x+4 sheetree.cells.y+row
+input = name -> sheenode.focusRing.find (i) -> i.name.endsWith "_#{name}"
+field = name -> input(name).current()
+
+edit = name text ->
+    ked.focus sheetree
+    ked.key 'tab'
+    for i in 0...sheenode.focusRing.length
+        break if ked.focusName == input(name).name
+        ked.key 'down'
+    ked.type text
+
+▸ sheets
+
+  ▸ text nodes
+
+        ◯ loadSheet()
+
+        sheet(2)  ▸ '   a = 1                       # title'
+        sheet(3)  ▸ '   b = a + 1'
+        sheet(4)  ▸ '   log b'
+        sheet(7)  ▸ '   hello                       7'
+        sheet(11) ▸ '    inner one'
+        sheet(12) ▸ '    inner two'
+
+        pick 1
+
+        field('text')   ▸ 'a = 1'
+        field('syntax') ▸ 'kode'
+        field('x')      ▸ '2'
+
+        ked.click 8 2
+        ked.type '0'
+
+        sheet(2)      ▸ '   a = 10                      # title'
+        field('text') ▸ 'a = 10'
+
+        edit 'text' 'q'
+
+        sheet(2)      ▸ '   q                           # title'
+        sheet(3)      ▸ '   b = a + 1'
+        sheet(4)      ▸ '   log b'
+
+        ked.click 5 3
+        ked.key 'cmd+z'
+
+        sheet(2)      ▸ '   a = 10                      # title'
+        sheet(3)      ▸ '   b = a + 1'
+        field('text') ▸ 'a = 10'
+
+  ▸ undo keeps tree and node editor in sync
+
+        edit 'x' '4'
+
+        sheet(2)   ▸ '     a = 10                    # title'
+        field('x') ▸ '4'
+
+        ked.focus sheetree
+        ked.key 'cmd+z'
+
+        sheet(2)      ▸ '   a = 10                      # title'
+        field('x')    ▸ '2'
+        field('text') ▸ 'a = 10'
+
+        ked.key 'shift+cmd+z'
+
+        sheet(2)   ▸ '     a = 10                    # title'
+        field('x') ▸ '4'
+
+        ked.key 'cmd+z'
+        edit 'x' '6'
+
+        sheet(2)   ▸ '       a = 10                  # title'
+        field('x') ▸ '6'
+
+        ked.click 9 2
+        ked.key 'esc'
+        ked.key 'cmd+z'
+
+        sheet(2)      ▸ '   a = 10                      # title'
+        field('x')    ▸ '2'
+        field('text') ▸ 'a = 10'
+
+  ▸ saving writes text and syntax
+
+        ◯ ked.key 'cmd+s'
+        saved = noon.parse(fs.readFileSync(file 'utf8')).children[0].children
+                      
+        saved[0]                  ▸ {syntax:'kode' text:['a = 10' 'b = a + 1' 'log b'] x:2 y:1 w:20 h:3}
+        saved[1]                  ▸ {syntax:'md' text:['# title'] fit:true x:30 y:1 w:8 h:1}
+        saved[4].children[0].text ▸ ['inner one' 'inner two']
+
+  ked.newFile()
