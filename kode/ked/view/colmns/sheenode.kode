@@ -1,6 +1,6 @@
 
 use ../../../kxk    ◆ post
-use ../../theme     ◆ theme
+use ../../theme     ◆ theme icons
 use ../../edit/tool ◆ layout nodeinfo
 use ../base         ◆ view input multival
 use ../nutshell     ◆ spinner
@@ -21,9 +21,7 @@ use ../nutshell     ◆ spinner
         label = width:1
 
         @xwrInput = new multival @screen "#{@name}_xwr"  ['x' 'w' 'r'] number:true minWidth:4 min:0 max:999 percent:true label:label
-        @yhbInput = new multival @screen "#{@name}_yhb"  ['y' 'h' 'b'] number:true minWidth:4 min:0 max:999 percent:true label:label
-
-        @yhbInput.inputs[1].opt = Object.assign {} @yhbInput.inputs[1].opt, scaled:true # h is lines x scale
+        @yhbInput = new multival @screen "#{@name}_yhb"  ['y' 'h' {name:'s' label:icons.textscale min:1 max:7 percent:false} 'b'] number:true minWidth:4 min:0 max:999 percent:true label:label
 
         @posInputs = @xwrInput.inputs.concat @yhbInput.inputs
 
@@ -75,8 +73,8 @@ use ../nutshell     ◆ spinner
 
     onInputChange: value name =>
 
-        if name.endsWith 'yhb_h'
-            ⮐ @onHeightChange value
+        if name.endsWith 'yhb_s'
+            ⮐ @onScaleChange value
 
         if not (value is str and value.endsWith '%')
             value = int value
@@ -86,26 +84,33 @@ use ../nutshell     ◆ spinner
             name.endsWith 'xwr_w' ➜ @node.w = value ; delete @node.r ; delete @node.fit ; @xwrInput.inputs[2].set ''
             name.endsWith 'xwr_r' ➜ @node.r = value ; delete @node.w ; delete @node.fit ; @xwrInput.inputs[1].set ''
             name.endsWith 'yhb_y' ➜ @node.y = value
+            name.endsWith 'yhb_h' ➜ @node.h = @scaledHeight value ; delete @node.b ; delete @node.fit ; @yhbInput.inputs[3].set ''
             name.endsWith 'yhb_b' ➜ @node.b = value ; delete @node.h ; delete @node.fit ; @yhbInput.inputs[1].set ''
 
         @emit 'shee.node' @node
 
-    onHeightChange: value =>
+    scaledHeight: lines =>
 
-        parsed = layout.parseHeight value
+        ⮐ lines if lines is str
+        lines * nodeinfo.scaleOfNode(@node)
 
-        ⮐ if not parsed?
+    linesText: node ->
 
-        @node.h = parsed.h
+        ⮐ '' if not node.h?
+        ⮐ node.h if node.h is str
+        String max(1 floor(int(node.h) / nodeinfo.scaleOfNode(node)))
 
-        if parsed.scale > 1
-            @node.scale = parsed.scale
+    onScaleChange: value =>
+
+        scale = int value
+
+        if scale > 1
+            @node.scale = scale
         else
             delete @node.scale
 
-        delete @node.b
-        delete @node.fit
-        @yhbInput.inputs[2].set ''
+        lines = @yhbInput.inputs[1].current()
+        @node.h = @scaledHeight int(lines) if @node.h is num and valid lines
 
         @emit 'shee.node' @node
 
@@ -193,8 +198,9 @@ use ../nutshell     ◆ spinner
         @xwrInput.inputs[2].showText String(node.r ? '')
 
         @yhbInput.inputs[0].showText String(node.y ? '')
-        @yhbInput.inputs[1].showText layout.heightText(node)
-        @yhbInput.inputs[2].showText String(node.b ? '')
+        @yhbInput.inputs[1].showText @linesText(node)
+        @yhbInput.inputs[2].showText String(nodeinfo.scaleOfNode(node))
+        @yhbInput.inputs[3].showText String(node.b ? '')
         
         idx = @node.bg and not @node.fg ? 1 : 0
         if @funcol?.visible() and @funcol.active and not @funcol.collapsed()

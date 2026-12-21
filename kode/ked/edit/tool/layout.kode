@@ -68,34 +68,6 @@ use ../../theme   ◆ icons
         h = min h room
         h - h % scale
 
-    @parseHeight: text ->
-
-        m = /^\s*(\d*%?)\s*(?:x\s*(\d*))?\s*$/i.exec String(text ? '')
-
-        ⮐  if not m?
-        ⮐  if empty m[1] and empty m[2]
-
-        scale = clamp 1 7 (valid(m[2]) ? int(m[2]) : 1)
-
-        if m[1].endsWith '%'
-            ⮐ {h:m[1] scale:scale}
-
-        lines = valid(m[1]) ? int(m[1]) : 1
-
-        {h:lines*scale scale:scale}
-
-    @heightText: node ->
-
-        ⮐ '' if not node?.h?
-
-        scale = max 1 int(node.scale ? 1)
-
-        ⮐ String(node.h) if scale <= 1
-
-        ⮐ "#{node.h}x#{scale}" if node.h is str and node.h.endsWith '%'
-
-        "#{max(1 floor(int(node.h) / scale))}x#{scale}"
-
     @offset: extent value -> @edge @exact(extent value)
 
     @exact: extent value ->

@@ -1,4 +1,4 @@
-var _k_ = {extend: function (c,p) {for (var k in p) { if (Object.hasOwn(p, k)) c[k] = p[k] } function ctor() { this.constructor = c; } ctor.prototype = p.prototype; c.prototype = new ctor(); c.__super__ = p.prototype; return c;}, list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}}
+var _k_ = {extend: function (c,p) {for (var k in p) { if (Object.hasOwn(p, k)) c[k] = p[k] } function ctor() { this.constructor = c; } ctor.prototype = p.prototype; c.prototype = new ctor(); c.__super__ = p.prototype; return c;}, list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, isStr: function (o) {return typeof o === 'string' || o instanceof String}}
 
 var multival
 
@@ -24,7 +24,7 @@ multival = (function ()
         this.fields = fields
         this.opt = opt
     
-        var field, inp, lbl, name
+        var field, inp, lbl, name, opt, _27_36_
 
         this["onKey"] = this["onKey"].bind(this)
         this["grabFocus"] = this["grabFocus"].bind(this)
@@ -36,24 +36,30 @@ multival = (function ()
         for (var _a_ = 0; _a_ < list.length; _a_++)
         {
             field = list[_a_]
+            if (_k_.isStr(field))
+            {
+                field = {name:field}
+            }
             if (this.opt.label)
             {
                 lbl = new label(this.screen,`${this.name}_label`,this.opt.label)
-                lbl.set(field)
+                lbl.set(((_27_36_=field.label) != null ? _27_36_ : field.name))
                 this.items.push(lbl)
             }
-            name = `${this.name}_${field}`
+            name = `${this.name}_${field.name}`
+            opt = Object.assign({},this.opt,field,{label:this.opt.label})
+            delete opt.name
             if (this.opt.dropdown)
             {
-                inp = new dropdown(this.screen,name,this.opt)
+                inp = new dropdown(this.screen,name,opt)
             }
             else if (this.opt.number)
             {
-                inp = new number(this.screen,name,this.opt)
+                inp = new number(this.screen,name,opt)
             }
             else
             {
-                inp = new input(this.screen,name,this.opt)
+                inp = new input(this.screen,name,opt)
             }
             if (!this.opt.dropdown)
             {
@@ -139,4 +145,4 @@ multival = (function ()
 
 export default multival;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoibXVsdGl2YWwuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL3ZpZXcvYmFzZS9tdWx0aXZhbC5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ2EsVUFBQTtJQUFNOztPQUNBLFlBQVQ7O09BQ1MsWUFBQTtPQUFNLFlBQUE7T0FBTSxhQUFBO09BQU8sV0FBQTtPQUFLLGVBQUE7OztBQUUxQyxZQUFEOzt5QkFBVTthQU9OLFVBQUksUUFBUSxNQUFNLFFBQVE7O1FBQXZCO1FBQVE7UUFBTTtRQUFROzs7Ozs7O2lEQUVmLEtBQUMsT0FBTyxLQUFDO1FBRWYsS0FBQztRQUNELEtBQUM7NEJBRVksS0FBQzs7O1lBQVY7Z0JBRUcsS0FBQyxJQUFJOztnQkFDSixVQUFVLE1BQU0sS0FBQyxVQUFVLEtBQUMsYUFBYSxLQUFDLElBQUk7Z0JBQzlDLElBQUksSUFBSTtnQkFDUixLQUFDLE1BQU0sS0FBSzs7WUFFaEIsVUFBVSxLQUFDLFFBQVE7Z0JBRWYsS0FBQyxJQUFJOztnQkFBVyxVQUFVLFNBQVMsS0FBQyxPQUFPLEtBQUssS0FBQzs7cUJBQ2pELEtBQUMsSUFBSTs7Z0JBQVcsVUFBVSxPQUFTLEtBQUMsT0FBTyxLQUFLLEtBQUM7Ozs7Z0JBQ2pDLFVBQVUsTUFBUyxLQUFDLE9BQU8sS0FBSyxLQUFDOztpQkFDYixLQUFDLElBQUk7O2dCQUE3QyxJQUFJLHVCQUF1Qjs7WUFDM0IsS0FBQyxPQUFPLEtBQUs7WUFDYixLQUFDLE1BQU0sS0FBTTs7UUFFakIsS0FBQyxhQUFhLEtBQUM7UUFDZixLQUFDLGFBQWEsS0FBQzs7O3dCQUVuQixxQkFBUSxHQUFFLEdBQUUsR0FBRTs7UUFFVixLQUFDLFlBQVksRUFBRSxFQUFFLEVBQUUsRUFBRSxLQUFDLE1BQU0sS0FBQzttREFFdkIsRUFBRSxFQUFFLEVBQUU7Ozt3QkFFaEI7Ozs7WUFFVSxLQUFDLFlBQVksS0FBQzs7Ozs7NEJBSVIsS0FBQzs7O1lBQVQ7WUFDQSxLQUFLOzs7O3dCQUViOzs7OzRCQUVpQixLQUFDOzs7WUFBVjtnQkFDRyxNQUFNOzt1QkFBZTs7O2VBQzVCOzs7d0JBRUo7O2VBQWMsS0FBQyxPQUFPLEdBQUc7Ozt3QkFFekIsb0JBQU8sS0FBSTs7OzthQUVRLEtBQUM7O21CQUFkOztZQUNTLEtBQUMsWUFBWSxLQUFDOzttQkFBdkI7OzRCQUVXLEtBQUM7OztZQUFWO2dCQUNHLE1BQU07O3VCQUFlLE1BQU0sTUFBTSxJQUFJOzs7ZUFFNUM7OztXQWhFUDs7O2VBa0VNIn0=
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoibXVsdGl2YWwuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uL2tvZGUva2VkL3ZpZXcvYmFzZS9tdWx0aXZhbC5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ2EsVUFBQTtJQUFNOztPQUNBLFlBQVQ7O09BQ1MsWUFBQTtPQUFNLFlBQUE7T0FBTSxhQUFBO09BQU8sV0FBQTtPQUFLLGVBQUE7OztBQUUxQyxZQUFEOzt5QkFBVTthQVFOLFVBQUksUUFBUSxNQUFNLFFBQVE7O1FBQXZCO1FBQVE7UUFBTTtRQUFROzs7Ozs7O2lEQUVmLEtBQUMsT0FBTyxLQUFDO1FBRWYsS0FBQztRQUNELEtBQUM7NEJBRVksS0FBQzs7O1lBQVY7Z0JBRStCLFVBQVQ7O2dCQUF0QixTQUFRLEtBQUs7O2dCQUVWLEtBQUMsSUFBSTs7Z0JBQ0osVUFBVSxNQUFNLEtBQUMsVUFBVSxLQUFDLGFBQWEsS0FBQyxJQUFJO2dCQUM5QyxJQUFJLGNBQUksTUFBTSwyQkFBUSxNQUFNO2dCQUM1QixLQUFDLE1BQU0sS0FBSzs7WUFFaEIsVUFBVSxLQUFDLFFBQVEsTUFBTTtZQUN6QixNQUFPLE9BQU8sVUFBVSxLQUFDLElBQUssT0FBTyxNQUFNLEtBQUMsSUFBSTttQkFDekMsSUFBSTtnQkFFUCxLQUFDLElBQUk7O2dCQUFXLFVBQVUsU0FBUyxLQUFDLE9BQU8sS0FBSzs7cUJBQ2hELEtBQUMsSUFBSTs7Z0JBQVcsVUFBVSxPQUFTLEtBQUMsT0FBTyxLQUFLOzs7O2dCQUNoQyxVQUFVLE1BQVMsS0FBQyxPQUFPLEtBQUs7O2lCQUNaLEtBQUMsSUFBSTs7Z0JBQTdDLElBQUksdUJBQXVCOztZQUMzQixLQUFDLE9BQU8sS0FBSztZQUNiLEtBQUMsTUFBTSxLQUFNOztRQUVqQixLQUFDLGFBQWEsS0FBQztRQUNmLEtBQUMsYUFBYSxLQUFDOzs7d0JBRW5CLHFCQUFRLEdBQUUsR0FBRSxHQUFFOztRQUVWLEtBQUMsWUFBWSxFQUFFLEVBQUUsRUFBRSxFQUFFLEtBQUMsTUFBTSxLQUFDO21EQUV2QixFQUFFLEVBQUUsRUFBRTs7O3dCQUVoQjs7OztZQUVVLEtBQUMsWUFBWSxLQUFDOzs7Ozs0QkFJUixLQUFDOzs7WUFBVDtZQUNBLEtBQUs7Ozs7d0JBRWI7Ozs7NEJBRWlCLEtBQUM7OztZQUFWO2dCQUNHLE1BQU07O3VCQUFlOzs7ZUFDNUI7Ozt3QkFFSjs7ZUFBYyxLQUFDLE9BQU8sR0FBRzs7O3dCQUV6QixvQkFBTyxLQUFJOzs7O2FBRVEsS0FBQzs7bUJBQWQ7O1lBQ1MsS0FBQyxZQUFZLEtBQUM7O21CQUF2Qjs7NEJBRVcsS0FBQzs7O1lBQVY7Z0JBQ0csTUFBTTs7dUJBQWUsTUFBTSxNQUFNLElBQUk7OztlQUU1Qzs7O1dBckVQOzs7ZUF1RU0ifQ==

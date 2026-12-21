@@ -5,18 +5,12 @@ use ◆ input
 ###
     an input for integers, clamped to opt.min and opt.max, the wheel steps the value
 
-    ❖ opt  {min max percent scaled}  # percent allows a trailing %, scaled a height like 3x2 (lines x scale), see layout.parseHeight
+    ❖ opt  {min max percent}  # percent allows a trailing %
 ###
 
     textChanged: => @changeValue @current()
 
     clampValue: v =>
-
-        if @opt.scaled and v is str and v.includes 'x'
-            [n s] = v.split 'x'
-            n = @clampValue n if valid n
-            s = "#{clamp 1 7 int(s)}" if valid s
-            ⮐ "#{n}x#{s}"
 
         ⮐ "#{@opt.min ? 0}" if empty v
 
@@ -33,10 +27,7 @@ use ◆ input
 
     changeValue: v =>
 
-        if typeof v == 'number' and @opt.scaled and @current().includes 'x'
-            [n s] = @current().split 'x'
-            v = "#{v}#{n.endsWith('%') ? '%' : ''}x#{s}"
-        else if typeof v == 'number' and @opt.percent and @current().endsWith '%'
+        if typeof v == 'number' and @opt.percent and @current().endsWith '%'
             v = "#{v}%"
 
         v = @clampValue v
@@ -46,13 +37,7 @@ use ◆ input
 
     getValue: -> @current()
 
-    int: ->
-
-        if @opt.scaled and @current().includes 'x'
-            n = @current().split('x')[0]
-            ⮐ valid(n) ? int(n) : 1
-
-        int @current()
+    int: -> int @current()
 
     setValue: v =>
 

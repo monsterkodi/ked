@@ -39,6 +39,7 @@ icons =
     kode:       ''
     msg:        '✉︎'
     sheet:      '❉'
+    textscale:  ''
 
     sheetnode:
         bg:         '󰉦'

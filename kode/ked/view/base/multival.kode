@@ -8,6 +8,7 @@ use              ◆ label input number view dropdown
     a row of labeled fields, one per field name
 
     ❖ opt  {label dropdown number}  # number makes the fields numbers, dropdown dropdowns, the rest is passed on to them
+    ❖ fields  [name|{name label …}]  # an object field shows its label and overrides opt for its input
 ###
 
     @: @screen @name @fields @opt={} ->
@@ -18,17 +19,21 @@ use              ◆ label input number view dropdown
         @items  = []
         
         for field in @fields
-            
+
+            field = name:field if field is str
+
             if @opt.label
                 lbl = new label @screen "#{@name}_label" @opt.label
-                lbl.set field
+                lbl.set field.label ? field.name
                 @items.push lbl
-            
-            name = "#{@name}_#{field}"
+
+            name = "#{@name}_#{field.name}"
+            opt  = Object.assign {} @opt, field, label:@opt.label
+            delete opt.name
             if
-                @opt.dropdown ➜ inp = new dropdown @screen name @opt
-                @opt.number   ➜ inp = new number   @screen name @opt
-                              ➜ inp = new input    @screen name @opt
+                @opt.dropdown ➜ inp = new dropdown @screen name opt
+                @opt.number   ➜ inp = new number   @screen name opt
+                              ➜ inp = new input    @screen name opt
             inp.drawUnfocusedCursors = false if not @opt.dropdown
             @inputs.push inp
             @items.push  inp
