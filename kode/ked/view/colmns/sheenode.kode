@@ -88,21 +88,35 @@ use ../nutshell     ◆ spinner
 
         if not (value is str and value.endsWith '%')
             value = int value
-        
-        if 
-            name.endsWith 'xwr_x' ➜ @node.x = value
-            name.endsWith 'xwr_w' ➜ @node.w = value ; delete @node.r ; delete @node.fit ; @xwrInput.inputs[2].set ''
-            name.endsWith 'xwr_r' ➜ @node.r = value ; delete @node.w ; delete @node.fit ; @xwrInput.inputs[1].set ''
-            name.endsWith 'yhb_y' ➜ @node.y = value
-            name.endsWith 'yhb_h' ➜ @node.h = @scaledHeight value ; delete @node.b ; delete @node.fit ; @yhbInput.inputs[3].set ''
-            name.endsWith 'yhb_b' ➜ @node.b = value ; delete @node.h ; delete @node.fit ; @yhbInput.inputs[1].set ''
+
+        for node in @targets()
+            if
+                name.endsWith 'xwr_x' ➜ node.x = value
+                name.endsWith 'xwr_w' ➜ node.w = value ; delete node.r ; delete node.fit
+                name.endsWith 'xwr_r' ➜ node.r = value ; delete node.w ; delete node.fit
+                name.endsWith 'yhb_y' ➜ node.y = value
+                name.endsWith 'yhb_h' ➜ node.h = @scaledHeight node value ; delete node.b ; delete node.fit
+                name.endsWith 'yhb_b' ➜ node.b = value ; delete node.h ; delete node.fit
+
+        if
+            name.endsWith 'xwr_w' ➜ @xwrInput.inputs[2].set ''
+            name.endsWith 'xwr_r' ➜ @xwrInput.inputs[1].set ''
+            name.endsWith 'yhb_h' ➜ @yhbInput.inputs[3].set ''
+            name.endsWith 'yhb_b' ➜ @yhbInput.inputs[1].set ''
 
         @emit 'shee.node' @node
 
-    scaledHeight: lines =>
+    targets: =>
+
+        sel = @editor.state.selectedSheetNodes()
+        (@node in sel) ? sel : [@node]
+
+    scales: node -> nodeinfo.TYPES[nodeinfo.typeOfNode(node)]?.scales
+
+    scaledHeight: node lines =>
 
         ⮐ lines if lines is str
-        lines * nodeinfo.scaleOfNode(@node)
+        lines * nodeinfo.scaleOfNode(node)
 
     linesText: node ->
 
@@ -114,13 +128,11 @@ use ../nutshell     ◆ spinner
 
         scale = int value
 
-        if scale > 1
-            @node.scale = scale
-        else
-            delete @node.scale
-
-        lines = @yhbInput.inputs[1].current()
-        @node.h = @scaledHeight int(lines) if @node.h is num and valid lines
+        for node in @targets()
+            continue if not @scales node
+            lines = (node.h is num) ? max(1 floor(node.h / nodeinfo.scaleOfNode(node))) : null
+            if scale > 1 ➜ node.scale = scale else delete node.scale
+            node.h = @scaledHeight node lines if lines?
 
         @emit 'shee.node' @node
 
@@ -179,16 +191,18 @@ use ../nutshell     ◆ spinner
 
         ⮐  if not arg? or not key?
 
-        value = @parseArg arg text @node[key]
+        for node in @targets()
 
-        ⮐  if value == undefined
+            value = @parseArg arg text node[key]
 
-        if value == null
-            delete @node[key]
-        else
-            @node[key] = value
+            continue if value == undefined
 
-        @editor.state.syncEditorText @node if arg.type == 'lines'
+            if value == null
+                delete node[key]
+            else
+                node[key] = value
+
+            @editor.state.syncEditorText node if arg.type == 'lines'
 
         @emit 'shee.node' @node
 
@@ -201,10 +215,12 @@ use ../nutshell     ◆ spinner
         
     onNode: @node =>
     
-        type = nodeinfo.typeOfNode node
+        type  = nodeinfo.typeOfNode node
+        nodes = @targets()
+        same  = nodes.every (n) -> nodeinfo.typeOfNode(n) == type
 
-        @setArgs nodeinfo.ARGS[type] ? []
-        @showScale nodeinfo.TYPES[type]?.scales
+        @setArgs (same and nodeinfo.ARGS[type]) or []
+        @showScale nodes.some((n) => @scales n)
         @showArgs()
         @watchText node.editor?.state
 

@@ -20,7 +20,12 @@ use              ◆ sheetree sheenode
         @sheetree.on 'tree.node' @onTreeNode
         @sheenode.on 'shee.node' @sheetree.onNode
 
-        post.on 'file.loaded' @onFileLoaded
+        post.on 'file.loaded'     @onFileLoaded
+        post.on 'sheet.selection' @onSheetSelection
+
+    onSheetSelection: state =>
+
+        @onTreeNode @sheenode.node if state == @editor.state and @sheenode.node?
 
     onTreeNode: node =>
 

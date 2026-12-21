@@ -233,6 +233,30 @@ frames = ->
         ked.key 'cmd+z'
         colors() ▸ [['#ffffff' undefined] [undefined '#333333'] [undefined undefined]]
 
+    ▸ the node editor edits all selected nodes
+
+        sheenode = ked.funcol.sheeditor.sheenode
+        field    = n -> sheenode.focusRing.find (i) -> i.name.endsWith "_#{n}"
+
+        at 3 1
+        shift 3 4
+        field('text')? ▸ false
+        field('s')?    ▸ true
+
+        ked.type '2' field('s')
+        [find('md').scale find('one').scale?] ▸ [2 false]
+
+        at 3 1
+        shift 13 1
+        field('text').current() ▸ 'one'
+        field('s')? ▸ false
+
+        ked.type '7' field('y')
+        spot(['one' 'two']) ▸ [[2 7] [12 7]]
+
+        ked.type 'hey' field('text')
+        picked() ▸ ['hey' 'hey']
+
     ▸ cleanup
 
         ked.cleanup()
