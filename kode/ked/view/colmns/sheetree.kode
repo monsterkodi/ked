@@ -320,9 +320,14 @@ use ../menu         ◆ filterchoice
         @showRect()
         true
 
-    selectNext: -> @jumpToRow @nextRow()
+    selectNext: ->
+
+        @editor.state.clearSheetSelection()
+        @jumpToRow @nextRow()
+
     selectPrev: ->
 
+        @editor.state.clearSheetSelection()
         row = @prevRow()
 
         ⮐ super() if empty row
@@ -362,7 +367,13 @@ use ../menu         ◆ filterchoice
                 
             'click'
             'return'
-            
+
+                if action == 'click' and event?.shift
+                    @editor.state.toggleSheetNode choice
+                    @highlightCursorNode()
+                    ⮐
+
+                @editor.state.clearSheetSelection()
                 @jumpTo choice
                 post.emit 'focus' 'editor'
                 ⮐ 

@@ -188,6 +188,31 @@ frames = ->
         at 23 1
         (tint('two') == theme.sheetree.selected) ▸ false
 
+    ▸ shift clicks in the tree toggle nodes
+
+        leaf = (n mod={}) ->
+            row = sheetree.fuzzied.indexOf(find(n)) - sheetree.state.s.view[1]
+            ked.click sheetree.cells.x+6 sheetree.cells.y+row 1 mod
+
+        at 3 1
+        leaf 'two' shift:true
+        leaf 'md'  shift:true
+        picked() ▸ ['one' 'two' 'md']
+        frames() ▸ 3
+
+        leaf 'two' shift:true
+        picked() ▸ ['one' 'md']
+
+        leaf 'three'
+        picked() ▸ []
+        name(state.cursorSheetNode()) ▸ 'three'
+
+        leaf 'two' shift:true
+        picked() ▸ ['three' 'two']
+        ked.focus sheetree
+        ked.key 'down'
+        picked() ▸ []
+
     ▸ cleanup
 
         ked.cleanup()
