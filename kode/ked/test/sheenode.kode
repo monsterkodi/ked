@@ -13,7 +13,7 @@ plain = -> shown { pattern:'hi' x:1 y:2 w:3 h:1 }
 
 ▸ sheenode
 
-  ▸ inputs
+    ▸ inputs
 
         shown { label:'hi' x:1 y:2 w:3 h:1 r:4 b:5 fg:'#fff' bg:'#000' }
 
@@ -23,7 +23,7 @@ plain = -> shown { pattern:'hi' x:1 y:2 w:3 h:1 }
         alabel() ▸ ['text']
         atext()  ▸ ['hi']
 
-  ▸ the arguments of the type decide labels and editors
+    ▸ the arguments of the type decide labels and editors
 
         shown { slider:'hue' max:200 value:5 }
         sheenode.argCount ▸ 3
@@ -52,7 +52,7 @@ plain = -> shown { pattern:'hi' x:1 y:2 w:3 h:1 }
         sheenode.items.length ▸ 2
         sheenode.focusRing.length ▸ 6
 
-  ▸ the node editor makes room for the arguments
+    ▸ the node editor makes room for the arguments
 
         shown { x:1 }
         sheenode.height ▸ 5
@@ -70,7 +70,7 @@ plain = -> shown { pattern:'hi' x:1 y:2 w:3 h:1 }
         xin[0].cells.y   ▸ 7
         yin[0].cells.y   ▸ 9
 
-  ▸ unchanged values keep their inputs
+    ▸ unchanged values keep their inputs
 
         shown { text:'hi' x:1 y:2 w:3 h:1 }
         s = xin[0].state.s
@@ -80,7 +80,7 @@ plain = -> shown { pattern:'hi' x:1 y:2 w:3 h:1 }
         (xin[0].state.s == s) ▸ true
         yin[0].current()      ▸ '5'
 
-  ▸ changing args
+    ▸ changing args
 
         node = shown { slider:'hue' max:100 value:5 }
 
@@ -115,7 +115,7 @@ plain = -> shown { pattern:'hi' x:1 y:2 w:3 h:1 }
         sheenode.onArgAction 1 'change' ''
         node.syntax ▸ ''
 
-  ▸ the sheeditor lays out again when the node height changes
+    ▸▸ the sheeditor lays out again when the node height changes
 
         sheeditor = ked.funcol.sheeditor
         ked.key 'alt+cmd+]'
@@ -137,7 +137,7 @@ plain = -> shown { pattern:'hi' x:1 y:2 w:3 h:1 }
         sheeditor.hide()
         ked.funcol.close()
 
-  ▸ percent values are stored as strings
+    ▸ percent values are stored as strings
 
         node = plain()
 
@@ -152,7 +152,7 @@ plain = -> shown { pattern:'hi' x:1 y:2 w:3 h:1 }
         xin[1].current() ▸ '60%'
         node.w ▸ '60%'
 
-  ▸ size edits end fit mode
+    ▸ size edits end fit mode
 
         fitted = -> shown { text:'hi' fit:true x:1 y:2 w:3 h:1 }
 
@@ -164,7 +164,7 @@ plain = -> shown { pattern:'hi' x:1 y:2 w:3 h:1 }
         node = fitted() ; yin[1].changeValue '5' ; node.fit? ▸ false
         node = fitted() ; yin[2].changeValue '5' ; node.fit? ▸ false
 
-  ▸ the height field joins lines and scale
+    ▸ the height field joins lines and scale
 
         hin  = yin[1]
         node = shown { text:'hi' x:1 y:2 w:3 h:4 b:1 }
@@ -191,7 +191,7 @@ plain = -> shown { pattern:'hi' x:1 y:2 w:3 h:1 }
         shown { text:'hi' h:7 scale:3 }
         hin.current() ▸ '2x3'
 
-      ▸ typing keeps partial values
+    ▸ typing keeps partial values
 
         ked.type '3x2' hin
 
@@ -199,7 +199,7 @@ plain = -> shown { pattern:'hi' x:1 y:2 w:3 h:1 }
         sheenode.node.h ▸ 6
         sheenode.node.scale ▸ 2
 
-  ▸ parseHeight
+    ▸ parseHeight
 
         layout.parseHeight('12')    ▸ {h:12 scale:1}
         layout.parseHeight('3x2')   ▸ {h:6 scale:2}
@@ -209,14 +209,13 @@ plain = -> shown { pattern:'hi' x:1 y:2 w:3 h:1 }
         layout.parseHeight('x')?    ▸ false
         layout.parseHeight('abc')?  ▸ false
 
-  ▸ heightText
+    ▸ heightText
 
         layout.heightText({h:6 scale:2})     ▸ '3x2'
         layout.heightText({h:5})             ▸ '5'
         layout.heightText({h:'50%' scale:2}) ▸ '50%x2'
         layout.heightText({b:2 scale:2})     ▸ ''
 
-  ▸ cleanup
+    ▸ cleanup
     
-        ked.funcol.colorpicker.hide()
-        ked.draw()
+        ked.cleanup()

@@ -575,3 +575,8 @@ titleRow = ->
         shown =◯ ked.showDiffTab rev:'HEAD' repo:'/'
         shown ▸ error:'not in a git repo: /'
         tabs.active ▸ null
+
+    ▸ cleanup
+    
+        ked.cleanup()
+        

@@ -35,128 +35,128 @@ mat = (cols rows) ->
 
 ▸ tools
 #!clippo
-  ▸ clippo
+    ▸ clippo
 
-    ▸ entries
-
-        mk ['older' 'current' 'oldest'] 'current'
-
-        clippo.show()
-
-        clippo.history ▸ ['current' 'older' 'oldest']
-        clippo.choices.currentIndex() ▸ 0
-        clippo.choices.hasFocus() ▸ true
-        clippo.choices.state.s.selections ▸ []
-
-        mk ['one\ntwo' 'old'] 'new'
-
-        clippo.show()
-
-        clippo.choices.state.s.lines.map((line) -> kseg.str(line)) ▸ ['' 'new' '' 'one' 'two' '' 'old']
-        clippo.dividerRows ▸ [0 2 5]
-        clippo.entryStart  ▸ [0 2 5]
-
-        mk ['const greet = (name) => name' "use ../../kxk ▪ post"] 'current'
-
-        clippo.show()
-
-        clippo.choices.state.syntax.getClasses(3)[0] ▸ 'keyword'
-
-        clippo.hide()
-
-    ▸ navigation
-
-        mk ['new' 'middle' 'old'] 'new'
-
-        clippo.show()
-
-        key clippo 'down'
-        clippo.choices.currentIndex() ▸ clippo.entryStart[1]
-
-        key clippo 'up'
-        clippo.choices.currentIndex() ▸ clippo.entryStart[0]
-
-        key clippo 'alt+.'
-        clippo.choices.currentIndex() ▸ clippo.entryStart[1]
-
-        key clippo 'alt+.'
-        clippo.choices.currentIndex() ▸ clippo.entryStart[2]
-
-        key clippo 'alt+,'
-        clippo.choices.currentIndex() ▸ clippo.entryStart[1]
-
-        clippo.hide()
-
-    ▸ search
-
-        mk ['one'] 'one'
-
-        clippo.show()
-
-        clippo.choices.hasFocus() ▸ true
-
-        key clippo 'tab'
-        clippo.input.hasFocus() ▸ true
-
-        key clippo 'tab'
-        clippo.choices.hasFocus() ▸ true
-
-        mk ['alpha' 'beta' 'alphabet'] 'gamma'
-
-        clippo.show()
-
-        key clippo 'tab'
-        typed clippo 'alpha'
-
-        clippo.matchEntries ▸ [1 3]
-        clippo.choices.currentIndex() ▸ clippo.entryStart[1]
-
-        key clippo 'down'
-        clippo.choices.currentIndex() ▸ clippo.entryStart[3]
-
-        key clippo 'up'
-        clippo.choices.currentIndex() ▸ clippo.entryStart[1]
-
-        clippo.hide()
-
-    ▸ insert
-
-        mk ['hello'] 'hello'
-
-        clippo.show()
-
-        key clippo 'return'
-
-        clippo.hidden() ▸ true
-        kseg.str(state.s.lines) ▸ 'hellostart'
-        editor.hasFocus() ▸ true
-
-        mk ['hello'] 'hello'
-
-        clippo.show()
-
-        key clippo 'space'
-
-        clippo.hidden() ▸ false
-        kseg.str(state.s.lines) ▸ 'hellostart'
-
-        mk ['alpha' 'beta' 'alphabet'] 'gamma'
-
-        clippo.show()
-
-        key clippo 'tab'
-        typed clippo 'alpha'
-
-        key clippo 'down'
-        key clippo 'return'
-
-        clippo.hidden() ▸ true
-        kseg.str(state.s.lines) ▸ 'alphabetstart'
-
-        clippo.hide()
+        ▸ entries
+    
+            mk ['older' 'current' 'oldest'] 'current'
+    
+            clippo.show()
+    
+            clippo.history ▸ ['current' 'older' 'oldest']
+            clippo.choices.currentIndex() ▸ 0
+            clippo.choices.hasFocus() ▸ true
+            clippo.choices.state.s.selections ▸ []
+    
+            mk ['one\ntwo' 'old'] 'new'
+    
+            clippo.show()
+    
+            clippo.choices.state.s.lines.map((line) -> kseg.str(line)) ▸ ['' 'new' '' 'one' 'two' '' 'old']
+            clippo.dividerRows ▸ [0 2 5]
+            clippo.entryStart  ▸ [0 2 5]
+    
+            mk ['const greet = (name) => name' "use ../../kxk ▪ post"] 'current'
+    
+            clippo.show()
+    
+            clippo.choices.state.syntax.getClasses(3)[0] ▸ 'keyword'
+    
+            clippo.hide()
+    
+        ▸ navigation
+    
+            mk ['new' 'middle' 'old'] 'new'
+    
+            clippo.show()
+    
+            key clippo 'down'
+            clippo.choices.currentIndex() ▸ clippo.entryStart[1]
+    
+            key clippo 'up'
+            clippo.choices.currentIndex() ▸ clippo.entryStart[0]
+    
+            key clippo 'alt+.'
+            clippo.choices.currentIndex() ▸ clippo.entryStart[1]
+    
+            key clippo 'alt+.'
+            clippo.choices.currentIndex() ▸ clippo.entryStart[2]
+    
+            key clippo 'alt+,'
+            clippo.choices.currentIndex() ▸ clippo.entryStart[1]
+    
+            clippo.hide()
+    
+        ▸ search
+    
+            mk ['one'] 'one'
+    
+            clippo.show()
+    
+            clippo.choices.hasFocus() ▸ true
+    
+            key clippo 'tab'
+            clippo.input.hasFocus() ▸ true
+    
+            key clippo 'tab'
+            clippo.choices.hasFocus() ▸ true
+    
+            mk ['alpha' 'beta' 'alphabet'] 'gamma'
+    
+            clippo.show()
+    
+            key clippo 'tab'
+            typed clippo 'alpha'
+    
+            clippo.matchEntries ▸ [1 3]
+            clippo.choices.currentIndex() ▸ clippo.entryStart[1]
+    
+            key clippo 'down'
+            clippo.choices.currentIndex() ▸ clippo.entryStart[3]
+    
+            key clippo 'up'
+            clippo.choices.currentIndex() ▸ clippo.entryStart[1]
+    
+            clippo.hide()
+    
+        ▸ insert
+    
+            mk ['hello'] 'hello'
+    
+            clippo.show()
+    
+            key clippo 'return'
+    
+            clippo.hidden() ▸ true
+            kseg.str(state.s.lines) ▸ 'hellostart'
+            editor.hasFocus() ▸ true
+    
+            mk ['hello'] 'hello'
+    
+            clippo.show()
+    
+            key clippo 'space'
+    
+            clippo.hidden() ▸ false
+            kseg.str(state.s.lines) ▸ 'hellostart'
+    
+            mk ['alpha' 'beta' 'alphabet'] 'gamma'
+    
+            clippo.show()
+    
+            key clippo 'tab'
+            typed clippo 'alpha'
+    
+            key clippo 'down'
+            key clippo 'return'
+    
+            clippo.hidden() ▸ true
+            kseg.str(state.s.lines) ▸ 'alphabetstart'
+    
+            clippo.hide()
 
 #!detector
-  ▸ detector
+    ▸ detector
 
         detector.detectExt('') ▸ 'kode'
         detector.detectExt('ordinary words only') ▸ 'kode'
@@ -212,420 +212,420 @@ mat = (cols rows) ->
         detector.detectExt('{') ▸ 'kode'
 
 #!uniko
-  ▸ uniko
-
-    ▸ alt+u opens it and esc closes it
-
-        setup lines:['abc'] mc:[1 0]
-        ked.focus editor
-
-        shown = -> [1...ked.screen.rows].some (y) -> ked.row(y)[ked.funcol.cells.x...].includes 'symbol'
-
-        shown() ▸ false
-
-        ked.key 'alt+u'
-        shown() ▸ true
-
-        ked.key 'esc'
-        shown() ▸ false
-
-        ked.key 'alt+u'
-        ked.type 'x'
-        shown() ▸ true
-
-        ked.key 'esc'
-        shown() ▸ false
-
-        ked.funcol.close()
-        ked.draw()
-
-    ▸ filter
-
-        uni()
-
-        all = matrix.numItems()
-
-        unikoview.filter 'GREEK'
-
-        matrix.numItems() > 0 ▸ true
-
-        unikoview.filter 'sqrt'
-        unikoview.filter ''
-
-        matrix.numItems() ▸ all
-
-        unikoview.hide()
-
-    ▸ ranges and sets
-
-        cps = (fc n) -> [fc...fc+n].map (c) -> String.fromCodePoint c
-        corners = ['◜' '◝' '◞' '◟']
-
-        uniko.parse('◜◝◞◟')             ▸ corners
-        uniko.parse('◜+3')              ▸ corners
-        uniko.parse('◜-◟')              ▸ corners
-        uniko.parse('◟-◜')              ▸ corners
-        uniko.parse('  ◜  ◝◞   ◟ ')     ▸ corners
-        uniko.parse('◜   +   3')        ▸ corners
-        uniko.parse('◜  -  ◟')          ▸ corners
-
-        uniko.parse('25ef 0x25cc')      ▸ ['◯' '◌']
-        uniko.parse('25EF   0X25CC')    ▸ ['◯' '◌']
-        uniko.parse('0x25ef+3')         ▸ cps(0x25ef 4)
-        uniko.parse('0x25ef  +  3')     ▸ cps(0x25ef 4)
-        uniko.parse('25ef-25fa')        ▸ cps(0x25ef 12)
-        uniko.parse('25ef - 0x25fa')    ▸ cps(0x25ef 12)
-        uniko.parse('◜-0x25df')         ▸ corners
-        uniko.parse('◜ 25ef+1 ◜')       ▸ ['◜' '◯' '◰']
-        uniko.parse('1f308')            ▸ ['🌈']
-        uniko.parse('0x41')             ▸ ['A']
-
-        uniko.parse('◜+')               ▸ ['◜']
-        uniko.parse('◜ -')              ▸ ['◜']
-
-        uniko.parse('d7ff-0xd801')      ▸ [String.fromCodePoint(0xd7ff)]
-        uniko.parse('0x1f-0x21')        ▸ [' ' '!']
-        uniko.parse('0x10ffff+5')       ▸ [String.fromCodePoint(0x10ffff)]
-        uniko.parse('0x0-0x10ffff').length ▸ 0x10000
-
-        uniko.parse('')                 ▸ null
-        uniko.parse('sqrt')             ▸ null
-        uniko.parse('face')             ▸ null
-        uniko.parse('2')                ▸ null
-        uniko.parse('sub 2')            ▸ null
-        uniko.parse('less-than')        ▸ null
-        uniko.parse('◜+x')              ▸ null
-        uniko.parse('◜+0x3')            ▸ null
-        uniko.parse('0x')               ▸ null
-
-        uni()
-
-        unikoview.filter '◜+3'
-        matrix.items.map((i) -> i.char) ▸ corners
-
-        unikoview.filter '0x25ef'
-        matrix.items[0].search ▸ 'symbol circle open'
-
-        unikoview.filter '0x2600'
-        matrix.items ▸ [char:'☀' search:'']
-
-        unikoview.filter 'circle open'
-        matrix.items.map((i) -> i.char).includes('◯') ▸ true
-
-        unikoview.hide()
-
-    ▸ focus
-
-        uni()
-
-        matrix.hasFocus()
-        matrix.selectedIndex ▸ 0
-
-        key unikoview 's' 's'
-
-        unikoview.input.hasFocus() ▸ true
-        unikoview.input.current()  ▸ 's'
-
-        unikoview.hide()
-
-    ▸ insert
-
-        check = ->
-            kseg.str(state.s.lines[0]) ▸ 'a√bc'
-            unikoview.hidden() ▸ false
-            matrix.hasFocus() ▸ true
-            editor.hasFocus() ▸ false
-
-        uni()
-
-        unikoview.filter 'sqrt'
-        key unikoview 'return' ''
-
-        check()
-
-        uni()
-
-        unikoview.filter 'sqrt'
-        key unikoview 'space' ' '
-
-        check()
-
-        uni 14
-
-        unikoview.filter 'sqrt'
-
-        unikoview.onMouse
-            type:   'press'
-            cell:   [2 3]
-            button: 'left'
-            count:  1
-
-        check()
-
-        unikoview.hide()
-
-    ▸ copy
-
-        uni()
-
-        copied = []
-        before = clip.copy
-        clip.copy = (text) -> copied.push text
-
-        unikoview.filter 'sqrt'
-        key unikoview 'cmd+c' ''
-
-        copied ▸ ['√']
-        unikoview.hidden() ▸ false
-
-        clip.copy = before
-
-        unikoview.hide()
-
-    ▸ escape
-
-        uni()
-
-        key unikoview 'esc' ''
-
-        kseg.str(state.s.lines[0]) ▸ 'abc'
-        unikoview.hidden() ▸ true
-        editor.hasFocus() ▸ true
-
-  ▸ scale
-
-        uni()
-
-        matrix.scale ▸ 2
-
-        key unikoview 'cmd+up' ''
-
-        matrix.scale ▸ 3
-
-        key unikoview 'cmd+up' ''
-        key unikoview 'cmd+up' ''
-
-        matrix.scale ▸ 3
-
-        key unikoview 'cmd+down' ''
-
-        matrix.scale ▸ 2
-
-        key unikoview 'cmd+down' ''
-        key unikoview 'cmd+down' ''
-
-        matrix.scale ▸ 1
-
-        matrix.incScale 1
-
-        unikoview.hide()
-
-    ▸ info bubbles
-
-        L = ''
-        R = ''
-        full = "#{L}ldots#{R} ellipsis#{R} dot#{R} 2026#{R}"
-
-        drawn = (text) ->
+    ▸ uniko
+
+        ▸▸ alt+u opens it and esc closes it
+    
+            setup lines:['abc'] mc:[1 0]
+            ked.focus editor
+    
+            shown = -> [1...ked.screen.rows].some (y) -> ked.row(y)[ked.funcol.cells.x...].includes 'symbol'
+    
+            shown() ▸ false
+    
+            ked.key 'alt+u'
+            shown() ▸ true
+    
+            ked.key 'esc'
+            shown() ▸ false
+    
+            ked.key 'alt+u'
+            ked.type 'x'
+            shown() ▸ true
+    
+            ked.key 'esc'
+            shown() ▸ false
+    
+            ked.funcol.close()
+            ked.draw()
+    
+        ▸ filter
+    
             uni()
-            matrix.setItems [char:'…' search:'ldots ellipsis dot']
-            unikoview.input.set text
+    
+            all = matrix.numItems()
+    
+            unikoview.filter 'GREEK'
+    
+            matrix.numItems() > 0 ▸ true
+    
+            unikoview.filter 'sqrt'
+            unikoview.filter ''
+    
+            matrix.numItems() ▸ all
+    
+            unikoview.hide()
+    
+        ▸ ranges and sets
+    
+            cps = (fc n) -> [fc...fc+n].map (c) -> String.fromCodePoint c
+            corners = ['◜' '◝' '◞' '◟']
+    
+            uniko.parse('◜◝◞◟')             ▸ corners
+            uniko.parse('◜+3')              ▸ corners
+            uniko.parse('◜-◟')              ▸ corners
+            uniko.parse('◟-◜')              ▸ corners
+            uniko.parse('  ◜  ◝◞   ◟ ')     ▸ corners
+            uniko.parse('◜   +   3')        ▸ corners
+            uniko.parse('◜  -  ◟')          ▸ corners
+    
+            uniko.parse('25ef 0x25cc')      ▸ ['◯' '◌']
+            uniko.parse('25EF   0X25CC')    ▸ ['◯' '◌']
+            uniko.parse('0x25ef+3')         ▸ cps(0x25ef 4)
+            uniko.parse('0x25ef  +  3')     ▸ cps(0x25ef 4)
+            uniko.parse('25ef-25fa')        ▸ cps(0x25ef 12)
+            uniko.parse('25ef - 0x25fa')    ▸ cps(0x25ef 12)
+            uniko.parse('◜-0x25df')         ▸ corners
+            uniko.parse('◜ 25ef+1 ◜')       ▸ ['◜' '◯' '◰']
+            uniko.parse('1f308')            ▸ ['🌈']
+            uniko.parse('0x41')             ▸ ['A']
+    
+            uniko.parse('◜+')               ▸ ['◜']
+            uniko.parse('◜ -')              ▸ ['◜']
+    
+            uniko.parse('d7ff-0xd801')      ▸ [String.fromCodePoint(0xd7ff)]
+            uniko.parse('0x1f-0x21')        ▸ [' ' '!']
+            uniko.parse('0x10ffff+5')       ▸ [String.fromCodePoint(0x10ffff)]
+            uniko.parse('0x0-0x10ffff').length ▸ 0x10000
+    
+            uniko.parse('')                 ▸ null
+            uniko.parse('sqrt')             ▸ null
+            uniko.parse('face')             ▸ null
+            uniko.parse('2')                ▸ null
+            uniko.parse('sub 2')            ▸ null
+            uniko.parse('less-than')        ▸ null
+            uniko.parse('◜+x')              ▸ null
+            uniko.parse('◜+0x3')            ▸ null
+            uniko.parse('0x')               ▸ null
+    
+            uni()
+    
+            unikoview.filter '◜+3'
+            matrix.items.map((i) -> i.char) ▸ corners
+    
+            unikoview.filter '0x25ef'
+            matrix.items[0].search ▸ 'symbol circle open'
+    
+            unikoview.filter '0x2600'
+            matrix.items ▸ [char:'☀' search:'']
+    
+            unikoview.filter 'circle open'
+            matrix.items.map((i) -> i.char).includes('◯') ▸ true
+    
+            unikoview.hide()
+    
+        ▸ focus
+    
+            uni()
+    
+            matrix.hasFocus()
+            matrix.selectedIndex ▸ 0
+    
+            key unikoview 's' 's'
+    
+            unikoview.input.hasFocus() ▸ true
+            unikoview.input.current()  ▸ 's'
+    
+            unikoview.hide()
+    
+        ▸ insert
+    
+            check = ->
+                kseg.str(state.s.lines[0]) ▸ 'a√bc'
+                unikoview.hidden() ▸ false
+                matrix.hasFocus() ▸ true
+                editor.hasFocus() ▸ false
+    
+            uni()
+    
+            unikoview.filter 'sqrt'
+            key unikoview 'return' ''
+    
+            check()
+    
+            uni()
+    
+            unikoview.filter 'sqrt'
+            key unikoview 'space' ' '
+    
+            check()
+    
+            uni 14
+    
+            unikoview.filter 'sqrt'
+    
+            unikoview.onMouse
+                type:   'press'
+                cell:   [2 3]
+                button: 'left'
+                count:  1
+    
+            check()
+    
+            unikoview.hide()
+    
+        ▸ copy
+    
+            uni()
+    
+            copied = []
+            before = clip.copy
+            clip.copy = (text) -> copied.push text
+    
+            unikoview.filter 'sqrt'
+            key unikoview 'cmd+c' ''
+    
+            copied ▸ ['√']
+            unikoview.hidden() ▸ false
+    
+            clip.copy = before
+    
+            unikoview.hide()
+    
+        ▸ escape
+    
+            uni()
+    
+            key unikoview 'esc' ''
+    
+            kseg.str(state.s.lines[0]) ▸ 'abc'
+            unikoview.hidden() ▸ true
+            editor.hasFocus() ▸ true
+    
+      ▸ scale
+    
+            uni()
+    
+            matrix.scale ▸ 2
+    
+            key unikoview 'cmd+up' ''
+    
+            matrix.scale ▸ 3
+    
+            key unikoview 'cmd+up' ''
+            key unikoview 'cmd+up' ''
+    
+            matrix.scale ▸ 3
+    
+            key unikoview 'cmd+down' ''
+    
+            matrix.scale ▸ 2
+    
+            key unikoview 'cmd+down' ''
+            key unikoview 'cmd+down' ''
+    
+            matrix.scale ▸ 1
+    
+            matrix.incScale 1
+    
+            unikoview.hide()
+    
+        ▸ info bubbles
+    
+            L = ''
+            R = ''
+            full = "#{L}ldots#{R} ellipsis#{R} dot#{R} 2026#{R}"
+    
+            drawn = (text) ->
+                uni()
+                matrix.setItems [char:'…' search:'ldots ellipsis dot']
+                unikoview.input.set text
+                ked.screen.init()
+                unikoview.draw()
+                ked.screen.row 1
+    
+            row = drawn ''
+    
+            row.slice(59-full.length, 59) ▸ full
+            row.length                    ▸ 59
+    
+            s     = 59-full.length
+            n1bg  = ked.screen.get_bg s+1  1
+            n2bg  = ked.screen.get_bg s+8  1
+            n3bg  = ked.screen.get_bg s+18 1
+            hexbg = ked.screen.get_bg s+23 1
+            (n1bg[0] != n2bg[0]) ▸ true
+            ked.screen.get_fg(s+6 1) ▸ n1bg
+            ked.screen.get_bg(s+6 1) ▸ n2bg
+            ked.screen.get_bg(s+7 1) ▸ n2bg
+            ked.screen.get_fg(s+21 1) ▸ n3bg
+            ked.screen.get_bg(s+21 1) ▸ hexbg
+    
+            row = drawn 'x'.repeat(26)
+            row.trimEnd().endsWith full ▸ true
+    
+            row = drawn 'x'.repeat(27)
+            row.slice(1 28) ▸ 'x'.repeat(27)
+            row.includes '0x2026'                                   ▸ false
+    
+            row = drawn 'x'.repeat(40)
+            row.slice(1 41) ▸ 'x'.repeat(40)
+            row.trimEnd().endsWith "#{L}ldots#{R}" ▸ true
+    
+            row = drawn 'x'.repeat(49)
+            row.trimEnd().endsWith "#{L}ldots#{R}" ▸ true
+    
+            row = drawn 'x'.repeat(50)
+            row.trimEnd() ▸ ' ' + 'x'.repeat(50)
+    
+            uni()
+            unikoview.filter 'nothing matches this'
             ked.screen.init()
             unikoview.draw()
-            ked.screen.row 1
-
-        row = drawn ''
-
-        row.slice(59-full.length, 59) ▸ full
-        row.length                    ▸ 59
-
-        s     = 59-full.length
-        n1bg  = ked.screen.get_bg s+1  1
-        n2bg  = ked.screen.get_bg s+8  1
-        n3bg  = ked.screen.get_bg s+18 1
-        hexbg = ked.screen.get_bg s+23 1
-        (n1bg[0] != n2bg[0]) ▸ true
-        ked.screen.get_fg(s+6 1) ▸ n1bg
-        ked.screen.get_bg(s+6 1) ▸ n2bg
-        ked.screen.get_bg(s+7 1) ▸ n2bg
-        ked.screen.get_fg(s+21 1) ▸ n3bg
-        ked.screen.get_bg(s+21 1) ▸ hexbg
-
-        row = drawn 'x'.repeat(26)
-        row.trimEnd().endsWith full ▸ true
-
-        row = drawn 'x'.repeat(27)
-        row.slice(1 28) ▸ 'x'.repeat(27)
-        row.includes '0x2026'                                   ▸ false
-
-        row = drawn 'x'.repeat(40)
-        row.slice(1 41) ▸ 'x'.repeat(40)
-        row.trimEnd().endsWith "#{L}ldots#{R}" ▸ true
-
-        row = drawn 'x'.repeat(49)
-        row.trimEnd().endsWith "#{L}ldots#{R}" ▸ true
-
-        row = drawn 'x'.repeat(50)
-        row.trimEnd() ▸ ' ' + 'x'.repeat(50)
-
-        uni()
-        unikoview.filter 'nothing matches this'
-        ked.screen.init()
-        unikoview.draw()
-        ked.screen.row(1).includes(L) ▸ false
-
-        unikoview.hide()
+            ked.screen.row(1).includes(L) ▸ false
+    
+            unikoview.hide()
 
 #!bubbles
-  ▸ bubbles
+    ▸ bubbles
 
-    ▸ caps
-
-        L = ''
-        R = ''
-        a = [1 1 1]
-        b = [2 2 2]
-        c = [3 3 3]
-        w = [9 9 9]
-
-        draw = (pointRight padLast=false) ->
+        ▸ caps
+    
+            L = ''
+            R = ''
+            a = [1 1 1]
+            b = [2 2 2]
+            c = [3 3 3]
+            w = [9 9 9]
+    
+            draw = (pointRight padLast=false) ->
+                ked.screen.init()
+                info.setColor 'empty' c
+                info.pointRight = pointRight
+                info.padLast    = padLast
+                info.set [{text:'ab' fg:w bg:a} {text:'中' fg:w bg:b}]
+                info.layout 2 0 (padLast ? 12 : info.width()) 1
+                info.draw()
+    
+            bubbles.width([{text:'ab'} {text:'中'}]) ▸ 8
+            bubbles.width([])                        ▸ 0
+    
+            draw false
+            ked.screen.row(0) ▸ "  #{L}ab #{L}中 #{R}"
+            ked.screen.get_fg(2 0) ▸ a
+            ked.screen.get_bg(2 0) ▸ c
+            ked.screen.get_fg(3 0) ▸ w
+            ked.screen.get_bg(3 0) ▸ a
+            ked.screen.get_bg(5 0) ▸ a
+            ked.screen.get_fg(6 0) ▸ b
+            ked.screen.get_bg(6 0) ▸ a
+            ked.screen.get_bg(7 0) ▸ b
+            ked.screen.get_fg(9 0) ▸ b
+            ked.screen.get_bg(9 0) ▸ c
+    
+            draw true
+            ked.screen.row(0) ▸ "  #{L}ab#{R} 中 #{R}"
+            ked.screen.get_fg(5 0) ▸ a
+            ked.screen.get_bg(5 0) ▸ b
+            ked.screen.get_bg(6 0) ▸ b
+            ked.screen.get_fg(9 0) ▸ b
+            ked.screen.get_bg(9 0) ▸ c
+    
+            draw false true
+            ked.screen.row(0) ▸ "  #{L}ab #{L}中     #{R}"
+            ked.screen.get_bg(12 0) ▸ b
+            ked.screen.get_fg(13 0) ▸ b
+            ked.screen.get_bg(13 0) ▸ c
+    
             ked.screen.init()
-            info.setColor 'empty' c
-            info.pointRight = pointRight
-            info.padLast    = padLast
-            info.set [{text:'ab' fg:w bg:a} {text:'中' fg:w bg:b}]
-            info.layout 2 0 (padLast ? 12 : info.width()) 1
+            info.set []
+            info.layout 0 0 10 1
             info.draw()
-
-        bubbles.width([{text:'ab'} {text:'中'}]) ▸ 8
-        bubbles.width([])                        ▸ 0
-
-        draw false
-        ked.screen.row(0) ▸ "  #{L}ab #{L}中 #{R}"
-        ked.screen.get_fg(2 0) ▸ a
-        ked.screen.get_bg(2 0) ▸ c
-        ked.screen.get_fg(3 0) ▸ w
-        ked.screen.get_bg(3 0) ▸ a
-        ked.screen.get_bg(5 0) ▸ a
-        ked.screen.get_fg(6 0) ▸ b
-        ked.screen.get_bg(6 0) ▸ a
-        ked.screen.get_bg(7 0) ▸ b
-        ked.screen.get_fg(9 0) ▸ b
-        ked.screen.get_bg(9 0) ▸ c
-
-        draw true
-        ked.screen.row(0) ▸ "  #{L}ab#{R} 中 #{R}"
-        ked.screen.get_fg(5 0) ▸ a
-        ked.screen.get_bg(5 0) ▸ b
-        ked.screen.get_bg(6 0) ▸ b
-        ked.screen.get_fg(9 0) ▸ b
-        ked.screen.get_bg(9 0) ▸ c
-
-        draw false true
-        ked.screen.row(0) ▸ "  #{L}ab #{L}中     #{R}"
-        ked.screen.get_bg(12 0) ▸ b
-        ked.screen.get_fg(13 0) ▸ b
-        ked.screen.get_bg(13 0) ▸ c
-
-        ked.screen.init()
-        info.set []
-        info.layout 0 0 10 1
-        info.draw()
-        ked.screen.row(0) ▸ ''
-
-        info.pointRight = true
-        info.padLast    = false
+            ked.screen.row(0) ▸ ''
+    
+            info.pointRight = true
+            info.padLast    = false
 
 #!matrix
-  ▸ matrix
+    ▸ matrix
 
-    ▸ selection
-
-        mat 10 5
-        matrix.setItems ['a' 'b' 'c' 'd' 'e' 'f' 'g' 'h' 'i' 'j' 'k' 'l']
-
-        matrix.selectedText() ▸ 'a'
-
-        matrix.moveSelection 'right' ▸ true
-        matrix.selectedText() ▸ 'b'
-
-        cols = matrix.columns()
-
-        matrix.setItems ['a' 'b' 'c' 'd' 'e' 'f' 'g' 'h' 'i' 'j' 'k' 'l']
-        matrix.selectedIndex ▸ 0
-
-        matrix.moveSelection 'down' ▸ true
-        matrix.selectedIndex ▸ cols
-
-        matrix.setItems ['a' 'b' 'c']
-
-        matrix.moveSelection 'left' ▸ false
-        matrix.selectedIndex ▸ 0
-
-        matrix.moveSelection 'up' ▸ false
-        matrix.selectedIndex ▸ 0
-
-    ▸ focus
-
-        mat 10 5
-
-        not matrix.hasFocus() ▸ true
-
-        post.emit 'focus' matrix.name
-
-        matrix.hasFocus() ▸ true
-
-        post.emit 'focus' 'somewhere_else'
-
-        not matrix.hasFocus() ▸ true
-
-    ▸ scale
-
-        mat 20 20
-
-        matrix.scale ▸ 2
-        matrix.viewportRows() ▸ 10
-
-        matrix.incScale 1
-
-        matrix.scale ▸ 3
-        matrix.viewportRows() ▸ 6
-        matrix.cellAtPos(3 4) ▸ [0 1]
-
-        matrix.incScale 1
-
-        matrix.scale ▸ 3
-        matrix.viewportRows() ▸ 6
-        matrix.cellAtPos(3 3) ▸ [0 1]
-
-        matrix.incScale -1
-        matrix.incScale -1
-
-        matrix.scale ▸ 1
-        matrix.viewportRows() ▸ 20
-
-        for s in [2 3]
-
-            mat 24 20
-
-            matrix.incScale -1 while matrix.scale > 1
-            matrix.incScale 1 while matrix.scale < s
-
-            matrix.setItems ['a']
-            matrix.draw()
-
-            x = s
-
-            ked.screen.get_char(x-s 0) ▸ ked.screen.scaled_char('' s 1)
-            ked.screen.get_char(x   0) ▸ ked.screen.scaled_char('a' s 1)
-            ked.screen.get_char(x+s 0) ▸ ked.screen.scaled_char('' s 1)
-
-        matrix.incScale -1 while matrix.scale > 2
-        matrix.incScale 1  while matrix.scale < 2
-
-        unikoview.filter ''
-
-  ▸ cleanup
-  
-    ked.cleanup()
+        ▸ selection
+    
+            mat 10 5
+            matrix.setItems ['a' 'b' 'c' 'd' 'e' 'f' 'g' 'h' 'i' 'j' 'k' 'l']
+    
+            matrix.selectedText() ▸ 'a'
+    
+            matrix.moveSelection 'right' ▸ true
+            matrix.selectedText() ▸ 'b'
+    
+            cols = matrix.columns()
+    
+            matrix.setItems ['a' 'b' 'c' 'd' 'e' 'f' 'g' 'h' 'i' 'j' 'k' 'l']
+            matrix.selectedIndex ▸ 0
+    
+            matrix.moveSelection 'down' ▸ true
+            matrix.selectedIndex ▸ cols
+    
+            matrix.setItems ['a' 'b' 'c']
+    
+            matrix.moveSelection 'left' ▸ false
+            matrix.selectedIndex ▸ 0
+    
+            matrix.moveSelection 'up' ▸ false
+            matrix.selectedIndex ▸ 0
+    
+        ▸ focus
+    
+            mat 10 5
+    
+            not matrix.hasFocus() ▸ true
+    
+            post.emit 'focus' matrix.name
+    
+            matrix.hasFocus() ▸ true
+    
+            post.emit 'focus' 'somewhere_else'
+    
+            not matrix.hasFocus() ▸ true
+    
+        ▸ scale
+    
+            mat 20 20
+    
+            matrix.scale ▸ 2
+            matrix.viewportRows() ▸ 10
+    
+            matrix.incScale 1
+    
+            matrix.scale ▸ 3
+            matrix.viewportRows() ▸ 6
+            matrix.cellAtPos(3 4) ▸ [0 1]
+    
+            matrix.incScale 1
+    
+            matrix.scale ▸ 3
+            matrix.viewportRows() ▸ 6
+            matrix.cellAtPos(3 3) ▸ [0 1]
+    
+            matrix.incScale -1
+            matrix.incScale -1
+    
+            matrix.scale ▸ 1
+            matrix.viewportRows() ▸ 20
+    
+            for s in [2 3]
+    
+                mat 24 20
+    
+                matrix.incScale -1 while matrix.scale > 1
+                matrix.incScale 1 while matrix.scale < s
+    
+                matrix.setItems ['a']
+                matrix.draw()
+    
+                x = s
+    
+                ked.screen.get_char(x-s 0) ▸ ked.screen.scaled_char('' s 1)
+                ked.screen.get_char(x   0) ▸ ked.screen.scaled_char('a' s 1)
+                ked.screen.get_char(x+s 0) ▸ ked.screen.scaled_char('' s 1)
+    
+            matrix.incScale -1 while matrix.scale > 2
+            matrix.incScale 1  while matrix.scale < 2
+    
+            unikoview.filter ''
+    
+    ▸ cleanup
+      
+        ked.cleanup()
     

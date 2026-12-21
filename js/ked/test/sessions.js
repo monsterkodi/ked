@@ -624,7 +624,7 @@ toExport["sessions"] = async function ()
         compare(got.slice(-1)[0],`c ${coco.REPLAY + 49}`)
         post.removeListener('nutshell.message',grab)
         server.unfollow()
-    })
+    }, true)
     await section("the events of the followed session drive the spinner and the running tool", async function ()
     {
         server = new coco({dir:util.testDir('sessions-live-coco'),projects:util.testDir('sessions-live')})

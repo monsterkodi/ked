@@ -34,8 +34,8 @@ resized = node text ->
     ked.draw()
     ked.t.out.slice(mark).join('').split(/(?=\x1b_G)/).map (cmd) -> vt.feedPlacements(cmd) ; rects()
 
-put  = node text -> node.state.insert text
-back = node n    -> node.state.delete('back') for i in 0...n
+put  = node text -> node.editor.state.insert text
+back = node n    -> node.editor.state.delete('back') for i in 0...n
 dims = node      -> [node.w node.h]
 
 ▸ popo
@@ -176,7 +176,7 @@ dims = node      -> [node.w node.h]
     
             node = typed 50 2
     
-            put node 'a long long long long text'
+            put node 'a long long long long long long long text'
             node.rect.abs.x + node.rect.abs.w ▸ editor.cells.cols
     
         ▸ loaded nodes
@@ -192,7 +192,7 @@ dims = node      -> [node.w node.h]
         ▸ clicks in wrapped nodes
     
             node = loaded x:1 y:1 w:10 h:4 text:['aaaa bbbbbbbb']
-            st   = node.state
+            st   = node.editor.state
             st.toggleWrapAll()
             ked.draw()
     

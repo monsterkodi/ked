@@ -573,3 +573,9 @@ alive   = pids... -> (pid) -> pid in pids
         post.emit 'popup.hide' 'macro'
         post.emit 'greet.hide'
         editor.mapscr.visible() ▸ false
+
+        editor.setup show:'mapscr'
+        editor.mapscr.visible() ▸ true
+
+        ked.cleanup()
+        editor.mapscr.visible() ▸ false

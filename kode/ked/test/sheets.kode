@@ -23,9 +23,9 @@ edit = name text ->
         ked.key 'down'
     ked.type text
 
-▸ sheets
+▸▸ sheets
 
-  ▸ text nodes
+    ▸ text nodes
 
         ◯ loadSheet()
 
@@ -61,7 +61,7 @@ edit = name text ->
         sheet(3)      ▸ '   b = a + 1'
         field('text') ▸ 'a = 10'
 
-  ▸ undo keeps tree and node editor in sync
+    ▸ undo keeps tree and node editor in sync
 
         edit 'x' '4'
 
@@ -94,7 +94,7 @@ edit = name text ->
         field('x')    ▸ '2'
         field('text') ▸ 'a = 10'
 
-  ▸ saving writes text and syntax
+    ▸ saving writes text and syntax
 
         ◯ ked.key 'cmd+s'
         saved = noon.parse(fs.readFileSync(file 'utf8')).children[0].children
@@ -103,6 +103,7 @@ edit = name text ->
         saved[1]                  ▸ {syntax:'md' text:['# title'] fit:true x:30 y:1 w:8 h:1}
         saved[4].children[0].text ▸ ['inner one' 'inner two']
 
-  ked.newFile()
-  ked.funcol.close()
-  ked.draw()
+    ▸ cleanup
+    
+        ked.cleanup()
+        

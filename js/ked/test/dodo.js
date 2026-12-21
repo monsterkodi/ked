@@ -133,7 +133,7 @@ toExport["dodo"] = async function ()
             child_process.spawnSync = spawn
         }
         compare(text,git('a\nb\n','a\nc\n'))
-    })
+    }, true)
     await section("the diff of a turn", async function ()
     {
         root = util.testDir('dodo')

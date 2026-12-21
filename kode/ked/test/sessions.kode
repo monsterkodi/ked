@@ -15,7 +15,7 @@ lineInfo = file needle ->
 
 ▸ sessions
 
-  ▸ the project folder of a working directory
+    ▸ the project folder of a working directory
 
         sessions.mangle('/home/kodi/s/ked') ▸ '-home-kodi-s-ked'
         sessions.mangle('/a/b.c_d e')       ▸ '-a-b-c-d-e'
@@ -35,7 +35,7 @@ lineInfo = file needle ->
         fs.rmSync dir recursive:true force:true
 
   
-  ▸ titles
+    ▸ titles
 
         sessions.title('one line')             ▸ 'one line'
         sessions.title('\n\n  first  \nsecond') ▸ 'first'
@@ -50,7 +50,7 @@ lineInfo = file needle ->
         sessions.toolTitle('ToolSearch' {query:'x'})                  ▸ 'ToolSearch'
         sessions.toolTitle('Bash')                                    ▸ 'Bash'
 
-  ▸ the entries that become turns
+    ▸ the entries that become turns
 
         user = (content extra) -> Object.assign {type:'user' uuid:'u' timestamp:'2026-12-11T05:00:00.000Z' message:{content:content}} (extra ? {})
         ai   = (block extra)   -> Object.assign {type:'assistant' uuid:'a' timestamp:'2026-12-11T05:00:00.000Z' message:{content:[block]}} (extra ? {})
@@ -112,7 +112,7 @@ lineInfo = file needle ->
         sessions.turnOf(null ref)                                                            ▸ null
         sessions.turnOf({type:'assistant' message:{content:'str'}} ref)                      ▸ null
 
-  ▸ a transcript is read from the start
+    ▸ a transcript is read from the start
 
         file   = fixture()
         reader = new sessions file 0
@@ -131,7 +131,7 @@ lineInfo = file needle ->
         reader.read() ▸ []
         reader.pos    ▸ fs.statSync(file).size
 
-  ▸ the body is read from the transcript
+    ▸ the body is read from the transcript
 
         file   = fixture()
         reader = new sessions file 0
@@ -151,7 +151,7 @@ lineInfo = file needle ->
         sessions.bodyOf({file:file offset:-1 length:5})        ▸ ''
         sessions.bodyOf({file:5 offset:0 length:5})            ▸ ''
 
-  ▸ the language of every part of a body
+    ▸ the language of every part of a body
 
         sessions.langOf('/a/b.kode') ▸ 'kode'
         sessions.langOf('/a/b.js')   ▸ 'js'
@@ -186,7 +186,7 @@ lineInfo = file needle ->
         tool('Bash' {command:'ls'}) ▸ [{text:'ls' ext:'sh'}]
         tool('Bash' {}) ▸ []
 
-  ▸ a growing transcript is read in pieces
+    ▸ a growing transcript is read in pieces
 
         file = util.testFile 'sessions/grow.jsonl'
         full = fs.readFileSync(fixture()).toString().split('\n')
@@ -223,7 +223,7 @@ lineInfo = file needle ->
         fs.rmSync file force:true
         reader.read() ▸ []
 
-  ▸ a turn with edits ends with a delta
+    ▸ a turn with edits ends with a delta
 
         root = util.testDir 'sessions-delta'
         src  = slash.path root 'a.kode'
@@ -327,7 +327,7 @@ lineInfo = file needle ->
         fs.rmSync root recursive:true force:true
         fs.rmSync file force:true
 
-  ▸ the reader starts at the end without a position
+    ▸ the reader starts at the end without a position
 
         file = util.testFile 'sessions/end.jsonl'
         fs.copyFileSync fixture() file
@@ -345,7 +345,7 @@ lineInfo = file needle ->
         reader.pos    ▸ 0
         reader.read() ▸ []
 
-  ▸ coco stays with the claude whose transcript is alive
+    ▸ coco stays with the claude whose transcript is alive
 
         server = new coco dir:util.testDir('sessions-own-coco') projects:util.testDir('sessions-own')
         proj   = server.projectDir '/w'
@@ -390,7 +390,7 @@ lineInfo = file needle ->
         server.claudeSession ▸ 'old'
         server.unfollow()
 
-  ▸ the session a prompt was submitted to announces itself and owns the feed
+    ▸ the session a prompt was submitted to announces itself and owns the feed
 
         server = new coco dir:util.testDir('sessions-announce-coco') projects:util.testDir('sessions-announce')
         proj   = server.projectDir '/w'
@@ -457,7 +457,7 @@ lineInfo = file needle ->
         post.removeListener 'coco.event' grabEvent
         server.unfollow()
 
-  ▸ an announced switch to another session replays its transcript
+    ▸▸ an announced switch to another session replays its transcript
 
         server = new coco dir:util.testDir('sessions-replay-coco') projects:util.testDir('sessions-replay')
         proj   = server.projectDir '/w'
@@ -496,7 +496,7 @@ lineInfo = file needle ->
         post.removeListener 'nutshell.message' grab
         server.unfollow()
 
-  ▸ the events of the followed session drive the spinner and the running tool
+    ▸ the events of the followed session drive the spinner and the running tool
 
         server = new coco dir:util.testDir('sessions-live-coco') projects:util.testDir('sessions-live')
         proj   = server.projectDir '/w'
@@ -564,7 +564,7 @@ lineInfo = file needle ->
         post.removeListener 'nutshell.message' grabText
         server.unfollow()
 
-  ▸ the streamed text of a block is posted as it grows
+    ▸ the streamed text of a block is posted as it grows
 
         server = new coco dir:util.testDir('sessions-stream-coco') projects:util.testDir('sessions-stream')
         proj   = server.projectDir '/w'
@@ -596,7 +596,7 @@ lineInfo = file needle ->
         post.removeListener 'nutshell.stream' grab
         server.unfollow()
 
-  ▸ prompts and running tools post their bubbles
+    ▸ prompts and running tools post their bubbles
 
         server = new coco dir:util.testDir('sessions-bubble-coco') projects:util.testDir('sessions-bubble')
         proj   = server.projectDir '/w'
@@ -637,7 +637,7 @@ lineInfo = file needle ->
         post.removeListener 'nutshell.message' grab
         server.unfollow()
 
-  ▸ the sessions of a project are listed newest first with their names
+    ▸ the sessions of a project are listed newest first with their names
 
         dir = util.testDir 'sessions-list'
         write = (session time entries) ->
@@ -658,7 +658,7 @@ lineInfo = file needle ->
         list[0].file  ▸ slash.path(dir 'named.jsonl')
         sessions.list(slash.path dir 'nope') ▸ []
 
-  ▸ the sessions of claude's project can be resumed
+    ▸ the sessions of claude's project can be resumed
 
         claudes = util.testDir 'sessions-resumable-claudes'
         proj    = util.testDir 'sessions-resumable-projects'
@@ -686,7 +686,7 @@ lineInfo = file needle ->
         sent ▸ [['/resume a' {startTurn:true}]]
         server.unfollow()
 
-  ▸ a restarted ked resumes the feed where it saved
+    ▸ a restarted ked resumes the feed where it saved
 
         proj = util.testDir 'sessions-resume'
         dir  = slash.path proj sessions.mangle('/r')
@@ -746,7 +746,7 @@ lineInfo = file needle ->
         delete nutshell.claude
         ked.session.del 'nutshell'
 
-  ▸ the ked that sends a prompt feeds its claude
+    ▸ the ked that sends a prompt feeds its claude
 
         claudes = util.testDir 'sessions-claudes'
         fs.writeFileSync slash.path(claudes '77.json') JSON.stringify(pid:77 sessionId:'s77' cwd:'/c/w')

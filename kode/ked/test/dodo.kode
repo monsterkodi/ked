@@ -11,7 +11,7 @@ hunk = oldStart newStart lines ->
 ▸ dodo
 
   
-  ▸ a patch is walked back
+    ▸ a patch is walked back
 
         one = [hunk(1 1 [' a' '-b' '+B' ' c'])]
         dodo.reverse('a\nB\nc\n' one)       ▸ 'a\nb\nc\n'
@@ -25,7 +25,7 @@ hunk = oldStart newStart lines ->
         tail = [hunk(2 2 [' b' '-c' '\\ No newline at end of file' '+C' '\\ No newline at end of file'])]
         dodo.reverse('a\nb\nC' tail) ▸ 'a\nb\nc'
 
-  ▸ the start of a turn
+    ▸ the start of a turn
 
         ops = [{hunks:[hunk(1 1 ['-a' '+b'])]} {hunks:[hunk(1 1 ['-b' '+c'])]}]
         dodo.original(ops 'c\n') ▸ 'a\n'
@@ -35,7 +35,7 @@ hunk = oldStart newStart lines ->
         dodo.original([{original:'b\n'    hunks:[]} {hunks:[hunk(1 1 ['-b' '+c'])]}] 'c\n') ▸ 'b\n'
         dodo.original([{original:'zero\n' hunks:[]} {hunks:[hunk(1 1 ['-b' '+c'])]}] 'c\n') ▸ undefined
 
-  ▸ a git diff of two texts
+    ▸ a git diff of two texts
 
         text  = dodo.diff 'kode/a.kode' 'a\nb\nc\n' 'a\nB\nc\n'
         patch = belt.patchForGitDiff text
@@ -57,7 +57,7 @@ hunk = oldStart newStart lines ->
         patch[0].ghunks[0].newStart ▸ 2
         patch[0].ghunks[0].dlines.map((d) -> d.op + d.text) ▸ [' a' '-b' '+B']
 
-  ▸ the diff of two texts is made in js like git makes it
+    ▸▸ the diff of two texts is made in js like git makes it
 
         dir = util.testDir 'gitdiff'
         git = old now ->
@@ -94,7 +94,7 @@ hunk = oldStart newStart lines ->
             child_process.spawnSync = spawn
         text ▸ git('a\nb\n' 'a\nc\n')
 
-  ▸ the diff of a turn
+    ▸ the diff of a turn
 
         root = util.testDir 'dodo'
         file = slash.path root 'src/a.kode'

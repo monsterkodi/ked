@@ -174,7 +174,7 @@ test_clean = null
         k.testPath  = p='' -> util.testPath p
         k.testDir   = p='' -> util.testDir  p
         k.check     = @checkFixture
-        k.cleanup   = -> k.funcol.close(); k.dircol.close(); k.newFile() ; k.editor.setup()
+        k.cleanup   = -> k.funcol.close(); k.dircol.close(); k.newFile() ; k.editor.mapscr.hide() ; k.editor.setup()
 
     @checkFixture: -> true
 

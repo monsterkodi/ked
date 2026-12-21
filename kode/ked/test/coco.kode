@@ -70,7 +70,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
 
 ▸ coco
 
-  ▸ socket and lock
+    ▸ socket and lock
 
         dir = util.testDir 'coco-lock'
         fs.writeFileSync slash.path(dir "#{process.pid}.sock") 'stale'
@@ -85,7 +85,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         fs.existsSync(server.socketFile) ▸ false
         fs.existsSync(server.lockFile) ▸ false
 
-  ▸ the status of a session
+    ▸ the status of a session
 
         dir  = util.testDir 'coco-status'
         id   = '9676c99d-c416-4c98-835f-b981fb4318e5'
@@ -110,12 +110,12 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
 
         post.removeListener 'coco.status' take
 
-  ▸ the tests never reach a real kitty
+    ▸ the tests never reach a real kitty
 
         (◯ kitty.run(['ls'])) ▸ null
         (◯ new kitty().prompt('typed by a test' startTurn:true)) ▸ false
 
-  ▸ the kitty window of claude
+    ▸ the kitty window of claude
 
         k = fakeKitty 'kitty-1':[kittyWin(3 50 'bash') kittyWin(4 77 '/usr/bin/claude')]
         socket = "unix:#{slash.path(k.dir 'kitty-1')}"
@@ -124,7 +124,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         ◯ k.kitty.prompt 'hi' startTurn:true
         sentTo(k.calls) ▸ [['send-text' '--match' 'id:4' '--stdin' '--bracketed-paste' 'enable' 'hi'] ['send-key' '--match' 'id:4' 'enter']]
 
-  ▸ the prompt text of ked
+    ▸ the prompt text of ked
 
         file  = ked.testFile 'coco/prompt.txt'
         fs.writeFileSync file 'one\nalpha\nbeta\n'
@@ -182,7 +182,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
 
         leave()
 
-  ▸ the files opened in ked
+    ▸ the files opened in ked
 
         one = ked.testFile 'coco/one.txt'
         two = ked.testFile 'coco/two.txt'
@@ -231,7 +231,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
 
         leave()
 
-  ▸ the overlays of ked
+    ▸ the overlays of ked
 
         server = new coco dir:util.testDir('coco-overlays')
         query = args ◯->
@@ -287,7 +287,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         hideAll()
         leave()
 
-  ▸ the posts of ked
+    ▸ the posts of ked
 
         server = new coco dir:util.testDir('coco-posts')
         query = args ◯->
@@ -322,7 +322,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         text =◯ query amount:3
         text.split('\n').length ▸ 3
 
-  ▸▸ the keys sent to ked
+    ▸▸ the keys sent to ked
 
         file = ked.testFile 'coco/keys.txt'
         fs.writeFileSync file 'zebra\nquagga'
@@ -378,7 +378,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
 
         leave()
 
-  ▸ the editors of ked
+     ▸ the editors of ked
 
         file = ked.testFile 'coco/editors.txt'
         fs.writeFileSync file 'zebra\nquagga\nzebra again'
@@ -455,7 +455,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         mode.stop differ.diffed.state 'delta'
         leave()
 
-  ▸ the editor of ked
+    ▸ the editor of ked
 
         file = ked.testFile 'coco/editor.kode'
         fs.writeFileSync file '■box\n    go: a ->\n        a + 1'
@@ -546,7 +546,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         state.setCursors [[0 0]]
         leave()
 
-  ▸ the index of ked
+    ▸ the index of ked
 
         server = new coco dir:util.testDir('coco-index')
         server.claudeCwd = ked.testDir()
@@ -636,7 +636,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         ked.indexer.removeFile jsFile
         config.data = saved
 
-  ▸ the diff in the differ overlay
+    ▸ the diff in the differ overlay
 
         server = new coco dir:util.testDir('coco-differ')
         query = args ◯->
@@ -688,7 +688,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         one =◯ query overlays:['differ']
         one.differ ▸ visible:false
 
-  ▸ the differ leaves keys to the focused view
+    ▸ the differ leaves keys to the focused view
 
         differ  = ked.differ
         patch   = belt.patchForGitDiff ['diff --git a/f.txt b/f.txt' '--- a/f.txt' '+++ b/f.txt' '@@ -1,3 +1,3 @@' ' one' '-two' '+TWO' ' three'].join('\n')
@@ -708,7 +708,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         mode.stop differ.diffed.state 'delta'
         leave()
 
-  ▸ the differ counts files and ghunks
+    ▸ the differ counts files and ghunks
 
         differ  = ked.differ
         patch   = belt.patchForGitDiff ['diff --git a/f.txt b/f.txt' '--- a/f.txt' '+++ b/f.txt' '@@ -1,3 +1,3 @@' ' one' '-two' '+TWO' ' three' 'diff --git a/g.txt b/g.txt' '--- a/g.txt' '+++ b/g.txt' '@@ -1,1 +1,1 @@' '-a' '+b' '@@ -9,1 +9,1 @@' '-c' '+d'].join('\n')
@@ -733,7 +733,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         mode.stop differ.diffed.state 'delta'
         leave()
 
-  ▸ the differ jumps from a file header
+    ▸ the differ jumps from a file header
 
         differ  = ked.differ
         patch   = belt.patchForGitDiff ['diff --git a/src/f.txt b/src/f.txt' '--- a/src/f.txt' '+++ b/src/f.txt' '@@ -1,1 +1,1 @@' '-a' '+b'].join('\n')
@@ -761,7 +761,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         mode.stop differ.diffed.state 'delta'
         leave()
 
-  ▸ the differ searches its delta pane
+    ▸ the differ searches its delta pane
 
         differ  = ked.differ
         patch   = belt.patchForGitDiff ['diff --git a/f.txt b/f.txt' '--- a/f.txt' '+++ b/f.txt' '@@ -1,3 +1,3 @@' ' one' '-two' '+TWO' ' three' 'diff --git a/g.txt b/g.txt' '--- a/g.txt' '+++ b/g.txt' '@@ -1,1 +1,1 @@' '-a' '+one more' '@@ -9,1 +9,1 @@' '-c' '+d'].join('\n')
@@ -809,7 +809,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         mode.stop differ.diffed.state 'delta'
         leave()
 
-  ▸ the differ history leaves keys to the focused view
+    ▸ the differ history leaves keys to the focused view
 
         differ = ked.differ
 
@@ -832,7 +832,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         differ.hide()
         leave()
 
-  ▸ the modes of ked
+    ▸ the modes of ked
 
         server = new coco dir:util.testDir('coco-modes')
         query = args ◯->
@@ -886,7 +886,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
 
         mode.start state 'novim' if was
 
-  ▸ the config of ked
+    ▸ the config of ked
 
         server = new coco dir:util.testDir('coco-config')
         query = args ◯->
@@ -930,7 +930,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
 
         config.data = saved
 
-  ▸ the screen of ked
+    ▸ the screen of ked
 
         file = ked.testFile 'coco/screen.txt'
         fs.writeFileSync file 'zebra\nquagga\n'
@@ -1024,120 +1024,120 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
 
         leave()
 
-▸ kedbridge
+    ▸ kedbridge
 
-  ▸ finds its ked
-
-        dir = util.testDir 'coco-locks'
-        writeLock dir process.pid  ['/work']
-        writeLock dir process.ppid ['/work/deep']
-        writeLock dir 2147483646   ['/work/deep/x']
-        fs.writeFileSync slash.path(dir 'junk.json') '{oops'
-        fs.writeFileSync slash.path(dir 'other.txt') ''
-        fs.utimesSync slash.path(dir "#{process.pid}.json") 1000 1000
-
-        (◯ findPid(dir '/work/deep/x')) ▸ process.ppid
-        (◯ findPid(dir '/work/deep'))   ▸ process.ppid
-        (◯ findPid(dir '/work/other'))  ▸ process.pid
-        (◯ findPid(dir '/workers'))     ▸ process.ppid
-        (◯ findPid(dir '/elsewhere'))   ▸ process.ppid
-        (◯ findPid(slash.path(dir 'none') '/work')) ▸ undefined
-
-        b = new kedbridge dir:dir cwd:'/work/deep' input:new stream.PassThrough
-        found =◯ b.findKed()
-        found.socket ▸ slash.path(dir "#{process.ppid}.sock")
-
-  
-  ▸ lists its tools without ked
-
-        b = bridged util.testDir('coco-empty') '/work'
-        b.send request(1 'initialize' {protocolVersion:'2025-11-25'})
-        reply =◯ b.next()
-        reply.result.serverInfo.name ▸ 'ked'
-        reply.result.protocolVersion ▸ '2025-11-25'
-        reply.result.capabilities ▸ tools:{listChanged:true}
-
-        b.send jsonrpc:'2.0' method:'notifications/initialized'
-        b.send request(2 'ping')
-        reply =◯ b.next()
-        reply ▸ jsonrpc:'2.0' id:2 result:{}
-
-        b.send request(3 'tools/list')
-        reply =◯ b.next()
-
-        b.send request(4 'nope')
-        reply =◯ b.next()
-        reply.error ▸ code:-32601 message:'method not found: nope'
-
-        b.raw '{oops'
-        reply =◯ b.next()
-        reply ▸ jsonrpc:'2.0' id:null error:{code:-32700 message:'parse error'}
-
-        result =◯ bridgeCall b 5 'revealFile' {filePath:'/work/a.kode'}
-        result ▸ content:[{type:'text' text:'ked is not running'}] isError:true
-        b.close()
-
-  ▸ follows the tools of a restarted ked
-
-        server =◯ serving 'coco-restart'
-        b = bridged server.dir '/work'
-        b.send request(1 'tools/list')
-        reply =◯ b.next()
-
-        ◯ server.stop()
-        only = only:{description:'the only tool' inputSchema:{type:'object'}}
-        again =◯ serving 'coco-restart' tools:only
-        reply =◯ b.next()
-        reply ▸ jsonrpc:'2.0' method:'notifications/tools/list_changed'
-
-        b.send request(2 'tools/list')
-        reply =◯ b.next()
-        reply.result.tools ▸ [{name:'only' description:'the only tool' inputSchema:{type:'object'}}]
-        ◯ again.stop()
-        b.close()
-
-  ▸ reconnects to a ked that comes back late
-
-        server =◯ serving 'coco-late'
-        b = bridged server.dir '/work' retries:2 slowMs:20
-        b.send request(1 'tools/list')
-        reply =◯ b.next()
-
-        ◯ server.stop()
-        ◯ sleep 100
-        projects = util.testDir 'coco-late-projects'
-        fs.mkdirSync slash.path(projects '-work') recursive:true
-        fs.writeFileSync slash.path(projects '-work' 's42.jsonl') ''
-        again =◯ serving 'coco-late' projects:projects tools:{only:{description:'the only tool' inputSchema:{type:'object'}}}
-        reply =◯ b.next()
-        reply ▸ jsonrpc:'2.0' method:'notifications/tools/list_changed'
-        again.claudeCwd     ▸ '/work'
-        again.claudeSession ▸ 's42'
-        ◯ again.stop()
-        b.close()
-
-  ▸ names the session of the newest transcript
-
-        projects = util.testDir 'coco-newest'
-        dir      = slash.path projects '-work'
-        fs.mkdirSync dir recursive:true
-        fs.writeFileSync slash.path(dir 'old.jsonl') ''
-        fs.writeFileSync slash.path(dir 'fresh.jsonl') ''
-        fs.utimesSync slash.path(dir 'old.jsonl') 1 1
-
-        server =◯ serving 'coco-newest' projects:projects
-        seen = []
-        take = session -> seen.push session if session is str
-        post.on 'coco.session' take
-        server.follow '/work'
-        server.pollFeed()
-        server.pollFeed()
-        seen ▸ ['fresh']
-        server.unfollow()
-
-        server.follow '/work' 'old'
-        server.pollFeed()
-        seen ▸ ['fresh' 'old']
-        server.unfollow()
-        post.removeListener 'coco.session' take
-        ◯ server.stop()
+        ▸ finds its ked
+    
+            dir = util.testDir 'coco-locks'
+            writeLock dir process.pid  ['/work']
+            writeLock dir process.ppid ['/work/deep']
+            writeLock dir 2147483646   ['/work/deep/x']
+            fs.writeFileSync slash.path(dir 'junk.json') '{oops'
+            fs.writeFileSync slash.path(dir 'other.txt') ''
+            fs.utimesSync slash.path(dir "#{process.pid}.json") 1000 1000
+    
+            (◯ findPid(dir '/work/deep/x')) ▸ process.ppid
+            (◯ findPid(dir '/work/deep'))   ▸ process.ppid
+            (◯ findPid(dir '/work/other'))  ▸ process.pid
+            (◯ findPid(dir '/workers'))     ▸ process.ppid
+            (◯ findPid(dir '/elsewhere'))   ▸ process.ppid
+            (◯ findPid(slash.path(dir 'none') '/work')) ▸ undefined
+    
+            b = new kedbridge dir:dir cwd:'/work/deep' input:new stream.PassThrough
+            found =◯ b.findKed()
+            found.socket ▸ slash.path(dir "#{process.ppid}.sock")
+    
+      
+        ▸ lists its tools without ked
+    
+            b = bridged util.testDir('coco-empty') '/work'
+            b.send request(1 'initialize' {protocolVersion:'2025-11-25'})
+            reply =◯ b.next()
+            reply.result.serverInfo.name ▸ 'ked'
+            reply.result.protocolVersion ▸ '2025-11-25'
+            reply.result.capabilities ▸ tools:{listChanged:true}
+    
+            b.send jsonrpc:'2.0' method:'notifications/initialized'
+            b.send request(2 'ping')
+            reply =◯ b.next()
+            reply ▸ jsonrpc:'2.0' id:2 result:{}
+    
+            b.send request(3 'tools/list')
+            reply =◯ b.next()
+    
+            b.send request(4 'nope')
+            reply =◯ b.next()
+            reply.error ▸ code:-32601 message:'method not found: nope'
+    
+            b.raw '{oops'
+            reply =◯ b.next()
+            reply ▸ jsonrpc:'2.0' id:null error:{code:-32700 message:'parse error'}
+    
+            result =◯ bridgeCall b 5 'revealFile' {filePath:'/work/a.kode'}
+            result ▸ content:[{type:'text' text:'ked is not running'}] isError:true
+            b.close()
+    
+        ▸ follows the tools of a restarted ked
+    
+            server =◯ serving 'coco-restart'
+            b = bridged server.dir '/work'
+            b.send request(1 'tools/list')
+            reply =◯ b.next()
+    
+            ◯ server.stop()
+            only = only:{description:'the only tool' inputSchema:{type:'object'}}
+            again =◯ serving 'coco-restart' tools:only
+            reply =◯ b.next()
+            reply ▸ jsonrpc:'2.0' method:'notifications/tools/list_changed'
+    
+            b.send request(2 'tools/list')
+            reply =◯ b.next()
+            reply.result.tools ▸ [{name:'only' description:'the only tool' inputSchema:{type:'object'}}]
+            ◯ again.stop()
+            b.close()
+    
+        ▸▸ reconnects to a ked that comes back late
+    
+            server =◯ serving 'coco-late'
+            b = bridged server.dir '/work' retries:2 slowMs:20
+            b.send request(1 'tools/list')
+            reply =◯ b.next()
+    
+            ◯ server.stop()
+            ◯ sleep 100
+            projects = util.testDir 'coco-late-projects'
+            fs.mkdirSync slash.path(projects '-work') recursive:true
+            fs.writeFileSync slash.path(projects '-work' 's42.jsonl') ''
+            again =◯ serving 'coco-late' projects:projects tools:{only:{description:'the only tool' inputSchema:{type:'object'}}}
+            reply =◯ b.next()
+            reply ▸ jsonrpc:'2.0' method:'notifications/tools/list_changed'
+            again.claudeCwd     ▸ '/work'
+            again.claudeSession ▸ 's42'
+            ◯ again.stop()
+            b.close()
+    
+        ▸ names the session of the newest transcript
+    
+            projects = util.testDir 'coco-newest'
+            dir      = slash.path projects '-work'
+            fs.mkdirSync dir recursive:true
+            fs.writeFileSync slash.path(dir 'old.jsonl') ''
+            fs.writeFileSync slash.path(dir 'fresh.jsonl') ''
+            fs.utimesSync slash.path(dir 'old.jsonl') 1 1
+    
+            server =◯ serving 'coco-newest' projects:projects
+            seen = []
+            take = session -> seen.push session if session is str
+            post.on 'coco.session' take
+            server.follow '/work'
+            server.pollFeed()
+            server.pollFeed()
+            seen ▸ ['fresh']
+            server.unfollow()
+    
+            server.follow '/work' 'old'
+            server.pollFeed()
+            seen ▸ ['fresh' 'old']
+            server.unfollow()
+            post.removeListener 'coco.session' take
+            ◯ server.stop()
