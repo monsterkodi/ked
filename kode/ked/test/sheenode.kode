@@ -214,4 +214,6 @@ plain = -> shown { pattern:'hi' x:1 y:2 w:3 h:1 }
         layout.heightText({h:'50%' scale:2}) ▸ '50%x2'
         layout.heightText({b:2 scale:2})     ▸ ''
 
-  ked.funcol.colorpicker.hide()
+  ▸ cleanup
+    
+        ked.funcol.colorpicker.hide()

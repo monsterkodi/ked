@@ -259,7 +259,7 @@ toExport["colorpicker"] = async function ()
     })
     await section("cleanup", async function ()
     {
-        funcol.hide()
+        funcol.close()
     })
 }
 toExport["colorpicker"]._section_ = true

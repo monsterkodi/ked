@@ -92,6 +92,10 @@ use                 ◆ funtree sheeditor colorpicker uniko
         @show() if @hidden()
         ked.session.set 'funcol▸active' @active
         @cells.cols = max 16 int(@cells.screen.cols / 6) if @cells.cols < 16
+        
+    close: =>
+    
+        if @active ➜ @onFuncolToggle()
 
     showColorpicker: hexl opt=focus:true =>
 
