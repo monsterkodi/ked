@@ -420,8 +420,6 @@ export ->
             layout.absolutize @
             ⮐
 
-        @refreshSheet()
-
         movedIn = pos -> nodes.findIndex (n i) -> layout.rectHolds oldRects[i] pos
         follow  = pos i ->
             [o r] = [oldRects[i] nodes[i].rect.abs]
@@ -438,6 +436,8 @@ export ->
         @movingSheet = true
         @setCursors moved main:@s.main
         delete @movingSheet
+
+        @refreshSheet()
 
     resizeSheetNode: dir =>
 

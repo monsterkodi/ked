@@ -1,3 +1,4 @@
+use ../../kxk      ▪ post
 use ../util        ◆ harness
 use ../view/screen ◆ vterm
 use ../theme       ◆ theme
@@ -306,9 +307,15 @@ frames = ->
         ked.key 'cmd+down' for i in 0...4
         picked() ▸ ['five' 'one']
 
+        shown = []
+        seen  = (rect) -> shown.push rect
+        post.on 'cells.rect' seen
         ked.key 'ctrl+alt+right' for i in 0...3
+        post.removeListener 'cells.rect' seen
+
         picked() ▸ ['five' 'one']
         spot(['one' 'two' 'three' 'five']) ▸ [[5 1] [3 2] [4 3] [5 5]]
+        shown.some((rect) -> rect eql state.rectree.children[0].rect.abs) ▸ false
 
     ▸ cleanup
 
