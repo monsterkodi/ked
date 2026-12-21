@@ -2029,6 +2029,15 @@ outsideBody = """
         turns.msgs[0].local ▸ false
         turns.msgs[0].ref.kind ▸ 'prompt'
 
+    ▸ a markdown prompt shows once and adopts the echoes
+
+        setup coco:{feeding:(-> true)} prompt:['  look at `foo` **now**'] focus:'prompt'
+        press 'cmd+return'
+        post.emit 'nutshell.message' 'look at foo now' type:'task' local:true
+        post.emit 'nutshell.message' 'look at foo now' type:'task' ref:{file:'f' offset:1 length:2 kind:'prompt'}
+        turns.msgs.map((m) -> m.text) ▸ ['look at foo now']
+        turns.msgs[0].hasBody()       ▸ true
+
     ▸ a body is read from the transcript by its reference
 
         setup session:true
