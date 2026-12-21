@@ -387,3 +387,5 @@ press = key ->
     ▸ cleanup
   
         ked.newFile()
+        editor.setup()
+        

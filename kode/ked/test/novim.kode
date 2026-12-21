@@ -3742,4 +3742,6 @@ windowReset = (state) ->
   ▸ cleanup
     
         ked.newFile()
+        editor.setup()
+        
   

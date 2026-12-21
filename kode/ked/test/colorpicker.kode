@@ -97,6 +97,7 @@ radio   = picker.radio
 
         picker.setHex '#00ff00'
 
+        picker.layout 0 0 30 11
         picker.paletteView.setSelectedIndex 0
         picker.paletteView.grabFocus()
 
@@ -305,6 +306,7 @@ radio   = picker.radio
   ▸ cleanup
     
         funcol.close()
+        editor.setup()
 
 ▸ color
 

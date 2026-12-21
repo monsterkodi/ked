@@ -67,60 +67,64 @@ test_clean = null
                 continue if val eql before[key]
                 report "tests don't reset the #{key}" val test_clean[key]
 
+#!setup
+
     @attachSetup: k ->
     
         e = k.editor
         s = e.state
         
-#!setup
         e.setup = o ->
             
-            if o?.cols or o?.rows
+            o ?= {}
+            
+            if o.cols or o.rows
                 layout = [0 0] 
-                layout.push o?.cols ? e.cells.cols
-                layout.push o?.rows ? e.cells.rows
-            layout = o.layout if o?.layout
+                layout.push o.cols ? e.cells.cols
+                layout.push o.rows ? e.cells.rows
+            layout = o.layout if o.layout
             
-            lines  = o.lines  if o?.lines
-            lines  = belt.linesForText(o.text) if o?.text
+            lines  = o.lines  if o.lines
+            lines  = belt.linesForText(o.text) if o.text
             
-            for name in [].concat(o?.hide ? []) ➜ e[name].hide()
-            for name in [].concat(o?.show ? []) ➜ e[name].show()
+            for name in [].concat(o.hide ? []) ➜ e[name].hide()
+            for name in [].concat(o.show ? []) ➜ e[name].show()
 
-            if o?.fresh # a clean start: novim state, session and history
+            if o.fresh # a clean start: novim state, session and history
                 s.novim = s.novimState()
                 k.session.clear()
                 s.clearHistory()
 
-            k.setCurrentFile o.file if o?.file
+            k.setCurrentFile o.file if o.file
             e.complete.hide()
             e.gutter.clearChanges()
-            e.layout layout…             if valid layout
-            e.screen.init()              if o?.init
-            s.syntax.setExt o?.ext ? 'txt'
+            if valid layout ➜ e.layout layout…
+                            ➜ k.arrange()
+            e.screen.init()              if o.init
+            s.syntax.setExt o.ext ? 'txt'
             s.loadLines     lines        if lines?
-            s.applyScales   o?.scales ? {}
-            s.toggleWrapWord() if s.wrap.word != (o?.word != false)
-            if o?.wrap?
+            s.applyScales   o.scales ? {}
+            s.toggleWrapWord() if s.wrap.word != (o.word != false)
+            if o.wrap?
                 s.setWrapRanges (o.wrap == true) ? [[0 s.s.lines.length-1]] : o.wrap
-            s.setView       o.view       if o?.view
-            if o?.cursors
+            s.setView       o.view       if o.view
+            if o.cursors
                 curs = o.cursors
                 curs = [curs] if curs[0] is arr and curs[0][0] is num # plain list open positions
                 s.setCursors curs…
-            s.setMainCursor o.mc         if o?.mc
-            s.stepScales    o.stepScales if o?.stepScales
-            s.setHighlights o.hl         if o?.hl
-            s.setHighlights o.highlights if o?.highlights
-            s.setSelections o.selections if o?.selections
+            s.setMainCursor o.mc         if o.mc
+            s.stepScales    o.stepScales if o.stepScales
+            s.setHighlights o.hl         if o.hl
+            s.setHighlights o.highlights if o.highlights
+            s.setSelections o.selections if o.selections
 
-            modes = [].concat(o?.mode ? [])
+            modes = [].concat(o.mode ? [])
             for active in (mode.active[s.name] ? []).slice()
                 mode.stop s active.name if active.name not in modes
             for name in modes
                 mode.start s name
 
-            o?.func?()
+            o.func?()
             
             e.draw()
 

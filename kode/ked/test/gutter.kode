@@ -432,3 +432,5 @@ key   = combo   -> editor.grabFocus() ; editor.onKey combo type:'press' combo:co
     ▸ cleanup
   
         ked.newFile()
+        editor.setup()
+        

@@ -558,6 +558,14 @@ alive   = pids... -> (pid) -> pid in pids
         editor.setup lines:['']
         harness.dirt().lines ▸ undefined
 
+  ▸ setup without a layout restores the neutral size
+
+        editor.setup layout:[0 0 30 6] lines:['abc']
+        harness.dirt().editor ▸ [5 0 29 5]
+
+        editor.setup lines:['']
+        harness.dirt().editor ▸ undefined
+
   ▸ the map is off unless a test shows it
 
         editor.mapscr.visible() ▸ false
