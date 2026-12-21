@@ -47,9 +47,11 @@ fixture = name files opt={} ◯->
     setup layout:[0 0 80 opt.high]
     paths
     
-▸ replacer
+▸ search
+  
+  ▸ replacer
 
-  ▸ the input is split into search and replacement
+    ▸ the input is split into search and replacement
 
         [main] = ◯ fixture 'ked-replacer-split' {'main.kode':'if a\n'}
 
@@ -65,7 +67,7 @@ fixture = name files opt={} ◯->
         replacer.input.cells.cols        ▸ mid-4
         replacer.input2.cells.cols ▸ w-mid-3
 
-  ▸ starting with a search text focuses the replacer
+    ▸ starting with a search text focuses the replacer
 
         [main] = ◯ fixture 'ked-replacer-focus' {'main.kode':'if a\n'}
 
@@ -74,7 +76,7 @@ fixture = name files opt={} ◯->
         replacer.input2.hasFocus() ▸ true
         replacer.input.hasFocus()        ▸ false
 
-  ▸ starting without a search text focuses the search
+    ▸ starting without a search text focuses the search
 
         teardown()
         setup layout:[0 0 80 22]lines:['']
@@ -84,7 +86,7 @@ fixture = name files opt={} ◯->
         replacer.input.hasFocus()        ▸ true
         replacer.input2.hasFocus() ▸ false
 
-  ▸ tab switches between search and replacement
+    ▸ tab switches between search and replacement
 
         [main] = ◯ fixture 'ked-replacer-tab' {'main.kode':'if a\n'}
 
@@ -108,7 +110,7 @@ fixture = name files opt={} ◯->
         replacer.input.hasFocus()        ▸ false
         replacer.input2.hasFocus() ▸ true
 
-  ▸ typing goes into the focused replacement field
+    ▸ typing goes into the focused replacement field
 
         [main] = ◯ fixture 'ked-replacer-type' {'main.kode':'if a\n'}
 
@@ -119,7 +121,7 @@ fixture = name files opt={} ◯->
         replacer.input2.current() ▸ 'xx'
         replacer.input.current()        ▸ 'if'
 
-  ▸ file separators are laid out and drawn
+    ▸ file separators are laid out and drawn
 
         [main] = ◯ fixture 'ked-replacer-separators' {'main.kode':'if a\n'}
 
@@ -138,7 +140,7 @@ fixture = name files opt={} ◯->
         row = ked.screen.row replacer.sfils[0].cells.y
         row.includes 'main.kode' ▸ true
 
-  ▸ file headers show checkmarks, space toggles them
+    ▸ file headers show checkmarks, space toggles them
 
         [main] = ◯ fixture 'ked-replacer-exclude' {'main.kode':'if a\nif b\n'}
 
@@ -177,7 +179,7 @@ fixture = name files opt={} ◯->
         replacer.sfils[0].marker ▸ '✔'
         replacer.choices.items.length ▸ 5
 
-  ▸ replacing skips excluded files and lines
+    ▸ replacing skips excluded files and lines
 
         [main other] = ◯ fixture 'ked-replacer-submit' {'main.kode':'if if\nif b\nif c\n' 'other.kode':'if d\n'}
 
@@ -220,7 +222,7 @@ fixture = name files opt={} ◯->
         fs.readFileSync(other 'utf8') ▸ 'if d\n'
         replacer.visible() ▸ false
 
-  ▸ showing the replacer again resets exclusions
+    ▸ showing the replacer again resets exclusions
 
         [main] = ◯ fixture 'ked-replacer-reset' {'main.kode':'if a\nif b\n'} high:16
 
@@ -243,7 +245,7 @@ fixture = name files opt={} ◯->
         replacer.isExcluded(main) ▸ false
         replacer.choices.items.length ▸ 5
 
-  ▸ toggling a file keeps the file order and the view
+    ▸ toggling a file keeps the file order and the view
 
         files = {}
         for i in 0...10 ➜ files["file#{i}.kode"] = "if #{i}a\nif #{i}b\n"
@@ -271,7 +273,7 @@ fixture = name files opt={} ◯->
         replacer.choices.current().line ▸ '✘'
         replacer.choices.current().path ▸ paths[2]
 
-  ▸ space on a result line excludes it
+    ▸ space on a result line excludes it
 
         [main] = ◯ fixture 'ked-replacer-line-exclude' {'main.kode':'if a\nif b\nif c\n'}
 
@@ -301,7 +303,7 @@ fixture = name files opt={} ◯->
         lineItem.excluded ▸ false
         replacer.lineno(lineIndex).includes('✘') ▸ false
 
-  ▸ excluding a line moves focus to the next result line
+    ▸ excluding a line moves focus to the next result line
 
         [main] = ◯ fixture 'ked-replacer-line-repeat' {'main.kode':'if a\nif b\nif c\n'}
 
@@ -338,7 +340,7 @@ fixture = name files opt={} ◯->
         third.excluded ▸ true
         replacer.choices.currentIndex() ▸ lineIndices[2]
 
-  ▸ included and excluded markers use theme colors
+    ▸ included and excluded markers use theme colors
 
         [main] = ◯ fixture 'ked-replacer-theme' {'main.kode':'if a\nif b\n'} high:16
 
@@ -382,7 +384,7 @@ fixture = name files opt={} ◯->
 
         ked.screen.get_fg(markerX headerY) ▸ theme.replacer.excluded
 
-  ▸ clicking toggles exclusion and keeps the replacer
+    ▸ clicking toggles exclusion and keeps the replacer
 
         [main] = ◯ fixture 'ked-replacer-click' {'main.kode':'if a\nif b\n'} high:16
 
@@ -412,9 +414,9 @@ fixture = name files opt={} ◯->
         lineItem.excluded ▸ true
         replacer.visible() ▸ true
 
-▸ kacher
+  ▸ kacher
 
-  ▸ caches the text of a file
+    ▸ caches the text of a file
 
         root = slash.path(tmp 'ked-kacher-cache')
         file = slash.path root 'a.kode'
@@ -430,7 +432,7 @@ fixture = name files opt={} ◯->
         text =◯ kacher.getText file
         text ▸ 'alpha'
 
-  ▸ invalidates cached text on file change
+    ▸ invalidates cached text on file change
 
         root = slash.path(tmp 'ked-kacher-change')
         file = slash.path root 'a.kode'
@@ -447,7 +449,7 @@ fixture = name files opt={} ◯->
         text =◯ kacher.getText file
         text ▸ 'beta'
 
-  ▸ renames invalidate the old path
+    ▸ renames invalidate the old path
 
         root = slash.path(tmp 'ked-kacher-rename')
         oldFile = slash.path root 'old.kode'
@@ -467,7 +469,7 @@ fixture = name files opt={} ◯->
 
         text ▸ 'beta'
 
-  ▸ deletes invalidate the old path
+    ▸ deletes invalidate the old path
 
         root = slash.path(tmp 'ked-kacher-delete')
         file = slash.path root 'a.kode'
@@ -486,7 +488,7 @@ fixture = name files opt={} ◯->
 
         text ▸ 'beta'
 
-  ▸ folder renames invalidate cached paths below it
+    ▸ folder renames invalidate cached paths below it
 
         root = slash.path(tmp 'ked-kacher-folder-rename')
         oldDir = slash.path root 'old'

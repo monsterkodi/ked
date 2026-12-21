@@ -2077,6 +2077,6 @@ placedAt   = x y -> placements().some (img) -> img.x == cells.wx(x) and img.y ==
 
             screen.t.pixels = undefined
 
-    ▸ cleanup
+  ▸ cleanup
   
         ked.newFile()
