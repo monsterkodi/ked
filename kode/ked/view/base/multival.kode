@@ -8,8 +8,7 @@ use              ◆ label input number view dropdown
     a row of labeled fields, one per field name
 
     ❖ opt  {label dropdown number}  # number makes the fields numbers, dropdown dropdowns, the rest is passed on to them
-    ❖ fields  [name|{name label …}]  # an object field shows its label and overrides opt for its input
-###
+    ❖ fields  [name|{name label …}]  # an object field shows its label and overrides opt for its input###
 
     @: @screen @name @fields @opt={} ->
 
@@ -17,10 +16,12 @@ use              ◆ label input number view dropdown
         
         @inputs = []
         @items  = []
-        
+        @views  = {}
+
         for field in @fields
 
             field = name:field if field is str
+            lbl   = null
 
             if @opt.label
                 lbl = new label @screen "#{@name}_label" @opt.label
@@ -37,13 +38,22 @@ use              ◆ label input number view dropdown
             inp.drawUnfocusedCursors = false if not @opt.dropdown
             @inputs.push inp
             @items.push  inp
-            
+            @views[field.name] = [lbl inp].filter (v) -> v?
+
         @mouseItems = @inputs
         @wheelItems = @inputs
-        
+
+    showField: name show =>
+
+        for v in @views[name] ? []
+            if show ➜ v.show() else v.hide()
+
+        @mouseItems = @inputs.filter (i) -> i.visible()
+        @wheelItems = @mouseItems
+
     layout: x y w h ->
-        
-        @layout_hbox x y w h @items @opt
+
+        @layout_hbox x y w h @items.filter((i) -> i.visible()) @opt
         
         super x y w h
 

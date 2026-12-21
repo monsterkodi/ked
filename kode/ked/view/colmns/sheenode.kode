@@ -67,9 +67,18 @@ use ../nutshell     ◆ spinner
         @height     = 1 + 2*(@argCount+2)
         @rows       = args.map (arg i) => @rowFor arg i
         @items      = @rows.concat [@xwrInput @yhbInput]
-        @focusRing  = @rows.map((r) -> r.inputs[0]).concat @posInputs
+        @ringFocus()
         @mouseItems = @items
         @wheelItems = @items
+
+    showScale: scales =>
+
+        @yhbInput.showField 's' scales
+        @ringFocus()
+
+    ringFocus: =>
+
+        @focusRing = @rows.map((r) -> r.inputs[0]).concat @posInputs.filter((i) -> i.visible())
 
     onInputChange: value name =>
 
@@ -190,6 +199,7 @@ use ../nutshell     ◆ spinner
         type = nodeinfo.typeOfNode node
 
         @setArgs nodeinfo.ARGS[type] ? []
+        @showScale nodeinfo.TYPES[type]?.scales
         @showArgs()
         @watchText node.editor?.state
 

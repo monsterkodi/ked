@@ -19,7 +19,7 @@ plain = -> shown { pattern:'hi' x:1 y:2 w:3 h:1 }
 
         sheenode.argCount ▸ 1
         sheenode.items.length ▸ 3
-        sheenode.focusRing.length ▸ 8
+        sheenode.focusRing.length ▸ 7
         alabel() ▸ ['text']
         atext()  ▸ ['hi']
 
@@ -29,7 +29,7 @@ plain = -> shown { pattern:'hi' x:1 y:2 w:3 h:1 }
         sheenode.argCount ▸ 3
         alabel() ▸ ['gradient' 'max' 'value']
         atext()  ▸ ['hue' '200' '5']
-        sheenode.focusRing.length ▸ 10
+        sheenode.focusRing.length ▸ 9
         sheenode.items.length ▸ 5
 
         shown { input:'abc' max:7 }
@@ -50,7 +50,7 @@ plain = -> shown { pattern:'hi' x:1 y:2 w:3 h:1 }
         shown { x:1 y:2 }
         sheenode.argCount ▸ 0
         sheenode.items.length ▸ 2
-        sheenode.focusRing.length ▸ 7
+        sheenode.focusRing.length ▸ 6
 
     ▸ the node editor makes room for the arguments
 
@@ -198,6 +198,25 @@ plain = -> shown { pattern:'hi' x:1 y:2 w:3 h:1 }
         sin.changeValue '3'
         [node.b node.scale node.h?] ▸ [2 3 false]
         hin.current() ▸ ''
+
+    ▸ only scaling nodes show the scale field
+
+        fields = -> sheenode.yhbInput.items.filter((i) -> i.text? and i.visible()).map (i) -> i.text
+        hwidth = node -> shown node ; sheenode.layout 0 0 40 sheenode.height ; hin.cells.cols
+
+        for node in [{bg:'#000'} {slider:'hue'} {input:'a'} {x:1}]
+            shown node
+            fields() ▸ ['y' 'h' 'b']
+            sheenode.focusRing.includes(sin) ▸ false
+            sheenode.yhbInput.mouseItems.includes(sin) ▸ false
+
+        for node in [{text:'hi'} {spinner:'comet'}]
+            shown node
+            fields() ▸ ['y' 'h' icons.textscale 'b']
+            sheenode.focusRing.includes(sin) ▸ true
+            sheenode.yhbInput.mouseItems.includes(sin) ▸ true
+
+        (hwidth({bg:'#000'}) > hwidth({text:'hi'})) ▸ true
 
     ▸ typing the scale keeps the lines
 
