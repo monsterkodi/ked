@@ -243,6 +243,7 @@ dims = node      -> [node.w node.h]
             
         ked.newFile()
         editor.gutter.show()
+        editor.setup()
 
     ▸ pattern
 
