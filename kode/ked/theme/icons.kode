@@ -41,7 +41,7 @@ icons =
     sheet:      '❉'
     textscale:  ''
 
-    sheetnode:
+    sheenode:
         bg:         '󰉦'
         fg:         '󰚞'
         text:       '󰦨'

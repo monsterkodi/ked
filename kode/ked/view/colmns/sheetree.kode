@@ -273,7 +273,7 @@ use ../menu         ◆ filterchoice
     copyCurrent: =>
 
         if node = @current()
-            clip.copy JSON.stringify(layout.dataNode(node))
+            clip.copy JSON.stringify(sheenode:layout.dataNode(node))
 
         true
 
@@ -285,11 +285,11 @@ use ../menu         ◆ filterchoice
     pasteNode: =>
 
         try
-            data = JSON.parse clip.paste()
+            data = JSON.parse(clip.paste()).sheenode
         catch err
             ⮐ true
 
-        ⮐ true if not layout.isNodeData data
+        ⮐ true if not data? or typeof(data) != 'object' or data is arr
 
         node = @editor.state.insertSheetNode data @current()
         row  = @fuzzied.indexOf node

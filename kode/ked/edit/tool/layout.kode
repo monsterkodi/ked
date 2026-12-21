@@ -181,7 +181,7 @@ use ../../theme   ◆ icons
 
         role = nodeinfo.roleOfNode node
         arg  = nodeinfo.argTextOfNode node
-        node.title = lpad(depth+2) + icons.sheetnode[role] + ' ' + role + (valid(arg) ? ' ' + arg : '')
+        node.title = lpad(depth+2) + icons.sheenode[role] + ' ' + role + (valid(arg) ? ' ' + arg : '')
 
         for child in node.children ? []
             @titleIn child depth+2
@@ -437,21 +437,6 @@ use ../../theme   ◆ icons
         props = @dataNode node
         delete props.children
         props
-
-    @isNodeData: data ->
-
-        ⮐ false if not data? or data is arr or typeof(data) != 'object'
-        ⮐ false if empty data
-
-        for key,value of data
-            ⮐ false if key not in ['x' 'y' 'w' 'h' 'r' 'b' 'lines' 'scale' 'flows' 'blocks' 'type' 'value' 'max' 'children'] and not nodeinfo.isNodeType(key)
-
-        if data.children?
-            ⮐ false if not (data.children is arr)
-            for child in data.children
-                ⮐ false if not @isNodeData child
-
-        true
 
     @appendChild: parent node ->
 

@@ -260,6 +260,7 @@ export ->
         layout.appendChild (parent ? @rectree) node
         layout.regionize @
         @refreshSheet()
+        node
 
     setSheetTree: rectree =>
 

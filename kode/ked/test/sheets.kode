@@ -1,5 +1,6 @@
-use ../../kxk ▪ noon
-use ../util   ◆ harness
+use ../../kxk     ▪ noon clip
+use ../util       ◆ harness
+use ../edit/tool  ◆ layout
 use ../theme  ◆ theme icons
 use fs
 
@@ -40,7 +41,7 @@ edit = name text ->
         tint = x y -> sheetree.cells.get_fg x y
         [tint(4 3) tint(6 3) tint(12 3)] ▸ [theme.syntax.sheet_icon_label theme.syntax.sheet_label theme.syntax.sheet_arg_label]
         [tint(4 5) tint(6 5) tint(9 5)]  ▸ [theme.syntax.sheet_icon_bg    theme.syntax.sheet_bg    theme.syntax.sheet_arg_bg]
-        sheetree.items[1].title ▸ "    #{icons.sheetnode.text} text a = 1"
+        sheetree.items[1].title ▸ "    #{icons.sheenode.text} text a = 1"
         pick 1
 
         field('text')   ▸ 'a = 1'
@@ -197,6 +198,35 @@ edit = name text ->
         saved[0]                  ▸ {syntax:'kode' text:['a = 10' 'b = a + 1' 'log b'] x:2 y:1 w:20 h:3}
         saved[1]                  ▸ {syntax:'md' text:['# title'] fit:true x:30 y:1 w:8 h:1}
         saved[4].children[0].text ▸ ['inner one' 'inner two']
+
+    ▸ copied nodes paste with all their keys
+
+        copy  = clip.copy
+        paste = clip.paste
+        clip.copy  = (text) -> clip.text = text
+        clip.paste = -> clip.text
+
+        pasted = filter ->
+            ked.focus sheetree
+            ked.type filter
+            ked.key 'esc'
+            count = sheetree.items.length
+            node  = sheetree.current()
+            ked.key 'cmd+c'
+            ked.key 'cmd+v'
+            [sheetree.items.length-count (sheetree.current() != node) layout.ownProps(sheetree.current())]
+
+        pasted('a = 10') ▸ [1 true {syntax:'kode' text:['a = 10' 'b = a + 1' 'log b'] x:2 y:1 w:20 h:3}]
+        pasted('input')  ▸ [1 true {input:'7' max:99 x:30 y:6 w:4 h:1}]
+
+        count = sheetree.items.length
+        clip.text = '{"x":1,"y":1,"w":2,"h":1}'
+        ked.key 'cmd+v'
+        sheetree.items.length - count ▸ 0
+
+        ked.key 'cmd+z' for i in 0...2
+        clip.copy  = copy
+        clip.paste = paste
 
     ▸ cleanup
     

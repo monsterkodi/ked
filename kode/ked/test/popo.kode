@@ -57,7 +57,7 @@ dims = node      -> [node.w node.h]
         state.s.lines.length ▸ rows
 
         sheetree.hidden() ▸ false
-        sheetree.items.map((item) -> item.title) ▸ ["  #{icons.sheetnode.bg} bg #111" "    #{icons.sheetnode.text} text"]
+        sheetree.items.map((item) -> item.title) ▸ ["  #{icons.sheenode.bg} bg #111" "    #{icons.sheenode.text} text"]
         editor.cells.cellRect ▸ bg.rect.abs
         state.cellRectId? ▸ true
 

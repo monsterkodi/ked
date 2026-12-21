@@ -68,7 +68,6 @@
         max 1 int(node.scale ? 1)
 
     @isNodeType: name -> nodeinfo.TYPES.hasOwnProperty name
-
     @nodeView: node -> nodeinfo.TYPES[nodeinfo.typeOfNode(node)]?.view
 
     @nodePaints: node -> nodeinfo.TYPES[nodeinfo.typeOfNode(node)]?.paints
