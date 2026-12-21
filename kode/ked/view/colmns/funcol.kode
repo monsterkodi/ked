@@ -85,27 +85,24 @@ use                 ◆ funtree sheeditor colorpicker uniko
             
         ked.session.set 'funcol' recent.funcol
 
-    showColorpicker: hexl opt=focus:true =>
+    reveal: =>
 
+        delete @imageCollapsed
         @setActive true
-
+        @show() if @hidden()
+        ked.session.set 'funcol▸active' @active
         @cells.cols = max 16 int(@cells.screen.cols / 6) if @cells.cols < 16
 
-        @show() if @hidden()
+    showColorpicker: hexl opt=focus:true =>
 
+        @reveal()
         @colorpicker.show hexl opt
-
-        ked.session.set 'funcol▸active' @active
         @redraw()
 
     showUniko: =>
 
-        @setActive true
-        @show() if @hidden()
-
+        @reveal()
         @uniko.show()
-
-        ked.session.set 'funcol▸active' @active
         @redraw()
 
     colorpickerVisible: => @visible() and @active and @colorpicker.visible()

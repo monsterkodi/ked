@@ -234,6 +234,7 @@ import julia from '../../util/julia.json' with { type: "json" }
 
         switch action
             'change' ➜ @filter text
+            'cancel' ➜ @hide()
 
     layout: x y w h =>
 
