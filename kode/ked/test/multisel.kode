@@ -6,7 +6,7 @@ state  = editor.state
 
 loadSheet = ◯-> ◯ ked.load 'files/sheet/multi.sheet'
 
-name = node -> node.label ? node.syntax
+name = node -> node.label ? node.syntax ? (node.bg == '#222222' ? 'bg' : null)
 find = (label node=state.rectree) ->
     ⮐ node if name(node) == label
     for child in node.children ? []
@@ -134,6 +134,36 @@ frames = ->
 
         at 23 1
         picked() ▸ []
+
+    ▸ ctrl+alt+arrows move all selected nodes
+
+        spot = names -> names.map (n) -> [find(n).x find(n).y]
+
+        at 3 1
+        shift 13 1
+        shift 32 5
+        ked.key 'ctrl+alt+right'
+
+        spot(['one' 'two' 'inner']) ▸ [[3 1] [13 1] [2 1]]
+        picked() ▸ ['one' 'two' 'inner']
+        frames() ▸ 3
+        state.mainCursor() ▸ [4 1]
+
+        ked.key 'cmd+z'
+        spot(['one' 'two' 'inner']) ▸ [[2 1] [12 1] [1 1]]
+
+        at 3 1
+        shift 3 4
+        ked.key 'ctrl+alt+up' for i in 0...2
+        spot(['one' 'md']) ▸ [[2 0] [2 3]]
+
+        ked.key 'cmd+z'
+        spot(['one' 'md']) ▸ [[2 1] [2 4]]
+
+        at 31 4
+        shift 32 5
+        ked.key 'ctrl+alt+right'
+        spot(['bg' 'inner']) ▸ [[31 4] [1 1]]
 
     ▸ cleanup
 
