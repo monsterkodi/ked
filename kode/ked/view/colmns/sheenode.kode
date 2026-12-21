@@ -128,10 +128,13 @@ use ../nutshell     ◆ spinner
 
     argValues: arg ->
 
-        ⮐ arg.values if arg.values is arr
-        ⮐ Object.keys spinner.animations if arg.values == 'spinner.animations'
-        ⮐ kulur.exts if arg.values == 'kulur.exts'
-        []
+        values = switch arg.values
+            'spinner.animations' ➜ Object.keys(spinner.animations).sort()
+            'kulur.exts'         ➜ kulur.exts.slice().sort()
+                                 ➜ arg.values is arr ? arg.values : []
+
+        first = (arg.first ? []).filter (v) -> v in values
+        first.concat values.filter((v) -> v not in first)
 
     argText: arg value ->
 

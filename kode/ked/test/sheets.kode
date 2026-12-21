@@ -48,7 +48,7 @@ edit = name text ->
         field('x')      ▸ '2'
 
         syntax = dir -> ked.wheel input('syntax').cells.x input('syntax').cells.y dir ; field('syntax')
-        syntax('down') ▸ 'js'
+        syntax('down') ▸ 'noon'
         syntax('up')   ▸ 'kode'
 
         ked.click 8 2

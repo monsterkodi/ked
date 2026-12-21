@@ -90,7 +90,7 @@ toExport["sheets"] = async function ()
             ked.wheel(input('syntax').cells.x,input('syntax').cells.y,dir)
             return field('syntax')
         }
-        compare(syntax('down'),'js')
+        compare(syntax('down'),'noon')
         compare(syntax('up'),'kode')
         ked.click(8,2)
         ked.type('0')

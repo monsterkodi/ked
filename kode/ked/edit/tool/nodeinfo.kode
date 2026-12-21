@@ -30,10 +30,10 @@
         input:    [{type:'string'  name:'text'}  
                    {type:'int'     name:'max'  }]
         text:     [{type:'lines'   name:'text'}
-                   {type:'strings' name:'syntax'    values:'kulur.exts'}]
+                   {type:'strings' name:'syntax'    values:'kulur.exts' first:['md' 'kode' 'noon' 'bash' 'txt']}]
         erase:    [{type:'strings' name:'channels'  values:['bg' 'fg' 'char'] multi:true}]
         pattern:  [{type:'string'  name:'chars'}]
-        spinner:  [{type:'strings' name:'animation' values:'spinner.animations'} 
+        spinner:  [{type:'strings' name:'animation' values:'spinner.animations' first:['bolide''radar']} 
                    {type:'int'     name:'fps'}]
         image:    [{type:'file'    name:'path'}]
         bg:       [{type:'color'   name:'color'}]
