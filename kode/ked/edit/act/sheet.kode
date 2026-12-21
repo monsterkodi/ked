@@ -225,13 +225,22 @@ export ->
 
         ⮐  if not @rectree?
 
-        node ?= @mcNode()
+        sel   = @selectedSheetNodes()
+        nodes = (valid(sel) and (not node? or node in sel)) ? sel : [node ? @mcNode()]
+        nodes = nodes.filter (n) -> n? and not nodes.some (other) -> layout.contains other n
 
-        if layout.removeNode @rectree node
+        removed = nodes.filter (n) => layout.removeNode @rectree n
 
-            @disposeSheetNodes node
-            layout.regionize @
-            @refreshSheet()
+        ⮐  if empty removed
+
+        @disposeSheetNodes n for n in removed
+
+        delete @stickyNodes
+        @clearSheetSelection()
+        @setMainCursor @mainCursor() if @s.cursors.length > 1
+
+        layout.regionize @
+        @refreshSheet()
 
     shiftSheetNode: node dir =>
 

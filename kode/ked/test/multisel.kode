@@ -360,6 +360,39 @@ frames = ->
         scales() ▸ [[1 6 1] [1 6 1] [1 6 1]]
         picked() ▸ ['c' 'kode' 'md']
 
+    ▸ deleting removes all selected nodes
+
+        there = -> ['kode' 'md' 'c'].map (n) -> find(n)?
+
+        at 3 5
+        alt 3 1
+        alt 3 3
+        ked.key 'ctrl+alt+delete'
+        there() ▸ [false false false]
+        picked() ▸ []
+
+        ked.key 'cmd+z'
+        there() ▸ [true true true]
+
+        at 3 5
+        leaf 'kode' alt:true
+        leaf 'md'   alt:true
+        ked.focus sheetree
+        ked.key 'delete'
+        there() ▸ [false false false]
+
+        ked.focus editor
+        ked.key 'cmd+z'
+        there() ▸ [true true true]
+
+        at 3 1
+        ked.key 'esc'
+        ked.key 'cmd+down' for i in 0...2
+        ked.key 'ctrl+alt+delete'
+        there() ▸ [false false true]
+        state.s.cursors.length ▸ 1
+        picked() ▸ []
+
     ▸ cleanup
 
         ked.cleanup()
