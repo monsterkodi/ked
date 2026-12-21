@@ -91,23 +91,23 @@ roundTripPositions = (l) ->
 
     ▸ index lines break before every entry
 
-        setup ext:'noon' layout:[0 0 40 8] hide:'mapscr' wrap:true lines:['dir' ' 4 ■box 8 @a x 12 ◯go z' ' 40 func 44 other a b']
+        setup ext:'noon' layout:[0 0 40 8]wrap:true lines:['dir' ' 4 ■box 8 @a x 12 ◯go z' ' 40 func 44 other a b']
         state.lineLayout(0).starts ▸ [0]
         state.lineLayout(1).starts ▸ [0 8 15]
         state.lineLayout(2).starts ▸ [0 9]
 
-        setup ext:'noon' layout:[0 0 40 8] hide:'mapscr' lines:[' 4 ■box 8 ❖pos [x y] 9 ❖n number']
+        setup ext:'noon' layout:[0 0 40 8]lines:[' 4 ■box 8 ❖pos [x y] 9 ❖n number']
         cells.get_fg 10 0  ▸ theme.syntax['punct type index']
         cells.get_fg 11 0  ▸ theme.syntax['type index']
         cells.get_fg 16 0  ▸ theme.syntax['type value index']
 
-        setup ext:'noon' layout:[0 0 40 8] hide:'mapscr' wrap:true word:false lines:[' 4 ■box 8 @a x 12 ◯go z']
+        setup ext:'noon' layout:[0 0 40 8]wrap:true word:false lines:[' 4 ■box 8 @a x 12 ◯go z']
         state.lineLayout(0).starts ▸ [0 8 15]
 
-        setup ext:'noon' layout:[0 0 40 8] hide:'mapscr' lines:[' 4 ■box 8 @a x 12 ◯go z']
+        setup ext:'noon' layout:[0 0 40 8]lines:[' 4 ■box 8 @a x 12 ◯go z']
         state.lineLayout(0).starts ▸ [0]
 
-        setup ext:'txt' layout:[0 0 40 8] hide:'mapscr' wrap:true lines:[' 4 ■box 8 @a x 12 ◯go z']
+        setup ext:'txt' layout:[0 0 40 8]wrap:true lines:[' 4 ■box 8 @a x 12 ◯go z']
         state.lineLayout(0).starts ▸ [0]
 
     ▸ position to cell
@@ -165,7 +165,7 @@ roundTripPositions = (l) ->
 
     ▸ rows of a wrapped line
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaaaaaabbbbbbbbbbccc' 'z']
+        setup layout:[0 0 15 8]wrap:true lines:['aaaaaaaaaabbbbbbbbbbccc' 'z']
 
         editor.cells.cols        ▸ 10
         state.lineHeight 0       ▸ 3
@@ -178,7 +178,7 @@ roundTripPositions = (l) ->
 
     ▸ the gutter numbers the first row and marks the others
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaaaaaaaaaaaaaaaaaa' 'z']
+        setup layout:[0 0 15 8]wrap:true lines:['aaaaaaaaaaaaaaaaaaaaaa' 'z']
 
         gutter.row(0).trim()  ▸ '1'
         gutter.row(1).trim()  ▸ '⮐'
@@ -188,7 +188,7 @@ roundTripPositions = (l) ->
 
     ▸ continuation rows are indented
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['  aaaa bbbb cccc' 'z']
+        setup layout:[0 0 15 8]wrap:true lines:['  aaaa bbbb cccc' 'z']
 
         state.lineLayout(0).starts       ▸ [0 7 12]
         state.lineLayout(0).indent       ▸ 2
@@ -200,7 +200,7 @@ roundTripPositions = (l) ->
         state.posAndOffsetForCell 0 1    ▸ [[7 0] [-2 0]]
         state.posAndOffsetForCell 3 1    ▸ [[8 0] [0 0]]
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['  aaaa bbbb cccc' 'z'] \
+        setup layout:[0 0 15 8]wrap:true lines:['  aaaa bbbb cccc' 'z'] \
               func: -> state.setSue(5 0 [32 4 1 '#00ff00']) ; state.setCursors [[0 1]]
 
         cells.get_bg 4 0 ▸ editor.color.bg
@@ -211,34 +211,34 @@ roundTripPositions = (l) ->
         cells.get_bg 3 1 ▸ [0 255 0]
         cells.get_bg 4 1 ▸ editor.color.bg
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbb cccc' 'z']
+        setup layout:[0 0 15 8]wrap:true lines:['aaaa bbbb cccc' 'z']
 
         state.lineLayout(0).indent       ▸ 0
 
-        setup ext:'md' layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['- aaaa bbbb cccc' 'z']
+        setup ext:'md' layout:[0 0 15 8]wrap:true lines:['- aaaa bbbb cccc' 'z']
 
         state.lineLayout(0).indent       ▸ 2
 
-        setup ext:'md' layout:[0 0 25 8] hide:'mapscr' wrap:true lines:['- item' '* star' '+ plus' '    - nested item']
+        setup ext:'md' layout:[0 0 25 8]wrap:true lines:['- item' '* star' '+ plus' '    - nested item']
         indents()                        ▸ [2 2 2 6]
 
-        setup ext:'md' layout:[0 0 25 8] hide:'mapscr' wrap:true lines:['> quote text' '>> nested' '> - no bullet']
+        setup ext:'md' layout:[0 0 25 8]wrap:true lines:['> quote text' '>> nested' '> - no bullet']
         indents()                        ▸ [2 3 2]
 
-        setup ext:'md' layout:[0 0 25 8] hide:'mapscr' wrap:true lines:['1. first' '2) second' '10. tenth' '    1. nested num' '3: third']
+        setup ext:'md' layout:[0 0 25 8]wrap:true lines:['1. first' '2) second' '10. tenth' '    1. nested num' '3: third']
         indents()                        ▸ [3 3 4 7 0]
 
-        setup ext:'md' layout:[0 0 25 8] hide:'mapscr' wrap:true lines:['- [ ] todo' '- [x] done' '1. [*] done' '- [⮐] return']
+        setup ext:'md' layout:[0 0 25 8]wrap:true lines:['- [ ] todo' '- [x] done' '1. [*] done' '- [⮐] return']
         indents()                        ▸ [6 6 7 6]
 
-        setup ext:'md' layout:[0 0 25 8] hide:'mapscr' wrap:true lines:['# head' '## head two' 'plain text']
+        setup ext:'md' layout:[0 0 25 8]wrap:true lines:['# head' '## head two' 'plain text']
         indents()                        ▸ [2 3 0]
 
-        setup ext:'kode' layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['# aaaa bbbb cccc' 'z']
+        setup ext:'kode' layout:[0 0 15 8]wrap:true lines:['# aaaa bbbb cccc' 'z']
 
         state.lineLayout(0).indent       ▸ 2
 
-        setup ext:'kode' layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['▸ aaaa bbbb cccc' '  ▸ aaaa bbbb cccc' 'a ▸ b']
+        setup ext:'kode' layout:[0 0 15 8]wrap:true lines:['▸ aaaa bbbb cccc' '  ▸ aaaa bbbb cccc' 'a ▸ b']
 
         state.lineLayout(0).indent       ▸ 2
         state.lineLayout(1).indent       ▸ 4
@@ -246,7 +246,7 @@ roundTripPositions = (l) ->
 
     ▸ cursors walk into the indent and stop
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['  aaaa bbbb cccc' 'z'] cursors:[[8 0] [0 1]]
+        setup layout:[0 0 15 8]wrap:true lines:['  aaaa bbbb cccc' 'z'] cursors:[[8 0] [0 1]]
 
         state.moveCursors 'left'
         cursorCells()[0]                 ▸ [2 1]
@@ -266,7 +266,7 @@ roundTripPositions = (l) ->
 
     ▸ up and down keep the column in the indent
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['  aaaa bbbb cccc' 'z'] mc:[1 0]
+        setup layout:[0 0 15 8]wrap:true lines:['  aaaa bbbb cccc' 'z'] mc:[1 0]
 
         state.moveCursors 'down'
         mainCell()                       ▸ [1 1]
@@ -279,7 +279,7 @@ roundTripPositions = (l) ->
 
     ▸ bol in a continuation row goes to its text, then to the row start
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['  aaaa bbbb cccc' 'z'] mc:[9 0]
+        setup layout:[0 0 15 8]wrap:true lines:['  aaaa bbbb cccc' 'z'] mc:[9 0]
 
         state.moveCursors 'bol'
         mainCell()                       ▸ [2 1]
@@ -294,7 +294,7 @@ roundTripPositions = (l) ->
 
     ▸ typing in the indent inserts at the row text
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['  aaaa bbbb cccc' 'z']
+        setup layout:[0 0 15 8]wrap:true lines:['  aaaa bbbb cccc' 'z']
 
         state.setCursors [[7 0 -1 0]]
         mainCell()                       ▸ [1 1]
@@ -329,15 +329,17 @@ roundTripPositions = (l) ->
         editor.mapscr.imageHeight 0      ▸ 1
         mapPixel 0 8 0                   ▸ false
 
+        editor.mapscr.hide()
+
     ▸ the main cursor row lights its marker
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaaaaaaaaaaaaaaaaaa' 'z'] mc:[1 0]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaaaaaaaaaaaaaaaaaaaa' 'z'] mc:[1 0]
 
         mark   = y -> gutter.get_fg gutter.cols-2 y
         mainFg = mark 0
         dimFg  = mark 1
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaaaaaaaaaaaaaaaaaa' 'z'] mc:[12 0]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaaaaaaaaaaaaaaaaaaaa' 'z'] mc:[12 0]
 
         mark 1                ▸ mainFg
         mark 0                ▸ mark(3)
@@ -346,7 +348,7 @@ roundTripPositions = (l) ->
 
     ▸ cursors and clicks map to rows
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaaaaaaaaaaaaaaaabbb' 'z']
+        setup layout:[0 0 15 8]wrap:true lines:['aaaaaaaaaaaaaaaaaaaabbb' 'z']
 
         editor.posCell 21 0      ▸ [1 2]
         editor.posCell 10 0      ▸ [0 1]
@@ -356,7 +358,7 @@ roundTripPositions = (l) ->
 
     ▸ no horizontal scroll when all lines wrap
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'] mc:[29 0]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'] mc:[29 0]
 
         state.s.view[0]          ▸ 0
         state.scrollView 'right'
@@ -364,19 +366,19 @@ roundTripPositions = (l) ->
 
     ▸ a word wraps as a whole
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaaaa bbbb']
+        setup layout:[0 0 15 8]wrap:true lines:['aaaaaaaa bbbb']
 
         cells.get_char 0 1       ▸ 'b'
         cells.get_char 8 0       ▸ ' '
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true word:false lines:['aaaaaaaa bbbb']
+        setup layout:[0 0 15 8]wrap:true word:false lines:['aaaaaaaa bbbb']
 
         cells.get_char 9 0       ▸ 'b'
         cells.get_char 0 1       ▸ 'b'
 
     ▸ a tall line is cut by row
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true \
+        setup layout:[0 0 15 8]wrap:true \
               lines:['aaaaaaaaaabbbbbbbbbbcccccccccc' 'z' '1' '2' '3' '4' '5' '6' '7' '8'] \
               func: -> state.setScrollTop 1
 
@@ -386,33 +388,33 @@ roundTripPositions = (l) ->
 
     ▸ the last line can be scrolled into
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['z' 'a'.repeat(100)]
+        setup layout:[0 0 15 8]wrap:true lines:['z' 'a'.repeat(100)]
 
         state.maxTopRow()        ▸ 3
 
     ▸ the cursor row is kept in view
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['a'.repeat(200)] mc:[150 0]
+        setup layout:[0 0 15 8]wrap:true lines:['a'.repeat(200)] mc:[150 0]
 
         state.rowOfLine(0) + 15  ▸ 7
 
     ▸ selections follow the rows
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaaaaaaaaaaaaaaaa'] selections:[[10 0 12 0]]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaaaaaaaaaaaaaaaaaa'] selections:[[10 0 12 0]]
 
         cells.get_bg(0 1) != cells.get_bg(5 1)  ▸ true
         cells.get_bg(0 0) == cells.get_bg(5 1)  ▸ true
 
     ▸ single wrapped lines scroll sideways
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:[[0 0]] view:[2 0] lines:['0123456789'.repeat(3) 'xyz']
+        setup layout:[0 0 15 8]wrap:[[0 0]] view:[2 0] lines:['0123456789'.repeat(3) 'xyz']
 
         state.s.view[0]          ▸ 2
         cells.get_char 0 0       ▸ '2'
 
     ▸ up and down move by rows
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[2 0]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[2 0]
 
         state.moveCursors 'down'
         state.mainCursor()       ▸ [7 0]
@@ -427,7 +429,7 @@ roundTripPositions = (l) ->
 
     ▸ a cursor keeps its column in a gap
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[12 0]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[12 0]
 
         state.moveCursors 'up'
         state.mainCursor()          ▸ [5 0]
@@ -441,7 +443,7 @@ roundTripPositions = (l) ->
 
     ▸ a column of cursors stays a column
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaaaaaaaa' 'b' 'cccccccccccc'] cursors:[[5 0] [15 0]]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaaaaaaaaaa' 'b' 'cccccccccccc'] cursors:[[5 0] [15 0]]
 
         cursorCells()  ▸ [[5 0] [5 1]]
         state.moveCursors 'down'
@@ -454,7 +456,7 @@ roundTripPositions = (l) ->
 
     ▸ cursors walk the gap
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] cursors:[[4 0] [0 1]]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaa bbbbbbbb' 'cc'] cursors:[[4 0] [0 1]]
 
         state.moveCursors 'right'
         state.cursorAt(0)           ▸ [5 0 0 -1]
@@ -468,7 +470,7 @@ roundTripPositions = (l) ->
 
     ▸ a single cursor crosses the soft wrap
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[4 0]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[4 0]
 
         state.moveCursors 'right'
         state.cursorAt(0)           ▸ [5 0 0 -1]
@@ -488,7 +490,7 @@ roundTripPositions = (l) ->
         state.moveCursors 'left'
         state.cursorAt(0)           ▸ [5 0 0 -1]
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['  aaaa bbbb cccc' 'z'] mc:[8 0]
+        setup layout:[0 0 15 8]wrap:true lines:['  aaaa bbbb cccc' 'z'] mc:[8 0]
 
         state.moveCursors 'left'
         mainCell()                  ▸ [2 1]
@@ -501,7 +503,7 @@ roundTripPositions = (l) ->
         state.moveCursors 'left'
         mainCell()                  ▸ [7 0]
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaaaaaa bbbb' 'z'] mc:[9 0]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaaaaaaaa bbbb' 'z'] mc:[9 0]
 
         state.moveCursors 'right'
         mainCell()                  ▸ [10 0]
@@ -513,19 +515,19 @@ roundTripPositions = (l) ->
 
     ▸ a single cursor stops at the end of the last row
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[13 0]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[13 0]
 
         state.moveCursors 'right' for i in 0...3
         mainCell()                  ▸ [10 1]
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:[[0 0]] lines:['aaaa bbbbbbbb' 'cc'] mc:[13 0]
+        setup layout:[0 0 15 8]wrap:[[0 0]] lines:['aaaa bbbbbbbb' 'cc'] mc:[13 0]
 
         state.moveCursors 'right' for i in 0...4
         state.cursorAt(0)           ▸ [17 0 0 0]
 
     ▸ shift right selects across the soft wrap
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[4 0]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[4 0]
 
         state.moveCursorsAndSelect 'right'
         state.moveCursorsAndSelect 'right'
@@ -536,14 +538,14 @@ roundTripPositions = (l) ->
 
     ▸ hanging blanks stay at the row end
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaaaaaa bbbb' 'z']
+        setup layout:[0 0 15 8]wrap:true lines:['aaaaaaaaaa bbbb' 'z']
 
         state.lineLayout(0).starts  ▸ [0 11]
         editor.posCell 11 0         ▸ [0 1]
         state.setCursors [[11 0 0 -1]]
         mainCell()                  ▸ [10 0]
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaaaaaa' 'z'] mc:[10 0]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaaaaaaaa' 'z'] mc:[10 0]
 
         state.insert ' '
         state.mainCursor()          ▸ [11 0]
@@ -552,14 +554,14 @@ roundTripPositions = (l) ->
         texts()[0]                  ▸ 'aaaaaaaaaa b'
         mainCell()                  ▸ [1 1]
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:[[0 0]] lines:['aaaaaaaaaa' 'z'] mc:[10 0]
+        setup layout:[0 0 15 8]wrap:[[0 0]] lines:['aaaaaaaaaa' 'z'] mc:[10 0]
 
         state.insert ' '
         state.cursorCell(state.s.main)  ▸ [11 0]
 
     ▸ cursors stop at the edge when all lines wrap
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] cursors:[[4 0] [0 1]]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaa bbbbbbbb' 'cc'] cursors:[[4 0] [0 1]]
 
         for i in 0...6
             state.moveCursors 'right'
@@ -570,7 +572,7 @@ roundTripPositions = (l) ->
 
     ▸ cursors never stop in single wrapped lines
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:[[0 0]] lines:['aaaa bbbbbbbb' 'cc'] cursors:[[4 0] [0 1]]
+        setup layout:[0 0 15 8]wrap:[[0 0]] lines:['aaaa bbbbbbbb' 'cc'] cursors:[[4 0] [0 1]]
 
         for i in 0...13
             state.moveCursors 'right'
@@ -579,7 +581,7 @@ roundTripPositions = (l) ->
 
     ▸ cursors stop at the start of a row
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] cursors:[[6 0] [1 1]]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaa bbbbbbbb' 'cc'] cursors:[[6 0] [1 1]]
 
         state.moveCursors 'left'
         state.s.cursors[0]          ▸ [5 0]
@@ -589,7 +591,7 @@ roundTripPositions = (l) ->
 
     ▸ bol and eol stay in the row
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[2 0]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[2 0]
 
         state.moveCursors 'eol'
         state.mainCursor()          ▸ [5 0]
@@ -597,7 +599,7 @@ roundTripPositions = (l) ->
         state.moveCursors 'bol'
         state.mainCursor()          ▸ [0 0]
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[7 0]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[7 0]
 
         state.moveCursors 'eol'
         state.mainCursor()          ▸ [13 0]
@@ -611,7 +613,7 @@ roundTripPositions = (l) ->
 
     ▸ cmd up and down add cursors by rows
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[12 0]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[12 0]
 
         state.expandCursors 'up'
         cursorCells()               ▸ [[7 0] [7 1]]
@@ -620,7 +622,7 @@ roundTripPositions = (l) ->
 
     ▸ the main cursor slides to the end of its column
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true word:false lines:['aaaaaaaaaabbbbbbbbbbcccccccccc' 'zzzz'] mc:[2 0]
+        setup layout:[0 0 15 8]wrap:true word:false lines:['aaaaaaaaaabbbbbbbbbbcccccccccc' 'zzzz'] mc:[2 0]
 
         state.expandCursors 'down'
         mainCell()                  ▸ [2 1]
@@ -636,7 +638,7 @@ roundTripPositions = (l) ->
         state.contractCursors 'down'
         cursorCells()               ▸ [[2 1] [2 2]]
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true word:false lines:['aaaaaaaaaabbbbbbbbbbcccccccccc' 'zzzz'] cursors:[[[2 0] [12 0]] {main:0}]
+        setup layout:[0 0 15 8]wrap:true word:false lines:['aaaaaaaaaabbbbbbbbbbcccccccccc' 'zzzz'] cursors:[[[2 0] [12 0]] {main:0}]
 
         mainCell()                  ▸ [2 0]
         state.moveCursors 'down'
@@ -645,7 +647,7 @@ roundTripPositions = (l) ->
         state.moveCursors 'up'
         mainCell()                  ▸ [2 0]
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true word:false lines:['aaaaaaaaaabbbbbbbbbbcccccccccc' 'zzzz'] cursors:[[[2 0] [12 0] [2 1]] {main:1}]
+        setup layout:[0 0 15 8]wrap:true word:false lines:['aaaaaaaaaabbbbbbbbbbcccccccccc' 'zzzz'] cursors:[[[2 0] [12 0] [2 1]] {main:1}]
 
         mainCell()                  ▸ [2 1]
 
@@ -654,7 +656,7 @@ roundTripPositions = (l) ->
 
     ▸ cursors share a gap
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] cursors:[[12 0] [13 0]]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaa bbbbbbbb' 'cc'] cursors:[[12 0] [13 0]]
 
         state.moveCursors 'up'
         state.s.cursors.length      ▸ 2
@@ -664,7 +666,7 @@ roundTripPositions = (l) ->
 
     ▸ clicks land in the gap
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc']
+        setup layout:[0 0 15 8]wrap:true lines:['aaaa bbbbbbbb' 'cc']
 
         state.posAndOffsetForCell 7 0  ▸ [[5 0] [2 -1]]
         state.posAndOffsetForCell 2 1  ▸ [[7 0] [0 0]]
@@ -676,7 +678,7 @@ roundTripPositions = (l) ->
 
     ▸ a click keeps the view
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:[[0 0]] view:[3 0] lines:['aaaa bbbbbbbb' 'cccccccccccccccccccc']
+        setup layout:[0 0 15 8]wrap:[[0 0]] view:[3 0] lines:['aaaa bbbbbbbb' 'cccccccccccccccccccc']
 
         state.setMainCursorAtCell 10 0
         state.mainCursor()          ▸ [5 0]
@@ -686,7 +688,7 @@ roundTripPositions = (l) ->
 
     ▸ offsets belong to their cursors
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[12 0]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[12 0]
 
         state.moveCursors 'up'
         state.mainCursorOffset()    ▸ [2 -1]
@@ -703,7 +705,7 @@ roundTripPositions = (l) ->
 
     ▸ typing in a gap pads the row
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aa bbbbbbbbb'] cursors:[[3 0 2 -1]]
+        setup layout:[0 0 15 8]wrap:true lines:['aa bbbbbbbbb'] cursors:[[3 0 2 -1]]
 
         mainCell()                  ▸ [5 0]
         state.insert 'x '
@@ -715,7 +717,7 @@ roundTripPositions = (l) ->
 
     ▸ typed text stays where it was typed
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] cursors:[[5 0 2 -1]]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaa bbbbbbbb' 'cc'] cursors:[[5 0 2 -1]]
 
         state.insert 'x'
         state.s.lines[0].join('')   ▸ 'aaaa   x bbbbbbbb'
@@ -727,7 +729,7 @@ roundTripPositions = (l) ->
         state.s.lines[0].join('')   ▸ 'aaaa   x y bbbbbbbb'
         mainCell()                  ▸ [10 0]
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] cursors:[[5 0 2 -1]]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaa bbbbbbbb' 'cc'] cursors:[[5 0 2 -1]]
 
         state.insert '\n'
         state.s.lines[0].join('')   ▸ 'aaaa   '
@@ -735,7 +737,7 @@ roundTripPositions = (l) ->
 
     ▸ typing behind the breaking space stays on the row
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] cursors:[[5 0 0 -1]]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaa bbbbbbbb' 'cc'] cursors:[[5 0 0 -1]]
 
         mainCell()                  ▸ [5 0]
         state.insert 'x'
@@ -745,7 +747,7 @@ roundTripPositions = (l) ->
         state.s.lines[0].join('')   ▸ 'aaaa xy bbbbbbbb'
         mainCell()                  ▸ [7 0]
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] cursors:[[5 0]]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaa bbbbbbbb' 'cc'] cursors:[[5 0]]
 
         mainCell()                  ▸ [0 1]
         state.insert 'x'
@@ -754,7 +756,7 @@ roundTripPositions = (l) ->
 
     ▸ typing at a row end stays on the row
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaaaaa bbb'] mc:[9 0]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaaaaaaa bbb'] mc:[9 0]
 
         state.insert 'x'
         state.s.lines[0].join('')   ▸ 'aaaaaaaaax bbb'
@@ -765,7 +767,7 @@ roundTripPositions = (l) ->
 
     ▸ cursors in one gap type apart
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aa bbbbbbbbb'] cursors:[[3 0 2 -1] [3 0 4 -1]]
+        setup layout:[0 0 15 8]wrap:true lines:['aa bbbbbbbbb'] cursors:[[3 0 2 -1] [3 0 4 -1]]
 
         state.s.cursors.length      ▸ 2
         state.insert 'x'
@@ -775,7 +777,7 @@ roundTripPositions = (l) ->
 
     ▸ shift arrows select by rows
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[2 0]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[2 0]
 
         state.moveCursorsAndSelect 'down'
         state.mainCursor()          ▸ [7 0]
@@ -787,7 +789,7 @@ roundTripPositions = (l) ->
         state.moveCursorsAndSelect 'up'
         state.s.selections          ▸ []
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[4 0]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[4 0]
 
         state.moveCursorsAndSelect 'right'
         state.s.selections          ▸ [[4 0 5 0]]
@@ -797,7 +799,7 @@ roundTripPositions = (l) ->
 
     ▸ shift down on the last row selects to the end
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[1 1]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[1 1]
 
         state.moveCursorsAndSelect 'down'
         state.mainCursor()          ▸ [2 1]
@@ -805,7 +807,7 @@ roundTripPositions = (l) ->
 
     ▸ more and less lines select rows
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[2 0]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[2 0]
 
         state.selectMoreLines()
         state.s.selections          ▸ [[0 0 5 0]]
@@ -823,19 +825,19 @@ roundTripPositions = (l) ->
 
     ▸ a click selects the row and cursor lines select rows
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc']
+        setup layout:[0 0 15 8]wrap:true lines:['aaaa bbbbbbbb' 'cc']
 
         state.selectLine 0 7
         state.s.selections          ▸ [[5 0 13 0]]
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] cursors:[[2 0] [7 0]]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaa bbbbbbbb' 'cc'] cursors:[[2 0] [7 0]]
 
         state.selectCursorLines()
         state.s.selections          ▸ [[0 0 13 0]]
 
     ▸ selected rows get the line colour
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc']
+        setup layout:[0 0 15 8]wrap:true lines:['aaaa bbbbbbbb' 'cc']
 
         state.isSpanRange [0 0 5 0]   ▸ false
         state.isSpanRange [5 0 13 0]  ▸ false
@@ -845,17 +847,17 @@ roundTripPositions = (l) ->
 
     ▸ copy takes the cursor row
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[7 0]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaa bbbbbbbb' 'cc'] mc:[7 0]
 
         state.textOfSelectionOrCursorLines()  ▸ 'bbbbbbbb'
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaa bbbbbbbb' 'cc'] cursors:[[2 0] [7 0] [1 1]]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaa bbbbbbbb' 'cc'] cursors:[[2 0] [7 0] [1 1]]
 
         state.textOfSelectionOrCursorLines()  ▸ 'aaaa \nbbbbbbbb\ncc'
 
     ▸ rows move inside their line
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaa bbbbbb cccccc' 'z'] mc:[8 0]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaaaa bbbbbb cccccc' 'z'] mc:[8 0]
 
         state.moveSelectionOrCursorLines 'up'
         state.s.lines[0].join('')   ▸ 'bbbbbb aaaaaa cccccc'
@@ -864,7 +866,7 @@ roundTripPositions = (l) ->
         state.s.lines[0].join('')   ▸ 'z'
         state.s.lines[1].join('')   ▸ 'bbbbbb aaaaaa cccccc'
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaa bbbbbb cccccc' 'z'] mc:[8 0]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaaaa bbbbbb cccccc' 'z'] mc:[8 0]
 
         state.moveSelectionOrCursorLines 'down'
         state.s.lines[0].join('')   ▸ 'aaaaaa cccccc bbbbbb'
@@ -872,7 +874,7 @@ roundTripPositions = (l) ->
 
     ▸ the last row moves down as a line of its own
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaa bbbbbb cccccc' 'z'] mc:[16 0]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaaaa bbbbbb cccccc' 'z'] mc:[16 0]
 
         state.moveSelectionOrCursorLines 'down'
         texts()                               ▸ ['aaaaaa bbbbbb' 'z' 'cccccc']
@@ -880,13 +882,13 @@ roundTripPositions = (l) ->
         state.undo()
         texts()                               ▸ ['aaaaaa bbbbbb cccccc' 'z']
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['z' 'aaaaaa bbbbbb cccccc'] mc:[16 1]
+        setup layout:[0 0 15 8]wrap:true lines:['z' 'aaaaaa bbbbbb cccccc'] mc:[16 1]
 
         state.moveSelectionOrCursorLines 'down'
         texts()                               ▸ ['z' 'aaaaaa bbbbbb' 'cccccc']
         state.mainCursor()                    ▸ [2 2]
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaa bbbbbb cccccc dddddd' 'z'] selections:[[8 0 27 0]] mc:[27 0]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaaaa bbbbbb cccccc dddddd' 'z'] selections:[[8 0 27 0]] mc:[27 0]
 
         state.moveSelectionOrCursorLines 'down'
         texts()                               ▸ ['aaaaaa' 'z' 'bbbbbb cccccc dddddd']
@@ -894,7 +896,7 @@ roundTripPositions = (l) ->
 
     ▸ selected rows move together
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaa bbbbbb cccccc dddddd' 'z'] selections:[[8 0 16 0]] mc:[16 0]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaaaa bbbbbb cccccc dddddd' 'z'] selections:[[8 0 16 0]] mc:[16 0]
 
         state.moveSelectionOrCursorLines 'up'
         state.s.lines[0].join('')   ▸ 'bbbbbb cccccc aaaaaa dddddd'
@@ -902,19 +904,19 @@ roundTripPositions = (l) ->
 
     ▸ rows are duplicated inside their line
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaa bbbbbb cccccc' 'z'] mc:[8 0]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaaaa bbbbbb cccccc' 'z'] mc:[8 0]
 
         state.cloneSelectionAndCursorLines 'down'
         state.s.lines[0].join('')   ▸ 'aaaaaa bbbbbb bbbbbb cccccc'
         state.mainCursor()          ▸ [15 0]
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaa bbbbbb cccccc' 'z'] mc:[16 0]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaaaa bbbbbb cccccc' 'z'] mc:[16 0]
 
         state.cloneSelectionAndCursorLines 'up'
         state.s.lines[0].join('')   ▸ 'aaaaaa bbbbbb cccccc cccccc'
         state.mainCursor()          ▸ [16 0]
 
-        setup layout:[0 0 15 8] hide:'mapscr' wrap:true lines:['aaaaaa bbbbbb cccccc' 'z'] mc:[1 0]
+        setup layout:[0 0 15 8]wrap:true lines:['aaaaaa bbbbbb cccccc' 'z'] mc:[1 0]
 
         state.cloneSelectionAndCursorLines 'down'
         state.s.lines.length        ▸ 3
@@ -922,7 +924,7 @@ roundTripPositions = (l) ->
 
     ▸ the keys toggle wrapping
 
-        setup layout:[0 0 15 8] hide:'mapscr' lines:['a' 'b']
+        setup layout:[0 0 15 8]lines:['a' 'b']
 
         editor.onKey 'alt+w'
         state.wrap.ranges        ▸ [[0 1]]

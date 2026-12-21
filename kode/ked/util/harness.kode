@@ -21,6 +21,7 @@ test_clean = null
             tester.on 'teardown' test_ked.shutdown
             ◯ @copyFixture()
             ◯ test_ked.ready()
+            test_ked.editor.mapscr.hide()
             mode.start test_ked.editor.state 'novim' # create the novim mode once
             mode.stop  test_ked.editor.state 'novim'
             @attachSetup test_ked
@@ -43,6 +44,7 @@ test_clean = null
             focus:  k.focusName
             screen: [k.screen.cols k.screen.rows]
             editor: k.editor.cells.rect()
+            map:    k.editor.mapscr.visible()
             views:  shown.map((v) -> v.name)
         state
 

@@ -3,7 +3,7 @@ use ../util ◆ leak logfile syntax harness config session
 
 use ../view/screen ◆ screen
 use ../../kxk      ◆ kseg nfs watcher slash util
-use ../../kxk      ▪ sleep
+use ../../kxk      ▪ sleep post
 use ../edit        ◆ mode
 use ../util/img    ◆ rounded
 use fs
@@ -39,6 +39,9 @@ alive   = pids... -> (pid) -> pid in pids
         ◯ config.loaded
 
         (config.data != null) ▸ true
+
+        config.data = null
+        post.emit 'config.loaded' config.data
 
         watcher.close()
 
@@ -554,3 +557,11 @@ alive   = pids... -> (pid) -> pid in pids
 
         editor.setup lines:['']
         harness.dirt().lines ▸ undefined
+
+  ▸ the map is off unless a test shows it
+
+        editor.mapscr.visible() ▸ false
+
+        post.emit 'popup.hide' 'macro'
+        post.emit 'greet.hide'
+        editor.mapscr.visible() ▸ false

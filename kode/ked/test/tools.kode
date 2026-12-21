@@ -18,13 +18,13 @@ typed = view text          -> key view ch ch for ch in text.split ''
 
 mk = (history current) ->
     clippo.hide()
-    setup layout:[0 0 80 20] hide:'mapscr' lines:['start'] mc:[0 0]
+    setup layout:[0 0 80 20]lines:['start'] mc:[0 0]
     clippo.readClipboard = -> current
     clippo.history       = history
 
 uni = (rows=16) ->
     unikoview.hide()
-    setup layout:[0 0 80 24] hide:'mapscr' lines:['abc'] mc:[1 0]
+    setup layout:[0 0 80 24]lines:['abc'] mc:[1 0]
     unikoview.layout 0 0 60 rows
     unikoview.show()
 

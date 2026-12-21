@@ -12,7 +12,7 @@ setup  = editor.setup
 state  = editor.state
 Novim  = mode.modes.novim # the novim class
 
-setup layout:[0 0 60 66] hide:'mapscr' mode:'novim'
+setup layout:[0 0 60 66]mode:'novim'
 
 novim  = mode.get state 'novim' # the novim mode of the editor
 
@@ -45,7 +45,7 @@ for i in 0...30
     windowLines.push "  #{i}"
 
 windowSetup = (name) ->
-    setup fresh:true file:util.testPath('novimwindow') layout:[0 0 45 20] hide:'mapscr' lines:windowLines view:[0 0] mc:[0 8] mode:'novim'
+    setup fresh:true file:util.testPath('novimwindow') layout:[0 0 45 20]lines:windowLines view:[0 0] mc:[0 8] mode:'novim'
     state
 
 windowReset = (state) ->
@@ -951,7 +951,7 @@ windowReset = (state) ->
     ▸ yank flash is drawn
         
         
-            setup layout:[0 0 29 4] hide:'mapscr' init:true text:"one two three" mc:[0 0]
+            setup layout:[0 0 29 4]init:true text:"one two three" mc:[0 0]
         
             state.executeNovim {operator:'yank', motion:{kind:'word', count:1}}
             ked.screen.init()
@@ -3645,13 +3645,13 @@ windowReset = (state) ->
     
         pkey = press
     
-        setup layout:[0 0 60 66] hide:'mapscr' lines:belt.linesForText('say "hi" ok') mc:[4 0] mode:'brckts'
+        setup layout:[0 0 60 66]lines:belt.linesForText('say "hi" ok') mc:[4 0] mode:'brckts'
         pkey '"'
     
         state.mainCursor() ▸ [5 0]
         kseg.str(state.s.lines) ▸ 'say "hi" ok'
     
-        setup layout:[0 0 60 66] hide:'mapscr' lines:belt.linesForText('x = ') mc:[4 0] mode:'brckts'
+        setup layout:[0 0 60 66]lines:belt.linesForText('x = ') mc:[4 0] mode:'brckts'
         pkey '"'
     
         state.mainCursor() ▸ [5 0]
@@ -3659,7 +3659,7 @@ windowReset = (state) ->
 
     ▸ brckts toggle shows and clears highlights
 
-        setup layout:[0 0 60 66] hide:'mapscr' lines:belt.linesForText('f(a)') mc:[2 0] mode:'brckts'
+        setup layout:[0 0 60 66]lines:belt.linesForText('f(a)') mc:[2 0] mode:'brckts'
         state.cursorsSet?()
 
         state.toggleMode 'brckts'

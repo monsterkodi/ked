@@ -28,7 +28,7 @@ mouse = type x y opt={} ->
 
         line = 'ab🌾' + 'x'.repeat(40) + 'EN🌾z'
         row  = vx ->
-            setup layout:[0 0 30 6] lines:[line 'b'] view:[vx 0] hide:'mapscr'
+            setup layout:[0 0 30 6] lines:[line 'b'] view:[vx 0]
             cells.row 0
 
         row 0  ▸ 'ab🌾 xxxxxxxxxxxxxxxxxxxxx'
@@ -42,7 +42,7 @@ mouse = type x y opt={} ->
 
   ▸ tabs
 
-        setup layout:[0 0 30 6] lines:['\tab' 'x\ty' '\t\tz'] hide:'mapscr'
+        setup layout:[0 0 30 6] lines:['\tab' 'x\ty' '\t\tz']
 
         cells.row 0 ▸ '    ab'
         cells.row 1 ▸ 'x   y'
@@ -150,7 +150,7 @@ mouse = type x y opt={} ->
 
   ▸ selection
 
-        setup layout:[0 0 45 10] hide:'mapscr' init:true lines:['abcdef'] \
+        setup layout:[0 0 45 10]init:true lines:['abcdef'] \
               cursors:[[2 0]] selections:[[0 0 2 0]]
 
         cells.get_mark 0 0 ▸ 'selection'
@@ -158,7 +158,7 @@ mouse = type x y opt={} ->
         cells.get_mark 2 0 ▸ 'main'
         cells.get_mark 3 0 ▸ undefined
 
-        setup layout:[0 0 45 10] hide:'mapscr' init:true lines:['abcdef' '' 'ghijkl' 'mnopqr'] \
+        setup layout:[0 0 45 10]init:true lines:['abcdef' '' 'ghijkl' 'mnopqr'] \
               cursors:[[4 3]] selections:[[0 0 4 3]]
 
         cells.get_mark 0 0 ▸ 'selection'
@@ -169,7 +169,7 @@ mouse = type x y opt={} ->
 
   ▸ highlight cells
 
-        setup layout:[0 0 45 10] hide:'mapscr' init:true lines:['abcdef'] \
+        setup layout:[0 0 45 10]init:true lines:['abcdef'] \
               highlights:[[0 0 3 0]] cursors:[[5 0]]
 
         cells.get_mark 0 0 ▸ 'highlight'
@@ -180,7 +180,7 @@ mouse = type x y opt={} ->
 
         t = ked.screen.t
 
-        setup layout:[0 0 45 12] hide:'mapscr' lines:['abc'] cursors:[[0 0]]
+        setup layout:[0 0 45 12]lines:['abc'] cursors:[[0 0]]
 
         img = {id:42}
         t.placeImg img 0 0 null null null null 666
@@ -228,7 +228,7 @@ mouse = type x y opt={} ->
             t.out.push str
             maxLive = max maxLive cursorImages()
 
-        setup layout:[0 0 45 12] hide:'mapscr' lines:['abcdefghijabcdefghijabcdefghijabcdefghij'] cursors:[[0 0]]
+        setup layout:[0 0 45 12]lines:['abcdefghijabcdefghijabcdefghijabcdefghij'] cursors:[[0 0]]
 
         frame = ->
             erases = ked.screen.eraseRects
@@ -241,7 +241,7 @@ mouse = type x y opt={} ->
 
         maxLive ▸ 1
 
-        setup layout:[0 0 45 12] hide:'mapscr' lines:['abcdefghijabcdefghijabcdefghijabcdefghij'] cursors:[[1 0]]
+        setup layout:[0 0 45 12]lines:['abcdefghijabcdefghijabcdefghijabcdefghij'] cursors:[[1 0]]
 
         frame()
 
@@ -491,7 +491,7 @@ mouse = type x y opt={} ->
         
   ▸ typing into a completion
 
-        setup layout:[0 0 45 10] hide:'mapscr' lines:['banana' 'x'] mc:[0 1]
+        setup layout:[0 0 45 10]lines:['banana' 'x'] mc:[0 1]
         typed 'b'   ▸ 'bananax'
         editor.complete.words   ▸ ['banana']
         typed 'a'   ▸ 'bananax'
@@ -499,23 +499,23 @@ mouse = type x y opt={} ->
         typed 'tab' ▸ 'bananax'
         editor.complete.visible ▸ false
 
-        setup layout:[0 0 45 10] hide:'mapscr' lines:['banana' 'x'] mc:[0 1]
+        setup layout:[0 0 45 10]lines:['banana' 'x'] mc:[0 1]
         typed 'b a n a n a' ▸ 'bananax'
         editor.complete.visible ▸ false
 
-        setup layout:[0 0 45 10] hide:'mapscr' lines:['banana' 'x'] mc:[0 1]
+        setup layout:[0 0 45 10]lines:['banana' 'x'] mc:[0 1]
         typed 'b a x' ▸ 'baxx'
         editor.complete.visible ▸ false
 
-        setup layout:[0 0 45 10] hide:'mapscr' lines:['banana' 'x'] mc:[0 1]
+        setup layout:[0 0 45 10]lines:['banana' 'x'] mc:[0 1]
         typed 'b a n esc' ▸ 'banx'
 
-        setup layout:[0 0 45 10] hide:'mapscr' lines:['banana' ''] mc:[0 1]
+        setup layout:[0 0 45 10]lines:['banana' ''] mc:[0 1]
         typed 'b a tab' ▸ 'banana'
 
   ▸ typing into a completion keeps the selection
 
-        setup layout:[0 0 45 10] hide:'mapscr' lines:['banana' 'bandana' ''] mc:[0 2]
+        setup layout:[0 0 45 10]lines:['banana' 'bandana' ''] mc:[0 2]
         typed 'b down'
         editor.complete.currentWord() ▸ 'bandana'
         typed 'a n'

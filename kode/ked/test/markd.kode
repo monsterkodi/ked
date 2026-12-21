@@ -9,7 +9,7 @@ state  = editor.state
 cells  = editor.cells
 
 md = o ->
-    setup Object.assign({layout:[0 0 30 8] hide:'mapscr' init:true ext:'md' mode:'markd'} o)
+    setup Object.assign({layout:[0 0 30 8]init:true ext:'md' mode:'markd'} o)
 
 row = r n=8 -> (cells.get_char(i r) for i in 0...n).join('').replace /\x1b\[[\d;:]*m/g ''
 
