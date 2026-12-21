@@ -1,5 +1,6 @@
 
 use ../../../kxk    ◆ post
+use ../../../kolor  ◆ kulur
 use ../../theme     ◆ theme icons
 use ../../edit/tool ◆ layout nodeinfo
 use ../base         ◆ view input multival
@@ -129,6 +130,7 @@ use ../nutshell     ◆ spinner
 
         ⮐ arg.values if arg.values is arr
         ⮐ Object.keys spinner.animations if arg.values == 'spinner.animations'
+        ⮐ kulur.exts if arg.values == 'kulur.exts'
         []
 
     argText: arg value ->

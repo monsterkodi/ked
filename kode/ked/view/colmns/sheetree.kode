@@ -21,7 +21,7 @@ use ../menu         ◆ filterchoice
         @editor.state.on 'cursorsSet' @onCursorsSet
         
         post.on 'editor.resize'   @onEditorResize
-        post.on 'sheetree.select' @select
+        post.on 'sheetree.select' @onSelect
         post.on 'sheet.edited'    @onSheetEdited
         post.on 'sheet.restored'  @onSheetRestored
         post.on 'popup.show'      @hideRect
@@ -48,9 +48,14 @@ use ../menu         ◆ filterchoice
         post.emit 'cells.rect'
         super()
         
-    select: row => 
+    select: row =>
 
         super row
+        @showRect()
+
+    onSelect: row =>
+
+        @highlight row
         @showRect()
         
     onSheetFocus: node =>

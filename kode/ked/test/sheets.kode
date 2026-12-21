@@ -47,6 +47,10 @@ edit = name text ->
         field('syntax') ▸ 'kode'
         field('x')      ▸ '2'
 
+        syntax = dir -> ked.wheel input('syntax').cells.x input('syntax').cells.y dir ; field('syntax')
+        syntax('down') ▸ 'js'
+        syntax('up')   ▸ 'kode'
+
         ked.click 8 2
         ked.type '0'
 

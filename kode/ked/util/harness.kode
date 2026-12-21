@@ -157,6 +157,7 @@ test_clean = null
             k.draw()
 
         k.wheel = x y dir n=1 ->
+            k.onMouse type:'move' cell:[x y]
             for i in 0...n ➜ k.onMouse type:'wheel' dir:dir cell:[x y]
 
         k.row = y ->

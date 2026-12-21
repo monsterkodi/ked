@@ -1,5 +1,6 @@
 use ../util        ◆ harness
 use ../theme       ◆ icons
+use ../../kolor    ◆ kulur
 
 sheenode = ked.funcol.sheeditor.sheenode
 
@@ -112,8 +113,21 @@ plain = -> shown { pattern:'hi' x:1 y:2 w:3 h:1 }
         sheenode.onArgAction 1 'submit' 'kode'
         node.syntax ▸ 'md'
 
+        sheenode.onArgAction 1 'change' 'nonsense'
+        node.syntax ▸ 'md'
+
+        sheenode.onArgAction 1 'change' 'kode'
+        node.syntax ▸ 'kode'
+
         sheenode.onArgAction 1 'change' ''
         node.syntax ▸ ''
+
+    ▸ the syntax of text nodes is picked from a list
+
+        node = shown { text:['x'] syntax:'md' }
+        syntax = sheenode.rows[1].inputs[0]
+        syntax.values ▸ kulur.exts
+        syntax.current() ▸ 'md'
 
     ▸▸ the sheeditor lays out again when the node height changes
 

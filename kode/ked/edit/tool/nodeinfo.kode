@@ -30,7 +30,7 @@
         input:    [{type:'string'  name:'text'}  
                    {type:'int'     name:'max'  }]
         text:     [{type:'lines'   name:'text'}
-                   {type:'string'  name:'syntax'}]
+                   {type:'strings' name:'syntax'    values:'kulur.exts'}]
         erase:    [{type:'strings' name:'channels'  values:['bg' 'fg' 'char'] multi:true}]
         pattern:  [{type:'string'  name:'chars'}]
         spinner:  [{type:'strings' name:'animation' values:'spinner.animations'} 
