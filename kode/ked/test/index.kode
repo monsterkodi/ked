@@ -117,6 +117,13 @@ indexed = name content ext='kode' ◯->
         result.funcs.length ▸ 1
         result.funcs[0].name ▸ '▸ bad'
 
+        result = parsed index_kode "▸▸ slow\n    ▸ fast\n    ▸▸ deep"
+
+        funcs = result.funcs.sort (a b) -> a.line - b.line
+        funcs.map((f) -> f.name) ▸ ['▸▸ slow' '    ▸ fast' '    ▸▸ deep']
+        funcs.map((f) -> f.test) ▸ [true true true]
+        funcs.map((f) -> f.slow) ▸ [true undefined true]
+
   ▸ file info keeps the posts
 
         [idx info] =◯ indexed 'posts' "post.on 'a.b' onAb\npost.emit 'a.b' x y\n"

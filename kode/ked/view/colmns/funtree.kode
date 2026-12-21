@@ -28,6 +28,8 @@ SYMBOL =
             test1:          theme.funtree.test1
             test2:          theme.funtree.test2
             test3:          theme.funtree.test3
+            slow_top:       theme.syntax['section top slow']
+            slow:           theme.syntax['section slow']
             h1:             theme.syntax['text h1']
             h2:             theme.syntax['text h2']
             h3:             theme.syntax['text h3']
@@ -51,7 +53,8 @@ SYMBOL =
         if 
             item.divider    ➜ clr = color.darken @color.class,0.4
             item.clss       ➜ clr = @color.class
-            item.md         ➜ clr = @color[item.md] 
+            item.md         ➜ clr = @color[item.md]
+            item.slow       ➜ clr = belt.numIndent(item.name) > 1 ? @color.slow : @color.slow_top
             item.test       ➜ clr = @color['test' + int(belt.numIndent(item.name)/2)] 
             item.async      ➜ clr = item.bound ? @color.bound_async : @color.func_async
             item.bound      ➜ clr = @color.bound

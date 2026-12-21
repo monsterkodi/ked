@@ -816,6 +816,21 @@ indexed = files ◯->
 
   ▸ funtree
 
+    ▸ slow test sections
+
+        ◯ indexed 'slow.kode': "▸ fast\n▸▸ slow\n    ▸ fast\n    ▸▸ deep\n"
+
+        funtree.items.map((i) -> i.name) ▸ [' ▸ fast' ' ▸▸ slow' '   ▸ fast' '   ▸▸ deep']
+
+        ked.key 'alt+cmd+]'
+        ked.draw()
+        fg = x y -> funtree.cells.get_fg x y
+        fg(4 1) ▸ theme.syntax['section top slow']
+        fg(5 2) ▸ theme.funtree.test1
+        fg(6 3) ▸ theme.syntax['section slow']
+        ked.funcol.close()
+        ked.draw()
+
     ▸ base chain
 
         [baseFile childFile] = ◯ indexed
