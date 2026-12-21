@@ -50,8 +50,6 @@ radio   = picker.radio
 
         editor.state.s.sue ▸ [{x:0 y:0 value:[33 3 1 '#00ff00' '#112233']}]
 
-▸ colorpicker palette
-
   ▸ palette
 
         funcol.showColorpicker ['#ff0000']
@@ -124,9 +122,9 @@ radio   = picker.radio
         picker.palette = []
         picker.syncPalette()
 
-▸ colorspans
+  ▸ colorspans
 
-  ▸ overlay
+    ▸ overlay
 
         lines = [['a' 'b' 'c' 'd' 'e']]
 
@@ -139,7 +137,7 @@ radio   = picker.radio
 
         colorspans.overlay [] [[2 0 3 2]] '#f00' lines ▸ [[2 0 5 '#f00'] [0 1 5 '#f00'] [0 2 3 '#f00']]
 
-  ▸ adjust
+    ▸ adjust
 
         oldLines = [['a' 'b' 'c' 'd']]
         newLines = [['a' 'b' 'X' 'c' 'd']]
@@ -171,23 +169,21 @@ radio   = picker.radio
 
         colorspans.overlay [] [[1 0 9 0]] '#f00' oldLines ▸ [[1 0 3 '#f00']]
 
-  ▸ normalize
+    ▸ normalize
 
         colorspans.normalize [[0 0 2 '#f00'] [2 0 4 '#f00'] [5 0 6 '#0f0']] ▸ [[0 0 4 '#f00'] [5 0 6 '#0f0']]
 
-  ▸ clear
+    ▸ clear
 
         colorspans.clear [[0 0 5 '#00f'] [6 0 9 '#00f']] [[2 0 7 0]] ▸ [[0 0 2 '#00f'] [7 0 9 '#00f']]
 
-  ▸ colorAtPos
+    ▸ colorAtPos
 
         spans = [[1 2 4 '#f00'] [6 2 9 '#0f0']]
 
         colorspans.colorAtPos spans [2 2] ▸ '#f00'
         colorspans.colorAtPos spans [5 2] ▸ null
         colorspans.colorAtPos spans [6 2] ▸ '#0f0'
-
-▸ colorstate
 
   ▸ map preview
 
@@ -203,10 +199,12 @@ radio   = picker.radio
         data[6] ▸ 0
         data[7] ▸ 255
         data[8] ▸ 0
+        
+        editor.state.loadLines ['']
 
-▸ palette
+  ▸ palette
 
-  ▸ cells
+    ▸ cells
 
         palette.layout 0 0 20 1
         palette.setColors ['#ff0000' '#00ff00']
@@ -229,7 +227,7 @@ radio   = picker.radio
         ked.screen.row(0).includes('#ff0000') ▸ false
         ked.screen.row(0).includes('#00ff00') ▸ false
 
-  ▸ edges
+    ▸ edges
 
         palette.layout 0 0 20 1
         palette.setColors ['#ff0000']
@@ -245,9 +243,9 @@ radio   = picker.radio
         palette.items.length ▸ 0
         ked.screen.get_bg(0 0) ▸ [1 2 3]
 
-▸ radio
+  ▸ radio
 
-  ▸ options
+    ▸ options
 
         radio.layout 0 0 20 1
         radio.setItems [{color: [255 255 255] label: '#ffffff'}]
@@ -274,7 +272,7 @@ radio   = picker.radio
         ked.screen.row(0).includes('#ffffff') ▸ false
         ked.screen.row(0).includes('#0000ff') ▸ true
 
-  ▸ select
+    ▸ select
 
         funcol.showColorpicker ['#ffffff' '#0000ff']
         radio.selectedIndex ▸ 0
@@ -292,7 +290,7 @@ radio   = picker.radio
         radio.selectedIndex ▸ 1
         changes ▸ [1]
 
-  ▸ focus
+    ▸ focus
 
         funcol.showColorpicker ['#ffffff' '#0000ff']
         radio.layout 0 0 20 1
@@ -303,6 +301,10 @@ radio   = picker.radio
         ked.screen.row(0).includes('●#0000ff●') ▸ true
 
         funcol.colorpicker.hide()
+        
+  ▸ cleanup
+    
+        funcol.hide()
 
 ▸ color
 
