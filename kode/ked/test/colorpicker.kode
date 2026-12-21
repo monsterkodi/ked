@@ -302,6 +302,8 @@ radio   = picker.radio
 
         ked.screen.row(0).includes('●#0000ff●') ▸ true
 
+        funcol.colorpicker.hide()
+
 ▸ color
 
   ▸ hex
