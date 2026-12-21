@@ -126,7 +126,7 @@ flip = (function ()
         {
             return _k_.max(0,_k_.min(n - 1,k))
         }
-        if (order === 'flipflop')
+        if (order === 'bounce')
         {
             m = flip.mod(k,2 * n - 2)
             return (m < n ? m : 2 * n - 2 - m)

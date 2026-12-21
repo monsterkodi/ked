@@ -22,7 +22,7 @@ use              ◆ flip flips
     @TOOL:
         show:      [/\b(show|check)\b/i                'critter' ]
         verify:    [/\b(confirm|verify)\b/i            'subset'  ]
-        read:      [/\b(read|inspect)\b/i              'tails'   ]
+        read:      [/\b(read|inspect)\b/i                        ]
         list:      [/\b(list|identify)\b/i             'colon'   ]
         find:      [/\b(find|look|locate|search)\b/i   'radar'   ]
         compile:   [/\b(compile|transpile)\b/i                   ]

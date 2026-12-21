@@ -34,21 +34,21 @@ flips =
 
     rain:
         glyph:  seq:rain.glyph[0] speed:[1 1.5]  phase:'random'
-        color:  seq:rain.level    speed:[0.75 1] phase:'random' pick:'round'
+        color:  seq:rain.level    speed:[0.75 1] phase:'random' pick:'random'
 
     wag:
-        glyph:  seq:['ᘎᘏ' 'ᘚᘛ' 'ᘜᘝ' 'ᘞᘟᘠ' 'ᘗᘘᘙ'] pick:'cell' order:'flipflop' speed:0.25 phase:'random'
+        glyph:  seq:['ᘎᘏ' 'ᘚᘛ' 'ᘜᘝ' 'ᘞᘟᘠ' 'ᘗᘘᘙ'] pick:'cell' order:'bounce' speed:0.25 phase:'random'
 
     geez:
-        glyph:  seq:['ዠዡዢዣዤዥዦዧ' 'ተቱቲታቴትቶ' 'ቸቹቺቻቼቿቾ'] pick:'cell' order:'flipflop' speed:0.3 phase:'random'
-        color:  seq:['head' 'body' 'tail'] fade:4 order:'flipflop' speed:0.3 phase:'random'
+        glyph:  seq:['ዠዡዢዣዤዥዦዧ' 'ተቱቲታቴትቶ' 'ቸቹቺቻቼቿቾ'] pick:'cell' order:'bounce' speed:0.3 phase:'random'
+        color:  seq:['head' 'body' 'tail'] fade:4 order:'bounce' speed:0.3 phase:'random'
 
     orbit:
         glyph:  seq:'⊕⊗⊛⊝⊜⊘⊖' speed:0.2 phase:1
 
     ember:
         glyph:  seq:['✳' ' '] pick:'cell'
-        color:  seq:['head' 'tail'] fade:12 order:'flipflop' phase:2
+        color:  seq:['head' 'tail'] fade:12 order:'bounce' phase:2
 
     lanka:
         glyph:  seq:['මඹව' '༂༃༂᪥᪣'] pick:'cell' speed:0.25 phase:'random'
@@ -56,18 +56,15 @@ flips =
     cherokee:
         glyph:  seq:['ᎣᏱᎹ๛' 'ᏈᏑᏜᏪᏬ᪤'] pick:'cell' speed:0.25 phase:'random'
 
-    tails:
-        glyph:  seq:['ᘎᘚ' 'ᘜᘝᘏ' 'ᘞᘟᘠᘗᘘᘙ'] pick:'cell' speed:0.25 phase:'random'
-
     hook:
         glyph:  seq:'ᓌᓋᓍᓎᓏᓈᢼᓇ' speed:0.25 phase:'random'
 
     critter:
         glyph:  seq:['ᙎᙡᙛᙧᙛᙔᙡ' 'ᙏᙢᙜᙨᙜᙕᙢ'] pick:'cell' speed:0.2
-        color:  seq:['head' 'body' 'tail'] fade:7 pick:'round' speed:1 phase:'random' order:'flipflop'
+        color:  seq:['head' 'body' 'tail'] fade:7 pick:'random' speed:1 phase:'random' order:'bounce'
 
     rune:
-        glyph:  seq:['ᘼᘽᘾ' 'ᚢᚤᚥ'] pick:'cell' order:'flipflop' speed:0.2 phase:'random'
+        glyph:  seq:['ᘼᘽᘾ' 'ᚢᚤᚥ'] pick:'cell' order:'bounce' speed:0.2 phase:'random'
 
     mongol:
         glyph:  seq:'ᢛᢝᢞᢟᢪᡱᡲ' speed:0.25 phase:'random'
@@ -85,11 +82,11 @@ flips =
         glyph:  seq:['ᨆᨉ' 'ᨈᨊ'] pick:'cell' speed:0.2 phase:'random'
 
     stars:
-        glyph:  seq:['✷✸✹✺❂✪✿❀❊❋❁❃❄❆❅❇❈✻✼✽✾✱✲❉✳✴✵✯✰✩★☆✫✭✮✬✧✦✚✙✛✜✢✣✤✥' ' '] pick:'cell' speed:0.33 phase:'random'
-        color:  seq:['head' 'body' 'tail'] fade:6 order:'flipflop' phase:1
+        glyph:  seq:['✷✸✹✺❂✪✿❀❊❋❁❃❄❆❅❇❈✻✼✽✾✱✲❉✳✴✵✯✰✩★☆✫✭✮✬✧✦✚✙✛✜✢✣✤✥'] pick:'cell' speed:0.33 phase:'random'
+        color:  seq:['head' 'body' 'tail'] fade:6 order:'bounce' phase:1
 
     subset:
-        glyph:  seq:['⊏⊑⊆⊂' '⊐⊒⊇⊃'] pick:'cell' order:'flipflop' speed:0.2
+        glyph:  seq:['⊏⊑⊆⊂' '⊐⊒⊇⊃'] pick:'cell' order:'bounce' speed:0.2
 
     tack:
         glyph:  seq:'⊢⊤⊣⊥' speed:0.25 phase:1
@@ -101,11 +98,11 @@ flips =
         glyph:  seq:'ᬡᬢᬤᬓᬕᬖᬔ' speed:0.25 phase:'random'
 
     amhara:
-        glyph:  seq:['ኰᎇᎄኲኵ' 'ኺኼዀዂዅኹ' 'ዃዄ'] pick:'cell' order:'flipflop' speed:0.25 phase:'random'
+        glyph:  seq:['ኰᎇᎄኲኵ' 'ኺኼዀዂዅኹ' 'ዃዄ'] pick:'cell' order:'bounce' speed:0.25 phase:'random'
 
     tigre:
-        glyph:  seq:'ጨጩጪጫጬጭጮጯ' order:'flipflop' speed:0.3 phase:'random'
-        color:  seq:['head' 'body'] fade:4 order:'flipflop' speed:0.3 phase:'random'
+        glyph:  seq:'ጨጩጪጫጬጭጮጯ' order:'bounce' speed:0.3 phase:'random'
+        color:  seq:['head' 'body'] fade:4 order:'bounce' speed:0.3 phase:'random'
 
     colon:
         glyph:  seq:'፡፣፥፤፥፧' speed:0.25 phase:'random'
@@ -120,7 +117,7 @@ flips =
         glyph:  seq:'࿎༛༜࿏༞༟༚༝' speed:0.25 phase:'random'
 
     shad:
-        glyph:  seq:'།༏༐༑' order:'flipflop' speed:0.2 phase:1
+        glyph:  seq:'།༏༐༑' order:'bounce' speed:0.2 phase:1
 
     yig:
         glyph:  seq:'࿓༄࿓༄࿓࿔࿔༅༆༄' speed:0.2 phase:'random'
@@ -133,8 +130,15 @@ flips =
         
     websearch:
         glyph:  seq:['ᡲᢞᢟᢪᢜᢥᢤᡱ''මඹමව''ᣃᡷᡭᣅᣢᢾᣡᢿ''ጨጩጪጨጮጭጫጨጬ'] pick:'cell' speed:0.25 phase:'random'
-
+        
     test:
-        glyph:  seq:['⊢⊤⊣⊥' '⊏⊑⊆⊂' '⊐⊒⊇⊃' '⊏⊓⊐⊔'] pick:'round' phase:'random' speed:0.25
+        glyph:  seq:['⊢⊤⊣⊥' '⊏⊑⊆⊂' '⊐⊒⊇⊃' '⊏⊓⊐⊔'] pick:'random' phase:'random' speed:0.25
+        color:  seq:[['head' 'tail'] ['tail' 'head'] ['body' 'tail'] ['tail' 'body' 'tail' 'head']] 
+                pick:'random' phase:'random' speed:0.25 fade:2 order:'bounce'
+
+    read:
+        glyph:  seq:['ᘎᘚᘎ' 'ᘜᘜᘝᘝᘏ' 'ᘞᘟᘠᘗᘘᘙ'] pick:'cell' speed:0.33 
+        color:  seq:[['head' 'tail'] ['tail' 'tail' 'body' 'head'] ['tail' 'head']] 
+                pick:'cell' speed:0.33 fade:10 order:'bounce'
 
 export flips

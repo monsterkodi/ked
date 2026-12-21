@@ -39,20 +39,22 @@ children
             .
                 syntax  md
                 text
-                    tails
+                    read
                 x       2
                 y       6
                 w       12
                 h       1
                 fg      |#aaaaaa|
             .
-                spinner     tails
+                spinner     read
                 fg          |#aa88ff|
                 x           15
                 y           6
                 w           16
-                h           1
+                h           2
                 bg          |#1c1430|
+                scale       2
+                fps         30
             .
                 syntax  md
                 text
@@ -163,7 +165,7 @@ children
                 text
                     lue
                 x       2
-                y       29
+                y       24
                 w       12
                 h       1
                 fg      |#aaaaaa|
@@ -171,10 +173,10 @@ children
                 spinner     lue
                 fg          |#ff6633|
                 x           15
-                y           29
-                w           14
+                y           24
+                w           16
                 h           2
-                bg          |#2a0f08|
+                bg          |#40160c|
                 scale       2
                 fps         15
             .
@@ -193,7 +195,7 @@ children
                 y           18
                 w           16
                 h           2
-                bg          |#111a2e|
+                bg          |#152038|
                 scale       2
                 fps         30
             .
@@ -212,7 +214,7 @@ children
                 y           21
                 w           16
                 h           1
-                bg          |#2a2610|
+                bg          |#211e0d|
                 fps         30
             .
                 syntax  md
@@ -280,10 +282,9 @@ children
                 x           49
                 y           8
                 w           32
-                h           4
+                h           1
                 bg          |#2a0f08|
-                scale       4
-                fps         2
+                fps         30
             .
                 syntax  md
                 text

@@ -1800,6 +1800,7 @@ outsideBody = """
 
         flip.braille([[0 0 0] [1 3 2] [2 1 1]] 2 pal) ▸ [{char:char(0x2881) fg:'h'} {char:char(0x2802) fg:'b'}]
         flip.braille([] 1 pal) ▸ [{char:' ' fg:'t'}]
+        [0...7].map((k) -> flip.index('bounce' 3 k)) ▸ [0 1 2 1 0 1 2]
 
         run('comet' 0).map((c) -> c.char) ▸ [char(0x28c7) char(0x28c0) char(0x2840) ' ' ' ']
         run('comet' 0).map((c) -> c.fg)   ▸ ['h' 't' 't' 't' 't']

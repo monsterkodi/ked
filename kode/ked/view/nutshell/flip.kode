@@ -61,7 +61,7 @@ use ../../theme ◆ color
         ⮐ n-1-flip.mod(k n)                 if order == 'reverse'
         ⮐ Math.floor(flip.rand(k)*n)        if order == 'random'
         ⮐ max(0 min(n-1 k))                 if order == 'clamp'
-        if order == 'flipflop'
+        if order == 'bounce'
             m = flip.mod k 2*n-2
             ⮐ m < n ? m : 2*n-2-m
         flip.mod k n
