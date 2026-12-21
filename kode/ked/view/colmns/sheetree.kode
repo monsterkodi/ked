@@ -270,10 +270,28 @@ use ../menu         ◆ filterchoice
         n += 1 while n < a.length and n < b.length and a[n] == b[n]
         n
 
+    pickedNodes: =>
+
+        node = @current()
+        sel  = @editor.state.selectedSheetNodes()
+        pick = (valid(sel) and (node in sel)) ? sel : [node]
+        out  = []
+
+        walk = (n) ->
+            if n in pick
+                out.push n
+            else
+                walk c for c in n.children ? []
+
+        walk @editor.state.rectree if @editor.state.rectree?
+        out
+
     copyCurrent: =>
 
-        if node = @current()
-            clip.copy JSON.stringify(sheenode:layout.dataNode(node))
+        data = @pickedNodes().map (n) -> layout.dataNode n
+
+        if valid data
+            clip.copy JSON.stringify(sheenode:(data.length == 1 ? data[0] : data))
 
         true
 
@@ -289,12 +307,19 @@ use ../menu         ◆ filterchoice
         catch err
             ⮐ true
 
-        ⮐ true if not data? or typeof(data) != 'object' or data is arr
+        data = [data] if not (data is arr)
 
-        node = @editor.state.insertSheetNode data @current()
-        row  = @fuzzied.indexOf node
+        ⮐ true if empty data
+        ⮐ true if not data.every (d) -> d? and typeof(d) == 'object' and not (d is arr)
+
+        nodes = @editor.state.insertSheetNodes data @current()
+
+        ⮐ true if empty nodes
+
+        row = @fuzzied.indexOf nodes[0]
 
         @jumpToRow row if row >= 0
+        @editor.state.selectSheetNodes nodes
 
         true
 

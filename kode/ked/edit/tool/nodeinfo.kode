@@ -14,9 +14,9 @@
         spinner:  {paints:'live'        height:1  flows:true  scales:true  }
         pattern:  {paints:'chars'                 flows:true  }
         image:    {paints:'image'                 flows:true  }
-        bg:       {paints:'colors' }
-        fg:       {paints:'colors' }
-        erase:    {paints:'none'   }
+        bg:       {paints:'colors' container:true }
+        fg:       {paints:'colors' container:true }
+        erase:    {paints:'none'   container:true }
 
     @ARGS:
 
@@ -73,6 +73,11 @@
     @nodePaints: node -> nodeinfo.TYPES[nodeinfo.typeOfNode(node)]?.paints
 
     @nodeHeight: node -> nodeinfo.TYPES[nodeinfo.typeOfNode(node)]?.height
+
+    @isContainer: node ->
+
+        type = nodeinfo.typeOfNode node
+        not type? or nodeinfo.TYPES[type].container == true
 
     @nodeScales: node -> nodeinfo.TYPES[nodeinfo.typeOfNode(node)]?.scales == true
 

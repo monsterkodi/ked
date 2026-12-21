@@ -1,5 +1,6 @@
-use ../../kxk      ▪ post
+use ../../kxk      ▪ post clip
 use ../util        ◆ harness
+use ../edit/tool   ◆ layout
 use ../view/screen ◆ vterm
 use ../theme       ◆ theme
 
@@ -392,6 +393,54 @@ frames = ->
         there() ▸ [false false true]
         state.s.cursors.length ▸ 1
         picked() ▸ []
+
+    ▸ copy and paste take all selected nodes
+
+        copy  = clip.copy
+        paste = clip.paste
+        clip.copy  = (text) -> clip.text = text
+        clip.paste = -> clip.text
+
+        bg    = -> state.rectree.children[0]
+        kids  = -> (bg().children ? []).map name
+        xs    = -> bg().children.map (n) -> n.x
+
+        ked.key 'cmd+z'
+        at 3 5
+        leaf 'kode' alt:true
+        leaf 'md'   alt:true
+        ked.focus sheetree
+        ked.key 'cmd+c'
+        ked.key 'cmd+v'
+        kids() ▸ ['kode' 'md' 'c' 'kode' 'md' 'c']
+        (state.selectedSheetNodes()[0] == bg().children[3]) ▸ true
+        picked() ▸ ['kode' 'md' 'c']
+
+        ked.focus editor
+        ked.key 'ctrl+alt+right'
+        xs() ▸ [2 2 2 3 3 3]
+
+        ked.key 'cmd+z'
+        ked.key 'cmd+z'
+        kids() ▸ ['kode' 'md' 'c']
+
+        at 3 5
+        leaf 'kode' alt:true
+        leaf 'md'   alt:true
+        ked.focus sheetree
+        ked.key 'cmd+x'
+        kids() ▸ []
+        ked.key 'cmd+v'
+        kids() ▸ ['kode' 'md' 'c']
+
+        clip.text = JSON.stringify sheenode:layout.dataNode(find('kode'))
+        leaf 'md'
+        ked.focus sheetree
+        ked.key 'cmd+v'
+        kids() ▸ ['kode' 'md' 'kode' 'c']
+
+        clip.copy  = copy
+        clip.paste = paste
 
     ▸ cleanup
 

@@ -253,14 +253,27 @@ export ->
         layout.regionize @
         @refreshSheet()
 
-    insertSheetNode: node parent =>
+    insertSheetNodes: nodes target =>
 
-        ⮐  if not @rectree?
+        ⮐ [] if not @rectree? or empty nodes
 
-        layout.appendChild (parent ? @rectree) node
+        if not target?
+            parent = @rectree
+        else if nodeinfo.isContainer(target) and empty(target.children)
+            parent = target
+        else
+            parent = layout.parentOf(@rectree target) ? @rectree
+
+        parent.children ?= []
+        index = parent.children.indexOf target
+        index = (index >= 0) ? index+1 : parent.children.length
+
+        for n,i in nodes
+            parent.children.splice index+i 0 n
+
         layout.regionize @
         @refreshSheet()
-        node
+        nodes
 
     setSheetTree: rectree =>
 
