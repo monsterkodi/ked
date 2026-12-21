@@ -334,6 +334,10 @@ titleRow = w ->
         ked.session.clear()
 
         mode.stop state 'novim'
+        
+    ▸ cleanup
+  
+        ked.newFile()
 
 ▸ messages
 

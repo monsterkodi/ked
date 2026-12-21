@@ -31,6 +31,8 @@ gated = path ->
         ◯ second
         gate.restore()
 
-        ked.currentFile  ▸ single
-        state.getText()  ▸ fs.readFileSync(single 'utf8').replace(/\n$/ '')
+        ked.currentFile    ▸ single
+        state.getText()    ▸ fs.readFileSync(single 'utf8').replace(/\n$/ '')
         (ked.loadingFile?) ▸ false
+        
+        ked.newFile()

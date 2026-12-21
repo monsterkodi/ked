@@ -383,3 +383,7 @@ press = key ->
         press 'shift+alt+m'
         mode.isActive state 'markd' ▸ false
         row 0                       ▸ '## Title'
+
+    ▸ cleanup
+  
+        ked.newFile()

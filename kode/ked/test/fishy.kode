@@ -328,3 +328,7 @@ lists = """
         post.emit 'fishy.floss'
         state.getText()       ▸ "f { k: (a ? 1 : 2) m: b ? 3 : 4 }"
         state.s.sul           ▸ [sul(22 0 9)]
+
+    ▸ cleanup
+  
+        ked.newFile()

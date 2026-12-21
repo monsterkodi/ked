@@ -393,5 +393,9 @@ actions = c ->
     ▸ text geometry for rows made of text
 
         crumps.partsOfPath('a/bb/f.txt') ▸ ['a' 'bb' 'f.txt']
-        crumps.textForPath('a/bb/f.txt')  ▸ ' a  bb  f.txt '
-        crumps.bubbleCol('a/bb/f.txt')    ▸ 8
+        crumps.textForPath('a/bb/f.txt') ▸ ' a  bb  f.txt '
+        crumps.bubbleCol('a/bb/f.txt')   ▸ 8
+
+    ▸ cleanup
+  
+        ked.newFile()

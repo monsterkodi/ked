@@ -275,3 +275,7 @@ opened = ->
         state.linkAt([5 0]).target  ▸ 'https://ked.dev'
         state.linkAt([9 0])         ▸ undefined
         state.getText()             ▸ 'see the docs here'
+
+    ▸ cleanup
+  
+        ked.newFile()

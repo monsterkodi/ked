@@ -2408,3 +2408,7 @@ outsideBody = """
         prompt.state.getText() ▸ "#{text}\n\n#{text}"
         editor.hasFocus()      ▸ true
         reset()
+
+  ▸ cleanup
+  
+        ked.newFile()

@@ -984,7 +984,7 @@ placedAt   = x y -> placements().some (img) -> img.x == cells.wx(x) and img.y ==
                 cells.get_bg 2 0 ▸ [0 255 0]
                 cells.get_bg 3 0 ▸ editor.color.empty
 
-▸▸ scaled indent
+  ▸▸ scaled indent
 
     text = li -> kseg.str state.s.lines[li]
 
@@ -1479,9 +1479,9 @@ placedAt   = x y -> placements().some (img) -> img.x == cells.wx(x) and img.y ==
         config.data = savedConfig
         savedConfig = null
 
-▸▸ scale slow
+    ▸▸ scale slow
     
-    ▸ completion
+      ▸ completion
 
         setup ext:'kode' layout:[0 0 45 12] mc:[3 2] init:true \ 
             lines:['funky1 = 1' 'funky2 = 2' 'fun'] \
@@ -1540,7 +1540,7 @@ placedAt   = x y -> placements().some (img) -> img.x == cells.wx(x) and img.y ==
         placements().filter((img) -> img.y in [1 2]).length ▸ 0
     
     
-    ▸ map
+      ▸ map
 
         ▸ the map follows the mapScroll setting
 
@@ -2077,3 +2077,6 @@ placedAt   = x y -> placements().some (img) -> img.x == cells.wx(x) and img.y ==
 
             screen.t.pixels = undefined
 
+    ▸ cleanup
+  
+        ked.newFile()

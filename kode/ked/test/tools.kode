@@ -33,10 +33,11 @@ mat = (cols rows) ->
     matrix.layout 0 0 cols rows
     matrix.setItems []
 
+▸ tools
 #!clippo
-▸ clippo
+  ▸ clippo
 
-  ▸ entries
+    ▸ entries
 
         mk ['older' 'current' 'oldest'] 'current'
 
@@ -63,7 +64,7 @@ mat = (cols rows) ->
 
         clippo.hide()
 
-  ▸ navigation
+    ▸ navigation
 
         mk ['new' 'middle' 'old'] 'new'
 
@@ -86,7 +87,7 @@ mat = (cols rows) ->
 
         clippo.hide()
 
-  ▸ search
+    ▸ search
 
         mk ['one'] 'one'
 
@@ -118,7 +119,7 @@ mat = (cols rows) ->
 
         clippo.hide()
 
-  ▸ insert
+    ▸ insert
 
         mk ['hello'] 'hello'
 
@@ -155,9 +156,7 @@ mat = (cols rows) ->
         clippo.hide()
 
 #!detector
-▸ detector
-
-  ▸ languages
+  ▸ detector
 
         detector.detectExt('') ▸ 'kode'
         detector.detectExt('ordinary words only') ▸ 'kode'
@@ -213,9 +212,9 @@ mat = (cols rows) ->
         detector.detectExt('{') ▸ 'kode'
 
 #!uniko
-▸ uniko
+  ▸ uniko
 
-  ▸ alt+u opens it and esc closes it
+    ▸ alt+u opens it and esc closes it
 
         ked.key 'alt+cmd+]' if ked.funcol.visible()
         setup lines:['abc'] mc:[1 0]
@@ -238,7 +237,7 @@ mat = (cols rows) ->
         ked.key 'esc'
         shown() ▸ false
 
-  ▸ filter
+    ▸ filter
 
         uni()
 
@@ -255,7 +254,7 @@ mat = (cols rows) ->
 
         unikoview.hide()
 
-  ▸ ranges and sets
+    ▸ ranges and sets
 
         cps = (fc n) -> [fc...fc+n].map (c) -> String.fromCodePoint c
         corners = ['◜' '◝' '◞' '◟']
@@ -313,7 +312,7 @@ mat = (cols rows) ->
 
         unikoview.hide()
 
-  ▸ focus
+    ▸ focus
 
         uni()
 
@@ -327,7 +326,7 @@ mat = (cols rows) ->
 
         unikoview.hide()
 
-  ▸ insert
+    ▸ insert
 
         check = ->
             kseg.str(state.s.lines[0]) ▸ 'a√bc'
@@ -363,7 +362,7 @@ mat = (cols rows) ->
 
         unikoview.hide()
 
-  ▸ copy
+    ▸ copy
 
         uni()
 
@@ -381,7 +380,7 @@ mat = (cols rows) ->
 
         unikoview.hide()
 
-  ▸ escape
+    ▸ escape
 
         uni()
 
@@ -419,7 +418,7 @@ mat = (cols rows) ->
 
         unikoview.hide()
 
-  ▸ info bubbles
+    ▸ info bubbles
 
         L = ''
         R = ''
@@ -476,9 +475,9 @@ mat = (cols rows) ->
         unikoview.hide()
 
 #!bubbles
-▸ bubbles
+  ▸ bubbles
 
-  ▸ caps
+    ▸ caps
 
         L = ''
         R = ''
@@ -536,9 +535,9 @@ mat = (cols rows) ->
         info.padLast    = false
 
 #!matrix
-▸ matrix
+  ▸ matrix
 
-  ▸ selection
+    ▸ selection
 
         mat 10 5
         matrix.setItems ['a' 'b' 'c' 'd' 'e' 'f' 'g' 'h' 'i' 'j' 'k' 'l']
@@ -564,7 +563,7 @@ mat = (cols rows) ->
         matrix.moveSelection 'up' ▸ false
         matrix.selectedIndex ▸ 0
 
-  ▸ focus
+    ▸ focus
 
         mat 10 5
 
@@ -578,7 +577,7 @@ mat = (cols rows) ->
 
         not matrix.hasFocus() ▸ true
 
-  ▸ scale
+    ▸ scale
 
         mat 20 20
 
@@ -623,3 +622,7 @@ mat = (cols rows) ->
         matrix.incScale 1  while matrix.scale < 2
 
         unikoview.filter ''
+
+  ▸ cleanup
+  
+    ked.newFile()

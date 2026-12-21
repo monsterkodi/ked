@@ -15,7 +15,7 @@ key   = combo   -> editor.grabFocus() ; editor.onKey combo type:'press' combo:co
 
 ▸ gutter
 
-  ▸ revert click
+    ▸ revert click
 
         setup layout:[0 0 40 10] lines:['aa' 'B' 'cc'] func: -> diff [{line:2 old:['b'] new:['B']}]
 
@@ -44,7 +44,7 @@ key   = combo   -> editor.grabFocus() ; editor.onKey combo type:'press' combo:co
 
         text() ▸ 'aa\ncc'
 
-  ▸ block click
+    ▸ block click
 
         setup layout:[0 0 40 10] lines:['aa' 'B' 'cc' 'dd'] \
               func: -> diff [{line:2 old:['b'] new:['B']} {line:2 old:['x']}]
@@ -59,7 +59,7 @@ key   = combo   -> editor.grabFocus() ; editor.onKey combo type:'press' combo:co
 
         text() ▸ 'aa\nB\ncc\ndd'
 
-  ▸ cursor after revert
+    ▸ cursor after revert
 
         setup layout:[0 0 40 10] lines:['aa' 'B1' 'B2' 'cc'] \
               func: -> diff [{line:2 old:['b'] new:['B1' 'B2']}]
@@ -81,7 +81,7 @@ key   = combo   -> editor.grabFocus() ; editor.onKey combo type:'press' combo:co
         text()              ▸ 'aa\ncc'
         state.mainCursor()  ▸ [0 0]
 
-  ▸ alt+g
+    ▸ alt+g
 
         setup layout:[0 0 40 10] lines:['aa' 'B' 'cc'] mc:[0 1] func: -> diff [{line:2 old:['b'] new:['B']}]
 
@@ -104,7 +104,7 @@ key   = combo   -> editor.grabFocus() ; editor.onKey combo type:'press' combo:co
         state.mainCursor()    ▸ [0 1]
         gutter.entries.length ▸ 1
 
-  ▸ hover
+    ▸ hover
 
         setup layout:[0 0 40 10] lines:['aa' 'B' 'cc'] func: -> diff [{line:2 old:['b'] new:['B']}]
 
@@ -116,7 +116,7 @@ key   = combo   -> editor.grabFocus() ; editor.onKey combo type:'press' combo:co
 
         gutter.hoverBlock ▸ null
 
-  ▸ survives edits
+    ▸ survives edits
 
         setup layout:[0 0 40 10] lines:['aa' 'B' 'cc'] func: -> diff [{line:2 old:['b'] new:['B']}]
 
@@ -126,7 +126,7 @@ key   = combo   -> editor.grabFocus() ; editor.onKey combo type:'press' combo:co
 
         text() ▸ 'new\naa\nB\ncc'
 
-  ▸ undo and redo
+    ▸ undo and redo
 
         setup layout:[0 0 40 10] lines:['aa' 'B' 'cc'] func: -> diff [{line:2 old:['b'] new:['B']}]
 
@@ -168,7 +168,7 @@ key   = combo   -> editor.grabFocus() ; editor.onKey combo type:'press' combo:co
 
         text() ▸ 'aa\nX\ncc'
 
-  ▸ new file
+    ▸ new file
 
         setup layout:[0 0 40 10] lines:['aa' 'B'] \
               func: -> gutter.onGitDiff file:'test.txt' newFile:true changes:[{line:2 old:['b'] new:['B']}]
@@ -178,7 +178,7 @@ key   = combo   -> editor.grabFocus() ; editor.onKey combo type:'press' combo:co
         text()                ▸ 'aa\nB'
         gutter.entries.length ▸ 0
 
-  ▸ diff refresh
+    ▸ diff refresh
 
         setup layout:[0 0 40 10] lines:['aa' 'B' 'cc' 'dd']
 
@@ -197,7 +197,7 @@ key   = combo   -> editor.grabFocus() ; editor.onKey combo type:'press' combo:co
         gutter.blocks.length  ▸ 1
         text()                ▸ 'aa\nB\ncc\ndd'
 
-  ▸ markd colors
+    ▸ markd colors
 
         screen = ked.screen
         gx     = -> gutter.cells.x + 1
@@ -277,9 +277,9 @@ key   = combo   -> editor.grabFocus() ; editor.onKey combo type:'press' combo:co
         gutter.setColor 'md_fg' saved[0]
         gutter.setColor 'md_bg' saved[1]
 
-▸ gitblock
+    ▸ gitblock
 
-  ▸ fromDiff
+      ▸ fromDiff
 
         mod = gitblock.fromDiff changes:[{line:2 old:['b'] new:['B']}]
         add = gitblock.fromDiff changes:[{line:2 new:['X']}]
@@ -301,7 +301,7 @@ key   = combo   -> editor.grabFocus() ; editor.onKey combo type:'press' combo:co
         del[0].end   ▸ 2
         del[0].marks ▸ {'1':'del'}
 
-  ▸ merging
+      ▸ merging
 
         from = (changes) -> gitblock.fromDiff changes:changes
 
@@ -345,7 +345,7 @@ key   = combo   -> editor.grabFocus() ; editor.onKey combo type:'press' combo:co
         b[0].start ▸ 1
         b[0].end ▸ 2
 
-  ▸ revert
+      ▸ revert
 
         rv = (lines changes) ->
             block = gitblock.fromDiff(changes:changes)[0]
@@ -377,13 +377,13 @@ key   = combo   -> editor.grabFocus() ; editor.onKey combo type:'press' combo:co
         reverted ▸ ['a' 'b' 'X' 'c' 'd']
         restored ▸ ['a' 'X' 'd']
 
-  ▸ stale
+      ▸ stale
 
         block = gitblock.fromDiff(changes:[{line:2 old:['b'] new:['B']}])[0]
 
         gitblock.revert block ['a' 'Z' 'c'] ▸ undefined
 
-  ▸ firstLine
+      ▸ firstLine
 
         mod = gitblock.fromDiff(changes:[{line:2 old:['b'] new:['B']}])[0]
         add = gitblock.fromDiff(changes:[{line:2 new:['X']}])[0]
@@ -398,7 +398,7 @@ key   = combo   -> editor.grabFocus() ; editor.onKey combo type:'press' combo:co
 
         gitblock.firstLine(entry) ▸ 0
 
-  ▸ reanchor
+      ▸ reanchor
 
         lines = ['a' 'B' 'c']
         block = gitblock.fromDiff(changes:[{line:2 old:['b'] new:['B']}])[0]
@@ -410,7 +410,7 @@ key   = combo   -> editor.grabFocus() ; editor.onKey combo type:'press' combo:co
         moved.start ▸ 2
         moved.ops[0].oldStart ▸ 2
 
-  ▸ undone block
+      ▸ undone block
 
         undone = (lines changes) ->
             block = gitblock.fromDiff(changes:changes)[0]
@@ -428,3 +428,7 @@ key   = combo   -> editor.grabFocus() ; editor.onKey combo type:'press' combo:co
 
         again.start ▸ 1
         again.marks ▸ {'0':'del'}
+
+    ▸ cleanup
+  
+        ked.newFile()
