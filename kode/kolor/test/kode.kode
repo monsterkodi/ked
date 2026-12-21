@@ -318,12 +318,12 @@ lang 'kode'
     ▸ tests
         
         rgs = ranges "▸ some text"
-        inc rgs, 0 "▸"      ▸ 'punct keyword'
+        inc rgs, 0 "▸"      ▸ 'punct section top'
         inc rgs, 2 "some"   ▸ 'section top'
         inc rgs, 7 "text"   ▸ 'section top'
     
         rgs = ranges "    ▸ some text"
-        inc rgs, 4 "▸"      ▸ 'punct keyword'
+        inc rgs, 4 "▸"      ▸ 'punct section'
         inc rgs, 6 "some"   ▸ 'section'
         inc rgs, 11 "text"  ▸ 'section'
     
@@ -332,14 +332,14 @@ lang 'kode'
         inc rgs, 11 "test"  ▸ 'text'
 
         rgs = ranges "▸▸ slow text"
-        inc rgs, 0 "▸"      ▸ 'punct keyword'
-        inc rgs, 1 "▸"      ▸ 'punct keyword'
+        inc rgs, 0 "▸"      ▸ 'punct section top slow'
+        inc rgs, 1 "▸"      ▸ 'punct section top slow'
         inc rgs, 3 "slow"   ▸ 'section top slow'
         inc rgs, 8 "text"   ▸ 'section top slow'
 
         rgs = ranges "    ▸▸ slow text"
-        inc rgs, 4 "▸"      ▸ 'punct keyword'
-        inc rgs, 5 "▸"      ▸ 'punct keyword'
+        inc rgs, 4 "▸"      ▸ 'punct section slow'
+        inc rgs, 5 "▸"      ▸ 'punct section slow'
         inc rgs, 7 "slow"   ▸ 'section slow'
         inc rgs, 12 "text"  ▸ 'section slow'
     

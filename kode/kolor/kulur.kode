@@ -600,8 +600,11 @@ kodeWord = ->
             slow  = getChunk(-2)?.match == '▸' and getChunk(-2).start == prev.start - 1
             first = getChunk -2 if slow
             if empty getChunk(slow ? -3 : -2)
+                clss = 'section' + (first.start == 0 ? ' top' : '') + (slow ? ' slow' : '')
                 for c in line.chunks[chunkIndex..]
-                    c.clss = 'section' + (first.start == 0 ? ' top' : '') + (slow ? ' slow' : '')
+                    c.clss = clss
+                prev.clss  = 'punct ' + clss
+                first.clss = 'punct ' + clss
                 ⮐ line.chunks.length - chunkIndex
                 
         if prev.match in ['class' 'extends' 'function' '■' '□'] and prev.clss != 'property'
