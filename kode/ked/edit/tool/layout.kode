@@ -517,6 +517,8 @@ use ../../theme   ◆ icons
         node.r  = dr if not node.w? and not node.r?
         node.b  = db if not node.h? and not node.b?
 
+    @contains: node target -> (node.children ? []).some (child) -> child == target or layout.contains child target
+
     @parentOf: node target ->
 
         for child in node.children ? []

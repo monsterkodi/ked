@@ -58,6 +58,8 @@ export ->
 
         ⮐  if not node?
 
+        delete @cursorSel
+
         sel = valid(@sheetSel) ? @sheetSel.slice() : [@cursorSheetNode()]
 
         if node in sel
@@ -72,8 +74,20 @@ export ->
 
     clearSheetSelection: => @selectSheetNodes []
 
+    selectCursorNodes: =>
+
+        if @s.cursors.length > 1
+            nodes = [@mainCursor()].concat(@s.cursors).map (pos) => layout.nodeAtPos @ pos
+            nodes = nodes.filter (node) -> not nodes.some (other) -> other != node and layout.contains(node other)
+            @cursorSel = true
+            @selectSheetNodes nodes
+        else if @cursorSel
+            delete @cursorSel
+            @clearSheetSelection()
+
     sheetClear: =>
 
+        delete @cursorSel
         @clearSheetSelection()
 
         for node in @sheetTextNodes()
@@ -96,6 +110,8 @@ export ->
         reset
 
     sheetCursorsSet: =>
+
+        @selectCursorNodes()
 
         ⮐  if @mcNode()
         ⮐  if not @sheetResetViews()
