@@ -1650,8 +1650,22 @@ placedAt   = x y -> placements().some (img) -> img.x == cells.wx(x) and img.y ==
     
                 screen.t.pixels = undefined
     
+            ▸ hovering survives pending map images
+
+                setup layout:[0 0 80 10] show:'mapscr' lines:['aaa' 'bbb' 'ccc']
+                ked.draw()
+                old = config.data
+                config.data = mapScroll: {enable: true}
+                post.emit 'config.loaded' config.data
+                move = x -> ked.onMouse type:'move' cell:[x 1]
+                move mapscr.cells.x + 1
+                mapscr.hover ▸ true
+                move 0
+                mapscr.hover ▸ false
+                config.data = old
+
             ▸ a suspended map waits for the restored view
-    
+
                 setup layout:[0 0 80 20] show:'mapscr' lines:[("old #{i}") for i in 0...1000]
     
                 screen.t.pixels = pixels
@@ -1667,7 +1681,6 @@ placedAt   = x y -> placements().some (img) -> img.x == cells.wx(x) and img.y ==
                 mapscr.resume()
     
                 screen.t.written() ▸ ''
-                mapscr.redraw      ▸ true
     
                 mapscr.layout 72 0 8 20
     

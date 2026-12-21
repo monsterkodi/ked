@@ -42,11 +42,11 @@ use ../base         ◆ view
     reload: => 
         
         if @suspended
-            @redraw = true
+            @imagesDirty = true
             ⮐
 
         @clearImages()
-        @redraw = true
+        @imagesDirty = true
         
         post.emit 'redraw'
     
@@ -57,7 +57,7 @@ use ../base         ◆ view
         ⮐  if not @suspended
         
         @suspended = false
-        @redraw    = true
+        @imagesDirty = true
     
     show: => 
     
@@ -94,9 +94,9 @@ use ../base         ◆ view
         ⮐  if @hidden()
         ⮐ @hideImages() if @cells.rows < 1
 
-        if @redraw or resized
-            @createImages() if @redraw or resized
-            delete @redraw
+        if @imagesDirty or resized
+            @createImages()
+            delete @imagesDirty
             @drawImages()
                 
     getSegls:  => @segls
@@ -107,7 +107,7 @@ use ../base         ◆ view
 
         @colors = colors
         @clearImages()
-        @redraw = true
+        @imagesDirty = true
 
     setSyntaxSegls: ext @segls => 
         
@@ -117,7 +117,7 @@ use ../base         ◆ view
         @rowCache = null
         
         @clearImages()
-        @redraw = true        
+        @imagesDirty = true
 
     setScales: conf =>
 
@@ -125,7 +125,7 @@ use ../base         ◆ view
         @scales  = conf ? {}
         @rowCache = null
         @clearImages()
-        @redraw = true
+        @imagesDirty = true
         
 ##images
     

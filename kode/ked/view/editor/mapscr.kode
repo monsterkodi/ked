@@ -125,7 +125,7 @@ use                 ◆ mapview
         @csz = csz
         
         @calcView()
-        @redraw = true
+        @imagesDirty = true
         
     scrollToPixel: pixel =>
         
