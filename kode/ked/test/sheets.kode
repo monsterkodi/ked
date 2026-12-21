@@ -99,6 +99,26 @@ edit = name text ->
         field('x')    ▸ '2'
         field('text') ▸ 'a = 10'
 
+    ▸ the tree filter selects like the arrow keys
+
+        rect = -> ked.editor.cells.cellRect
+
+        ked.focus sheetree
+        ked.type 'hello'
+
+        field('text') ▸ 'hello'
+        rect()        ▸ sheetree.current().rect.abs
+        rect().y      ▸ 6
+
+        ked.key 'esc'
+        ked.type 'input'
+
+        field('text') ▸ '7'
+        rect().y      ▸ 6
+        rect().x      ▸ 30
+
+        ked.key 'esc'
+
     ▸ saving writes text and syntax
 
         ◯ ked.key 'cmd+s'

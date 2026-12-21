@@ -294,6 +294,13 @@ use ../menu         ◆ filterchoice
         @select row
         @jumpTo @current()
 
+    selectLineAndAdjust: li =>
+
+        super li
+        @jumpTo @current()
+        @showRect()
+        true
+
     selectNext: -> @jumpToRow @nextRow()
     selectPrev: ->
 
