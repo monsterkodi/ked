@@ -36,9 +36,45 @@ export ->
                 @setMainCursor pos
         true
 
+    cursorSheetNode: => layout.nodeAtPos @ @mainCursor() if @rectree?
+
+    selectedSheetNodes: => @sheetSel ? []
+
+    selectSheetNodes: nodes =>
+
+        sel = []
+        for node in nodes ? []
+            sel.push node if node? and node not in sel
+
+        old = @selectedSheetNodes()
+
+        if sel.length > 1 ➜ @sheetSel = sel else delete @sheetSel
+
+        now = @selectedSheetNodes()
+        same = old.length == now.length and old.every (n i) -> n == now[i]
+        post.emit 'sheet.selection' @ if not same
+
+    toggleSheetNode: node =>
+
+        ⮐  if not node?
+
+        sel = valid(@sheetSel) ? @sheetSel.slice() : [@cursorSheetNode()]
+
+        if node in sel
+            sel.splice sel.indexOf(node) 1
+            if node == @cursorSheetNode() and sel[0]?.rect?.abs
+                @selectSheetNodes []
+                @setMainCursor sel[0].rect.abs.x sel[0].rect.abs.y
+        else
+            sel.push node
+
+        @selectSheetNodes sel
+
+    clearSheetSelection: => @selectSheetNodes []
+
     sheetClear: =>
 
-        delete @sheetMulti
+        @clearSheetSelection()
 
         for node in @sheetTextNodes()
             st = node.editor?.state
@@ -206,6 +242,7 @@ export ->
 
         @rectree = layout.pageOf rectree
         delete @sheetSize
+        delete @sheetSel
 
         @s = @s.set 'rectree' layout.plainNode(@rectree)
         @
@@ -230,6 +267,7 @@ export ->
 
         delete @rectree
         delete @sheetSize
+        delete @sheetSel
 
         @s = @s.set 'rectree' null
         @
@@ -238,9 +276,13 @@ export ->
 
         ⮐ @clearSheet() if not @s.rectree?
 
+        paths = @selectedSheetNodes().map (node) => layout.pathOf @rectree node
+
         @disposeSheetNodes()
 
         @rectree = layout.liveNode @s.rectree
+        @sheetSel = paths.map((path) => path? ? layout.nodeAtPath(@rectree path) : null) if valid paths
+        @selectSheetNodes @sheetSel
         @redrawSheet()
         post.emit 'sheet.restored' @
 

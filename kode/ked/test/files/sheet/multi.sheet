@@ -1,0 +1,43 @@
+children
+    .
+        bg          |#111111|
+        children
+            .
+                label   one
+                x       2
+                y       1
+                w       6
+                h       1
+            .
+                label   two
+                x       12
+                y       1
+                w       6
+                h       1
+            .
+                label   three
+                x       22
+                y       1
+                w       6
+                h       1
+            .
+                syntax  md
+                text
+                    |some text|
+                x       2
+                y       4
+                w       12
+                h       2
+            .
+                bg      |#222222|
+                x       30
+                y       4
+                w       12
+                h       5
+                children
+                    .
+                        label   inner
+                        x       1
+                        y       1
+                        w       6
+                        h       1

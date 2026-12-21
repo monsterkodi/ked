@@ -1,0 +1,63 @@
+use ../util ◆ harness
+
+editor = ked.editor
+state  = editor.state
+
+loadSheet = ◯-> ◯ ked.load 'files/sheet/multi.sheet'
+
+name = node -> node.label ? node.syntax
+find = (label node=state.rectree) ->
+    ⮐ node if name(node) == label
+    for child in node.children ? []
+        if found = find label child ➜ ⮐ found
+
+picked = -> state.selectedSheetNodes().map name
+at     = x y opt={} -> ked.click x+editor.cells.x y+editor.cells.y
+
+▸ multisel
+
+    ▸ the state keeps several selected nodes
+
+        ◯ loadSheet()
+
+        picked() ▸ []
+
+        state.selectSheetNodes [find('one') find('two') find('one') null]
+        picked() ▸ ['one' 'two']
+
+        state.selectSheetNodes [find('three')]
+        picked() ▸ []
+
+        at 3 1
+        state.toggleSheetNode find('three')
+        picked() ▸ ['one' 'three']
+
+        state.toggleSheetNode find('inner')
+        picked() ▸ ['one' 'three' 'inner']
+
+        state.toggleSheetNode find('three')
+        picked() ▸ ['one' 'inner']
+
+        state.toggleSheetNode find('one')
+        picked() ▸ []
+        name(state.cursorSheetNode()) ▸ 'inner'
+
+        state.toggleSheetNode find('two')
+        picked() ▸ ['inner' 'two']
+
+        at 3 1
+        picked() ▸ []
+
+    ▸ the selection survives undo
+
+        state.selectSheetNodes [find('one') find('inner')]
+
+        ked.key 'ctrl+alt+right'
+        ked.key 'cmd+z'
+
+        picked() ▸ ['one' 'inner']
+        state.selectedSheetNodes().map((n) -> n == find(name(n))) ▸ [true true]
+
+    ▸ cleanup
+
+        ked.cleanup()
