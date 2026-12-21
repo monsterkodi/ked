@@ -640,8 +640,26 @@ syntax
     punct rule star                         #a60   
     punct rule under                        #484   
             
+##sheet
+
+    sheet                                   #aaa
+    sheet_text                              #999
+    sheet_pattern                           #888
+    sheet_label                             #777
+    sheet_box                               #666
+    sheet_rect                              #555
+    sheet_erase                             #f00
+    sheet_fg                                #0d0
+    sheet_bg                                #0a0
+    sheet_input                             #8bf
+    sheet_slider                            #8af
+    sheet_radio                             #89f
+    sheet_matrix                            #88f
+    sheet_spinner                           #cf0
+    sheet_image                             #fa8
+
 ##files
-    
+
     file                                    #bbf   
     ext                                     #444   
                                                         

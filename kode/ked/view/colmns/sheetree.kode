@@ -1,5 +1,5 @@
 
-use ../../../kxk    ▪ post slash nfs
+use ../../../kxk    ▪ post slash nfs kseg
 use ../../../kxk    ◆ clip
 use ../../theme     ◆ color theme icons
 use ../../edit/tool ◆ belt layout nodeinfo
@@ -15,7 +15,9 @@ use ../menu         ◆ filterchoice
     @: @editor @name features ->
         
         super @editor.screen @name features
-        
+
+        @useSpans()
+
         @editor.state.on 'cursorsSet' @onCursorsSet
         
         post.on 'editor.resize'   @onEditorResize
@@ -26,7 +28,19 @@ use ../menu         ◆ filterchoice
         post.on 'popup.hide'      @showRect
         post.on 'sheet.focus'     @onSheetFocus
                 
-    hide: => 
+    spansOfRow: row =>
+
+        node = @fuzzied[row]
+        ⮐ [] if not node?.title
+        role   = nodeinfo.roleOfNode node
+        at     = kseg(node.title).length - role.length
+        themed = key fallback -> theme.syntax[key] ? key : fallback
+        [
+            start:at-2 length:1           clss:themed("sheet_icon_#{role}" 'sheet_icon')
+            start:at   length:role.length clss:themed("sheet_#{role}" 'sheet')
+        ]
+
+    hide: =>
         post.emit 'cells.rect'
         super()
         
