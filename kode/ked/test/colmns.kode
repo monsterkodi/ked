@@ -818,16 +818,21 @@ indexed = files ◯->
 
     ▸ slow test sections
 
-        ◯ indexed 'slow.kode': "▸ fast\n▸▸ slow\n    ▸ fast\n    ▸▸ deep\n"
+        ◯ indexed 'slow.kode': "▸ fast\n▸▸ slow\n    ▸ fast\n    ▸▸ deep\n▸ last\n"
 
-        funtree.items.map((i) -> i.name) ▸ [' ▸ fast' ' ▸▸ slow' '   ▸ fast' '   ▸▸ deep']
+        funtree.items.map((i) -> i.name) ▸ [' ▸ fast' ' ▸▸ slow' '   ▸ fast' '   ▸▸ deep' ' ▸ last']
 
         ked.key 'alt+cmd+]'
         ked.draw()
-        fg = x y -> funtree.cells.get_fg x y
-        fg(4 1) ▸ theme.syntax['section top slow']
+        fg  = x y -> funtree.cells.get_fg x y
+        clr = (c) -> theme.syntax[c]
+        fg(4 1) ▸ clr 'section top slow'
         fg(5 2) ▸ theme.funtree.test1
-        fg(6 3) ▸ theme.syntax['section slow']
+        fg(6 3) ▸ clr 'section slow'
+        [fg(1 1) fg(2 1)] ▸ [clr('punct section top slow') clr('punct section top slow')]
+        fg(3 2)           ▸ clr 'punct section'
+        [fg(3 3) fg(4 3)] ▸ [clr('punct section slow') clr('punct section slow')]
+        fg(1 4)           ▸ clr 'punct section top'
         ked.funcol.close()
         ked.draw()
 
