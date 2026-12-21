@@ -119,6 +119,35 @@ edit = name text ->
 
         ked.key 'esc'
 
+    ▸ the cell rect stays when the tree collapses
+
+        nutshell = ked.nutshell
+        nutshell.setActive true
+        nutshell.show()
+        nutshell.resize 1
+        ked.focus sheetree
+        ked.type '#111'
+        ked.key 'esc'
+        shown = -> ked.draw() ; [ked.editor.state.cellRectId? ked.editor.cells.cellRect.h == ked.editor.cells.rows]
+
+        for i in 0...ked.t.rows()
+            break if sheetree.cells.rows <= 1
+            ked.key 'ctrl+cmd+up'
+            ked.draw()
+
+        sheetree.cells.rows ▸ 1
+        shown()             ▸ [true true]
+
+        ked.key 'ctrl+cmd+up'
+
+        shown()             ▸ [true true]
+        sheetree.cells.rows ▸ 0
+
+        nutshell.resize 10
+        nutshell.hide()
+        nutshell.setActive false
+        ked.draw()
+
     ▸ saving writes text and syntax
 
         ◯ ked.key 'cmd+s'
