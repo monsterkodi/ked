@@ -368,7 +368,7 @@ use ../menu         ◆ filterchoice
             'click'
             'return'
 
-                if action == 'click' and event?.shift
+                if action == 'click' and (event?.shift or event?.alt)
                     @editor.state.toggleSheetNode choice
                     @highlightCursorNode()
                     ⮐

@@ -222,9 +222,9 @@ children
                     subset
                 x       36
                 y       2
-                w       12
+                w       8
                 h       1
-                fg      |#aaaaaa|
+                fg      |#ab6767|
             .
                 spinner     subset
                 fg          |#ffaa55|
@@ -239,9 +239,9 @@ children
                     tack
                 x       36
                 y       4
-                w       12
+                w       8
                 h       1
-                fg      |#aaaaaa|
+                fg      |#ab6767|
             .
                 spinner     tack
                 fg          |#66ddaa|
@@ -256,9 +256,9 @@ children
                     square
                 x       36
                 y       6
-                w       12
+                w       8
                 h       1
-                fg      |#aaaaaa|
+                fg      |#ab6767|
             .
                 spinner     square
                 fg          |#aa88ff|
@@ -273,9 +273,9 @@ children
                     bali
                 x       36
                 y       8
-                w       12
+                w       8
                 h       1
-                fg      |#aaaaaa|
+                fg      |#ab6767|
             .
                 spinner     bali
                 fg          |#ff6633|

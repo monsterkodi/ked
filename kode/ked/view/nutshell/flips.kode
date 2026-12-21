@@ -133,7 +133,7 @@ flips =
         
     test:
         glyph:  seq:['⊢⊤⊣⊥' '⊏⊑⊆⊂' '⊐⊒⊇⊃' '⊏⊓⊐⊔'] pick:'random' phase:'random' speed:0.25
-        color:  seq:[['head' 'tail'] ['tail' 'head'] ['body' 'tail'] ['tail' 'body' 'tail' 'head']] 
+        color:  seq:[['head' 'body'] ['body' 'head'] ['body' 'head'] ['body' 'tail' 'body' 'head']] 
                 pick:'random' phase:'random' speed:0.25 fade:2 order:'bounce'
 
     read:

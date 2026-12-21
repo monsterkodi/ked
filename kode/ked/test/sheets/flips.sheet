@@ -6,9 +6,9 @@ children
                 syntax  md
                 text
                     wag
-                x       2
+                x       5
                 y       2
-                w       12
+                w       7
                 h       1
                 fg      |#aaaaaa|
             .
@@ -16,7 +16,7 @@ children
                 fg          |#ffaa55|
                 x           15
                 y           2
-                w           6
+                w           10
                 h           2
                 bg          |#2e1d0e|
                 scale       2
@@ -24,9 +24,9 @@ children
                 syntax  md
                 text
                     geez
-                x       2
+                x       5
                 y       4
-                w       12
+                w       7
                 h       1
                 fg      |#aaaaaa|
             .
@@ -42,9 +42,9 @@ children
                 syntax  md
                 text
                     orbit
-                x       2
+                x       5
                 y       6
-                w       12
+                w       7
                 h       1
                 fg      |#aaaaaa|
             .
@@ -60,9 +60,9 @@ children
                 syntax  md
                 text
                     ember
-                x       2
+                x       5
                 y       8
-                w       12
+                w       7
                 h       1
                 fg      |#aaaaaa|
             .
@@ -79,9 +79,9 @@ children
                 syntax  md
                 text
                     wag
-                x       2
+                x       5
                 y       12
-                w       12
+                w       7
                 h       1
                 fg      |#aaaaaa|
             .
@@ -96,9 +96,9 @@ children
                 syntax  md
                 text
                     geez
-                x       2
+                x       5
                 y       15
-                w       12
+                w       7
                 h       1
                 fg      |#aaaaaa|
             .
@@ -115,9 +115,9 @@ children
                 syntax  md
                 text
                     orbit
-                x       2
+                x       5
                 y       18
-                w       12
+                w       7
                 h       1
                 fg      |#aaaaaa|
             .
@@ -134,9 +134,9 @@ children
                 syntax  md
                 text
                     ember
-                x       2
+                x       5
                 y       26
-                w       12
+                w       7
                 h       1
                 fg      |#aaaaaa|
             .

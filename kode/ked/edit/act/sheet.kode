@@ -27,7 +27,7 @@ export ->
 
             'press'
 
-                if (event.count ? 1) == 1 and event.shift
+                if (event.count ? 1) == 1 and (event.shift or event.alt)
                     @toggleSheetNode layout.nodeAtPos(@ pos)
                     ⮐ true
 
