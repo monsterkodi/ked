@@ -330,6 +330,18 @@ lang 'kode'
         rgs = ranges "    some ▸ test"
         inc rgs, 9 "▸"      ▸ 'punct keyword'
         inc rgs, 11 "test"  ▸ 'text'
+
+        rgs = ranges "▸▸ slow text"
+        inc rgs, 0 "▸"      ▸ 'punct keyword'
+        inc rgs, 1 "▸"      ▸ 'punct keyword'
+        inc rgs, 3 "slow"   ▸ 'section top slow'
+        inc rgs, 8 "text"   ▸ 'section top slow'
+
+        rgs = ranges "    ▸▸ slow text"
+        inc rgs, 4 "▸"      ▸ 'punct keyword'
+        inc rgs, 5 "▸"      ▸ 'punct keyword'
+        inc rgs, 7 "slow"   ▸ 'section slow'
+        inc rgs, 12 "text"  ▸ 'section slow'
     
     ▸ then
         

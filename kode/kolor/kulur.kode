@@ -596,9 +596,12 @@ kodeWord = ->
             ⮐ 1
 
         if prev.match == '▸'
-            if empty getChunk -2
+            first = prev
+            slow  = getChunk(-2)?.match == '▸' and getChunk(-2).start == prev.start - 1
+            first = getChunk -2 if slow
+            if empty getChunk(slow ? -3 : -2)
                 for c in line.chunks[chunkIndex..]
-                    c.clss = 'section' + (prev.start == 0 ? ' top' : '')
+                    c.clss = 'section' + (first.start == 0 ? ' top' : '') + (slow ? ' slow' : '')
                 ⮐ line.chunks.length - chunkIndex
                 
         if prev.match in ['class' 'extends' 'function' '■' '□'] and prev.clss != 'property'
