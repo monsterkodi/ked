@@ -544,3 +544,13 @@ alive   = pids... -> (pid) -> pid in pids
             shadowed = rounded[name] 8 16 [255 0 0 255] false
             flat     = rounded[name] 8 16 [255 0 0 255] true
             (opaque(flat) < opaque(shadowed)) ▸ true
+
+▸ harness
+
+  ▸ dirt lists what differs from a fresh ked
+
+        editor.setup lines:['dirty']
+        harness.dirt().lines ▸ 'dirty'
+
+        editor.setup lines:['']
+        harness.dirt().lines ▸ undefined

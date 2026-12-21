@@ -32,10 +32,21 @@ flush = ->
         @filter = []
 
     ###
-    ☎ teardown  # the tests are done, heard by the ked test harness
+    ☎ teardown       # the tests are done, heard by the ked test harness
+    ☎ section.start  name         # a top level section starts
+    ☎ section.done   name report  # a top level section ended, report(what actual expected) adds a failure
     ###
 
     teardown: => @emit 'teardown'
+
+    report: what actual expected =>
+
+        fails.push
+            stack: stack.concat([what])
+            comps: comps
+            lhs:   actual
+            rhs:   expected
+            where: ''
 
     timeText: ms ->
 
@@ -205,6 +216,7 @@ flush = ->
                     entry = line: (ms) => @moduleLine k ms v._slow_
                     emit entry
                 session = ◯ profile.cpuStart() if @prof
+                @emit 'section.start' k
                 start = performance.now()
                 try
                     ◯ v()
@@ -216,6 +228,7 @@ flush = ->
                         rhs:   ''
                         where: @location(err)
                 entry.ms = performance.now() - start if entry and @time
+                @emit 'section.done' k @report
                 if @prof
                     data = ◯ profile.cpuStop session
                 stack.pop()

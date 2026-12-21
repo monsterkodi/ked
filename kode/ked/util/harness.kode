@@ -1,14 +1,15 @@
 
 use fs
-use ../../kxk      ▪ post sleep keyinfo slash util
-use ../view/screen ◆ screen ttio vterm
-use ../edit        ◆ mode
-use ../edit/tool   ◆ belt
-use ..             ◆ ked
+use ../../kxk      ▪ keyinfo slash util kseg
 use ../../kode     ◆ tester
+use ../view/screen ◆ screen ttio vterm
+use ../edit/tool   ◆ belt
+use ../edit        ◆ mode
 use ../coco        ◆ kitty
+use ..             ◆ ked
 
-test_ked = null
+test_ked   = null
+test_clean = null
 ■harness
     # test harness
 
@@ -25,7 +26,44 @@ test_ked = null
             @attachSetup test_ked
             @attachInput test_ked
             @attachFuncs test_ked
+            @watchSections()
         test_ked
+
+    @state: ->
+
+        k = test_ked
+        views = k.keyHandlers.concat [k.funcol.uniko k.funcol.colorpicker]
+        lines = k.editor.state.s.lines.map (l) -> kseg.str l
+        shown = views.filter (v) -> v.visible()
+
+        state =
+            file:   k.currentFile ? ''
+            lines:  lines.join('\n')
+            sheet:  k.editor.state.rectree?
+            focus:  k.focusName
+            screen: [k.screen.cols k.screen.rows]
+            editor: k.editor.cells.rect()
+            views:  shown.map((v) -> v.name)
+        state
+
+    @dirt: ->
+
+        now  = @state()
+        dirt = {}
+        for key,val of now
+            dirt[key] = val if not (val eql test_clean[key])
+        dirt
+
+    @watchSections: ->
+
+        test_ked.draw()
+        test_clean = @state()
+        before = {}
+        tester.on 'section.start' => before = @dirt()
+        tester.on 'section.done' (name report) =>
+            for key,val of @dirt()
+                continue if val eql before[key]
+                report "tests don't reset the #{key}" val test_clean[key]
 
     @attachSetup: k ->
     
