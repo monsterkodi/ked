@@ -395,6 +395,19 @@ export ->
 
     moveSheetNode: dir =>
 
+        move = (n) => layout.moveNode @ n dir
+        if nodes = @changeSheetNodes move
+            @refreshSheet()
+
+    resizeSheetNode: dir =>
+
+        resize = (n) => layout.resizeNode @ n dir
+        if nodes = @changeSheetNodes resize
+            @sheetResetViews nodes
+            @refreshSheet()
+
+    changeSheetNodes: change =>
+
         ⮐  if not @rectree?
 
         layout.absolutize @
@@ -408,15 +421,16 @@ export ->
         @stickyNodes = nodes
         nodes = nodes.filter (n) -> not nodes.some (other) -> layout.contains other n
 
+        keys     = ['x' 'y' 'w' 'h' 'r' 'b' 'fit']
         oldRects = nodes.map (n) -> clone n.rect.abs
-        before   = nodes.map (n) -> {x:n.x y:n.y r:n.r b:n.b}
+        before   = nodes.map (n) -> keys.map (k) -> n[k]
         cursors  = @s.cursors.map (c) -> [c[0] c[1]]
 
         for n in nodes
-            continue if layout.moveNode @ n dir
+            continue if change n
             for m,i in nodes
-                for key,val of before[i]
-                    if val? ➜ m[key] = val else delete m[key]
+                for k,j in keys
+                    if before[i][j]? ➜ m[k] = before[i][j] else delete m[k]
             layout.absolutize @
             ⮐
 
@@ -437,33 +451,4 @@ export ->
         @setCursors moved main:@s.main
         delete @movingSheet
 
-        @refreshSheet()
-
-    resizeSheetNode: dir =>
-
-        ⮐  if not @rectree?
-
-        layout.absolutize @
-
-        cursor = @mainCursor()
-        node   = layout.topmostIn @rectree cursor
-
-        ⮐  if not node?
-
-        oldRect = clone node.rect.abs
-        moved   = layout.resizeNode @ node dir
-
-        ⮐  if not moved?
-
-        rect = moved.rect.abs
-
-        maxX = max rect.x (rect.x + rect.w - 1)
-        maxY = max rect.y (rect.y + rect.h - 1)
-
-        x = clamp rect.x maxX (rect.x + cursor[0] - oldRect.x)
-        y = clamp rect.y maxY (rect.y + cursor[1] - oldRect.y)
-
-        @setMainCursor x y
-
-        @sheetResetViews [moved]
-        @refreshSheet()
+        nodes

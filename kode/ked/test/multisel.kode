@@ -317,6 +317,28 @@ frames = ->
         spot(['one' 'two' 'three' 'five']) ▸ [[5 1] [3 2] [4 3] [5 5]]
         shown.some((rect) -> rect eql state.rectree.children[0].rect.abs) ▸ false
 
+    ▸ resizing changes all selected nodes
+
+        size = names -> names.map (n) -> [find(n).w find(n).h]
+
+        ked.key 'cmd+z' for i in 0...3
+        at 2 1
+        ked.key 'cmd+down' for i in 0...4
+        ked.key 'ctrl+alt+.' for i in 0...2
+        ked.key "ctrl+alt+'"
+
+        size(['one' 'five' 'two']) ▸ [[8 2] [8 2] [6 1]]
+        picked() ▸ ['five' 'one']
+        state.s.cursors.length ▸ 5
+
+        ked.key 'cmd+z'
+        size(['one' 'five']) ▸ [[8 1] [8 1]]
+
+        at 3 1
+        alt 6 4
+        ked.key 'ctrl+alt+,' for i in 0...7
+        size(['one' 'four']) ▸ [[3 1] [1 1]]
+
     ▸ cleanup
 
         ked.cleanup()
