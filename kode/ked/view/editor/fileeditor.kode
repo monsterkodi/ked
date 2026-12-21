@@ -48,6 +48,7 @@ use                 ◆ mapscr
         post.on 'funtree.loaded'   @onFuntreeLoaded
         post.on 'screen.erased'    @onScreenErased
         post.on 'cells.rect'       @onCellsRect
+        post.on 'sheet.selection'  @onSheetSelection
 
     layout: x y w h =>
         
@@ -83,6 +84,12 @@ use                 ◆ mapscr
     popupVisible: => view.currentPopup?.visible()
 
     onCellsRect: rect => @state.setCellRect rect @popupVisible() @cellRectColor()
+
+    onSheetSelection: state =>
+
+        ⮐  if state != @state
+        @state.syncCellRect @popupVisible() @cellRectColor()
+        @redraw()
 
     onScreenErased: rect =>
         

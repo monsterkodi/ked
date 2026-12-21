@@ -141,12 +141,28 @@ export ->
         @spinSeen = false
         post.emit 'redraw'
 
-    cellRectShowable: popup =>
+    cellRectShowable: popup => not popup and @cellRectFits @cells.cellRect
 
-        rect = @cells.cellRect
-        ⮐ false if popup or not rect?
-        ⮐ false if rect.w <= 0 or rect.h <= 0
+    cellRectFits: rect =>
+
+        ⮐ false if not rect? or rect.w <= 0 or rect.h <= 0
         0 <= rect.x and rect.x+rect.w <= @cells.cols and 0 <= rect.y and rect.y+rect.h <= @cells.rows
+
+    syncSelectionRects: popup color =>
+
+        rects = []
+        if not popup and not @popoEditorWithFocus()
+            for node in @selectedSheetNodes()
+                rect = node.rect?.abs
+                continue if not @cellRectFits(rect) or (rect eql @cells.cellRect)
+                rects.push rect
+
+        key = JSON.stringify [rects color @cells.x @cells.y]
+        ⮐  if key == @selRectKey
+
+        for id in @selRectIds ? [] ➜ @cells.hide_cell_rect id
+        @selRectIds = rects.map (rect) => @cells.place_cell_rect rect color
+        @selRectKey = key
 
     setCellRect: rect popup color =>
 
@@ -164,16 +180,18 @@ export ->
             @cells.del_cell_rect old
             @syncCellRect popup color
 
-    syncCellRect: popup color =>
+    syncCellRect: popup fg =>
 
         if not @cellRectShowable popup
             @cells.hide_cell_rect @cellRectId
             delete @cellRectId
-        else if not @cellRectId? or not (color eql @cellRectFg) or not ([@cells.x @cells.y] eql @cellRectOrigin)
+        else if not @cellRectId? or not (fg eql @cellRectFg) or not ([@cells.x @cells.y] eql @cellRectOrigin)
             @cells.hide_cell_rect @cellRectId
-            @cellRectFg     = color
+            @cellRectFg     = fg
             @cellRectOrigin = [@cells.x @cells.y]
-            @cellRectId = @cells.draw_cell_rect @cells.cellRect color
+            @cellRectId = @cells.draw_cell_rect @cells.cellRect fg
+
+        @syncSelectionRects popup (fg? ? color.darken(fg 0.5) : null)
 
     popoEditors: node=@rectree out=[] =>
 
@@ -259,6 +277,8 @@ export ->
         true
 
     focusPopoEditorAtCursor: =>
+
+        @clearSheetSelection()
 
         if node = @popoEditorNodeAtPos @mainCursor()
             node.editor.state.setCursors [@popoEditorPosForPos(node @mainCursor())]

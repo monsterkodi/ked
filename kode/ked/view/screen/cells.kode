@@ -248,7 +248,7 @@ use ../../util/img  ◆ rounded
 
         @cellRectImages.set key ids
 
-        while @cellRectImages.size > 8
+        while @cellRectImages.size > 32
             oldest = @cellRectImages.keys().next().value
             for imgId in @cellRectImages.get(oldest) ➜ t.deleteImage imgId
             @cellRectImages.delete oldest
@@ -257,10 +257,13 @@ use ../../util/img  ◆ rounded
         
     draw_cell_rect: rect fg ->
 
+        @cellRect = rect
+        @place_cell_rect rect fg
+
+    place_cell_rect: rect fg ->
+
         t = @screen.t
         csz = t.cellsz
-
-        @cellRect = rect
 
         ⮐ [] if empty csz
 

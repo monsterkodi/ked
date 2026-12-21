@@ -1,7 +1,9 @@
 var toExport = {}
-var editor, state
+var editor, seen, state, vt
 
 import harness from "../util/harness.js"
+
+import vterm from "../view/screen/vterm.js"
 
 editor = ked.editor
 state = editor.state
@@ -13,20 +15,20 @@ async function loadSheet ()
 
 function name (node)
 {
-    var _8_26_
+    var _9_26_
 
-    return ((_8_26_=node.label) != null ? _8_26_ : node.syntax)
+    return ((_9_26_=node.label) != null ? _9_26_ : node.syntax)
 }
 
 function find (label, node = state.rectree)
 {
-    var child, found, _11_31_
+    var child, found, _12_31_
 
     if (name(node) === label)
     {
         return node
     }
-    var list = ((_11_31_=node.children) != null ? _11_31_ : [])
+    var list = ((_12_31_=node.children) != null ? _12_31_ : [])
     for (var _a_ = 0; _a_ < list.length; _a_++)
     {
         child = list[_a_]
@@ -42,9 +44,25 @@ function picked ()
     return state.selectedSheetNodes().map(name)
 }
 
-function at (x, y, opt = {})
+function at (x, y)
 {
     return ked.click(x + editor.cells.x,y + editor.cells.y)
+}
+vt = new vterm(0,0)
+seen = 0
+
+function frames ()
+{
+    ked.draw()
+    ked.t.out.slice(seen).join('').split(/(?=\x1b_G)/).map(function (cmd)
+    {
+        return vt.feedPlacements(cmd)
+    })
+    seen = ked.t.out.length
+    return vt.placements().filter(function (p)
+    {
+        return ked.t.imgNames[p.i] === 'cellrect'
+    }).length / 4
 }
 toExport["multisel"] = async function ()
 {
@@ -82,6 +100,24 @@ toExport["multisel"] = async function ()
             return n === find(name(n))
         }),[true,true])
     })
+    await section("selected nodes show their cell rects", async function ()
+    {
+        at(3,1)
+        compare(frames(),1)
+        state.selectSheetNodes([find('one'),find('two'),find('inner')])
+        compare(frames(),3)
+        state.clearSheetSelection()
+        compare(frames(),1)
+        at(3,4)
+        compare(frames(),1)
+        ked.key('esc')
+        state.selectSheetNodes([find('md'),find('one'),find('two')])
+        compare(frames(),3)
+        ked.key('return')
+        compare(picked(),[])
+        compare(frames(),1)
+        ked.key('esc')
+    })
     await section("cleanup", async function ()
     {
         ked.cleanup()
@@ -92,4 +128,4 @@ toExport._test_ = true
 export default toExport
 
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoibXVsdGlzZWwuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uL2tvZGUva2VkL3Rlc3QvbXVsdGlzZWwua29kZSJdLCJtYXBwaW5ncyI6Ijs7O09BQWMsY0FBUDs7QUFFUCxTQUFTLElBQUk7QUFDYixRQUFTLE9BQU87O2VBRWhCOztpQkFBa0IsSUFBSSxLQUFLOzs7U0FFM0IsTUFBTzs7OztvQkFBUSxLQUFLLDBCQUFRLEtBQUs7OztTQUNqQyxNQUFRLE9BQU0sT0FBSyxNQUFNOzs7O1FBQ1gsS0FBSyxVQUFTOztlQUF0Qjs7eUJBQ1csS0FBSzs7O1FBQWQ7WUFDRyxRQUFRLEtBQUssTUFBTTs7bUJBQVU7Ozs7O1NBRXhDOztXQUFZLE1BQU0scUJBQXFCLElBQUk7OztTQUMzQyxJQUFTLEdBQUUsR0FBRTs7V0FBVSxJQUFJLE1BQU0sSUFBRSxPQUFPLE1BQU0sRUFBRSxJQUFFLE9BQU8sTUFBTTs7Ozs7O2NBTXZEO1FBRU8sUUFBVDtRQUVBLE1BQU0sa0JBQWtCLEtBQUssT0FBTyxLQUFLLE9BQU8sS0FBSyxPQUFPO1FBQ25ELFFBQVQsVUFBWSxNQUFNO1FBRWxCLE1BQU0sa0JBQWtCLEtBQUs7UUFDcEIsUUFBVDtRQUVBLEdBQUcsRUFBRTtRQUNMLE1BQU0sZ0JBQWdCLEtBQUs7UUFDbEIsUUFBVCxVQUFZLE1BQU07UUFFbEIsTUFBTSxnQkFBZ0IsS0FBSztRQUNsQixRQUFULFVBQVksTUFBTSxRQUFRO1FBRTFCLE1BQU0sZ0JBQWdCLEtBQUs7UUFDbEIsUUFBVCxVQUFZLE1BQU07UUFFbEIsTUFBTSxnQkFBZ0IsS0FBSztRQUNsQixRQUFUO1FBQzhCLFFBQTlCLEtBQUssTUFBTSxtQkFBcUI7UUFFaEMsTUFBTSxnQkFBZ0IsS0FBSztRQUNsQixRQUFULFVBQVksUUFBUTtRQUVwQixHQUFHLEVBQUU7UUFDSSxRQUFUOzs7O1FBSUEsTUFBTSxrQkFBa0IsS0FBSyxPQUFPLEtBQUs7UUFFekMsSUFBSSxJQUFJO1FBQ1IsSUFBSSxJQUFJO1FBRUMsUUFBVCxVQUFZLE1BQU07UUFDd0MsUUFBMUQsTUFBTSxxQkFBcUIsY0FBSzs7bUJBQU0sTUFBSyxLQUFLLEtBQUs7WUFBUSxLQUFLOzs7O1FBSWxFLElBQUkifQ==
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoibXVsdGlzZWwuanMiLCJzb3VyY2VzIjpbIi4uLy4uLy4uL2tvZGUva2VkL3Rlc3QvbXVsdGlzZWwua29kZSJdLCJtYXBwaW5ncyI6Ijs7O09BQXFCLGNBQWQ7O09BQ2MsWUFBUjs7QUFFYixTQUFTLElBQUk7QUFDYixRQUFTLE9BQU87O2VBRWhCOztpQkFBa0IsSUFBSSxLQUFLOzs7U0FFM0IsTUFBTzs7OztvQkFBUSxLQUFLLDBCQUFRLEtBQUs7OztTQUNqQyxNQUFRLE9BQU0sT0FBSyxNQUFNOzs7O1FBQ1gsS0FBSyxVQUFTOztlQUF0Qjs7eUJBQ1csS0FBSzs7O1FBQWQ7WUFDRyxRQUFRLEtBQUssTUFBTTs7bUJBQVU7Ozs7O1NBRXhDOztXQUFZLE1BQU0scUJBQXFCLElBQUk7OztTQUMzQyxJQUFTLEdBQUU7O1dBQUssSUFBSSxNQUFNLElBQUUsT0FBTyxNQUFNLEVBQUUsSUFBRSxPQUFPLE1BQU07O0FBRTFELFNBQVcsTUFBTSxFQUFFO0FBQ25CLE9BQU87O1NBQ1A7O0lBQ0ksSUFBSTtJQUNKLElBQUksRUFBRSxJQUFJLE1BQU0sTUFBTSxLQUFLLElBQUksTUFBTSxjQUFjLGNBQUs7O2VBQVEsR0FBRyxlQUFlOztJQUNsRixPQUFPLElBQUksRUFBRSxJQUFJO1dBQ2pCLEdBQUcsYUFBYSxpQkFBUTs7ZUFBTSxJQUFJLEVBQUUsU0FBUyxFQUFFLE9BQU07T0FBWSxTQUFTOzs7Ozs7Y0FNcEU7UUFFTyxRQUFUO1FBRUEsTUFBTSxrQkFBa0IsS0FBSyxPQUFPLEtBQUssT0FBTyxLQUFLLE9BQU87UUFDbkQsUUFBVCxVQUFZLE1BQU07UUFFbEIsTUFBTSxrQkFBa0IsS0FBSztRQUNwQixRQUFUO1FBRUEsR0FBRyxFQUFFO1FBQ0wsTUFBTSxnQkFBZ0IsS0FBSztRQUNsQixRQUFULFVBQVksTUFBTTtRQUVsQixNQUFNLGdCQUFnQixLQUFLO1FBQ2xCLFFBQVQsVUFBWSxNQUFNLFFBQVE7UUFFMUIsTUFBTSxnQkFBZ0IsS0FBSztRQUNsQixRQUFULFVBQVksTUFBTTtRQUVsQixNQUFNLGdCQUFnQixLQUFLO1FBQ2xCLFFBQVQ7UUFDOEIsUUFBOUIsS0FBSyxNQUFNLG1CQUFxQjtRQUVoQyxNQUFNLGdCQUFnQixLQUFLO1FBQ2xCLFFBQVQsVUFBWSxRQUFRO1FBRXBCLEdBQUcsRUFBRTtRQUNJLFFBQVQ7Ozs7UUFJQSxNQUFNLGtCQUFrQixLQUFLLE9BQU8sS0FBSztRQUV6QyxJQUFJLElBQUk7UUFDUixJQUFJLElBQUk7UUFFQyxRQUFULFVBQVksTUFBTTtRQUN3QyxRQUExRCxNQUFNLHFCQUFxQixjQUFLOzttQkFBTSxNQUFLLEtBQUssS0FBSztZQUFRLEtBQUs7Ozs7UUFJbEUsR0FBRyxFQUFFO1FBQ0ksUUFBVCxTQUFXO1FBRVgsTUFBTSxrQkFBa0IsS0FBSyxPQUFPLEtBQUssT0FBTyxLQUFLO1FBQzVDLFFBQVQsU0FBVztRQUVYLE1BQU07UUFDRyxRQUFULFNBQVc7UUFFWCxHQUFHLEVBQUU7UUFDSSxRQUFULFNBQVc7UUFDWCxJQUFJLElBQUk7UUFDUixNQUFNLGtCQUFrQixLQUFLLE1BQU0sS0FBSyxPQUFPLEtBQUs7UUFDM0MsUUFBVCxTQUFXO1FBRVgsSUFBSSxJQUFJO1FBQ0MsUUFBVDtRQUNTLFFBQVQsU0FBVztRQUVYLElBQUksSUFBSTs7OztRQUlSLElBQUkifQ==

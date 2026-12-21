@@ -14,7 +14,7 @@ use ../base         ◆ view crumps
     ❖ meta    {kind name dir diff label text}  # what a diff tab has more: kind 'diff', its name, the dir for the crumbs, the patch data for delta, the bubble label, the original text of a message tab
 ###
 
-    @keep: ['cells' 'name' 'listeners' 'hasFocus' 'allowedModes' 'novim' 'wrappable' 'scaling' 'scales' 'scaledExts' 'cellRectId' 'cellRectFg' 'cellRectOrigin']
+    @keep: ['cells' 'name' 'listeners' 'hasFocus' 'allowedModes' 'novim' 'wrappable' 'scaling' 'scales' 'scaledExts' 'cellRectId' 'cellRectFg' 'cellRectOrigin' 'selRectIds' 'selRectKey']
     @meta: ['kind' 'name' 'dir' 'diff' 'label' 'text']
 
     @: @screen @name @editor ->

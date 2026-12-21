@@ -1,4 +1,5 @@
-use ../util ◆ harness
+use ../util        ◆ harness
+use ../view/screen ◆ vterm
 
 editor = ked.editor
 state  = editor.state
@@ -12,7 +13,15 @@ find = (label node=state.rectree) ->
         if found = find label child ➜ ⮐ found
 
 picked = -> state.selectedSheetNodes().map name
-at     = x y opt={} -> ked.click x+editor.cells.x y+editor.cells.y
+at     = x y -> ked.click x+editor.cells.x y+editor.cells.y
+
+vt   = new vterm 0 0
+seen = 0
+frames = ->
+    ked.draw()
+    ked.t.out.slice(seen).join('').split(/(?=\x1b_G)/).map (cmd) -> vt.feedPlacements cmd
+    seen = ked.t.out.length
+    vt.placements().filter((p) -> ked.t.imgNames[p.i] == 'cellrect').length / 4
 
 ▸ multisel
 
@@ -57,6 +66,29 @@ at     = x y opt={} -> ked.click x+editor.cells.x y+editor.cells.y
 
         picked() ▸ ['one' 'inner']
         state.selectedSheetNodes().map((n) -> n == find(name(n))) ▸ [true true]
+
+    ▸ selected nodes show their cell rects
+
+        at 3 1
+        frames() ▸ 1
+
+        state.selectSheetNodes [find('one') find('two') find('inner')]
+        frames() ▸ 3
+
+        state.clearSheetSelection()
+        frames() ▸ 1
+
+        at 3 4
+        frames() ▸ 1
+        ked.key 'esc'
+        state.selectSheetNodes [find('md') find('one') find('two')]
+        frames() ▸ 3
+
+        ked.key 'return'
+        picked() ▸ []
+        frames() ▸ 1
+
+        ked.key 'esc'
 
     ▸ cleanup
 
