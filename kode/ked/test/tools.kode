@@ -216,7 +216,6 @@ mat = (cols rows) ->
 
     ▸ alt+u opens it and esc closes it
 
-        ked.key 'alt+cmd+]' if ked.funcol.visible()
         setup lines:['abc'] mc:[1 0]
         ked.focus editor
 
@@ -236,6 +235,9 @@ mat = (cols rows) ->
 
         ked.key 'esc'
         shown() ▸ false
+
+        ked.funcol.close()
+        ked.draw()
 
     ▸ filter
 

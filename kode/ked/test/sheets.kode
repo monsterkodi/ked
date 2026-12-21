@@ -104,3 +104,5 @@ edit = name text ->
         saved[4].children[0].text ▸ ['inner one' 'inner two']
 
   ked.newFile()
+  ked.funcol.close()
+  ked.draw()

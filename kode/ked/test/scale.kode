@@ -984,1099 +984,1099 @@ placedAt   = x y -> placements().some (img) -> img.x == cells.wx(x) and img.y ==
                 cells.get_bg 2 0 ▸ [0 255 0]
                 cells.get_bg 3 0 ▸ editor.color.empty
 
-  ▸▸ scaled indent
+    ▸▸ scaled indent
 
-    text = li -> kseg.str state.s.lines[li]
-
-    savedConfig = null
-
-    scaledSetup = on lines=['a' 'b'] ->
-        savedConfig ?= config.data
-        config.data = indent:{scaled:on}
-        setup lines:lines mc:[0 0]
-        state.stepScales 1
-
-    plainSetup = on lines mc=[0 0] ->
-        savedConfig ?= config.data
-        config.data = indent:{scaled:on}
-        setup lines:lines mc:mc
-
-    ▸ stepping a line scale rescales its indent
-
-        plainSetup true ['        a' 'b'] [8 0]
-        state.stepScales 1
-        text 0                  ▸ '    a'
-        state.mainCursor()      ▸ [4 0]
-        state.lineScale 0       ▸ 2
-
-        state.stepScales -1
-        text 0                  ▸ '        a'
-        state.mainCursor()      ▸ [8 0]
-        state.lineScale 0       ▸ 1
-
-    indents = [0 1 2 3 5 6 7 9 11 13]
-
-    upAndBack = n ups downs how ->
-        plainSetup true [lpad(n)+'a' 'b']
-        state.stepScales 1  for i in 0...ups
-        state.stepScales -1 for i in 0...downs
-        state.clearScales() if how == 'clear'
-        text(0).length - 1
-
-    ▸ six upscales and six downscales return to the start
-
-        indents.map((n) -> upAndBack n 6 6) ▸ indents
-
-    ▸ any partial way up and down returns to the start
-
-        indents.map((n) -> upAndBack n 3 3) ▸ indents
-        indents.map((n) -> upAndBack n 5 2) ▸ indents.map((n) -> upAndBack n 3 0)
-
-    ▸ clearing equals stepping down
-
-        indents.map((n) -> upAndBack n 6 0 'clear') ▸ indents
-        indents.map((n) -> upAndBack n 4 0 'clear') ▸ indents.map((n) -> upAndBack n 4 4)
-        indents.map((n) -> upAndBack n 5 2 'clear') ▸ indents
-
-    kodeLines = ['class Foo' '    bar: ->' '        if x' '            y = 1' '                z = 2' '        w = 3']
-    kodeScales = {enable:true kode:{class:7 section:{top:2} bang:7}}
-
-    press = combo ->
-        editor.grabFocus()
-        editor.onKey combo type:'press' combo:combo char:''
-        editor.draw()
-
-    keyRoundTrip = li x ups downs ->
-        plainSetup true kodeLines [x li]
-        press 'shift+alt+=' for i in 0...ups
-        press 'shift+alt+-' for i in 0...downs
-        kodeLines.map((l i) -> text(i))
-
-    ▸ the keys scale the line
-
-        plainSetup true kodeLines [8 2]
-        press 'shift+alt+=' for i in 0...6
-        state.lineScale 2 ▸ 7
-        text 2 ▸ ' if x'
-        press 'shift+alt+-' for i in 0...6
-        state.lineScale 2 ▸ 1
-
-    ▸ kode lines return to their indent through the keys
-
-        keyRoundTrip(2 0 6 6) ▸ kodeLines
-        keyRoundTrip(2 9 6 6) ▸ kodeLines
-        keyRoundTrip(3 12 6 6) ▸ kodeLines
-        keyRoundTrip(4 16 6 6) ▸ kodeLines
-        keyRoundTrip(5 8 6 6) ▸ kodeLines
-
-    ▸ kode lines return to their indent with the kode scales
-
-        plainSetup true kodeLines [8 2]
-        state.applyScales kodeScales
-        press 'shift+alt+=' for i in 0...6
-        press 'shift+alt+-' for i in 0...6
-        kodeLines.map((l i) -> text(i)) ▸ kodeLines
-
-    ▸ a loaded kode file returns to its indent
-
-        savedConfig ?= config.data
-        config.data = indent:{scaled:true}
-        ◯ ked.load 'files/kode/shape.kode'
-        before = state.s.lines.map (l) -> kseg.str l
-        li = before.findIndex (l) -> l.includes "super 'square'"
-        state.setCursors [[10 li]]
-        press 'shift+alt+=' for i in 0...6
-        press 'shift+alt+-' for i in 0...6
-        state.s.lines.map((l) -> kseg.str l) ▸ before
-
-    ▸ the reset key restores every indent from every scale
-
-        back = (n ups) ->
-            plainSetup true [lpad(n)+'x' 'b'] [n 0]
-            press 'shift+alt+=' for i in 0...ups
-            press 'shift+alt+0'
+        text = li -> kseg.str state.s.lines[li]
+    
+        savedConfig = null
+    
+        scaledSetup = on lines=['a' 'b'] ->
+            savedConfig ?= config.data
+            config.data = indent:{scaled:on}
+            setup lines:lines mc:[0 0]
+            state.stepScales 1
+    
+        plainSetup = on lines mc=[0 0] ->
+            savedConfig ?= config.data
+            config.data = indent:{scaled:on}
+            setup lines:lines mc:mc
+    
+        ▸ stepping a line scale rescales its indent
+    
+            plainSetup true ['        a' 'b'] [8 0]
+            state.stepScales 1
+            text 0                  ▸ '    a'
+            state.mainCursor()      ▸ [4 0]
+            state.lineScale 0       ▸ 2
+    
+            state.stepScales -1
+            text 0                  ▸ '        a'
+            state.mainCursor()      ▸ [8 0]
+            state.lineScale 0       ▸ 1
+    
+        indents = [0 1 2 3 5 6 7 9 11 13]
+    
+        upAndBack = n ups downs how ->
+            plainSetup true [lpad(n)+'a' 'b']
+            state.stepScales 1  for i in 0...ups
+            state.stepScales -1 for i in 0...downs
+            state.clearScales() if how == 'clear'
             text(0).length - 1
-        results = []
-        wanted  = []
-        for n in 0..20
-            for ups in 1..6
-                results.push back(n ups)
-                wanted.push n
-        results ▸ wanted
-
-    ▸ every up and down count restores every indent
-
-        back = (n ups downs) ->
-            plainSetup true [lpad(n)+'x' 'b'] [n 0]
+    
+        ▸ six upscales and six downscales return to the start
+    
+            indents.map((n) -> upAndBack n 6 6) ▸ indents
+    
+        ▸ any partial way up and down returns to the start
+    
+            indents.map((n) -> upAndBack n 3 3) ▸ indents
+            indents.map((n) -> upAndBack n 5 2) ▸ indents.map((n) -> upAndBack n 3 0)
+    
+        ▸ clearing equals stepping down
+    
+            indents.map((n) -> upAndBack n 6 0 'clear') ▸ indents
+            indents.map((n) -> upAndBack n 4 0 'clear') ▸ indents.map((n) -> upAndBack n 4 4)
+            indents.map((n) -> upAndBack n 5 2 'clear') ▸ indents
+    
+        kodeLines = ['class Foo' '    bar: ->' '        if x' '            y = 1' '                z = 2' '        w = 3']
+        kodeScales = {enable:true kode:{class:7 section:{top:2} bang:7}}
+    
+        press = combo ->
+            editor.grabFocus()
+            editor.onKey combo type:'press' combo:combo char:''
+            editor.draw()
+    
+        keyRoundTrip = li x ups downs ->
+            plainSetup true kodeLines [x li]
             press 'shift+alt+=' for i in 0...ups
             press 'shift+alt+-' for i in 0...downs
-            text(0).length - 1
-        results = []
-        wanted  = []
-        for n in 0..20
-            for ups in 1..8
-                results.push back(n ups ups)
-                wanted.push n
-        results ▸ wanted
-
-    ▸ a cursor in the text returns to its column
-
-        plainSetup true ['        abc' 'b'] [10 0]
-        state.stepScales 1 for i in 0...6
-        state.stepScales -1 for i in 0...6
-        state.mainCursor() ▸ [10 0]
-
-    ▸ a full line selection returns to its range
-
-        plainSetup true ['        abc' 'b']
-        state.setSelections [[0 0 11 0]]
-        state.stepScales 1 for i in 0...6
-        state.stepScales -1 for i in 0...6
-        state.s.selections ▸ [[0 0 11 0]]
-
-    ▸ several selected lines return to their own indents
-
-        plainSetup true ['        a' '      b' '    c' 'd']
-        state.setSelections [[0 0 9 0] [0 1 7 1] [0 2 5 2]]
-        state.stepScales 1 for i in 0...6
-        state.stepScales -1 for i in 0...6
-        [text(0) text(1) text(2) text(3)] ▸ ['        a' '      b' '    c' 'd']
-
-    ▸ undo and redo keep the remembered indent
-
-        plainSetup true ['     a' 'b']
-        state.stepScales 1
-        state.stepScales 1
-        text 0 ▸ '  a'
-        state.undo()
-        text 0 ▸ '   a'
-        state.redo()
-        text 0 ▸ '  a'
-        state.undo()
-        state.stepScales -1
-        text 0 ▸ '     a'
-
-    ▸ a line pushed down keeps its remembered indent
-
-        plainSetup true ['     a' 'b']
-        state.stepScales 1
-        state.setLines ['x'].concat(state.s.lines.map((l) -> kseg.str l))
-        state.setCursors [[0 1]]
-        state.lineScale 1 ▸ 2
-        state.stepScales -1
-        text 1 ▸ '     a'
-
-    ▸ stepping past the largest scale changes nothing
-
-        plainSetup true ['       a' 'b']
-        state.stepScales 1 for i in 0...9
-        state.lineScale 0 ▸ 7
-        state.stepScales -1 for i in 0...6
-        text 0 ▸ '       a'
-
-    ▸ a blank indented line returns to its indent
-
-        plainSetup true ['        ' 'b']
-        state.stepScales 1 for i in 0...6
-        state.stepScales -1 for i in 0...6
-        text 0 ▸ '        '
-
-    ▸ deleting indent while scaled is remembered
-
-        plainSetup true ['        a' 'b'] [8 0]
-        state.stepScales 1
-        state.setCursors [[4 0]]
-        state.delete 'back'
-        text 0 ▸ '  a'
-        state.stepScales 1
-        state.stepScales -1
-        text 0 ▸ '  a'
-        state.stepScales -1
-        text 0 ▸ '    a'
-
-    ▸ an edited indent becomes the new base
-
-        plainSetup true ['        a' 'b'] [8 0]
-        state.stepScales 1
-        state.insertTab()
-        text 0 ▸ '      a'
-        state.stepScales -1
-        text 0 ▸ '            a'
-
-    ▸ stepping keeps the indent without the toggle
-
-        plainSetup false ['        a' 'b'] [8 0]
-        state.stepScales 1
-        text 0                  ▸ '        a'
-
-    ▸ stepping rounds the indent
-
-        plainSetup true ['     a' '      b']
-        state.stepScales 1
-        text 0                  ▸ '   a'
-        state.setCursors [[0 1]]
-        state.stepScales 2
-        text 1                  ▸ '  b'
-        state.lineScale 1       ▸ 3
-
-    ▸ stepping reaches every selected full line
-
-        plainSetup true ['        a' '        b' '        c']
-        state.setSelections [[0 0 9 1]]
-        state.stepScales 1
-        text 0                  ▸ '    a'
-        text 1                  ▸ '    b'
-        text 2                  ▸ '        c'
-
-    ▸ a scaled run leaves the indent alone
-
-        plainSetup true ['        abc' 'b']
-        state.setSelections [[8 0 9 0]]
-        state.stepScales 1
-        text 0                  ▸ '        abc'
-
-    ▸ stepping is one undo step
-
-        plainSetup true ['        a' 'b']
-        state.stepScales 1
-        state.undo()
-        text 0                  ▸ '        a'
-        state.lineScale 0       ▸ 1
-
-    ▸ stepping moves the areas of the line
-
-        plainSetup true ['        abc' 'b']
-        state.setSue 8 0 [32 3 1 '#00ff00']
-        state.stepScales 1
-        text 0                  ▸ '    abc'
-        state.s.sue.filter((a) -> a.value[0] == 32)[0].x ▸ 4
-        state.lineScale 0       ▸ 2
-
-    ▸ clearing a scale restores the indent
-
-        plainSetup true ['        a' 'b'] [8 0]
-        state.stepScales 1
-        state.clearScales()
-        text 0                  ▸ '        a'
-        state.mainCursor()      ▸ [8 0]
-        state.lineScale 0       ▸ 1
-
-    ▸ tab indents by the scaled unit
-
-        scaledSetup true
-        state.lineScale 0 ▸ 2
-        state.insertTab()
-        text 0 ▸ '  a'
-        state.insertTab()
-        text 0 ▸ '    a'
-
-        state.setCursors [[0 1]]
-        state.insertTab()
-        text 1 ▸ '    b'
-
-    ▸ tab keeps four without the toggle
-
-        scaledSetup false
-        state.insertTab()
-        text 0 ▸ '    a'
-
-    ▸ tab on a selection indents the lines by their unit
-
-        scaledSetup true ['a' 'b']
-        state.setSelections [[0 0 1 1]]
-        state.insertTab()
-        text 0 ▸ '  a'
-        text 1 ▸ '    b'
-
-    ▸ shift tab removes the scaled unit
-
-        scaledSetup true ['        a' '    b']
-        text 0 ▸ '    a'
-        state.setCursors [[4 0]]
-        state.shiftTab()
-        text 0 ▸ '  a'
-        state.shiftTab()
-        text 0 ▸ 'a'
-        text 1 ▸ '    b'
-
-    ▸ backspace removes the scaled unit
-
-        scaledSetup true ['        a' 'b']
-        state.setCursors [[4 0]]
-        state.delete 'back'
-        text 0 ▸ '  a'
-        state.delete 'back'
-        text 0 ▸ 'a'
-
-    ▸ backspace stops at the scaled tab stop
-
-        scaledSetup true ['        a' 'b']
-        state.setCursors [[3 0]]
-        state.delete 'back'
-        text 0 ▸ '  a'
-
-    ▸ backspace removes four without the toggle
-
-        plainSetup false ['        a' 'b'] [8 0]
-        state.delete 'back'
-        text 0 ▸ '    a'
-
-    ▸ backspace uses the unit of every cursor line
-
-        scaledSetup true ['        a' '        b']
-        state.setCursors [[4 0] [8 1]]
-        state.delete 'back'
-        text 0 ▸ '  a'
-        text 1 ▸ '    b'
-
-    indentOf = li -> text(li).length - text(li).trimStart().length
-
-    scaledLine = base scale ->
-        plainSetup true [lpad(base)+'x' 'b']
-        state.stepScales 1 for i in 0...scale-1
-        state.setCursors [[indentOf(0) 0]]
-
-    baseAfter = base scale op times ->
-        scaledLine base scale
-        for i in 0...times
+            kodeLines.map((l i) -> text(i))
+    
+        ▸ the keys scale the line
+    
+            plainSetup true kodeLines [8 2]
+            press 'shift+alt+=' for i in 0...6
+            state.lineScale 2 ▸ 7
+            text 2 ▸ ' if x'
+            press 'shift+alt+-' for i in 0...6
+            state.lineScale 2 ▸ 1
+    
+        ▸ kode lines return to their indent through the keys
+    
+            keyRoundTrip(2 0 6 6) ▸ kodeLines
+            keyRoundTrip(2 9 6 6) ▸ kodeLines
+            keyRoundTrip(3 12 6 6) ▸ kodeLines
+            keyRoundTrip(4 16 6 6) ▸ kodeLines
+            keyRoundTrip(5 8 6 6) ▸ kodeLines
+    
+        ▸ kode lines return to their indent with the kode scales
+    
+            plainSetup true kodeLines [8 2]
+            state.applyScales kodeScales
+            press 'shift+alt+=' for i in 0...6
+            press 'shift+alt+-' for i in 0...6
+            kodeLines.map((l i) -> text(i)) ▸ kodeLines
+    
+        ▸ a loaded kode file returns to its indent
+    
+            savedConfig ?= config.data
+            config.data = indent:{scaled:true}
+            ◯ ked.load 'files/kode/shape.kode'
+            before = state.s.lines.map (l) -> kseg.str l
+            li = before.findIndex (l) -> l.includes "super 'square'"
+            state.setCursors [[10 li]]
+            press 'shift+alt+=' for i in 0...6
+            press 'shift+alt+-' for i in 0...6
+            state.s.lines.map((l) -> kseg.str l) ▸ before
+    
+        ▸ the reset key restores every indent from every scale
+    
+            back = (n ups) ->
+                plainSetup true [lpad(n)+'x' 'b'] [n 0]
+                press 'shift+alt+=' for i in 0...ups
+                press 'shift+alt+0'
+                text(0).length - 1
+            results = []
+            wanted  = []
+            for n in 0..20
+                for ups in 1..6
+                    results.push back(n ups)
+                    wanted.push n
+            results ▸ wanted
+    
+        ▸ every up and down count restores every indent
+    
+            back = (n ups downs) ->
+                plainSetup true [lpad(n)+'x' 'b'] [n 0]
+                press 'shift+alt+=' for i in 0...ups
+                press 'shift+alt+-' for i in 0...downs
+                text(0).length - 1
+            results = []
+            wanted  = []
+            for n in 0..20
+                for ups in 1..8
+                    results.push back(n ups ups)
+                    wanted.push n
+            results ▸ wanted
+    
+        ▸ a cursor in the text returns to its column
+    
+            plainSetup true ['        abc' 'b'] [10 0]
+            state.stepScales 1 for i in 0...6
+            state.stepScales -1 for i in 0...6
+            state.mainCursor() ▸ [10 0]
+    
+        ▸ a full line selection returns to its range
+    
+            plainSetup true ['        abc' 'b']
+            state.setSelections [[0 0 11 0]]
+            state.stepScales 1 for i in 0...6
+            state.stepScales -1 for i in 0...6
+            state.s.selections ▸ [[0 0 11 0]]
+    
+        ▸ several selected lines return to their own indents
+    
+            plainSetup true ['        a' '      b' '    c' 'd']
+            state.setSelections [[0 0 9 0] [0 1 7 1] [0 2 5 2]]
+            state.stepScales 1 for i in 0...6
+            state.stepScales -1 for i in 0...6
+            [text(0) text(1) text(2) text(3)] ▸ ['        a' '      b' '    c' 'd']
+    
+        ▸ undo and redo keep the remembered indent
+    
+            plainSetup true ['     a' 'b']
+            state.stepScales 1
+            state.stepScales 1
+            text 0 ▸ '  a'
+            state.undo()
+            text 0 ▸ '   a'
+            state.redo()
+            text 0 ▸ '  a'
+            state.undo()
+            state.stepScales -1
+            text 0 ▸ '     a'
+    
+        ▸ a line pushed down keeps its remembered indent
+    
+            plainSetup true ['     a' 'b']
+            state.stepScales 1
+            state.setLines ['x'].concat(state.s.lines.map((l) -> kseg.str l))
+            state.setCursors [[0 1]]
+            state.lineScale 1 ▸ 2
+            state.stepScales -1
+            text 1 ▸ '     a'
+    
+        ▸ stepping past the largest scale changes nothing
+    
+            plainSetup true ['       a' 'b']
+            state.stepScales 1 for i in 0...9
+            state.lineScale 0 ▸ 7
+            state.stepScales -1 for i in 0...6
+            text 0 ▸ '       a'
+    
+        ▸ a blank indented line returns to its indent
+    
+            plainSetup true ['        ' 'b']
+            state.stepScales 1 for i in 0...6
+            state.stepScales -1 for i in 0...6
+            text 0 ▸ '        '
+    
+        ▸ deleting indent while scaled is remembered
+    
+            plainSetup true ['        a' 'b'] [8 0]
+            state.stepScales 1
+            state.setCursors [[4 0]]
+            state.delete 'back'
+            text 0 ▸ '  a'
+            state.stepScales 1
+            state.stepScales -1
+            text 0 ▸ '  a'
+            state.stepScales -1
+            text 0 ▸ '    a'
+    
+        ▸ an edited indent becomes the new base
+    
+            plainSetup true ['        a' 'b'] [8 0]
+            state.stepScales 1
+            state.insertTab()
+            text 0 ▸ '      a'
+            state.stepScales -1
+            text 0 ▸ '            a'
+    
+        ▸ stepping keeps the indent without the toggle
+    
+            plainSetup false ['        a' 'b'] [8 0]
+            state.stepScales 1
+            text 0                  ▸ '        a'
+    
+        ▸ stepping rounds the indent
+    
+            plainSetup true ['     a' '      b']
+            state.stepScales 1
+            text 0                  ▸ '   a'
+            state.setCursors [[0 1]]
+            state.stepScales 2
+            text 1                  ▸ '  b'
+            state.lineScale 1       ▸ 3
+    
+        ▸ stepping reaches every selected full line
+    
+            plainSetup true ['        a' '        b' '        c']
+            state.setSelections [[0 0 9 1]]
+            state.stepScales 1
+            text 0                  ▸ '    a'
+            text 1                  ▸ '    b'
+            text 2                  ▸ '        c'
+    
+        ▸ a scaled run leaves the indent alone
+    
+            plainSetup true ['        abc' 'b']
+            state.setSelections [[8 0 9 0]]
+            state.stepScales 1
+            text 0                  ▸ '        abc'
+    
+        ▸ stepping is one undo step
+    
+            plainSetup true ['        a' 'b']
+            state.stepScales 1
+            state.undo()
+            text 0                  ▸ '        a'
+            state.lineScale 0       ▸ 1
+    
+        ▸ stepping moves the areas of the line
+    
+            plainSetup true ['        abc' 'b']
+            state.setSue 8 0 [32 3 1 '#00ff00']
+            state.stepScales 1
+            text 0                  ▸ '    abc'
+            state.s.sue.filter((a) -> a.value[0] == 32)[0].x ▸ 4
+            state.lineScale 0       ▸ 2
+    
+        ▸ clearing a scale restores the indent
+    
+            plainSetup true ['        a' 'b'] [8 0]
+            state.stepScales 1
+            state.clearScales()
+            text 0                  ▸ '        a'
+            state.mainCursor()      ▸ [8 0]
+            state.lineScale 0       ▸ 1
+    
+        ▸ tab indents by the scaled unit
+    
+            scaledSetup true
+            state.lineScale 0 ▸ 2
+            state.insertTab()
+            text 0 ▸ '  a'
+            state.insertTab()
+            text 0 ▸ '    a'
+    
+            state.setCursors [[0 1]]
+            state.insertTab()
+            text 1 ▸ '    b'
+    
+        ▸ tab keeps four without the toggle
+    
+            scaledSetup false
+            state.insertTab()
+            text 0 ▸ '    a'
+    
+        ▸ tab on a selection indents the lines by their unit
+    
+            scaledSetup true ['a' 'b']
+            state.setSelections [[0 0 1 1]]
+            state.insertTab()
+            text 0 ▸ '  a'
+            text 1 ▸ '    b'
+    
+        ▸ shift tab removes the scaled unit
+    
+            scaledSetup true ['        a' '    b']
+            text 0 ▸ '    a'
+            state.setCursors [[4 0]]
+            state.shiftTab()
+            text 0 ▸ '  a'
+            state.shiftTab()
+            text 0 ▸ 'a'
+            text 1 ▸ '    b'
+    
+        ▸ backspace removes the scaled unit
+    
+            scaledSetup true ['        a' 'b']
+            state.setCursors [[4 0]]
+            state.delete 'back'
+            text 0 ▸ '  a'
+            state.delete 'back'
+            text 0 ▸ 'a'
+    
+        ▸ backspace stops at the scaled tab stop
+    
+            scaledSetup true ['        a' 'b']
+            state.setCursors [[3 0]]
+            state.delete 'back'
+            text 0 ▸ '  a'
+    
+        ▸ backspace removes four without the toggle
+    
+            plainSetup false ['        a' 'b'] [8 0]
+            state.delete 'back'
+            text 0 ▸ '    a'
+    
+        ▸ backspace uses the unit of every cursor line
+    
+            scaledSetup true ['        a' '        b']
+            state.setCursors [[4 0] [8 1]]
+            state.delete 'back'
+            text 0 ▸ '  a'
+            text 1 ▸ '    b'
+    
+        indentOf = li -> text(li).length - text(li).trimStart().length
+    
+        scaledLine = base scale ->
+            plainSetup true [lpad(base)+'x' 'b']
+            state.stepScales 1 for i in 0...scale-1
             state.setCursors [[indentOf(0) 0]]
-            switch op
-                'tab'      ➜ state.insertTab()
-                'shiftTab' ➜ state.shiftTab()
-                'back'     ➜ state.delete 'back'
-        state.stepScales -1 for i in 0...scale-1
-        indentOf 0
-
-    bases  = [0 4 8 12 16 20 24]
-    scales = [2 3 4 5 6 7]
-
-    ▸ tab moves the unit scale indent by four at scale two
-
-        scaledLine 8 2
-        text 0 ▸ '    x'
-        state.insertTab()
-        text 0 ▸ '      x'
-        state.insertTab()
-        text 0 ▸ '        x'
-        state.stepScales -1
-        text 0 ▸ '                x'
-
-    ▸ tab moves the unit scale indent by four at scale three
-
-        scaledLine 8 3
-        text 0 ▸ '   x'
-        state.insertTab()
-        text 0 ▸ '    x'
-        state.insertTab()
-        text 0 ▸ '     x'
-        state.insertTab()
-        text 0 ▸ '       x'
-        state.stepScales -2
-        text 0 ▸ '                    x'
-
-    ▸ a tab can have no visible effect at scale five
-
-        scaledLine 8 5
-        text 0 ▸ '  x'
-        state.insertTab()
-        text 0 ▸ '  x'
-        state.insertTab()
-        text 0 ▸ '   x'
-        state.stepScales -4
-        text 0 ▸ '                x'
-
-    ▸ shift tab moves the unit scale indent by four
-
-        scaledLine 16 3
-        text 0 ▸ '     x'
-        state.shiftTab()
-        text 0 ▸ '    x'
-        state.stepScales -2
-        text 0 ▸ '            x'
-
-    ▸ backspace moves the unit scale indent to the previous stop
-
-        scaledLine 12 3
-        text 0 ▸ '    x'
-        state.delete 'back'
-        text 0 ▸ '   x'
-        state.delete 'back'
-        text 0 ▸ ' x'
-        state.stepScales -2
-        text 0 ▸ '    x'
-
-    ▸ tab and shift tab keep the indent a multiple of four
-
-        results = []
-        wanted  = []
-        for scale in scales
-            for base in bases
-                results.push baseAfter(base scale 'tab' 3)
-                wanted.push base+12
-                results.push baseAfter(base scale 'shiftTab' 3)
-                wanted.push max(0 base-12)
-                results.push baseAfter(base scale 'back' 3)
-                wanted.push max(0 base-12)
-        results ▸ wanted
-
-    ▸ tab and shift tab round trip at every scale
-
-        results = []
-        wanted  = []
-        for scale in scales
-            for base in bases
-                scaledLine base scale
-                state.insertTab() for i in 0...2
+    
+        baseAfter = base scale op times ->
+            scaledLine base scale
+            for i in 0...times
                 state.setCursors [[indentOf(0) 0]]
-                state.shiftTab() for i in 0...2
-                state.stepScales -1 for i in 0...scale-1
-                results.push indentOf(0)
-                wanted.push base
-        results ▸ wanted
-
-    ▸ selected lines use the base of each line
-
-        plainSetup true ['        a' 'b']
-        state.stepScales 1
-        state.setSelections [[0 0 5 0] [0 1 1 1]]
-        state.insertTab()
-        text 0 ▸ '      a'
-        text 1 ▸ '    b'
-        state.shiftTab()
-        text 0 ▸ '    a'
-        text 1 ▸ 'b'
-
-    ▸ every cursor uses the base of its line
-
-        plainSetup true ['        a' '        b']
-        state.stepScales 1
-        state.setCursors [[4 0] [8 1]]
-        state.insertTab()
-        text 0 ▸ '      a'
-        text 1 ▸ '            b'
-
-    ▸ a tab in the text leaves the base alone
-
-        plainSetup true ['        abc' 'b']
-        state.stepScales 1
-        state.setCursors [[5 0]]
-        state.insertTab()
-        text 0 ▸ '    a bc'
-        state.stepScales -1
-        text 0 ▸ '        a bc'
-
-    ▸ tab and shift tab are one undo step
-
-        scaledLine 8 3
-        state.insertTab()
-        state.undo()
-        text 0 ▸ '   x'
-        state.stepScales -2
-        text 0 ▸ '        x'
-
-    ▸ the config is restored
-
-        config.data = savedConfig
-        savedConfig = null
+                switch op
+                    'tab'      ➜ state.insertTab()
+                    'shiftTab' ➜ state.shiftTab()
+                    'back'     ➜ state.delete 'back'
+            state.stepScales -1 for i in 0...scale-1
+            indentOf 0
+    
+        bases  = [0 4 8 12 16 20 24]
+        scales = [2 3 4 5 6 7]
+    
+        ▸ tab moves the unit scale indent by four at scale two
+    
+            scaledLine 8 2
+            text 0 ▸ '    x'
+            state.insertTab()
+            text 0 ▸ '      x'
+            state.insertTab()
+            text 0 ▸ '        x'
+            state.stepScales -1
+            text 0 ▸ '                x'
+    
+        ▸ tab moves the unit scale indent by four at scale three
+    
+            scaledLine 8 3
+            text 0 ▸ '   x'
+            state.insertTab()
+            text 0 ▸ '    x'
+            state.insertTab()
+            text 0 ▸ '     x'
+            state.insertTab()
+            text 0 ▸ '       x'
+            state.stepScales -2
+            text 0 ▸ '                    x'
+    
+        ▸ a tab can have no visible effect at scale five
+    
+            scaledLine 8 5
+            text 0 ▸ '  x'
+            state.insertTab()
+            text 0 ▸ '  x'
+            state.insertTab()
+            text 0 ▸ '   x'
+            state.stepScales -4
+            text 0 ▸ '                x'
+    
+        ▸ shift tab moves the unit scale indent by four
+    
+            scaledLine 16 3
+            text 0 ▸ '     x'
+            state.shiftTab()
+            text 0 ▸ '    x'
+            state.stepScales -2
+            text 0 ▸ '            x'
+    
+        ▸ backspace moves the unit scale indent to the previous stop
+    
+            scaledLine 12 3
+            text 0 ▸ '    x'
+            state.delete 'back'
+            text 0 ▸ '   x'
+            state.delete 'back'
+            text 0 ▸ ' x'
+            state.stepScales -2
+            text 0 ▸ '    x'
+    
+        ▸ tab and shift tab keep the indent a multiple of four
+    
+            results = []
+            wanted  = []
+            for scale in scales
+                for base in bases
+                    results.push baseAfter(base scale 'tab' 3)
+                    wanted.push base+12
+                    results.push baseAfter(base scale 'shiftTab' 3)
+                    wanted.push max(0 base-12)
+                    results.push baseAfter(base scale 'back' 3)
+                    wanted.push max(0 base-12)
+            results ▸ wanted
+    
+        ▸ tab and shift tab round trip at every scale
+    
+            results = []
+            wanted  = []
+            for scale in scales
+                for base in bases
+                    scaledLine base scale
+                    state.insertTab() for i in 0...2
+                    state.setCursors [[indentOf(0) 0]]
+                    state.shiftTab() for i in 0...2
+                    state.stepScales -1 for i in 0...scale-1
+                    results.push indentOf(0)
+                    wanted.push base
+            results ▸ wanted
+    
+        ▸ selected lines use the base of each line
+    
+            plainSetup true ['        a' 'b']
+            state.stepScales 1
+            state.setSelections [[0 0 5 0] [0 1 1 1]]
+            state.insertTab()
+            text 0 ▸ '      a'
+            text 1 ▸ '    b'
+            state.shiftTab()
+            text 0 ▸ '    a'
+            text 1 ▸ 'b'
+    
+        ▸ every cursor uses the base of its line
+    
+            plainSetup true ['        a' '        b']
+            state.stepScales 1
+            state.setCursors [[4 0] [8 1]]
+            state.insertTab()
+            text 0 ▸ '      a'
+            text 1 ▸ '            b'
+    
+        ▸ a tab in the text leaves the base alone
+    
+            plainSetup true ['        abc' 'b']
+            state.stepScales 1
+            state.setCursors [[5 0]]
+            state.insertTab()
+            text 0 ▸ '    a bc'
+            state.stepScales -1
+            text 0 ▸ '        a bc'
+    
+        ▸ tab and shift tab are one undo step
+    
+            scaledLine 8 3
+            state.insertTab()
+            state.undo()
+            text 0 ▸ '   x'
+            state.stepScales -2
+            text 0 ▸ '        x'
+    
+        ▸ the config is restored
+    
+            config.data = savedConfig
+            savedConfig = null
 
     ▸▸ scale slow
     
-      ▸ completion
-
-        setup ext:'kode' layout:[0 0 45 12] mc:[3 2] init:true \ 
-            lines:['funky1 = 1' 'funky2 = 2' 'fun'] \
-            func: -> editor.complete.complete()
-
-        editor.complete.posForCursor [3 2]   ▸ [3 2]
-        cells.row(2).slice(0 6)              ▸ 'funky1'
-        ked.screen.row(4).includes('funky1') ▸ true
-        ked.screen.row(5).includes('funky2') ▸ true
-        cells.get_bg(4 2)                    ▸ theme.selection.span
-        cells.get_bg(5 2)                    ▸ theme.selection.span
-
-        setup ext:'kode' lines:['funky1 = 1' 'funky2 = 2' 'fun']
-
-        editor.complete.chunksForLines state.s.lines  ▸ ['funky1' '=' '1' 'funky2' '=' '2' 'fun']
-        
-        setup ext:'kode' lines:['funky1 = 1 funky3' 'funky2 = 2' 'fun']
-
-        editor.complete.chunksForLines state.s.lines  ▸ ['funky1' '=' '1' 'funky3' 'funky2' '=' '2' 'fun']
-
-        setup ext:'kode' lines:['funky1 = 1' 'funky2 = 2' 'fun'] mc:[3 2] \
-              func: -> editor.complete.complete()
-        
-        editor.complete.words ▸ ['funky1' 'funky2']
-
-        setup ext:'kode' lines:['funky1 = 1 funky3' 'funky2 = 2' 'fun'] mc:[3 2] \
-              func: -> editor.complete.complete()
-        
-        editor.complete.words ▸ ['funky1' 'funky2' 'funky3']
-        
-        setup ext:'kode' mc:[1 2] init:true \
-              lines:['funky1 = 1' 'funky2 = 2' 'f'] \
-              func: -> editor.complete.complete()
-        
-        ked.screen.t.removeImgs()
-        placedAt 0 3      ▸ true
-        placedAt 0 6      ▸ true
-        
-        setup ext:'kode' layout:[0 0 25 12] mc:[16 2] init:true \ 
-              lines:['funky1 = 1' 'funky2 = 2' '...........funky'] \
-              func: -> editor.complete.complete() 
-        
-        ked.screen.t.removeImgs()
-        placedAt 9 3      ▸ true
-        placedAt 8 3      ▸ false
-        placedAt 19 3     ▸ true
-        
-        setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 45 14] mc:[4 0] init:true \
-              lines:['# fu' '' 'funky1 = 1' 'funky2 = 2']  \
-              func: -> editor.complete.complete()
+        ▸ completion
+    
+            setup ext:'kode' layout:[0 0 45 12] mc:[3 2] init:true \ 
+                lines:['funky1 = 1' 'funky2 = 2' 'fun'] \
+                func: -> editor.complete.complete()
+    
+            editor.complete.posForCursor [3 2]   ▸ [3 2]
+            cells.row(2).slice(0 6)              ▸ 'funky1'
+            ked.screen.row(4).includes('funky1') ▸ true
+            ked.screen.row(5).includes('funky2') ▸ true
+            cells.get_bg(4 2)                    ▸ theme.selection.span
+            cells.get_bg(5 2)                    ▸ theme.selection.span
+    
+            setup ext:'kode' lines:['funky1 = 1' 'funky2 = 2' 'fun']
+    
+            editor.complete.chunksForLines state.s.lines  ▸ ['funky1' '=' '1' 'funky2' '=' '2' 'fun']
             
-        ked.screen.t.removeImgs()
-        state.lineHeight 0  ▸ 3
-        placedAt 8 3        ▸ true
-        placedAt 8 6        ▸ true
-        placements().filter((img) -> img.y in [1 2]).length ▸ 0
+            setup ext:'kode' lines:['funky1 = 1 funky3' 'funky2 = 2' 'fun']
     
+            editor.complete.chunksForLines state.s.lines  ▸ ['funky1' '=' '1' 'funky3' 'funky2' '=' '2' 'fun']
     
-      ▸ map
-
-        ▸ the map follows the mapScroll setting
-
-            old = config.data
-
-            setup layout:[0 0 80 10] show:'mapscr'
-
-            config.data = mapScroll: {enable: true}
-            post.emit 'config.loaded' config.data
-            mapscr.visible() ▸ true
-
-            config.data = mapScroll: {enable: false}
-            post.emit 'config.loaded' config.data
-            mapscr.hidden() ▸ true
-
-            post.emit 'popup.hide' 'macro'
-            mapscr.hidden() ▸ true
-
-            post.emit 'popup.show' 'finder'
-            mapscr.hidden() ▸ true
-
-            post.emit 'greet.hide'
-            mapscr.hidden() ▸ true
-
-            config.data = mapScroll: {enable: true}
-            post.emit 'config.loaded' config.data
-            mapscr.visible() ▸ true
-
-            post.emit 'popup.show' 'differ'
-            mapscr.hidden() ▸ true
-
-            post.emit 'popup.hide' 'differ'
-            mapscr.visible() ▸ true
-
-            config.data = old
-
-        ▸ the map shows scaled lines with their real height
-
-            setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 80 10] show:'mapscr' view:[0 0] \
-                  lines:['a' 'b' 'c' 'd' 'e' '# h1' 'f' 'g' 'h' 'i' 'j']
-
-            mapscr.calcView()
-
-            mapscr.topLine                              ▸ 0
-            mapscr.botLine                              ▸ 10
-            mapscr.lineOffset(5)                        ▸ 20
-            mapscr.lineOffset(6)                        ▸ 32
-            mapscr.lineOffset(6) - mapscr.lineOffset(5) ▸ 12
-
-        ▸ the map reloads lines restored by undo
-
-            setup layout:[0 0 80 10] show:'mapscr' lines:['aaa' 'bbb' 'ccc']
-            state.setLines ['aaa' 'XXX' 'bbb' 'ccc']
-            state.undo()
-
-            screen.t.pixels = pixels
-            mapscr.createImages()
-            mapscr.reload()
-            mapscr.calcView()
-            mapscr.drawImages()
-
-            mapscr.imageCache.size         ▸ 3
-            kseg.str(mapscr.getSegls()[1]) ▸ 'bbb'
-
-            screen.t.pixels = undefined
-
-        ▸ a view change moves the knob in the next frame
-
-            setup layout:[0 0 80 10] show:'mapscr' view:[0 0] lines:("l#{i}" for i in 0...40)
-
-            screen.t.pixels = pixels
-            mapscr.createImages()
-            mapscr.calcView()
-            mapscr.drawImages()
-
-            screen.t.out = []
-            state.setView [0 5]
-            screen.t.out ▸ []
-
-            screen.t.pixels = undefined
-
-        ▸ the map follows inserted and removed lines
-
-            setup layout:[0 0 80 10] show:'mapscr' lines:['aaa' 'bbb' 'ccc']
-
-            screen.t.pixels = pixels
-            mapscr.createImages()
-            mapscr.calcView()
-            mapscr.drawImages()
-
-            mapscr.imageCache.size ▸ 3
-
-            state.setLines ['aaa' 'bbb' 'foo' 'bar' 'ccc']
-
-            mapscr.calcView()
-            mapscr.drawImages()
-
-            mapscr.imageCache.size         ▸ 5
-            kseg.str(mapscr.getSegls()[4]) ▸ 'ccc'
-
-            state.loadLines ['aaa' 'bbb' 'ccc']
-
-            mapscr.calcView()
-            mapscr.drawImages()
-
-            mapscr.imageCache.size ▸ 3
-
-            screen.t.pixels = undefined
-
-        ▸ a suspended map waits for the restored view
-
-            setup layout:[0 0 80 20] show:'mapscr' lines:[("old #{i}") for i in 0...1000]
-
-            screen.t.pixels = pixels
-            mapscr.reload()
-
-            screen.t.out = []
-
-            mapscr.suspend()
-
-            state.loadSegls kseg.segls([("new #{i}") for i in 0...2000])
-            state.setView [0 1200]
-
-            mapscr.resume()
-
-            screen.t.written() ▸ ''
-            mapscr.redraw      ▸ true
-
-            mapscr.layout 72 0 8 20
-
-            out = screen.t.written()
-
-            mapscr.topLine > 0              ▸ true
-            mapscr.imageCache.size <= 100   ▸ true
-            out.includes 'a=p,'             ▸ true
-
-            screen.t.pixels = undefined
-
-        ▸ the map only renders the lines it can show
-
-            setup layout:[0 0 80 10] show:'mapscr' view:[0 0] lines:[("line #{i}") for i in 0...2000]
-
-            screen.t.pixels = pixels
-            mapscr.createImages()
-            mapscr.calcView()
-            mapscr.drawImages()
-
-            mapscr.imageCache.size < 60 ▸ true
-
-            screen.t.pixels = undefined
-
-        ▸ undoing an inserted line does not blank the map
-
-            setup layout:[0 0 80 10] show:'mapscr' lines:[("line #{i}") for i in 0...20]
-
-            screen.t.pixels = pixels
-            mapscr.createImages()
-            mapscr.calcView()
-            mapscr.drawImages()
-
-            mapscr.imageCache.size ▸ 20
-
-            uploads  = 0
-            removals = 0
-            send     = screen.t.sendImageData
-            remove   = screen.t.deleteImagesInRange
-
-            screen.t.sendImageData = args... ->
-                uploads += 1
-                send.apply screen.t args
-
-            screen.t.deleteImagesInRange = args... ->
-                removals += 1
-                remove.apply screen.t args
-
-            state.setMainCursor 0 10
-            state.insert '\n'
-
-            mapscr.calcView()
-            mapscr.drawImages()
-
-            removals                      ▸ 0
-            uploads < 5                   ▸ true
-            mapscr.imageCache.size <= 22  ▸ true
-
-            uploads = 0
-            state.undo()
-
-            mapscr.calcView()
-            mapscr.drawImages()
-
-            removals                     ▸ 0
-            uploads < 4                  ▸ true
-            mapscr.imageCache.size       ▸ 20
-
-            screen.t.sendImageData       = send
-            screen.t.deleteImagesInRange = remove
-            screen.t.pixels              = undefined
-
-        ▸ a scaled line gets a taller stripe in the map
-
-            setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 80 10] show:'mapscr' view:[0 0] \
-                  lines:['a' 'b' '# h1' 'c' 'd']
-
-            screen.t.pixels = pixels
-            mapscr.createImages()
-
-            id0 = mapscr.ensureImage 0
-            id2 = mapscr.ensureImage 2
-
-            out = drawn (-> mapscr.drawImages())
-
-            count out "i=#{id0}," ▸ 4
-            count out "i=#{id2}," ▸ 12
-
-            screen.t.pixels = undefined
-
-        ▸ a scaled line is also wider in the map
-
-            setup ext:'md' scales:{md:{h1:7}} layout:[0 0 80 10] show:'mapscr' lines:['#']
-
-            bg   = mapscr.color.bg
-            data = Buffer.alloc (mapscr.cells.cols*csz[0]*mapscr.imageHeight(0)*3)
-
-            mapscr.imageForLine data state.s.lines[0] 0
-
-            ink = false
-            for y in 0...mapscr.imageHeight(0)
-                for x in 0...14
-                    i = (y*mapscr.cells.cols*csz[0]+x)*3
-                    if data[i] != bg[0] or data[i+1] != bg[1] or data[i+2] != bg[2]
-                        ink = true
-            ink ▸ true
-
-            state.setMainCursor 1 0
-            mapscr.calcView()
-            mapscr.cursorPixel(0)[0] - mapscr.mapX  ▸ 14
-            mapscr.cursorPixel(0)[1]                ▸ mapscr.mapY
-
-            setup layout:[0 0 80 10] show:'mapscr' lines:['#']
-
-            data = Buffer.alloc (mapscr.cells.cols*csz[0]*3)
-            mapscr.imageForLine data state.s.lines[0] 0
-
-            data[18] ▸ bg[0]
-            data[19] ▸ bg[1]
-            data[20] ▸ bg[2]
-
-        ▸ the quicky map shows scaled lines at real height
-
-            setup lines:['a' 'b' 'c' 'd' 'e' '# h1' 'f' 'g']
-
-            quickmap.setSyntaxSegls 'md' state.s.lines
-            quickmap.cells.layout 30 0 12 10
-            quickmap.csz = csz
-            quickmap.setScales enable:true md:{h1:3}
-
-            quickmap.lineRows 5          ▸ 3
-            quickmap.lineOffsetPixels 5  ▸ 20
-            quickmap.lineOffsetPixels 6  ▸ 32
-            quickmap.lineOffsetPixels 7  ▸ 36
-
-            quickmap.setScales enable:false md:{h1:3}
-
-            quickmap.lineRows 5          ▸ 1
-            quickmap.lineOffsetPixels 6  ▸ 24
-
-            quickmap.setScales config.data?.scale
-
-        ▸ the quicky map draws a scaled line with the font map
-
-            setup lines:['# h1' 'text']
-
-            quickmap.setSyntaxSegls 'md' state.s.lines
-            quickmap.cells.layout 30 0 12 10
-            quickmap.csz = csz
-            quickmap.setScales enable:true md:{h1:7}
-            quickmap.show()
-
-            screen.t.pixels = pixels
-            quickmap.createImages()
-
-            id  = quickmap.ensureImage 0
-            out = drawn (-> quickmap.drawImages())
-
-            count out "i=#{id}," ▸ 1
-            out.includes('w=120,h=28') ▸ true
-
-            quickmap.hide()
-            quickmap.setScales config.data?.scale
-            screen.t.pixels = undefined
-
-        ▸ the browse map places no lines below its last row
-
-            setup lines:[("line #{i}") for i in 0...100]
-
-            browsemap.setSyntaxSegls 'txt' state.s.lines
-            browsemap.cells.layout 30 0 12 10
-            browsemap.csz = csz
-            browsemap.show()
-
-            screen.t.pixels = pixels
-            screen.t.out = []
-
-            browsemap.createImages()
-            browsemap.drawImages()
-
-            out = screen.t.written()
-
-            browsemap.imageCache.size ▸ 45
-            out.includes '\x1b[11;'   ▸ false
-
-            browsemap.hide()
-            screen.t.pixels = undefined
-
-        ▸ the browse map cuts a scaled line at its bottom edge
-
-            lines = ['text' for i in 0...44]
-            lines.push '# h1'
-
-            setup ext:'md' scales:{md:{h1:7}} lines:lines
-
-            browsemap.setSyntaxSegls 'md' state.s.lines
-            browsemap.cells.layout 30 0 12 10
-            browsemap.csz = csz
-            browsemap.setScales enable:true md:{h1:7}
-            browsemap.show()
-
-            screen.t.pixels = pixels
-            screen.t.out = []
-
-            browsemap.createImages()
-            browsemap.drawImages()
-
-            screen.t.written().includes 'y=0,w=120,h=4' ▸ true
-
-            browsemap.hide()
-            browsemap.setScales config.data?.scale
-            screen.t.pixels = undefined
-
-        ▸ clicking a cut line in the map keeps the row offset
-
-            lines = []
-            for i in 0...20
+            setup ext:'kode' lines:['funky1 = 1' 'funky2 = 2' 'fun'] mc:[3 2] \
+                  func: -> editor.complete.complete()
+            
+            editor.complete.words ▸ ['funky1' 'funky2']
+    
+            setup ext:'kode' lines:['funky1 = 1 funky3' 'funky2 = 2' 'fun'] mc:[3 2] \
+                  func: -> editor.complete.complete()
+            
+            editor.complete.words ▸ ['funky1' 'funky2' 'funky3']
+            
+            setup ext:'kode' mc:[1 2] init:true \
+                  lines:['funky1 = 1' 'funky2 = 2' 'f'] \
+                  func: -> editor.complete.complete()
+            
+            ked.screen.t.removeImgs()
+            placedAt 0 3      ▸ true
+            placedAt 0 6      ▸ true
+            
+            setup ext:'kode' layout:[0 0 25 12] mc:[16 2] init:true \ 
+                  lines:['funky1 = 1' 'funky2 = 2' '...........funky'] \
+                  func: -> editor.complete.complete() 
+            
+            ked.screen.t.removeImgs()
+            placedAt 9 3      ▸ true
+            placedAt 8 3      ▸ false
+            placedAt 19 3     ▸ true
+            
+            setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 45 14] mc:[4 0] init:true \
+                  lines:['# fu' '' 'funky1 = 1' 'funky2 = 2']  \
+                  func: -> editor.complete.complete()
+                
+            ked.screen.t.removeImgs()
+            state.lineHeight 0  ▸ 3
+            placedAt 8 3        ▸ true
+            placedAt 8 6        ▸ true
+            placements().filter((img) -> img.y in [1 2]).length ▸ 0
+        
+        
+        ▸ map
+    
+            ▸ the map follows the mapScroll setting
+    
+                old = config.data
+    
+                setup layout:[0 0 80 10] show:'mapscr'
+    
+                config.data = mapScroll: {enable: true}
+                post.emit 'config.loaded' config.data
+                mapscr.visible() ▸ true
+    
+                config.data = mapScroll: {enable: false}
+                post.emit 'config.loaded' config.data
+                mapscr.hidden() ▸ true
+    
+                post.emit 'popup.hide' 'macro'
+                mapscr.hidden() ▸ true
+    
+                post.emit 'popup.show' 'finder'
+                mapscr.hidden() ▸ true
+    
+                post.emit 'greet.hide'
+                mapscr.hidden() ▸ true
+    
+                config.data = mapScroll: {enable: true}
+                post.emit 'config.loaded' config.data
+                mapscr.visible() ▸ true
+    
+                post.emit 'popup.show' 'differ'
+                mapscr.hidden() ▸ true
+    
+                post.emit 'popup.hide' 'differ'
+                mapscr.visible() ▸ true
+    
+                config.data = old
+    
+            ▸ the map shows scaled lines with their real height
+    
+                setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 80 10] show:'mapscr' view:[0 0] \
+                      lines:['a' 'b' 'c' 'd' 'e' '# h1' 'f' 'g' 'h' 'i' 'j']
+    
+                mapscr.calcView()
+    
+                mapscr.topLine                              ▸ 0
+                mapscr.botLine                              ▸ 10
+                mapscr.lineOffset(5)                        ▸ 20
+                mapscr.lineOffset(6)                        ▸ 32
+                mapscr.lineOffset(6) - mapscr.lineOffset(5) ▸ 12
+    
+            ▸ the map reloads lines restored by undo
+    
+                setup layout:[0 0 80 10] show:'mapscr' lines:['aaa' 'bbb' 'ccc']
+                state.setLines ['aaa' 'XXX' 'bbb' 'ccc']
+                state.undo()
+    
+                screen.t.pixels = pixels
+                mapscr.createImages()
+                mapscr.reload()
+                mapscr.calcView()
+                mapscr.drawImages()
+    
+                mapscr.imageCache.size         ▸ 3
+                kseg.str(mapscr.getSegls()[1]) ▸ 'bbb'
+    
+                screen.t.pixels = undefined
+    
+            ▸ a view change moves the knob in the next frame
+    
+                setup layout:[0 0 80 10] show:'mapscr' view:[0 0] lines:("l#{i}" for i in 0...40)
+    
+                screen.t.pixels = pixels
+                mapscr.createImages()
+                mapscr.calcView()
+                mapscr.drawImages()
+    
+                screen.t.out = []
+                state.setView [0 5]
+                screen.t.out ▸ []
+    
+                screen.t.pixels = undefined
+    
+            ▸ the map follows inserted and removed lines
+    
+                setup layout:[0 0 80 10] show:'mapscr' lines:['aaa' 'bbb' 'ccc']
+    
+                screen.t.pixels = pixels
+                mapscr.createImages()
+                mapscr.calcView()
+                mapscr.drawImages()
+    
+                mapscr.imageCache.size ▸ 3
+    
+                state.setLines ['aaa' 'bbb' 'foo' 'bar' 'ccc']
+    
+                mapscr.calcView()
+                mapscr.drawImages()
+    
+                mapscr.imageCache.size         ▸ 5
+                kseg.str(mapscr.getSegls()[4]) ▸ 'ccc'
+    
+                state.loadLines ['aaa' 'bbb' 'ccc']
+    
+                mapscr.calcView()
+                mapscr.drawImages()
+    
+                mapscr.imageCache.size ▸ 3
+    
+                screen.t.pixels = undefined
+    
+            ▸ a suspended map waits for the restored view
+    
+                setup layout:[0 0 80 20] show:'mapscr' lines:[("old #{i}") for i in 0...1000]
+    
+                screen.t.pixels = pixels
+                mapscr.reload()
+    
+                screen.t.out = []
+    
+                mapscr.suspend()
+    
+                state.loadSegls kseg.segls([("new #{i}") for i in 0...2000])
+                state.setView [0 1200]
+    
+                mapscr.resume()
+    
+                screen.t.written() ▸ ''
+                mapscr.redraw      ▸ true
+    
+                mapscr.layout 72 0 8 20
+    
+                out = screen.t.written()
+    
+                mapscr.topLine > 0              ▸ true
+                mapscr.imageCache.size <= 100   ▸ true
+                out.includes 'a=p,'             ▸ true
+    
+                screen.t.pixels = undefined
+    
+            ▸ the map only renders the lines it can show
+    
+                setup layout:[0 0 80 10] show:'mapscr' view:[0 0] lines:[("line #{i}") for i in 0...2000]
+    
+                screen.t.pixels = pixels
+                mapscr.createImages()
+                mapscr.calcView()
+                mapscr.drawImages()
+    
+                mapscr.imageCache.size < 60 ▸ true
+    
+                screen.t.pixels = undefined
+    
+            ▸ undoing an inserted line does not blank the map
+    
+                setup layout:[0 0 80 10] show:'mapscr' lines:[("line #{i}") for i in 0...20]
+    
+                screen.t.pixels = pixels
+                mapscr.createImages()
+                mapscr.calcView()
+                mapscr.drawImages()
+    
+                mapscr.imageCache.size ▸ 20
+    
+                uploads  = 0
+                removals = 0
+                send     = screen.t.sendImageData
+                remove   = screen.t.deleteImagesInRange
+    
+                screen.t.sendImageData = args... ->
+                    uploads += 1
+                    send.apply screen.t args
+    
+                screen.t.deleteImagesInRange = args... ->
+                    removals += 1
+                    remove.apply screen.t args
+    
+                state.setMainCursor 0 10
+                state.insert '\n'
+    
+                mapscr.calcView()
+                mapscr.drawImages()
+    
+                removals                      ▸ 0
+                uploads < 5                   ▸ true
+                mapscr.imageCache.size <= 22  ▸ true
+    
+                uploads = 0
+                state.undo()
+    
+                mapscr.calcView()
+                mapscr.drawImages()
+    
+                removals                     ▸ 0
+                uploads < 4                  ▸ true
+                mapscr.imageCache.size       ▸ 20
+    
+                screen.t.sendImageData       = send
+                screen.t.deleteImagesInRange = remove
+                screen.t.pixels              = undefined
+    
+            ▸ a scaled line gets a taller stripe in the map
+    
+                setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 80 10] show:'mapscr' view:[0 0] \
+                      lines:['a' 'b' '# h1' 'c' 'd']
+    
+                screen.t.pixels = pixels
+                mapscr.createImages()
+    
+                id0 = mapscr.ensureImage 0
+                id2 = mapscr.ensureImage 2
+    
+                out = drawn (-> mapscr.drawImages())
+    
+                count out "i=#{id0}," ▸ 4
+                count out "i=#{id2}," ▸ 12
+    
+                screen.t.pixels = undefined
+    
+            ▸ a scaled line is also wider in the map
+    
+                setup ext:'md' scales:{md:{h1:7}} layout:[0 0 80 10] show:'mapscr' lines:['#']
+    
+                bg   = mapscr.color.bg
+                data = Buffer.alloc (mapscr.cells.cols*csz[0]*mapscr.imageHeight(0)*3)
+    
+                mapscr.imageForLine data state.s.lines[0] 0
+    
+                ink = false
+                for y in 0...mapscr.imageHeight(0)
+                    for x in 0...14
+                        i = (y*mapscr.cells.cols*csz[0]+x)*3
+                        if data[i] != bg[0] or data[i+1] != bg[1] or data[i+2] != bg[2]
+                            ink = true
+                ink ▸ true
+    
+                state.setMainCursor 1 0
+                mapscr.calcView()
+                mapscr.cursorPixel(0)[0] - mapscr.mapX  ▸ 14
+                mapscr.cursorPixel(0)[1]                ▸ mapscr.mapY
+    
+                setup layout:[0 0 80 10] show:'mapscr' lines:['#']
+    
+                data = Buffer.alloc (mapscr.cells.cols*csz[0]*3)
+                mapscr.imageForLine data state.s.lines[0] 0
+    
+                data[18] ▸ bg[0]
+                data[19] ▸ bg[1]
+                data[20] ▸ bg[2]
+    
+            ▸ the quicky map shows scaled lines at real height
+    
+                setup lines:['a' 'b' 'c' 'd' 'e' '# h1' 'f' 'g']
+    
+                quickmap.setSyntaxSegls 'md' state.s.lines
+                quickmap.cells.layout 30 0 12 10
+                quickmap.csz = csz
+                quickmap.setScales enable:true md:{h1:3}
+    
+                quickmap.lineRows 5          ▸ 3
+                quickmap.lineOffsetPixels 5  ▸ 20
+                quickmap.lineOffsetPixels 6  ▸ 32
+                quickmap.lineOffsetPixels 7  ▸ 36
+    
+                quickmap.setScales enable:false md:{h1:3}
+    
+                quickmap.lineRows 5          ▸ 1
+                quickmap.lineOffsetPixels 6  ▸ 24
+    
+                quickmap.setScales config.data?.scale
+    
+            ▸ the quicky map draws a scaled line with the font map
+    
+                setup lines:['# h1' 'text']
+    
+                quickmap.setSyntaxSegls 'md' state.s.lines
+                quickmap.cells.layout 30 0 12 10
+                quickmap.csz = csz
+                quickmap.setScales enable:true md:{h1:7}
+                quickmap.show()
+    
+                screen.t.pixels = pixels
+                quickmap.createImages()
+    
+                id  = quickmap.ensureImage 0
+                out = drawn (-> quickmap.drawImages())
+    
+                count out "i=#{id}," ▸ 1
+                out.includes('w=120,h=28') ▸ true
+    
+                quickmap.hide()
+                quickmap.setScales config.data?.scale
+                screen.t.pixels = undefined
+    
+            ▸ the browse map places no lines below its last row
+    
+                setup lines:[("line #{i}") for i in 0...100]
+    
+                browsemap.setSyntaxSegls 'txt' state.s.lines
+                browsemap.cells.layout 30 0 12 10
+                browsemap.csz = csz
+                browsemap.show()
+    
+                screen.t.pixels = pixels
+                screen.t.out = []
+    
+                browsemap.createImages()
+                browsemap.drawImages()
+    
+                out = screen.t.written()
+    
+                browsemap.imageCache.size ▸ 45
+                out.includes '\x1b[11;'   ▸ false
+    
+                browsemap.hide()
+                screen.t.pixels = undefined
+    
+            ▸ the browse map cuts a scaled line at its bottom edge
+    
+                lines = ['text' for i in 0...44]
                 lines.push '# h1'
-                lines.push 'text' for j in 0...9
-
-            setup ext:'md' scales:{md:{h1:7}} layout:[0 0 80 10] show:'mapscr' view:[0 0] lines:lines
-
-            mapscr.calcView()
-            mapscr.scrollToPixel [0 (mapscr.mapY + mapscr.lineOffset(0) + 12)]
-
-            state.s.view[1]      ▸ 0
-            state.s.scrollOffset ▸ 3
-
-            setup ext:'md' scales:{md:{h1:7}} init:true
-
-            cells.get_char 0 0 ▸ ' '
-            cells.get_char 0 3 ▸ ' '
-            cells.get_char 0 4 ▸ 't'
-
-        ▸ the map cuts a line at its top edge
-
-            setup ext:'md' scales:{md:{h1:7}} layout:[0 0 80 10] show:'mapscr' view:[0 10] \
-                  lines:['# h1' for i in 0...20]
-
-            screen.t.pixels = pixels
-            mapscr.createImages()
-            mapscr.calcView()
-
-            mapscr.topRow       ▸ 48
-            mapscr.topLine      ▸ 6
-            mapscr.lineOffset 6 ▸ -24
-
-            id  = mapscr.ensureImage 6
-            out = drawn (-> mapscr.drawImages())
-
-            count out "i=#{id}," ▸ 1
-            out.includes("y=24,w=#{mapscr.cells.cols*csz[0]},h=4") ▸ true
-
-            screen.t.pixels = undefined
-
-        ▸ the map cuts a line at its bottom edge
-
-            setup ext:'md' scales:{md:{h1:7}} layout:[0 0 80 10] show:'mapscr' view:[0 0] \
-                  lines:['# h1' for i in 0...20]
-
-            screen.t.pixels = pixels
-            mapscr.createImages()
-            mapscr.calcView()
-
-            mapscr.lineOffset(7) ▸ 196
-
-            id  = mapscr.ensureImage 7
-            out = drawn (-> mapscr.drawImages())
-
-            count out "i=#{id}," ▸ 1
-            out.includes("y=0,w=#{mapscr.cells.cols*csz[0]},h=4") ▸ true
-
-            screen.t.pixels = undefined
-
-        ▸ the map cursors scale vertically with their line
-
-            setup ext:'md' scales:{md:{h1:3}} layout:[0 0 80 10] show:'mapscr' view:[0 0] \
-                  cursors:[[[1 3] [1 1]] main:[1 3] adjust:false] \
-                  lines:['a' 'b' 'c' '# h1' 'd']
-
-            mapscr.csz = [10 40]
-            squares.onResize screen.cols screen.rows null [10 40]
-            screen.t.pixels = pixels
-            mapscr.calcView()
-
-            out = drawn (-> mapscr.drawCursors())
-
-            out.includes 'w=4,h=12'  ▸ true
-            out.includes 'w=2,h=4'   ▸ true
-            out.includes 'w=8,h=12'  ▸ true
-
-            mapscr.csz = csz
-            squares.onResize screen.cols screen.rows null csz
-            screen.t.pixels = undefined
-
-        ▸ a normal map cursor keeps the height of one row
-
-            setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 80 10] show:'mapscr' view:[0 0] \
-                  cursors:[[[1 0] [0 2]] main:0 adjust:false] \
-                  lines:['a' '# h1' 'b']
-
-            squares.onResize screen.cols screen.rows null csz
-            screen.t.pixels = pixels
-            mapscr.calcView()
-
-            out = drawn (-> mapscr.drawCursors())
-
-            count out 'w=4,h=4' ▸ 1
-            count out 'w=2,h=4' ▸ 1
-
-            screen.t.pixels = undefined
-
-        ▸ the map cuts a tall cursor at its bottom edge
-
-            lines = ['x' for i in 0...110]
-            lines[104] = '# h1'
-
-            setup ext:'md' scales:{md:{h1:3}} layout:[0 0 80 10] show:'mapscr' view:[0 55] lines:lines \
-                  cursors:[[[1 104]] main:0 adjust:false]
-
-            mapscr.csz = [10 40]
-            squares.onResize screen.cols screen.rows null [10 40]
-            screen.t.pixels = pixels
-            mapscr.calcView()
-
-            mapscr.lineOffset 104  ▸ 392
-            mapscr.mapHeight       ▸ 400
-
-            out = drawn (-> mapscr.drawCursors())
-
-            out.includes 'w=4,h=8' ▸ true
-            out.includes 'w=8,h=8' ▸ true
-
-            mapscr.csz = csz
-            squares.onResize screen.cols screen.rows null csz
-            screen.t.pixels = undefined
-
-        ▸ map selection and highlights scale with the line
-
-            setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 80 10] show:'mapscr' view:[0 0] \
-                  lines:['a' 'b' '# h1' '## h2'] hl:[[0 3 4 3]] \
-                  func: -> state.setSelections [[0 2 4 2]]
-
-            mapscr.csz = [10 40]
-            squares.onResize screen.cols screen.rows null [10 40]
-            screen.t.pixels = pixels
-            mapscr.calcView()
-
-            out = drawn (-> mapscr.drawHighlights())
-
-            out.includes 'w=10,h=12' ▸ true
-            out.includes 'w=10,h=8'  ▸ true
-
-            mapscr.csz = csz
-            squares.onResize screen.cols screen.rows null csz
-            screen.t.pixels = undefined
-
-        ▸ the main cursor marker stays when off the map
-
-            setup layout:[0 0 80 10] show:'mapscr' view:[0 0] lines:['a' 'b' 'c'] \
-                  cursors:[[[100 0] [0 2]] main:[100 0] adjust:false]
-
-            squares.onResize screen.cols screen.rows null csz
-            screen.t.pixels = pixels
-            mapscr.calcView()
-
-            out = drawn (-> mapscr.drawCursors())
-
-            out.includes 'w=8,h=4' ▸ true
-            out.includes 'w=4,h=4' ▸ false
-
-            screen.t.pixels = undefined
-
-        ▸ the map follows display rows at the end of a file
-
-            lines = ('text' for i in 0...200)
-            lines[i*10] = '# h1' for i in 0...20
-
-            setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 80 10] show:'mapscr' view:[0 100] lines:lines
-
-            mapscr.calcView()
-
-            mapscr.topLine           ▸ 81
-            mapscr.lineOffset(100)   ▸ 84
-            mapscr.lineOffset(100) < mapscr.cells.rows*20 ▸ true
-
-        ▸ a sue line scale rebuilds the map with font images
-
-            setup layout:[0 0 80 10] show:'mapscr' lines:['aaa' 'bbb' 'ccc']
-
-            screen.t.pixels = pixels
-            mapscr.createImages()
-
-            mapscr.textLine    0 ▸ false
-            mapscr.imageHeight 0 ▸ 1
-
-            state.stepScales 4
-
-            mapscr.textLine    0 ▸ true
-            mapscr.imageHeight 0 ▸ 20
-
-            screen.t.out = []
-            mapscr.calcView()
-            mapscr.drawImages()
-
-            screen.t.written().includes 'v=20' ▸ true
-
-            screen.t.pixels = undefined
-
-  ▸ cleanup
+    
+                setup ext:'md' scales:{md:{h1:7}} lines:lines
+    
+                browsemap.setSyntaxSegls 'md' state.s.lines
+                browsemap.cells.layout 30 0 12 10
+                browsemap.csz = csz
+                browsemap.setScales enable:true md:{h1:7}
+                browsemap.show()
+    
+                screen.t.pixels = pixels
+                screen.t.out = []
+    
+                browsemap.createImages()
+                browsemap.drawImages()
+    
+                screen.t.written().includes 'y=0,w=120,h=4' ▸ true
+    
+                browsemap.hide()
+                browsemap.setScales config.data?.scale
+                screen.t.pixels = undefined
+    
+            ▸ clicking a cut line in the map keeps the row offset
+    
+                lines = []
+                for i in 0...20
+                    lines.push '# h1'
+                    lines.push 'text' for j in 0...9
+    
+                setup ext:'md' scales:{md:{h1:7}} layout:[0 0 80 10] show:'mapscr' view:[0 0] lines:lines
+    
+                mapscr.calcView()
+                mapscr.scrollToPixel [0 (mapscr.mapY + mapscr.lineOffset(0) + 12)]
+    
+                state.s.view[1]      ▸ 0
+                state.s.scrollOffset ▸ 3
+    
+                setup ext:'md' scales:{md:{h1:7}} init:true
+    
+                cells.get_char 0 0 ▸ ' '
+                cells.get_char 0 3 ▸ ' '
+                cells.get_char 0 4 ▸ 't'
+    
+            ▸ the map cuts a line at its top edge
+    
+                setup ext:'md' scales:{md:{h1:7}} layout:[0 0 80 10] show:'mapscr' view:[0 10] \
+                      lines:['# h1' for i in 0...20]
+    
+                screen.t.pixels = pixels
+                mapscr.createImages()
+                mapscr.calcView()
+    
+                mapscr.topRow       ▸ 48
+                mapscr.topLine      ▸ 6
+                mapscr.lineOffset 6 ▸ -24
+    
+                id  = mapscr.ensureImage 6
+                out = drawn (-> mapscr.drawImages())
+    
+                count out "i=#{id}," ▸ 1
+                out.includes("y=24,w=#{mapscr.cells.cols*csz[0]},h=4") ▸ true
+    
+                screen.t.pixels = undefined
+    
+            ▸ the map cuts a line at its bottom edge
+    
+                setup ext:'md' scales:{md:{h1:7}} layout:[0 0 80 10] show:'mapscr' view:[0 0] \
+                      lines:['# h1' for i in 0...20]
+    
+                screen.t.pixels = pixels
+                mapscr.createImages()
+                mapscr.calcView()
+    
+                mapscr.lineOffset(7) ▸ 196
+    
+                id  = mapscr.ensureImage 7
+                out = drawn (-> mapscr.drawImages())
+    
+                count out "i=#{id}," ▸ 1
+                out.includes("y=0,w=#{mapscr.cells.cols*csz[0]},h=4") ▸ true
+    
+                screen.t.pixels = undefined
+    
+            ▸ the map cursors scale vertically with their line
+    
+                setup ext:'md' scales:{md:{h1:3}} layout:[0 0 80 10] show:'mapscr' view:[0 0] \
+                      cursors:[[[1 3] [1 1]] main:[1 3] adjust:false] \
+                      lines:['a' 'b' 'c' '# h1' 'd']
+    
+                mapscr.csz = [10 40]
+                squares.onResize screen.cols screen.rows null [10 40]
+                screen.t.pixels = pixels
+                mapscr.calcView()
+    
+                out = drawn (-> mapscr.drawCursors())
+    
+                out.includes 'w=4,h=12'  ▸ true
+                out.includes 'w=2,h=4'   ▸ true
+                out.includes 'w=8,h=12'  ▸ true
+    
+                mapscr.csz = csz
+                squares.onResize screen.cols screen.rows null csz
+                screen.t.pixels = undefined
+    
+            ▸ a normal map cursor keeps the height of one row
+    
+                setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 80 10] show:'mapscr' view:[0 0] \
+                      cursors:[[[1 0] [0 2]] main:0 adjust:false] \
+                      lines:['a' '# h1' 'b']
+    
+                squares.onResize screen.cols screen.rows null csz
+                screen.t.pixels = pixels
+                mapscr.calcView()
+    
+                out = drawn (-> mapscr.drawCursors())
+    
+                count out 'w=4,h=4' ▸ 1
+                count out 'w=2,h=4' ▸ 1
+    
+                screen.t.pixels = undefined
+    
+            ▸ the map cuts a tall cursor at its bottom edge
+    
+                lines = ['x' for i in 0...110]
+                lines[104] = '# h1'
+    
+                setup ext:'md' scales:{md:{h1:3}} layout:[0 0 80 10] show:'mapscr' view:[0 55] lines:lines \
+                      cursors:[[[1 104]] main:0 adjust:false]
+    
+                mapscr.csz = [10 40]
+                squares.onResize screen.cols screen.rows null [10 40]
+                screen.t.pixels = pixels
+                mapscr.calcView()
+    
+                mapscr.lineOffset 104  ▸ 392
+                mapscr.mapHeight       ▸ 400
+    
+                out = drawn (-> mapscr.drawCursors())
+    
+                out.includes 'w=4,h=8' ▸ true
+                out.includes 'w=8,h=8' ▸ true
+    
+                mapscr.csz = csz
+                squares.onResize screen.cols screen.rows null csz
+                screen.t.pixels = undefined
+    
+            ▸ map selection and highlights scale with the line
+    
+                setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 80 10] show:'mapscr' view:[0 0] \
+                      lines:['a' 'b' '# h1' '## h2'] hl:[[0 3 4 3]] \
+                      func: -> state.setSelections [[0 2 4 2]]
+    
+                mapscr.csz = [10 40]
+                squares.onResize screen.cols screen.rows null [10 40]
+                screen.t.pixels = pixels
+                mapscr.calcView()
+    
+                out = drawn (-> mapscr.drawHighlights())
+    
+                out.includes 'w=10,h=12' ▸ true
+                out.includes 'w=10,h=8'  ▸ true
+    
+                mapscr.csz = csz
+                squares.onResize screen.cols screen.rows null csz
+                screen.t.pixels = undefined
+    
+            ▸ the main cursor marker stays when off the map
+    
+                setup layout:[0 0 80 10] show:'mapscr' view:[0 0] lines:['a' 'b' 'c'] \
+                      cursors:[[[100 0] [0 2]] main:[100 0] adjust:false]
+    
+                squares.onResize screen.cols screen.rows null csz
+                screen.t.pixels = pixels
+                mapscr.calcView()
+    
+                out = drawn (-> mapscr.drawCursors())
+    
+                out.includes 'w=8,h=4' ▸ true
+                out.includes 'w=4,h=4' ▸ false
+    
+                screen.t.pixels = undefined
+    
+            ▸ the map follows display rows at the end of a file
+    
+                lines = ('text' for i in 0...200)
+                lines[i*10] = '# h1' for i in 0...20
+    
+                setup ext:'md' scales:{md:{h1:3 h2:2}} layout:[0 0 80 10] show:'mapscr' view:[0 100] lines:lines
+    
+                mapscr.calcView()
+    
+                mapscr.topLine           ▸ 81
+                mapscr.lineOffset(100)   ▸ 84
+                mapscr.lineOffset(100) < mapscr.cells.rows*20 ▸ true
+    
+            ▸ a sue line scale rebuilds the map with font images
+    
+                setup layout:[0 0 80 10] show:'mapscr' lines:['aaa' 'bbb' 'ccc']
+    
+                screen.t.pixels = pixels
+                mapscr.createImages()
+    
+                mapscr.textLine    0 ▸ false
+                mapscr.imageHeight 0 ▸ 1
+    
+                state.stepScales 4
+    
+                mapscr.textLine    0 ▸ true
+                mapscr.imageHeight 0 ▸ 20
+    
+                screen.t.out = []
+                mapscr.calcView()
+                mapscr.drawImages()
+    
+                screen.t.written().includes 'v=20' ▸ true
+    
+                screen.t.pixels = undefined
+
+    ▸ cleanup
   
         ked.newFile()
