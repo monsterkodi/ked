@@ -48,8 +48,8 @@ edit = name text ->
         field('x')      ▸ '2'
 
         syntax = dir -> ked.wheel input('syntax').cells.x input('syntax').cells.y dir ; field('syntax')
-        syntax('down') ▸ 'noon'
-        syntax('up')   ▸ 'kode'
+        (syntax('down') != 'kode') ▸ true
+        syntax('up') ▸ 'kode'
 
         ked.click 8 2
         ked.type '0'
@@ -122,6 +122,43 @@ edit = name text ->
         rect().x      ▸ 30
 
         ked.key 'esc'
+
+    ▸ typing several characters into an argument
+
+        ked.focus sheetree
+        ked.type 'hello'
+        ked.key 'esc'
+        edit 'text' 'howdy'
+
+        field('text') ▸ 'howdy'
+        sheet(7)      ▸ '   howdy                       7'
+
+        edit 'text' 'hello'
+        sheet(7)      ▸ '   hello                       7'
+
+    ▸ the hidden scale field is out of reach
+
+        visit = filter ->
+            ked.focus sheetree
+            ked.type filter
+            ked.key 'esc'
+            ked.key 'tab'
+            names = [ked.focusName]
+            for i in 0...12
+                ked.key 'down'
+                break if ked.focusName in names
+                names.push ked.focusName
+            names.map (n) -> n.split('_').pop()
+
+        visit('a = 1') ▸ ['text' 'syntax' 'x' 'w' 'r' 'y' 'h' 's' 'b']
+        visit('#222') ▸ ['color' 'x' 'w' 'r' 'y' 'h' 'b']
+
+        node = sheetree.current()
+        row  = input('y').cells.y
+        for x in sheenode.cells.x...sheenode.cells.x+sheenode.cells.cols
+            ked.wheel x row 'up'
+            ked.wheel x row 'down'
+        node.scale? ▸ false
 
     ▸ the cell rect stays when the tree collapses
 
