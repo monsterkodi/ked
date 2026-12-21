@@ -339,6 +339,8 @@ use                 ◆ dirtree shelf
         if @hidden() ➜ post.emit 'focus' 'editor'
                      ➜ @focusTree()
 
+    close: => if @active ➜ @onToggle()
+    
     onShow: =>
 
         if @hidden() ➜ @onToggle()

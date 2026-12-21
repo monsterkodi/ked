@@ -305,8 +305,7 @@ radio   = picker.radio
         
   ▸ cleanup
     
-        funcol.close()
-        editor.setup()
+        ked.cleanup()
 
 ▸ color
 

@@ -240,10 +240,8 @@ dims = node      -> [node.w node.h]
             st.s.selections         ▸ [[6 0 9 0]]
             
     ▸ cleanup
-            
-        ked.newFile()
-        editor.gutter.show()
-        editor.setup()
+                    
+        ked.cleanup()
 
     ▸ pattern
 

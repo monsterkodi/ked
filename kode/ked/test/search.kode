@@ -417,7 +417,7 @@ fixture = name files opt={} ◯->
     ▸ cleanup
     
         replacer.onEscape()
-        editor.setup()
+        ked.cleanup()
 
   ▸ kacher
 

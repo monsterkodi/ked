@@ -303,7 +303,7 @@ key   = combo   -> editor.grabFocus() ; editor.onKey combo type:'press' combo:co
 
       ▸ merging
 
-        from = (changes) -> gitblock.fromDiff changes:changes
+        from = changes -> gitblock.fromDiff changes:changes
 
         b = from [{line:2 old:['b' 'x' 'y'] new:['B']}]
 
@@ -347,7 +347,7 @@ key   = combo   -> editor.grabFocus() ; editor.onKey combo type:'press' combo:co
 
       ▸ revert
 
-        rv = (lines changes) ->
+        rv = lines changes ->
             block = gitblock.fromDiff(changes:changes)[0]
             entry = gitblock.revert block lines
             reverted = gitblock.applyRevert entry lines
@@ -412,7 +412,7 @@ key   = combo   -> editor.grabFocus() ; editor.onKey combo type:'press' combo:co
 
       ▸ undone block
 
-        undone = (lines changes) ->
+        undone = lines changes ->
             block = gitblock.fromDiff(changes:changes)[0]
             entry = gitblock.revert block lines
             reverted = gitblock.applyRevert entry lines
@@ -431,6 +431,5 @@ key   = combo   -> editor.grabFocus() ; editor.onKey combo type:'press' combo:co
 
     ▸ cleanup
   
-        ked.newFile()
-        editor.setup()
+        ked.cleanup()
         

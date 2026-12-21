@@ -386,6 +386,5 @@ press = key ->
 
     ▸ cleanup
   
-        ked.newFile()
-        editor.setup()
+        ked.cleanup()
         

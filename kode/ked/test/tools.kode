@@ -627,6 +627,5 @@ mat = (cols rows) ->
 
   ▸ cleanup
   
-    ked.newFile()
-    editor.setup()
+    ked.cleanup()
     

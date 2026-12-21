@@ -2079,6 +2079,5 @@ placedAt   = x y -> placements().some (img) -> img.x == cells.wx(x) and img.y ==
 
     ▸ cleanup
   
-        ked.newFile()
-        editor.setup()
+        ked.cleanup()
         
