@@ -804,6 +804,7 @@ indexed = files ◯->
         funcol.setActive true
         funcol.showUniko()
         funcol.visible() ▸ true
+        funcol.uniko.hide()
         funcol.onFuncolToggle()
 
         post.emit = orig

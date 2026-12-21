@@ -9,10 +9,6 @@ file     = ked.testPath 'files/sheet/nodes.sheet'
 loadSheet = ◯->
     ◯ ked.load 'files/sheet/nodes.sheet'
     ked.key 'alt+cmd+]' if not ked.funcol.visible()
-    if ked.funcol.uniko.visible()
-        ked.focus ked.funcol.uniko
-        ked.key 'down'
-        ked.key 'esc'
 
 sheet = y -> ked.row(y)[0...ked.funcol.cells.x].trimEnd()
 pick  = row -> ked.click sheetree.cells.x+4 sheetree.cells.y+row
