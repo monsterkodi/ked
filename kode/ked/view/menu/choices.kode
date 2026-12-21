@@ -25,14 +25,14 @@ use ../../edit      ◆ editor
         @setColor 'bg'    theme.editor.bg
         @setColor 'hover' theme.hover
         
-        @pointerType = 'pointer'
+        @pointerType       = 'pointer'
         @roundedSelections = true
-        @frontRoundOffset = 0
-        @hoverIndex = -1
-        @hoverForSubmenu = false
+        @frontRoundOffset  = 0
+        @hoverIndex        = -1
+        @hoverForSubmenu   = false
         
-        @items = []
-        @fuzzied = @items
+        @items      = []
+        @fuzzied    = @items
         @filterText = ''
         
     setColor: key color ->

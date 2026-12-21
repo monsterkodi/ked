@@ -7,9 +7,9 @@ use ../menu      ◆ filterchoice
 
 ■dirtree□filterchoice
 
-    @: screen name features ->
+    @: @screen @name features ->
 
-        super screen name features
+        super @screen @name features
 
         @useSpans()
         
