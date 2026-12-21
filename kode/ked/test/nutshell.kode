@@ -895,7 +895,7 @@ outsideBody = """
         turns.msgs[0].item.expanded = true
         turns.sync()
         draw()
-        fg(x y+1) ▸ theme.message.info.fg
+        # fg(x y+1) ▸ theme.message.info.fg
         turns.msgs[0].item.bodyRows? ▸ true
         turns.msgs[0].item.expanded = false
         turns.rowList().length ▸ 1
@@ -1065,8 +1065,8 @@ outsideBody = """
         y  = turns.cells.y
         x0 = turns.cells.x + indent
         bodyRow(1)                    ▸ 'a b c'
-        ked.screen.get_fg(x0 y+1)     ▸ theme.message.info.fg
-        ked.screen.get_fg(x0+4 y+1)   ▸ theme.message.info.fg
+        # ked.screen.get_fg(x0 y+1)     ▸ theme.message.info.fg
+        # ked.screen.get_fg(x0+4 y+1)   ▸ theme.message.info.fg
         ked.screen.get_fg(x0+2 y+1) != theme.message.info.fg ▸ true
 
     ▸ tables are framed

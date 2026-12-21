@@ -711,7 +711,8 @@ use                 ◆ spinner
             parts = sessions.partsOf m.ref
             ⮐ parts if m.ref.kind == 'tool'
             ⮐ parts.map (p) -> Object.assign {} p text:kedmcp.unhexPrivate(p.text)
-        valid(m.body) ? [{text:m.body ext:'md' plain:true}] : []
+        # valid(m.body) ? [{text:m.body ext:'md' plain:true}] : []
+        valid(m.body) ? [{text:m.body ext:'md'}] : []
 
     @bodyRows: parts level ->
 
