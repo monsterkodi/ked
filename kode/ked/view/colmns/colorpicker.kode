@@ -19,6 +19,7 @@ use ../base         ◆ view colorslider rgbinput radio palette
         @sheetNode     = null
         @bgChanged     = false
         @voided        = [false false]
+        @touched       = [false false]
         @colorStates   = []
 
         @palette    = []
@@ -77,7 +78,7 @@ use ../base         ◆ view colorslider rgbinput radio palette
         @voided[@selectedIndex()] = true
 
         @syncRadio()
-        @updateSheet()
+        @updateSheet @selectedIndex()
         @redraw()
 
     paletteFocused: => @paletteView.hasFocus()
@@ -132,7 +133,7 @@ use ../base         ◆ view colorslider rgbinput radio palette
         @setHex opt.label
 
         @syncAll()
-        @updateSheet()
+        @updateSheet @selectedIndex()
 
         post.emit 'colorpicker.change' @hex()
         @redraw()
@@ -220,20 +221,29 @@ use ../base         ◆ view colorslider rgbinput radio palette
         @voided[@selectedIndex()] = false
         @bgChanged = true if @selectedIndex() == 1
 
-        @updateSheet()
+        @updateSheet @selectedIndex()
 
         post.emit 'colorpicker.change' @hex()
         @redraw()
 
-    updateSheet: =>
+    sheetNodes: =>
+
+        sel = @editor.state.selectedSheetNodes()
+        (@sheetNode in sel) ? sel : [@sheetNode]
+
+    updateSheet: changed =>
 
         ⮐  if not @sheetNode?
 
-        for [idx channel] in [[0 'fg'] [1 'bg']]
-            if @colorVoided idx
-                delete @sheetNode[channel]
-            else if hex = @colorHex idx
-                @sheetNode[channel] = hex
+        @touched[changed] = true if changed?
+
+        for node in @sheetNodes()
+            for [idx channel] in [[0 'fg'] [1 'bg']]
+                continue if node != @sheetNode and not @touched[idx]
+                if @colorVoided idx
+                    delete node[channel]
+                else if hex = @colorHex idx
+                    node[channel] = hex
 
         if @editor.state.rectree?
             @editor.state.updateSheet()
@@ -242,6 +252,7 @@ use ../base         ◆ view colorslider rgbinput radio palette
 
         @bgChanged     = false
         @voided        = [false false]
+        @touched       = [false false]
         @colorStates   = []
         @sheetNode     = opt.node ? null
         @colorReplace  = null
@@ -312,7 +323,7 @@ use ../base         ◆ view colorslider rgbinput radio palette
         state = @editor.state
 
         if state.rectree? and empty state.s.selections
-            if node = state.mcNode()
+            if node = state.selectedSheetNodes()[0] ? state.mcNode()
                 ⮐ {node:node colors:[node.fg node.bg]}
 
         mc    = state.mainCursor()

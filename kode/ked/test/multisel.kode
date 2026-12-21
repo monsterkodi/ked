@@ -213,6 +213,26 @@ frames = ->
         ked.key 'down'
         picked() ▸ []
 
+    ▸ the colorpicker colors all selected nodes
+
+        picker = ked.funcol.colorpicker
+        colors = -> ['one' 'two' 'md'].map (n) -> [find(n).fg find(n).bg]
+
+        at 3 1
+        shift 13 1
+        shift 3 4
+        ked.key 'alt+c'
+        ked.key 'cmd+a' picker.red
+        ked.type '0'
+
+        colors() ▸ [['#00ffff' undefined] ['#00ffff' '#333333'] ['#00ffff' undefined]]
+        picked() ▸ ['one' 'two' 'md']
+
+        picker.hide()
+        ked.focus editor
+        ked.key 'cmd+z'
+        colors() ▸ [['#ffffff' undefined] [undefined '#333333'] [undefined undefined]]
+
     ▸ cleanup
 
         ked.cleanup()
