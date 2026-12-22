@@ -519,7 +519,7 @@ finder = (function ()
     {
         switch (action)
         {
-            case 'delete':
+            case 'backspace':
                 this.input.state.delete('back')
                 this.input.grabFocus()
                 return

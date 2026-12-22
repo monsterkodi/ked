@@ -411,12 +411,13 @@ use                ◆ state draw complete mode susan keys
         if @state.rectree?
 
             switch key
-                'ctrl+alt+delete' 
-                'ctrl+alt+entf'     ➜ ⮐ @deleteSheetNode()
-                'return' 'enter'    ➜ ⮐ @state.focusPopoEditorAtCursor()
-                'shift+alt+='       ➜ ⮐ @scaleSheetNode 1
-                'shift+alt+-'       ➜ ⮐ @scaleSheetNode -1
-                'shift+alt+0'       ➜ ⮐ @scaleSheetNode 0
+                'backspace'
+                'ctrl+alt+backspace'
+                'ctrl+alt+delete'    ➜ ⮐ @deleteSheetNode()
+                'return' 'enter'     ➜ ⮐ @state.focusPopoEditorAtCursor()
+                'shift+alt+='        ➜ ⮐ @scaleSheetNode 1
+                'shift+alt+-'        ➜ ⮐ @scaleSheetNode -1
+                'shift+alt+0'        ➜ ⮐ @scaleSheetNode 0
 
         if @feats['susan']            
             switch key

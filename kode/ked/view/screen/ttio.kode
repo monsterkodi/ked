@@ -490,7 +490,7 @@ TRACKED = 200
                                    
         if csi[-1] == '~'
             key = switch csi[0..-2].split(';')[0]
-                '3'  ➜ 'entf'
+                '3'  ➜ 'delete'
                 '5'  ➜ 'pageup'
                 '6'  ➜ 'pagedown'
                 '13' ➜ 'f3'
@@ -511,7 +511,7 @@ TRACKED = 200
                 27      ➜ 'esc'
                 32      ➜ 'space'
                 13      ➜ 'return'
-                127     ➜ 'delete'
+                127     ➜ 'backspace'
                 57441   ➜ 'shift'
                 57442   ➜ 'ctrl'
                 57443   ➜ 'alt'
@@ -571,7 +571,7 @@ TRACKED = 200
         switch csi
             'H'      ➜ ⮐ @keyEventForCombo('home')
             'F'      ➜ ⮐ @keyEventForCombo('end')
-            '3~'     ➜ ⮐ @keyEventForCombo('entf')
+            '3~'     ➜ ⮐ @keyEventForCombo('delete')
             '5~'     ➜ ⮐ @keyEventForCombo('pageup')
             '6~'     ➜ ⮐ @keyEventForCombo('pagedown')
             'Z'      ➜ ⮐ @keyEventForCombo('shift+z' 'Z')
@@ -622,7 +622,7 @@ TRACKED = 200
                 0x9  ➜ ⮐ @keyEventForCombo('tab')
                 0xd  ➜ ⮐ @keyEventForCombo('return' '\n')
                 0x1b ➜ ⮐ @keyEventForCombo('esc')
-                0x7f ➜ ⮐ @keyEventForCombo('delete')
+                0x7f ➜ ⮐ @keyEventForCombo('backspace')
 
             if 0x1 <= raw[0] <= 0x1a
                 ⮐ @keyEventForCombo("ctrl+#{String.fromCharCode(raw[0]+96)}")

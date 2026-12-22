@@ -66,11 +66,11 @@ handleKey = key event -> # will be bound to state
         'ctrl+j'                            ➜ ⮐ @setMainCursor @s.lines[@s.lines.length-1].length @s.lines.length-1
                                                  
         'alt+d'                             ➜ ⮐ @delete 'next' true
-        'shift+ctrl+k'  'entf'              ➜ ⮐ @delete 'next'
+        'shift+ctrl+k'  'delete'            ➜ ⮐ @delete 'next'
         'ctrl+k'                            ➜ ⮐ @delete 'eol'
-        'delete'                            ➜ ⮐ @delete 'back'
-        'ctrl+delete'                       ➜ ⮐ @delete 'back' true
-        'cmd+delete'                        ➜ ⮐ @delete 'back' true
+        'backspace'                         ➜ ⮐ @delete 'back'
+        'ctrl+backspace'                    ➜ ⮐ @delete 'back' true
+        'cmd+backspace'                     ➜ ⮐ @delete 'back' true
                                                  
         'shift+tab'                         ➜ ⮐ @shiftTab()
         'tab'                               ➜ ⮐ @insertTab()

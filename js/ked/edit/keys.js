@@ -141,19 +141,19 @@ function handleKey (key, event)
             return this.delete('next',true)
 
         case 'shift+ctrl+k':
-        case 'entf':
+        case 'delete':
             return this.delete('next')
 
         case 'ctrl+k':
             return this.delete('eol')
 
-        case 'delete':
+        case 'backspace':
             return this.delete('back')
 
-        case 'ctrl+delete':
+        case 'ctrl+backspace':
             return this.delete('back',true)
 
-        case 'cmd+delete':
+        case 'cmd+backspace':
             return this.delete('back',true)
 
         case 'shift+tab':

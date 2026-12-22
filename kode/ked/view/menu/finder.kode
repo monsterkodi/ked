@@ -325,7 +325,7 @@ use                 ◆ inputchoice
     onChoicesAction: action choice ->
     
         switch action
-            'delete' 
+            'backspace'
                 @input.state.delete 'back'
                 @input.grabFocus()
                 ⮐ 

@@ -2072,11 +2072,11 @@ windowReset = (state) ->
         setup mode:'novim' text:"abcdef"
 
         keys 'RXY'
-        key 'delete'
+        key 'backspace'
         txt "Xbcdef"
-        key 'delete'
+        key 'backspace'
         txt "abcdef"
-        key 'delete'
+        key 'backspace'
         txt "abcdef"
         key 'esc'
 
@@ -2098,7 +2098,7 @@ windowReset = (state) ->
 
         keys 'RX' ▸ "Xbc\nXef"
 
-        key 'delete'
+        key 'backspace'
         txt "abc\ndef"
         key 'esc'
 

@@ -344,7 +344,7 @@ use ../menu      ◆ filterchoice
                 post.emit 'quicky' choice.path
             ⮐ 
             
-        if action == 'cmd+delete'
+        if action == 'cmd+backspace'
             if choice.type == 'file'
                 post.emit 'file.trash' choice.path
             ⮐ 
@@ -377,7 +377,7 @@ use ../menu      ◆ filterchoice
                         else @selectPrevKeepOffset()
                         ⮐ 
                         
-                    'delete'
+                    'backspace'
                     'esc'
                         if choice.parent ➜ ⮐
                         @selectOpenSiblingAboveOrParent() if not choice.open
@@ -394,7 +394,7 @@ use ../menu      ◆ filterchoice
                     'left'   ➜ ⮐ @selectPrevKeepOffset()
                     'right'  ➜ ⮐ @selectNextKeepOffset()                             
                     
-                    'delete'
+                    'backspace'
                     'esc'    ➜ ⮐ @selectParent()
                     
                     'drag'

@@ -573,7 +573,7 @@ dirtree = (function ()
             }
             return
         }
-        if (action === 'cmd+delete')
+        if (action === 'cmd+backspace')
         {
             if (choice.type === 'file')
             {
@@ -636,7 +636,7 @@ dirtree = (function ()
                         }
                         return
 
-                    case 'delete':
+                    case 'backspace':
                     case 'esc':
                         if (choice.parent)
                         {
@@ -668,7 +668,7 @@ dirtree = (function ()
                     case 'right':
                         return this.selectNextKeepOffset()
 
-                    case 'delete':
+                    case 'backspace':
                     case 'esc':
                         return this.selectParent()
 

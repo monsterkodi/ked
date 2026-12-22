@@ -200,7 +200,7 @@ use                 ◆ quicky brocol
                         @hideMap()
                         ⮐ @gotoDirOrOpenFile choice.link ? choice.path
                         
-            'left' 'delete'
+            'left' 'backspace'
                 
                 if choice?.path
                     upDir = slash.dir @currentDir

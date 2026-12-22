@@ -150,7 +150,7 @@ brckts = (function ()
                     return
                 }
                 break
-            case 'delete':
+            case 'backspace':
                 if (_k_.empty(this.state.s.selections))
                 {
                     pairs = kutil.uniq(Object.values(brckts.surround))

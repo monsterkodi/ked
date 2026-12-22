@@ -689,7 +689,7 @@ TTIO = (function ()
                 switch (csi.slice(0, -1).split(';')[0])
                 {
                     case '3':
-                        return 'entf'
+                        return 'delete'
 
                     case '5':
                         return 'pageup'
@@ -741,7 +741,7 @@ TTIO = (function ()
                         return 'return'
 
                     case 127:
-                        return 'delete'
+                        return 'backspace'
 
                     case 57441:
                         return 'shift'
@@ -849,7 +849,7 @@ TTIO = (function ()
                 return this.keyEventForCombo('end')
 
             case '3~':
-                return this.keyEventForCombo('entf')
+                return this.keyEventForCombo('delete')
 
             case '5~':
                 return this.keyEventForCombo('pageup')
@@ -962,7 +962,7 @@ TTIO = (function ()
                     return this.keyEventForCombo('esc')
 
                 case 0x7f:
-                    return this.keyEventForCombo('delete')
+                    return this.keyEventForCombo('backspace')
 
             }
 

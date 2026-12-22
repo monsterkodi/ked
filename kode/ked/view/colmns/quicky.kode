@@ -283,8 +283,8 @@ use ../menu         ◆ inputchoice
                     @choices.select 0
                 ⮐ 
                 
-            'delete'
-                
+            'backspace'
+
                 if choice?.path
                     upDir = slash.dir @currentDir
                     ⮐  if empty upDir

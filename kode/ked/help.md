@@ -87,10 +87,10 @@
 
 ## delete
 
-    delete                              delete backwards
-    ctrl+delete     cmd+delete          delete to previous word boundary
+    backspace                           delete backwards
+    ctrl+backspace  cmd+backspace       delete to previous word boundary
     alt+d                               delete to next word boundary
-    shift+ctrl+k    entf                delete forwards
+    shift+ctrl+k    delete              delete forwards
     ctrl+k                              delete to end of line
 
 ## edit

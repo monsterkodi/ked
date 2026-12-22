@@ -117,7 +117,7 @@ titleRow = w ->
         press ':'
         press 's'
         press 'x'
-        press 'delete'
+        press 'backspace'
 
         novim.input.current()    ▸ 's'
 
@@ -169,7 +169,7 @@ titleRow = w ->
         state.s.highlights       ▸ [[0 0 3] [8 0 11]]
 
         for i in 0...4
-            press 'delete'
+            press 'backspace'
 
         novim.vinder.current()   ▸ ''
         state.s.highlights       ▸ []

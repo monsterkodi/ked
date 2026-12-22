@@ -137,6 +137,13 @@ pasteKeys = (chunks) ->
 
         keys ▸ [['h' 'h'] ['i' 'i']]
 
+    ▸ backspace and delete keys
+
+        names = (chunks) -> pasteKeys(chunks).keys.map (k) -> k[0]
+
+        names(['\x7f' '\x1b[3~' '\x1b[127u' '\x1b[127;5u' '\x1b[3;3~']) ▸ ['backspace' 'delete' 'backspace' 'ctrl+backspace' 'alt+delete']
+        names([keyscript.bytes('backspace') keyscript.bytes('delete')]) ▸ ['backspace' 'delete']
+
   ▸ mouse event
 
         t = new ttio headless:true input:false

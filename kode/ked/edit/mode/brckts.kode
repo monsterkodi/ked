@@ -115,8 +115,8 @@ use ..           ◆ mode
                     @state.moveCursorsToEndOfSelections()
                     ⮐ 
             
-            'delete'
-        
+            'backspace'
+
                 if empty @state.s.selections
                     pairs = kutil.uniq Object.values(brckts.surround)
                     if valid (rngs = belt.rangesOfPairsSurroundingPositions(@state.s.lines pairs @state.s.cursors))

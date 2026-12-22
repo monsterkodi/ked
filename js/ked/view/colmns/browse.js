@@ -293,7 +293,7 @@ browse = (function ()
                 }
                 break
             case 'left':
-            case 'delete':
+            case 'backspace':
                 if ((choice != null ? choice.path : undefined))
                 {
                     upDir = slash.dir(this.currentDir)

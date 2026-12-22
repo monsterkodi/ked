@@ -459,7 +459,7 @@ quicky = (function ()
                 }
                 return
 
-            case 'delete':
+            case 'backspace':
                 if ((choice != null ? choice.path : undefined))
                 {
                     upDir = slash.dir(this.currentDir)
