@@ -57,9 +57,14 @@ use ../menu         ◆ filterchoice
     drawSelections: =>
 
         current = @current()
+        main    = @editor.state.cursorSheetNode()
+
         for node in @editor.state.selectedSheetNodes()
             row = @fuzzied.indexOf node
-            @drawRowHighlight row theme.sheetree.selected if row >= 0 and node != current
+            @drawRowHighlight row theme.sheetree.selected if row >= 0 and node != current and node != main
+
+        if main? and main != current and (row = @fuzzied.indexOf main) >= 0
+            @drawRowHighlight row @color.hover.blur
 
         super()
 

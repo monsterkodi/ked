@@ -148,6 +148,10 @@ test_clean = null
             view.grabFocus()
             k.inputView = null
 
+        k.move = x y ->
+            k.onMouse type:'move' cell:[x y]
+            k.draw()
+
         k.click = x y count=1 mod={} ->
             k.inputView = null
             k.draw()

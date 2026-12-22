@@ -256,6 +256,30 @@ frames = ->
         ked.key 'down'
         picked() ▸ []
 
+    ▸ the tree keeps showing the loaded node on hover
+
+        over = n ->
+            row = sheetree.fuzzied.indexOf(find(n)) - sheetree.state.s.view[1]
+            ked.move sheetree.cells.x+6 sheetree.cells.y+row
+
+        leaf 'two'
+        ked.move editor.cells.x+40 editor.cells.y+8
+        loaded = tint 'two'
+        plain  = tint 'three'
+
+        over 'three'
+        (tint('two') == loaded) ▸ true
+        (tint('three') == plain) ▸ false
+        name(sheetree.current()) ▸ 'three'
+
+        leaf 'md' alt:true
+        over 'one'
+        (tint('two') == loaded) ▸ true
+        tint('md') ▸ theme.sheetree.selected
+
+        ked.move editor.cells.x+40 editor.cells.y+8
+        ked.key 'esc'
+
     ▸ the colorpicker colors all selected nodes
 
         picker = ked.funcol.colorpicker
