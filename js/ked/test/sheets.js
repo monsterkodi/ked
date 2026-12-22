@@ -266,8 +266,8 @@ toExport["sheets"] = async function ()
             ked.key('cmd+v')
             return [sheetree.items.length - count,(sheetree.current() !== node),layout.ownProps(sheetree.current())]
         }
-        compare(pasted('a = 10'),[1,true,{syntax:'kode',text:['a = 10','b = a + 1','log b'],x:2,y:1,w:20,h:3}])
-        compare(pasted('input'),[1,true,{input:'7',max:99,x:30,y:6,w:4,h:1}])
+        compare(pasted('a = 10'),[1,true,{syntax:'kode',text:['a = 10','b = a + 1','log b'],x:3,y:2,w:20,h:3}])
+        compare(pasted('input'),[1,true,{input:'7',max:99,x:31,y:7,w:4,h:1}])
         count = sheetree.items.length
         clip.text = '{"x":1,"y":1,"w":2,"h":1}'
         ked.key('cmd+v')

@@ -226,7 +226,7 @@ export ->
         ⮐  if not @rectree?
 
         sel   = @selectedSheetNodes()
-        nodes = (valid(sel) and (not node? or node in sel)) ? sel : [node ? @mcNode()]
+        nodes = (valid(sel) and (not node? or node in sel)) ? sel : [node ? @mcNode() ? @cursorSheetNode()]
         nodes = nodes.filter (n) -> n? and not nodes.some (other) -> layout.contains other n
 
         removed = nodes.filter (n) => layout.removeNode @rectree n
@@ -270,6 +270,12 @@ export ->
 
         for n,i in nodes
             parent.children.splice index+i 0 n
+
+        layout.regionize @
+
+        for n in nodes
+            layout.moveNode @ n 'right'
+            layout.moveNode @ n 'down'
 
         layout.regionize @
         @refreshSheet()
