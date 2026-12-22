@@ -193,6 +193,20 @@ indexed = files ◯->
         got.path ▸ '/a/y.kode'
         browse.hide()
 
+    ▸ the highlight covers the icons of the dir rows
+
+        browse = ked.browse
+        ◯ browse.gotoDir ked.testPath('files')
+        ked.draw()
+
+        cc = browse.choices.cells
+        y  = browse.choices.currentIndex() - browse.choices.state.s.view[1]
+        hl = browse.choices.color.hover.bg
+
+        cc.get_char(0 y) ▸ '\ue0b6'
+        cc.get_bg(1 y)   ▸ hl
+        browse.hide()
+
     ▸ right on the parent row selects the next row
 
         browse = ked.browse
