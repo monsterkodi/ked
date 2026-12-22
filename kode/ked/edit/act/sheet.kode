@@ -28,7 +28,7 @@ export ->
             'press'
 
                 if (event.count ? 1) == 1 and (event.shift or event.alt)
-                    @toggleSheetNode layout.nodeAtPos(@ pos)
+                    @toggleSheetNode layout.nodeAtPos(@ pos) pos
                     ⮐ true
 
                 @sheetClear()
@@ -62,7 +62,7 @@ export ->
         same = old.length == now.length and old.every (n i) -> n == now[i]
         post.emit 'sheet.selection' @ if not same
 
-    toggleSheetNode: node =>
+    toggleSheetNode: node pos =>
 
         ⮐  if not node?
 
@@ -77,6 +77,8 @@ export ->
                 @setMainCursor sel[0].rect.abs.x sel[0].rect.abs.y
         else
             sel.push node
+            @selectSheetNodes sel
+            @setMainCursor pos ? [node.rect.abs.x node.rect.abs.y] if node.rect?.abs
 
         @selectSheetNodes sel
 

@@ -127,7 +127,7 @@ frames = ->
 
         shift 13 1
         picked() ▸ ['one' 'md']
-        state.mainCursor() ▸ [3 1]
+        state.mainCursor() ▸ [3 4]
 
         shift 3 1
         picked() ▸ []
@@ -158,7 +158,7 @@ frames = ->
         spot(['one' 'two' 'inner']) ▸ [[3 1] [13 1] [2 1]]
         picked() ▸ ['one' 'two' 'inner']
         frames() ▸ 3
-        state.mainCursor() ▸ [4 1]
+        state.mainCursor() ▸ [33 5]
 
         ked.key 'cmd+z'
         spot(['one' 'two' 'inner']) ▸ [[2 1] [12 1] [1 1]]
@@ -219,9 +219,9 @@ frames = ->
         shift 13 1
         shift 3 4
 
-        [tint('two') tint('md')] ▸ [theme.sheetree.selected theme.sheetree.selected]
+        [tint('one') tint('two')] ▸ [theme.sheetree.selected theme.sheetree.selected]
         (tint('three') == theme.sheetree.selected) ▸ false
-        (tint('one') == theme.sheetree.selected) ▸ false
+        (tint('md') == theme.sheetree.selected) ▸ false
 
         at 23 1
         (tint('two') == theme.sheetree.selected) ▸ false
@@ -274,10 +274,28 @@ frames = ->
 
         leaf 'md' alt:true
         over 'one'
-        (tint('two') == loaded) ▸ true
-        tint('md') ▸ theme.sheetree.selected
+        (tint('md') == loaded) ▸ true
+        tint('two') ▸ theme.sheetree.selected
 
         ked.move editor.cells.x+40 editor.cells.y+8
+        ked.key 'esc'
+
+    ▸ an added node becomes the main one
+
+        main = -> [name(state.cursorSheetNode()) name(sheetree.current())]
+
+        at 3 1
+        alt 13 1
+        main() ▸ ['two' 'two']
+
+        leaf 'md' alt:true
+        main() ▸ ['md' 'md']
+        picked() ▸ ['one' 'two' 'md']
+
+        alt 3 1
+        main() ▸ ['md' 'md']
+        picked() ▸ ['two' 'md']
+
         ked.key 'esc'
 
     ▸ the colorpicker colors all selected nodes
@@ -315,7 +333,7 @@ frames = ->
 
         at 3 1
         shift 13 1
-        field('text').current() ▸ 'one'
+        field('text').current() ▸ 'two'
         field('s')? ▸ false
 
         ked.type '7' field('y')
@@ -437,15 +455,15 @@ frames = ->
         ked.focus sheetree
         ked.key 'cmd+c'
         ked.key 'cmd+v'
-        kids() ▸ ['kode' 'md' 'c' 'kode' 'md' 'c']
-        (state.selectedSheetNodes()[0] == bg().children[3]) ▸ true
+        kids() ▸ ['kode' 'md' 'kode' 'md' 'c' 'c']
+        (state.selectedSheetNodes()[0] == bg().children[2]) ▸ true
         picked() ▸ ['kode' 'md' 'c']
-        xs() ▸ [2 2 2 3 3 3]
-        ys() ▸ [1 3 5 2 4 6]
+        xs() ▸ [2 2 3 3 3 2]
+        ys() ▸ [1 3 2 4 6 5]
 
         ked.focus editor
         ked.key 'ctrl+alt+right'
-        xs() ▸ [2 2 2 4 4 4]
+        xs() ▸ [2 2 4 4 4 2]
 
         ked.key 'cmd+z'
         ked.key 'cmd+z'
