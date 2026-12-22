@@ -119,6 +119,25 @@ NONE = Object.freeze []
 
         scale*w
 
+    get_block_attr: x y =>
+
+        block = @blockAt x y
+        ⮐ [null null] if not block
+        ⮐ [block.cut.attr null] if block.cut
+        @get_attr block[0] block[1]
+
+    set_block_attr: x y attr ul =>
+
+        block = @blockAt x y
+        ⮐ if not block
+        if block.cut ➜ block.cut.attr = attr else @set_attr block[0] block[1] attr ul
+
+    set_block_fg: x y fg =>
+
+        block = @blockAt x y
+        ⮐ if not block
+        if block.cut ➜ block.cut.fg = fg else @set_fg block[0] block[1] fg
+
     blockRows: block => block.cut ? [block.cut.r1 block.cut.r2] : [block[1] block[1]+block[2]-1]
 
     ownsCells: block =>

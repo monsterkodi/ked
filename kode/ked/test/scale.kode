@@ -750,6 +750,32 @@ rasterized = draw ->
 
             reqs.filter((r) -> r[0] in 'BoIt') ▸ [['B' true false] ['o' true false] ['I' false true] ['t' false true]]
 
+            styled = ->
+                runScale [[2 2 7 2]] 2 false
+                state.setSelections [[2 2 4 2]] ; state.toggleSueFlag 'b'
+                state.setSelections [[5 2 7 2]] ; state.toggleSueFlag 'i'
+                state.setSelections []
+
+            for [rows view a b] in [[4 1 'S' 'T'] [2 0 'U' 'V']]
+                reqs = rasterized () ->
+                    setup layout:[0 0 45 rows] init:true view:[0 view] \
+                          lines:['aaa' 'bbb' "x #{a}#{b} #{b}#{a} y" 'c' 'd'] func:styled
+
+                reqs.filter((r) -> r[0] in a+b) ▸ [[a true false] [b true false] [b false true] [a false true]]
+
+            lineStyled = ->
+                runScale [[0 1 5 1]] 2 false
+                state.setSelections [[0 1 2 1]] ; state.toggleSueFlag 'b'
+                state.setSelections [[3 1 5 1]] ; state.toggleSueFlag 'i'
+                state.setSelections []
+
+            for [rows top a b] in [[4 2 'W' 'X'] [2 0 'Y' 'Z']]
+                reqs = rasterized () ->
+                    setup layout:[0 0 45 rows] init:true view:[0 0] \
+                          lines:['a' "#{a}#{b} #{b}#{a}" 'c' 'd' 'e'] func: -> lineStyled() ; state.setScrollTop top
+
+                reqs.filter((r) -> r[0] in a+b) ▸ [[a true false] [b true false] [b false true] [a false true]]
+
         ▸ a wide character in a run starts at its cell
 
             setup layout:[0 0 45 10] init:true \

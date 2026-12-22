@@ -79,7 +79,9 @@ use ../view/base ◆ view
 
         for li in y...min(y+box.h lines.length)
 
-            continue if not @editor.lineFits li
+            if not @editor.lineFits li
+                @styleRunsBelow li box style if valid @state.lineRuns(li)
+                continue
 
             scale = @state.lineScale li
             cells = @state.lineCells li
@@ -98,10 +100,24 @@ use ../view/base ◆ view
                     continue
 
             for [cx cr cw] in @editor.screenCells li box.x gxe
-                continue if not @editor.rowFits cr scale
-                for r in cr...cr+scale
+                continue if cr + scale <= 0 or cr >= @editor.cells.rows
+                for r in max(0 cr)...min(@editor.cells.rows cr+scale)
                     for x in max(0 cx)...min(cols cx+cw)
                         @styleCell x r style
+
+    styleRunsBelow: li box style =>
+
+        cells = @state.lineCells li
+        gxe   = min(box.x+box.w cells.length-1)
+        ⮐  if gxe <= box.x
+
+        style.y = li
+        r = @editor.cells.rows - 1
+
+        for [cx cr cw] in @editor.screenCells li box.x gxe
+            for x in max(0 cx)...min(@editor.cells.cols cx+cw)
+                block = @editor.cells.blockAt x r
+                @styleCell x r style if block?[4] == li
 
     drawImage: area ->
 
@@ -168,10 +184,10 @@ use ../view/base ◆ view
             ⮐  if seen[key]
             seen[key] = true
             @editor.cells.bg_block block bg if bg?
-            @editor.cells.set_fg block[0] block[1] fg if fg?
+            @editor.cells.set_block_fg x r fg if fg?
             if attr? or ul?
-                [have hul] = @editor.cells.get_attr block[0] block[1]
-                @editor.cells.set_attr block[0] block[1] (sue.addFlags(have attr)) (ul ? hul)
+                [have hul] = @editor.cells.get_block_attr x r
+                @editor.cells.set_block_attr x r (sue.addFlags(have attr)) (ul ? hul)
             ⮐
 
         @editor.cells.set_bg x r bg if bg?
