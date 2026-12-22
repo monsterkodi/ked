@@ -388,7 +388,7 @@ children
                 syntax  md
                 text
                     tibet
-                x       59
+                x       62
                 y       21
                 w       7
                 h       1
@@ -396,7 +396,7 @@ children
             .
                 spinner     tibet
                 fg          |#ff6633|
-                x           59
+                x           62
                 y           22
                 w           7
                 h           7
@@ -434,7 +434,17 @@ children
             .
                 spinner     yig
                 fg          |#ffee66|
-                x           49
+                x           55
+                y           22
+                w           7
+                h           7
+                bg          |#2a2610|
+                scale       7
+                fps         10
+            .
+                spinner     yig
+                fg          |#968c3c|
+                x           48
                 y           22
                 w           7
                 h           7
