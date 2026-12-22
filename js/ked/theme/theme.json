@@ -11,8 +11,8 @@
   },
   "sheetree": {
     "bg": "#161616",
-    "main": "#66f",
-    "selected": "#44a",
+    "main": "#44a",
+    "selected": "#338",
     "hover": "#333"
   },
   "gutter": {

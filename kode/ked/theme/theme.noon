@@ -9,6 +9,12 @@ editor
     mapscr                                  #0e0e0e
     cellrect                                #ff0   
 
+sheetree
+    bg                                      #161616
+    main                                    #44a   
+    selected                                #338   
+    hover                                   #333   
+
 gutter 
     fg                                      #2a2a2a
     bg                                      #0e0e0e
@@ -127,10 +133,6 @@ funtree
     test1                                   #aaf   
     test2                                   #88f   
     test3                                   #44f   
-
-sheetree
-    bg                                      #161616
-    selected                                #2a2a44
 
 label
     fg                                      #333   
