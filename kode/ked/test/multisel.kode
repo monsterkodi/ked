@@ -587,6 +587,11 @@ frames = ->
         [input('text')? input('syntax')?] ▸ [true true]
         sheetree.cells.rows ▸ rows
 
+        picked() ▸ ['kode' 'md']
+        at 3 1
+        picked() ▸ []
+        ked.key 'esc'
+
     ▸ cleanup
 
         ked.cleanup()

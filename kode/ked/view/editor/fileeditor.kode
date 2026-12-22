@@ -298,6 +298,8 @@ use                 ◆ mapscr
 
         if ret?.redraw and event.type == 'press' and @state.rectree?
             node = @state.popoEditorNodeForEvent event
+            if (node? or @state.popoViewForEvent(event)?) and not (event.shift or event.alt or event.cmd or event.ctrl)
+                @state.clearSheetSelection()
             post.emit 'sheet.focus' node if node?.editor.hasFocus()
 
         ret
