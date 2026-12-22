@@ -2,7 +2,6 @@ nutshell
                         height                  20
                         maxMessageRows          2000
                         spinnerFollowsAction    true
-                        # spinnerFps              4
 dirtree
                         follow          true
                         maxFollowDepth  1
@@ -18,7 +17,7 @@ mouse
                         wheelSteps      4
                         wheelSpeedup    2
 mapScroll
-                        enable          true
+                        enable          false
                         clickOffset     5
 indent
                         scaled  true

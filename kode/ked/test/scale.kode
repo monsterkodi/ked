@@ -741,6 +741,21 @@ rasterized = draw ->
 
             cutRows() ▸ [[0 0 2] [0 0 2] [0 0 2]]
 
+        ▸ a run stops before the right edge
+
+            setup layout:[0 0 20 6] init:true \
+                  lines:['a' 'b' 'x BIGGER'] \
+                  func: -> runScale [[2 2 8 2]]
+
+            cells.get_char(11 0).includes(']66;s=3') ▸ true
+            cells.get_char(14 0)                     ▸ ' '
+
+            setup layout:[0 0 20 4] init:true view:[0 1] \
+                  lines:['a' 'b' 'x BIGGER' 'c'] \
+                  func: -> runScale [[2 2 8 2]]
+
+            cutImages().map((img) -> img.x - cells.x) ▸ [2 5 8 11]
+
         ▸ a cut run keeps its bold and italic glyphs
 
             reqs = rasterized () ->

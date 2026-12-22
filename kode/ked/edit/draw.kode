@@ -186,7 +186,7 @@ use              ◆ mode
 
                         px = indent + cells[gi] - cells[start] + (pads?[gi]?[0] ? 0) - vx
 
-                        if top + rs > 0 and top < @cells.rows and px >= 0 and px < @cells.cols
+                        if top + rs > 0 and top < @cells.rows and px >= 0 and px + cells[gi+1] - cells[gi] <= @cells.cols
                             clss = classes[gi]
                             clss ?= fills?[gi] ? 'text'
                             fg = @textFg ? syntax.getColor(gi y clss)

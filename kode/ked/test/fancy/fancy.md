@@ -56,14 +56,14 @@ text
 ## heading 2
 text
 text
-# heading 1
+# heading 1 _italic_
 ## heading 2
 ### heading 3
 #### heading 4
 ##### heading 5
 text
 text
-# heading 1
+# heading 1 **bold**
 # heading 1
 ## heading 2
 text
