@@ -20,7 +20,7 @@ use                 ◆ quicky brocol
         @brocol.setColor 'bg' color.darken(@color.bg 0.7)
         @brocol.on 'action'   @onBrocolAction
         
-        @mouseItems = [@brocol]
+        @mouseItems = [@brocol].concat @mouseItems
 
         @choices.mapscr.rowOffset = 1
         @choices.frontRoundOffset = 2

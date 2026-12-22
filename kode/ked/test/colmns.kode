@@ -174,6 +174,25 @@ indexed = files ◯->
         browse.crumps.padLast  ▸ true
         browse.crumps.hide()
 
+    ▸ the choices take mouse hover and clicks
+
+        browse = ked.browse
+        browse.showFiles ['/a/x.kode' '/a/y.kode' '/a/z.kode']
+        ked.draw()
+
+        cc = browse.choices.cells
+        ked.move cc.x+3 cc.y+2
+        browse.choices.hoverIndex ▸ 2
+
+        got  = null
+        orig = browse.applyChoice
+        browse.applyChoice = (choice) -> got = choice
+        ked.click cc.x+3 cc.y+1
+        browse.applyChoice = orig
+
+        got.path ▸ '/a/y.kode'
+        browse.hide()
+
     ▸ right on the parent row selects the next row
 
         browse = ked.browse
