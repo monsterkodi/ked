@@ -221,7 +221,7 @@ frames = ->
 
         [tint('one') tint('two')] ▸ [theme.sheetree.selected theme.sheetree.selected]
         (tint('three') == theme.sheetree.selected) ▸ false
-        (tint('md') == theme.sheetree.selected) ▸ false
+        tint('md') ▸ theme.sheetree.main
 
         at 23 1
         (tint('two') == theme.sheetree.selected) ▸ false
@@ -264,19 +264,69 @@ frames = ->
 
         leaf 'two'
         ked.move editor.cells.x+40 editor.cells.y+8
-        loaded = tint 'two'
-        plain  = tint 'three'
+        tint('two') ▸ theme.sheetree.main
+        frames() ▸ 1
 
         over 'three'
-        (tint('two') == loaded) ▸ true
-        (tint('three') == plain) ▸ false
+        [tint('two') tint('three')] ▸ [theme.sheetree.main theme.sheetree.hover]
         name(sheetree.current()) ▸ 'three'
+        frames() ▸ 2
+
+        ked.focus editor
+        name(sheetree.current()) ▸ 'two'
+        (tint('three') == theme.sheetree.hover) ▸ false
+        frames() ▸ 1
+
+        over 'three'
+
+        over 'two'
+        tint('two') ▸ theme.sheetree.main
+        (tint('three') == theme.sheetree.hover) ▸ false
 
         leaf 'md' alt:true
         over 'one'
-        (tint('md') == loaded) ▸ true
-        tint('two') ▸ theme.sheetree.selected
+        [tint('md') tint('two') tint('one')] ▸ [theme.sheetree.main theme.sheetree.selected theme.sheetree.hover]
 
+        over 'two'
+        tint('two') ▸ theme.sheetree.hover
+
+        ked.move editor.cells.x+40 editor.cells.y+8
+        ked.key 'esc'
+
+    ▸ tree keys act on the main node, not the hovered
+
+        copy  = clip.copy
+        paste = clip.paste
+        clip.copy  = (text) -> clip.text = text
+        clip.paste = -> clip.text
+
+        count = (names) -> names.map (n) -> sheetree.fuzzied.filter((i) -> name(i) == n).length
+
+        leaf 'two'
+        over 'three'
+        ked.focusName ▸ sheetree.name
+        ked.key 'cmd+c'
+        ked.key 'cmd+v'
+        count(['two' 'three']) ▸ [2 1]
+        ked.key 'cmd+z'
+        count(['two' 'three']) ▸ [1 1]
+
+        leaf 'two'
+        over 'three'
+        ked.key 'backspace'
+        count(['two' 'three']) ▸ [0 1]
+        ked.key 'cmd+z'
+
+        leaf 'two'
+        leaf 'md' alt:true
+        over 'one'
+        ked.key 'backspace'
+        count(['two' 'md' 'one']) ▸ [0 0 1]
+        ked.key 'cmd+z'
+        count(['two' 'md' 'one']) ▸ [1 1 1]
+
+        clip.copy  = copy
+        clip.paste = paste
         ked.move editor.cells.x+40 editor.cells.y+8
         ked.key 'esc'
 

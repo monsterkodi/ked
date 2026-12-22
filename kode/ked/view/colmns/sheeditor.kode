@@ -41,6 +41,7 @@ use              ◆ sheetree sheenode
             @sheetree.highlightFirst() if not @sheetree.highlightCursorNode()
         else
             @sheenode.clearNode() # don't hold on to nodes of the closed sheet
+            delete @sheetree.mainNode
             @sheetree.set [] 'title'
             @funcol.colorpicker.sheetNode = null if @funcol?.colorpicker?
             @hide()

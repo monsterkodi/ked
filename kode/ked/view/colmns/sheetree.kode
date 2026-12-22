@@ -19,6 +19,8 @@ use ../menu         ◆ filterchoice
         @useSpans()
 
         @editor.state.on 'cursorsSet' @onCursorsSet
+
+        @on 'tree.node' (node) => @mainNode = node
         
         post.on 'editor.resize'   @onEditorResize
         post.on 'sheetree.select' @onSelect
@@ -57,16 +59,28 @@ use ../menu         ◆ filterchoice
     drawSelections: =>
 
         current = @current()
-        main    = @editor.state.cursorSheetNode()
+        main    = @fuzzied.includes(@mainNode) ? @mainNode : current
 
         for node in @editor.state.selectedSheetNodes()
             row = @fuzzied.indexOf node
-            @drawRowHighlight row theme.sheetree.selected if row >= 0 and node != current and node != main
+            @drawRowHighlight row theme.sheetree.selected if row >= 0 and node != main
 
-        if main? and main != current and (row = @fuzzied.indexOf main) >= 0
-            @drawRowHighlight row @color.hover.blur
+        if current? and current != main
+            @drawRowHighlight @currentIndex() theme.sheetree.hover
+
+        if main?
+            @drawRowHighlight @fuzzied.indexOf(main) theme.sheetree.main
+
+    onBlur: =>
 
         super()
+
+        @hoverIndex = -1
+        row = @fuzzied.indexOf @mainNode
+        if row >= 0 and row != @currentIndex()
+            @highlight row
+            @showRect()
+            @redraw()
 
     onSheetSelection: state =>
 
@@ -215,15 +229,20 @@ use ../menu         ◆ filterchoice
             @jumping = true
             post.emit 'goto.line' pos[1] pos[0]
             @jumping = false
-        node = @current()
-        node.index = @currentIndex()
-        @emit 'tree.node' node
+
+        row = @fuzzied.indexOf choice
+        @highlight row if row >= 0 and row != @currentIndex()
+        choice.index = row
+        @emit 'tree.node' choice
         
+    mainChoice: => @fuzzied.includes(@mainNode) ? @mainNode : @current()
+
     deleteCurrent: =>
 
-        row = @currentIndex()
+        main = @mainChoice()
+        row  = @fuzzied.indexOf main
 
-        @editor.deleteSheetNode @current()
+        @editor.deleteSheetNode (valid(@editor.state.selectedSheetNodes()) ? null : main)
 
         @jumpToRow min(row @fuzzied.length-1) if valid @fuzzied
 
@@ -277,9 +296,8 @@ use ../menu         ◆ filterchoice
 
     pickedNodes: =>
 
-        node = @current()
         sel  = @editor.state.selectedSheetNodes()
-        pick = (valid(sel) and (node in sel)) ? sel : [node]
+        pick = valid(sel) ? sel : [@mainChoice()]
         out  = []
 
         walk = (n) ->
@@ -317,7 +335,7 @@ use ../menu         ◆ filterchoice
         ⮐ true if empty data
         ⮐ true if not data.every (d) -> d? and typeof(d) == 'object' and not (d is arr)
 
-        nodes = @editor.state.insertSheetNodes data @current()
+        nodes = @editor.state.insertSheetNodes data @mainChoice()
 
         ⮐ true if empty nodes
 
@@ -330,7 +348,7 @@ use ../menu         ◆ filterchoice
 
     moveCurrent: dir =>
 
-        node = @current()
+        node = @mainChoice()
 
         if node? and @editor.state.shiftSheetNode node dir
             row = @fuzzied.indexOf node

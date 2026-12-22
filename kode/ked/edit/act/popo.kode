@@ -152,8 +152,10 @@ export ->
 
         rects = []
         if not popup and not @popoEditorWithFocus()
-            for node in @selectedSheetNodes()
-                rect = node.rect?.abs
+            nodes = @selectedSheetNodes()
+            nodes = [@cursorSheetNode()] if empty(nodes) and @cellRectId?
+            for node in nodes
+                rect = node?.rect?.abs
                 continue if not @cellRectFits(rect) or (rect eql @cells.cellRect)
                 rects.push rect
 
