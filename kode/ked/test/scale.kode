@@ -2,7 +2,7 @@ use ../../kxk      ▪ kseg post
 use ../theme       ◆ theme
 use ../util        ◆ harness config
 use ../view/screen ◆ vterm
-use ../util/img    ◆ squares
+use ../util/img    ◆ squares bigtext
 
 editor    = ked.editor
 setup     = editor.setup
@@ -46,6 +46,15 @@ cutImages = ->
     ked.t.removeImgs()
     placements().filter (img) -> ked.t.imgNames[img.i] == 'bigtext'
 cutRows = -> cutImages().map (img) -> [img.y - cells.y img.sy / csz[1] img.ph / csz[1]]
+
+rasterized = draw ->
+    reqs   = []
+    raster = bigtext.raster
+    bigtext.raster = req done -> reqs.push([req.char req.bold req.italic]) ; raster req done
+    draw()
+    cutImages()
+    bigtext.raster = raster
+    reqs
 
 ▸ scale
 
@@ -703,6 +712,29 @@ cutRows = -> cutImages().map (img) -> [img.y - cells.y img.sy / csz[1] img.ph / 
             cells.get_char(9 0).includes(']66;s=3') ▸ true
             cells.get_char(3 2)                     ▸ "\x1b[3C"
             cells.get_char(12 2)                    ▸ ' '
+
+        ▸ a run cut by an edge shows its visible rows
+
+            setup layout:[0 0 45 4] init:true view:[0 1] \
+                  lines:['aaa' 'bbb' 'xx BIG yy' 'c' 'd'] \
+                  func: -> runScale [[3 2 6 2]]
+
+            cutRows() ▸ [[0 1 2] [0 1 2] [0 1 2]]
+
+            setup layout:[0 0 45 2] init:true view:[0 0] \
+                  lines:['aaa' 'bbb' 'xx BIG yy'] \
+                  func: -> runScale [[3 2 6 2]]
+
+            cutRows() ▸ [[0 0 2] [0 0 2] [0 0 2]]
+
+        ▸ a cut run keeps its bold and italic glyphs
+
+            reqs = rasterized () ->
+                setup ext:'md' mode:'markd' layout:[0 0 45 4] init:true view:[0 1] \
+                      lines:['aaa' 'bbb' 'x **Bo** *It* y' 'c' 'd'] \
+                      func: -> runScale [[2 2 13 2]]
+
+            reqs.filter((r) -> r[0] in 'BoIt') ▸ [['B' true false] ['o' true false] ['I' false true] ['t' false true]]
 
         ▸ a wide character in a run starts at its cell
 

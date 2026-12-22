@@ -38,11 +38,12 @@ use              ◆ mode
         y   = view[1]
         row = -@state.s.scrollOffset
 
-        while y < lines.length and row < @cells.rows
-            
+        while y < lines.length and row < @cells.rows + 6
+
             height = @state.lineHeight y
 
-            @drawLine lines[y] y row @state.lineScale(y) if row + height > 0
+            if row + height > 0 and (row < @cells.rows or valid @state.lineRuns(y))
+                @drawLine lines[y] y row @state.lineScale(y)
 
             row += height
             y   += 1
@@ -149,12 +150,13 @@ use              ◆ mode
             pr     = row + @state.wrapChunkRow(layout wrow)*scale
             linel  = (indent + cells[end] - cells[start])*scale - vx
 
-            continue if pr + scale <= 0 or pr >= @cells.rows
+            continue if pr + scale <= 0
+            continue if pr >= @cells.rows and not runs.some((run) => pr - run[2] + 1 < @cells.rows)
 
-            tail = [pr linel] if pr >= 0
+            tail = [pr linel] if 0 <= pr < @cells.rows
             si   = start
 
-            if indent > 0 and not grid
+            if indent > 0 and not grid and pr < @cells.rows
                 ix2 = min(@cells.cols indent*scale - vx) - 1
                 @cells.fill_rect max(0 -vx) max(0 pr) ix2 pr+scale-1 ' ' null bg if ix2 >= 0
             if vx > 0 and runs.length == 0
@@ -184,7 +186,7 @@ use              ◆ mode
 
                         px = indent + cells[gi] - cells[start] + (pads?[gi]?[0] ? 0) - vx
 
-                        if top >= 0 and px >= 0 and px < @cells.cols
+                        if top + rs > 0 and top < @cells.rows and px >= 0 and px < @cells.cols
                             clss = classes[gi]
                             clss ?= fills?[gi] ? 'text'
                             fg = @textFg ? syntax.getColor(gi y clss)
@@ -198,8 +200,7 @@ use              ◆ mode
                                 for t in 0...(cells[gi+1] - cells[gi]) / rs
                                     @cells.add_scaled px+t*rs top ' ' fg (selbg ? bg) rs y
                             else
-                                @cells.add_scaled px top ch fg (selbg ? bg) rs y
-                                @cells.set_attr px top attrs[gi] null if attrs?[gi]
+                                @cells.add_scaled px top ch fg (selbg ? bg) rs y attrs?[gi]
 
                     si = stop
                     continue
@@ -235,8 +236,7 @@ use              ◆ mode
                         for t in 0...cw
                             @cells.add_scaled px+t*scale pr ' ' fg bg scale y
                     else
-                        @cells.add_scaled px pr ch fg bg scale y
-                        @cells.set_attr px pr attrs[si] null if attrs?[si]
+                        @cells.add_scaled px pr ch fg bg scale y attrs?[si]
 
                     if clss == 'invert_bg'
                         bg = block ? @color.bg

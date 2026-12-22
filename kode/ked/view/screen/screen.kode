@@ -98,7 +98,7 @@ NONE = Object.freeze []
 
         scale*w
 
-    add_cut: x y char fg bg scale line r1 r2 =>
+    add_cut: x y char fg bg scale line r1 r2 attr=null =>
 
         w = max 1 kseg.segWidth(char)
 
@@ -107,7 +107,7 @@ NONE = Object.freeze []
         @clearBlocksIn x r1 scale*w r2-r1+1
 
         block = [x y scale w line]
-        block.cut = char:char fg:fg r1:r1 r2:r2
+        block.cut = char:char fg:fg attr:attr r1:r1 r2:r2
 
         for r in max(0 r1)..min(@rows-1 r2)
             for c in max(0 x)...min(@cols, x+scale*w)
@@ -134,10 +134,10 @@ NONE = Object.freeze []
         for block in @frameBlocks ? []
             continue if not block.cut
             [bx by scale w] = block
-            {char fg r1 r2} = block.cut
+            {char fg attr r1 r2} = block.cut
             continue if empty char.trim()
             continue if not @ownsCells block
-            img = bigtext.image @t char w fg null scale
+            img = bigtext.image @t char w fg attr scale
             continue if not img
             ch = @t.cellsz[1]
             @t.placeImg img bx r1 0 0 img.w (r2-r1+1)*ch -1 (r1-by)*ch

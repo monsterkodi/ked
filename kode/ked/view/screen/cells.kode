@@ -24,13 +24,15 @@ use ../../util/img  ◆ rounded
     outside: x y -> not @inside x y
     
     add:        x y char fg bg => if @inside(x y) ➜ @screen.add       @wx(x) @wy(y) char fg bg else Infinity
-    add_scaled: x y char fg bg scale line=null =>
+    add_scaled: x y char fg bg scale line=null attr=null =>
 
         if @inside(x y) and (scale <= 1 or y + scale <= @rows)
-            ⮐ @screen.add_scaled @wx(x) @wy(y) char fg bg scale line
+            w = @screen.add_scaled @wx(x) @wy(y) char fg bg scale line
+            @screen.set_attr @wx(x) @wy(y) attr null if attr
+            ⮐ w
 
         if scale > 1 and 0 <= x < @cols and y < @rows and y + scale > 0
-            ⮐ @screen.add_cut @wx(x) @y+y char fg bg scale line @wy(max(0 y)) @wy(min(@rows y+scale)-1)
+            ⮐ @screen.add_cut @wx(x) @y+y char fg bg scale line @wy(max(0 y)) @wy(min(@rows y+scale)-1) attr
 
         Infinity
     erase_scaled: x1 y1 x2 y2 bg=null => @screen.erase_scaled @wx(x1) @wy(y1) @wx(x2) @wy(y2) bg
