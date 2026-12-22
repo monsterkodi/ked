@@ -1,4 +1,4 @@
-var _k_ = {empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}, eql: function (a,b,s) { var i, k, v; s = (s != null ? s : []); if (Object.is(a,b)) { return true }; if (typeof(a) !== typeof(b)) { return false }; if (a == null || b == null) { return false }; if (Array.isArray(a) !== Array.isArray(b)) { return false }; if (!(Array.isArray(a)) && !(typeof(a) === 'object')) { return false }; if (Array.isArray(a)) { if (a.length !== b.length) { return false }; var list = _k_.list(a); for (i = 0; i < list.length; i++) { v = list[i]; s.push(i); if (!_k_.eql(v,b[i],s)) { s.splice(0,s.length); return false }; if (_k_.empty(s)) { return false }; s.pop() } } else if (_k_.isStr(a)) { return a === b } else { if (!_k_.eql(Object.keys(a),Object.keys(b))) { return false }; for (k in a) { v = a[k]; s.push(k); if (!_k_.eql(v,b[k],s)) { s.splice(0,s.length); return false }; if (_k_.empty(s)) { return false }; s.pop() } }; return true }, list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, dir: function () { let url = import.meta.url.substring(7); let si = url.lastIndexOf('/'); return url.substring(0, si); }, isStr: function (o) {return typeof o === 'string' || o instanceof String}}
+var _k_ = {empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}, eql: function (a,b,s) { var i, k, v; s = (s != null ? s : []); if (Object.is(a,b)) { return true }; if (typeof(a) !== typeof(b)) { return false }; if (a == null || b == null) { return false }; if (Array.isArray(a) !== Array.isArray(b)) { return false }; if (!(Array.isArray(a)) && !(typeof(a) === 'object')) { return false }; if (Array.isArray(a)) { if (a.length !== b.length) { return false }; var list = _k_.list(a); for (i = 0; i < list.length; i++) { v = list[i]; s.push(i); if (!_k_.eql(v,b[i],s)) { s.splice(0,s.length); return false }; if (_k_.empty(s)) { return false }; s.pop() } } else if (_k_.isStr(a)) { return a === b } else { if (!_k_.eql(Object.keys(a),Object.keys(b))) { return false }; for (k in a) { v = a[k]; s.push(k); if (!_k_.eql(v,b[k],s)) { s.splice(0,s.length); return false }; if (_k_.empty(s)) { return false }; s.pop() } }; return true }, list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, in: function (a,l) {return (typeof l === 'string' && typeof a === 'string' && a.length ? '' : []).indexOf.call(l,a) >= 0}, dir: function () { let url = import.meta.url.substring(7); let si = url.lastIndexOf('/'); return url.substring(0, si); }, isStr: function (o) {return typeof o === 'string' || o instanceof String}}
 
 var bigtext
 
@@ -114,46 +114,80 @@ bigtext = (function ()
         return this.images[key] = {name:'bigtext',w:w,h:h,rgba:rgba}
     }
 
-    bigtext["kittyFont"] = function ()
+    bigtext["kittyFonts"] = function (text)
     {
-        var dir, f, font, line, m, text, _65_50_
+        var face, faces, fonts, key, line, m, pair, re, spec, value, _81_40_, _81_50_
 
-        dir = ((_65_50_=process.env.KITTY_CONFIG_DIRECTORY) != null ? _65_50_ : slash.path(os.homedir(),'.config/kitty'))
-        text = ''
-        try
-        {
-            text = fs.readFileSync(slash.path(dir,'kitty.conf'),'utf8')
-        }
-        catch (err)
-        {
-            return null
-        }
-        font = null
+        faces = {font_family:'regular',bold_font:'bold',italic_font:'italic',bold_italic_font:'bolditalic'}
+        fonts = {}
         var list = _k_.list(text.split('\n'))
         for (var _a_ = 0; _a_ < list.length; _a_++)
         {
             line = list[_a_]
-            if (m = /^\s*font_family\s+(.+?)\s*$/.exec(line))
+            m = /^\s*(font_family|bold_font|italic_font|bold_italic_font)\s+(.+?)\s*$/.exec(line)
+            if (!m)
             {
-                font = m[1]
-                if (f = /family="([^"]+)"/.exec(font))
+                continue
+            }
+            face = faces[m[1]]
+            value = m[2]
+            if (value === 'auto')
+            {
+                delete fonts[face]
+                continue
+            }
+            if (/\b(family|style|postscript_name)=/.test(value))
+            {
+                spec = {}
+                re = /(\w+)=(?:'([^']*)'|"([^"]*)"|(\S+))/g
+                while (pair = re.exec(value))
                 {
-                    font = f[1]
+                    key = (pair[1] === 'postscript_name' ? 'postscript' : pair[1])
+                    if (_k_.in(key,['family','style','postscript']))
+                    {
+                        spec[key] = ((_81_40_=pair[2]) != null ? _81_40_ : ((_81_50_=pair[3]) != null ? _81_50_ : pair[4]))
+                    }
                 }
+                fonts[face] = spec
+            }
+            else
+            {
+                fonts[face] = {family:value}
             }
         }
-        return font
+        return fonts
+    }
+
+    bigtext["kittyConf"] = function ()
+    {
+        var dir, _89_49_
+
+        dir = ((_89_49_=process.env.KITTY_CONFIG_DIRECTORY) != null ? _89_49_ : slash.path(os.homedir(),'.config/kitty'))
+        try
+        {
+            return fs.readFileSync(slash.path(dir,'kitty.conf'),'utf8')
+        }
+        catch (err)
+        {
+            return ''
+        }
     }
 
     bigtext["start"] = function ()
     {
-        var bin, fail, failed, font, nextId, proc, queue, send, spawn, src, stat, waiting, _83_40_, _83_55_
+        var bin, fail, failed, font, fonts, nextId, proc, queue, send, spawn, src, stat, waiting, _101_22_
 
         if (process.platform !== 'darwin')
         {
             return
         }
-        font = ((_83_40_=config.get('scale.font')) != null ? _83_40_ : ((_83_55_=this.kittyFont()) != null ? _83_55_ : 'Menlo'))
+        fonts = this.kittyFonts(this.kittyConf())
+        if (config.get('scale.font'))
+        {
+            fonts.regular = {family:config.get('scale.font')}
+        }
+        fonts.regular = ((_101_22_=fonts.regular) != null ? _101_22_ : {family:'Menlo'})
+        font = JSON.stringify(fonts)
         src = slash.path(_k_.dir(),'../../../../kode/ked/util/img/bigtext.swift')
         if (!fs.existsSync(src))
         {
@@ -263,4 +297,4 @@ bigtext = (function ()
 
 export default bigtext;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiYmlndGV4dC5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4va29kZS9rZWQvdXRpbC9pbWcvYmlndGV4dC5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQUksU0FBQTtPQUFHLFNBQUE7T0FBRyxvQkFBQTs7T0FDRyxVQUFBO0lBQU07SUFBTTs7T0FDbEIsYUFBQTs7O0FBRU4sV0FBRDs7Ozs7SUFFSSxTQUFDLFdBQVM7SUFDVixTQUFDLFdBQVM7SUFDVixTQUFDO0lBQ0QsU0FBQztJQUVELFNBQUMsbUJBQU07Ozs7UUFFSCxNQUFNLEVBQUU7c0JBQ1M7O21CQUFmOztzQkFDTSxLQUFRLEtBQUM7O2lCQUNULE9BQVcsS0FBQzs7Z0JBQVIsTUFBTyxLQUFDO29CQUNZLElBQUk7O29CQUE1QixFQUFFLFlBQVksSUFBSTs7O1lBQ3RCLEtBQUMsVUFBVSxJQUFJLEdBQUcsSUFBSTtZQUN0QixLQUFDO1lBQ0QsS0FBQzs7ZUFDTDs7O0lBRUosU0FBQyxtQkFBTSxNQUFLLE9BQU0sTUFBSzs7OztRQUVuQixTQUFTLFNBQVMsVUFBUyxlQUFBLE9BQU8sT0FBTTtRQUN4QyxPQUFPLEtBQUMsTUFBTTthQUNKOzttQkFBUjs7UUFFRixLQUFDLE1BQU0sT0FBTztRQUNkLE9BQU0sS0FBSyxLQUFLLE1BQU0sTUFBTSxNQUFNLE1BQU0sR0FBRyxLQUFDLE9BQU8sR0FBRyxHQUFHLEtBQUMsT0FBTyxHQUFHLGtCQUFNLGVBQUEsS0FBTSxTQUFTLHdDQUFPLFFBQU8sb0JBQVEsZUFBQSxLQUFNLFNBQVMsd0NBQU87UUFDckksT0FBTztRQUNQLFNBQVMsS0FBQztRQUNWLEtBQUMsT0FBTyxlQUFLOzswQkFDQyxRQUFXLEtBQUM7Ozs7WUFDdEIsS0FBQyxNQUFNLFFBQU8sZUFBQSxPQUFPO2dCQUNDLFNBQWE7O3VCQUFuQyxLQUFLLEtBQUs7OztRQUNkLE9BQU87ZUFDUCxLQUFDLE1BQU0sUUFBUTs7O0lBRW5CLFNBQUMsb0JBQU8sR0FBRSxNQUFLLE9BQU0sSUFBRyxNQUFLOzs7O2FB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
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiYmlndGV4dC5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4va29kZS9rZWQvdXRpbC9pbWcvYmlndGV4dC5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQUksU0FBQTtPQUFHLFNBQUE7T0FBRyxvQkFBQTs7T0FDRyxVQUFBO0lBQU07SUFBTTs7T0FDbEIsYUFBQTs7O0FBRU4sV0FBRDs7Ozs7SUFFSSxTQUFDLFdBQVM7SUFDVixTQUFDLFdBQVM7SUFDVixTQUFDO0lBQ0QsU0FBQztJQUVELFNBQUMsbUJBQU07Ozs7UUFFSCxNQUFNLEVBQUU7c0JBQ1M7O21CQUFmOztzQkFDTSxLQUFRLEtBQUM7O2lCQUNULE9BQVcsS0FBQzs7Z0JBQVIsTUFBTyxLQUFDO29CQUNZLElBQUk7O29CQUE1QixFQUFFLFlBQVksSUFBSTs7O1lBQ3RCLEtBQUMsVUFBVSxJQUFJLEdBQUcsSUFBSTtZQUN0QixLQUFDO1lBQ0QsS0FBQzs7ZUFDTDs7O0lBRUosU0FBQyxtQkFBTSxNQUFLLE9BQU0sTUFBSzs7OztRQUVuQixTQUFTLFNBQVMsVUFBUyxlQUFBLE9BQU8sT0FBTTtRQUN4QyxPQUFPLEtBQUMsTUFBTTthQUNKOzttQkFBUjs7UUFFRixLQUFDLE1BQU0sT0FBTztRQUNkLE9BQU0sS0FBSyxLQUFLLE1BQU0sTUFBTSxNQUFNLE1BQU0sR0FBRyxLQUFDLE9BQU8sR0FBRyxHQUFHLEtBQUMsT0FBTyxHQUFHLGtCQUFNLGVBQUEsS0FBTSxTQUFTLHdDQUFPLFFBQU8sb0JBQVEsZUFBQSxLQUFNLFNBQVMsd0NBQU87UUFDckksT0FBTztRQUNQLFNBQVMsS0FBQztRQUNWLEtBQUMsT0FBTyxlQUFLOzswQkFDQyxRQUFXLEtBQUM7Ozs7WUFDdEIsS0FBQyxNQUFNLFFBQU8sZUFBQSxPQUFPO2dCQUNDLFNBQWE7O3VCQUFuQyxLQUFLLEtBQUs7OztRQUNkLE9BQU87ZUFDUCxLQUFDLE1BQU0sUUFBUTs7O0lBRW5CLFNBQUMsb0JBQU8sR0FBRSxNQUFLLE9BQU0sSUFBRyxNQUFLOzs7O2FBRWhCLEtBQUM7Ozs7YUFDRCxLQUFDLEtBQUs7Ozs7UUFDZixPQUFPLEtBQUMsS0FBSyxLQUFLLE1BQU0sS0FBSzthQUNwQjs7OztRQUVULFNBQVMsU0FBUyxVQUFTLGVBQUEsT0FBTyxRQUFNLGFBQUEsS0FBSyxPQUFNO1lBQ2pDLEtBQUMsT0FBTzs7bUJBQXhCLEtBQUMsT0FBTzs7UUFFVixJQUFJLFFBQVEsUUFBUSxLQUFDLE9BQU87UUFDNUIsSUFBSSxRQUFRLEtBQUMsT0FBTztRQUNwQixPQUFPLE9BQU8sTUFBTSxJQUFFLElBQUU7VUFDdkIsRUFBRSxFQUFFLGtCQUFXLE9BQU0sTUFBTSxJQUFJLElBQUk7YUFDaEMsSUFBSyxPQUFJLElBQUU7O1lBQ1gsS0FBSyxJQUFFLEtBQU87WUFDZCxLQUFLLElBQUUsSUFBRSxLQUFLO1lBQ2QsS0FBSyxJQUFFLElBQUUsS0FBSztZQUNkLEtBQUssSUFBRSxJQUFFLEtBQUssS0FBSzs7ZUFFdkIsS0FBQyxPQUFPLFFBQU8sS0FBSyxVQUFVLEVBQUUsRUFBRSxFQUFFLEVBQUUsS0FBSzs7O0lBRS9DLFNBQUMseUJBQVk7Ozs7UUFFVCxTQUFRLFlBQVksVUFBVSxVQUFVLE9BQU8sWUFBWSxTQUFTLGlCQUFpQjtRQUNyRjs0QkFFWSxLQUFLLE1BQU07OztZQUFuQjtZQUNBLElBQUksdUVBQXVFLEtBQUs7aUJBQ2hFOztnQkFBaEI7O1lBQ0EsT0FBUSxNQUFNLEVBQUU7WUFDaEIsUUFBUSxFQUFFO2dCQUNQLFVBQVM7O3VCQUNELE1BQU07Z0JBQ2I7O2dCQUNELG9DQUFvQyxLQUFLOztnQkFDeEM7Z0JBQ0EsS0FBSzt1QkFDQyxPQUFPLEdBQUcsS0FBSzs7b0JBQ2pCLE9BQU0sS0FBSyxPQUFNLG9CQUFvQixlQUFlLEtBQUs7K0JBQ2QsS0FBUSxTQUFTLFFBQVE7O3dCQUFwRSxLQUFLLGlCQUFPLEtBQUssa0NBQUssS0FBSyx3QkFBSyxLQUFLOzs7Z0JBQ3pDLE1BQU0sUUFBUTs7OztnQkFFZCxNQUFNLFNBQVEsT0FBTzs7O2VBQzdCOzs7SUFFSixTQUFDOzs7O1FBRUcsZ0JBQU0sUUFBUSxJQUFJLDRDQUF5QixNQUFNLEtBQUssR0FBRyxVQUFVOzs7bUJBRTdELEdBQUcsYUFBYSxNQUFNLEtBQUssSUFBSSxjQUFjOztlQUM3Qzs7bUJBQ0E7Ozs7SUFFVixTQUFDOzs7O1lBRVEsUUFBUSxhQUFZOzs7O1FBRXpCLFFBQVEsS0FBQyxXQUFXLEtBQUM7WUFDOEIsT0FBTyxJQUFJOztZQUE5RCxNQUFNLFdBQVUsT0FBTyxPQUFPLElBQUk7O1FBQ2xDLE1BQU0scUJBQU4sTUFBTSwrQkFBVyxPQUFPO1FBQ3hCLE9BQU8sS0FBSyxVQUFVO1FBQ3RCLE1BQU8sTUFBTSxLQUFNLFVBQUk7YUFDZCxHQUFHLFdBQVc7Ozs7UUFDdkIsT0FBTyxHQUFHLFNBQVM7UUFDbkIsTUFBTSxNQUFNLEtBQUssR0FBRyxpQ0FBNEIsS0FBSztRQUVyRCxPQUFVO1FBQ1YsU0FBVTtRQUNWO1FBQ0E7UUFDQSxTQUFVO1FBRVYsaUJBQU87O2dCQUFXOzt1QkFBTyxLQUFLLE1BQU0sTUFBTSxPQUFPOzs7O3VCQUFVLE1BQU0sS0FBSzs7O1FBRXRFLEtBQUMsbUJBQVMsS0FBSTs7Z0JBQ0s7O3VCQUFiLEtBQUs7O1lBQ1AsVUFBVTtZQUNWLFFBQVEsVUFBVTttQkFDbEIsS0FBSyxLQUFLLFdBQVUsR0FBRyxPQUFPLEVBQUUsSUFBSSxLQUFLLEVBQUUsSUFBSSxNQUFNLEVBQUUsSUFBSSxNQUFNLEdBQUcsSUFBSSxHQUFHLEdBQUcsSUFBSSxHQUFHLEVBQUUsSUFBSSxLQUFLLEVBQUUsSUFBSTs7UUFFMUc7Ozs7WUFDSSxTQUFTO2lCQUNMLE1BQVc7O2dCQUFSLE9BQVE7Z0JBQ1gsS0FBSzs7bUJBQ1Q7O1FBRUo7Ozs7WUFDSSxPQUFPLGNBQWMsTUFBTSxLQUFLLE9BQU0sT0FBTyxPQUFPLE9BQU87WUFDM0QsS0FBSyxHQUFHLFFBQVE7WUFDaEIsS0FBSyxHQUFHLE9BQVE7WUFDaEIsS0FBSyxNQUFNLEdBQUcsUUFBUTtZQUN0QixPQUFPO1lBQ1AsS0FBSyxPQUFPLEdBQUcsaUJBQVE7Ozs7Z0JBQ25CLFNBQVMsT0FBTyxLQUFLLFlBQVksTUFBTTtnQkFDdkMsT0FBUSxNQUFNO29DQUNGOzs7b0JBQVI7b0JBQ0EsS0FBTyxLQUFLLFFBQVE7b0JBQ3BCLGNBQVcsV0FBSyxVQUFJLGtCQUFBO29CQUNwQixPQUFPLFFBQVE7eUJBQ0M7O3dCQUFoQjs7MkJBQ08sUUFBUTtvQkFDZixPQUFPLFdBQUssS0FBRztvQkFDZixPQUFNLFNBQVEsT0FBTyxPQUFPLE9BQU8sS0FBSyxLQUFLOzs7Z0NBQ3pDOzs7Z0JBQVI7Z0JBQ0EsS0FBSyxNQUFNLE1BQU0sT0FBTzs7bUJBQzVCOztZQUVELEdBQUcsV0FBVzs7bUJBQ2I7Ozs7bUJBRUEsY0FBYyxTQUFTLFVBQVUsS0FBSyxJQUFJLEtBQUssZUFBTTs7b0JBQzlDOzsyQkFBTTs7OzsyQkFBWTs7Ozs7O1dBcEpwQzs7O2VBc0pNIn0=

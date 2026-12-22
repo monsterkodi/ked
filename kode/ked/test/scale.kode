@@ -267,6 +267,20 @@ rasterized = draw ->
 
         cutRows() ▸ []
 
+    ▸ cut glyphs use the fonts of kitty.conf
+
+        conf = """
+            font_family      family='JetBrainsMono Nerd Font Mono' postscript_name=JetBrainsMonoNFM-Regular
+            bold_font        family='JetBrainsMono Nerd Font Mono' style=ExtraBold
+            italic_font      auto
+            bold_italic_font family="JetBrainsMono Nerd Font Mono" style='ExtraBold Italic'
+            # bold_font      Other
+            """
+
+        bigtext.kittyFonts(conf) ▸ {regular:{family:'JetBrainsMono Nerd Font Mono' postscript:'JetBrainsMonoNFM-Regular'} bold:{family:'JetBrainsMono Nerd Font Mono' style:'ExtraBold'} bolditalic:{family:'JetBrainsMono Nerd Font Mono' style:'ExtraBold Italic'}}
+
+        bigtext.kittyFonts('font_family Menlo\nfont_family   Fira Code') ▸ {regular:{family:'Fira Code'}}
+
     ▸ a popup over a cut heading hides its glyphs
 
         setup ext:'md' scales:{md:{h1:3}} layout:[0 0 45 3] mc:[2 0] init:true \

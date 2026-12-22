@@ -60,27 +60,46 @@ use ../config
 
         @images[key] = name:'bigtext' w:w h:h rgba:rgba
 
-    @kittyFont: ->
+    @kittyFonts: text ->
 
-        dir  = process.env.KITTY_CONFIG_DIRECTORY ? slash.path(os.homedir() '.config/kitty')
-        text = ''
-        try
-            text = fs.readFileSync slash.path(dir 'kitty.conf') 'utf8'
-        catch err
-            ⮐ null
-        font = null
+        faces = font_family:'regular' bold_font:'bold' italic_font:'italic' bold_italic_font:'bolditalic'
+        fonts = {}
+
         for line in text.split '\n'
-            if m = /^\s*font_family\s+(.+?)\s*$/.exec line
-                font = m[1]
-                if f = /family="([^"]+)"/.exec font
-                    font = f[1]
-        font
+            m = /^\s*(font_family|bold_font|italic_font|bold_italic_font)\s+(.+?)\s*$/.exec line
+            continue if not m
+            face  = faces[m[1]]
+            value = m[2]
+            if value == 'auto'
+                delete fonts[face]
+                continue
+            if /\b(family|style|postscript_name)=/.test value
+                spec = {}
+                re = /(\w+)=(?:'([^']*)'|"([^"]*)"|(\S+))/g
+                while pair = re.exec value
+                    key = pair[1] == 'postscript_name' ? 'postscript' : pair[1]
+                    spec[key] = pair[2] ? pair[3] ? pair[4] if key in ['family' 'style' 'postscript']
+                fonts[face] = spec
+            else
+                fonts[face] = family:value
+        fonts
+
+    @kittyConf: ->
+
+        dir = process.env.KITTY_CONFIG_DIRECTORY ? slash.path(os.homedir() '.config/kitty')
+        try
+            ⮐ fs.readFileSync slash.path(dir 'kitty.conf') 'utf8'
+        catch err
+            ⮐ ''
 
     @start: ->
 
         ⮐ if process.platform != 'darwin'
 
-        font = config.get('scale.font') ? @kittyFont() ? 'Menlo'
+        fonts = @kittyFonts @kittyConf()
+        fonts.regular = family:config.get('scale.font') if config.get('scale.font')
+        fonts.regular ?= family:'Menlo'
+        font = JSON.stringify fonts
         src  = slash.path ◆dir '../../../../kode/ked/util/img/bigtext.swift'
         ⮐ if not fs.existsSync src
         stat = fs.statSync src

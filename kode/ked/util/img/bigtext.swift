@@ -2,18 +2,40 @@ import CoreText
 import CoreGraphics
 import Foundation
 
-let family = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "Menlo"
-let desc = CTFontDescriptorCreateWithAttributes([kCTFontFamilyNameAttribute: family] as CFDictionary)
+let arg = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "{}"
+let specs = (try? JSONSerialization.jsonObject(with: Data(arg.utf8))) as? [String: [String: String]] ?? [:]
+
+func descriptor(_ spec: [String: String]?) -> CTFontDescriptor? {
+    guard let spec = spec else { return nil }
+    var attrs: [CFString: String] = [:]
+    if let ps = spec["postscript"] {
+        attrs[kCTFontNameAttribute] = ps
+    } else if let family = spec["family"] {
+        attrs[kCTFontFamilyNameAttribute] = family
+        if let style = spec["style"] { attrs[kCTFontStyleNameAttribute] = style }
+    } else {
+        return nil
+    }
+    return CTFontDescriptorCreateWithAttributes(attrs as CFDictionary)
+}
+
+let regular = descriptor(specs["regular"]) ?? CTFontDescriptorCreateWithAttributes([kCTFontFamilyNameAttribute: "Menlo"] as CFDictionary)
 var fonts: [String: CTFont] = [:]
 
 func font(_ px: CGFloat, _ bold: Bool, _ italic: Bool) -> CTFont {
     let key = "\(px) \(bold) \(italic)"
     if let f = fonts[key] { return f }
-    var f = CTFontCreateWithFontDescriptor(desc, px, nil)
-    var traits: CTFontSymbolicTraits = []
-    if bold { traits.insert(.traitBold) }
-    if italic { traits.insert(.traitItalic) }
-    if !traits.isEmpty, let t = CTFontCreateCopyWithSymbolicTraits(f, px, nil, traits, traits) { f = t }
+    let face = bold ? (italic ? "bolditalic" : "bold") : (italic ? "italic" : "regular")
+    var f: CTFont
+    if let desc = descriptor(specs[face]) {
+        f = CTFontCreateWithFontDescriptor(desc, px, nil)
+    } else {
+        f = CTFontCreateWithFontDescriptor(regular, px, nil)
+        var traits: CTFontSymbolicTraits = []
+        if bold { traits.insert(.traitBold) }
+        if italic { traits.insert(.traitItalic) }
+        if !traits.isEmpty, let t = CTFontCreateCopyWithSymbolicTraits(f, px, nil, traits, traits) { f = t }
+    }
     fonts[key] = f
     return f
 }
