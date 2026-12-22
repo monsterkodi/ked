@@ -3,8 +3,11 @@ use ../../../kxk   ▪ events post nfs
 use ../../util     ◆ keyscript
 use ../../util/img ◆ rounded
 use                ◆ vterm
+use zlib
 
 TRACKED = 200
+
+sourceY = sy -> sy ? ",y=#{sy}" : ''
 
 ■TTIO□events
 
@@ -288,7 +291,12 @@ TRACKED = 200
 
         @imgNames[id] = name ? img.name ? 'image'
 
-        base64 = img.png.toString 'base64'
+        if img.rgba
+            base64 = zlib.deflateSync(img.rgba).toString 'base64'
+            format = "f=32,s=#{img.w},v=#{img.h},o=z"
+        else
+            base64 = img.png.toString 'base64'
+            format = 'f=100'
 
         if base64.length > 4096
             chunks = ceil base64.length / 4096
@@ -296,16 +304,16 @@ TRACKED = 200
                 chunk = base64[i*4096...min((i+1)*4096 base64.length)]
                 more  = i == chunks - 1 ? 0 : 1
                 if i == 0
-                    @write "\x1b_Gq=1,i=#{id},f=100,m=#{more};#{chunk}\x1b\\"
+                    @write "\x1b_Gq=1,i=#{id},#{format},m=#{more};#{chunk}\x1b\\"
                 else
                     @write "\x1b_Gq=1,m=#{more};#{chunk}\x1b\\"
         else
-            @write "\x1b_Gq=1,i=#{id},f=100;#{base64}\x1b\\"
+            @write "\x1b_Gq=1,i=#{id},#{format};#{base64}\x1b\\"
         img.id = id
         id
         
-    placeImg: img x y px py pw ph z ->
-    
+    placeImg: img x y px py pw ph z sy=0 ->
+
         if empty img.id
             @sendImg img
     
@@ -316,28 +324,28 @@ TRACKED = 200
         pw ?= @cellsz[0]      
         ph ?= @cellsz[1]
 
-        if placed = @lastplImgs[img.id]?[[x y px py pw ph]]
-            # log "◆#{img.id} #{placed} #{[x y px py pw ph]}"  
+        if placed = @lastplImgs[img.id]?[[x y px py pw ph sy]]
+            # log "◆#{img.id} #{placed} #{[x y px py pw ph sy]}"  
             @placedImgs[img.id] ?= {}
-            @placedImgs[img.id][[x y px py pw ph]] = placed
+            @placedImgs[img.id][[x y px py pw ph sy]] = placed
             ⮐ [img.id placed]
 
         #  a second placement at the same position in the same frame would
         #  replace the recorded id, leaving the first one on screen forever
 
-        if placed = @placedImgs[img.id]?[[x y px py pw ph]]
+        if placed = @placedImgs[img.id]?[[x y px py pw ph sy]]
             ⮐ [img.id placed]
              
         img.pid ?= 0                   
         img.pid++
         
         @placedImgs[img.id] ?= {}
-        @placedImgs[img.id][[x y px py pw ph].toString()] = img.pid
+        @placedImgs[img.id][[x y px py pw ph sy].toString()] = img.pid
         
-        # log "●#{img.id} #{img.pid} #{img.name} #{[x y px py pw ph].toString()} z:#{z}"
+        # log "●#{img.id} #{img.pid} #{img.name} #{[x y px py pw ph sy].toString()} z:#{z}"
         z ?= 1000
-        @plargs[[img.id img.pid]] = [x y px py pw ph z]
-        @write "\x1b_Gq=1,a=p,i=#{img.id},p=#{img.pid},X=#{px},Y=#{py},w=#{pw},h=#{ph},z=#{z},C=1\x1b\\"
+        @plargs[[img.id img.pid]] = [x y px py pw ph z sy]
+        @write "\x1b_Gq=1,a=p,i=#{img.id},p=#{img.pid},X=#{px},Y=#{py}#{sourceY sy},w=#{pw},h=#{ph},z=#{z},C=1\x1b\\"
         
         [img.id img.pid]
         
@@ -358,10 +366,10 @@ TRACKED = 200
         delete @hiddenImgs[[id pl]]
         @plargs[[id pl]] = args
         
-        [x y px py pw ph z] = args
-        
+        [x y px py pw ph z sy] = args
+
         @setCursor x y
-        @write "\x1b_Gq=1,a=p,i=#{id},p=#{pl},X=#{px},Y=#{py},w=#{pw},h=#{ph},z=#{z},C=1\x1b\\"
+        @write "\x1b_Gq=1,a=p,i=#{id},p=#{pl},X=#{px},Y=#{py}#{sourceY sy},w=#{pw},h=#{ph},z=#{z},C=1\x1b\\"
         
     removeImgs: ->
         

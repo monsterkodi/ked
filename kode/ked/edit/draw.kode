@@ -149,12 +149,9 @@ use              ◆ mode
             pr     = row + @state.wrapChunkRow(layout wrow)*scale
             linel  = (indent + cells[end] - cells[start])*scale - vx
 
-            if not @rowFits pr scale
-                for r in max(0 pr)...min(@cells.rows pr+scale)
-                    @cells.bg_fill 0 r -1 r @color.empty
-                continue
+            continue if pr + scale <= 0 or pr >= @cells.rows
 
-            tail = [pr linel]
+            tail = [pr linel] if pr >= 0
             si   = start
 
             if indent > 0 and not grid
@@ -275,7 +272,7 @@ use              ◆ mode
         
     drawRowBackground: y row linel scale=1 block=null ->
 
-        for r in row...min(@cells.rows, row+scale)
+        for r in max(0 row)...min(@cells.rows, row+scale)
             if linel > 0
                 @cells.bg_rect 0 r linel r (block ? @color.bg)
             @cells.bg_fill max(0 linel) r -1 r (block ? @color.empty)

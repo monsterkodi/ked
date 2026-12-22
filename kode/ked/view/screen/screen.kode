@@ -2,6 +2,7 @@
 use ../../../kxk    ▪ kseg post
 use ../../theme     ◆ color
 use ../../edit/tool ◆ belt
+use ../../util/img  ◆ bigtext
 
 NONE = Object.freeze []
 
@@ -97,6 +98,50 @@ NONE = Object.freeze []
 
         scale*w
 
+    add_cut: x y char fg bg scale line r1 r2 =>
+
+        w = max 1 kseg.segWidth(char)
+
+        ⮐ scale*w if not @t.textSizing or r1 > r2
+
+        @clearBlocksIn x r1 scale*w r2-r1+1
+
+        block = [x y scale w line]
+        block.cut = char:char fg:fg r1:r1 r2:r2
+
+        for r in max(0 r1)..min(@rows-1 r2)
+            for c in max(0 x)...min(@cols, x+scale*w)
+                @set c r ' ' fg bg
+                @c[r][c].block = block
+
+        @frameBlocks ?= []
+        @frameBlocks.push block
+
+        scale*w
+
+    blockRows: block => block.cut ? [block.cut.r1 block.cut.r2] : [block[1] block[1]+block[2]-1]
+
+    ownsCells: block =>
+
+        [bx by scale w] = block
+        for r in block.cut.r1..block.cut.r2
+            for c in bx...bx+scale*w
+                ⮐ false if @c[r]?[c]?.block != block
+        true
+
+    placeCuts: =>
+
+        for block in @frameBlocks ? []
+            continue if not block.cut
+            [bx by scale w] = block
+            {char fg r1 r2} = block.cut
+            continue if empty char.trim()
+            continue if not @ownsCells block
+            img = bigtext.image @t char w fg null scale
+            continue if not img
+            ch = @t.cellsz[1]
+            @t.placeImg img bx r1 0 0 img.w (r2-r1+1)*ch -1 (r1-by)*ch
+
     clearBlocksIn: x y cols rows =>
 
         for r in max(0 y)...min(@rows, y+rows)
@@ -136,7 +181,8 @@ NONE = Object.freeze []
 
         for block in @frameBlocks
             [bx by scale w] = block
-            ⮐ true if by <= y and y < by+scale and bx <= x2 and bx+scale*w-1 >= x1
+            [top bot] = @blockRows block
+            ⮐ true if top <= y <= bot and bx <= x2 and bx+scale*w-1 >= x1
         false
 
     blockAt: x y =>
@@ -175,15 +221,16 @@ NONE = Object.freeze []
         for block in @frameBlocks ? []
 
             [bx by scale w] = block
+            [top bot] = @blockRows block
 
-            if bx <= x2 and bx + scale*w - 1 >= x1 and by <= y2 and by + scale - 1 >= y1
+            if bx <= x2 and bx + scale*w - 1 >= x1 and top <= y2 and bot >= y1
 
-                for yy in by..min(@rows-1 by+scale-1)
+                for yy in max(0 top)..min(@rows-1 bot)
                     for xx in bx..min(@cols-1 bx+scale*w-1)
                         @c[yy][xx].char = ' '
                         @c[yy][xx].block = null
 
-                continue if drop
+                continue if drop or block.cut
 
             kept.push block
 
@@ -373,7 +420,8 @@ NONE = Object.freeze []
     get_mark: x y => @c[y]?[x]?.mark
         
     render: =>
-        
+
+        @placeCuts()
         frame = @renderString()
         @lastFrame = bytes:frame cols:@cols rows:@rows
         @t.write frame

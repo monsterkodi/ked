@@ -6,6 +6,7 @@ use ../view/screen ◆ screen ttio vterm
 use ../edit/tool   ◆ belt
 use ../edit        ◆ mode
 use ../coco        ◆ kitty
+use ../util/img    ◆ bigtext
 use ..             ◆ ked
 
 test_ked   = null
@@ -17,6 +18,7 @@ test_clean = null
 
         if not test_ked
             kitty.run = -> Promise.resolve null
+            bigtext.raster = req done -> done Buffer.alloc(req.scale*req.width*req.cw * req.scale*req.ch, 255)
             test_ked =◯ ked ['-T']
             tester.on 'teardown' test_ked.shutdown
             ◯ @copyFixture()

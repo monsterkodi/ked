@@ -1,7 +1,7 @@
 
 use ../kxk          ▪ keyinfo kstr slash post kseg karg nfs sleep watcher profile noon
 use ./index         ◆ prjcts indexer
-use ./util/img      ◆ rounded squares sircels
+use ./util/img      ◆ rounded squares sircels bigtext
 use ./util          ◆ logfile session help frecent git config dumpstate leak fileutil fishy
 use ./coco          ◆ coco kedmcp
 use ./edit          ◆ mode susan state
@@ -783,8 +783,10 @@ Object.assign nodeinfo.VIEWS label:label input:input number:number colorslider:c
             
     onGitStatus: => git.diff @currentFile
     
-    onConfigLoaded: data => 
-    
+    onConfigLoaded: data =>
+
+        bigtext.start() if not @args.headless and not bigtext.raster
+
         if data?.zen?.enable
             @title.hide()
         else

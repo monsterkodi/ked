@@ -1,0 +1,136 @@
+use os fs child_process
+use ../../../kxk ▪ slash post
+use ../config
+
+■bigtext
+
+    @raster:  null
+    @cellsz:  null
+    @masks:   {}
+    @images:  {}
+
+    @sync: t ->
+
+        csz = t.cellsz
+        ⮐ false if empty csz
+        if not (csz eql @cellsz)
+            for key,img of @images
+                t.deleteImage img.id if img.id
+            @cellsz = [csz[0] csz[1]]
+            @masks  = {}
+            @images = {}
+        true
+
+    @mask: char width attr scale ->
+
+        key = "#{scale} #{width} #{attr ? ''} #{char}"
+        mask = @masks[key]
+        ⮐ mask if mask?
+
+        @masks[key] = false
+        req = char:char width:width scale:scale cw:@cellsz[0] ch:@cellsz[1] bold:(attr?.includes('b') ? false) italic:(attr?.includes('i') ? false)
+        sync = true
+        cellsz = @cellsz
+        @raster req (mask) =>
+            ⮐ if not (cellsz eql @cellsz)
+            @masks[key] = mask ? false
+            post.emit 'redraw' if mask and not sync
+        sync = false
+        @masks[key] or null
+
+    @image: t char width fg attr scale ->
+
+        ⮐ if not @raster
+        ⮐ if not @sync t
+        mask = @mask char width attr scale
+        ⮐ if not mask
+
+        key = "#{scale} #{width} #{attr ? ''} #{fg ? ''} #{char}"
+        ⮐ @images[key] if @images[key]
+
+        w = scale * width * @cellsz[0]
+        h = scale * @cellsz[1]
+        rgba = Buffer.alloc w*h*4
+        [r g b] = valid(fg) ? fg : [255 255 255]
+        for i in 0...w*h
+            rgba[i*4]   = r
+            rgba[i*4+1] = g
+            rgba[i*4+2] = b
+            rgba[i*4+3] = mask[i]
+
+        @images[key] = name:'bigtext' w:w h:h rgba:rgba
+
+    @kittyFont: ->
+
+        dir  = process.env.KITTY_CONFIG_DIRECTORY ? slash.path(os.homedir() '.config/kitty')
+        text = ''
+        try
+            text = fs.readFileSync slash.path(dir 'kitty.conf') 'utf8'
+        catch err
+            ⮐ null
+        font = null
+        for line in text.split '\n'
+            if m = /^\s*font_family\s+(.+?)\s*$/.exec line
+                font = m[1]
+                if f = /family="([^"]+)"/.exec font
+                    font = f[1]
+        font
+
+    @start: ->
+
+        ⮐ if process.platform != 'darwin'
+
+        font = config.get('scale.font') ? @kittyFont() ? 'Menlo'
+        src  = slash.path ◆dir '../../../../kode/ked/util/img/bigtext.swift'
+        ⮐ if not fs.existsSync src
+        stat = fs.statSync src
+        bin = slash.path os.tmpdir() "ked-bigtext-#{int stat.mtimeMs}"
+
+        proc    = null
+        failed  = false
+        queue   = []
+        waiting = {}
+        nextId  = 0
+
+        send = line -> if proc ➜ proc.stdin.write line + '\n' else queue.push line
+
+        @raster = req done ->
+            ⮐ done null if failed
+            nextId += 1
+            waiting[nextId] = done
+            send JSON.stringify(id:nextId c:req.char s:req.scale w:req.width cw:req.cw ch:req.ch b:req.bold i:req.italic)
+
+        fail = ->
+            failed = true
+            for id,done of waiting
+                done null
+            waiting = {}
+
+        spawn = ->
+            proc = child_process.spawn bin [font] stdio:['pipe' 'pipe' 'ignore']
+            proc.on 'error' fail
+            proc.on 'exit'  fail
+            proc.stdin.on 'error' fail
+            rest = ''
+            proc.stdout.on 'data' (data) ->
+                lines = (rest + data.toString()).split '\n'
+                rest  = lines.pop()
+                for line in lines
+                    sp   = line.indexOf ' '
+                    id   = int line[0...sp]
+                    done = waiting[id]
+                    continue if not done
+                    delete waiting[id]
+                    body = line[sp+1..]
+                    done (body == '-') ? null : Buffer.from(body 'base64')
+            for line in queue
+                proc.stdin.write line + '\n'
+            queue = []
+
+        if fs.existsSync bin
+            spawn()
+        else
+            child_process.execFile 'swiftc' ['-O' src '-o' bin] (err) ->
+                if err ➜ fail() else spawn()
+
+export bigtext

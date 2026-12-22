@@ -41,6 +41,12 @@ blockArea = ->
 placements = -> new vterm(ked.screen.t.cols() ked.screen.t.rows()).feed(ked.screen.t.written()).placements()
 placedAt   = x y -> placements().some (img) -> img.x == cells.wx(x) and img.y == cells.wy(y)
 
+cutImages = ->
+    ked.screen.render()
+    ked.t.removeImgs()
+    placements().filter (img) -> ked.t.imgNames[img.i] == 'bigtext'
+cutRows = -> cutImages().map (img) -> [img.y - cells.y img.sy / csz[1] img.ph / csz[1]]
+
 ▸ scale
 
     ▸ markdown headings scale by level
@@ -232,6 +238,37 @@ placedAt   = x y -> placements().some (img) -> img.x == cells.wx(x) and img.y ==
                 for xx in bx..bx+scale*w-1
                     for yy in by..by+scale-1
                         (valid ked.screen.get_char(xx yy)) ▸ true
+
+        editor.complete.hide()
+
+    ▸ a heading cut by an edge shows its visible rows
+
+        setup ext:'md' scales:{md:{h1:3}} layout:[0 1 25 4] init:true \
+              lines:['# ab' 'c' 'd' 'e' 'f'] view:[0 0] func: -> state.setScrollTop 1
+
+        cutRows() ▸ [[0 1 2] [0 1 2] [0 1 2]]
+
+        setup ext:'md' scales:{md:{h1:3}} layout:[0 1 25 4] init:true \
+              lines:['a' 'b' 'c' '# ab'] view:[0 0]
+
+        cutRows() ▸ [[3 0 1] [3 0 1] [3 0 1]]
+
+        setup ext:'md' scales:{md:{h1:3}} layout:[0 1 25 4] init:true \
+              lines:['# ab' 'c'] view:[0 0]
+
+        cutRows() ▸ []
+
+    ▸ a popup over a cut heading hides its glyphs
+
+        setup ext:'md' scales:{md:{h1:3}} layout:[0 0 45 3] mc:[2 0] init:true \
+              lines:['fu' '# funky1 funky2'] \
+              func: -> editor.complete.complete()
+
+        rect = ked.screen.eraseRects[0]
+        images = cutImages()
+        images.length > 0 ▸ true
+        covered = (img) -> img.x <= rect[2] and img.x+2 >= rect[0] and img.y <= rect[3] and img.y + img.ph/csz[1] - 1 >= rect[1]
+        images.filter(covered).length ▸ 0
 
         editor.complete.hide()
 
