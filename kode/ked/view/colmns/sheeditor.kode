@@ -86,7 +86,7 @@ use              ◆ sheetree sheenode
         @sheetree.grabFocus()
                     
     moveFocus: =>
-        
+
         if @sheetree.hasFocus()
             @sheenode.grabFocus()
             post.emit 'redraw'

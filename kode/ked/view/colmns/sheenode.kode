@@ -59,18 +59,20 @@ use ../nutshell     ◆ spinner
             input.on 'action' @argAction(i)
         row
 
-    setArgs: args =>
+    setArgs: args count=args.length =>
 
-        ⮐  if args == @args
+        @argCount = max count args.length
+        @height   = 1 + 2*(@argCount+2)
+
+        ⮐  if @args? and args.length == @args.length and args.every (a i) => a == @args[i]
 
         @args       = args
-        @argCount   = args.length
-        @height     = 1 + 2*(@argCount+2)
         @rows       = args.map (arg i) => @rowFor arg i
         @items      = @rows.concat [@xwrInput @yhbInput]
         @ringFocus()
         @mouseItems = @items
         @wheelItems = @items
+        @relayout() if @cells.cols
 
     showScale: scales =>
 
@@ -136,7 +138,17 @@ use ../nutshell     ◆ spinner
 
         @emit 'shee.node' @node
 
-    argKey: idx => idx == 0 ? nodeinfo.typeOfNode(@node) : @args[idx].name
+    argKey: node arg =>
+
+        type = nodeinfo.typeOfNode node
+        idx  = (nodeinfo.ARGS[type] ? []).findIndex (a) -> a.name == arg.name
+        ⮐ null if idx < 0
+        idx == 0 ? type : arg.name
+
+    sharedArgs: nodes =>
+
+        lists = nodes.map (n) -> nodeinfo.ARGS[nodeinfo.typeOfNode(n)] ? []
+        lists[0].filter (arg) -> lists.every (list) -> list.some (a) -> a.name == arg.name and a.type == arg.type and (a.values eql arg.values)
 
     argValues: arg ->
 
@@ -187,11 +199,13 @@ use ../nutshell     ◆ spinner
         ⮐  if not @node?
 
         arg = @args[idx]
-        key = @argKey idx
 
-        ⮐  if not arg? or not key?
+        ⮐  if not arg?
 
         for node in @targets()
+
+            key = @argKey node arg
+            continue if not key?
 
             value = @parseArg arg text node[key]
 
@@ -215,11 +229,10 @@ use ../nutshell     ◆ spinner
         
     onNode: @node =>
     
-        type  = nodeinfo.typeOfNode node
-        nodes = @targets()
-        same  = nodes.every (n) -> nodeinfo.typeOfNode(n) == type
+        nodes = [node].concat @targets().filter((n) -> n != node)
+        args  = @sharedArgs nodes
 
-        @setArgs (same and nodeinfo.ARGS[type]) or []
+        @setArgs args (nodes.length > 1 ? max(@argCount args.length) : args.length)
         @showScale nodes.some((n) => @scales n)
         @showArgs()
         @watchText node.editor?.state
@@ -240,7 +253,7 @@ use ../nutshell     ◆ spinner
     showArgs: =>
 
         for arg,i in @args
-            @rows[i].inputs[0].showText @argText(arg @node[@argKey(i)])
+            @rows[i].inputs[0].showText @argText(arg @node[@argKey(@node arg)])
 
     watchText: state =>
 
@@ -257,8 +270,9 @@ use ../nutshell     ◆ spinner
     layout: x y w h =>
 
         super x y w h
-        
-        @layout_vbox x y w h @items
+
+        @layout_vbox x y w h @rows
+        @layout_vbox x y+2*@argCount w h-2*@argCount [@xwrInput @yhbInput]
         
     draw: =>
 

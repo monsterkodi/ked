@@ -547,6 +547,46 @@ frames = ->
         ked.key 'cmd+z'
         find('c')? ▸ true
 
+    ▸ mixed selections keep rows and edit shared args
+
+        ked.key 'alt+cmd+]' if not ked.funcol.visible()
+        ◯ ked.load 'files/sheet/nodes.sheet'
+
+        node  = ked.funcol.sheeditor.sheenode
+        kids  = -> state.rectree.children[0].children
+        input = n -> node.focusRing.find (i) -> i.name.endsWith "_#{n}"
+        edit  = n text ->
+            ked.focus sheetree
+            ked.key 'tab'
+            for i in 0...node.focusRing.length
+                break if ked.focusName == input(n).name
+                ked.key 'down'
+            ked.type text
+
+        at 3 6
+        rows = sheetree.cells.rows
+        alt 31 6
+        sheetree.cells.rows ▸ rows
+        [input('text')? input('max')?] ▸ [true false]
+
+        edit 'text' 'hi'
+        [kids()[2].label kids()[3].input] ▸ ['hi' 'hi']
+
+        at 45 3
+        at 3 1
+        ked.key 'esc'
+        rows = sheetree.cells.rows
+        alt 3 6
+        picked() ▸ ['kode' 'hi']
+        sheetree.cells.rows ▸ rows
+        [input('text')? input('syntax')?] ▸ [false false]
+
+        alt 31 1
+        [input('text')? input('syntax')?] ▸ [false false]
+        alt 3 6
+        [input('text')? input('syntax')?] ▸ [true true]
+        sheetree.cells.rows ▸ rows
+
     ▸ cleanup
 
         ked.cleanup()
