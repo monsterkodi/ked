@@ -21,15 +21,14 @@ capL     = String.fromCharCode 0xe0b6
 capR     = String.fromCharCode 0xe0b4
 
 say    = text opts -> post.emit 'nutshell.message' text opts
-update = u -> post.emit 'nutshell.update' u
-fill   = n -> for i in 0...n ➜ say "m#{i}"
-press  = combo -> ked.onKey combo keyinfo.forCombo(combo)
-enter  = -> ked.onKey 'return' {key:'return' combo:'return' char:'\n' mod:''}
-wheel  = dir n=1 -> for i in 0...n ➜ turns.onWheel type:'wheel' dir:dir cell:[3 turns.cells.y+1]
-rowOf  = m -> turns.items.findIndex (item) -> item.msg == m and not item.line?
-
-row     = y -> [0...ked.t.cols()].map((x) -> ked.screen.get_char x y).join ''
-bodyRow = r -> row(turns.cells.y+r)[turns.cells.x+indent..].trimEnd()
+update = u         -> post.emit 'nutshell.update' u
+fill   = n         -> for i in 0...n ➜ say "m#{i}"
+press  = combo     -> ked.onKey combo keyinfo.forCombo(combo)
+enter  =           -> ked.onKey 'return' {key:'return' combo:'return' char:'\n' mod:''}
+wheel  = dir n=1   -> for i in 0...n ➜ turns.onWheel type:'wheel' dir:dir cell:[3 turns.cells.y+1]
+rowOf  = m         -> turns.items.findIndex (item) -> item.msg == m and not item.line?
+row     = y        -> [0...ked.t.cols()].map((x) -> ked.screen.get_char x y).join ''
+bodyRow = r        -> row(turns.cells.y+r)[turns.cells.x+indent..].trimEnd()
 
 draw = ->
     ked.screen.init()
@@ -44,7 +43,11 @@ posted = events f ->
     sent   = []
     events = [].concat events
     orig   = post.emit
-    post.emit = event args... -> if event in events ➜ sent.push [event].concat(args) else orig.apply post [event].concat(args)
+    post.emit = event args... -> 
+        if event in events 
+            sent.push [event].concat(args).filter((a)->a?)  
+        else
+            orig.apply post [event].concat(args)
     f()
     post.emit = orig
     sent

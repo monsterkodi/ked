@@ -5,7 +5,7 @@ nutshell
                         # spinnerFps              4
 dirtree
                         follow          true
-                        maxFollowDepth  0
+                        maxFollowDepth  1
                         allow
                             ~
                             /tmp

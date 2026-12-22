@@ -160,6 +160,7 @@ use                 ◆ mapscr
         word = @state.textOfSelectionOrWordAtCursor()
         if valid word ➜ word = " '#{word}'"
         context.show event.cell @onContextChoice [
+            'jump'
             "search#{word}" 
             "find#{word}"
             'status'
@@ -167,18 +168,16 @@ use                 ◆ mapscr
                 
     onContextChoice: choice =>
 
-        if choice.startsWith 'search'
-            post.emit 'searcher.show' kstr.trim(choice[6..-2] " '")
-        else if choice.startsWith 'find'
-            post.emit 'finder.show' kstr.trim(choice[4..-2] " '")
-        else
-            switch choice
+        if 
+            choice.startsWith 'search' ➜ post.emit 'searcher.show' kstr.trim(choice[6..-2] " '")
+            choice.startsWith 'find'   ➜ post.emit 'finder.show'   kstr.trim(choice[4..-2] " '")
+            ➜ switch choice
+                'jump'   ➜ @onTextMouse type:'press' cmd:true cell:@cells.screenForCell(@cursorCell(@state.mainCursor()))
                 'status' ➜ post.emit 'differ.status'
-                
     
     jumpToWord: word ref ◯=>
 
-        # log "fileeditor.jumpToWord '#{word}'"
+        # log "fileeditor.jumpToWord '#{word}'" ref
 
         currentFile = ked.currentFile
 
@@ -191,7 +190,7 @@ use                 ◆ mapscr
         
         canJumpTo = fileLine => 
             ⮐ false if empty fileLine
-            if fileLine.file != currentFile or fileLine.line != @state.mainCursor()[1]+1
+            if fileLine.file != currentFile or fileLine.line != @state.mainCursorRow()+1
                 post.emit 'file.open' fileLine.file fileLine.line-1 'ind'
                 ⮐ true
             false

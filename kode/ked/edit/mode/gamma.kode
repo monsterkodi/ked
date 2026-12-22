@@ -111,7 +111,7 @@ use ../../view/menu ◆ differfile
 
     jumpToFileRow: dir ->
 
-        y = belt.drowIndexOfKind @drows @state.mainCursor()[1] dir 'file'
+        y = belt.drowIndexOfKind @drows @state.mainCursorRow() dir 'file'
         ⮐ true if not y?
         @state.setCursors [[differfile.bubbleCol(@drows[y].text) y]]
         @state.setView [@state.s.view[0] y] 0
@@ -119,7 +119,7 @@ use ../../view/menu ◆ differfile
 
     jumpToGhunkRow: dir ->
 
-        y = belt.drowIndexOfKind @drows @state.mainCursor()[1] dir 'ghunk'
+        y = belt.drowIndexOfKind @drows @state.mainCursorRow() dir 'ghunk'
         ⮐ true if not y?
         @state.setCursors [[0 y]]
         top = @drows[y-1]?.kind == 'file' ? y-1 : y

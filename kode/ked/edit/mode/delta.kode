@@ -121,7 +121,7 @@ use              ◆ gamma
     followCursor: follower leader ->
 
         [x y] = leader.mainCursor()
-        ⮐  if follower.mainCursor()[1] == y
+        ⮐  if follower.mainCursorRow() == y
         follower.setCursors [[min(x belt.lineLength(follower.s.lines[y] ? '')) y]]
 
     mouseItems: -> @solo ? super() : super().concat([@gammaEditor])
@@ -141,7 +141,7 @@ use              ◆ gamma
 
     jumpToFile: ->
 
-        y    = @state.mainCursor()[1]
+        y    = @state.mainCursorRow()
         drow = @drows[y]
         ⮐ true if not drow?
 

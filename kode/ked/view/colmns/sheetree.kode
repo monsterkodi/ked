@@ -8,9 +8,9 @@ use ../menu         ◆ filterchoice
 
 ■sheetree□filterchoice
 
-    ###
+###
     ☎ tree.node  node               # the current node changed, heard by sheenode
-    ###
+###
 
     @: @editor @name features ->
         
@@ -147,9 +147,7 @@ use ../menu         ◆ filterchoice
     itemsForTree: node =>
 
         items = []
-
         @addItemsForTree node items
-
         items
 
     addItemsForTree: node items =>
@@ -165,7 +163,6 @@ use ../menu         ◆ filterchoice
 
     onSheetEdited: =>
 
-        # log 'sheetree.onSheetEdited'
         row = @currentIndex()
 
         @reloadTree()
@@ -224,7 +221,7 @@ use ../menu         ◆ filterchoice
         state = @editor.state
         rect  = choice.rect.abs
 
-        if not layout.holds choice, state.mainCursor()
+        if not layout.holds choice state.mainCursor()
             pos = [rect.x rect.y+nodeinfo.scaleOfNode(choice)-1]
             @jumping = true
             post.emit 'goto.line' pos[1] pos[0]
@@ -261,7 +258,7 @@ use ../menu         ◆ filterchoice
 
         @jumpToRow @rowForRestore(old path ? [])
 
-    rowForRestore: (old path) =>
+    rowForRestore: old path =>
 
         tree = @editor.state.rectree
         best = null
@@ -285,10 +282,9 @@ use ../menu         ◆ filterchoice
             ⮐ row if row >= 0
             break if empty path
             path.pop()
-
         0
 
-    sharedPrefix: (a b) ->
+    sharedPrefix: a b ->
 
         n = 0
         n += 1 while n < a.length and n < b.length and a[n] == b[n]
@@ -300,7 +296,7 @@ use ../menu         ◆ filterchoice
         pick = valid(sel) ? sel : [@mainChoice()]
         out  = []
 
-        walk = (n) ->
+        walk = n ->
             if n in pick
                 out.push n
             else
@@ -435,8 +431,6 @@ use ../menu         ◆ filterchoice
 
                 ⮐ @deleteCurrent()
                 
-            # ➜ log 'unhandled action?' action
-                 
         super action choice event
         
 export sheetree

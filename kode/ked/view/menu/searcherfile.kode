@@ -4,9 +4,9 @@ use ../base      ◆ crumps
 ■searcherfile□crumps
     # clickable file headings used by searcher
 
-    @: screen name ->
+    @: @screen @name ->
 
-        super screen name
+        super @screen @name
 
         @marker   = '●'
         @excluded = false

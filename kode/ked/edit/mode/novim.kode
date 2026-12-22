@@ -561,7 +561,7 @@ use ..           ◆ mode
     resolveExRange: rng visualRange all=false ->
 
         lastY   = @state.s.lines.length-1
-        cursorY = @state.mainCursor()[1]
+        cursorY = @state.mainCursorRow()
 
         if not rng
             ⮐ [0 lastY] if all
@@ -581,7 +581,7 @@ use ..           ◆ mode
 
     visualLineRange: ->
 
-        ys = [@state.mainCursor()[1]]
+        ys = [@state.mainCursorRow()]
 
         for pair in @state.visualPairs()
             ys.push pair[0][1]

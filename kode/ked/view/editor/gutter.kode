@@ -337,7 +337,7 @@ use ../base        ◆ view
             ⮐ ' '.repeat(@cells.cols) if num == null
             ⮐ lpad(@cells.cols-1 num+1) + ' '
 
-        mcy = @state.mainCursor()[1]
+        mcy = @state.mainCursorRow()
         if mode.isActive(@state 'novim') and y != mcy
             y -= mcy + 1
         lineno = lpad @cells.cols-1 y+1

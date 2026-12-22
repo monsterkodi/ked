@@ -519,7 +519,7 @@ use                 ◆ spinner
     onKey: key event =>
 
         if key in ['return' 'cmd+return']
-            y    = @state.mainCursor()[1]
+            y    = @state.mainCursorRow()
             item = @items[y]
             ⮐ @jumpTo y if item?.drow
             if key == 'cmd+return' and item?.line? and @state.wordAtCursor()
@@ -542,7 +542,7 @@ use                 ◆ spinner
 
     jumpToBlock: dir =>
 
-        y = @state.mainCursor()[1] + dir
+        y = @state.mainCursorRow() + dir
         y += dir while 0 <= y < @items.length and not @isBlockRow(y)
         ⮐ true if not (0 <= y < @items.length)
 
@@ -557,7 +557,7 @@ use                 ◆ spinner
 
     jumpToWord: word ref =>
 
-        if ref ➜ post.emit 'jumpToWord' word ref else post.emit 'jumpToWord' word
+        post.emit 'jumpToWord' word ref
         true
 
     jumpTo: y =>

@@ -418,9 +418,9 @@ editorClass = editor
     diffRow: delta =>
 
         if delta.gammaEditor?.hasFocus() and not delta.solo
-            delta.gamma.drows[delta.gammaEditor.state.mainCursor()[1]]
+            delta.gamma.drows[delta.gammaEditor.state.mainCursorRow()]
         else if @diffed.hasFocus()
-            delta.drows[@diffed.state.mainCursor()[1]]
+            delta.drows[@diffed.state.mainCursorRow()]
 
     mainInfo: =>
 

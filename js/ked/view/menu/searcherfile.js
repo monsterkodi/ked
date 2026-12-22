@@ -12,8 +12,11 @@ searcherfile = (function ()
     _k_.extend(searcherfile, crumps)
     function searcherfile (screen, name)
     {
+        this.screen = screen
+        this.name = name
+    
         this["draw"] = this["draw"].bind(this)
-        searcherfile.__super__.constructor.call(this,screen,name)
+        searcherfile.__super__.constructor.call(this,this.screen,this.name)
         this.marker = '●'
         this.excluded = false
         this.selected = false
@@ -38,4 +41,4 @@ searcherfile = (function ()
 
 export default searcherfile;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoic2VhcmNoZXJmaWxlLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi8uLi9rb2RlL2tlZC92aWV3L21lbnUvc2VhcmNoZXJmaWxlLmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7T0FBbUIsWUFBVDs7T0FDUyxhQUFaOzs7QUFFTixnQkFBRDs7NkJBQWM7YUFHVixjQUFHLFFBQU87OztxREFFQSxPQUFPO1FBRWIsS0FBQyxTQUFXO1FBQ1osS0FBQyxXQUFXO1FBQ1osS0FBQyxXQUFXO1FBRVosS0FBQyxTQUFTLEtBQVksTUFBTSxPQUFPO1FBQ25DLEtBQUMsU0FBUyxRQUFZLE1BQU0sT0FBTztRQUNuQyxLQUFDLFNBQVMsWUFBWSxNQUFNLFVBQVU7UUFDdEMsS0FBQyxTQUFTLFFBQVksS0FBQyxNQUFNOzs7NEJBRWpDOztZQUVVLEtBQUM7Ozs7UUFFUCxLQUFDLFNBQVMsU0FBUSxLQUFDLFdBQVcsS0FBQyxNQUFNLFlBQVksS0FBQyxNQUFNOzs7O1dBcEIvRDs7O2VBd0JNIn0=
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoic2VhcmNoZXJmaWxlLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi8uLi9rb2RlL2tlZC92aWV3L21lbnUvc2VhcmNoZXJmaWxlLmtvZGUiXSwibWFwcGluZ3MiOiI7Ozs7T0FBbUIsWUFBVDs7T0FDUyxhQUFaOzs7QUFFTixnQkFBRDs7NkJBQWM7YUFHVixjQUFJLFFBQVE7O1FBQVQ7UUFBUTs7O3FEQUVELEtBQUMsT0FBTyxLQUFDO1FBRWYsS0FBQyxTQUFXO1FBQ1osS0FBQyxXQUFXO1FBQ1osS0FBQyxXQUFXO1FBRVosS0FBQyxTQUFTLEtBQVksTUFBTSxPQUFPO1FBQ25DLEtBQUMsU0FBUyxRQUFZLE1BQU0sT0FBTztRQUNuQyxLQUFDLFNBQVMsWUFBWSxNQUFNLFVBQVU7UUFDdEMsS0FBQyxTQUFTLFFBQVksS0FBQyxNQUFNOzs7NEJBRWpDOztZQUVVLEtBQUM7Ozs7UUFFUCxLQUFDLFNBQVMsU0FBUSxLQUFDLFdBQVcsS0FBQyxNQUFNLFlBQVksS0FBQyxNQUFNOzs7O1dBcEIvRDs7O2VBd0JNIn0=

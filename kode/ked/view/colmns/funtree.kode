@@ -105,7 +105,7 @@ SYMBOL =
         
     onCursorsSet: =>
     
-        @selectItemForLineIndex @editor.state.mainCursor()[1]
+        @selectItemForLineIndex @editor.state.mainCursorRow()
         
     localItems: => @items.filter (item) -> not (item.inherited or item.divider)
     

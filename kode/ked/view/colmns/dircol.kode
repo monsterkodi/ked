@@ -20,16 +20,17 @@ use                 ◆ dirtree shelf
 
         @resizer = new resizer screen "#{@name}_resizer" 'vertical'
         @crumps  = new crumps  screen "#{@name}_crumps"
-        @crumps.dirOnly = true
         @dirtree = new dirtree screen "#{@name}_dirtree" ['scroll']
         @shelf   = new shelf   screen "#{@name}_shelf"
 
         @mouseItems = [@resizer @shelf @crumps @dirtree]
         @wheelItems = [@shelf @dirtree]
 
+        @crumps.dirOnly = true
         @crumps.on 'action' @onCrumpsAction
         @crumps.crumbs.setColor 'bg'    theme.dirtree.crumbs.bg
         @crumps.crumbs.setColor 'hover' theme.dirtree.crumbs.hover
+        @crumps       .setColor 'empty' theme.gutter.bg
 
         bg = theme.dirtree.bg
 
@@ -45,8 +46,6 @@ use                 ◆ dirtree shelf
         @resizer.setColor 'bg'            bg
         @resizer.on 'resize' @onResizer
 
-        @crumps .setColor 'empty'         theme.gutter.bg
-
         post.on 'dircol.reveal'     @onReveal
         post.on 'dircol.resize'     @onResize
         post.on 'dircol.toggle'     @onToggle
@@ -59,8 +58,7 @@ use                 ◆ dirtree shelf
         post.on 'shelf.add'         @onShelfAdd
         post.on 'focus'             @onFocus
         post.on 'file.loaded'       @onFileLoaded
-
-        post.on 'session.merge' @onSessionMerge
+        post.on 'session.merge'     @onSessionMerge
 
         root = ked.session.get 'dircol▸root' process.cwd()
 

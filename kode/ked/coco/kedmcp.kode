@@ -541,7 +541,7 @@ use child_process
             solo:    delta.solo
             side:    not delta.solo and delta.gammaEditor.hasFocus() ? 'old' : 'new'
             files:   files
-        diff.cursor = overlay.diffed.state.mainCursor()[1]
+        diff.cursor = overlay.diffed.state.mainCursorRow()
         diff.top    = overlay.diffed.state.s.view[1]
         if rows > 0
             diff.new = kedmcp.paneRows overlay.diffed rows
@@ -618,7 +618,7 @@ use child_process
         state = ked.editor.state
         file  = state.currentFile()
         parts = ["current  #{valid(file) ? kedmcp.relPath(file cwd) : 'untitled'}"]
-        parts.push "line #{state.mainCursor()[1] + 1}" if valid file
+        parts.push "line #{state.mainCursorRow() + 1}" if valid file
         spans = state.s.selections.map (rng) -> kedmcp.lineLabel rng
         parts.push "selected #{spans.join ' '}" if valid spans
         parts.push 'unsaved' if state.isDirty()

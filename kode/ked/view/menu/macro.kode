@@ -130,17 +130,21 @@ use                 ◆ inputchoice
         else
             # log "macro.applyChoice ▸#{choice}◂"
             switch choice
-                'new' 'open ...' 'recent ...' 'help' 'quit' ➜ ⮐ @runMenuChoice choice
+                'new' 
+                'open ...' 
+                'recent ...' 
+                'help' 
+                'quit'    ➜ ⮐ @runMenuChoice choice
                 'zen'     ➜ post.emit 'config.toggle' 'zen.enable'
                 'scale'   ➜ post.emit 'config.toggle' 'scale.enable'
-                'brckts'  ➜ @modeState('brckts').toggleMode 'brckts'
-                'spell'   ➜ @modeState('spell').toggleMode 'spell'
                 'mapscr'  ➜ post.emit 'config.toggle' 'mapScroll.enable'
                 'diff'    ➜ post.emit 'differ.file'
                 'status'  ➜ post.emit 'differ.status'
                 'history' ➜ post.emit 'differ.history'
                 'sort'    ➜ @editor.state.sortSelectionsOrCursorLines()
                 'count'   ➜ @editor.state.countSelectionsOrCursorLines()
+                'brckts'  ➜ @modeState('brckts').toggleMode 'brckts'
+                'spell'   ➜ @modeState('spell').toggleMode 'spell'
                 
         @hide()
         true

@@ -787,11 +787,11 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         differ.diffed.state.setCursors [[0 0]]
         ked.type 'one' differ.input2
         differ.diffed.state.s.highlights.length ▸ 2
-        differ.diffed.state.mainCursor()[1]     ▸ 2
+        differ.diffed.state.mainCursorRow()     ▸ 2
         infos() ▸ ['1/2']
 
         differ.onInput2Action 'down' 'one'
-        differ.diffed.state.mainCursor()[1] > 2 ▸ true
+        differ.diffed.state.mainCursorRow() > 2 ▸ true
         infos() ▸ ['2/2']
 
         differ.onInput2Action 'up' 'one'

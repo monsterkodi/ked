@@ -8,9 +8,9 @@ use ../base         ◆ view
 ■greet□view
     # the fancy glowing animated ascii art thingy
     
-    @: screen ->
+    @: @screen ->
         
-        super screen 'greet'
+        super @screen 'greet'
         
         @isVisible = false
                 

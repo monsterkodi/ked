@@ -5,9 +5,9 @@ use ../base      ◆ crumps
 
 ■differfile□crumps
 
-    ###
+###
     ☎ action  action path      # action is 'dir' with the path of a crumb or 'file' with the path of the file bubble
-    ###
+###
 
     @: screen name ->
 

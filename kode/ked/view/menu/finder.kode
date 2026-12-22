@@ -189,7 +189,7 @@ use                 ◆ inputchoice
         @clearInput2OnShow()
 
         if empty text
-            cursorLine = @state.mainCursor()[1]
+            cursorLine = @state.mainCursorRow()
         
         text = @searchText text
         

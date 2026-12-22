@@ -273,7 +273,7 @@ export ->
                 
     selectLine: y x =>
 
-        y ?= @mainCursor()[1]
+        y ?= @mainCursorRow()
         ⮐ @selectRowAt(x y) if x? and @isWrapped(y)
         if 0 <= y < @s.lines.length
             @select [0 y] [@s.lines[y].length y]
@@ -281,12 +281,12 @@ export ->
         
     selectPrevLine: y =>
         
-        y ?= @mainCursor()[1]
+        y ?= @mainCursorRow()
         @selectLine y-1
         
     selectNextLine: y =>
         
-        y ?= @mainCursor()[1]
+        y ?= @mainCursorRow()
         @selectLine y+1
         
     selectCursorLines: =>

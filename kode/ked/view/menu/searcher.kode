@@ -66,11 +66,11 @@ use                 ◆ finder searcherfile
         
         # ●▸ searcher
         
-        items = []
+        items    = []
         appended = 0
-        flushed = false
-        ext = editorExt
-        maxRows = @maxResultRows()
+        flushed  = false
+        ext      = editorExt
+        maxRows  = @maxResultRows()
         
         @searchId += 1
         searchId = @searchId

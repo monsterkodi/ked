@@ -251,7 +251,7 @@ use             ◆ replacerfile searcher
 
     onFileLoaded: file =>
     
-        ⮐  if @hidden()
+        ⮐ if @hidden()
     
         log "replacer.onFileLoaded (hide?) #{file}"
         # @hide()

@@ -9,7 +9,8 @@ export ->
         @s = @s.set 'main' clamp(0 @s.cursors.length-1 m)
         @adjustViewForMainCursor adjust:{policy:'move' mc:mc}
         
-    mainCursor: => @s.cursors[@s.main].asMutable()
+    mainCursor:    => @s.cursors[@s.main].asMutable()
+    mainCursorRow: => @s.cursors[@s.main][1]
     
     setMainCursor: x y =>
         

@@ -15,9 +15,9 @@ use                 ◆ inputchoice
                                                 # focus: the name of the view that gets the focus back after a pick or esc
 ###
 
-    @: @screen name='poplist' ->
+    @: @screen @name='poplist' ->
 
-        super @screen name ['scrllr']
+        super @screen @name ['scrllr']
 
         @setColor 'bg' theme.context.bg
         @choices.scroll.setColor 'bg' @color.bg

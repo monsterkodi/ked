@@ -3,51 +3,27 @@ use ../../kxk   ◆ kseg
 use ../../kolor ◆ kulur
 use ../theme    ◆ theme
 
-UNIKEY = new RegExp "^text unicode (#{Object.keys(kulur.UNICODE).join('|')})\\b"
-
-toIndices = segl dss -> # kulur chunks count display columns, ked indexes graphemes
-
-    idx = [] # grapheme index of every column, a tab spans the columns to the next tab stop like kseg.detab
-    for seg,i in segl
-        w = seg == '\t' ? kseg.tabWidth(idx.length) : kseg.segWidth(seg)
-        for c in 0...w
-            idx.push i
-    ⮐ dss if idx.length == segl.length # every grapheme is one column wide
-
-    for ds in dss
-        end = ds.start + ds.length
-        s   = idx[ds.start] ? segl.length
-        e   = (idx[end-1] ? segl.length-1) + 1
-        ds.start  = s
-        ds.length = e - s
-    dss
-
 ■syntax
-    @: @name -> 
-        
-        @ext  = 'txt' 
-        @clear()
-        
-    ###
+###
     ❖ clss    string               # the class of a grapheme from getClass: space separated words, 'text' where nothing matches. kulur sets them and the theme colors them by word
     ❖ marker  word of clss         # list, number, todo and quote markers: the wrap indent follows them
     ❖ section word of clss         # the title after a ▸ that starts a line, with the word top added when the ▸ is in column 0
     ❖ index   word of clss         # entries of index.noon, 'number index' is the line number that starts a row when wrapped
     ❖ dss     {start length clss}  # one dissected chunk of a line, start and length in graphemes
-    ###
+###
 
+    @: @name -> 
+        
+        @ext  = 'txt' 
+        @clear()
+        
     clear: =>
 
         @diss = []
         @lineDiss = new Map()
-        # delete @overlay
-
-    #  classes that win over the dissected ones: a row of classes per line, where a
-    #  null keeps the line's own class. sheets put the classes of their text nodes here
-
-    # setOverlay: @overlay =>
 
     setExt: @ext =>
+        
         @ansi = false
         @scaleOverride = null
     
@@ -74,7 +50,7 @@ toIndices = segl dss -> # kulur chunks count display columns, ked indexes graphe
             @diss = kulur.dissect segls @ext
 
             for segl,idx in segls
-                toIndices segl, @diss[idx]
+                syntax.toIndices segl, @diss[idx]
                 @lineDiss.set segl @diss[idx]
         
     partialUpdate: segls =>
@@ -88,7 +64,7 @@ toIndices = segl dss -> # kulur chunks count display columns, ked indexes graphe
             dss = @lineDiss.get segl
             
             if not dss?
-                dss = toIndices segl, kulur.dissect([segl] @ext)[0]
+                dss = syntax.toIndices segl kulur.dissect([segl] @ext)[0]
                 @lineDiss.set segl dss
                 
                 @pruneLineDiss segls if @lineDiss.size > 2*segls.length + 100
@@ -113,7 +89,7 @@ toIndices = segl dss -> # kulur chunks count display columns, ked indexes graphe
             @diss.push @spans(@diss.length) ? []
             ⮐
 
-        dss =toIndices segl, kulur.dissect([segl] ext)[0]
+        dss = syntax.toIndices segl kulur.dissect([segl] ext)[0]
         @diss = @diss.concat [dss]
         @lineDiss.set segl dss
         
@@ -123,8 +99,6 @@ toIndices = segl dss -> # kulur chunks count display columns, ked indexes graphe
             @addSegl segl ext
             
     getClass: x y =>
-
-        # ⮐ @overlay[y][x] if @overlay?[y]?[x]?
 
         for dss in @diss[y]
             if dss.start <= x < dss.start+dss.length
@@ -145,9 +119,6 @@ toIndices = segl dss -> # kulur chunks count display columns, ked indexes graphe
             for x in dss.start...dss.start+dss.length
                 classes[x] = dss.clss
         @classCache.set diss classes
-        # if row = @overlay?[y]
-        #     for clss,x in row
-        #         classes[x] = clss if clss?
         classes
         
     hasPureClass: y clss =>
@@ -173,12 +144,6 @@ toIndices = segl dss -> # kulur chunks count display columns, ked indexes graphe
                 clss = x
         
         syntax.themeColor(clss) ? [255 0 0]
-
-    @themeColor: clss -> # theme color of clss; 'text unicode <key> …' falls back to 'text unicode …'
-
-        ⮐ theme.syntax[clss] if theme.syntax[clss]
-        if m = UNIKEY.exec clss
-            ⮐ theme.syntax['text unicode' + clss[m[0].length..]]
 
     getAnsiColor: x y =>
         
@@ -208,5 +173,30 @@ toIndices = segl dss -> # kulur chunks count display columns, ked indexes graphe
             if s > 1 and @hasPureClass(li clss)
                 ⮐ s
         1
+
+    @toIndices: segl dss -> # kulur chunks count display columns, ked indexes graphemes
+    
+        idx = [] # grapheme index of every column, a tab spans the columns to the next tab stop like kseg.detab
+        for seg,i in segl
+            w = seg == '\t' ? kseg.tabWidth(idx.length) : kseg.segWidth(seg)
+            for c in 0...w
+                idx.push i
+        ⮐ dss if idx.length == segl.length # every grapheme is one column wide
+    
+        for ds in dss
+            end = ds.start + ds.length
+            s   = idx[ds.start] ? segl.length
+            e   = (idx[end-1] ? segl.length-1) + 1
+            ds.start  = s
+            ds.length = e - s
+        dss
+
+    @UNIKEY: new RegExp "^text unicode (#{Object.keys(kulur.UNICODE).join('|')})\\b"
+
+    @themeColor: clss -> # theme color of clss; 'text unicode <key> …' falls back to 'text unicode …'
+
+        ⮐ theme.syntax[clss] if theme.syntax[clss]
+        if m = @UNIKEY.exec clss
+            ⮐ theme.syntax['text unicode' + clss[m[0].length..]]
         
 export syntax

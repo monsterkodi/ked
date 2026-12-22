@@ -227,7 +227,7 @@ use               ◆ inputchoice
 
     entryAtCurrent: =>
 
-        @lineEntry[@choices.state.mainCursor()[1]] ? -1
+        @lineEntry[@choices.state.mainCursorRow()] ? -1
 
     selectRow: row =>
 

@@ -147,7 +147,7 @@ use ..           ◆ mode
                 if @state.s.main > 0
                     @state.setMain @state.s.main-1
                     ⮐ 
-                if not @isSaltedLine @state.mainCursor()[1]-1
+                if not @isSaltedLine @state.mainCursorRow()-1
                     @state.s = @state.s.set 'cursors' [@state.mainCursor()]
                     @state.s = @state.s.set 'main' 0
                     ⮐ 'unhandled'
@@ -155,13 +155,13 @@ use ..           ◆ mode
                 if @state.s.main < 4
                     @state.setMain @state.s.main+1
                     ⮐ 
-                if not @isSaltedLine @state.mainCursor()[1]+1
+                if not @isSaltedLine @state.mainCursorRow()+1
                     @state.s = @state.s.set 'cursors' [@state.mainCursor()]
                     @state.s = @state.s.set 'main' 0
                     ⮐ 'unhandled'
                     
             'shift+cmd+b'
-                if @isSaltedLine @state.mainCursor()[1]
+                if @isSaltedLine @state.mainCursorRow()
                     ⮐ @desalt()
             
         char = valid(event.char) ? event.char : key

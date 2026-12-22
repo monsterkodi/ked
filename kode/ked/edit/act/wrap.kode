@@ -183,7 +183,7 @@ export ->
     lineWrapIndent: li line cols hide =>
 
         same = line == @s.lines[li]
-        clss = (gi) => same ? @syntax?.getClass(gi li) : null
+        clss = gi => same ? @syntax?.getClass(gi li) : null
         indent = @wrapIndent line cols clss hide
         ⮐ indent if not @wrapGutter
         min max(indent @wrapGutter) int(cols/2)
@@ -261,7 +261,7 @@ export ->
 
     cursorCell: c =>
 
-        c = @cursorAt c if c is num
+        c = @cursorAt(c) if c is num
         [x y dx dy] = c
         dx ?= 0
         dy ?= 0
@@ -481,7 +481,7 @@ export ->
             'up'   ➜ ⮐ @rowStep c -1 opt?.count ? 1
             'down'
                 [ry wrow] = @rowOfCursor c
-                ⮐ [@s.lines[y].length y 0 0] if not @nextRow ry, wrow
+                ⮐ [@s.lines[y].length y 0 0] if not @nextRow ry wrow
                 ⮐ @rowStep c 1 opt?.count ? 1
             'left' 'right'
                 ⮐ @rowSide c dir if not opt?.jump and @isWrapped y
@@ -525,11 +525,11 @@ export ->
             if idx < 0
                 sels.push rr
                 cursors.push @rowEndCursor(y wrow)
-            else if nx = @nextRow y, wrow
-                re = @rowRange nx[0], nx[1]
+            else if nx = @nextRow y wrow
+                re = @rowRange nx[0] nx[1]
                 sels[idx][2] = re[2]
                 sels[idx][3] = re[3]
-                cursors.push @rowEndCursor(nx[0], nx[1])
+                cursors.push @rowEndCursor(nx[0] nx[1])
             else
                 cursors.push c
 
@@ -552,13 +552,13 @@ export ->
                 continue
 
             sel = sels[idx]
-            pv  = @prevRow y, wrow
+            pv  = @prevRow y wrow
 
-            if pv and belt.rangeContainsRange(sel @rowRange(pv[0], pv[1]))
-                pe = @rowRange pv[0], pv[1]
+            if pv and belt.rangeContainsRange(sel @rowRange(pv[0] pv[1]))
+                pe = @rowRange pv[0] pv[1]
                 sel[2] = pe[2]
                 sel[3] = pe[3]
-                cursors.push @rowEndCursor(pv[0], pv[1])
+                cursors.push @rowEndCursor(pv[0] pv[1])
             else
                 sels.splice idx 1
                 cursors.push [sel[0] sel[1] 0 0]
@@ -707,7 +707,7 @@ export ->
             result.push cl.line
         lines = result
 
-        mapPos = (x y) =>
+        mapPos = x y =>
             cr = carry[y]
             ⮐ [x - cr.a cr.index] if cr and cr.a <= x <= cr.b
             [(maps[y] ? @rowMapX(maps[y] x) : x) index[y]]
@@ -881,11 +881,11 @@ export ->
 
         c     = clss(gi) ? ''
         words = c.split ' '
-        has   = (i word) -> i < line.length and word in (clss(i) ? '').split(' ')
+        has   = i word -> i < line.length and word in (clss(i) ? '').split(' ')
 
         if 'marker' in words
             n = 1
-            n += 1 while has gi+n, 'marker'
+            n += 1 while has gi+n 'marker'
             ⮐ n
 
         if 'punct' in words and words.some((w) -> w == 'comment' or /^h\d$/.test(w))
