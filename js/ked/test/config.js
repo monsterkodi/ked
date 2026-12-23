@@ -1,11 +1,10 @@
 var toExport = {}
-var _k_ = {eql: function (a,b,s) { var i, k, v; s = (s != null ? s : []); if (Object.is(a,b)) { return true }; if (typeof(a) !== typeof(b)) { return false }; if (a == null || b == null) { return false }; if (Array.isArray(a) !== Array.isArray(b)) { return false }; if (!(Array.isArray(a)) && !(typeof(a) === 'object')) { return false }; if (Array.isArray(a)) { if (a.length !== b.length) { return false }; var list = _k_.list(a); for (i = 0; i < list.length; i++) { v = list[i]; s.push(i); if (!_k_.eql(v,b[i],s)) { s.splice(0,s.length); return false }; if (_k_.empty(s)) { return false }; s.pop() } } else if (_k_.isStr(a)) { return a === b } else { if (!_k_.eql(Object.keys(a),Object.keys(b))) { return false }; for (k in a) { v = a[k]; s.push(k); if (!_k_.eql(v,b[k],s)) { s.splice(0,s.length); return false }; if (_k_.empty(s)) { return false }; s.pop() } }; return true }, empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}, list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, isArr: function (o) {return Array.isArray(o)}, clone: function (o,v) { v ??= new Map(); if (Array.isArray(o)) { if (!v.has(o)) {var r = []; v.set(o,r); for (var i=0; i < o.length; i++) {if (!v.has(o[i])) { v.set(o[i],_k_.clone(o[i],v)) }; r.push(v.get(o[i]))}}; return v.get(o) } else if (typeof o == 'string') { if (!v.has(o)) {v.set(o,''+o)}; return v.get(o) } else if (o != null && typeof o == 'object' && o.constructor.name == 'Object') { if (!v.has(o)) { var k, r = {}; v.set(o,r); for (k in o) { if (!v.has(o[k])) { v.set(o[k],_k_.clone(o[k],v)) }; r[k] = v.get(o[k]) }; }; return v.get(o) } else {return o} }, isStr: function (o) {return typeof o === 'string' || o instanceof String}}
+var _k_ = {eql: function (a,b,s) { var i, k, v; s = (s != null ? s : []); if (Object.is(a,b)) { return true }; if (typeof(a) !== typeof(b)) { return false }; if (a == null || b == null) { return false }; if (Array.isArray(a) !== Array.isArray(b)) { return false }; if (!(Array.isArray(a)) && !(typeof(a) === 'object')) { return false }; if (Array.isArray(a)) { if (a.length !== b.length) { return false }; var list = _k_.list(a); for (i = 0; i < list.length; i++) { v = list[i]; s.push(i); if (!_k_.eql(v,b[i],s)) { s.splice(0,s.length); return false }; if (_k_.empty(s)) { return false }; s.pop() } } else if (_k_.isStr(a)) { return a === b } else { if (!_k_.eql(Object.keys(a),Object.keys(b))) { return false }; for (k in a) { v = a[k]; s.push(k); if (!_k_.eql(v,b[k],s)) { s.splice(0,s.length); return false }; if (_k_.empty(s)) { return false }; s.pop() } }; return true }, isArr: function (o) {return Array.isArray(o)}, empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}, list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, clone: function (o,v) { v ??= new Map(); if (Array.isArray(o)) { if (!v.has(o)) {var r = []; v.set(o,r); for (var i=0; i < o.length; i++) {if (!v.has(o[i])) { v.set(o[i],_k_.clone(o[i],v)) }; r.push(v.get(o[i]))}}; return v.get(o) } else if (typeof o == 'string') { if (!v.has(o)) {v.set(o,''+o)}; return v.get(o) } else if (o != null && typeof o == 'object' && o.constructor.name == 'Object') { if (!v.has(o)) { var k, r = {}; v.set(o,r); for (k in o) { if (!v.has(o[k])) { v.set(o[k],_k_.clone(o[k],v)) }; r[k] = v.get(o[k]) }; }; return v.get(o) } else {return o} }, isStr: function (o) {return typeof o === 'string' || o instanceof String}}
 
-var a, all, apart, b, baseData, baseFile, before, button, c, caps, closed, clr, cols, count, cross, editors, entries, ext, field, fits, fold, folds, form, full, gutter, i, key, knob, left, line, loads, looks, md, name, nut, one, path, plus, press, r, reversed, rows, s, shown, size, states, t, text, texts, tops, two, visible, x, y, _441_17_
+var a, after, all, apart, b, base, before, both, c, caps, closed, clr, count, cross, data, defaults, entries, ext, field, file, fold, form, full, gutter, head, i, inside, key, knob, left, line, loads, looks, name, nut, on, one, path, plus, r, rows, s, short, states, t, texts, top, two, undo, visible, x, y, _372_17_
 
 import kxk from "../../kxk.js"
 let noon = kxk.noon
-let nfs = kxk.nfs
 let post = kxk.post
 let sds = kxk.sds
 
@@ -20,33 +19,15 @@ import harness from "../util/harness.js"
 import theme from "../theme/theme.js"
 import color from "../theme/color.js"
 
-import editor from "../edit/editor.js"
-
 form = ked.config
-baseData = config.data
-baseFile = config.file
-size = ked.t.size
+head = form.head
+base = {data:config.data,file:config.file,size:ked.t.size}
+texts = ['plain text','~/a/b.kode','x = 42 + "y"','日本 wide','c #ff8800 d','long '.repeat(20)]
 
-function open (data)
+function load (data)
 {
-    config.file = ked.testFile('config/config')
     config.data = data
-    form.show()
-    return ked.draw()
-}
-
-function done ()
-{
-    clearTimeout(config.saveTimer)
-    config.saveTimer = null
-    form.hide()
-    form.folds = {}
-    form.top = 0
-    form.shapeBuilt = null
-    config.data = baseData
-    config.file = baseFile
-    ked.t.size = size
-    ked.editor.grabFocus()
+    post.emit('config.loaded',data)
     return ked.draw()
 }
 
@@ -62,60 +43,62 @@ function resize (cols, rows)
     return ked.draw()
 }
 
+function fits (widths, rows, check)
+{
+    var ok
+
+    ok = widths.every(function (cols)
+    {
+        ked.t.size = [cols,rows]
+        ked.screen.init()
+        ked.arrange()
+        form.arrange()
+        return check(cols)
+    })
+    resize(160,40)
+    return ok
+}
+
+function shown ()
+{
+    form.arrange()
+    return form.shownRows()
+}
+
+function reveal (r)
+{
+    form.reveal = r
+    form.arrange()
+    return r
+}
+
 function row (path)
 {
-    ked.draw()
-    form.reveal = form.shownRows().find(function (r)
+    return reveal(shown().find(function (r)
     {
         return r.path.join('.') === path
-    })
-    ked.draw()
-    return form.shownRows().find(function (r)
+    }))
+}
+
+function adder (path)
+{
+    return reveal(shown().find(function (r)
     {
-        return r.path.join('.') === path
-    })
+        return r.type === 'add' && r.path.join('.') === path
+    }))
 }
 
 function labels ()
 {
-    ked.draw()
-    return form.shownRows().map(function (r)
+    return shown().map(function (r)
     {
         return r.path.join('.')
     })
 }
 
-function unfold (path)
-{
-    row(path).field.change(false)
-    return ked.draw()
-}
-
-function adder (path = 'files.filetypes')
-{
-    return form.shownRows().find(function (r)
-    {
-        return r.type === 'add' && r.path.join('.') === path
-    })
-}
-
-function openDefaults (changes)
-{
-    var data, path, value
-
-    data = config.setDefaults({})
-    for (path in changes)
-    {
-        value = changes[path]
-        sds.set(data,path,value)
-    }
-    return open(data)
-}
-
 function changed ()
 {
-    ked.draw()
-    return form.shownRows().filter(function (r)
+    return shown().filter(function (r)
     {
         return r.isChanged()
     }).map(function (r)
@@ -126,9 +109,19 @@ function changed ()
 
 function focused ()
 {
-    var _65_28_
+    var _47_28_
 
-    return ((_65_28_=form.focusRow()) != null ? _65_28_.path.join('.') : undefined)
+    return ((_47_28_=form.focusRow()) != null ? _47_28_.path.join('.') : undefined)
+}
+
+function get (path)
+{
+    return config.get(path)
+}
+
+function keys (path)
+{
+    return Object.keys(config.get(path))
 }
 
 function middle (r)
@@ -142,6 +135,39 @@ function wide ()
     {
         return form.columns[k].w
     })
+}
+
+function leave ()
+{
+    return ked.move(form.cells.x + 1,form.cells.y + 1)
+}
+
+function fg (x, y)
+{
+    return ked.screen.get_fg(x,y)
+}
+
+function bg (x, y)
+{
+    return ked.screen.get_bg(x,y)
+}
+
+function click (r, key, dx = 0)
+{
+    return ked.click(r.cells.x + form.columns[key].x + dx,r.cells.y)
+}
+
+function press (button, dx = 3)
+{
+    form.top = 0
+    ked.draw()
+    return ked.click(button.cells.x + dx,button.cells.y)
+}
+
+function search (text)
+{
+    ked.focus(form)
+    return ked.type(text)
 }
 
 function place (v, cols)
@@ -158,80 +184,87 @@ toExport["config"] = async function ()
 {
     await section("toggle", async function ()
     {
-        await section("keys and clicks flip it", async function ()
+        t = new toggle(ked.screen,'test_toggle')
+        place(t,toggle.WIDTH)
+        ked.key('space',t)
+        compare(t.current(),true)
+        ked.key('right',t)
+        ked.key('left',t)
+        compare(t.current(),false)
+        t.onMouse({type:'press',button:'left',cell:[12,5]})
+        compare(t.current(),true)
+        compare(t.changed,[true,false,true])
+        ked.editor.grabFocus()
+        knob = function ()
         {
-            t = new toggle(ked.screen,'test_toggle')
-            place(t,toggle.WIDTH)
-            ked.key('space',t)
-            compare(t.current(),true)
-            ked.key('right',t)
-            ked.key('left',t)
-            compare(t.current(),false)
-            t.onMouse({type:'press',button:'left',cell:[12,5]})
-            compare(t.current(),true)
-            compare(t.changed,[true,false,true])
-            ked.editor.grabFocus()
-        })
-        await section("the knob slides in its groove", async function ()
-        {
-            t = new toggle(ked.screen,'test_toggle')
-            place(t,toggle.WIDTH)
-            knob = function ()
+            return [0,1,2,3,4,5].map(function (x)
             {
-                return [0,1,2,3,4,5].map(function (x)
-                {
-                    return _k_.eql(color.values(theme.toggle[(t.current() ? 'on' : 'off')].knob), t.cells.get_fg(x,0))
-                })
-            }
-            t.draw()
-            compare(knob(),[true,false,true,false,false,false])
-            compare(t.cells.get_bg(1,0),color.values(theme.toggle.off.knob))
-            t.set(true)
-            t.draw()
-            compare(knob(),[false,false,false,true,false,true])
-            compare(t.cells.get_bg(4,0),color.values(theme.toggle.on.knob))
-        })
+                return _k_.eql(color.values(theme.toggle[(t.current() ? 'on' : 'off')].knob), t.cells.get_fg(x,0))
+            })
+        }
+        t.draw()
+        compare(knob(),[false,false,false,true,false,true])
+        compare(t.cells.get_bg(4,0),color.values(theme.toggle.on.knob))
+        t.set(false)
+        t.draw()
+        compare(knob(),[true,false,true,false,false,false])
+        compare(t.cells.get_bg(1,0),color.values(theme.toggle.off.knob))
     })
     await section("slider", async function ()
     {
-        await section("keys, wheel and dragging move the knob", async function ()
+        s = new slider(ked.screen,'test_slider',{min:0,max:1,step:0.05})
+        place(s,28)
+        s.set(0.4)
+        ked.key('right',s)
+        compare(s.current(),0.45)
+        ked.key('shift+left',s)
+        compare(s.current(),0)
+        s.onWheel({dir:'up',cell:[12,5]})
+        compare(s.current(),0.05)
+        s.onMouse({type:'press',button:'left',cell:[11,5]})
+        s.onMouse({type:'drag',cell:[60,9]})
+        compare(s.current(),1)
+        s.onMouse({type:'release',cell:[60,9]})
+        s.draw()
+        compare(s.cells.row(0).includes('1.00'),true)
+        ked.editor.grabFocus()
+    })
+    await section("sources", async function ()
+    {
+        config.data = {files:{indexed:['kode'],dotfiles:['zshrc'],sources:['md','kode'],images:['png']}}
+        compare(fileutil.sources(),['kode','zshrc','md'])
+        config.data = {files:{sources:null}}
+        compare(fileutil.sources(),[])
+        config.data = config.setDefaults({})
+        var list = ['kode','zshrc','md']
+        for (var _a_ = 0; _a_ < list.length; _a_++)
         {
-            s = new slider(ked.screen,'test_slider',{min:0,max:1,step:0.05})
-            place(s,28)
-            s.set(0.4)
-            ked.key('right',s)
-            compare(s.current(),0.45)
-            ked.key('shift+left',s)
-            compare(s.current(),0)
-            s.onWheel({dir:'up',cell:[12,5]})
-            compare(s.current(),0.05)
-            s.onMouse({type:'press',button:'left',cell:[11,5]})
-            s.onMouse({type:'drag',cell:[60,9]})
-            compare(s.current(),1)
-            s.onMouse({type:'release',cell:[60,9]})
-            s.draw()
-            compare(s.cells.row(0).includes('1.00'),true)
-            ked.editor.grabFocus()
-        })
+            ext = list[_a_]
+            compare(fileutil.sources().includes(ext),true)
+        }
+        compare(fileutil.sources().includes('png'),false)
+        compare(get('files.images').includes('png'),true)
+        compare(_k_.isArr(get('files.counterparts').kode),true)
     })
     await section("rows", async function ()
     {
-        await section("known keys are listed even when they are not in the file", async function ()
+        config.file = ked.testFile('config/config')
+        config.data = {theme:{vibrant:0.5},nutshell:{height:20,maxMessageRows:2000},shelf:{maxRows:3},cursor:{topOffset:'33%'},mapScroll:{enable:true,clickOffset:5},project:{ignore:['a']},my:{num:42,list:['js','kode'],texts:Object.assign({},texts)}}
+        form.show()
+        resize(160,40)
+        await section("known keys are listed when the file lacks them", async function ()
         {
-            open({zen:{enable:true},my:{own:3}})
-            compare(row('zen.enable').current(),true)
+            compare(row('mapScroll.enable').current(),true)
             compare(row('spell.dict').current(),'en_US')
             compare(row('spell.types').current(),'md txt todo')
-            compare(form.shownRows().filter(function (r)
+            compare(shown().filter(function (r)
             {
-                return r.type === 'words' && _k_.empty(r.info)
+                return r.type === 'words' && _k_.empty(r.info) && r.spec
             }).length,0)
-            compare(labels().includes('my.own'),true)
-            done()
+            compare(labels().includes('my.num'),true)
         })
         await section("a change applies at once and is saved", async function ()
         {
-            open({theme:{vibrant:0.5},shelf:{maxRows:3}})
             loads = 0
             count = function ()
             {
@@ -239,604 +272,470 @@ toExport["config"] = async function ()
             }
             post.on('config.loaded',count)
             ked.key('right',row('theme.vibrant'))
-            compare(config.get('theme.vibrant'),0.55)
+            compare(get('theme.vibrant'),0.55)
             compare(loads,1)
             post.removeListener('config.loaded',count)
             ked.focus(row('shelf.maxRows'))
             ked.key('end')
             ked.type('1')
-            compare(await saved(),{theme:{vibrant:0.55},shelf:{maxRows:31}})
-            done()
+            file = await saved()
+            compare([file.theme,file.shelf,file.my.num],[{vibrant:0.55},{maxRows:31},42])
         })
         await section("both encodings of space flip a switch", async function ()
         {
-            open({zen:{enable:false}})
             ked.focus(row('zen.enable'))
             ked.onKey(' ',{combo:' ',key:' ',char:' '})
-            compare(config.get('zen.enable'),true)
+            compare(get('zen.enable'),true)
             ked.onKey('space',{combo:'space',key:'space',char:' '})
-            compare(config.get('zen.enable'),false)
-            done()
+            compare(get('zen.enable'),false)
         })
         await section("lists and percentages keep their type", async function ()
         {
-            open({project:{ignore:['a']},cursor:{topOffset:'33%'}})
             ked.focus(row('project.ignore'))
             ked.key('end')
             ked.type(' .b')
-            compare(config.get('project.ignore'),['a','.b'])
-            ked.key('right',row('cursor.topOffset'))
+            compare(get('project.ignore'),['a','.b'])
             row('cursor.topOffset').edit().changeValue(34)
-            compare(config.get('cursor.topOffset'),'34%')
-            done()
+            compare(get('cursor.topOffset'),'34%')
         })
         await section("numbers are as wide as switches", async function ()
         {
-            open({nutshell:{height:20,maxMessageRows:2000}})
-            resize(160,40)
             r = row('nutshell.maxMessageRows')
             x = r.cells.x + form.columns.value.x
             caps = function ()
             {
-                return (function() { var r = []; for (var i = 0; i < 30; i++){ r.push(i); } return r; }).apply(this).map(function (i)
-                {
-                    return ked.screen.get_char(x + i,r.cells.y)
-                }).join('').trimEnd()
+                return ked.row(r.cells.y).slice(x,x + 30).trimEnd()
             }
-            text = caps()
-            compare(text.includes('2000'),true)
-            compare(text.indexOf('\ue0b4'),toggle.WIDTH - 1)
+            compare(caps().includes('2000'),true)
+            compare(caps().indexOf('\ue0b4'),toggle.WIDTH - 1)
             ked.focus(r)
             ked.key('end')
-            ked.draw()
-            compare(caps().includes('2000'),true)
             ked.type('0')
-            ked.draw()
             compare(caps().includes('20000'),true)
-            done()
         })
-        await section("a field gets an editor when it is hovered or focused", async function ()
+        await section("editing leaves the look of a field unchanged", async function ()
         {
-            open({nutshell:{height:20,maxMessageRows:2000},my:{own:'text'}})
-            editors = function ()
-            {
-                return Object.keys(editor.instances).filter(function (n)
-                {
-                    return n.startsWith('config.') && n !== 'config.filter'
-                })
-            }
-            ked.draw()
-            compare(editors(),[])
-            ked.move(...middle(row('nutshell.height')))
-            compare(editors(),['config.nutshell.height'])
-            ked.focus(row('my.own'))
-            compare(editors(),['config.nutshell.height','config.my.own'])
-            ked.type('my ')
-            compare(await saved(),{nutshell:{height:20,maxMessageRows:2000},my:{own:'my text'}})
-            done()
-        })
-        await section("a field looks the same before and after it is edited", async function ()
-        {
-            texts = ['plain text','~/a/b.kode','x = 42 + "y"','日本 wide','c #ff8800 d','long '.repeat(20)]
-            open({my:{num:42,list:['js','kode'],texts:Object.assign({},texts)}})
-            resize(160,40)
-            looks = function (r)
-            {
-                var y
-
-                y = r.cells.y
-                return (function() { var r = []; for (var i = 0; i < 160; i++){ r.push(i); } return r; }).apply(this).map(function (x)
-                {
-                    return [ked.screen.get_char(x,y),ked.screen.get_fg(x,y),ked.screen.get_bg(x,y)]
-                })
-            }
-            var list = _k_.list(['my.num','my.list'].concat(texts.map(function (t, i)
+            rows = ['my.num','my.list'].concat(texts.map(function (t, i)
             {
                 return `my.texts.${i}`
-            })))
-            for (var _a_ = 0; _a_ < list.length; _a_++)
+            })).map(function (path)
             {
-                path = list[_a_]
-                r = row(path)
-                before = looks(r)
-                ked.focus(r)
-                ked.key('right')
+                return row(path)
+            })
+            looks = function ()
+            {
                 ked.focus(form)
                 ked.draw()
-                compare((_k_.eql(looks(r), before)),true)
+                return rows.map(function (r)
+                {
+                    return (function() { var r = []; for (var i = 0; i < 160; i++){ r.push(i); } return r; }).apply(this).map(function (x)
+                    {
+                        return [ked.screen.get_char(x,r.cells.y),fg(x,r.cells.y),bg(x,r.cells.y)]
+                    })
+                })
             }
-            done()
-        })
-        await section("indexed files, dotfiles and sources are source files", async function ()
-        {
-            config.data = {files:{indexed:['kode'],dotfiles:['zshrc'],sources:['md','kode'],images:['png']}}
-            compare(fileutil.sources(),['kode','zshrc','md'])
-            config.data = {files:{sources:null}}
-            compare(fileutil.sources(),[])
-            config.data = config.setDefaults({})
-            var list1 = ['kode','zshrc','md']
+            before = looks()
+            var list1 = _k_.list(rows)
             for (var _b_ = 0; _b_ < list1.length; _b_++)
             {
-                ext = list1[_b_]
-                compare(fileutil.sources().includes(ext),true)
+                r = list1[_b_]
+                ked.focus(r)
+                ked.key('right')
             }
-            compare(fileutil.sources().includes('png'),false)
-            compare(config.get('files.images').includes('png'),true)
-            compare(_k_.isArr(config.get('files.counterparts').kode),true)
-            config.data = baseData
-        })
-        await section("a key with a dot is one key", async function ()
-        {
-            open({files:{filetypes:{'.todo':'md'}}})
-            ked.key('right',row('files.filetypes'))
-            ked.key('right',row('files.filetypes..todo'))
-            compare(config.data.files.filetypes['.todo'] === 'md',false)
-            compare(Object.keys(config.data.files.filetypes),['.todo'])
-            done()
+            after = looks()
+            var list2 = _k_.list(rows)
+            for (i = 0; i < list2.length; i++)
+            {
+                r = list2[i]
+                compare((_k_.eql(after[i], before[i])),true)
+            }
         })
         await section("backspace resets, in text with shift", async function ()
         {
-            open({mapScroll:{enable:true,clickOffset:5}})
             ked.focus(row('mapScroll.enable'))
             ked.key('backspace')
-            compare(config.get('mapScroll.enable'),false)
+            compare(get('mapScroll.enable'),false)
             ked.focus(row('mapScroll.clickOffset'))
             ked.key('shift+backspace')
-            compare(config.get('mapScroll.clickOffset'),0)
+            compare(get('mapScroll.clickOffset'),0)
             compare(row('mapScroll.clickOffset').current(),'0')
-            done()
         })
         await section("an older file does not undo unsaved changes", async function ()
         {
-            open({zen:{enable:false}})
+            await config.flush()
             await noon.save(config.file,{zen:{enable:false}})
             ked.key('space',row('zen.enable'))
             await config.reload()
-            compare(config.get('zen.enable'),true)
-            compare(await saved(),{zen:{enable:true}})
-            done()
+            compare(get('zen.enable'),true)
+            file = await saved()
+            compare(file.zen,{enable:true})
         })
         await section("a change of the file shows up", async function ()
         {
-            open({zen:{enable:false}})
-            config.data = {zen:{enable:true},my:{own:'x'}}
-            post.emit('config.loaded',config.data)
-            compare(row('zen.enable').current(),true)
+            load({zen:{enable:false},my:{own:'x'}})
+            compare(row('zen.enable').current(),false)
             compare(row('my.own').current(),'x')
-            done()
         })
     })
     await section("folds", async function ()
     {
+        load({files:{filetypes:{'.kk':'js',ked:'js'},sources:['js','kode','md']},scale:{md:{a:1,b:2},kode:{c:3}},one:{a:1},two:{b:2}})
         await section("long maps and lists start closed", async function ()
         {
-            open({files:{filetypes:{kk:'js',ked:'js'},sources:['js','kode','md']}})
-            compare(labels().includes('files.filetypes.kk'),false)
+            compare(labels().includes('files.filetypes..kk'),false)
             ked.key('return',row('files.filetypes'))
-            compare(labels().includes('files.filetypes.kk'),true)
+            compare(labels().includes('files.filetypes..kk'),true)
             ked.key('left',row('files.filetypes'))
-            compare(labels().includes('files.filetypes.kk'),false)
+            compare(labels().includes('files.filetypes..kk'),false)
             fold = row('files.sources')
             compare(ked.row(fold.cells.y).includes('▸ 3'),true)
             ked.focus(fold)
             ked.key('return')
-            ked.draw()
             compare(ked.row(fold.cells.y).includes('3'),false)
             ked.key('left')
-            ked.draw()
             compare(ked.row(fold.cells.y).includes('▸ 3'),true)
-            done()
         })
-        await section("a folded section is one line high", async function ()
+        await section("a key with a dot is one key", async function ()
         {
-            open({})
-            ;[a,b,c] = form.sections
-            a.toggleFold()
-            b.toggleFold()
-            ked.draw()
-            compare(b.cells.y - a.cells.y,1)
-            compare(c.cells.y - b.cells.y,1)
-            ked.click(b.cells.x + 2,b.cells.y)
-            compare(c.cells.y - b.cells.y > 1,true)
-            done()
+            ked.key('right',row('files.filetypes'))
+            ked.key('right',row('files.filetypes..kk'))
+            compare(get('files.filetypes')['.kk'] === 'js',false)
+            compare(keys('files.filetypes'),['.kk','ked'])
         })
-        await section("an empty line is below the name beside a single row", async function ()
+        await section("an empty line is below the name of a single row", async function ()
         {
-            open({one:{a:1},two:{b:2}})
             ;[one,two] = form.sections.slice(-2)
-            form.reveal = two.rows[1]
-            ked.draw()
+            row('two.b')
             compare(two.cells.y - one.cells.y,4)
-            done()
         })
         await section("no empty lines are between the entries of a map", async function ()
         {
-            open({scale:{md:{a:1,b:2},kode:{c:3}}})
-            resize(160,40)
-            row('scale.kode')
+            row('scale.md')
             rows = form.shownRows()
             i = rows.findIndex(function (r)
             {
                 return r.path.join('.') === 'scale.md'
             })
-            tops = rows.slice(i,i + 5).map(function (r)
+            compare(rows.slice(i,i + 5).map(function (r)
             {
                 return r.cells.y - rows[i].cells.y
-            })
-            compare(tops,[0,2,3,4,6])
-            done()
+            }),[0,2,3,4,6])
+        })
+        await section("a folded section is one line high", async function ()
+        {
+            row('theme.vibrant')
+            ;[a,b,c] = form.sections
+            a.toggleFold()
+            b.toggleFold()
+            form.arrange()
+            compare(b.cells.y - a.cells.y,1)
+            compare(c.cells.y - b.cells.y,1)
+            ked.click(b.cells.x + 2,b.cells.y)
+            compare(c.cells.y - b.cells.y > 1,true)
+            a.toggleFold()
         })
     })
     await section("entries", async function ()
     {
+        load({files:{filetypes:{a:'js',b:'md',c:'zig'},counterparts:{mm:['h']},images:['png','gif','webp'],sources:['js']}})
         await section("a typed name adds an entry", async function ()
         {
-            open({files:{filetypes:{kk:'js'},sources:['js']}})
-            unfold('files.filetypes')
-            ked.focus(adder())
+            ked.focus(adder('files.filetypes'))
             ked.type('where')
             ked.key('return')
             compare(focused(),'files.filetypes.where')
-            compare(Object.keys(config.get('files.filetypes')),['kk','where'])
             form.focusRow().field.pick('zig')
-            compare(await saved(),{files:{filetypes:{kk:'js',where:'zig'},sources:['js']}})
-            compare(adder().current(),'')
-            done()
-        })
-        await section("the entries of the counterparts are lists", async function ()
-        {
-            open({files:{counterparts:{mm:['h']}}})
-            unfold('files.counterparts')
-            ked.focus(adder('files.counterparts'))
-            ked.type('kode')
-            ked.key('return')
-            compare(config.get('files.counterparts'),{mm:['h'],kode:[]})
-            ked.type('js mjs')
-            compare(config.get('files.counterparts'),{mm:['h'],kode:['js','mjs']})
-            compare(await saved(),{files:{counterparts:{mm:['h'],kode:['js','mjs']}}})
-            done()
+            compare(get('files.filetypes'),{a:'js',b:'md',c:'zig',where:'zig'})
+            compare(adder('files.filetypes').current(),'')
         })
         await section("a name that exists is focused and keeps its value", async function ()
         {
-            open({files:{filetypes:{kk:'js',ked:'zig'}}})
-            unfold('files.filetypes')
-            ked.focus(adder())
-            ked.type('kk')
+            ked.focus(adder('files.filetypes'))
+            ked.type('b')
             ked.key('return')
-            compare(focused(),'files.filetypes.kk')
-            compare(config.get('files.filetypes'),{kk:'js',ked:'zig'})
-            done()
+            compare(focused(),'files.filetypes.b')
+            compare(get('files.filetypes.b'),'md')
+        })
+        await section("esc clears the name before it closes the view", async function ()
+        {
+            ked.focus(adder('files.filetypes'))
+            ked.type('x')
+            ked.key('esc')
+            compare(form.visible(),true)
+            compare(adder('files.filetypes').current(),'')
+            await config.flush()
+            ked.key('esc')
+            compare(form.visible(),false)
+            form.show()
         })
         await section("a click on the name renames an entry in place", async function ()
         {
-            open({files:{filetypes:{a:'js',b:'md',c:'zig'},sources:['js']}})
-            resize(160,40)
-            unfold('files.filetypes')
             r = row('files.filetypes.b')
-            ked.click(r.cells.x + form.columns.label.x + 2,r.cells.y)
+            click(r,'label',2)
             ked.type('ee')
-            compare(config.get('files.filetypes'),{a:'js',b:'md',c:'zig'})
+            compare(keys('files.filetypes'),['a','b','c','where'])
             compare(ked.row(r.cells.y).includes('bee'),true)
             ked.key('return')
-            compare(focused(),'files.filetypes.bee')
-            compare(form.focusRow().field.hasFocus(),true)
-            compare(await saved(),{files:{filetypes:{a:'js',bee:'md',c:'zig'},sources:['js']}})
-            compare(Object.keys(config.get('files.filetypes')),['a','bee','c'])
-            done()
+            compare(ked.focusName,'config.files.filetypes.bee')
+            compare(keys('files.filetypes'),['a','bee','c','where'])
+            compare(get('files.filetypes.bee'),'md')
         })
         await section("esc keeps the old name", async function ()
         {
-            open({files:{filetypes:{a:'js'}}})
-            resize(160,40)
-            unfold('files.filetypes')
-            ked.focus(row('files.filetypes.a'))
+            a = row('files.filetypes.a')
+            ked.focus(a)
             ked.key('f2')
             ked.type('bc')
             ked.key('esc')
             compare(form.visible(),true)
-            compare(row('files.filetypes.a').hasFocus(),true)
-            compare(ked.row(form.focusRow().cells.y).includes('abc'),false)
-            compare(config.get('files.filetypes'),{a:'js'})
-            done()
+            compare(ked.focusName,'config.files.filetypes.a')
+            compare(ked.row(a.cells.y).includes('abc'),false)
+            compare(keys('files.filetypes'),['a','bee','c','where'])
         })
-        await section("a name that is taken, empty or unusable stays in the field", async function ()
+        await section("a taken, empty or unusable name stays", async function ()
         {
-            open({files:{filetypes:{a:'js',ab:'md'}}})
-            resize(160,40)
-            unfold('files.filetypes')
-            ked.focus(row('files.filetypes.a'))
             ked.key('f2')
-            var list2 = ['ab','','|x']
-            for (var _c_ = 0; _c_ < list2.length; _c_++)
+            var list3 = ['bee','','|x']
+            for (var _d_ = 0; _d_ < list3.length; _d_++)
             {
-                name = list2[_c_]
+                name = list3[_d_]
                 form.focusRow().namer.set(name)
                 ked.key('return')
-                compare(form.focusRow().namer.hasFocus(),true)
-                compare(config.get('files.filetypes'),{a:'js',ab:'md'})
+                compare(ked.focusName,'config.files.filetypes.a.name')
+                compare(keys('files.filetypes'),['a','bee','c','where'])
             }
-            done()
+            ked.key('esc')
         })
         await section("a changed name survives losing the focus", async function ()
         {
-            open({files:{filetypes:{a:'js',b:'md'}}})
-            resize(160,40)
-            unfold('files.filetypes')
             a = row('files.filetypes.a')
-            b = row('files.filetypes.b')
-            ked.focus(a)
+            b = row('files.filetypes.bee')
             ked.key('f2')
             ked.type('x')
             ked.move(...middle(b))
-            compare(focused(),'files.filetypes.b')
+            compare(focused(),'files.filetypes.bee')
             compare(a.namer.current(),'ax')
             ked.focus(a.namer)
             ked.key('esc')
-            ked.move(form.cells.x + 1,form.cells.y + 1)
+            leave()
             ked.key('f2')
             ked.move(...middle(b))
-            compare(focused(),'files.filetypes.b')
-            compare((((_441_17_=a.namer) != null ? _441_17_ : null)),null)
-            done()
-        })
-        await section("esc clears the name before it closes the view", async function ()
-        {
-            open({})
-            unfold('files.filetypes')
-            ked.focus(adder())
-            ked.type('x')
-            ked.key('esc')
-            compare(form.visible(),true)
-            compare(adder().current(),'')
-            ked.key('esc')
-            compare(form.visible(),false)
-            done()
-        })
-        await section("backspace removes an entry", async function ()
-        {
-            open({files:{filetypes:{'.a':'js',b:'md',c:'zig'},sources:['js']}})
-            unfold('files.filetypes')
-            ked.focus(row('files.filetypes..a'))
-            ked.key('backspace')
-            compare(config.get('files.filetypes'),{b:'md',c:'zig'})
-            compare(focused(),'files.filetypes.b')
-            ked.key('backspace')
-            ked.key('backspace')
-            compare(adder().hasFocus(),true)
-            compare(await saved(),{files:{sources:['js']}})
-            done()
+            compare(focused(),'files.filetypes.bee')
+            compare((((_372_17_=a.namer) != null ? _372_17_ : null)),null)
         })
         await section("a click on the cross removes an entry", async function ()
         {
-            open({files:{filetypes:{a:'js',b:'md'}}})
-            resize(160,40)
-            unfold('files.filetypes')
             r = row('files.filetypes.a')
+            y = r.cells.y
             x = r.cells.x + form.columns.label.x
             cross = function ()
             {
-                return ked.row(r.cells.y).includes('✕')
+                return ked.screen.row(y).includes('✕')
             }
-            compare(cross(),false)
             ked.focus(r)
+            ked.draw()
             compare(cross(),false)
-            ked.move(x + 3,r.cells.y)
+            ked.move(x + 3,y)
             compare(cross(),true)
-            compare(ked.screen.get_fg(x,r.cells.y),color.values(theme.config.entry.remove))
-            ked.move(x,r.cells.y)
-            compare(ked.screen.get_fg(x,r.cells.y),color.values(theme.config.entry.hover))
-            ked.move(x + 3,r.cells.y)
-            compare(ked.screen.get_fg(x,r.cells.y),color.values(theme.config.entry.remove))
-            ked.move(x,r.cells.y + 1)
+            compare(fg(x,y),color.values(theme.config.entry.remove))
+            ked.move(x,y)
+            compare(fg(x,y),color.values(theme.config.entry.hover))
+            ked.move(x,y + 1)
             compare(cross(),false)
-            ked.click(x + 3,r.cells.y)
-            compare(config.get('files.filetypes'),{a:'js',b:'md'})
-            ked.click(x,r.cells.y)
-            compare(config.get('files.filetypes'),{b:'md'})
-            done()
+            ked.click(x + 3,y)
+            compare(keys('files.filetypes'),['a','bee','c','where'])
+            ked.key('esc')
+            ked.click(x,y)
+            compare(keys('files.filetypes'),['bee','c','where'])
+        })
+        await section("backspace removes an entry", async function ()
+        {
+            ked.focus(row('files.filetypes.bee'))
+            ked.key('backspace')
+            compare(keys('files.filetypes'),['c','where'])
+            compare(focused(),'files.filetypes.c')
+            ked.key('backspace')
+            ked.key('backspace')
+            compare(adder('files.filetypes').hasFocus(),true)
+            compare(get('files'),{counterparts:{mm:['h']},images:['png','gif','webp'],sources:['js']})
+        })
+        await section("the entries of the counterparts are lists", async function ()
+        {
+            ked.key('right',row('files.counterparts'))
+            ked.focus(adder('files.counterparts'))
+            ked.type('kode')
+            ked.key('return')
+            compare(get('files.counterparts'),{mm:['h'],kode:[]})
+            ked.type('js mjs')
+            compare(get('files.counterparts'),{mm:['h'],kode:['js','mjs']})
         })
     })
     await section("list", async function ()
     {
+        await section("the filter finds items by text and lists by name", async function ()
+        {
+            search('web')
+            compare(labels(),['files.images','files.images.2'])
+            ked.key('esc')
+            search('images')
+            compare(labels(),['files.images'])
+            ked.key('esc')
+        })
         await section("each item is a row without a label", async function ()
         {
-            open({files:{images:['png','gif']}})
-            resize(160,40)
-            unfold('files.images')
+            ked.key('right',row('files.images'))
             compare(labels().filter(function (l)
             {
                 return l.startsWith('files.images')
-            }),['files.images','files.images.0','files.images.1','files.images'])
-            r = row('files.images.1')
-            compare(ked.row(r.cells.y).trim(),'gif')
-            left = r.cells.x + form.columns.value.x
-            compare(ked.row(r.cells.y).indexOf('gif'),left + 1)
-            compare(ked.screen.get_bg(left,r.cells.y),color.values(theme.config.field.bg))
-            ked.focus(r)
-            ked.draw()
-            compare(ked.screen.get_bg(left,r.cells.y),color.values(theme.config.field.focus))
-            form.reveal = adder('files.images')
-            ked.draw()
+            }),['files.images','files.images.0','files.images.1','files.images.2','files.images'])
             plus = adder('files.images')
-            ked.click(left,plus.cells.y)
-            compare(plus.hasFocus(),true)
-            ked.type('webp')
-            ked.draw()
-            compare(ked.row(plus.cells.y).slice(left).trimEnd(),'+webp')
-            compare(ked.screen.get_bg(left,plus.cells.y),color.values(theme.config.field.focus))
-            ked.key('esc')
+            r = row('files.images.1')
+            y = r.cells.y
+            left = r.cells.x + form.columns.value.x
+            leave()
+            compare(ked.screen.row(y).trim(),'gif')
+            compare(ked.screen.row(y).indexOf('gif'),left + 1)
+            compare(bg(left,y),color.values(theme.config.field.bg))
             ked.focus(r)
             ked.key('end')
             ked.type('s')
-            compare(r.field.hasFocus(),true)
-            compare(await saved(),{files:{images:['png','gifs']}})
-            done()
+            compare(ked.focusName,'config.files.images.1')
+            compare(get('files.images'),['png','gifs','webp'])
+            ked.draw()
+            compare(bg(left,y),color.values(theme.config.field.focus))
+            ked.click(left,plus.cells.y)
+            compare(plus.hasFocus(),true)
+            ked.type('jpg')
+            compare(ked.row(plus.cells.y).slice(left).trimEnd(),'+jpg')
+            compare(bg(left,plus.cells.y),color.values(theme.config.field.focus))
+            ked.key('esc')
+        })
+        await section("the cross behind the label column removes an item", async function ()
+        {
+            r = row('files.images.1')
+            y = r.cells.y
+            x = r.cells.x + form.columns.label.x + form.columns.label.w - 1
+            compare(ked.row(y).includes('✕'),false)
+            ked.move(...middle(r))
+            compare(ked.screen.get_char(x,y),'✕')
+            ked.click(x - 3,y)
+            compare(get('files.images'),['png','gifs','webp'])
+            ked.click(x,y)
+            compare(get('files.images'),['png','webp'])
         })
         await section("typed items are added one after the other", async function ()
         {
-            open({files:{images:['png']}})
-            unfold('files.images')
             ked.focus(adder('files.images'))
-            var list3 = ['gif','webp']
-            for (var _d_ = 0; _d_ < list3.length; _d_++)
+            var list4 = ['gif','jpg']
+            for (var _e_ = 0; _e_ < list4.length; _e_++)
             {
-                name = list3[_d_]
+                name = list4[_e_]
                 ked.type(name)
                 ked.key('return')
                 compare(adder('files.images').hasFocus(),true)
                 compare(adder('files.images').current(),'')
             }
-            compare(config.get('files.images'),['png','gif','webp'])
+            compare(get('files.images'),['png','webp','gif','jpg'])
             ked.type('gif')
             ked.key('return')
-            compare(focused(),'files.images.1')
-            compare(await saved(),{files:{images:['png','gif','webp']}})
-            done()
-        })
-        await section("the cross at the end of the label column removes an item", async function ()
-        {
-            open({files:{images:['png','gif','webp']}})
-            resize(160,40)
-            unfold('files.images')
-            r = row('files.images.1')
-            x = r.cells.x + form.columns.label.x + form.columns.label.w - 1
-            compare(ked.row(r.cells.y).includes('✕'),false)
-            ked.move(...middle(r))
-            compare(ked.screen.get_char(x,r.cells.y),'✕')
-            ked.click(x - 3,r.cells.y)
-            compare(config.get('files.images'),['png','gif','webp'])
-            ked.click(x,r.cells.y)
-            compare(config.get('files.images'),['png','webp'])
-            done()
+            compare(focused(),'files.images.2')
+            compare(get('files.images').length,4)
         })
         await section("shift+backspace removes an item", async function ()
         {
-            open({files:{images:['png','gif'],sources:['js']}})
-            unfold('files.images')
+            ked.focus(row('files.images.2'))
+            ked.key('shift+backspace')
+            compare(get('files.images'),['png','webp','jpg'])
+            compare(focused(),'files.images.2')
+            compare(form.focusRow().current(),'jpg')
             ked.focus(row('files.images.0'))
-            ked.key('shift+backspace')
-            compare(config.get('files.images'),['gif'])
-            compare(focused(),'files.images.0')
-            compare(form.focusRow().field.current(),'gif')
-            ked.key('shift+backspace')
+            for (i = 0; i <= 2; i++)
+            {
+                ked.key('shift+backspace')
+            }
             compare(adder('files.images').hasFocus(),true)
-            compare(await saved(),{files:{sources:['js']}})
-            done()
-        })
-        await section("the filter finds items by their text and lists by their name", async function ()
-        {
-            open({files:{images:['png','gif','webp']}})
-            ked.focus(form)
-            ked.type('web')
-            compare(labels(),['files.images','files.images.2'])
-            ked.key('esc')
-            ked.type('images')
-            compare(labels(),['files.images'])
-            done()
+            compare(get('files.images'),undefined)
         })
     })
     await section("changed", async function ()
     {
-        await section("settings that differ from their default have a reset icon", async function ()
+        data = config.setDefaults({})
+        defaults = _k_.clone(data)
+        data.zen = {enable:true}
+        data.nutshell = {height:11}
+        data.my = {own:3}
+        data.scale.md = {mine:3}
+        data.files.images = ['png']
+        data.scale.kode = Object.fromEntries(Object.entries(data.scale.kode).reverse())
+        load(data)
+        await section("only settings that differ from their default", async function ()
         {
-            openDefaults({'zen.enable':true,'nutshell.height':11,'my.own':3})
-            resize(160,40)
-            compare(changed(),['nutshell.height','zen.enable'])
-            ked.key('left',row('zen.enable'))
-            compare(changed(),['nutshell.height'])
-            compare(config.get('zen.enable'),false)
-            r = row('nutshell.height')
-            x = r.cells.x + form.columns.reset.x
-            compare((r.box.x + r.box.w < x && x < r.cells.x + form.columns.info.x),true)
-            ked.move(x,r.cells.y)
-            compare(ked.screen.get_fg(x,r.cells.y),color.values(theme.config.reset.hover))
-            ked.click(x,r.cells.y)
-            compare(config.get('nutshell.height'),r.spec.preset)
-            compare(focused(),'nutshell.height')
-            compare(changed(),[])
-            ked.click(x,r.cells.y)
-            compare(config.get('nutshell.height'),r.spec.preset)
-            done()
+            compare(changed(),['nutshell.height','scale.md','zen.enable','files.images'])
         })
-        await section("the icon of a map or list brings back all its entries", async function ()
+        await section("the icon of a map or list resets all its entries", async function ()
         {
-            openDefaults({'scale.md':{mine:3},'files.images':['png']})
-            resize(160,40)
-            compare(changed(),['scale.md','files.images'])
-            var list4 = ['scale.md','files.images']
-            for (var _e_ = 0; _e_ < list4.length; _e_++)
-            {
-                path = list4[_e_]
-                r = row(path)
-                ked.click(r.cells.x + form.columns.reset.x,r.cells.y)
-                compare(focused(),path)
-                compare((_k_.eql(config.get(path), sds.get(config.setDefaults({}),path))),true)
-            }
-            compare(changed(),[])
-            done()
-        })
-        await section("the order of the entries in a map is no change", async function ()
-        {
-            md = config.setDefaults({}).scale.md
-            reversed = {}
-            var list5 = _k_.list(Object.keys(md).reverse())
+            var list5 = ['scale.md','files.images']
             for (var _f_ = 0; _f_ < list5.length; _f_++)
             {
-                key = list5[_f_]
-                reversed[key] = md[key]
+                path = list5[_f_]
+                click(row(path),'reset')
+                compare(focused(),path)
+                compare((_k_.eql(get(path), sds.get(defaults,path))),true)
             }
-            openDefaults({'scale.md':reversed})
-            compare(changed(),[])
-            done()
+            compare(changed(),['nutshell.height','zen.enable'])
         })
         await section("a button shows only the changed settings", async function ()
         {
-            openDefaults({'zen.enable':true,'nutshell.height':11})
-            resize(160,40)
-            button = form.head.changed
-            press = function ()
-            {
-                ked.draw()
-                return ked.click(button.cells.x + 3,button.cells.y)
-            }
             all = labels()
-            press()
+            press(head.changed)
             compare(labels(),['nutshell.height','zen.enable'])
-            compare(button.items[0].state,true)
+            compare(head.changed.items[0].state,true)
             ked.key('left',row('zen.enable'))
+            compare(get('zen.enable'),false)
             compare(labels(),['nutshell.height','zen.enable'])
-            ked.focus(form)
-            ked.type('zen')
+            search('zen')
             compare(labels(),['zen.enable'])
             ked.key('esc')
-            press()
+            press(head.changed)
             compare(labels(),all)
-            press()
+            press(head.changed)
             compare(labels(),['nutshell.height'])
             await config.flush()
             form.close()
             form.show()
             compare(labels(),all)
-            done()
+        })
+        await section("the icon beside the value resets it", async function ()
+        {
+            r = row('nutshell.height')
+            x = r.cells.x + form.columns.reset.x
+            compare((r.box.x + r.box.w < x && x < r.cells.x + form.columns.info.x),true)
+            ked.move(x,r.cells.y)
+            compare(fg(x,r.cells.y),color.values(theme.config.reset.hover))
+            for (i = 0; i <= 1; i++)
+            {
+                ked.click(x,r.cells.y)
+                compare(get('nutshell.height'),r.spec.preset)
+            }
+            compare(focused(),'nutshell.height')
+            compare(changed(),[])
         })
     })
     await section("focus", async function ()
     {
+        load({zen:{enable:false},nutshell:{height:20},files:{filetypes:{salter:'js'}}})
         await section("the mouse focuses fields but not the form", async function ()
         {
-            open({})
-            ked.move(form.cells.x + 1,form.cells.y + 1)
+            ked.focus(form)
+            leave()
             compare(ked.focusName,'config')
             ked.move(...middle(row('nutshell.minHeight')))
             compare(focused(),'nutshell.minHeight')
-            ked.move(form.cells.x + 1,form.cells.y + 1)
+            leave()
             compare(focused(),'nutshell.minHeight')
-            done()
         })
         await section("the mouse highlights a row without focusing it", async function ()
         {
-            open({})
-            resize(160,40)
             r = row('nutshell.minHeight')
             clr = function (key)
             {
@@ -855,61 +754,74 @@ toExport["config"] = async function ()
                 compare(clr('label'),color.values(theme.config.label.fg))
                 compare(clr('info'),color.values(theme.config.info.fg))
             }
-            done()
         })
-        await section("a click beside a value focuses it and flips a toggle", async function ()
+        await section("a click beside a value flips toggles and folds", async function ()
         {
-            open({zen:{enable:false},nutshell:{height:20}})
-            resize(160,40)
             var list7 = ['label','info']
             for (var _11_ = 0; _11_ < list7.length; _11_++)
             {
                 key = list7[_11_]
-                r = row('nutshell.height')
-                ked.click(r.cells.x + form.columns[key].x,r.cells.y)
+                click(row('nutshell.height'),key)
                 compare(focused(),'nutshell.height')
-                compare(config.get('nutshell.height'),20)
-                r = row('zen.enable')
-                ked.click(r.cells.x + form.columns[key].x,r.cells.y)
+                compare(get('nutshell.height'),20)
+                click(row('zen.enable'),key)
                 compare(focused(),'zen.enable')
-                compare(config.get('zen.enable'),(key === 'label'))
-            }
-            done()
-        })
-        await section("a click beside a fold opens and closes it", async function ()
-        {
-            open({files:{filetypes:{kk:'js'}}})
-            resize(160,40)
-            var list8 = ['label','info']
-            for (var _12_ = 0; _12_ < list8.length; _12_++)
-            {
-                key = list8[_12_]
-                r = row('files.filetypes')
-                ked.click(r.cells.x + form.columns[key].x,r.cells.y)
+                compare(get('zen.enable'),(key === 'label'))
+                click(row('files.filetypes'),key)
                 compare(focused(),'files.filetypes')
-                compare(labels().includes('files.filetypes.kk'),(key === 'label'))
+                compare(labels().includes('files.filetypes.salter'),(key === 'info'))
             }
-            done()
         })
         await section("the wheel changes the focused field under it", async function ()
         {
-            open({nutshell:{height:20}})
             ;[x,y] = middle(row('nutshell.height'))
             ked.wheel(x,y,'up')
-            compare(config.get('nutshell.height'),21)
+            compare(get('nutshell.height'),21)
+            top = form.top
             ked.wheel(form.cells.x + 3,y,'down',2)
-            compare(config.get('nutshell.height'),21)
-            compare(form.top > 0,true)
-            done()
+            compare(get('nutshell.height'),21)
+            compare(form.top > top,true)
+        })
+    })
+    await section("filter", async function ()
+    {
+        await section("it hides when it is left empty", async function ()
+        {
+            ked.focus(form)
+            ked.key('cmd+f')
+            compare(form.filter.visible(),true)
+            ked.key('down')
+            form.arrange()
+            compare(form.filter.visible(),false)
+        })
+        await section("letters in a number go to the filter", async function ()
+        {
+            ked.focus(row('nutshell.height'))
+            ked.type('zen')
+            compare(get('nutshell.height'),21)
+            compare(labels(),['zen.enable'])
+            compare(head.cells.rows,0)
+            ked.key('esc')
+            compare(labels().length > 1,true)
+        })
+        await section("it finds rows in closed folds", async function ()
+        {
+            ked.key('left',row('files.filetypes'))
+            search('salter')
+            compare(labels(),['files.filetypes.salter'])
+            ked.key('esc')
         })
     })
     await section("head", async function ()
     {
+        before = {zen:{enable:true},theme:{vibrant:0.1,mine:4},files:{filetypes:{kk:'js'},sources:['js']},scale:{md:{mine:3}},my:{own:3}}
+        undo = function ()
+        {
+            return head.defaults.items[0].label
+        }
+        load(_k_.clone((before)))
         await section("it collapses and expands all sections", async function ()
         {
-            open({files:{filetypes:{kk:'js'}}})
-            resize(160,40)
-            folds = form.head.folds
             closed = function ()
             {
                 return form.sections.map(function (s)
@@ -919,14 +831,14 @@ toExport["config"] = async function ()
             }
             states = function ()
             {
-                return folds.items.map(function (i)
+                ked.draw()
+                return head.folds.items.map(function (i)
                 {
                     return i.state === true
                 })
             }
-            ;[x,y] = [folds.cells.x,folds.cells.y]
             compare(states(),[false,true])
-            ked.click(x + 2,y)
+            press(head.folds,2)
             compare(closed().every(function (c)
             {
                 return c
@@ -934,46 +846,15 @@ toExport["config"] = async function ()
             compare(states(),[true,false])
             ked.click(form.sections[1].cells.x + 2,form.sections[1].cells.y)
             compare(states(),[false,false])
-            ked.click(x + folds.cells.cols - 3,y)
+            press(head.folds,head.folds.cells.cols - 3)
             compare(closed().some(function (c)
             {
                 return c
             }),false)
             compare(states(),[false,true])
             compare(labels().includes('files.filetypes.kk'),false)
-            done()
         })
-        await section("defaults drops the known keys and undo brings them back", async function ()
-        {
-            before = {zen:{enable:true},theme:{vibrant:0.1,mine:4},files:{filetypes:{kk:'js'},sources:['js']},my:{own:3}}
-            open(_k_.clone((before)))
-            resize(160,40)
-            button = form.head.defaults
-            press = function ()
-            {
-                return ked.click(button.cells.x + 3,button.cells.y)
-            }
-            press()
-            compare(config.get('zen.enable'),undefined)
-            compare(config.get('theme'),{mine:4})
-            compare(config.get('my'),{own:3})
-            var list9 = ['files.sources','files.filetypes']
-            for (var _13_ = 0; _13_ < list9.length; _13_++)
-            {
-                key = list9[_13_]
-                compare(_k_.empty(config.get(key)),false)
-                compare((_k_.eql(config.get(key), sds.get(before,key))),false)
-            }
-            compare(button.items[0].label,'undo')
-            await config.flush()
-            await config.reload()
-            compare(button.items[0].label,'undo')
-            press()
-            compare(await saved(),before)
-            compare(button.items[0].label,'defaults')
-            done()
-        })
-        await section("maps have default entries, a map of your own replaces them", async function ()
+        await section("defaults drops known keys, undo brings them back", async function ()
         {
             entries = function ()
             {
@@ -982,41 +863,49 @@ toExport["config"] = async function ()
                     return l.startsWith('scale.md.')
                 })
             }
-            open({scale:{md:{mine:3}}})
-            resize(160,40)
             compare(entries(),['scale.md.mine'])
-            ked.click(form.head.defaults.cells.x + 3,form.head.defaults.cells.y)
+            press(head.defaults)
+            compare(get('zen.enable'),undefined)
+            compare(get('theme'),{mine:4})
+            compare(get('my'),{own:3})
+            var list8 = ['files.sources','files.filetypes']
+            for (var _12_ = 0; _12_ < list8.length; _12_++)
+            {
+                key = list8[_12_]
+                compare(_k_.empty(get(key)),false)
+                compare((_k_.eql(get(key), sds.get(before,key))),false)
+            }
             compare(entries().length > 1,true)
             compare(entries().includes('scale.md.mine'),false)
-            await noon.save(config.file,{scale:{md:{mine:3}}})
-            config.saveTimer = null
+            compare(undo(),'undo')
+            await config.flush()
             await config.reload()
-            compare(config.get('scale.md'),{mine:3})
-            compare(Object.keys(config.get('scale.kode')).length > 0,true)
-            done()
+            compare(undo(),'undo')
+            press(head.defaults)
+            compare(await saved(),before)
+            compare(undo(),'defaults')
+        })
+        await section("a map of your own replaces the default entries", async function ()
+        {
+            await config.reload()
+            compare(get('scale.md'),{mine:3})
+            compare(keys('scale.kode').length > 0,true)
         })
         await section("another change ends the undo", async function ()
         {
-            open({zen:{enable:true}})
-            resize(160,40)
-            button = form.head.defaults
-            ked.click(button.cells.x + 3,button.cells.y)
-            compare(button.items[0].label,'undo')
+            press(head.defaults)
+            compare(undo(),'undo')
             ked.key('space',row('zen.enable'))
-            compare(button.items[0].label,'defaults')
-            compare(config.get('zen.enable'),true)
-            done()
+            compare(undo(),'defaults')
+            compare(get('zen.enable'),true)
         })
-        await section("the filter hides it and small windows keep its fields apart", async function ()
+        await section("small windows keep its fields apart", async function ()
         {
-            open({})
-            compare(form.head.cells.rows > 0,true)
-            apart = (function() { var r = []; for (var i = 160; i >= 20; i--){ r.push(i); } return r; }).apply(this).every(function (cols)
+            apart = fits((function() { var r = []; for (var i = 160; i >= 20; i--){ r.push(i); } return r; }).apply(this),30,function (cols)
             {
                 var fields, right
 
-                resize(cols,30)
-                fields = [form.head.folds,form.head.defaults,form.head.changed].map(function (f)
+                fields = [head.folds,head.defaults,head.changed].map(function (f)
                 {
                     return f.cells
                 }).filter(function (c)
@@ -1026,103 +915,18 @@ toExport["config"] = async function ()
                 right = form.cells.x + form.cells.cols
                 return fields.every(function (c, i)
                 {
-                    var _810_64_
+                    var _693_64_
 
-                    return c.x + c.cols <= (((_810_64_=(fields[i + 1] != null ? fields[i + 1].x : undefined)) != null ? _810_64_ : right))
+                    return c.x + c.cols <= (((_693_64_=(fields[i + 1] != null ? fields[i + 1].x : undefined)) != null ? _693_64_ : right))
                 })
             })
             compare(apart,true)
-            ked.t.size = size
-            ked.focus(form)
-            ked.type('zen')
-            ked.draw()
-            compare(form.head.cells.rows,0)
-            done()
         }, true)
-    })
-    await section("popup", async function ()
-    {
-        await section("the list of a dropdown opens above it", async function ()
-        {
-            open({})
-            field = row('dirtree.followTargetScroll')
-            ked.focus(field)
-            ked.key('return')
-            compare(ked.poplist.visible(),true)
-            compare(form.visible(),true)
-            ked.key('down')
-            ked.key('return')
-            compare(ked.poplist.visible(),false)
-            compare(form.visible(),true)
-            compare(field.hasFocus(),true)
-            compare(config.get('dirtree.followTargetScroll'),'top')
-            compare((view.currentPopup === form),true)
-            done()
-        })
-        await section("closing it closes the list too", async function ()
-        {
-            open({})
-            ked.key('return',row('dirtree.followTargetScroll'))
-            form.close()
-            compare(ked.poplist.visible(),false)
-            compare(ked.focusName,'editor')
-            done()
-        })
-        await section("esc and a click outside close it", async function ()
-        {
-            open({})
-            ked.focus(form)
-            ked.key('esc')
-            compare(form.visible(),false)
-            compare(ked.focusName,'editor')
-            ked.onKey('cmd+,',{combo:'cmd+,'})
-            compare(form.visible(),true)
-            post.emit('dircol.toggle')
-            ked.draw()
-            compare(form.visible(),true)
-            ked.onMouse({type:'press',button:'left',count:1,cell:[2,ked.screen.rows - 2]})
-            compare(form.visible(),false)
-            post.emit('dircol.toggle')
-            done()
-        })
-    })
-    await section("filter", async function ()
-    {
-        await section("it hides when it is left empty", async function ()
-        {
-            open({})
-            ked.focus(form)
-            ked.key('cmd+f')
-            compare(form.filter.visible(),true)
-            ked.key('down')
-            ked.draw()
-            compare(form.filter.visible(),false)
-            done()
-        })
-        await section("letters in a number go to the filter", async function ()
-        {
-            open({nutshell:{height:20}})
-            ked.focus(row('nutshell.height'))
-            ked.type('zen')
-            compare(config.get('nutshell.height'),20)
-            compare(labels(),['zen.enable'])
-            done()
-        })
-        await section("it finds rows in closed folds", async function ()
-        {
-            open({files:{filetypes:{salter:'js'}}})
-            ked.focus(form)
-            ked.type('salter')
-            compare(labels(),['files.filetypes.salter'])
-            done()
-        })
     })
     await section("columns", async function ()
     {
         await section("info shrinks first, then section, then label", async function ()
         {
-            open({})
-            resize(160,40)
             compare(wide(),['section','label','value','info'])
             full = form.columns
             resize(110,40)
@@ -1136,109 +940,155 @@ toExport["config"] = async function ()
             compare(form.columns.value.w,full.value.w)
             resize(32,40)
             compare(wide(),['value'])
-            done()
         })
         await section("shortened section names end with an ellipsis", async function ()
         {
-            open({})
             resize(160,40)
-            nut = form.sections[0]
+            nut = form.sections[1]
+            row('nutshell.height')
             name = function ()
             {
                 return ked.row(nut.cells.y + 1).trim().split(/\s/)[0]
             }
             compare(name().includes('…'),false)
-            cols = (function() { var r = []; for (var i = 90; i >= 60; i--){ r.push(i); } return r; }).apply(this).find(function (c)
+            short = 0
+            fits((function() { var r = []; for (var i = 90; i >= 60; i--){ r.push(i); } return r; }).apply(this),40,function (cols)
             {
-                resize(c,40)
-                return (0 < form.columns.section.w && form.columns.section.w < nut.titleWidth())
+                if (!short && (0 < form.columns.section.w && form.columns.section.w < nut.titleWidth()))
+                {
+                    short = cols
+                }
+                return !short
             })
-            compare(cols > 0,true)
+            resize(short,40)
+            row('nutshell.height')
             compare(name().includes('…'),true)
-            done()
         })
         await section("descriptions wrap at words into two lines", async function ()
         {
-            open({})
             resize(95,40)
             r = row('nutshell.maxMessageRows')
             line = function (y)
             {
                 return ked.row(r.cells.y + y).slice(r.cells.x + form.columns.info.x).trim()
             }
-            shown = `${line(0)} ${line(1)}`.replace('…','').trim()
+            both = `${line(0)} ${line(1)}`.replace('…','').trim()
             compare(r.info.split(' ').includes(line(0).split(' ').pop()),true)
             compare(line(1).length > 0,true)
-            compare(r.info.startsWith(shown),true)
+            compare(r.info.startsWith(both),true)
             resize(160,40)
             compare(line(0),r.info)
             compare(line(1),'')
-            done()
         })
         await section("it starts at the left edge without a gutter too", async function ()
         {
-            open({})
             gutter = ked.editor.gutter
-            shown = gutter.visible()
-            var list10 = [true,false]
-            for (var _14_ = 0; _14_ < list10.length; _14_++)
+            visible = gutter.visible()
+            var list9 = [true,false]
+            for (var _13_ = 0; _13_ < list9.length; _13_++)
             {
-                visible = list10[_14_]
-                gutter.isVisible = visible
-                ked.draw()
+                on = list9[_13_]
+                gutter.isVisible = on
+                ked.arrange()
+                form.arrange()
                 compare(form.cells.x,0)
             }
-            gutter.isVisible = shown
-            done()
+            gutter.isVisible = visible
         })
         await section("every other section has the odd background", async function ()
         {
-            open({})
-            resize(80,60)
-            tops = form.sections.slice(0, 3).map(function (s)
+            row('theme.vibrant')
+            ked.draw()
+            compare(form.sections.slice(0, 3).map(function (s)
             {
                 return s.cells.get_bg(0,0)
-            })
-            compare(tops,[color.values(theme.config.odd),color.values(theme.config.even),color.values(theme.config.odd)])
-            done()
+            }),['odd','even','odd'].map(function (k)
+            {
+                return color.values(theme.config[k])
+            }))
         })
         await section("it never gets wider than the screen", async function ()
         {
-            open({})
-            fits = (function() { var r = []; for (var i = 160; i >= 8; i--){ r.push(i); } return r; }).apply(this).every(function (cols)
+            compare(fits((function() { var r = []; for (var i = 160; i >= 8; i--){ r.push(i); } return r; }).apply(this),20,function (cols)
             {
-                resize(cols,20)
                 return form.cells.x >= 0 && form.cells.x + form.cells.cols <= cols
-            })
-            compare(fits,true)
-            done()
+            }),true)
         }, true)
         await section("nothing reaches into the function column", async function ()
         {
-            open({})
             post.emit('dircol.toggle')
             ked.draw()
             post.emit('funcol.toggle')
             ked.draw()
-            fits = (function() { var r = []; for (var i = 160; i >= 30; i--){ r.push(i); } return r; }).apply(this).every(function (cols)
+            inside = fits((function() { var r = []; for (var i = 160; i >= 30; i--){ r.push(i); } return r; }).apply(this),60,function (cols)
             {
                 var right
 
-                resize(cols,60)
                 right = form.cells.x + form.cells.cols
                 return form.shownRows().every(function (r)
                 {
                     return !r.isInView() || r.box.x + r.box.w < right
                 })
             })
-            compare(fits,true)
-            ked.t.size = size
+            compare(inside,true)
             post.emit('funcol.toggle')
             ked.draw()
             post.emit('dircol.toggle')
             ked.draw()
-            done()
         }, true)
+    })
+    await section("popup", async function ()
+    {
+        await section("the list of a dropdown opens above it", async function ()
+        {
+            field = row('dirtree.followTargetScroll')
+            ked.focus(field)
+            ked.key('return')
+            compare(ked.poplist.visible(),true)
+            compare(form.visible(),true)
+            ked.key('down')
+            ked.key('return')
+            compare(ked.poplist.visible(),false)
+            compare(form.visible(),true)
+            compare(field.hasFocus(),true)
+            compare(get('dirtree.followTargetScroll'),'top')
+            compare((view.currentPopup === form),true)
+        })
+        await section("closing it closes the list too", async function ()
+        {
+            ked.key('return')
+            compare(ked.poplist.visible(),true)
+            form.close()
+            compare(ked.poplist.visible(),false)
+            compare(ked.focusName,'editor')
+        })
+        await section("esc and a click outside close it", async function ()
+        {
+            ked.onKey('cmd+,',{combo:'cmd+,'})
+            compare(form.visible(),true)
+            ked.key('esc')
+            compare(form.visible(),false)
+            compare(ked.focusName,'editor')
+            form.show()
+            post.emit('dircol.toggle')
+            ked.draw()
+            compare(form.visible(),true)
+            ked.onMouse({type:'press',button:'left',count:1,cell:[2,ked.screen.rows - 2]})
+            compare(form.visible(),false)
+            post.emit('dircol.toggle')
+        })
+    })
+    await section("cleanup", async function ()
+    {
+        clearTimeout(config.saveTimer)
+        config.saveTimer = null
+        config.file = base.file
+        load(base.data)
+        form.folds = {}
+        form.top = 0
+        form.shapeBuilt = null
+        ked.editor.grabFocus()
+        resize(...base.size)
     })
 }
 toExport["config"]._section_ = true
@@ -1246,4 +1096,4 @@ toExport._test_ = true
 export default toExport
 
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiY29uZmlnLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi9rb2RlL2tlZC90ZXN0L2NvbmZpZy5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7OztPQUFVLFVBQUE7SUFBUztJQUFLO0lBQUk7SUFBSzs7T0FDZCxXQUFQO09BQVksYUFBWjtPQUFtQixhQUFuQjs7T0FDTyxhQUFaO09BQW1CLGVBQW5CO09BQTRCLGNBQTVCOztPQUNZLFlBQVo7T0FBa0IsWUFBbEI7O09BQ1ksYUFBWjs7QUFFUCxPQUFVLElBQUk7QUFDZCxXQUFXLE9BQU87QUFDbEIsV0FBVyxPQUFPO0FBQ2xCLE9BQVcsSUFBSSxFQUFFOztTQUVqQixNQUFPOztJQUNILE9BQU8sT0FBTyxJQUFJLFNBQVM7SUFDM0IsT0FBTyxPQUFPO0lBQ2QsS0FBSztXQUNMLElBQUk7OztTQUVSOztJQUNJLGFBQWEsT0FBTztJQUNwQixPQUFPLFlBQVk7SUFDbkIsS0FBSztJQUNMLEtBQUs7SUFDTCxLQUFLLE1BQVM7SUFDZCxLQUFLLGFBQWE7SUFDbEIsT0FBTyxPQUFPO0lBQ2QsT0FBTyxPQUFPO0lBQ2QsSUFBSSxFQUFFLE9BQVE7SUFDZCxJQUFJLE9BQU87V0FDWCxJQUFJOzs7ZUFFUjs7VUFDTSxPQUFPO2lCQUNQLEtBQUssS0FBSyxPQUFPOzs7U0FFdkIsUUFBUyxNQUFLOztJQUNWLElBQUksRUFBRSxRQUFRLEtBQUs7V0FDbkIsSUFBSTs7O1NBRVIsS0FBTTs7SUFDRixJQUFJO0lBQ0osS0FBSyxTQUFTLEtBQUssWUFBWSxlQUFNOztlQUFNLEVBQUUsS0FBSyxLQUFLLFNBQVE7O0lBQy9ELElBQUk7V0FDSixLQUFLLFlBQVksZUFBTTs7ZUFBTSxFQUFFLEtBQUssS0FBSyxTQUFROzs7O1NBRXJEOztJQUNJLElBQUk7V0FDSixLQUFLLFlBQVksY0FBSzs7ZUFBTSxFQUFFLEtBQUssS0FBSzs7OztTQUU1QyxRQUFTOztJQUNMLElBQUksTUFBTSxNQUFNLE9BQU87V0FDdkIsSUFBSTs7O1NBRVIsT0FBUSxPQUFLOztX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
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiY29uZmlnLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi9rb2RlL2tlZC90ZXN0L2NvbmZpZy5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7OztPQUFVLFVBQUE7SUFBUztJQUFLO0lBQUs7O09BQ1YsV0FBUDtPQUFZLGFBQVo7T0FBbUIsYUFBbkI7O09BQ08sYUFBWjtPQUFtQixlQUFuQjtPQUE0QixjQUE1Qjs7T0FDWSxZQUFaO09BQWtCLFlBQWxCOztBQUVQLE9BQVEsSUFBSTtBQUNaLE9BQVEsS0FBSztBQUNiLFFBQVEsS0FBSyxPQUFPLEtBQUssS0FBSyxPQUFPLEtBQUssS0FBSyxJQUFJLEVBQUU7QUFDckQsU0FBUyxhQUFhLGFBQWEsZUFBZSxVQUFVLGNBQWMsUUFBUSxPQUFPOztTQUV6RixNQUFPOztJQUNILE9BQU8sT0FBTztJQUNkLEtBQUssS0FBSyxnQkFBZ0I7V0FDMUIsSUFBSTs7O2VBRVI7O1VBQ00sT0FBTztpQkFDUCxLQUFLLEtBQUssT0FBTzs7O1NBRXZCLFFBQVMsTUFBSzs7SUFDVixJQUFJLEVBQUUsUUFBUSxLQUFLO1dBQ25CLElBQUk7OztTQUVSLE1BQU8sUUFBTyxNQUFLOzs7O0lBQ2YsS0FBSyxPQUFPLGdCQUFPOztRQUNmLElBQUksRUFBRSxRQUFRLEtBQUs7UUFDbkIsSUFBSSxPQUFPO1FBQ1gsSUFBSTtRQUNKLEtBQUs7ZUFDTCxNQUFNOztJQUNWLE9BQU8sSUFBSTtXQUNYOzs7U0FFSjs7SUFDSSxLQUFLO1dBQ0wsS0FBSzs7O1NBRVQsUUFBUzs7SUFDTCxLQUFLLFNBQVM7SUFDZCxLQUFLO1dBQ0w7OztTQUVKLEtBQVU7O1dBQVEsT0FBTyxRQUFRLGVBQU07O2VBQU0sRUFBRSxLQUFLLEtBQUssU0FBUTs7OztTQUNqRSxPQUFVOztXQUFRLE9BQU8sUUFBUSxlQUFNOztlQUFNLEVBQUUsU0FBUSxTQUFVLEVBQUUsS0FBSyxLQUFLLFNBQVE7Ozs7U0FDckY7O1dBQWEsUUFBUSxjQUFLOztlQUFNLEVBQUUsS0FBSyxLQUFLOzs7O1NBQzVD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
