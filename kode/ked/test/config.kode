@@ -326,6 +326,74 @@ place = v cols ->
         config.get('files.filetypes') ▸ {kk:'js' ked:'zig'}
         done()
 
+    ▸ a click on the name renames an entry in place
+
+        open files:{filetypes:{a:'js' b:'md' c:'zig'} sources:['js']}
+        resize 160 40
+        unfold 'files.filetypes'
+        r = row 'files.filetypes.b'
+        ked.click r.cells.x+form.columns.label.x+2 r.cells.y
+        ked.type 'ee'
+        config.get('files.filetypes') ▸ {a:'js' b:'md' c:'zig'}
+        ked.row(r.cells.y).includes('bee') ▸ true
+        ked.key 'return'
+        focused() ▸ 'files.filetypes.bee'
+        form.focusRow().field.hasFocus() ▸ true
+        ◯ saved() ▸ {files:{filetypes:{a:'js' bee:'md' c:'zig'} sources:['js']}}
+        Object.keys(config.get('files.filetypes')) ▸ ['a' 'bee' 'c']
+        done()
+
+    ▸ esc keeps the old name
+
+        open files:{filetypes:{a:'js'}}
+        resize 160 40
+        unfold 'files.filetypes'
+        ked.focus row('files.filetypes.a').field
+        ked.key 'f2'
+        ked.type 'bc'
+        ked.key 'esc'
+        form.visible() ▸ true
+        row('files.filetypes.a').field.hasFocus() ▸ true
+        ked.row(form.focusRow().cells.y).includes('abc') ▸ false
+        config.get('files.filetypes') ▸ {a:'js'}
+        done()
+
+    ▸ a name that is taken, empty or unusable stays in the field
+
+        open files:{filetypes:{a:'js' ab:'md'}}
+        resize 160 40
+        unfold 'files.filetypes'
+        ked.focus row('files.filetypes.a').field
+        ked.key 'f2'
+        for name in ['ab' '' '|x']
+            form.focusRow().namer.set name
+            ked.key 'return'
+            form.focusRow().namer.hasFocus() ▸ true
+            config.get('files.filetypes') ▸ {a:'js' ab:'md'}
+        done()
+
+    ▸ a changed name survives losing the focus
+
+        open files:{filetypes:{a:'js' b:'md'}}
+        resize 160 40
+        unfold 'files.filetypes'
+        a = row 'files.filetypes.a'
+        b = row 'files.filetypes.b'
+        ked.focus a.field
+        ked.key 'f2'
+        ked.type 'x'
+        ked.move middle(b)…
+        focused() ▸ 'files.filetypes.b'
+        a.namer.current() ▸ 'ax'
+        ked.focus a.namer
+        ked.key 'esc'
+        ked.move form.cells.x+1 form.cells.y+1
+        ked.key 'f2'
+        ked.move middle(b)…
+        focused() ▸ 'files.filetypes.b'
+        (a.namer ? null) ▸ null
+        done()
+
     ▸ esc clears the name before it closes the view
 
         open {}

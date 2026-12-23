@@ -42,7 +42,7 @@
     ctrl+cmd+up     ctrl+cmd+down       make the nutshell taller or shorter by a row
     ctrl+cmd+right  ctrl+cmd+left       cycle the nutshell size: remembered, maximized, minimized (left goes the other way)
     cmd+m   cmd+;   ctrl+;              macro
-    cmd+,           ctrl+,              config: changes apply immediately, type to filter, shift+backspace resets a value
+    cmd+,           ctrl+,              config: changes apply immediately, type to filter, shift+backspace resets a value or removes an entry, f2 renames an entry
     cmd+\           ctrl+\              toggle dir column
     cmd+'           ctrl+'              toggle function column
     alt+\                               focus dir column

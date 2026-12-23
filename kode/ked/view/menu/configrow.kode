@@ -96,8 +96,11 @@ use                 ◆ configfold
         lines.push rest.join(' ') if rest.length
         lines.map (l) -> configrow.clip l cols
 
+    @isName: name -> name.length > 0 and not name.startsWith('|')
+
     del: =>
 
+        @endRename()
         @field.del()
         @unregister()
 
@@ -153,13 +156,49 @@ use                 ◆ configfold
     addEntry: =>
 
         name = @field.current().trim()
-        ⮐ null if empty name or name.startsWith '|'
+        ⮐ null if not configrow.isName(name)
 
         path = @path.concat [name]
         if not sds.get(config.data path)?
             @field.set ''
             config.change path (@spec.preset ? '')
         path
+
+    entryName: => @path[@path.length-1]
+
+    canRename: => @isEntry() and @columns.label.w >= configrow.ADD
+
+    startRename: =>
+
+        if not @namer
+            @namer = new input @screen "config.#{@path.join '.'}.name"
+            @styleField @namer
+            @namer.set @entryName()
+            @namer.state.moveCursors 'eol'
+        @namer.grabFocus()
+
+    endRename: =>
+
+        ⮐  if not @namer
+        @namer.del()
+        @namer = null
+
+    rename: =>
+
+        name = @namer.current().trim()
+        ⮐ @path if name == @entryName()
+
+        parent = @path.slice 0 -1
+        map    = sds.get config.data parent
+        ⮐ null if not configrow.isName(name) or map[name]?
+
+        renamed = {}
+        for key,value of map
+            to = key == @entryName() ? name : key
+            renamed[to] = value
+
+        config.change parent renamed
+        parent.concat [name]
 
     remove: =>
 
@@ -213,10 +252,14 @@ use                 ◆ configfold
             field.on 'action' (what) => @onEdit() if what == 'change' and @type != 'add'
             @caps = true
 
+        @styleField field
+        field
+
+    styleField: field =>
+
         field.drawUnfocusedCursors = false
         field.setColor 'bg_blur'  @color.field
         field.setColor 'bg_focus' @color.field_focus
-        field
 
     choices: =>
 
@@ -271,10 +314,15 @@ use                 ◆ configfold
         @field.layout fx y w fh
         @field.state.setScrollTop cut if @type == 'words' and fh
 
+        if @namer
+            nw = @canRename() ? columns.label.w-configrow.INDENT-1 : 0
+            @namer.layout x+columns.label.x+configrow.INDENT y nw (nw ? fh : 0)
+
     clear: =>
 
         @layout 0 0 0 0
         @field.layout 0 0 0 0
+        @namer?.layout 0 0 0 0
 
     columnAt: cell =>
 
@@ -301,6 +349,20 @@ use                 ◆ configfold
                 @cells.set_ch_fg x y-@cut seg fg
                 x += max 1 kseg.segWidth(seg)
 
+    drawCaps: field =>
+
+        bg    = field.hasFocus() ? @color.field_focus : @color.field
+        left  = field.cells.x - @cells.x - 1
+        right = left + field.cells.cols + 1
+        under = @cells.get_bg left 0
+
+        if field == @field and @type == 'words'
+            @cells.fill_col left  0 field.cells.rows-1 ' ' null bg
+            @cells.fill_col right 0 field.cells.rows-1 ' ' null bg
+        else
+            @cells.set left  0 '\ue0b6' bg under
+            @cells.set right 0 '\ue0b4' bg under
+
     draw: =>
 
         ⮐  if @hidden() or @collapsed()
@@ -311,23 +373,18 @@ use                 ◆ configfold
         label = focus ? @color.label_focus : @over ? @color.label_hover : unset ? @color.label_unset : @color.label
         info  = focus ? @color.info_focus  : @over ? @color.info_hover  : @color.info
 
-        @drawText @columns.label @label label
+        if @namer and not @namer.collapsed()
+            @drawCaps @namer
+            @namer.draw()
+        else
+            @drawText @columns.label @label label
+
         @drawText @columns.info  @info  info min(@size configrow.INFO)
 
         if @isEntry() and @over and @columns.label.w and not @cut
             @cells.set_ch_fg @columns.label.x 0 '✕' (@overRemove ? @color.remove_hover : @color.remove)
 
-        if (@caps or @type == 'words') and not @field.collapsed()
-            bg    = @field.hasFocus() ? @color.field_focus : @color.field
-            left  = @field.cells.x - @cells.x - 1
-            right = left + @field.cells.cols + 1
-            empty = @cells.get_bg left 0
-            if @caps
-                @cells.set left  0 '\ue0b6' bg empty
-                @cells.set right 0 '\ue0b4' bg empty
-            else
-                @cells.fill_col left  0 @field.cells.rows-1 ' ' null bg
-                @cells.fill_col right 0 @field.cells.rows-1 ' ' null bg
+        @drawCaps @field if (@caps or @type == 'words') and not @field.collapsed()
 
         @field.draw()
 

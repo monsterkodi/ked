@@ -84,7 +84,6 @@ files
                 salter          svg
                 where           zig
                 zero2blocks     styl
-                test2           txt
             sources
                 kode
                 mm
@@ -104,8 +103,6 @@ files
                 npmrc
                 nvimrc
                 profile
-                zprofile
-                zsh_history
                 zshrc
                 ts
                 js

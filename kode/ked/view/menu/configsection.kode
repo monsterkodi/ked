@@ -180,7 +180,7 @@ use              ◆ configrow
         @layout 0 0 0 0
         row.clear() for row in @rows
 
-    fields: => @rows.map (r) -> r.field
+    fields: => @rows.map((r) -> r.field).concat @rows.map((r) -> r.namer).filter((n) -> n)
 
     isTitleEvent: event =>
 

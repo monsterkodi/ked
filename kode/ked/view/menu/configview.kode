@@ -156,7 +156,7 @@ import schema from './config.json' with { type: "json" }
 
         for section in @sections
             for row in section.rows
-                ⮐ row if row.field.hasFocus() or row.field.isOpen?()
+                ⮐ row if row.field.hasFocus() or row.field.isOpen?() or row.namer?.hasFocus()
         null
 
 #!show
@@ -178,7 +178,9 @@ import schema from './config.json' with { type: "json" }
         config.flush()
         @filter.set ''
         @filter.hide()
-        section.clear() for section in @sections
+        for section in @sections
+            row.endRename() for row in section.rows
+            section.clear()
         @mouseCell = null
         super()
 
@@ -221,6 +223,10 @@ import schema from './config.json' with { type: "json" }
     arrange: =>
 
         ⮐  if not @want
+
+        for section in @sections
+            for row in section.rows
+                row.endRename() if row.namer and not row.namer.hasFocus() and row.namer.current() == row.entryName()
 
         @filter.hide() if @filter.visible() and not @filter.hasFocus() and empty @filter.current()
 
@@ -342,6 +348,9 @@ import schema from './config.json' with { type: "json" }
         row  = @focusRow()
         text = row?.isText()
 
+        ⮐ @onNameKey row key event if row?.namer?.hasFocus()
+        ⮐ @startRename row if event.combo == 'f2' and row?.canRename()
+
         if row
             if row.field.collapsed() # scrolled out of view
                 @reveal = row
@@ -399,8 +408,41 @@ import schema from './config.json' with { type: "json" }
     clearName: =>
 
         row = @focusRow()
+        if row?.namer?.hasFocus()
+            @focusField row
+            row.endRename()
+            ⮐ true
         ⮐ false if row?.type != 'add' or empty row.field.current()
         row.reset()
+        true
+
+    startRename: row =>
+
+        row.startRename()
+        @reveal = row
+        @arrange()
+        true
+
+    renameEntry: row =>
+
+        path = row.rename()
+        ⮐ true if not path
+        @focusField @shownRows().find((r) -> r.isEntry() and r.path eql path)
+        row.endRename()
+        true
+
+    onNameKey: row key event =>
+
+        if row.namer.collapsed()
+            @reveal = row
+            @arrange()
+
+        switch event.combo
+            'return' ➜ ⮐ @renameEntry row
+            'up'     ➜ ⮐ @moveFocus -1
+            'down'   ➜ ⮐ @moveFocus 1
+
+        row.namer.onKey key event
         true
 
 #!mouse
@@ -451,6 +493,7 @@ import schema from './config.json' with { type: "json" }
         for row in @shownRows()
             continue if row.collapsed()
             ⮐ @removeEntry row if row.isRemoveCell cell
+            ⮐ @startRename row if row.canRename() and row.columnAt(cell) == 'label'
             if row.columnAt(cell) in ['label' 'info']
                 @focusField row
                 switch row.type
