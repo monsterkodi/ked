@@ -324,6 +324,12 @@ use                 ◆ configfold
             fx += configrow.INDENT
             w  -= configrow.INDENT
 
+        @inset = @opt.item or @type == 'add' and column == columns.value
+
+        if @inset
+            fx += 1
+            w   = max 0 w-1
+
         if @caps
             fx += 1
             w   = max 0 w-2
@@ -407,9 +413,12 @@ use                 ◆ configfold
 
         @drawCaps @field if @caps and not @field.collapsed()
 
+        if @inset and not @field.collapsed()
+            @cells.set @field.cells.x-@cells.x-1 0 ' ' null (@field.hasFocus() ? @color.field_focus : @color.field)
+
         @field.draw()
 
-        if @type == 'add' and not focus and not @field.collapsed() and empty @field.current()
-            @cells.set_ch_fg @field.cells.x-@cells.x 0 '+' @color.add
+        if @type == 'add' and not @field.collapsed()
+            @cells.set_ch_fg @field.cells.x-@cells.x-1 0 '+' @color.add
 
 export configrow

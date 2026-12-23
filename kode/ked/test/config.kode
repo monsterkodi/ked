@@ -500,10 +500,22 @@ place = v cols ->
         labels().filter((l) -> l.startsWith 'files.images') ▸ ['files.images' 'files.images.0' 'files.images.1' 'files.images']
         r = row 'files.images.1'
         ked.row(r.cells.y).trim() ▸ 'gif'
-        r.field.cells.x ▸ r.cells.x+form.columns.value.x
+        left = r.cells.x+form.columns.value.x
+        ked.row(r.cells.y).indexOf('gif') ▸ left+1
+        ked.screen.get_bg(left r.cells.y) ▸ color.values(theme.config.field.bg)
+        ked.focus r.field
+        ked.draw()
+        ked.screen.get_bg(left r.cells.y) ▸ color.values(theme.config.field.focus)
         form.reveal = adder 'files.images'
         ked.draw()
-        adder('files.images').field.cells.x ▸ r.field.cells.x
+        plus = adder 'files.images'
+        ked.click left plus.cells.y
+        plus.field.hasFocus() ▸ true
+        ked.type 'webp'
+        ked.draw()
+        ked.row(plus.cells.y).slice(left).trimEnd() ▸ '+webp'
+        ked.screen.get_bg(left plus.cells.y) ▸ color.values(theme.config.field.focus)
+        ked.key 'esc'
         ked.focus r.field
         ked.key 'end'
         ked.type 's'

@@ -507,7 +507,8 @@ use                 ◆ configrow configsection confighead
             continue if row.collapsed()
             ⮐ @removeEntry row if row.isRemoveCell cell
             ⮐ @startRename row if row.canRename() and row.columnAt(cell) == 'label'
-            if row.columnAt(cell) in ['label' 'info']
+            column = row.columnAt cell
+            if column in ['label' 'info'] or column == 'value' and row.inset
                 @focusField row
                 switch row.type
                     'bool' ➜ row.field.change not(row.field.current())
