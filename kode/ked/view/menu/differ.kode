@@ -320,8 +320,8 @@ editorClass = editor
     arrangeRect: =>
 
         [x y w h] = super()
-        ⮐ [x y w h] if @diffed.hidden()
-        [0 y @screen.cols h]
+        ⮐ [x 0 w h+y] if @diffed.hidden()
+        [0 0 @screen.cols h+y]
 
     arrange: =>
 
