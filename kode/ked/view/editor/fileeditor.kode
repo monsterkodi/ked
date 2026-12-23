@@ -67,6 +67,8 @@ use                 ◆ mapscr
 
         @state.syncCellRect @popupVisible() @cellRectColor()
 
+        mode.overDraw @state
+
     drawCursors: =>
 
         if @state.rectree? and (@state.popoEditorWithFocus() or @state.popoViewWithFocus())
@@ -87,7 +89,7 @@ use                 ◆ mapscr
 
     cellRectColor: => (@state.popoEditorWithFocus() ? @).mainCursorColor()
 
-    popupVisible: => view.currentPopup?.visible()
+    popupVisible: => view.currentPopup?.visible() or mode.isActive(@state 'gravity')
 
     onCellsRect: rect => @state.setCellRect rect @popupVisible() @cellRectColor()
 
@@ -330,7 +332,7 @@ use                 ◆ mapscr
         
         ⮐  if event.cell[1] >= @cells.y + @cells.rows
 
-        if @state.rectree?
+        if @state.rectree? and not mode.isActive(@state 'gravity')
             ⮐  if not @cells.isInsideEvent event
             if view = @state.popoViewForEvent event
                 ⮐ ret if ret = view.onWheel event

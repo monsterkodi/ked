@@ -7,7 +7,8 @@ use ..           ◆ editor mode
     @PULL:   0.08
     @DRAG:   0.985
     @BOUNCE: 0.3
-    @SPEED:  3
+    @SPEED:  4
+    @CHAIN:  60
     @FLIGHT: 24
     @DOWN:   {up:[0 -1] down:[0 1] left:[-1 0] right:[1 0]}
 
@@ -23,6 +24,7 @@ use ..           ◆ editor mode
         @phase  = 'fall'
         @down   = gravity.DOWN.down
         @still  = 0
+        @turn   = 0
         post.emit 'redraw'
 
     stop: ->
@@ -53,7 +55,7 @@ use ..           ◆ editor mode
 
 #!capture
 
-    postDraw: ->
+    overDraw: ->
 
         ⮐  if @phase == 'done'
         ⮐ @capture() if not @bodies
@@ -64,8 +66,6 @@ use ..           ◆ editor mode
         @paint()
 
     capture: ->
-
-        ⮐ @quit() if @state.rectree?
 
         @lines  = @state.s.lines
         @cols   = @state.cells.cols
@@ -119,7 +119,7 @@ use ..           ◆ editor mode
         ⮐ null if empty char.trim()
 
         w = scale*wide
-        {char:char fg:fg attr:attr scale:scale w:w h:scale mass:w*scale x:x y:y hx:x hy:y fx:x fy:y vx:0 vy:0}
+        {char:char fg:fg bg:cell.bg attr:attr scale:scale w:w h:scale mass:w*scale x:x y:y hx:x hy:y fx:x fy:y vx:0 vy:0}
 
 #!grid
 
@@ -171,12 +171,16 @@ use ..           ◆ editor mode
 
         [gx gy] = @down
         @moved  = false
+        @turn  += 1
         @bodies.sort (a b) -> (b.x-a.x)*gx + (b.y-a.y)*gy
         for body in @bodies
-            @step body
+            @step body 0
         @still = @moved ? 0 : @still+1
 
-    step: body ->
+    step: body depth ->
+
+        ⮐  if body.turn == @turn
+        body.turn = @turn
 
         if body.wait > 0
             body.wait -= 1
@@ -198,8 +202,16 @@ use ..           ◆ editor mode
             sx = abs(dx) > abs(dy) ? Math.sign(dx) : 0
             sy = sx == 0 ? Math.sign(dy) : 0
             continue if @shift body sx sy
+            continue if depth < gravity.CHAIN and @letPass(body sx sy depth)
             @hit body sx sy
             ⮐
+
+    letPass: body sx sy depth ->
+
+        ahead = @struck(body sx sy).filter (other) => other.turn != @turn
+        for other in ahead
+            @step other depth+1
+        valid ahead
 
     hit: body sx sy ->
 
@@ -224,15 +236,18 @@ use ..           ◆ editor mode
             body.vy  = speed
             body.vx *= 0.7
 
-    bump: body sx sy speed ->
+    struck: body sx sy ->
 
-        struck = new Set()
+        found = new Set()
         for r in max(0 body.y+sy)...min(@rows, body.y+sy+body.h)
             for c in max(0 body.x+sx)...min(@cols, body.x+sx+body.w)
                 other = @grid[r*@cols+c]
-                struck.add other if other and other != body
+                found.add other if other and other != body
+        Array.from found
 
-        for other in Array.from(struck)
+    bump: body sx sy speed ->
+
+        for other in @struck(body sx sy)
             push   = speed*0.5*body.mass/(body.mass+other.mass)
             splash = (Math.random()-0.5)*abs(speed)*min(2 body.mass/other.mass)
             other.wait = 0
@@ -288,30 +303,38 @@ use ..           ◆ editor mode
 
 #!forces
 
+    pressure: body x y radius ->
+
+        [gx gy] = @down
+        dx = (body.x+body.w/2-x-0.5)/2
+        dy = body.y+body.h/2-y-0.5
+        d  = max 0.5 Math.hypot(dx dy)
+        up = max 0 -(dx*gx+dy*gy)
+        r  = Math.hypot dx+gx*up*0.7 dy+gy*up*0.7
+        ⮐ null if r > radius
+        f  = (1-r/radius)/Math.sqrt(body.mass)
+        [f dx/d-gx*0.7 dy/d-gy*0.7]
+
     blast: x y radius power ->
 
         for body in @bodies
-            dx = (body.x+body.w/2-x-0.5)/2
-            dy = body.y+body.h/2-y-0.5
-            d  = max 0.5 Math.hypot(dx dy)
-            continue if d > radius
-            f  = power*(1-d/radius)/Math.sqrt(body.mass)
+            continue if not push = @pressure(body x y radius)
+            [f px py] = push
+            f *= power*(0.7+Math.random()*0.6)
             body.wait = 0
-            body.vx  += 2*f*dx/d
-            body.vy  += f*dy/d
+            body.vx  += 2*f*px
+            body.vy  += f*py
         @wake()
 
-    shove: x y mx my ->
+    shove: x y mx my radius power ->
 
         for body in @bodies
-            dx = (body.x+body.w/2-x-0.5)/2
-            dy = body.y+body.h/2-y-0.5
-            d  = max 0.5 Math.hypot(dx dy)
-            continue if d > 3.5
-            f  = (1-d/3.5)/Math.sqrt(body.mass)
+            continue if not push = @pressure(body x y radius)
+            [f px py] = push
+            f *= power
             body.wait = 0
-            body.vx  += f*(mx*0.5 + dx/d)
-            body.vy  += f*(my*0.5 + dy/d*0.5)
+            body.vx  += f*(mx*0.5 + px)
+            body.vy  += f*(my*0.5 + py*0.5)
         @wake()
 
     wind: vx vy ->
@@ -368,9 +391,9 @@ use ..           ◆ editor mode
             switch event.type
                 'press'
                     @focus()
-                    @blast x y 9 2.6
+                    @blast x y 12 4
                 'move' 'drag'
-                    @shove x y clamp(-6 6 x-@mouse[0]) clamp(-3 3 y-@mouse[1]) if @mouse
+                    @shove x y clamp(-6 6 x-@mouse[0]) clamp(-3 3 y-@mouse[1]) 5 1.6 if @mouse
 
         @mouse = [x y]
         redraw:true
@@ -402,15 +425,15 @@ use ..           ◆ editor mode
                 cells.set_attr x y null null
 
         taken = new Uint8Array @cols*@rows
-        @paintBodies cells bg taken true
-        @paintBodies cells bg taken false
+        @paintBodies cells taken true
+        @paintBodies cells taken false
 
-    paintBodies: cells bg taken home ->
+    paintBodies: cells taken home ->
 
         for body in @bodies
             continue if (body.home == true) != home
             continue if not @claim taken body
-            cells.add_scaled body.x body.y body.char body.fg bg body.scale null body.attr
+            cells.add_scaled body.x body.y body.char body.fg body.bg body.scale null body.attr
 
     claim: taken body ->
 

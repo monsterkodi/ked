@@ -20,7 +20,7 @@ mouse
             wheelSteps      1
             wheelSpeedup    2
 mapScroll
-            enable          true
+            enable          false
             clickOffset     5
 scale
             enable  true
@@ -41,7 +41,7 @@ scale
                 bang    7
                 obj     2
 zen
-            enable  false
+            enable  true
 fishy
             log     true
             ipc     true

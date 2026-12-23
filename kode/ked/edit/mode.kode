@@ -173,7 +173,13 @@ use ../theme  ◆ theme
         for m in @active[state.name]
             if m.postDraw is func
                 m.postDraw()
-                
+
+    @overDraw: state -> # after the nodes of a sheet are drawn
+
+        for m in @active[state.name]
+            if m.overDraw is func
+                m.overDraw()
+
     @fileLoaded: state file row col view ->
         
         for m in @active[state.name]
