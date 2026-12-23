@@ -1,0 +1,426 @@
+use ../../../kxk ▪ post
+use ..           ◆ editor mode
+
+■gravity
+
+    @FRAME:  33
+    @PULL:   0.08
+    @DRAG:   0.985
+    @BOUNCE: 0.3
+    @SPEED:  3
+    @FLIGHT: 24
+    @DOWN:   {up:[0 -1] down:[0 1] left:[-1 0] right:[1 0]}
+
+    @: @state ->
+
+        @name   = 'gravity'
+        @bodies = null
+
+    start: ->
+
+        @bodies = null
+        @mouse  = null
+        @phase  = 'fall'
+        @down   = gravity.DOWN.down
+        @still  = 0
+        post.emit 'redraw'
+
+    stop: ->
+
+        clearTimeout @timer
+        @timer  = null
+        @bodies = null
+        @phase  = 'done'
+        post.emit 'redraw'
+
+    quit: ->
+
+        ⮐  if @phase == 'done'
+        clearTimeout @timer
+        @bodies = null
+        @phase  = 'done'
+        @timer  = setTimeout (=> mode.stop @state @name) 0
+
+    focus: -> post.emit 'focus' @state.owner()
+
+    landed: ->
+
+        @focus()
+        @quit()
+
+    textLoaded:  -> @quit()
+    viewChanged: -> @quit() if @bodies
+
+#!capture
+
+    postDraw: ->
+
+        ⮐  if @phase == 'done'
+        ⮐ @capture() if not @bodies
+
+        {cols rows} = @state.cells
+        ⮐ @quit() if cols != @cols or rows != @rows or @state.s.lines != @lines
+
+        @paint()
+
+    capture: ->
+
+        ⮐ @quit() if @state.rectree?
+
+        @lines  = @state.s.lines
+        @cols   = @state.cells.cols
+        @rows   = @state.cells.rows
+        @grid   = new Array(@cols*@rows).fill null
+        @bodies = []
+
+        [cx cy] = editor.instances[@state.owner()].cursorCell @state.mainCursor()
+
+        for y in 0...@rows
+            for x in 0...@cols
+                body = @bodyAt x y
+                continue if not body or not @free(body x y)
+                @bodies.push body
+                @put body body
+                body.far  = Math.hypot (x-cx)/2 y-cy
+                body.wait = int(body.far*1.2 + Math.random()*12)
+
+        ⮐ @quit() if empty @bodies
+        @focus()
+        @wake()
+
+    bodyAt: x y ->
+
+        cells = @state.cells
+        row   = cells.screen.c[cells.y+y]
+        cell  = row?[cells.x+x]
+
+        ⮐ null if not cell?.char
+
+        fg    = cell.fg
+        attr  = cell.attr
+        char  = cell.char.replace(/^\x1b\]66;[^;]*;/ '').replace(/\x07$/ '')
+        scale = 1
+        wide  = (x+1 < @cols and row[cells.x+x+1].char == null) ? 2 : 1
+
+        if block = cell.block
+
+            [bx by scale wide] = block
+            top = by
+
+            if cut = block.cut
+                top   = max cells.y cut.r1
+                char  = cut.char
+                fg    = cut.fg
+                attr  = cut.attr
+                scale = cut.r2-top+1
+
+            ⮐ null if bx != cells.x+x or top != cells.y+y
+
+        ⮐ null if empty char.trim()
+
+        w = scale*wide
+        {char:char fg:fg attr:attr scale:scale w:w h:scale mass:w*scale x:x y:y hx:x hy:y fx:x fy:y vx:0 vy:0}
+
+#!grid
+
+    free: body x y ->
+
+        ⮐ false if x < 0 or y < 0 or x+body.w > @cols or y+body.h > @rows
+
+        for r in y...y+body.h
+            for c in x...x+body.w
+                other = @grid[r*@cols+c]
+                ⮐ false if other and other != body
+        true
+
+    put: body value ->
+
+        for r in body.y...body.y+body.h
+            for c in body.x...body.x+body.w
+                @grid[r*@cols+c] = value
+        body
+
+    shift: body dx dy ->
+
+        ⮐ false if not @free(body body.x+dx body.y+dy)
+
+        @put body null
+        body.x += dx
+        body.y += dy
+        @put body body
+        @moved = true
+
+#!time
+
+    wake: ->
+
+        @still  = 0
+        @timer ?= setTimeout @tick gravity.FRAME
+
+    tick: =>
+
+        @timer = null
+        ⮐  if not @bodies
+
+        if @phase == 'home' ➜ @glide() else @fall()
+
+        post.emit 'redraw'
+        @timer ?= setTimeout @tick gravity.FRAME if @bodies and @still < 30
+
+    fall: ->
+
+        [gx gy] = @down
+        @moved  = false
+        @bodies.sort (a b) -> (b.x-a.x)*gx + (b.y-a.y)*gy
+        for body in @bodies
+            @step body
+        @still = @moved ? 0 : @still+1
+
+    step: body ->
+
+        if body.wait > 0
+            body.wait -= 1
+            @moved = true
+            ⮐
+
+        [gx gy] = @down
+        limit   = gravity.SPEED
+
+        body.vx = clamp -2*limit 2*limit (body.vx + gx*gravity.PULL*2)*gravity.DRAG
+        body.vy = clamp -limit limit (body.vy + gy*gravity.PULL)*gravity.DRAG
+        body.fx += body.vx
+        body.fy += body.vy
+
+        for i in 0...12
+            dx = Math.round(body.fx)-body.x
+            dy = Math.round(body.fy)-body.y
+            ⮐  if dx == 0 and dy == 0
+            sx = abs(dx) > abs(dy) ? Math.sign(dx) : 0
+            sy = sx == 0 ? Math.sign(dy) : 0
+            continue if @shift body sx sy
+            @hit body sx sy
+            ⮐
+
+    hit: body sx sy ->
+
+        speed = sx ? body.vx : body.vy
+        @bump body sx sy speed if abs(speed) > 0.5
+
+        if sx == @down[0] and sy == @down[1] and @slide body
+            body.fx  = body.x
+            body.fy  = body.y
+            body.vx *= 0.7
+            body.vy *= 0.7
+            ⮐
+
+        speed = abs(speed) < 0.3 ? 0 : -speed*gravity.BOUNCE
+
+        if sx
+            body.fx  = body.x
+            body.vx  = speed
+            body.vy *= 0.8
+        else
+            body.fy  = body.y
+            body.vy  = speed
+            body.vx *= 0.7
+
+    bump: body sx sy speed ->
+
+        struck = new Set()
+        for r in max(0 body.y+sy)...min(@rows, body.y+sy+body.h)
+            for c in max(0 body.x+sx)...min(@cols, body.x+sx+body.w)
+                other = @grid[r*@cols+c]
+                struck.add other if other and other != body
+
+        for other in Array.from(struck)
+            push   = speed*0.5*body.mass/(body.mass+other.mass)
+            splash = (Math.random()-0.5)*abs(speed)*min(2 body.mass/other.mass)
+            other.wait = 0
+            other.vx  += sx ? push : splash
+            other.vy  += sy ? push : splash*0.5
+
+    slide: body ->
+
+        [gx gy] = @down
+        side    = Math.random() < 0.5 ? 1 : -1
+        reach   = gy ? 2 : 1
+
+        for s in [side -side]
+            for n in 1..reach
+                ox = gy ? s*n : 0
+                oy = gy ? 0 : s*n
+                break if not @free(body body.x+ox body.y+oy)
+                ⮐ true if @shift body ox+gx oy+gy
+        false
+
+#!home
+
+    goHome: ->
+
+        @phase = 'home'
+        @age   = 0
+        far    = 1
+        for body in @bodies
+            far = max far body.far
+        for body in @bodies
+            body.sx    = body.x
+            body.sy    = body.y
+            body.lag   = (1-body.far/far)*16 + Math.random()*5
+            body.swirl = (Math.random()-0.5)*16
+        @wake()
+
+    glide: ->
+
+        @age += 1
+        away  = 0
+
+        for body in @bodies
+            t = clamp 0 1 (@age-body.lag)/gravity.FLIGHT
+            e = t*t*(3-2*t)
+            x = body.sx + (body.hx-body.sx)*e + Math.sin(Math.PI*t)*body.swirl
+            y = body.sy + (body.hy-body.sy)*e
+            body.x    = clamp 0 @cols-body.w Math.round(x)
+            body.y    = clamp 0 @rows-body.h Math.round(y)
+            body.home = t >= 1
+            away     += 1 if not body.home
+
+        @landed() if away == 0
+
+#!forces
+
+    blast: x y radius power ->
+
+        for body in @bodies
+            dx = (body.x+body.w/2-x-0.5)/2
+            dy = body.y+body.h/2-y-0.5
+            d  = max 0.5 Math.hypot(dx dy)
+            continue if d > radius
+            f  = power*(1-d/radius)/Math.sqrt(body.mass)
+            body.wait = 0
+            body.vx  += 2*f*dx/d
+            body.vy  += f*dy/d
+        @wake()
+
+    shove: x y mx my ->
+
+        for body in @bodies
+            dx = (body.x+body.w/2-x-0.5)/2
+            dy = body.y+body.h/2-y-0.5
+            d  = max 0.5 Math.hypot(dx dy)
+            continue if d > 3.5
+            f  = (1-d/3.5)/Math.sqrt(body.mass)
+            body.wait = 0
+            body.vx  += f*(mx*0.5 + dx/d)
+            body.vy  += f*(my*0.5 + dy/d*0.5)
+        @wake()
+
+    wind: vx vy ->
+
+        for body in @bodies
+            f = (0.5+Math.random())/Math.sqrt(body.mass)
+            body.wait = 0
+            body.vx  += vx*f
+            body.vy  += vy*f
+        @wake()
+
+    hop: ->
+
+        [gx gy] = @down
+        for body in @bodies
+            f = 0.6+Math.random()*1.2
+            body.wait = 0
+            body.vx  += (Math.random()-0.5) - gx*f*2
+            body.vy  += (Math.random()-0.5)*0.5 - gy*f
+        @wake()
+
+    tilt: @down -> @wake()
+
+#!input
+
+    onKey: key event ->
+
+        ⮐ false if not @bodies
+
+        if @phase == 'home'
+            @landed() if key == 'esc'
+            ⮐ true
+
+        switch key
+            'esc'                      ➜ @goHome()
+            'space' ' '                ➜ @hop()
+            'up' 'down' 'left' 'right' ➜ @tilt gravity.DOWN[key]
+
+        true
+
+    mouseItems: -> @bodies ? [@] : []
+
+    onMouse: event ->
+
+        cells = @state.cells
+
+        if event.handled or not cells.isInsideEvent(event)
+            @mouse = null
+            ⮐
+
+        [x y] = cells.cellForEvent event
+
+        if @phase == 'fall'
+            switch event.type
+                'press'
+                    @focus()
+                    @blast x y 9 2.6
+                'move' 'drag'
+                    @shove x y clamp(-6 6 x-@mouse[0]) clamp(-3 3 y-@mouse[1]) if @mouse
+
+        @mouse = [x y]
+        redraw:true
+
+    onWheel: event ->
+
+        ⮐  if not @state.cells.isInsideEvent event
+
+        if @phase == 'fall' and dir = gravity.DOWN[event.dir]
+            @wind dir[0]*0.5 dir[1]*0.3
+
+        redraw:true
+
+#!paint
+
+    paint: ->
+
+        cells = @state.cells
+        ed    = editor.instances[@state.owner()]
+        bg    = ed.color.bg
+
+        cells.erase_scaled 0 0 @cols-1 @rows-1
+        post.emit 'screen.erased' [cells.x cells.y cells.x+@cols cells.y+@rows]
+        ed.cursorIds = {}
+
+        for y in 0...@rows
+            for x in 0...@cols
+                cells.set      x y ' ' null bg
+                cells.set_attr x y null null
+
+        taken = new Uint8Array @cols*@rows
+        @paintBodies cells bg taken true
+        @paintBodies cells bg taken false
+
+    paintBodies: cells bg taken home ->
+
+        for body in @bodies
+            continue if (body.home == true) != home
+            continue if not @claim taken body
+            cells.add_scaled body.x body.y body.char body.fg bg body.scale null body.attr
+
+    claim: taken body ->
+
+        for r in body.y...body.y+body.h
+            for c in body.x...body.x+body.w
+                ⮐ false if taken[r*@cols+c]
+
+        for r in body.y...body.y+body.h
+            for c in body.x...body.x+body.w
+                taken[r*@cols+c] = 1
+        true
+
+export gravity

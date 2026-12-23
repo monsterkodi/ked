@@ -46,6 +46,7 @@ use                 ◆ inputchoice
             mapscr
             brckts
             spell
+            gravity
             zen
             """
 
@@ -148,6 +149,7 @@ use                 ◆ inputchoice
                 'count'   ➜ @editor.state.countSelectionsOrCursorLines()
                 'brckts'  ➜ @modeState('brckts').toggleMode 'brckts'
                 'spell'   ➜ @modeState('spell').toggleMode 'spell'
+                'gravity' ➜ @modeState('gravity').toggleMode 'gravity'
                 
         @hide()
         true

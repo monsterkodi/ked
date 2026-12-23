@@ -32,6 +32,7 @@ use                 ◆ mapscr
             'salter'
             'markd'
             'spell'
+            'gravity'
             ]
         
         super screen name features
