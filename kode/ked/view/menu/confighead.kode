@@ -1,9 +1,7 @@
 use ../../theme ◆ theme
-use ../../util  ◆ config
+use ../../util  ◆ config configschema
 use ../base     ◆ radio
 use             ◆ configrow configsection
-
-import schema from './config.json' with { type: "json" }
 
 ■confighead□configsection
 ###
@@ -51,12 +49,12 @@ import schema from './config.json' with { type: "json" }
 
         rest = {}
         for key,value of data
-            if not schema[key]
+            if not configschema[key]
                 rest[key] = value
                 continue
             continue if not (value is obj)
             for name,val of value
-                continue if schema[key][name]
+                continue if configschema[key][name]
                 rest[key] ?= {}
                 rest[key][name] = val
         rest
@@ -70,7 +68,7 @@ import schema from './config.json' with { type: "json" }
         else
             before    = clone config.data
             @restored = null
-            config.replace confighead.unknown(before)
+            config.replace config.setDefaults(confighead.unknown(before))
             @restored = clone config.data
             @before   = before
         @setLabel()

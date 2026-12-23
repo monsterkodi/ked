@@ -1,96 +1,129 @@
 nutshell
-    height                  . type int . preset 10 . min 1 . info rows of the nutshell below the editor
-    minHeight               . type int . preset 1 . min 1 . info the fewest rows the nutshell shrinks to
-    maxHeight               . type int . min 1 . info the most rows the nutshell grows to
-    maxAutoExpandRows       . type int . min 1 . info the prompt grows up to this many rows
-    maxMessageRows          . type int . preset 1000 . min 1 . info lines of a message that are kept
-    spinnerFollowsAction    . type bool . preset true . info color the spinner like the current action
-    spinnerFps              . type int . preset 30 . min 1 . max 60 . info frames per second of the spinner
+    height                  . int . preset 10 . min 1 . info rows of the nutshell below the editor
+    minHeight               . int . preset 1 . min 2 . info the fewest rows the nutshell shrinks to
+    maxHeight               . int . min 1 . info the most rows the nutshell grows to
+    maxAutoExpandRows       . int . min 1 . info the prompt grows up to this many rows
+    maxMessageRows          . int . preset 1000 . min 1 . info lines of a message that are kept
+    spinnerFollowsAction    . bool . preset true . info color the spinner like the current action
+    spinnerFps              . int . preset 30 . min 1 . max 60 . info frames per second of the spinner
 
 dirtree
-    follow                  . type bool . preset false . info open the folder of the current file
-    maxFollowDepth          . type int . min 0 . info folders above the file that following shows
-    followKeepRoot          . type bool . preset true . info keep the root when the file is below it
-    followCollapses         . type bool . preset true . info close the other folders when following
-    followTargetScroll      . type choice . preset center . choices center top none . info where the followed file is scrolled to
-    allow                   . type list . info folders whose files may be changed
+    follow                  . bool . preset false . info open the folder of the current file
+    maxFollowDepth          . int . min 0 . info folders above the file that following shows
+    followKeepRoot          . bool . preset true . info keep the root when the file is below it
+    followCollapses         . bool . preset true . info close the other folders when following
+    followTargetScroll      . choice . preset center . choices center top none . info where the followed file is scrolled to
+    allow                   . list . info folders whose files may be changed
 
 shelf
-    maxRows                 . type int . preset 10 . min 1 . info rows of the shelf above the dirtree
+    maxRows                 . int . preset 10 . min 1 . info rows of the shelf above the dirtree
 
 cursor
-    topOffset               . type int . preset 7 . min 0 . percent true . info rows kept above the cursor
-    bottomOffset            . type int . preset 50% . min 0 . percent true . info rows kept below the cursor
-    leftOffset              . type int . preset 100% . min 0 . percent true . info columns kept left of the cursor
-    rightOffset             . type int . preset 0 . min 0 . percent true . info columns kept right of the cursor
+    topOffset               . int . preset 7 . min 0 . percent true . info rows kept above the cursor
+    bottomOffset            . int . preset 50% . min 0 . percent true . info rows kept below the cursor
+    leftOffset              . int . preset 100% . min 0 . percent true . info columns kept left of the cursor
+    rightOffset             . int . preset 0 . min 0 . percent true . info columns kept right of the cursor
 
 mouse
-    wheelSteps              . type int . preset 1 . min 1 . max 20 . info lines per wheel step, 1 for trackpads
-    wheelSpeedup            . type int . preset 2 . min 1 . max 20 . info factor for each modifier key
+    wheelSteps              . int . preset 1 . min 1 . max 20 . info lines per wheel step, 1 for trackpads
+    wheelSpeedup            . int . preset 2 . min 1 . max 20 . info factor for each modifier key
 
 mapScroll
-    enable                  . type bool . preset false . info show the minimap
-    clickOffset             . type int . preset 0 . min 0 . info rows shown above a clicked spot
+    enable                  . bool . preset false . info show the minimap
+    clickOffset             . int . preset 0 . min 0 . info rows shown above a clicked spot
 
 indent
-    scaled                  . type bool . preset false . info scale the indent of scaled lines too
+    scaled                  . bool . preset false . info scale the indent of scaled lines too
 
 scale
-    enable                  . type bool . preset true . info show headers and comments in larger sizes
-    font                    . type text . info font of cut lines, empty for the one of kitty
-    md                      . type map . entry int . preset 2 . min 1 . max 7 . info markdown sizes
-    kode                    . type map . entry int . preset 2 . min 1 . max 7 . info kode sizes
-    noon                    . type map . entry int . preset 2 . min 1 . max 7 . info noon sizes
+    enable                  . bool . preset true . info show headers and comments in larger sizes
+    font                    . text . info font of cut lines, empty for the one of kitty
+    md
+        map
+        entry               int
+        value               2
+        min                 1
+        max                 7
+        info                markdown sizes
+        preset
+            h1              7
+            h2              4
+            h3              3
+            h4              2
+            h5              1
+    kode
+        map
+        entry               int
+        value               2
+        min                 1
+        max                 7
+        info                kode sizes
+        preset
+            class           7
+            section top     2
+            bang!           7
+            bang            7
+    noon
+        map
+        entry               int
+        value               2
+        min                 1
+        max                 7
+        info                noon sizes
+        preset
+            bang!           7
+            bang            7
+            obj             2
 
 zen
-    enable                  . type bool . preset false . info hide the title and the gutter
+    enable                  . bool . preset false . info hide the title and the gutter
 
 fishy
-    log                     . type bool . preset false . info log smells of kode files when they load
-    ipc                     . type bool . preset false . info let the ked mcp ask for diagnostics
+    log                     . bool . preset false . info log smells of kode files when they load
+    ipc                     . bool . preset false . info let the ked mcp ask for diagnostics
 
 links
-    preview                 . type bool . preset true . info tint the background of links
+    preview                 . bool . preset true . info tint the background of links
 
 spell
-    types                   . type list . preset md txt todo . info file types that are checked
-    dict                    . type text . preset en_US . info hunspell dictionary
+    types                   . list . preset md txt todo . info file types that are checked
+    dict                    . text . preset en_US . info hunspell dictionary
 
 markd
-    autoStart               . type bool . preset false . info render markdown in every file
-    frame                   . type text . preset ╭─┬╮│ ││─┼╰─┴╯ . info characters of the table frames
+    autoStart               . bool . preset false . info render markdown in every file
+    frame                   . text . preset ╭─┬╮│ ││─┼╰─┴╯ . info characters of the table frames
 
 novim
-    autoStart               . type bool . preset false . info start novim in every file
-    autoEnableOnEscape      . type bool . preset false . info esc starts novim
-    searchWrap              . type bool . preset false . info searching continues at the other end
-    yankFlashMs             . type int . preset 500 . min 0 . info ms the yanked text is highlighted
+    autoStart               . bool . preset false . info start novim in every file
+    autoEnableOnEscape      . bool . preset false . info esc starts novim
+    searchWrap              . bool . preset false . info searching continues at the other end
+    yankFlashMs             . int . preset 500 . min 0 . info ms the yanked text is highlighted
 
 macro
-    appendMenu              . type bool . preset true . info add the entries of the menu to the macros
+    appendMenu              . bool . preset true . info add the entries of the menu to the macros
 
 project
-    maxDepth                . type int . preset 4 . min 1 . max 20 . info folder levels that are indexed
-    ignore                  . type list . info names that are not indexed
+    maxDepth                . int . preset 4 . min 1 . max 20 . info folder levels that are indexed
+    ignore                  . list . info names that are not indexed
 
 log
-    memory                  . type bool . preset false . info log the memory usage
+    memory                  . bool . preset false . info log the memory usage
 
 coco
-    enable                  . type bool . preset false . info start claude in the nutshell
+    enable                  . bool . preset false . info start claude in the nutshell
 
 searcher
-    exclude                 . type list . info folders that are not searched
+    exclude                 . list . info folders that are not searched
 
 diff
-    similarity              . type slider . preset 0.4 . min 0 . max 1 . step 0.05 . info how alike lines are to be shown as changed
-    soloShowsDeletedLines   . type bool . preset true . info show deleted lines in the single view
-    ignore                  . type list . preset js . info file extensions without diffs
+    similarity              . slider . preset 0.4 . min 0 . max 1 . step 0.05 . info how alike lines are to be shown as changed
+    soloShowsDeletedLines   . bool . preset true . info show deleted lines in the single view
+    ignore                  . list . preset js . info file extensions without diffs
 
 files
-    filetypes               . type map . entry choice . preset txt . choices kulur.exts . fold true . info syntax of files without extension
-    sources                 . type words . title extensions . fold true . info files that are indexed and previewed
+    filetypes               . map . entry choice . value txt . choices kulur.exts . fold true . info syntax of files without extension
+    sources                 . words . title extensions . fold true . info files that are indexed and previewed
 
 theme
-    vibrant                 . type slider . preset 0.8 . min 0 . max 1 . step 0.05 . info saturation of the colors
-    lightness               . type slider . preset 1 . min 0 . max 2 . step 0.05 . info brightness of the colors
+    vibrant                 . slider . preset 0.8 . min 0 . max 1 . step 0.05 . info saturation of the colors
+    lightness               . slider . preset 1 . min 0 . max 2 . step 0.05 . info brightness of the colors

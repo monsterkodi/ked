@@ -68,7 +68,7 @@ use              ◆ configrow
 
     addEntries: path spec value parent =>
 
-        entry  = spec?.entry ? Object.assign({} spec {type:spec.entry info:''}) : null
+        entry  = spec?.entry ? Object.assign({} spec {type:spec.entry preset:spec.value info:''}) : null
         indent = parent ? '  ' : ''
 
         for name in Object.keys(value ? {})

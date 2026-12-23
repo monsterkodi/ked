@@ -1,10 +1,8 @@
 use ../../../kxk    ▪ post
 use ../../theme     ◆ theme
-use ../../util      ◆ config
+use ../../util      ◆ config configschema
 use ../base         ◆ view input scroll
 use                 ◆ configrow configsection confighead
-
-import schema from './config.json' with { type: "json" }
 
 ■configview□view
 ###
@@ -90,7 +88,7 @@ import schema from './config.json' with { type: "json" }
 
 #!sections
 
-    @sectionKeys: data -> Object.keys(schema).concat Object.keys(data).filter((k) -> not schema[k]?)
+    @sectionKeys: data -> Object.keys(configschema).concat Object.keys(data).filter((k) -> not configschema[k]?)
 
     #  the shape of the config, the sections are rebuilt when it changes
 
@@ -107,9 +105,9 @@ import schema from './config.json' with { type: "json" }
         shown = {}
         for key,val of data
             shown[key] = val
-            continue if not (val is obj) or not (schema[key] is obj)
+            continue if not (val is obj) or not (configschema[key] is obj)
             shown[key] = Object.assign {} val
-            for name,spec of schema[key]
+            for name,spec of configschema[key]
                 delete shown[key][name] if spec.type != 'map'
         configview.signature shown
 
@@ -124,7 +122,7 @@ import schema from './config.json' with { type: "json" }
 
         section.del() for section in @sections
 
-        @sections = configview.sectionKeys(data).map (key) => new configsection @screen key schema[key] data[key] @folds
+        @sections = configview.sectionKeys(data).map (key) => new configsection @screen key configschema[key] data[key] @folds
 
         rows = []
         for section in @sections

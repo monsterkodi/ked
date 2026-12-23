@@ -1,6 +1,6 @@
 
 use ../../kxk ▪ noon slash post watcher sds
-use ◆ fileutil
+use ◆ fileutil configschema
 ■config
 
     @data   = null
@@ -9,10 +9,17 @@ use ◆ fileutil
     @reloadTimer: null
     @saveTimer:   null # runs while there are unsaved changes
     
-    @setDefaults: ->
-    
-        if empty @data.files?.sources
-            sds.set @data 'files.sources' fileutil.sourceFileExtensions
+    @setDefaults: data ->
+
+        if empty data.files?.sources
+            sds.set data 'files.sources' fileutil.sourceFileExtensions
+
+        for section,specs of configschema
+            for key,spec of specs
+                if spec.type == 'map' and spec.preset and empty data[section]?[key]
+                    sds.set data [section key] (clone spec.preset)
+
+        data
     
     @load: ◯->
     
@@ -51,7 +58,6 @@ use ◆ fileutil
     @replace: data ->
 
         config.data = data
-        config.setDefaults()
         config.changed()
 
     @changed: ->
@@ -73,8 +79,7 @@ use ◆ fileutil
         ◯ watcher.snapshot @file
         data =◯ noon.load @file
         ⮐ @data if @saveTimer and @data # the file is older than the unsaved changes
-        @data = data
-        @setDefaults()
+        @data = @setDefaults data ? {}
         @data
 
     @onFileChange: event =>

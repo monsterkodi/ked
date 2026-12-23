@@ -593,6 +593,22 @@ place = v cols ->
         button.items[0].label ▸ 'defaults'
         done()
 
+    ▸ maps have default entries, a map of your own replaces them
+
+        entries = -> labels().filter((l) -> l.startsWith 'scale.md.')
+        open scale:{md:{mine:3}}
+        resize 160 40
+        entries() ▸ ['scale.md.mine']
+        ked.click form.head.defaults.cells.x+3 form.head.defaults.cells.y
+        entries().length > 1 ▸ true
+        entries().includes('scale.md.mine') ▸ false
+        ◯ noon.save config.file scale:{md:{mine:3}}
+        config.saveTimer = null
+        ◯ config.reload()
+        config.get('scale.md') ▸ {mine:3}
+        Object.keys(config.get('scale.kode')).length > 0 ▸ true
+        done()
+
     ▸ another change ends the undo
 
         open zen:{enable:true}

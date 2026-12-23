@@ -12,11 +12,11 @@ use                 ◆ configfold
 
     ☎ fold  row                          # a row of type fold was opened or closed
 
-    ❖ spec    {type preset info min max step percent choices title fold entry}
+    ❖ spec    {type preset info min max step percent choices title fold entry value}
               # type: bool int slider choice text list words map, guessed from the value when it is missing
-              # preset: the value the code uses when the key is missing
+              # preset: the value the code uses when the key is missing, the entries of a map that is missing or empty
               # choices: space separated, or kulur.exts
-              # entry: the type of the entries of a map
+              # entry: the type of the entries of a map, value: what a new entry starts with
               # fold: a map or words that start closed, title: the label of the words below their fold
     ❖ rowopt  {label parent type inLabel entry}
               # type: fold, action for a row with a field of its own that has no value in the config,
@@ -163,7 +163,7 @@ use                 ◆ configfold
         path = @path.concat [name]
         if not sds.get(config.data path)?
             @field.set ''
-            config.change path (@spec.preset ? '')
+            config.change path (@spec.value ? '')
         path
 
     entryName: => @path[@path.length-1]

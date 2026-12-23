@@ -1,0 +1,17 @@
+import schema from '../view/menu/config.json' with { type: "json" }
+
+###
+    the known keys of the config, described in view/menu/config.noon
+    the first word of a description is its type
+###
+
+for section in Object.keys(schema)
+    for key,spec of schema[section]
+        if spec is arr
+            schema[section][key] = {type:spec[0]}
+            continue
+        type = Object.keys(spec)[0]
+        delete spec[type]
+        schema[section][key] = Object.assign {type:type} spec
+
+export schema

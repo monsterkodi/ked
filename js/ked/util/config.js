@@ -1,4 +1,4 @@
-var _k_ = {empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}, dir: function () { let url = import.meta.url.substring(7); let si = url.lastIndexOf('/'); return url.substring(0, si); }, in: function (a,l) {return (typeof l === 'string' && typeof a === 'string' && a.length ? '' : []).indexOf.call(l,a) >= 0}}
+var _k_ = {empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}, clone: function (o,v) { v ??= new Map(); if (Array.isArray(o)) { if (!v.has(o)) {var r = []; v.set(o,r); for (var i=0; i < o.length; i++) {if (!v.has(o[i])) { v.set(o[i],_k_.clone(o[i],v)) }; r.push(v.get(o[i]))}}; return v.get(o) } else if (typeof o == 'string') { if (!v.has(o)) {v.set(o,''+o)}; return v.get(o) } else if (o != null && typeof o == 'object' && o.constructor.name == 'Object') { if (!v.has(o)) { var k, r = {}; v.set(o,r); for (k in o) { if (!v.has(o[k])) { v.set(o[k],_k_.clone(o[k],v)) }; r[k] = v.get(o[k]) }; }; return v.get(o) } else {return o} }, dir: function () { let url = import.meta.url.substring(7); let si = url.lastIndexOf('/'); return url.substring(0, si); }, in: function (a,l) {return (typeof l === 'string' && typeof a === 'string' && a.length ? '' : []).indexOf.call(l,a) >= 0}}
 
 var config
 
@@ -10,6 +10,7 @@ let watcher = kxk.watcher
 let sds = kxk.sds
 
 import fileutil from "./fileutil.js"
+import configschema from "./configschema.js"
 
 
 config = (function ()
@@ -22,23 +23,38 @@ config = (function ()
 
     config["reloadTimer"] = null
     config["saveTimer"] = null
-    config["setDefaults"] = function ()
+    config["setDefaults"] = function (data)
     {
-        if (_k_.empty((this.data.files != null ? this.data.files.sources : undefined)))
+        var key, section, spec, specs
+
+        if (_k_.empty((data.files != null ? data.files.sources : undefined)))
         {
-            return sds.set(this.data,'files.sources',fileutil.sourceFileExtensions)
+            sds.set(data,'files.sources',fileutil.sourceFileExtensions)
         }
+        for (section in configschema)
+        {
+            specs = configschema[section]
+            for (key in specs)
+            {
+                spec = specs[key]
+                if (spec.type === 'map' && spec.preset && _k_.empty((data[section] != null ? data[section][key] : undefined)))
+                {
+                    sds.set(data,[section,key],(_k_.clone(spec.preset)))
+                }
+            }
+        }
+        return data
     }
 
     config["load"] = async function ()
     {
-        var _20_14_
+        var _27_14_
 
         this.loaded = new Promise((function (resolve)
         {
             return this.resolveLoaded = resolve
         }).bind(this))
-        this.file = ((_20_14_=this.file) != null ? _20_14_ : slash.path(_k_.dir(),'../../../config'))
+        this.file = ((_27_14_=this.file) != null ? _27_14_ : slash.path(_k_.dir(),'../../../config'))
         await watcher.watch(this.file,{recursive:false})
         await this.read()
         post.emit('config.loaded',config.data)
@@ -75,9 +91,9 @@ config = (function ()
 
     config["change"] = function (path, value)
     {
-        var _47_20_
+        var _54_20_
 
-        config.data = ((_47_20_=config.data) != null ? _47_20_ : {})
+        config.data = ((_54_20_=config.data) != null ? _54_20_ : {})
         sds.set(config.data,path,value)
         return config.changed()
     }
@@ -85,7 +101,6 @@ config = (function ()
     config["replace"] = function (data)
     {
         config.data = data
-        config.setDefaults()
         return config.changed()
     }
 
@@ -121,8 +136,7 @@ config = (function ()
         {
             return this.data
         }
-        this.data = data
-        this.setDefaults()
+        this.data = this.setDefaults((data != null ? data : {}))
         return this.data
     }
 
@@ -173,4 +187,4 @@ post.on('file.change',(function (event)
 }).bind(this))
 export default config;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiY29uZmlnLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi9rb2RlL2tlZC91dGlsL2NvbmZpZy5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ1UsVUFBQTtJQUFNO0lBQUs7SUFBTTtJQUFLO0lBQVE7O09BQ2xDLGVBQUE7OztBQUNMLFVBQUQ7Ozs7Ozs7O0lBS0ksUUFBQyxnQkFBYTtJQUNkLFFBQUMsY0FBYTtJQUVkLFFBQUM7O3VCQUVZLEtBQUMsS0FBSyxnQkFBTixLQUFDLEtBQUssTUFBTzs7bUJBQ2xCLElBQUksSUFBSSxLQUFDLEtBQUssZ0JBQWdCLFNBQVM7Ozs7SUFFL0MsUUFBQzs7OztRQUVHLEtBQUMsYUFBYSxtQkFBUzs7bUJBQVksS0FBQyxnQkFBZ0I7O1FBQ3BELEtBQUMsaUJBQUQsS0FBQywwQkFBUSxNQUFNLEtBQU0sVUFBSTtjQUV2QixRQUFRLE1BQU0sS0FBQyxNQUFLLFVBQVU7Y0FDOUIsS0FBQztRQUVILEtBQUssS0FBSyxnQkFBZ0IsT0FBTztRQUNqQyxLQUFLLEdBQUcsZ0JBQWdCLE9BQU87ZUFFL0IsS0FBQzs7O0lBRUwsUUFBQyw2QkFBZ0I7O2VBQVEsT0FBTyxJQUFJLE1BQVMsSUFBSSxJQUFJLE9BQU8sS0FBSzs7O0lBRWpFLFFBQUM7O1lBRWdDLEtBQUM7O1lBQTlCLGFBQWEsS0FBQzs7UUFDZCxLQUFDLGNBQWM7UUFDZixLQUFLLGVBQWUsZ0JBQWdCLE9BQU87ZUFDM0MsT0FBTzs7O0lBRVgsUUFBQyxrQkFBSyxNQUFLOztlQUFTLElBQUksSUFBSSxPQUFPLEtBQUssS0FBSzs7O0lBQzdDLFFBQUMsa0JBQUssTUFBSzs7UUFBUyxJQUFJLElBQUksT0FBTyxLQUFLLEtBQUs7ZUFBTyxLQUFLLEtBQUssT0FBTyxLQUFLLE9BQU87OztJQUtqRixRQUFDLHFCQUFRLE1BQUs7Ozs7UUFFVixPQUFPLGlCQUFQLE9BQU87UUFDUCxJQUFJLElBQUksT0FBTyxLQUFLLEtBQUs7ZUFDekIsT0FBTzs7O0lBRVgsUUFBQyxzQkFBUzs7UUFFTixPQUFPLE9BQU87UUFDZCxPQUFPO2VBQ1AsT0FBTzs7O0lBRVgsUUFBQzs7UUFFRyxhQUFhLE9BQU87UUFDcEIsT0FBTyxZQUFZLFdBQVcsT0FBTyxNQUFNO2VBQzNDLEtBQUssS0FBSyxnQkFBZ0IsT0FBTzs7O0lBRXJDLFFBQUM7O2FBRWEsT0FBTzs7OztRQUNqQixhQUFhLE9BQU87UUFDcEIsT0FBTyxZQUFZO2FBQ1QsT0FBTzs7OztlQUNqQixLQUFLLEtBQUssT0FBTyxLQUFLLE9BQU87OztJQUVqQyxRQUFDOzs7O2NBRUssUUFBUSxTQUFTLEtBQUM7UUFDcEIsYUFBUSxLQUFLLEtBQUssS0FBQztZQUNSLEtBQUMsYUFBYyxLQUFDOzttQkFBekIsS0FBQzs7UUFDSCxLQUFDLE9BQU87UUFDUixLQUFDO2VBQ0QsS0FBQzs7O0lBRUwsUUFBQywyQkFBYzs7WUFFTCxNQUFNLFNBQVEsS0FBQzs7OztxQkFDZixNQUFNLFFBQWUsU0FBUzs7OztZQUVQLEtBQUM7O1lBQTlCLGFBQWEsS0FBQzs7ZUFDZCxLQUFDLGNBQWM7O21CQUFlLEtBQUM7dUJBQVU7OztJQUU3QyxRQUFDOztRQUVHLEtBQUMsYUFBYSxtQkFBUzs7bUJBQVksS0FBQyxnQkFBZ0I7Ozs7a0JBRzlDLEtBQUM7WUFDSCxLQUFLLEtBQUssZ0JBQWdCLE9BQU87O2VBQy9COztZQUNGLFlBQUksdUJBQXVCOztlQUUvQixLQUFDOzs7V0E5RlI7OztBQWdHRCxLQUFLLEdBQUcseUJBQWU7O1dBQVUsT0FBTyxhQUFhOztlQUU5QyJ9
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiY29uZmlnLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi9rb2RlL2tlZC91dGlsL2NvbmZpZy5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ1UsVUFBQTtJQUFNO0lBQUs7SUFBTTtJQUFLO0lBQVE7O09BQ2xDLGVBQUE7T0FBUyxtQkFBQTs7O0FBQ2QsVUFBRDs7Ozs7Ozs7SUFLSSxRQUFDLGdCQUFhO0lBQ2QsUUFBQyxjQUFhO0lBRWQsUUFBQywwQkFBYTs7Ozt1QkFFRCxLQUFLLGdCQUFMLEtBQUssTUFBTzs7WUFDakIsSUFBSSxJQUFJLEtBQUssZ0JBQWdCLFNBQVM7O2FBRXRDLFdBQWlCOztZQUFULFFBQVM7aUJBQ2IsT0FBWTs7Z0JBQVIsT0FBUTtvQkFDVCxLQUFLLFNBQVEsU0FBVSxLQUFLLHFCQUFpQixLQUFLLG1CQUFMLEtBQUssU0FBVTs7b0JBQzNELElBQUksSUFBSSxNQUFNLFFBQVEsZ0JBQVksS0FBSzs7OztlQUVuRDs7O0lBRUosUUFBQzs7OztRQUVHLEtBQUMsYUFBYSxtQkFBUzs7bUJBQVksS0FBQyxnQkFBZ0I7O1FBQ3BELEtBQUMsaUJBQUQsS0FBQywwQkFBUSxNQUFNLEtBQU0sVUFBSTtjQUV2QixRQUFRLE1BQU0sS0FBQyxNQUFLLFVBQVU7Y0FDOUIsS0FBQztRQUVILEtBQUssS0FBSyxnQkFBZ0IsT0FBTztRQUNqQyxLQUFLLEdBQUcsZ0JBQWdCLE9BQU87ZUFFL0IsS0FBQzs7O0lBRUwsUUFBQyw2QkFBZ0I7O2VBQVEsT0FBTyxJQUFJLE1BQVMsSUFBSSxJQUFJLE9BQU8sS0FBSzs7O0lBRWpFLFFBQUM7O1lBRWdDLEtBQUM7O1lBQTlCLGFBQWEsS0FBQzs7UUFDZCxLQUFDLGNBQWM7UUFDZixLQUFLLGVBQWUsZ0JBQWdCLE9BQU87ZUFDM0MsT0FBTzs7O0lBRVgsUUFBQyxrQkFBSyxNQUFLOztlQUFTLElBQUksSUFBSSxPQUFPLEtBQUssS0FBSzs7O0lBQzdDLFFBQUMsa0JBQUssTUFBSzs7UUFBUyxJQUFJLElBQUksT0FBTyxLQUFLLEtBQUs7ZUFBTyxLQUFLLEtBQUssT0FBTyxLQUFLLE9BQU87OztJQUtqRixRQUFDLHFCQUFRLE1BQUs7Ozs7UUFFVixPQUFPLGlCQUFQLE9BQU87UUFDUCxJQUFJLElBQUksT0FBTyxLQUFLLEtBQUs7ZUFDekIsT0FBTzs7O0lBRVgsUUFBQyxzQkFBUzs7UUFFTixPQUFPLE9BQU87ZUFDZCxPQUFPOzs7SUFFWCxRQUFDOztRQUVHLGFBQWEsT0FBTztRQUNwQixPQUFPLFlBQVksV0FBVyxPQUFPLE1BQU07ZUFDM0MsS0FBSyxLQUFLLGdCQUFnQixPQUFPOzs7SUFFckMsUUFBQzs7YUFFYSxPQUFPOzs7O1FBQ2pCLGFBQWEsT0FBTztRQUNwQixPQUFPLFlBQVk7YUFDVCxPQUFPOzs7O2VBQ2pCLEtBQUssS0FBSyxPQUFPLEtBQUssT0FBTzs7O0lBRWpDLFFBQUM7Ozs7Y0FFSyxRQUFRLFNBQVMsS0FBQztRQUNwQixhQUFRLEtBQUssS0FBSyxLQUFDO1lBQ1IsS0FBQyxhQUFjLEtBQUM7O21CQUF6QixLQUFDOztRQUNILEtBQUMsT0FBTyxLQUFDLGFBQVksZUFBQTtlQUNyQixLQUFDOzs7SUFFTCxRQUFDLDJCQUFjOztZQUVMLE1BQU0sU0FBUSxLQUFDOzs7O3FCQUNmLE1BQU0sUUFBZSxTQUFTOzs7O1lBRVAsS0FBQzs7WUFBOUIsYUFBYSxLQUFDOztlQUNkLEtBQUMsY0FBYzs7bUJBQWUsS0FBQzt1QkFBVTs7O0lBRTdDLFFBQUM7O1FBRUcsS0FBQyxhQUFhLG1CQUFTOzttQkFBWSxLQUFDLGdCQUFnQjs7OztrQkFHOUMsS0FBQztZQUNILEtBQUssS0FBSyxnQkFBZ0IsT0FBTzs7ZUFDL0I7O1lBQ0YsWUFBSSx1QkFBdUI7O2VBRS9CLEtBQUM7OztXQW5HUjs7O0FBcUdELEtBQUssR0FBRyx5QkFBZTs7V0FBVSxPQUFPLGFBQWE7O2VBRTlDIn0=
