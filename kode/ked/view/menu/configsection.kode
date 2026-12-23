@@ -126,11 +126,13 @@ use              ◆ configrow
 
     #  a list is found by its name, the items of a closed one only by their text
 
-    isFound: row filter =>
+    isFound: row filter added =>
 
-        ⮐ false if row.type == 'add'
+        list = row.opt.parent
+
+        ⮐ list.shown and not list.isClosed() if row.type == 'add'
         ⮐ false if row.type == 'fold' and row.spec?.type != 'list'
-        ⮐ true  if row.opt.item and row.hasFocus()
+        ⮐ true  if row.opt.item and (row.hasFocus() or list.path.concat([row.raw()]).join('.') in added)
         ⮐ false if not @matches(row filter)
         ⮐ true  if not row.opt.item or not row.opt.parent.isClosed()
 
@@ -150,7 +152,7 @@ use              ◆ configrow
     #  the words of the filter reach into closed folds
     #  with kept only changed settings are shown, it remembers them so that they stay when they are reset
 
-    filter: words kept =>
+    filter: words kept added =>
 
         closed   = @foldRow.isClosed()
         settings = @settings()
@@ -164,7 +166,7 @@ use              ◆ configrow
 
         for row in @rows
             if
-                words.length    ➜ row.shown = @isFound(row words)
+                words.length    ➜ row.shown = @isFound(row words added)
                 row == @foldRow ➜ row.shown = closed
                                 ➜ row.shown = not closed and not @isClosed(row)
 

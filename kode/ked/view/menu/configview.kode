@@ -38,7 +38,8 @@ use                 ◆ configrow configsection confighead
         @filter.setColor 'bg_blur' theme.config.filter.blur
         @filter.enableMouse()
         @filter.hide()
-        @filter.on 'action' (what) => @top = 0 if what == 'change'
+        @filter.on 'action' (what) => @onFilterChange() if what == 'change'
+        @added = []
 
         @head = new confighead @screen
         @head.on 'folds'   @foldAll
@@ -165,6 +166,11 @@ use                 ◆ configrow configsection confighead
         @kept = {}
         @top  = 0
 
+    onFilterChange: =>
+
+        @added = []
+        @top   = 0
+
     filterWords: => configrow.split @filter.current().toLowerCase()
 
     shownRows: =>
@@ -240,7 +246,7 @@ use                 ◆ configrow configsection confighead
         @total = 0
         visible = 0
         for section in @parts()
-            section.filter words kept
+            section.filter words kept @added
             section.top = @total
             @total += section.measure()
             if section.size
@@ -427,7 +433,9 @@ use                 ◆ configrow configsection confighead
 
     addEntry: row =>
 
+        @added.push row.path.concat([row.current().trim()]).join('.')
         path = row.addEntry()
+        @arrange()
         @focusField @shownRows().find((r) -> (r.isEntry() or r.type == 'add') and r.path eql path) if path
         true
 

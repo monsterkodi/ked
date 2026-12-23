@@ -20,7 +20,7 @@
   "markd": {
     "autoStart": {
       "bool": null,
-      "preset": false,
+      "preset": true,
       "render": "markdown in every file"
     },
     "frame": {
@@ -119,12 +119,12 @@
   "mapScroll": {
     "enable": {
       "bool": null,
-      "preset": false,
+      "preset": true,
       "show": "the minimap"
     },
     "clickOffset": {
       "int": null,
-      "preset": 0,
+      "preset": 5,
       "min": 0,
       "rows": "shown above a clicked spot"
     }
@@ -244,7 +244,7 @@
     "enable": {
       "bool": null,
       "preset": false,
-      "start": "claude in the nutshell"
+      "enable": "the /ked mcp bridge"
     }
   },
   "nutshell": {
@@ -393,12 +393,12 @@
   "fishy": {
     "log": {
       "bool": null,
-      "preset": false,
+      "preset": true,
       "log": "smells of kode files when they load"
     },
     "ipc": {
       "bool": null,
-      "preset": false,
+      "preset": true,
       "let": "the ked mcp ask for diagnostics"
     }
   },

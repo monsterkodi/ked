@@ -7,7 +7,7 @@ dirtree
             follow              true
             maxFollowDepth      1
             followTargetScroll  center
-            followKeepRoot      true
+            followKeepRoot      false
             followCollapses     true
             allowContextMenu
                     ~
@@ -17,7 +17,7 @@ cursor
             bottomOffset    25%
             leftOffset      100%
 mouse
-            wheelSteps      2
+            wheelSteps      1
             wheelSpeedup    2
 mapScroll
             enable          true
@@ -47,7 +47,7 @@ fishy
             ipc     true
 markd
             autoStart   true
-            frame       ╭─┬╮│ ││─┼╰─┴╯
+            frame       ╭─┬╮│ ││─┼╰─┴╯
 novim
             autoStart           false
             autoEnableOnEscape  false
@@ -196,6 +196,6 @@ theme
 macro
             appendMenu  true
 shelf
-            maxRows  14
+            maxRows  10
 links
             preview  true
