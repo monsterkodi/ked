@@ -191,6 +191,12 @@ use ../../../kxk ▪ kseg
 
             'd'
                 ranged = args.d in ['r' 'R']
+                if not ranged and args.i? and args.p?
+                    key = "#{args.i}:#{args.p}"
+                    if @images[key]
+                        @lost += 1 if args.d == 'I'
+                        delete @images[key]
+                    break
                 for key,img of @images
                     continue if ranged and not (int(args.x) <= img.i <= int(args.y))
                     continue if not ranged and args.i? and img.i != int(args.i)

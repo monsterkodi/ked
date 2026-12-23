@@ -400,3 +400,20 @@ cell = ->
 
         v.feed '\x1b_Gq=2,a=d,d=A\x1b\\'
         v.placements() ▸ []
+
+  ▸ vterm deletes one or all placements of an image
+
+        v = new vterm 20 6
+        ids = -> v.placements().map (img) -> [img.i img.p]
+
+        for [i p] in [[7 1] [7 2] [7 3] [8 2]]
+            v.feed "\x1b[2;3H\x1b_Gq=1,a=p,i=#{i},p=#{p},X=0,Y=0,w=1,h=1,z=1,C=1\x1b\\"
+
+        v.feed '\x1b_Gq=1,a=d,d=i,i=7,p=2\x1b\\'
+        ids() ▸ [[7 1] [7 3] [8 2]]
+
+        v.feed '\x1b_Gq=1,a=d,d=i,i=7,p=9\x1b\\'
+        ids() ▸ [[7 1] [7 3] [8 2]]
+
+        v.feed '\x1b_Gq=1,a=d,d=i,i=7\x1b\\'
+        ids() ▸ [[8 2]]
