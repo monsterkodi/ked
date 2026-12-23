@@ -383,13 +383,16 @@
     "label": {
       "fg": "#aaa",
       "focus": "#fb0",
-      "hover": "#fb0",
-      "unset": "#666"
+      "hover": "#fb0"
     },
     "info": {
       "fg": "#555",
       "focus": "#888",
       "hover": "#888"
+    },
+    "reset": {
+      "fg": "#55a",
+      "hover": "#fb0"
     },
     "field": {
       "bg": "#0c0c0c",

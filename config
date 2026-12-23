@@ -1,16 +1,16 @@
 nutshell
-            maxMessageRows          2000
+            maxMessageRows          1000
             spinnerFps              30
             spinnerFollowsAction    true
 dirtree
             follow              false
-            maxFollowDepth      1
             allow
                     ~
                     /tmp
-            followTargetScroll  none
+            followTargetScroll  center
             followKeepRoot      false
             followCollapses     false
+            maxFollowDepth      1
 cursor
             topOffset       8
             bottomOffset    33%
@@ -36,7 +36,7 @@ scale
                 class           7
                 section top     2
                 bang!           7
-                bang            2
+                bang            7
             noon
                 bang!   7
                 bang    7

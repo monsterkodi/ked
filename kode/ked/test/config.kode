@@ -51,6 +51,16 @@ unfold = path ->
 
 adder = path='files.filetypes' -> form.shownRows().find (r) -> r.type == 'add' and r.path.join('.') == path
 
+openDefaults = changes ->
+    data = config.setDefaults {}
+    for path,value of changes
+        sds.set data path value
+    open data
+
+changed = ->
+    ked.draw()
+    form.shownRows().filter((r) -> r.isChanged()).map (r) -> r.path.join '.'
+
 focused = -> form.focusRow()?.path.join '.'
 middle  = r -> [r.field.cells.x+1 r.field.cells.y]
 wide    = -> ['section' 'label' 'value' 'info'].filter (k) -> form.columns[k].w
@@ -119,9 +129,7 @@ place = v cols ->
 
         open zen:{enable:true} my:{own:3}
         row('zen.enable').field.current()       ▸ true
-        row('zen.enable').unset()               ▸ false
         row('spell.dict').field.current()       ▸ 'en_US'
-        row('spell.dict').unset()               ▸ true
         row('spell.types').field.current()      ▸ 'md txt todo'
         form.shownRows().filter((r) -> r.type == 'words' and empty r.info).length ▸ 0
         labels().includes('my.own')             ▸ true
@@ -581,6 +589,80 @@ place = v cols ->
         labels() ▸ ['files.images']
         done()
 
+  ▸ changed
+
+    ▸ settings that differ from their default have a reset icon
+
+        openDefaults 'zen.enable':true 'nutshell.height':11 'my.own':3
+        resize 160 40
+        changed() ▸ ['nutshell.height' 'zen.enable']
+        ked.key 'left' row('zen.enable').field
+        changed() ▸ ['nutshell.height']
+        config.get('zen.enable') ▸ false
+        r = row 'nutshell.height'
+        x = r.cells.x+form.columns.reset.x
+        r.field.cells.x+r.field.cells.cols < x < r.cells.x+form.columns.info.x ▸ true
+        ked.move x r.cells.y
+        ked.screen.get_fg(x r.cells.y) ▸ color.values(theme.config.reset.hover)
+        ked.click x r.cells.y
+        config.get('nutshell.height') ▸ r.spec.preset
+        focused()  ▸ 'nutshell.height'
+        changed()  ▸ []
+        ked.click x r.cells.y
+        config.get('nutshell.height') ▸ r.spec.preset
+        done()
+
+    ▸ the icon of a map or list brings back all its entries
+
+        openDefaults 'scale.md':{mine:3} 'files.images':['png']
+        resize 160 40
+        changed() ▸ ['scale.md' 'files.images']
+        for path in ['scale.md' 'files.images']
+            r = row path
+            ked.click r.cells.x+form.columns.reset.x r.cells.y
+            focused() ▸ path
+            (config.get(path) eql sds.get(config.setDefaults({}) path)) ▸ true
+        changed() ▸ []
+        done()
+
+    ▸ the order of the entries in a map is no change
+
+        md       = config.setDefaults({}).scale.md
+        reversed = {}
+        for key in Object.keys(md).reverse()
+            reversed[key] = md[key]
+        openDefaults 'scale.md':reversed
+        changed() ▸ []
+        done()
+
+    ▸ a button shows only the changed settings
+
+        openDefaults 'zen.enable':true 'nutshell.height':11
+        resize 160 40
+        button = form.head.changed
+        press  = ->
+            ked.draw()
+            ked.click button.cells.x+3 button.cells.y
+        all    = labels()
+        press()
+        labels() ▸ ['nutshell.height' 'zen.enable']
+        button.items[0].state ▸ true
+        ked.key 'left' row('zen.enable').field
+        labels() ▸ ['nutshell.height' 'zen.enable']
+        ked.focus form
+        ked.type 'zen'
+        labels() ▸ ['zen.enable']
+        ked.key 'esc'
+        press()
+        labels() ▸ all
+        press()
+        labels() ▸ ['nutshell.height']
+        ◯ config.flush()
+        form.close()
+        form.show()
+        labels() ▸ all
+        done()
+
   ▸ focus
 
     ▸ up, down and tab walk through the rows
@@ -624,7 +706,7 @@ place = v cols ->
             clr('info')  ▸ color.values(theme.config.info.hover)
             ked.focusName ▸ 'config'
             ked.move r.cells.x+form.columns.label.x r.cells.y+1
-            clr('label') ▸ color.values(theme.config.label.unset)
+            clr('label') ▸ color.values(theme.config.label.fg)
             clr('info')  ▸ color.values(theme.config.info.fg)
         done()
 
@@ -694,6 +776,8 @@ place = v cols ->
         ked.key 'down'
         focused() ▸ 'nutshell.height'
         ked.key 'up'
+        form.head.changed.hasFocus() ▸ true
+        ked.key 'up'
         form.head.defaults.hasFocus() ▸ true
         ked.key 'up'
         form.head.folds.hasFocus() ▸ true
@@ -762,9 +846,9 @@ place = v cols ->
         form.head.cells.rows > 0 ▸ true
         apart = [160..20].every (cols) ->
             resize cols 30
-            [a b] = [form.head.folds.cells form.head.defaults.cells]
-            right = form.cells.x+form.cells.cols
-            (not b.cols or a.x+a.cols <= b.x) and a.x+a.cols <= right and b.x+b.cols <= right
+            fields = [form.head.folds form.head.defaults form.head.changed].map((f) -> f.cells).filter (c) -> c.cols
+            right  = form.cells.x+form.cells.cols
+            fields.every (c i) -> c.x+c.cols <= (fields[i+1]?.x ? right)
         apart ▸ true
         ked.t.size = size
         ked.focus form

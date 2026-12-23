@@ -9,6 +9,7 @@ use                 ◆ configfold
 ###
     a row of a config section: label, value and description
     the value is edited by the field, a base view that fits the type of the value
+    a setting that differs from its default has an icon behind the value that resets it
 
     ☎ fold  row                          # a row of type fold was opened or closed
 
@@ -27,7 +28,7 @@ use                 ◆ configfold
               # entry: it is an entry of a map or list and can be removed
               # item: it is an entry of a list, its path ends with its index and it has no name
               # inLabel: the field is in the label column, unless that one is dropped
-    ❖ columns {section label value info} # each one {x w}, w is 0 when the column is dropped
+    ❖ columns {section label value reset info} # each one {x w}, w is 0 when the column is dropped
 ###
 
     @INFO:   2
@@ -51,7 +52,8 @@ use                 ◆ configfold
         @setColor 'label'       theme.config.label.fg
         @setColor 'label_focus' theme.config.label.focus
         @setColor 'label_hover' theme.config.label.hover
-        @setColor 'label_unset' theme.config.label.unset
+        @setColor 'reset'       theme.config.reset.fg
+        @setColor 'reset_hover' theme.config.reset.hover
         @setColor 'info'        theme.config.info.fg
         @setColor 'info_focus'  theme.config.info.focus
         @setColor 'info_hover'  theme.config.info.hover
@@ -109,8 +111,26 @@ use                 ◆ configfold
 
 #!value
 
-    raw:   => sds.get config.data @path
-    unset: => @type not in ['fold' 'add'] and not @raw()?
+    raw: => sds.get config.data @path
+
+    #  the order of the keys doesn't matter
+
+    @same: a b ->
+
+        ⮐ (a eql b) if not (a is obj) or not (b is obj)
+        keys = Object.keys a
+        keys.length == Object.keys(b).length and keys.every((k) -> a[k] eql b[k])
+
+    #  entries have no default of their own, they belong to the one of their map or list
+
+    isChanged: =>
+
+        ⮐ false if not @spec? or @opt.parent
+
+        value = @raw()
+        ⮐ valid value if not @spec.preset?
+        ⮐ false if not value? and @type != 'fold'
+        not configrow.same(value @preset())
 
     preset: =>
 
@@ -232,8 +252,9 @@ use                 ◆ configfold
     reset: =>
 
         ⮐ @field.set '' if @type == 'add'
-        ⮐  if @type == 'fold' or not @spec? or @opt.entry
-        config.change @path (@spec.preset? ? @preset() : undefined)
+        ⮐  if not @spec? or @opt.entry
+        value = @preset()
+        config.change @path (@spec.preset? ? (clone value) : undefined)
         @sync true
         @synced = false
 
@@ -356,7 +377,7 @@ use                 ◆ configfold
         [x y] = @cells.cellForScreen cell
         ⮐ null if not @cells.inside(x y)
 
-        for key in ['info' 'value' 'label']
+        for key in ['info' 'reset' 'value' 'label']
             column = @columns[key]
             if column.w and x >= column.x
                 ⮐ null if key != 'info' and y+@cut >= 1
@@ -368,6 +389,8 @@ use                 ◆ configfold
     removeCol: => @opt.item ? @columns.label.x+@columns.label.w-1 : @columns.label.x
 
     isRemoveCell: cell => @isEntry() and @columnAt(cell) == 'label' and @cells.cellForScreen(cell)[0] == @removeCol()
+
+    isResetCell: cell => @isChanged() and @columnAt(cell) == 'reset' and @cells.cellForScreen(cell)[0] == @columns.reset.x
 
     drawText: column text fg rows=1 =>
 
@@ -395,9 +418,8 @@ use                 ◆ configfold
         ⮐  if @hidden() or @collapsed()
 
         focus = @field.hasFocus() or @field.isOpen?()
-        unset = @unset()
 
-        label = focus ? @color.label_focus : @over ? @color.label_hover : unset ? @color.label_unset : @color.label
+        label = focus ? @color.label_focus : @over ? @color.label_hover : @color.label
         info  = focus ? @color.info_focus  : @over ? @color.info_hover  : @color.info
 
         if @namer and not @namer.collapsed()
@@ -407,6 +429,9 @@ use                 ◆ configfold
             @drawText @columns.label @label label
 
         @drawText @columns.info  @info  info min(@size configrow.INFO)
+
+        if @columns.reset.w and not @cut and @isChanged()
+            @cells.set_ch_fg @columns.reset.x 0 '⮐' (@overReset ? @color.reset_hover : @color.reset)
 
         if @isEntry() and @over and @columns.label.w and not @cut
             @cells.set_ch_fg @removeCol() 0 '✕' (@overRemove ? @color.remove_hover : @color.remove)

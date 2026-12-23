@@ -47,8 +47,6 @@ use              ◆ configrow
             value = row.raw()
             row.field.count = value is arr ? value.length : @rows.filter((r) -> r.opt.parent == row and r.type != 'add').length
 
-        @foldRow.field.count = @rows.filter((r) => r != @foldRow and not r.opt.parent).length
-
     addValue: path spec value label parent entry=false =>
 
         type = spec?.type ? configrow.guess(value)
@@ -139,17 +137,39 @@ use              ◆ configrow
         text = String(row.raw()).toLowerCase()
         filter.some (w) -> text.includes w
 
+    settings: => @rows.filter (r) => r != @foldRow and not r.opt.parent
+
+    #  the row of the setting an entry belongs to
+
+    settingOf: row =>
+
+        while row.opt.parent
+            row = row.opt.parent
+        row
+
     #  the words of the filter reach into closed folds
+    #  with kept only changed settings are shown, it remembers them so that they stay when they are reset
 
-    filter: words =>
+    filter: words kept =>
 
-        closed = @foldRow.field.closed
+        closed   = @foldRow.field.closed
+        settings = @settings()
+
+        if kept
+            for row in settings
+                kept[row.path.join('.')] = true if row.isChanged()
+            settings = settings.filter (r) -> kept[r.path.join('.')]
+
+        @foldRow.field.count = settings.length
 
         for row in @rows
             if
                 words.length    ➜ row.shown = @isFound(row words)
                 row == @foldRow ➜ row.shown = closed
                                 ➜ row.shown = not closed and not @isClosed(row)
+
+            if kept
+                row.shown = false if empty settings or row != @foldRow and @settingOf(row) not in settings
 
             row.opt.parent.shown = true if words.length and row.shown and row.opt.item
 
