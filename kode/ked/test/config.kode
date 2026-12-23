@@ -2,8 +2,9 @@ use ../../kxk    ▪ noon nfs post sds
 use ../view/base ◆ view toggle slider
 use ../util      ◆ config fileutil harness
 use ../theme     ◆ theme color
+use ../edit      ◆ editor
 
-form     = ked.config
+form    = ked.config
 baseData = config.data
 baseFile = config.file
 size     = ked.t.size
@@ -190,6 +191,38 @@ place = v cols ->
         ked.type '0'
         ked.draw()
         caps().includes('20000')       ▸ true
+        done()
+
+    ▸ a field gets an editor when it is hovered or focused
+
+        open nutshell:{height:20 maxMessageRows:2000} my:{own:'text'}
+        editors = -> Object.keys(editor.instances).filter (n) -> n.startsWith('config.') and n != 'config.filter'
+        ked.draw()
+        editors() ▸ []
+        ked.move middle(row('nutshell.height'))…
+        editors() ▸ ['config.nutshell.height']
+        ked.focus row('my.own').field
+        editors() ▸ ['config.nutshell.height' 'config.my.own']
+        ked.type 'my '
+        ◯ saved() ▸ {nutshell:{height:20 maxMessageRows:2000} my:{own:'my text'}}
+        done()
+
+    ▸ a field looks the same before and after it is edited
+
+        texts = ['plain text' '~/a/b.kode' 'x = 42 + "y"' '日本 wide' 'c #ff8800 d' 'long '.repeat(20)]
+        open my:{num:42 list:['js' 'kode'] texts:Object.assign({} texts)}
+        resize 160 40
+        looks = r ->
+            y = r.field.cells.y
+            [0...160].map (x) -> [ked.screen.get_char(x y) ked.screen.get_fg(x y) ked.screen.get_bg(x y)]
+        for path in ['my.num' 'my.list'].concat texts.map((t i) -> "my.texts.#{i}")
+            r = row path
+            before = looks r
+            ked.focus r.field
+            ked.key 'right'
+            ked.focus form
+            ked.draw()
+            (looks(r) eql before) ▸ true
         done()
 
     ▸ indexed files, dotfiles and sources are source files

@@ -3,7 +3,7 @@ use ../../../kolor  ◆ kulur
 use ../../theme     ◆ theme
 use ../../util      ◆ config
 use ../base         ◆ view input number dropdown toggle slider
-use                 ◆ configfold
+use                 ◆ configfold configtext
 
 ■configrow□view
 ###
@@ -260,10 +260,17 @@ use                 ◆ configfold
             field.on 'action' @onEdit
             ⮐ field
 
+        @caps = @type == 'int'
+
+        field = new configtext @screen id => @makeInput(id)
+        field.setColor 'bg' @color.field
+        field
+
+    makeInput: id =>
+
         if @type == 'int'
             field = new number @screen id min:(@spec?.min ? 0) max:@spec?.max percent:@spec?.percent
             field.on 'valueChange' @onEdit
-            @caps = true
         else
             field = new input @screen id
             field.on 'action' (what) => @onEdit() if what == 'change' and @type != 'add'
@@ -330,7 +337,7 @@ use                 ◆ configfold
         widened = @type == 'int' and w > @field.cells.cols > 0
 
         @field.layout fx y w fh
-        @field.state.adjustViewForMainCursor() if widened
+        @field.adjustView() if widened
 
         if @namer
             nw = @canRename() ? columns.label.w-configrow.INDENT-1 : 0

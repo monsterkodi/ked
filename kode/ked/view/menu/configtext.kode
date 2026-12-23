@@ -1,0 +1,88 @@
+use ../../../kxk ▪ kseg kstr
+use ../../util   ◆ syntax
+use ../base      ◆ view
+
+■configtext□view
+###
+    the text or number field of a config row
+    shows its text without an editor until it is hovered or focused, the input made then takes over
+
+    ❖ make  -> input   # creates the input with the name of this view
+###
+
+    @: @screen @name @make ->
+
+        super @screen @name
+
+        @text = ''
+
+        @setFocusable()
+
+    del: =>
+
+        @setFocusable false
+        @input?.del()
+        @unregister()
+
+    edit: =>
+
+        ⮐ @input if @input
+
+        @input = @make()
+        @input.set @text
+        @input.layout @cells.x @cells.y @cells.cols @cells.rows
+        @input
+
+    current: => @input ? @input.current() : @text
+
+    set: text =>
+
+        @text = text
+        @input?.set text
+
+    changeValue: value => @edit().changeValue value
+
+    hasFocus:  => @input?.hasFocus() == true
+    grabFocus: => @edit().grabFocus()
+    onFocus: name => @edit().onFocus name if name == @name and not @input
+
+    onKey: key event => @edit().onKey key event
+    onWheel:   event => @input?.onWheel event
+
+    onMouse: event =>
+
+        ⮐  if @hidden() or @collapsed()
+
+        @edit() if not event.handled and @cells.isInsideEvent(event)
+        @input?.onMouse event
+
+    layout: x y w h =>
+
+        super x y w h
+        @input?.layout x y w h
+
+    adjustView: => @input?.state.adjustViewForMainCursor()
+
+    draw: =>
+
+        ⮐  if @hidden() or @collapsed()
+        ⮐ @edit().draw() if @input or valid kstr.colorRanges(@text) # only the editor draws color pills
+
+        segl = kseg @text
+
+        if @drawn != @text
+            @drawn   = @text
+            @syntax ?= new syntax "#{@name}.syntax"
+            @syntax.setSegls [segl]
+
+        classes = @syntax.getClasses 0
+        x = 0
+        for seg,i in segl
+            w = max 1 kseg.segWidth(seg)
+            break if x+w > @cells.cols
+            @cells.add_scaled x 0 seg @syntax.getColor(i 0 classes[i]) @color.bg 1 0
+            x += w
+
+        @cells.bg_fill x 0 -1 0 @color.bg if x < @cells.cols
+
+export configtext
