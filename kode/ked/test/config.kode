@@ -26,8 +26,8 @@ small =
         enable:               {type:'bool' preset:false info:'show the minimap'}
         clickOffset:          {type:'int' preset:0 min:0 info:'rows shown above a clicked spot'}
     scale:
-        md:                   {type:'map' entry:'int' value:2 min:1 max:7 info:'markdown sizes' preset:{h1:7 h2:4}}
-        kode:                 {type:'map' entry:'int' value:2 min:1 max:7 info:'kode sizes' preset:{class:7 bang:7}}
+        md:                   {type:'map' entry:'int' value:2 min:1 max:7 fold:false info:'markdown sizes' preset:{h1:7 h2:4}}
+        kode:                 {type:'map' entry:'int' value:2 min:1 max:7 fold:false info:'kode sizes' preset:{class:7 bang:7}}
     zen:
         enable:               {type:'bool' preset:false info:'hide the title and the gutter'}
     spell:
@@ -36,10 +36,10 @@ small =
     project:
         ignore:               {type:'words' info:'names that are not indexed'}
     files:
-        filetypes:            {type:'map' entry:'choice' value:'txt' choices:'js md noon txt zig' fold:true info:'syntax of files' preset:{config:'noon'}}
-        sources:              {type:'list' fold:true info:'files that are searched' preset:['ts' 'js']}
-        images:               {type:'list' fold:true info:'files that are shown as images' preset:['png' 'jpg']}
-        counterparts:         {type:'map' entry:'words' fold:true info:'extensions to jump to' preset:{cc:['hpp' 'h']}}
+        filetypes:            {type:'map' entry:'choice' value:'txt' choices:'js md noon txt zig' info:'syntax of files' preset:{config:'noon'}}
+        sources:              {type:'list' info:'files that are searched' preset:['ts' 'js']}
+        images:               {type:'list' info:'files that are shown as images' preset:['png' 'jpg']}
+        counterparts:         {type:'map' entry:'words' info:'extensions to jump to' preset:{cc:['hpp' 'h']}}
 
 describe = schema ->
     for key in Object.keys(configschema)

@@ -130,7 +130,6 @@ files
         entry               choice
         value               txt
         choices             kulur.exts
-        fold                true
         info                syntax of files without extension
         preset
             config          noon
@@ -139,28 +138,23 @@ files
             .todo           md
     indexed
         list
-        fold                true
         info                code files that are searched and previewed
         preset              kode mm zig cc c h hpp cpp nim kim lua kua
     dotfiles
         list
-        fold                true
         info                dotfiles that are searched and previewed
         preset              bashrc bash_history gitconfig gitignore_global lesshst npmrc nvimrc profile zprofile zsh_history zshrc
     sources
         list
-        fold                true
         info                other files that are searched and previewed
         preset              ts js mjs swift styl css pug html md noon json txt log sh fish py frag vert config toml conf gitignore plist todo
     images
         list
-        fold                true
         info                files that are shown as images
         preset              png jpg jpeg gif tiff pxm icns webp
     counterparts
         map
         entry               words
-        fold                true
         info                extensions to jump to from a file, the first one that exists
         preset
             mm              h

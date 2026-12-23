@@ -82,7 +82,7 @@ use              ◆ configrow
     addFold: path spec label parent =>
 
         key = path.join '.'
-        @folds[key] ?= spec?.fold == true
+        @folds[key] ?= spec? and spec.fold != false
         row = new configrow @screen path spec label:label parent:parent type:'fold' inLabel:empty(label)
         row.foldKey = key
         row.setClosed @folds[key]
