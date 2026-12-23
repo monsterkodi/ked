@@ -82,10 +82,6 @@ scale
 zen
     enable                  . bool      . preset false                          . hide the title and the gutter
 
-fishy
-    log                     . bool      . preset false                          . log smells of kode files when they load
-    ipc                     . bool      . preset false                          . let the ked mcp ask for diagnostics
-
 links
     preview                 . bool      . preset true                           . tint the background of links
 
@@ -106,23 +102,20 @@ novim
 macro
     appendMenu              . bool      . preset true                           . add the entries of the menu to the macros
 
-project
-    maxDepth                . int       . preset 4 . min 1 . max 20             . folder levels that are indexed
-    ignore                  . words                                             . names that are not indexed
-
-log
-    memory                  . bool      . preset false                          . log the memory usage
-
 coco
     enable                  . bool      . preset false                          . start claude in the nutshell
 
-searcher
-    exclude                 . words                                             . folders that are not searched
-
 diff
     similarity              . slider    . preset 0.4 . min 0 . max 1 . step 0.05 . how alike lines are to be shown as changed
-    soloShowsDeletedLines   . bool      . preset true                            . show deleted lines in the single view
-    ignore                  . words     . preset js                              . file extensions without diffs
+    soloShowsDeletedLines   . bool      . preset true                            . show deleted lines in the single column view
+    ignore                  . words     . preset js                              . files to exclude from commit diffs
+
+project
+    maxDepth                . int       . preset 4 . min 1 . max 20             . folder levels that are indexed
+    ignore                  . list                                              . names that are not indexed
+
+searcher
+    exclude                 . words                                             . folders that are not searched
 
 files
     filetypes
@@ -176,3 +169,10 @@ files
             html            pug
             css             styl
             styl            css
+            
+fishy
+    log                     . bool      . preset false                          . log smells of kode files when they load
+    ipc                     . bool      . preset false                          . let the ked mcp ask for diagnostics
+            
+log
+    memory                  . bool      . preset false                          . log the memory usage

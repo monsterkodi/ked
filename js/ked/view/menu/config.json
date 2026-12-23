@@ -222,18 +222,6 @@
       "hide": "the title and the gutter"
     }
   },
-  "fishy": {
-    "log": {
-      "bool": null,
-      "preset": false,
-      "log": "smells of kode files when they load"
-    },
-    "ipc": {
-      "bool": null,
-      "preset": false,
-      "let": "the ked mcp ask for diagnostics"
-    }
-  },
   "links": {
     "preview": {
       "bool": null,
@@ -295,37 +283,11 @@
       "add": "the entries of the menu to the macros"
     }
   },
-  "project": {
-    "maxDepth": {
-      "int": null,
-      "preset": 4,
-      "min": 1,
-      "max": 20,
-      "folder": "levels that are indexed"
-    },
-    "ignore": {
-      "words": null,
-      "names": "that are not indexed"
-    }
-  },
-  "log": {
-    "memory": {
-      "bool": null,
-      "preset": false,
-      "log": "the memory usage"
-    }
-  },
   "coco": {
     "enable": {
       "bool": null,
       "preset": false,
       "start": "claude in the nutshell"
-    }
-  },
-  "searcher": {
-    "exclude": {
-      "words": null,
-      "folders": "that are not searched"
     }
   },
   "diff": {
@@ -340,12 +302,31 @@
     "soloShowsDeletedLines": {
       "bool": null,
       "preset": true,
-      "show": "deleted lines in the single view"
+      "show": "deleted lines in the single column view"
     },
     "ignore": {
       "words": null,
       "preset": "js",
-      "file": "extensions without diffs"
+      "files": "to exclude from commit diffs"
+    }
+  },
+  "project": {
+    "maxDepth": {
+      "int": null,
+      "preset": 4,
+      "min": 1,
+      "max": 20,
+      "folder": "levels that are indexed"
+    },
+    "ignore": {
+      "list": null,
+      "names": "that are not indexed"
+    }
+  },
+  "searcher": {
+    "exclude": {
+      "words": null,
+      "folders": "that are not searched"
     }
   },
   "files": {
@@ -407,6 +388,25 @@
         "css": "styl",
         "styl": "css"
       }
+    }
+  },
+  "fishy": {
+    "log": {
+      "bool": null,
+      "preset": false,
+      "log": "smells of kode files when they load"
+    },
+    "ipc": {
+      "bool": null,
+      "preset": false,
+      "let": "the ked mcp ask for diagnostics"
+    }
+  },
+  "log": {
+    "memory": {
+      "bool": null,
+      "preset": false,
+      "log": "the memory usage"
     }
   }
 }
