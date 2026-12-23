@@ -685,14 +685,8 @@ use zlib
         
         ⮐  if empty @cellsz
         
-        cx = int px/@cellsz[0]
-        cy = int py/@cellsz[1]        
-        
-        event =
-            type:   'release'
-            cell:   [cx cy]
-            pixel:  [px py]
-        
+        event = type:'release'
+
         mods = []
         mods.push 'shift' if code & 0b00100
         mods.push 'alt'   if code & 0b01000
@@ -728,7 +722,38 @@ use zlib
                 1 ➜ 'middle'
                 2 ➜ 'right'
 
+        event.pixel = @dragPixel event.type [px py]
+        event.cell  = [int(event.pixel[0]/@cellsz[0]) int(event.pixel[1]/@cellsz[1])]
+
         event
+
+    dragPixel: type raw =>
+
+        if type == 'press'
+            @dragged = raw:raw shift:[0 0]
+            ⮐ raw
+
+        ⮐ raw if not @dragged or empty @pixels or type not in ['drag' 'release']
+
+        [w h]   = @pixels
+        [lx ly] = @dragged.raw
+        [sx sy] = @dragged.shift
+        [x y]   = raw
+
+        inside  = 0 <= x <= w and 0 <= y <= h
+        jumped  = abs(x-lx) > w or abs(y-ly) > h
+        shifted = sx != 0 or sy != 0
+
+        if inside or (jumped and shifted)
+            @dragged.shift = [0 0]
+        else if jumped
+            @dragged.shift = [lx-x ly-y]
+
+        @dragged.raw = raw
+        [sx sy] = @dragged.shift
+        delete @dragged if type == 'release'
+
+        [x+sx y+sy]
             
     emitMouseEvent: event =>
         

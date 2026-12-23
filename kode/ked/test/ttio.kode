@@ -159,6 +159,23 @@ pasteKeys = (chunks) ->
         clicks[0].button  ▸ 'left'
         clicks[0].cell    ▸ [10 4]
 
+    ▸ a drag onto another monitor continues
+
+        t = new ttio headless:true input:false
+        t.cellsz = [10 20]
+        t.pixels = [2756 1968]
+        seen = []
+        t.on 'mouse' (event) -> seen.push event.pixel
+        dragged = reports... ->
+            seen = []
+            for report in reports ➜ t.onData Buffer.from("\x1b[<#{report}")
+            seen
+
+        dragged('0;1309;1548M' '32;866;2775M' '32;5035;-2299M' '32;5009;-2248M' '0;5009;-2248m') ▸ [[1309 1548] [866 2775] [866 2775] [840 2826] [840 2826]]
+        dragged('0;900;1900M' '32;5035;-2299M' '32;900;2700M' '32;900;1800M')                    ▸ [[900 1900] [900 1900] [900 2700] [900 1800]]
+        dragged('0;900;1900M' '32;5035;-2299M' '32;900;1800M' '32;900;1700M')                    ▸ [[900 1900] [900 1900] [900 1800] [900 1700]]
+        dragged('0;900;300M' '32;900;-20M' '32;900;-400M' '0;900;-400m' '35;900;1900M')          ▸ [[900 300] [900 -20] [900 -400] [900 -400] [900 1900]]
+
   ▸ terminal paste
 
         pasteKeys ['\x1b[200~■\x1b[201~']                    ▸ pastes:1 keys:[]
