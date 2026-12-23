@@ -38,9 +38,9 @@ indent
 scale
     enable                  . type bool . preset true . info show headers and comments in larger sizes
     font                    . type text . info font of cut lines, empty for the one of kitty
-    md                      . type map . entry int . min 1 . max 7 . info markdown sizes
-    kode                    . type map . entry int . min 1 . max 7 . info kode sizes
-    noon                    . type map . entry int . min 1 . max 7 . info noon sizes
+    md                      . type map . entry int . preset 2 . min 1 . max 7 . info markdown sizes
+    kode                    . type map . entry int . preset 2 . min 1 . max 7 . info kode sizes
+    noon                    . type map . entry int . preset 2 . min 1 . max 7 . info noon sizes
 
 zen
     enable                  . type bool . preset false . info hide the title and the gutter
@@ -88,7 +88,7 @@ diff
     ignore                  . type list . preset js . info file extensions without diffs
 
 files
-    filetypes               . type map . entry choice . choices kulur.exts . fold true . info syntax of files without extension
+    filetypes               . type map . entry choice . preset txt . choices kulur.exts . fold true . info syntax of files without extension
     sources                 . type words . title extensions . fold true . info files that are indexed and previewed
 
 theme

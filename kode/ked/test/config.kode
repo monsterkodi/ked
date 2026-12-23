@@ -45,6 +45,12 @@ labels = ->
     ked.draw()
     form.shownRows().map (r) -> r.path.join '.'
 
+unfold = path ->
+    row(path).field.change false
+    ked.draw()
+
+adder = -> form.shownRows().find (r) -> r.type == 'add' and r.path.join('.') == 'files.filetypes'
+
 focused = -> form.focusRow()?.path.join '.'
 middle  = r -> [r.field.cells.x+1 r.field.cells.y]
 wide    = -> ['section' 'label' 'value' 'info'].filter (k) -> form.columns[k].w
@@ -293,6 +299,86 @@ place = v cols ->
         ked.row(b.cells.y).includes('minHeight')   ▸ true
         done()
 
+  ▸ entries
+
+    ▸ a typed name adds an entry
+
+        open files:{filetypes:{kk:'js'} sources:['js']}
+        unfold 'files.filetypes'
+        ked.focus adder().field
+        ked.type 'where'
+        ked.key 'return'
+        focused() ▸ 'files.filetypes.where'
+        Object.keys(config.get('files.filetypes')) ▸ ['kk' 'where']
+        form.focusRow().field.pick 'zig'
+        ◯ saved() ▸ {files:{filetypes:{kk:'js' where:'zig'} sources:['js']}}
+        adder().field.current() ▸ ''
+        done()
+
+    ▸ a name that exists is focused and keeps its value
+
+        open files:{filetypes:{kk:'js' ked:'zig'}}
+        unfold 'files.filetypes'
+        ked.focus adder().field
+        ked.type 'kk'
+        ked.key 'return'
+        focused() ▸ 'files.filetypes.kk'
+        config.get('files.filetypes') ▸ {kk:'js' ked:'zig'}
+        done()
+
+    ▸ esc clears the name before it closes the view
+
+        open {}
+        unfold 'files.filetypes'
+        ked.focus adder().field
+        ked.type 'x'
+        ked.key 'esc'
+        form.visible()          ▸ true
+        adder().field.current() ▸ ''
+        ked.key 'esc'
+        form.visible()          ▸ false
+        done()
+
+    ▸ backspace removes an entry
+
+        open files:{filetypes:{'.a':'js' b:'md' c:'zig'} sources:['js']}
+        unfold 'files.filetypes'
+        ked.focus row('files.filetypes..a').field
+        ked.key 'backspace'
+        config.get('files.filetypes') ▸ {b:'md' c:'zig'}
+        focused() ▸ 'files.filetypes.b'
+        ked.key 'backspace'
+        ked.key 'backspace'
+        adder().field.hasFocus() ▸ true
+        ◯ saved() ▸ {files:{sources:['js']}}
+        done()
+
+    ▸ a click on the cross removes an entry
+
+        open files:{filetypes:{a:'js' b:'md'}}
+        resize 160 40
+        unfold 'files.filetypes'
+        r = row 'files.filetypes.a'
+        x = r.cells.x+form.columns.label.x
+        cross = -> ked.row(r.cells.y).includes '✕'
+        cross() ▸ false
+        ked.focus r.field
+        cross() ▸ false
+        ked.move x+3 r.cells.y
+        cross() ▸ true
+        ked.screen.get_fg(x r.cells.y) ▸ color.values(theme.config.entry.remove)
+        ked.move x r.cells.y
+        ked.screen.get_fg(x r.cells.y) ▸ color.values(theme.config.entry.hover)
+        ked.move x+3 r.cells.y
+        ked.screen.get_fg(x r.cells.y) ▸ color.values(theme.config.entry.remove)
+        ked.move x r.cells.y+1
+        cross() ▸ false
+        ked.click x+3 r.cells.y
+        config.get('files.filetypes') ▸ {a:'js' b:'md'}
+        ked.click x r.cells.y
+        config.get('files.filetypes') ▸ {b:'md'}
+        done()
+
   ▸ focus
 
     ▸ up, down and tab walk through the rows
@@ -353,6 +439,17 @@ place = v cols ->
             ked.click r.cells.x+form.columns[key].x r.cells.y
             focused() ▸ 'zen.enable'
             config.get('zen.enable') ▸ (key == 'label')
+        done()
+
+    ▸ a click beside a fold opens and closes it
+
+        open files:{filetypes:{kk:'js'}}
+        resize 160 40
+        for key in ['label' 'info']
+            r = row 'files.filetypes'
+            ked.click r.cells.x+form.columns[key].x r.cells.y
+            focused() ▸ 'files.filetypes'
+            labels().includes('files.filetypes.kk') ▸ (key == 'label')
         done()
 
     ▸ the wheel changes the focused field under it

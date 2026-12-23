@@ -391,6 +391,11 @@
       "focus": "#fb0",
       "hover": "#fb0"
     },
+    "entry": {
+      "add": "#666",
+      "remove": "#a33",
+      "hover": "#f66"
+    },
     "filter": {
       "focus": "#226",
       "blur": "#222"

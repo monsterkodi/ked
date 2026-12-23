@@ -45,7 +45,7 @@ use              ◆ configrow
         for row in @rows
             continue if row.type != 'fold'
             value = row.raw()
-            row.field.count = value is arr ? value.length : @rows.filter((r) -> r.opt.parent == row).length
+            row.field.count = value is arr ? value.length : @rows.filter((r) -> r.opt.parent == row and r.type != 'add').length
 
         @foldRow.field.count = @rows.filter((r) => r != @foldRow and not r.opt.parent).length
 
@@ -60,10 +60,11 @@ use              ◆ configrow
         if type != 'map'
             ⮐ @addRow new configrow(@screen path spec label:label parent:parent entry:entry)
 
-        ⮐  if empty value
+        ⮐  if empty value and not spec?.entry
 
         row = @addFold path spec label parent
         @addEntries path spec value row
+        @addRow new configrow(@screen path spec parent:row type:'add' inLabel:true) if spec?.entry
 
     addEntries: path spec value parent =>
 
@@ -125,7 +126,7 @@ use              ◆ configrow
 
         for row in @rows
             if
-                words.length    ➜ row.shown = row.type != 'fold' and @matches(row words)
+                words.length    ➜ row.shown = row.type not in ['fold' 'add'] and @matches(row words)
                 row == @foldRow ➜ row.shown = closed
                                 ➜ row.shown = not closed and not @isClosed(row)
 

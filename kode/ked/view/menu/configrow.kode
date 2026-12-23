@@ -18,24 +18,29 @@ use                 ◆ configfold
               # choices: space separated, or kulur.exts
               # entry: the type of the entries of a map
               # fold: a map or words that start closed, title: the label of the words below their fold
-    ❖ rowopt  {label parent type inLabel}
+    ❖ rowopt  {label parent type inLabel entry}
+              # type: fold, or add for the row that takes the name of a new entry of the map at path
               # parent: the fold row this row is below of
+              # entry: it is an entry of a map and can be removed
               # inLabel: the field is in the label column, unless that one is dropped
     ❖ columns {section label value info} # each one {x w}, w is 0 when the column is dropped
 ###
 
     @NARROW: toggle:toggle.WIDTH number:10
     @INFO:   2
+    @INDENT: 2
+    @ADD:    8
 
     @: @screen @path @spec @opt={} ->
 
         id = "config.#{@path.join '.'}"
-        id = "#{id}.fold" if @opt.type == 'fold'
+        id = "#{id}.#{@opt.type}" if @opt.type
 
         super @screen "#{id}.row"
 
         @label = @opt.label ? ''
         @info  = @spec?.info ? ''
+        @info  = '' if @opt.type == 'add'
         @type  = @opt.type ? @spec?.type ? configrow.guess(@raw())
         @shown = true
         @caps  = false
@@ -49,6 +54,9 @@ use                 ◆ configfold
         @setColor 'info_hover'  theme.config.info.hover
         @setColor 'field'       theme.config.field.bg
         @setColor 'field_focus' theme.config.field.focus
+        @setColor 'add'         theme.config.entry.add
+        @setColor 'remove'      theme.config.entry.remove
+        @setColor 'remove_hover' theme.config.entry.hover
 
         @field = @makeField id
         @sync()
@@ -96,7 +104,7 @@ use                 ◆ configfold
 #!value
 
     raw:   => sds.get config.data @path
-    unset: => @type != 'fold' and not @raw()?
+    unset: => @type not in ['fold' 'add'] and not @raw()?
 
     preset: =>
 
@@ -106,7 +114,8 @@ use                 ◆ configfold
 
     value: => @raw() ? @preset() ? ''
 
-    isText: => @type in ['int' 'text' 'list' 'words']
+    isText:  => @type in ['int' 'text' 'list' 'words' 'add']
+    isEntry: => @opt.entry == true and @spec?
 
     read: =>
 
@@ -128,7 +137,7 @@ use                 ◆ configfold
 
     sync: force=false =>
 
-        ⮐  if @type == 'fold'
+        ⮐  if @type in ['fold' 'add']
         ⮐  if @synced and not force and (@field.hasFocus() and @isText() or @read() eql @value())
         @synced = true
         @fill @value()
@@ -137,13 +146,31 @@ use                 ◆ configfold
 
         value = @read()
         ⮐  if value eql @value()
+        ⮐  if value == '' and @opt.entry
         value = undefined if value == '' and @spec?
         config.change @path value
 
+    addEntry: =>
+
+        name = @field.current().trim()
+        ⮐ null if empty name or name.startsWith '|'
+
+        path = @path.concat [name]
+        if not sds.get(config.data path)?
+            @field.set ''
+            config.change path (@spec.preset ? '')
+        path
+
+    remove: =>
+
+        parent = @path.slice 0 -1
+        last   = Object.keys(sds.get(config.data parent)).length == 1
+        config.change (last ? parent : @path) undefined
+
     reset: =>
 
-        ⮐  if @type == 'fold' or not @spec?
-        ⮐  if @opt.entry
+        ⮐ @field.set '' if @type == 'add'
+        ⮐  if @type == 'fold' or not @spec? or @opt.entry
         config.change @path (@spec.preset? ? @preset() : undefined)
         @sync true
         @synced = false
@@ -183,7 +210,7 @@ use                 ◆ configfold
             @caps = true
         else
             field = new input @screen id
-            field.on 'action' (what) => @onEdit() if what == 'change'
+            field.on 'action' (what) => @onEdit() if what == 'change' and @type != 'add'
             @caps = true
 
         field.drawUnfocusedCursors = false
@@ -225,10 +252,15 @@ use                 ◆ configfold
         @cut     = cut
         @layout x y cols rows
 
-        column = @opt.inLabel and columns.label.w ? columns.label : columns.value
+        least  = @type == 'add' ? configrow.ADD : 1
+        column = @opt.inLabel and columns.label.w >= least ? columns.label : columns.value
 
         w  = @fieldWidth column.w
         fx = x + column.x
+
+        if @type == 'add' and column == columns.label
+            fx += configrow.INDENT
+            w  -= configrow.INDENT
 
         if @caps or @type == 'words'
             fx += 1
@@ -256,6 +288,8 @@ use                 ◆ configfold
                 ⮐ key
         null
 
+    isRemoveCell: cell => @isEntry() and @columnAt(cell) == 'label' and @cells.cellForScreen(cell)[0] == @columns.label.x
+
     drawText: column text fg rows=1 =>
 
         ⮐  if not column.w
@@ -280,9 +314,12 @@ use                 ◆ configfold
         @drawText @columns.label @label label
         @drawText @columns.info  @info  info min(@size configrow.INFO)
 
+        if @isEntry() and @over and @columns.label.w and not @cut
+            @cells.set_ch_fg @columns.label.x 0 '✕' (@overRemove ? @color.remove_hover : @color.remove)
+
         if (@caps or @type == 'words') and not @field.collapsed()
             bg    = @field.hasFocus() ? @color.field_focus : @color.field
-            left  = @columns.value.x
+            left  = @field.cells.x - @cells.x - 1
             right = left + @field.cells.cols + 1
             empty = @cells.get_bg left 0
             if @caps
@@ -293,5 +330,8 @@ use                 ◆ configfold
                 @cells.fill_col right 0 @field.cells.rows-1 ' ' null bg
 
         @field.draw()
+
+        if @type == 'add' and not focus and not @field.collapsed() and empty @field.current()
+            @cells.set_ch_fg @field.cells.x-@cells.x 0 '+' @color.add
 
 export configrow

@@ -329,7 +329,7 @@ import schema from './config.json' with { type: "json" }
         event = Object.assign {} event combo:'space' if event.combo == ' ' # a terminal without the kitty encoding
 
         switch event.combo
-            'esc'            ➜ ⮐ @filter.visible() ? @hideFilter() : @close()
+            'esc'            ➜ ⮐ @clearName() or @filter.visible() ? @hideFilter() : @close()
             'cmd+f' 'ctrl+f' ➜ ⮐ @showFilter()
             'shift+tab'      ➜ ⮐ @moveFocus -1
             'tab'            ➜ ⮐ @moveFocus 1
@@ -347,6 +347,7 @@ import schema from './config.json' with { type: "json" }
                 @reveal = row
                 @arrange()
             ⮐ @resetRow row if event.combo == 'shift+backspace' or event.combo == 'backspace' and not text
+            ⮐ @addEntry row if event.combo == 'return' and row.type == 'add'
             if row.type == 'words' and event.combo in ['up' 'down']
                 ⮐ true if row.field.onKey key event
 
@@ -374,6 +375,31 @@ import schema from './config.json' with { type: "json" }
 
     resetRow: row =>
 
+        ⮐ @removeEntry row if row.isEntry()
+        row.reset()
+        true
+
+#!entries
+
+    addEntry: row =>
+
+        path = row.addEntry()
+        @focusField @shownRows().find((r) -> r.isEntry() and r.path eql path) if path
+        true
+
+    removeEntry: row =>
+
+        index = @shownRows().indexOf row
+        row.remove()
+        @arrange()
+        rows = @shownRows()
+        @focusField rows[min index rows.length-1]
+        true
+
+    clearName: =>
+
+        row = @focusRow()
+        ⮐ false if row?.type != 'add' or empty row.field.current()
         row.reset()
         true
 
@@ -385,8 +411,10 @@ import schema from './config.json' with { type: "json" }
         for section in @sections
             for row in section.rows
                 over = @mouseCell? and not row.collapsed() and row.columnAt(@mouseCell)?
-                changed = true if over != row.over
+                cross = over and row.isRemoveCell(@mouseCell)
+                changed = true if over != row.over or cross != row.overRemove
                 row.over = over
+                row.overRemove = cross
                 row.field.over = over
         changed
 
@@ -422,9 +450,12 @@ import schema from './config.json' with { type: "json" }
 
         for row in @shownRows()
             continue if row.collapsed()
+            ⮐ @removeEntry row if row.isRemoveCell cell
             if row.columnAt(cell) in ['label' 'info']
                 @focusField row
-                row.field.change not(row.field.current()) if row.type == 'bool'
+                switch row.type
+                    'bool' ➜ row.field.change not(row.field.current())
+                    'fold' ➜ row.field.change not(row.field.closed)
                 ⮐ true
         false
 
