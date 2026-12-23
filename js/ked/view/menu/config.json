@@ -1,4 +1,22 @@
 {
+  "theme": {
+    "vibrant": {
+      "slider": null,
+      "preset": 0.8,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "info": "saturation of the colors"
+    },
+    "lightness": {
+      "slider": null,
+      "preset": 1,
+      "min": 0,
+      "max": 2,
+      "step": 0.05,
+      "info": "brightness of the colors"
+    }
+  },
   "nutshell": {
     "height": {
       "int": null,
@@ -398,24 +416,6 @@
         "css": "styl",
         "styl": "css"
       }
-    }
-  },
-  "theme": {
-    "vibrant": {
-      "slider": null,
-      "preset": 0.8,
-      "min": 0,
-      "max": 1,
-      "step": 0.05,
-      "info": "saturation of the colors"
-    },
-    "lightness": {
-      "slider": null,
-      "preset": 1,
-      "min": 0,
-      "max": 2,
-      "step": 0.05,
-      "info": "brightness of the colors"
     }
   }
 }

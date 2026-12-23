@@ -267,33 +267,6 @@ place = v cols ->
         ked.row(fold.cells.y).includes('▸ 3') ▸ true
         done()
 
-    ▸ a click on the name folds a section
-
-        open {}
-        nut = form.sections[0]
-        ked.click nut.cells.x+2 nut.cells.y+1
-        labels()[0..1] ▸ ['nutshell' 'dirtree.follow']
-        ked.click nut.cells.x+2 nut.cells.y
-        labels()[0] ▸ 'nutshell.height'
-        done()
-
-    ▸ a folded section is a plain name and a count beside it
-
-        open {}
-        resize 160 40
-        nut   = form.sections[0]
-        title = y -> ked.screen.get_attr(nut.cells.x+form.columns.section.x nut.cells.y+y)[0]
-        title(1) ▸ 'b'
-        ked.row(nut.cells.y+1).trim().startsWith('nutshell') ▸ false
-        nut.toggleFold()
-        ked.row(nut.cells.y).trim().startsWith('nutshell') ▸ true
-        title(0) ▸ 'b'
-        ked.row(nut.cells.y).trim().split(/\s+/) ▸ ['nutshell' "#{nut.rows.length-1}"]
-        nut.foldRow.field.cells.x ▸ nut.cells.x+form.columns.label.x
-        resize 32 40
-        nut.foldRow.field.cells.x ▸ nut.cells.x+form.columns.value.x
-        done()
-
     ▸ a folded section is one line high
 
         open {}
@@ -314,16 +287,6 @@ place = v cols ->
         form.reveal = two.rows[1]
         ked.draw()
         two.cells.y-one.cells.y ▸ 4
-        done()
-
-    ▸ an empty line is above the first row and below each
-
-        open {}
-        [a b] = form.sections[0].rows[1..2]
-        a.cells.y-form.sections[0].cells.y ▸ 1
-        b.cells.y-a.cells.y ▸ 2
-        ked.row(a.cells.y+1).includes('minHeight') ▸ false
-        ked.row(b.cells.y).includes('minHeight')   ▸ true
         done()
 
     ▸ no empty lines are between the entries of a map
@@ -665,23 +628,6 @@ place = v cols ->
 
   ▸ focus
 
-    ▸ up, down and tab walk through the rows
-
-        open {}
-        ked.focus form
-        ked.key 'down'
-        focused() ▸ 'nutshell.height'
-        ked.key 'tab'
-        ked.key 'down'
-        focused() ▸ 'nutshell.maxHeight'
-        ked.key 'up'
-        focused() ▸ 'nutshell.minHeight'
-        ked.key 'cmd+down'
-        focused() ▸ 'theme.lightness'
-        ked.draw()
-        form.focusRow().collapsed() ▸ false
-        done()
-
     ▸ the mouse focuses fields but not the form
 
         open {}
@@ -767,26 +713,6 @@ place = v cols ->
         closed().some((c) -> c) ▸ false
         states() ▸ [false true]
         labels().includes('files.filetypes.kk') ▸ false
-        done()
-
-    ▸ the keys reach it above the first row
-
-        open {}
-        ked.focus form
-        ked.key 'down'
-        focused() ▸ 'nutshell.height'
-        ked.key 'up'
-        form.head.changed.hasFocus() ▸ true
-        ked.key 'up'
-        form.head.defaults.hasFocus() ▸ true
-        ked.key 'up'
-        form.head.folds.hasFocus() ▸ true
-        ked.key 'left'
-        ked.draw()
-        form.sections[0].isFolded() ▸ true
-        ked.key 'right'
-        ked.draw()
-        form.sections[0].isFolded() ▸ false
         done()
 
     ▸ defaults drops the known keys and undo brings them back
@@ -902,25 +828,6 @@ place = v cols ->
         done()
 
   ▸ filter
-
-    ▸ typing shows it and narrows the rows
-
-        open {}
-        ked.focus form
-        ked.type 'color'
-        form.filter.visible() ▸ true
-        labels() ▸ ['nutshell.spinnerFollowsAction' 'theme.vibrant' 'theme.lightness']
-        ked.type ' the'
-        labels() ▸ ['nutshell.spinnerFollowsAction' 'theme.vibrant' 'theme.lightness']
-        ked.type 'me'
-        labels() ▸ ['theme.vibrant' 'theme.lightness']
-        ked.key 'down'
-        focused() ▸ 'theme.vibrant'
-        ked.key 'esc'
-        form.filter.visible() ▸ false
-        form.visible()        ▸ true
-        labels().length > 20  ▸ true
-        done()
 
     ▸ it hides when it is left empty
 

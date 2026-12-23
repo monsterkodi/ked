@@ -80,22 +80,22 @@
     "bg": "#210"
   },
   "markd": {
-    "code": "#333",
-    "code kode": "#220",
+    "code": "#222",
+    "code md": "#222",
+    "code txt": "#333",
+    "code kode": "#020",
+    "code noon": "#020",
+    "code coffee": "#020",
     "code js": "#202",
-    "code coffee": "#210",
-    "code noon": "#201",
-    "code json": "#102",
-    "code sh": "#020",
-    "code py": "#012",
-    "code md": "#212",
-    "code css": "#200",
-    "code styl": "#102",
-    "code html": "#112",
-    "code cpp": "#122",
-    "code lua": "#112",
-    "code nim": "#121",
-    "code txt": "#113",
+    "code json": "#202",
+    "code css": "#202",
+    "code styl": "#202",
+    "code html": "#202",
+    "code sh": "#300",
+    "code py": "#300",
+    "code cpp": "#113",
+    "code lua": "#113",
+    "code nim": "#113",
     "table line": "#333",
     "table header": "#222",
     "table row": "#111"
@@ -330,6 +330,20 @@
       "arrow": "#f80"
     }
   },
+  "slider": {
+    "bg": "#0c0c0c",
+    "fill": "#55a",
+    "knob": "#88f",
+    "track": "#222",
+    "value": "#888",
+    "focus": {
+      "bg": "#222",
+      "fill": "#88f",
+      "knob": "#aaf",
+      "track": "#555",
+      "value": "#fff"
+    }
+  },
   "toggle": {
     "off": {
       "groove": "#2a2a2a",
@@ -348,20 +362,6 @@
       }
     }
   },
-  "slider": {
-    "bg": "#0c0c0c",
-    "fill": "#55a",
-    "track": "#333",
-    "knob": "#88f",
-    "value": "#888",
-    "focus": {
-      "bg": "#222",
-      "fill": "#88f",
-      "track": "#555",
-      "knob": "#fb0",
-      "value": "#fb0"
-    }
-  },
   "config": {
     "bg": "#161616",
     "even": "#161616",
@@ -377,8 +377,8 @@
       }
     },
     "section": {
-      "fg": "#55a",
-      "hover": "#88f"
+      "fg": "#4b4",
+      "hover": "#8f8"
     },
     "label": {
       "fg": "#aaa",

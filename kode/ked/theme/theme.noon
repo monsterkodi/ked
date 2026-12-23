@@ -80,22 +80,22 @@ link
     bg                                      #210   
 
 markd
-    code                                    #333   
-    code kode                               #220   
+    code                                    #222   
+    code md                                 #222   
+    code txt                                #333   
+    code kode                               #020   
+    code noon                               #020   
+    code coffee                             #020   
     code js                                 #202   
-    code coffee                             #210   
-    code noon                               #201   
-    code json                               #102   
-    code sh                                 #020   
-    code py                                 #012   
-    code md                                 #212   
-    code css                                #200   
-    code styl                               #102   
-    code html                               #112   
-    code cpp                                #122   
-    code lua                                #112   
-    code nim                                #121   
-    code txt                                #113   
+    code json                               #202   
+    code css                                #202   
+    code styl                               #202   
+    code html                               #202   
+    code sh                                 #300   
+    code py                                 #300   
+    code cpp                                #113   
+    code lua                                #113   
+    code nim                                #113   
     table line                              #333   
     table header                            #222   
     table row                               #111   
@@ -161,7 +161,7 @@ inputinfo
     files_fg                                #77b   
 
 resizer
-    fg                                      #222
+    fg                                      #222   
     bg                                      #111   
                                                   
 title                                      
@@ -308,75 +308,78 @@ dropdown
     focus                                   
         bg                                  #222   
         fg                                  #fb0   
-        arrow                               #f80
+        arrow                               #f80   
+
+slider
+    bg                                      #0c0c0c
+    fill                                    #55a   
+    knob                                    #88f   
+    track                                   #222   
+    value                                   #888   
+    focus                                          
+        bg                                  #222   
+        fill                                #88f   
+        knob                                #aaf   
+        track                               #555   
+        value                               #fff   
 
 toggle
     off
         groove                              #2a2a2a
-        knob                                #666
+        knob                                #666   
         focus
             groove                          #3a3a3a
-            knob                            #aaa
+            knob                            #aaa   
     on
         groove                              #143a14
-        knob                                #4b4
+        knob                                #4b4   
         focus
             groove                          #1c561c
-            knob                            #8f8
-
-slider
-    bg                                      #0c0c0c
-    fill                                    #55a
-    track                                   #333
-    knob                                    #88f
-    value                                   #888
-    focus
-        bg                                  #222
-        fill                                #88f
-        track                               #555
-        knob                                #fb0
-        value                               #fb0
+            knob                            #8f8   
 
 config
     bg                                      #161616
     even                                    #161616
     odd                                     #1c1c1c
-    knob                                    #333
-    head
-        fg                                  #88f
-        button                              #335
-        text                                #aaf
-        focus
-            button                          #447
-            text                            #fb0
-    section
-        fg                                  #55a
-        hover                               #88f
-    label
-        fg                                  #aaa
-        focus                               #fb0
-        hover                               #fb0
-    info
-        fg                                  #555
-        focus                               #888
-        hover                               #888
-    reset
-        fg                                  #55a
-        hover                               #fb0
+    knob                                    #333   
+    head                                           
+        fg                                  #88f   
+        button                              #335   
+        text                                #aaf   
+        focus                                      
+            button                          #447   
+            text                            #fb0   
+    # section                                        
+    #     fg                                  #55a   
+    #     hover                               #88f   
+    section                                        
+        fg                                  #4b4   
+        hover                               #8f8   
+    label                                          
+        fg                                  #aaa   
+        focus                               #fb0   
+        hover                               #fb0   
+    info                                           
+        fg                                  #555   
+        focus                               #888   
+        hover                               #888   
+    reset                                          
+        fg                                  #55a   
+        hover                               #fb0   
     field
         bg                                  #0c0c0c
-        focus                               #223
-    fold
-        fg                                  #666
-        focus                               #fb0
-        hover                               #fb0
-    entry
-        add                                 #666
-        remove                              #a33
-        hover                               #f66
-    filter
-        focus                               #226
-        blur                                #222
+        focus                               #223   
+    fold                                           
+        fg                                  #666   
+        focus                               #fb0   
+        hover                               #fb0   
+    entry                                          
+        add                                 #666   
+        remove                              #a33   
+        hover                               #f66   
+    filter                                         
+        focus                               #226   
+        blur                                #222   
 
 context
     fg                                      #88f   
@@ -713,21 +716,21 @@ syntax
             
 ##sheet
 
-    sheet                                   #aaa
-    sheet_text                              #999
-    sheet_pattern                           #888
-    sheet_label                             #777
-    sheet_box                               #666
-    sheet_rect                              #555
-    sheet_erase                             #f00
-    sheet_fg                                #0d0
-    sheet_bg                                #0a0
-    sheet_input                             #8bf
-    sheet_slider                            #8af
-    sheet_radio                             #89f
-    sheet_matrix                            #88f
-    sheet_spinner                           #cf0
-    sheet_image                             #fa8
+    sheet                                   #aaa   
+    sheet_text                              #999   
+    sheet_pattern                           #888   
+    sheet_label                             #777   
+    sheet_box                               #666   
+    sheet_rect                              #555   
+    sheet_erase                             #f00   
+    sheet_fg                                #0d0   
+    sheet_bg                                #0a0   
+    sheet_input                             #8bf   
+    sheet_slider                            #8af   
+    sheet_radio                             #89f   
+    sheet_matrix                            #88f   
+    sheet_spinner                           #cf0   
+    sheet_image                             #fa8   
 
 ##files
 

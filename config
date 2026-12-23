@@ -17,7 +17,7 @@ cursor
             leftOffset      100%
             scaleAdjustCol  true
 mouse
-            wheelSteps      4
+            wheelSteps      2
             wheelSpeedup    2
 mapScroll
             enable          true
@@ -53,7 +53,7 @@ novim
             autoStart           false
             autoEnableOnEscape  false
             searchWrap          false
-            yankFlashMs         700
+            yankFlashMs         500
 project
             maxDepth    6
             ignore
@@ -192,8 +192,8 @@ files
                 styl
                     css
 theme
-            vibrant     0.7
-            lightness   1.05
+            vibrant     0.8
+            lightness   1.2
 macro
             appendMenu  true
 shelf
