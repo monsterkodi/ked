@@ -17,78 +17,16 @@
       "brightness": "of the colors"
     }
   },
-  "nutshell": {
-    "height": {
-      "int": null,
-      "preset": 10,
-      "min": 1,
-      "number": "of nutshell rows"
-    },
-    "minHeight": {
-      "int": null,
-      "preset": 2,
-      "min": 1,
-      "the": "fewest rows the nutshell shrinks to"
-    },
-    "maxHeight": {
-      "int": null,
-      "min": 1,
-      "the": "most rows the nutshell grows to"
-    },
-    "maxAutoExpandRows": {
-      "int": null,
-      "min": 1,
-      "the": "prompt grows up to this many rows"
-    },
-    "maxMessageRows": {
-      "int": null,
-      "preset": 1000,
-      "min": 1,
-      "lines": "of a message that are kept"
-    },
-    "spinnerFollowsAction": {
-      "bool": null,
-      "preset": true,
-      "color": "the spinner like the current action"
-    },
-    "spinnerFps": {
-      "int": null,
-      "preset": 30,
-      "min": 1,
-      "max": 60,
-      "frames": "per second of the spinner animations"
-    }
-  },
-  "dirtree": {
-    "follow": {
+  "markd": {
+    "autoStart": {
       "bool": null,
       "preset": false,
-      "open": "the folder of the current file"
+      "render": "markdown in every file"
     },
-    "maxFollowDepth": {
-      "int": null,
-      "min": 0,
-      "folders": "above the file that following shows"
-    },
-    "followKeepRoot": {
-      "bool": null,
-      "preset": true,
-      "keep": "the root when the file is below it"
-    },
-    "followCollapses": {
-      "bool": null,
-      "preset": true,
-      "close": "the other folders when following"
-    },
-    "followTargetScroll": {
-      "choice": null,
-      "preset": "center",
-      "choices": "center top none",
-      "where": "the followed file is scrolled to"
-    },
-    "allow": {
-      "words": null,
-      "folders": "whose files may be changed"
+    "frame": {
+      "text": null,
+      "preset": "╭─┬╮│ ││─┼╰─┴╯",
+      "characters": "of the table frames"
     }
   },
   "shelf": {
@@ -99,17 +37,50 @@
       "rows": "of the shelf above the dirtree"
     }
   },
+  "dirtree": {
+    "follow": {
+      "bool": null,
+      "preset": true,
+      "open": "the folder of the current file"
+    },
+    "followKeepRoot": {
+      "bool": null,
+      "preset": false,
+      "keep": "the root when the file is inside"
+    },
+    "followCollapses": {
+      "bool": null,
+      "preset": true,
+      "close": "other folders when following"
+    },
+    "maxFollowDepth": {
+      "int": null,
+      "preset": 1,
+      "min": 0,
+      "number": "of parents that follow shows"
+    },
+    "followTargetScroll": {
+      "choice": null,
+      "preset": "center",
+      "choices": "center top none",
+      "where": "the followed file is scrolled to"
+    },
+    "allowContextMenu": {
+      "words": null,
+      "folders": "whose files may be changed via the context menu"
+    }
+  },
   "cursor": {
     "topOffset": {
       "int": null,
-      "preset": 7,
+      "preset": 8,
       "min": 0,
       "percent": true,
       "rows": "kept above the cursor"
     },
     "bottomOffset": {
       "int": null,
-      "preset": "50%",
+      "preset": "25%",
       "min": 0,
       "percent": true,
       "rows": "kept below the cursor"
@@ -158,18 +129,16 @@
       "rows": "shown above a clicked spot"
     }
   },
-  "indent": {
-    "scaled": {
-      "bool": null,
-      "preset": false,
-      "scale": "the indent of scaled lines too"
-    }
-  },
   "scale": {
     "enable": {
       "bool": null,
       "preset": true,
       "render": "certain syntax classes in larger sizes"
+    },
+    "indent": {
+      "bool": null,
+      "preset": false,
+      "scale": "the indent too"
     },
     "md": {
       "map": null,
@@ -241,18 +210,6 @@
       "hunspell": "dictionary"
     }
   },
-  "markd": {
-    "autoStart": {
-      "bool": null,
-      "preset": false,
-      "render": "markdown in every file"
-    },
-    "frame": {
-      "text": null,
-      "preset": "╭─┬╮│ ││─┼╰─┴╯",
-      "characters": "of the table frames"
-    }
-  },
   "novim": {
     "autoStart": {
       "bool": null,
@@ -288,6 +245,48 @@
       "bool": null,
       "preset": false,
       "start": "claude in the nutshell"
+    }
+  },
+  "nutshell": {
+    "height": {
+      "int": null,
+      "preset": 10,
+      "min": 1,
+      "number": "of nutshell rows"
+    },
+    "minHeight": {
+      "int": null,
+      "preset": 2,
+      "min": 1,
+      "the": "fewest rows the nutshell shrinks to"
+    },
+    "maxHeight": {
+      "int": null,
+      "min": 1,
+      "the": "most rows the nutshell grows to"
+    },
+    "maxAutoExpandRows": {
+      "int": null,
+      "min": 1,
+      "the": "prompt grows up to this many rows"
+    },
+    "maxMessageRows": {
+      "int": null,
+      "preset": 1000,
+      "min": 1,
+      "lines": "of a message that are kept"
+    },
+    "spinnerFollowsAction": {
+      "bool": null,
+      "preset": true,
+      "color": "the spinner like the current action"
+    },
+    "spinnerFps": {
+      "int": null,
+      "preset": 30,
+      "min": 1,
+      "max": 60,
+      "frames": "per second of the spinner animations"
     }
   },
   "diff": {

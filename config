@@ -4,27 +4,24 @@ nutshell
             spinnerFollowsAction    false
             minHeight               2
 dirtree
-            follow              false
-            allow
+            follow              true
+            maxFollowDepth      1
+            followTargetScroll  center
+            followKeepRoot      true
+            followCollapses     true
+            allowContextMenu
                     ~
                     /tmp
-            followTargetScroll  center
-            followKeepRoot      false
-            followCollapses     true
-            maxFollowDepth      1
 cursor
             topOffset       8
-            bottomOffset    33%
+            bottomOffset    25%
             leftOffset      100%
-            scaleAdjustCol  true
 mouse
             wheelSteps      2
             wheelSpeedup    2
 mapScroll
             enable          true
             clickOffset     5
-indent
-            scaled  true
 scale
             enable  true
             md

@@ -98,7 +98,7 @@ use                 ◆ dirtree shelf
 
         ⮐ false if empty path
         path = slash.absolute slash.untilde(path)
-        allow = config.get 'dirtree.allow' []
+        allow = config.get 'dirtree.allowContextMenu' []
         for part in slash.pathlist path
             for root in allow
                 if part == slash.absolute(slash.untilde(root))

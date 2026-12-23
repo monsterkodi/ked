@@ -333,7 +333,7 @@ import suact from './act/sue.js'
             ⮐ @syntax.scaleOfLine @scales @scaling li
         1
 
-    indentScaled: => config.get 'indent.scaled' false
+    indentScaled: => config.get 'scale.indent' false
 
     indentUnit: li => @indentScaled() ? belt.indentUnit(@lineScale(li)) : 4
 

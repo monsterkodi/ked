@@ -2,29 +2,24 @@ theme
     vibrant                 . slider  . preset 0.8  . min 0 . max 1 . step 0.05 . saturation of the colors
     lightness               . slider  . preset 1    . min 0 . max 2 . step 0.05 . brightness of the colors
 
-nutshell
-    height                  . int     . preset 10   . min 1                     . number of nutshell rows
-    minHeight               . int     . preset 2    . min 1                     . the fewest rows the nutshell shrinks to
-    maxHeight               . int                   . min 1                     . the most rows the nutshell grows to
-    maxAutoExpandRows       . int                   . min 1                     . the prompt grows up to this many rows
-    maxMessageRows          . int     . preset 1000 . min 1                     . lines of a message that are kept
-    spinnerFollowsAction    . bool    . preset true                             . color the spinner like the current action
-    spinnerFps              . int     . preset 30   . min 1 . max 60            . frames per second of the spinner animations
-
-dirtree
-    follow                  . bool    . preset false                            . open the folder of the current file
-    maxFollowDepth          . int     . min 0                                   . folders above the file that following shows
-    followKeepRoot          . bool    . preset true                             . keep the root when the file is below it
-    followCollapses         . bool    . preset true                             . close the other folders when following
-    followTargetScroll      . choice  . preset center . choices center top none . where the followed file is scrolled to
-    allow                   . words                                             . folders whose files may be changed
+markd
+    autoStart               . bool      . preset false                          . render markdown in every file
+    frame                   . text      . preset ╭─┬╮│ ││─┼╰─┴╯                 . characters of the table frames
 
 shelf
     maxRows                 . int     . preset 10   . min 1                     . rows of the shelf above the dirtree
+
+dirtree
+    follow                  . bool    . preset true                             . open the folder of the current file
+    followKeepRoot          . bool    . preset false                            . keep the root when the file is inside
+    followCollapses         . bool    . preset true                             . close other folders when following
+    maxFollowDepth          . int     . preset 1      . min 0                   . number of parents that follow shows
+    followTargetScroll      . choice  . preset center . choices center top none . where the followed file is scrolled to
+    allowContextMenu        . words                                             . folders whose files may be changed via the context menu
                                       
 cursor               
-    topOffset               . int     . preset 7    . min 0 . percent true      . rows kept above the cursor
-    bottomOffset            . int     . preset 50%  . min 0 . percent true      . rows kept below the cursor
+    topOffset               . int     . preset 8    . min 0 . percent true      . rows kept above the cursor
+    bottomOffset            . int     . preset 25%  . min 0 . percent true      . rows kept below the cursor
     leftOffset              . int     . preset 100% . min 0 . percent true      . columns kept left of the cursor
     rightOffset             . int     . preset 0    . min 0 . percent true      . columns kept right of the cursor
                                       
@@ -36,11 +31,9 @@ mapScroll
     enable                  . bool    . preset false                            . show the minimap
     clickOffset             . int     . preset 0 . min 0                        . rows shown above a clicked spot
 
-indent
-    scaled                  . bool    . preset false                            . scale the indent of scaled lines too
-
 scale
     enable                  . bool    . preset true                             . render certain syntax classes in larger sizes
+    indent                  . bool    . preset false                            . scale the indent too
     md
         map
         entry               int
@@ -89,10 +82,6 @@ spell
     types                   . words     . preset md txt todo                    . file types that are checked
     dict                    . text      . preset en_US                          . hunspell dictionary
 
-markd
-    autoStart               . bool      . preset false                          . render markdown in every file
-    frame                   . text      . preset ╭─┬╮│ ││─┼╰─┴╯                 . characters of the table frames
-
 novim
     autoStart               . bool      . preset false                          . start novim in every file
     autoEnableOnEscape      . bool      . preset false                          . esc starts novim
@@ -104,6 +93,15 @@ macro
 
 coco
     enable                  . bool      . preset false                          . start claude in the nutshell
+
+nutshell
+    height                  . int     . preset 10   . min 1                     . number of nutshell rows
+    minHeight               . int     . preset 2    . min 1                     . the fewest rows the nutshell shrinks to
+    maxHeight               . int                   . min 1                     . the most rows the nutshell grows to
+    maxAutoExpandRows       . int                   . min 1                     . the prompt grows up to this many rows
+    maxMessageRows          . int     . preset 1000 . min 1                     . lines of a message that are kept
+    spinnerFollowsAction    . bool    . preset true                             . color the spinner like the current action
+    spinnerFps              . int     . preset 30   . min 1 . max 60            . frames per second of the spinner animations
 
 diff
     similarity              . slider    . preset 0.4 . min 0 . max 1 . step 0.05 . how alike lines are to be shown as changed

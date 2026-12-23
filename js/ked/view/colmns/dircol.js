@@ -157,7 +157,7 @@ dircol = (function ()
             return false
         }
         path = slash.absolute(slash.untilde(path))
-        allow = config.get('dirtree.allow',[])
+        allow = config.get('dirtree.allowContextMenu',[])
         var list = _k_.list(slash.pathlist(path))
         for (var _a_ = 0; _a_ < list.length; _a_++)
         {
