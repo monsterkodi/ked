@@ -3,6 +3,7 @@ use fs
 use ../../kxk      ▪ keyinfo slash util kseg
 use ../../kode     ◆ tester
 use ../view/screen ◆ screen ttio vterm
+use ../view/base   ◆ view
 use ../edit/tool   ◆ belt
 use ../edit        ◆ mode
 use ../coco        ◆ kitty
@@ -156,7 +157,8 @@ test_clean = null
 
         k.click = x y count=1 mod={} ->
             k.inputView = null
-            k.draw()
+            k.arrange()
+            view.currentPopup?.arrange()
             k.onMouse type:'move' cell:[x y]
             for type in ['press' 'release']
                 k.onMouse Object.assign({type:type cell:[x y] button:'left' count:count} mod)
