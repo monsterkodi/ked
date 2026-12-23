@@ -39,7 +39,7 @@ fixture = name files opt={} ◯->
     ked.currentFile = main
     config.data =
         project: maxDepth:12 ignore:[]
-        sourceFileExtensions: ['kode']
+        files: sources:['kode']
     open.restore = ->
         config.data = savedConfig
         ked.currentFile = savedFile

@@ -125,7 +125,7 @@ use                 ◆ quicky brocol
         
             @brocol.hide()
         
-            if slash.ext(item.path) in config.get('sourceFileExtensions' [])
+            if slash.ext(item.path) in config.get('files.sources' [])
                 text =◯ nfs.read item.path
                 ⮐  if @brocol.visible()
                 segls = belt.seglsForText text

@@ -175,11 +175,11 @@ place = v cols ->
 
     ▸ a key with a dot is one key
 
-        open filetypes:{'.todo':'md'}
-        form.sections.find((s) -> s.key == 'filetypes').toggleFold()
-        ked.key 'right' row('filetypes..todo').field
-        config.data.filetypes['.todo'] == 'md'  ▸ false
-        Object.keys config.data.filetypes       ▸ ['.todo']
+        open files:{filetypes:{'.todo':'md'}}
+        ked.key 'right' row('files.filetypes').field
+        ked.key 'right' row('files.filetypes..todo').field
+        config.data.files.filetypes['.todo'] == 'md'  ▸ false
+        Object.keys config.data.files.filetypes       ▸ ['.todo']
         done()
 
     ▸ backspace resets, in text with shift
@@ -215,14 +215,23 @@ place = v cols ->
 
   ▸ folds
 
-    ▸ long sections start closed
+    ▸ long maps and lists start closed
 
-        open filetypes:{kk:'js' ked:'js'}
-        labels().includes('filetypes.kk') ▸ false
-        ked.key 'return' row('filetypes').field
-        labels().includes('filetypes.kk') ▸ true
-        ked.key 'left' row('filetypes').field
-        labels().includes('filetypes.kk') ▸ false
+        open files:{filetypes:{kk:'js' ked:'js'} sources:['js' 'kode' 'md']}
+        labels().includes('files.filetypes.kk') ▸ false
+        ked.key 'return' row('files.filetypes').field
+        labels().includes('files.filetypes.kk') ▸ true
+        ked.key 'left' row('files.filetypes').field
+        labels().includes('files.filetypes.kk') ▸ false
+        fold = row 'files.sources'
+        fold.field.text() ▸ '▸ 3'
+        ked.focus fold.field
+        ked.key 'return'
+        ked.key 'down'
+        ked.key 'end'
+        ked.type ' zig'
+        config.get('files.sources') ▸ ['js' 'kode' 'md' 'zig']
+        fold.field.text() ▸ '▾ 4'
         done()
 
     ▸ a click on the name folds a section
@@ -246,6 +255,7 @@ place = v cols ->
         nut.toggleFold()
         ked.row(nut.cells.y).trim().startsWith('nutshell') ▸ true
         title(0) ▸ 'b'
+        ked.row(nut.cells.y).trim().split(/\s+/) ▸ ['nutshell' "#{nut.rows.length-1}"]
         nut.foldRow.field.cells.x ▸ nut.cells.x+form.columns.label.x
         resize 32 40
         nut.foldRow.field.cells.x ▸ nut.cells.x+form.columns.value.x
@@ -262,6 +272,15 @@ place = v cols ->
         c.cells.y-b.cells.y ▸ 1
         ked.click b.cells.x+2 b.cells.y
         c.cells.y-b.cells.y > 1 ▸ true
+        done()
+
+    ▸ an empty line is below the name beside a single row
+
+        open one:{a:1} two:{b:2}
+        [one two] = form.sections[-2..-1]
+        form.reveal = two.rows[1]
+        ked.draw()
+        two.cells.y-one.cells.y ▸ 4
         done()
 
     ▸ an empty line is above the first row and below each
@@ -434,10 +453,10 @@ place = v cols ->
 
     ▸ it finds rows in closed folds
 
-        open filetypes:{salter:'js'}
+        open files:{filetypes:{salter:'js'}}
         ked.focus form
         ked.type 'salter'
-        labels() ▸ ['filetypes.salter']
+        labels() ▸ ['files.filetypes.salter']
         done()
 
   ▸ columns
@@ -459,6 +478,20 @@ place = v cols ->
         form.columns.value.w ▸ full.value.w
         resize 32 40
         wide() ▸ ['value']
+        done()
+
+    ▸ shortened section names end with an ellipsis
+
+        open {}
+        resize 160 40
+        nut  = form.sections[0]
+        name = -> ked.row(nut.cells.y+1).trim().split(/\s/)[0]
+        name().includes('…') ▸ false
+        cols = [90..60].find (c) ->
+            resize c 40
+            0 < form.columns.section.w < nut.titleWidth()
+        cols > 0 ▸ true
+        name().includes('…') ▸ true
         done()
 
     ▸ descriptions wrap at words into two lines

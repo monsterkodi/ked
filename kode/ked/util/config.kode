@@ -11,8 +11,8 @@ use ◆ fileutil
     
     @setDefaults: ->
     
-        if empty @data.sourceFileExtensions
-            @data.sourceFileExtensions = fileutil.sourceFileExtensions
+        if empty @data.files?.sources
+            sds.set @data 'files.sources' fileutil.sourceFileExtensions
     
     @load: ◯->
     

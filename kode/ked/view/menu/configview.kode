@@ -104,12 +104,10 @@ import schema from './config.json' with { type: "json" }
         shown = {}
         for key,val of data
             shown[key] = val
-            continue if not (val is obj) or not (schema[key] is obj) or schema[key].type is str
+            continue if not (val is obj) or not (schema[key] is obj)
             shown[key] = Object.assign {} val
             for name,spec of schema[key]
                 delete shown[key][name] if spec.type != 'map'
-        for key,spec of schema
-            delete shown[key] if spec.type is str and spec.type != 'map'
         configview.signature shown
 
     build: =>

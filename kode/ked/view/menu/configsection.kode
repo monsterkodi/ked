@@ -19,9 +19,7 @@ use              ◆ configrow
         super @screen "config.#{@key}.section"
 
         content  = @value ? {}
-        @leaf    = @spec?.type is str or not (content is obj)
         @title   = @key
-        @title   = @spec.title if @leaf and @spec?.title
         @rows    = []
         @odd     = false
 
@@ -30,33 +28,34 @@ use              ◆ configrow
         @setColor 'title' theme.config.section.fg
         @setColor 'hover' theme.config.section.hover
 
-        @foldRow = @addFold [@key] (@leaf ? @spec : null) '' null
+        @foldRow = @addFold [@key] null '' null
 
-        if @leaf
-            type = @spec?.type ? configrow.guess(@value)
-            if type == 'map'
-                @addEntries [@key] @spec @value null
-            else
-                spec = @spec?.fold ? Object.assign({} @spec {info:''}) : @spec
-                @addRow new configrow(@screen [@key] spec)
-        else
+        if content is obj
             names = Object.keys(@spec ? {})
-            names = names.concat Object.keys(@value ? {}).filter((n) -> n not in names)
+            names = names.concat Object.keys(content).filter((n) -> n not in names)
             for name in names
-                @addValue [@key name] @spec?[name] @value?[name] name null
+                @addValue [@key name] @spec?[name] content[name] name null
+        else
+            @addRow new configrow(@screen [@key] null)
+
+        @countRows()
+
+    countRows: =>
 
         for row in @rows
-            row.field.count = @rows.filter((r) -> r.opt.parent == row).length if row.type == 'fold'
-        @foldRow.field.count = @entryCount()
+            continue if row.type != 'fold'
+            value = row.raw()
+            row.field.count = value is arr ? value.length : @rows.filter((r) -> r.opt.parent == row).length
 
-    entryCount: =>
-
-        ⮐ @value.length if @leaf and @value is arr
-        @rows.filter((r) -> r.type != 'fold').length
+        @foldRow.field.count = @rows.filter((r) => r != @foldRow and not r.opt.parent).length
 
     addValue: path spec value label parent entry=false =>
 
         type = spec?.type ? configrow.guess(value)
+
+        if type == 'words' and spec?.fold
+            row = @addFold path spec label parent
+            ⮐ @addRow new configrow(@screen path Object.assign({} spec {info:''}) label:"  #{spec.title ? label}" parent:row)
 
         if type != 'map'
             ⮐ @addRow new configrow(@screen path spec label:label parent:parent entry:entry)
@@ -94,7 +93,10 @@ use              ◆ configrow
         row.del() for row in @rows
         @unregister()
 
-    sync: => row.sync() for row in @rows
+    sync: =>
+
+        row.sync() for row in @rows
+        @countRows()
 
     onFold: row => @folds[row.foldKey] = row.field.closed
 
@@ -124,7 +126,7 @@ use              ◆ configrow
         for row in @rows
             if
                 words.length    ➜ row.shown = row.type != 'fold' and @matches(row words)
-                row == @foldRow ➜ row.shown = closed or (@leaf and @spec?.fold == true)
+                row == @foldRow ➜ row.shown = closed
                                 ➜ row.shown = not closed and not @isClosed(row)
 
     shownRows: => @rows.filter (r) -> r.shown
@@ -148,7 +150,7 @@ use              ◆ configrow
             row.size  = row.lines + space
             top += row.size
 
-        @size = rows.length ? max(top @above+@titleScale()) : 0
+        @size = rows.length ? max(top @above+@titleScale()+space) : 0
 
     isFolded:   => @foldRow.shown and @foldRow.field.closed
     titleScale: => @isFolded() ? 1 : configsection.SCALE
@@ -215,7 +217,7 @@ use              ◆ configrow
         fg    = @over ? @color.hover : @color.title
         scale = @titleScale()
 
-        for seg in kseg(@title)
+        for seg in kseg(configrow.clip(@title int(@columns.section.w/scale)))
             w = scale * max(1 kseg.segWidth(seg))
             break if x+w > end
             @cells.add_scaled x @above-@cut seg fg bg scale null 'b' if @above+scale > @cut

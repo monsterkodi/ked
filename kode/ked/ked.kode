@@ -964,7 +964,7 @@ Object.assign nodeinfo.VIEWS label:label input:input number:number colorslider:c
         if valid colors
             @editor.state.syntax.setColors colors
         else
-            ext = config.get('filetypes' {})[slash.file(@currentFile)]
+            ext = config.get('files.filetypes' {})[slash.file(@currentFile)]
             ext ?= slash.ext(@currentFile)
             @editor.state.syntax.setExt ext
         
@@ -1037,7 +1037,7 @@ Object.assign nodeinfo.VIEWS label:label input:input number:number colorslider:c
 
         @title.setFile slash.tilde(@currentFile)
 
-        ext = config.get('filetypes' {})[slash.file(@currentFile)]
+        ext = config.get('files.filetypes' {})[slash.file(@currentFile)]
         ext ?= slash.ext(@currentFile)
 
         @editor.state.syntax.setExt ext

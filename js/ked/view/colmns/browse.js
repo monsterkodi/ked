@@ -167,7 +167,7 @@ browse = (function ()
         if (item.type === 'file')
         {
             this.brocol.hide()
-            if (_k_.in(slash.ext(item.path),config.get('sourceFileExtensions',[])))
+            if (_k_.in(slash.ext(item.path),config.get('files.sources',[])))
             {
                 text = await nfs.read(item.path)
                 if (this.brocol.visible())

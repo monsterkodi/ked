@@ -4,6 +4,7 @@ use ../base     ◆ view
 ■configfold□view
 ###
     the value field of a config row that folds the rows below it, shows how many there are
+    a plain one shows the number without an arrow
     space, return or a click flip it, left closes and right opens it
 
     ☎ fold  closed   # flipped by the user
@@ -60,7 +61,7 @@ use ../base     ◆ view
 
         @hover
 
-    text: => "#{@closed ? '▸' : '▾'} #{@count} #{@count == 1 ? 'entry' : 'entries'}"
+    text: => @plain ? "#{@count}" : "#{@closed ? '▸' : '▾'} #{@count}"
 
     draw: =>
 

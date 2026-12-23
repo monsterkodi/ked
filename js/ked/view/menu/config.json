@@ -312,18 +312,20 @@
       "info": "file extensions without diffs"
     }
   },
-  "filetypes": {
-    "type": "map",
-    "entry": "choice",
-    "choices": "kulur.exts",
-    "fold": true,
-    "info": "syntax of files without extension"
-  },
-  "sourceFileExtensions": {
-    "type": "words",
-    "title": "sources",
-    "fold": true,
-    "info": "files that are indexed and previewed"
+  "files": {
+    "filetypes": {
+      "type": "map",
+      "entry": "choice",
+      "choices": "kulur.exts",
+      "fold": true,
+      "info": "syntax of files without extension"
+    },
+    "sources": {
+      "type": "words",
+      "title": "extensions",
+      "fold": true,
+      "info": "files that are indexed and previewed"
+    }
   },
   "theme": {
     "vibrant": {

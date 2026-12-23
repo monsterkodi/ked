@@ -87,9 +87,9 @@ diff
     soloShowsDeletedLines   . type bool . preset true . info show deleted lines in the single view
     ignore                  . type list . preset js . info file extensions without diffs
 
-filetypes                   . type map . entry choice . choices kulur.exts . fold true . info syntax of files without extension
-
-sourceFileExtensions        . type words . title sources . fold true . info files that are indexed and previewed
+files
+    filetypes               . type map . entry choice . choices kulur.exts . fold true . info syntax of files without extension
+    sources                 . type words . title extensions . fold true . info files that are indexed and previewed
 
 theme
     vibrant                 . type slider . preset 0.8 . min 0 . max 1 . step 0.05 . info saturation of the colors

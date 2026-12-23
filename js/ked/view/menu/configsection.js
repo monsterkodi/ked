@@ -1,4 +1,4 @@
-var _k_ = {extend: function (c,p) {for (var k in p) { if (Object.hasOwn(p, k)) c[k] = p[k] } function ctor() { this.constructor = c; } ctor.prototype = p.prototype; c.prototype = new ctor(); c.__super__ = p.prototype; return c;}, isStr: function (o) {return typeof o === 'string' || o instanceof String}, isObj: function (o) {return !(o == null || typeof o != 'object' || o.constructor.name !== 'Object')}, in: function (a,l) {return (typeof l === 'string' && typeof a === 'string' && a.length ? '' : []).indexOf.call(l,a) >= 0}, list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, isArr: function (o) {return Array.isArray(o)}, empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}, max: function (x,y) { if (arguments.length === 2 && typeof x === 'number' && typeof y === 'number' && x === x && y === y) {return (y > x ? y : x) + 0}; var m = -Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.max.apply(_k_.max,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n > m ? n : m}}}; return m }, min: function (x,y) { if (arguments.length === 2 && typeof x === 'number' && typeof y === 'number' && x === x && y === y) {return (y < x ? y : x) + 0}; var m = Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.min.apply(_k_.min,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n < m ? n : m}}}; return m }}
+var _k_ = {extend: function (c,p) {for (var k in p) { if (Object.hasOwn(p, k)) c[k] = p[k] } function ctor() { this.constructor = c; } ctor.prototype = p.prototype; c.prototype = new ctor(); c.__super__ = p.prototype; return c;}, isObj: function (o) {return !(o == null || typeof o != 'object' || o.constructor.name !== 'Object')}, in: function (a,l) {return (typeof l === 'string' && typeof a === 'string' && a.length ? '' : []).indexOf.call(l,a) >= 0}, list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, isArr: function (o) {return Array.isArray(o)}, empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}, max: function (x,y) { if (arguments.length === 2 && typeof x === 'number' && typeof y === 'number' && x === x && y === y) {return (y > x ? y : x) + 0}; var m = -Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.max.apply(_k_.max,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n > m ? n : m}}}; return m }, min: function (x,y) { if (arguments.length === 2 && typeof x === 'number' && typeof y === 'number' && x === x && y === y) {return (y < x ? y : x) + 0}; var m = Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.min.apply(_k_.min,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n < m ? n : m}}}; return m }}
 
 var configsection
 
@@ -25,7 +25,7 @@ configsection = (function ()
         this.value = value
         this.folds = folds
     
-        var content, name, names, row, spec, type, _21_26_, _36_31_, _43_38_, _44_52_
+        var content, name, names, _21_26_, _34_38_
 
         this["draw"] = this["draw"].bind(this)
         this["onMouse"] = this["onMouse"].bind(this)
@@ -49,39 +49,21 @@ configsection = (function ()
         this["addFold"] = this["addFold"].bind(this)
         this["addEntries"] = this["addEntries"].bind(this)
         this["addValue"] = this["addValue"].bind(this)
-        this["entryCount"] = this["entryCount"].bind(this)
+        this["countRows"] = this["countRows"].bind(this)
         configsection.__super__.constructor.call(this,this.screen,`config.${this.key}.section`)
         content = ((_21_26_=this.value) != null ? _21_26_ : {})
-        this.leaf = _k_.isStr((this.spec != null ? this.spec.type : undefined)) || !(_k_.isObj(content))
         this.title = this.key
-        if (this.leaf && (this.spec != null ? this.spec.title : undefined))
-        {
-            this.title = this.spec.title
-        }
         this.rows = []
         this.odd = false
         this.setColor('even',theme.config.even)
         this.setColor('odd',theme.config.odd)
         this.setColor('title',theme.config.section.fg)
         this.setColor('hover',theme.config.section.hover)
-        this.foldRow = this.addFold([this.key],((this.leaf ? this.spec : null)),'',null)
-        if (this.leaf)
+        this.foldRow = this.addFold([this.key],null,'',null)
+        if (_k_.isObj(content))
         {
-            type = ((_36_31_=(this.spec != null ? this.spec.type : undefined)) != null ? _36_31_ : configrow.guess(this.value))
-            if (type === 'map')
-            {
-                this.addEntries([this.key],this.spec,this.value,null)
-            }
-            else
-            {
-                spec = ((this.spec != null ? this.spec.fold : undefined) ? Object.assign({},this.spec,{info:''}) : this.spec)
-                this.addRow(new configrow(this.screen,[this.key],spec))
-            }
-        }
-        else
-        {
-            names = Object.keys(((_43_38_=this.spec) != null ? _43_38_ : {}))
-            names = names.concat(Object.keys(((_44_52_=this.value) != null ? _44_52_ : {})).filter(function (n)
+            names = Object.keys(((_34_38_=this.spec) != null ? _34_38_ : {}))
+            names = names.concat(Object.keys(content).filter(function (n)
             {
                 return !(_k_.in(n,names))
             }))
@@ -89,41 +71,50 @@ configsection = (function ()
             for (var _a_ = 0; _a_ < list.length; _a_++)
             {
                 name = list[_a_]
-                this.addValue([this.key,name],(this.spec != null ? this.spec[name] : undefined),(this.value != null ? this.value[name] : undefined),name,null)
+                this.addValue([this.key,name],(this.spec != null ? this.spec[name] : undefined),content[name],name,null)
             }
         }
-        var list1 = _k_.list(this.rows)
-        for (var _b_ = 0; _b_ < list1.length; _b_++)
+        else
         {
-            row = list1[_b_]
-            if (row.type === 'fold')
-            {
-                row.field.count = this.rows.filter(function (r)
-                {
-                    return r.opt.parent === row
-                }).length
-            }
+            this.addRow(new configrow(this.screen,[this.key],null))
         }
-        this.foldRow.field.count = this.entryCount()
+        this.countRows()
     }
 
-    configsection.prototype["entryCount"] = function ()
+    configsection.prototype["countRows"] = function ()
     {
-        if (this.leaf && _k_.isArr(this.value))
+        var row, value
+
+        var list = _k_.list(this.rows)
+        for (var _a_ = 0; _a_ < list.length; _a_++)
         {
-            return this.value.length
+            row = list[_a_]
+            if (row.type !== 'fold')
+            {
+                continue
+            }
+            value = row.raw()
+            row.field.count = (_k_.isArr(value) ? value.length : this.rows.filter(function (r)
+            {
+                return r.opt.parent === row
+            }).length)
         }
-        return this.rows.filter(function (r)
+        return this.foldRow.field.count = this.rows.filter((function (r)
         {
-            return r.type !== 'fold'
-        }).length
+            return r !== this.foldRow && !r.opt.parent
+        }).bind(this)).length
     }
 
     configsection.prototype["addValue"] = function (path, spec, value, label, parent, entry = false)
     {
-        var row, type, _59_26_
+        var row, type, _54_26_, _58_104_
 
-        type = ((_59_26_=(spec != null ? spec.type : undefined)) != null ? _59_26_ : configrow.guess(value))
+        type = ((_54_26_=(spec != null ? spec.type : undefined)) != null ? _54_26_ : configrow.guess(value))
+        if (type === 'words' && (spec != null ? spec.fold : undefined))
+        {
+            row = this.addFold(path,spec,label,parent)
+            return this.addRow(new configrow(this.screen,path,Object.assign({},spec,{info:''}),{label:`  ${((_58_104_=spec.title) != null ? _58_104_ : label)}`,parent:row}))
+        }
         if (type !== 'map')
         {
             return this.addRow(new configrow(this.screen,path,spec,{label:label,parent:parent,entry:entry}))
@@ -152,10 +143,10 @@ configsection = (function ()
 
     configsection.prototype["addFold"] = function (path, spec, label, parent)
     {
-        var key, row, _80_20_
+        var key, row, _79_20_
 
         key = path.join('.')
-        this.folds[key] = ((_80_20_=this.folds[key]) != null ? _80_20_ : (spec != null ? spec.fold : undefined) === true)
+        this.folds[key] = ((_79_20_=this.folds[key]) != null ? _79_20_ : (spec != null ? spec.fold : undefined) === true)
         row = new configrow(this.screen,path,spec,{label:label,parent:parent,type:'fold',inLabel:_k_.empty((label))})
         row.foldKey = key
         row.field.closed = this.folds[key]
@@ -192,6 +183,7 @@ configsection = (function ()
             row = list[_a_]
             row.sync()
         }
+        return this.countRows()
     }
 
     configsection.prototype["onFold"] = function (row)
@@ -247,7 +239,7 @@ configsection = (function ()
             }
             else if (row === this.foldRow)
             {
-                row.shown = closed || (this.leaf && (this.spec != null ? this.spec.fold : undefined) === true)
+                row.shown = closed
             }
             else
             {
@@ -286,7 +278,7 @@ configsection = (function ()
             row.size = row.lines + space
             top += row.size
         }
-        return this.size = (rows.length ? _k_.max(top,this.above + this.titleScale()) : 0)
+        return this.size = (rows.length ? _k_.max(top,this.above + this.titleScale() + space) : 0)
     }
 
     configsection.prototype["isFolded"] = function ()
@@ -361,14 +353,14 @@ configsection = (function ()
 
     configsection.prototype["onMouse"] = function (event)
     {
-        var over, _195_26_
+        var over, _197_26_
 
         if (this.hidden() || this.collapsed())
         {
             return
         }
         over = !event.handled && this.isTitleEvent(event)
-        if (over !== (((_195_26_=this.over) != null ? _195_26_ : false)))
+        if (over !== (((_197_26_=this.over) != null ? _197_26_ : false)))
         {
             this.over = over
             this.redraw()
@@ -395,7 +387,7 @@ configsection = (function ()
         end = x + this.columns.section.w
         fg = (this.over ? this.color.hover : this.color.title)
         scale = this.titleScale()
-        var list = _k_.list(kseg(this.title))
+        var list = _k_.list(kseg(configrow.clip(this.title,parseInt(this.columns.section.w / scale))))
         for (var _a_ = 0; _a_ < list.length; _a_++)
         {
             seg = list[_a_]
@@ -423,4 +415,4 @@ configsection = (function ()
 
 export default configsection;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiY29uZmlnc2VjdGlvbi5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4va29kZS9rZWQvdmlldy9tZW51L2NvbmZpZ3NlY3Rpb24ua29kZSJdLCJtYXBwaW5ncyI6Ijs7OztPQUFhLFVBQUE7SUFBTTs7T0FDQSxZQUFUOztPQUNTLFdBQVo7O09BQ1ksZ0JBQUE7OztBQUVsQixpQkFBRDs7OEJBQWU7SUFNWCxlQUFDLFVBQU87SUFDUixlQUFDLFVBQU87YUFJUixlQUFJLFFBQVEsS0FBSyxNQUFNLE9BQU87O1FBQTNCO1FBQVE7UUFBSztRQUFNO1FBQU87Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7OztzREFFbkIsS0FBQyxpQkFBaUIsS0FBQztRQUV6QixvQkFBVyxLQUFDO1FBQ1osS0FBQyxPQUF5QixXQUFmLEtBQUMsZUFBRCxLQUFDLEtBQU0sd0JBQStCLFVBQVg7UUFDdEMsS0FBQyxRQUFVLEtBQUM7WUFDYyxLQUFDLFNBQVMsS0FBQyxlQUFELEtBQUMsS0FBTTs7WUFBM0MsS0FBQyxRQUFVLEtBQUMsS0FBSzs7UUFDakIsS0FBQztRQUNELEtBQUMsTUFBVTtRQUVYLEtBQUMsU0FBUyxPQUFRLE1BQU0sT0FBTztRQUMvQixLQUFDLFNBQVMsTUFBUSxNQUFNLE9BQU87UUFDL0IsS0FBQyxTQUFTLFFBQVEsTUFBTSxPQUFPLFFBQVE7UUFDdkMsS0FBQyxTQUFTLFFBQVEsTUFBTSxPQUFPLFFBQVE7UUFFdkMsS0FBQyxVQUFVLEtBQUMsU0FBUyxLQUFDLE9BQU0sS0FBQyxPQUFPLEtBQUMsT0FBTyxPQUFNLEdBQUc7WUFFbEQsS0FBQzs7WUFDQSxrQkFBTyxLQUFDLGVBQUQsS0FBQyxLQUFNLHVDQUFPLFVBQVUsTUFBTSxLQUFDO2dCQUNuQyxTQUFROztnQkFDUCxLQUFDLFlBQVksS0FBQyxLQUFLLEtBQUMsS0FBSyxLQUFDLE1BQU07Ozs7Z0JBRWhDLFNBQU8sS0FBQyxlQUFELEtBQUMsS0FBTSxvQkFBTyxPQUFPLFVBQVUsS0FBQyxNQUFNLEtBQUssT0FBTyxLQUFDO2dCQUMxRCxLQUFDLFdBQVcsVUFBVSxLQUFDLFFBQVEsS0FBQyxLQUFLOzs7OztZQUV6QyxRQUFRLE9BQU8sZUFBSyxLQUFDO1lBQ3JCLFFBQVEsTUFBTSxPQUFPLE9BQU8sZUFBSyxLQUFDLGdDQUFZLGlCQUFROztnQ0FBTSxFQUFTOztnQ0FDekQ7OztnQkFBUjtnQkFDQSxLQUFDLFVBQVUsS0FBQyxJQUFJLE9BQU0sS0FBQyxlQUFELEtBQUMsS0FBTSxvQkFBTSxLQUFDLGdCQUFELEtBQUMsTUFBTyxtQkFBTSxLQUFLOzs7NkJBRW5ELEtBQUM7OztZQUFSO2dCQUNxRSxJQUFJLFNBQVE7O2dCQUFqRixJQUFJLE1BQU0sUUFBUSxLQUFDLEtBQUssaUJBQVE7OzJCQUFNLEVBQUUsSUFBSSxXQUFVO21CQUFLOzs7UUFDL0QsS0FBQyxRQUFRLE1BQU0sUUFBUSxLQUFDOzs7NkJBRTVCOztZQUV1QixLQUFDLFFBQW1CLFVBQVYsS0FBQzs7bUJBQTVCLEtBQUMsTUFBTTs7ZUFDVCxLQUFDLEtBQUssaUJBQVE7O21CQUFNLEVBQUUsU0FBUTtXQUFROzs7NkJBRTFDLHVCQUFVLE1BQUssTUFBSyxPQUFNLE9BQU0sUUFBTyxRQUFNOzs7O1FBRXpDLGtCQUFPLGVBQUEsS0FBTSx1Q0FBTyxVQUFVLE1BQU07WUFFakMsU0FBUTs7bUJBQ0wsS0FBQyxXQUFXLFVBQVUsS0FBQyxPQUFPLEtBQUssTUFBSyxNQUFNLE1BQU0sT0FBTyxPQUFPLE1BQU07O3NCQUVsRTs7OztRQUVaLE1BQU0sS0FBQyxRQUFRLEtBQUssS0FBSyxNQUFNO2VBQy9CLEtBQUMsV0FBVyxLQUFLLEtBQUssTUFBTTs7OzZCQUVoQyx5QkFBWSxNQUFLLE1BQUssT0FBTTs7OztRQUV4QixVQUFTLGVBQUEsS0FBTSxxQkFBUSxPQUFPLFVBQVUsTUFBTSxLQUFLLEtBQUssTUFBTSxLQUFLLE9BQU87UUFDMUUsVUFBUyxTQUFTLE9BQU87NEJBRWIsT0FBTyxNQUFLLGdCQUFBOzs7WUFBcEI7WUFDQSxLQUFDLFNBQVMsS0FBSyxRQUFRLE9BQU8sTUFBTSxNQUFNLE1BQU0sU0FBTyxLQUFLLE9BQU87Ozs7NkJBRTNFLHNCQUFTLE1BQUssTUFBSyxPQUFNOzs7O1FBRXJCLE1BQU0sS0FBSyxLQUFLO1FBQ2hCLEtBQUMsTUFBTSxpQkFBUCxLQUFDLE1BQU0sMkJBQVEsZUFBQSxLQUFNLHNCQUFRO1FBQzdCLFVBQVUsVUFBVSxLQUFDLE9BQU8sS0FBSyxNQUFLLE1BQU0sTUFBTSxPQUFPLE9BQU8sS0FBSyxPQUFPLG1CQUFjO1FBQzFGLElBQUksVUFBVTtRQUNkLElBQUksTUFBTSxTQUFTLEtBQUMsTUFBTTtRQUMxQixJQUFJLEdBQUcsT0FBTyxLQUFDO2VBQ2YsS0FBQyxPQUFPOzs7NkJBRVoscUJBQVE7O1FBRUosS0FBQyxLQUFLLEtBQUs7ZUFDWDs7OzZCQUVKOzs7OzRCQUV5QixLQUFDOzs7WUFBUjtZQUFkLElBQUk7O2VBQ0osS0FBQzs7OzZCQUVMOzs7OzRCQUErQixLQUFDOzs7WUFBUjtZQUFmLElBQUk7Ozs7NkJBRWIscUJBQVE7O2VBQU8sS0FBQyxNQUFNLElBQUksV0FBVyxJQUFJLE1BQU07Ozs2QkFFL0M7O2VBQWUsS0FBQyxRQUFRLE1BQU0sU0FBVyxLQUFDLFFBQVEsTUFBTTs7OzZCQUl4RCx1QkFBVTs7ZUFFQSxNQUFNLElBQUksSUFBSTs7Z0JBQ04sSUFBSSxNQUFNOzt1QkFBbEI7OztlQUNOOzs7NkJBRUosc0JBQVMsS0FBSTs7OztRQUVULFFBQVEsS0FBQyxNQUFNLElBQUksS0FBSyxLQUFLLEtBQUssSUFBSSxLQUFLLEtBQUMsUUFBUTtZQUNuQixJQUFJLElBQUk7O1lBQXpDLEtBQUssS0FBSyxJQUFJLElBQUksT0FBTzs7UUFDekIsT0FBTyxLQUFLLEtBQUssS0FBSztlQUN0QixPQUFPLGdCQUFPOzttQkFBTSxLQUFLLFNBQVM7Ozs7NkJBSXRDLHFCQUFROzs7O1FBRUosU0FBUyxLQUFDLFFBQVEsTUFBTTs0QkFFYixLQUFDOzs7WUFBUjtnQkFFSSxNQUFNOztnQkFBWSxJQUFJLFFBQVEsSUFBSSxTQUFRLFVBQVcsS0FBQyxRQUFRLElBQUk7O3FCQUNsRSxRQUFPLEtBQUM7O2dCQUFVLElBQUksUUFBUSxXQUFXLEtBQUMsU0FBUyxLQUFDLGVBQUQsS0FBQyxLQUFNLHNCQUFROzs7O2dCQUNoRCxJQUFJLFNBQVksV0FBZSxLQUFDLFNBQVM7Ozs7OzZCQUV2RTs7ZUFBYyxLQUFDLEtBQUssaUJBQVE7O21CQUFNLEVBQUU7Ozs7NkJBSXBDOztlQUFlLGNBQWMsUUFBUSxLQUFLLE1BQU0sS0FBQzs7OzZCQUlqRCxzQkFBUzs7OztRQUVMLE9BQVMsS0FBQztRQUNWLFNBQVMsS0FBQyxhQUFhLElBQUksY0FBYztRQUN6QyxLQUFDLFFBQVE7UUFDVCxNQUFTOzRCQUVFOzs7WUFBUDtZQUNBLElBQUksTUFBUTtZQUNaLElBQUksUUFBUSxJQUFJLE9BQU87WUFDdkIsSUFBSSxPQUFRLElBQUksUUFBUTtZQUN4QixPQUFPLElBQUk7O2VBRWYsS0FBQyxRQUFPLEtBQUssaUJBQWEsSUFBSSxLQUFDLFFBQU0sS0FBQyxnQkFBZ0I7Ozs2QkFFMUQ7O2VBQWUsS0FBQyxRQUFRLFNBQVUsS0FBQyxRQUFRLE1BQU07Ozs2QkFDakQ7O2dCQUFlLEtBQUMsYUFBYSxJQUFJLGNBQWM7Ozs2QkFJL0Msb0JBQU8sR0FBRSxHQUFFLE1BQUssS0FBSSxRQUFPOzs7O1FBRXZCLGFBQVMsRUFBRTtRQUNYLGFBQVMsSUFBRSxLQUFDLEtBQUs7UUFFakIsS0FBQyxVQUFVO1FBQ1gsS0FBQyxNQUFVLEtBQUc7UUFDZCxLQUFDLE9BQU8sRUFBRSxHQUFHLGFBQVMsRUFBRSxLQUFHOzRCQUVoQixLQUFDOzs7WUFBUjtZQUNBLGFBQVMsSUFBRSxJQUFJLElBQUk7WUFDbkIsYUFBUyxJQUFFLElBQUksTUFBSSxJQUFJLEtBQUs7Z0JBQ3pCLElBQUksU0FBVSxLQUFLOztnQkFDbEIsSUFBSSxNQUFNLEVBQUUsR0FBRyxLQUFLLEtBQUcsR0FBRyxNQUFJLElBQUUsSUFBSSxLQUFLOzs7O2dCQUV6QyxJQUFJOzs7Ozs2QkFFaEI7Ozs7UUFFSSxLQUFDLE9BQU8sRUFBRSxFQUFFLEVBQUU7NEJBQ1MsS0FBQzs7O1lBQVI7WUFBaEIsSUFBSTs7Ozs2QkFFUjs7ZUFBVyxLQUFDLEtBQUssY0FBSzs7bUJBQU0sRUFBRTs7Ozs2QkFFOUIsMkJBQWM7Ozs7VUFFVCxFQUFFLEtBQUssS0FBQyxVQUFVO1FBQ25CLFFBQVEsS0FBQztlQUNPLEtBQUssSUFBRSxLQUFDLE1BQUksS0FBQyxTQUFSLElBQUUsS0FBQyxNQUFJLEtBQUMsUUFBUSxXQUFVLElBQUksS0FBSyxLQUFLLEtBQUMsTUFBTTs7bUJBQWxFOztnQkFDRixLQUFLLElBQUUsS0FBQyxRQUFRLFFBQVEsS0FBbkIsSUFBRSxLQUFDLFFBQVEsUUFBUSxZQUFRLEtBQUMsUUFBUSxRQUFRLEVBQUUsUUFBTSxLQUFLLE1BQU0sS0FBQzs7OzZCQUV6RSxzQkFBUzs7OztZQUVDLEtBQUMsWUFBWSxLQUFDOzs7O1FBRXBCLFFBQVcsTUFBTSxXQUFZLEtBQUMsYUFBYTtZQUV4QyxxQkFBUyxLQUFDLDJCQUFPOztZQUNoQixLQUFDLE9BQU87WUFDUixLQUFDOztZQUVGLFFBQVMsTUFBTSxTQUFRLFdBQVksTUFBTSxXQUFVOztZQUNsRCxLQUFDO29CQUNDLE9BQU87O2VBRWI7Ozs2QkFFSjs7OztZQUVVLEtBQUMsWUFBWSxLQUFDOzs7O1FBRXBCLE1BQUssS0FBQyxNQUFNLEtBQUMsTUFBTSxNQUFNLEtBQUMsTUFBTTtRQUVoQyxLQUFDLE1BQU0sVUFBVSxFQUFFLEVBQUUsR0FBRyxHQUFHLElBQUksS0FBSztRQUVwQyxJQUFRLEtBQUMsUUFBUSxRQUFRO1FBQ3pCLE1BQVEsSUFBSSxLQUFDLFFBQVEsUUFBUTtRQUM3QixNQUFRLEtBQUMsT0FBTyxLQUFDLE1BQU0sUUFBUSxLQUFDLE1BQU07UUFDdEMsUUFBUSxLQUFDOzRCQUVFLEtBQUssS0FBQzs7O1lBQWI7WUFDQSxJQUFJLGdCQUFZLEVBQUUsS0FBSyxTQUFTO2dCQUN2QixJQUFFLElBQUk7O2dCQUFmOztnQkFDNEQsS0FBQyxRQUFNLFFBQVEsS0FBQzs7Z0JBQTVFLEtBQUMsTUFBTSxXQUFXLEVBQUUsS0FBQyxRQUFNLEtBQUMsSUFBSSxJQUFJLEdBQUcsR0FBRyxNQUFNLEtBQUs7O1lBQ3JELEtBQUs7OzZCQUVhLEtBQUM7OztZQUFSO1lBQWYsSUFBSTs7OztXQTFOWDs7O2VBNE5NIn0=
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiY29uZmlnc2VjdGlvbi5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4va29kZS9rZWQvdmlldy9tZW51L2NvbmZpZ3NlY3Rpb24ua29kZSJdLCJtYXBwaW5ncyI6Ijs7OztPQUFhLFVBQUE7SUFBTTs7T0FDQSxZQUFUOztPQUNTLFdBQVo7O09BQ1ksZ0JBQUE7OztBQUVsQixpQkFBRDs7OEJBQWU7SUFNWCxlQUFDLFVBQU87SUFDUixlQUFDLFVBQU87YUFJUixlQUFJLFFBQVEsS0FBSyxNQUFNLE9BQU87O1FBQTNCO1FBQVE7UUFBSztRQUFNO1FBQU87Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7OztzREFFbkIsS0FBQyxpQkFBaUIsS0FBQztRQUV6QixvQkFBVyxLQUFDO1FBQ1osS0FBQyxRQUFVLEtBQUM7UUFDWixLQUFDO1FBQ0QsS0FBQyxNQUFVO1FBRVgsS0FBQyxTQUFTLE9BQVEsTUFBTSxPQUFPO1FBQy9CLEtBQUMsU0FBUyxNQUFRLE1BQU0sT0FBTztRQUMvQixLQUFDLFNBQVMsUUFBUSxNQUFNLE9BQU8sUUFBUTtRQUN2QyxLQUFDLFNBQVMsUUFBUSxNQUFNLE9BQU8sUUFBUTtRQUV2QyxLQUFDLFVBQVUsS0FBQyxTQUFTLEtBQUMsS0FBSyxLQUFLLEdBQUc7WUFFckIsVUFBWDs7WUFDQyxRQUFRLE9BQU8sZUFBSyxLQUFDO1lBQ3JCLFFBQVEsTUFBTSxPQUFPLE9BQU8sS0FBSyxTQUFTLGlCQUFROztnQ0FBTSxFQUFTOztnQ0FDckQ7OztnQkFBUjtnQkFDQSxLQUFDLFVBQVUsS0FBQyxJQUFJLE9BQU0sS0FBQyxlQUFELEtBQUMsS0FBTSxtQkFBTSxRQUFRLE1BQU0sS0FBSzs7Ozs7WUFFMUQsS0FBQyxXQUFXLFVBQVUsS0FBQyxRQUFRLEtBQUMsS0FBSzs7UUFFekMsS0FBQzs7OzZCQUVMOzs7OzRCQUVlLEtBQUM7OztZQUFSO2dCQUNZLElBQUksU0FBUTs7Z0JBQXhCOztZQUNBLFFBQVEsSUFBSTtZQUNaLElBQUksTUFBTSxTQUFpQixVQUFULFNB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

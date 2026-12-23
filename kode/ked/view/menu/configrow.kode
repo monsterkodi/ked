@@ -16,7 +16,8 @@ use                 ◆ configfold
               # type: bool int slider choice text list words map, guessed from the value when it is missing
               # preset: the value the code uses when the key is missing
               # choices: space separated, or kulur.exts
-              # entry: the type of the entries of a map, fold: it starts closed
+              # entry: the type of the entries of a map
+              # fold: a map or words that start closed, title: the label of the words below their fold
     ❖ rowopt  {label parent type inLabel}
               # parent: the fold row this row is below of
               # inLabel: the field is in the label column, unless that one is dropped
@@ -153,6 +154,7 @@ use                 ◆ configfold
 
         if @type == 'fold'
             field = new configfold @screen id
+            field.plain = @opt.inLabel
             field.on 'fold' => @emit 'fold' @
             ⮐ field
 
