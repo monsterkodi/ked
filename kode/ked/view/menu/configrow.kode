@@ -168,12 +168,6 @@ use                 ◆ configfold
 
     raw: => sds.get config.data @path
 
-    @same: a b ->
-
-        ⮐ (a eql b) if not (a is obj) or not (b is obj)
-        keys = Object.keys a
-        keys.length == Object.keys(b).length and keys.every((k) -> a[k] eql b[k])
-
     isChanged: =>
 
         ⮐ false if not @spec? or @opt.parent
@@ -181,7 +175,7 @@ use                 ◆ configfold
         value = @raw()
         ⮐ valid value if not @spec.preset?
         ⮐ false if not value? and @type != 'fold'
-        not configrow.same(value @preset())
+        not kutil.isSame(value @preset())
 
     preset: =>
 

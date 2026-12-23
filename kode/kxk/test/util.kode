@@ -19,6 +19,24 @@ use os fs child_process
         util.isEqual {a:1 b:2 c:'3' d:[[2],[1]]}, {a:1 b:2 c:'3' d:[[1],[2]]} ▸ false
         util.isEqual {a:1 b:2 c:'2' d:[[2],[1]]}, {a:1 b:2 c:'3' d:[[1],[2]]} ▸ false
     
+    ▸ isSame
+
+        util.isSame({a:1 b:[2 3]} {b:[2 3] a:1})   ▸ true
+        util.isSame({} {})                         ▸ true
+        util.isSame({a:1} {a:2})                   ▸ false
+        util.isSame({a:1} {a:1 b:2})               ▸ false
+        util.isSame({a:1 b:2} {a:1})               ▸ false
+        util.isSame({a:undefined} {b:1})           ▸ false
+        util.isSame({a:[2 3]} {a:[3 2]})           ▸ false
+        util.isSame({a:{x:1 y:2}} {a:{y:2 x:1}})   ▸ false
+        util.isSame(['a' 'b'] ['a' 'b'])           ▸ true
+        util.isSame(['a' 'b'] ['b' 'a'])           ▸ false
+        util.isSame('a' 'a')                       ▸ true
+        util.isSame('7' 7)                         ▸ false
+        util.isSame({} [])                         ▸ false
+        util.isSame({} null)                       ▸ false
+        util.isSame(undefined undefined)           ▸ true
+
     ▸ zip
     
         util.zip() ▸ []

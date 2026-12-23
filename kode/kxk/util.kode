@@ -24,7 +24,13 @@ util =
             ⮐ util.isEqual(Object.keys(a) Object.keys(b)) and util.isEqual(Object.values(a) Object.values(b))
             
         a == b
-        
+
+    isSame: a b ->
+
+        ⮐ (a eql b) if not (a is obj) or not (b is obj)
+        keys = Object.keys a
+        keys.length == Object.keys(b).length and keys.every((k) -> Object.hasOwn(b k) and a[k] eql b[k])
+
 ##array
     
     zip: args... ->
