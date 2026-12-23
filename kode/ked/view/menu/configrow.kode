@@ -93,7 +93,57 @@ use                 ◆ configfold configtext
         @field.del()
         @unregister()
 
+#!focus
+
+    isOpen:    => @field.isOpen?() == true
+    isNaming:  => @namer?.hasFocus() == true
+    hasFocus:  => @field.hasFocus() or @isOpen() or @isNaming()
+    grabFocus: => @field.grabFocus()
+
+    activeField: => @isNaming() ? @namer : @field
+
+    isInView: => not @activeField().collapsed()
+    owns: popup => popup.opt?.owner == @field
+
+    onKey: key event => @activeField().onKey key event
+    onWheel:   event => @field.onWheel event
+
+    onMouse: event =>
+
+        ret = @field.onMouse event
+        ⮐ ret if ret?.redraw or not @namer
+        @namer.onMouse(event) or ret
+
+    onHover: cell =>
+
+        over  = cell? and not @collapsed() and @columnAt(cell)?
+        cross = over and @isRemoveCell(cell)
+        reset = over and @isResetCell(cell)
+
+        changed = over != @over or cross != @overRemove or reset != @overReset
+
+        @over       = over
+        @overRemove = cross
+        @overReset  = reset
+        @field.over = over
+        changed
+
+    activate: =>
+
+        switch @type
+            'bool' ➜ @field.change not(@field.current())
+            'fold' ➜ @fold not(@isClosed())
+
+#!fold
+
+    isClosed: => @field.closed == true
+    setClosed: closed => @field.closed = closed
+    setCount:   count => @field.count = count
+    fold:      closed => @field.change closed
+
 #!value
+
+    isBlank: => empty @field.current()
 
     raw: => sds.get config.data @path
 
@@ -196,6 +246,8 @@ use                 ◆ configfold configtext
         ⮐  if not @namer
         @namer.del()
         @namer = null
+
+    dropUnchangedName: => @endRename() if @namer and not @isNaming() and @namer.current() == @entryName()
 
     rename: =>
 
@@ -302,7 +354,7 @@ use                 ◆ configfold configtext
         ⮐ char in '0123456789%' if @type == 'int'
         @isText()
 
-    takesWheel: => @type in ['int' 'slider' 'choice']
+    takesWheel: event => @type in ['int' 'slider' 'choice'] and @field.cells.isInsideEvent(event)
 
 #!layout
 
@@ -392,7 +444,7 @@ use                 ◆ configfold configtext
 
         ⮐  if @hidden() or @collapsed()
 
-        focus = @field.hasFocus() or @field.isOpen?()
+        focus = @field.hasFocus() or @isOpen()
 
         label = focus ? @color.label_focus : @over ? @color.label_hover : @color.label
         info  = focus ? @color.info_focus  : @over ? @color.info_hover  : @color.info

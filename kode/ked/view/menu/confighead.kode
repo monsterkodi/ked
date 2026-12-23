@@ -105,8 +105,8 @@ use             ◆ configrow configsection
     setFolds: sections =>
 
         [collapse expand] = @folds.items
-        collapse.state = sections.every (s) -> s.foldRow.field.closed
-        expand.state   = sections.every (s) -> not s.foldRow.field.closed
+        collapse.state = sections.every (s) -> s.foldRow.isClosed()
+        expand.state   = sections.every (s) -> not s.foldRow.isClosed()
 
     countRows:  =>
     isFolded:   => false
@@ -117,7 +117,7 @@ use             ◆ configrow configsection
     filter: words =>
 
         for row in @rows
-            row.shown = empty(words) and (row.field != @changed or @isWide())
+            row.shown = empty(words) and (row.opt.field != @changed or @isWide())
 
     measure: =>
 

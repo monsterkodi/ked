@@ -124,7 +124,7 @@ use                 ◆ configrow configsection confighead
         ⮐  if @shapeBuilt == shape
         @shapeBuilt = shape
 
-        focus = @focusRow()?.field.name
+        focus = @focusRow()?.name
 
         section.del() for section in @sections
 
@@ -143,7 +143,7 @@ use                 ◆ configrow configsection confighead
 
         @arrange()
 
-        rows.find((r) -> r.field.name == focus)?.field.grabFocus() if focus
+        rows.find((r) -> r.name == focus)?.grabFocus() if focus
 
     onConfigLoaded: =>
 
@@ -156,7 +156,7 @@ use                 ◆ configrow configsection confighead
 
     foldAll: closed =>
 
-        section.foldRow.field.change closed for section in @sections
+        section.foldRow.fold closed for section in @sections
         @top = 0
 
     keepChanged: =>
@@ -177,7 +177,7 @@ use                 ◆ configrow configsection confighead
 
         for section in @parts()
             for row in section.rows
-                ⮐ row if row.field.hasFocus() or row.field.isOpen?() or row.namer?.hasFocus()
+                ⮐ row if row.hasFocus()
         null
 
 #!show
@@ -215,7 +215,7 @@ use                 ◆ configrow configsection confighead
 
     toggle: => if @visible() ➜ @close() else @show()
 
-    keepsOpen: popup => popup.opt?.owner? and popup.opt.owner == @focusRow()?.field
+    keepsOpen: popup => @focusRow()?.owns(popup) == true
 
     hasFocus: => @focused or @filter.hasFocus() or @focusRow()?
 
@@ -252,7 +252,7 @@ use                 ◆ configrow configsection confighead
 
         for section in @sections
             for row in section.rows
-                row.endRename() if row.namer and not row.namer.hasFocus() and row.namer.current() == row.entryName()
+                row.dropUnchangedName()
 
         @filter.hide() if @filter.visible() and not @filter.hasFocus() and empty @filter.current()
 
@@ -307,7 +307,7 @@ use                 ◆ configrow configsection confighead
         @arrange()
         @reveal = row
         @arrange()
-        row.field.grabFocus()
+        row.grabFocus()
         true
 
     moveFocus: delta =>
@@ -322,7 +322,7 @@ use                 ◆ configrow configsection confighead
         index = rows.indexOf row
 
         if index < 0 and Number.isFinite delta
-            inView = below.findIndex (r) -> not r.field.collapsed()
+            inView = below.findIndex (r) -> r.isInView()
             ⮐ @focusField below[max 0 inView]
 
         ⮐ @showFilter() if delta == -1 and index == 0 and @filter.visible()
@@ -375,13 +375,14 @@ use                 ◆ configrow configsection confighead
         row  = @focusRow()
         text = row?.isText()
 
-        ⮐ @onNameKey row key event if row?.namer?.hasFocus()
+        if row and not row.isInView()
+            @reveal = row
+            @arrange()
+
+        ⮐ @onNameKey row key event if row?.isNaming()
         ⮐ @startRename row if event.combo == 'f2' and row?.canRename()
 
         if row
-            if row.field.collapsed() # scrolled out of view
-                @reveal = row
-                @arrange()
             ⮐ @resetRow row if event.combo == 'shift+backspace' or event.combo == 'backspace' and not text
             ⮐ @addEntry row if event.combo == 'return' and row.type == 'add'
 
@@ -399,10 +400,10 @@ use                 ◆ configrow configsection confighead
         if text
             ⮐ @moveFocus 1 if event.combo == 'return'
             ⮐ @startFilter key event if char and not row.wantsChar(char)
-            row.field.onKey key event
+            row.onKey key event
             ⮐ true
 
-        ⮐ true if row?.field.onKey key event
+        ⮐ true if row?.onKey key event
         ⮐ @startFilter key event if char
 
         true
@@ -439,11 +440,11 @@ use                 ◆ configrow configsection confighead
     clearName: =>
 
         row = @focusRow()
-        if row?.namer?.hasFocus()
+        if row?.isNaming()
             @focusField row
             row.endRename()
             ⮐ true
-        ⮐ false if row?.type != 'add' or empty row.field.current()
+        ⮐ false if row?.type != 'add' or row.isBlank()
         row.reset()
         true
 
@@ -464,16 +465,12 @@ use                 ◆ configrow configsection confighead
 
     onNameKey: row key event =>
 
-        if row.namer.collapsed()
-            @reveal = row
-            @arrange()
-
         switch event.combo
             'return' ➜ ⮐ @renameEntry row
             'up'     ➜ ⮐ @moveFocus -1
             'down'   ➜ ⮐ @moveFocus 1
 
-        row.namer.onKey key event
+        row.onKey key event
         true
 
 #!mouse
@@ -483,14 +480,7 @@ use                 ◆ configrow configsection confighead
         changed = false
         for section in @sections
             for row in section.rows
-                over = @mouseCell? and not row.collapsed() and row.columnAt(@mouseCell)?
-                cross = over and row.isRemoveCell(@mouseCell)
-                reset = over and row.isResetCell(@mouseCell)
-                changed = true if over != row.over or cross != row.overRemove or reset != row.overReset
-                row.over = over
-                row.overRemove = cross
-                row.overReset  = reset
-                row.field.over = over
+                changed = true if row.onHover @mouseCell
         changed
 
     onMouse: event =>
@@ -502,7 +492,7 @@ use                 ◆ configrow configsection confighead
 
         @mouseItems = [@filter @scroll].concat @sections
         for section in @parts()
-            @mouseItems = @mouseItems.concat section.fields()
+            @mouseItems = @mouseItems.concat section.rows
 
         ret = super event
         ⮐ ret if ret?.redraw
@@ -531,9 +521,7 @@ use                 ◆ configrow configsection confighead
             column = row.columnAt cell
             if column in ['label' 'info'] or column == 'value' and row.inset
                 @focusField row
-                switch row.type
-                    'bool' ➜ row.field.change not(row.field.current())
-                    'fold' ➜ row.field.change not(row.field.closed)
+                row.activate()
                 ⮐ true
         false
 
@@ -545,8 +533,8 @@ use                 ◆ configrow configsection confighead
         now = performance.now()
         row = @focusRow()
 
-        if row?.takesWheel() and row.field.cells.isInsideEvent(event) and now-(@scrolled ? -Infinity) > configview.QUIET
-            row.field.onWheel event
+        if row?.takesWheel(event) and now-(@scrolled ? -Infinity) > configview.QUIET
+            row.onWheel event
             ⮐ redraw:true
 
         @scrolled  = now

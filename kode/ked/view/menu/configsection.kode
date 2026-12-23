@@ -45,7 +45,7 @@ use              ◆ configrow
         for row in @rows
             continue if row.type != 'fold'
             value = row.raw()
-            row.field.count = value is arr ? value.length : @rows.filter((r) -> r.opt.parent == row and r.type != 'add').length
+            row.setCount (value is arr ? value.length : @rows.filter((r) -> r.opt.parent == row and r.type != 'add').length)
 
     addValue: path spec value label parent entry=false =>
 
@@ -85,7 +85,7 @@ use              ◆ configrow
         @folds[key] ?= spec?.fold == true
         row = new configrow @screen path spec label:label parent:parent type:'fold' inLabel:empty(label)
         row.foldKey = key
-        row.field.closed = @folds[key]
+        row.setClosed @folds[key]
         row.on 'fold' @onFold
         @addRow row
 
@@ -104,16 +104,16 @@ use              ◆ configrow
         row.sync() for row in @rows
         @countRows()
 
-    onFold: row => @folds[row.foldKey] = row.field.closed
+    onFold: row => @folds[row.foldKey] = row.isClosed()
 
-    toggleFold: => @foldRow.field.change not(@foldRow.field.closed)
+    toggleFold: => @foldRow.activate()
 
 #!filter
 
     isClosed: row =>
 
         while row = row.opt.parent
-            ⮐ true if row.field.closed
+            ⮐ true if row.isClosed()
         false
 
     matches: row filter =>
@@ -130,9 +130,9 @@ use              ◆ configrow
 
         ⮐ false if row.type == 'add'
         ⮐ false if row.type == 'fold' and row.spec?.type != 'list'
-        ⮐ true  if row.opt.item and row.field.hasFocus()
+        ⮐ true  if row.opt.item and row.hasFocus()
         ⮐ false if not @matches(row filter)
-        ⮐ true  if not row.opt.item or not row.opt.parent.field.closed
+        ⮐ true  if not row.opt.item or not row.opt.parent.isClosed()
 
         text = String(row.raw()).toLowerCase()
         filter.some (w) -> text.includes w
@@ -152,7 +152,7 @@ use              ◆ configrow
 
     filter: words kept =>
 
-        closed   = @foldRow.field.closed
+        closed   = @foldRow.isClosed()
         settings = @settings()
 
         if kept
@@ -160,7 +160,7 @@ use              ◆ configrow
                 kept[row.path.join('.')] = true if row.isChanged()
             settings = settings.filter (r) -> kept[r.path.join('.')]
 
-        @foldRow.field.count = settings.length
+        @foldRow.setCount settings.length
 
         for row in @rows
             if
@@ -197,7 +197,7 @@ use              ◆ configrow
 
         @size = rows.length ? max(top @above+@titleScale()+space) : 0
 
-    isFolded:   => @foldRow.shown and @foldRow.field.closed
+    isFolded:   => @foldRow.shown and @foldRow.isClosed()
     titleScale: => @isFolded() ? 1 : configsection.SCALE
 
     #  y is the row of the first line, which may be above the visible rows from top to bottom
@@ -223,8 +223,6 @@ use              ◆ configrow
 
         @layout 0 0 0 0
         row.clear() for row in @rows
-
-    fields: => @rows.map((r) -> r.field).concat @rows.map((r) -> r.namer).filter((n) -> n)
 
     isTitleEvent: event =>
 
