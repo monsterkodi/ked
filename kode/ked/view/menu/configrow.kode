@@ -359,6 +359,7 @@ use                 ◆ configfold
 
     styleField: field =>
 
+        field.enableMouse()
         field.drawUnfocusedCursors = false
         field.setColor 'bg_blur'  @color.field
         field.setColor 'bg_focus' @color.field_focus

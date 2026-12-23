@@ -55,11 +55,11 @@ scale
         max                 7
         info                kode sizes
         preset
-            class           7
-            section top     2
+            class               7
+            section top         2
             section top slow    2
-            bang!           7
-            bang            7
+            bang!               7
+            bang                7
     noon
         map
         entry               int

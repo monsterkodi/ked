@@ -28,6 +28,11 @@ use              ◆ bubbles
         @setColor 'bg_blur'         theme.quicky.bg
         @setColor 'bg_focus'        theme.editor.bg
         
+    enableMouse: =>
+
+        @feats.mouse = true
+        @pointerType = 'text'
+
     drawCursors: =>
 
         if @drawUnfocusedCursors or @hasFocus()

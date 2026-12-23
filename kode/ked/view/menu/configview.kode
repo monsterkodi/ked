@@ -36,6 +36,7 @@ use                 ◆ configrow configsection confighead
 
         @filter = new input @screen 'config.filter'
         @filter.setColor 'bg_blur' theme.config.filter.blur
+        @filter.enableMouse()
         @filter.hide()
         @filter.on 'action' (what) => @top = 0 if what == 'change'
 
@@ -498,6 +499,8 @@ use                 ◆ configrow configsection confighead
 
         @pressed = event.type in ['press' 'drag']
 
+        ⮐ @dragField event if event.type in ['drag' 'release'] and @draggedField()
+
         ret = super event
         @showPointer()
         ⮐ ret if ret?.redraw
@@ -515,6 +518,20 @@ use                 ◆ configrow configsection confighead
             ⮐ redraw:true
 
         @cells.isInsideEvent event
+
+    draggedField: =>
+
+        fields = [@filter @scroll]
+        for section in @sections
+            for row in section.rows
+                fields.push row.field row.namer
+        fields.find (f) -> f?.dragStart or f?.doDrag
+
+    dragField: event =>
+
+        @draggedField().onMouse event
+        @showPointer()
+        redraw:true
 
     pointerAt: cell =>
 
