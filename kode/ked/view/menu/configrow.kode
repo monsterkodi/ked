@@ -1,0 +1,252 @@
+use ../../../kxk    ▪ kseg sds
+use ../../../kolor  ◆ kulur
+use ../../theme     ◆ theme
+use ../../util      ◆ config
+use ../base         ◆ view input number dropdown toggle slider words
+use                 ◆ configfold
+
+■configrow□view
+###
+    a row of a config section: label, value and description
+    the value is edited by the field, a base view that fits the type of the value
+
+    ☎ fold  row                          # a row of type fold was opened or closed
+
+    ❖ spec    {type preset info min max step percent choices title fold entry}
+              # type: bool int slider choice text list words map, guessed from the value when it is missing
+              # preset: the value the code uses when the key is missing
+              # choices: space separated, or kulur.exts
+              # entry: the type of the entries of a map, fold: it starts closed
+    ❖ rowopt  {label parent type}        # parent: the fold row this row is below of
+    ❖ columns {section label value info} # each one {x w}, w is 0 when the column is dropped
+###
+
+    @NARROW: toggle:toggle.WIDTH number:10
+
+    @: @screen @path @spec @opt={} ->
+
+        id = "config.#{@path.join '.'}"
+        id = "#{id}.fold" if @opt.type == 'fold'
+
+        super @screen "#{id}.row"
+
+        @label = @opt.label ? ''
+        @info  = @spec?.info ? ''
+        @type  = @opt.type ? @spec?.type ? configrow.guess(@raw())
+        @shown = true
+        @caps  = false
+
+        @setColor 'label'       theme.config.label.fg
+        @setColor 'label_focus' theme.config.label.focus
+        @setColor 'label_unset' theme.config.label.unset
+        @setColor 'info'        theme.config.info.fg
+        @setColor 'info_focus'  theme.config.info.focus
+        @setColor 'field'       theme.config.field.bg
+        @setColor 'field_focus' theme.config.field.focus
+
+        @field = @makeField id
+        @sync()
+
+    @guess: value ->
+
+        ⮐ 'bool' if value is 'boolean'
+        ⮐ 'int'  if value is 'number' and Number.isInteger(value)
+        ⮐ 'list' if value is arr
+        ⮐ 'map'  if value is obj
+        'text'
+
+    @split: text -> text.split(/\s+/).filter (w) -> w.length
+
+    @parse: text -> /^-?\d+(\.\d+)?$/.test(text) ? parseFloat(text) : text
+
+    @clip: text cols ->
+
+        ⮐ text if kseg.width(text) <= cols
+        ⮐ ''   if cols < 1
+        segs = kseg text
+        kseg.str(segs[0...kseg.segiAtWidth(segs cols-1)]) + '…'
+
+    del: =>
+
+        @field.del()
+        @unregister()
+
+#!value
+
+    raw:   => sds.get config.data @path
+    unset: => @type != 'fold' and not @raw()?
+
+    preset: =>
+
+        value = @spec?.preset
+        ⮐ value if not (@type in ['list' 'words'])
+        value is str ? configrow.split(value) : (value ? [])
+
+    value: => @raw() ? @preset() ? ''
+
+    isText: => @type in ['int' 'text' 'list' 'words']
+
+    read: =>
+
+        content = @field.current()
+
+        switch @type
+            'list' 'words' ➜ ⮐ configrow.split content
+            'text' 'int'   ➜ ⮐ configrow.parse content
+
+        content
+
+    fill: value =>
+
+        value = value.join ' ' if @type in ['list' 'words']
+        value = String value   if @type in ['int' 'text']
+        @field.set value
+
+    #  the field keeps what is being typed into it, it only takes the value of the config when it has another one
+
+    sync: force=false =>
+
+        ⮐  if @type == 'fold'
+        ⮐  if @synced and not force and (@field.hasFocus() and @isText() or @read() eql @value())
+        @synced = true
+        @fill @value()
+
+    onEdit: =>
+
+        value = @read()
+        ⮐  if value eql @value()
+        value = undefined if value == '' and @spec?
+        config.change @path value
+
+    reset: =>
+
+        ⮐  if @type == 'fold' or not @spec?
+        ⮐  if @opt.entry
+        config.change @path (@spec.preset? ? @preset() : undefined)
+        @sync true
+        @synced = false
+
+#!field
+
+    makeField: id =>
+
+        if @type == 'fold'
+            field = new configfold @screen id
+            field.on 'fold' => @emit 'fold' @
+            ⮐ field
+
+        if @type == 'bool'
+            field = new toggle @screen id
+            field.on 'valueChange' @onEdit
+            ⮐ field
+
+        if @type == 'slider'
+            field = new slider @screen id @spec
+            field.on 'valueChange' @onEdit
+            ⮐ field
+
+        if @type == 'choice'
+            field = new dropdown @screen id
+            field.setValues @choices()
+            field.on 'action' @onEdit
+            ⮐ field
+
+        if @type == 'words'
+            field = new words @screen id
+            field.on 'action' (what) => @onEdit() if what == 'change'
+        else if @type == 'int'
+            field = new number @screen id min:(@spec?.min ? 0) max:@spec?.max percent:@spec?.percent
+            field.on 'valueChange' @onEdit
+            @caps = true
+        else
+            field = new input @screen id
+            field.on 'action' (what) => @onEdit() if what == 'change'
+            @caps = true
+
+        field.drawUnfocusedCursors = false
+        field.setColor 'bg_blur'  @color.field
+        field.setColor 'bg_focus' @color.field_focus
+        field
+
+    choices: =>
+
+        values = @spec.choices == 'kulur.exts' ? kulur.exts.slice().sort() : configrow.split(String(@spec.choices ? ''))
+        value  = @value()
+        values = [value].concat values if value not in values and value != ''
+        values
+
+    fieldWidth: cols =>
+
+        ⮐ min(cols toggle.WIDTH) if @type == 'bool'
+        ⮐ min(cols configrow.NARROW.number) if @type == 'int'
+        cols
+
+    #  a key the field has no use for starts the filter
+
+    wantsChar: char =>
+
+        ⮐ char in '0123456789%' if @type == 'int'
+        @isText()
+
+    takesWheel: => @type in ['int' 'slider' 'choice']
+
+#!layout
+
+    height: cols => @type == 'words' ? @field.rows(max(1 cols-2)) : 1
+
+    #  cut rows are scrolled out above
+
+    place: x y cols rows cut columns =>
+
+        @columns = columns
+        @cut     = cut
+        @layout x y cols rows
+
+        w  = @fieldWidth columns.value.w
+        fx = x + columns.value.x
+
+        if @caps or @type == 'words'
+            fx += 1
+            w   = max 0 w-2
+
+        @field.layout fx y w rows
+        @field.state.setScrollTop cut if @type == 'words' and rows
+
+    clear: =>
+
+        @layout 0 0 0 0
+        @field.layout 0 0 0 0
+
+    drawText: column text fg =>
+
+        x = column.x
+        for seg in kseg(configrow.clip(text column.w))
+            @cells.set_ch_fg x 0 seg fg
+            x += max 1 kseg.segWidth(seg)
+
+    draw: =>
+
+        ⮐  if @hidden() or @collapsed()
+
+        focus = @field.hasFocus() or @field.isOpen?()
+        unset = @unset()
+
+        if not @cut
+            @drawText @columns.label @label (focus ? @color.label_focus : unset ? @color.label_unset : @color.label)
+            @drawText @columns.info  @info  (focus ? @color.info_focus : @color.info)
+
+        if (@caps or @type == 'words') and @field.cells.cols
+            bg    = @field.hasFocus() ? @color.field_focus : @color.field
+            left  = @columns.value.x
+            right = left + @field.cells.cols + 1
+            empty = @cells.get_bg left 0
+            if @caps
+                @cells.set left  0 '\ue0b6' bg empty
+                @cells.set right 0 '\ue0b4' bg empty
+            else
+                @cells.fill_col left  0 @cells.rows-1 ' ' null bg
+                @cells.fill_col right 0 @cells.rows-1 ' ' null bg
+
+        @field.draw()
+
+export configrow

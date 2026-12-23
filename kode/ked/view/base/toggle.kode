@@ -1,0 +1,90 @@
+use ../../theme ◆ theme
+use             ◆ view
+
+■toggle□view
+###
+    an on/off switch: a round knob that slides in a rounded groove, left is off and right is on
+    space, return or a click flip it, left switches it off and right on
+
+    ☎ valueChange  value name   # the value was flipped by the user
+###
+
+    @WIDTH: 6
+
+    @: @screen @name ->
+
+        super @screen @name
+
+        @value       = false
+        @pointerType = 'pointer'
+
+        for state in ['off' 'on']
+            @setColor "#{state}_groove"       theme.toggle[state].groove
+            @setColor "#{state}_knob"         theme.toggle[state].knob
+            @setColor "#{state}_focus_groove" theme.toggle[state].focus.groove
+            @setColor "#{state}_focus_knob"   theme.toggle[state].focus.knob
+
+        @setFocusable()
+
+    del: =>
+
+        @setFocusable false
+        @unregister()
+
+    set: value => @value = value == true
+
+    current: => @value
+
+    change: value =>
+
+        ⮐ true if value == @value
+        @value = value
+        @emit 'valueChange' @value @name
+        @redraw()
+
+    onKey: key event =>
+
+        ⮐ false if not @hasFocus()
+        ⮐ false if @hidden() or @collapsed()
+
+        switch event.combo
+            'space' 'return' ➜ ⮐ @change not(@value)
+            'left'           ➜ ⮐ @change false
+            'right'          ➜ ⮐ @change true
+
+        false
+
+    onMouse: event =>
+
+        ⮐  if @hidden() or @collapsed()
+
+        super event
+
+        if @hover and event.type == 'press' and event.button == 'left'
+            @grabFocus()
+            @change not(@value)
+            ⮐ redraw:true
+
+        @hover
+
+    draw: =>
+
+        ⮐  if @hidden() or @collapsed()
+
+        w = @cells.cols
+        ⮐  if w < 4
+
+        state  = @value ? 'on' : 'off'
+        state += '_focus' if @focused
+        groove = @color["#{state}_groove"]
+        knob   = @color["#{state}_knob"]
+        empty  = @cells.get_bg 0 0
+        x      = @value ? w-3 : 1
+
+        @cells.fill_rect 1 0 w-2 0 ' ' null groove
+        @cells.set 0   0 '\ue0b6' groove empty
+        @cells.set w-1 0 '\ue0b4' groove empty
+        @cells.set x   0 '\ue0b6' knob groove
+        @cells.set x+1 0 '\ue0b4' knob groove
+
+export toggle

@@ -1,0 +1,71 @@
+use ../../theme ◆ theme
+use ../base     ◆ view
+
+■configfold□view
+###
+    the value field of a config row that folds the rows below it, shows how many there are
+    space, return or a click flip it, left closes and right opens it
+
+    ☎ fold  closed   # flipped by the user
+###
+
+    @: @screen @name ->
+
+        super @screen @name
+
+        @closed      = false
+        @count       = 0
+        @pointerType = 'pointer'
+
+        @setColor 'fg'    theme.config.fold.fg
+        @setColor 'focus' theme.config.fold.focus
+
+        @setFocusable()
+
+    del: =>
+
+        @setFocusable false
+        @unregister()
+
+    change: closed =>
+
+        ⮐ true if closed == @closed
+        @closed = closed
+        @emit 'fold' closed
+        @redraw()
+
+    onKey: key event =>
+
+        ⮐ false if not @hasFocus()
+        ⮐ false if @hidden() or @collapsed()
+
+        switch event.combo
+            'space' 'return' ➜ ⮐ @change not(@closed)
+            'left'           ➜ ⮐ @change true
+            'right'          ➜ ⮐ @change false
+
+        false
+
+    onMouse: event =>
+
+        ⮐  if @hidden() or @collapsed()
+
+        super event
+
+        if @hover and event.type == 'press' and event.button == 'left'
+            @grabFocus()
+            @change not(@closed)
+            ⮐ redraw:true
+
+        @hover
+
+    text: => "#{@closed ? '▸' : '▾'} #{@count} #{@count == 1 ? 'entry' : 'entries'}"
+
+    draw: =>
+
+        ⮐  if @hidden() or @collapsed()
+
+        for ch,x in @text()
+            @cells.set_ch_fg x 0 ch (@focused ? @color.focus : @color.fg)
+
+export configfold

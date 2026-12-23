@@ -4,6 +4,7 @@ use ../../theme     ◆ theme
 use ../../util      ◆ config
 use ../../util/img  ◆ squares
 use ../../edit/tool ◆ belt sue
+use ../base         ◆ view
 use                 ◆ mapview
 ■mapscr□mapview
     # scrollable source map to the right of the fileeditor
@@ -35,7 +36,7 @@ use                 ◆ mapview
         post.on 'greet.hide' @showIfEnabled
         post.on 'popup.hide' @showIfEnabled
         post.on 'popup.show' (name) =>
-            @hide() if name in ['differ' 'searcher' 'replacer']
+            @hide() if name in ['differ' 'searcher' 'replacer' 'config']
             @showIfEnabled() if name in ['finder']
         
         post.on 'config.loaded' @onConfigLoaded
@@ -48,9 +49,11 @@ use                 ◆ mapview
     
     onConfigLoaded: =>
         
+        ⮐  if view.currentPopup?.name == 'config' # shown again when it closes
+
         if @enabled() ➜ @show()
         else          ➜ @hide()
-    
+
     enabled: => config.get 'mapScroll.enable'
     showIfEnabled: => @show() if @enabled()
 

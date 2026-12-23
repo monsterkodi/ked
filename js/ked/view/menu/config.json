@@ -1,0 +1,346 @@
+{
+  "nutshell": {
+    "height": {
+      "type": "int",
+      "preset": 10,
+      "min": 1,
+      "info": "rows of the nutshell below the editor"
+    },
+    "minHeight": {
+      "type": "int",
+      "preset": 1,
+      "min": 1,
+      "info": "the fewest rows the nutshell shrinks to"
+    },
+    "maxHeight": {
+      "type": "int",
+      "min": 1,
+      "info": "the most rows the nutshell grows to"
+    },
+    "maxAutoExpandRows": {
+      "type": "int",
+      "min": 1,
+      "info": "the prompt grows up to this many rows"
+    },
+    "maxMessageRows": {
+      "type": "int",
+      "preset": 1000,
+      "min": 1,
+      "info": "lines of a message that are kept"
+    },
+    "spinnerFollowsAction": {
+      "type": "bool",
+      "preset": true,
+      "info": "color the spinner like the current action"
+    },
+    "spinnerFps": {
+      "type": "int",
+      "preset": 30,
+      "min": 1,
+      "max": 60,
+      "info": "frames per second of the spinner"
+    }
+  },
+  "dirtree": {
+    "follow": {
+      "type": "bool",
+      "preset": false,
+      "info": "open the folder of the current file"
+    },
+    "maxFollowDepth": {
+      "type": "int",
+      "min": 0,
+      "info": "folders above the file that following shows"
+    },
+    "followKeepRoot": {
+      "type": "bool",
+      "preset": true,
+      "info": "keep the root when the file is below it"
+    },
+    "followCollapses": {
+      "type": "bool",
+      "preset": true,
+      "info": "close the other folders when following"
+    },
+    "followTargetScroll": {
+      "type": "choice",
+      "preset": "center",
+      "choices": "center top none",
+      "info": "where the followed file is scrolled to"
+    },
+    "allow": {
+      "type": "list",
+      "info": "folders whose files may be changed"
+    }
+  },
+  "shelf": {
+    "maxRows": {
+      "type": "int",
+      "preset": 10,
+      "min": 1,
+      "info": "rows of the shelf above the dirtree"
+    }
+  },
+  "cursor": {
+    "topOffset": {
+      "type": "int",
+      "preset": 7,
+      "min": 0,
+      "percent": true,
+      "info": "rows kept above the cursor"
+    },
+    "bottomOffset": {
+      "type": "int",
+      "preset": "50%",
+      "min": 0,
+      "percent": true,
+      "info": "rows kept below the cursor"
+    },
+    "leftOffset": {
+      "type": "int",
+      "preset": "100%",
+      "min": 0,
+      "percent": true,
+      "info": "columns kept left of the cursor"
+    },
+    "rightOffset": {
+      "type": "int",
+      "preset": 0,
+      "min": 0,
+      "percent": true,
+      "info": "columns kept right of the cursor"
+    }
+  },
+  "mouse": {
+    "wheelSteps": {
+      "type": "int",
+      "preset": 1,
+      "min": 1,
+      "max": 20,
+      "info": "lines per wheel step, 1 for trackpads"
+    },
+    "wheelSpeedup": {
+      "type": "int",
+      "preset": 2,
+      "min": 1,
+      "max": 20,
+      "info": "factor for each modifier key"
+    }
+  },
+  "mapScroll": {
+    "enable": {
+      "type": "bool",
+      "preset": false,
+      "info": "show the minimap"
+    },
+    "clickOffset": {
+      "type": "int",
+      "preset": 0,
+      "min": 0,
+      "info": "rows shown above a clicked spot"
+    }
+  },
+  "indent": {
+    "scaled": {
+      "type": "bool",
+      "preset": false,
+      "info": "scale the indent of scaled lines too"
+    }
+  },
+  "scale": {
+    "enable": {
+      "type": "bool",
+      "preset": true,
+      "info": "show headers and comments in larger sizes"
+    },
+    "font": {
+      "type": "text",
+      "info": "font of cut lines, empty for the one of kitty"
+    },
+    "md": {
+      "type": "map",
+      "entry": "int",
+      "min": 1,
+      "max": 7,
+      "info": "markdown sizes"
+    },
+    "kode": {
+      "type": "map",
+      "entry": "int",
+      "min": 1,
+      "max": 7,
+      "info": "kode sizes"
+    },
+    "noon": {
+      "type": "map",
+      "entry": "int",
+      "min": 1,
+      "max": 7,
+      "info": "noon sizes"
+    }
+  },
+  "zen": {
+    "enable": {
+      "type": "bool",
+      "preset": false,
+      "info": "hide the title and the gutter"
+    }
+  },
+  "fishy": {
+    "log": {
+      "type": "bool",
+      "preset": false,
+      "info": "log smells of kode files when they load"
+    },
+    "ipc": {
+      "type": "bool",
+      "preset": false,
+      "info": "let the ked mcp ask for diagnostics"
+    }
+  },
+  "links": {
+    "preview": {
+      "type": "bool",
+      "preset": true,
+      "info": "tint the background of links"
+    }
+  },
+  "spell": {
+    "types": {
+      "type": "list",
+      "preset": "md txt todo",
+      "info": "file types that are checked"
+    },
+    "dict": {
+      "type": "text",
+      "preset": "en_US",
+      "info": "hunspell dictionary"
+    }
+  },
+  "markd": {
+    "autoStart": {
+      "type": "bool",
+      "preset": false,
+      "info": "render markdown in every file"
+    },
+    "frame": {
+      "type": "text",
+      "preset": "╭─┬╮│ ││─┼╰─┴╯",
+      "info": "characters of the table frames"
+    }
+  },
+  "novim": {
+    "autoStart": {
+      "type": "bool",
+      "preset": false,
+      "info": "start novim in every file"
+    },
+    "autoEnableOnEscape": {
+      "type": "bool",
+      "preset": false,
+      "info": "esc starts novim"
+    },
+    "searchWrap": {
+      "type": "bool",
+      "preset": false,
+      "info": "searching continues at the other end"
+    },
+    "yankFlashMs": {
+      "type": "int",
+      "preset": 500,
+      "min": 0,
+      "info": "ms the yanked text is highlighted"
+    }
+  },
+  "macro": {
+    "appendMenu": {
+      "type": "bool",
+      "preset": true,
+      "info": "add the entries of the menu to the macros"
+    }
+  },
+  "project": {
+    "maxDepth": {
+      "type": "int",
+      "preset": 4,
+      "min": 1,
+      "max": 20,
+      "info": "folder levels that are indexed"
+    },
+    "ignore": {
+      "type": "list",
+      "info": "names that are not indexed"
+    }
+  },
+  "log": {
+    "memory": {
+      "type": "bool",
+      "preset": false,
+      "info": "log the memory usage"
+    }
+  },
+  "coco": {
+    "enable": {
+      "type": "bool",
+      "preset": false,
+      "info": "start claude in the nutshell"
+    }
+  },
+  "searcher": {
+    "exclude": {
+      "type": "list",
+      "info": "folders that are not searched"
+    }
+  },
+  "diff": {
+    "similarity": {
+      "type": "slider",
+      "preset": 0.4,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "info": "how alike lines are to be shown as changed"
+    },
+    "soloShowsDeletedLines": {
+      "type": "bool",
+      "preset": true,
+      "info": "show deleted lines in the single view"
+    },
+    "ignore": {
+      "type": "list",
+      "preset": "js",
+      "info": "file extensions without diffs"
+    }
+  },
+  "filetypes": {
+    "type": "map",
+    "entry": "choice",
+    "choices": "kulur.exts",
+    "fold": true,
+    "info": "syntax of files without extension"
+  },
+  "sourceFileExtensions": {
+    "type": "words",
+    "title": "sources",
+    "fold": true,
+    "info": "files that are indexed and previewed"
+  },
+  "theme": {
+    "vibrant": {
+      "type": "slider",
+      "preset": 0.8,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "info": "saturation of the colors"
+    },
+    "lightness": {
+      "type": "slider",
+      "preset": 1,
+      "min": 0,
+      "max": 2,
+      "step": 0.05,
+      "info": "brightness of the colors"
+    }
+  }
+}

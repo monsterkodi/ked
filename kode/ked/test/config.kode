@@ -1,0 +1,405 @@
+use ../../kxk    ▪ noon nfs post
+use ../view/base ◆ view toggle slider words
+use ../util      ◆ config harness
+use ../theme     ◆ theme color
+
+form     = ked.config
+baseData = config.data
+baseFile = config.file
+size     = ked.t.size
+
+open = data ->
+    config.file = ked.testFile 'config/config'
+    config.data = data
+    form.show()
+    ked.draw()
+
+done = ->
+    clearTimeout config.saveTimer
+    config.saveTimer = null
+    form.hide()
+    form.folds  = {}
+    form.top    = 0
+    form.shapeBuilt = null
+    config.data = baseData
+    config.file = baseFile
+    ked.t.size  = size
+    ked.editor.grabFocus()
+    ked.draw()
+
+saved = ◯->
+    ◯ config.flush()
+    ◯ noon.load config.file
+
+resize = cols rows ->
+    ked.t.size = [cols rows]
+    ked.draw()
+
+row = path ->
+    ked.draw()
+    form.reveal = form.shownRows().find (r) -> r.path.join('.') == path
+    ked.draw()
+    form.shownRows().find (r) -> r.path.join('.') == path
+
+labels = ->
+    ked.draw()
+    form.shownRows().map (r) -> r.path.join '.'
+
+focused = -> form.focusRow()?.path.join '.'
+middle  = r -> [r.field.cells.x+1 r.field.cells.y]
+wide    = -> ['section' 'label' 'value' 'info'].filter (k) -> form.columns[k].w
+
+place = v cols ->
+    ked.screen.init()
+    v.layout 10 5 cols 1
+    v.changed = []
+    v.on 'valueChange' (value) -> v.changed.push value
+
+▸ config
+
+  ▸ toggle
+
+    ▸ keys and clicks flip it
+
+        t = new toggle ked.screen 'test_toggle'
+        place t toggle.WIDTH
+        ked.key 'space' t
+        t.current() ▸ true
+        ked.key 'right' t
+        ked.key 'left' t
+        t.current() ▸ false
+        t.onMouse type:'press' button:'left' cell:[12 5]
+        t.current() ▸ true
+        t.changed   ▸ [true false true]
+        ked.editor.grabFocus()
+
+    ▸ the knob slides in its groove
+
+        t = new toggle ked.screen 'test_toggle'
+        place t toggle.WIDTH
+        knob = -> [0...6].map((x) -> color.values(theme.toggle[t.current() ? 'on' : 'off'].knob) eql t.cells.get_fg(x 0))
+        t.draw()
+        knob() ▸ [false true true false false false]
+        t.set true
+        t.draw()
+        knob() ▸ [false false false true true false]
+
+  ▸ slider
+
+    ▸ keys, wheel and dragging move the knob
+
+        s = new slider ked.screen 'test_slider' min:0 max:1 step:0.05
+        place s 28
+        s.set 0.4
+        ked.key 'right' s
+        s.current() ▸ 0.45
+        ked.key 'shift+left' s
+        s.current() ▸ 0
+        s.onWheel dir:'up' cell:[12 5]
+        s.current() ▸ 0.05
+        s.onMouse type:'press' button:'left' cell:[11 5]
+        s.onMouse type:'drag' cell:[60 9]
+        s.current() ▸ 1
+        s.onMouse type:'release' cell:[60 9]
+        s.draw()
+        s.cells.row(0).includes('1.00') ▸ true
+        ked.editor.grabFocus()
+
+  ▸ words
+
+    ▸ the words wrap and stay on one line
+
+        w = new words ked.screen 'test_words'
+        w.set 'one two three four'
+        w.rows(40) ▸ 1
+        w.rows(9)  ▸ 3
+        w.layout 10 5 40 1
+        w.state.moveCursors 'eol'
+        ked.type ' five' w
+        ked.key 'return' w
+        w.current() ▸ 'one two three four five'
+        w.del()
+        ked.editor.grabFocus()
+
+  ▸ rows
+
+    ▸ known keys are listed even when they are not in the file
+
+        open zen:{enable:true} my:{own:3}
+        row('zen.enable').field.current()       ▸ true
+        row('zen.enable').unset()               ▸ false
+        row('spell.dict').field.current()       ▸ 'en_US'
+        row('spell.dict').unset()               ▸ true
+        labels().includes('my.own')             ▸ true
+        done()
+
+    ▸ a change applies at once and is saved
+
+        open theme:{vibrant:0.5} shelf:{maxRows:3}
+        loads = 0
+        count = -> loads += 1
+        post.on 'config.loaded' count
+        ked.key 'right' row('theme.vibrant').field
+        config.get('theme.vibrant') ▸ 0.55
+        loads ▸ 1
+        post.removeListener 'config.loaded' count
+        ked.focus row('shelf.maxRows').field
+        ked.key 'end'
+        ked.type '1'
+        ◯ saved() ▸ {theme:{vibrant:0.55} shelf:{maxRows:31}}
+        done()
+
+    ▸ both encodings of space flip a switch
+
+        open zen:{enable:false}
+        ked.focus row('zen.enable').field
+        ked.onKey ' ' {combo:' ' key:' ' char:' '}
+        config.get('zen.enable') ▸ true
+        ked.onKey 'space' {combo:'space' key:'space' char:' '}
+        config.get('zen.enable') ▸ false
+        done()
+
+    ▸ lists and percentages keep their type
+
+        open project:{ignore:['a']} cursor:{topOffset:'33%'}
+        ked.focus row('project.ignore').field
+        ked.key 'end'
+        ked.type ' .b'
+        config.get('project.ignore') ▸ ['a' '.b']
+        ked.key 'right' row('cursor.topOffset').field
+        row('cursor.topOffset').field.changeValue 34
+        config.get('cursor.topOffset') ▸ '34%'
+        done()
+
+    ▸ a key with a dot is one key
+
+        open filetypes:{'.todo':'md'}
+        form.sections.find((s) -> s.key == 'filetypes').toggleFold()
+        ked.key 'right' row('filetypes..todo').field
+        config.data.filetypes['.todo'] == 'md'  ▸ false
+        Object.keys config.data.filetypes       ▸ ['.todo']
+        done()
+
+    ▸ backspace resets, in text with shift
+
+        open mapScroll:{enable:true clickOffset:5}
+        ked.focus row('mapScroll.enable').field
+        ked.key 'backspace'
+        config.get('mapScroll.enable') ▸ false
+        ked.focus row('mapScroll.clickOffset').field
+        ked.key 'shift+backspace'
+        config.get('mapScroll.clickOffset') ▸ 0
+        row('mapScroll.clickOffset').field.current() ▸ '0'
+        done()
+
+    ▸ an older file does not undo unsaved changes
+
+        open zen:{enable:false}
+        ◯ noon.save config.file zen:{enable:false}
+        ked.key 'space' row('zen.enable').field
+        ◯ config.reload()
+        config.get('zen.enable') ▸ true
+        ◯ saved() ▸ {zen:{enable:true}}
+        done()
+
+    ▸ a change of the file shows up
+
+        open zen:{enable:false}
+        config.data = zen:{enable:true} my:{own:'x'}
+        post.emit 'config.loaded' config.data
+        row('zen.enable').field.current() ▸ true
+        row('my.own').field.current()     ▸ 'x'
+        done()
+
+  ▸ folds
+
+    ▸ long sections start closed
+
+        open filetypes:{kk:'js' ked:'js'}
+        labels().includes('filetypes.kk') ▸ false
+        ked.key 'return' row('filetypes').field
+        labels().includes('filetypes.kk') ▸ true
+        ked.key 'left' row('filetypes').field
+        labels().includes('filetypes.kk') ▸ false
+        done()
+
+    ▸ a click on the name folds a section
+
+        open {}
+        nut = form.sections[0]
+        ked.click nut.cells.x+2 nut.cells.y+1
+        labels()[0..1] ▸ ['nutshell' 'dirtree.follow']
+        ked.click nut.cells.x+2 nut.cells.y
+        labels()[0] ▸ 'nutshell.height'
+        done()
+
+  ▸ focus
+
+    ▸ up, down and tab walk through the rows
+
+        open {}
+        ked.focus form
+        ked.key 'down'
+        focused() ▸ 'nutshell.height'
+        ked.key 'tab'
+        ked.key 'down'
+        focused() ▸ 'nutshell.maxHeight'
+        ked.key 'up'
+        focused() ▸ 'nutshell.minHeight'
+        ked.key 'cmd+down'
+        focused() ▸ 'theme.lightness'
+        ked.draw()
+        form.focusRow().collapsed() ▸ false
+        done()
+
+    ▸ the mouse focuses fields but not the form
+
+        open {}
+        ked.move form.cells.x+1 form.cells.y+1
+        ked.focusName ▸ 'config'
+        ked.move middle(row('nutshell.minHeight'))…
+        focused() ▸ 'nutshell.minHeight'
+        ked.move form.cells.x+1 form.cells.y+1
+        focused() ▸ 'nutshell.minHeight'
+        done()
+
+    ▸ the wheel changes the focused field under it
+
+        open nutshell:{height:20}
+        [x y] = middle row('nutshell.height')
+        ked.wheel x y 'up'
+        config.get('nutshell.height') ▸ 21
+        ked.wheel form.cells.x+3 y 'down' 2
+        config.get('nutshell.height') ▸ 21
+        form.top > 0 ▸ true
+        done()
+
+  ▸ popup
+
+    ▸ the list of a dropdown opens above it
+
+        open {}
+        field = row('dirtree.followTargetScroll').field
+        ked.key 'return' field
+        ked.poplist.visible() ▸ true
+        form.visible()        ▸ true
+        ked.key 'down'
+        ked.key 'return'
+        ked.poplist.visible() ▸ false
+        form.visible()        ▸ true
+        field.hasFocus()      ▸ true
+        config.get('dirtree.followTargetScroll') ▸ 'top'
+        (view.currentPopup == form) ▸ true
+        done()
+
+    ▸ closing it closes the list too
+
+        open {}
+        ked.key 'return' row('dirtree.followTargetScroll').field
+        form.close()
+        ked.poplist.visible() ▸ false
+        ked.focusName         ▸ 'editor'
+        done()
+
+    ▸ esc and a click outside close it
+
+        open {}
+        ked.focus form
+        ked.key 'esc'
+        form.visible() ▸ false
+        ked.focusName  ▸ 'editor'
+        ked.onKey 'cmd+,' {combo:'cmd+,'}
+        form.visible() ▸ true
+        post.emit 'dircol.toggle'
+        ked.draw()
+        form.visible() ▸ true
+        ked.onMouse type:'press' button:'left' count:1 cell:[2 ked.screen.rows-2]
+        form.visible() ▸ false
+        post.emit 'dircol.toggle'
+        done()
+
+  ▸ filter
+
+    ▸ typing shows it and narrows the rows
+
+        open {}
+        ked.focus form
+        ked.type 'color'
+        form.filter.visible() ▸ true
+        labels() ▸ ['nutshell.spinnerFollowsAction' 'theme.vibrant' 'theme.lightness']
+        ked.type ' the'
+        labels() ▸ ['nutshell.spinnerFollowsAction' 'theme.vibrant' 'theme.lightness']
+        ked.type 'me'
+        labels() ▸ ['theme.vibrant' 'theme.lightness']
+        ked.key 'down'
+        focused() ▸ 'theme.vibrant'
+        ked.key 'esc'
+        form.filter.visible() ▸ false
+        form.visible()        ▸ true
+        labels().length > 20  ▸ true
+        done()
+
+    ▸ it hides when it is left empty
+
+        open {}
+        ked.focus form
+        ked.key 'cmd+f'
+        form.filter.visible() ▸ true
+        ked.key 'down'
+        ked.draw()
+        form.filter.visible() ▸ false
+        done()
+
+    ▸ letters in a number go to the filter
+
+        open nutshell:{height:20}
+        ked.focus row('nutshell.height').field
+        ked.type 'zen'
+        config.get('nutshell.height') ▸ 20
+        labels() ▸ ['zen.enable']
+        done()
+
+    ▸ it finds rows in closed folds
+
+        open filetypes:{salter:'js'}
+        ked.focus form
+        ked.type 'salter'
+        labels() ▸ ['filetypes.salter']
+        done()
+
+  ▸ columns
+
+    ▸ info shrinks first, then section, then label
+
+        open {}
+        resize 160 40
+        wide() ▸ ['section' 'label' 'value' 'info']
+        full = form.columns
+        resize 110 40
+        wide() ▸ ['section' 'label' 'value' 'info']
+        form.columns.info.w < full.info.w ▸ true
+        resize 78 40
+        wide() ▸ ['section' 'label' 'value']
+        resize 60 40
+        wide() ▸ ['label' 'value']
+        form.columns.label.w ▸ full.label.w
+        form.columns.value.w ▸ full.value.w
+        resize 32 40
+        wide() ▸ ['value']
+        done()
+
+    ▸ it never gets wider than the screen
+
+        open {}
+        fits = [160..8].every (cols) ->
+            resize cols 20
+            form.cells.x >= 0 and form.cells.x+form.cells.cols <= cols
+        fits ▸ true
+        done()
+
+    ▸ every other section has the odd background
+
+        open {}
+        tops = form.sections[0..2].map (s) -> s.cells.get_bg(0 0)
+        tops ▸ [color.values(theme.config.even) color.values(theme.config.odd) color.values(theme.config.even)]
+        done()

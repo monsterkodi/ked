@@ -1,0 +1,73 @@
+use ../../edit ◆ editor
+
+■words□editor
+###
+    a multirow editor for a list of space separated words, the words wrap at the right edge
+    there are no line breaks in it, a pasted one becomes a space
+
+    ☎ action  what text   # what is 'change', text the current text
+###
+
+    @: @screen @name ->
+
+        super @screen @name ['wrap' 'mouse' 'brckts' 'replex' 'unype']
+
+    drawCursors: => super() if @hasFocus()
+
+    current: => @state.getText().split(/\s+/).filter((w) -> w.length).join ' '
+
+    set: text =>
+
+        @state.loadLines [text]
+        @wrapAll()
+
+    wrapAll: =>
+
+        all = [[0 @state.s.lines.length-1]]
+        @state.setWrapRanges all if not (@state.wrap.ranges eql all)
+
+    rows: cols =>
+
+        @wrapAll()
+        @layout @cells.x @cells.y cols max(1 @cells.rows) if @cells.cols != cols
+        max 1 @state.totalRows()
+
+    cursorRow: =>
+
+        pos = @state.mainCursor()
+        @state.rowsBeforeLine(pos[1]) + @state.cursorCell(pos)[1]
+
+    #  up in the first row and down in the last one are left to the parent
+
+    onKey: key event =>
+
+        ⮐ false if not @hasFocus()
+
+        switch event.combo
+            'return' ➜ ⮐ true
+            'up'     ➜ ⮐ false if @cursorRow() <= 0
+            'down'   ➜ ⮐ false if @cursorRow() >= @state.totalRows()-1
+
+        before = @state.getText()
+
+        super key event
+
+        text = @state.getText()
+
+        if text != before
+            @set text.replace(/\s*\n\s*/g ' ') if text.includes '\n'
+            @wrapAll()
+            @emit 'action' 'change' @current()
+
+        true
+
+    draw: =>
+
+        ⮐  if @hidden() or @collapsed()
+
+        @setColor 'bg'    (@hasFocus() ? @color.bg_focus : @color.bg_blur)
+        @setColor 'empty' @color.bg
+
+        super()
+
+export words

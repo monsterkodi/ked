@@ -21,6 +21,7 @@ config = (function ()
 
 
     config["reloadTimer"] = null
+    config["saveTimer"] = null
     config["setDefaults"] = function ()
     {
         if (_k_.empty(this.data.sourceFileExtensions))
@@ -31,13 +32,13 @@ config = (function ()
 
     config["load"] = async function ()
     {
-        var _19_14_
+        var _20_14_
 
         this.loaded = new Promise((function (resolve)
         {
             return this.resolveLoaded = resolve
         }).bind(this))
-        this.file = ((_19_14_=this.file) != null ? _19_14_ : slash.path(_k_.dir(),'../../../config'))
+        this.file = ((_20_14_=this.file) != null ? _20_14_ : slash.path(_k_.dir(),'../../../config'))
         await watcher.watch(this.file,{recursive:false})
         await this.read()
         post.emit('config.loaded',config.data)
@@ -57,7 +58,8 @@ config = (function ()
             clearTimeout(this.reloadTimer)
         }
         this.reloadTimer = null
-        return post.removeListener('config.toggle',config.onConfigToggle)
+        post.removeListener('config.toggle',config.onConfigToggle)
+        return config.flush()
     }
 
     config["get"] = function (path, value)
@@ -71,10 +73,43 @@ config = (function ()
         return noon.save(config.file,config.data)
     }
 
+    config["change"] = function (path, value)
+    {
+        var _47_20_
+
+        config.data = ((_47_20_=config.data) != null ? _47_20_ : {})
+        sds.set(config.data,path,value)
+        clearTimeout(config.saveTimer)
+        config.saveTimer = setTimeout(config.flush,300)
+        return post.emit('config.loaded',config.data)
+    }
+
+    config["flush"] = function ()
+    {
+        if (!config.saveTimer)
+        {
+            return
+        }
+        clearTimeout(config.saveTimer)
+        config.saveTimer = null
+        if (!config.file)
+        {
+            return
+        }
+        return noon.save(config.file,config.data)
+    }
+
     config["read"] = async function ()
     {
+        var data
+
         await watcher.snapshot(this.file)
-        this.data = await noon.load(this.file)
+        data = await noon.load(this.file)
+        if (this.saveTimer && this.data)
+        {
+            return this.data
+        }
+        this.data = data
         this.setDefaults()
         return this.data
     }
@@ -126,4 +161,4 @@ post.on('file.change',(function (event)
 }).bind(this))
 export default config;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiY29uZmlnLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi9rb2RlL2tlZC91dGlsL2NvbmZpZy5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ1UsVUFBQTtJQUFNO0lBQUs7SUFBTTtJQUFLO0lBQVE7O09BQ2xDLGVBQUE7OztBQUNMLFVBQUQ7Ozs7Ozs7O0lBS0ksUUFBQyxnQkFBYTtJQUVkLFFBQUM7O3NCQUVZLEtBQUMsS0FBSzs7bUJBQ1gsS0FBQyxLQUFLLHVCQUF1QixTQUFTOzs7O0lBRTlDLFFBQUM7Ozs7UUFFRyxLQUFDLGFBQWEsbUJBQVM7O21CQUFZLEtBQUMsZ0JBQWdCOztRQUNwRCxLQUFDLGlCQUFELEtBQUMsMEJBQVEsTUFBTSxLQUFNLFVBQUk7Y0FFdkIsUUFBUSxNQUFNLEtBQUMsTUFBSyxVQUFVO2NBQzlCLEtBQUM7UUFFSCxLQUFLLEtBQUssZ0JBQWdCLE9BQU87UUFDakMsS0FBSyxHQUFHLGdCQUFnQixPQUFPO2VBRS9CLEtBQUM7OztJQUVMLFFBQUMsNkJBQWdCOztlQUFRLE9BQU8sSUFBSSxNQUFTLElBQUksSUFBSSxPQUFPLEtBQUs7OztJQUVqRSxRQUFDOztZQUVnQyxLQUFDOztZQUE5QixhQUFhLEtBQUM7O1FBQ2QsS0FBQyxjQUFjO2VBQ2YsS0FBSyxlQUFlLGdCQUFnQixPQUFPOzs7SUFFL0MsUUFBQyxrQkFBSyxNQUFLOztlQUFTLElBQUksSUFBSSxPQUFPLEtBQUssS0FBSzs7O0lBQzdDLFFBQUMsa0JBQUssTUFBSzs7UUFBUyxJQUFJLElBQUksT0FBTyxLQUFLLEtBQUs7ZUFBTyxLQUFLLEtBQUssT0FBTyxLQUFLLE9BQU87OztJQUVqRixRQUFDOztjQUVLLFFBQVEsU0FBUyxLQUFDO1FBQ3BCLEtBQUMsYUFBUSxLQUFLLEtBQUssS0FBQztRQUNwQixLQUFDO2VBQ0QsS0FBQzs7O0lBRUwsUUFBQywyQkFBYzs7WUFFTCxNQUFNLFNBQVEsS0FBQzs7OztxQkFDZixNQUFNLFFBQWUsU0FBUzs7OztZQUVQLEtBQUM7O1lBQTlCLGFBQWEsS0FBQzs7ZUFDZCxLQUFDLGNBQWM7O21CQUFlLEtBQUM7dUJBQVU7OztJQUU3QyxRQUFDOztRQUVHLEtBQUMsYUFBYSxtQkFBUzs7bUJBQVksS0FBQyxnQkFBZ0I7Ozs7a0JBRzlDLEtBQUM7WUFDSCxLQUFLLEtBQUssZ0JBQWdCLE9BQU87O2VBQy9COztZQUNGLFlBQUksdUJBQXVCOztlQUUvQixLQUFDOzs7V0E3RFI7OztBQStERCxLQUFLLEdBQUcseUJBQWU7O1dBQVUsT0FBTyxhQUFhOztlQUU5QyJ9
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiY29uZmlnLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi9rb2RlL2tlZC91dGlsL2NvbmZpZy5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQ1UsVUFBQTtJQUFNO0lBQUs7SUFBTTtJQUFLO0lBQVE7O09BQ2xDLGVBQUE7OztBQUNMLFVBQUQ7Ozs7Ozs7O0lBS0ksUUFBQyxnQkFBYTtJQUNkLFFBQUMsY0FBYTtJQUVkLFFBQUM7O3NCQUVZLEtBQUMsS0FBSzs7bUJBQ1gsS0FBQyxLQUFLLHVCQUF1QixTQUFTOzs7O0lBRTlDLFFBQUM7Ozs7UUFFRyxLQUFDLGFBQWEsbUJBQVM7O21CQUFZLEtBQUMsZ0JBQWdCOztRQUNwRCxLQUFDLGlCQUFELEtBQUMsMEJBQVEsTUFBTSxLQUFNLFVBQUk7Y0FFdkIsUUFBUSxNQUFNLEtBQUMsTUFBSyxVQUFVO2NBQzlCLEtBQUM7UUFFSCxLQUFLLEtBQUssZ0JBQWdCLE9BQU87UUFDakMsS0FBSyxHQUFHLGdCQUFnQixPQUFPO2VBRS9CLEtBQUM7OztJQUVMLFFBQUMsNkJBQWdCOztlQUFRLE9BQU8sSUFBSSxNQUFTLElBQUksSUFBSSxPQUFPLEtBQUs7OztJQUVqRSxRQUFDOztZQUVnQyxLQUFDOztZQUE5QixhQUFhLEtBQUM7O1FBQ2QsS0FBQyxjQUFjO1FBQ2YsS0FBSyxlQUFlLGdCQUFnQixPQUFPO2VBQzNDLE9BQU87OztJQUVYLFFBQUMsa0JBQUssTUFBSzs7ZUFBUyxJQUFJLElBQUksT0FBTyxLQUFLLEtBQUs7OztJQUM3QyxRQUFDLGtCQUFLLE1BQUs7O1FBQVMsSUFBSSxJQUFJLE9BQU8sS0FBSyxLQUFLO2VBQU8sS0FBSyxLQUFLLE9BQU8sS0FBSyxPQUFPOzs7SUFLakYsUUFBQyxxQkFBUSxNQUFLOzs7O1FBRVYsT0FBTyxpQkFBUCxPQUFPO1FBQ1AsSUFBSSxJQUFJLE9BQU8sS0FBSyxLQUFLO1FBQ3pCLGFBQWEsT0FBTztRQUNwQixPQUFPLFlBQVksV0FBVyxPQUFPLE1BQU07ZUFDM0MsS0FBSyxLQUFLLGdCQUFnQixPQUFPOzs7SUFFckMsUUFBQzs7YUFFYSxPQUFPOzs7O1FBQ2pCLGFBQWEsT0FBTztRQUNwQixPQUFPLFlBQVk7YUFDVCxPQUFPOzs7O2VBQ2pCLEtBQUssS0FBSyxPQUFPLEtBQUssT0FBTzs7O0lBRWpDLFFBQUM7Ozs7Y0FFSyxRQUFRLFNBQVMsS0FBQztRQUNwQixhQUFRLEtBQUssS0FBSyxLQUFDO1lBQ1IsS0FBQyxhQUFjLEtBQUM7O21CQUF6QixLQUFDOztRQUNILEtBQUMsT0FBTztRQUNSLEtBQUM7ZUFDRCxLQUFDOzs7SUFFTCxRQUFDLDJCQUFjOztZQUVMLE1BQU0sU0FBUSxLQUFDOzs7O3FCQUNmLE1BQU0sUUFBZSxTQUFTOzs7O1lBRVAsS0FBQzs7WUFBOUIsYUFBYSxLQUFDOztlQUNkLEtBQUMsY0FBYzs7bUJBQWUsS0FBQzt1QkFBVTs7O0lBRTdDLFFBQUM7O1FBRUcsS0FBQyxhQUFhLG1CQUFTOzttQkFBWSxLQUFDLGdCQUFnQjs7OztrQkFHOUMsS0FBQztZQUNILEtBQUssS0FBSyxnQkFBZ0IsT0FBTzs7ZUFDL0I7O1lBQ0YsWUFBSSx1QkFBdUI7O2VBRS9CLEtBQUM7OztXQXBGUjs7O0FBc0ZELEtBQUssR0FBRyx5QkFBZTs7V0FBVSxPQUFPLGFBQWE7O2VBRTlDIn0=

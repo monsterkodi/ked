@@ -1,0 +1,216 @@
+use ../../../kxk ▪ kseg
+use ../../theme  ◆ theme
+use ../base      ◆ view
+use              ◆ configrow
+
+■configsection□view
+###
+    a section of the config: its name in double size at the left, its rows beside it
+    a click on the name folds the section
+###
+
+    @SCALE: 2
+
+    #  folds remembers what is closed by config path, it outlives the section
+
+    @: @screen @key @spec @value @folds ->
+
+        super @screen "config.#{@key}.section"
+
+        content  = @value ? {}
+        @leaf    = @spec?.type is str or not (content is obj)
+        @title   = @key
+        @title   = @spec.title if @leaf and @spec?.title
+        @rows    = []
+        @odd     = false
+
+        @setColor 'even'  theme.config.even
+        @setColor 'odd'   theme.config.odd
+        @setColor 'title' theme.config.section.fg
+        @setColor 'hover' theme.config.section.hover
+
+        @foldRow = @addFold [@key] (@leaf ? @spec : null) '' null
+
+        if @leaf
+            type = @spec?.type ? configrow.guess(@value)
+            if type == 'map'
+                @addEntries [@key] @spec @value null
+            else
+                spec = @spec?.fold ? Object.assign({} @spec {info:''}) : @spec
+                @addRow new configrow(@screen [@key] spec)
+        else
+            names = Object.keys(@spec ? {})
+            names = names.concat Object.keys(@value ? {}).filter((n) -> n not in names)
+            for name in names
+                @addValue [@key name] @spec?[name] @value?[name] name null
+
+        for row in @rows
+            row.field.count = @rows.filter((r) -> r.opt.parent == row).length if row.type == 'fold'
+        @foldRow.field.count = @entryCount()
+
+    entryCount: =>
+
+        ⮐ @value.length if @leaf and @value is arr
+        @rows.filter((r) -> r.type != 'fold').length
+
+    addValue: path spec value label parent entry=false =>
+
+        type = spec?.type ? configrow.guess(value)
+
+        if type != 'map'
+            ⮐ @addRow new configrow(@screen path spec label:label parent:parent entry:entry)
+
+        ⮐  if empty value
+
+        row = @addFold path spec label parent
+        @addEntries path spec value row
+
+    addEntries: path spec value parent =>
+
+        entry  = spec?.entry ? Object.assign({} spec {type:spec.entry info:''}) : null
+        indent = parent ? '  ' : ''
+
+        for name in Object.keys(value ? {})
+            @addValue path.concat([name]) entry value[name] indent+name parent true
+
+    addFold: path spec label parent =>
+
+        key = path.join '.'
+        @folds[key] ?= spec?.fold == true
+        row = new configrow @screen path spec label:label parent:parent type:'fold'
+        row.foldKey = key
+        row.field.closed = @folds[key]
+        row.on 'fold' @onFold
+        @addRow row
+
+    addRow: row =>
+
+        @rows.push row
+        row
+
+    del: =>
+
+        row.del() for row in @rows
+        @unregister()
+
+    sync: => row.sync() for row in @rows
+
+    onFold: row => @folds[row.foldKey] = row.field.closed
+
+    toggleFold: => @foldRow.field.change not(@foldRow.field.closed)
+
+#!filter
+
+    isClosed: row =>
+
+        while row = row.opt.parent
+            ⮐ true if row.field.closed
+        false
+
+    matches: row filter =>
+
+        text = [@title row.path.join(' ') row.info @foldRow.info]
+        text.push row.opt.parent.info if row.opt.parent
+        text = text.join(' ').toLowerCase()
+        filter.every (w) -> text.includes w
+
+    #  the words of the filter reach into closed folds
+
+    filter: words =>
+
+        closed = @foldRow.field.closed
+
+        for row in @rows
+            if
+                words.length    ➜ row.shown = row.type != 'fold' and @matches(row words)
+                row == @foldRow ➜ row.shown = closed or (@leaf and @spec?.fold == true)
+                                ➜ row.shown = not closed and not @isClosed(row)
+
+    shownRows: => @rows.filter (r) -> r.shown
+
+#!layout
+
+    titleWidth: => configsection.SCALE * kseg.width(@title)
+
+    #  the top of each row in the section, returns the height of the section
+
+    measure: valueCols =>
+
+        top = 0
+        for row in @shownRows()
+            row.top  = top
+            row.size = row.height valueCols
+            top += row.size
+
+        @size = top ? max(top configsection.SCALE) : 0
+
+    #  y is the row of the first line, which may be above the visible rows from top to bottom
+
+    place: x y cols top bottom columns =>
+
+        y1 = max y top
+        y2 = min y+@size bottom
+
+        @columns = columns
+        @cut     = y1-y
+        @layout x y1 cols max(0 y2-y1)
+
+        for row in @rows
+            r1 = max y+row.top top
+            r2 = min y+row.top+row.size bottom
+            if row.shown and r1 < r2
+                row.place x r1 cols r2-r1 r1-(y+row.top) columns
+            else
+                row.clear()
+
+    clear: =>
+
+        @layout 0 0 0 0
+        row.clear() for row in @rows
+
+    fields: => @rows.map (r) -> r.field
+
+    isTitleEvent: event =>
+
+        [x y] = @eventCell event
+        ⮐ false if not (0 <= y+@cut < configsection.SCALE) or y < 0 or y >= @cells.rows
+        0 <= x-@columns.section.x < min(@columns.section.w @titleWidth())
+
+    onMouse: event =>
+
+        ⮐  if @hidden() or @collapsed()
+
+        over = not event.handled and @isTitleEvent(event)
+
+        if over != (@over ? false)
+            @over = over
+            @redraw()
+
+        if over and event.type == 'press' and event.button == 'left'
+            @toggleFold()
+            ⮐ redraw:true
+
+        false
+
+    draw: =>
+
+        ⮐  if @hidden() or @collapsed()
+
+        bg = @odd ? @color.odd : @color.even
+
+        @cells.fill_rect 0 0 -1 -1 ' ' null bg
+
+        x     = @columns.section.x
+        end   = x + @columns.section.w
+        fg    = @over ? @color.hover : @color.title
+        scale = configsection.SCALE
+
+        for seg in kseg(@title)
+            w = scale * max(1 kseg.segWidth(seg))
+            break if x+w > end
+            @cells.add_scaled x -@cut seg fg bg scale if scale > @cut
+            x += w
+
+        row.draw() for row in @rows
+
+export configsection

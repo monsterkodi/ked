@@ -11,7 +11,7 @@ use ./view/base     ◆ view input number label colorslider matrix radio
 use ./view/title    ◆ title 
 use ./view/editor   ◆ fileeditor
 use ./view/screen   ◆ screen ttio vterm
-use ./view/menu     ◆ context poplist menu macro finder searcher replacer clippo differ
+use ./view/menu     ◆ context poplist menu macro finder searcher replacer clippo differ configview
 use ./view/colmns   ◆ browse dircol funcol quicky droop saveas
 use ./view/nutshell ◆ nutshell
 use child_process   ▪ exec
@@ -84,6 +84,7 @@ Object.assign nodeinfo.VIEWS label:label input:input number:number colorslider:c
         @nutshell = new nutshell   @screen
         @context  = new context    @screen
         @poplist  = new poplist    @screen
+        @config   = new configview @screen @editor
         @input    = new input      @screen 'ked_input'
 
         @input.on 'action' @onInputAction
@@ -115,10 +116,10 @@ Object.assign nodeinfo.VIEWS label:label input:input number:number colorslider:c
         post.on 'focus.return'      @onFocusReturn
         post.on 'restart'           @restart
 
-        @contextHandlers = [                                                                                                         @dircol @funcol @editor        ]
-        @mouseHandlers   = [ @input @context @poplist @finder @searcher @replacer @clippo @differ @quicky @browse @saveas @droop @menu @macro @nutshell @dircol @funcol @editor @title ]
-        @wheelHandlers   = [                 @poplist @finder @searcher @replacer @clippo @differ @quicky @browse @saveas @droop       @macro @nutshell @dircol @funcol @editor        ]
-        @keyHandlers     = [ @input @context @poplist @finder @searcher @replacer @clippo @differ @quicky @browse @saveas @droop @menu @macro @nutshell @dircol @funcol @editor @title ]
+        @contextHandlers = [                                                                                                                 @dircol @funcol @editor        ]
+        @mouseHandlers   = [ @input @context @poplist @config @finder @searcher @replacer @clippo @differ @quicky @browse @saveas @droop @menu @macro @nutshell @dircol @funcol @editor @title ]
+        @wheelHandlers   = [                 @poplist @config @finder @searcher @replacer @clippo @differ @quicky @browse @saveas @droop       @macro @nutshell @dircol @funcol @editor        ]
+        @keyHandlers     = [ @input @context @poplist @config @finder @searcher @replacer @clippo @differ @quicky @browse @saveas @droop @menu @macro @nutshell @dircol @funcol @editor @title ]
 
         @t.on 'key'   @onKey
         @t.on 'mouse'  @onMouse
@@ -193,7 +194,7 @@ Object.assign nodeinfo.VIEWS label:label input:input number:number colorslider:c
         @indexer?.stop()
 
         watcher.close()
-        config.close()
+        ◯ config.close()
         leak.stop()
 
         ◯ @session.close()
@@ -520,7 +521,7 @@ Object.assign nodeinfo.VIEWS label:label input:input number:number colorslider:c
 
         @title.setFile ''
 
-        view.currentPopup?.hide()
+        view.hidePopups()
 
         @editor.state.clearSheet()
         @editor.delRectree()
@@ -1269,6 +1270,7 @@ Object.assign nodeinfo.VIEWS label:label input:input number:number colorslider:c
             'shift+cmd+v'                ➜ ⮐ @clippo.show()
             'alt+o'                      ➜ ⮐ @editor.jumpToCounterpart()
             'cmd+m' 'cmd+;' 'cmd+space'  ➜ ⮐ @macro.show()
+            'cmd+,' 'ctrl+,'             ➜ ⮐ @config.toggle()
             'cmd+.' 'ctrl+.'             ➜ ⮐ @browse.gotoDir slash.dir(@currentFile)
             'cmd+o' 'ctrl+o'             ➜ ⮐ post.emit 'browse.dir' process.cwd()
             'cmd+i'                      ➜ ⮐ post.emit 'differ.status'
@@ -1425,6 +1427,7 @@ Object.assign nodeinfo.VIEWS label:label input:input number:number colorslider:c
         @replacer.draw()
         @clippo.draw()
         @differ.draw()
+        @config.draw()
         @context.draw()
         @poplist.draw()
         @input.draw()

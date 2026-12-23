@@ -22,6 +22,14 @@ use ../screen    ◆ cells
         v = view.registry[name]
         v? and v.visible() and not v.collapsed()
 
+    #  a popup that keepsOpen another one stays below it as its underPopup, like a form below the list of its dropdown
+
+    @hidePopups: ->
+
+        while popup = view.currentPopup
+            popup.hide()
+            view.currentPopup = null if view.currentPopup == popup
+
     @: @screen @name features ->
 
         view.registry[@name] = @
@@ -61,9 +69,11 @@ use ../screen    ◆ cells
         
         if @isPopup
             if view.currentPopup and view.currentPopup != @
-                popup = view.currentPopup
-                view.currentPopup = null
-                popup.hide()
+                if view.currentPopup.keepsOpen? @
+                    @underPopup = view.currentPopup
+                    view.currentPopup = null
+                else
+                    view.hidePopups()
             view.currentPopup = @
             # log "view popup.show #{@name}" 
             post.emit 'popup.show' @name
@@ -77,9 +87,10 @@ use ../screen    ◆ cells
         
         if @isPopup
             if @ == view.currentPopup
-                view.currentPopup = null
-                # log "view popup.hide #{@name}" 
-                post.emit 'popup.hide' @name
+                view.currentPopup = @underPopup ? null
+                @underPopup = null
+                # log "view popup.hide #{@name}"
+                post.emit 'popup.hide' @name if not view.currentPopup
         
         redraw:true
         

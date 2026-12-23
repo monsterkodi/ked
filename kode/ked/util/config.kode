@@ -7,6 +7,7 @@ use ◆ fileutil
     @loaded = null # resolves when the config file is read and merged
     @file   = null # the config file, re-read when it changes
     @reloadTimer: null
+    @saveTimer:   null # runs while there are unsaved changes
     
     @setDefaults: ->
     
@@ -33,17 +34,39 @@ use ◆ fileutil
         clearTimeout @reloadTimer if @reloadTimer
         @reloadTimer = null
         post.removeListener 'config.toggle' config.onConfigToggle
-    
+        config.flush()
+
     @get: path value -> sds.get config.data path value
     @set: path value -> sds.set config.data path value; noon.save config.file config.data
-    
+
+    #  applies a value immediately and saves it when no other change follows, an undefined value removes the key
+    #  path is a list when a key may contain dots
+
+    @change: path value ->
+
+        config.data ?= {}
+        sds.set config.data path value
+        clearTimeout config.saveTimer
+        config.saveTimer = setTimeout config.flush 300
+        post.emit 'config.loaded' config.data
+
+    @flush: ->
+
+        ⮐  if not config.saveTimer
+        clearTimeout config.saveTimer
+        config.saveTimer = null
+        ⮐  if not config.file
+        noon.save config.file config.data
+
     @read: ◯->
-        
+
         ◯ watcher.snapshot @file
-        @data =◯ noon.load @file
+        data =◯ noon.load @file
+        ⮐ @data if @saveTimer and @data # the file is older than the unsaved changes
+        @data = data
         @setDefaults()
         @data
-    
+
     @onFileChange: event =>
 
         ⮐  if event.path != @file

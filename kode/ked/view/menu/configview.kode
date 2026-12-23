@@ -1,0 +1,454 @@
+use ../../../kxk    ▪ post
+use ../../theme     ◆ theme
+use ../../util      ◆ config
+use ../base         ◆ view input scroll
+use                 ◆ configrow configsection
+
+import schema from './config.json' with { type: "json" }
+
+■configview□view
+###
+    edits the config file: a scrolling list of sections with aligned columns
+    config.noon describes the known keys, the type of the others is guessed from their value
+    changes apply immediately and are saved when they settle
+
+    plain keys filter the rows, unless the focused field has a use for them
+###
+
+    @PAD:   1
+    @GAP:   2
+    @VALUE: 28
+    @QUIET: 250 # ms the wheel has to rest after scrolling before it changes values
+
+    @: @screen @editor ->
+
+        super @screen 'config'
+
+        @isVisible = false
+        @isPopup   = true
+        @sections  = []
+        @folds     = {}
+        @top       = 0
+        @total     = 0
+        @rows      = 0
+
+        @setColor 'bg'          theme.config.bg
+        @setColor 'frame_focus' theme.config.filter.focus
+        @setColor 'frame_blur'  theme.config.filter.blur
+
+        @filter = new input @screen 'config.filter'
+        @filter.setColor 'bg_blur' theme.config.filter.blur
+        @filter.hide()
+        @filter.on 'action' (what) => @top = 0 if what == 'change'
+
+        rows = {}
+        rows.owner        = => 'config'
+        rows.totalRows    = => @total
+        rows.viewTopRow   = => @top
+        rows.setScrollTop = (row) => @scrollTo row
+
+        @scroll = new scroll @screen rows
+        @scroll.setColor 'bg'   theme.config.bg
+        @scroll.setColor 'knob' theme.config.knob
+
+        @setFocusable()
+
+        post.on 'config.loaded' @onConfigLoaded
+
+    #  shrinks the columns until they fit: first info, then section, then label, value is the last one
+    #  a column that gets too narrow is dropped
+
+    @layoutColumns: want avail ->
+
+        order = ['section' 'label' 'value' 'info']
+        least = info:8 section:6 label:4
+        width = Object.assign {} want
+
+        used = ->
+            open = order.filter (k) -> width[k]
+            open.reduce(((sum k) -> sum + width[k]) 2*configview.PAD) + configview.GAP*max(0 open.length-1)
+
+        for key in ['info' 'section' 'label']
+            over = used() - avail
+            break if over <= 0
+            width[key] = max 0 width[key]-over
+            width[key] = 0 if width[key] < least[key]
+
+        width.value = max 1 min(width.value avail-2*configview.PAD) if used() > avail
+
+        columns = {}
+        x = configview.PAD
+        for key in order
+            columns[key] = x:x w:width[key]
+            x += width[key]+configview.GAP if width[key]
+
+        columns.width = used()
+        columns
+
+#!sections
+
+    @sectionKeys: data -> Object.keys(schema).concat Object.keys(data).filter((k) -> not schema[k]?)
+
+    #  the shape of the config, the sections are rebuilt when it changes
+
+    @signature: value depth=0 ->
+
+        ⮐ configrow.guess(value) if not (value is obj)
+        keys = Object.keys value
+        keys.map((k) -> "#{k}:#{configview.signature value[k] depth+1}").join ' '
+
+    #  a key of the schema has a row even when the config doesn't have it
+
+    @shape: data ->
+
+        shown = {}
+        for key,val of data
+            shown[key] = val
+            continue if not (val is obj) or not (schema[key] is obj) or schema[key].type is str
+            shown[key] = Object.assign {} val
+            for name,spec of schema[key]
+                delete shown[key][name] if spec.type != 'map'
+        for key,spec of schema
+            delete shown[key] if spec.type is str and spec.type != 'map'
+        configview.signature shown
+
+    build: =>
+
+        data  = config.data ? {}
+        shape = configview.shape data
+        ⮐  if @shapeBuilt == shape
+        @shapeBuilt = shape
+
+        focus = @focusRow()?.field.name
+
+        section.del() for section in @sections
+
+        @sections = configview.sectionKeys(data).map (key) => new configsection @screen key schema[key] data[key] @folds
+
+        rows = []
+        for section in @sections
+            rows = rows.concat section.rows
+
+        @want =
+            section: Math.max(@sections.map((s) -> s.titleWidth())…)
+            label:   Math.max(rows.map((r) -> r.label.length)…)
+            value:   configview.VALUE
+            info:    Math.max(rows.map((r) -> r.info.length)…)
+
+        @arrange()
+
+        rows.find((r) -> r.field.name == focus)?.field.grabFocus() if focus
+
+    onConfigLoaded: =>
+
+        ⮐  if @hidden()
+        @build()
+        section.sync() for section in @sections
+
+    filterWords: => configrow.split @filter.current().toLowerCase()
+
+    shownRows: =>
+
+        rows = []
+        for section in @sections
+            rows = rows.concat section.shownRows()
+        rows
+
+    focusRow: =>
+
+        for section in @sections
+            for row in section.rows
+                ⮐ row if row.field.hasFocus() or row.field.isOpen?()
+        null
+
+#!show
+
+    show: =>
+
+        @build()
+        section.sync() for section in @sections
+        super()
+        @grabFocus()
+        redraw:true
+
+    hide: =>
+
+        ⮐  if @hidden()
+
+        view.currentPopup.hide() if view.currentPopup?.underPopup == @
+
+        config.flush()
+        @filter.set ''
+        @filter.hide()
+        section.clear() for section in @sections
+        super()
+
+    close: =>
+
+        @hide()
+        @returnFocus()
+        redraw:true
+
+    toggle: => if @visible() ➜ @close() else @show()
+
+    keepsOpen: popup => popup.opt?.owner? and popup.opt.owner == @focusRow()?.field
+
+    hasFocus: => @focused or @filter.hasFocus() or @focusRow()?
+
+    #  the fields take the focus when the mouse enters them, the parents don't
+
+    onMouseEnter: event =>
+
+#!layout
+
+    scrollTo: row => @top = clamp 0 max(0 @total-@rows) row
+
+    measure: =>
+
+        words = @filterWords()
+
+        @total = 0
+        visible = 0
+        for section in @sections
+            section.filter words
+            section.top = @total
+            @total += section.measure @columns.value.w
+            if section.size
+                section.odd = visible % 2 == 1
+                visible += 1
+
+        @full = @total if empty words
+
+    arrange: =>
+
+        ⮐  if not @want
+
+        @filter.hide() if @filter.visible() and not @filter.hasFocus() and empty @filter.current()
+
+        @columns = configview.layoutColumns @want max(3 @screen.cols-5)
+
+        @measure()
+
+        w  = @editor.cells.cols+@editor.gutter.cells.cols+1
+        h  = clamp 3 max(3 @screen.rows) @full+2
+        x  = @editor.cells.x-@editor.gutter.cells.cols-1
+        y  = 0
+        fh = @filter.visible() ? 2 : 0
+
+        @cells.layout x y w h
+        @filter.layout x+2 y+1 max(0 w-4) (fh ? 1 : 0)
+
+        @rows = max 0 h-2-fh
+
+        if @reveal
+            @revealRow @reveal
+            @reveal = null
+
+        @scrollTo @top
+
+        top = y+1+fh
+        for section in @sections
+            section.place x+1 top+section.top-@top w-3 top top+@rows @columns
+
+        @scroll.layout x+w-2 top 1 @rows
+
+    revealRow: row =>
+
+        section = @sections.find (s) -> row in s.rows
+        ⮐  if not section or not row.shown
+
+        top    = section.top + row.top
+        top    = section.top if row == section.shownRows()[0]
+        bottom = section.top + row.top + row.size
+
+        @top = bottom-@rows if bottom > @top+@rows
+        @top = top          if top < @top
+
+#!focus
+
+    focusField: row =>
+
+        ⮐ true if not row
+        @arrange()
+        @reveal = row
+        @arrange()
+        row.field.grabFocus()
+        true
+
+    moveFocus: delta =>
+
+        @arrange() # the filter or a fold may have changed since the last draw
+
+        rows = @shownRows()
+        ⮐ true if empty rows
+
+        row   = @focusRow()
+        index = rows.indexOf row
+
+        if index < 0 and Number.isFinite delta
+            inView = rows.findIndex (r) -> not r.collapsed()
+            ⮐ @focusField rows[max 0 inView]
+
+        ⮐ @showFilter() if delta == -1 and index == 0 and @filter.visible()
+
+        @focusField rows[clamp 0 rows.length-1 index+delta]
+
+    showFilter: =>
+
+        @filter.show()
+        @filter.grabFocus()
+        true
+
+    hideFilter: =>
+
+        row = @focusRow()
+        @filter.set ''
+        @filter.hide()
+        if row ➜ @focusField row else @grabFocus()
+        true
+
+    startFilter: key event =>
+
+        @showFilter()
+        @filter.onKey key event
+        true
+
+#!key
+
+    claimsKey: key => key in ['cmd+f' 'ctrl+f'] and @hasFocus()
+
+    onKey: key event =>
+
+        ⮐ false if @hidden() or not @hasFocus()
+
+        event = Object.assign {} event combo:'space' if event.combo == ' ' # a terminal without the kitty encoding
+
+        switch event.combo
+            'esc'            ➜ ⮐ @filter.visible() ? @hideFilter() : @close()
+            'cmd+f' 'ctrl+f' ➜ ⮐ @showFilter()
+            'shift+tab'      ➜ ⮐ @moveFocus -1
+            'tab'            ➜ ⮐ @moveFocus 1
+
+        if @filter.hasFocus()
+            ⮐ @moveFocus 1 if event.combo in ['down' 'return']
+            @filter.onKey key event
+            ⮐ true
+
+        row  = @focusRow()
+        text = row?.isText()
+
+        if row
+            if row.collapsed() # scrolled out of view
+                @reveal = row
+                @arrange()
+            ⮐ @resetRow row if event.combo == 'shift+backspace' or event.combo == 'backspace' and not text
+            if row.type == 'words' and event.combo in ['up' 'down']
+                ⮐ true if row.field.onKey key event
+
+        switch event.combo
+            'up'         ➜ ⮐ @moveFocus -1
+            'down'       ➜ ⮐ @moveFocus 1
+            'pageup'     ➜ ⮐ @moveFocus -max(1 @rows-1)
+            'pagedown'   ➜ ⮐ @moveFocus max(1 @rows-1)
+            'cmd+up'     ➜ ⮐ @moveFocus -Infinity
+            'cmd+down'   ➜ ⮐ @moveFocus Infinity
+
+        char = event.char
+        char = null if event.combo in ['tab' 'return' 'space']
+
+        if text
+            ⮐ @moveFocus 1 if event.combo == 'return' and row.type != 'words'
+            ⮐ @startFilter key event if char and not row.wantsChar(char)
+            row.field.onKey key event
+            ⮐ true
+
+        ⮐ true if row?.field.onKey key event
+        ⮐ @startFilter key event if char
+
+        true
+
+    resetRow: row =>
+
+        row.reset()
+        true
+
+#!mouse
+
+    onMouse: event =>
+
+        ⮐  if @hidden()
+
+        @mouseItems = [@filter @scroll].concat @sections
+        for section in @sections
+            @mouseItems = @mouseItems.concat section.fields()
+
+        ret = super event
+        ⮐ ret if ret?.redraw
+
+        if event.type == 'press'
+
+            if not @cells.isInsideEvent event
+                @close()
+                ⮐ # give other views a chance to handle the closing click
+
+            @grabFocus() if not @hasFocus()
+            ⮐ redraw:true
+
+        @cells.isInsideEvent event
+
+    onWheel: event =>
+
+        ⮐  if @hidden()
+        ⮐  if not @cells.isInsideEvent event
+
+        now = performance.now()
+        row = @focusRow()
+
+        if row?.takesWheel() and row.field.cells.isInsideEvent(event) and now-(@scrolled ? -Infinity) > configview.QUIET
+            row.field.onWheel event
+            ⮐ redraw:true
+
+        @scrolled = now
+        steps = config.get 'mouse.wheelSteps' 1
+
+        switch event.dir
+            'up'   ➜ @scrollTo @top-steps
+            'down' ➜ @scrollTo @top+steps
+
+        redraw:true
+
+#!draw
+
+    draw: =>
+
+        ⮐  if @hidden()
+
+        @arrange()
+        @erase()
+        @drawFrame()
+
+        section.draw() for section in @sections
+
+        @scroll.draw()
+
+    drawFrame: =>
+
+        sy = 0
+
+        if @filter.visible()
+
+            focus = @filter.hasFocus()
+            outer = focus ? @color.frame_focus : @color.frame_blur
+            inner = focus ? @filter.color.bg_focus : @filter.color.bg_blur
+
+            @cells.draw_rounded_border 0 0 -1 2 fg:outer flat:true
+            @cells.draw_vertical_padding 1 1 outer inner
+            @cells.draw_vertical_padding @cells.cols-2 1 inner outer
+            @filter.draw()
+
+            sy = 2
+
+        @cells.draw_rounded_border 0 sy -1 -1 fg:@color.bg zLayer:1001
+        @cells.fill_rect 1 sy+1 -2 -2 ' ' null @color.bg if @rows
+
+export configview

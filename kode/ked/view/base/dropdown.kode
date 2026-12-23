@@ -32,6 +32,11 @@ use              ◆ view
 
         @setFocusable()
 
+    del: =>
+
+        @setFocusable false
+        @unregister()
+
     setValues: @values @labels=null =>
 
     setLabel: @label =>
