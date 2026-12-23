@@ -320,7 +320,7 @@ toExport["colmns"] = async function ()
             git.status = savedGit
             watcher.watch = savedWatch
             fs.rmSync(base,{recursive:true,force:true})
-        })
+        }, true)
         await section("follow options", async function ()
         {
             base = util.testDir('follow2')
@@ -386,7 +386,7 @@ toExport["colmns"] = async function ()
             git.status = savedGit
             watcher.watch = savedWatch
             fs.rmSync(base,{recursive:true,force:true})
-        })
+        }, true)
         await section("file.loaded follows only when enabled and the editor has focus", async function ()
         {
             followed = []

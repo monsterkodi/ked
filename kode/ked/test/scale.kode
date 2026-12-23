@@ -250,7 +250,7 @@ rasterized = draw ->
 
         editor.complete.hide()
 
-    ▸ a heading cut by an edge shows its visible rows
+    ▸▸ a heading cut by an edge shows its visible rows
 
         setup ext:'md' scales:{md:{h1:3}} layout:[0 1 25 4] init:true \
               lines:['# ab' 'c' 'd' 'e' 'f'] view:[0 0] func: -> state.setScrollTop 1
@@ -727,7 +727,7 @@ rasterized = draw ->
             cells.get_char(3 2)                     ▸ "\x1b[3C"
             cells.get_char(12 2)                    ▸ ' '
 
-        ▸ a run cut by an edge shows its visible rows
+        ▸▸ a run cut by an edge shows its visible rows
 
             setup layout:[0 0 45 4] init:true view:[0 1] \
                   lines:['aaa' 'bbb' 'xx BIG yy' 'c' 'd'] \
@@ -741,7 +741,7 @@ rasterized = draw ->
 
             cutRows() ▸ [[0 0 2] [0 0 2] [0 0 2]]
 
-        ▸ a run stops before the right edge
+        ▸▸ a run stops before the right edge
 
             setup layout:[0 0 20 6] init:true \
                   lines:['a' 'b' 'x BIGGER'] \
@@ -756,7 +756,8 @@ rasterized = draw ->
 
             cutImages().map((img) -> img.x - cells.x) ▸ [2 5 8 11]
 
-        ▸ a cut run keeps its bold and italic glyphs
+        
+        ▸▸ a cut run keeps its bold and italic glyphs
 
             reqs = rasterized () ->
                 setup ext:'md' mode:'markd' layout:[0 0 45 4] init:true view:[0 1] \

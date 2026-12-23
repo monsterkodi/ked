@@ -124,7 +124,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
         ◯ k.kitty.prompt 'hi' startTurn:true
         sentTo(k.calls) ▸ [['send-text' '--match' 'id:4' '--stdin' '--bracketed-paste' 'enable' 'hi'] ['send-key' '--match' 'id:4' 'enter']]
 
-    ▸ the prompt text of ked
+    ▸▸ the prompt text of ked
 
         file  = ked.testFile 'coco/prompt.txt'
         fs.writeFileSync file 'one\nalpha\nbeta\n'
@@ -182,7 +182,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
 
         leave()
 
-    ▸ the files opened in ked
+    ▸▸ the files opened in ked
 
         one = ked.testFile 'coco/one.txt'
         two = ked.testFile 'coco/two.txt'
@@ -930,7 +930,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
 
         config.data = saved
 
-    ▸ the screen of ked
+    ▸▸ the screen of ked
 
         file = ked.testFile 'coco/screen.txt'
         fs.writeFileSync file 'zebra\nquagga\n'
@@ -1077,7 +1077,7 @@ sentTo = calls -> calls.filter((c) -> c.args[2] != 'ls').map (c) -> c.args.slice
             result ▸ content:[{type:'text' text:'ked is not running'}] isError:true
             b.close()
     
-        ▸ follows the tools of a restarted ked
+        ▸▸ follows the tools of a restarted ked
     
             server =◯ serving 'coco-restart'
             b = bridged server.dir '/work'

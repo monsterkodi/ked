@@ -248,7 +248,7 @@ indexed = files ◯->
         dircol.crumps.value ▸ '~/s'
         dircol.setRoot '~/s/ked'
 
-    ▸ follow
+    ▸▸ follow
 
         base = util.testDir 'follow'
         fs.rmSync base recursive:true force:true
@@ -297,7 +297,7 @@ indexed = files ◯->
         watcher.watch = savedWatch
         fs.rmSync base recursive:true force:true
 
-    ▸ follow options
+    ▸▸ follow options
 
         base = util.testDir 'follow2'
         fs.rmSync base recursive:true force:true
