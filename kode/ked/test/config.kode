@@ -164,7 +164,12 @@ place = v cols ->
     get('files.counterparts').kode is arr ▸ true
     get('scale.md')                       ▸ {mine:3}
     keys('scale.kode').length > 0         ▸ true
-    empty known.project.ignore.info       ▸ false
+
+  ▸ every known key has an info
+
+    for group,specs of known
+        for name,spec of specs
+            [group name (spec.info ? '').includes(' ')] ▸ [group name true]
 
   ▸ rows
 

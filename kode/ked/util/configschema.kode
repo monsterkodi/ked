@@ -3,18 +3,26 @@ import schema from '../view/menu/config.json' with { type: "json" }
 ###
     the known keys of the config, described in view/menu/config.noon
     the first word of a description is its type
+    an entry that doesn't start with one of the attributes is the info
     the preset of a list and of the words in a map is written as space separated words
 ###
+
+attributes = ['preset' 'min' 'max' 'step' 'percent' 'choices' 'entry' 'value' 'fold' 'info']
 
 split = text -> String(text).split(' ').filter (w) -> w.length
 
 for section in Object.keys(schema)
     for key,spec of schema[section]
         if spec is arr
-            schema[section][key] = {type:spec[0]}
+            schema[section][key] = {type:spec[0] info:spec[1]}
             continue
         type = Object.keys(spec)[0]
-        delete spec[type]
+        for word in Object.keys(spec)
+            continue if word in attributes
+            text = spec[word]
+            delete spec[word]
+            continue if word == type and not text?
+            spec.info = text? ? "#{word} #{text}" : word
         spec.preset = split spec.preset if type == 'list' and spec.preset
         if type == 'map' and spec.entry == 'words'
             for name,text of spec.preset

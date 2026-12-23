@@ -6,7 +6,7 @@
       "min": 0,
       "max": 1,
       "step": 0.05,
-      "info": "saturation of the colors"
+      "saturation": "of the colors"
     },
     "lightness": {
       "slider": null,
@@ -14,7 +14,7 @@
       "min": 0,
       "max": 2,
       "step": 0.05,
-      "info": "brightness of the colors"
+      "brightness": "of the colors"
     }
   },
   "nutshell": {
@@ -22,73 +22,73 @@
       "int": null,
       "preset": 10,
       "min": 1,
-      "info": "rows of the nutshell below the editor"
+      "number": "of nutshell rows"
     },
     "minHeight": {
       "int": null,
-      "preset": 1,
-      "min": 2,
-      "info": "the fewest rows the nutshell shrinks to"
+      "preset": 2,
+      "min": 1,
+      "the": "fewest rows the nutshell shrinks to"
     },
     "maxHeight": {
       "int": null,
       "min": 1,
-      "info": "the most rows the nutshell grows to"
+      "the": "most rows the nutshell grows to"
     },
     "maxAutoExpandRows": {
       "int": null,
       "min": 1,
-      "info": "the prompt grows up to this many rows"
+      "the": "prompt grows up to this many rows"
     },
     "maxMessageRows": {
       "int": null,
       "preset": 1000,
       "min": 1,
-      "info": "lines of a message that are kept"
+      "lines": "of a message that are kept"
     },
     "spinnerFollowsAction": {
       "bool": null,
       "preset": true,
-      "info": "color the spinner like the current action"
+      "color": "the spinner like the current action"
     },
     "spinnerFps": {
       "int": null,
       "preset": 30,
       "min": 1,
       "max": 60,
-      "info": "frames per second of the spinner"
+      "frames": "per second of the spinner animations"
     }
   },
   "dirtree": {
     "follow": {
       "bool": null,
       "preset": false,
-      "info": "open the folder of the current file"
+      "open": "the folder of the current file"
     },
     "maxFollowDepth": {
       "int": null,
       "min": 0,
-      "info": "folders above the file that following shows"
+      "folders": "above the file that following shows"
     },
     "followKeepRoot": {
       "bool": null,
       "preset": true,
-      "info": "keep the root when the file is below it"
+      "keep": "the root when the file is below it"
     },
     "followCollapses": {
       "bool": null,
       "preset": true,
-      "info": "close the other folders when following"
+      "close": "the other folders when following"
     },
     "followTargetScroll": {
       "choice": null,
       "preset": "center",
       "choices": "center top none",
-      "info": "where the followed file is scrolled to"
+      "where": "the followed file is scrolled to"
     },
     "allow": {
       "words": null,
-      "info": "folders whose files may be changed"
+      "folders": "whose files may be changed"
     }
   },
   "shelf": {
@@ -96,7 +96,7 @@
       "int": null,
       "preset": 10,
       "min": 1,
-      "info": "rows of the shelf above the dirtree"
+      "rows": "of the shelf above the dirtree"
     }
   },
   "cursor": {
@@ -105,28 +105,28 @@
       "preset": 7,
       "min": 0,
       "percent": true,
-      "info": "rows kept above the cursor"
+      "rows": "kept above the cursor"
     },
     "bottomOffset": {
       "int": null,
       "preset": "50%",
       "min": 0,
       "percent": true,
-      "info": "rows kept below the cursor"
+      "rows": "kept below the cursor"
     },
     "leftOffset": {
       "int": null,
       "preset": "100%",
       "min": 0,
       "percent": true,
-      "info": "columns kept left of the cursor"
+      "columns": "kept left of the cursor"
     },
     "rightOffset": {
       "int": null,
       "preset": 0,
       "min": 0,
       "percent": true,
-      "info": "columns kept right of the cursor"
+      "columns": "kept right of the cursor"
     }
   },
   "mouse": {
@@ -135,41 +135,41 @@
       "preset": 1,
       "min": 1,
       "max": 20,
-      "info": "lines per wheel step, 1 for trackpads"
+      "lines": "per wheel step, 1 for trackpads"
     },
     "wheelSpeedup": {
       "int": null,
       "preset": 2,
       "min": 1,
       "max": 20,
-      "info": "factor for each modifier key"
+      "factor": "for each modifier key"
     }
   },
   "mapScroll": {
     "enable": {
       "bool": null,
       "preset": false,
-      "info": "show the minimap"
+      "show": "the minimap"
     },
     "clickOffset": {
       "int": null,
       "preset": 0,
       "min": 0,
-      "info": "rows shown above a clicked spot"
+      "rows": "shown above a clicked spot"
     }
   },
   "indent": {
     "scaled": {
       "bool": null,
       "preset": false,
-      "info": "scale the indent of scaled lines too"
+      "scale": "the indent of scaled lines too"
     }
   },
   "scale": {
     "enable": {
       "bool": null,
       "preset": true,
-      "info": "render certain syntax classes in larger sizes"
+      "render": "certain syntax classes in larger sizes"
     },
     "md": {
       "map": null,
@@ -219,80 +219,80 @@
     "enable": {
       "bool": null,
       "preset": false,
-      "info": "hide the title and the gutter"
+      "hide": "the title and the gutter"
     }
   },
   "fishy": {
     "log": {
       "bool": null,
       "preset": false,
-      "info": "log smells of kode files when they load"
+      "log": "smells of kode files when they load"
     },
     "ipc": {
       "bool": null,
       "preset": false,
-      "info": "let the ked mcp ask for diagnostics"
+      "let": "the ked mcp ask for diagnostics"
     }
   },
   "links": {
     "preview": {
       "bool": null,
       "preset": true,
-      "info": "tint the background of links"
+      "tint": "the background of links"
     }
   },
   "spell": {
     "types": {
       "words": null,
       "preset": "md txt todo",
-      "info": "file types that are checked"
+      "file": "types that are checked"
     },
     "dict": {
       "text": null,
       "preset": "en_US",
-      "info": "hunspell dictionary"
+      "hunspell": "dictionary"
     }
   },
   "markd": {
     "autoStart": {
       "bool": null,
       "preset": false,
-      "info": "render markdown in every file"
+      "render": "markdown in every file"
     },
     "frame": {
       "text": null,
       "preset": "╭─┬╮│ ││─┼╰─┴╯",
-      "info": "characters of the table frames"
+      "characters": "of the table frames"
     }
   },
   "novim": {
     "autoStart": {
       "bool": null,
       "preset": false,
-      "info": "start novim in every file"
+      "start": "novim in every file"
     },
     "autoEnableOnEscape": {
       "bool": null,
       "preset": false,
-      "info": "esc starts novim"
+      "esc": "starts novim"
     },
     "searchWrap": {
       "bool": null,
       "preset": false,
-      "info": "searching continues at the other end"
+      "searching": "continues at the other end"
     },
     "yankFlashMs": {
       "int": null,
       "preset": 500,
       "min": 0,
-      "info": "ms the yanked text is highlighted"
+      "ms": "the yanked text is highlighted"
     }
   },
   "macro": {
     "appendMenu": {
       "bool": null,
       "preset": true,
-      "info": "add the entries of the menu to the macros"
+      "add": "the entries of the menu to the macros"
     }
   },
   "project": {
@@ -301,31 +301,31 @@
       "preset": 4,
       "min": 1,
       "max": 20,
-      "info": "folder levels that are indexed"
+      "folder": "levels that are indexed"
     },
     "ignore": {
       "words": null,
-      "info": "names that are not indexed"
+      "names": "that are not indexed"
     }
   },
   "log": {
     "memory": {
       "bool": null,
       "preset": false,
-      "info": "log the memory usage"
+      "log": "the memory usage"
     }
   },
   "coco": {
     "enable": {
       "bool": null,
       "preset": false,
-      "info": "start claude in the nutshell"
+      "start": "claude in the nutshell"
     }
   },
   "searcher": {
     "exclude": {
       "words": null,
-      "info": "folders that are not searched"
+      "folders": "that are not searched"
     }
   },
   "diff": {
@@ -335,17 +335,17 @@
       "min": 0,
       "max": 1,
       "step": 0.05,
-      "info": "how alike lines are to be shown as changed"
+      "how": "alike lines are to be shown as changed"
     },
     "soloShowsDeletedLines": {
       "bool": null,
       "preset": true,
-      "info": "show deleted lines in the single view"
+      "show": "deleted lines in the single view"
     },
     "ignore": {
       "words": null,
       "preset": "js",
-      "info": "file extensions without diffs"
+      "file": "extensions without diffs"
     }
   },
   "files": {

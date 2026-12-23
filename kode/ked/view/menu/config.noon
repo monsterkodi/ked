@@ -1,46 +1,46 @@
 theme
-    vibrant                 . slider  . preset 0.8  . min 0 . max 1 . step 0.05 . info saturation of the colors
-    lightness               . slider  . preset 1    . min 0 . max 2 . step 0.05 . info brightness of the colors
+    vibrant                 . slider  . preset 0.8  . min 0 . max 1 . step 0.05 . saturation of the colors
+    lightness               . slider  . preset 1    . min 0 . max 2 . step 0.05 . brightness of the colors
 
 nutshell
-    height                  . int     . preset 10   . min 1                     . info rows of the nutshell below the editor
-    minHeight               . int     . preset 1    . min 2                     . info the fewest rows the nutshell shrinks to
-    maxHeight               . int                   . min 1                     . info the most rows the nutshell grows to
-    maxAutoExpandRows       . int                   . min 1                     . info the prompt grows up to this many rows
-    maxMessageRows          . int     . preset 1000 . min 1                     . info lines of a message that are kept
-    spinnerFollowsAction    . bool    . preset true                             . info color the spinner like the current action
-    spinnerFps              . int     . preset 30   . min 1 . max 60            . info frames per second of the spinner
+    height                  . int     . preset 10   . min 1                     . number of nutshell rows
+    minHeight               . int     . preset 2    . min 1                     . the fewest rows the nutshell shrinks to
+    maxHeight               . int                   . min 1                     . the most rows the nutshell grows to
+    maxAutoExpandRows       . int                   . min 1                     . the prompt grows up to this many rows
+    maxMessageRows          . int     . preset 1000 . min 1                     . lines of a message that are kept
+    spinnerFollowsAction    . bool    . preset true                             . color the spinner like the current action
+    spinnerFps              . int     . preset 30   . min 1 . max 60            . frames per second of the spinner animations
 
 dirtree
-    follow                  . bool    . preset false                            . info open the folder of the current file
-    maxFollowDepth          . int     . min 0                                   . info folders above the file that following shows
-    followKeepRoot          . bool    . preset true                             . info keep the root when the file is below it
-    followCollapses         . bool    . preset true                             . info close the other folders when following
-    followTargetScroll      . choice  . preset center . choices center top none . info where the followed file is scrolled to
-    allow                   . words                                             . info folders whose files may be changed
+    follow                  . bool    . preset false                            . open the folder of the current file
+    maxFollowDepth          . int     . min 0                                   . folders above the file that following shows
+    followKeepRoot          . bool    . preset true                             . keep the root when the file is below it
+    followCollapses         . bool    . preset true                             . close the other folders when following
+    followTargetScroll      . choice  . preset center . choices center top none . where the followed file is scrolled to
+    allow                   . words                                             . folders whose files may be changed
 
 shelf
-    maxRows                 . int     . preset 10   . min 1                     . info rows of the shelf above the dirtree
+    maxRows                 . int     . preset 10   . min 1                     . rows of the shelf above the dirtree
                                       
 cursor               
-    topOffset               . int     . preset 7    . min 0 . percent true      . info rows kept above the cursor
-    bottomOffset            . int     . preset 50%  . min 0 . percent true      . info rows kept below the cursor
-    leftOffset              . int     . preset 100% . min 0 . percent true      . info columns kept left of the cursor
-    rightOffset             . int     . preset 0    . min 0 . percent true      . info columns kept right of the cursor
+    topOffset               . int     . preset 7    . min 0 . percent true      . rows kept above the cursor
+    bottomOffset            . int     . preset 50%  . min 0 . percent true      . rows kept below the cursor
+    leftOffset              . int     . preset 100% . min 0 . percent true      . columns kept left of the cursor
+    rightOffset             . int     . preset 0    . min 0 . percent true      . columns kept right of the cursor
                                       
 mouse                
-    wheelSteps              . int     . preset 1    . min 1 . max 20            . info lines per wheel step, 1 for trackpads
-    wheelSpeedup            . int     . preset 2    . min 1 . max 20            . info factor for each modifier key
+    wheelSteps              . int     . preset 1    . min 1 . max 20            . lines per wheel step, 1 for trackpads
+    wheelSpeedup            . int     . preset 2    . min 1 . max 20            . factor for each modifier key
 
 mapScroll
-    enable                  . bool    . preset false                            . info show the minimap
-    clickOffset             . int     . preset 0 . min 0                        . info rows shown above a clicked spot
+    enable                  . bool    . preset false                            . show the minimap
+    clickOffset             . int     . preset 0 . min 0                        . rows shown above a clicked spot
 
 indent
-    scaled                  . bool    . preset false                            . info scale the indent of scaled lines too
+    scaled                  . bool    . preset false                            . scale the indent of scaled lines too
 
 scale
-    enable                  . bool    . preset true                             . info render certain syntax classes in larger sizes
+    enable                  . bool    . preset true                             . render certain syntax classes in larger sizes
     md
         map
         entry               int
@@ -80,49 +80,49 @@ scale
             obj             2
 
 zen
-    enable                  . bool      . preset false                          . info hide the title and the gutter
+    enable                  . bool      . preset false                          . hide the title and the gutter
 
 fishy
-    log                     . bool      . preset false                          . info log smells of kode files when they load
-    ipc                     . bool      . preset false                          . info let the ked mcp ask for diagnostics
+    log                     . bool      . preset false                          . log smells of kode files when they load
+    ipc                     . bool      . preset false                          . let the ked mcp ask for diagnostics
 
 links
-    preview                 . bool      . preset true                           . info tint the background of links
+    preview                 . bool      . preset true                           . tint the background of links
 
 spell
-    types                   . words     . preset md txt todo                    . info file types that are checked
-    dict                    . text      . preset en_US                          . info hunspell dictionary
+    types                   . words     . preset md txt todo                    . file types that are checked
+    dict                    . text      . preset en_US                          . hunspell dictionary
 
 markd
-    autoStart               . bool      . preset false                          . info render markdown in every file
-    frame                   . text      . preset ╭─┬╮│ ││─┼╰─┴╯                 . info characters of the table frames
+    autoStart               . bool      . preset false                          . render markdown in every file
+    frame                   . text      . preset ╭─┬╮│ ││─┼╰─┴╯                 . characters of the table frames
 
 novim
-    autoStart               . bool      . preset false                          . info start novim in every file
-    autoEnableOnEscape      . bool      . preset false                          . info esc starts novim
-    searchWrap              . bool      . preset false                          . info searching continues at the other end
-    yankFlashMs             . int       . preset 500 . min 0                    . info ms the yanked text is highlighted
+    autoStart               . bool      . preset false                          . start novim in every file
+    autoEnableOnEscape      . bool      . preset false                          . esc starts novim
+    searchWrap              . bool      . preset false                          . searching continues at the other end
+    yankFlashMs             . int       . preset 500 . min 0                    . ms the yanked text is highlighted
 
 macro
-    appendMenu              . bool      . preset true                           . info add the entries of the menu to the macros
+    appendMenu              . bool      . preset true                           . add the entries of the menu to the macros
 
 project
-    maxDepth                . int       . preset 4 . min 1 . max 20             . info folder levels that are indexed
-    ignore                  . words                                             . info names that are not indexed
+    maxDepth                . int       . preset 4 . min 1 . max 20             . folder levels that are indexed
+    ignore                  . words                                             . names that are not indexed
 
 log
-    memory                  . bool      . preset false                          . info log the memory usage
+    memory                  . bool      . preset false                          . log the memory usage
 
 coco
-    enable                  . bool      . preset false                          . info start claude in the nutshell
+    enable                  . bool      . preset false                          . start claude in the nutshell
 
 searcher
-    exclude                 . words                                             . info folders that are not searched
+    exclude                 . words                                             . folders that are not searched
 
 diff
-    similarity              . slider    . preset 0.4 . min 0 . max 1 . step 0.05 . info how alike lines are to be shown as changed
-    soloShowsDeletedLines   . bool      . preset true                           . info show deleted lines in the single view
-    ignore                  . words     . preset js                             . info file extensions without diffs
+    similarity              . slider    . preset 0.4 . min 0 . max 1 . step 0.05 . how alike lines are to be shown as changed
+    soloShowsDeletedLines   . bool      . preset true                            . show deleted lines in the single view
+    ignore                  . words     . preset js                              . file extensions without diffs
 
 files
     filetypes

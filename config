@@ -195,7 +195,7 @@ files
                     css
 theme
             vibrant     0.8
-            lightness   1.2
+            lightness   1.05
 macro
             appendMenu  true
 shelf
