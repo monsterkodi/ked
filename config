@@ -8,7 +8,7 @@ dirtree
                         allow
                             ~
                             /tmp
-                        followTargetScroll  center
+                        followTargetScroll  top
                         followKeepRoot      false
                         followCollapses     false
 cursor
@@ -131,9 +131,11 @@ sourceFileExtensions
                         plist
                         todo
 theme
-                        vibrant     0.85
+                        vibrant     0.7
                         lightness   1.05
 macro
                         appendMenu  true
 shelf
                         maxRows  14
+links
+                        preview  true

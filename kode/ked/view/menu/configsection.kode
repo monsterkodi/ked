@@ -137,16 +137,21 @@ use              ◆ configrow
 
     measure: valueCols =>
 
-        top = 0
-        for row in @shownRows()
+        rows   = @shownRows()
+        space  = @isFolded() ? 0 : configsection.SPACE
+        @above = space
+        top    = space
+
+        for row in rows
             row.top   = top
             row.lines = row.height valueCols
-            row.size  = row.lines + configsection.SPACE
+            row.size  = row.lines + space
             top += row.size
 
-        @size = top ? max(top configsection.SCALE) : 0
+        @size = rows.length ? max(top @above+@titleScale()) : 0
 
-    titleScale: => @foldRow.shown and @foldRow.field.closed ? 1 : configsection.SCALE
+    isFolded:   => @foldRow.shown and @foldRow.field.closed
+    titleScale: => @isFolded() ? 1 : configsection.SCALE
 
     #  y is the row of the first line, which may be above the visible rows from top to bottom
 
@@ -161,7 +166,7 @@ use              ◆ configrow
 
         for row in @rows
             r1 = max y+row.top top
-            r2 = min y+row.top+row.lines bottom
+            r2 = min y+row.top+row.size bottom
             if row.shown and r1 < r2
                 row.place x r1 cols r2-r1 r1-(y+row.top) columns
             else
@@ -178,7 +183,7 @@ use              ◆ configrow
 
         [x y] = @eventCell event
         scale = @titleScale()
-        ⮐ false if not (0 <= y+@cut < scale) or y < 0 or y >= @cells.rows
+        ⮐ false if not (0 <= y+@cut-@above < scale) or y < 0 or y >= @cells.rows
         0 <= x-@columns.section.x < min(@columns.section.w scale*kseg.width(@title))
 
     onMouse: event =>
@@ -213,7 +218,7 @@ use              ◆ configrow
         for seg in kseg(@title)
             w = scale * max(1 kseg.segWidth(seg))
             break if x+w > end
-            @cells.add_scaled x -@cut seg fg bg scale null 'b' if scale > @cut
+            @cells.add_scaled x @above-@cut seg fg bg scale null 'b' if @above+scale > @cut
             x += w
 
         row.draw() for row in @rows

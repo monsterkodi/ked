@@ -291,7 +291,7 @@ import schema from './config.json' with { type: "json" }
         index = rows.indexOf row
 
         if index < 0 and Number.isFinite delta
-            inView = rows.findIndex (r) -> not r.collapsed()
+            inView = rows.findIndex (r) -> not r.field.collapsed()
             ⮐ @focusField rows[max 0 inView]
 
         ⮐ @showFilter() if delta == -1 and index == 0 and @filter.visible()
@@ -345,7 +345,7 @@ import schema from './config.json' with { type: "json" }
         text = row?.isText()
 
         if row
-            if row.collapsed() # scrolled out of view
+            if row.field.collapsed() # scrolled out of view
                 @reveal = row
                 @arrange()
             ⮐ @resetRow row if event.combo == 'shift+backspace' or event.combo == 'backspace' and not text
@@ -386,7 +386,7 @@ import schema from './config.json' with { type: "json" }
         changed = false
         for section in @sections
             for row in section.rows
-                over = @mouseCell? and row.cells.isInsideCell(row.cells.cellForScreen(@mouseCell))
+                over = @mouseCell? and not row.collapsed() and row.columnAt(@mouseCell)?
                 changed = true if over != row.over
                 row.over = over
                 row.field.over = over
@@ -412,10 +412,23 @@ import schema from './config.json' with { type: "json" }
                 @close()
                 ⮐ # give other views a chance to handle the closing click
 
+            if event.button == 'left' and @clickRow event.cell
+                ⮐ redraw:true
+
             @grabFocus() if not @hasFocus()
             ⮐ redraw:true
 
         @cells.isInsideEvent event
+
+    clickRow: cell =>
+
+        for row in @shownRows()
+            continue if row.collapsed()
+            if row.columnAt(cell) in ['label' 'info']
+                @focusField row
+                row.field.change not(row.field.current()) if row.type == 'bool'
+                ⮐ true
+        false
 
     onWheel: event =>
 

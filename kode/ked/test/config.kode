@@ -240,21 +240,35 @@ place = v cols ->
         open {}
         resize 160 40
         nut   = form.sections[0]
-        title = -> ked.screen.get_attr(nut.cells.x+form.columns.section.x nut.cells.y)[0]
-        title() ▸ 'b'
-        ked.row(nut.cells.y).trim().startsWith('nutshell') ▸ false
+        title = y -> ked.screen.get_attr(nut.cells.x+form.columns.section.x nut.cells.y+y)[0]
+        title(1) ▸ 'b'
+        ked.row(nut.cells.y+1).trim().startsWith('nutshell') ▸ false
         nut.toggleFold()
         ked.row(nut.cells.y).trim().startsWith('nutshell') ▸ true
-        title() ▸ 'b'
+        title(0) ▸ 'b'
         nut.foldRow.field.cells.x ▸ nut.cells.x+form.columns.label.x
         resize 32 40
         nut.foldRow.field.cells.x ▸ nut.cells.x+form.columns.value.x
         done()
 
-    ▸ an empty line follows each row
+    ▸ a folded section is one line high
+
+        open {}
+        [a b c] = form.sections
+        a.toggleFold()
+        b.toggleFold()
+        ked.draw()
+        b.cells.y-a.cells.y ▸ 1
+        c.cells.y-b.cells.y ▸ 1
+        ked.click b.cells.x+2 b.cells.y
+        c.cells.y-b.cells.y > 1 ▸ true
+        done()
+
+    ▸ an empty line is above the first row and below each
 
         open {}
         [a b] = form.sections[0].rows[1..2]
+        a.cells.y-form.sections[0].cells.y ▸ 1
         b.cells.y-a.cells.y ▸ 2
         ked.row(a.cells.y+1).includes('minHeight') ▸ false
         ked.row(b.cells.y).includes('minHeight')   ▸ true
@@ -302,9 +316,24 @@ place = v cols ->
             clr('label') ▸ color.values(theme.config.label.hover)
             clr('info')  ▸ color.values(theme.config.info.hover)
             ked.focusName ▸ 'config'
-            ked.move r.cells.x+form.columns[key].x r.cells.y+1
+            ked.move r.cells.x+form.columns.label.x r.cells.y+1
             clr('label') ▸ color.values(theme.config.label.unset)
             clr('info')  ▸ color.values(theme.config.info.fg)
+        done()
+
+    ▸ a click beside a value focuses it and flips a toggle
+
+        open zen:{enable:false} nutshell:{height:20}
+        resize 160 40
+        for key in ['label' 'info']
+            r = row 'nutshell.height'
+            ked.click r.cells.x+form.columns[key].x r.cells.y
+            focused() ▸ 'nutshell.height'
+            config.get('nutshell.height') ▸ 20
+            r = row 'zen.enable'
+            ked.click r.cells.x+form.columns[key].x r.cells.y
+            focused() ▸ 'zen.enable'
+            config.get('zen.enable') ▸ (key == 'label')
         done()
 
     ▸ the wheel changes the focused field under it
@@ -430,6 +459,21 @@ place = v cols ->
         form.columns.value.w ▸ full.value.w
         resize 32 40
         wide() ▸ ['value']
+        done()
+
+    ▸ descriptions wrap at words into two lines
+
+        open {}
+        resize 95 40
+        r     = row 'nutshell.maxMessageRows'
+        line  = y -> ked.row(r.cells.y+y).slice(r.cells.x+form.columns.info.x).trim()
+        shown = "#{line 0} #{line 1}".replace('…' '').trim()
+        r.info.split(' ').includes(line(0).split(' ').pop()) ▸ true
+        line(1).length > 0         ▸ true
+        r.info.startsWith(shown)   ▸ true
+        resize 160 40
+        line(0) ▸ r.info
+        line(1) ▸ ''
         done()
 
     ▸ it never gets wider than the screen

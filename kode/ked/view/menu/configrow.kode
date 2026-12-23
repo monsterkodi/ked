@@ -24,6 +24,7 @@ use                 ◆ configfold
 ###
 
     @NARROW: toggle:toggle.WIDTH number:10
+    @INFO:   2
 
     @: @screen @path @spec @opt={} ->
 
@@ -69,6 +70,22 @@ use                 ◆ configfold
         ⮐ ''   if cols < 1
         segs = kseg text
         kseg.str(segs[0...kseg.segiAtWidth(segs cols-1)]) + '…'
+
+    @wrap: text cols rows ->
+
+        ⮐ [configrow.clip(text cols)] if rows <= 1
+
+        lines = []
+        rest  = configrow.split text
+
+        while rest.length and lines.length < rows-1
+            n = 1
+            while n < rest.length and kseg.width(rest.slice(0 n+1).join(' ')) <= cols
+                n += 1
+            lines.push rest.splice(0 n).join(' ')
+
+        lines.push rest.join(' ') if rest.length
+        lines.map (l) -> configrow.clip l cols
 
     del: =>
 
@@ -215,20 +232,38 @@ use                 ◆ configfold
             fx += 1
             w   = max 0 w-2
 
-        @field.layout fx y w rows
-        @field.state.setScrollTop cut if @type == 'words' and rows
+        fh = max 0 min(rows @lines-cut)
+
+        @field.layout fx y w fh
+        @field.state.setScrollTop cut if @type == 'words' and fh
 
     clear: =>
 
         @layout 0 0 0 0
         @field.layout 0 0 0 0
 
-    drawText: column text fg =>
+    columnAt: cell =>
 
-        x = column.x
-        for seg in kseg(configrow.clip(text column.w))
-            @cells.set_ch_fg x 0 seg fg
-            x += max 1 kseg.segWidth(seg)
+        [x y] = @cells.cellForScreen cell
+        ⮐ null if not @cells.inside(x y)
+
+        for key in ['info' 'value' 'label']
+            column = @columns[key]
+            if column.w and x >= column.x
+                ⮐ null if key != 'info' and y+@cut >= @lines
+                ⮐ key
+        null
+
+    drawText: column text fg rows=1 =>
+
+        ⮐  if not column.w
+
+        for line,y in configrow.wrap(text column.w rows)
+            continue if y < @cut
+            x = column.x
+            for seg in kseg(line)
+                @cells.set_ch_fg x y-@cut seg fg
+                x += max 1 kseg.segWidth(seg)
 
     draw: =>
 
@@ -237,11 +272,13 @@ use                 ◆ configfold
         focus = @field.hasFocus() or @field.isOpen?()
         unset = @unset()
 
-        if not @cut
-            @drawText @columns.label @label (focus ? @color.label_focus : @over ? @color.label_hover : unset ? @color.label_unset : @color.label)
-            @drawText @columns.info  @info  (focus ? @color.info_focus  : @over ? @color.info_hover  : @color.info)
+        label = focus ? @color.label_focus : @over ? @color.label_hover : unset ? @color.label_unset : @color.label
+        info  = focus ? @color.info_focus  : @over ? @color.info_hover  : @color.info
 
-        if (@caps or @type == 'words') and @field.cells.cols
+        @drawText @columns.label @label label
+        @drawText @columns.info  @info  info min(@size configrow.INFO)
+
+        if (@caps or @type == 'words') and not @field.collapsed()
             bg    = @field.hasFocus() ? @color.field_focus : @color.field
             left  = @columns.value.x
             right = left + @field.cells.cols + 1
@@ -250,8 +287,8 @@ use                 ◆ configfold
                 @cells.set left  0 '\ue0b6' bg empty
                 @cells.set right 0 '\ue0b4' bg empty
             else
-                @cells.fill_col left  0 @cells.rows-1 ' ' null bg
-                @cells.fill_col right 0 @cells.rows-1 ' ' null bg
+                @cells.fill_col left  0 @field.cells.rows-1 ' ' null bg
+                @cells.fill_col right 0 @field.cells.rows-1 ' ' null bg
 
         @field.draw()
 
