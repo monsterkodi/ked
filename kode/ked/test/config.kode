@@ -387,6 +387,61 @@ place = v cols ->
         c.cells.y-b.cells.y > 1 ▸ true
         ked.tap a.cells.x+2 a.cells.y
 
+  ▸ pointer
+
+    ▸ it tells what a click does
+
+        style     = null
+        onPointer = s -> style = s
+        post.on 'pointer' onPointer
+
+        over = r key ->
+            draw()
+            ked.point col(r key) r.cells.y
+            style
+
+        within = r ->
+            draw()
+            enter r
+            style
+
+        within(row('nutshell.height'))            ▸ 'text'
+        within(row('spell.dict'))                 ▸ 'text'
+        within(row('zen.enable'))                 ▸ 'pointer'
+        within(row('dirtree.followTargetScroll')) ▸ 'pointer'
+        within(row('theme.vibrant'))              ▸ 'pointer'
+        within(row('files.filetypes'))            ▸ 'ns-resize'
+
+        over(row('nutshell.height') 'reset')      ▸ 'pointer'
+        over(row('nutshell.height') 'label')      ▸ 'default'
+        over(row('zen.enable') 'label')           ▸ 'pointer'
+        over(row('files.filetypes') 'label')      ▸ 'ns-resize'
+        over(row('files.filetypes.a') 'info')     ▸ 'default'
+        a = row 'files.filetypes.a'
+        ked.point a.cells.x+form.columns.label.x+3 a.cells.y
+        style ▸ 'text'
+        over(a 'label')                           ▸ 'pointer'
+
+    ▸ section names and the buttons of the head
+
+        form.top = 0
+        draw()
+        s = form.sections[0]
+        ked.point s.cells.x+form.columns.section.x s.cells.y+1
+        style ▸ 'ns-resize'
+        ked.point head.defaults.cells.x+2 head.defaults.cells.y
+        style ▸ 'pointer'
+
+    ▸ closing the view gives the pointer back
+
+        over(row('zen.enable') 'label') ▸ 'pointer'
+        ked.key 'esc'
+        form.visible() ▸ false
+        style ▸ 'text'
+        form.show()
+        draw()
+        post.removeListener 'pointer' onPointer
+
   ▸ entries
 
     ▸ a typed name adds an entry

@@ -204,6 +204,8 @@ use                 ◆ configrow configsection confighead
             section.clear()
         @head.clear()
         @head.forget()
+        @dropPointer()
+        @pressed   = false
         @mouseCell = null
         super()
 
@@ -494,7 +496,10 @@ use                 ◆ configrow configsection confighead
         for section in @parts()
             @mouseItems = @mouseItems.concat section.rows
 
+        @pressed = event.type in ['press' 'drag']
+
         ret = super event
+        @showPointer()
         ⮐ ret if ret?.redraw
 
         if event.type == 'press'
@@ -510,6 +515,39 @@ use                 ◆ configrow configsection confighead
             ⮐ redraw:true
 
         @cells.isInsideEvent event
+
+    pointerAt: cell =>
+
+        event  = cell:cell
+        inside = (v) -> not v.collapsed() and v.cells.isInsideEvent(event)
+
+        ⮐ null                if not inside @
+        ⮐ 'text'              if @filter.visible() and inside(@filter)
+        ⮐ @scroll.pointerType if @scroll.isActive() and inside(@scroll)
+        ⮐ 'pointer'           if @head.rows.some (r) -> inside r.field
+
+        section = @sections.find inside
+        ⮐ 'default'   if not section
+        ⮐ 'ns-resize' if section.isTitleEvent event
+
+        section.shownRows().find(inside)?.pointerAt(cell) ? 'default'
+
+    showPointer: =>
+
+        ⮐  if @pressed or not @mouseCell or view.currentPopup != @
+
+        style = @pointerAt @mouseCell
+        ⮐ @dropPointer() if not style
+
+        @pointer = style
+        post.emit 'pointer' style
+
+    dropPointer: =>
+
+        ⮐  if not @pointer
+        @pointer = null
+        text = @mouseCell and @editor.cells.isInsideEvent(cell:@mouseCell)
+        post.emit 'pointer' (text ? 'text' : 'default')
 
     clickRow: cell =>
 
@@ -561,6 +599,8 @@ use                 ◆ configrow configsection confighead
         section.draw() for section in @parts()
 
         @scroll.draw()
+
+        @showPointer()
 
     drawFrame: =>
 

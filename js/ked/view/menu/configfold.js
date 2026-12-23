@@ -24,7 +24,7 @@ configfold = (function ()
         configfold.__super__.constructor.call(this,this.screen,this.name)
         this.closed = false
         this.count = 0
-        this.pointerType = 'pointer'
+        this.pointerType = 'ns-resize'
         this.setColor('fg',theme.config.fold.fg)
         this.setColor('focus',theme.config.fold.focus)
         this.setColor('hover',theme.config.fold.hover)

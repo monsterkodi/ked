@@ -448,6 +448,18 @@ use                 ◆ configfold
 
     isResetCell: cell => @isChanged() and @columnAt(cell) == 'reset' and @cells.cellForScreen(cell)[0] == @columns.reset.x
 
+    pointerAt: cell =>
+
+        column = @columnAt cell
+        beside = column in ['label' 'info']
+        if
+            @isRemoveCell(cell) or @isResetCell(cell)  ➜ 'pointer'
+            @canRename() and column == 'label'         ➜ 'text'
+            @isInBox cell                              ➜ @field?.pointerType ? 'text'
+            beside and @type in ['bool' 'fold']        ➜ @field.pointerType
+            column == 'value' and @inset               ➜ 'text'
+                                                       ➜ 'default'
+
     drawText: column text fg rows=1 =>
 
         ⮐  if not column.w
