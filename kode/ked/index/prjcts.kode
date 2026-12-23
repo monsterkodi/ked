@@ -30,8 +30,7 @@ use ../util   ◆ walker config fileutil
         
         file = slash.absolute file process.cwd()
         
-        extensions = config.get 'files.sources' []
-        ⮐  if extensions and slash.ext(file) not in extensions and slash.file(file) not in fileutil.sourceFileNames
+        ⮐  if slash.ext(file) not in fileutil.sources() and slash.file(file) not in fileutil.sourceFileNames
         
         prjPath =◯ nfs.prj file
         prjPath = null if prjPath == '/'
@@ -127,7 +126,7 @@ use ../util   ◆ walker config fileutil
             maxDepth:   config.get('project.maxDepth'     4 )
             ignore:     config.get('project.ignore'       [])
             include:    fileutil.sourceFileNames.concat(['.gitignore' '.npmignore'])
-            includeExt: config.get('files.sources'        [])
+            includeExt: fileutil.sources()
             maxFiles:   10000
             # file:     (f) => post.emit 'prjcts.file.indexed' f
                   

@@ -15,8 +15,7 @@ use ◆ configschema
             for key,spec of specs
                 continue if spec.type not in ['map' 'words'] or not spec.preset
                 continue if valid data[section]?[key]
-                preset = spec.type == 'words' ? spec.preset.split(' ') : clone(spec.preset)
-                sds.set data [section key] preset
+                sds.set data [section key] (clone spec.preset)
 
         data
     

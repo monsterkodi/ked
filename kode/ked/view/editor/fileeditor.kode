@@ -245,14 +245,14 @@ use                 ◆ mapscr
         currentFile = ked.currentFile
         currext = slash.ext currentFile
         
-        for ext in fileutil.counterparts[currext] ? []
+        for ext in fileutil.counterparts(currext)
             
             if ◯ nfs.fileExists slash.swapExt(currentFile, ext)
                 @gotoFuncOnLoad = @funtree.current()
                 post.emit 'file.open' slash.swapExt(currentFile, ext)
                 ⮐ 
 
-        for ext in fileutil.counterparts[currext] ? []
+        for ext in fileutil.counterparts(currext)
             
             counter = slash.swapExt currentFile ext
             file = fileutil.swapLastDir counter currext ext
@@ -262,7 +262,7 @@ use                 ◆ mapscr
                 post.emit 'file.open' file
                 ⮐ 
 
-        for ext in fileutil.counterparts[currext] ? []
+        for ext in fileutil.counterparts(currext)
             
             counter = slash.swapExt currentFile, ext
             

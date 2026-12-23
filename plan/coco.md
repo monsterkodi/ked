@@ -121,7 +121,7 @@ coco, the co-coder, is claude seen from ked. the module `kode/ked/coco` is the w
   an answer over `kedmcp.SCREEN_MAX` characters (a colored animation, for example) is refused with `screen too large`. `fg` and `bg` keep the colors (`ansi.stripFG`/`stripBG`).
   `img` adds a block `images` with the kitty placements, one per line: `name id I pl P row R col C WxHpx +x,y zZ` (kitty's image and placement id), or `none`.
   `ttio.write` feeds short writes (under 200 chars: cursor moves and graphics commands, not frames or image data) to a tracker vterm
-- `queryKedConfig {value values}`: json, the whole config without `files.sources` by default. missing keys: `no such key: …`
+- `queryKedConfig {value values}`: json, the whole config without the extension lists and counterparts of `files` by default. missing keys: `no such key: …`
 - `queryKedModes {modes editor}`: without `modes` `{mode:active}`, with them the active flag and the plain data of the instances
   (two levels, long values as `…N chars`). `no such mode: …` for unknown names
 - `queryKedOverlays {overlays rows}`: without args the shown popups. per overlay `visible editors input input2 total filtered current rows`.

@@ -1,36 +1,23 @@
 
 use ../../kxk           ▪ post slash nfs
 use ../../kxk           ◆ salter
+use                     ◆ config
 
 ■fileutil
 
-    # move these to some config! 𝖘𝜏⊚𝔭 ⫙⊚⩗𝚒∩𝚐 𝜏𝖍𝚒𝖘 𝕒ɼ𝕒⊚𝓊∩⫐, 𝒹𝕒⫙⫙𝚒𝜏!
-    @indexFileExtensions:  [ 'kode' 'mm' 'zig' 'cc' 'c' 'h' 'hpp' 'cpp' 'nim' 'kim' 'lua' 'kua'] 
-    @dotFileExtensions:    [ 'bashrc' 'bash_history' 'gitconfig' 'gitignore_global' 'lesshst' 'npmrc' 'nvimrc' 'profile' 'zprofile' 'zsh_history' 'zshrc' ]
-    @sourceFileExtensions: fileutil.indexFileExtensions.concat(fileutil.dotFileExtensions [ 'ts' 'js' 'mjs' 'swift' 'styl' 'css' 'pug' 'html' 'md' 'noon' 'json' 'txt' 'log' 'sh' 'fish' 'py' 'frag' 'vert' 'config' 'toml' 'conf' 'gitignore' 'plist' 'todo' ])
-    @sourceFileNames:      [ 'config' ]
-    @imageExtensions:      ['png' 'jpg' 'jpeg' 'gif' 'tiff' 'pxm' 'icns' 'webp']
+    @sourceFileNames: [ 'config' ]
 
-    @counterparts: # todo: move this to a config file?
-        mm:      ['h']
-        cpp:     ['hpp' 'h']
-        cc:      ['hpp' 'h']
-        h:       ['cpp' 'c' 'mm']
-        hpp:     ['cpp' 'c']
-        coffee:  ['js' 'mjs']
-        kode:    ['js' 'mjs']
-        kim:     ['nim']
-        nim:     ['kim']
-        kua:     ['lua']
-        lua:     ['kua']
-        js:      ['coffee' 'kode']
-        mjs:     ['coffee' 'kode']
-        pug:     ['html']
-        noon:    ['json']
-        json:    ['noon']
-        html:    ['pug']
-        css:     ['styl']
-        styl:    ['css']
+    @sources: ->
+
+        exts = []
+        for key in ['indexed' 'dotfiles' 'sources']
+            for ext in config.get("files.#{key}" [])
+                exts.push ext if ext not in exts
+        exts
+
+    @isImage: ext -> ext in config.get('files.images' [])
+
+    @counterparts: ext -> config.get(['files' 'counterparts' ext] [])
 
     @swapLastDir: path from to ->
 

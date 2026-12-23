@@ -163,7 +163,8 @@ use                 ◆ configfold
         path = @path.concat [name]
         if not sds.get(config.data path)?
             @field.set ''
-            config.change path (@spec.value ? '')
+            fresh = @spec.entry == 'list' ? [] : ''
+            config.change path (@spec.value ? fresh)
         path
 
     entryName: => @path[@path.length-1]

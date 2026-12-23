@@ -1,6 +1,6 @@
 
 use ../../../kxk    ▪ kstr slash post nfs
-use ../../util      ◆ config diritem dirlist
+use ../../util      ◆ config diritem dirlist fileutil
 use ../../edit/tool ◆ belt
 use ../../theme     ◆ color theme icons
 use                 ◆ quicky brocol
@@ -125,7 +125,7 @@ use                 ◆ quicky brocol
         
             @brocol.hide()
         
-            if slash.ext(item.path) in config.get('files.sources' [])
+            if slash.ext(item.path) in fileutil.sources()
                 text =◯ nfs.read item.path
                 ⮐  if @brocol.visible()
                 segls = belt.seglsForText text

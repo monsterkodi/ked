@@ -31,7 +31,7 @@ use           ◆ prjcts index_utils index_kode index_noon index_json index_styl
         
         switch info.change
             'create'
-                if slash.ext(info.path) in fileutil.sourceFileExtensions
+                if slash.ext(info.path) in fileutil.sources()
                     ◯ @index info.path
             'delete'
                 @removePath info.path
@@ -162,7 +162,7 @@ use           ◆ prjcts index_utils index_kode index_noon index_json index_styl
         
         if @files[oldPath]?
             @removeFile oldPath
-            if slash.ext(newPath) in fileutil.sourceFileExtensions
+            if slash.ext(newPath) in fileutil.sources()
                 ◯ @index newPath
             ⮐ 
         
@@ -175,7 +175,7 @@ use           ◆ prjcts index_utils index_kode index_noon index_json index_styl
         
         for pair in moved
             @removeFile pair[0]
-            if slash.ext(pair[1]) in fileutil.sourceFileExtensions
+            if slash.ext(pair[1]) in fileutil.sources()
                 ◯ @index pair[1]
         
     applyIndexer: file fileInfo text indexerClass ->
@@ -248,7 +248,7 @@ use           ◆ prjcts index_utils index_kode index_noon index_json index_styl
         
         fileExt = opt?.ext ? slash.ext(file)
 
-        if fileExt in fileutil.imageExtensions
+        if fileutil.isImage fileExt
             @files[file] = {}
             ⮐ 
                                 

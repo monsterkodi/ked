@@ -59,7 +59,7 @@ use child_process
             tabs            bool: include the tabs: parked files, diff tabs and message tabs
 
         queryKedConfig
-            current ked config as json. without keys the whole config except the long files.sources list, ask for that one by name
+            current ked config as json. without keys the whole config except the long lists files.indexed, files.dotfiles, files.sources, files.images and files.counterparts, ask for those by name
             value           string: key of a single value to return
             values          strings: keys of multiple values to return
         
@@ -280,9 +280,10 @@ use child_process
         keys.unshift args.value if args.value?
         if empty keys
             rest = Object.assign {} config.data
-            if rest.files?.sources
+            if rest.files
                 rest.files = Object.assign {} rest.files
-                delete rest.files.sources
+                for key in ['indexed' 'dotfiles' 'sources' 'images' 'counterparts']
+                    delete rest.files[key]
             ⮐ JSON.stringify rest
         found   = {}
         missing = []

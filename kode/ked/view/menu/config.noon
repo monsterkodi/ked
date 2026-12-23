@@ -133,12 +133,55 @@ files
             .kkache         noon
             .gitignore      noon
             .todo           md
+    indexed
+        words
+        title               extensions
+        fold                true
+        info                code files that are searched and previewed
+        preset              kode mm zig cc c h hpp cpp nim kim lua kua
+    dotfiles
+        words
+        title               extensions
+        fold                true
+        info                dotfiles that are searched and previewed
+        preset              bashrc bash_history gitconfig gitignore_global lesshst npmrc nvimrc profile zprofile zsh_history zshrc
     sources
         words
         title               extensions
         fold                true
-        info                files that are indexed and previewed
-        preset              kode mm zig cc c h hpp cpp nim lua bashrc bash_history gitconfig gitignore_global lesshst npmrc nvimrc profile zshrc ts js mjs swift styl css pug html md noon json txt log sh fish py frag vert config toml conf gitignore plist todo
+        info                other files that are searched and previewed
+        preset              ts js mjs swift styl css pug html md noon json txt log sh fish py frag vert config toml conf gitignore plist todo
+    images
+        words
+        title               extensions
+        fold                true
+        info                files that are shown as images
+        preset              png jpg jpeg gif tiff pxm icns webp
+    counterparts
+        map
+        entry               list
+        fold                true
+        info                extensions to jump to from a file, the first one that exists
+        preset
+            mm              h
+            cpp             hpp h
+            cc              hpp h
+            h               cpp c mm
+            hpp             cpp c
+            coffee          js mjs
+            kode            js mjs
+            kim             nim
+            nim             kim
+            kua             lua
+            lua             kua
+            js              coffee kode
+            mjs             coffee kode
+            pug             html
+            noon            json
+            json            noon
+            html            pug
+            css             styl
+            styl            css
 
 theme
     vibrant                 . slider . preset 0.8 . min 0 . max 1 . step 0.05 . info saturation of the colors

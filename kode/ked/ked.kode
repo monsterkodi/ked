@@ -927,7 +927,7 @@ Object.assign nodeinfo.VIEWS label:label input:input number:number colorslider:c
         
         readingFile = @loadingFile
         
-        isImage = slash.ext(@loadingFile).toLowerCase() in fileutil.imageExtensions
+        isImage = fileutil.isImage slash.ext(@loadingFile).toLowerCase()
 
         text = isImage ? '' : ◯ nfs.readText(@loadingFile)
 

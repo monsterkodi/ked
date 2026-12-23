@@ -1,5 +1,7 @@
 nutshell
-            maxMessageRows  2000
+            maxMessageRows          2000
+            spinnerFps              30
+            spinnerFollowsAction    true
 dirtree
             follow              false
             maxFollowDepth      1
@@ -34,7 +36,7 @@ scale
                 class           7
                 section top     2
                 bang!           7
-                bang            7
+                bang            2
             noon
                 bang!   7
                 bang    7
@@ -50,7 +52,7 @@ markd
 novim
             autoStart           false
             autoEnableOnEscape  false
-            searchWrap          true
+            searchWrap          false
             yankFlashMs         700
 project
             maxDepth    6
@@ -73,7 +75,6 @@ diff
                         json
 files
             filetypes
-                config          noon
                 .kkache         noon
                 .gitignore      noon
                 .todo           md
@@ -84,25 +85,6 @@ files
                 where           js
                 zero2blocks     js
             sources
-                kode
-                mm
-                zig
-                cc
-                c
-                h
-                hpp
-                cpp
-                nim
-                lua
-                bashrc
-                bash_history
-                gitconfig
-                gitignore_global
-                lesshst
-                npmrc
-                nvimrc
-                profile
-                zshrc
                 ts
                 js
                 mjs
@@ -127,6 +109,88 @@ files
                 gitignore
                 plist
                 todo
+            indexed
+                kode
+                mm
+                zig
+                cc
+                c
+                h
+                hpp
+                cpp
+                nim
+                kim
+                lua
+                kua
+            dotfiles
+                bashrc
+                bash_history
+                gitconfig
+                gitignore_global
+                lesshst
+                npmrc
+                nvimrc
+                profile
+                zprofile
+                zsh_history
+                zshrc
+            images
+                png
+                jpg
+                jpeg
+                gif
+                tiff
+                pxm
+                icns
+                webp
+            counterparts
+                mm
+                    h
+                cpp
+                    hpp
+                    h
+                cc
+                    hpp
+                    h
+                h
+                    cpp
+                    c
+                    mm
+                hpp
+                    cpp
+                    c
+                coffee
+                    js
+                    mjs
+                kode
+                    js
+                    mjs
+                kim
+                    nim
+                nim
+                    kim
+                kua
+                    lua
+                lua
+                    kua
+                js
+                    coffee
+                    kode
+                mjs
+                    coffee
+                    kode
+                pug
+                    html
+                noon
+                    json
+                json
+                    noon
+                html
+                    pug
+                css
+                    styl
+                styl
+                    css
 theme
             vibrant     0.7
             lightness   1.05
