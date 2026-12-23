@@ -576,7 +576,50 @@ titleRow = ->
         shown ▸ error:'not in a git repo: /'
         tabs.active ▸ null
 
+    ▸ the differ shows the changes of the current file
+
+        differ = ked.differ
+        shown  = -> mode.get(differ.diffed.state 'delta').patch.map (f) -> f.newPath
+        opened = file ◯->
+            ◯ ked.load "repo/#{file}"
+            ◯ differ.file()
+
+        repo = gitRepo()
+        fs.writeFileSync slash.path(repo 'a.js') 'var a = 3\n'
+
+        ◯ opened 'b.txt'
+        differ.visible() ▸ false
+
+        ◯ opened 'a.kode'
+        differ.diffed.visible()  ▸ true
+        differ.diffed.hasFocus() ▸ true
+        differ.input.current()   ▸ ''
+        shown() ▸ ['a.kode']
+
+        press 'esc'
+        press 'esc'
+        differ.visible()  ▸ false
+        editor.hasFocus() ▸ true
+
+        ◯ opened 'c.kode'
+        shown() ▸ ['c.kode']
+        differ.hide()
+
+        ◯ opened 'a.js'
+        shown() ▸ ['a.js']
+        differ.hide()
+
+        ◯ differ.status()
+        shown() ▸ ['a.kode' 'c.kode']
+        differ.input.current() ▸ '▸'
+        differ.input.set ''
+        differ.hide()
+
+        mode.stop differ.diffed.state 'delta'
+        editor.grabFocus()
+        tabs.clear()
+
     ▸ cleanup
-    
+
         ked.cleanup()
         
