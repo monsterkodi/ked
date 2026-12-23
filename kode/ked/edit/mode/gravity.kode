@@ -1,4 +1,5 @@
 use ../../../kxk ▪ post
+use ../../util   ◆ config
 use ..           ◆ editor mode
 
 ■gravity
@@ -121,7 +122,7 @@ use ..           ◆ editor mode
         ⮐ null if empty char.trim()
 
         w = scale*wide
-        {char:char fg:fg bg:cell.bg attr:attr scale:scale w:w h:scale mass:w*scale x:x y:y hx:x hy:y fx:x fy:y vx:0 vy:0}
+        {char:char fg:fg bg:cell.bg attr:attr scale:scale w:w h:scale mass:w*scale x:x y:y hx:x hy:y fx:x fy:y vx:0 vy:0 shifted:0}
 
 #!pour
 
@@ -195,7 +196,28 @@ use ..           ◆ editor mode
                 body.wait -= 1
                 ⮐ true
 
-            not (@place(body body.hx) or @place(body int(Math.random()*@cols)))
+            not (@place(body body.hx) or @placeBeside(body))
+
+    placeBeside: body ->
+
+        ⮐ @place(body 0) if not @down[1]
+        ⮐ false if not @isBlocked body
+
+        for d in 1...@cols
+            for x in [body.hx-d body.hx+d]
+                ⮐ true if x >= 0 and @place(body x)
+        false
+
+    isBlocked: body ->
+
+        x = min body.hx @cols-body.w
+        y = @down[1] > 0 ? 0 : @rows-body.h
+
+        for r in y...y+body.h
+            for c in x...x+body.w
+                other = @grid[r*@cols+c]
+                ⮐ true if other and @turn-other.shifted > 10
+        false
 
     place: body x ->
 
@@ -216,8 +238,9 @@ use ..           ◆ editor mode
         body.y  = y
         body.fx = x
         body.fy = y
-        body.vx = gx + (Math.random()-0.5)*0.4
+        body.vx = gx
         body.vy = gy*Math.random()*0.5
+        body.shifted = @turn
         @put body body
         @bodies.push body
         @moved = true
@@ -248,6 +271,7 @@ use ..           ◆ editor mode
         @put body null
         body.x += dx
         body.y += dy
+        body.shifted = @turn
         @put body body
         @moved = true
 
@@ -360,10 +384,10 @@ use ..           ◆ editor mode
 
         [gx gy] = @down
         side    = Math.random() < 0.5 ? 1 : -1
-        reach   = gy ? 2 : 1
+        slope   = config.get 'gravity.hillslope' 1
 
         for s in [side -side]
-            for n in 1..reach
+            for n in 1..slope
                 ox = gy ? s*n : 0
                 oy = gy ? 0 : s*n
                 break if not @free(body body.x+ox body.y+oy)

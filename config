@@ -20,7 +20,7 @@ mouse
             wheelSteps      1
             wheelSpeedup    2
 mapScroll
-            enable          false
+            enable          true
             clickOffset     5
 scale
             enable  true
@@ -41,7 +41,7 @@ scale
                 bang    7
                 obj     2
 zen
-            enable  true
+            enable  false
 fishy
             log     true
             ipc     true
@@ -199,3 +199,5 @@ shelf
             maxRows  10
 links
             preview  true
+gravity
+            hillslope  17

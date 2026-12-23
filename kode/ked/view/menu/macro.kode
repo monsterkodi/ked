@@ -90,7 +90,7 @@ use                 ◆ inputchoice
             'open ...'   ➜ post.emit 'browse.dir' process.cwd()
             'recent ...' ➜ ked.quicky.showRecentFiles()
             'config'     ➜ ked.config.show()
-            'help'     ➜ post.emit 'file.open' slash.path(◆dir '../../../../kode/ked/help.md')
+            'help'       ➜ post.emit 'file.open' slash.path(◆dir '../../../../kode/ked/help.md')
             'quit'       ➜ post.emit 'quit'
 
         true

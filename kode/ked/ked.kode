@@ -1213,6 +1213,7 @@ Object.assign nodeinfo.VIEWS label:label input:input number:number colorslider:c
 #!key
     
     
+    
     onKey: key event =>
     
         # log "ked.onKey #{key}" #event
@@ -1232,60 +1233,60 @@ Object.assign nodeinfo.VIEWS label:label input:input number:number colorslider:c
 
         switch key
 
-            "cmd+["                      ➜ ⮐ post.emit 'dircol.show'
-            "cmd+]"                      ➜ ⮐ post.emit 'funcol.show'
-            "alt+cmd+["                  ➜ ⮐ post.emit 'dircol.toggle'
-            "alt+cmd+]"                  ➜ ⮐ post.emit 'funcol.toggle'
-            'shift+alt+cmd+c'            ➜ ⮐ post.emit 'nutshell.toggle'
-            'shift+cmd+['                ➜ ⮐ post.emit 'dircol.reveal' @currentFile
-            'cmd+\\' 'ctrl+\\'           ➜ ⮐ post.emit 'shelf.show'
-            'shift+cmd+\\'               ➜ ⮐ post.emit 'shelf.hide'
-            'alt+cmd+\\'                 ➜ ⮐ post.emit 'shelf.add'
-            'alt+q' 'ctrl+q' 'cmd+q'     ➜ ⮐ @quit() 
-            'ctrl+s' 'cmd+s'             ➜ ⮐ @saveFile() if not @funcol.colorpicker.hasFocus() and not @inDiffTab()
-            'shift+cmd+s' 'shift+ctrl+s' ➜ ⮐ @saveAs()
-            'alt+1'                      ➜ ⮐ post.emit 'filepos.goBackward'  
-            'alt+2' 'shift+alt+1'        ➜ ⮐ post.emit 'filepos.goForward'  
+            "cmd+["                         ➜ ⮐ post.emit 'dircol.show'
+            "cmd+]"                         ➜ ⮐ post.emit 'funcol.show'
+            "alt+cmd+["                     ➜ ⮐ post.emit 'dircol.toggle'
+            "alt+cmd+]"                     ➜ ⮐ post.emit 'funcol.toggle'
+            'shift+alt+cmd+c'               ➜ ⮐ post.emit 'nutshell.toggle'
+            'shift+cmd+['                   ➜ ⮐ post.emit 'dircol.reveal' @currentFile
+            'cmd+\\' 'ctrl+\\'              ➜ ⮐ post.emit 'shelf.show'
+            'shift+cmd+\\'                  ➜ ⮐ post.emit 'shelf.hide'
+            'alt+cmd+\\'                    ➜ ⮐ post.emit 'shelf.add'
+            'alt+q' 'ctrl+q' 'cmd+q'        ➜ ⮐ @quit() 
+            'ctrl+s' 'cmd+s'                ➜ ⮐ @saveFile() if not @funcol.colorpicker.hasFocus() and not @inDiffTab()
+            'shift+cmd+s' 'shift+ctrl+s'    ➜ ⮐ @saveAs()
+            'alt+1'                         ➜ ⮐ post.emit 'filepos.goBackward'  
+            'alt+2' 'shift+alt+1'           ➜ ⮐ post.emit 'filepos.goForward'  
             'alt+3' 'alt+4' 'alt+5'
             'alt+6' 'alt+7' 'alt+8' 'alt+9' ➜ ⮐ @loadTabAt parseInt(key[-1])-2   
-            'cmd+1' 'ctrl+1'             ➜ ⮐ post.emit 'filepos.swapPrevious'
-            'alt+h'                      ➜ ⮐ @showFileposHistory()
-            'ctrl+r' 'cmd+r'             ➜ ⮐ @reloadFile() if not @inDiffTab()
-            'alt+r''alt+cmd+r''alt+cmd+k' ➜ ⮐ @restart()
-            'cmd+n' 'ctrl+n'             ➜ ⮐ @createFile()
-            'cmd+t'                      ➜ ⮐ @newTab()
-            'shift+cmd+t'                ➜ ⮐ @closeTab()
-            'shift+alt+cmd+t'            ➜ ⮐ @closeAllTabs()
-            'alt+cmd+-'  'alt+-'         ➜ ⮐ @cycleTab -1
-            'alt+cmd+='  'alt+='         ➜ ⮐ @cycleTab 1
-            'shift+cmd+n' 'shift+ctrl+n' ➜ ⮐ @newSheet()
-            'alt+m'                      ➜ ⮐ @menu.show()
-            'cmd+p' 'ctrl+p'             ➜ ⮐ @quicky.showProjectFiles()
+            'cmd+1' 'ctrl+1'                ➜ ⮐ post.emit 'filepos.swapPrevious'
+            'alt+h'                         ➜ ⮐ @showFileposHistory()
+            'ctrl+r' 'cmd+r'                ➜ ⮐ @reloadFile() if not @inDiffTab()
+            'alt+r''alt+cmd+r''alt+cmd+k'   ➜ ⮐ @restart()
+            'cmd+n' 'ctrl+n'                ➜ ⮐ @createFile()
+            'cmd+t'                         ➜ ⮐ @newTab()
+            'shift+cmd+t'                   ➜ ⮐ @closeTab()
+            'shift+alt+cmd+t'               ➜ ⮐ @closeAllTabs()
+            'alt+cmd+-'  'alt+-'            ➜ ⮐ @cycleTab -1
+            'alt+cmd+='  'alt+='            ➜ ⮐ @cycleTab 1
+            'shift+cmd+n' 'shift+ctrl+n'    ➜ ⮐ @newSheet()
+            'alt+m'                         ➜ ⮐ @menu.show()
+            'cmd+p' 'ctrl+p'                ➜ ⮐ @quicky.showProjectFiles()
             'alt+cmd+p'
-            'shift+cmd+p' 'shift+ctrl+p' ➜ ⮐ @quicky.showRecentFiles @currentFile
-            'cmd+f' 'ctrl+f'             ➜ ⮐ @showFinderOrSearcher()
-            'shift+cmd+f' 'shift+ctrl+f' ➜ ⮐ @searcher.show()
-            'shift+cmd+r' 'shift+ctrl+r' ➜ ⮐ @replacer.show()
-            # 'shift+cmd+v' 'shift+ctrl+v' ➜ ⮐ @clippo.show()
-            'shift+cmd+v'                ➜ ⮐ @clippo.show()
-            'alt+o'                      ➜ ⮐ @editor.jumpToCounterpart()
-            'cmd+m' 'cmd+;' 'cmd+space'  ➜ ⮐ @macro.show()
-            'cmd+,' 'ctrl+,'             ➜ ⮐ @config.toggle()
-            'cmd+.' 'ctrl+.'             ➜ ⮐ @browse.gotoDir slash.dir(@currentFile)
-            'cmd+o' 'ctrl+o'             ➜ ⮐ post.emit 'browse.dir' process.cwd()
-            'cmd+i'                      ➜ ⮐ post.emit 'differ.status'
-            'alt+cmd+c' 'alt+ctrl+c'     ➜ ⮐ @nextCocoTurnPrompt()
-            'ctrl+alt+cmd+c'             ➜ ⮐ (@nutshell.visible() and @nutshell.prompt.hasFocus()) ? @nutshell.toggleMaximized() : @appendCocoPrompt()
-            'cmd+return'                 ➜ ⮐ @nutshell.send() if @nutshell.visible() and @nutshell.prompt.hasFocus()
-            'ctrl+cmd+up'                ➜ ⮐ @nutshell.resizeBy(1) ? true if @nutshell.visible()
-            'ctrl+cmd+down'              ➜ ⮐ @nutshell.resizeBy(-1) ? true if @nutshell.visible()
-            'ctrl+cmd+right'             ➜ ⮐ @nutshell.toggleMaximized(1) ? true if @nutshell.visible()
-            'ctrl+cmd+left'              ➜ ⮐ @nutshell.toggleMaximized(-1) ? true if @nutshell.visible()
-            'alt+c'                      ➜ ⮐ post.emit 'colorpicker.show'
-            'alt+u'                      ➜ ⮐ post.emit 'uniko.show'
-            'alt+p'                      ➜ ⮐ @toggleProfile()
-            'alt+f'                      ➜ ⮐ post.emit 'fishy.sul'
-            'shift+alt+f'                ➜ ⮐ post.emit 'fishy.floss'
+            'shift+cmd+p' 'shift+ctrl+p'    ➜ ⮐ @quicky.showRecentFiles @currentFile
+            'cmd+f' 'ctrl+f'                ➜ ⮐ @showFinderOrSearcher()
+            'shift+cmd+f' 'shift+ctrl+f'    ➜ ⮐ @searcher.show()
+            'shift+cmd+r' 'shift+ctrl+r'    ➜ ⮐ @replacer.show()
+            'shift+cmd+v'                   ➜ ⮐ @clippo.show()
+            'alt+o'                         ➜ ⮐ @editor.jumpToCounterpart()
+            'cmd+m' 'cmd+;' 'cmd+space'     ➜ ⮐ @macro.show()
+            'cmd+,' 'ctrl+,'                ➜ ⮐ @config.toggle()
+            'cmd+.' 'ctrl+.'                ➜ ⮐ @browse.gotoDir slash.dir(@currentFile)
+            'cmd+o' 'ctrl+o'                ➜ ⮐ post.emit 'browse.dir' process.cwd()
+            'cmd+i'                         ➜ ⮐ post.emit 'differ.status'
+            'alt+cmd+c' 'alt+ctrl+c'        ➜ ⮐ @nextCocoTurnPrompt()
+            'ctrl+alt+cmd+c'                ➜ ⮐ (@nutshell.visible() and @nutshell.prompt.hasFocus()) ? @nutshell.toggleMaximized() : @appendCocoPrompt()
+            'cmd+return'                    ➜ ⮐ @nutshell.send() if @nutshell.visible() and @nutshell.prompt.hasFocus()
+            'ctrl+cmd+up'                   ➜ ⮐ @nutshell.resizeBy(1) ? true if @nutshell.visible()
+            'ctrl+cmd+down'                 ➜ ⮐ @nutshell.resizeBy(-1) ? true if @nutshell.visible()
+            'ctrl+cmd+right'                ➜ ⮐ @nutshell.toggleMaximized(1) ? true if @nutshell.visible()
+            'ctrl+cmd+left'                 ➜ ⮐ @nutshell.toggleMaximized(-1) ? true if @nutshell.visible()
+            'alt+c'                         ➜ ⮐ post.emit 'colorpicker.show'
+            'alt+u'                         ➜ ⮐ post.emit 'uniko.show'
+            'alt+p'                         ➜ ⮐ @toggleProfile()
+            'alt+f'                         ➜ ⮐ post.emit 'fishy.sul'
+            'shift+alt+f'                   ➜ ⮐ post.emit 'fishy.floss'
+            'alt+cmd+g'                     ➜ ⮐ @editor.state.toggleMode 'gravity'
          
         for handler in @keyHandlers
             continue if handler.hidden() or handler.collapsed()

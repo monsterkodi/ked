@@ -176,6 +176,9 @@ files
             css             styl
             styl            css
             
+gravity
+    hillslope               . int       . preset 1 . min 1                      . the larger the flatter the hills
+
 fishy
     log                     . bool      . preset true                           . log smells of kode files when they load
     ipc                     . bool      . preset true                           . let the ked mcp ask for diagnostics

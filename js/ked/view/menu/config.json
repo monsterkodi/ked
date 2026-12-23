@@ -397,6 +397,14 @@
       }
     }
   },
+  "gravity": {
+    "hillslope": {
+      "int": null,
+      "preset": 1,
+      "min": 1,
+      "the": "larger the flatter the hills"
+    }
+  },
   "fishy": {
     "log": {
       "bool": null,
