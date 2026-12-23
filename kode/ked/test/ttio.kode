@@ -358,19 +358,40 @@ cell = ->
 
         t.placedImages() ▸ []
 
-        t.setCursor 4 2
-        t.write '\x1b_Gq=1,a=p,i=7,p=2,X=3,Y=4,y=60,w=30,h=40,z=1000,C=1\x1b\\'
+        t.place 7 2 4 2 {px:3 py:4 sy:60 pw:30 ph:40 z:1000}
         t.placedImages() ▸ [{i:7 p:2 x:4 y:2 h:40 px:3 py:4 pw:30 ph:40 sy:60 z:1000}]
 
-        t.setCursor 0 5
-        t.write '\x1b_Gq=1,a=p,i=8,p=1,X=0,Y=0,w=10,h=20,z=5,C=1\x1b\\'
+        t.place 8 1 0 5 {pw:10 ph:20 z:5}
         t.placedImages().map((img) -> [img.i img.p img.x img.y]) ▸ [[7 2 4 2] [8 1 0 5]]
 
-        t.write '\x1b_Gq=1,a=d,d=i,i=7,p=2\x1b\\'
+        new vterm(20 6).feed(t.written()).placements() ▸ t.placedImages()
+
+        t.hideOverlay 7 2
         t.placedImages().map((img) -> img.i) ▸ [8]
 
-        t.write '\x1b_Gq=2,a=d,d=A\x1b\\'
+        t.deleteAllImages()
         t.placedImages() ▸ []
+
+  ▸ tracked placements follow the terminal
+
+        t = new ttio headless:true input:false cols:20 rows:6
+        ids  = -> t.placedImages().map (img) -> img.i
+        same = -> new vterm(20 6).feed(t.written()).placements() eql t.placedImages()
+
+        for id in 10..15
+            t.place id 1 0 0 {pw:1 ph:1}
+            t.place id 2 0 1 {pw:1 ph:1}
+        same() ▸ true
+
+        t.deleteImage 10
+        t.hideImage 11
+        ids()  ▸ [12 13 14 15 12 13 14 15]
+        same() ▸ true
+
+        t.hideImagesInRange 12 12
+        t.deleteImagesInRange 14 99
+        ids()  ▸ [13 13]
+        same() ▸ true
 
   ▸ only placements missing in the next frame are removed
 
@@ -391,17 +412,6 @@ cell = ->
 
         frame []
         spots() ▸ []
-
-  ▸ tracked placements ignore the long writes
-
-        t = new ttio headless:true input:false cols:20 rows:6
-
-        t.setCursor 1 1
-        t.write '\x1b_Gq=1,a=p,i=3,p=1,X=0,Y=0,w=1,h=1,z=1,C=1\x1b\\' + 'x'.repeat(300)
-        t.placedImages() ▸ []
-
-        t.write '\x1b_Gq=1,i=3,f=100,m=1;' + 'A'.repeat(300) + '\x1b\\'
-        t.placedImages() ▸ []
 
   ▸ vterm deletes placements by range
 

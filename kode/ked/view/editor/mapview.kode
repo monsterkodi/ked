@@ -11,8 +11,10 @@ use ../base         ◆ view
         also used for browse and quicky previews
     ###
 
+    @COLS: 12
+
     @: @screen @state ->
-        
+
         super @screen @state.owner() + '.mapview'
         
         @setColor 'bg' theme.quicky.bg
@@ -22,7 +24,7 @@ use ../base         ◆ view
         @imageCache   = new Map()
         @imgSeq       = 0
         @placedImgs   = []
-        @cells.cols   = 12
+        @cells.cols   = mapview.COLS
         @colors       = null
         
         @csz          = []
@@ -97,7 +99,6 @@ use ../base         ◆ view
         if @imagesDirty or resized
             @createImages()
             delete @imagesDirty
-            @drawImages()
                 
     getSegls:  => @segls
     getSyntax: => @syntax
@@ -129,7 +130,7 @@ use ../base         ◆ view
         
 ##images
     
-    imageWidth: => @cells.cols * @csz[0]
+    imageWidth: => mapview.COLS * @csz[0]
     
     #  an image is cached by line, not by line index, a line keeps its image
     #  when lines are inserted or removed around it
@@ -216,7 +217,7 @@ use ../base         ◆ view
         
         ⮐  if empty csz
         
-        w = @cells.cols * csz[0]
+        w = mapview.COLS * csz[0]
         bytes = w*@imageHeight(y)*3
         
         ⮐  if bytes <= 0
@@ -356,7 +357,7 @@ use ../base         ◆ view
         ⮐  if empty t.pixels or @hidden() or @collapsed()
         ⮐  if empty @csz
         
-        w    = @imageWidth()
+        w    = @cells.cols * @csz[0]
         mapH = (@cells.rows-@rowOffset) * @csz[1]
         
         placed = []
@@ -380,7 +381,7 @@ use ../base         ◆ view
             if @textLine(y)
                 t.placeImageSlice id @cells.x @cells.y+@rowOffset y1 (y1-py) (y2-y1) w
             else
-                t.placeLineImage id @cells.x @cells.y+@rowOffset y1 (y2-y1)
+                t.placeLineImage id @cells.x @cells.y+@rowOffset y1 (y2-y1) w
                 
             placed.push id
         

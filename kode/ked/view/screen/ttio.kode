@@ -2,12 +2,8 @@
 use ../../../kxk   ▪ events post nfs
 use ../../util     ◆ keyscript
 use ../../util/img ◆ rounded
-use                ◆ vterm
+use                ◆ placements
 use zlib
-
-TRACKED = 200
-
-sourceY = sy -> sy ? ",y=#{sy}" : ''
 
 ■TTIO□events
 
@@ -47,7 +43,7 @@ sourceY = sy -> sy ? ",y=#{sy}" : ''
         @size = [cols rows]
         
         @out = []
-        @tracker = new vterm 1 1
+        @tracker = new placements()
         @inputChunks = []
         
         @hasFocus = true
@@ -123,8 +119,6 @@ sourceY = sy -> sy ? ",y=#{sy}" : ''
                             
     write: str =>
 
-        @tracker.feedPlacements str if str.length < TRACKED
-
         if @frame
             @frame.push str
             ⮐
@@ -140,10 +134,10 @@ sourceY = sy -> sy ? ",y=#{sy}" : ''
 
         process.stdout.write str
 
-    #  the image placements that are on the terminal now, tracked from the short writes:
-    #  cursor moves and graphics commands. frames and image data are long and skipped
+    #  the image placements that are on the terminal now, recorded by place and the methods
+    #  that hide or delete images. a graphics command written with write is not tracked
 
-    placedImages: => @tracker.placements()
+    placedImages: => @tracker.list()
 
     #  what would have been written to the terminal
     
@@ -158,7 +152,7 @@ sourceY = sy -> sy ? ",y=#{sy}" : ''
         post.removeListener           'pointer' @onPointer
 
         @clear()
-        @write '\x1b_Gq=2,a=d,d=A\x1b\\'
+        @deleteAllImages()
         @write '\x1b]22;default\x1b\\'
         @write '\x1b[>0s'    # end sending shift in mouse press
         @write '\x1b[<u'     # end kitty keyboard protocol
@@ -219,39 +213,42 @@ sourceY = sy -> sy ? ",y=#{sy}" : ''
     
     setTitle: t -> @write "\x1b]2;#{t}\x1b\\"
     
-    placeLineImage: id cx y py ry=1 ->
-        
+    place: id pid x y opt ->
+
+        px = opt?.px ? 0
+        py = opt?.py ? 0
+        sy = opt?.sy ? 0
+        pw = opt?.pw ? 0
+        ph = opt?.ph ? 0
+        z  = opt?.z  ? 0
+
+        @tracker.add {i:id p:pid x:x y:y h:ph px:px py:py pw:pw ph:ph sy:sy z:z}
+
+        src = opt?.sy? ? ",y=#{sy}" : ''
+
+        @setCursor x y
+        @write "\x1b_Gq=1,a=p,i=#{id},p=#{pid},X=#{px},Y=#{py}#{src},w=#{pw},h=#{ph},z=#{z},C=1\x1b\\"
+
+    placeBelow: id pid x y py opt ->
+
+        opt.py = py % @cellsz[1]
+        @place id pid x y+int(py / @cellsz[1]) opt
+
+    placeLineImage: id cx y py ry iw ->
+
         for placement in 0...ry
-            
-            pl = py + placement
-            cy = y + int(pl / @cellsz[1])
-            oy = pl % @cellsz[1]
-            
-            @setCursor cx cy
-            
-            @write "\x1b_Gq=1,a=p,i=#{id},p=#{placement+1},X=0,Y=#{oy},C=1\x1b\\"
+
+            @placeBelow id placement+1 cx y py+placement {pw:iw ph:1}
 
     placeRowsImage: id cx y py skip ry rowH iw ->
 
         for placement in 0...ry
 
-            pl = py + placement
-            cy = y + int(pl / @cellsz[1])
-            oy = pl % @cellsz[1]
-            sr = int((skip + placement) / rowH)
-
-            @setCursor cx cy
-
-            @write "\x1b_Gq=1,a=p,i=#{id},p=#{placement+1},X=0,Y=#{oy},x=0,y=#{sr},w=#{iw},h=1,C=1\x1b\\"
+            @placeBelow id placement+1 cx y py+placement {sy:int((skip + placement) / rowH) pw:iw ph:1}
 
     placeImageSlice: id cx y py srcY srcH iw ->
 
-        cy = y + int(py / @cellsz[1])
-        oy = py % @cellsz[1]
-
-        @setCursor cx cy
-
-        @write "\x1b_Gq=1,a=p,i=#{id},p=1,X=0,Y=#{oy},x=0,y=#{srcY},w=#{iw},h=#{srcH},C=1\x1b\\"
+        @placeBelow id 1 cx y py {sy:srcY pw:iw ph:srcH}
 
     placeImageOverlay: id x y py pw ph ->
         
@@ -267,12 +264,8 @@ sourceY = sy -> sy ? ",y=#{sy}" : ''
 
     placeOverlay: imgId id x y py pw ph ->
 
-        cy = y + int(py / @cellsz[1])
-        oy = py % @cellsz[1]
-        
-        @setCursor x cy
-        @write "\x1b_Gq=1,a=p,i=#{imgId},p=#{id},X=0,Y=#{oy},w=#{pw},h=#{ph},z=1000,C=1\x1b\\"
-        
+        @placeBelow imgId id x y py {pw:pw ph:ph z:1000}
+
     hideImageOverlay: id -> @hideOverlay @overlayID id
 
     hideCellRectOverlay: id -> @hideOverlay @cellRectOverlayID id
@@ -281,8 +274,13 @@ sourceY = sy -> sy ? ",y=#{sy}" : ''
         
         ⮐  if empty imgId
         
-        @write "\x1b_Gq=1,a=d,d=i,i=#{imgId},p=#{id}\x1b\\"
-        
+        @unplace imgId id
+
+    unplace: id pid ->
+
+        @tracker.remove int(id) pid
+        @write "\x1b_Gq=1,a=d,d=i,i=#{id},p=#{pid}\x1b\\"
+
     sendImg: img id name ->
 
         if empty id
@@ -316,9 +314,7 @@ sourceY = sy -> sy ? ",y=#{sy}" : ''
 
         if empty img.id
             @sendImg img
-    
-        @setCursor x y
-        
+
         px ?= 0
         py ?= 0
         pw ?= @cellsz[0]      
@@ -345,7 +341,7 @@ sourceY = sy -> sy ? ",y=#{sy}" : ''
         # log "●#{img.id} #{img.pid} #{img.name} #{[x y px py pw ph sy].toString()} z:#{z}"
         z ?= 1000
         @plargs[[img.id img.pid]] = [x y px py pw ph z sy]
-        @write "\x1b_Gq=1,a=p,i=#{img.id},p=#{img.pid},X=#{px},Y=#{py}#{sourceY sy},w=#{pw},h=#{ph},z=#{z},C=1\x1b\\"
+        @place img.id img.pid x y {px:px py:py sy:(sy or null) pw:pw ph:ph z:z}
         
         [img.id img.pid]
         
@@ -356,7 +352,7 @@ sourceY = sy -> sy ? ",y=#{sy}" : ''
         if args = @plargs[[id pl]]
             delete @plargs[[id pl]]
             @hiddenImgs[[id pl]] = args
-        @write "\x1b_Gq=1,a=d,d=i,i=#{id},p=#{pl}\x1b\\"
+        @unplace id pl
         
     showImg: id pl ->
         
@@ -368,8 +364,7 @@ sourceY = sy -> sy ? ",y=#{sy}" : ''
         
         [x y px py pw ph z sy] = args
 
-        @setCursor x y
-        @write "\x1b_Gq=1,a=p,i=#{id},p=#{pl},X=#{px},Y=#{py}#{sourceY sy},w=#{pw},h=#{ph},z=#{z},C=1\x1b\\"
+        @place int(id) pl x y {px:px py:py sy:(sy or null) pw:pw ph:ph z:z}
         
     removeImgs: ->
         
@@ -398,20 +393,29 @@ sourceY = sy -> sy ? ",y=#{sy}" : ''
 
     hideImage: id ->
         
+        @tracker.remove int(id)
         @write "\x1b_Gq=1,a=d,d=i,i=#{id}\x1b\\"
-        
+
     hideImagesInRange: start end ->
-    
+
+        @tracker.removeRange start end
         @write "\x1b_Gq=2,a=d,d=r,x=#{start},y=#{end}\x1b\\"
-            
+
+    deleteAllImages: ->
+
+        @tracker.clear()
+        @write '\x1b_Gq=2,a=d,d=A\x1b\\'
+
     deleteImage: id ->
-        
+
+        @tracker.remove int(id)
         @write "\x1b_Gq=1,a=d,d=I,i=#{id}\x1b\\"
         
     deleteImagesInRange: start end ->
         
         ⮐ log "range start '#{start}' not a number" if not start is num
         ⮐ log "range end '#{end}' not a number" if not end is num
+        @tracker.removeRange start end
         @write "\x1b_Gq=2,a=d,d=R,x=#{start},y=#{end}\x1b\\"
     
     sendImageData: data id w h bytesperpixel=3 ->

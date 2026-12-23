@@ -1808,13 +1808,36 @@ rasterized = draw ->
                 screen.t.written() ▸ ''
     
                 mapscr.layout 72 0 8 20
-    
+                mapscr.draw()
+
                 out = screen.t.written()
-    
+
                 mapscr.topLine > 0              ▸ true
                 mapscr.imageCache.size <= 100   ▸ true
                 out.includes 'a=p,'             ▸ true
-    
+
+                screen.t.pixels = undefined
+
+            ▸ a resized map crops its images and places them once
+
+                setup layout:[0 0 80 10] show:'mapscr' lines:['aaa' 'bbb' 'ccc']
+
+                screen.t.pixels = pixels
+                editor.draw()
+
+                ids = [0 1 2].map (y) -> mapscr.ensureImage y
+
+                resize = cols ->
+                    editor.layout 0 0 cols 10
+                    editor.draw()
+
+                for cols in [60 40 80]
+                    out = drawn (-> resize cols)
+
+                    count out 'f=24,'                        ▸ 0
+                    ids.map((id) -> count(out "i=#{id},"))   ▸ [4 4 4]
+                    count out "w=#{cols/10*csz[0]},h=1,"     ▸ 12
+
                 screen.t.pixels = undefined
     
             ▸ the map only renders the lines it can show

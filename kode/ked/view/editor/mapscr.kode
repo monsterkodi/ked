@@ -285,7 +285,7 @@ use                 ◆ mapview
                         else if @state.isWrapped(y)
                             t.placeRowsImage id @cells.x @cells.y y1 (y1-py) (y2-y1) @lineScale(y)*@pixelsPerRow @mapWidth
                         else
-                            t.placeLineImage id @cells.x @cells.y y1 (y2-y1)
+                            t.placeLineImage id @cells.x @cells.y y1 (y2-y1) @mapWidth
                         placed.push id
                         
                 py += rh

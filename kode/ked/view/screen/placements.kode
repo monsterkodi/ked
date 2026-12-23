@@ -1,0 +1,36 @@
+
+■placements
+
+    @: -> @clear()
+
+    clear: => @images = new Map()
+
+    add: img =>
+
+        pids = @images.get img.i
+        if not pids
+            pids = new Map()
+            @images.set img.i pids
+        pids.set img.p img
+
+    remove: id pid =>
+
+        ⮐ @images.delete(id) if not pid?
+
+        ⮐ false if not pids = @images.get(id)
+        gone = pids.delete pid
+        @images.delete id if pids.size == 0
+        gone
+
+    removeRange: start end =>
+
+        for id in Array.from(@images.keys())
+            @images.delete id if start <= id <= end
+
+    list: =>
+
+        all = []
+        @images.forEach (pids) -> pids.forEach (img) -> all.push img
+        all.sort (a b) -> a.y - b.y or a.x - b.x
+
+export placements

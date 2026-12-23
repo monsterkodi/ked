@@ -99,9 +99,9 @@ use                ◆ state draw complete mode susan keys
         if @mapscr
             
             if @name == 'editor'
-                mw = min(12 int(floor(w/10)))
+                mw = min(mapview.COLS int(floor(w/10)))
             else
-                mw = 12
+                mw = mapview.COLS
             m = @mapscr.visible() ? mw : 0
             @mapscr.layout x+w-sr-m  y  mw   h
             

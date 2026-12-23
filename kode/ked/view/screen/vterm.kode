@@ -1,5 +1,6 @@
 
 use ../../../kxk ▪ kseg
+use              ◆ placements
 
 ■vterm
 
@@ -10,8 +11,7 @@ use ../../../kxk ▪ kseg
     reset: =>
 
         @grid   = []
-        @images = {}
-        @lost   = 0
+        @images = new placements()
         @x      = 0
         @y      = 0
         @style  = ''
@@ -187,22 +187,17 @@ use ../../../kxk ▪ kseg
         switch args.a
 
             'p'
-                @images["#{args.i}:#{args.p ? 1}"] = {i:int(args.i) p:int(args.p ? 1) x:@x y:@y h:int(args.h ? 0) px:int(args.X ? 0) py:int(args.Y ? 0) pw:int(args.w ? 0) ph:int(args.h ? 0) sy:int(args.y ? 0) z:int(args.z ? 0)}
+                @images.add {i:int(args.i) p:int(args.p ? 1) x:@x y:@y h:int(args.h ? 0) px:int(args.X ? 0) py:int(args.Y ? 0) pw:int(args.w ? 0) ph:int(args.h ? 0) sy:int(args.y ? 0) z:int(args.z ? 0)}
 
             'd'
-                ranged = args.d in ['r' 'R']
-                if not ranged and args.i? and args.p?
-                    key = "#{args.i}:#{args.p}"
-                    if @images[key]
-                        @lost += 1 if args.d == 'I'
-                        delete @images[key]
-                    break
-                for key,img of @images
-                    continue if ranged and not (int(args.x) <= img.i <= int(args.y))
-                    continue if not ranged and args.i? and img.i != int(args.i)
-                    continue if not ranged and args.p? and img.p != int(args.p)
-                    @lost += 1 if args.d == 'I'
-                    delete @images[key]
+                if args.d in ['r' 'R']
+                    @images.removeRange int(args.x) int(args.y)
+                else if not args.i?
+                    @images.clear()
+                else if args.p?
+                    @images.remove int(args.i) int(args.p)
+                else
+                    @images.remove int(args.i)
 
     set: x y char style =>
 
@@ -240,8 +235,6 @@ use ../../../kxk ▪ kseg
 
         lines
 
-    placements: =>
-
-        Object.values(@images).sort (a b) -> a.y - b.y or a.x - b.x
+    placements: => @images.list()
 
 export vterm
