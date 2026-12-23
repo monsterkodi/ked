@@ -62,8 +62,6 @@ use                 ◆ configfold
         ⮐ 'map'   if value is obj
         'text'
 
-    @split: text -> text.split(/\s+/).filter (w) -> w.length
-
     @parse: text -> /^-?\d+(\.\d+)?$/.test(text) ? parseFloat(text) : text
 
     @clip: text cols ->
@@ -78,7 +76,7 @@ use                 ◆ configfold
         ⮐ [configrow.clip(text cols)] if rows <= 1
 
         lines = []
-        rest  = configrow.split text
+        rest  = kstr.chunks text
 
         while rest.length and lines.length < rows-1
             n = 1
@@ -191,7 +189,7 @@ use                 ◆ configfold
 
         value = @spec?.preset
         ⮐ value if @type != 'words'
-        value is str ? configrow.split(value) : (value ? [])
+        value is str ? kstr.chunks(value) : (value ? [])
 
     value: => @raw() ? @preset() ? ''
 
@@ -203,7 +201,7 @@ use                 ◆ configfold
         content = @current()
 
         switch @type
-            'words'      ➜ ⮐ configrow.split content
+            'words'      ➜ ⮐ kstr.chunks content
             'text' 'int' ➜ ⮐ configrow.parse content
 
         content
@@ -367,7 +365,7 @@ use                 ◆ configfold
     choices: =>
 
         choices = @spec.choices ? ''
-        values  = choices == 'kulur.exts' ? kulur.exts.slice().sort() : (choices is arr ? choices.slice() : configrow.split(String(choices)))
+        values  = choices == 'kulur.exts' ? kulur.exts.slice().sort() : (choices is arr ? choices.slice() : kstr.chunks(String(choices)))
         value  = @value()
         values = [value].concat values if value not in values and value != ''
         values

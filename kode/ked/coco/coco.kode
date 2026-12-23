@@ -1,4 +1,4 @@
-use ../../kxk ▪ slash post nfs pretty
+use ../../kxk ▪ slash post nfs pretty kstr
 use           ◆ kedbridge kitty kedmcp sessions status
 use fs net readline
 
@@ -355,7 +355,7 @@ use fs net readline
 
         try
             text = fs.readFileSync "/proc/#{pid}/task/#{pid}/children" 'utf8'
-            text.trim().split(/\s+/).filter((s) -> s.length).map (s) -> parseInt s
+            kstr.chunks(text).map (s) -> parseInt s
         catch err
             []
 

@@ -29,6 +29,8 @@ str.stripTags = s ->
 
 str.lines = s -> s.split LINES_REGEXP
 
+str.chunks = s -> s.split(/\s+/).filter (c) -> c.length
+
 str.graphemes = s ->
     
     segmenter = new Intl.Segmenter "en-US" granularity:'grapheme'

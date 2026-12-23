@@ -1,4 +1,4 @@
-use ../../../kxk    ▪ post
+use ../../../kxk    ▪ kstr post
 use ../../theme     ◆ theme
 use ../../util      ◆ config configschema
 use ../base         ◆ view input scroll
@@ -171,7 +171,7 @@ use                 ◆ configrow configsection confighead
         @added = []
         @top   = 0
 
-    filterWords: => configrow.split @filter.current().toLowerCase()
+    filterWords: => kstr.chunks @filter.current().toLowerCase()
 
     shownRows: =>
 

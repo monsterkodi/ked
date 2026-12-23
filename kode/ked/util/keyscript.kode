@@ -1,3 +1,4 @@
+use ../../kxk ▪ kstr
 
 ■keyscript
 
@@ -102,7 +103,7 @@
         
         out = ''
         
-        for word in text.split(/\s+/).filter((w) -> w.length)
+        for word in kstr.chunks(text)
             out += keyscript.bytes word
         out
     
@@ -110,7 +111,7 @@
         
         out = []
         
-        for word in text.split(/\s+/).filter((w) -> w.length)
+        for word in kstr.chunks(text)
             
             if known = @keys[word]
                 out.push [word known]

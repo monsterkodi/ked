@@ -1,5 +1,5 @@
 
-use ../../../kxk    ◆ post
+use ../../../kxk    ◆ kstr post
 use ../../../kolor  ◆ kulur
 use ../../theme     ◆ theme icons
 use ../../edit/tool ◆ layout nodeinfo
@@ -173,7 +173,7 @@ use ../nutshell     ◆ spinner
 
     parseArg: arg text old =>
 
-        words = text.trim().split(/\s+/).filter (w) -> w.length
+        words = kstr.chunks text
 
         switch arg.type
             'lines'

@@ -1,5 +1,5 @@
 
-use ../../../kxk ◆ clip kseg post
+use ../../../kxk ◆ clip kseg kstr post
 use ../../theme  ◆ color theme
 use ../../edit   ◆ specs
 use ../base      ◆ view input matrix bubbles
@@ -264,7 +264,7 @@ import julia from '../../util/julia.json' with { type: "json" }
         ⮐ [] if empty item?.char
 
         hex   = Array.from(item.char).map((c) -> c.codePointAt(0).toString(16)).join(' ')
-        names = item.search.split(/\s+/).filter((n) -> valid n).map (name,i) =>
+        names = kstr.chunks(item.search).map (name,i) =>
             text:name fg:@color.name_fg bg:color.darken(@color.name max(0.4 1-0.2*i))
 
         all = names.concat [text:hex fg:@color.hex_fg bg:@color.hex] # hex last, so it stays in place
