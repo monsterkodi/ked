@@ -1,4 +1,4 @@
-use ../../kxk    ▪ noon nfs post
+use ../../kxk    ▪ noon nfs post sds
 use ../view/base ◆ view toggle slider words
 use ../util      ◆ config harness
 use ../theme     ◆ theme color
@@ -177,6 +177,18 @@ place = v cols ->
         ked.key 'right' row('cursor.topOffset').field
         row('cursor.topOffset').field.changeValue 34
         config.get('cursor.topOffset') ▸ '34%'
+        done()
+
+    ▸ the sources can be reset
+
+        open files:{sources:['mine']}
+        unfold 'files.sources'
+        r = form.shownRows().find (r) -> r.type == 'words'
+        ked.focus r.field
+        ked.key 'shift+backspace'
+        config.get('files.sources').length > 1         ▸ true
+        config.get('files.sources').includes('mine')   ▸ false
+        r.field.current() ▸ config.get('files.sources').join(' ')
         done()
 
     ▸ a key with a dot is one key
@@ -582,8 +594,9 @@ place = v cols ->
         config.get('zen.enable') ▸ undefined
         config.get('theme')      ▸ {mine:4}
         config.get('my')         ▸ {own:3}
-        config.get('files.sources').length > 1 ▸ true
-        config.get('files.filetypes') ▸ undefined
+        for key in ['files.sources' 'files.filetypes']
+            empty config.get(key)                   ▸ false
+            (config.get(key) eql sds.get(before key)) ▸ false
         button.items[0].label ▸ 'undo'
         ◯ config.flush()
         ◯ config.reload()

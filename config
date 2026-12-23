@@ -73,15 +73,16 @@ diff
                         json
 files
             filetypes
-                .kkache         zig
+                config          noon
+                .kkache         noon
                 .gitignore      noon
                 .todo           md
-                kk              plist
+                kk              js
                 ked             js
-                ked_restart     kode
-                salter          svg
-                where           zig
-                zero2blocks     styl
+                ked_restart     js
+                salter          js
+                where           js
+                zero2blocks     js
             sources
                 kode
                 mm

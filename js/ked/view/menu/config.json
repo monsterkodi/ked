@@ -340,13 +340,20 @@
       "value": "txt",
       "choices": "kulur.exts",
       "fold": true,
-      "info": "syntax of files without extension"
+      "info": "syntax of files without extension",
+      "preset": {
+        "config": "noon",
+        ".kkache": "noon",
+        ".gitignore": "noon",
+        ".todo": "md"
+      }
     },
     "sources": {
       "words": null,
       "title": "extensions",
       "fold": true,
-      "info": "files that are indexed and previewed"
+      "info": "files that are indexed and previewed",
+      "preset": "kode mm zig cc c h hpp cpp nim lua bashrc bash_history gitconfig gitignore_global lesshst npmrc nvimrc profile zshrc ts js mjs swift styl css pug html md noon json txt log sh fish py frag vert config toml conf gitignore plist todo"
     }
   },
   "theme": {

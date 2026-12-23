@@ -121,8 +121,24 @@ diff
     ignore                  . list . preset js . info file extensions without diffs
 
 files
-    filetypes               . map . entry choice . value txt . choices kulur.exts . fold true . info syntax of files without extension
-    sources                 . words . title extensions . fold true . info files that are indexed and previewed
+    filetypes
+        map
+        entry               choice
+        value               txt
+        choices             kulur.exts
+        fold                true
+        info                syntax of files without extension
+        preset
+            config          noon
+            .kkache         noon
+            .gitignore      noon
+            .todo           md
+    sources
+        words
+        title               extensions
+        fold                true
+        info                files that are indexed and previewed
+        preset              kode mm zig cc c h hpp cpp nim lua bashrc bash_history gitconfig gitignore_global lesshst npmrc nvimrc profile zshrc ts js mjs swift styl css pug html md noon json txt log sh fish py frag vert config toml conf gitignore plist todo
 
 theme
     vibrant                 . slider . preset 0.8 . min 0 . max 1 . step 0.05 . info saturation of the colors
