@@ -391,7 +391,7 @@ FRAME   = '╭─┬╮│ ││─┼╰─┴╯'
     frame: ->
 
         chars = Array.from(config.data and config.get('markd.frame') or FRAME)
-        chars = Array.from(FRAME) if chars.length != 16
+        # chars = Array.from(FRAME) if chars.length != 16
         chars
 
     rule: line classes ->

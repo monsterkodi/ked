@@ -47,7 +47,7 @@ fishy
             ipc     true
 markd
             autoStart   true
-            frame       ╭─┬╮│ ││─┼╰─┴╯
+            frame       ╭─┬╮│ ││─┼╰─┴╯
 novim
             autoStart           false
             autoEnableOnEscape  false

@@ -4,8 +4,15 @@ theme
 
 markd
     autoStart               . bool      . preset true                           . render markdown in every file
-    frame                   . text      . preset ╭─┬╮│ ││─┼╰─┴╯                 . characters of the table frames
-
+    frame                   
+        choice    
+        info        characters of the table frames
+        preset      ╭─┬╮│ ││─┼╰─┴╯ 
+        choices 
+                    |┌─┬┐│ ││├─┼┤└─┴┘|
+                    |╭─┬╮│ ││─┼╰─┴╯|
+                    |╭──╮│  │──╰──╯|
+                    |╭──╮│  ││  │╰──╯|
 shelf
     maxRows                 . int     . preset 10   . min 1                     . rows of the shelf above the dirtree
 

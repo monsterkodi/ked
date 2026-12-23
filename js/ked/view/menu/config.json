@@ -24,9 +24,15 @@
       "render": "markdown in every file"
     },
     "frame": {
-      "text": null,
-      "preset": "╭─┬╮│ ││─┼╰─┴╯",
-      "characters": "of the table frames"
+      "choice": null,
+      "info": "characters of the table frames",
+      "preset": "╭─┬╮│ ││─┼╰─┴╯",
+      "choices": [
+        "┌─┬┐│ ││├─┼┤└─┴┘",
+        "╭─┬╮│ ││─┼╰─┴╯",
+        "╭──╮│  │──╰──╯",
+        "╭──╮│  ││  │╰──╯"
+      ]
     }
   },
   "shelf": {
