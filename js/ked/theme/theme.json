@@ -367,6 +367,15 @@
     "even": "#161616",
     "odd": "#1c1c1c",
     "knob": "#333",
+    "head": {
+      "fg": "#88f",
+      "button": "#335",
+      "text": "#aaf",
+      "focus": {
+        "button": "#447",
+        "text": "#fb0"
+      }
+    },
     "section": {
       "fg": "#55a",
       "hover": "#88f"

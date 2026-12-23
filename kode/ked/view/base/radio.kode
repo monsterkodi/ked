@@ -5,10 +5,13 @@ use              ◆ view
 ■radio□view
     ###
     ☎ selected      index           # the selected option changed
+    ☎ press         index           # an item was pressed, with opt.press
     ☎ state.change  item            # the state of an item changed, with opt.radio or opt.check
 
     opt.radio:          a press sets the state of an item to true if it is false and clears the states of the others
     opt.check:          a press toggles the state of an item
+    opt.press:          a press only emits press, the states are up to the owner. left and right press the first
+                        and the last item, space and return the single one
     opt.offDarkness:    darkens the fg of the items with a false state by this amount
     opt.hoverBrightness brightens the bg of the hovered item by this amount
     ###
@@ -62,10 +65,10 @@ use              ◆ view
         if event.type == 'press' and @hover and @focusable
 
             idx = @itemIndexAt @eventCell(event)[0]
-            if @opt.radio or @opt.check
-                @toggleState idx
-            else
-                @select idx
+            if
+                @opt.press              ➜ @emit 'press' idx
+                @opt.radio or @opt.check ➜ @toggleState idx
+                                        ➜ @select idx
             ⮐ redraw:true
 
         if @hover and @opt.hoverBrightness
@@ -103,11 +106,28 @@ use              ◆ view
         ⮐ false if not @hasFocus()
         ⮐ false if @hidden() or @collapsed()
 
+        ⮐ @pressKey event.combo if @opt.press
+
         switch event.combo
             'left'  ➜ ⮐ @select Math.max(@selectedIndex-1, 0)
             'right' ➜ ⮐ @select Math.min(@selectedIndex+1, @items.length-1)
 
         false
+
+    pressKey: combo =>
+
+        last = @items.length-1
+
+        idx = switch combo
+            'left'           ➜ last > 0  ? 0    : null
+            'right'          ➜ last > 0  ? last : null
+            'space' 'return' ➜ last == 0 ? 0    : null
+
+        ⮐ false if not idx?
+        @emit 'press' idx
+        true
+
+    isOff: item => @opt.offDarkness and (@opt.radio or @opt.check or @opt.press) and not item.state
 
     bgColorAtIndex: idx =>
 
@@ -116,8 +136,8 @@ use              ◆ view
         if @opt.hoverBrightness and idx == @hoverIndex
             bg = color.brighten bg @opt.hoverBrightness
 
-        if @opt.offDarkness and (@opt.radio or @opt.check) and not item.state
-            bg = color.darken bg @opt.offDarkness
+        if @isOff item
+            bg =color.darken bg @opt.offDarkness
         bg
 
     fgColorAtIndex: idx =>
@@ -129,8 +149,8 @@ use              ◆ view
             bg = @bgColorAtIndex idx
             fg = color.adjustForBackground bg bg
 
-        if @opt.offDarkness and (@opt.radio or @opt.check) and not item.state
-            fg = color.darken fg @opt.offDarkness
+        if @isOff item
+            fg =color.darken fg @opt.offDarkness
         fg
 
     draw: =>

@@ -2,7 +2,7 @@ use ../../../kxk    ▪ post
 use ../../theme     ◆ theme
 use ../../util      ◆ config
 use ../base         ◆ view input scroll
-use                 ◆ configrow configsection
+use                 ◆ configrow configsection confighead
 
 import schema from './config.json' with { type: "json" }
 
@@ -41,8 +41,11 @@ import schema from './config.json' with { type: "json" }
         @filter.hide()
         @filter.on 'action' (what) => @top = 0 if what == 'change'
 
+        @head = new confighead @screen
+        @head.on 'folds' @foldAll
+
         rows = {}
-        rows.owner        = => 'config'
+        rows.owner       = => 'config'
         rows.totalRows    = => @total
         rows.viewTopRow   = => @top
         rows.setScrollTop = (row) => @scrollTo row
@@ -128,7 +131,7 @@ import schema from './config.json' with { type: "json" }
             rows = rows.concat section.rows
 
         @want =
-            section: Math.max(@sections.map((s) -> s.titleWidth())…)
+            section: Math.max(@parts().map((s) -> s.titleWidth())…)
             label:   Math.max(rows.map((r) -> r.label.length)…)
             value:   configview.VALUE
             info:    Math.max(rows.map((r) -> r.info.length)…)
@@ -140,8 +143,16 @@ import schema from './config.json' with { type: "json" }
     onConfigLoaded: =>
 
         ⮐  if @hidden()
+        @head.onConfigLoaded()
         @build()
         section.sync() for section in @sections
+
+    parts: => [@head].concat @sections
+
+    foldAll: closed =>
+
+        section.foldRow.field.change closed for section in @sections
+        @top = 0
 
     filterWords: => configrow.split @filter.current().toLowerCase()
 
@@ -154,7 +165,7 @@ import schema from './config.json' with { type: "json" }
 
     focusRow: =>
 
-        for section in @sections
+        for section in @parts()
             for row in section.rows
                 ⮐ row if row.field.hasFocus() or row.field.isOpen?() or row.namer?.hasFocus()
         null
@@ -181,6 +192,8 @@ import schema from './config.json' with { type: "json" }
         for section in @sections
             row.endRename() for row in section.rows
             section.clear()
+        @head.clear()
+        @head.forget()
         @mouseCell = null
         super()
 
@@ -210,7 +223,7 @@ import schema from './config.json' with { type: "json" }
 
         @total = 0
         visible = 0
-        for section in @sections
+        for section in @parts()
             section.filter words
             section.top = @total
             @total += section.measure @columns.value.w
@@ -254,7 +267,7 @@ import schema from './config.json' with { type: "json" }
         @scrollTo @top
 
         top = y+1+fh
-        for section in @sections
+        for section in @parts()
             section.place x+1 top+section.top-@top max(0 w-3) top top+@rows @columns
 
         @hoverRow()
@@ -263,11 +276,11 @@ import schema from './config.json' with { type: "json" }
 
     revealRow: row =>
 
-        section = @sections.find (s) -> row in s.rows
+        section = @parts().find (s) -> row in s.rows
         ⮐  if not section or not row.shown
 
         top    = section.top + row.top
-        top    = section.top if row == section.shownRows()[0]
+        top    = section.top if row == section.shownRows()[0] or section == @head
         bottom = section.top + row.top + row.size
 
         @top = bottom-@rows if bottom > @top+@rows
@@ -288,15 +301,16 @@ import schema from './config.json' with { type: "json" }
 
         @arrange() # the filter or a fold may have changed since the last draw
 
-        rows = @shownRows()
+        below = @shownRows()
+        rows  = @head.shownRows().concat below
         ⮐ true if empty rows
 
         row   = @focusRow()
         index = rows.indexOf row
 
         if index < 0 and Number.isFinite delta
-            inView = rows.findIndex (r) -> not r.field.collapsed()
-            ⮐ @focusField rows[max 0 inView]
+            inView = below.findIndex (r) -> not r.field.collapsed()
+            ⮐ @focusField below[max 0 inView]
 
         ⮐ @showFilter() if delta == -1 and index == 0 and @filter.visible()
 
@@ -468,7 +482,7 @@ import schema from './config.json' with { type: "json" }
         @redraw() if @hoverRow()
 
         @mouseItems = [@filter @scroll].concat @sections
-        for section in @sections
+        for section in @parts()
             @mouseItems = @mouseItems.concat section.fields()
 
         ret = super event
@@ -534,7 +548,8 @@ import schema from './config.json' with { type: "json" }
         @erase()
         @drawFrame()
 
-        section.draw() for section in @sections
+        @head.setFolds @sections
+        section.draw() for section in @parts()
 
         @scroll.draw()
 

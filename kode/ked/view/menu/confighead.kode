@@ -1,0 +1,145 @@
+use ../../theme ◆ theme
+use ../../util  ◆ config
+use ../base     ◆ radio
+use             ◆ configrow configsection
+
+import schema from './config.json' with { type: "json" }
+
+■confighead□configsection
+###
+    the first section of the config view: its name in triple size, a radio that folds all sections
+    and a button that restores the defaults, which takes them back until something else changes
+
+    ☎ folds  closed   # all sections should be closed or opened
+###
+
+    @SCALE:  3
+    @FOLDS:  20
+    @NARROW: 16
+    @BUTTON: 12
+
+    @: @screen ->
+
+        super @screen 'config' null {} {}
+
+        @foldRow.del()
+
+        @setColor 'title'        theme.config.head.fg
+        @setColor 'hover'        theme.config.head.fg
+        @setColor 'button'       theme.config.head.button
+        @setColor 'text'         theme.config.head.text
+        @setColor 'focus_button' theme.config.head.focus.button
+        @setColor 'focus_text'   theme.config.head.focus.text
+
+        @folds    = @button 'folds'    ['collapse' 'expand']
+        @defaults = @button 'defaults' ['defaults']
+
+        @folds.on    'press' (index) => @emit 'folds' index == 0
+        @defaults.on 'press' @onDefaults
+
+        @defaults.items[0].state = true
+
+        @rows = [@folds @defaults].map (field) => new configrow @screen [field.name] null type:'action' field:field
+
+    button: name labels =>
+
+        field = new radio @screen "config.head.#{name}" press:true hoverBrightness:0.3 offDarkness:0.5
+        field.setItems labels.map((label) -> label:label state:false)
+        field
+
+    @unknown: data ->
+
+        rest = {}
+        for key,value of data
+            if not schema[key]
+                rest[key] = value
+                continue
+            continue if not (value is obj)
+            for name,val of value
+                continue if schema[key][name]
+                rest[key] ?= {}
+                rest[key][name] = val
+        rest
+
+    onDefaults: =>
+
+        if @before
+            data    = @before
+            @before = null
+            config.replace data
+        else
+            before    = clone config.data
+            @restored = null
+            config.replace confighead.unknown(before)
+            @restored = clone config.data
+            @before   = before
+        @setLabel()
+
+    onConfigLoaded: =>
+
+        @before = null if @before and not (config.data eql @restored)
+        @setLabel()
+
+    forget: =>
+
+        @before = null
+        @setLabel()
+
+    setLabel: => @defaults.items[0].label = @before ? 'undo' : 'defaults'
+
+    setFolds: sections =>
+
+        [collapse expand] = @folds.items
+        collapse.state = sections.every (s) -> s.foldRow.field.closed
+        expand.state   = sections.every (s) -> not s.foldRow.field.closed
+
+    countRows:  =>
+    isFolded:   => false
+    titleScale: => confighead.SCALE
+    titleWidth: => confighead.SCALE * @title.length
+    isTitleEvent: => false
+
+    filter: words => row.shown = empty words for row in @rows
+
+    measure: =>
+
+        ⮐ @size = 0 if empty @shownRows()
+
+        @above = configsection.SPACE
+        for row in @rows
+            row.top   = @above+1
+            row.lines = 1
+            row.size  = 1
+
+        @size = @above + confighead.SCALE + configsection.SPACE
+
+    place: x y cols top bottom columns =>
+
+        super x y cols top bottom columns
+
+        ⮐  if @rows[0].collapsed()
+
+        value = columns.value
+        y     = @rows[0].cells.y
+
+        if columns.label.w >= confighead.FOLDS
+            @folds.layout    x+columns.label.x y confighead.FOLDS 1
+            @defaults.layout x+value.x y min(value.w confighead.BUTTON) 1
+        else
+            w    = min value.w confighead.NARROW
+            rest = value.w-w-1
+            @folds.layout    x+value.x y w 1
+            @defaults.layout x+value.x+w+1 y (rest >= confighead.BUTTON-2 ? min(rest confighead.BUTTON) : 0) 1
+
+    draw: =>
+
+        for field in [@folds @defaults]
+            focus = field.hasFocus()
+            field.color.bg = @odd ? @color.odd : @color.even
+            for item in field.items
+                item.color = focus ? @color.focus_button : @color.button
+                item.fg    = focus ? @color.focus_text   : @color.text
+
+        super()
+
+export confighead

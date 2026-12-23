@@ -19,7 +19,9 @@ use                 ◆ configfold
               # entry: the type of the entries of a map
               # fold: a map or words that start closed, title: the label of the words below their fold
     ❖ rowopt  {label parent type inLabel entry}
-              # type: fold, or add for the row that takes the name of a new entry of the map at path
+              # type: fold, action for a row with a field of its own that has no value in the config,
+              #       or add for the row that takes the name of a new entry of the map at path
+              # field: the field of an action
               # parent: the fold row this row is below of
               # entry: it is an entry of a map and can be removed
               # inLabel: the field is in the label column, unless that one is dropped
@@ -58,7 +60,7 @@ use                 ◆ configfold
         @setColor 'remove'      theme.config.entry.remove
         @setColor 'remove_hover' theme.config.entry.hover
 
-        @field = @makeField id
+        @field = @opt.field ? @makeField(id)
         @sync()
 
     @guess: value ->
@@ -140,7 +142,7 @@ use                 ◆ configfold
 
     sync: force=false =>
 
-        ⮐  if @type in ['fold' 'add']
+        ⮐  if @type in ['fold' 'add' 'action']
         ⮐  if @synced and not force and (@field.hasFocus() and @isText() or @read() eql @value())
         @synced = true
         @fill @value()

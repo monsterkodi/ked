@@ -2,6 +2,8 @@ nutshell
             height                  20
             maxMessageRows          2000
             spinnerFollowsAction    false
+            maxHeight               9
+            spinnerFps              54
 dirtree
             follow              false
             maxFollowDepth      1

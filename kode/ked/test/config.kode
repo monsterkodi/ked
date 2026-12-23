@@ -531,6 +531,97 @@ place = v cols ->
         form.top > 0 ▸ true
         done()
 
+  ▸ head
+
+    ▸ it collapses and expands all sections
+
+        open files:{filetypes:{kk:'js'}}
+        resize 160 40
+        folds  = form.head.folds
+        closed = -> form.sections.map((s) -> s.isFolded())
+        states = -> folds.items.map (i) -> i.state == true
+        [x y]  = [folds.cells.x folds.cells.y]
+        states() ▸ [false true]
+        ked.click x+2 y
+        closed().every((c) -> c) ▸ true
+        states() ▸ [true false]
+        ked.click form.sections[1].cells.x+2 form.sections[1].cells.y
+        states() ▸ [false false]
+        ked.click x+folds.cells.cols-3 y
+        closed().some((c) -> c) ▸ false
+        states() ▸ [false true]
+        labels().includes('files.filetypes.kk') ▸ false
+        done()
+
+    ▸ the keys reach it above the first row
+
+        open {}
+        ked.focus form
+        ked.key 'down'
+        focused() ▸ 'nutshell.height'
+        ked.key 'up'
+        form.head.defaults.hasFocus() ▸ true
+        ked.key 'up'
+        form.head.folds.hasFocus() ▸ true
+        ked.key 'left'
+        ked.draw()
+        form.sections[0].isFolded() ▸ true
+        ked.key 'right'
+        ked.draw()
+        form.sections[0].isFolded() ▸ false
+        done()
+
+    ▸ defaults drops the known keys and undo brings them back
+
+        before = zen:{enable:true} theme:{vibrant:0.1 mine:4} files:{filetypes:{kk:'js'} sources:['js']} my:{own:3}
+        open clone(before)
+        resize 160 40
+        button = form.head.defaults
+        press  = -> ked.click button.cells.x+3 button.cells.y
+        press()
+        config.get('zen.enable') ▸ undefined
+        config.get('theme')      ▸ {mine:4}
+        config.get('my')         ▸ {own:3}
+        config.get('files.sources').length > 1 ▸ true
+        config.get('files.filetypes') ▸ undefined
+        button.items[0].label ▸ 'undo'
+        ◯ config.flush()
+        ◯ config.reload()
+        button.items[0].label ▸ 'undo'
+        press()
+        ◯ saved() ▸ before
+        button.items[0].label ▸ 'defaults'
+        done()
+
+    ▸ another change ends the undo
+
+        open zen:{enable:true}
+        resize 160 40
+        button = form.head.defaults
+        ked.click button.cells.x+3 button.cells.y
+        button.items[0].label ▸ 'undo'
+        ked.key 'space' row('zen.enable').field
+        button.items[0].label ▸ 'defaults'
+        config.get('zen.enable') ▸ true
+        done()
+
+    ▸ the filter hides it and small windows keep its fields apart
+
+        open {}
+        form.head.cells.rows > 0 ▸ true
+        apart = [160..20].every (cols) ->
+            resize cols 30
+            [a b] = [form.head.folds.cells form.head.defaults.cells]
+            right = form.cells.x+form.cells.cols
+            (not b.cols or a.x+a.cols <= b.x) and a.x+a.cols <= right and b.x+b.cols <= right
+        apart ▸ true
+        ked.t.size = size
+        ked.focus form
+        ked.type 'zen'
+        ked.draw()
+        form.head.cells.rows ▸ 0
+        done()
+
   ▸ popup
 
     ▸ the list of a dropdown opens above it
@@ -719,5 +810,5 @@ place = v cols ->
         open {}
         resize 80 60
         tops =form.sections[0..2].map (s) -> s.cells.get_bg(0 0)
-        tops ▸ [color.values(theme.config.even) color.values(theme.config.odd) color.values(theme.config.even)]
+        tops ▸ [color.values(theme.config.odd) color.values(theme.config.even) color.values(theme.config.odd)]
         done()

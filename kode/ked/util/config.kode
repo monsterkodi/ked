@@ -46,6 +46,16 @@ use ◆ fileutil
 
         config.data ?= {}
         sds.set config.data path value
+        config.changed()
+
+    @replace: data ->
+
+        config.data = data
+        config.setDefaults()
+        config.changed()
+
+    @changed: ->
+
         clearTimeout config.saveTimer
         config.saveTimer = setTimeout config.flush 300
         post.emit 'config.loaded' config.data
