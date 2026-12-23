@@ -8,7 +8,9 @@ editor   = ked.editor
 state    = editor.state
 sheetree = ked.funcol.sheeditor.sheetree
 
-loadSheet = ◯-> ◯ ked.load 'files/sheet/multi.sheet'
+loadSheet = name ◯->
+    ◯ ked.load "files/sheet/#{name}.sheet"
+    ked.arrange()
 
 name = node -> node.label ? node.syntax ? (node.bg == '#222222' ? 'bg' : null)
 find = (label node=state.rectree) ->
@@ -33,7 +35,7 @@ frames = ->
 
     ▸ the state keeps several selected nodes
 
-        ◯ loadSheet()
+        ◯ loadSheet 'multi'
 
         picked() ▸ []
 
@@ -394,7 +396,7 @@ frames = ->
 
     ▸ moving keeps a cursor selection in staggered nodes
 
-        ◯ ked.load 'files/sheet/staggered.sheet'
+        ◯ loadSheet 'staggered'
 
         at 2 1
         ked.key 'cmd+down' for i in 0...4
@@ -436,7 +438,7 @@ frames = ->
 
         scales = -> ['kode' 'md' 'c'].map (n) -> [find(n).scale ? 1 find(n).w find(n).h]
 
-        ◯ ked.load 'files/sheet/scaled.sheet'
+        ◯ loadSheet 'scaled'
 
         at 3 5
         alt 3 1
@@ -550,7 +552,7 @@ frames = ->
     ▸ mixed selections keep rows and edit shared args
 
         ked.key 'alt+cmd+]' if not ked.funcol.visible()
-        ◯ ked.load 'files/sheet/nodes.sheet'
+        ◯ loadSheet 'nodes'
 
         node  = ked.funcol.sheeditor.sheenode
         kids  = -> state.rectree.children[0].children
