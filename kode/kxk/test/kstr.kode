@@ -8,6 +8,15 @@ use .. ◆ kstr
         kstr a:1 b:2 ▸ """a   1\nb   2"""
         kstr [1 2 3] ▸ """1\n2\n3"""
 
+    ▸ chunks
+
+        kstr.chunks('md txt  todo')         ▸ ['md' 'txt' 'todo']
+        kstr.chunks(' a\tb\r\n c ')         ▸ ['a' 'b' 'c']
+        kstr.chunks('.kkache foo-bar 50%')  ▸ ['.kkache' 'foo-bar' '50%']
+        kstr.chunks('日本 👩‍👩‍👧')               ▸ ['日本' '👩‍👩‍👧']
+        kstr.chunks('')                     ▸ []
+        kstr.chunks(' \t\n')                ▸ []
+
     ▸ encode
      
         kstr.encode(" hello / world !?")    ▸ '%20hello%20/%20world%20!?'

@@ -160,6 +160,14 @@ use os fs child_process
         util.defaults {} ▸ {}
         util.defaults {a:1} ▸ {a:1}
         
+    ▸ floatOrString
+
+        for text,number of {'42':42 '-1.5':-1.5 '0':0 '007':7 '1.50':1.5}
+            util.floatOrString(text) ▸ number
+
+        for text in ['' ' ' '-' '.5' '1.' '1.2.3' '+5' '50%' '1e5' '0x10' '4 2' 'Infinity' '2026-12-23' 'en_US']
+            util.floatOrString(text) ▸ text
+
     ▸ testDir
     
         root = util.testDir()
