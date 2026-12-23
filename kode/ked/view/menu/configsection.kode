@@ -145,10 +145,12 @@ use              ◆ configrow
         @above = space
         top    = space
 
-        for row in rows
+        for row,i in rows
+            parent    = row.opt.parent
+            tight     = parent and rows[i+1]?.opt.parent == parent
             row.top   = top
             row.lines = row.height valueCols
-            row.size  = row.lines + space
+            row.size  = row.lines + (tight ? 0 : space)
             top += row.size
 
         @size = rows.length ? max(top @above+@titleScale()+space) : 0

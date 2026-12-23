@@ -325,6 +325,17 @@ place = v cols ->
         ked.row(b.cells.y).includes('minHeight')   ▸ true
         done()
 
+    ▸ no empty lines are between the entries of a map
+
+        open scale:{md:{a:1 b:2} kode:{c:3}}
+        resize 160 40
+        row 'scale.kode'
+        rows = form.shownRows()
+        i    = rows.findIndex (r) -> r.path.join('.') == 'scale.md'
+        tops = rows.slice(i i+5).map (r) -> r.cells.y-rows[i].cells.y
+        tops ▸ [0 2 3 4 6]
+        done()
+
   ▸ entries
 
     ▸ a typed name adds an entry

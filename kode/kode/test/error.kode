@@ -12,6 +12,7 @@ plain = c ->
       # TODO: kode findings
         - **Silent mis-compile:** `each` as a variable name in an argument list, like `f a each b[c] d`, compiles to garbage without an error.
         - **Surprising precedence:** `a in ['b'] ? 1 : 2` compiles to `a in (['b'] ? 1 : 2)`.
+        - rows[i..i+4]` silently compiles to `rows.slice(i, i + 4)`, which leaves out the last row. `..` should include it
 ###  
   
   ▸ assignment chain

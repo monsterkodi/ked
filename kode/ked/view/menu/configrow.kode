@@ -253,7 +253,6 @@ use                 ◆ configfold
         else
             field = new input @screen id
             field.on 'action' (what) => @onEdit() if what == 'change' and @type != 'add'
-            @caps = true
 
         @styleField field
         field
