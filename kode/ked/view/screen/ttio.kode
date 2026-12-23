@@ -375,7 +375,7 @@ sourceY = sy -> sy ? ",y=#{sy}" : ''
         
         for iid,posplids of @lastplImgs
             for pos,plid of posplids
-                if empty(@placedImgs[iid]) or empty(@placedImgs[iid][pos])
+                if not @placedImgs[iid]?[pos]
                     @hideImg iid plid
                     delete @hiddenImgs[[iid plid]]
                 

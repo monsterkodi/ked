@@ -7,28 +7,12 @@ use                 ◆ configfold
 
 ■configrow□view
 ###
-    a row of a config section: label, value and description
-    the value is edited by the field, a base view that fits the type of the value
-    a setting that differs from its default has an icon behind the value that resets it
+    a config section row
 
-    ☎ fold  row                          # a row of type fold was opened or closed
-
+    ☎ fold  row  # a row was collapsed or expanded
     ❖ spec    {type preset info min max step percent choices fold entry value}
-              # type: bool int slider choice text words list map, guessed from the value when it is missing
-              # preset: the value the code uses when the key is missing, the entries of a map or list that is missing or empty
-              # words: a short list, edited as space separated words. list: a row for each item
-              # choices: space separated, or kulur.exts
-              # entry: the type of the entries of a map, value: what a new entry starts with
-              # fold: a map or list that starts closed
     ❖ rowopt  {label parent type inLabel entry item}
-              # type: fold, action for a row with a field of its own that has no value in the config,
-              #       or add for the row that takes the name of a new entry of the map at path, or a new item of the list
-              # field: the field of an action
-              # parent: the fold row this row is below of
-              # entry: it is an entry of a map or list and can be removed
-              # item: it is an entry of a list, its path ends with its index and it has no name
-              # inLabel: the field is in the label column, unless that one is dropped
-    ❖ columns {section label value reset info} # each one {x w}, w is 0 when the column is dropped
+    ❖ columns {section label value reset info}
 ###
 
     @INFO:   2
@@ -49,18 +33,18 @@ use                 ◆ configfold
         @shown = true
         @caps  = false
 
-        @setColor 'label'       theme.config.label.fg
-        @setColor 'label_focus' theme.config.label.focus
-        @setColor 'label_hover' theme.config.label.hover
-        @setColor 'reset'       theme.config.reset.fg
-        @setColor 'reset_hover' theme.config.reset.hover
-        @setColor 'info'        theme.config.info.fg
-        @setColor 'info_focus'  theme.config.info.focus
-        @setColor 'info_hover'  theme.config.info.hover
-        @setColor 'field'       theme.config.field.bg
-        @setColor 'field_focus' theme.config.field.focus
-        @setColor 'add'         theme.config.entry.add
-        @setColor 'remove'      theme.config.entry.remove
+        @setColor 'label'        theme.config.label.fg
+        @setColor 'label_focus'  theme.config.label.focus
+        @setColor 'label_hover'  theme.config.label.hover
+        @setColor 'reset'        theme.config.reset.fg
+        @setColor 'reset_hover'  theme.config.reset.hover
+        @setColor 'info'         theme.config.info.fg
+        @setColor 'info_focus'   theme.config.info.focus
+        @setColor 'info_hover'   theme.config.info.hover
+        @setColor 'field'        theme.config.field.bg
+        @setColor 'field_focus'  theme.config.field.focus
+        @setColor 'add'          theme.config.entry.add
+        @setColor 'remove'       theme.config.entry.remove
         @setColor 'remove_hover' theme.config.entry.hover
 
         @field = @opt.field ? @makeField(id)
@@ -68,10 +52,10 @@ use                 ◆ configfold
 
     @guess: value ->
 
-        ⮐ 'bool' if value is 'boolean'
-        ⮐ 'int'  if value is 'number' and Number.isInteger(value)
+        ⮐ 'bool'  if value is 'boolean'
+        ⮐ 'int'   if value is 'number' and Number.isInteger(value)
         ⮐ 'words' if value is arr
-        ⮐ 'map'  if value is obj
+        ⮐ 'map'   if value is obj
         'text'
 
     @split: text -> text.split(/\s+/).filter (w) -> w.length
@@ -113,15 +97,11 @@ use                 ◆ configfold
 
     raw: => sds.get config.data @path
 
-    #  the order of the keys doesn't matter
-
     @same: a b ->
 
         ⮐ (a eql b) if not (a is obj) or not (b is obj)
         keys = Object.keys a
         keys.length == Object.keys(b).length and keys.every((k) -> a[k] eql b[k])
-
-    #  entries have no default of their own, they belong to the one of their map or list
 
     isChanged: =>
 
@@ -159,8 +139,6 @@ use                 ◆ configfold
         value = String value   if @type in ['int' 'text']
         @field.set value
 
-    #  the field keeps what is being typed into it, it only takes the value of the config when it has another one
-
     sync: force=false =>
 
         ⮐  if @type in ['fold' 'add' 'action']
@@ -188,8 +166,6 @@ use                 ◆ configfold
             fresh = @spec.entry == 'words' ? [] : ''
             config.change path (@spec.value ? fresh)
         path
-
-    #  the path of the item that has the text already, or the one of this row, which can take the next item
 
     addItem: text =>
 
@@ -308,15 +284,11 @@ use                 ◆ configfold
         values = [value].concat values if value not in values and value != ''
         values
 
-    #  a number is as wide as a toggle, unless it has too many digits
-
     fieldWidth: cols =>
 
         ⮐ min(cols toggle.WIDTH) if @type == 'bool'
         ⮐ min(cols max(toggle.WIDTH @field.current().length+2)) if @type == 'int'
         cols
-
-    #  a key the field has no use for starts the filter
 
     wantsChar: char =>
 
@@ -326,8 +298,6 @@ use                 ◆ configfold
     takesWheel: => @type in ['int' 'slider' 'choice']
 
 #!layout
-
-    #  cut rows are scrolled out above
 
     place: x y cols rows cut columns =>
 
@@ -383,8 +353,6 @@ use                 ◆ configfold
                 ⮐ null if key != 'info' and y+@cut >= 1
                 ⮐ key
         null
-
-    #  the cross is before the name of an entry, an item has none and gets it at the end of the label column
 
     removeCol: => @opt.item ? @columns.label.x+@columns.label.w-1 : @columns.label.x
 
