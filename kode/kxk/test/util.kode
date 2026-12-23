@@ -30,7 +30,7 @@ use os fs child_process
         util.isSame({a:[2 3]} {a:[3 2]})           ▸ false
         util.isSame({a:{x:1 y:2}} {a:{y:2 x:1}})   ▸ false
         util.isSame(['a' 'b'] ['a' 'b'])           ▸ true
-        util.isSame(['a' 'b'] ['b' 'a'])           ▸ false
+        util.isSame(['a' 'b'] ['b' 'a'])           ▸ true
         util.isSame('a' 'a')                       ▸ true
         util.isSame('7' 7)                         ▸ false
         util.isSame({} [])                         ▸ false

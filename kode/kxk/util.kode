@@ -27,9 +27,23 @@ util =
 
     isSame: a b ->
 
-        ⮐ (a eql b) if not (a is obj) or not (b is obj)
-        keys = Object.keys a
-        keys.length == Object.keys(b).length and keys.every((k) -> Object.hasOwn(b k) and a[k] eql b[k])
+        if a is arr and b is arr
+
+            ⮐ false if a.length != b.length
+
+            rest = b.slice()
+            for item in a
+                index = rest.findIndex (r) -> r eql item
+                ⮐ false if index < 0
+                rest.splice index 1
+            ⮐ true
+
+        if a is obj and b is obj
+
+            keys = Object.keys a
+            ⮐ keys.length == Object.keys(b).length and keys.every((k) -> Object.hasOwn(b k) and a[k] eql b[k])
+
+        a eql b
 
 ##array
     
