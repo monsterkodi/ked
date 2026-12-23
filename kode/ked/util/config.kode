@@ -13,7 +13,7 @@ use ◆ configschema
 
         for section,specs of configschema
             for key,spec of specs
-                continue if spec.type not in ['map' 'words'] or not spec.preset
+                continue if spec.type not in ['map' 'list'] or not spec.preset
                 continue if valid data[section]?[key]
                 sds.set data [section key] (clone spec.preset)
 

@@ -105,9 +105,8 @@ use             ◆ configrow configsection
 
         @above = configsection.SPACE
         for row in @rows
-            row.top   = @above+1
-            row.lines = 1
-            row.size  = 1
+            row.top  = @above+1
+            row.size = 1
 
         @size = @above + confighead.SCALE + configsection.SPACE
 

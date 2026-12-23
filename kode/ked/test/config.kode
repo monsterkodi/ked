@@ -1,5 +1,5 @@
 use ../../kxk    ▪ noon nfs post sds
-use ../view/base ◆ view toggle slider words
+use ../view/base ◆ view toggle slider
 use ../util      ◆ config fileutil harness
 use ../theme     ◆ theme color
 
@@ -113,22 +113,6 @@ place = v cols ->
         s.cells.row(0).includes('1.00') ▸ true
         ked.editor.grabFocus()
 
-  ▸ words
-
-    ▸ the words wrap and stay on one line
-
-        w = new words ked.screen 'test_words'
-        w.set 'one two three four'
-        w.rows(40) ▸ 1
-        w.rows(9)  ▸ 3
-        w.layout 10 5 40 1
-        w.state.moveCursors 'eol'
-        ked.type ' five' w
-        ked.key 'return' w
-        w.current() ▸ 'one two three four five'
-        w.del()
-        ked.editor.grabFocus()
-
   ▸ rows
 
     ▸ known keys are listed even when they are not in the file
@@ -138,6 +122,8 @@ place = v cols ->
         row('zen.enable').unset()               ▸ false
         row('spell.dict').field.current()       ▸ 'en_US'
         row('spell.dict').unset()               ▸ true
+        row('spell.types').field.current()      ▸ 'md txt todo'
+        form.shownRows().filter((r) -> r.type == 'words' and empty r.info).length ▸ 0
         labels().includes('my.own')             ▸ true
         done()
 
@@ -179,16 +165,23 @@ place = v cols ->
         config.get('cursor.topOffset') ▸ '34%'
         done()
 
-    ▸ the sources can be reset
+    ▸ numbers are as wide as switches
 
-        open files:{sources:['mine']}
-        unfold 'files.sources'
-        r = form.shownRows().find (r) -> r.type == 'words'
+        open nutshell:{height:20 maxMessageRows:2000}
+        resize 160 40
+        r = row 'nutshell.maxMessageRows'
+        x = r.cells.x+form.columns.value.x
+        caps = -> [0...30].map((i) -> ked.screen.get_char(x+i r.field.cells.y)).join('').trimEnd()
+        text = caps()
+        text.includes('2000')          ▸ true
+        text.indexOf('\ue0b4')         ▸ toggle.WIDTH-1
         ked.focus r.field
-        ked.key 'shift+backspace'
-        config.get('files.sources').length > 1         ▸ true
-        config.get('files.sources').includes('mine')   ▸ false
-        r.field.current() ▸ config.get('files.sources').join(' ')
+        ked.key 'end'
+        ked.draw()
+        caps().includes('2000')        ▸ true
+        ked.type '0'
+        ked.draw()
+        caps().includes('20000')       ▸ true
         done()
 
     ▸ indexed files, dotfiles and sources are source files
@@ -256,14 +249,14 @@ place = v cols ->
         ked.key 'left' row('files.filetypes').field
         labels().includes('files.filetypes.kk') ▸ false
         fold = row 'files.sources'
-        fold.field.text() ▸ '▸ 3'
+        ked.row(fold.cells.y).includes('▸ 3') ▸ true
         ked.focus fold.field
         ked.key 'return'
-        ked.key 'down'
-        ked.key 'end'
-        ked.type ' zig'
-        config.get('files.sources') ▸ ['js' 'kode' 'md' 'zig']
-        fold.field.text() ▸ '▾ 4'
+        ked.draw()
+        ked.row(fold.cells.y).includes('3')   ▸ false
+        ked.key 'left'
+        ked.draw()
+        ked.row(fold.cells.y).includes('▸ 3') ▸ true
         done()
 
     ▸ a click on the name folds a section
@@ -495,6 +488,85 @@ place = v cols ->
         config.get('files.filetypes') ▸ {a:'js' b:'md'}
         ked.click x r.cells.y
         config.get('files.filetypes') ▸ {b:'md'}
+        done()
+
+  ▸ list
+
+    ▸ each item is a row without a label
+
+        open files:{images:['png' 'gif']}
+        resize 160 40
+        unfold 'files.images'
+        labels().filter((l) -> l.startsWith 'files.images') ▸ ['files.images' 'files.images.0' 'files.images.1' 'files.images']
+        r = row 'files.images.1'
+        ked.row(r.cells.y).trim() ▸ 'gif'
+        r.field.cells.x ▸ r.cells.x+form.columns.value.x
+        form.reveal = adder 'files.images'
+        ked.draw()
+        adder('files.images').field.cells.x ▸ r.field.cells.x
+        ked.focus r.field
+        ked.key 'end'
+        ked.type 's'
+        r.field.hasFocus() ▸ true
+        ◯ saved() ▸ {files:{images:['png' 'gifs']}}
+        done()
+
+    ▸ typed items are added one after the other
+
+        open files:{images:['png']}
+        unfold 'files.images'
+        ked.focus adder('files.images').field
+        for name in ['gif' 'webp']
+            ked.type name
+            ked.key 'return'
+            adder('files.images').field.hasFocus() ▸ true
+            adder('files.images').field.current()  ▸ ''
+        config.get('files.images') ▸ ['png' 'gif' 'webp']
+        ked.type 'gif'
+        ked.key 'return'
+        focused() ▸ 'files.images.1'
+        ◯ saved() ▸ {files:{images:['png' 'gif' 'webp']}}
+        done()
+
+    ▸ the cross at the end of the label column removes an item
+
+        open files:{images:['png' 'gif' 'webp']}
+        resize 160 40
+        unfold 'files.images'
+        r = row 'files.images.1'
+        x = r.cells.x+form.columns.label.x+form.columns.label.w-1
+        ked.row(r.cells.y).includes('✕') ▸ false
+        ked.move middle(r)…
+        ked.screen.get_char(x r.cells.y) ▸ '✕'
+        ked.click x-3 r.cells.y
+        config.get('files.images') ▸ ['png' 'gif' 'webp']
+        ked.click x r.cells.y
+        config.get('files.images') ▸ ['png' 'webp']
+        done()
+
+    ▸ shift+backspace removes an item
+
+        open files:{images:['png' 'gif'] sources:['js']}
+        unfold 'files.images'
+        ked.focus row('files.images.0').field
+        ked.key 'shift+backspace'
+        config.get('files.images') ▸ ['gif']
+        focused() ▸ 'files.images.0'
+        form.focusRow().field.current() ▸ 'gif'
+        ked.key 'shift+backspace'
+        adder('files.images').field.hasFocus() ▸ true
+        ◯ saved() ▸ {files:{sources:['js']}}
+        done()
+
+    ▸ the filter finds items by their text and lists by their name
+
+        open files:{images:['png' 'gif' 'webp']}
+        ked.focus form
+        ked.type 'web'
+        labels() ▸ ['files.images' 'files.images.2']
+        ked.key 'esc'
+        ked.type 'images'
+        labels() ▸ ['files.images']
         done()
 
   ▸ focus

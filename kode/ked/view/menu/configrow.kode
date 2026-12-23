@@ -2,7 +2,7 @@ use ../../../kxk    ▪ kseg sds
 use ../../../kolor  ◆ kulur
 use ../../theme     ◆ theme
 use ../../util      ◆ config
-use ../base         ◆ view input number dropdown toggle slider words
+use ../base         ◆ view input number dropdown toggle slider
 use                 ◆ configfold
 
 ■configrow□view
@@ -12,23 +12,24 @@ use                 ◆ configfold
 
     ☎ fold  row                          # a row of type fold was opened or closed
 
-    ❖ spec    {type preset info min max step percent choices title fold entry value}
-              # type: bool int slider choice text list words map, guessed from the value when it is missing
-              # preset: the value the code uses when the key is missing, the entries of a map that is missing or empty
+    ❖ spec    {type preset info min max step percent choices fold entry value}
+              # type: bool int slider choice text words list map, guessed from the value when it is missing
+              # preset: the value the code uses when the key is missing, the entries of a map or list that is missing or empty
+              # words: a short list, edited as space separated words. list: a row for each item
               # choices: space separated, or kulur.exts
               # entry: the type of the entries of a map, value: what a new entry starts with
-              # fold: a map or words that start closed, title: the label of the words below their fold
-    ❖ rowopt  {label parent type inLabel entry}
+              # fold: a map or list that starts closed
+    ❖ rowopt  {label parent type inLabel entry item}
               # type: fold, action for a row with a field of its own that has no value in the config,
-              #       or add for the row that takes the name of a new entry of the map at path
+              #       or add for the row that takes the name of a new entry of the map at path, or a new item of the list
               # field: the field of an action
               # parent: the fold row this row is below of
-              # entry: it is an entry of a map and can be removed
+              # entry: it is an entry of a map or list and can be removed
+              # item: it is an entry of a list, its path ends with its index and it has no name
               # inLabel: the field is in the label column, unless that one is dropped
     ❖ columns {section label value info} # each one {x w}, w is 0 when the column is dropped
 ###
 
-    @NARROW: toggle:toggle.WIDTH number:10
     @INFO:   2
     @INDENT: 2
     @ADD:    8
@@ -67,7 +68,7 @@ use                 ◆ configfold
 
         ⮐ 'bool' if value is 'boolean'
         ⮐ 'int'  if value is 'number' and Number.isInteger(value)
-        ⮐ 'list' if value is arr
+        ⮐ 'words' if value is arr
         ⮐ 'map'  if value is obj
         'text'
 
@@ -114,12 +115,12 @@ use                 ◆ configfold
     preset: =>
 
         value = @spec?.preset
-        ⮐ value if not (@type in ['list' 'words'])
+        ⮐ value if @type != 'words'
         value is str ? configrow.split(value) : (value ? [])
 
     value: => @raw() ? @preset() ? ''
 
-    isText:  => @type in ['int' 'text' 'list' 'words' 'add']
+    isText:  => @type in ['int' 'text' 'words' 'add']
     isEntry: => @opt.entry == true and @spec?
 
     read: =>
@@ -127,14 +128,14 @@ use                 ◆ configfold
         content = @field.current()
 
         switch @type
-            'list' 'words' ➜ ⮐ configrow.split content
-            'text' 'int'   ➜ ⮐ configrow.parse content
+            'words'      ➜ ⮐ configrow.split content
+            'text' 'int' ➜ ⮐ configrow.parse content
 
         content
 
     fill: value =>
 
-        value = value.join ' ' if @type in ['list' 'words']
+        value = value.join ' ' if @type == 'words'
         value = String value   if @type in ['int' 'text']
         @field.set value
 
@@ -159,17 +160,31 @@ use                 ◆ configfold
 
         name = @field.current().trim()
         ⮐ null if not configrow.isName(name)
+        ⮐ @addItem name if @spec.type == 'list'
 
         path = @path.concat [name]
         if not sds.get(config.data path)?
             @field.set ''
-            fresh = @spec.entry == 'list' ? [] : ''
+            fresh = @spec.entry == 'words' ? [] : ''
             config.change path (@spec.value ? fresh)
         path
 
+    #  the path of the item that has the text already, or the one of this row, which can take the next item
+
+    addItem: text =>
+
+        value = @raw()
+        items = value is arr ? value : []
+        index = items.map((i) -> String(i)).indexOf text
+        ⮐ @path.concat([index]) if index >= 0
+
+        @field.set ''
+        config.change @path items.concat([text])
+        @path
+
     entryName: => @path[@path.length-1]
 
-    canRename: => @isEntry() and @columns.label.w >= configrow.ADD
+    canRename: => @isEntry() and not @opt.item and @columns.label.w >= configrow.ADD
 
     startRename: =>
 
@@ -205,9 +220,14 @@ use                 ◆ configfold
 
     remove: =>
 
-        parent = @path.slice 0 -1
-        last   = Object.keys(sds.get(config.data parent)).length == 1
-        config.change (last ? parent : @path) undefined
+        parent  = @path.slice 0 -1
+        entries = sds.get config.data parent
+        index   = @entryName()
+
+        if
+            Object.keys(entries).length == 1 ➜ config.change parent undefined
+            entries is arr                   ➜ config.change parent entries.filter((v i) -> i != index)
+                                             ➜ config.change @path undefined
 
     reset: =>
 
@@ -243,10 +263,7 @@ use                 ◆ configfold
             field.on 'action' @onEdit
             ⮐ field
 
-        if @type == 'words'
-            field = new words @screen id
-            field.on 'action' (what) => @onEdit() if what == 'change'
-        else if @type == 'int'
+        if @type == 'int'
             field = new number @screen id min:(@spec?.min ? 0) max:@spec?.max percent:@spec?.percent
             field.on 'valueChange' @onEdit
             @caps = true
@@ -270,10 +287,12 @@ use                 ◆ configfold
         values = [value].concat values if value not in values and value != ''
         values
 
+    #  a number is as wide as a toggle, unless it has too many digits
+
     fieldWidth: cols =>
 
         ⮐ min(cols toggle.WIDTH) if @type == 'bool'
-        ⮐ min(cols configrow.NARROW.number) if @type == 'int'
+        ⮐ min(cols max(toggle.WIDTH @field.current().length+2)) if @type == 'int'
         cols
 
     #  a key the field has no use for starts the filter
@@ -286,8 +305,6 @@ use                 ◆ configfold
     takesWheel: => @type in ['int' 'slider' 'choice']
 
 #!layout
-
-    height: cols => @type == 'words' ? @field.rows(max(1 cols-2)) : 1
 
     #  cut rows are scrolled out above
 
@@ -307,14 +324,16 @@ use                 ◆ configfold
             fx += configrow.INDENT
             w  -= configrow.INDENT
 
-        if @caps or @type == 'words'
+        if @caps
             fx += 1
             w   = max 0 w-2
 
-        fh = max 0 min(rows @lines-cut)
+        fh = max 0 min(rows 1-cut)
+
+        widened = @type == 'int' and w > @field.cells.cols > 0
 
         @field.layout fx y w fh
-        @field.state.setScrollTop cut if @type == 'words' and fh
+        @field.state.adjustViewForMainCursor() if widened
 
         if @namer
             nw = @canRename() ? columns.label.w-configrow.INDENT-1 : 0
@@ -334,11 +353,15 @@ use                 ◆ configfold
         for key in ['info' 'value' 'label']
             column = @columns[key]
             if column.w and x >= column.x
-                ⮐ null if key != 'info' and y+@cut >= @lines
+                ⮐ null if key != 'info' and y+@cut >= 1
                 ⮐ key
         null
 
-    isRemoveCell: cell => @isEntry() and @columnAt(cell) == 'label' and @cells.cellForScreen(cell)[0] == @columns.label.x
+    #  the cross is before the name of an entry, an item has none and gets it at the end of the label column
+
+    removeCol: => @opt.item ? @columns.label.x+@columns.label.w-1 : @columns.label.x
+
+    isRemoveCell: cell => @isEntry() and @columnAt(cell) == 'label' and @cells.cellForScreen(cell)[0] == @removeCol()
 
     drawText: column text fg rows=1 =>
 
@@ -358,12 +381,8 @@ use                 ◆ configfold
         right = left + field.cells.cols + 1
         under = @cells.get_bg left 0
 
-        if field == @field and @type == 'words'
-            @cells.fill_col left  0 field.cells.rows-1 ' ' null bg
-            @cells.fill_col right 0 field.cells.rows-1 ' ' null bg
-        else
-            @cells.set left  0 '\ue0b6' bg under
-            @cells.set right 0 '\ue0b4' bg under
+        @cells.set left  0 '\ue0b6' bg under
+        @cells.set right 0 '\ue0b4' bg under
 
     draw: =>
 
@@ -384,9 +403,9 @@ use                 ◆ configfold
         @drawText @columns.info  @info  info min(@size configrow.INFO)
 
         if @isEntry() and @over and @columns.label.w and not @cut
-            @cells.set_ch_fg @columns.label.x 0 '✕' (@overRemove ? @color.remove_hover : @color.remove)
+            @cells.set_ch_fg @removeCol() 0 '✕' (@overRemove ? @color.remove_hover : @color.remove)
 
-        @drawCaps @field if (@caps or @type == 'words') and not @field.collapsed()
+        @drawCaps @field if @caps and not @field.collapsed()
 
         @field.draw()
 

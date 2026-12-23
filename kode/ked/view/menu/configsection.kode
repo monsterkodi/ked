@@ -53,9 +53,10 @@ use              ◆ configrow
 
         type = spec?.type ? configrow.guess(value)
 
-        if type == 'words' and spec?.fold
+        if type == 'list'
             row = @addFold path spec label parent
-            ⮐ @addRow new configrow(@screen path Object.assign({} spec {info:''}) label:"  #{spec.title ? label}" parent:row)
+            @addItems path value row
+            ⮐ @addRow new configrow(@screen path spec parent:row type:'add')
 
         if type != 'map'
             ⮐ @addRow new configrow(@screen path spec label:label parent:parent entry:entry)
@@ -73,6 +74,12 @@ use              ◆ configrow
 
         for name in Object.keys(value ? {})
             @addValue path.concat([name]) entry value[name] indent+name parent true
+
+    addItems: path value parent =>
+
+        items = value is arr ? value : []
+        for item,index in items
+            @addRow new configrow(@screen path.concat([index]) {type:'text' info:''} parent:parent entry:true item:true)
 
     addFold: path spec label parent =>
 
@@ -113,10 +120,24 @@ use              ◆ configrow
 
     matches: row filter =>
 
-        text = [@title row.path.join(' ') row.info @foldRow.info]
+        path = row.opt.item ? row.opt.parent.path.concat([row.raw()]) : row.path
+        text = [@title path.join(' ') row.info @foldRow.info]
         text.push row.opt.parent.info if row.opt.parent
         text = text.join(' ').toLowerCase()
         filter.every (w) -> text.includes w
+
+    #  a list is found by its name, the items of a closed one only by their text
+
+    isFound: row filter =>
+
+        ⮐ false if row.type == 'add'
+        ⮐ false if row.type == 'fold' and row.spec?.type != 'list'
+        ⮐ true  if row.opt.item and row.field.hasFocus()
+        ⮐ false if not @matches(row filter)
+        ⮐ true  if not row.opt.item or not row.opt.parent.field.closed
+
+        text = String(row.raw()).toLowerCase()
+        filter.some (w) -> text.includes w
 
     #  the words of the filter reach into closed folds
 
@@ -126,9 +147,11 @@ use              ◆ configrow
 
         for row in @rows
             if
-                words.length    ➜ row.shown = row.type not in ['fold' 'add'] and @matches(row words)
+                words.length    ➜ row.shown = @isFound(row words)
                 row == @foldRow ➜ row.shown = closed
                                 ➜ row.shown = not closed and not @isClosed(row)
+
+            row.opt.parent.shown = true if words.length and row.shown and row.opt.item
 
     shownRows: => @rows.filter (r) -> r.shown
 
@@ -138,7 +161,7 @@ use              ◆ configrow
 
     #  the top of each row in the section, returns the height of the section
 
-    measure: valueCols =>
+    measure: =>
 
         rows   = @shownRows()
         space  = @isFolded() ? 0 : configsection.SPACE
@@ -149,8 +172,7 @@ use              ◆ configrow
             parent    = row.opt.parent
             tight     = parent and rows[i+1]?.opt.parent == parent
             row.top   = top
-            row.lines = row.height valueCols
-            row.size  = row.lines + (tight ? 0 : space)
+            row.size  = 1 + (tight ? 0 : space)
             top += row.size
 
         @size = rows.length ? max(top @above+@titleScale()+space) : 0

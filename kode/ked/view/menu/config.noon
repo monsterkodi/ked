@@ -13,7 +13,7 @@ dirtree
     followKeepRoot          . bool . preset true . info keep the root when the file is below it
     followCollapses         . bool . preset true . info close the other folders when following
     followTargetScroll      . choice . preset center . choices center top none . info where the followed file is scrolled to
-    allow                   . list . info folders whose files may be changed
+    allow                   . words . info folders whose files may be changed
 
 shelf
     maxRows                 . int . preset 10 . min 1 . info rows of the shelf above the dirtree
@@ -86,7 +86,7 @@ links
     preview                 . bool . preset true . info tint the background of links
 
 spell
-    types                   . list . preset md txt todo . info file types that are checked
+    types                   . words . preset md txt todo . info file types that are checked
     dict                    . text . preset en_US . info hunspell dictionary
 
 markd
@@ -104,7 +104,7 @@ macro
 
 project
     maxDepth                . int . preset 4 . min 1 . max 20 . info folder levels that are indexed
-    ignore                  . list . info names that are not indexed
+    ignore                  . words . info names that are not indexed
 
 log
     memory                  . bool . preset false . info log the memory usage
@@ -113,12 +113,12 @@ coco
     enable                  . bool . preset false . info start claude in the nutshell
 
 searcher
-    exclude                 . list . info folders that are not searched
+    exclude                 . words . info folders that are not searched
 
 diff
     similarity              . slider . preset 0.4 . min 0 . max 1 . step 0.05 . info how alike lines are to be shown as changed
     soloShowsDeletedLines   . bool . preset true . info show deleted lines in the single view
-    ignore                  . list . preset js . info file extensions without diffs
+    ignore                  . words . preset js . info file extensions without diffs
 
 files
     filetypes
@@ -134,32 +134,28 @@ files
             .gitignore      noon
             .todo           md
     indexed
-        words
-        title               extensions
+        list
         fold                true
         info                code files that are searched and previewed
         preset              kode mm zig cc c h hpp cpp nim kim lua kua
     dotfiles
-        words
-        title               extensions
+        list
         fold                true
         info                dotfiles that are searched and previewed
         preset              bashrc bash_history gitconfig gitignore_global lesshst npmrc nvimrc profile zprofile zsh_history zshrc
     sources
-        words
-        title               extensions
+        list
         fold                true
         info                other files that are searched and previewed
         preset              ts js mjs swift styl css pug html md noon json txt log sh fish py frag vert config toml conf gitignore plist todo
     images
-        words
-        title               extensions
+        list
         fold                true
         info                files that are shown as images
         preset              png jpg jpeg gif tiff pxm icns webp
     counterparts
         map
-        entry               list
+        entry               words
         fold                true
         info                extensions to jump to from a file, the first one that exists
         preset

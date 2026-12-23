@@ -108,7 +108,10 @@ use                 ◆ configrow configsection confighead
             continue if not (val is obj) or not (configschema[key] is obj)
             shown[key] = Object.assign {} val
             for name,spec of configschema[key]
-                delete shown[key][name] if spec.type != 'map'
+                if spec.type == 'list' and val[name] is arr
+                    shown[key][name] = Object.assign {} val[name].map(-> '')
+                else if spec.type != 'map'
+                    delete shown[key][name]
         configview.signature shown
 
     build: =>
@@ -224,7 +227,7 @@ use                 ◆ configrow configsection confighead
         for section in @parts()
             section.filter words
             section.top = @total
-            @total += section.measure @columns.value.w
+            @total += section.measure()
             if section.size
                 section.odd = visible % 2 == 1
                 visible += 1
@@ -369,8 +372,6 @@ use                 ◆ configrow configsection confighead
                 @arrange()
             ⮐ @resetRow row if event.combo == 'shift+backspace' or event.combo == 'backspace' and not text
             ⮐ @addEntry row if event.combo == 'return' and row.type == 'add'
-            if row.type == 'words' and event.combo in ['up' 'down']
-                ⮐ true if row.field.onKey key event
 
         switch event.combo
             'up'         ➜ ⮐ @moveFocus -1
@@ -384,7 +385,7 @@ use                 ◆ configrow configsection confighead
         char = null if event.combo in ['tab' 'return' 'space']
 
         if text
-            ⮐ @moveFocus 1 if event.combo == 'return' and row.type != 'words'
+            ⮐ @moveFocus 1 if event.combo == 'return'
             ⮐ @startFilter key event if char and not row.wantsChar(char)
             row.field.onKey key event
             ⮐ true
@@ -405,7 +406,7 @@ use                 ◆ configrow configsection confighead
     addEntry: row =>
 
         path = row.addEntry()
-        @focusField @shownRows().find((r) -> r.isEntry() and r.path eql path) if path
+        @focusField @shownRows().find((r) -> (r.isEntry() or r.type == 'add') and r.path eql path) if path
         true
 
     removeEntry: row =>
