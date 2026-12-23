@@ -79,6 +79,11 @@ use                 ◆ mapscr
         super()
         @onCellsRect() if not @state.rectree?
 
+    claimsKey: key =>
+
+        ⮐ false if key != 'ctrl+o' or not @hasFocus() or not mode.isActive(@state 'novim')
+        not @state.novim.insert and not @state.novim.visual
+
     cellRectColor: => (@state.popoEditorWithFocus() ? @).mainCursorColor()
 
     popupVisible: => view.currentPopup?.visible()

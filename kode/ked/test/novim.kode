@@ -23,7 +23,9 @@ enc = c   -> state.executeNovim(c) ; state.mainCursor()
 
 mrange = lines x y m -> motion.range lines [x y] m
 
-press = c -> ked.key c editor
+press = c ->
+    editor.grabFocus()
+    ked.key c
 key   = press
 
 keys = cs x y ->
@@ -3737,7 +3739,6 @@ windowReset = (state) ->
 
 
         mode.stop state 'novim'
-        ked.inputView = null # ked.key remembers the view that got the last key
 
   ▸ cleanup
     
