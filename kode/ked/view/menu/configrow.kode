@@ -1,4 +1,4 @@
-use ../../../kxk    ▪ kseg kstr sds
+use ../../../kxk    ▪ kseg kstr kutil sds
 use ../../../kolor  ◆ kulur
 use ../../theme     ◆ theme
 use ../../util      ◆ config syntax
@@ -61,8 +61,6 @@ use                 ◆ configfold
         ⮐ 'words' if value is arr
         ⮐ 'map'   if value is obj
         'text'
-
-    @parse: text -> /^-?\d+(\.\d+)?$/.test(text) ? parseFloat(text) : text
 
     @clip: text cols ->
 
@@ -202,7 +200,7 @@ use                 ◆ configfold
 
         switch @type
             'words'      ➜ ⮐ kstr.chunks content
-            'text' 'int' ➜ ⮐ configrow.parse content
+            'text' 'int' ➜ ⮐ kutil.floatOrString content
 
         content
 
