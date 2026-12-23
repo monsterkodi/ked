@@ -1,13 +1,16 @@
 nutshell
                         height                  20
                         maxMessageRows          2000
-                        spinnerFollowsAction    true
+                        spinnerFollowsAction    false
 dirtree
-                        follow          true
-                        maxFollowDepth  1
+                        follow              false
+                        maxFollowDepth      1
                         allow
                             ~
                             /tmp
+                        followTargetScroll  center
+                        followKeepRoot      false
+                        followCollapses     false
 cursor
                         topOffset       8
                         bottomOffset    33%
@@ -130,3 +133,7 @@ sourceFileExtensions
 theme
                         vibrant     0.85
                         lightness   1.05
+macro
+                        appendMenu  true
+shelf
+                        maxRows  14

@@ -19,6 +19,7 @@ use ../base     ◆ view
 
         @setColor 'fg'    theme.config.fold.fg
         @setColor 'focus' theme.config.fold.focus
+        @setColor 'hover' theme.config.fold.hover
 
         @setFocusable()
 
@@ -66,6 +67,7 @@ use ../base     ◆ view
         ⮐  if @hidden() or @collapsed()
 
         for ch,x in @text()
-            @cells.set_ch_fg x 0 ch (@focused ? @color.focus : @color.fg)
+            break if x >= @cells.cols
+            @cells.set_ch_fg x 0 ch (@focused ? @color.focus : @over ? @color.hover : @color.fg)
 
 export configfold

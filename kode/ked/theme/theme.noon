@@ -348,16 +348,19 @@ config
     label
         fg                                  #aaa
         focus                               #fb0
+        hover                               #fb0
         unset                               #666
     info
         fg                                  #555
         focus                               #888
+        hover                               #888
     field
         bg                                  #0c0c0c
         focus                               #223
     fold
         fg                                  #666
         focus                               #fb0
+        hover                               #fb0
     filter
         focus                               #226
         blur                                #222

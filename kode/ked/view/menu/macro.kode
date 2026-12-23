@@ -39,14 +39,14 @@ use                 ◆ inputchoice
         items = belt.linesForText
             """
             status
-            diff
+            config
             history
-            mapscr
+            diff
             scale
+            mapscr
             brckts
             spell
             zen
-            config
             """
 
         s = @editor.state.s
@@ -89,7 +89,7 @@ use                 ◆ inputchoice
             'open ...'   ➜ post.emit 'browse.dir' process.cwd()
             'recent ...' ➜ ked.quicky.showRecentFiles()
             'config'     ➜ ked.config.show()
-            'help'       ➜ post.emit 'file.open' slash.path(◆dir '../../../../kode/ked/help.md')
+            'help'     ➜ post.emit 'file.open' slash.path(◆dir '../../../../kode/ked/help.md')
             'quit'       ➜ post.emit 'quit'
 
         true
@@ -134,9 +134,9 @@ use                 ◆ inputchoice
             switch choice
                 'new' 
                 'open ...' 
-                'recent ...' 
+                'recent ...'
                 'config'
-                'help' 
+                'help'
                 'quit'    ➜ ⮐ @runMenuChoice choice
                 'zen'     ➜ post.emit 'config.toggle' 'zen.enable'
                 'scale'   ➜ post.emit 'config.toggle' 'scale.enable'

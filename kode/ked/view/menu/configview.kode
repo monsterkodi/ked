@@ -74,7 +74,7 @@ import schema from './config.json' with { type: "json" }
             width[key] = max 0 width[key]-over
             width[key] = 0 if width[key] < least[key]
 
-        width.value = max 1 min(width.value avail-2*configview.PAD) if used() > avail
+        width.value = max 0 min(width.value avail-2*configview.PAD) if used() > avail
 
         columns = {}
         x = configview.PAD
@@ -181,6 +181,7 @@ import schema from './config.json' with { type: "json" }
         @filter.set ''
         @filter.hide()
         section.clear() for section in @sections
+        @mouseCell = null
         super()
 
     close: =>
@@ -225,13 +226,15 @@ import schema from './config.json' with { type: "json" }
 
         @filter.hide() if @filter.visible() and not @filter.hasFocus() and empty @filter.current()
 
-        @columns = configview.layoutColumns @want max(3 @screen.cols-5)
+        g = @editor.gutter.visible() ? @editor.gutter.cells.cols : 0
+        w = @editor.cells.cols+g+1
+
+        @columns = configview.layoutColumns @want max(0 w-3)
 
         @measure()
 
-        w  = @editor.cells.cols+@editor.gutter.cells.cols+1
         h  = clamp 3 max(3 @screen.rows) @full+2
-        x  = @editor.cells.x-@editor.gutter.cells.cols-1
+        x  = @editor.cells.x-g-1
         y  = 0
         fh = @filter.visible() ? 2 : 0
 
@@ -248,7 +251,9 @@ import schema from './config.json' with { type: "json" }
 
         top = y+1+fh
         for section in @sections
-            section.place x+1 top+section.top-@top w-3 top top+@rows @columns
+            section.place x+1 top+section.top-@top max(0 w-3) top top+@rows @columns
+
+        @hoverRow()
 
         @scroll.layout x+w-2 top 1 @rows
 
@@ -292,6 +297,8 @@ import schema from './config.json' with { type: "json" }
         ⮐ @showFilter() if delta == -1 and index == 0 and @filter.visible()
 
         @focusField rows[clamp 0 rows.length-1 index+delta]
+
+    pageRows: => max 1 int((@rows-1) / (1+configsection.SPACE))
 
     showFilter: =>
 
@@ -348,8 +355,8 @@ import schema from './config.json' with { type: "json" }
         switch event.combo
             'up'         ➜ ⮐ @moveFocus -1
             'down'       ➜ ⮐ @moveFocus 1
-            'pageup'     ➜ ⮐ @moveFocus -max(1 @rows-1)
-            'pagedown'   ➜ ⮐ @moveFocus max(1 @rows-1)
+            'pageup'     ➜ ⮐ @moveFocus -@pageRows()
+            'pagedown'   ➜ ⮐ @moveFocus @pageRows()
             'cmd+up'     ➜ ⮐ @moveFocus -Infinity
             'cmd+down'   ➜ ⮐ @moveFocus Infinity
 
@@ -374,9 +381,23 @@ import schema from './config.json' with { type: "json" }
 
 #!mouse
 
+    hoverRow: =>
+
+        changed = false
+        for section in @sections
+            for row in section.rows
+                over = @mouseCell? and row.cells.isInsideCell(row.cells.cellForScreen(@mouseCell))
+                changed = true if over != row.over
+                row.over = over
+                row.field.over = over
+        changed
+
     onMouse: event =>
 
         ⮐  if @hidden()
+
+        @mouseCell = event.handled ? null : event.cell
+        @redraw() if @hoverRow()
 
         @mouseItems = [@filter @scroll].concat @sections
         for section in @sections
@@ -408,7 +429,8 @@ import schema from './config.json' with { type: "json" }
             row.field.onWheel event
             ⮐ redraw:true
 
-        @scrolled = now
+        @scrolled  = now
+        @mouseCell = event.cell
         steps = config.get 'mouse.wheelSteps' 1
 
         switch event.dir

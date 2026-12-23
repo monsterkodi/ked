@@ -6,10 +6,11 @@ use              ◆ configrow
 ■configsection□view
 ###
     a section of the config: its name in double size at the left, its rows beside it
-    a click on the name folds the section
+    a click on the name folds the section, a folded one has a plain name
 ###
 
     @SCALE: 2
+    @SPACE: 1
 
     #  folds remembers what is closed by config path, it outlives the section
 
@@ -77,7 +78,7 @@ use              ◆ configrow
 
         key = path.join '.'
         @folds[key] ?= spec?.fold == true
-        row = new configrow @screen path spec label:label parent:parent type:'fold'
+        row = new configrow @screen path spec label:label parent:parent type:'fold' inLabel:empty(label)
         row.foldKey = key
         row.field.closed = @folds[key]
         row.on 'fold' @onFold
@@ -138,11 +139,14 @@ use              ◆ configrow
 
         top = 0
         for row in @shownRows()
-            row.top  = top
-            row.size = row.height valueCols
+            row.top   = top
+            row.lines = row.height valueCols
+            row.size  = row.lines + configsection.SPACE
             top += row.size
 
         @size = top ? max(top configsection.SCALE) : 0
+
+    titleScale: => @foldRow.shown and @foldRow.field.closed ? 1 : configsection.SCALE
 
     #  y is the row of the first line, which may be above the visible rows from top to bottom
 
@@ -157,7 +161,7 @@ use              ◆ configrow
 
         for row in @rows
             r1 = max y+row.top top
-            r2 = min y+row.top+row.size bottom
+            r2 = min y+row.top+row.lines bottom
             if row.shown and r1 < r2
                 row.place x r1 cols r2-r1 r1-(y+row.top) columns
             else
@@ -173,8 +177,9 @@ use              ◆ configrow
     isTitleEvent: event =>
 
         [x y] = @eventCell event
-        ⮐ false if not (0 <= y+@cut < configsection.SCALE) or y < 0 or y >= @cells.rows
-        0 <= x-@columns.section.x < min(@columns.section.w @titleWidth())
+        scale = @titleScale()
+        ⮐ false if not (0 <= y+@cut < scale) or y < 0 or y >= @cells.rows
+        0 <= x-@columns.section.x < min(@columns.section.w scale*kseg.width(@title))
 
     onMouse: event =>
 
@@ -203,12 +208,12 @@ use              ◆ configrow
         x     = @columns.section.x
         end   = x + @columns.section.w
         fg    = @over ? @color.hover : @color.title
-        scale = configsection.SCALE
+        scale = @titleScale()
 
         for seg in kseg(@title)
             w = scale * max(1 kseg.segWidth(seg))
             break if x+w > end
-            @cells.add_scaled x -@cut seg fg bg scale if scale > @cut
+            @cells.add_scaled x -@cut seg fg bg scale null 'b' if scale > @cut
             x += w
 
         row.draw() for row in @rows

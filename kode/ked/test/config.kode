@@ -79,10 +79,12 @@ place = v cols ->
         place t toggle.WIDTH
         knob = -> [0...6].map((x) -> color.values(theme.toggle[t.current() ? 'on' : 'off'].knob) eql t.cells.get_fg(x 0))
         t.draw()
-        knob() ▸ [false true true false false false]
+        knob() ▸ [true false true false false false]
+        t.cells.get_bg(1 0) ▸ color.values(theme.toggle.off.knob)
         t.set true
         t.draw()
-        knob() ▸ [false false false true true false]
+        knob() ▸ [false false false true false true]
+        t.cells.get_bg(4 0) ▸ color.values(theme.toggle.on.knob)
 
   ▸ slider
 
@@ -233,6 +235,31 @@ place = v cols ->
         labels()[0] ▸ 'nutshell.height'
         done()
 
+    ▸ a folded section is a plain name and a count beside it
+
+        open {}
+        resize 160 40
+        nut   = form.sections[0]
+        title = -> ked.screen.get_attr(nut.cells.x+form.columns.section.x nut.cells.y)[0]
+        title() ▸ 'b'
+        ked.row(nut.cells.y).trim().startsWith('nutshell') ▸ false
+        nut.toggleFold()
+        ked.row(nut.cells.y).trim().startsWith('nutshell') ▸ true
+        title() ▸ 'b'
+        nut.foldRow.field.cells.x ▸ nut.cells.x+form.columns.label.x
+        resize 32 40
+        nut.foldRow.field.cells.x ▸ nut.cells.x+form.columns.value.x
+        done()
+
+    ▸ an empty line follows each row
+
+        open {}
+        [a b] = form.sections[0].rows[1..2]
+        b.cells.y-a.cells.y ▸ 2
+        ked.row(a.cells.y+1).includes('minHeight') ▸ false
+        ked.row(b.cells.y).includes('minHeight')   ▸ true
+        done()
+
   ▸ focus
 
     ▸ up, down and tab walk through the rows
@@ -261,6 +288,23 @@ place = v cols ->
         focused() ▸ 'nutshell.minHeight'
         ked.move form.cells.x+1 form.cells.y+1
         focused() ▸ 'nutshell.minHeight'
+        done()
+
+    ▸ the mouse highlights a row without focusing it
+
+        open {}
+        resize 160 40
+        r   = row 'nutshell.minHeight'
+        clr = key -> r.cells.get_fg form.columns[key].x 0
+        ked.focus form
+        for key in ['label' 'info']
+            ked.move r.cells.x+form.columns[key].x r.cells.y
+            clr('label') ▸ color.values(theme.config.label.hover)
+            clr('info')  ▸ color.values(theme.config.info.hover)
+            ked.focusName ▸ 'config'
+            ked.move r.cells.x+form.columns[key].x r.cells.y+1
+            clr('label') ▸ color.values(theme.config.label.unset)
+            clr('info')  ▸ color.values(theme.config.info.fg)
         done()
 
     ▸ the wheel changes the focused field under it
@@ -397,9 +441,41 @@ place = v cols ->
         fits ▸ true
         done()
 
+    ▸ it starts at the left edge without a gutter too
+
+        open {}
+        gutter = ked.editor.gutter
+        shown  = gutter.visible()
+        for visible in [true false]
+            gutter.isVisible = visible
+            ked.draw()
+            form.cells.x ▸ 0
+        gutter.isVisible = shown
+        done()
+
+    ▸ nothing reaches into the function column
+
+        open {}
+        post.emit 'dircol.toggle'
+        ked.draw()
+        post.emit 'funcol.toggle'
+        ked.draw()
+        fits = [160..30].every (cols) ->
+            resize cols 60
+            right = form.cells.x+form.cells.cols
+            form.shownRows().every (r) -> r.field.collapsed() or r.field.cells.x+r.field.cells.cols < right
+        fits ▸ true
+        ked.t.size = size
+        post.emit 'funcol.toggle'
+        ked.draw()
+        post.emit 'dircol.toggle'
+        ked.draw()
+        done()
+
     ▸ every other section has the odd background
 
         open {}
-        tops = form.sections[0..2].map (s) -> s.cells.get_bg(0 0)
+        resize 80 60
+        tops =form.sections[0..2].map (s) -> s.cells.get_bg(0 0)
         tops ▸ [color.values(theme.config.even) color.values(theme.config.odd) color.values(theme.config.even)]
         done()

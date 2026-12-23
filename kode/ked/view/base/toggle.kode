@@ -78,13 +78,16 @@ use             ◆ view
         state += '_focus' if @focused
         groove = @color["#{state}_groove"]
         knob   = @color["#{state}_knob"]
-        empty  = @cells.get_bg 0 0
-        x      = @value ? w-3 : 1
+        bg     = @cells.get_bg 0 0
+        x      = @value ? w-3 : 0
+        left   = @value ? groove : bg
+        right  = @value ? bg : groove
 
         @cells.fill_rect 1 0 w-2 0 ' ' null groove
-        @cells.set 0   0 '\ue0b6' groove empty
-        @cells.set w-1 0 '\ue0b4' groove empty
-        @cells.set x   0 '\ue0b6' knob groove
-        @cells.set x+1 0 '\ue0b4' knob groove
+        @cells.set 0   0 '\ue0b6' groove bg
+        @cells.set w-1 0 '\ue0b4' groove bg
+        @cells.set x   0 '\ue0b6' knob left
+        @cells.set x+1 0 ' '      null knob
+        @cells.set x+2 0 '\ue0b4' knob right
 
 export toggle

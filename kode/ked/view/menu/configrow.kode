@@ -17,7 +17,9 @@ use                 ◆ configfold
               # preset: the value the code uses when the key is missing
               # choices: space separated, or kulur.exts
               # entry: the type of the entries of a map, fold: it starts closed
-    ❖ rowopt  {label parent type}        # parent: the fold row this row is below of
+    ❖ rowopt  {label parent type inLabel}
+              # parent: the fold row this row is below of
+              # inLabel: the field is in the label column, unless that one is dropped
     ❖ columns {section label value info} # each one {x w}, w is 0 when the column is dropped
 ###
 
@@ -38,9 +40,11 @@ use                 ◆ configfold
 
         @setColor 'label'       theme.config.label.fg
         @setColor 'label_focus' theme.config.label.focus
+        @setColor 'label_hover' theme.config.label.hover
         @setColor 'label_unset' theme.config.label.unset
         @setColor 'info'        theme.config.info.fg
         @setColor 'info_focus'  theme.config.info.focus
+        @setColor 'info_hover'  theme.config.info.hover
         @setColor 'field'       theme.config.field.bg
         @setColor 'field_focus' theme.config.field.focus
 
@@ -202,8 +206,10 @@ use                 ◆ configfold
         @cut     = cut
         @layout x y cols rows
 
-        w  = @fieldWidth columns.value.w
-        fx = x + columns.value.x
+        column = @opt.inLabel and columns.label.w ? columns.label : columns.value
+
+        w  = @fieldWidth column.w
+        fx = x + column.x
 
         if @caps or @type == 'words'
             fx += 1
@@ -232,8 +238,8 @@ use                 ◆ configfold
         unset = @unset()
 
         if not @cut
-            @drawText @columns.label @label (focus ? @color.label_focus : unset ? @color.label_unset : @color.label)
-            @drawText @columns.info  @info  (focus ? @color.info_focus : @color.info)
+            @drawText @columns.label @label (focus ? @color.label_focus : @over ? @color.label_hover : unset ? @color.label_unset : @color.label)
+            @drawText @columns.info  @info  (focus ? @color.info_focus  : @over ? @color.info_hover  : @color.info)
 
         if (@caps or @type == 'words') and @field.cells.cols
             bg    = @field.hasFocus() ? @color.field_focus : @color.field
