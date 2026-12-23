@@ -29,7 +29,7 @@ frames = ->
     seen = ked.t.out.length
     vt.placements().filter((p) -> ked.t.imgNames[p.i] == 'cellrect').length / 4
 
-▸ multisel
+▸▸ multisel
 
     ▸ the state keeps several selected nodes
 

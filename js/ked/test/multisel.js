@@ -734,6 +734,7 @@ toExport["multisel"] = async function ()
     })
 }
 toExport["multisel"]._section_ = true
+toExport["multisel"]._slow_ = true
 toExport._test_ = true
 export default toExport
 

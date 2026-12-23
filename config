@@ -33,10 +33,11 @@ scale
                 h4  2
                 h5  1
             kode
-                class           7
-                section top     2
-                bang!           7
-                bang            7
+                class               7
+                section top         2
+                section top slow    2
+                bang!               7
+                bang                7
             noon
                 bang!   7
                 bang    7

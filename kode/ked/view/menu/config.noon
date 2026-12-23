@@ -64,6 +64,7 @@ scale
         preset
             class           7
             section top     2
+            section top slow    2
             bang!           7
             bang            7
     noon

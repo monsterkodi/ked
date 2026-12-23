@@ -766,7 +766,7 @@ place = v cols ->
         config.get('zen.enable') ▸ true
         done()
 
-    ▸ the filter hides it and small windows keep its fields apart
+    ▸▸ the filter hides it and small windows keep its fields apart
 
         open {}
         form.head.cells.rows > 0 ▸ true
@@ -907,15 +907,6 @@ place = v cols ->
         line(1) ▸ ''
         done()
 
-    ▸ it never gets wider than the screen
-
-        open {}
-        fits = [160..8].every (cols) ->
-            resize cols 20
-            form.cells.x >= 0 and form.cells.x+form.cells.cols <= cols
-        fits ▸ true
-        done()
-
     ▸ it starts at the left edge without a gutter too
 
         open {}
@@ -928,7 +919,24 @@ place = v cols ->
         gutter.isVisible = shown
         done()
 
-    ▸ nothing reaches into the function column
+    ▸ every other section has the odd background
+
+        open {}
+        resize 80 60
+        tops =form.sections[0..2].map (s) -> s.cells.get_bg(0 0)
+        tops ▸ [color.values(theme.config.odd) color.values(theme.config.even) color.values(theme.config.odd)]
+        done()
+
+    ▸▸ it never gets wider than the screen
+
+        open {}
+        fits = [160..8].every (cols) ->
+            resize cols 20
+            form.cells.x >= 0 and form.cells.x+form.cells.cols <= cols
+        fits ▸ true
+        done()
+
+    ▸▸ nothing reaches into the function column
 
         open {}
         post.emit 'dircol.toggle'
@@ -945,12 +953,4 @@ place = v cols ->
         ked.draw()
         post.emit 'dircol.toggle'
         ked.draw()
-        done()
-
-    ▸ every other section has the odd background
-
-        open {}
-        resize 80 60
-        tops =form.sections[0..2].map (s) -> s.cells.get_bg(0 0)
-        tops ▸ [color.values(theme.config.odd) color.values(theme.config.even) color.values(theme.config.odd)]
         done()
