@@ -371,6 +371,7 @@ place = v cols ->
         focused() ▸ 'files.filetypes.bee'
         (a.namer ? null) ▸ null
 
+    
     ▸ a click on the cross removes an entry
 
         r = row 'files.filetypes.a'
@@ -685,7 +686,7 @@ place = v cols ->
         undo() ▸ 'defaults'
         get('zen.enable') ▸ true
 
-    ▸▸ small windows keep its fields apart
+    ▸ small windows keep its fields apart
 
         apart = fits [160..20] 30 (cols) ->
             fields = [head.folds head.defaults head.changed].map((f) -> f.cells).filter (c) -> c.cols
@@ -756,11 +757,11 @@ place = v cols ->
         ked.draw()
         form.sections[0..2].map((s) -> s.cells.get_bg(0 0)) ▸ ['odd' 'even' 'odd'].map((k) -> color.values(theme.config[k]))
 
-    ▸▸ it never gets wider than the screen
+    ▸ it never gets wider than the screen
 
         fits([160..8] 20 (cols) -> form.cells.x >= 0 and form.cells.x+form.cells.cols <= cols) ▸ true
 
-    ▸▸ nothing reaches into the function column
+    ▸ nothing reaches into the function column
 
         post.emit 'dircol.toggle'
         ked.draw()

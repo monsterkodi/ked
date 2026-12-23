@@ -2,6 +2,7 @@ nutshell
             maxMessageRows          1000
             spinnerFps              30
             spinnerFollowsAction    true
+            minHeight               2
 dirtree
             follow              false
             allow
