@@ -169,11 +169,7 @@
     "enable": {
       "bool": null,
       "preset": true,
-      "info": "show headers and comments in larger sizes"
-    },
-    "font": {
-      "text": null,
-      "info": "font of cut lines, empty for the one of kitty"
+      "info": "render certain syntax classes in larger sizes"
     },
     "md": {
       "map": null,

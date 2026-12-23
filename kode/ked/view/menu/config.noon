@@ -40,8 +40,7 @@ indent
     scaled                  . bool    . preset false                            . info scale the indent of scaled lines too
 
 scale
-    enable                  . bool    . preset true                             . info show headers and comments in larger sizes
-    font                    . text                                              . info font of cut lines, empty for the one of kitty
+    enable                  . bool    . preset true                             . info render certain syntax classes in larger sizes
     md
         map
         entry               int

@@ -331,13 +331,13 @@
     }
   },
   "slider": {
-    "bg": "#0c0c0c",
+    "bg": "#222",
     "fill": "#55a",
     "knob": "#88f",
     "track": "#222",
     "value": "#888",
     "focus": {
-      "bg": "#222",
+      "bg": "#0c0c0c",
       "fill": "#88f",
       "knob": "#aaf",
       "track": "#555",
@@ -369,10 +369,10 @@
     "knob": "#333",
     "head": {
       "fg": "#88f",
-      "button": "#335",
+      "button": "#333",
       "text": "#aaf",
       "focus": {
-        "button": "#447",
+        "button": "#333",
         "text": "#fb0"
       }
     },
@@ -395,8 +395,8 @@
       "hover": "#fb0"
     },
     "field": {
-      "bg": "#0c0c0c",
-      "focus": "#223"
+      "bg": "#222",
+      "focus": "#0c0c0c"
     },
     "fold": {
       "fg": "#666",
@@ -409,7 +409,7 @@
       "hover": "#f66"
     },
     "filter": {
-      "focus": "#226",
+      "focus": "#333",
       "blur": "#222"
     }
   },

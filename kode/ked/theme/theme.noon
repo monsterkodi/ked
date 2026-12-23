@@ -4,8 +4,8 @@ hover
     blur                                    #222   
 
 editor
-    bg                                      #0f0f0f   
-    empty                                   #0f0f0f   
+    bg                                      #0f0f0f
+    empty                                   #0f0f0f
     mapscr                                  #0e0e0e
     cellrect                                #ff0   
 
@@ -311,13 +311,13 @@ dropdown
         arrow                               #f80   
 
 slider
-    bg                                      #0c0c0c
+    bg                                      #222   
     fill                                    #55a   
     knob                                    #88f   
     track                                   #222   
     value                                   #888   
     focus                                          
-        bg                                  #222   
+        bg                                  #0c0c0c
         fill                                #88f   
         knob                                #aaf   
         track                               #555   
@@ -344,14 +344,11 @@ config
     knob                                    #333   
     head                                           
         fg                                  #88f   
-        button                              #335   
+        button                              #333   
         text                                #aaf   
         focus                                      
-            button                          #447   
+            button                          #333   
             text                            #fb0   
-    # section                                        
-    #     fg                                  #55a   
-    #     hover                               #88f   
     section                                        
         fg                                  #4b4   
         hover                               #8f8   
@@ -367,8 +364,8 @@ config
         fg                                  #55a   
         hover                               #fb0   
     field
-        bg                                  #0c0c0c
-        focus                               #223   
+        bg                                  #222   
+        focus                               #0c0c0c
     fold                                           
         fg                                  #666   
         focus                               #fb0   
@@ -378,7 +375,7 @@ config
         remove                              #a33   
         hover                               #f66   
     filter                                         
-        focus                               #226   
+        focus                               #333   
         blur                                #222   
 
 context
@@ -396,7 +393,7 @@ syntax
     text                                    #fff   
     text file                               #eee   
     diff file                               #c4a7e7
-    diff ghunk                              #0a0a0a   
+    diff ghunk                              #0a0a0a
     punct                                   #77b   
     template                                #555   
     define                                  #555   
