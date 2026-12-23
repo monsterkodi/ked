@@ -18,6 +18,11 @@ context = (function ()
         context.menu = this
     }
 
+    context.prototype["pickedChoice"] = function ()
+    {
+        return this.choices.current()
+    }
+
     context["show"] = function (pos, cb, items)
     {
         return context.menu.show({pos:[pos[0],pos[1] - 1],cb:cb,items:items})
@@ -28,4 +33,4 @@ context = (function ()
 
 export default context;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiY29udGV4dC5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4va29kZS9rZWQvdmlldy9tZW51L2NvbnRleHQua29kZSJdLCJtYXBwaW5ncyI6Ijs7OztPQUNNLGNBQUE7OztBQUVMLFdBQUQ7O3dCQUFTO0lBRUwsU0FBQyxTQUFNO2FBRVAsU0FBSTs7UUFBRDs7Z0RBRU8sS0FBQyxPQUFPOztRQUVkLFFBQVEsT0FBTzs7O0lBRW5CLFNBQUMsbUJBQU0sS0FBSSxJQUFHOztlQUFTLFFBQVEsS0FBSyxNQUFLLEtBQUssSUFBSSxHQUFHLElBQUksS0FBRyxHQUFHLEdBQUcsR0FBRyxNQUFNOzs7V0FWOUU7OztlQVlNIn0=
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiY29udGV4dC5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4va29kZS9rZWQvdmlldy9tZW51L2NvbnRleHQua29kZSJdLCJtYXBwaW5ncyI6Ijs7OztPQUNNLGNBQUE7OztBQUVMLFdBQUQ7O3dCQUFTO0lBRUwsU0FBQyxTQUFNO2FBRVAsU0FBSTs7UUFBRDs7Z0RBRU8sS0FBQyxPQUFPOztRQUVkLFFBQVEsT0FBTzs7O3VCQUVuQjs7ZUFBaUIsS0FBQyxRQUFROzs7SUFFMUIsU0FBQyxtQkFBTSxLQUFJLElBQUc7O2VBQVMsUUFBUSxLQUFLLE1BQUssS0FBSyxJQUFJLEdBQUcsSUFBSSxLQUFHLEdBQUcsR0FBRyxHQUFHLE1BQU07OztXQVo5RTs7O2VBY00ifQ==

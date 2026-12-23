@@ -21,6 +21,7 @@ use                 ◆ inputchoice
 
         @setColor 'bg' theme.context.bg
         @choices.scroll.setColor 'bg' @color.bg
+        @choices.skipBlank = false
 
         post.on "#{@name}.show" @show
 
@@ -91,9 +92,12 @@ use                 ◆ inputchoice
 
         super event
 
-    applyChoice: choice ->
+    pickedChoice: -> @choices.current(trim:false)?.slice(1)
 
-        opt = @opt
+    applyChoice: ->
+
+        opt    = @opt
+        choice = @pickedChoice()
         @hide()
         post.emit 'focus' opt.focus if opt?.focus
         opt?.cb? choice

@@ -30,7 +30,8 @@ use ../../edit      ◆ editor
         @frontRoundOffset  = 0
         @hoverIndex        = -1
         @hoverForSubmenu   = false
-        
+        @skipBlank         = true
+
         @items      = []
         @fuzzied    = @items
         @filterText = ''
@@ -106,6 +107,7 @@ use ../../edit      ◆ editor
         
         xs = max x1 kseg.headCount(@state.s.lines[li] ' ')
         xs += @frontRoundOffset if xs == 0
+        xs  = 1 if not @skipBlank and xs >= x2
 
         @cells.set_ch_fg xs-1-@state.s.view[0] y '' fg
         
@@ -135,29 +137,31 @@ use ../../edit      ◆ editor
     hasNext: -> @nextRow()?
     hasPrev: -> @prevRow()?
 
+    skipsRow: row -> @skipBlank and empty kseg.trim(@state.s.lines[row])
+
     nextRow: ->
         
         y = @state.mainCursorRow()
         while y < @state.s.lines.length-1
             y += 1
-            ⮐ y if kseg.trim(@state.s.lines[y]).length
+            ⮐ y if not @skipsRow(y)
         
     prevRow: ->
 
         y = @state.mainCursorRow()
         while y > 0
             y -= 1
-            ⮐ y if kseg.trim(@state.s.lines[y]).length
+            ⮐ y if not @skipsRow(y)
             
     pageUpRow: ->
     
         y = @state.mainCursorRow() - @cells.rows + 1
         y = max y 0 
         
-        while y > 0 and empty kseg.trim(@state.s.lines[y])
+        while y > 0 and @skipsRow(y)
             y -= 1
             
-        if empty kseg.trim(@state.s.lines[y]) and y < @state.s.lines.length-1
+        if @skipsRow(y) and y < @state.s.lines.length-1
             y += 1
         y
     
@@ -166,10 +170,10 @@ use ../../edit      ◆ editor
         y = @state.mainCursorRow() + @cells.rows - 1
         y = min y @state.s.lines.length-1
         
-        while y < @state.s.lines.length-1 and empty kseg.trim(@state.s.lines[y])
+        while y < @state.s.lines.length-1 and @skipsRow(y)
             y += 1
             
-        if empty kseg.trim(@state.s.lines[y]) and y > 0
+        if @skipsRow(y) and y > 0
             y -= 1
         y
         

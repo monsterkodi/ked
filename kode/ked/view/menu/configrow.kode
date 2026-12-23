@@ -366,7 +366,8 @@ use                 ◆ configfold
 
     choices: =>
 
-        values = @spec.choices == 'kulur.exts' ? kulur.exts.slice().sort() : configrow.split(String(@spec.choices ? ''))
+        choices = @spec.choices ? ''
+        values  = choices == 'kulur.exts' ? kulur.exts.slice().sort() : (choices is arr ? choices.slice() : configrow.split(String(choices)))
         value  = @value()
         values = [value].concat values if value not in values and value != ''
         values

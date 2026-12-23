@@ -11,6 +11,8 @@ use ◆ poplist
 
         context.menu = @
 
+    pickedChoice: -> @choices.current()
+
     @show: pos cb items -> context.menu.show pos:[pos[0] pos[1]-1] cb:cb items:items
 
 export context
