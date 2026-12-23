@@ -334,6 +334,8 @@ use                 ◆ configfold
         if @type == 'choice'
             field = new dropdown @screen @id
             field.setValues @choices()
+            field.setColor 'bg'       @color.field
+            field.setColor 'focus_bg' @color.field_focus
             field.on 'action' @onEdit
             ⮐ field
 

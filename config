@@ -10,7 +10,7 @@ dirtree
                     /tmp
             followTargetScroll  center
             followKeepRoot      false
-            followCollapses     false
+            followCollapses     true
             maxFollowDepth      1
 cursor
             topOffset       8

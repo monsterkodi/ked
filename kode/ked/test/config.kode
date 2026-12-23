@@ -723,6 +723,17 @@ place = v cols ->
 
   ▸ popup
 
+    ▸ a dropdown has the background of the input fields
+
+        field = row 'dirtree.followTargetScroll'
+        back  = -> bg(field.box.x+1 field.cells.y)
+        ked.focus form.sections[0].foldRow
+        draw()
+        back() ▸ paint(theme.config.field.bg)
+        ked.focus field
+        draw()
+        back() ▸ paint(theme.config.field.focus)
+
     ▸ the list of a dropdown opens above it
 
         field = row 'dirtree.followTargetScroll'
