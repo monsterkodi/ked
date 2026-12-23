@@ -63,7 +63,7 @@ changed = ->
     form.shownRows().filter((r) -> r.isChanged()).map (r) -> r.path.join '.'
 
 focused = -> form.focusRow()?.path.join '.'
-middle  = r -> [r.field.cells.x+1 r.field.cells.y]
+middle  = r -> [r.box.x+1 r.box.y]
 wide    = -> ['section' 'label' 'value' 'info'].filter (k) -> form.columns[k].w
 
 place = v cols ->
@@ -129,9 +129,9 @@ place = v cols ->
     ▸ known keys are listed even when they are not in the file
 
         open zen:{enable:true} my:{own:3}
-        row('zen.enable').field.current()       ▸ true
-        row('spell.dict').field.current()       ▸ 'en_US'
-        row('spell.types').field.current()      ▸ 'md txt todo'
+        row('zen.enable').current()       ▸ true
+        row('spell.dict').current()       ▸ 'en_US'
+        row('spell.types').current()      ▸ 'md txt todo'
         form.shownRows().filter((r) -> r.type == 'words' and empty r.info).length ▸ 0
         labels().includes('my.own')             ▸ true
         done()
@@ -142,11 +142,11 @@ place = v cols ->
         loads = 0
         count = -> loads += 1
         post.on 'config.loaded' count
-        ked.key 'right' row('theme.vibrant').field
+        ked.key 'right' row('theme.vibrant')
         config.get('theme.vibrant') ▸ 0.55
         loads ▸ 1
         post.removeListener 'config.loaded' count
-        ked.focus row('shelf.maxRows').field
+        ked.focus row('shelf.maxRows')
         ked.key 'end'
         ked.type '1'
         ◯ saved() ▸ {theme:{vibrant:0.55} shelf:{maxRows:31}}
@@ -155,7 +155,7 @@ place = v cols ->
     ▸ both encodings of space flip a switch
 
         open zen:{enable:false}
-        ked.focus row('zen.enable').field
+        ked.focus row('zen.enable')
         ked.onKey ' ' {combo:' ' key:' ' char:' '}
         config.get('zen.enable') ▸ true
         ked.onKey 'space' {combo:'space' key:'space' char:' '}
@@ -165,12 +165,12 @@ place = v cols ->
     ▸ lists and percentages keep their type
 
         open project:{ignore:['a']} cursor:{topOffset:'33%'}
-        ked.focus row('project.ignore').field
+        ked.focus row('project.ignore')
         ked.key 'end'
         ked.type ' .b'
         config.get('project.ignore') ▸ ['a' '.b']
-        ked.key 'right' row('cursor.topOffset').field
-        row('cursor.topOffset').field.changeValue 34
+        ked.key 'right' row('cursor.topOffset')
+        row('cursor.topOffset').edit().changeValue 34
         config.get('cursor.topOffset') ▸ '34%'
         done()
 
@@ -180,11 +180,11 @@ place = v cols ->
         resize 160 40
         r = row 'nutshell.maxMessageRows'
         x = r.cells.x+form.columns.value.x
-        caps = -> [0...30].map((i) -> ked.screen.get_char(x+i r.field.cells.y)).join('').trimEnd()
+        caps = -> [0...30].map((i) -> ked.screen.get_char(x+i r.cells.y)).join('').trimEnd()
         text = caps()
         text.includes('2000')          ▸ true
         text.indexOf('\ue0b4')         ▸ toggle.WIDTH-1
-        ked.focus r.field
+        ked.focus r
         ked.key 'end'
         ked.draw()
         caps().includes('2000')        ▸ true
@@ -201,7 +201,7 @@ place = v cols ->
         editors() ▸ []
         ked.move middle(row('nutshell.height'))…
         editors() ▸ ['config.nutshell.height']
-        ked.focus row('my.own').field
+        ked.focus row('my.own')
         editors() ▸ ['config.nutshell.height' 'config.my.own']
         ked.type 'my '
         ◯ saved() ▸ {nutshell:{height:20 maxMessageRows:2000} my:{own:'my text'}}
@@ -213,12 +213,12 @@ place = v cols ->
         open my:{num:42 list:['js' 'kode'] texts:Object.assign({} texts)}
         resize 160 40
         looks = r ->
-            y = r.field.cells.y
+            y = r.cells.y
             [0...160].map (x) -> [ked.screen.get_char(x y) ked.screen.get_fg(x y) ked.screen.get_bg(x y)]
         for path in ['my.num' 'my.list'].concat texts.map((t i) -> "my.texts.#{i}")
             r = row path
             before = looks r
-            ked.focus r.field
+            ked.focus r
             ked.key 'right'
             ked.focus form
             ked.draw()
@@ -242,8 +242,8 @@ place = v cols ->
     ▸ a key with a dot is one key
 
         open files:{filetypes:{'.todo':'md'}}
-        ked.key 'right' row('files.filetypes').field
-        ked.key 'right' row('files.filetypes..todo').field
+        ked.key 'right' row('files.filetypes')
+        ked.key 'right' row('files.filetypes..todo')
         config.data.files.filetypes['.todo'] == 'md'  ▸ false
         Object.keys config.data.files.filetypes       ▸ ['.todo']
         done()
@@ -251,20 +251,20 @@ place = v cols ->
     ▸ backspace resets, in text with shift
 
         open mapScroll:{enable:true clickOffset:5}
-        ked.focus row('mapScroll.enable').field
+        ked.focus row('mapScroll.enable')
         ked.key 'backspace'
         config.get('mapScroll.enable') ▸ false
-        ked.focus row('mapScroll.clickOffset').field
+        ked.focus row('mapScroll.clickOffset')
         ked.key 'shift+backspace'
         config.get('mapScroll.clickOffset') ▸ 0
-        row('mapScroll.clickOffset').field.current() ▸ '0'
+        row('mapScroll.clickOffset').current() ▸ '0'
         done()
 
     ▸ an older file does not undo unsaved changes
 
         open zen:{enable:false}
         ◯ noon.save config.file zen:{enable:false}
-        ked.key 'space' row('zen.enable').field
+        ked.key 'space' row('zen.enable')
         ◯ config.reload()
         config.get('zen.enable') ▸ true
         ◯ saved() ▸ {zen:{enable:true}}
@@ -275,8 +275,8 @@ place = v cols ->
         open zen:{enable:false}
         config.data = zen:{enable:true} my:{own:'x'}
         post.emit 'config.loaded' config.data
-        row('zen.enable').field.current() ▸ true
-        row('my.own').field.current()     ▸ 'x'
+        row('zen.enable').current() ▸ true
+        row('my.own').current()     ▸ 'x'
         done()
 
   ▸ folds
@@ -285,13 +285,13 @@ place = v cols ->
 
         open files:{filetypes:{kk:'js' ked:'js'} sources:['js' 'kode' 'md']}
         labels().includes('files.filetypes.kk') ▸ false
-        ked.key 'return' row('files.filetypes').field
+        ked.key 'return' row('files.filetypes')
         labels().includes('files.filetypes.kk') ▸ true
-        ked.key 'left' row('files.filetypes').field
+        ked.key 'left' row('files.filetypes')
         labels().includes('files.filetypes.kk') ▸ false
         fold = row 'files.sources'
         ked.row(fold.cells.y).includes('▸ 3') ▸ true
-        ked.focus fold.field
+        ked.focus fold
         ked.key 'return'
         ked.draw()
         ked.row(fold.cells.y).includes('3')   ▸ false
@@ -339,21 +339,21 @@ place = v cols ->
 
         open files:{filetypes:{kk:'js'} sources:['js']}
         unfold 'files.filetypes'
-        ked.focus adder().field
+        ked.focus adder()
         ked.type 'where'
         ked.key 'return'
         focused() ▸ 'files.filetypes.where'
         Object.keys(config.get('files.filetypes')) ▸ ['kk' 'where']
         form.focusRow().field.pick 'zig'
         ◯ saved() ▸ {files:{filetypes:{kk:'js' where:'zig'} sources:['js']}}
-        adder().field.current() ▸ ''
+        adder().current() ▸ ''
         done()
 
     ▸ the entries of the counterparts are lists
 
         open files:{counterparts:{mm:['h']}}
         unfold 'files.counterparts'
-        ked.focus adder('files.counterparts').field
+        ked.focus adder('files.counterparts')
         ked.type 'kode'
         ked.key 'return'
         config.get('files.counterparts') ▸ {mm:['h'] kode:[]}
@@ -366,7 +366,7 @@ place = v cols ->
 
         open files:{filetypes:{kk:'js' ked:'zig'}}
         unfold 'files.filetypes'
-        ked.focus adder().field
+        ked.focus adder()
         ked.type 'kk'
         ked.key 'return'
         focused() ▸ 'files.filetypes.kk'
@@ -395,12 +395,12 @@ place = v cols ->
         open files:{filetypes:{a:'js'}}
         resize 160 40
         unfold 'files.filetypes'
-        ked.focus row('files.filetypes.a').field
+        ked.focus row('files.filetypes.a')
         ked.key 'f2'
         ked.type 'bc'
         ked.key 'esc'
         form.visible() ▸ true
-        row('files.filetypes.a').field.hasFocus() ▸ true
+        row('files.filetypes.a').hasFocus() ▸ true
         ked.row(form.focusRow().cells.y).includes('abc') ▸ false
         config.get('files.filetypes') ▸ {a:'js'}
         done()
@@ -410,7 +410,7 @@ place = v cols ->
         open files:{filetypes:{a:'js' ab:'md'}}
         resize 160 40
         unfold 'files.filetypes'
-        ked.focus row('files.filetypes.a').field
+        ked.focus row('files.filetypes.a')
         ked.key 'f2'
         for name in ['ab' '' '|x']
             form.focusRow().namer.set name
@@ -426,7 +426,7 @@ place = v cols ->
         unfold 'files.filetypes'
         a = row 'files.filetypes.a'
         b = row 'files.filetypes.b'
-        ked.focus a.field
+        ked.focus a
         ked.key 'f2'
         ked.type 'x'
         ked.move middle(b)…
@@ -445,11 +445,11 @@ place = v cols ->
 
         open {}
         unfold 'files.filetypes'
-        ked.focus adder().field
+        ked.focus adder()
         ked.type 'x'
         ked.key 'esc'
         form.visible()          ▸ true
-        adder().field.current() ▸ ''
+        adder().current() ▸ ''
         ked.key 'esc'
         form.visible()          ▸ false
         done()
@@ -458,13 +458,13 @@ place = v cols ->
 
         open files:{filetypes:{'.a':'js' b:'md' c:'zig'} sources:['js']}
         unfold 'files.filetypes'
-        ked.focus row('files.filetypes..a').field
+        ked.focus row('files.filetypes..a')
         ked.key 'backspace'
         config.get('files.filetypes') ▸ {b:'md' c:'zig'}
         focused() ▸ 'files.filetypes.b'
         ked.key 'backspace'
         ked.key 'backspace'
-        adder().field.hasFocus() ▸ true
+        adder().hasFocus() ▸ true
         ◯ saved() ▸ {files:{sources:['js']}}
         done()
 
@@ -477,7 +477,7 @@ place = v cols ->
         x = r.cells.x+form.columns.label.x
         cross = -> ked.row(r.cells.y).includes '✕'
         cross() ▸ false
-        ked.focus r.field
+        ked.focus r
         cross() ▸ false
         ked.move x+3 r.cells.y
         cross() ▸ true
@@ -507,20 +507,20 @@ place = v cols ->
         left = r.cells.x+form.columns.value.x
         ked.row(r.cells.y).indexOf('gif') ▸ left+1
         ked.screen.get_bg(left r.cells.y) ▸ color.values(theme.config.field.bg)
-        ked.focus r.field
+        ked.focus r
         ked.draw()
         ked.screen.get_bg(left r.cells.y) ▸ color.values(theme.config.field.focus)
         form.reveal = adder 'files.images'
         ked.draw()
         plus = adder 'files.images'
         ked.click left plus.cells.y
-        plus.field.hasFocus() ▸ true
+        plus.hasFocus() ▸ true
         ked.type 'webp'
         ked.draw()
         ked.row(plus.cells.y).slice(left).trimEnd() ▸ '+webp'
         ked.screen.get_bg(left plus.cells.y) ▸ color.values(theme.config.field.focus)
         ked.key 'esc'
-        ked.focus r.field
+        ked.focus r
         ked.key 'end'
         ked.type 's'
         r.field.hasFocus() ▸ true
@@ -531,12 +531,12 @@ place = v cols ->
 
         open files:{images:['png']}
         unfold 'files.images'
-        ked.focus adder('files.images').field
+        ked.focus adder('files.images')
         for name in ['gif' 'webp']
             ked.type name
             ked.key 'return'
-            adder('files.images').field.hasFocus() ▸ true
-            adder('files.images').field.current()  ▸ ''
+            adder('files.images').hasFocus() ▸ true
+            adder('files.images').current()  ▸ ''
         config.get('files.images') ▸ ['png' 'gif' 'webp']
         ked.type 'gif'
         ked.key 'return'
@@ -564,13 +564,13 @@ place = v cols ->
 
         open files:{images:['png' 'gif'] sources:['js']}
         unfold 'files.images'
-        ked.focus row('files.images.0').field
+        ked.focus row('files.images.0')
         ked.key 'shift+backspace'
         config.get('files.images') ▸ ['gif']
         focused() ▸ 'files.images.0'
         form.focusRow().field.current() ▸ 'gif'
         ked.key 'shift+backspace'
-        adder('files.images').field.hasFocus() ▸ true
+        adder('files.images').hasFocus() ▸ true
         ◯ saved() ▸ {files:{sources:['js']}}
         done()
 
@@ -592,12 +592,12 @@ place = v cols ->
         openDefaults 'zen.enable':true 'nutshell.height':11 'my.own':3
         resize 160 40
         changed() ▸ ['nutshell.height' 'zen.enable']
-        ked.key 'left' row('zen.enable').field
+        ked.key 'left' row('zen.enable')
         changed() ▸ ['nutshell.height']
         config.get('zen.enable') ▸ false
         r = row 'nutshell.height'
         x = r.cells.x+form.columns.reset.x
-        r.field.cells.x+r.field.cells.cols < x < r.cells.x+form.columns.info.x ▸ true
+        r.box.x+r.box.w < x < r.cells.x+form.columns.info.x ▸ true
         ked.move x r.cells.y
         ked.screen.get_fg(x r.cells.y) ▸ color.values(theme.config.reset.hover)
         ked.click x r.cells.y
@@ -643,7 +643,7 @@ place = v cols ->
         press()
         labels() ▸ ['nutshell.height' 'zen.enable']
         button.items[0].state ▸ true
-        ked.key 'left' row('zen.enable').field
+        ked.key 'left' row('zen.enable')
         labels() ▸ ['nutshell.height' 'zen.enable']
         ked.focus form
         ked.type 'zen'
@@ -794,7 +794,7 @@ place = v cols ->
         button = form.head.defaults
         ked.click button.cells.x+3 button.cells.y
         button.items[0].label ▸ 'undo'
-        ked.key 'space' row('zen.enable').field
+        ked.key 'space' row('zen.enable')
         button.items[0].label ▸ 'defaults'
         config.get('zen.enable') ▸ true
         done()
@@ -821,8 +821,9 @@ place = v cols ->
     ▸ the list of a dropdown opens above it
 
         open {}
-        field = row('dirtree.followTargetScroll').field
-        ked.key 'return' field
+        field = row('dirtree.followTargetScroll')
+        ked.focus field
+        ked.key 'return'
         ked.poplist.visible() ▸ true
         form.visible()        ▸ true
         ked.key 'down'
@@ -837,7 +838,7 @@ place = v cols ->
     ▸ closing it closes the list too
 
         open {}
-        ked.key 'return' row('dirtree.followTargetScroll').field
+        ked.key 'return' row('dirtree.followTargetScroll')
         form.close()
         ked.poplist.visible() ▸ false
         ked.focusName         ▸ 'editor'
@@ -876,7 +877,7 @@ place = v cols ->
     ▸ letters in a number go to the filter
 
         open nutshell:{height:20}
-        ked.focus row('nutshell.height').field
+        ked.focus row('nutshell.height')
         ked.type 'zen'
         config.get('nutshell.height') ▸ 20
         labels() ▸ ['zen.enable']
@@ -979,7 +980,7 @@ place = v cols ->
         fits = [160..30].every (cols) ->
             resize cols 60
             right = form.cells.x+form.cells.cols
-            form.shownRows().every (r) -> r.field.collapsed() or r.field.cells.x+r.field.cells.cols < right
+            form.shownRows().every (r) -> not r.isInView() or r.box.x+r.box.w < right
         fits ▸ true
         ked.t.size = size
         post.emit 'funcol.toggle'

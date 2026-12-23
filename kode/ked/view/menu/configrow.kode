@@ -1,9 +1,9 @@
-use ../../../kxk    ▪ kseg sds
+use ../../../kxk    ▪ kseg kstr sds
 use ../../../kolor  ◆ kulur
 use ../../theme     ◆ theme
-use ../../util      ◆ config
+use ../../util      ◆ config syntax
 use ../base         ◆ view input number dropdown toggle slider
-use                 ◆ configfold configtext
+use                 ◆ configfold
 
 ■configrow□view
 ###
@@ -26,12 +26,16 @@ use                 ◆ configfold configtext
 
         super @screen "#{id}.row"
 
+        @id    = id
+        @text  = ''
+        @box   = x:0 y:0 w:0 h:0
+
         @label = @opt.label ? ''
         @info  = @spec?.info ? ''
         @info  = '' if @opt.type == 'add'
         @type  = @opt.type ? @spec?.type ? configrow.guess(@raw())
         @shown = true
-        @caps  = false
+        @caps  = @type == 'int'
 
         @setColor 'label'        theme.config.label.fg
         @setColor 'label_focus'  theme.config.label.focus
@@ -47,7 +51,7 @@ use                 ◆ configfold configtext
         @setColor 'remove'       theme.config.entry.remove
         @setColor 'remove_hover' theme.config.entry.hover
 
-        @field = @opt.field ? @makeField(id)
+        @field = @opt.field ? @makeField()
         @sync()
 
     @guess: value ->
@@ -90,29 +94,44 @@ use                 ◆ configfold configtext
     del: =>
 
         @endRename()
-        @field.del()
+        @field?.del()
         @unregister()
 
 #!focus
 
-    isOpen:    => @field.isOpen?() == true
+    isActive:  => @field? and (@field.hasFocus() or @field.isOpen?() == true)
     isNaming:  => @namer?.hasFocus() == true
-    hasFocus:  => @field.hasFocus() or @isOpen() or @isNaming()
-    grabFocus: => @field.grabFocus()
+    hasFocus:  => @isActive() or @isNaming()
+    grabFocus: => @edit().grabFocus()
 
     activeField: => @isNaming() ? @namer : @field
 
-    isInView: => not @activeField().collapsed()
-    owns: popup => popup.opt?.owner == @field
+    isInView: =>
 
-    onKey: key event => @activeField().onKey key event
-    onWheel:   event => @field.onWheel event
+        field = @activeField()
+        field ? not field.collapsed() : (@box.w > 0 and @box.h > 0)
+
+    owns: popup => @field? and popup.opt?.owner == @field
+
+    onKey: key event =>
+
+        field = @activeField() ? @edit()
+        field.onKey key event
+
+    onWheel: event => @field?.onWheel event
 
     onMouse: event =>
 
-        ret = @field.onMouse event
+        @edit() if not @field and not event.handled and @isInBox(event.cell)
+
+        ret = @field?.onMouse event
         ⮐ ret if ret?.redraw or not @namer
         @namer.onMouse(event) or ret
+
+    isInBox: cell =>
+
+        [x y] = cell
+        @box.x <= x < @box.x+@box.w and @box.y <= y < @box.y+@box.h
 
     onHover: cell =>
 
@@ -125,7 +144,7 @@ use                 ◆ configfold configtext
         @over       = over
         @overRemove = cross
         @overReset  = reset
-        @field.over = over
+        @field.over = over if @field
         changed
 
     activate: =>
@@ -143,7 +162,13 @@ use                 ◆ configfold configtext
 
 #!value
 
-    isBlank: => empty @field.current()
+    current: => @field ? @field.current() : @text
+    isBlank: => empty @current()
+
+    put: value =>
+
+        @text = value
+        @field?.set value
 
     raw: => sds.get config.data @path
 
@@ -175,7 +200,7 @@ use                 ◆ configfold configtext
 
     read: =>
 
-        content = @field.current()
+        content = @current()
 
         switch @type
             'words'      ➜ ⮐ configrow.split content
@@ -187,12 +212,12 @@ use                 ◆ configfold configtext
 
         value = value.join ' ' if @type == 'words'
         value = String value   if @type in ['int' 'text']
-        @field.set value
+        @put value
 
     sync: force=false =>
 
         ⮐  if @type in ['fold' 'add' 'action']
-        ⮐  if @synced and not force and (@field.hasFocus() and @isText() or @read() eql @value())
+        ⮐  if @synced and not force and (@isActive() and @isText() or @read() eql @value())
         @synced = true
         @fill @value()
 
@@ -206,13 +231,13 @@ use                 ◆ configfold configtext
 
     addEntry: =>
 
-        name = @field.current().trim()
+        name = @current().trim()
         ⮐ null if not configrow.isName(name)
         ⮐ @addItem name if @spec.type == 'list'
 
         path = @path.concat [name]
         if not sds.get(config.data path)?
-            @field.set ''
+            @put ''
             fresh = @spec.entry == 'words' ? [] : ''
             config.change path (@spec.value ? fresh)
         path
@@ -224,7 +249,7 @@ use                 ◆ configfold configtext
         index = items.map((i) -> String(i)).indexOf text
         ⮐ @path.concat([index]) if index >= 0
 
-        @field.set ''
+        @put ''
         config.change @path items.concat([text])
         @path
 
@@ -279,7 +304,7 @@ use                 ◆ configfold configtext
 
     reset: =>
 
-        ⮐ @field.set '' if @type == 'add'
+        ⮐ @put '' if @type == 'add'
         ⮐  if not @spec? or @opt.entry
         value = @preset()
         config.change @path (@spec.preset? ? (clone value) : undefined)
@@ -288,47 +313,47 @@ use                 ◆ configfold configtext
 
 #!field
 
-    makeField: id =>
+    makeField: =>
 
         if @type == 'fold'
-            field = new configfold @screen id
+            field = new configfold @screen @id
             field.plain = @opt.inLabel
             field.on 'fold' => @emit 'fold' @
             ⮐ field
 
         if @type == 'bool'
-            field = new toggle @screen id
+            field = new toggle @screen @id
             field.on 'valueChange' @onEdit
             ⮐ field
 
         if @type == 'slider'
-            field = new slider @screen id @spec
+            field = new slider @screen @id @spec
             field.on 'valueChange' @onEdit
             ⮐ field
 
         if @type == 'choice'
-            field = new dropdown @screen id
+            field = new dropdown @screen @id
             field.setValues @choices()
             field.on 'action' @onEdit
             ⮐ field
 
-        @caps = @type == 'int'
+        null
 
-        field = new configtext @screen id => @makeInput(id)
-        field.setColor 'bg' @color.field
-        field
+    edit: =>
 
-    makeInput: id =>
+        ⮐ @field if @field
 
         if @type == 'int'
-            field = new number @screen id min:(@spec?.min ? 0) max:@spec?.max percent:@spec?.percent
-            field.on 'valueChange' @onEdit
+            @field = new number @screen @id min:(@spec?.min ? 0) max:@spec?.max percent:@spec?.percent
+            @field.on 'valueChange' @onEdit
         else
-            field = new input @screen id
-            field.on 'action' (what) => @onEdit() if what == 'change' and @type != 'add'
+            @field = new input @screen @id
+            @field.on 'action' (what) => @onEdit() if what == 'change' and @type != 'add'
 
-        @styleField field
-        field
+        @styleField @field
+        @field.set @text
+        @field.layout @box.x @box.y @box.w @box.h
+        @field
 
     styleField: field =>
 
@@ -346,7 +371,7 @@ use                 ◆ configfold configtext
     fieldWidth: cols =>
 
         ⮐ min(cols toggle.WIDTH) if @type == 'bool'
-        ⮐ min(cols max(toggle.WIDTH @field.current().length+2)) if @type == 'int'
+        ⮐ min(cols max(toggle.WIDTH @current().length+2)) if @type == 'int'
         cols
 
     wantsChar: char =>
@@ -354,7 +379,7 @@ use                 ◆ configfold configtext
         ⮐ char in '0123456789%' if @type == 'int'
         @isText()
 
-    takesWheel: event => @type in ['int' 'slider' 'choice'] and @field.cells.isInsideEvent(event)
+    takesWheel: event => @type in ['int' 'slider' 'choice'] and @isInBox(event.cell)
 
 #!layout
 
@@ -386,10 +411,11 @@ use                 ◆ configfold configtext
 
         fh = max 0 min(rows 1-cut)
 
-        widened = @type == 'int' and w > @field.cells.cols > 0
+        widened = @type == 'int' and w > @box.w > 0
 
-        @field.layout fx y w fh
-        @field.adjustView() if widened
+        @box = x:fx y:y w:w h:fh
+        @field?.layout fx y w fh
+        @field.state.adjustViewForMainCursor() if @field and widened
 
         if @namer
             nw = @canRename() ? columns.label.w-configrow.INDENT-1 : 0
@@ -398,7 +424,8 @@ use                 ◆ configfold configtext
     clear: =>
 
         @layout 0 0 0 0
-        @field.layout 0 0 0 0
+        @box = x:0 y:0 w:0 h:0
+        @field?.layout 0 0 0 0
         @namer?.layout 0 0 0 0
 
     columnAt: cell =>
@@ -430,11 +457,33 @@ use                 ◆ configfold configtext
                 @cells.set_ch_fg x y-@cut seg fg
                 x += max 1 kseg.segWidth(seg)
 
-    drawCaps: field =>
+    drawValue: =>
 
-        bg    = field.hasFocus() ? @color.field_focus : @color.field
-        left  = field.cells.x - @cells.x - 1
-        right = left + field.cells.cols + 1
+        segl = kseg @text
+
+        if @drawn != @text
+            @drawn   = @text
+            @syntax ?= new syntax "#{@id}.syntax"
+            @syntax.setSegls [segl]
+
+        classes = @syntax.getClasses 0
+        left    = @box.x-@cells.x
+        right   = left+@box.w
+        x       = left
+
+        for seg,i in segl
+            w = max 1 kseg.segWidth(seg)
+            break if x+w > right
+            @cells.add_scaled x 0 seg @syntax.getColor(i 0 classes[i]) @color.field 1 0
+            x += w
+
+        @cells.bg_fill x 0 right-1 0 @color.field if x < right
+
+    drawCaps: x cols focus =>
+
+        bg    = focus ? @color.field_focus : @color.field
+        left  = x - @cells.x - 1
+        right = left + cols + 1
         under = @cells.get_bg left 0
 
         @cells.set left  0 '\ue0b6' bg under
@@ -444,13 +493,15 @@ use                 ◆ configfold configtext
 
         ⮐  if @hidden() or @collapsed()
 
-        focus = @field.hasFocus() or @isOpen()
+        focus = @isActive()
+        boxed = @box.w > 0 and @box.h > 0
+        inset = @box.x-@cells.x-1
 
         label = focus ? @color.label_focus : @over ? @color.label_hover : @color.label
         info  = focus ? @color.info_focus  : @over ? @color.info_hover  : @color.info
 
         if @namer and not @namer.collapsed()
-            @drawCaps @namer
+            @drawCaps @namer.cells.x @namer.cells.cols @namer.hasFocus()
             @namer.draw()
         else
             @drawText @columns.label @label label
@@ -463,14 +514,17 @@ use                 ◆ configfold configtext
         if @isEntry() and @over and @columns.label.w and not @cut
             @cells.set_ch_fg @removeCol() 0 '✕' (@overRemove ? @color.remove_hover : @color.remove)
 
-        @drawCaps @field if @caps and not @field.collapsed()
+        @drawCaps @box.x @box.w focus if @caps and boxed
 
-        if @inset and not @field.collapsed()
-            @cells.set @field.cells.x-@cells.x-1 0 ' ' null (@field.hasFocus() ? @color.field_focus : @color.field)
+        if @inset and boxed
+            @cells.set inset 0 ' ' null (focus ? @color.field_focus : @color.field)
 
-        @field.draw()
+        @edit() if not @field and boxed and valid kstr.colorRanges(@text)
 
-        if @type == 'add' and not @field.collapsed()
-            @cells.set_ch_fg @field.cells.x-@cells.x-1 0 '+' @color.add
+        if @field     ➜ @field.draw()
+        else if boxed ➜ @drawValue()
+
+        if @type == 'add' and boxed
+            @cells.set_ch_fg inset 0 '+' @color.add
 
 export configrow
