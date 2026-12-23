@@ -63,6 +63,7 @@ use ..           ◆ editor mode
         {cols rows} = @state.cells
         ⮐ @quit() if cols != @cols or rows != @rows or @state.s.lines != @lines
 
+        @pour() if @due > 0
         @paint()
 
     capture: ->
@@ -85,6 +86,7 @@ use ..           ◆ editor mode
                 body.wait = int(body.far*1.2 + Math.random()*12)
 
         ⮐ @quit() if empty @bodies
+        @findLines()
         @focus()
         @wake()
 
@@ -120,6 +122,105 @@ use ..           ◆ editor mode
 
         w = scale*wide
         {char:char fg:fg bg:cell.bg attr:attr scale:scale w:w h:scale mass:w*scale x:x y:y hx:x hy:y fx:x fy:y vx:0 vy:0}
+
+#!pour
+
+    findLines: ->
+
+        @queue = []
+        @due   = 0
+        @above = -1
+        @below = -1
+        @last  = -1
+
+        ⮐  if @state.rectree?
+
+        y   = @state.s.view[1]
+        row = -@state.s.scrollOffset
+
+        @above = y-1
+        @below = @lines.length-1
+
+        while y < @lines.length and row < @rows
+            row += @state.lineHeight y
+            y   += 1
+
+        @last = y-1
+
+    hasLines: -> @above >= 0 or @below > @last
+
+    takeLine: ->
+
+        if @above >= 0
+            @above -= 1
+            ⮐ [@above+1 true]
+
+        @below -= 1
+        [@below+1 false]
+
+    pour: ->
+
+        ed = editor.instances[@state.owner()]
+
+        while @due > 0 and @hasLines()
+
+            [y above] = @takeLine()
+            rows  = min @rows @state.lineHeight(y)
+            count = @queue.length
+
+            @wipe rows
+            ed.drawLine @lines[y] y 0 @state.lineScale(y)
+
+            for r in 0...rows
+                for x in 0...@cols
+                    body = @bodyAt x r
+                    continue if not body
+                    away       = int(Math.random()*@rows/2)
+                    body.hy    = above ? -body.h-away : @rows+away
+                    body.guest = true
+                    body.far   = @rows
+                    body.wait  = int(Math.random()*8)
+                    @queue.push body
+
+            @due -= 1 if @queue.length > count
+
+        @due = 0
+        @wake()
+
+    enter: ->
+
+        @queue = @queue.filter (body) =>
+
+            if body.wait > 0
+                body.wait -= 1
+                ⮐ true
+
+            not (@place(body body.hx) or @place(body int(Math.random()*@cols)))
+
+    place: body x ->
+
+        [gx gy] = @down
+        right   = @cols-body.w
+        bottom  = @rows-body.h
+
+        if gy
+            x = min x right
+            y = gy > 0 ? 0 : bottom
+        else
+            x = gx > 0 ? 0 : right
+            y = int(Math.random()*(bottom+1))
+
+        ⮐ false if not @free(body x y)
+
+        body.x  = x
+        body.y  = y
+        body.fx = x
+        body.fy = y
+        body.vx = gx + (Math.random()-0.5)*0.4
+        body.vy = gy*Math.random()*0.5
+        @put body body
+        @bodies.push body
+        @moved = true
 
 #!grid
 
@@ -172,6 +273,7 @@ use ..           ◆ editor mode
         [gx gy] = @down
         @moved  = false
         @turn  += 1
+        @enter()
         @bodies.sort (a b) -> (b.x-a.x)*gx + (b.y-a.y)*gy
         for body in @bodies
             @step body 0
@@ -273,8 +375,10 @@ use ..           ◆ editor mode
     goHome: ->
 
         @phase = 'home'
+        @queue = []
+        @due   = 0
         @age   = 0
-        far    = 1
+        far   = 1
         for body in @bodies
             far = max far body.far
         for body in @bodies
@@ -295,7 +399,8 @@ use ..           ◆ editor mode
             x = body.sx + (body.hx-body.sx)*e + Math.sin(Math.PI*t)*body.swirl
             y = body.sy + (body.hy-body.sy)*e
             body.x    = clamp 0 @cols-body.w Math.round(x)
-            body.y    = clamp 0 @rows-body.h Math.round(y)
+            body.y    = Math.round y
+            body.y    = clamp 0 @rows-body.h body.y if not body.guest
             body.home = t >= 1
             away     += 1 if not body.home
 
@@ -403,26 +508,34 @@ use ..           ◆ editor mode
         ⮐  if not @state.cells.isInsideEvent event
 
         if @phase == 'fall' and dir = gravity.DOWN[event.dir]
-            @wind dir[0]*0.5 dir[1]*0.3
+            if event.dir == 'down' and @hasLines() and @queue.length < @cols
+                @due += 1
+            else
+                @wind dir[0]*0.5 dir[1]*0.3
 
         redraw:true
 
 #!paint
 
-    paint: ->
+    wipe: rows ->
 
         cells = @state.cells
-        ed    = editor.instances[@state.owner()]
-        bg    = ed.color.bg
+        bg    = editor.instances[@state.owner()].color.bg
 
-        cells.erase_scaled 0 0 @cols-1 @rows-1
-        post.emit 'screen.erased' [cells.x cells.y cells.x+@cols cells.y+@rows]
-        ed.cursorIds = {}
+        cells.erase_scaled 0 0 @cols-1 rows-1
 
-        for y in 0...@rows
+        for y in 0...rows
             for x in 0...@cols
                 cells.set      x y ' ' null bg
                 cells.set_attr x y null null
+
+    paint: ->
+
+        cells = @state.cells
+
+        @wipe @rows
+        post.emit 'screen.erased' [cells.x cells.y cells.x+@cols cells.y+@rows]
+        editor.instances[@state.owner()].cursorIds = {}
 
         taken = new Uint8Array @cols*@rows
         @paintBodies cells taken true
@@ -432,6 +545,7 @@ use ..           ◆ editor mode
 
         for body in @bodies
             continue if (body.home == true) != home
+            continue if body.y < 0 or body.y+body.h > @rows
             continue if not @claim taken body
             cells.add_scaled body.x body.y body.char body.fg body.bg body.scale null body.attr
 
