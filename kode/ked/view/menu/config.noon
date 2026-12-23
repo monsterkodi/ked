@@ -109,8 +109,8 @@ diff
     ignore                  . words     . preset js                              . files to exclude from commit diffs
 
 project
-    maxDepth                . int       . preset 4 . min 1 . max 20             . folder levels that are indexed
-    ignore                  . list                                              . names that are not indexed
+    maxDepth                . int       . preset 6 . min 1 . max 20             . folder levels that are indexed
+    ignore                  . list      . preset node_modules .kkache ked.log   . names that are not indexed
 
 searcher
     exclude                 . words                                             . folders that are not searched

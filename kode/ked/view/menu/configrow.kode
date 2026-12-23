@@ -382,7 +382,7 @@ use                 ◆ configfold
         ⮐ char in '0123456789%' if @type == 'int'
         @isText()
 
-    takesWheel: event => @type in ['int' 'slider' 'choice'] and @isInBox(event.cell)
+    takesWheel: event => @type in ['int' 'slider'] and @isInBox(event.cell)
 
 #!layout
 
