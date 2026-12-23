@@ -74,6 +74,23 @@ missing = lines ext filter ->
         post.emit 'theme.vibrant' 1 1
         theme.message.error.fg ▸ original
 
+    ▸ other config changes don't recolor
+
+        saturate = color.saturate
+        colored  = 0
+        color.saturate = args… ->
+            colored += 1
+            saturate.apply color args
+
+        post.emit 'config.loaded' theme:{vibrant:1} zen:{enable:false}
+        post.emit 'config.loaded' theme:{vibrant:1 lightness:1}
+        colored ▸ 0
+        post.emit 'config.loaded' theme:{vibrant:0.5}
+        colored > 0 ▸ true
+
+        color.saturate = saturate
+        post.emit 'theme.vibrant' 1 1
+
     ▸ md punct
 
         lines = [

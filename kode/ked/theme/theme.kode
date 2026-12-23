@@ -35,11 +35,16 @@ vibrate = full live vf lf ->
         else if val is obj
             vibrate val live[key] vf lf
 
+applied = null
+
 setVibrant = vf lf=1.0 ->
 
     ⮐  if not (vf is num) or vf != vf
     lf = 1 if not (lf is num) or lf != lf
-    vibrate full_vibrant theme clamp(0 1 vf) 0.5+clamp(0 2 lf)/2
+    factors = [clamp(0 1 vf) 0.5+clamp(0 2 lf)/2]
+    ⮐  if factors eql applied
+    applied = factors
+    vibrate full_vibrant theme factors…
 
 onConfigLoaded = data -> setVibrant (data?.theme?.vibrant ? 0.8) (data?.theme?.lightness ? 1)
 
