@@ -180,6 +180,10 @@ use ../theme  ◆ theme
             if m.overDraw is func
                 m.overDraw()
 
+    @isCovered: state -> # true if a mode hides the text and the nodes
+
+        @isActive(state 'gravity') or @isActive(state 'koalminer')
+
     @fileLoaded: state file row col view ->
         
         for m in @active[state.name]

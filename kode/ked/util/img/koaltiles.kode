@@ -1,0 +1,155 @@
+
+■koaltiles
+
+    @STONES: [[178 150 112] [172 104 76] [124 142 172] [122 150 104] [158 122 164] [160 156 150] [196 168 92]]
+    @SPINS:  4
+
+    @cache:  {}
+    @cellsz: null
+
+#!noise
+
+    @hash: x y seed ->
+
+        h = Math.imul(x|0 374761393) + Math.imul(y|0 668265263) + Math.imul(seed|0 974711)
+        h = Math.imul(h^(h>>>13) 1274126177)
+        ((h^(h>>>16))>>>0) / 4294967295
+
+    @noise: x y seed ->
+
+        ix = Math.floor x
+        iy = Math.floor y
+        fx = x-ix
+        fy = y-iy
+        fx = fx*fx*(3-2*fx)
+        fy = fy*fy*(3-2*fy)
+        a  = @hash ix iy   seed
+        b  = @hash ix+1 iy seed
+        c  = @hash ix iy+1 seed
+        d  = @hash ix+1 iy+1 seed
+        (a+(b-a)*fx)*(1-fy) + (c+(d-c)*fx)*fy
+
+    @grain: x y seed -> @noise(x y seed)*0.6 + @noise(x*2.3 y*2.3 seed+1)*0.28 + @noise(x*5.1 y*5.1 seed+2)*0.12
+
+#!paint
+
+    @paint: w h name shade ->
+
+        rgba = Buffer.alloc w*h*4
+
+        for y in 0...h
+            for x in 0...w
+                [color light alpha] = shade x y
+                i = (y*w+x)*4
+                for c in 0..2
+                    rgba[i+c] = clamp 0 255 Math.round(color[c]*light)
+                rgba[i+3] = clamp 0 255 Math.round(255*alpha)
+
+        w:w h:h rgba:rgba name:name
+
+    @rock: w h stone spin ->
+
+        color  = @STONES[stone]
+        radius = min(w h)/2
+        turn   = spin*Math.PI*2/@SPINS
+        cos    = Math.cos turn
+        sin    = Math.sin turn
+        seed   = 11+stone*7
+
+        @paint w h 'rock' (x y) =>
+
+            u    = (x+0.5-w/2)/radius
+            v    = (y+0.5-h/2)/radius
+            tu   = u*cos + v*sin
+            tv   = v*cos - u*sin
+            a    = Math.atan2 tv tu
+            edge = 0.93 + 0.035*Math.sin(3*a+stone) + 0.025*Math.sin(5*a+2*stone)
+            r    = Math.sqrt(u*u+v*v)/edge
+
+            alpha = clamp 0 1 (1-r)*radius+0.5
+            ⮐ [color 0 0] if alpha <= 0
+
+            grain = @grain tu*2.6+9 tv*2.6+9 seed
+            bu    = @grain(tu*2.6+9.12 tv*2.6+9 seed) - grain
+            bv    = @grain(tu*2.6+9 tv*2.6+9.12 seed) - grain
+            nx    = u*0.95 - (bu*cos-bv*sin)*3.2
+            ny    = v*0.95 - (bv*cos+bu*sin)*3.2
+            nz    = Math.sqrt max(0.02 1-min(1 r*r))
+            len   = Math.sqrt nx*nx+ny*ny+nz*nz
+            light = max 0 (-0.48*nx-0.62*ny+0.62*nz)/len
+
+            shade = (0.26+0.92*light)*(0.72+0.56*grain)
+            shade = shade+0.5*Math.pow(light 14)
+
+            [color shade alpha]
+
+    @steel: w h variant color ->
+
+        rim = max 1 Math.round(w/16)
+        cx  = w*0.2
+        rr  = max 1 w*0.065
+
+        @paint w h 'steel' (x y) =>
+
+            streak = @noise x/w*3 y/h*22 variant*13+3
+            stain  = @grain x/w*3+variant*5 y/h*3 variant*17+5
+            light  = 0.5 + 0.2*streak + 0.45*stain
+
+            light *= 1.45 if x < rim or y < rim
+            light *= 0.45 if x >= w-rim or y >= h-rim
+
+            for px in [cx w-cx]
+                for py in [cx h-cx]
+                    dx = x+0.5-px
+                    dy = y+0.5-py
+                    d  = Math.sqrt dx*dx+dy*dy
+                    if d <= rr
+                        light = 0.95-0.5*(dx+dy)/rr
+                    else if d <= rr*1.5
+                        light *= 0.6
+
+            [color light 1]
+
+    @brick: w h variant color ->
+
+        course = h/4
+        length = w/2
+        gap    = max 1 Math.round(h/28)
+
+        @paint w h 'brick' (x y) =>
+
+            row   = Math.floor y/course
+            shift = row%2 ? length/2 : 0
+            col   = Math.floor((x+shift)/length)
+            bx    = (x+shift)-col*length
+            by    = y-row*course
+            grain = @grain x/w*7 y/h*7 variant*3+row
+
+            ⮐ [[58 52 50] 0.7+0.5*grain 1] if bx < gap or by < gap
+
+            light = 0.72 + 0.4*@hash(col%2 row 3) + 0.35*(grain-0.5)
+            light *= 1.25 if by < gap*2
+            light *= 0.72 if by >= course-gap
+
+            [color light 1]
+
+#!get
+
+    @get: t kind variant color w h ->
+
+        if not (t.cellsz eql @cellsz)
+            for key,img of @cache
+                t.deleteImage img.id if img.id
+            @cache  = {}
+            @cellsz = [t.cellsz[0] t.cellsz[1]]
+
+        w = w*@cellsz[0]
+        h = h*@cellsz[1]
+
+        key = "#{kind} #{variant} #{color} #{w} #{h}"
+        @cache[key] ?= switch kind
+            'rock'  ➜ @rock  w h Math.floor(variant/@SPINS) variant%@SPINS
+            'steel' ➜ @steel w h variant color
+            'brick' ➜ @brick w h variant color
+
+export koaltiles

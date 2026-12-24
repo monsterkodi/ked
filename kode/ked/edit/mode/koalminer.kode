@@ -1,0 +1,844 @@
+use ../../../kxk   ▪ post kseg
+use ../../util/img ◆ koaltiles
+use ..             ◆ editor mode
+
+■koalminer
+
+    @STEP:   120
+    @FRAME:  40
+    @REVEAL: 30
+    @GLOW:   75
+    @WIDTH:  40
+    @HEIGHT: 22
+    @LIVES:  3
+    @DIRS:   [[0 -1] [1 0] [0 1] [-1 0]]
+    @KEYS:   {up:0 right:1 down:2 left:3 w:0 d:1 s:2 a:3}
+    @ICONS:  {me:'🐨' gem:'💎' bug:'🦋' bee:'🐝' boom:'💥'}
+    @SPECKS: '····∙··˙··,· '
+    @GOLD:   [255 205 90]
+    @SAVE:   'editor▸koalminer'
+    @CODES:  {steel:'S' brick:'B' dirt:'d' me:'K' exit:'E'}
+    @THEMES: [
+        {ground:[44 31 20] speck:[84 62 40]  brick:[150 70 48]  steel:[96 106 128]}
+        {ground:[22 36 24] speck:[50 80 50]  brick:[138 96 62]  steel:[112 118 98]}
+        {ground:[20 28 48] speck:[50 68 108] brick:[122 76 130] steel:[84 112 128]}
+        {ground:[40 24 44] speck:[84 54 92]  brick:[60 118 114] steel:[122 100 130]}
+        {ground:[52 24 18] speck:[104 54 40] brick:[132 112 74] steel:[116 104 98]}
+        {ground:[32 33 37] speck:[70 72 80]  brick:[96 76 160]  steel:[104 110 116]}
+        ]
+
+    @: @state ->
+
+        @name  = 'koalminer'
+        @phase = 'done'
+
+    start: ->
+
+        @text    = null
+        @held    = []
+        @tap     = null
+        @grab    = false
+        @near    = true
+        @paused  = false
+        @resumed = false
+        @steps   = 0
+        @flash   = 0
+        @elapsed = 0
+        @pulse   = 0
+        @glow    = 0
+        @sprites = []
+        @best    = ked.session.get "#{koalminer.SAVE}▸best" 0
+        @phase   = 'start'
+        @term    = @state.cells.screen.t
+        @term.on 'release'       @onRelease
+        post.on  'screen.erased' @onErased
+        post.emit 'redraw'
+
+    stop: ->
+
+        @save()
+        clearTimeout @timer
+        @timer = null
+        @phase = 'done'
+        @term?.removeListener 'release'       @onRelease
+        post.removeListener   'screen.erased' @onErased
+        post.emit 'redraw'
+
+    quit: ->
+
+        ⮐  if @phase == 'done'
+        @save()
+        clearTimeout @timer
+        @phase = 'done'
+        @timer = setTimeout (=> mode.stop @state @name) 0
+
+    editor: -> editor.instances[@state.owner()]
+
+    textLoaded:  -> @quit()
+    viewChanged: -> @quit() if @text
+
+#!session
+
+    newGame: ->
+
+        @lives   = koalminer.LIVES
+        @score   = 0
+        @cave    = 1
+        @paused  = false
+        @resumed = false
+        @hash    = @mine
+        @dig()
+
+    save: =>
+
+        ⮐  if @phase in ['done' 'start']
+
+        ked.session.set "#{koalminer.SAVE}▸best" @best
+
+        game = cave:@cave lives:@lives score:@score hash:@hash
+
+        switch @phase
+            'play'
+                game.time  = Math.ceil @time
+                game.found = @found
+                game.grid  = @grid.map(@encode).join ''
+            'won'
+                game.cave  += 1
+                game.score += Math.ceil(max(0 @time))
+            'dead'
+                game.lives -= 1
+
+        if @phase == 'over' or game.lives <= 0
+            ked.session.del "#{koalminer.SAVE}▸game"
+        else
+            ked.session.set "#{koalminer.SAVE}▸game" game
+
+    resume: ->
+
+        game = ked.session.get "#{koalminer.SAVE}▸game"
+
+        ⮐ false if not game?.cave or not game.lives
+
+        @cave  = game.cave
+        @lives = game.lives
+        @score = game.score
+        @hash  = game.hash
+
+        @dig()
+
+        if game.grid?.length == @grid.length
+            @grid  = Array.from(game.grid).map @decode
+            @time  = game.time
+            @found = game.found
+            @open  = @found >= @needed
+            for o,i in @grid
+                x = i % koalminer.WIDTH
+                y = Math.floor i/koalminer.WIDTH
+                [@px @py] = [x y] if o?.k == 'me'
+                [@ex @ey] = [x y] if o?.k == 'exit'
+
+        @paused  = true
+        @resumed = true
+        true
+
+    encode: o =>
+
+        ⮐ '_' if not o
+
+        switch o.k
+            'rock' ➜ o.falling ? 'r' : 'R'
+            'gem'  ➜ o.falling ? 'g' : 'G'
+            'bug'  ➜ "#{o.dir}"
+            'bee'  ➜ "#{o.dir+4}"
+            'boom' ➜ o.gem ? 'G' : '_'
+                   ➜ koalminer.CODES[o.k]
+
+    decode: c =>
+
+        ⮐ null if c == '_'
+
+        for k,code of koalminer.CODES
+            ⮐ @thing k if code == c
+
+        if c in ['r' 'R' 'g' 'G']
+            o = @thing(c.toLowerCase() == 'r' ? 'rock' : 'gem')
+            o.falling = c in ['r' 'g']
+            ⮐ o
+
+        n = parseInt c
+        o = @thing(n < 4 ? 'bug' : 'bee')
+        o.dir = n % 4
+        o
+
+#!random
+
+    random: ->
+
+        @seed = (@seed*16807) % 2147483647
+        @seed/2147483647
+
+    pick: lo hi -> lo+Math.floor(@random()*(hi-lo+1))
+
+#!cave
+
+    at:  x y   -> @grid[y*koalminer.WIDTH+x]
+    set: x y o -> @grid[y*koalminer.WIDTH+x] = o
+
+    thing: kind -> {k:kind turn:@turn falling:false dir:0 age:0 look:Math.floor(Math.random()*koaltiles.STONES.length*koaltiles.SPINS)}
+
+    spin: o dx ->
+
+        n = koaltiles.SPINS
+        o.look += (o.look%n+dx+n)%n - o.look%n
+
+    kindAt: x y -> @at(x y)?.k
+
+    dig: ->
+
+        @turn   = 0
+        @cover  = koalminer.REVEAL
+        @glow   = koalminer.GLOW
+        @theme  = koalminer.THEMES[(@cave-1) % koalminer.THEMES.length]
+        @time  = max 80 160-@cave*10
+        @needed = min 24 10+@cave*2
+        @found  = 0
+        @pushed = 0
+        @open   = false
+        @camera = null
+        @phase  = 'play'
+        @seed   = (@hash+@cave*7919) % 2147483646 + 1
+        @seed0  = @seed
+        @soil   = []
+
+        for i in 0...100
+            @fill()
+            break if @isFair()
+
+        @save()
+
+    fill: ->
+
+        w = koalminer.WIDTH
+        h = koalminer.HEIGHT
+
+        @grid = new Array(w*h).fill null
+        rocks = min 0.22 0.12+@cave*0.01
+
+        for y in 0...h
+            for x in 0...w
+                if x == 0 or y == 0 or x == w-1 or y == h-1
+                    @set x y @thing('steel')
+                    continue
+                r = @random()
+                if r < rocks
+                    @set x y @thing('rock')
+                else if r < rocks+0.08
+                    @set x y null
+                else
+                    @set x y @thing('dirt')
+
+        for i in 0...4
+            length = @pick 6 16
+            x = @pick 3 w-4-length
+            y = @pick 4 h-4
+            for n in 0...length
+                @set x+n y @thing('brick')
+
+        for i in 0...@needed+8
+            @set @pick(1 w-2) @pick(1 h-2) @thing('gem')
+
+        for i in 0...min(8 1+@cave)
+            @room 'bug'
+
+        for i in 0...min(6 @cave-1)
+            @room 'bee'
+
+        @px = 3
+        @py = 3
+        for y in 1..5
+            for x in 1..6
+                @set x y @thing('dirt')
+        @set @px @py @thing('me')
+
+        @ex = w-2
+        @ey = @pick 3 h-3
+        @set @ex @ey @thing('exit')
+        @set @ex-1 @ey @thing('dirt')
+        @set @ex-1 @ey-1 @thing('dirt')
+
+    room: kind ->
+
+        w = kind == 'bug' ? 7 : 1
+        h = kind == 'bug' ? 1 : 5
+        x = @pick 10 koalminer.WIDTH-4-w
+        y = @pick 3 koalminer.HEIGHT-3-h
+
+        for r in y-1..y+h
+            for c in x-1..x+w
+                @set c r @thing('dirt')
+
+        for r in y...y+h
+            for c in x...x+w
+                @set c r null
+
+        @set x y @thing(kind)
+
+    isFair: ->
+
+        w     = koalminer.WIDTH
+        seen  = new Set [@py*w+@px]
+        queue = [[@px @py]]
+        gems  = 0
+        exit  = false
+
+        while queue.length
+            [x y] = queue.pop()
+            for d in koalminer.DIRS
+                nx = x+d[0]
+                ny = y+d[1]
+                id = ny*w+nx
+                k  = @kindAt nx ny
+                exit = true if k == 'exit'
+                continue if seen.has(id) or k in ['steel' 'brick' 'rock' 'exit']
+                seen.add id
+                gems += 1 if k == 'gem'
+                queue.push [nx ny]
+
+        exit and gems >= @needed
+
+#!time
+
+    wake: ->
+
+        ⮐  if @phase == 'done'
+        @timer ?= setTimeout @tick @delay()
+
+    delay: -> (@cover > 0 or @glow > 0 and not @isPaused()) ? koalminer.FRAME : koalminer.STEP
+
+    tick: =>
+
+        @timer = null
+        ⮐  if @phase == 'done'
+
+        delay    = @delay()
+        paused   = @isPaused()
+        @pulse  += delay/koalminer.FRAME
+
+        if @cover > 0
+            @cover -= 1
+        else if not paused
+            @glow     = max 0 @glow-1
+            @elapsed += delay
+            if @elapsed >= koalminer.STEP
+                @elapsed = 0
+                @step()
+
+        @save() if paused and not @rested or @steps % 40 == 39
+        @rested = paused
+
+        post.emit 'redraw'
+        @wake()
+
+    isPaused: -> @paused or not @term.hasFocus or not @editor().hasFocus()
+
+    step: ->
+
+        @steps += 1
+        @flash  = max 0 @flash-1
+
+        @scan() if @phase != 'won'
+
+        switch @phase
+            'play'
+                @time -= koalminer.STEP/1000
+                @explode @px @py if @time <= 0
+            'won'
+                if @time > 0
+                    bonus   = min 5 Math.ceil(@time)
+                    @time  -= bonus
+                    @score += bonus
+                else
+                    @cave += 1
+                    @dig()
+            'dead'
+                @wait -= 1
+                @revive() if @wait <= 0
+
+        @best = max @best @score
+
+    revive: ->
+
+        @lives -= 1
+        if @lives > 0
+            @dig()
+        else
+            @phase = 'over'
+            @save()
+
+    scan: ->
+
+        @turn += 1
+        for y in 1...koalminer.HEIGHT-1
+            for x in 1...koalminer.WIDTH-1
+                o = @at x y
+                continue if not o or o.turn == @turn
+                switch o.k
+                    'rock' 'gem' ➜ @drop o x y
+                    'bug' 'bee'  ➜ @flutter o x y
+                    'boom'       ➜ @burn o x y
+                    'me'         ➜ @walk o
+
+    move: o x y nx ny ->
+
+        o.turn = @turn
+        @set x y null
+        @set nx ny o
+
+#!things
+
+    isSlope: o -> o.k == 'brick' or (o.k in ['rock' 'gem'] and not o.falling)
+
+    drop: o x y ->
+
+        below = @at x y+1
+
+        if not below
+            o.falling = true
+            ⮐ @move o x y x y+1
+
+        if o.falling and below.k in ['me' 'bug' 'bee']
+            ⮐ @explode x y+1
+
+        if @isSlope below
+            for dx in [-1 1]
+                if not @at(x+dx y) and not @at(x+dx y+1)
+                    o.falling = true
+                    @spin o dx
+                    ⮐ @move o x y x+dx y
+
+        o.falling = false
+
+    flutter: o x y ->
+
+        for d in koalminer.DIRS
+            ⮐ @explode(x y) if @kindAt(x+d[0] y+d[1]) == 'me'
+
+        hand = o.k == 'bug' ? 1 : -1
+
+        for dir in [(o.dir+hand+4)%4 o.dir]
+            d = koalminer.DIRS[dir]
+            if not @at(x+d[0] y+d[1])
+                o.dir = dir
+                ⮐ @move o x y x+d[0] y+d[1]
+
+        o.dir = (o.dir-hand+4)%4
+
+    burn: o x y ->
+
+        o.age += 1
+        ⮐  if o.age < 4
+        @set x y (o.gem ? @thing('gem') : null)
+
+    explode: x y ->
+
+        gem = @kindAt(x y) == 'bug'
+
+        for r in y-1..y+1
+            for c in x-1..x+1
+                k = @kindAt c r
+                continue if k in ['steel' 'exit']
+                if k == 'me'
+                    @phase = 'dead'
+                    @wait  = 16
+                boom = @thing 'boom'
+                boom.gem = gem
+                @set c r boom
+
+#!koala
+
+    wish: ->
+
+        dir  = @tap ? @held[-1]
+        @tap = null
+        dir
+
+    walk: o ->
+
+        dir = @wish()
+
+        if not dir?
+            @pushed = 0
+            ⮐
+
+        @glow = min @glow 12
+
+        [dx dy] = koalminer.DIRS[dir]
+        x = @px+dx
+        y = @py+dy
+        k = @kindAt x y
+
+        if k == 'rock' and dx and not @at(x y).falling and not @at(x+dx y)
+            @pushed += 1
+            ⮐  if @pushed < 3
+            @spin @at(x y) dx
+            @move @at(x y) x y x+dx y
+            k = null
+
+        @pushed = 0
+
+        if k == 'exit' and @open
+            @move o @px @py x y
+            @px = x
+            @py = y
+            @phase = 'won'
+            ⮐
+
+        ⮐  if k and k not in ['dirt' 'gem']
+
+        @collect() if k == 'gem'
+
+        ⮐ @set x y null if @grab
+
+        @move o @px @py x y
+        @px = x
+        @py = y
+
+    collect: ->
+
+        @found += 1
+        @score += @found > @needed ? 15 : 10
+
+        if @found == @needed
+            @open  = true
+            @flash = 3
+
+#!input
+
+    onKey: key event ->
+
+        ⮐ false if @phase == 'done'
+
+        if key == 'esc'
+            @quit()
+            ⮐ true
+
+        if @phase == 'over'
+            @newGame() if key in ['space' 'return']
+            ⮐ true
+
+        name = event?.key ? key
+
+        if name == 'shift'
+            @grab = true
+            ⮐ true
+
+        dir = koalminer.KEYS[name]
+
+        if dir? and key in [name 'shift+'+name]
+            @paused = false
+            @grab   = key != name
+            @tap    = dir if event?.type != 'repeat' or not @releases
+            @held.push dir if @releases and dir not in @held
+            ⮐ true
+
+        switch key
+            'p' 'space' ➜ @paused = not @paused
+            'n'         ➜ @newGame() if @paused
+            'tab'       ➜ @near = not @near ; @camera = null
+            'r'         ➜ @explode @px @py if @phase == 'play' and @cover <= 0
+
+        true
+
+    onRelease: combo event =>
+
+        @releases = true
+        @grab     = false if event.key == 'shift'
+        dir       = koalminer.KEYS[event.key]
+        @held     = @held.filter (d) -> d != dir
+
+    mouseItems: -> @phase == 'done' ? [] : [@]
+
+    onMouse: event ->
+
+        ⮐  if event.handled or not @state.cells.isInsideEvent(event)
+        post.emit 'focus' @state.owner() if event.type == 'press'
+        redraw:true
+
+    onWheel: event -> redraw:true if @state.cells.isInsideEvent(event)
+
+#!paint
+
+    overDraw: ->
+
+        ⮐  if @phase == 'done'
+
+        @capture() if not @text
+        ⮐ @quit() if @state.s.lines != @lines
+
+        @held = [] if @isPaused()
+        @paint()
+        @wake()
+
+    capture: ->
+
+        {cols rows screen} = @state.cells
+
+        @lines = @state.s.lines
+        @hash  = 1
+        @text  = []
+
+        for y in 0...rows
+            line = []
+            for x in 0...cols
+                cell = screen.c[@state.cells.y+y][@state.cells.x+x]
+                wide = x+1 < cols and @state.cells.get_char(x+1 y) == null
+                char = (cell.block or wide or not cell.char) ? ' ' : cell.char
+                line.push char
+                @hash = (@hash*31+char.codePointAt(0)) % 2147483647
+            @text.push line
+
+        @mine = @hash
+        post.emit 'focus' @state.owner()
+        @newGame() if not @resume()
+
+    look: vw vh ->
+
+        @camera ?= [@px-Math.floor(vw/2) @py-Math.floor(vh/2)]
+        [cx cy] = @camera
+
+        cx = min cx @px-Math.floor(vw/3)
+        cx = max cx @px-Math.floor(vw*2/3)
+        cy = min cy @py-Math.floor(vh/3)
+        cy = max cy @py-Math.floor(vh*2/3)
+
+        cx = clamp 0 koalminer.WIDTH-vw  cx
+        cy = clamp 0 koalminer.HEIGHT-vh cy
+
+        @camera = [cx cy]
+
+    paint: ->
+
+        cells = @state.cells
+        {cols rows} = cells
+
+        @bg = @editor().color.bg
+        @bg = [90 90 120] if @flash > 0
+
+        @sprites = []
+        cells.erase_scaled 0 0 cols-1 rows-1
+        @editor().cursorIds = {}
+
+        for y in 0...rows
+            for x in 0...cols
+                cells.set      x y ' ' null @bg
+                cells.set_attr x y null null
+
+        near  = @near and @term.textSizing and cols >= 80 and rows >= 25
+        scale = near ? 2 : 1
+        vw    = min koalminer.WIDTH Math.floor(cols/(2*scale))
+        width = vw*2*scale
+        large = near and rows >= koalminer.HEIGHT*scale+3
+        items = @statusItems width large
+        vh    = min koalminer.HEIGHT Math.floor((rows-items.scale)/scale)
+        left  = Math.floor (cols-width)/2
+        top   = Math.floor (rows-items.scale-vh*scale)/2
+        above = top+items.scale
+
+        [cx cy] = @look vw vh
+
+        @light()
+
+        for y in 0...vh
+            for x in 0...vw
+                @paintTile cells left+x*2*scale above+y*scale cx+x cy+y scale
+
+        @paintStatus  cells left top width items
+        @paintMessage cells left+(@px-cx)*2*scale above+(@py-cy)*scale above
+
+#!light
+
+    light: ->
+
+        @ground = [0..4].map (i) => @theme.ground.map (c) -> Math.round c*(0.8+i*0.1)
+        @shines = @cover > 0 or @glow > 0
+        shown   = (koalminer.REVEAL-@cover)/koalminer.REVEAL
+        @iris   = @cover > 0 ? 1.5+46*Math.pow(shown 1.6) : Infinity
+        @ring   = 9*(1-(@pulse % 22)/22)
+        @bright = min 1 @glow/12
+
+    distance: ex ey -> Math.sqrt (ex-@px-0.5)**2+(ey-@py-0.5)**2
+
+    shine: ex ey bg ->
+
+        d = @distance ex ey
+        ⮐ [8 8 10] if d > @iris
+        ⮐ bg if d > 10
+
+        ring = 0.55*max(0 1-Math.abs(d-@ring)/0.9)
+        halo = 0.5*max(0 1-d/2.4)
+        glow = Math.round(max(ring halo)*@bright*10)/10
+        ⮐ bg if glow <= 0
+        bg.map (c i) -> Math.round c+(koalminer.GOLD[i]-c)*glow
+
+#!tiles
+
+    paintTile: cells x y gx gy scale ->
+
+        o = @at gx gy
+        k = o?.k
+
+        ⮐ @paintGround(cells x y gx gy scale false) if @shines and @distance(gx+0.5 gy+0.5) > @iris
+        ⮐ @paintGround(cells x y gx gy scale k) if not k or k == 'dirt'
+
+        place  = (gx*7+gy*13) % 4
+        buried = k in ['rock' 'gem'] and not koalminer.DIRS.some((d) => not @at(gx+d[0] gy+d[1]))
+
+        @paintGround cells x y gx gy scale 'soil' if buried and k == 'rock'
+
+        switch k
+            'steel' ➜ @paintSprite cells x y scale 'steel' place @theme.steel
+            'brick' ➜ @paintSprite cells x y scale 'brick' place @theme.brick
+            'rock'  ➜ @paintSprite cells x y scale 'rock'  o.look koaltiles.STONES[Math.floor(o.look/koaltiles.SPINS)]
+            'exit'
+                bg = (@open and @steps % 4 < 2) ? koalminer.GOLD : @theme.steel
+                @paintSprite cells x y scale 'steel' place @theme.steel if not @open
+                cells.add_scaled x y (@open ? '🚪' : '🔒') null bg scale
+            ➜
+                bg = buried ? @ground[@soilAt(gx+0.5 gy+0.5)] : @bg
+                bg = @shine gx+0.5 gy+0.5 bg if @shines
+                cells.add_scaled x y koalminer.ICONS[k] null bg scale
+
+    paintSprite: cells x y scale kind variant fg ->
+
+        if @term.textSizing and valid @term.cellsz
+            img      = koaltiles.get @term kind variant fg 2*scale scale
+            sx       = cells.x+x
+            sy       = cells.y+y
+            [id pid] = @term.placeImg img sx sy 0 0 img.w img.h -1
+            @term.showImg id pid
+            @sprites.push [id pid sx sy sx+2*scale-1 sy+scale-1]
+            ⮐
+
+        if kind == 'rock'
+            cells.add_scaled x       y '\ue0b6' fg @bg scale
+            cells.add_scaled x+scale y '\ue0b4' fg @bg scale
+            ⮐
+
+        for r in 0...scale
+            for c in 0...2*scale
+                cells.set x+c y+r (kind == 'brick' ? '▁' : '░') fg.map((v) -> Math.round v/2) fg
+
+    onErased: rect =>
+
+        [x1 y1 x2 y2] = rect
+        for [id pid l t r b] in @sprites
+            @term.hideImg id pid if l <= x2 and r >= x1 and t <= y2 and b >= y1
+
+    paintGround: cells x y gx gy scale kind ->
+
+        ⮐  if not kind and not @shines
+
+        for r in 0...scale
+            for c in 0...2*scale
+                ex   = gx+(c+0.5)/(2*scale)
+                ey   = gy+(r+0.5)/scale
+                char = ' '
+                bg   = @bg
+                bg   = @ground[@soilAt(ex ey)] if kind
+                if kind == 'dirt' and not (@shines and @distance(ex ey) > @iris)
+                    line = @text[(gy*scale+r) % @text.length]
+                    char = line[(gx*2*scale+c) % line.length]
+                    char = koalminer.SPECKS[Math.floor(koaltiles.hash(gx*4+c gy*2+r 7)*koalminer.SPECKS.length)] if char == ' '
+                bg = @shine ex ey bg if @shines
+                cells.set x+c y+r char @theme.speck bg
+
+    soilAt: ex ey ->
+
+        i = Math.floor(ey*2)*koalminer.WIDTH*4+Math.floor(ex*4)
+        @soil[i] ?= clamp 0 4 Math.floor(koaltiles.noise(ex*0.55 ey*0.55 @seed0)*5)
+
+#!text
+
+    textWidth: text -> Array.from(text).reduce(((sum char) -> sum+max(1 kseg.segWidth(char))) 0)
+
+    paintText: cells x y text fg bg scale ->
+
+        for char in Array.from text
+            x += cells.add_scaled x y char fg bg scale null 'b'
+        x
+
+    statusItems: width large ->
+
+        time  = Math.ceil max(0 @time)
+        blink = @steps % 4 < 2
+
+        items = [
+            {width:6 text:'🐨'.repeat(@lives)}
+            {width:7 text:"💎#{@found}/#{@needed}" fg:(@open ? [120 255 120] : [150 220 255])}
+            {width:5 text:"⏳#{time}" fg:((time <= 20 and blink) ? [255 90 90] : [230 230 230])}
+            {width:7 text:"cave #{@cave}" fg:koalminer.GOLD}
+            {width:7 text:"⭐#{@score}" fg:[230 230 230]}
+            {width:9 text:"best #{@best}" fg:[150 150 165]}
+            ]
+
+        space = (scale) -> Math.floor(width/scale) - items.reduce(((sum item) -> sum+item.width) 0)
+
+        scale = @term.textSizing ? (large ? 3 : 2) : 1
+        items.pop() if space(scale) < items.length-1
+        scale -= 1 while scale > 1 and space(scale) < items.length-1
+
+        items:items scale:scale gap:max(1 Math.floor(space(scale)/(items.length-1)))
+
+    paintStatus: cells left top width status ->
+
+        {items scale gap} = status
+
+        for item in items
+            @paintText cells left top item.text item.fg @bg scale
+            left += (item.width+gap)*scale
+
+    message: ->
+
+        ⮐ ['game over' "#{@score} points · space digs again"]                  if @phase == 'over'
+        ⮐ ['welcome back' "cave #{@cave} · space goes on · n starts over"]     if @resumed and @paused
+        ⮐ ['pause' 'space goes on · n starts over']                            if @paused
+        ⮐ ['pause']                                                            if @isPaused()
+        ⮐ ["cave #{@cave}" "find #{@needed} diamonds"]                         if @phase == 'play' and (@cover > 0 or @glow > 12)
+        []
+
+    paintMessage: cells kx ky above ->
+
+        texts = @message()
+        ⮐  if empty texts
+
+        {cols rows} = cells
+        bg    = [26 24 32]
+        lines = texts.map (text i) =>
+            size   = @textWidth text
+            scale  = @term.textSizing ? 3-i : 1
+            scale -= 1 while scale > 1 and size*scale+8 > cols
+            text:text scale:scale width:size*scale fg:(i ? [220 220 230] : koalminer.GOLD)
+
+        w = min cols 8+lines.reduce(((most line) -> max(most line.width)) 0)
+        h = lines.reduce(((sum line) -> sum+line.scale+1) 3)
+        x = Math.floor (cols-w)/2
+        y = max 0 Math.floor((rows-h)/2)
+
+        if x-6 <= kx <= x+w+2 and y-3 <= ky <= y+h
+            y = ky < rows/2 ? max(0 rows-h-2) : above+1
+
+        cells.erase_blocks x y x+w-1 y+h-1
+        post.emit 'screen.erased' [cells.x+x cells.y+y cells.x+x+w-1 cells.y+y+h-1]
+
+        for r in y...y+h
+            for c in x...x+w
+                cells.set c r ' ' null bg
+
+        cells.draw_frame x y x+w-1 y+h-1 fg:koalminer.GOLD bg:bg
+
+        y += 2
+        for line in lines
+            @paintText cells x+Math.floor((w-line.width)/2) y line.text line.fg bg line.scale
+            y += line.scale+1
+
+export koalminer

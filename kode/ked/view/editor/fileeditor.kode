@@ -33,6 +33,7 @@ use                 ◆ mapscr
             'markd'
             'spell'
             'gravity'
+            'koalminer'
             ]
         
         super screen name features
@@ -89,7 +90,7 @@ use                 ◆ mapscr
 
     cellRectColor: => (@state.popoEditorWithFocus() ? @).mainCursorColor()
 
-    popupVisible: => view.currentPopup?.visible() or mode.isActive(@state 'gravity')
+    popupVisible: => view.currentPopup?.visible() or mode.isCovered(@state)
 
     onCellsRect: rect => @state.setCellRect rect @popupVisible() @cellRectColor()
 
@@ -332,7 +333,7 @@ use                 ◆ mapscr
         
         ⮐  if event.cell[1] >= @cells.y + @cells.rows
 
-        if @state.rectree? and not mode.isActive(@state 'gravity')
+        if @state.rectree? and not mode.isCovered(@state)
             ⮐  if not @cells.isInsideEvent event
             if view = @state.popoViewForEvent event
                 ⮐ ret if ret = view.onWheel event

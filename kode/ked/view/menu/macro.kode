@@ -47,6 +47,7 @@ use                 ◆ inputchoice
             brckts
             spell
             gravity
+            koalminer
             zen
             """
 
@@ -150,6 +151,7 @@ use                 ◆ inputchoice
                 'brckts'  ➜ @modeState('brckts').toggleMode 'brckts'
                 'spell'   ➜ @modeState('spell').toggleMode 'spell'
                 'gravity' ➜ @modeState('gravity').toggleMode 'gravity'
+                'koalminer' ➜ @modeState('koalminer').toggleMode 'koalminer'
                 
         @hide()
         true

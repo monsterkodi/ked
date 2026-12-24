@@ -453,6 +453,8 @@ use ..           ◆ editor mode
 
     punch: x y radius ->
 
+        ⮐  if radius <= 0
+
         @bodies = @bodies.filter (body) =>
 
             dx = max 0 (body.x-x) (x-body.x-body.w+1)
