@@ -1,4 +1,4 @@
-use ../../../kxk ▪ post
+use ../../../kxk ▪ post util
 use ../../util   ◆ config sound synth rainsounds
 use ..           ◆ editor mode
 
@@ -32,11 +32,10 @@ use ..           ◆ editor mode
         @turn   = 0
         @rain   = [0 0 0]
         @hits   = [0 0 0]
-        @clonk  = null
+        @ting   = null
         @played = {}
         @brush  = {name:'brush0' tone:gravity.BRUSH push:0 level:0 x:0}
         @gust   = {name:'wind0'  tone:gravity.WIND  push:0 level:0 x:0}
-        log "start #{@name}"
         sound.start @name synth.samples(rainsounds)
         post.emit 'redraw'
 
@@ -84,12 +83,11 @@ use ..           ◆ editor mode
 
     rattle: body speed ->
 
-        ⮐  if speed < gravity.QUIET
         force = min 1 speed/2.5
 
         if body.scale > 1
             force *= min 1 0.3+body.scale*0.12
-            @clonk = {force:force x:body.x+body.w/2 scale:body.scale} if force > (@clonk?.force ? 0)
+            @ting  = {force:force x:body.x+body.w/2 scale:body.scale} if force > (@ting?.force ? 0)
             ⮐
 
         zone = min 2 Math.floor(body.x/@cols*3)
@@ -107,13 +105,13 @@ use ..           ◆ editor mode
                 loud = min 0.5 0.01+0.01*Math.sqrt(1+@rain[zone])
                 sound.play synth.variant(rainsounds kind) loud*volume (zone-1)*0.6
 
-            if @clonk
-                pitch = clamp 0 5 6-@clonk.scale
-                @hear 'knock' @clonk.force*0.6 @clonk.x 60 pitch
+            if @ting
+                pitch = clamp(0 7 11-2*@ting.scale) + util.randInt(3)
+                @hear 'ting' @ting.force*0.5 @ting.x 80 pitch
 
         @rain  = [0 0 0]
         @hits  = [0 0 0]
-        @clonk = null
+        @ting  = null
 
     stir: air force x=@cols/2 ->
 
@@ -433,7 +431,7 @@ use ..           ◆ editor mode
     hit: body sx sy ->
 
         speed = sx ? body.vx : body.vy
-        @rattle body abs(speed)
+        @rattle body abs(speed) if abs(speed) > (sx ? 1.6*gravity.QUIET : gravity.QUIET)
         @bump body sx sy speed if abs(speed) > 0.5
 
         if sx == @down[0] and sy == @down[1] and @slide body

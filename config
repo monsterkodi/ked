@@ -20,7 +20,7 @@ mouse
             wheelSteps      1
             wheelSpeedup    2
 mapScroll
-            enable          false
+            enable          true
             clickOffset     5
 scale
             enable  true
