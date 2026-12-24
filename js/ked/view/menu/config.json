@@ -400,9 +400,15 @@
   "gravity": {
     "hillslope": {
       "int": null,
-      "preset": 1,
+      "preset": 2,
       "min": 1,
       "the": "larger the flatter the hills"
+    },
+    "punchhole": {
+      "int": null,
+      "preset": 4,
+      "min": 0,
+      "mouse": "click blast radius"
     }
   },
   "fishy": {

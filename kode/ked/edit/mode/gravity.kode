@@ -11,6 +11,7 @@ use ..           ◆ editor mode
     @SPEED:  4
     @CHAIN:  60
     @FLIGHT: 24
+    @SPARKS: '·∗✶✸✹❈'
     @DOWN:   {up:[0 -1] down:[0 1] left:[-1 0] right:[1 0]}
 
     @: @state ->
@@ -74,6 +75,8 @@ use ..           ◆ editor mode
         @rows   = @state.cells.rows
         @grid   = new Array(@cols*@rows).fill null
         @bodies = []
+        @gone   = []
+        @sparks = []
 
         [cx cy] = editor.instances[@state.owner()].cursorCell @state.mainCursor()
 
@@ -298,6 +301,7 @@ use ..           ◆ editor mode
         @moved  = false
         @turn  += 1
         @enter()
+        @glow()
         @bodies.sort (a b) -> (b.x-a.x)*gx + (b.y-a.y)*gy
         for body in @bodies
             @step body 0
@@ -398,11 +402,14 @@ use ..           ◆ editor mode
 
     goHome: ->
 
-        @phase = 'home'
-        @queue = []
-        @due   = 0
-        @age   = 0
-        far   = 1
+        @phase  = 'home'
+        @bodies = @bodies.concat @gone
+        @gone   = []
+        @sparks = []
+        @queue  = []
+        @due    = 0
+        @age    = 0
+        far     = 1
         for body in @bodies
             far = max far body.far
         for body in @bodies
@@ -443,6 +450,32 @@ use ..           ◆ editor mode
         ⮐ null if r > radius
         f  = (1-r/radius)/Math.sqrt(body.mass)
         [f dx/d-gx*0.7 dy/d-gy*0.7]
+
+    punch: x y radius ->
+
+        @bodies = @bodies.filter (body) =>
+
+            dx = max 0 (body.x-x) (x-body.x-body.w+1)
+            dy = max 0 (body.y-y) (y-body.y-body.h+1)
+            d  = Math.hypot dx/2 dy
+
+            ⮐ true if d > radius*(0.85+Math.random()*0.15)
+
+            @put body null
+            body.glow = 2+int(d/radius*4)
+            @sparks.push body
+            @gone.push body if not body.guest
+            false
+
+    glow: ->
+
+        ⮐  if empty @sparks
+
+        for body in @sparks
+            body.glow -= 1
+
+        @sparks = @sparks.filter (body) -> body.glow > 0
+        @moved  = true
 
     blast: x y radius power ->
 
@@ -520,6 +553,7 @@ use ..           ◆ editor mode
             switch event.type
                 'press'
                     @focus()
+                    @punch x y config.get('gravity.punchhole' 6)
                     @blast x y 12 4
                 'move' 'drag'
                     @shove x y clamp(-6 6 x-@mouse[0]) clamp(-3 3 y-@mouse[1]) 5 1.6 if @mouse
@@ -564,6 +598,17 @@ use ..           ◆ editor mode
         taken = new Uint8Array @cols*@rows
         @paintBodies cells taken true
         @paintBodies cells taken false
+        @paintSparks cells taken
+
+    paintSparks: cells taken ->
+
+        bg = editor.instances[@state.owner()].color.bg
+
+        for body in @sparks
+            continue if not @claim taken body
+            char = gravity.SPARKS[min(body.glow gravity.SPARKS.length)-1]
+            for x in 0...body.w/body.scale
+                cells.add_scaled body.x+x*body.scale body.y char body.fg bg body.scale
 
     paintBodies: cells taken home ->
 

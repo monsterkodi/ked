@@ -177,7 +177,8 @@ files
             styl            css
             
 gravity
-    hillslope               . int       . preset 1 . min 1                      . the larger the flatter the hills
+    hillslope               . int       . preset 2 . min 1                      . the larger the flatter the hills
+    punchhole               . int       . preset 4 . min 0                      . mouse click blast radius  
 
 fishy
     log                     . bool      . preset true                           . log smells of kode files when they load
