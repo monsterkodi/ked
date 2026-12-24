@@ -1,5 +1,5 @@
 use ../../../kxk   ▪ post kseg
-use ../../util     ◆ config sound koalsounds
+use ../../util     ◆ config sound synth koalsounds
 use ../../util/img ◆ koaltiles
 use ..             ◆ editor mode
 
@@ -56,7 +56,7 @@ use ..             ◆ editor mode
         @glow    = 0
         @sprites = []
         @heard   = {}
-        sound.start koalsounds.samples()
+        sound.start @name synth.samples(koalsounds)
         @best    = ked.session.get "#{koalminer.SAVE}▸best" 0
         @phase   = 'start'
         @term    = @state.cells.screen.t
@@ -67,7 +67,7 @@ use ..             ◆ editor mode
     stop: ->
 
         @save()
-        sound.stop()
+        sound.stop @name
         clearTimeout @timer
         @timer = null
         @phase = 'done'

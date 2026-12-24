@@ -1,0 +1,98 @@
+
+■synth
+
+    @RATE: 44100
+
+    @note: n -> 440*Math.pow(2 n/12)
+
+    @sine: phase -> Math.sin phase*Math.PI*2
+
+    @render: seconds gain wave ->
+
+        n   = Math.floor seconds*synth.RATE
+        out = new Float32Array n
+        top = 0.0001
+
+        for i in 0...n
+            t      = i/synth.RATE
+            fade   = min 1 t/0.002 (seconds-t)/0.01
+            out[i] = wave(t)*fade
+            top    = max top Math.abs(out[i])
+
+        data = Buffer.alloc n*2
+        for i in 0...n
+            data.writeInt16LE Math.round(out[i]/top*gain*32767) i*2
+        data
+
+    @rumble: cutoff ->
+
+        low = 0
+        (t) ->
+            c    = cutoff t
+            k    = 1-Math.exp(-2*Math.PI*c/synth.RATE)
+            low += (Math.random()*2-1-low)*k
+            low*Math.sqrt(synth.RATE/c)*0.2
+
+    @soften: cutoff ->
+
+        low = 0
+        k   = 1-Math.exp(-2*Math.PI*cutoff/synth.RATE)
+        (value) -> low += (value-low)*k
+
+    @sweep: pitch ->
+
+        phase = 0
+        (t) ->
+            phase += pitch(t)/synth.RATE
+            synth.sine phase
+
+    @bell: t f decay ->
+
+        ⮐ 0 if t < 0
+        fall = Math.exp -t/decay
+        ring = synth.sine f*t
+        ring += 0.35*fall*fall*synth.sine(f*2.76*t) if f < 5000
+        ring += 0.2*Math.pow(fall 4)*synth.sine(f*5.4*t) if f < 2600
+        ring*fall
+
+    @tune: notes gap decay gain ->
+
+        synth.render notes.length*gap+decay*4 gain (t) ->
+            sum = 0
+            for n,i in notes
+                sum += synth.bell t-i*gap synth.note(n) decay if t >= i*gap
+            sum
+
+    @grains: list ->
+
+        total = 0
+        for g in list
+            total = max total g.at+g.fade*7
+
+        sum = new Float32Array Math.ceil(total*synth.RATE)+2
+
+        for g in list
+            offset = Math.round g.at*synth.RATE
+            for i in 0...Math.floor(g.fade*7*synth.RATE)
+                age = i/synth.RATE
+                sum[offset+i] += g.loud*synth.sine(g.pitch*age)*Math.exp(-age/g.fade)*min(1 age/0.0003)
+
+        (t) -> sum[Math.round(t*synth.RATE)] ? 0
+
+    @samples: kit ->
+
+        makers = {}
+        for name,count of kit.VARIANTS
+            for v in 0...count
+                makers["#{name}#{v}"] = synth.maker kit name v
+        makers
+
+    @maker: kit name v ->
+
+        ->
+            kit.data ?= {}
+            kit.data["#{name}#{v}"] ?= kit.make name v
+
+    @variant: kit name -> "#{name}#{Math.floor(Math.random()*kit.VARIANTS[name])}"
+
+export synth

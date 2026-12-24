@@ -4,16 +4,18 @@ use ../../kxk ▪ slash
 ■sound
 
     @proc:   null
-    @wanted: false
+    @wanted: null
 
-    @start: samples ->
+    @start: owner samples ->
+
+        @stop @wanted if @wanted and @wanted != owner
 
         ⮐  if @wanted or process.platform != 'darwin' or ked.args.headless
 
         src = slash.path ◆dir '../../../kode/ked/util/sound.swift'
         ⮐  if not fs.existsSync src
 
-        @wanted = true
+        @wanted = owner
 
         bin = slash.path os.tmpdir() "ked-sound-#{Math.floor(fs.statSync(src).mtimeMs)}"
         ⮐ @spawn bin samples if fs.existsSync bin
@@ -22,7 +24,7 @@ use ../../kxk ▪ slash
         child_process.execFile 'swiftc' ['-O' src '-o' tmp] (err) =>
             ⮐  if err
             fs.renameSync tmp bin
-            @spawn bin samples if @wanted and not @proc
+            @spawn bin samples if @wanted == owner and not @proc
 
     @spawn: bin samples ->
 
@@ -44,9 +46,11 @@ use ../../kxk ▪ slash
 
     @play: name volume=1 pan=0 -> @proc?.stdin.write "play #{name} #{volume.toFixed(3)} #{pan.toFixed(2)}\n"
 
-    @stop: ->
+    @stop: owner ->
 
-        @wanted = false
+        ⮐  if @wanted != owner
+
+        @wanted = null
         @proc?.stdin.end()
         @proc = null
 

@@ -5,7 +5,7 @@ let engine  = AVAudioEngine()
 var sounds  = [String: [Float]]()
 var next    = 0
 
-let players = (0..<20).map { _ -> AVAudioPlayerNode in
+let players = (0..<48).map { _ -> AVAudioPlayerNode in
     let player = AVAudioPlayerNode()
     engine.attach(player)
     engine.connect(player, to: engine.mainMixerNode, format: format)
@@ -51,3 +51,5 @@ while let line = readLine() {
         play(String(words[1]), volume, pan)
     }
 }
+
+Thread.sleep(forTimeInterval: 0.5)

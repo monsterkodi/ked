@@ -177,11 +177,13 @@ files
             styl            css
             
 gravity
-    hillslope               . int       . preset 2 . min 1                      . the larger the flatter the hills
-    punchhole               . int       . preset 4 . min 0                      . mouse click blast radius
+    sound                   . bool      . preset true                            . explosions and sandy ASM
+    volume                  . slider    . preset 0.6 . min 0 . max 1 . step 0.05 . loudness of the sounds
+    hillslope               . int       . preset 2 . min 1                       . the larger the flatter the hills
+    punchhole               . int       . preset 4 . min 0                       . mouse click blast radius
 
 koalminer
-    sound                   . bool      . preset true                           . bubbling, thuds and plings
+    sound                   . bool      . preset true                            . bubbling, thuds and plings
     volume                  . slider    . preset 0.6 . min 0 . max 1 . step 0.05 . loudness of the game
 
 fishy

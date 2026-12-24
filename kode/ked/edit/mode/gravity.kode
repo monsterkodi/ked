@@ -1,5 +1,5 @@
 use ../../../kxk ▪ post
-use ../../util   ◆ config
+use ../../util   ◆ config sound synth rainsounds
 use ..           ◆ editor mode
 
 ■gravity
@@ -11,6 +11,7 @@ use ..           ◆ editor mode
     @SPEED:  4
     @CHAIN:  60
     @FLIGHT: 24
+    @QUIET:  0.32
     @SPARKS: '·∗✶✸✹❈'
     @DOWN:   {up:[0 -1] down:[0 1] left:[-1 0] right:[1 0]}
 
@@ -27,10 +28,16 @@ use ..           ◆ editor mode
         @down   = gravity.DOWN.down
         @still  = 0
         @turn   = 0
+        @rain   = [0 0 0]
+        @hits   = [0 0 0]
+        @clonk  = null
+        @played = {}
+        sound.start @name synth.samples(rainsounds)
         post.emit 'redraw'
 
     stop: ->
 
+        sound.stop @name
         clearTimeout @timer
         @timer  = null
         @bodies = null
@@ -49,11 +56,64 @@ use ..           ◆ editor mode
 
     landed: ->
 
+        @hear 'settle'
         @focus()
         @quit()
 
     textLoaded:  -> @quit()
     viewChanged: -> @quit() if @bodies
+
+#!sound
+
+    volume: -> config.get('gravity.sound' true) ? config.get('gravity.volume' 0.6) : 0
+
+    hear: name loud=1 x=@cols/2 pause=0 variant=null ->
+
+        now = performance.now()
+        ⮐  if now-(@played[name] ? -Infinity) < pause
+        @played[name] = now
+
+        volume = @volume()*loud
+        file   = variant? ? "#{name}#{variant}" : synth.variant(rainsounds name)
+        sound.play file volume 0.8*(2*x/@cols-1) if volume > 0
+
+    rattle: body speed ->
+
+        ⮐  if speed < gravity.QUIET
+        force = min 1 speed/2.5
+
+        if body.scale > 1
+            force *= min 1 0.3+body.scale*0.12
+            @clonk = {force:force x:body.x+body.w/2 scale:body.scale} if force > (@clonk?.force ? 0)
+            ⮐
+
+        zone = min 2 Math.floor(body.x/@cols*3)
+        @rain[zone] += force
+        @hits[zone] += 1
+
+    playRain: ->
+
+        volume = @volume()
+
+        if volume > 0
+            for hits,zone in @hits
+                continue if hits == 0
+                kind = hits < 3 ? 'drop' : hits < 12 ? 'trickle' : 'shower'
+                loud = min 0.5 0.01+0.01*Math.sqrt(1+@rain[zone])
+                sound.play synth.variant(rainsounds kind) loud*volume (zone-1)*0.6
+
+            if @clonk
+                pitch = clamp 0 5 6-@clonk.scale
+                @hear 'knock' @clonk.force*0.6 @clonk.x 60 pitch
+
+        @rain  = [0 0 0]
+        @hits  = [0 0 0]
+        @clonk = null
+
+    mute: ->
+
+        config.change 'gravity.sound' not config.get('gravity.sound' true)
+        @hear 'settle'
 
 #!capture
 
@@ -91,6 +151,7 @@ use ..           ◆ editor mode
 
         ⮐ @quit() if empty @bodies
         @findLines()
+        @hear 'turn'
         @focus()
         @wake()
 
@@ -305,6 +366,7 @@ use ..           ◆ editor mode
         @bodies.sort (a b) -> (b.x-a.x)*gx + (b.y-a.y)*gy
         for body in @bodies
             @step body 0
+        @playRain()
         @still = @moved ? 0 : @still+1
 
     step: body depth ->
@@ -346,6 +408,7 @@ use ..           ◆ editor mode
     hit: body sx sy ->
 
         speed = sx ? body.vx : body.vy
+        @rattle body abs(speed)
         @bump body sx sy speed if abs(speed) > 0.5
 
         if sx == @down[0] and sy == @down[1] and @slide body
@@ -402,6 +465,7 @@ use ..           ◆ editor mode
 
     goHome: ->
 
+        @hear 'home'
         @phase  = 'home'
         @bodies = @bodies.concat @gone
         @gone   = []
@@ -518,9 +582,13 @@ use ..           ◆ editor mode
             body.wait = 0
             body.vx  += (Math.random()-0.5) - gx*f*2
             body.vy  += (Math.random()-0.5)*0.5 - gy*f
+        @hear 'hop' 0.8 @cols/2 80
         @wake()
 
-    tilt: @down -> @wake()
+    tilt: @down ->
+
+        @hear 'turn' 0.6 @cols/2 200
+        @wake()
 
 #!input
 
@@ -534,6 +602,7 @@ use ..           ◆ editor mode
 
         switch key
             'esc'                      ➜ @goHome()
+            'm'                        ➜ @mute()
             'space' ' '                ➜ @hop()
             'up' 'down' 'left' 'right' ➜ @tilt gravity.DOWN[key]
 
@@ -557,8 +626,15 @@ use ..           ◆ editor mode
                     @focus()
                     @punch x y config.get('gravity.punchhole' 6)
                     @blast x y 12 4
+                    @hear 'blast' 0.8 x
                 'move' 'drag'
-                    @shove x y clamp(-6 6 x-@mouse[0]) clamp(-3 3 y-@mouse[1]) 5 1.6 if @mouse
+                    if @mouse
+                        mx = clamp -6 6 x-@mouse[0]
+                        my = clamp -3 3 y-@mouse[1]
+                        @shove x y mx my 5 1.6
+                        if @bodies.some((body) => @pressure(body x y 1))
+                            loud = min(0.01 0.01+0.2*Math.hypot(mx my*2))
+                            @hear 'brush' loud x 5
 
         @mouse = [x y]
         redraw:true
@@ -570,7 +646,9 @@ use ..           ◆ editor mode
         if @phase == 'fall' and dir = gravity.DOWN[event.dir]
             if event.dir == 'down' and @hasLines() and @queue.length < @cols
                 @due += 1
+                @hear 'brush' 0.4 @cols/2 120
             else
+                @hear 'wind' 0.6 @cols/2 180
                 @wind dir[0]*0.5 dir[1]*0.3
 
         redraw:true
