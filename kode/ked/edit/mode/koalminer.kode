@@ -515,7 +515,8 @@ use ..             ◆ editor mode
 
     move: o x y nx ny ->
 
-        o.turn = @turn
+        o.turn  = @turn
+        o.loose = true
         @set x y null
         @set nx ny o
 
@@ -606,7 +607,9 @@ use ..             ◆ editor mode
 
         o.age += 1
         ⮐  if o.age < 4
-        @set x y (o.gem ? @thing('gem') : null)
+        gem = o.gem ? @thing('gem') : null
+        gem.loose = true if gem
+        @set x y gem
 
     explode: x y ->
 
@@ -860,6 +863,11 @@ use ..             ◆ editor mode
 
 #!tiles
 
+    isBuried: o x y ->
+
+        o.loose ?= koalminer.DIRS.some((d) => (@kindAt(x+d[0] y+d[1]) ? 'me') in ['me' 'bug' 'bee' 'boom']) or null
+        not o.loose
+
     paintTile: cells x y gx gy scale ->
 
         o = @at gx gy
@@ -869,7 +877,7 @@ use ..             ◆ editor mode
         ⮐ @paintGround(cells x y gx gy scale k) if not k or k == 'dirt'
 
         place  = (gx*7+gy*13) % 4
-        buried = k in ['rock' 'gem'] and not koalminer.DIRS.some((d) => not @at(gx+d[0] gy+d[1]))
+        buried = k in ['rock' 'gem'] and @isBuried(o gx gy)
 
         @paintGround cells x y gx gy scale 'soil' if buried and k == 'rock'
 

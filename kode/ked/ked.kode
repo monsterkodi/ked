@@ -1252,7 +1252,7 @@ Object.assign nodeinfo.VIEWS label:label input:input number:number colorslider:c
             'cmd+1' 'ctrl+1'                ➜ ⮐ post.emit 'filepos.swapPrevious'
             'alt+h'                         ➜ ⮐ @showFileposHistory()
             'ctrl+r' 'cmd+r'                ➜ ⮐ @reloadFile() if not @inDiffTab()
-            'alt+r''alt+cmd+r''alt+cmd+k'   ➜ ⮐ @restart()
+            'alt+r''alt+cmd+r''alt+cmd+l'   ➜ ⮐ @restart()
             'cmd+n' 'ctrl+n'                ➜ ⮐ @createFile()
             'cmd+t'                         ➜ ⮐ @newTab()
             'shift+cmd+t'                   ➜ ⮐ @closeTab()
@@ -1287,6 +1287,7 @@ Object.assign nodeinfo.VIEWS label:label input:input number:number colorslider:c
             'alt+f'                         ➜ ⮐ post.emit 'fishy.sul'
             'shift+alt+f'                   ➜ ⮐ post.emit 'fishy.floss'
             'alt+cmd+g'                     ➜ ⮐ @editor.state.toggleMode 'gravity'
+            'alt+cmd+k'                     ➜ ⮐ @editor.state.toggleMode 'koalminer'
          
         for handler in @keyHandlers
             continue if handler.hidden() or handler.collapsed()
