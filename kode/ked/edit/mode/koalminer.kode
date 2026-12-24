@@ -101,6 +101,14 @@ use ..             ◆ editor mode
         @hash    = @mine
         @dig()
 
+    jump: @cave ->
+
+        @lives   = koalminer.LIVES if @lives <= 0
+        @bonus   = false
+        @paused  = false
+        @resumed = false
+        @dig()
+
     save: =>
 
         ⮐  if @phase in ['done' 'start']
@@ -189,16 +197,19 @@ use ..             ◆ editor mode
 
     hear: name x=@px y=@py loud=1 ->
 
-        far  = ((x-@px)**2+(y-@py)**2)/150
-        loud = loud/(1+far)
+        loud = loud*@reach(x y)
         ⮐  if @heard[name]?.loud >= loud
-        pan = 0.5*(2*x/(@w-1)-1)
-        @heard[name] = loud:loud pan:pan
+        @heard[name] = loud:loud pan:@pan(x)
+
+    reach: x y -> 1/(1+((x-@px)**2+(y-@py)**2)/150)
+
+    pan: x -> 0.5*(2*x/(@w-1)-1)
+
+    volume: -> config.get('koalminer.sound' true) ? config.get('koalminer.volume' 0.6) : 0
 
     playHeard: ->
 
-        volume = config.get 'koalminer.volume' 0.6
-        volume = 0 if not config.get('koalminer.sound' true)
+        volume = @volume()
 
         if volume > 0
             for name,heard of @heard
@@ -215,10 +226,21 @@ use ..             ◆ editor mode
 
     surroundings: ->
 
-        [x y] = @bubble ? [@px @py]
-        @hear 'bubble' x y 0.8 if @slimes and Math.random() < min(0.65 0.15+@slimes/220)
         @hear 'glitter' @px @py 0.7 if @magic > 0 and @steps % 2 == 0
         @hear 'tick' if @phase == 'play' and @time <= 10 and Math.ceil(@time) != Math.ceil(@time+koalminer.STEP/1000)
+
+    playSlime: quiet ->
+
+        alive = @slimes > 0 and not quiet and @phase in ['play' 'dead']
+        ⮐  if not alive and not @bubbling
+        @bubbling = alive
+
+        size = min 1 @slimes/koalminer.LIMIT
+        loud = alive ? @goo.near*(0.35+0.65*size)*@volume() : 0
+        pan  = alive ? @pan(@goo.x/@goo.sum) : 0
+
+        sound.loop 'simmer0' loud*Math.sqrt(1-0.7*size) pan 1200+1800*size
+        sound.loop 'boil0'   loud*Math.sqrt(size)       pan 1500+3500*size
 
 #!random
 
@@ -272,8 +294,9 @@ use ..             ◆ editor mode
         @w      = @bonus ? koalminer.SMALL[0] : koalminer.WIDTH
         @h      = @bonus ? koalminer.SMALL[1] : koalminer.HEIGHT
         @magic  = 0
+        @slimes = 0
         @turn   = 0
-        @cover  = koalminer.REVEAL
+        @cover = koalminer.REVEAL
         @glow   = koalminer.GLOW
         @badge  = koalminer.GLOW
         @ready  = true
@@ -449,6 +472,8 @@ use ..             ◆ editor mode
                 @elapsed = 0
                 @step()
 
+        @playSlime paused or @cover > 0
+
         @save() if paused and not @rested or @steps % 40 == 39
         @rested = paused
 
@@ -507,6 +532,7 @@ use ..             ◆ editor mode
 
         @turn  += 1
         @slimes = 0
+        @goo    = {near:0 sum:0 x:0}
         @hungry = false
 
         for y in 1...@h-1
@@ -533,8 +559,11 @@ use ..             ◆ editor mode
 
     ooze: o x y ->
 
-        @slimes += 1
-        @bubble  = [x y] if Math.random()*@slimes < 1
+        reach     = @reach x y
+        @slimes  += 1
+        @goo.near = max @goo.near reach
+        @goo.sum += reach
+        @goo.x   += reach*x
 
         free = koalminer.DIRS.filter (d) => (@kindAt(x+d[0] y+d[1]) ? 'dirt') in ['dirt' 'boom']
         ⮐  if empty free
@@ -551,6 +580,7 @@ use ..             ◆ editor mode
         @hear(@hungry ? 'rocks' : 'diamonds')
         @grid  = @grid.map (o) => o?.k == 'slime' ? @thing(kind) : o
         @flash = 3
+        @slimes = 0
 
     convert: o x y ->
 
@@ -706,6 +736,11 @@ use ..             ◆ editor mode
 
         if key == 'esc'
             @quit()
+            ⮐ true
+
+        if key.startsWith 'ctrl+alt+cmd+'
+            digit = '234567890'.indexOf key[-1]
+            @jump digit+2 if digit >= 0 and @phase != 'start'
             ⮐ true
 
         if @phase == 'over'
