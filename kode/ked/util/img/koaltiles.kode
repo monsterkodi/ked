@@ -133,6 +133,42 @@
 
             [color light 1]
 
+    @slime: w h variant color ->
+
+        frame  = variant % 4
+        layout = Math.floor(variant/4) % 2
+        mask   = Math.floor variant/8
+        round  = 0.34
+        top    = mask & 1 ? -1 : 0.04
+        right  = mask & 2 ? 2 : 0.96
+        bottom = mask & 4 ? 2 : 0.96
+        left   = mask & 8 ? -1 : 0.04
+
+        bubbles = [0..5].map (i) =>
+            phase = (frame/4 + @hash(i layout 3)) % 1
+            x:0.16+0.68*@hash(i layout 1) y:0.16+0.68*@hash(i layout 2) r:0.04+0.11*phase
+
+        @paint w h 'slime' (x y) =>
+
+            u  = (x+0.5)/w
+            v  = (y+0.5)/h
+            dx = max left+round-u u-right+round
+            dy = max top+round-v v-bottom+round
+            d  = (dx > 0 and dy > 0) ? Math.sqrt(dx*dx+dy*dy) : max(dx dy)
+            d -= round
+
+            light = 0.55 + 0.4*clamp(0 1 -d/0.14)
+
+            for b in bubbles
+                bx = u-b.x
+                by = v-b.y
+                r  = Math.sqrt bx*bx+by*by
+                continue if r > b.r+0.025
+                light += Math.abs(r-b.r) <= 0.025 ? 0.4 : 0.14
+                light += 0.5 if Math.sqrt((bx+b.r*0.4)**2+(by+b.r*0.4)**2) < b.r*0.25
+
+            [color light clamp(0 1 0.5-d*w)]
+
 #!get
 
     @get: t kind variant color w h ->
@@ -151,5 +187,6 @@
             'rock'  ➜ @rock  w h Math.floor(variant/@SPINS) variant%@SPINS
             'steel' ➜ @steel w h variant color
             'brick' ➜ @brick w h variant color
+            'slime' ➜ @slime w h variant color
 
 export koaltiles

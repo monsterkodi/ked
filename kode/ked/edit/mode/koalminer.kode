@@ -10,14 +10,21 @@ use ..             ◆ editor mode
     @GLOW:   75
     @WIDTH:  40
     @HEIGHT: 22
+    @SMALL:  [20 12]
     @LIVES:  3
+    @MOST:   9
+    @GROWTH: 0.03
+    @LIMIT:  200
+    @MAGIC:  170
     @DIRS:   [[0 -1] [1 0] [0 1] [-1 0]]
     @KEYS:   {up:0 right:1 down:2 left:3 w:0 d:1 s:2 a:3}
     @ICONS:  {me:'🐨' gem:'💎' bug:'🦋' bee:'🐝' boom:'💥'}
     @SPECKS: '····∙··˙··,· '
     @GOLD:   [255 205 90]
     @SAVE:   'editor▸koalminer'
-    @CODES:  {steel:'S' brick:'B' dirt:'d' me:'K' exit:'E'}
+    @CODES:  {steel:'S' brick:'B' dirt:'d' me:'K' exit:'E' slime:'A' magic:'M'}
+    @SLIME:  [84 164 62]
+    @GLIMMER: [[255 205 90] [150 210 255] [215 150 255] [255 160 120]]
     @THEMES: [
         {ground:[44 31 20] speck:[84 62 40]  brick:[150 70 48]  steel:[96 106 128]}
         {ground:[22 36 24] speck:[50 80 50]  brick:[138 96 62]  steel:[112 118 98]}
@@ -84,6 +91,7 @@ use ..             ◆ editor mode
         @lives   = koalminer.LIVES
         @score   = 0
         @cave    = 1
+        @bonus   = false
         @paused  = false
         @resumed = false
         @hash    = @mine
@@ -95,18 +103,19 @@ use ..             ◆ editor mode
 
         ked.session.set "#{koalminer.SAVE}▸best" @best
 
-        game = cave:@cave lives:@lives score:@score hash:@hash
+        game = cave:@cave lives:@lives score:@score hash:@hash bonus:@bonus
 
         switch @phase
             'play'
                 game.time  = Math.ceil @time
                 game.found = @found
+                game.magic = @magic
                 game.grid  = @grid.map(@encode).join ''
             'won'
-                game.cave  += 1
                 game.score += Math.ceil(max(0 @time))
+                @advance game
             'dead'
-                game.lives -= 1
+                @fail game
 
         if @phase == 'over' or game.lives <= 0
             ked.session.del "#{koalminer.SAVE}▸game"
@@ -123,6 +132,7 @@ use ..             ◆ editor mode
         @lives = game.lives
         @score = game.score
         @hash  = game.hash
+        @bonus = game.bonus == true
 
         @dig()
 
@@ -130,10 +140,11 @@ use ..             ◆ editor mode
             @grid  = Array.from(game.grid).map @decode
             @time  = game.time
             @found = game.found
+            @magic = game.magic ? 0
             @open  = @found >= @needed
             for o,i in @grid
-                x = i % koalminer.WIDTH
-                y = Math.floor i/koalminer.WIDTH
+                x = i % @w
+                y = Math.floor i/@w
                 [@px @py] = [x y] if o?.k == 'me'
                 [@ex @ey] = [x y] if o?.k == 'exit'
 
@@ -181,8 +192,31 @@ use ..             ◆ editor mode
 
 #!cave
 
-    at:  x y   -> @grid[y*koalminer.WIDTH+x]
-    set: x y o -> @grid[y*koalminer.WIDTH+x] = o
+    at:  x y   -> @grid[y*@w+x]
+    set: x y o -> @grid[y*@w+x] = o
+
+    special: ->
+
+        ⮐ 'bonus'  if @bonus
+        ⮐ 'amoeba' if @cave % 10 == 5
+        ⮐ 'magic'  if @cave % 10 == 0
+        ''
+
+    advance: game ->
+
+        if game.cave % 5 == 0 and not game.bonus
+            game.bonus = true
+            game.lives = min koalminer.MOST game.lives+1
+        else
+            game.bonus = false
+            game.cave += 1
+
+    fail: game ->
+
+        if game.bonus
+            @advance game
+        else
+            game.lives -= 1
 
     thing: kind -> {k:kind turn:@turn falling:false dir:0 age:0 look:Math.floor(Math.random()*koaltiles.STONES.length*koaltiles.SPINS)}
 
@@ -195,22 +229,27 @@ use ..             ◆ editor mode
 
     dig: ->
 
+        @kind   = @special()
+        @w      = @bonus ? koalminer.SMALL[0] : koalminer.WIDTH
+        @h      = @bonus ? koalminer.SMALL[1] : koalminer.HEIGHT
+        @magic  = 0
         @turn   = 0
         @cover  = koalminer.REVEAL
         @glow   = koalminer.GLOW
-        @theme  = koalminer.THEMES[(@cave-1) % koalminer.THEMES.length]
-        @time  = max 80 160-@cave*10
+        @theme  = koalminer.THEMES[(@cave-1+(@bonus ? 3 : 0)) % koalminer.THEMES.length]
+        @time   = max (@kind ? 120 : 80) 160-@cave*10
         @needed = min 24 10+@cave*2
+        [@time @needed] = [40 8] if @bonus
         @found  = 0
         @pushed = 0
         @open   = false
         @camera = null
         @phase  = 'play'
-        @seed   = (@hash+@cave*7919) % 2147483646 + 1
+        @seed   = (@hash+@cave*7919+(@bonus ? 4001 : 0)) % 2147483646 + 1
         @seed0  = @seed
         @soil   = []
 
-        for i in 0...100
+        for i in 0...300
             @fill()
             break if @isFair()
 
@@ -218,8 +257,8 @@ use ..             ◆ editor mode
 
     fill: ->
 
-        w = koalminer.WIDTH
-        h = koalminer.HEIGHT
+        w = @w
+        h = @h
 
         @grid = new Array(w*h).fill null
         rocks = min 0.22 0.12+@cave*0.01
@@ -237,21 +276,24 @@ use ..             ◆ editor mode
                 else
                     @set x y @thing('dirt')
 
-        for i in 0...4
-            length = @pick 6 16
+        for i in 0...(@bonus ? 1 : 4)
+            length = @bonus ? @pick(4 7) : @pick(6 16)
             x = @pick 3 w-4-length
             y = @pick 4 h-4
             for n in 0...length
                 @set x+n y @thing('brick')
 
-        for i in 0...@needed+8
+        for i in 0...@needed+(@bonus ? 5 : @kind == 'amoeba' ? 15 : 8)
             @set @pick(1 w-2) @pick(1 h-2) @thing('gem')
 
-        for i in 0...min(8 1+@cave)
+        for i in 0...(@bonus ? 1 : min(8 1+@cave))
             @room 'bug'
 
-        for i in 0...min(6 @cave-1)
+        for i in 0...(@bonus ? 0 : min(6 @cave-1))
             @room 'bee'
+
+        @plantAmoeba() if @kind == 'amoeba'
+        @buildMagic()  if @kind == 'magic'
 
         @px = 3
         @py = 3
@@ -266,12 +308,42 @@ use ..             ◆ editor mode
         @set @ex-1 @ey @thing('dirt')
         @set @ex-1 @ey-1 @thing('dirt')
 
+    plantAmoeba: ->
+
+        x = @pick 10 @w-15
+        y = @pick 7 @h-10
+
+        for r in y-3..y+7
+            for c in x-1..x+11
+                @set c r @thing('dirt')
+
+        for r in y..y+6
+            for c in x..x+10
+                @set c r @thing('brick') if r in [y y+6] or c in [x x+10]
+
+        gap = @pick x+3 x+7
+        @set gap y   @thing('dirt')
+        @set gap y-2 @thing('rock')
+        @set @pick(x+2 x+8) y+5 @thing('slime')
+
+    buildMagic: ->
+
+        x = @pick 11 @w-17
+        y = @pick 9 14
+
+        for n in 0...12
+            @set x+n y-2 @thing(n%2 ? 'dirt' : 'rock')
+            @set x+n y-1 @thing('dirt')
+            @set x+n y   @thing('magic')
+            @set x+n y+1 null
+            @set x+n y+2 null
+
     room: kind ->
 
         w = kind == 'bug' ? 7 : 1
         h = kind == 'bug' ? 1 : 5
-        x = @pick 10 koalminer.WIDTH-4-w
-        y = @pick 3 koalminer.HEIGHT-3-h
+        x = @pick min(10 @w-4-w) @w-4-w
+        y = @pick 3 @h-3-h
 
         for r in y-1..y+h
             for c in x-1..x+w
@@ -285,7 +357,7 @@ use ..             ◆ editor mode
 
     isFair: ->
 
-        w     = koalminer.WIDTH
+        w     = @w
         seen  = new Set [@py*w+@px]
         queue = [[@px @py]]
         gems  = 0
@@ -299,7 +371,7 @@ use ..             ◆ editor mode
                 id = ny*w+nx
                 k  = @kindAt nx ny
                 exit = true if k == 'exit'
-                continue if seen.has(id) or k in ['steel' 'brick' 'rock' 'exit']
+                continue if seen.has(id) or k in ['steel' 'brick' 'rock' 'exit' 'slime' 'magic']
                 seen.add id
                 gems += 1 if k == 'gem'
                 queue.push [nx ny]
@@ -346,7 +418,9 @@ use ..             ◆ editor mode
         @steps += 1
         @flash  = max 0 @flash-1
 
-        @scan() if @phase != 'won'
+        if @phase != 'won'
+            @scan()
+            @magic = @magic-1 or -1 if @magic > 0
 
         switch @phase
             'play'
@@ -358,7 +432,7 @@ use ..             ◆ editor mode
                     @time  -= bonus
                     @score += bonus
                 else
-                    @cave += 1
+                    @advance @
                     @dig()
             'dead'
                 @wait -= 1
@@ -368,7 +442,7 @@ use ..             ◆ editor mode
 
     revive: ->
 
-        @lives -= 1
+        @fail @
         if @lives > 0
             @dig()
         else
@@ -377,16 +451,22 @@ use ..             ◆ editor mode
 
     scan: ->
 
-        @turn += 1
-        for y in 1...koalminer.HEIGHT-1
-            for x in 1...koalminer.WIDTH-1
+        @turn  += 1
+        @slimes = 0
+        @hungry = false
+
+        for y in 1...@h-1
+            for x in 1...@w-1
                 o = @at x y
                 continue if not o or o.turn == @turn
                 switch o.k
                     'rock' 'gem' ➜ @drop o x y
                     'bug' 'bee'  ➜ @flutter o x y
                     'boom'       ➜ @burn o x y
+                    'slime'      ➜ @ooze o x y
                     'me'         ➜ @walk o
+
+        @curdle() if @slimes and (not @hungry or @slimes >= koalminer.LIMIT)
 
     move: o x y nx ny ->
 
@@ -396,7 +476,36 @@ use ..             ◆ editor mode
 
 #!things
 
-    isSlope: o -> o.k == 'brick' or (o.k in ['rock' 'gem'] and not o.falling)
+    ooze: o x y ->
+
+        @slimes += 1
+
+        free = koalminer.DIRS.filter (d) => (@kindAt(x+d[0] y+d[1]) ? 'dirt') in ['dirt' 'boom']
+        ⮐  if empty free
+
+        @hungry = true
+        ⮐  if Math.random() > koalminer.GROWTH
+
+        d = free[Math.floor(Math.random()*free.length)]
+        @set x+d[0] y+d[1] @thing('slime') if @kindAt(x+d[0] y+d[1]) != 'boom'
+
+    curdle: ->
+
+        kind   = @hungry ? 'rock' : 'gem'
+        @grid  = @grid.map (o) => o?.k == 'slime' ? @thing(kind) : o
+        @flash = 3
+
+    convert: o x y ->
+
+        @magic = koalminer.MAGIC if @magic == 0
+        ⮐  if @at x y+2
+
+        other = @thing(o.k == 'rock' ? 'gem' : 'rock')
+        other.falling = true
+        @set x y null
+        @set x y+2 other
+
+    isSlope: o -> o.k in ['brick' 'magic'] or (o.k in ['rock' 'gem'] and not o.falling)
 
     drop: o x y ->
 
@@ -408,6 +517,9 @@ use ..             ◆ editor mode
 
         if o.falling and below.k in ['me' 'bug' 'bee']
             ⮐ @explode x y+1
+
+        if o.falling and below.k == 'magic' and @magic >= 0
+            ⮐ @convert o x y
 
         if @isSlope below
             for dx in [-1 1]
@@ -421,7 +533,7 @@ use ..             ◆ editor mode
     flutter: o x y ->
 
         for d in koalminer.DIRS
-            ⮐ @explode(x y) if @kindAt(x+d[0] y+d[1]) == 'me'
+            ⮐ @explode(x y) if @kindAt(x+d[0] y+d[1]) in ['me' 'slime']
 
         hand = o.k == 'bug' ? 1 : -1
 
@@ -611,8 +723,8 @@ use ..             ◆ editor mode
         cy = min cy @py-Math.floor(vh/3)
         cy = max cy @py-Math.floor(vh*2/3)
 
-        cx = clamp 0 koalminer.WIDTH-vw  cx
-        cy = clamp 0 koalminer.HEIGHT-vh cy
+        cx = clamp 0 @w-vw cx
+        cy = clamp 0 @h-vh cy
 
         @camera = [cx cy]
 
@@ -635,11 +747,12 @@ use ..             ◆ editor mode
 
         near  = @near and @term.textSizing and cols >= 80 and rows >= 25
         scale = near ? 2 : 1
-        vw    = min koalminer.WIDTH Math.floor(cols/(2*scale))
+        scale = 3 if near and cols >= @w*6 and rows >= @h*3+3
+        vw    = min @w Math.floor(cols/(2*scale))
         width = vw*2*scale
-        large = near and rows >= koalminer.HEIGHT*scale+3
+        large = near and rows >= @h*scale+3
         items = @statusItems width large
-        vh    = min koalminer.HEIGHT Math.floor((rows-items.scale)/scale)
+        vh    = min @h Math.floor((rows-items.scale)/scale)
         left  = Math.floor (cols-width)/2
         top   = Math.floor (rows-items.scale-vh*scale)/2
         above = top+items.scale
@@ -698,6 +811,8 @@ use ..             ◆ editor mode
         switch k
             'steel' ➜ @paintSprite cells x y scale 'steel' place @theme.steel
             'brick' ➜ @paintSprite cells x y scale 'brick' place @theme.brick
+            'magic' ➜ @paintSprite cells x y scale 'brick' place (@magic > 0 ? koalminer.GLIMMER[(gx+@steps) % 4] : @theme.brick)
+            'slime' ➜ @paintSlime  cells x y gx gy scale
             'rock'  ➜ @paintSprite cells x y scale 'rock'  o.look koaltiles.STONES[Math.floor(o.look/koaltiles.SPINS)]
             'exit'
                 bg = (@open and @steps % 4 < 2) ? koalminer.GOLD : @theme.steel
@@ -707,6 +822,18 @@ use ..             ◆ editor mode
                 bg = buried ? @ground[@soilAt(gx+0.5 gy+0.5)] : @bg
                 bg = @shine gx+0.5 gy+0.5 bg if @shines
                 cells.add_scaled x y koalminer.ICONS[k] null bg scale
+
+    paintSlime: cells x y gx gy scale ->
+
+        mask = 0
+        for d,i in koalminer.DIRS
+            mask += 1<<i if @kindAt(gx+d[0] gy+d[1]) == 'slime'
+
+        frame  = (Math.floor(@steps/2)+gx*3+gy*5) % 4
+        layout = (gx+gy*3) % 2
+
+        @paintGround cells x y gx gy scale 'soil'
+        @paintSprite cells x y scale 'slime' mask*8+layout*4+frame koalminer.SLIME
 
     paintSprite: cells x y scale kind variant fg ->
 
@@ -754,7 +881,7 @@ use ..             ◆ editor mode
 
     soilAt: ex ey ->
 
-        i = Math.floor(ey*2)*koalminer.WIDTH*4+Math.floor(ex*4)
+        i = Math.floor(ey*2)*@w*4+Math.floor(ex*4)
         @soil[i] ?= clamp 0 4 Math.floor(koaltiles.noise(ex*0.55 ey*0.55 @seed0)*5)
 
 #!text
@@ -773,10 +900,10 @@ use ..             ◆ editor mode
         blink = @steps % 4 < 2
 
         items = [
-            {width:6 text:'🐨'.repeat(@lives)}
+            {width:6 text:(@lives > 3 ? "🐨×#{@lives}" : '🐨'.repeat(@lives))}
             {width:7 text:"💎#{@found}/#{@needed}" fg:(@open ? [120 255 120] : [150 220 255])}
             {width:5 text:"⏳#{time}" fg:((time <= 20 and blink) ? [255 90 90] : [230 230 230])}
-            {width:7 text:"cave #{@cave}" fg:koalminer.GOLD}
+            {width:7 text:(@bonus ? 'bonus' : "cave #{@cave}") fg:koalminer.GOLD}
             {width:7 text:"⭐#{@score}" fg:[230 230 230]}
             {width:9 text:"best #{@best}" fg:[150 150 165]}
             ]
@@ -800,11 +927,19 @@ use ..             ◆ editor mode
     message: ->
 
         ⮐ ['game over' "#{@score} points · space digs again"]                  if @phase == 'over'
-        ⮐ ['welcome back' "cave #{@cave} · space goes on · n starts over"]     if @resumed and @paused
+        ⮐ ['welcome back' "#{@bonus ? 'bonus cave' : 'cave '+@cave} · space goes on · n starts over"]     if @resumed and @paused
         ⮐ ['pause' 'space goes on · n starts over']                            if @paused
         ⮐ ['pause']                                                            if @isPaused()
-        ⮐ ["cave #{@cave}" "find #{@needed} diamonds"]                         if @phase == 'play' and (@cover > 0 or @glow > 12)
+        ⮐ @intro()                                                             if @phase == 'play' and (@cover > 0 or @glow > 12)
         []
+
+    intro: ->
+
+        switch @kind
+            'bonus'  ➜ ['bonus cave · +1 🐨' "#{@needed} diamonds · dying is free"]
+            'amoeba' ➜ ["cave #{@cave} · the amoeba" "find #{@needed} diamonds · or lock it in"]
+            'magic'  ➜ ["cave #{@cave} · the magic wall" "find #{@needed} diamonds · or make some"]
+                     ➜ ["cave #{@cave}" "find #{@needed} diamonds"]
 
     paintMessage: cells kx ky above ->
 
