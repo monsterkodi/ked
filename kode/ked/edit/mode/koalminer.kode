@@ -1,4 +1,5 @@
 use ../../../kxk   ▪ post kseg
+use ../../util     ◆ config sound koalsounds
 use ../../util/img ◆ koaltiles
 use ..             ◆ editor mode
 
@@ -54,6 +55,8 @@ use ..             ◆ editor mode
         @pulse   = 0
         @glow    = 0
         @sprites = []
+        @heard   = {}
+        sound.start koalsounds.samples()
         @best    = ked.session.get "#{koalminer.SAVE}▸best" 0
         @phase   = 'start'
         @term    = @state.cells.screen.t
@@ -64,6 +67,7 @@ use ..             ◆ editor mode
     stop: ->
 
         @save()
+        sound.stop()
         clearTimeout @timer
         @timer = null
         @phase = 'done'
@@ -181,6 +185,41 @@ use ..             ◆ editor mode
         o.dir = n % 4
         o
 
+#!sound
+
+    hear: name x=@px y=@py loud=1 ->
+
+        far  = ((x-@px)**2+(y-@py)**2)/150
+        loud = loud/(1+far)
+        ⮐  if @heard[name]?.loud >= loud
+        pan = 0.5*(2*x/(@w-1)-1)
+        @heard[name] = loud:loud pan:pan
+
+    playHeard: ->
+
+        volume = config.get 'koalminer.volume' 0.6
+        volume = 0 if not config.get('koalminer.sound' true)
+
+        if volume > 0
+            for name,heard of @heard
+                count   = koalsounds.VARIANTS[name]
+                variant = name == 'count' ? @steps % count : Math.floor(Math.random()*count)
+                sound.play "#{name}#{variant}" heard.loud*volume heard.pan
+        @heard = {}
+
+    mute: ->
+
+        config.change 'koalminer.sound' not config.get('koalminer.sound' true)
+        @hear 'gem'
+        @playHeard()
+
+    surroundings: ->
+
+        [x y] = @bubble ? [@px @py]
+        @hear 'bubble' x y 0.8 if @slimes and Math.random() < min(0.65 0.15+@slimes/220)
+        @hear 'glitter' @px @py 0.7 if @magic > 0 and @steps % 2 == 0
+        @hear 'tick' if @phase == 'play' and @time <= 10 and Math.ceil(@time) != Math.ceil(@time+koalminer.STEP/1000)
+
 #!random
 
     random: ->
@@ -253,6 +292,8 @@ use ..             ◆ editor mode
             @fill()
             break if @isFair()
 
+        @hear(@bonus ? 'life' : 'start')
+        @playHeard()
         @save()
 
     fill: ->
@@ -425,12 +466,14 @@ use ..             ◆ editor mode
         switch @phase
             'play'
                 @time -= koalminer.STEP/1000
+                @surroundings()
                 @explode @px @py if @time <= 0
             'won'
                 if @time > 0
                     bonus   = min 5 Math.ceil(@time)
                     @time  -= bonus
                     @score += bonus
+                    @hear 'count'
                 else
                     @advance @
                     @dig()
@@ -439,6 +482,7 @@ use ..             ◆ editor mode
                 @revive() if @wait <= 0
 
         @best = max @best @score
+        @playHeard()
 
     revive: ->
 
@@ -447,6 +491,7 @@ use ..             ◆ editor mode
             @dig()
         else
             @phase = 'over'
+            @hear 'over'
             @save()
 
     scan: ->
@@ -479,6 +524,7 @@ use ..             ◆ editor mode
     ooze: o x y ->
 
         @slimes += 1
+        @bubble  = [x y] if Math.random()*@slimes < 1
 
         free = koalminer.DIRS.filter (d) => (@kindAt(x+d[0] y+d[1]) ? 'dirt') in ['dirt' 'boom']
         ⮐  if empty free
@@ -492,6 +538,7 @@ use ..             ◆ editor mode
     curdle: ->
 
         kind   = @hungry ? 'rock' : 'gem'
+        @hear(@hungry ? 'rocks' : 'diamonds')
         @grid  = @grid.map (o) => o?.k == 'slime' ? @thing(kind) : o
         @flash = 3
 
@@ -507,12 +554,20 @@ use ..             ◆ editor mode
 
     isSlope: o -> o.k in ['brick' 'magic'] or (o.k in ['rock' 'gem'] and not o.falling)
 
+    lands: ground ->
+
+        ⮐ false if not ground or (ground.falling and not ground.landed) or ground.k in ['me' 'bug' 'bee' 'boom']
+        ground.k != 'magic' or @magic < 0
+
     drop: o x y ->
 
-        below = @at x y+1
+        below   = @at x y+1
+        landing = o.k == 'rock' ? 'thud' : 'ting'
 
         if not below
             o.falling = true
+            o.landed  = @lands @at(x y+2)
+            @hear landing x y+1 if o.landed
             ⮐ @move o x y x y+1
 
         if o.falling and below.k in ['me' 'bug' 'bee']
@@ -525,9 +580,11 @@ use ..             ◆ editor mode
             for dx in [-1 1]
                 if not @at(x+dx y) and not @at(x+dx y+1)
                     o.falling = true
+                    o.landed  = false
                     @spin o dx
                     ⮐ @move o x y x+dx y
 
+        @hear landing x y if o.falling and not o.landed
         o.falling = false
 
     flutter: o x y ->
@@ -554,6 +611,7 @@ use ..             ◆ editor mode
     explode: x y ->
 
         gem = @kindAt(x y) == 'bug'
+        @hear 'boom' x y
 
         for r in y-1..y+1
             for c in x-1..x+1
@@ -592,6 +650,7 @@ use ..             ◆ editor mode
         if k == 'rock' and dx and not @at(x y).falling and not @at(x+dx y)
             @pushed += 1
             ⮐  if @pushed < 3
+            @hear 'push'
             @spin @at(x y) dx
             @move @at(x y) x y x+dx y
             k = null
@@ -607,7 +666,10 @@ use ..             ◆ editor mode
 
         ⮐  if k and k not in ['dirt' 'gem']
 
-        @collect() if k == 'gem'
+        if k == 'gem'
+            @collect()
+        else
+            @hear(k == 'dirt' ? 'dig' : 'step')
 
         ⮐ @set x y null if @grab
 
@@ -619,6 +681,8 @@ use ..             ◆ editor mode
 
         @found += 1
         @score += @found > @needed ? 15 : 10
+
+        @hear(@found == @needed ? 'open' : @found > @needed ? 'extra' : 'gem')
 
         if @found == @needed
             @open  = true
@@ -655,6 +719,7 @@ use ..             ◆ editor mode
 
         switch key
             'p' 'space' ➜ @paused = not @paused
+            'm'         ➜ @mute()
             'n'         ➜ @newGame() if @paused
             'tab'       ➜ @near = not @near ; @camera = null
             'r'         ➜ @explode @px @py if @phase == 'play' and @cover <= 0
@@ -928,7 +993,7 @@ use ..             ◆ editor mode
 
         ⮐ ['game over' "#{@score} points · space digs again"]                  if @phase == 'over'
         ⮐ ['welcome back' "#{@bonus ? 'bonus cave' : 'cave '+@cave} · space goes on · n starts over"]     if @resumed and @paused
-        ⮐ ['pause' 'space goes on · n starts over']                            if @paused
+        ⮐ ['pause' 'space goes on · n starts over · m mutes']                  if @paused
         ⮐ ['pause']                                                            if @isPaused()
         ⮐ @intro()                                                             if @phase == 'play' and (@cover > 0 or @glow > 12)
         []

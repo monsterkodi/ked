@@ -1,0 +1,53 @@
+use os fs child_process
+use ../../kxk ▪ slash
+
+■sound
+
+    @proc:   null
+    @wanted: false
+
+    @start: samples ->
+
+        ⮐  if @wanted or process.platform != 'darwin' or ked.args.headless
+
+        src = slash.path ◆dir '../../../kode/ked/util/sound.swift'
+        ⮐  if not fs.existsSync src
+
+        @wanted = true
+
+        bin = slash.path os.tmpdir() "ked-sound-#{Math.floor(fs.statSync(src).mtimeMs)}"
+        ⮐ @spawn bin samples if fs.existsSync bin
+
+        tmp = "#{bin}-#{process.pid}"
+        child_process.execFile 'swiftc' ['-O' src '-o' tmp] (err) =>
+            ⮐  if err
+            fs.renameSync tmp bin
+            @spawn bin samples if @wanted and not @proc
+
+    @spawn: bin samples ->
+
+        proc = child_process.spawn bin [] stdio:['pipe' 'ignore' 'ignore']
+        gone = => @proc = null if @proc == proc
+        proc.on 'error' gone
+        proc.on 'exit'  gone
+        proc.stdin.on 'error' gone
+
+        @proc = proc
+        queue = Object.keys samples
+
+        load = =>
+            ⮐  if @proc != proc or empty queue
+            name = queue.shift()
+            proc.stdin.write "load #{name} #{samples[name]().toString('base64')}\n"
+            setImmediate load
+        load()
+
+    @play: name volume=1 pan=0 -> @proc?.stdin.write "play #{name} #{volume.toFixed(3)} #{pan.toFixed(2)}\n"
+
+    @stop: ->
+
+        @wanted = false
+        @proc?.stdin.end()
+        @proc = null
+
+export sound
