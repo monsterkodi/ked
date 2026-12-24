@@ -40,11 +40,14 @@ use ../../kxk ▪ slash
         load = =>
             ⮐  if @proc != proc or empty queue
             name = queue.shift()
+            log "load #{name}"
             proc.stdin.write "load #{name} #{samples[name]().toString('base64')}\n"
             setImmediate load
         load()
 
     @play: name volume=1 pan=0 -> @proc?.stdin.write "play #{name} #{volume.toFixed(3)} #{pan.toFixed(2)}\n"
+
+    @loop: name volume pan cutoff -> @proc?.stdin.write "loop #{name} #{volume.toFixed(4)} #{pan.toFixed(2)} #{Math.round(cutoff)}\n"
 
     @stop: owner ->
 

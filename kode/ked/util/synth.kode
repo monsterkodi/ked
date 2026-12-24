@@ -9,18 +9,37 @@
 
     @render: seconds gain wave ->
 
-        n   = Math.floor seconds*synth.RATE
-        out = new Float32Array n
-        top = 0.0001
+        out = new Float32Array Math.floor(seconds*synth.RATE)
 
-        for i in 0...n
+        for i in 0...out.length
             t      = i/synth.RATE
-            fade   = min 1 t/0.002 (seconds-t)/0.01
-            out[i] = wave(t)*fade
-            top    = max top Math.abs(out[i])
+            out[i] = wave(t)*min(1 t/0.002 (seconds-t)/0.01)
 
-        data = Buffer.alloc n*2
+        synth.pack out gain
+
+    @endless: seconds gain wave ->
+
+        n    = Math.floor seconds*synth.RATE
+        seam = Math.floor 0.25*synth.RATE
+        out  = new Float32Array n
+
         for i in 0...n
+            out[i] = wave i/synth.RATE
+
+        for i in 0...seam
+            f      = i/seam*Math.PI/2
+            out[i] = out[i]*Math.sin(f) + wave((n+i)/synth.RATE)*Math.cos(f)
+
+        synth.pack out gain
+
+    @pack: out gain ->
+
+        top = 0.0001
+        for i in 0...out.length
+            top = max top Math.abs(out[i])
+
+        data = Buffer.alloc out.length*2
+        for i in 0...out.length
             data.writeInt16LE Math.round(out[i]/top*gain*32767) i*2
         data
 

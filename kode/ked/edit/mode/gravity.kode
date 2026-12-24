@@ -12,6 +12,8 @@ use ..           ◆ editor mode
     @CHAIN:  60
     @FLIGHT: 24
     @QUIET:  0.32
+    @BRUSH:  {loud:0.05 dark:900 bright:6000 fade:0.6}
+    @WIND:   {loud:0.25 dark:250 bright:1500 fade:0.82}
     @SPARKS: '·∗✶✸✹❈'
     @DOWN:   {up:[0 -1] down:[0 1] left:[-1 0] right:[1 0]}
 
@@ -32,6 +34,9 @@ use ..           ◆ editor mode
         @hits   = [0 0 0]
         @clonk  = null
         @played = {}
+        @brush  = {name:'brush0' tone:gravity.BRUSH push:0 level:0 x:0}
+        @gust   = {name:'wind0'  tone:gravity.WIND  push:0 level:0 x:0}
+        log "start #{@name}"
         sound.start @name synth.samples(rainsounds)
         post.emit 'redraw'
 
@@ -110,6 +115,23 @@ use ..           ◆ editor mode
         @hits  = [0 0 0]
         @clonk = null
 
+    stir: air force x=@cols/2 ->
+
+        air.push = min 1 air.push+force
+        air.x    = x
+        @wake()
+
+    playAir: air ->
+
+        ⮐  if air.push == 0 and air.level == 0
+
+        air.level = max air.push air.level*air.tone.fade
+        air.level = 0 if air.level < 0.01
+        air.push  = 0
+
+        {loud dark bright} = air.tone
+        sound.loop air.name loud*Math.sqrt(air.level)*@volume() 0.8*(2*air.x/@cols-1) dark+(bright-dark)*air.level
+
     mute: ->
 
         config.change 'gravity.sound' not config.get('gravity.sound' true)
@@ -151,7 +173,7 @@ use ..           ◆ editor mode
 
         ⮐ @quit() if empty @bodies
         @findLines()
-        @hear 'turn'
+        log 'capture'
         @focus()
         @wake()
 
@@ -351,10 +373,13 @@ use ..           ◆ editor mode
         @timer = null
         ⮐  if not @bodies
 
+        @playAir @brush
+        @playAir @gust
         if @phase == 'home' ➜ @glide() else @fall()
 
         post.emit 'redraw'
-        @timer ?= setTimeout @tick gravity.FRAME if @bodies and @still < 30
+        busy = @still < 30 or @brush.level > 0 or @gust.level > 0
+        @timer ?= setTimeout @tick gravity.FRAME if @bodies and busy
 
     fall: ->
 
@@ -582,12 +607,13 @@ use ..           ◆ editor mode
             body.wait = 0
             body.vx  += (Math.random()-0.5) - gx*f*2
             body.vy  += (Math.random()-0.5)*0.5 - gy*f
-        @hear 'hop' 0.8 @cols/2 80
+        @stir @brush 0.5 
         @wake()
 
     tilt: @down ->
-
-        @hear 'turn' 0.6 @cols/2 200
+        
+        x = @cols/2 - @down[0] * @cols/4
+        @stir @gust 0.35 x
         @wake()
 
 #!input
@@ -633,8 +659,7 @@ use ..           ◆ editor mode
                         my = clamp -3 3 y-@mouse[1]
                         @shove x y mx my 5 1.6
                         if @bodies.some((body) => @pressure(body x y 1))
-                            loud = min(0.01 0.01+0.2*Math.hypot(mx my*2))
-                            @hear 'brush' loud x 5
+                            @stir @brush Math.hypot(mx my*2)/12 x
 
         @mouse = [x y]
         redraw:true
@@ -646,9 +671,9 @@ use ..           ◆ editor mode
         if @phase == 'fall' and dir = gravity.DOWN[event.dir]
             if event.dir == 'down' and @hasLines() and @queue.length < @cols
                 @due += 1
-                @hear 'brush' 0.4 @cols/2 120
+                @stir @brush 0.3
             else
-                @hear 'wind' 0.6 @cols/2 180
+                @stir @gust 0.25
                 @wind dir[0]*0.5 dir[1]*0.3
 
         redraw:true
