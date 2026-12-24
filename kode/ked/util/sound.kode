@@ -40,7 +40,6 @@ use ../../kxk ▪ slash
         load = =>
             ⮐  if @proc != proc or empty queue
             name = queue.shift()
-            log "load #{name}"
             proc.stdin.write "load #{name} #{samples[name]().toString('base64')}\n"
             setImmediate load
         load()

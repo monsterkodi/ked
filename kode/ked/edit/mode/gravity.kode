@@ -60,7 +60,6 @@ use ..           ◆ editor mode
 
     landed: ->
 
-        @hear 'settle'
         @focus()
         @quit()
 
@@ -133,7 +132,7 @@ use ..           ◆ editor mode
     mute: ->
 
         config.change 'gravity.sound' not config.get('gravity.sound' true)
-        @hear 'settle'
+        @hear 'ting' 0.3
 
 #!capture
 
@@ -489,6 +488,7 @@ use ..           ◆ editor mode
     goHome: ->
 
         @hear 'home'
+        @hear 'settle'
         @phase  = 'home'
         @bodies = @bodies.concat @gone
         @gone   = []

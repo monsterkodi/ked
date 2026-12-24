@@ -4,6 +4,7 @@ let format  = AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 2)!
 let engine  = AVAudioEngine()
 var sounds  = [String: [Float]]()
 var next    = 0
+var silence = Date()
 
 let players = (0..<48).map { _ -> AVAudioPlayerNode in
     let player = AVAudioPlayerNode()
@@ -41,6 +42,7 @@ func play(_ name: String, _ volume: Float, _ pan: Float) {
     player.stop()
     player.scheduleBuffer(buffer, at: nil, options: [], completionHandler: nil)
     player.play()
+    silence = max(silence, Date(timeIntervalSinceNow: Double(samples.count) / format.sampleRate))
 }
 
 struct Flow {
@@ -127,4 +129,4 @@ for flow in flows.values {
     flow.pointee.aimRight = 0
 }
 
-Thread.sleep(forTimeInterval: 0.5)
+Thread.sleep(forTimeInterval: max(0.5, silence.timeIntervalSinceNow + 0.2))

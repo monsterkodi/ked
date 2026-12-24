@@ -1,8 +1,8 @@
-use ./synth ▪ note render endless rumble soften sweep bell grains
+use ./synth ▪ note render endless rumble soften bell grains
 
 ■rainsounds
 
-    @VARIANTS: {drop:12 trickle:10 shower:8 ting:10 blast:2 wind:1 brush:1 home:1 settle:1}
+    @VARIANTS: {drop:12 trickle:10 shower:8 ting:10 blast:6 wind:1 brush:1 home:1 settle:1}
     @COUNT:    {drop:1 trickle:5 shower:16}
     @SCALE:    [0 2 4 7 9 12 14 16 19 21]
 
@@ -27,6 +27,35 @@ use ./synth ▪ note render endless rumble soften sweep bell grains
             air = noise t
             air - hum(air)
 
+    @cracks: bright=3900 ->
+
+        list = []
+        at   = 0
+        for i in 0...5
+            for n in 0...7
+                list.push at:at+Math.random()*0.004 loud:(0.3+0.7*Math.random())*Math.pow(0.72 i) pitch:bright+4200*Math.random() fade:0.002+0.005*Math.random()
+            at += 0.015+0.05*Math.random()*(i+1)
+        list
+
+    @shards: -> [0...60].map ->
+
+        at = 0.8*Math.random()**2
+        at:at loud:0.3*Math.random()*Math.exp(-at/0.35) pitch:3000+5500*Math.random() fade:0.003+0.022*Math.random()**2
+
+    @flute: pitch taps ->
+
+        list = []
+        for at,i in taps
+            last = i == taps.length-1
+            loud = last ? 1 : 0.6+0.07*i
+            ring = last ? 1 : 0.35
+            list.push at:at loud:loud      pitch:pitch       fade:0.32*ring
+            list.push at:at loud:loud*0.25 pitch:pitch*1.0013 fade:0.32*ring
+            list.push at:at loud:loud*0.45 pitch:pitch*2.32  fade:0.16*ring
+            list.push at:at loud:loud*0.25 pitch:pitch*4.25  fade:0.05*ring
+            list.push at:at loud:loud*0.3  pitch:7300        fade:0.002
+        grains list
+
     @make: name v ->
 
         switch name
@@ -43,10 +72,16 @@ use ./synth ▪ note render endless rumble soften sweep bell grains
                 ⮐ render 0.5 0.4 (t) -> bell t pitch 0.11+v*0.004
 
             'blast'
-                low  = rumble (t) -> 180+1500*Math.exp(-t/0.07)
-                body = sweep (t) -> 45+90*Math.exp(-t/0.06)
-                rain = grains @scatter(50 0.6 (t) -> Math.exp(-t/0.2))
-                ⮐ render 0.9 0.8 (t) -> low(t)*Math.exp(-t/0.11)+0.9*body(t)*Math.exp(-t/0.14)+0.16*rain(t)
+                ice    = grains @cracks().concat(@shards())
+                hiss   = rumble (t) -> 9000
+                hum    = soften 3000
+                sparse = soften 400
+
+                ⮐ render 1.1 0.5 (t) ->
+                    air  = hiss t
+                    air -= hum air
+                    fizz = max 0 sparse(Math.random()*2-1)*12
+                    Math.tanh 1.2*ice(t) + 1.5*air*fizz*min(1 t/0.03)*Math.exp(-t/0.15)
 
             'wind'  ➜ ⮐ @stream 900 120
             'brush' ➜ ⮐ @stream 7000 700
@@ -57,7 +92,6 @@ use ./synth ▪ note render endless rumble soften sweep bell grains
                 ⮐ render 1.45 0.4 (t) -> 0.5*rain(t)+0.3*air(t)*min(1 t/1.2)**2*(t > 1.3 ? (1.45-t)/0.15 : 1)
 
             'settle'
-                wood = grains [{at:0 loud:1 pitch:420 fade:0.025} {at:0 loud:0.4 pitch:1130 fade:0.01} {at:0.07 loud:0.6 pitch:560 fade:0.02}]
-                ⮐ render 0.25 0.4 wood
+                ⮐ render 2.6 0.1 @flute(note(32) [0 0.22 0.418 0.66 1.0])
 
 export rainsounds

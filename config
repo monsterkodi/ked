@@ -200,4 +200,5 @@ shelf
 links
             preview  true
 gravity
-            hillslope  4
+            hillslope   4
+            sound       true
