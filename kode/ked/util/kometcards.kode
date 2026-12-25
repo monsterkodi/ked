@@ -53,7 +53,7 @@
             text:  'lots of power, needs cooling'
             needs: ['water']
             gives: ['power']
-            where: 'rock'
+            where: 'any'
             color: [255 170 40]
             cards: ['hwhp']
             levels: 3
