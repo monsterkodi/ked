@@ -184,7 +184,8 @@ use ..             ◆ editor mode
             'space' 'return'          ➜ @view = 'game'
             'i'                       ➜ @view = 'index'
             'l'                       ➜ @view = 'looks'
-            '0' '1' '2' '3' '4' '5'   ➜ @look = int key
+
+        @look = int key if /^\d$/.test(key) and int(key) <= kometlooks.LOOKS.length
 
         if step
             if @view == 'looks'
@@ -466,7 +467,7 @@ use ..             ◆ editor mode
         {tall wide across skip left} = @grid()
 
         @text cells left+1 0 'habitat and tube' komet.WHITE
-        hint = '1-5 choose   space plays   i index'
+        hint = "1-#{kometlooks.LOOKS.length} choose   space plays   i index"
         @text cells left+across*wide-hint.length-1 0 hint komet.GRAY
 
         for look,i in kometlooks.LOOKS[skip...skip+across]

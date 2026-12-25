@@ -13,11 +13,12 @@ use ◆ sprite
     @HAB:   0.375
 
     @LOOKS: [
-        {name:'20%' text:'as before'        tube:0.1   }
-        {name:'28%' text:'a little wider'   tube:0.1375}
-        {name:'35%' text:'a good third'     tube:0.175 }
-        {name:'43%' text:'heavy'            tube:0.2125}
-        {name:'50%' text:'half the square'  tube:0.25  }
+        {name:'30%' text:'tube and eye' tube:0.15 }
+        {name:'31%' text:'tube and eye' tube:0.155}
+        {name:'32%' text:'tube and eye' tube:0.16 }
+        {name:'33%' text:'tube and eye' tube:0.165}
+        {name:'34%' text:'tube and eye' tube:0.17 }
+        {name:'35%' text:'tube and eye' tube:0.175}
         ]
 
 #!shape
