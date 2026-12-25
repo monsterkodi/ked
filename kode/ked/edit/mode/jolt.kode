@@ -8,7 +8,7 @@ use ..             ◆ editor mode
     @FRAME:   20
     @SPEED:   54
     @CREEP:   12   # direction key start speed
-    @DASH:    120  # direction key final speed
+    @DASH:    80   # direction key final speed
     @RAMP:    0.4  # seconds from CREEP to DASH
     @RADIUS:  0.9
     @PADDLE:  14
@@ -344,7 +344,7 @@ use ..             ◆ editor mode
 
     pushPaddle: dt ->
 
-        @push = min jolt.RAMP @push+dt
+        @push = @dash ? jolt.RAMP : min(jolt.RAMP @push+dt)
         speed = jolt.CREEP+(jolt.DASH-jolt.CREEP)*Math.pow(@push/jolt.RAMP 1.5)
         @movePaddle dt*(@held[-1] == 'left' ? -speed : speed)
 
@@ -600,9 +600,12 @@ use ..             ◆ editor mode
 
         name = event?.key ? key
 
-        if name in ['left' 'right'] and key == name
+        if name in ['left' 'right'] and key in [name "shift+#{name}"]
             if @paused or not @bricks
                 ⮐ true
+            dash  = key != name
+            @push = 0 if @dash and not dash
+            @dash = dash
             if not (@releases or @term.textSizing)
                 @movePaddle(name == 'left' ? -3 : 3)
             else if name not in @held
@@ -638,23 +641,42 @@ use ..             ◆ editor mode
         @held = @held.filter (name) -> name != event.key
         @push = 0
 
-    veil: again=false ->
+    veil: pixel=null ->
 
-        veiled = @over and not @paused and @phase not in ['over' 'done']
-        ⮐  if veiled == @veiled and not (again and veiled)
-        @veiled = veiled if sound.pointer(not veiled)
+        if not @over or @paused or @phase in ['over' 'done']
+            @veiled = not sound.pointer('show') if @veiled
+            ⮐
+
+        now = performance.now()
+        ⮐  if @veiled and not pixel and now-@veiledAt < 400
+
+        @veiledAt = now
+        @veiled   = sound.pointer 'hide' (pixel ? pixel.concat(@courtPixels()) : [])
+
+    courtPixels: ->
+
+        {x y} = @state.cells
+        [w h] = @term.cellsz
+        [x*w y*h (x+@court)*w (y+@rows)*h]
 
     mouseItems: -> @phase == 'done' ? [] : [@]
 
     onMouse: event ->
 
-        @over = not event.handled and @state.cells.isInsideEvent(event)
-        @veil true
+        inside = not event.handled and @state.cells.isInsideEvent(event)
+        moved  = event.type in ['move' 'drag']
+        @over  = inside if inside or not @veiled
 
-        ⮐  if not @over or not @bricks
+        ⮐  if not @bricks
 
-        if event.type in ['move' 'drag'] and not @paused
-            @movePaddle @mouseX(event)-@x
+        if inside
+            @veil(event.type == 'move' and valid(@term.cellsz) ? event.pixel : null)
+        else if @veiled
+            sound.pointer 'left'
+
+        @movePaddle @mouseX(event)-@x if moved and not @paused and (inside or @veiled)
+
+        ⮐  if not inside
 
         if event.type == 'press'
             post.emit 'focus' @state.owner()

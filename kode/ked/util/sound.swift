@@ -115,8 +115,11 @@ func loop(_ name: String, _ volume: Float, _ pan: Float, _ cutoff: Float) {
 
 let watch  = DispatchQueue(label: "pointer")
 var hidden = false
-var rest   = CGPoint.zero
-var strays = 0
+var away   = false
+var alive  = Date()
+var window = CGRect.null
+var pen    = CGRect.null
+var probe: (at: CGPoint, numbers: [Double], since: Date)?
 
 func allowBackgroundHiding() {
     typealias Connection = @convention(c) () -> Int32
@@ -127,30 +130,85 @@ func allowBackgroundHiding() {
     _ = unsafeBitCast(property, to: SetProperty.self)(id, id, "SetsCursorInBackground" as CFString, kCFBooleanTrue)
 }
 
-func pointerLocation() -> CGPoint { CGEvent(source: nil)?.location ?? rest }
+func kittyWindow(at point: CGPoint) -> CGRect {
+    let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
+    for info in list where info[kCGWindowLayer as String] as? Int == 0 {
+        guard let bounds = info[kCGWindowBounds as String] as? NSDictionary,
+              let rect   = CGRect(dictionaryRepresentation: bounds), rect.contains(point) else { continue }
+        return info[kCGWindowOwnerName as String] as? String == "kitty" ? rect.insetBy(dx: 6, dy: 6) : .null
+    }
+    return .null
+}
+
+func pixelsPerPoint(at point: CGPoint) -> Double {
+    var display = CGMainDisplayID()
+    var count: UInt32 = 0
+    CGGetDisplaysWithPoint(point, 1, &display, &count)
+    guard let mode = CGDisplayCopyDisplayMode(display), mode.width > 0 else { return 1 }
+    return Double(mode.pixelWidth) / Double(mode.width)
+}
 
 func showPointer() {
+    away = false
     guard hidden else { return }
     hidden = false
     CGDisplayShowCursor(CGMainDisplayID())
 }
 
-func hidePointer() {
-    rest   = pointerLocation()
-    strays = 0
-    guard !hidden else { return }
-    hidden = true
-    allowBackgroundHiding()
-    CGDisplayHideCursor(CGMainDisplayID())
-    watchPointer()
+func hidePointer(_ numbers: [Double]) {
+    if numbers.count == 6 { away = false }
+    guard !away, let at = CGEvent(source: nil)?.location else { return }
+    alive = Date()
+    if !hidden {
+        window = kittyWindow(at: at)
+        guard !window.isNull else { return }
+        pen    = .null
+        probe  = nil
+        hidden = true
+        allowBackgroundHiding()
+        CGDisplayHideCursor(CGMainDisplayID())
+        watchPointer()
+    }
+    if numbers.count == 6 { probe = (at, numbers, Date()) }
+}
+
+func pointerLeft() {
+    guard pen.isNull else { return }
+    showPointer()
+    away = true
+}
+
+func locatePen(_ at: CGPoint, _ n: [Double]) {
+    let current = kittyWindow(at: at)
+    guard !current.isNull else { return }
+    let scale = pixelsPerPoint(at: at)
+    let rect  = CGRect(x: at.x + (n[2] - n[0]) / scale, y: at.y + (n[3] - n[1]) / scale,
+                       width: (n[4] - n[2]) / scale, height: (n[5] - n[3]) / scale)
+    window = current
+    pen    = rect.intersection(current)
 }
 
 func watchPointer() {
-    watch.asyncAfter(deadline: .now() + 0.1) {
+    watch.asyncAfter(deadline: .now() + 0.008) {
         guard hidden else { return }
-        let now = pointerLocation()
-        strays  = hypot(now.x - rest.x, now.y - rest.y) > 4 ? strays + 1 : 0
-        if strays > 2 { showPointer() } else { watchPointer() }
+        guard alive.timeIntervalSinceNow > -1.5 else { return showPointer() }
+        if let at = CGEvent(source: nil)?.location {
+            if let p = probe {
+                if p.at != at {
+                    probe = nil
+                } else if p.since.timeIntervalSinceNow < -0.03 {
+                    probe = nil
+                    locatePen(at, p.numbers)
+                }
+            }
+            let area = pen.isNull ? window : pen
+            let back = CGPoint(x: min(max(at.x, area.minX), area.maxX - 1), y: min(max(at.y, area.minY), area.maxY - 1))
+            if back != at {
+                CGWarpMouseCursorPosition(back)
+                CGAssociateMouseAndMouseCursorPosition(1)
+            }
+        }
+        watchPointer()
     }
 }
 
@@ -162,9 +220,16 @@ while let line = readLine() {
         play(String(words[1]), volume, pan)
     } else if words.count == 5, words[0] == "loop", let volume = Float(words[2]), let pan = Float(words[3]), let cutoff = Float(words[4]) {
         loop(String(words[1]), volume, pan, cutoff)
-    } else if words.count == 2, words[0] == "pointer" {
-        let show = words[1] == "show"
-        watch.async { show ? showPointer() : hidePointer() }
+    } else if words.count > 1, words[0] == "pointer" {
+        let order   = words[1]
+        let numbers = words.dropFirst(2).compactMap { Double($0) }
+        watch.async {
+            switch order {
+            case "hide": hidePointer(numbers)
+            case "left": pointerLeft()
+            default:     showPointer()
+            }
+        }
     }
 }
 
