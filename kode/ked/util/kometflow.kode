@@ -73,11 +73,81 @@ use ./img ◆ kometiles
 
         has
 
+    @key: tile -> "#{tile.x} #{tile.y}"
+
+    @nets: tiles line ->
+
+        list = Object.values(tiles).filter (tile) -> line in tile.edges
+        home = {}
+        nets = []
+
+        for tile in list
+            continue if home[@key(tile)]
+            net  = []
+            open = [tile]
+            home[@key(tile)] = net
+            nets.push net
+            while valid open
+                next = open.pop()
+                for side in 0..3
+                    continue if @edge(next side) != line or not @joined(tiles next side)
+                    other = @beside tiles next side
+                    continue if home[@key(other)]
+                    home[@key(other)] = net
+                    open.push other
+
+        for tile in list
+            home[@key(tile)].push tile
+        nets
+
+    @ration: tiles ->
+
+        fed   = {}
+        loads = []
+
+        for good in ['water' 'power']
+            for net in @nets(tiles @EDGE[good])
+                supply = 0
+                for tile in net
+                    continue if not (good in @gives(tile))
+                    continue if valid(@needs(tile)) and not fed[@key(tile)]
+                    supply += kometcards.feeds tile
+
+                users = net.filter (tile) => good in @needs(tile)
+                users = users.filter((tile) -> tile.fed).concat users.filter((tile) -> not tile.fed)
+                for tile in users.slice(0 supply)
+                    fed[@key(tile)] = true
+
+                loads.push {good:good tiles:net supply:supply users:users.length}
+
+        {fed:fed loads:loads}
+
+    @deny: tile has fed ->
+
+        ⮐ has if fed[@key(tile)]
+        for good in @needs(tile)
+            delete has[good] if good in ['water' 'power']
+        has
+
+    @preview: tiles tile ->
+
+        next = Object.assign {} tiles
+        next[@key(tile)] = tile
+        @deny tile @arriving(next tile) @ration(next).fed
+
+    @load: tiles tile ->
+
+        good = @missing(tile).concat(@gives(tile))[0]
+        good = (('w' in tile.edges) ? 'water' : 'power') if tile.kind == 'line'
+        @ration(tiles).loads.find (load) -> load.good == good and tile in load.tiles
+
     @step: tiles ->
 
+        fed  = @ration(tiles).fed
         list = Object.values tiles
         next = list.map (tile) =>
-            has = @arriving tiles tile
+            tile.fed = fed[@key(tile)] ? false
+            has = @deny tile @arriving(tiles tile) fed
             if @isAwake(tile)
                 for good in @gives(tile)
                     has[good] = true

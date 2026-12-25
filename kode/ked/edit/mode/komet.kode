@@ -39,8 +39,7 @@ use ..             ◆ editor mode
         @mouse  = null
         @drag   = null
         @seek   = null
-        @news   = null
-        @view   = 'game'
+        @view  = 'game'
         @page   = 0
         @best   = ked.session.get("#{komet.SAVE}▸best") ? 0
         @pulse  = null
@@ -85,7 +84,7 @@ use ..             ◆ editor mode
             rocks:  @rocks.map((rock) -> kometmap.encode rock)
             hand:  @hand.map((card) -> "#{kometcards.encode card} #{card.count}")
             offers: @offers.map((offer) -> [offer.from].concat(offer.cards.map((card) -> kometcards.encode card)))
-            tiles:  Object.values(@tiles).map((tile) -> "#{tile.x} #{tile.y} #{tile.turn} #{kometcards.encode tile} #{tile.paid ? 1 : 0}")
+            tiles:  Object.values(@tiles).map((tile) -> "#{tile.x} #{tile.y} #{tile.turn} #{kometcards.encode tile} #{tile.paid ? 1 : 0} #{tile.fed ? 1 : 0}")
             }
 
     resume: ->
@@ -100,11 +99,12 @@ use ..             ◆ editor mode
         old    = []
 
         for text in game.tiles
-            [x y turn kind edges level paid] = text.split ' '
+            [x y turn kind edges level paid fed] = text.split ' '
             card = kometcards.decode "#{kind} #{edges} #{level}"
             ⮐ false if not card
             tile = @tileFor card int(turn) int(x) int(y)
             tile.paid = paid == '1'
+            tile.fed  = fed == '1'
             old.push tile if not paid
             tiles["#{x} #{y}"] = tile
 
@@ -153,7 +153,6 @@ use ..             ◆ editor mode
         @camX  = 0
         @camY  = 0
         @seek  = null
-        @news  = null
         @tiles['0 0'] = @tileFor kometcards.decode('hub hhhh 1') 0 0 0
         @crowd = new kometcrowd
         @count()
@@ -173,7 +172,6 @@ use ..             ◆ editor mode
         rock = kometmap.next @rocks @tiles
         @rocks.push rock
         @seek = rock
-        @news = kometmap.side rock
         @save()
 
     flow: ->
@@ -211,7 +209,7 @@ use ..             ◆ editor mode
         ⮐  if @pulse or not @size
         @over = empty(@offers) and not (@canEarn() and @hand.some((card) => valid @spots(card)))
 
-    canEarn: -> @hasModules() or Object.values(@tiles).some((tile) -> not kometflow.isAwake(tile))
+    canEarn: -> @hasModules() or Object.values(@tiles).some((tile) -> not tile.paid and not kometflow.isAwake(tile))
 
     hasModules: -> @hand.some (card) -> card.kind != 'line'
 
@@ -279,7 +277,6 @@ use ..             ◆ editor mode
         ⮐ false if not turn?
 
         @tiles["#{x} #{y}"] = @tileFor card turn x y
-        @news = null
         card.count -= 1
         @hand.splice @pick 1 if card.count < 1
         @pick = clamp 0 max(0 @hand.length-1) @pick
@@ -288,7 +285,7 @@ use ..             ◆ editor mode
         @flow()
         true
 
-    tileFor: card turn x y -> {kind:card.kind name:card.name edges:card.edges level:card.level turn:turn x:x y:y has:{} paid:false}
+    tileFor: card turn x y -> {kind:card.kind name:card.name edges:card.edges level:card.level turn:turn x:x y:y has:{} paid:false fed:false}
 
     grow: ->
 
@@ -349,11 +346,18 @@ use ..             ◆ editor mode
         card = @card()
         ⮐  if not card
         [x y] = @hover ? [0 0]
+        fixed = @hover and @turnAt(card x y)?
+        @turn = @facing card
 
         for i in 1..4
             @turn = (@turn+step)%4
-            break if not @hover or @fits(card @turn x y)
+            break if not fixed or @fits(card @turn x y)
         @save()
+
+    facing: card ->
+
+        ⮐ @turn if not @hover
+        @turnAt(card @hover[0] @hover[1]) ? @turn
 
     choose: index ->
 
@@ -669,7 +673,7 @@ use ..             ◆ editor mode
         py   = @midY+y*@size
         if turn?
             tile     = @tileFor card turn x y
-            tile.has = kometflow.arriving @tiles tile
+            tile.has = kometflow.preview @tiles tile
             @paintTile tile px py -15
         @put 'frame' [@size (turn? ? komet.GOOD : komet.BAD)] px py -14
 
@@ -680,7 +684,6 @@ use ..             ◆ editor mode
         tile = @hover ? @tiles["#{@hover[0]} #{@hover[1]}"] : null
 
         @text cells @cols-9 1 'i index' komet.GRAY if @cols >= 40
-        @text cells 2 5 "a new asteroid drifts in from the #{@news}" komet.WHITE if @news
         ⮐ @paintNews cells if not tile
 
         missing = kometflow.missing tile
@@ -703,12 +706,27 @@ use ..             ◆ editor mode
         for good in goods
             tx = 1+@text(cells tx 4 good kometcards.GOODS[good])
 
+        @paintLoad cells tile tx+1
+
+    paintLoad: cells tile x ->
+
+        load = kometflow.load @tiles tile
+        ⮐  if not load?.supply
+
+        room = load.supply-load.users
+
+        if tile.kind != 'line' and valid kometflow.missing(tile)
+            ⮐ @text cells x 4 "the #{load.good == 'water' ? 'pipe' : 'line'} is overloaded" komet.BAD if room < 0
+            ⮐
+
+        tx = 1+@text(cells x 4 "feeds #{min load.supply load.users} of #{load.supply}" komet.WHITE)
+        @text cells tx 4 "#{-room} more waiting" komet.BAD if room < 0
+
     paintNews: cells ->
 
-        if valid @offers
-            tx = 1+@text(cells 2 4 kometcards.module(@offers[0].from).name komet.WHITE)
-            @text cells tx 4 'is awake, choose a card' komet.GRAY
-        else if @over
+        ⮐  if valid @offers
+
+        if @over
             tx = 1+@text(cells 2 4 'station complete' komet.WHITE)
             @text cells tx 4 'press n to start a new one' komet.GRAY
         else if not @pulse and not @hasModules()
@@ -723,8 +741,8 @@ use ..             ◆ editor mode
 
         for slot in slots
             lit = empty(offers) ? slot.index == @pick : slot.offer
-            @paintCard slot (lit and not slot.offer ? @turn : 0) lit
-            @paintName cells slot.x slot.card.name if lit and not slot.offer
+            @paintCard slot (lit and not slot.offer ? @facing(slot.card) : 0) lit
+            @paintName cells slot.x kometcards.label(slot.card) if lit and not slot.offer
             continue if not (slot.card.count > 1) or slot.offer
 
             tx = Math.floor((slot.x+slot.size*0.42)/cw)-cells.x-1
@@ -733,7 +751,17 @@ use ..             ◆ editor mode
 
         ⮐  if empty offers
         [a b] = offers
-        @paintName cells (a.x+b.x)/2 "#{a.card.name} or #{b.card.name}"
+        @paintName cells (a.x+b.x)/2 "#{kometcards.label a.card} or #{kometcards.label b.card}"
+
+        name = kometcards.module(@offers[0].from).name
+        hint = 'is awake, choose a card'
+        wide = name.length+1+hint.length
+        tx   = clamp 0 max(0 @cols-wide) Math.round(((a.x+b.x) / cw - wide) / 2)-cells.x
+        ty   = Math.floor(@table/ch)-cells.y-1
+        ⮐  if ty < 0
+        @put 'plate' [(wide+2)*cw ch] (cells.x+tx+wide / 2)*cw (cells.y+ty+0.5)*ch -5
+        tx = 1+@text(cells tx ty name komet.WHITE)
+        @text cells tx ty hint komet.GRAY
 
     paintName: cells x name ->
 
@@ -799,26 +827,30 @@ use ..             ◆ editor mode
             ⮐ @text cells tx+1 y+5 module.text komet.WHITE
 
         x += step+2
-        @text cells x y   module.name module.color
-        @text cells x y+1 module.text komet.WHITE
+        tx = 1+@text(cells x y module.name module.color)
+        @text cells tx y   komet.PLACE[module.where] komet.GRAY
+        @text cells x  y+1 module.text komet.WHITE
 
         for [word goods] in [['needs' module.needs] ['gives' module.gives]]
             continue if empty goods
             tx = 1+@text(cells x y+2 word komet.GRAY)
             for good in goods
                 tx = 1+@text(cells tx y+2 good kometcards.GOODS[good])
+            @text cells tx y+2 "for #{module.feeds.join '/'}" komet.GRAY if word == 'gives' and module.feeds
             y += 1
-
-        @text cells x y+2 komet.PLACE[module.where] komet.GRAY
 
         earns = kometcards.earns module.kind
         ⮐  if empty earns
-        tx = 1+@text(cells x y+3 'earns' komet.GRAY)
-        ⮐ @text cells tx y+3 'any module' komet.WHITE if earns.length > 2
+        left = 1+@text(cells x y+2 'earns' komet.GRAY)
+        ⮐ @text cells left y+2 'any module' komet.WHITE if earns.length > 6
 
-        [a b] = earns.map (kind) -> kometcards.module kind
-        tx = 1+@text(cells tx y+3 a.name a.color)
-        tx = 1+@text(cells tx y+3 'or' komet.GRAY)
-        @text cells tx y+3 b.name b.color
+        tx = left
+        for kind in earns
+            earned = kometcards.module kind
+            name   = earned.name.split(' ').find (word) -> not (word in ['water' 'array' 'space'])
+            if tx+name.length > x+komet.BLOCK[0]-14
+                tx = left
+                y += 1
+            tx = 1+@text(cells tx y+2 name earned.color)
 
 export komet

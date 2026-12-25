@@ -78,11 +78,6 @@
         far = Math.max 1 Math.hypot(rock.x rock.y)
         [rock.x+rock.x/far*rock.off*9 rock.y+rock.y/far*rock.off*9]
 
-    @side: rock ->
-
-        if abs(rock.x) >= abs(rock.y) ➜ ⮐ rock.x > 0 ? 'right' : 'left'
-        rock.y > 0 ? 'bottom' : 'top'
-
     @encode: rock -> "#{rock.x} #{rock.y} #{rock.shape} #{rock.seed}"
 
     @decode: code ->

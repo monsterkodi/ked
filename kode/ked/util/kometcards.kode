@@ -56,7 +56,7 @@
             where: 'any'
             color: [255 170 40]
             cards: ['hwhp']
-            levels: 3
+            feeds: [2 3 4]
         }
         {
             kind:  'solar'
@@ -67,6 +67,7 @@
             where: 'any'
             color: [90 130 240]
             cards: ['pppp']
+            feeds: [1]
         }
         {
             kind:  'mine'
@@ -97,6 +98,7 @@
             where: 'any'
             color: [120 185 240]
             cards: ['hwhw']
+            feeds: [2]
         }
         {
             kind:  'dock'
@@ -163,7 +165,7 @@
         dock:    ['hab' 'farm' 'reactor' 'solar' 'mine' 'factory' 'tank' 'dock']
         }
 
-    @EXTRA: 2
+    @EXTRA: 1
 
     @SUITED: {
         p: ['p-p-' 'pp--' 'ppp-' 'hphp']
@@ -192,14 +194,19 @@
 
         module = @module kind
         card   = @card module @any(module.cards)
-        card.level = 1+Math.floor(Math.random()*(module.levels ? 1))
+        card.level = 1+Math.floor(Math.random()*(module.feeds?.length ? 1))
         card
+
+    @feeds: card -> @module(card.kind).feeds?[card.level-1] ? 0
+
+    @label: card -> @module(card.kind).feeds?.length > 1 ? "#{card.name} for #{@feeds card}" : card.name
 
     @extras: card ->
 
         types = ['p' 'w' 'h'].filter (type) -> type in card.edges
+        first = Math.floor Math.random()*types.length
         [0...@EXTRA].map (i) =>
-            type = types[i%types.length]
+            type = types[(first+i)%types.length]
             @decode "line #{@any @SUITED[type]} 1"
 
     @encode: card -> "#{card.kind} #{card.edges} #{card.level ? 1}"

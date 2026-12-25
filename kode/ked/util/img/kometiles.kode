@@ -159,6 +159,10 @@ use ◆ kometcrew kometlooks kometrock sprite
             tone  = 240*shine*(lit ? 1 : 0.42)
             [[10+tone 11+tone 14+tone] 1 max(sprite.cover(d*size) shine)]
 
+    @plate: w h ->
+
+        sprite.paint w h 'plate' (x y) => [[10 11 14] 1 0.9*sprite.cover(sprite.box(x+0.5-w/2 y+0.5-h/2 w/2 h/2 h*0.3))]
+
 #!get
 
     @get: t kind args ->
