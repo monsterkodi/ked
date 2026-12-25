@@ -57,7 +57,7 @@ use ◆ kometlooks kometrock sprite
 
     @factory: u v r a look x y -> kometlooks.factory x y
 
-    @tank:    u v r a look x y -> kometlooks.tank look u v x y
+    @tank:    u v r a look x y -> kometlooks.tank look x y
 
     @dock: u v r a ->
 

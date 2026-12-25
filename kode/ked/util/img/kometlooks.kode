@@ -32,12 +32,9 @@ use ◆ sprite
     @KIND:  'tank'
 
     @LOOKS: [
-        {name:'pool'     text:'open water, moving light' }
-        {name:'cells'    text:'four glowing windows'     }
-        {name:'levels'   text:'three gauges'             }
-        {name:'capsules' text:'three pressure tanks'     }
-        {name:'cube'     text:'a block of blue glass'    }
-        {name:'ice'      text:'frozen and cracked'       }
+        {name:'deep'    text:'the gradient as it was'  edge:0.62 fall:0.56}
+        {name:'gentle'  text:'half the gradient'       edge:0.54 fall:0.3 }
+        {name:'abyss'   text:'darker from the edge on' edge:0.48 fall:0.48}
         ]
 
 #!shape
@@ -184,26 +181,31 @@ use ◆ sprite
 
 #!tank
 
-    @tank: look u v x y -> @["tank#{look}"] u v x y @square(x y @HAB @HAB*0.37)
+    @tank: look x y ->
+
+        d = @square x y @HAB @HAB*0.37
+        ⮐ null if d > 0
+        @frame(d) ? @pool(look x y)
 
     @aqua: f h glow=0.7 gloss=0 -> [[8+150*f**3 30+165*f 95+160*f**0.8] h glow gloss]
 
-    @tank1: u v x y d ->
+    @pool: look x y ->
 
-        ⮐ null if d > 0
-        spot = @frame d
-        ⮐ spot if spot
-        bx   = 0.07*(sprite.noise(x*9+20 y*9+20 3)-0.5)
-        by   = 0.07*(sprite.noise(x*9+40 y*9+20 4)-0.5)
-        [gap] = @cells x+bx y+by 0.15
-        @aqua 0.42+0.5*Math.exp(-gap/0.014) 0.02 0.6
+        {edge fall} = @LOOKS[look-1]
+        water = edge-fall*(1-(x/0.33)**2)*(1-(y/0.33)**2)
+        @aqua water+(0.92-water)*@net(x y 0.15 0.014) 0.02 0.6
 
-    @cells: x y size ->
+    @net: x y size wide ->
+
+        bx = 0.07*(sprite.noise(x*9+20 y*9+20 3)-0.5)
+        by = 0.07*(sprite.noise(x*9+40 y*9+20 4)-0.5)
+        Math.exp -@gap(x+bx y+by size)/wide
+
+    @gap: x y size ->
 
         near = 9
         next = 9
-        cell = null
-        gx   = Math.floor x/size
+        gx  = Math.floor x/size
         gy   = Math.floor y/size
         for j in [gy-1 gy gy+1]
             for i in [gx-1 gx gx+1]
@@ -213,64 +215,9 @@ use ◆ sprite
                 if e < near
                     next = near
                     near = e
-                    cell = [i+9 j+9 x-px y-py]
                 else if e < next
                     next = e
-        [next-near cell]
-
-    @tank2: u v x y d ->
-
-        ⮐ null if d > 0
-        px = abs(x)-0.15
-        py = abs(y)-0.15
-        e  = @square px py 0.118 0.036
-        ⮐ @body(x y)          if e > 0
-        ⮐ [@GLASS 0.13 0 0.4] if e > -0.013
-        @aqua 0.35+0.6*Math.exp(-(px*px+py*py)/0.007) 0.12 1
-
-    @tank3: u v x y d ->
-
-        ⮐ null if d > 0
-        i = clamp -1 1 Math.round(x/0.19)
-        e = sprite.box x-i*0.19 y 0.066 0.255 0.066
-        ⮐ @body(x y)          if e > 0
-        ⮐ [@GLASS 0.13 0 0.4] if e > -0.013
-        deep = y-[0.02 -0.13 -0.05][i+1]
-        ⮐ [@BLACK 0.12]       if deep < 0
-        ⮐ @aqua(1 0.12 1)     if deep < 0.012
-        @aqua 0.75-0.9*deep 0.12 1
-
-    @tank4: u v x y d ->
-
-        i = clamp -1 1 Math.round(v/0.245)
-        w = v-i*0.245
-        q = Math.hypot max(0 abs(u)-0.26) w
-        ⮐ null if q > 0.112
-        h = 0.03+Math.sqrt(0.112*0.112-q*q)
-        ⮐ [@BLACK h-0.006]    if abs(abs(u)-0.125) < 0.008
-        ⮐ @aqua(0.45+0.5*Math.exp(-w*w/0.002) h 0.85) if abs(u) < 0.125
-        [@SNOW h]
-
-    @tank5: u v x y d ->
-
-        ⮐ null                if d > 0
-        ⮐ [@SNOW 0.08]        if d > -0.016
-        q    = min 1 (-d-0.016)/0.075
-        at   = x*0.61+y*0.79
-        lit  = q < 1 ? 0.55 : 0.3+0.45*Math.exp(-(x*x+y*y)/0.03)+0.45*Math.exp(-(((at+0.17)/0.05)**2))
-        @aqua min(1 lit) 0.08+0.09*q (q < 1 ? 0.35 : 0.8)
-
-    @tank6: u v x y d ->
-
-        ⮐ null if d > 0
-        spot = @frame d
-        ⮐ spot if spot
-        [gap cell] = @cells x y 0.17
-        ⮐ @aqua(0.5 -0.02 0.9) if gap < 0.012
-        [i j dx dy] = cell
-        tone = 0.8+0.2*sprite.hash(i j 4)
-        lean = 0.6*(dx*(sprite.hash(i j 5)-0.5)+dy*(sprite.hash(i j 6)-0.5))
-        [[120*tone 195*tone 255*tone] 0.03+lean+0.03*sprite.hash(i j 7) 0.25 0.6]
+        next-near
 
 #!mine
 
