@@ -5,7 +5,9 @@ use ..             ◆ editor mode
 
 ■komet
 
-    @SPAN:  11
+    @REACH: 5
+    @LABEL: 14
+    @CALM:  200
     @ROCK:  6.4
     @HAND:  3
     @STARS: 170
@@ -31,8 +33,10 @@ use ..             ◆ editor mode
         @stage  = new stage @term
         @active = true
         @size   = null
+        @pix    = null
+        @mouse  = null
         @view   = 'game'
-        @page  = 0
+        @page   = 0
         @deck   = kometcards.deck()
         @newGame() if not @resume()
         post.emit 'redraw'
@@ -43,6 +47,9 @@ use ..             ◆ editor mode
         @stage?.close()
         clearTimeout @timer
         clearTimeout @pulse
+        clearTimeout @settle
+        post.emit 'pointer' 'text' if @mouse
+        @mouse  = null
         post.emit 'redraw'
 
     quit: ->
@@ -213,6 +220,7 @@ use ..             ◆ editor mode
             'd'                 ➜ @hand = []; @deal()
             'n'                 ➜ @newGame(); @deal()
 
+        @point()
         post.emit 'redraw'
         true
 
@@ -226,6 +234,7 @@ use ..             ◆ editor mode
 
         @page += step if step
 
+        @point()
         post.emit 'redraw'
         true
 
@@ -250,10 +259,13 @@ use ..             ◆ editor mode
 
     onMouse: event ->
 
-        ⮐  if event.handled or not @size or not @state.cells.isInsideEvent(event)
+        ⮐ @leave() if event.handled or not @size or not @state.cells.isInsideEvent(event)
+
+        @mouse = event.pixel
 
         if @view != 'game'
             post.emit 'focus' @state.owner() if event.type == 'press'
+            @point() if event.type != 'drag'
             ⮐ redraw:true
 
         [px py] = event.pixel
@@ -268,7 +280,26 @@ use ..             ◆ editor mode
             else if event.button == 'right' ➜ @rotate 1
             else if @hover                 ➜ @build x y
 
+        @point() if event.type != 'drag'
         redraw:true
+
+    leave: ->
+
+        post.emit 'redraw' if @hover
+        @hover = null
+        @mouse = null
+
+    point: ->
+
+        ⮐  if not @active or not @mouse
+        post.emit 'pointer' (@isTarget() ? 'pointer' : 'default')
+
+    isTarget: ->
+
+        ⮐ false if @view != 'game'
+        ⮐ true  if @cardAt(@mouse[0] @mouse[1])?
+        ⮐ false if not @hover
+        @turnAt(@hand[@pick] @hover[0] @hover[1])?
 
     cardAt: px py ->
 
@@ -286,18 +317,37 @@ use ..             ◆ editor mode
         {x y cols rows} = @state.cells
         [cw ch] = @term.cellsz
 
+        reachX = @reach 'x'
+        reachY = @reach 'y'
+        label  = rows < komet.LABEL ? 0 : 2
+        wide   = cols*cw/(2*reachX+1.1)
+        high   = (rows-label-1)*ch/(2*reachY+2.3)
+
         @cols  = cols
         @rows  = rows
-        @size  = Math.floor rows*ch/(komet.SPAN+2)
+        @size  = max 4 Math.floor(min(wide high))
         @card  = Math.round @size*1.2
-        @table = (y+rows-Math.ceil(@card/ch)-2)*ch
+        @table = (y+rows-Math.ceil(@card/ch)-label)*ch
         @midX  = Math.round (x+cols/2)*cw
         @midY  = Math.round (y*ch+@table)/2
-        @spanX = Math.floor (cols*cw/@size-1)/2
-        @spanY = Math.floor ((@table-y*ch)/@size-1)/2
+        @spanX = max reachX Math.floor((cols*cw/@size-1)/2)
+        @spanY = max reachY Math.floor(((@table-y*ch)/@size-1)/2)
+        @hover = null
         @sky   = @paintSky()
+        @pix  ?= @size
+
+        clearTimeout @settle
+        @settle = setTimeout @onSettle komet.CALM if @pix != @size
 
         @deal()
+
+    onSettle: =>
+
+        ⮐  if not @active
+        @pix = @size
+        post.emit 'redraw'
+
+    reach: key -> Object.values(@tiles).reduce ((far tile) -> max far abs(tile[key])) komet.REACH
 
     paintSky: ->
 
@@ -313,7 +363,7 @@ use ..             ◆ editor mode
 
     cardPos: index ->
 
-        gap  = 20
+        gap  = Math.ceil @card/6
         wide = @hand.length*(@card+gap)-gap
         [Math.round(@midX-wide/2+index*(@card+gap)) @table]
 
@@ -323,7 +373,7 @@ use ..             ◆ editor mode
         ⮐ @quit() if not @stage.isReady()
 
         {cols rows} = @state.cells
-        ⮐ @quit() if cols < 60 or rows < 24
+        ⮐  if cols < 1 or rows < 1
 
         if not @size or cols != @cols or rows != @rows or @drawn != @seed
             @drawn = @seed
@@ -348,22 +398,34 @@ use ..             ◆ editor mode
         ⮐ @paintIndex cells if @view == 'index'
 
         @paintStars cells
-        @put 'asteroid' [Math.round(@size*komet.ROCK) komet.ROCK @seed] @midX @midY -9
+        @show 'asteroid' [Math.round(@pix*komet.ROCK) komet.ROCK @seed] @midX @midY -9
         @paintStation()
         @paintHover()
         @paintInfo cells
         @paintHand cells
 
-    put: kind args x y z ->
+    show: kind args x y z -> @put kind args x y z @size/@pix
+
+    put: kind args x y z zoom=1 ->
 
         [cw ch] = @term.cellsz
+        cells   = @state.cells
         img     = kometiles.get @term kind args
-        @stage.show img Math.round(x-img.w/2)/cw Math.round(y-img.h/2)/ch z
+        w       = img.w*zoom
+        h       = img.h*zoom
+        left    = Math.round x-w/2
+        top     = Math.round y-h/2
+        slack   = @size*0.15
+
+        ⮐  if left < cells.x*cw-slack or left+w > (cells.x+@cols)*cw+slack
+        ⮐  if top  < cells.y*ch-slack or top+h  > (cells.y+@rows)*ch+slack
+
+        @stage.show img left/cw top/ch z zoom
 
     paintStars: cells ->
 
         [cw ch] = @term.cellsz
-        for i in 0...komet.STARS
+        for i in 0...Math.ceil(komet.STARS*min(1 @cols*@rows/7000))
             size  = 3+Math.floor(9*sprite.hash(i 3 @seed)**5)
             color = [[255 255 255] [170 200 255] [255 214 170]][Math.floor(3*sprite.hash(i 4 @seed))]
             x     = cells.x*cw+20+sprite.hash(i 1 @seed)*(@cols*cw-40)
@@ -372,7 +434,7 @@ use ..             ◆ editor mode
 
     paintTile: tile x y z ->
 
-        @put 'tile' [@size tile.kind tile.edges tile.turn (tile.level ? 1) kometflow.isAwake(tile) kometflow.lights(tile)] x y z
+        @show 'tile' [@pix tile.kind tile.edges tile.turn (tile.level ? 1) kometflow.isAwake(tile) kometflow.lights(tile)] x y z
 
     paintStation: ->
 
@@ -385,7 +447,7 @@ use ..             ◆ editor mode
         ⮐  if not card
 
         for [x y] in @spots card
-            @put 'frame' [@size komet.HINT] @midX+x*@size @midY+y*@size -7
+            @show 'frame' [@pix komet.HINT] @midX+x*@size @midY+y*@size -7
 
         ⮐  if not @hover
 
@@ -399,15 +461,15 @@ use ..             ◆ editor mode
             tile     = @tileFor card turn x y
             tile.has = kometflow.arriving @tiles tile
             @paintTile tile px py -6
-        @put 'frame' [@size (turn? ? komet.GOOD : komet.BAD)] px py -5
+        @show 'frame' [@pix (turn? ? komet.GOOD : komet.BAD)] px py -5
 
     paintInfo: cells ->
 
-        @text cells @cols-9 1 'i index' komet.GRAY
+        ⮐  if @rows < komet.LABEL
 
-        ⮐  if not @hover
-        [x y] = @hover
-        tile  = @tiles["#{x} #{y}"]
+        tile = @hover ? @tiles["#{@hover[0]} #{@hover[1]}"] : null
+
+        @text cells @cols-9 1 'i index' komet.GRAY if @cols >= 70 or not tile
         ⮐  if not tile
 
         missing = kometflow.missing tile
@@ -434,22 +496,22 @@ use ..             ◆ editor mode
         for card,i in @hand
             [x y] = @cardPos i
             lit   = i == @pick
-            @paintCard card (lit ? @turn : 0) lit @size x+@card/2 y+@card/2
+            @paintCard card (lit ? @turn : 0) lit x+@card/2 y+@card/2
 
             tx = Math.round((x+@card/2)/cw-card.name.length/2)-cells.x
             ty = Math.ceil((y+@card)/ch)-cells.y
             @text cells tx ty card.name komet.WHITE if lit
 
-    paintCard: card turn lit size x y ->
+    paintCard: card turn lit x y ->
 
-        @put 'card'   [@card lit] x y -6
-        @put 'ground' [size 1] x y -5 if card.where == 'rock'
-        @put 'tile'   [size card.kind card.edges turn card.level] x y -4
+        @show 'card'   [Math.round(@pix*1.2) lit] x y -6
+        @show 'ground' [@pix 1] x y -5 if card.where == 'rock'
+        @show 'tile'   [@pix card.kind card.edges turn card.level] x y -4
 
     text: cells x y text fg scale=1 ->
 
         for char in text
-            ⮐ x if x+scale > @cols or y+scale > @rows
+            ⮐ x if x < 0 or x+scale > @cols or y+scale > @rows
             x += cells.add_scaled x y char fg @sky[y*@cols+x] scale null 'b'
         x
 
@@ -458,6 +520,7 @@ use ..             ◆ editor mode
     paintIndex: cells ->
 
         [bw bh] = komet.BLOCK
+        bw      = min bw @cols
         across  = clamp 1 3 Math.floor(@cols/bw)
         down    = max 1 Math.floor((@rows-3)/bh)
         pages   = Math.ceil kometcards.MODULES.length/(across*down)
@@ -466,9 +529,10 @@ use ..             ◆ editor mode
 
         @text cells left+1 0 'komet' komet.WHITE 2
 
-        x = left+14
-        for line in kometcards.LINES
-            x = 3+@text(cells x 1 "━ #{line[0]}" kometcards.GOODS[line[1]])
+        if across > 1
+            x = left+14
+            for line in kometcards.LINES
+                x = 3+@text(cells x 1 "━ #{line[0]}" kometcards.GOODS[line[1]])
 
         hint = pages > 1 ? "page #{@page+1}/#{pages}   space plays" : 'space plays'
         @text cells left+across*bw-hint.length-2 1 hint komet.GRAY

@@ -13,7 +13,10 @@ use ../../../kxk ▪ post
 
     clear: -> @shown = []
 
-    show: img x y z ->
+    show: img x y z zoom=1 ->
+
+        w = max 1 Math.round(img.w*zoom)
+        h = max 1 Math.round(img.h*zoom)
 
         [cw ch] = @term.cellsz
         left    = max 0 Math.round(x*cw)
@@ -21,9 +24,9 @@ use ../../../kxk ▪ post
         sx      = Math.floor left/cw
         sy      = Math.floor top/ch
 
-        [id pid] = @term.placeImg img sx sy left-sx*cw top-sy*ch img.w img.h z
+        [id pid] = @term.placeImg img sx sy left-sx*cw top-sy*ch w h z
         @term.showImg id pid
-        @shown.push [id pid sx sy Math.floor((left+img.w-1)/cw) Math.floor((top+img.h-1)/ch)]
+        @shown.push [id pid sx sy Math.floor((left+w-1)/cw) Math.floor((top+h-1)/ch)]
 
     onErased: rect =>
 
