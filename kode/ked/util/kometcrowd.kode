@@ -13,7 +13,7 @@ use ./img ◆ kometcrew sprite
         @floaters = []
         @ready    = 0
 
-    squares: tiles spanX spanY ->
+    squares: tiles ->
 
         seen = {}
         list = []
@@ -23,14 +23,14 @@ use ./img ◆ kometcrew sprite
                     x    = tile.x+dx
                     y    = tile.y+dy
                     name = "#{x} #{y}"
-                    continue if seen[name] or tiles[name] or abs(x) > spanX or abs(y) > spanY
+                    continue if seen[name] or tiles[name]
                     seen[name] = true
                     list.push {name:name x:x y:y}
         list
 
-    follow: tiles spanX spanY ->
+    follow: tiles ->
 
-        free  = @squares tiles spanX spanY
+        free  = @squares tiles
         homes = Object.values(tiles).filter (tile) -> kometflow.isHome tile
         count = min kometcrowd.MOST free.length Math.ceil(kometflow.population(tiles)/kometcrowd.SHARE)
 

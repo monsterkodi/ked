@@ -1,4 +1,5 @@
-use ◆ sprite
+use ..  ◆ kometmap
+use     ◆ sprite
 
 ■kometrock
 
@@ -79,17 +80,18 @@ use ◆ sprite
             d = sprite.box u v 0.49 0.49 min(0.1 r)
             [0 clamp(0 1 0.5-d*size)]
 
-    @outline: x y r ->
+    @outline: x y r shape ->
 
-        a = sprite.box x y 2.5 1.5 r
-        b = sprite.box x y 1.5 2.5 r
+        [one two] = kometmap.SHAPES[shape]
+        a = sprite.box x y one[0]+0.5 one[1]+0.5 r
+        b = sprite.box x y two[0]+0.5 two[1]+0.5 r
         max(r min(a b))-Math.hypot(max(0 r-a) max(0 r-b))
 
-    @asteroid: size span seed ->
+    @asteroid: size span seed shape ->
 
         @paint size 'asteroid' span seed (u v) =>
 
-            d = @outline u*span v*span 0.28
+            d = @outline u*span v*span 0.28 shape
             t = clamp 0 1 -d/0.12
             [0.05*Math.sqrt(1-(1-t)*(1-t))/span clamp(0 1 0.5-d*size/span)]
 

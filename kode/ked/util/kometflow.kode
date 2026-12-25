@@ -31,7 +31,7 @@ use ./img ◆ kometiles
     @clashes: tiles tile side ->
 
         other = @beside tiles tile side
-        ⮐ false if not other
+        ⮐ false if not other or tile.kind == 'solar' or other.kind == 'solar'
         a = @edge tile side
         b = @edge other (side+2)%4
         a != b and (a in 'pw' or b in 'pw')

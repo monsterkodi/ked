@@ -13,18 +13,27 @@ use ../../../kxk ▪ post
 
     clear: -> @shown = []
 
-    show: img x y z zoom=1 ->
-
-        w = max 1 Math.round(img.w*zoom)
-        h = max 1 Math.round(img.h*zoom)
+    show: img x y z ->
 
         [cw ch] = @term.cellsz
-        left    = max 0 Math.round(x*cw)
-        top     = max 0 Math.round(y*ch)
+        @place img max(0 Math.round(x*cw)) max(0 Math.round(y*ch)) img.w img.h z 0 0
+
+    clip: img x y z area ->
+
+        left = max x area.left
+        top  = max y area.top
+        w    = min(x+img.w area.right)-left
+        h    = min(y+img.h area.bottom)-top
+
+        @place img left top w h z left-x top-y if w > 0 and h > 0
+
+    place: img left top w h z cutX cutY ->
+
+        [cw ch] = @term.cellsz
         sx      = Math.floor left/cw
         sy      = Math.floor top/ch
 
-        [id pid] = @term.placeImg img sx sy left-sx*cw top-sy*ch w h z
+        [id pid] = @term.placeImg img sx sy left-sx*cw top-sy*ch w h z cutY cutX
         @term.showImg id pid
         @shown.push [id pid sx sy Math.floor((left+w-1)/cw) Math.floor((top+h-1)/ch)]
 

@@ -123,8 +123,8 @@ use ◆ kometcrew kometlooks kometrock sprite
 
 #!rock
 
-    @asteroid: size span seed -> kometrock.asteroid size span seed
-    @ground:   size span      -> kometrock.ground size span
+    @asteroid: size span seed shape -> kometrock.asteroid size span seed shape
+    @ground:   size span            -> kometrock.ground size span
 
 #!crew
 

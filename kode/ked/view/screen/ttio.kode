@@ -222,9 +222,12 @@ use zlib
         ph = opt?.ph ? 0
         z  = opt?.z  ? 0
 
-        @tracker.add {i:id p:pid x:x y:y h:ph px:px py:py pw:pw ph:ph sy:sy z:z}
+        spot = {i:id p:pid x:x y:y h:ph px:px py:py pw:pw ph:ph sy:sy z:z}
+        spot.sx = opt.sx if opt?.sx
+        @tracker.add spot
 
         src = opt?.sy? ? ",y=#{sy}" : ''
+        src = ",x=#{opt.sx}#{src}" if opt?.sx
 
         @setCursor x y
         @write "\x1b_Gq=1,a=p,i=#{id},p=#{pid},X=#{px},Y=#{py}#{src},w=#{pw},h=#{ph},z=#{z},C=1\x1b\\"
@@ -310,7 +313,7 @@ use zlib
         img.id = id
         id
         
-    placeImg: img x y px py pw ph z sy=0 ->
+    placeImg: img x y px py pw ph z sy=0 sx=0 ->
 
         if empty img.id
             @sendImg img
@@ -320,28 +323,28 @@ use zlib
         pw ?= @cellsz[0]      
         ph ?= @cellsz[1]
 
-        if placed = @lastplImgs[img.id]?[[x y px py pw ph sy]]
-            # log "◆#{img.id} #{placed} #{[x y px py pw ph sy]}"  
+        if placed = @lastplImgs[img.id]?[[x y px py pw ph sy sx]]
+            # log "◆#{img.id} #{placed} #{[x y px py pw ph sy sx]}"
             @placedImgs[img.id] ?= {}
-            @placedImgs[img.id][[x y px py pw ph sy]] = placed
+            @placedImgs[img.id][[x y px py pw ph sy sx]] = placed
             ⮐ [img.id placed]
 
         #  a second placement at the same position in the same frame would
         #  replace the recorded id, leaving the first one on screen forever
 
-        if placed = @placedImgs[img.id]?[[x y px py pw ph sy]]
+        if placed = @placedImgs[img.id]?[[x y px py pw ph sy sx]]
             ⮐ [img.id placed]
              
         img.pid ?= 0                   
         img.pid++
         
         @placedImgs[img.id] ?= {}
-        @placedImgs[img.id][[x y px py pw ph sy].toString()] = img.pid
-        
-        # log "●#{img.id} #{img.pid} #{img.name} #{[x y px py pw ph sy].toString()} z:#{z}"
+        @placedImgs[img.id][[x y px py pw ph sy sx].toString()] = img.pid
+
+        # log "●#{img.id} #{img.pid} #{img.name} #{[x y px py pw ph sy sx].toString()} z:#{z}"
         z ?= 1000
-        @plargs[[img.id img.pid]] = [x y px py pw ph z sy]
-        @place img.id img.pid x y {px:px py:py sy:(sy or null) pw:pw ph:ph z:z}
+        @plargs[[img.id img.pid]] = [x y px py pw ph z sy sx]
+        @place img.id img.pid x y {px:px py:py sy:(sy or null) sx:sx pw:pw ph:ph z:z}
         
         [img.id img.pid]
         
@@ -362,9 +365,9 @@ use zlib
         delete @hiddenImgs[[id pl]]
         @plargs[[id pl]] = args
         
-        [x y px py pw ph z sy] = args
+        [x y px py pw ph z sy sx] = args
 
-        @place int(id) pl x y {px:px py:py sy:(sy or null) pw:pw ph:ph z:z}
+        @place int(id) pl x y {px:px py:py sy:(sy or null) sx:sx pw:pw ph:ph z:z}
         
     removeImgs: ->
         

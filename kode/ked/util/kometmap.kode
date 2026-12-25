@@ -1,0 +1,93 @@
+
+■kometmap
+
+    @SHAPES: [
+        [[2 1] [1 2]]
+        [[1 1] [2 0]]
+        [[1 2] [2 0]]
+        [[2 1] [0 2]]
+        [[1 1] [0 2]]
+        ]
+
+    @AWAY:  6
+    @SPEED: 0.965
+
+    @first: seed -> {x:0 y:0 shape:0 seed:seed off:0}
+
+    @goal: count -> 4*count*(count+1)
+
+    @covers: rock x y ->
+
+        dx = abs x-rock.x
+        dy = abs y-rock.y
+        @SHAPES[rock.shape].some (box) -> dx <= box[0] and dy <= box[1]
+
+    @isRock: rocks x y -> rocks.some (rock) => rock.off == 0 and @covers(rock x y)
+
+    @squares: rock ->
+
+        list = []
+        for dy in -2..2
+            for dx in -2..2
+                x = rock.x+dx
+                y = rock.y+dy
+                list.push [x y] if @covers(rock x y)
+        list
+
+    @gap: rock tiles ->
+
+        far = 99
+        for [x y] in @squares(rock)
+            for tile in tiles
+                far = min far max(abs(tile.x-x) abs(tile.y-y))
+        far
+
+    @bounds: rocks station ->
+
+        spots = Object.values(station).concat rocks
+        xs    = spots.map (spot) -> spot.x
+        ys    = spots.map (spot) -> spot.y
+        [Math.min.apply(null xs) Math.min.apply(null ys) Math.max.apply(null xs) Math.max.apply(null ys)]
+
+    @next: rocks station ->
+
+        tiles = Object.values station
+        shape = Math.floor Math.random()*@SHAPES.length
+        best  = null
+
+        [minX minY maxX maxY] = @bounds [] station
+
+        for y in minY-@AWAY..maxY+@AWAY
+            for x in minX-@AWAY..maxX+@AWAY
+                continue if rocks.some((rock) -> max(abs(rock.x-x) abs(rock.y-y)) < 6)
+                rock = {x:x y:y shape:shape seed:0 off:1}
+                gap  = @gap rock tiles
+                continue if gap < 2
+                cost = 2*gap+0.4*Math.hypot(x y*1.6)+2*Math.random()
+                best = {rock:rock cost:cost} if not best or cost < best.cost
+
+        best.rock.seed = Math.floor Math.random()*1000
+        best.rock
+
+    @drift: rock ->
+
+        rock.off = rock.off < 0.004 ? 0 : rock.off*@SPEED
+
+    @place: rock ->
+
+        far = Math.max 1 Math.hypot(rock.x rock.y)
+        [rock.x+rock.x/far*rock.off*9 rock.y+rock.y/far*rock.off*9]
+
+    @side: rock ->
+
+        if abs(rock.x) >= abs(rock.y) ➜ ⮐ rock.x > 0 ? 'right' : 'left'
+        rock.y > 0 ? 'bottom' : 'top'
+
+    @encode: rock -> "#{rock.x} #{rock.y} #{rock.shape} #{rock.seed}"
+
+    @decode: code ->
+
+        [x y shape seed] = code.split(' ').map (n) -> int n
+        {x:x y:y shape:shape seed:seed off:0}
+
+export kometmap
