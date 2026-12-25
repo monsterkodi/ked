@@ -469,7 +469,7 @@ use ..             ◆ editor mode
         {tall wide across skip left} = @grid()
 
         @text cells left+1 0 kometlooks.TITLE komet.WHITE
-        hint = "1-#{kometlooks.LOOKS.length} choose   space plays   i index"
+        hint = "←→ choose #{@look} of #{kometlooks.LOOKS.length}   space plays   i index"
         @text cells left+across*wide-hint.length-1 0 hint komet.GRAY
 
         for look,i in kometlooks.LOOKS[skip...skip+across]

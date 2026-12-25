@@ -10,6 +10,7 @@ use ◆ sprite
     @RED:   [255 38 22]
     @BLUE:  [40 120 255]
     @GOLD:  [255 196 60]
+    @AMBER: [255 160 20]
 
     @HAB:   0.375
     @TUBE:  0.15
@@ -27,15 +28,18 @@ use ◆ sprite
     @EDGES: 'pppw'
 
     @LOOKS: [
-        {name:'cyan'    text:'as before'               inner:[0 235 235]   outer:[0 235 235]   plasma:'star' }
-        {name:'violet'  text:''                        inner:[150 70 255]  outer:[150 70 255]  plasma:'star' }
-        {name:'magenta' text:''                        inner:[255 40 200]  outer:[255 40 200]  plasma:'star' }
-        {name:'amber'   text:'a small sun'             inner:[255 160 20]  outer:[255 160 20]  plasma:'star' }
-        {name:'white'   text:'hardly any color'        inner:[200 215 235] outer:[200 215 235] plasma:'star' }
-        {name:'aurora'  text:'cyan turns violet'       inner:[0 235 235]   outer:[170 40 255]  plasma:'star' }
-        {name:'fur'     text:'many fine rays'          inner:[0 235 235]   outer:[0 235 235]   plasma:'fur'  }
-        {name:'swirl'   text:'rays bend like a galaxy' inner:[0 235 235]   outer:[0 235 235]   plasma:'swirl'}
-        {name:'bolts'   text:'seven lightning arms'    inner:[0 235 235]   outer:[0 235 235]   plasma:'bolts'}
+        {name:'star'    text:'as before'              plasma:'star'  }
+        {name:'swirl'   text:'rays bend like a galaxy' plasma:'swirl' }
+        {name:'corona'  text:'soft flames'            plasma:'corona'}
+        {name:'magnet'  text:'plasma on field lines'  plasma:'magnet'}
+        {name:'ball'    text:'boiling surface'        plasma:'ball'  }
+        {name:'nova'    text:'rays inside a shell'    plasma:'nova'  }
+        {name:'twelve'  text:'twelve arms'            plasma:'bolts' count:12 thin:45 wild:0.9 forks:0}
+        {name:'twenty'  text:'twenty fine arms'       plasma:'bolts' count:20 thin:70 wild:0.7 forks:0}
+        {name:'forked'  text:'nine arms that split'   plasma:'bolts' count:9  thin:50 wild:0.9 forks:2}
+        {name:'thick'   text:'nine heavy arms'        plasma:'bolts' count:9  thin:22 wild:0.9 forks:0}
+        {name:'wild'    text:'twelve, strongly bent'  plasma:'bolts' count:12 thin:50 wild:2.4 forks:0}
+        {name:'storm'   text:'fourteen, all split'    plasma:'bolts' count:14 thin:60 wild:1.1 forks:3}
         ]
 
 #!shape
@@ -134,12 +138,11 @@ use ◆ sprite
 
         ⮐ null if r > @DOME
 
-        {inner outer plasma} = @LOOKS[look-1]
+        opt   = @LOOKS[look-1]
         q     = r/(@DOME-@RIM)
-        f     = min 1 @[plasma](q Math.atan2(v u))
-        far   = clamp 0 1 q*1.5-0.25
+        f     = min 1 @[opt.plasma](q Math.atan2(v u) opt)
         mix   = min 1 f*1.7
-        color = @BLACK.map (c i) => c+((inner[i]+(outer[i]-inner[i])*far)*(0.4+0.6*f)+230*f**7-c)*mix
+        color = @BLACK.map (c i) => c+(@AMBER[i]*(0.4+0.6*f)+230*f**7-c)*mix
         @glass u v r @DOME [color 0.09 mix]
 
     @rays: q a freq sharp core ->
@@ -149,17 +152,66 @@ use ◆ sprite
         max(Math.exp(-core*q*q) beam*(1-0.35*q))+0.12*Math.exp(-5*q*q)
 
     @star:  q a -> @rays q a 2.4 34 26
-    @fur:   q a -> @rays q a 7 40 34
     @swirl: q a -> @rays q a+q*2.6 2.4 34 26
 
-    @bolts: q a ->
+    @corona: q a ->
 
-        f = Math.exp -40*q*q
-        for i in 0...7
-            path = i*0.8976+0.5*sprite.hash(i 1 3)+1.1*(sprite.grain(q*5+i*9 i 4)-0.5)
-            off  = Math.atan2 Math.sin(a-path) Math.cos(a-path)
-            f    = max f Math.exp(-abs(off)*q*45)*max(0 1-0.6*q-0.4*q**6)
+        x    = Math.cos a
+        y    = Math.sin a
+        far  = 0.35+0.75*sprite.grain(x*3+20 y*3+20 3)
+        lick = sprite.grain x*5+q*3+30 y*5-q*3+30 8
+        fire = max(0 1-q/far)**0.8*(0.25+1.1*lick)
+        max Math.exp(-22*q*q) min(0.88 fire)
+
+    @magnet: q a ->
+
+        x    = Math.cos(a)*q
+        y    = Math.sin(a)*q
+        side = Math.sin(a-0.6)**2+0.012
+        line = Math.log(q/side+0.001)*1.7+0.5*(sprite.grain(x*4+20 y*4+20 5)-0.5)
+        off  = abs line-Math.round(line)
+        glow = 0.8*Math.exp(-off*q*24)*max(0 1-q**5)*(1-0.35*q)
+        max(Math.exp(-26*q*q) glow)+0.12*Math.exp(-5*q*q)
+
+    @ball: q a ->
+
+        size = 0.56
+        x    = Math.cos(a)*q
+        y    = Math.sin(a)*q
+        ⮐ 0.6*Math.exp(-(q-size)*9)*(0.5+sprite.grain(Math.cos(a)*5+20 Math.sin(a)*5+20 3)) if q > size
+        bend = 1+0.6*(q/size)**2
+        cell = abs sprite.grain(x*bend*7+20 y*bend*7+20 9)-0.5
+        0.62+0.4*Math.exp(-cell*14)-0.12*(q/size)**4
+
+    @nova: q a ->
+
+        edge = 0.72+0.16*(sprite.grain(Math.cos(a)*3+20 Math.sin(a)*3+20 7)-0.5)
+        ring = 0.75*Math.exp(-abs(q-edge)*(q > edge ? 45 : 14))
+        max ring @rays(q a 5 38 30)*(q < edge ? 1 : 0)
+
+    @bolts: q a opt ->
+
+        {count thin wild forks} = opt
+        step = Math.PI*2/count
+        near = 0.55*wild+5/(thin*max(q 0.02))+0.8*forks
+        fade = max 0 1-0.6*q-0.4*q**6
+        f    = Math.exp(-40*q*q)+0.1*Math.exp(-6*q*q)
+
+        for i in 0...count
+            base = (i+0.6*sprite.hash(i 1 3))*step
+            off  = @turned a-base
+            continue if abs(off) > near
+            off -= wild*(sprite.grain(q*5+i*9 i 4)-0.5)
+            f    = max f Math.exp(-abs(off)*q*thin)*fade
+            for n in 0...forks
+                from = 0.22+0.5*sprite.hash(i n 11)
+                continue if q < from
+                side = (n+i)%2 ? 1 : -1
+                away = (q-from)*(side*0.9+1.6*(sprite.grain(q*6+i*7 n*5+40 13)-0.5))
+                f    = max f 0.8*Math.exp(-abs(off-away/q)*q*thin*1.3)*fade
         f
+
+    @turned: a -> Math.atan2 Math.sin(a) Math.cos(a)
 
 #!hub
 
