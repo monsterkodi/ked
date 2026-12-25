@@ -444,7 +444,7 @@ indexed = files ◯->
         savedWatch = watcher.watch
         git.status = ->
         watcher.watch = ->
-        config.data = dirtree:{follow:true maxFollowDepth:0}
+        config.data = dirtree:{follow:true maxFollowDepth:0 followKeepRoot:true}
 
         ◯ dircol.setRoot "#{base}/prj"
         ◯ dirtree.openDir dirtree.itemForPath("#{base}/prj/d")

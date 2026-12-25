@@ -20,7 +20,7 @@ mouse
             wheelSteps      1
             wheelSpeedup    2
 mapScroll
-            enable          false
+            enable          true
             clickOffset     5
 scale
             enable  true
@@ -202,3 +202,5 @@ links
 gravity
             hillslope   4
             sound       true
+jolt
+            volume  0.4

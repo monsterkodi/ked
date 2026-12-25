@@ -182,7 +182,7 @@ use ../theme  ◆ theme
 
     @isCovered: state -> # true if a mode hides the text and the nodes
 
-        @isActive(state 'gravity') or @isActive(state 'koalminer')
+        @isActive(state 'gravity') or @isActive(state 'koalminer') or @isActive(state 'jolt')
 
     @fileLoaded: state file row col view ->
         

@@ -1,0 +1,45 @@
+use ◆ koaltiles
+
+■jolttiles
+
+    @cache:  {}
+    @cellsz: null
+
+    @ball: d color ->
+
+        koaltiles.paint d d 'ball' (x y) ->
+
+            u     = (x+0.5)/d*2-1
+            v     = (y+0.5)/d*2-1
+            r     = Math.hypot u v
+            alpha = clamp 0 1 (1-r)*d/2+0.5
+            ⮐ [color 0 0] if alpha <= 0
+
+            nz    = Math.sqrt max(0 1-min(1 r*r))
+            light = max 0 -0.45*u-0.6*v+0.66*nz
+            [color 0.45+0.6*light+0.4*Math.pow(light 16) alpha]
+
+    @paddle: w h color ->
+
+        koaltiles.paint w h 'paddle' (x y) ->
+
+            r     = h/2
+            dx    = max 0 (r-x-0.5) (x+0.5-w+r)
+            dy    = y+0.5-r
+            alpha = clamp 0 1 r-Math.hypot(dx dy)+0.5
+            [color 1.15-0.6*(y+0.5)/h alpha]
+
+    @get: t kind w h color ->
+
+        if not (t.cellsz eql @cellsz)
+            for key,img of @cache
+                t.deleteImage img.id if img.id
+            @cache  = {}
+            @cellsz = [t.cellsz[0] t.cellsz[1]]
+
+        key = "#{kind} #{w} #{h} #{color}"
+        @cache[key] ?= switch kind
+            'ball'   ➜ @ball w color
+            'paddle' ➜ @paddle w h color
+
+export jolttiles

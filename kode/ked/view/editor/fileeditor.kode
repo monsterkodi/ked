@@ -34,6 +34,7 @@ use                 ◆ mapscr
             'spell'
             'gravity'
             'koalminer'
+            'jolt'
             ]
         
         super screen name features

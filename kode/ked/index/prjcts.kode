@@ -123,7 +123,7 @@ use ../util   ◆ walker config fileutil
         
         walk = new walker
             root:       prjPath
-            maxDepth:   config.get('project.maxDepth'     4 )
+            maxDepth:   config.get('project.maxDepth')
             ignore:     config.get('project.ignore'       [])
             include:    fileutil.sourceFileNames.concat(['.gitignore' '.npmignore'])
             includeExt: fileutil.sources()

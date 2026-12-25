@@ -40,7 +40,8 @@ alive   = pids... -> (pid) -> pid in pids
 
         (config.data != null) ▸ true
 
-        config.data = null
+        config.data    = null
+        config.presets = {}
         post.emit 'config.loaded' config.data
 
         watcher.close()

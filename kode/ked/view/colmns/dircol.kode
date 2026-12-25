@@ -168,7 +168,7 @@ use                 ◆ dirtree shelf
     onFileLoaded: file =>
 
         ⮐  if empty file
-        ⮐  if not config.get('dirtree.follow' false)
+        ⮐  if not config.get('dirtree.follow')
         ⮐  if ked.focusName != 'editor'
         @following = @queuedFollow @following file restored:ked.restoring
 
@@ -193,12 +193,12 @@ use                 ◆ dirtree shelf
                 @dirtree.redraw()
             ⮐
 
-        depth = config.get 'dirtree.maxFollowDepth' Infinity
+        depth = config.get 'dirtree.maxFollowDepth'
         depth = Infinity if not (depth is num) or depth != depth
 
         current = @dirtree.currentRoot ? ''
         prj     =◯ @projectRoot file
-        keep    = config.get('dirtree.followKeepRoot' true) and valid(current) and @isBelow(current prj) and @isBelow(file current) and file != current
+        keep    = config.get('dirtree.followKeepRoot') and valid(current) and @isBelow(current prj) and @isBelow(file current) and file != current
         root    = keep ? current : ◯ @followRoot(file depth prj)
         fresh   = config.get 'dirtree.followCollapses' true
 

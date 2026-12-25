@@ -473,7 +473,7 @@ use ..           ◆ editor mode
 
         [gx gy] = @down
         side    = Math.random() < 0.5 ? 1 : -1
-        slope   = config.get 'gravity.hillslope' 1
+        slope   = config.get 'gravity.hillslope'
 
         for s in [side -side]
             for n in 1..slope
@@ -648,7 +648,7 @@ use ..           ◆ editor mode
             switch event.type
                 'press'
                     @focus()
-                    @punch x y config.get('gravity.punchhole' 6)
+                    @punch x y config.get('gravity.punchhole')
                     @blast x y 12 4
                     @hear 'blast' 0.8 x
                 'move' 'drag'

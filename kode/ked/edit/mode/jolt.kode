@@ -1,0 +1,825 @@
+use ../../../kxk   ▪ post kseg
+use ../../util     ◆ config sound synth joltsounds
+use ../../util/img ◆ jolttiles
+use ..             ◆ editor mode
+
+■jolt
+
+    @FRAME:   20
+    @SPEED:   54
+    @FASTEST: 1.5
+    @RADIUS:  0.9
+    @PADDLE:  14
+    @WIDE:    24
+    @LIVES:   3
+    @FALL:    9
+    @BRICKS:  0.62
+    @LONG:    10
+    @LIGHT:   2
+    @ROT:     10
+    @SECONDS: {wide:15 fire:5}
+    @COLORS:  {wide:[120 220 140] multi:[120 190 255] fire:[255 150 60] net:[230 130 255]}
+    @GOLD:    [255 205 90]
+    @GRAY:    [130 130 145]
+    @BALL:    [235 235 245]
+    @SAVE:    'editor▸jolt▸best'
+    @POWERS:  {
+        wide:  ['->' '=>' 'function' 'def' 'fn' 'func']
+        multi: ['for' 'while' 'each' 'loop']
+        fire:  ['if' 'else' 'switch' 'when' 'case' 'unless' 'elif']
+        net:   ['⮐' 'return']
+        }
+
+    @: @state ->
+
+        @name  = 'jolt'
+        @phase = 'done'
+
+    start: ->
+
+        @bricks = null
+        @phase  = 'start'
+        @held   = []
+        @paused = false
+        @lives  = jolt.LIVES
+        @score  = 0
+        @lap    = 0
+        @best   = ked.session.get jolt.SAVE 0
+        @term   = @state.cells.screen.t
+        sound.start @name synth.samples(joltsounds)
+        @term.on 'release'       @onRelease
+        post.on  'screen.erased' @onErased
+        post.emit 'redraw'
+
+    stop: ->
+
+        sound.stop @name
+        clearTimeout @timer
+        @timer  = null
+        @bricks = null
+        @phase  = 'done'
+        @term?.removeListener 'release'       @onRelease
+        post.removeListener   'screen.erased' @onErased
+        post.emit 'redraw'
+
+    quit: ->
+
+        ⮐  if @phase == 'done'
+        clearTimeout @timer
+        @phase = 'done'
+        @timer = setTimeout (=> mode.stop @state @name) 0
+
+    editor: -> editor.instances[@state.owner()]
+
+    textLoaded:  -> @quit()
+    viewChanged: -> @quit() if @bricks
+
+#!sound
+
+    hear: name variant=null x=@court/2 loud=1 ->
+
+        volume = config.get('jolt.sound') ? config.get('jolt.volume') : 0
+        ⮐  if volume <= 0
+
+        file = variant? ? "#{name}#{variant}" : synth.variant(joltsounds name)
+        sound.play file volume*loud 0.6*(2*x/@court-1)
+
+    mute: ->
+
+        config.change 'jolt.sound' not config.get('jolt.sound')
+        @hear 'wall'
+
+#!level
+
+    capture: ->
+
+        {cols rows} = @state.cells
+
+        @lines  = @state.s.lines
+        @cols   = cols
+        @rows   = rows
+        @court  = cols
+        @limit  = Math.floor rows*jolt.BRICKS
+        @bar    = @term.textSizing ? 2 : 1
+        @floor  = rows-@bar
+        @deck   = @floor-2
+        @debris = []
+        @drops  = []
+        @balls  = []
+        @wide   = 0
+        @fire   = 0
+        @net    = false
+        @width  = jolt.PADDLE
+        @x      = cols/2
+        @fresh  = true
+        @slide  = 0
+
+        ⮐ @quit() if cols < 30 or rows < 16
+
+        glyphs = @glyphsIn rows
+        @first = glyphs.filter (g) => g.y+g.h <= @limit
+        @findLines()
+
+        ⮐ @quit() if empty glyphs
+
+        for g in glyphs
+            @scatter g 1.2 0.4 if g.y+g.h > @limit
+
+        post.emit 'focus' @state.owner()
+
+        if empty @first
+            @loadLines()
+        else
+            @build @first
+
+    findLines: ->
+
+        @from = 0
+        @next = null
+
+        ⮐  if @state.rectree?
+
+        y     = @state.s.view[1]
+        row   = -@state.s.scrollOffset
+        @from = y
+
+        while y < @lines.length and row+@state.lineHeight(y) <= @limit
+            row += @state.lineHeight y
+            y   += 1
+
+        @next = y
+
+    loadLines: ->
+
+        if not @next?
+            ⮐ @quit() if empty @first
+            @lap  += 1
+            @slide = @limit
+            ⮐ @build @first
+
+        glyphs = []
+
+        for i in 0..@lines.length
+            break if valid glyphs
+            if @next >= @lines.length
+                @next = 0
+                @lap += 1
+            glyphs = @takeLines()
+
+        ⮐ @quit() if empty glyphs
+
+        @slide = @limit
+        @build glyphs
+
+    takeLines: ->
+
+        ed     = @editor()
+        glyphs = []
+        row    = 0
+        @from  = @next
+
+        while @next < @lines.length and row < @limit
+
+            height = @state.lineHeight @next
+            break if row > 0 and row+height > @limit
+            rows = min height @limit
+
+            @wipe rows
+            ed.drawLine @lines[@next] @next 0 @state.lineScale(@next)
+
+            for g in @glyphsIn(rows)
+                g.y += row
+                glyphs.push g if g.y+g.h <= @limit
+
+            row   += height
+            @next += 1
+
+        glyphs
+
+    glyphsIn: rows ->
+
+        glyphs = []
+        for y in 0...rows
+            for x in 0...@cols
+                g = @glyphAt x y
+                glyphs.push g if g and g.x+g.w <= @cols and g.y+g.h <= @rows
+        glyphs
+
+    glyphAt: x y ->
+
+        cells = @state.cells
+        row   = cells.screen.c[cells.y+y]
+        cell  = row?[cells.x+x]
+
+        ⮐ null if not cell?.char
+
+        fg    = cell.fg
+        attr  = cell.attr
+        char  = cell.char.replace(/^\x1b\]66;[^;]*;/ '').replace(/\x07$/ '')
+        scale = 1
+        wide  = (x+1 < @cols and row[cells.x+x+1].char == null) ? 2 : 1
+
+        if block = cell.block
+
+            [bx by scale wide] = block
+            top = by
+
+            if cut = block.cut
+                top   = max cells.y cut.r1
+                char  = cut.char
+                fg    = cut.fg
+                attr  = cut.attr
+                scale = cut.r2-top+1
+
+            ⮐ null if bx != cells.x+x or top != cells.y+y
+
+        ⮐ null if empty char.trim()
+
+        {char:char fg:(fg ? [200 200 200]) attr:attr scale:scale w:scale*wide h:scale x:x y:y}
+
+    build: glyphs ->
+
+        @bricks = []
+        starts  = {}
+        last    = null
+        widest  = 0
+
+        for g in glyphs
+
+            starts[g.y] ?= g.x/(4*g.scale)
+            widest       = max widest g.x+g.w
+
+            if last and last.y == g.y and last.scale == g.scale and last.x+last.w == g.x and last.glyphs.length < jolt.LONG and last.fg.join() == g.fg.join()
+                last.glyphs.push g
+                last.w    += g.w
+                last.word += g.char
+            else
+                hits = clamp 1 3 1+Math.floor(starts[g.y]/3)
+                last = {x:g.x y:g.y w:g.w h:g.h scale:g.scale fg:g.fg word:g.char hits:hits glyphs:[g]}
+                @bricks.push last
+
+        @grid = new Array(@cols*@rows).fill null
+        for brick in @bricks
+            @put brick brick
+
+        @court = clamp min(60 @cols) @cols widest+8
+        @few   = max 2 Math.floor(@bricks.length*0.06)
+        @x     = @court/2 if @fresh
+        @fresh = false
+        @serve()
+
+    put: brick value ->
+
+        for y in brick.y...brick.y+brick.h
+            for x in brick.x...brick.x+brick.w
+                @grid[y*@cols+x] = value
+
+    serve: ->
+
+        @phase = 'ready'
+        @combo = 0
+        @idle  = 0
+        @rush  = 1
+        @drops = []
+        @fire  = 0
+        @balls = [{x:@x y:0 vx:0 vy:-1}]
+        @movePaddle 0
+
+#!time
+
+    wake: ->
+
+        ⮐  if @phase == 'done'
+        @timer ?= setTimeout @tick (@paused ? 100 : jolt.FRAME)
+
+    tick: =>
+
+        @timer = null
+        ⮐  if @phase == 'done'
+
+        now   = performance.now()
+        dt    = min 0.05 (now-(@last ? now))/1000
+        @last = now
+
+        @paused = true if @phase == 'play' and not (@term.hasFocus and @editor().hasFocus())
+        @update dt if @bricks and not @paused
+
+        post.emit 'redraw'
+        @wake()
+
+    update: dt ->
+
+        @wide  = max 0 @wide-dt
+        @fire  = max 0 @fire-dt
+        @slide = max 0 @slide-dt*@limit/0.6
+
+        goal   = @wide > 0 ? jolt.WIDE : jolt.PADDLE
+        @width = @width < goal ? min(goal @width+40*dt) : max(goal @width-40*dt)
+
+        dir  = 0
+        dir -= 1 if 'left'  in @held
+        dir += 1 if 'right' in @held
+        @movePaddle dir*95*dt
+
+        @moveDebris dt
+
+        switch @phase
+            'play'
+                @moveDrops dt
+                @rot dt
+                ⮐  if @phase != 'play'
+                for ball in @balls.slice()
+                    @moveBall ball dt
+                    ⮐  if @phase != 'play'
+                @balls = @balls.filter (ball) -> not ball.lost
+                @loseBall() if empty @balls
+            'won'
+                @wait -= dt
+                @phase = 'load' if @wait <= 0
+
+    movePaddle: dx ->
+
+        half = @width/2
+        @x   = clamp half @court-half @x+dx
+
+        if @phase == 'ready'
+            @balls[0].x = @x
+            @balls[0].y = @deck-jolt.RADIUS/2
+
+    launch: ->
+
+        ⮐  if @phase != 'ready' or @slide > 0
+
+        @phase = 'play'
+        @aim @balls[0] 0.25*(Math.random() < 0.5 ? 1 : -1)
+        @hear 'launch' null @x
+
+    aim: ball side ->
+
+        angle   = side*Math.PI/3
+        ball.vx = Math.sin angle
+        ball.vy = -Math.cos(angle)
+
+#!ball
+
+    moveBall: ball dt ->
+
+        r     = jolt.RADIUS
+        way   = jolt.SPEED*config.get('jolt.speed')*@rush*(1+0.1*min(5 @lap))*dt
+        count = Math.ceil way/0.4
+        step  = way/count
+
+        for i in 0...count
+
+            x       = ball.x
+            ball.x += ball.vx*step
+
+            if ball.x < r or ball.x > @court-r
+                ball.x  = clamp r @court-r ball.x
+                ball.vx = ball.x < @court/2 ? abs(ball.vx) : -abs(ball.vx)
+                @hear 'wall' null ball.x
+            else if @strike ball.x+Math.sign(ball.vx)*r ball.y
+                ball.x  = x
+                ball.vx = -ball.vx
+
+            ⮐  if @phase != 'play'
+
+            y       = ball.y
+            ball.y += ball.vy*step/2
+
+            if ball.y < r/2
+                ball.y  = r/2
+                ball.vy = abs ball.vy
+                @hear 'wall' null ball.x
+            else if @strike ball.x ball.y+Math.sign(ball.vy)*r/2
+                ball.y  = y
+                ball.vy = -ball.vy
+
+            ⮐  if @phase != 'play'
+
+            if ball.vy > 0
+                low = ball.y+r/2
+                if y+r/2 <= @deck+0.6 and low >= @deck and abs(ball.x-@x) <= @width/2+r
+                    @bounce ball
+                else if @net and low >= @deck+1.5
+                    @net    = false
+                    ball.y  = @deck+1.5-r/2
+                    ball.vy = -ball.vy
+                    @hear 'saved' null ball.x
+                else if low > @floor
+                    ball.lost = true
+                    ⮐
+
+    bounce: ball ->
+
+        ball.y = @deck-jolt.RADIUS/2
+        @aim ball clamp(-1 1 (ball.x-@x)/(@width/2))
+        @combo = 0
+        @rush  = min jolt.FASTEST @rush+0.012
+        @hear 'paddle' null ball.x
+
+    strike: x y ->
+
+        cx = Math.floor x
+        cy = Math.floor y
+        ⮐ false if cx < 0 or cx >= @cols or cy < 0 or cy >= @rows
+
+        brick = @grid[cy*@cols+cx]
+        ⮐ false if not brick
+
+        @idle      = 0
+        brick.hits = @fire > 0 ? 0 : brick.hits-1
+
+        if brick.hits > 0
+            @hear 'armor' null x
+            ⮐ true
+
+        @break brick
+        @fire <= 0 and brick.glyphs.length > jolt.LIGHT
+
+    break: brick ->
+
+        @put brick null
+        @bricks.splice @bricks.indexOf(brick) 1
+
+        @combo += 1
+        @score += brick.glyphs.length*(1+Math.floor(@combo/5))
+        @best   = max @best @score
+        @hear 'brick' min(@combo joltsounds.SCALE.length)-1 brick.x
+
+        power = @powerOf brick.word
+
+        if power and not @drops.some((drop) -> drop.power == power)
+            @drops.push {power:power word:brick.word x:brick.x+brick.w/2 y:brick.y}
+        else
+            for g in brick.glyphs
+                @scatter g 0.7
+
+        @win() if @bricks.length <= @few
+
+    rot: dt ->
+
+        @idle += dt*min(1 config.get('jolt.speed'))
+        ⮐  if @idle < jolt.ROT
+
+        @idle = jolt.ROT*0.7
+        @break @bricks[Math.floor(Math.random()*@bricks.length)]
+
+    powerOf: word ->
+
+        for power,words of jolt.POWERS
+            ⮐ power if word in words
+        /^[\d.]+$/.test(word) ? 'multi' : null
+
+    win: ->
+
+        for brick in @bricks
+            for g in brick.glyphs
+                @scatter g 1.2
+
+        @bricks = []
+        @drops  = []
+        @balls  = []
+        @phase  = 'won'
+        @wait   = 1.6
+        @hear 'won'
+        @keepBest()
+
+    loseBall: ->
+
+        @lives -= 1
+        @wide   = 0
+        @keepBest()
+
+        if @lives > 0
+            @hear 'lost'
+            @serve()
+        else
+            @hear 'over'
+            @phase = 'over'
+
+    keepBest: -> ked.session.set jolt.SAVE @best
+
+    restart: ->
+
+        @lives = jolt.LIVES
+        @score = 0
+        @lap   = 0
+        @net   = false
+        @fresh = true
+        @next  = @from if @next?
+        @phase = 'load'
+
+#!drops
+
+    moveDrops: dt ->
+
+        @drops = @drops.filter (drop) =>
+
+            drop.y += jolt.FALL*dt
+            half    = @widthOf(drop.word)/2+1
+
+            if @deck-0.5 <= drop.y <= @deck+0.8 and abs(drop.x-@x) <= @width/2+half
+                @catch drop.power
+                ⮐ false
+
+            drop.y < @floor
+
+    catch: power ->
+
+        @score += 25
+        @best   = max @best @score
+        @hear power null @x
+
+        switch power
+            'net'  ➜ @net  = true
+            'wide' ➜ @wide = jolt.SECONDS.wide
+            'fire' ➜ @fire = jolt.SECONDS.fire
+            'multi'
+                source = @balls[0]
+                ⮐  if not source or @balls.length > 6
+                for side in [-0.6 0.6]
+                    ball = {x:source.x y:source.y}
+                    @aim ball side
+                    ball.vy = -ball.vy if source.vy > 0 and source.y < @limit
+                    @balls.push ball
+
+    scatter: g life delay=0 ->
+
+        @debris.push {
+            char:  g.char
+            fg:    g.fg
+            attr:  g.attr
+            scale: g.scale
+            w:     g.w
+            h:     g.h
+            x:     g.x
+            y:     g.y
+            vx:    (Math.random()-0.5)*24
+            vy:    -Math.random()*7
+            wait:  Math.random()*delay
+            age:   0
+            life:  life*(0.7+0.6*Math.random())
+            }
+
+    moveDebris: dt ->
+
+        @debris = @debris.filter (bit) =>
+
+            if bit.wait > 0
+                bit.wait -= dt
+                ⮐ true
+
+            bit.age += dt
+            bit.vy  += 45*dt
+            bit.x   += bit.vx*dt
+            bit.y   += bit.vy*dt
+            bit.age < bit.life and bit.y < @floor
+
+#!input
+
+    onKey: key event ->
+
+        ⮐ false if @phase == 'done'
+
+        name = event?.key ? key
+
+        if name in ['left' 'right'] and key == name
+            if @releases
+                @held.push name if name not in @held
+            else if not @paused
+                @movePaddle(name == 'left' ? -5 : 5)
+            ⮐ true
+
+        switch key
+            'esc'            ➜ @quit()
+            'm'              ➜ @mute()
+            'p'              ➜ @pause()
+            'space' 'return' ➜ @go()
+
+        true
+
+    pause: -> @paused = not @paused if @phase == 'play'
+
+    go: ->
+
+        if @paused
+            @paused = false
+        else if @phase == 'over'
+            @restart()
+        else
+            @launch()
+
+    onRelease: combo event =>
+
+        @releases = true
+        @held     = @held.filter (name) -> name != event.key
+
+    mouseItems: -> @phase == 'done' ? [] : [@]
+
+    onMouse: event ->
+
+        ⮐  if event.handled or not @bricks or not @state.cells.isInsideEvent(event)
+
+        if event.type in ['move' 'drag'] and not @paused
+            @movePaddle @mouseX(event)-@x
+
+        if event.type == 'press'
+            post.emit 'focus' @state.owner()
+            @go()
+
+        redraw:true
+
+    mouseX: event ->
+
+        ⮐ event.pixel[0]/@term.cellsz[0]-@state.cells.x if event.pixel and valid @term.cellsz
+        @state.cells.cellForEvent(event)[0]+0.5
+
+    onWheel: event -> redraw:true if @state.cells.isInsideEvent(event)
+
+#!paint
+
+    overDraw: ->
+
+        ⮐  if @phase == 'done'
+
+        if not @bricks
+            @capture()
+        else
+            {cols rows} = @state.cells
+            ⮐ @quit() if cols != @cols or rows != @rows or @state.s.lines != @lines
+
+        @loadLines() if @phase == 'load'
+        ⮐  if @phase == 'done'
+
+        @paint()
+        @wake()
+
+    wipe: rows ->
+
+        cells = @state.cells
+        bg    = @editor().color.bg
+
+        cells.erase_scaled 0 0 @cols-1 rows-1
+
+        for y in 0...rows
+            for x in 0...@cols
+                cells.set      x y ' ' null bg
+                cells.set_attr x y null null
+
+    mix: a b f -> a.map (v i) -> Math.round v+(b[i]-v)*f
+
+    paint: ->
+
+        cells = @state.cells
+        @bg   = @editor().color.bg
+
+        @wipe @rows
+        post.emit 'screen.erased' [cells.x cells.y cells.x+@cols cells.y+@rows]
+        @editor().cursorIds = {}
+        @sprites = []
+
+        @paintCourt  cells
+        @paintDebris cells
+        @paintBricks cells
+        @paintDrops  cells
+        @paintStatus cells
+        @paintHint   cells
+        @paintBalls  cells
+
+    paintCourt: cells ->
+
+        if @court < @cols
+            for y in 0...@floor
+                cells.set @court y '│' @mix(@bg jolt.GRAY 0.5) @bg
+
+        if @net
+            for x in 0...@court
+                cells.set x @deck+1 '┄' jolt.COLORS.net @bg
+
+    paintBricks: cells ->
+
+        rise = Math.ceil @slide
+
+        for brick in @bricks
+            y = brick.y-rise
+            continue if y < 0
+            bg = @mix @bg brick.fg 0.16*(brick.hits-1)
+            for g in brick.glyphs
+                cells.add_scaled g.x y g.char g.fg bg g.scale null g.attr
+
+    paintDebris: cells ->
+
+        taken = new Set()
+
+        for bit in @debris
+            x = Math.round bit.x
+            y = Math.round bit.y
+            continue if x < 0 or y < 0 or x+bit.w > @cols or y+bit.h > @floor
+            continue if not @isClear taken x y bit
+            fg = @mix bit.fg @bg clamp(0 1 bit.age/bit.life)
+            cells.add_scaled x y bit.char fg @bg bit.scale null bit.attr
+
+    isClear: taken x y bit ->
+
+        spots = []
+        for r in y...y+bit.h
+            for c in x...x+bit.w
+                i = r*@cols+c
+                ⮐ false if taken.has(i) or @grid[i]
+                spots.push i
+        for i in spots
+            taken.add i
+        true
+
+    paintDrops: cells ->
+
+        for drop in @drops
+            width = @widthOf drop.word
+            x     = clamp 0 max(0 @court-width-2) Math.round(drop.x-width/2)-1
+            y     = Math.round drop.y
+            continue if y >= @floor
+            bg    = jolt.COLORS[drop.power]
+            @text cells x y " #{drop.word} " [20 20 26] bg
+
+    widthOf: text -> Array.from(text).reduce(((sum char) -> sum+max(1 kseg.segWidth(char))) 0)
+
+    text: cells x y text fg bg=@bg scale=1 ->
+
+        for char in Array.from text
+            x += cells.add_scaled x y char fg bg scale null 'b'
+        x
+
+    paintStatus: cells ->
+
+        best = "best #{@best}"
+        @text cells @court-1-@bar*best.length @floor best jolt.GRAY @bg @bar if @court >= 60
+
+        x = @text cells 1 @floor "#{@score}" jolt.GOLD @bg @bar
+        x = @text cells x+@bar @floor "#{Math.ceil @wide}" jolt.COLORS.wide @bg @bar if @wide > 0
+        @text cells x+@bar @floor "#{Math.ceil @fire}" jolt.COLORS.fire @bg @bar if @fire > 0
+
+    hint: ->
+
+        ⮐ ['pause' 'click or space goes on']                      if @paused
+        ⮐ ['game over' "#{@score} points · space starts over"]    if @phase == 'over'
+        ⮐ [(@next >= @lines.length ? 'end of file' : 'cleared')]  if @phase == 'won'
+        []
+
+    paintHint: cells ->
+
+        y = @limit+Math.floor((@deck-@limit)/2)-1
+
+        for line,i in @hint()
+            x = max 0 Math.floor((@court-line.length)/2)
+            @text cells x y+2*i line (i ? jolt.GRAY : jolt.GOLD)
+
+    paintBalls: cells ->
+
+        color = @wide > 0 ? jolt.COLORS.wide : [150 165 200]
+        color = @mix color [255 255 255] 0.15
+        ball  = @fire > 0 ? jolt.COLORS.fire : jolt.BALL
+        width = Math.round @width
+        spare = max 0 @lives-1
+
+        if @term.textSizing and valid @term.cellsz
+
+            [cw ch] = @term.cellsz
+            size    = max 4 Math.round(ch*jolt.RADIUS)
+
+            @sprite cells jolttiles.get(@term 'paddle' width*cw Math.round(ch*0.6) color) @x-width/2 @deck
+            for b in @balls
+                @sprite cells jolttiles.get(@term 'ball' size size ball) b.x-size/cw/2 b.y-size/ch/2
+            gap = size/cw+1
+            for i in 0...spare
+                left = @court/2+(i-spare/2)*gap+0.5
+                @sprite cells jolttiles.get(@term 'ball' size size jolt.BALL) left @floor+(@bar-size/ch)/2
+            @term.hideStaleImgs 900
+            ⮐
+
+        for i in 0...width
+            cells.set Math.round(@x-width/2)+i @deck '▀' color @bg
+        for b in @balls
+            cells.set Math.floor(b.x) Math.floor(b.y) '●' ball @bg
+        for i in 0...spare
+            cells.set Math.floor(@court/2-spare)+2*i @floor '●' jolt.BALL @bg
+
+    sprite: cells img x y ->
+
+        [cw ch] = @term.cellsz
+        left    = max 0 Math.round((cells.x+x)*cw)
+        top     = max 0 Math.round((cells.y+y)*ch)
+        sx      = Math.floor left/cw
+        sy      = Math.floor top/ch
+
+        [id pid] = @term.placeImg img sx sy left-sx*cw top-sy*ch img.w img.h 900
+        @term.showImg id pid
+        @sprites.push [id pid sx sy Math.floor((left+img.w)/cw) Math.floor((top+img.h)/ch)]
+
+    onErased: rect =>
+
+        [x1 y1 x2 y2] = rect
+        for [id pid l t r b] in @sprites ? []
+            @term.hideImg id pid if l <= x2 and r >= x1 and t <= y2 and b >= y1
+
+export jolt

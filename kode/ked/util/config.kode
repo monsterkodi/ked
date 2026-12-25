@@ -1,9 +1,10 @@
 
-use ../../kxk ▪ noon slash post watcher sds
+use ../../kxk ▪ noon slash post watcher sds kstr
 use ◆ configschema
 ■config
 
     @data   = null
+    @presets: {}
     @loaded = null # resolves when the config file is read and merged
     @file   = null # the config file, re-read when it changes
     @reloadTimer: null
@@ -23,6 +24,7 @@ use ◆ configschema
     
         @loaded = new Promise (resolve) => @resolveLoaded = resolve
         @file ?= slash.path ◆dir '../../../config'
+        @loadPresets()
         
         ◯ watcher.watch @file recursive:false
         ◯ @read()
@@ -32,7 +34,7 @@ use ◆ configschema
         
         @resolveLoaded()
         
-    @onConfigToggle: path -> config.set path not sds.get(config.data path)
+    @onConfigToggle: path -> config.set path not config.get(path)
 
     @close: ->
 
@@ -41,7 +43,28 @@ use ◆ configschema
         post.removeListener 'config.toggle' config.onConfigToggle
         config.flush()
 
-    @get: path value -> sds.get config.data path value
+    @get: path value ->
+
+        [section key entry] = path is str ? path.split('.') : path
+
+        found  = sds.get config.data path
+        preset = sds.get config.presets path
+
+        ⮐ Object.assign {} preset found if not key? and preset
+        ⮐ found ? value if entry? and sds.get(config.data [section key])?
+
+        found ? preset ? value
+
+    @loadPresets: ->
+
+        @presets = {}
+        for section,specs of configschema
+            @presets[section] = {}
+            for key,spec of specs
+                continue if not spec.preset?
+                words = spec.type == 'words' and spec.preset is str
+                @presets[section][key] = words ? kstr.chunks(spec.preset) : clone(spec.preset)
+
     @set: path value -> sds.set config.data path value; noon.save config.file config.data
 
     #  applies a value immediately and saves it when no other change follows, an undefined value removes the key

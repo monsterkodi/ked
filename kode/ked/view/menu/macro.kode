@@ -48,6 +48,7 @@ use                 ◆ inputchoice
             spell
             gravity
             koalminer
+            jolt
             zen
             """
 
@@ -139,19 +140,20 @@ use                 ◆ inputchoice
                 'recent ...'
                 'config'
                 'help'
-                'quit'    ➜ ⮐ @runMenuChoice choice
-                'zen'     ➜ post.emit 'config.toggle' 'zen.enable'
-                'scale'   ➜ post.emit 'config.toggle' 'scale.enable'
-                'mapscr'  ➜ post.emit 'config.toggle' 'mapScroll.enable'
-                'diff'    ➜ post.emit 'differ.file'
-                'status'  ➜ post.emit 'differ.status'
-                'history' ➜ post.emit 'differ.history'
-                'sort'    ➜ @editor.state.sortSelectionsOrCursorLines()
-                'count'   ➜ @editor.state.countSelectionsOrCursorLines()
-                'brckts'  ➜ @modeState('brckts').toggleMode 'brckts'
-                'spell'   ➜ @modeState('spell').toggleMode 'spell'
-                'gravity' ➜ @modeState('gravity').toggleMode 'gravity'
+                'quit'      ➜ ⮐ @runMenuChoice choice
+                'zen'       ➜ post.emit 'config.toggle' 'zen.enable'
+                'scale'     ➜ post.emit 'config.toggle' 'scale.enable'
+                'mapscr'    ➜ post.emit 'config.toggle' 'mapScroll.enable'
+                'diff'      ➜ post.emit 'differ.file'
+                'status'    ➜ post.emit 'differ.status'
+                'history'   ➜ post.emit 'differ.history'
+                'sort'      ➜ @editor.state.sortSelectionsOrCursorLines()
+                'count'     ➜ @editor.state.countSelectionsOrCursorLines()
+                'brckts'    ➜ @modeState('brckts')   .toggleMode 'brckts'
+                'spell'     ➜ @modeState('spell')    .toggleMode 'spell'
+                'gravity'   ➜ @modeState('gravity')  .toggleMode 'gravity'
                 'koalminer' ➜ @modeState('koalminer').toggleMode 'koalminer'
+                'jolt'      ➜ @modeState('jolt')     .toggleMode 'jolt'
                 
         @hide()
         true

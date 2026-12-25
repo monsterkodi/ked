@@ -104,7 +104,7 @@ use ..           ◆ mode
                     ⮐ 
         
             'alt+cmd+b' 
-            
+                log "stringDelimiterSpans #{valid @stringDelimiterSpans} openCloseSpans #{valid @openCloseSpans}"
                 if valid @stringDelimiterSpans
                     @state.setSelections belt.rangesForSpans(@stringDelimiterSpans)
                     @state.moveCursorsToEndOfSelections()

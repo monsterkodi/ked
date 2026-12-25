@@ -1,0 +1,54 @@
+use ./synth ▪ note render rumble sweep bell tune grains
+
+■joltsounds
+
+    @VARIANTS: {brick:15 armor:4 paddle:3 wall:3 launch:1 wide:1 multi:1 fire:1 net:1 saved:1 lost:1 won:1 over:1}
+    @SCALE:    [0 2 4 7 9 12 14 16 19 21 24 26 28 31 33]
+
+    @knock: pitch -> grains [
+        {at:0 loud:1    pitch:pitch     fade:0.03}
+        {at:0 loud:0.5  pitch:pitch*2.7 fade:0.012}
+        {at:0 loud:0.25 pitch:pitch*5.1 fade:0.005}
+        ]
+
+    @make: name v ->
+
+        switch name
+
+            'brick'
+                pitch = note 10+@SCALE[v]
+                ⮐ render 0.4 0.3 (t) -> bell t pitch 0.08
+
+            'armor'
+                glass = grains [
+                    {at:0 loud:1   pitch:1500+v*170   fade:0.012}
+                    {at:0 loud:0.7 pitch:2630+v*230   fade:0.008}
+                    {at:0 loud:0.4 pitch:5100+v*310   fade:0.004}
+                    ]
+                ⮐ render 0.12 0.25 glass
+
+            'paddle' ➜ ⮐ render 0.22 0.5 @knock(230+v*25)
+            'wall'   ➜ ⮐ render 0.12 0.16 @knock(520+v*60)
+
+            'launch'
+                tone = sweep (t) -> 260+1400*t
+                ⮐ render 0.2 0.3 (t) -> tone(t)*Math.sin(Math.PI*t/0.2)
+
+            'wide'  ➜ ⮐ tune [10 14 17] 0.06 0.12 0.35
+            'multi' ➜ ⮐ tune [22 26 29 34] 0.045 0.1 0.35
+
+            'fire'
+                low = rumble (t) -> 400+5000*t
+                ⮐ render 0.4 0.4 (t) -> low(t)*Math.sin(Math.PI*t/0.4)
+
+            'net'   ➜ ⮐ tune [17 22] 0.08 0.14 0.35
+            'saved' ➜ ⮐ tune [10 22] 0.05 0.16 0.4
+
+            'lost'
+                tone = sweep (t) -> 420*Math.exp(-t*2.6)
+                ⮐ render 0.6 0.4 (t) -> tone(t)*Math.exp(-t/0.25)
+
+            'won'   ➜ ⮐ tune [10 14 17 22 26 29 34] 0.08 0.22 0.45
+            'over'  ➜ ⮐ tune [17 14 10 5 -2] 0.18 0.3 0.45
+
+export joltsounds
