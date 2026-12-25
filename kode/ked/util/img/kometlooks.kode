@@ -18,18 +18,20 @@ use ◆ sprite
     @BEAM:  0.009
     @LAMP:  0.058
     @DISH:  0.44
+    @RIM:   0.044
+    @LARGE: ['hub' 'farm']
 
     @TITLE: 'greenhouse'
     @KIND:  'farm'
     @EDGES: 'h-hw'
 
     @LOOKS: [
-        {name:'glint'    text:'thin rim, two spots'     rim:0.022 shine:'glint'   }
-        {name:'crescent' text:'thin rim, narrow arc'    rim:0.022 shine:'crescent'}
-        {name:'window'   text:'thin rim, bent window'   rim:0.022 shine:'window'  }
-        {name:'sheen'    text:'thin rim, large soft'    rim:0.022 shine:'sheen'   }
-        {name:'hairline' text:'thinnest rim, arc'       rim:0.011 shine:'crescent'}
-        {name:'solid'    text:'twice the rim, arc'      rim:0.044 shine:'crescent'}
+        {name:'75%' text:'as before, like the habitat' dome:0.375}
+        {name:'78%' text:''                            dome:0.39 }
+        {name:'81%' text:''                            dome:0.405}
+        {name:'84%' text:''                            dome:0.42 }
+        {name:'88%' text:'like the hub'                dome:0.44 }
+        {name:'92%' text:'larger than the hub'         dome:0.46 }
         ]
 
 #!shape
@@ -86,32 +88,18 @@ use ◆ sprite
 
     @farm: look u v r ->
 
-        ⮐ null if r > @HAB
+        dome = @LOOKS[look-1].dome
+        ⮐ null if r > dome
 
-        {rim shine} = @LOOKS[look-1]
-        wide = @HAB-rim
-        ⮐ @dish(r/@HAB 0.17 0 rim/@HAB 2) if r > wide
+        wide = dome-@RIM
+        ⮐ @dish(r/dome 0.17 0 @RIM/dome 2) if r > wide
 
-        [color h glow] = @rosette u/1.15 v/1.15
-        x    = u/wide
-        y    = v/wide
-        edge = 0.3*(r/wide)**8
-        lit  = clamp 0 1 edge+@[shine](x y Math.hypot(x y) Math.atan2(x*0.79-y*0.61 -x*0.61-y*0.79))
+        [color h glow] = @rosette u*0.288/wide v*0.288/wide
+        q   = r/wide
+        a   = Math.atan2 u*0.79-v*0.61 -u*0.61-v*0.79
+        arc = abs(q-0.86) < 0.06*(1-(a/0.95)**2) ? 0.85 : 0
+        lit = min 1 arc+0.3*q**8
         [color.map((c i) => c+(@SNOW[i]-c)*lit) h max(lit (glow ? 0))]
-
-    @clear: -> 0
-
-    @glint: x y r a ->
-
-        ⮐ 0.95 if ((r-0.7)/0.085)**2+(a/0.2)**2 < 1
-        ⮐ 0.95 if ((r-0.7)/0.045)**2+((a-0.36)/0.06)**2 < 1
-        0
-
-    @crescent: x y r a -> abs(r-0.86) < 0.06*(1-(a/0.95)**2) ? 0.85 : 0
-
-    @window: x y r a -> sprite.box(r-0.7 a*0.7 0.13 0.24 0.05) < 0 and abs(a) > 0.018 ? 0.6 : 0
-
-    @sheen: x y r a -> r < 0.93 and Math.hypot(x+0.5 y+0.62) < 0.85 ? 0.06+0.34*max(0 r*Math.cos(a)) : 0
 
     @rosette: u v ->
 

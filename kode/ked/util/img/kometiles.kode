@@ -219,7 +219,7 @@ use ◆ kometlooks kometrock sprite
             ⮐ @pad(u v seed) if kind in ['reactor' 'mine']
             null
 
-        ⮐ @spread(size kind shape) if kind == 'hub'
+        ⮐ @spread(size kind shape) if kind in kometlooks.LARGE
 
         sprite.relief size "komet #{kind}" shape 2 0.94 kometlooks.SUN
 
