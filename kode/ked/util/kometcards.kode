@@ -169,6 +169,17 @@
         level = 1+Math.floor(Math.random()*card.levels)
         {kind:card.kind name:card.name color:card.color where:card.where edges:card.edges level:level}
 
+    @encode: card -> "#{card.kind} #{card.edges} #{card.level ? 1}"
+
+    @decode: code ->
+
+        [kind edges level] = code.split ' '
+        module = @MODULES.find (m) -> m.kind == kind and edges in m.cards
+        ⮐ null if not module
+        card = @card module edges
+        card.level = int level
+        card
+
     @module: kind -> @MODULES.find (m) -> m.kind == kind
 
 export kometcards

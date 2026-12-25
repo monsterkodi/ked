@@ -10,6 +10,7 @@ use ..             ◆ editor mode
     @HAND:  3
     @STARS: 170
     @BEAT:  160
+    @SAVE:  'editor▸komet'
     @GRAY:  [120 124 145]
     @GOOD:  [250 251 255]
     @BAD:   [255 50 32]
@@ -33,7 +34,7 @@ use ..             ◆ editor mode
         @view   = 'game'
         @page  = 0
         @deck   = kometcards.deck()
-        @newGame()
+        @newGame() if not @resume()
         post.emit 'redraw'
 
     stop: ->
@@ -54,6 +55,46 @@ use ..             ◆ editor mode
     editor: -> editor.instances[@state.owner()]
 
     textLoaded: -> @quit()
+
+#!session
+
+    save: ->
+
+        ked.session.set komet.SAVE {
+            seed:  @seed
+            pick:  @pick
+            turn:  @turn
+            hand:  @hand.map((card) -> kometcards.encode card)
+            tiles: Object.values(@tiles).map((tile) -> "#{tile.x} #{tile.y} #{tile.turn} #{kometcards.encode tile}")
+            }
+
+    resume: ->
+
+        game = ked.session.get komet.SAVE
+
+        ⮐ false if empty game?.tiles or empty game.hand
+
+        hand  = game.hand.map (code) -> kometcards.decode code
+        tiles = {}
+
+        for text in game.tiles
+            [x y turn kind edges level] = text.split ' '
+            card = kometcards.decode "#{kind} #{edges} #{level}"
+            ⮐ false if not card
+            tiles["#{x} #{y}"] = @tileFor card int(turn) int(x) int(y)
+
+        ⮐ false if not tiles['0 0'] or not hand.every((card) -> card)
+
+        @tiles = tiles
+        @hand  = hand
+        @seed  = game.seed
+        @pick  = clamp 0 hand.length-1 game.pick
+        @turn  = game.turn
+        @hover = null
+
+        while kometflow.step @tiles
+            continue
+        true
 
 #!station
 
@@ -126,6 +167,7 @@ use ..             ◆ editor mode
                 break if valid @spots(card)
                 card = @draw()
             @hand.push card
+        @save()
 
     build: x y ->
 
@@ -194,13 +236,15 @@ use ..             ◆ editor mode
 
         for i in 1..4
             @turn = (@turn+step)%4
-            ⮐  if not @hover or @fits(card @turn x y)
+            break if not @hover or @fits(card @turn x y)
+        @save()
 
     choose: index ->
 
         ⮐  if index >= @hand.length
         @pick = index
         @turn = 0
+        @save()
 
     mouseItems: -> @active ? [@] : []
 
