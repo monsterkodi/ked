@@ -4,12 +4,9 @@ use ◆ kometlooks kometrock sprite
 
     @DIRS:   [[0 -1] [1 0] [0 1] [-1 0]]
     @WHITE:  [190 195 205]
-    @METAL:  [150 157 172]
     @DARK:   [52 57 70]
     @POWER:  [255 200 70]
     @WATER:  [64 146 238]
-    @LAMP:   [255 178 74]
-    @EMBER:  [255 122 44]
 
 #!lines
 
@@ -59,27 +56,7 @@ use ◆ kometlooks kometrock sprite
     @solar:   u v r a look x y -> kometlooks.solar x y
     @mine:    u v r a look x y -> kometlooks.mine look x y
 
-    @factory: u v r a ->
-
-        for [cx cy] in [[0.17 -0.12] [0.17 0.05]]
-            q = Math.hypot u-cx v-cy
-            ⮐ [@EMBER 0.17 1 0]     if q < 0.034
-            ⮐ [@METAL 0.23 0 0.5]   if q < 0.058
-
-        d = @box u+0.1 v+0.04 0.19 0.23 0.02
-        if d < 0
-            ⮐ [[236 170 60] 0.165 0 0.3] if d > -0.02
-            fan = Math.hypot u+0.1 v+0.15
-            ⮐ [@DARK 0.13 0 0.2]                          if fan < 0.075 and abs(Math.sin(3*Math.atan2(v+0.15 u+0.1))) > 0.5
-            ⮐ [@METAL 0.17 0 0.4]                         if fan < 0.09
-            ⮐ [@DARK 0.14 0 0.2]                          if -0.02 < v < 0.15 and abs(u+0.1) < 0.14 and abs((v+0.5)%0.04-0.02) < 0.009
-            ⮐ [[176 164 150] 0.16 0 0.2]
-
-        d = @box u-0.17 v-0.04 0.12 0.25 0.02
-        if d < 0
-            ⮐ [@LAMP 0.11 1 0] if 0.17 < v < 0.21 and abs((u+0.5)%0.06-0.03) < 0.018
-            ⮐ [[132 122 118] 0.11 0 0.2]
-        null
+    @factory: u v r a look x y -> kometlooks.factory x y
 
     @tank: u v r a ->
 
@@ -126,7 +103,7 @@ use ◆ kometlooks kometrock sprite
         pipes = @pathsFor kind edges 'w'
         wires = @pathsFor kind edges 'p'
         tubes = @pathsFor kind edges 'h'
-        open  = kind in ['hub' 'hab' 'farm' 'reactor' 'solar' 'mine']
+        open  = kind in ['hub' 'hab' 'farm' 'reactor' 'solar' 'mine' 'factory']
 
         shape = (x y) =>
 

@@ -31,19 +31,13 @@ use ◆ sprite
 
     @KIND:  'mine'
 
-    @GEMS: [
-        [-0.12 -0.1 0.075 0.4] [0.1 -0.14 0.055 1.1] [0.16 0.06 0.08 0.7] [-0.02 0.12 0.09 0.15]
-        [-0.2 0.09 0.05 1.0] [0.02 -0.03 0.045 0.6] [-0.16 0.22 0.04 0.3] [0.15 0.22 0.05 1.3]
-        [-0.24 -0.2 0.035 0.9] [0.23 -0.08 0.035 0.2] [-0.01 -0.24 0.04 0.5]
-        ]
-
     @LOOKS: [
-        {name:'terraces' text:'steps into the rock'   }
-        {name:'crusher'  text:'two rollers with teeth'}
-        {name:'crystals' text:'glowing ore in a pit'  }
-        {name:'crane'    text:'an eye above the pit'  }
-        {name:'spiral'   text:'one long ramp down'    }
-        {name:'throat'   text:'hot at the bottom'     }
+        {name:'bloom'   text:'eighteen beams'          count:18 reach:0.29 wide:0.038 twigs:0 inner:[255 150 50]  outer:[255 110 24] }
+        {name:'needles' text:'fifty thin ones'         count:50 reach:0.29 wide:0.016 twigs:0 inner:[255 170 70]  outer:[255 110 24] }
+        {name:'star'    text:'eight heavy beams'       count:8  reach:0.31 wide:0.062 twigs:0 inner:[255 150 50]  outer:[255 110 24] }
+        {name:'tree'    text:'beams that branch'       count:9  reach:0.31 wide:0.024 twigs:4 inner:[255 150 50]  outer:[255 110 24] }
+        {name:'quartz'  text:'orange heart, white tips' count:18 reach:0.29 wide:0.038 twigs:0 inner:[255 110 24] outer:[250 246 240]}
+        {name:'giant'   text:'fills the whole pit' count:24 reach:0.41 wide:0.046 twigs:0 inner:[255 150 50]  outer:[255 110 24] }
         ]
 
 #!shape
@@ -194,25 +188,93 @@ use ◆ sprite
 
         d = @square x y @HAB @HAB*0.37
         ⮐ null if d > 0
+        @crystal look x y @frame(d) ? @spiral(x y -d-0.05)
+
+    @factory: x y ->
+
+        d = @square x y @HAB @HAB*0.37
+        ⮐ null if d > 0
+        @frame(d) ? @crusher(x y)
+
+    @frame: d ->
+
         edge = d/0.025+1
-        ⮐ [@SNOW 0.11-0.02*edge*edge] if d > -0.05
-        @["mine#{look}"] x y -d-0.05
+        d > -0.05 ? [@SNOW 0.11-0.02*edge*edge] : null
 
     @rock: x y h ->
 
         n = sprite.grain x*14+20 y*14+20 4
         [@STONE.map((c) -> c*(0.75+0.5*n)) h+0.012*n]
 
-    @lava: f h glow=1 -> [[30+225*f 8+125*f 4+40*f*f] h glow]
-
     @stair: s -> Math.floor(s)+min(1 (s-Math.floor(s))/0.6)
 
-    @mine1: x y q ->
+    @spiral: x y q ->
 
-        ⮐ @lava(Math.exp(-(x*x+y*y)/0.012) -0.23) if q > 0.247
-        @rock x y -0.01-0.047*@stair(q/0.062)
+        turn = Math.atan2(y x)/(Math.PI*2)+0.5
+        @rock x y -0.01-0.045*(@stair(q/0.075-turn+1)+turn-1)
 
-    @mine2: x y q ->
+    @GROWN: {}
+
+    @beams: look -> @GROWN[look] ?= @grow @LOOKS[look-1]
+
+    @grow: opt ->
+
+        {count reach wide twigs} = opt
+        list = []
+
+        for n in 0...count
+            age  = (n+0.6)/count
+            turn = n*2.39996+0.5*(sprite.hash(n 1 5)-0.5)
+            long = reach*(0.3+0.7*Math.sqrt(age))*(0.78+0.3*sprite.hash(n 2 5))
+            beam = @ray 0 0 -0.15 turn long 1.15-0.65*age wide*(0.8+0.4*sprite.hash(n 3 5))
+            list.push beam
+
+            for i in 0...twigs
+                at   = long*(0.4+0.14*i)
+                side = i%2 ? 1 : -1
+                list.push @ray(beam.dx*at beam.dy*at beam.z+beam.rise*at turn+side*0.75 long*(0.42-0.06*i) beam.rise+0.15 wide*0.62)
+        list
+
+    @ray: x y z turn long rise wide -> {x:x y:y z:z dx:Math.cos(turn) dy:Math.sin(turn) long:long rise:rise wide:wide}
+
+    @taper: beam at -> beam.wide*min(1 (beam.long-at)/(beam.wide*2.4))
+
+    @crystal: look x y base ->
+
+        {inner outer} = @LOOKS[look-1]
+        z     = base[1]
+        slope = @SUN.drop*@SUN.grid
+        best  = null
+        dark  = false
+
+        for beam in @beams(look)
+            u   = x-beam.x
+            v   = y-beam.y
+            at  = u*beam.dx+v*beam.dy
+            off = u*beam.dy-v*beam.dx
+
+            if 0 < at < beam.long
+                wide = @taper beam at
+                side = abs(off)/wide
+                if side < 1
+                    h = beam.z+beam.rise*at+0.9*wide*(side < 0.3 ? 1 : 1-(side-0.3)/0.7)
+                    if h > z and (not best or h > best[1])
+                        far   = at/beam.long
+                        color = inner.map (c i) -> c+(outer[i]-c)*far
+                        best  = [color h 0.42-0.2*far 0.5 1 z]
+
+            continue if dark
+            t    = (beam.z+beam.rise*at-z)/(slope+beam.rise*(0.61*beam.dx+0.79*beam.dy))
+            continue if t <= 0
+            at  -= t*(0.61*beam.dx+0.79*beam.dy)
+            off -= t*(0.61*beam.dy-0.79*beam.dx)
+            dark = 0 < at < beam.long and abs(off) < @taper(beam at)
+
+        ⮐ best if best
+        ⮐ base if not dark
+        [[base[0][0]*0.3 base[0][1]*0.13 base[0][2]*0.06] z]
+
+    @crusher: x y ->
 
         R   = 0.125
         v   = abs(y)-0.137
@@ -224,47 +286,6 @@ use ◆ sprite
         h   = -0.1+Math.sqrt(R*R-v*v)
         ⮐ [@SNOW h+0.03] if max(abs(tx) abs(at-row)) < 0.27
         [@STEEL h]
-
-    @mine3: x y q ->
-
-        for [cx cy size turn] in @GEMS
-            cos = Math.cos turn
-            sin = Math.sin turn
-            u   = (x-cx)*cos+(y-cy)*sin
-            v   = (y-cy)*cos-(x-cx)*sin
-            m   = max abs(u) abs(v)
-            continue if m > size
-            ⮐ @lava 0.9 -0.12+size*1.3*min(1 (1-m/size)*2.2) 0.4
-        @rock x y -0.12
-
-    @mine4: x y q ->
-
-        base = q > 0.21 ? @lava(0.75*Math.exp(-(x*x+y*y)/0.02) -0.21) : @rock(x y -0.02-0.065*@stair(q/0.07))
-        z    = base[1]
-        spot = @eye x-0.08 y 0.034 0.012 0.17
-        ⮐ [spot[0] 0.17 (spot[2] ? 0) (spot[3] ? 0) 1 z] if spot
-        ⮐ [@SNOW 0.15 0 0 1 z] if @square(x-0.08 y 0.072 0.025) < 0
-        ⮐ [@SNOW 0.11 0 0 1 z] if abs(abs(y)-0.04) < 0.011
-        ⮐ base if q > 0.21
-
-        slope = @SUN.drop*@SUN.grid
-        t     = (0.15-z)/slope
-        dark  = @square(x-0.61*t-0.08 y-0.79*t 0.072 0.025) < 0
-        t     = (0.11-z)/slope
-        dark  = true if abs(abs(y-0.79*t)-0.04) < 0.011
-        dark ? [[2 2 2] z] : base
-
-    @mine5: x y q ->
-
-        turn = Math.atan2(y x)/(Math.PI*2)+0.5
-        @rock x y -0.01-0.055*(@stair(q/0.075-turn+1)+turn-1)
-
-    @mine6: x y q ->
-
-        step = Math.floor q/0.045
-        ⮐ @lava(Math.exp(-(x*x+y*y)/0.022) -0.17) if step > 3
-        warm = step/3
-        [[236 238-120*warm 242-200*warm] 0.05-0.05*step 0.12*warm]
 
 #!hub
 
