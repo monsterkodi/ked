@@ -49,6 +49,7 @@ use                 ◆ inputchoice
             gravity
             koalminer
             jolt
+            komet
             zen
             """
 
@@ -154,6 +155,7 @@ use                 ◆ inputchoice
                 'gravity'   ➜ @modeState('gravity')  .toggleMode 'gravity'
                 'koalminer' ➜ @modeState('koalminer').toggleMode 'koalminer'
                 'jolt'      ➜ @modeState('jolt')     .toggleMode 'jolt'
+                'komet'     ➜ @modeState('komet')    .toggleMode 'komet'
                 
         @hide()
         true

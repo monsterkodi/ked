@@ -1,6 +1,6 @@
 use ../../../kxk   ▪ post kseg
 use ../../util     ◆ config sound synth koalsounds
-use ../../util/img ◆ koaltiles sprite
+use ../../util/img ◆ koaltiles sprite stage
 use ..             ◆ editor mode
 
 ■koalminer
@@ -56,7 +56,6 @@ use ..             ◆ editor mode
         @elapsed = 0
         @pulse   = 0
         @glow    = 0
-        @sprites = []
         @heard   = {}
         @digging = {name:'dig0'  tone:koalminer.DIG  push:0 level:0}
         @walking = {name:'step0' tone:koalminer.WALK push:0 level:0}
@@ -64,8 +63,8 @@ use ..             ◆ editor mode
         @best    = ked.session.get "#{koalminer.SAVE}▸best" 0
         @phase   = 'start'
         @term    = @state.cells.screen.t
-        @term.on 'release'       @onRelease
-        post.on  'screen.erased' @onErased
+        @stage   = new stage @term
+        @term.on 'release' @onRelease
         post.emit 'redraw'
 
     stop: ->
@@ -75,8 +74,8 @@ use ..             ◆ editor mode
         clearTimeout @timer
         @timer = null
         @phase = 'done'
-        @term?.removeListener 'release'       @onRelease
-        post.removeListener   'screen.erased' @onErased
+        @term?.removeListener 'release' @onRelease
+        @stage?.close()
         post.emit 'redraw'
 
     quit: ->
@@ -896,7 +895,7 @@ use ..             ◆ editor mode
         @bg = @editor().color.bg
         @bg = [90 90 120] if @flash > 0
 
-        @sprites = []
+        @stage.clear()
         cells.erase_scaled 0 0 cols-1 rows-1
         @editor().cursorIds = {}
 
@@ -1002,14 +1001,8 @@ use ..             ◆ editor mode
 
     paintSprite: cells x y scale kind variant fg ->
 
-        if @term.textSizing and valid @term.cellsz
-            img      = koaltiles.get @term kind variant fg 2*scale scale
-            sx       = cells.x+x
-            sy       = cells.y+y
-            [id pid] = @term.placeImg img sx sy 0 0 img.w img.h -1
-            @term.showImg id pid
-            @sprites.push [id pid sx sy sx+2*scale-1 sy+scale-1]
-            ⮐
+        if @stage.isReady()
+            ⮐ @stage.show koaltiles.get(@term kind variant fg 2*scale scale) cells.x+x cells.y+y -1
 
         if kind == 'rock'
             cells.add_scaled x       y '\ue0b6' fg @bg scale
@@ -1019,12 +1012,6 @@ use ..             ◆ editor mode
         for r in 0...scale
             for c in 0...2*scale
                 cells.set x+c y+r (kind == 'brick' ? '▁' : '░') fg.map((v) -> Math.round v/2) fg
-
-    onErased: rect =>
-
-        [x1 y1 x2 y2] = rect
-        for [id pid l t r b] in @sprites
-            @term.hideImg id pid if l <= x2 and r >= x1 and t <= y2 and b >= y1
 
     paintGround: cells x y gx gy scale kind ->
 

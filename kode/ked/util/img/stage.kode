@@ -1,0 +1,34 @@
+use ../../../kxk ▪ post
+
+■stage
+
+    @: @term ->
+
+        @shown = []
+        post.on 'screen.erased' @onErased
+
+    close: -> post.removeListener 'screen.erased' @onErased
+
+    isReady: -> @term.textSizing and valid @term.cellsz
+
+    clear: -> @shown = []
+
+    show: img x y z ->
+
+        [cw ch] = @term.cellsz
+        left    = max 0 Math.round(x*cw)
+        top     = max 0 Math.round(y*ch)
+        sx      = Math.floor left/cw
+        sy      = Math.floor top/ch
+
+        [id pid] = @term.placeImg img sx sy left-sx*cw top-sy*ch img.w img.h z
+        @term.showImg id pid
+        @shown.push [id pid sx sy Math.floor((left+img.w-1)/cw) Math.floor((top+img.h-1)/ch)]
+
+    onErased: rect =>
+
+        [x1 y1 x2 y2] = rect
+        for [id pid l t r b] in @shown
+            @term.hideImg id pid if l <= x2 and r >= x1 and t <= y2 and b >= y1
+
+export stage

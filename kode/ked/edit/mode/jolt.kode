@@ -1,6 +1,6 @@
 use ../../../kxk   ▪ post
 use ../../util     ◆ config sound synth joltsounds
-use ../../util/img ◆ jolttiles
+use ../../util/img ◆ jolttiles stage
 use ..             ◆ editor mode
 
 ■jolt
@@ -49,8 +49,8 @@ use ..             ◆ editor mode
         @best   = ked.session.get jolt.SAVE 0
         @term   = @state.cells.screen.t
         sound.start @name synth.samples(joltsounds)
-        @term.on 'release'       @onRelease
-        post.on  'screen.erased' @onErased
+        @stage  = new stage @term
+        @term.on 'release' @onRelease
         post.emit 'redraw'
 
     stop: ->
@@ -60,8 +60,8 @@ use ..             ◆ editor mode
         @timer  = null
         @bricks = null
         @phase  = 'done'
-        @term?.removeListener 'release'       @onRelease
-        post.removeListener   'screen.erased' @onErased
+        @term?.removeListener 'release' @onRelease
+        @stage?.close()
         post.emit 'redraw'
 
     quit: ->
@@ -610,8 +610,7 @@ use ..             ◆ editor mode
         @[power]      += jolt.SECONDS[power]
         @hear power null @x
 
-    hasImages: -> @term.textSizing and valid @term.cellsz
-    dropWidth: -> @hasImages() ? jolt.DROP*@term.cellsz[1]/@term.cellsz[0] : 3
+    dropWidth: -> @stage.isReady() ? jolt.DROP*@term.cellsz[1]/@term.cellsz[0] : 3
 
     scatter: g life delay=0 ->
 
@@ -791,7 +790,7 @@ use ..             ◆ editor mode
         @wipe @rows
         post.emit 'screen.erased' [cells.x cells.y cells.x+@cols cells.y+@rows]
         @editor().cursorIds = {}
-        @sprites = []
+        @stage.clear()
 
         @paintCourt  cells
         @paintDebris cells
@@ -854,7 +853,7 @@ use ..             ◆ editor mode
 
     paintPower: cells power x y rows color ->
 
-        if @hasImages()
+        if @stage.isReady()
             [cw ch] = @term.cellsz
             size    = Math.round rows*ch
             ⮐ @sprite cells jolttiles.get(@term power size size color) x-size/cw/2 y-size/ch/2
@@ -885,7 +884,7 @@ use ..             ◆ editor mode
     paintStatus: cells ->
 
         rows = @bar*0.85
-        icon = @hasImages() ? rows*@term.cellsz[1]/@term.cellsz[0] : 1
+        icon = @stage.isReady() ? rows*@term.cellsz[1]/@term.cellsz[0] : 1
         x    = 1
 
         for power in ['fire' 'glue']
@@ -933,7 +932,7 @@ use ..             ◆ editor mode
         width = Math.round @width
         spare = max 0 @lives-1
 
-        if @hasImages()
+        if @stage.isReady()
 
             [cw ch] = @term.cellsz
             size    = max 4 Math.round(ch*jolt.RADIUS)
@@ -955,22 +954,6 @@ use ..             ◆ editor mode
         for i in 0...spare
             cells.set Math.floor(@court/2-spare)+2*i @floor '●' jolt.BALL @bg
 
-    sprite: cells img x y ->
-
-        [cw ch] = @term.cellsz
-        left    = max 0 Math.round((cells.x+x)*cw)
-        top     = max 0 Math.round((cells.y+y)*ch)
-        sx      = Math.floor left/cw
-        sy      = Math.floor top/ch
-
-        [id pid] = @term.placeImg img sx sy left-sx*cw top-sy*ch img.w img.h 900
-        @term.showImg id pid
-        @sprites.push [id pid sx sy Math.floor((left+img.w)/cw) Math.floor((top+img.h)/ch)]
-
-    onErased: rect =>
-
-        [x1 y1 x2 y2] = rect
-        for [id pid l t r b] in @sprites ? []
-            @term.hideImg id pid if l <= x2 and r >= x1 and t <= y2 and b >= y1
+    sprite: cells img x y -> @stage.show img cells.x+x cells.y+y 900
 
 export jolt

@@ -1,0 +1,390 @@
+use ../../../kxk   ▪ post util
+use ../../util/img ◆ kometiles sprite stage
+use ..             ◆ editor mode
+
+■komet
+
+    @SPAN:  11
+    @ROCK:  6.4
+    @HAND:  3
+    @STARS: 170
+    @GRAY:  [120 124 145]
+    @GOOD:  [120 230 150]
+    @BAD:   [240 90 90]
+    @HINT:  [110 130 190]
+
+    @COLORS: {
+        hub:     [226 178 86]
+        hab:     [235 215 180]
+        farm:    [120 200 90]
+        reactor: [110 220 245]
+        solar:   [90 130 240]
+        mine:    [240 180 60]
+        factory: [225 130 80]
+        tank:    [120 185 240]
+        dock:    [220 110 130]
+        line:    [150 157 172]
+        }
+
+    @NAMES: {
+        hub:     'landing hub'
+        hab:     'habitat'
+        farm:    'greenhouse'
+        reactor: 'reactor'
+        solar:   'solar array'
+        mine:    'mine'
+        factory: 'factory'
+        tank:    'water tank'
+        dock:    'space dock'
+        line:    'junction'
+        }
+
+    @DECK: [
+        ['hab'     'h-hp' 'any'  ]
+        ['hab'     'hwhp' 'any'  ]
+        ['hab'     'hh-p' 'any'  ]
+        ['hab'     'h-wp' 'any'  ]
+        ['farm'    'h-hw' 'any'  ]
+        ['farm'    'h--w' 'any'  ]
+        ['farm'    'hwhw' 'any'  ]
+        ['reactor' 'p-p-' 'rock' ]
+        ['reactor' 'pppw' 'rock' ]
+        ['solar'   'p-p-' 'space']
+        ['solar'   'p---' 'space']
+        ['mine'    'h-p-' 'rock' ]
+        ['mine'    'hp--' 'rock' ]
+        ['factory' 'ph-h' 'any'  ]
+        ['factory' 'p-hw' 'any'  ]
+        ['tank'    'w-w-' 'any'  ]
+        ['tank'    'ww-p' 'any'  ]
+        ['dock'    'h---' 'space']
+        ['dock'    'h-p-' 'space']
+        ['line'    'p-p-' 'any'  ]
+        ['line'    'pp--' 'any'  ]
+        ['line'    'ppp-' 'any'  ]
+        ['line'    'w-w-' 'any'  ]
+        ['line'    'ww--' 'any'  ]
+        ['line'    'www-' 'any'  ]
+        ['line'    'h-h-' 'any'  ]
+        ['line'    'hh--' 'any'  ]
+        ['line'    'hhh-' 'any'  ]
+        ['line'    'pwpw' 'any'  ]
+        ['line'    'hphp' 'any'  ]
+        ['line'    'hwhw' 'any'  ]
+        ]
+
+    @: @state ->
+
+        @name   = 'komet'
+        @active = false
+
+    start: ->
+
+        @term   = @state.cells.screen.t
+        @stage  = new stage @term
+        @active = true
+        @size   = null
+        @newGame()
+        post.emit 'redraw'
+
+    stop: ->
+
+        @active = false
+        @stage?.close()
+        clearTimeout @timer
+        post.emit 'redraw'
+
+    quit: ->
+
+        ⮐  if not @active
+        @active = false
+        @timer  = setTimeout (=> mode.stop @state @name) 0
+
+    editor: -> editor.instances[@state.owner()]
+
+    textLoaded: -> @quit()
+
+#!station
+
+    newGame: ->
+
+        @tiles = {}
+        @hand  = []
+        @pick  = 0
+        @turn  = 0
+        @hover = null
+        @seed  = util.randInt 1000
+        @tiles['0 0'] = {kind:'hub' edges:'hphw' turn:0 x:0 y:0}
+
+    isRock: x y -> x*x+y*y <= 5
+
+    edge: tile side -> tile.edges[(side-tile.turn+4)%4]
+
+    fits: card turn x y ->
+
+        ⮐ false if @tiles["#{x} #{y}"] or abs(x) > @spanX or abs(y) > @spanY
+        ⮐ false if card.where == (@isRock(x y) ? 'space' : 'rock')
+
+        touching = false
+        for dir,side in kometiles.DIRS
+            [dx dy] = dir
+            other   =@tiles["#{x+dx} #{y+dy}"]
+            continue if not other
+            mine = card.edges[(side-turn+4)%4]
+            ⮐ false if mine != @edge(other (side+2)%4)
+            touching = true if mine != '-'
+        touching
+
+    turnAt: card x y ->
+
+        for i in 0..3
+            turn = (@turn+i)%4
+            ⮐ turn if @fits card turn x y
+        null
+
+    spots: card ->
+
+        seen = {}
+        list = []
+        for key,tile of @tiles
+            for [dx dy] in kometiles.DIRS
+                x = tile.x+dx
+                y = tile.y+dy
+                continue if seen["#{x} #{y}"]
+                seen["#{x} #{y}"] = true
+                list.push [x y] if @turnAt(card x y)?
+        list
+
+    draw: ->
+
+        [kind edges where] = komet.DECK[util.randInt(komet.DECK.length)]
+        {kind:kind edges:edges where:where}
+
+    deal: ->
+
+        while @hand.length < komet.HAND
+            card = @draw()
+            for i in 0...60
+                break if valid @spots(card)
+                card = @draw()
+            @hand.push card
+
+    build: x y ->
+
+        card = @hand[@pick]
+        turn = @turnAt card x y
+        ⮐ false if not turn?
+
+        @tiles["#{x} #{y}"] = {kind:card.kind edges:card.edges turn:turn x:x y:y}
+        @hand.splice @pick 1
+        @turn = 0
+        @deal()
+        true
+
+    grow: ->
+
+        order = [0...@hand.length].sort -> Math.random()-0.5
+        for index in order
+            spots = @spots @hand[index]
+            continue if empty spots
+            @pick = index
+            @turn = util.randInt 4
+            spots.sort (a b) -> Math.hypot(a[0] a[1])-Math.hypot(b[0] b[1])
+            [x y] = spots[Math.floor(Math.random()**2*spots.length)]
+            ⮐ @build x y
+
+#!input
+
+    onKey: key ->
+
+        ⮐ false if not @active
+
+        switch key
+            'esc'               ➜ @quit()
+            'r' 'right' 'space' ➜ @rotate 1
+            'left'              ➜ @rotate 3
+            '1' '2' '3'         ➜ @choose int(key)-1
+            'a'                 ➜ @grow()
+            'd'                 ➜ @hand = []; @deal()
+            'n'                 ➜ @newGame(); @deal()
+
+        post.emit 'redraw'
+        true
+
+    rotate: step ->
+
+        card = @hand[@pick]
+        [x y] = @hover ? [0 0]
+
+        for i in 1..4
+            @turn = (@turn+step)%4
+            ⮐  if not @hover or @fits(card @turn x y)
+
+    choose: index ->
+
+        ⮐  if index >= @hand.length
+        @pick = index
+        @turn = 0
+
+    mouseItems: -> @active ? [@] : []
+
+    onMouse: event ->
+
+        ⮐  if event.handled or not @size or not @state.cells.isInsideEvent(event)
+
+        [px py] = event.pixel
+        x       = Math.round (px-@midX)/@size
+        y       = Math.round (py-@midY)/@size
+        @hover  = (py < @table and abs(x) <= @spanX and abs(y) <= @spanY) ? [x y] : null
+
+        if event.type == 'press'
+            post.emit 'focus' @state.owner()
+            index = @cardAt px py
+            if index?                      ➜ @choose index
+            else if event.button == 'right' ➜ @rotate 1
+            else if @hover                 ➜ @build x y
+
+        redraw:true
+
+    cardAt: px py ->
+
+        for i in 0...@hand.length
+            [x y] = @cardPos i
+            ⮐ i if x <= px <= x+@card and y <= py <= y+@card
+        null
+
+    onWheel: event -> redraw:true if @state.cells.isInsideEvent(event)
+
+#!paint
+
+    measure: ->
+
+        {x y cols rows} = @state.cells
+        [cw ch] = @term.cellsz
+
+        @cols  = cols
+        @rows  = rows
+        @size  = Math.floor rows*ch/(komet.SPAN+2)
+        @card  = @size+24
+        @table = (y+rows-Math.ceil(@card/ch)-2)*ch
+        @midX  = Math.round (x+cols/2)*cw
+        @midY  = Math.round (y*ch+@table)/2
+        @spanX = Math.floor (cols*cw/@size-1)/2
+        @spanY = Math.floor ((@table-y*ch)/@size-1)/2
+        @sky   = @paintSky()
+
+        @deal()
+
+    paintSky: ->
+
+        [cw ch] = @term.cellsz
+        sky = []
+        for y in 0...@rows
+            for x in 0...@cols
+                u = x*cw/ch
+                violet = max 0 sprite.grain(u/15+3 y/15 @seed)-0.42
+                teal   = max 0 sprite.grain(u/19+40 y/19 @seed+9)-0.46
+                sky.push [8+34*violet+4*teal 8+10*violet+30*teal 18+56*violet+42*teal].map((v) -> Math.round v)
+        sky
+
+    cardPos: index ->
+
+        gap  = 20
+        wide = @hand.length*(@card+gap)-gap
+        [Math.round(@midX-wide/2+index*(@card+gap)) @table]
+
+    overDraw: ->
+
+        ⮐  if not @active
+        ⮐ @quit() if not @stage.isReady()
+
+        {cols rows} = @state.cells
+        ⮐ @quit() if cols < 60 or rows < 24
+
+        if not @size or cols != @cols or rows != @rows or @drawn != @seed
+            @drawn = @seed
+            @measure()
+
+        @paint()
+
+    paint: ->
+
+        cells = @state.cells
+
+        cells.erase_scaled 0 0 @cols-1 @rows-1
+        for y in 0...@rows
+            for x in 0...@cols
+                cells.set      x y ' ' null @sky[y*@cols+x]
+                cells.set_attr x y null null
+
+        post.emit 'screen.erased' [cells.x cells.y cells.x+@cols cells.y+@rows]
+        @editor().cursorIds = {}
+        @stage.clear()
+
+        @paintStars cells
+        @put 'asteroid' [Math.round(@size*komet.ROCK) @seed] @midX @midY -9
+        @paintStation()
+        @paintHover()
+        @paintHand cells
+
+    put: kind args x y z ->
+
+        [cw ch] = @term.cellsz
+        img     = kometiles.get @term kind args
+        @stage.show img Math.round(x-img.w/2)/cw Math.round(y-img.h/2)/ch z
+
+    paintStars: cells ->
+
+        [cw ch] = @term.cellsz
+        for i in 0...komet.STARS
+            size  = 3+Math.floor(9*sprite.hash(i 3 @seed)**5)
+            color = [[255 255 255] [170 200 255] [255 214 170]][Math.floor(3*sprite.hash(i 4 @seed))]
+            x     = cells.x*cw+20+sprite.hash(i 1 @seed)*(@cols*cw-40)
+            y     = cells.y*ch+20+sprite.hash(i 2 @seed)*(@rows*ch-40)
+            @put 'star' [size color] x y -10
+
+    paintTile: tile turn x y z space -> @put 'tile' [@size tile.kind tile.edges turn space] x y z
+
+    paintStation: ->
+
+        for key,tile of @tiles
+            @paintTile tile tile.turn @midX+tile.x*@size @midY+tile.y*@size -8 not @isRock(tile.x tile.y)
+
+    paintHover: ->
+
+        card = @hand[@pick]
+        ⮐  if not card
+
+        for [x y] in @spots card
+            @put 'frame' [@size komet.HINT] @midX+x*@size @midY+y*@size -7
+
+        ⮐  if not @hover
+
+        [x y] = @hover
+        ⮐  if @tiles["#{x} #{y}"]
+
+        turn = @turnAt card x y
+        px   = @midX+x*@size
+        py   = @midY+y*@size
+        @paintTile card turn px py -6 not @isRock(x y) if turn?
+        @put 'frame' [@size (turn? ? komet.GOOD : komet.BAD)] px py -5
+
+    paintHand: cells ->
+
+        [cw ch] = @term.cellsz
+
+        for card,i in @hand
+            [x y] = @cardPos i
+            lit   = i == @pick
+            color = komet.COLORS[card.kind]
+            turn  = lit ? @turn : 0
+            @put 'card' [@card color lit] x+@card/2 y+@card/2 -5
+            @paintTile card turn x+@card/2 y+@card/2 -4 card.where != 'rock'
+
+            text = komet.NAMES[card.kind]
+            tx   = Math.round((x+@card/2)/cw-text.length/2)-cells.x
+            ty   = Math.ceil((y+@card)/ch)-cells.y
+            for char,c in text
+                cells.add_scaled tx+c ty char (lit ? color : komet.GRAY) @sky[ty*@cols+tx+c] 1 null 'b'
+
+export komet
