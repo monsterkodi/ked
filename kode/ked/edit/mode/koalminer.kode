@@ -1,6 +1,6 @@
 use ../../../kxk   ▪ post kseg
 use ../../util     ◆ config sound synth koalsounds
-use ../../util/img ◆ koaltiles
+use ../../util/img ◆ koaltiles sprite
 use ..             ◆ editor mode
 
 ■koalminer
@@ -1040,14 +1040,14 @@ use ..             ◆ editor mode
                 if kind == 'dirt' and not (@shines and @distance(ex ey) > @iris)
                     line = @text[(gy*scale+r) % @text.length]
                     char = line[(gx*2*scale+c) % line.length]
-                    char = koalminer.SPECKS[Math.floor(koaltiles.hash(gx*4+c gy*2+r 7)*koalminer.SPECKS.length)] if char == ' '
+                    char = koalminer.SPECKS[Math.floor(sprite.hash(gx*4+c gy*2+r 7)*koalminer.SPECKS.length)] if char == ' '
                 bg = @shine ex ey bg if @shines
                 cells.set x+c y+r char @theme.speck bg
 
     soilAt: ex ey ->
 
         i = Math.floor(ey*2)*@w*4+Math.floor(ex*4)
-        @soil[i] ?= clamp 0 4 Math.floor(koaltiles.noise(ex*0.55 ey*0.55 @seed0)*5)
+        @soil[i] ?= clamp 0 4 Math.floor(sprite.noise(ex*0.55 ey*0.55 @seed0)*5)
 
 #!text
 

@@ -1,45 +1,25 @@
-use ◆ koaltiles
+use ◆ sprite
 
 ■jolttiles
 
-    @cache:  {}
-    @cellsz: null
+    @INK: [22 22 32]
 
     @ball: d color ->
 
-        koaltiles.paint d d 'ball' (x y) ->
-
-            u     = (x+0.5)/d*2-1
-            v     = (y+0.5)/d*2-1
-            r     = Math.hypot u v
-            alpha = clamp 0 1 (1-r)*d/2+0.5
-            ⮐ [color 0 0] if alpha <= 0
+        sprite.disc d 'ball' (u v r) ->
 
             nz    = Math.sqrt max(0 1-min(1 r*r))
             light = max 0 -0.45*u-0.6*v+0.66*nz
-            [color 0.45+0.6*light+0.4*Math.pow(light 16) alpha]
+            [color 0.45+0.6*light+0.4*Math.pow(light 16)]
 
     @paddle: w h color ->
 
-        koaltiles.paint w h 'paddle' (x y) ->
+        sprite.paint w h 'paddle' (x y) ->
 
-            r     = h/2
-            dx    = max 0 (r-x-0.5) (x+0.5-w+r)
-            dy    = y+0.5-r
-            alpha = clamp 0 1 r-Math.hypot(dx dy)+0.5
-            [color 1.15-0.6*(y+0.5)/h alpha]
-
-    @INK: [22 22 32]
-
-    @dot: u v x y r -> Math.hypot(u-x v-y)-r
-
-    @bar: u v line r ->
-
-        [x1 y1 x2 y2] = line
-        dx = x2-x1
-        dy = y2-y1
-        t  = clamp 0 1 ((u-x1)*dx+(v-y1)*dy)/(dx*dx+dy*dy)
-        Math.hypot(u-x1-t*dx v-y1-t*dy)-r
+            r  = h/2
+            dx = max 0 (r-x-0.5) (x+0.5-w+r)
+            dy = y+0.5-r
+            [color 1.15-0.6*(y+0.5)/h sprite.cover(Math.hypot(dx dy)-r)]
 
     @sign: kind u v ->
 
@@ -47,12 +27,12 @@ use ◆ koaltiles
 
         switch kind
 
-            'multi' ➜ ⮐ min @dot(u v 0 -0.36 0.23) @dot(side v 0.38 0.27 0.23)
-            'wide'  ➜ ⮐ min @bar(side abs(v) [0 0 0.58 0] 0.09) @bar(side abs(v) [0.58 0 0.3 0.28] 0.09)
-            'net'   ➜ ⮐ min @dot(u v 0 -0.26 0.23) @bar(side v [0 0.34 0.08 0.34] 0.09) @bar(side v [0.42 0.34 0.52 0.34] 0.09)
+            'multi' ➜ ⮐ min sprite.dot(u v 0 -0.36 0.23) sprite.dot(side v 0.38 0.27 0.23)
+            'wide'  ➜ ⮐ min sprite.bar(side abs(v) [0 0 0.58 0] 0.09) sprite.bar(side abs(v) [0.58 0 0.3 0.28] 0.09)
+            'net'   ➜ ⮐ min sprite.dot(u v 0 -0.26 0.23) sprite.bar(side v [0 0.34 0.08 0.34] 0.09) sprite.bar(side v [0.42 0.34 0.52 0.34] 0.09)
 
             'fire'
-                ⮐ @dot(u v 0 0.2 0.4) if v > 0.2
+                ⮐ sprite.dot(u v 0 0.2 0.4) if v > 0.2
                 ⮐ -0.65-v if v < -0.65
                 bend = 0.2*Math.pow(0.2-v 2)
                 ⮐ abs(u-bend)-0.4*Math.sin((v+0.7)/0.9*Math.PI/2)
@@ -63,30 +43,19 @@ use ◆ koaltiles
 
     @badge: d kind color ->
 
-        koaltiles.paint d d kind (x y) ->
-
-            u     = (x+0.5)/d*2-1
-            v     = (y+0.5)/d*2-1
-            r     = Math.hypot u v
-            alpha = clamp 0 1 (1-r)*d/2+0.5
-            ⮐ [color 0 0] if alpha <= 0
+        sprite.disc d kind (u v r) =>
 
             light = 0.95-0.2*v-0.35*Math.pow(min(1 r) 6)
-            ink   = clamp 0 1 0.5-jolttiles.sign(kind u v)*d/2
-            [color.map((c i) -> c*light*(1-ink)+jolttiles.INK[i]*ink) 1 alpha]
+            ink   = sprite.cover @sign(kind u v)*d/2
+            [color.map((c i) => c*light*(1-ink)+@INK[i]*ink) 1]
 
     @get: t kind w h color ->
 
-        if not (t.cellsz eql @cellsz)
-            for key,img of @cache
-                t.deleteImage img.id if img.id
-            @cache  = {}
-            @cellsz = [t.cellsz[0] t.cellsz[1]]
+        sprite.get t "jolt #{kind} #{w} #{h} #{color}" =>
 
-        key = "#{kind} #{w} #{h} #{color}"
-        @cache[key] ?= switch kind
-            'ball'   ➜ @ball w color
-            'paddle' ➜ @paddle w h color
-                     ➜ @badge w kind color
+            switch kind
+                'ball'   ➜ @ball w color
+                'paddle' ➜ @paddle w h color
+                         ➜ @badge w kind color
 
 export jolttiles

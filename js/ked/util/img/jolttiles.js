@@ -1,8 +1,8 @@
-var _k_ = {clamp: function (l,h,v) { var ll = Math.min(l,h), hh = Math.max(l,h); if (!_k_.isNum(v)) { v = ll }; if (v < ll) { v = ll }; if (v > hh) { v = hh }; if (!_k_.isNum(v)) { v = ll }; return v }, max: function (x,y) { if (arguments.length === 2 && typeof x === 'number' && typeof y === 'number' && x === x && y === y) {return (y > x ? y : x) + 0}; var m = -Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.max.apply(_k_.max,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n > m ? n : m}}}; return m }, min: function (x,y) { if (arguments.length === 2 && typeof x === 'number' && typeof y === 'number' && x === x && y === y) {return (y < x ? y : x) + 0}; var m = Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.min.apply(_k_.min,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n < m ? n : m}}}; return m }, eql: function (a,b,s) { var i, k, v; s = (s != null ? s : []); if (Object.is(a,b)) { return true }; if (typeof(a) !== typeof(b)) { return false }; if (a == null || b == null) { return false }; if (Array.isArray(a) !== Array.isArray(b)) { return false }; if (!(Array.isArray(a)) && !(typeof(a) === 'object')) { return false }; if (Array.isArray(a)) { if (a.length !== b.length) { return false }; var list = _k_.list(a); for (i = 0; i < list.length; i++) { v = list[i]; s.push(i); if (!_k_.eql(v,b[i],s)) { s.splice(0,s.length); return false }; if (_k_.empty(s)) { return false }; s.pop() } } else if (_k_.isStr(a)) { return a === b } else { if (!_k_.eql(Object.keys(a),Object.keys(b))) { return false }; for (k in a) { v = a[k]; s.push(k); if (!_k_.eql(v,b[k],s)) { s.splice(0,s.length); return false }; if (_k_.empty(s)) { return false }; s.pop() } }; return true }, isStr: function (o) {return typeof o === 'string' || o instanceof String}, list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}, isNum: function (o) {return !isNaN(o) && !isNaN(parseFloat(o)) && (isFinite(o) || o === Infinity || o === -Infinity)}}
+var _k_ = {max: function (x,y) { if (arguments.length === 2 && typeof x === 'number' && typeof y === 'number' && x === x && y === y) {return (y > x ? y : x) + 0}; var m = -Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.max.apply(_k_.max,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n > m ? n : m}}}; return m }, min: function (x,y) { if (arguments.length === 2 && typeof x === 'number' && typeof y === 'number' && x === x && y === y) {return (y < x ? y : x) + 0}; var m = Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.min.apply(_k_.min,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n < m ? n : m}}}; return m }}
 
 var jolttiles
 
-import koaltiles from "./koaltiles.js"
+import sprite from "./sprite.js"
 
 
 jolttiles = (function ()
@@ -10,57 +10,30 @@ jolttiles = (function ()
     function jolttiles ()
     {}
 
-    jolttiles["cache"] = {}
-    jolttiles["cellsz"] = null
+    jolttiles["INK"] = [22,22,32]
     jolttiles["ball"] = function (d, color)
     {
-        return koaltiles.paint(d,d,'ball',function (x, y)
+        return sprite.disc(d,'ball',function (u, v, r)
         {
-            var alpha, light, nz, r, u, v
+            var light, nz
 
-            u = (x + 0.5) / d * 2 - 1
-            v = (y + 0.5) / d * 2 - 1
-            r = Math.hypot(u,v)
-            alpha = _k_.clamp(0,1,(1 - r) * d / 2 + 0.5)
-            if (alpha <= 0)
-            {
-                return [color,0,0]
-            }
             nz = Math.sqrt(_k_.max(0,1 - _k_.min(1,r * r)))
             light = _k_.max(0,-0.45 * u - 0.6 * v + 0.66 * nz)
-            return [color,0.45 + 0.6 * light + 0.4 * Math.pow(light,16),alpha]
+            return [color,0.45 + 0.6 * light + 0.4 * Math.pow(light,16)]
         })
     }
 
     jolttiles["paddle"] = function (w, h, color)
     {
-        return koaltiles.paint(w,h,'paddle',function (x, y)
+        return sprite.paint(w,h,'paddle',function (x, y)
         {
-            var alpha, dx, dy, r
+            var dx, dy, r
 
             r = h / 2
             dx = _k_.max(0,(r - x - 0.5),(x + 0.5 - w + r))
             dy = y + 0.5 - r
-            alpha = _k_.clamp(0,1,r - Math.hypot(dx,dy) + 0.5)
-            return [color,1.15 - 0.6 * (y + 0.5) / h,alpha]
+            return [color,1.15 - 0.6 * (y + 0.5) / h,sprite.cover(Math.hypot(dx,dy) - r)]
         })
-    }
-
-    jolttiles["INK"] = [22,22,32]
-    jolttiles["dot"] = function (u, v, x, y, r)
-    {
-        return Math.hypot(u - x,v - y) - r
-    }
-
-    jolttiles["bar"] = function (u, v, line, r)
-    {
-        var dx, dy, t, x1, x2, y1, y2
-
-        ;[x1,y1,x2,y2] = line
-        dx = x2 - x1
-        dy = y2 - y1
-        t = _k_.clamp(0,1,((u - x1) * dx + (v - y1) * dy) / (dx * dx + dy * dy))
-        return Math.hypot(u - x1 - t * dx,v - y1 - t * dy) - r
     }
 
     jolttiles["sign"] = function (kind, u, v)
@@ -71,18 +44,18 @@ jolttiles = (function ()
         switch (kind)
         {
             case 'multi':
-                return _k_.min(this.dot(u,v,0,-0.36,0.23),this.dot(side,v,0.38,0.27,0.23))
+                return _k_.min(sprite.dot(u,v,0,-0.36,0.23),sprite.dot(side,v,0.38,0.27,0.23))
 
             case 'wide':
-                return _k_.min(this.bar(side,Math.abs(v),[0,0,0.58,0],0.09),this.bar(side,Math.abs(v),[0.58,0,0.3,0.28],0.09))
+                return _k_.min(sprite.bar(side,Math.abs(v),[0,0,0.58,0],0.09),sprite.bar(side,Math.abs(v),[0.58,0,0.3,0.28],0.09))
 
             case 'net':
-                return _k_.min(this.dot(u,v,0,-0.26,0.23),this.bar(side,v,[0,0.34,0.08,0.34],0.09),this.bar(side,v,[0.42,0.34,0.52,0.34],0.09))
+                return _k_.min(sprite.dot(u,v,0,-0.26,0.23),sprite.bar(side,v,[0,0.34,0.08,0.34],0.09),sprite.bar(side,v,[0.42,0.34,0.52,0.34],0.09))
 
             case 'fire':
                 if (v > 0.2)
                 {
-                    return this.dot(u,v,0,0.2,0.4)
+                    return sprite.dot(u,v,0,0.2,0.4)
                 }
                 if (v < -0.65)
                 {
@@ -101,46 +74,22 @@ jolttiles = (function ()
 
     jolttiles["badge"] = function (d, kind, color)
     {
-        return koaltiles.paint(d,d,kind,function (x, y)
+        return sprite.disc(d,kind,(function (u, v, r)
         {
-            var alpha, ink, light, r, u, v
+            var ink, light
 
-            u = (x + 0.5) / d * 2 - 1
-            v = (y + 0.5) / d * 2 - 1
-            r = Math.hypot(u,v)
-            alpha = _k_.clamp(0,1,(1 - r) * d / 2 + 0.5)
-            if (alpha <= 0)
-            {
-                return [color,0,0]
-            }
             light = 0.95 - 0.2 * v - 0.35 * Math.pow(_k_.min(1,r),6)
-            ink = _k_.clamp(0,1,0.5 - jolttiles.sign(kind,u,v) * d / 2)
-            return [color.map(function (c, i)
+            ink = sprite.cover(this.sign(kind,u,v) * d / 2)
+            return [color.map((function (c, i)
             {
-                return c * light * (1 - ink) + jolttiles.INK[i] * ink
-            }),1,alpha]
-        })
+                return c * light * (1 - ink) + this.INK[i] * ink
+            }).bind(this)),1]
+        }).bind(this))
     }
 
     jolttiles["get"] = function (t, kind, w, h, color)
     {
-        var img, key, _87_20_
-
-        if (!(_k_.eql(t.cellsz, this.cellsz)))
-        {
-            for (key in this.cache)
-            {
-                img = this.cache[key]
-                if (img.id)
-                {
-                    t.deleteImage(img.id)
-                }
-            }
-            this.cache = {}
-            this.cellsz = [t.cellsz[0],t.cellsz[1]]
-        }
-        key = `${kind} ${w} ${h} ${color}`
-        return this.cache[key] = ((_87_20_=this.cache[key]) != null ? _87_20_ : ((function ()
+        return sprite.get(t,`jolt ${kind} ${w} ${h} ${color}`,(function ()
         {
             switch (kind)
             {
@@ -154,7 +103,7 @@ jolttiles = (function ()
                     return this.badge(w,kind,color)
             }
 
-        }).bind(this))())
+        }).bind(this))
     }
 
     return jolttiles
@@ -162,4 +111,4 @@ jolttiles = (function ()
 
 export default jolttiles;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiam9sdHRpbGVzLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi8uLi9rb2RlL2tlZC91dGlsL2ltZy9qb2x0dGlsZXMua29kZSJdLCJtYXBwaW5ncyI6Ijs7OztPQUFNLGdCQUFBOzs7QUFFTCxhQUFEOzs7OztJQUVJLFdBQUM7SUFDRCxXQUFDLFdBQVE7SUFFVCxXQUFDLG1CQUFNLEdBQUU7O2VBRUwsVUFBVSxNQUFNLEVBQUUsRUFBRSxpQkFBUSxHQUFFOzs7O1lBRTFCLEtBQVMsSUFBRSxPQUFLLElBQUUsSUFBRTtZQUNwQixLQUFTLElBQUUsT0FBSyxJQUFFLElBQUU7WUFDcEIsSUFBUSxLQUFLLE1BQU0sRUFBRTtZQUNyQixrQkFBYyxFQUFFLEdBQUcsSUFBRSxLQUFHLElBQUUsSUFBRTtnQkFDWCxTQUFTOzt3QkFBdkIsTUFBTSxFQUFFOztZQUVYLEtBQVEsS0FBSyxhQUFTLEVBQUUsWUFBTSxFQUFFLElBQUU7WUFDbEMsZ0JBQVksRUFBRSxRQUFNLElBQUUsTUFBSSxJQUFFLE9BQUs7b0JBQ2hDLE1BQU0sT0FBSyxNQUFJLFFBQU0sTUFBSSxLQUFLLElBQUksTUFBTSxJQUFJOzs7O0lBRXJELFdBQUMscUJBQVEsR0FBRSxHQUFFOztlQUVULFVBQVUsTUFBTSxFQUFFLEVBQUUsbUJBQVUsR0FBRTs7OztZQUU1QixJQUFRLElBQUU7WUFDVixhQUFZLEdBQUcsSUFBRSxJQUFFLE1BQU0sSUFBRSxNQUFJLElBQUU7WUFDakMsS0FBUSxJQUFFLE1BQUk7WUFDZCxrQkFBYyxFQUFFLEVBQUUsSUFBRSxLQUFLLE1BQU0sR0FBRyxNQUFJO29CQUNyQyxNQUFNLE9BQUssT0FBSyxJQUFFLE9BQUssRUFBRTs7OztJQUVsQyxXQUFDLFNBQU0sR0FBRyxHQUFHO0lBRWIsV0FBQyxrQkFBSyxHQUFFLEdBQUUsR0FBRSxHQUFFOztlQUFLLEtBQUssTUFBTSxJQUFFLEVBQUUsSUFBRSxLQUFHOzs7SUFFdkMsV0FBQyxrQkFBSyxHQUFFLEdBQUUsTUFBSzs7OztVQUVWLEdBQUcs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
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiam9sdHRpbGVzLmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi8uLi9rb2RlL2tlZC91dGlsL2ltZy9qb2x0dGlsZXMua29kZSJdLCJtYXBwaW5ncyI6Ijs7OztPQUFNLGFBQUE7OztBQUVMLGFBQUQ7Ozs7O0lBRUksV0FBQyxTQUFNLEdBQUcsR0FBRztJQUViLFdBQUMsbUJBQU0sR0FBRTs7ZUFFTCxPQUFPLEtBQUssRUFBRSxpQkFBUSxHQUFFLEdBQUU7Ozs7WUFFdEIsS0FBUSxLQUFLLGFBQVMsRUFBRSxZQUFNLEVBQUUsSUFBRTtZQUNsQyxnQkFBWSxFQUFFLFFBQU0sSUFBRSxNQUFJLElBQUUsT0FBSztvQkFDaEMsTUFBTSxPQUFLLE1BQUksUUFBTSxNQUFJLEtBQUssSUFBSSxNQUFNOzs7O0lBRWpELFdBQUMscUJBQVEsR0FBRSxHQUFFOztlQUVULE9BQU8sTUFBTSxFQUFFLEVBQUUsbUJBQVUsR0FBRTs7OztZQUV6QixJQUFLLElBQUU7WUFDUCxhQUFTLEdBQUcsSUFBRSxJQUFFLE1BQU0sSUFBRSxNQUFJLElBQUU7WUFDOUIsS0FBSyxJQUFFLE1BQUk7b0JBQ1YsTUFBTSxPQUFLLE9BQUssSUFBRSxPQUFLLEVBQUUsT0FBTyxNQUFNLEtBQUssTUFBTSxHQUFHLE1BQUk7Ozs7SUFFakUsV0FBQyxtQkFBTSxNQUFLLEdBQUU7Ozs7UUFFVixnQkFBVztnQkFFSjs7aUJBRUg7K0JBQWdCLE9BQU8sSUFBSSxFQUFFLEVBQUUsRUFBRSxNQUFNLE1BQU0sT0FBTyxJQUFJLEtBQUssRUFBRSxLQUFLLEtBQUs7O2lCQUN6RTsrQkFBZ0IsT0FBTyxJQUFJLGNBQVMsSUFBSSxFQUFFLEVBQUUsS0FBSyxHQUFHLE1BQU0sT0FBTyxJQUFJLGNBQVMsSUFBSSxLQUFLLEVBQUUsSUFBSSxNQUFNOztpQkFDbkc7K0JBQWdCLE9BQU8sSUFBSSxFQUFFLEVBQUUsRUFBRSxNQUFNLE1BQU0sT0FBTyxJQUFJLEtBQUssR0FBRyxFQUFFLEtBQUssS0FBSyxNQUFNLE1BQU0sT0FBTyxJQUFJLEtBQUssR0FBRyxLQUFLLEtBQUssS0FBSyxNQUFNOztpQkFFaEk7b0JBQ21DLElBQUk7OzJCQUFqQyxPQUFPLElBQUksRUFBRSxFQUFFLEVBQUUsSUFBSTs7b0JBQ1YsSUFBSTs7MkJBQWYsUUFBTTs7Z0JBQ1IsT0FBTyxNQUFJLEtBQUssSUFBSSxNQUFJLEVBQUU7Z0NBQ3BCLElBQUUsUUFBTSxNQUFJLEtBQUssS0FBSyxJQUFFLE9BQUssTUFBSSxLQUFLLEtBQUc7O2lCQUVuRDtnQkFDSSxRQUFPLElBQUksT0FBTyxLQUFLLE1BQU0sRUFBRSxJQUFFLE9BQUssT0FBTyxPQUFLO3VCQUNoRCxLQUFLLE1BQU0sYUFBUyxFQUFFLElBQUUsU0FBTzs7Ozs7O0lBRTdDLFdBQUMsb0JBQU8sR0FBRSxNQUFLOztlQUVYLE9BQU8sS0FBSyxFQUFFLGdCQUFNLEdBQUUsR0FBRTs7OztZQUVwQixRQUFRLE9BQUssTUFBSSxJQUFFLE9BQUssS0FBSyxZQUFRLEVBQUUsR0FBRztZQUMxQyxNQUFRLE9BQU8sTUFBTSxLQUFDLEtBQUssS0FBSyxFQUFFLEtBQUcsSUFBRTtvQkFDdEMsTUFBTSxlQUFLLEdBQUU7O3VCQUFNLElBQUUsU0FBTyxJQUFFLE9BQUssS0FBQyxJQUFJLEtBQUc7MkJBQUs7Ozs7SUFFekQsV0FBQyxrQkFBSyxHQUFFLE1BQUssR0FBRSxHQUFFOztlQUViLE9BQU8sSUFBSSxVQUFVLFFBQVEsS0FBSyxLQUFLOztvQkFFNUI7O3FCQUNIOzJCQUFXLEtBQUMsS0FBSyxFQUFFOztxQkFDbkI7MkJBQVcsS0FBQyxPQUFPLEVBQUUsRUFBRTs7OzJCQUNaLEtBQUMsTUFBTSxFQUFFLEtBQUs7Ozs7OztXQXhEeEM7OztlQTBETSJ9
