@@ -29,13 +29,15 @@ use ◆ sprite
 
     @LEVELS: ['star' 'nova' 'ball']
 
-    @KIND:  'dock'
+    @KIND:  'frame'
 
     @LOOKS: [
-        {name:'round' text:'just rounded wings'   }
-        {name:'tips'  text:'tips point forward'    tip:[0.045 0.15  0.017 -0.034]}
-        {name:'pods'  text:'shorter, thicker tips' tip:[0.085 0.145 0.025 -0.04 ]}
-        {name:'fins'  text:'fins stand up'         tip:[0.1   0.16  0.009 0.005 ]}
+        {name:'corners' text:'like in the dock'     line:0.011 gap:0.23 glow:0.4  fill:0   }
+        {name:'thin'    text:'finer and shorter'    line:0.006 gap:0.29 glow:0.2  fill:0   }
+        {name:'filled'  text:'corners and a shine'  line:0.011 gap:0.23 glow:0.4  fill:0.14}
+        {name:'dots'    text:'four small lights'    dots:0.02           glow:0.5  fill:0   }
+        {name:'ring'    text:'a closed line'        line:0.006 gap:0    glow:0.3  fill:0   }
+        {name:'shine'   text:'no line at all'       line:0     gap:0    glow:0    fill:0.26}
         ]
 
 #!shape
@@ -182,28 +184,20 @@ use ◆ sprite
 
 #!dock
 
-    @dock: look u v x y ->
+    @dock: u v x y ->
 
         d = @square x y @HAB @HAB*0.37
         ⮐ null if d > 0
-        @frame(d) ? @shuttle(look abs(u) v) ? @corners(abs(u) v)
+        @frame(d) ? @shuttle(abs(u) v) ? @corners(abs(u) v)
 
     @round: a b r -> min(-r max(a b))+Math.hypot(max(0 a+r) max(0 b+r))
 
-    @shuttle: look x v ->
+    @shuttle: x v ->
 
         nose = 0.056*Math.sqrt(clamp(0 1 (v+0.255)/0.16))
         if x < nose and v < 0.2
             ⮐ [@GLASS 0.03 0 1] if -0.185 < v < -0.15 and x < nose-0.012
             ⮐ [@SNOW -0.02+Math.sqrt(nose*nose-x*x)]
-
-        tip = @LOOKS[look-1].tip
-        if tip
-            [top low wide base] = tip
-            q = Math.hypot x-0.187 v-clamp(top low v)
-            if q < wide
-                ⮐ [@RED base+0.01 1] if v > low-0.006
-                ⮐ [@SNOW base+Math.sqrt(wide*wide-q*q)]
 
         d = @round (x-0.05-0.8*(v+0.075))*0.78 x-0.195 0.03
         d = @round d v-0.17 0.025

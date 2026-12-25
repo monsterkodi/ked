@@ -54,7 +54,7 @@ use ◆ kometlooks kometrock sprite
 
     @factory: u v r a look x y -> kometlooks.factory x y
     @tank:    u v r a look x y -> kometlooks.tank x y
-    @dock:    u v r a look x y -> kometlooks.dock look u v x y
+    @dock:    u v r a look x y -> kometlooks.dock u v x y
 
     @hub: u v r -> kometlooks.hub u v r
 
@@ -127,16 +127,17 @@ use ◆ kometlooks kometrock sprite
             r = Math.hypot((x+0.5)/size*2-1 (y+0.5)/size*2-1)
             [color 1 min(1 1.3*Math.exp(-r*r*5)*clamp(0 1 (1.2-r)*3))]
 
-    @frame: size color ->
+    @frame: size color look ->
+
+        {line gap dots glow fill} = kometlooks.LOOKS[look-1]
 
         sprite.paint size size 'frame' (x y) =>
 
-            d = @box (x+0.5)/size-0.5 (y+0.5)/size-0.5 0.485 0.485 0.09
             u = abs (x+0.5)/size-0.5
             v = abs (y+0.5)/size-0.5
-            line = clamp(0 1 0.5-d*size)*clamp(0 1 0.5+(d+0.03)*size)
-            line = 0 if min(u v) < 0.22
-            [color 1 max(line 0.14*clamp(0 1 0.5-d*size))]
+            d = @box u v 0.42 0.42 0.15
+            e = dots ? @box(u-0.36 v-0.36 dots dots dots*0.4) : Math.hypot(d max(0 gap-min(u v)))-line
+            [color 1 max(clamp(0 1 0.5-e*size) glow*Math.exp(-max(0 e)/0.02) fill*sprite.cover(d*size))]
 
     @card: size color lit ->
 
