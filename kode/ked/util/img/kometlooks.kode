@@ -75,16 +75,24 @@ use ◆ sprite
         ⮐ [@BLACK 0.05]   if t < 0.007
         [@SNOW @soft(d-@TUBE 0.09 0.05)]
 
-    @gap: kind ->
+    @unlit: spot ->
 
-        ⮐ 0.04 if kind in ['line' 'solar']
-        0.47-(kind in @LARGE ? @DOME : @HAB)
+        [color h glow] = spot
+        ⮐ spot if not glow
+        [color.map((c) -> c*0.55) h 0.9]
 
-    @ending: type d t gap ->
+    @ending: type d t gap port ->
 
         r = {water:@WATER power:@POWER hull:@TUBE}[type]
-        q = @round d-r gap-t r*0.7
-        q > 0 ? null : @[type](max(d r+q) 1)
+        q = @round d-r gap-t min(0.05 r*0.7)
+        ⮐ null if q > 0
+
+        e = max d r+q
+        ⮐ @[type](e 1)     if not port
+        ⮐ @[type](e*0.6 1) if type != 'hull'
+
+        [color h] = @hull e 1
+        [color h 0.6]
 
     @bridge: t ->
 

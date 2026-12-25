@@ -21,7 +21,12 @@ use ./img ◆ kometiles
 
     @links: tiles tile ->
 
-        [0..3].map((i) => @joined(tiles tile (i+tile.turn)%4) ? '1' : '0').join ''
+        [0..3].map((i) => @link tiles tile (i+tile.turn)%4).join ''
+
+    @link: tiles tile side ->
+
+        ⮐ 'o' if not @beside(tiles tile side)
+        @joined(tiles tile side) ? '1' : 'x'
 
     @clashes: tiles tile side ->
 
