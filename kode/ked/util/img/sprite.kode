@@ -88,6 +88,7 @@
         n     = size*fine
         color = new Float32Array n*n*3
         high  = new Float32Array n*n
+        low   = new Float32Array n*n
         solid = new Float32Array n*n
         glow  = new Float32Array n*n
         gloss = new Float32Array n*n
@@ -101,6 +102,7 @@
                 color[i*3+1] = spot[0][1]
                 color[i*3+2] = spot[0][2]
                 high[i]  = spot[1]
+                low[i]   = spot[5] ? spot[1]
                 glow[i]  = spot[2] ? 0
                 gloss[i] = spot[3] ? 0
                 solid[i] = spot[4] ? 1
@@ -108,7 +110,7 @@
         out  = new Float32Array size*size*4
         halo = new Float32Array size*size*3
         part = 1/(fine*fine)
-        peak = high.reduce ((a b) -> max a b) 0
+        peak = low.reduce ((a b) -> max a b) 0
 
         for y in 0...n
             for x in 0...n
@@ -122,7 +124,7 @@
                     sx = Math.round x-0.61*q
                     sy = Math.round y-0.79*q
                     break if sx < 0 or sy < 0 or h+s*drop > peak
-                    tall  = smooth ? @between(high n x-0.61*q y-0.79*q) : high[sy*n+sx]
+                    tall  = smooth ? @between(low n x-0.61*q y-0.79*q) : low[sy*n+sx]
                     rise  = tall-h-s*drop
                     shade = max shade min(1 rise*hard) if rise > 0
 
@@ -132,8 +134,9 @@
                 out[o+3] += (a+(1-a)*shade*ground)*part
                 continue if a == 0
 
-                nx    = (high[x > 0 ? i-1 : i]-high[x < n-1 ? i+1 : i])*n/2
-                ny    = (high[y > 0 ? i-n : i]-high[y < n-1 ? i+n : i])*n/2
+                skin  = low[i] == h ? low : high
+                nx    = (skin[x > 0 ? i-1 : i]-skin[x < n-1 ? i+1 : i])*n/2
+                ny    = (skin[y > 0 ? i-n : i]-skin[y < n-1 ? i+n : i])*n/2
                 len   = Math.sqrt nx*nx+ny*ny+1
                 light = max(0 (-0.46*nx-0.6*ny+0.655)/len)*(1-dark*shade)
                 shine = gloss[i]*(1-shade)*Math.pow(max(0 (-0.253*nx-0.33*ny+0.91)/len) 50)*150

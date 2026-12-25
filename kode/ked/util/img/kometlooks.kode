@@ -15,6 +15,7 @@ use ◆ sprite
     @TUBE:  0.15
     @WATER: 0.09
     @POWER: 0.05
+    @BEAM:  0.009
 
     @LOOKS: [
         {name:'classic' text:'round dish on three legs' }
@@ -84,26 +85,53 @@ use ◆ sprite
         ⮐ [@SNOW rim-0.006*edge*edge] if q > 1-lip
         [@SNOW rim-0.006-deep*(1-(q/(1-lip))**2)]
 
-    @legs: u v count turn reach low high ->
+    @feet: count turn reach h ->
 
-        r = Math.hypot u v
-        ⮐ null if r > reach
-        for i in 0...count
+        [0...count].map (i) ->
             a = turn+i*Math.PI*2/count
-            x = Math.cos a
-            y = Math.sin a
-            continue if u*x+v*y < 0
-            ⮐ [@SNOW high+(low-high)*r/reach] if abs(u*y-v*x) < 0.009
-        null
+            [reach*Math.cos(a) reach*Math.sin(a) h]
+
+    @mast: u v dish feet tip ->
+
+        ⮐ null if not dish
+
+        [x y s rim h] = tip
+        z    = dish[1]
+        spot = @eye u-x v-y s rim h
+        ⮐ [spot[0] h (spot[2] ? 0) (spot[3] ? 0) 1 z] if spot
+
+        slope = @SUN.drop*@SUN.grid
+        t     = (h-z)/slope
+        dark  = @square(u-0.61*t-x v-0.79*t-y s+rim (s+rim)*0.42) < 0
+
+        for foot in feet
+            [fx fy fz] = foot
+            dx   = x-fx
+            dy   = y-fy
+            size = Math.hypot dx dy
+            rise = (h-0.01-fz)/size
+            dx   = dx/size
+            dy   = dy/size
+            at   = (u-fx)*dx+(v-fy)*dy
+            off  = (u-fx)*dy-(v-fy)*dx
+            ⮐ [@SNOW fz+rise*at 0 0 1 z] if 0 < at < size and abs(off) < @BEAM
+
+            along = 0.61*dx+0.79*dy
+            t     = (fz+rise*at-z)/(slope+rise*along)
+            at   -= t*along
+            off  -= t*(0.61*dy-0.79*dx)
+            dark  = true if t > 0 and 0 < at < size and abs(off) < @BEAM
+
+        dark ? [[3 3 3] z] : dish
 
     @hub1: u v r ->
 
-        @eye(u v 0.042 0.012 0.25) ? @legs(u v 3 -Math.PI/2 0.31 0.2 0.24) ? @dish(r/0.325 0.2 0.1 0.06)
+        @mast u v @dish(r/0.325 0.2 0.1 0.06) @feet(3 -Math.PI/2 0.31 0.2) [0 0 0.042 0.012 0.25]
 
     @hub2: u v ->
 
         q = (u**4+v**4)**0.25
-        @eye(u v 0.05 0.014 0.25) ? @legs(u v 4 Math.PI/4 0.35 0.2 0.24) ? @dish(q/0.315 0.2 0.1 0.06)
+        @mast u v @dish(q/0.315 0.2 0.1 0.06) @feet(4 Math.PI/4 0.35 0.2) [0 0 0.05 0.014 0.25]
 
     @hub3: u v r ->
 
@@ -113,26 +141,19 @@ use ◆ sprite
 
         p = (u-v)*0.7071
         s = (u+v)*0.7071
-        x = 0.085
-        y = -0.085
-        spot = @eye(u-x v-y 0.036 0.011 0.27)
-        ⮐ spot if spot
-
-        for [bx by] in [[-0.2 -0.2] [0.2 0.2] [-0.17 0.17]]
-            ⮐ [@SNOW 0.24] if sprite.bar(u v [bx by x y] 0.009) < 0
-
         spot = @dish Math.hypot(p/0.26 s/0.33) 0.2 0.11 0.06
         ⮐ null if not spot
-        [spot[0] spot[1]-0.16*p]
+        spot = [spot[0] spot[1]-0.16*p]
+        feet = [[-0.2 -0.2 0.2] [0.2 0.2 0.2] [-0.17 0.17 0.238]]
+        @mast u v spot feet [0.085 -0.085 0.036 0.011 0.27]
 
     @hub5: u v r a ->
 
-        spot = @eye(u v 0.045 0.013 0.24) ? @legs(u v 4 Math.PI/4 0.42 0.17 0.23)
-        ⮐ spot if spot
         spot = @dish r/0.44 0.17 0.1 0.04
         ⮐ null if not spot
         seam = abs(Math.sin(a*4))*r < 0.012 or abs(r-0.24) < 0.003
-        seam and 0.09 < r < 0.42 ? [[120 122 128] spot[1]] : spot
+        spot = [[120 122 128] spot[1]] if seam and 0.09 < r < 0.42
+        @mast u v spot @feet(4 Math.PI/4 0.42 0.17) [0 0 0.045 0.013 0.24]
 
     @hub6: u v r ->
 
