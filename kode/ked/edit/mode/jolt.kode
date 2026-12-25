@@ -20,6 +20,7 @@ use ..             ◆ editor mode
     @LIGHT:   2
     @ROT:     10
     @DROP:    1.5
+    @STOCK:   3
     @SECONDS: {wide:15 fire:18 glue:18}
     @COLORS:  {wide:[120 220 140] multi:[120 190 255] fire:[255 150 60] net:[230 130 255] glue:[250 225 90]}
     @SIGNS:   {wide:'↔' multi:'∴' fire:'▲' net:'┄' glue:'∩'}
@@ -507,7 +508,9 @@ use ..             ◆ editor mode
 
         if rest != 0
             ⮐  if rest != Math.floor(every/2)
-            @bag  = ['wide' 'net' 'fire' 'glue'].sort(-> Math.random()-0.5) if empty @bag
+            open  = (power) => not (@stock[power] >= jolt.STOCK)
+            @bag  = @bag.filter open
+            @bag  = ['wide' 'net' 'fire' 'glue'].filter(open).sort(-> Math.random()-0.5) if empty @bag
             power = @bag.pop()
 
         half = @dropWidth()/2
@@ -583,7 +586,7 @@ use ..             ◆ editor mode
         @best   = max @best @score
 
         if @stock[power]?
-            @stock[power] += 1
+            @stock[power] = min jolt.STOCK @stock[power]+1
             ⮐ @hear 'pick' null @x
 
         @hear power null @x
@@ -881,14 +884,14 @@ use ..             ◆ editor mode
 
     paintStatus: cells ->
 
-        x    = @bar+@text(cells 1 @floor "#{@score}" jolt.GOLD @bg @bar)
-        icon = @hasImages() ? Math.ceil(@bar*@term.cellsz[1]/@term.cellsz[0]) : 1
+        rows = @bar*0.85
+        icon = @hasImages() ? rows*@term.cellsz[1]/@term.cellsz[0] : 1
+        x    = 1
 
         for power in ['fire' 'glue']
-            count = @stock[power]
-            color = count > 0 ? jolt.COLORS[power] : @mix(@bg jolt.GRAY 0.6)
-            @paintPower cells power x+icon/2 @floor+@bar/2 @bar*0.85 color
-            x = @bar+@text(cells x+icon @floor "#{count}" color @bg @bar)
+            for i in 0...@stock[power]
+                @paintPower cells power x+icon/2 @floor+@bar/2 rows jolt.COLORS[power]
+                x += icon+0.4*@bar/2
 
         x = Math.ceil(@court/2)+4
 
@@ -896,9 +899,16 @@ use ..             ◆ editor mode
             continue if @[power] <= 0
             x = 1+@text(cells x @floor "#{Math.ceil @[power]}" jolt.COLORS[power] @bg @bar)
 
-        best = "best #{@best}"
-        left = @court-1-@bar*best.length
-        @text cells left @floor best jolt.GRAY @bg @bar if left > x
+        score = "#{@score}"
+        best  = " #{@best}"
+        right = @court-1-@bar*score.length
+        left  = right-@bar*best.length
+
+        if left > x
+            right = left
+            @text cells left+@bar*score.length @floor best jolt.GRAY @bg @bar
+
+        @text cells right @floor score jolt.GOLD @bg @bar
 
     hint: ->
 
