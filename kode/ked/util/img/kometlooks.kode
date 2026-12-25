@@ -110,9 +110,9 @@ use ◆ sprite
 
 #!farm
 
-    @farm: u v r ->
+    @farm: u v r load ->
 
-        s = 0.288/(@DOME-@RIM)
+        s = 0.288/((@DOME-@RIM)*(0.5+0.5*load))
         @glass u v r @DOME @rosette(u*s v*s)
 
     @glass: u v r dome spot ->

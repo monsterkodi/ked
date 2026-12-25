@@ -50,7 +50,7 @@ use ◆ kometcrew kometlooks kometrock sprite
 
     @hab: u v -> kometlooks.hab u v
 
-    @farm:    u v r level live x y -> kometlooks.farm x y r
+    @farm:    u v r level live x y load -> kometlooks.farm x y r load
     @reactor: u v r level live x y -> kometlooks.reactor level x y r
     @solar:   u v r level live x y -> kometlooks.solar x y
     @mine:    u v r level live x y -> kometlooks.mine x y
@@ -67,7 +67,7 @@ use ◆ kometcrew kometlooks kometrock sprite
 
 #!tile
 
-    @tile: size kind edges turn level=1 live=true lights='pw' links='1111' ->
+    @tile: size kind edges turn level=1 live=true lights='pw' links='1111' load=1 ->
 
         pipes = @pathsFor kind edges links 'w'
         wires = @pathsFor kind edges links 'p'
@@ -87,7 +87,7 @@ use ◆ kometcrew kometlooks kometrock sprite
 
             r = Math.hypot u v
 
-            top = @[kind] u v r level live x y
+            top = @[kind] u v r level live x y load
             ⮐ (live ? top : kometlooks.asleep(top)) if top
 
             for [paths type lit] in [[pipes 'water' wet] [wires 'power' hot] [tubes 'hull' true]]
