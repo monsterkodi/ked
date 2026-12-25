@@ -1,9 +1,23 @@
-use ./synth ▪ RATE note sine render stream pack rumble sweep bell tune
+use ./synth ▪ RATE note sine render stream pack rumble sweep bell tune grains
 
 ■koalsounds
 
-    @VARIANTS: {start:1 life:1 step:1 dig:1 push:2 thud:3 ting:5 gem:1 boom:2 open:1 extra:1 tick:1 count:8 simmer:1 boil:1 shimmer:1 diamonds:1 rocks:1 over:1}
+    @VARIANTS: {start:1 life:1 step:1 dig:1 push:5 thud:3 ting:5 gem:1 boom:2 open:1 extra:1 tick:1 count:8 simmer:1 boil:1 shimmer:1 diamonds:1 rocks:1 over:1}
     @SCALE:    [0 2 4 7 9 12 14 16 19 21 24 26 28 31]
+
+    @roll: seconds fast slow weight ->
+
+        list = []
+        at   = 0
+        while at < seconds
+            f     = at/seconds
+            loud  = (0.6+0.4*Math.random())*min(1 0.5+f*4)*(1-0.5*f)
+            pitch = weight*(0.8+0.4*Math.random())
+            list.push at:at loud:loud      pitch:pitch     fade:0.022
+            list.push at:at loud:loud*0.5  pitch:pitch*2.3 fade:0.012
+            list.push at:at loud:loud*0.35 pitch:pitch*5.7 fade:0.005
+            at += (0.8+0.4*Math.random())/(fast+(slow-fast)*f)
+        grains list
 
     @bubbles: seconds count low high short long ->
 
@@ -50,8 +64,9 @@ use ./synth ▪ RATE note sine render stream pack rumble sweep bell tune
             'dig'  ➜ ⮐ stream 7000 700
 
             'push'
-                low = rumble (t) -> 420+v*120
-                ⮐ render 0.2 0.45 (t) -> low(t)*Math.sin(Math.PI*t/0.2)*(0.55+0.45*Math.sin(t*240))
+                roll = @roll 0.20 30 32 65
+                low  = rumble (t) -> 130
+                ⮐ render 0.55 0.4 (t) -> Math.tanh 2.2*roll(t)+0.5*low(t)*min(1 t/0.03)*Math.exp(-t/0.25)
 
             'thud'
                 low  = rumble (t) -> 500

@@ -738,7 +738,7 @@ use ..             ◆ editor mode
         if k == 'rock' and dx and not @at(x y).falling and not @at(x+dx y)
             @pushed += 1
             ⮐  if @pushed < 3
-            @hear 'push'
+            @hear 'push' x y
             @spin @at(x y) dx
             @move @at(x y) x y x+dx y
             k = null
