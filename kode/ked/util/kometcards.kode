@@ -66,7 +66,7 @@
             gives: ['power']
             where: 'space'
             color: [90 130 240]
-            cards: ['p-p-']
+            cards: ['pppp']
         }
         {
             kind:  'mine'

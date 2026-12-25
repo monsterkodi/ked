@@ -11,6 +11,10 @@ use ◆ sprite
     @BLUE:  [40 120 255]
     @GOLD:  [255 196 60]
     @AMBER: [255 160 20]
+    @CELL:  [70 76 92]
+    @SKY:   [150 185 235]
+    @STEEL: [92 96 108]
+    @STONE: [78 76 73]
 
     @HAB:   0.375
     @TUBE:  0.15
@@ -25,15 +29,21 @@ use ◆ sprite
 
     @LEVELS: ['star' 'nova' 'ball']
 
-    @KIND:  'solar'
+    @KIND:  'mine'
+
+    @GEMS: [
+        [-0.12 -0.1 0.075 0.4] [0.1 -0.14 0.055 1.1] [0.16 0.06 0.08 0.7] [-0.02 0.12 0.09 0.15]
+        [-0.2 0.09 0.05 1.0] [0.02 -0.03 0.045 0.6] [-0.16 0.22 0.04 0.3] [0.15 0.22 0.05 1.3]
+        [-0.24 -0.2 0.035 0.9] [0.23 -0.08 0.035 0.2] [-0.01 -0.24 0.04 0.5]
+        ]
 
     @LOOKS: [
-        {name:'quad'   text:'as before, no box'       edges:'p-p-' near:0.07  low:0.07  far:0.44  cells:3}
-        {name:'large'  text:'larger, gap closed'      edges:'p-p-' near:0.065 low:0.01  far:0.465 cells:3}
-        {name:'full'   text:'fills the square'        edges:'p-p-' near:0.056 low:0.008 far:0.488 cells:4}
-        {name:'cross'  text:'larger, four outlets'    edges:'pppp' near:0.065 low:0.065 far:0.465 cells:3}
-        {name:'full cross' text:'fills it, four outlets' edges:'pppp' near:0.056 low:0.056 far:0.488 cells:3}
-        {name:'black cross' text:'the same without cells' edges:'pppp' near:0.056 low:0.056 far:0.488 cells:1}
+        {name:'terraces' text:'steps into the rock'   }
+        {name:'crusher'  text:'two rollers with teeth'}
+        {name:'crystals' text:'glowing ore in a pit'  }
+        {name:'crane'    text:'an eye above the pit'  }
+        {name:'spiral'   text:'one long ramp down'    }
+        {name:'throat'   text:'hot at the bottom'     }
         ]
 
 #!shape
@@ -164,37 +174,97 @@ use ◆ sprite
 
 #!solar
 
-    @solar: look u v x y ->
+    @solar: x y ->
 
-        {near low far cells edges} = @LOOKS[look-1]
-        w    = (far-near)/2
-        h    = (far-low)/2
-        line = cells == 1 ? @BLACK : [70 76 92]
-        opt  = {cols:cells rows:cells frame:0.012 color:@BLACK line:line shine:(cells == 1 ? 0.7 : 0.4)}
-        spot = @panel abs(u)-near-w abs(v)-low-h w h opt x*0.61+y*0.79
-        ⮐ spot if spot or near < 0.06 or edges == 'pppp'
-        @arm u v
+        u = abs(x)-0.272
+        v = abs(y)-0.272
+        d = @square u v 0.216 0.025
+        ⮐ null         if d > 0
+        ⮐ [@SNOW 0.08] if d > -0.012
 
-    @sheen: color at wide power ->
+        cell = 0.144
+        gap  = min abs(abs(u)-cell/2) abs(abs(v)-cell/2)
+        ⮐ [@CELL 0.072] if gap < 0.0035 and d < -0.016
+        lit  = 0.4*Math.exp(-(((x*0.61+y*0.79+0.1)/0.12)**2))
+        [@BLACK.map((c i) => c+(@SKY[i]-c)*lit) 0.072]
 
-        lit = power*Math.exp(-(((at+0.1)/wide)**2))
-        color.map (c i) => c+([150 185 235][i]-c)*lit
+#!mine
 
-    @panel: u v w h opt at ->
+    @mine: look x y ->
 
-        {cols rows frame color line shine} = opt
-        d = sprite.box u v w h 0.025
-        ⮐ null       if d > 0
-        ⮐ [@SNOW 0.08] if d > -frame
-        cx = (u+w)/(2*w)*cols
-        cy = (v+h)/(2*h)*rows
-        gx = abs(cx-Math.round(cx))*2*w/cols
-        gy = abs(cy-Math.round(cy))*2*h/rows
-        ⮐ [line 0.072] if min(gx gy) < 0.0035 and d < -frame-0.004
-        [@sheen(color at 0.12 shine) 0.072]
+        d = @square x y @HAB @HAB*0.37
+        ⮐ null if d > 0
+        edge = d/0.025+1
+        ⮐ [@SNOW 0.11-0.02*edge*edge] if d > -0.05
+        @["mine#{look}"] x y -d-0.05
 
-    @arm: u v -> abs(abs(v)-0.22) < 0.035 and 0.04 < abs(u) < 0.1 ? [@SNOW 0.05] : null
+    @rock: x y h ->
 
+        n = sprite.grain x*14+20 y*14+20 4
+        [@STONE.map((c) -> c*(0.75+0.5*n)) h+0.012*n]
+
+    @lava: f h glow=1 -> [[30+225*f 8+125*f 4+40*f*f] h glow]
+
+    @stair: s -> Math.floor(s)+min(1 (s-Math.floor(s))/0.6)
+
+    @mine1: x y q ->
+
+        ⮐ @lava(Math.exp(-(x*x+y*y)/0.012) -0.23) if q > 0.247
+        @rock x y -0.01-0.047*@stair(q/0.062)
+
+    @mine2: x y q ->
+
+        R   = 0.125
+        v   = abs(y)-0.137
+        ⮐ [@BLACK -0.16] if abs(v) > R or abs(x) > 0.3
+        at  = Math.asin(v/R)/(Math.PI/5)
+        row = Math.round at
+        tx  = x/0.085+(row%2 ? 0.5 : 0)
+        tx -= Math.round tx
+        h   = -0.1+Math.sqrt(R*R-v*v)
+        ⮐ [@SNOW h+0.03] if max(abs(tx) abs(at-row)) < 0.27
+        [@STEEL h]
+
+    @mine3: x y q ->
+
+        for [cx cy size turn] in @GEMS
+            cos = Math.cos turn
+            sin = Math.sin turn
+            u   = (x-cx)*cos+(y-cy)*sin
+            v   = (y-cy)*cos-(x-cx)*sin
+            m   = max abs(u) abs(v)
+            continue if m > size
+            ⮐ @lava 0.9 -0.12+size*1.3*min(1 (1-m/size)*2.2) 0.4
+        @rock x y -0.12
+
+    @mine4: x y q ->
+
+        base = q > 0.21 ? @lava(0.75*Math.exp(-(x*x+y*y)/0.02) -0.21) : @rock(x y -0.02-0.065*@stair(q/0.07))
+        z    = base[1]
+        spot = @eye x-0.08 y 0.034 0.012 0.17
+        ⮐ [spot[0] 0.17 (spot[2] ? 0) (spot[3] ? 0) 1 z] if spot
+        ⮐ [@SNOW 0.15 0 0 1 z] if @square(x-0.08 y 0.072 0.025) < 0
+        ⮐ [@SNOW 0.11 0 0 1 z] if abs(abs(y)-0.04) < 0.011
+        ⮐ base if q > 0.21
+
+        slope = @SUN.drop*@SUN.grid
+        t     = (0.15-z)/slope
+        dark  = @square(x-0.61*t-0.08 y-0.79*t 0.072 0.025) < 0
+        t     = (0.11-z)/slope
+        dark  = true if abs(abs(y-0.79*t)-0.04) < 0.011
+        dark ? [[2 2 2] z] : base
+
+    @mine5: x y q ->
+
+        turn = Math.atan2(y x)/(Math.PI*2)+0.5
+        @rock x y -0.01-0.055*(@stair(q/0.075-turn+1)+turn-1)
+
+    @mine6: x y q ->
+
+        step = Math.floor q/0.045
+        ⮐ @lava(Math.exp(-(x*x+y*y)/0.022) -0.17) if step > 3
+        warm = step/3
+        [[236 238-120*warm 242-200*warm] 0.05-0.05*step 0.12*warm]
 
 #!hub
 

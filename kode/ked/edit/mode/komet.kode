@@ -19,18 +19,17 @@ use ..             ◆ editor mode
     @PLACE: {rock:'on the rock' space:'in space' any:'anywhere'}
 
     @SCENE: [
-        ['line' 'h-h-' 1  0 0]
-        ['line' 'hh--' 2  1 0]
-        ['solar' 'p-p-' 0  2 0]
-        ['line' 'ww--' 1  0 1]
+        ['line' 'ww--' 1  0 0]
+        ['hab'  'hwhp' 2  1 0]
+        ['solar' 'pppp' 0  2 0]
+        ['line' 'www-' 0  0 1]
         ['farm' 'h-hw' 0  1 1]
         ['line' 'p-p-' 0  2 1]
         ['line' 'ww--' 0  0 2]
         ['hub'  'hphw' 0  1 2]
         ['reactor' 'pppw' 3  2 2]
-        ['line' 'p-p-' 1  0 3]
-        ['hab'  'hwhp' 0  1 3]
-        ['line' 'ww--' 3  2 3]
+        ['mine' 'h-p-' 0  1 3]
+        ['line' 'w-w-' 0  2 3]
         ]
 
     @: @state ->
@@ -489,11 +488,10 @@ use ..             ◆ editor mode
 
         module = kometcards.module kometlooks.KIND
         @put 'ground' [2*size 1] px+1.5*size (cells.y+4)*ch+size -5 if module.where != 'space'
-        @put 'tile'   [2*size module.kind (look.edges ? module.cards[0]) 0 index] px+1.5*size (cells.y+4)*ch+size -4
+        @put 'tile'   [2*size module.kind module.cards[0] 0 index] px+1.5*size (cells.y+4)*ch+size -4
         @put 'ground' [3*size 3] px+1.5*size py+2.5*size -5
 
         for [kind edges turn tx ty] in komet.SCENE
-            edges = look.edges if look.edges and kind == kometlooks.KIND
             @put 'tile' [size kind edges turn @lookOf(kind 1 index)] px+(tx+0.5)*size py+(ty+0.5)*size ((kind in kometlooks.LARGE) ? -3 : -4)
 
 export komet
