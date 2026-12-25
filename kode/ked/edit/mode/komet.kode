@@ -23,11 +23,10 @@ use ..             ◆ editor mode
         ['line' 'hhh-' 1  1 0]
         ['line' 'h-h-' 1  2 0]
         ['line' 'ww--' 1  0 1]
-        ['hab'  'hwhp' 2  1 1]
-        ['line' 'pp--' 2  2 1]
+        ['farm' 'h-hw' 0  1 1]
         ['line' 'ww--' 0  0 2]
         ['hub'  'hphw' 0  1 2]
-        ['line' 'pp--' 3  2 2]
+        ['line' 'p-p-' 1  2 2]
         ['line' 'p-p-' 1  0 3]
         ['hab'  'hwhp' 0  1 3]
         ['line' 'w-w-' 1  2 3]
@@ -337,7 +336,7 @@ use ..             ◆ editor mode
             y     = cells.y*ch+20+sprite.hash(i 2 @seed)*(@rows*ch-40)
             @put 'star' [size color] x y -10
 
-    lookOf: kind -> kind == 'hub' ? @look : 0
+    lookOf: kind look=@look -> kind == kometlooks.KIND ? look : 0
 
     paintTile: tile turn x y z -> @put 'tile' [@size tile.kind tile.edges turn @lookOf(tile.kind)] x y z
 
@@ -468,7 +467,7 @@ use ..             ◆ editor mode
 
         {tall wide across skip left} = @grid()
 
-        @text cells left+1 0 'landing hub' komet.WHITE
+        @text cells left+1 0 kometlooks.TITLE komet.WHITE
         hint = "1-#{kometlooks.LOOKS.length} choose   space plays   i index"
         @text cells left+across*wide-hint.length-1 0 hint komet.GRAY
 
@@ -488,10 +487,10 @@ use ..             ◆ editor mode
         @text cells x+1 3 look.text komet.GRAY
 
         @put 'ground' [2*size 1] px+1.5*size (cells.y+4)*ch+size -5
-        @put 'tile'   [2*size 'hub' 'hphw' 0 index] px+1.5*size (cells.y+4)*ch+size -4
+        @put 'tile'   [2*size kometlooks.KIND kometlooks.EDGES 0 index] px+1.5*size (cells.y+4)*ch+size -4
         @put 'ground' [3*size 3] px+1.5*size py+2.5*size -5
 
         for [kind edges turn tx ty] in komet.SCENE
-            @put 'tile' [size kind edges turn (kind == 'hub' ? index : 0)] px+(tx+0.5)*size py+(ty+0.5)*size (kind == 'hub' ? -3 : -4)
+            @put 'tile' [size kind edges turn @lookOf(kind index)] px+(tx+0.5)*size py+(ty+0.5)*size (kind == 'hub' ? -3 : -4)
 
 export komet

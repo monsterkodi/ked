@@ -71,18 +71,7 @@ use ◆ kometlooks kometrock sprite
 
     @hab: u v -> kometlooks.hab u v
 
-    @farm: u v r a ->
-
-        d = @box u v 0.34 0.28 0.05
-        ⮐ null if d > 0
-
-        h = 0.05+0.17*Math.sqrt(max(0 1-(v/0.29)**2))
-        ⮐ [@WHITE h+0.008 0 0.4] if d > -0.022 or abs(v) < 0.01 or abs((u+0.5)%0.115-0.0575) < 0.009
-
-        leaf = sprite.grain u*34 v*34 3
-        soil = abs(Math.sin(v*58)) < 0.35
-        tint = soil ? [84 62 40] : [36+70*leaf 84+96*leaf 40]
-        [tint h 0.2 0.8]
+    @farm: u v r a look -> kometlooks.farm look u v r a
 
     @reactor: u v r a ->
 
@@ -190,7 +179,7 @@ use ◆ kometlooks kometrock sprite
         ⮐ [@POWER 0.032 0.7 0] if min(x abs(v)) < 0.008 and r > 0.12
         [@DARK 0.03 0 0.4]
 
-    @hub: u v r a look -> kometlooks.hub look u v r
+    @hub: u v r -> kometlooks.hub u v r
 
     @line: u v r a -> null
 
@@ -202,7 +191,7 @@ use ◆ kometlooks kometrock sprite
         pipes = @pathsFor kind edges 'w'
         wires = @pathsFor kind edges 'p'
         tubes = @pathsFor kind edges 'h'
-        open  = kind in ['hub' 'hab' 'mine']
+        open  = kind in ['hub' 'hab' 'farm' 'mine']
 
         shape = (u v) =>
 

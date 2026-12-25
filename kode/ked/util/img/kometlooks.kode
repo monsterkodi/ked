@@ -19,13 +19,17 @@ use ◆ sprite
     @LAMP:  0.058
     @DISH:  0.44
 
+    @TITLE: 'greenhouse'
+    @KIND:  'farm'
+    @EDGES: 'h-hw'
+
     @LOOKS: [
-        {name:'plate'  text:'almost flat'        deep:0.05 curve:2  }
-        {name:'plain'  text:'as before'          deep:0.1  curve:2  }
-        {name:'bowl'   text:'half again as deep' deep:0.15 curve:2  }
-        {name:'well'   text:'twice as deep'      deep:0.2  curve:2  }
-        {name:'pan'    text:'flat floor, steep edge' deep:0.1 curve:4}
-        {name:'funnel' text:'straight slopes'    deep:0.17 curve:1.2}
+        {name:'eye'     text:'the habitat in green'  }
+        {name:'slots'   text:'three glowing slits'   }
+        {name:'panes'   text:'nine small windows'    }
+        {name:'beds'    text:'rows of plants'        }
+        {name:'dome'    text:'glass over a garden'   }
+        {name:'rosette' text:'one big plant'         }
         ]
 
 #!shape
@@ -78,14 +82,103 @@ use ◆ sprite
 
     @hab: u v -> @eye(u v @TUBE-0.016 0.016 0.13) ? @body(u v)
 
+#!farm
+
+    @farm: look u v r a -> @["farm#{look}"](u v r a) ? @body(u v)
+
+    @green: spot ->
+
+        ⮐ null if not spot
+        [color h glow gloss] = spot
+        [[color[1] color[0] color[2]] h (glow ? 0) (gloss ? 0)]
+
+    @plants: x y cell seed ->
+
+        best = 9
+        tone = 0
+        gx   = Math.floor x/cell
+        gy   = Math.floor y/cell
+
+        for j in [gy-1 gy gy+1]
+            for i in [gx-1 gx gx+1]
+                px = (i+0.25+0.5*sprite.hash(i j seed))*cell
+                py = (j+0.25+0.5*sprite.hash(i j seed+1))*cell
+                d  = Math.hypot(x-px y-py)/(cell*(0.5+0.25*sprite.hash(i j seed+2)))
+                if d < best
+                    best = d
+                    tone = sprite.hash i j seed+3
+
+        ⮐ [[12 20 12] 0] if best > 1
+        [[24+80*tone 96+110*tone 26+20*tone] cell*0.5*Math.sqrt(1-best*best)]
+
+    @farm1: u v -> @green @eye(u v @TUBE-0.016 0.016 0.13)
+
+    @farm2: u v ->
+
+        x = abs(u) > 0.075 ? abs(u)-0.15 : u
+        d = sprite.box x v 0.046 0.22 0.046
+        ⮐ null             if d > 0
+        ⮐ [@GLASS 0.13 0 0.4] if d > -0.012
+        @green @ember(0.05+(x/0.034)**2*0.9 0.13)
+
+    @farm3: u v ->
+
+        i = clamp -1 1 Math.round(u/0.175)
+        j = clamp -1 1 Math.round(v/0.175)
+        x = u-i*0.175
+        y = v-j*0.175
+        d = @square x y 0.066 0.026
+        ⮐ null             if d > 0
+        ⮐ [@GLASS 0.13 0 0.4] if d > -0.011
+        @green @ember(0.05+0.35*sprite.hash(i+3 j+3 4)+(x*x+y*y)/0.009 0.13)
+
+    @farm4: u v ->
+
+        d = @square u v 0.275 0.09
+        ⮐ null             if d > 0
+        ⮐ [@GLASS 0.13 0 0.4] if d > -0.014
+
+        row = abs (v+0.3675)%0.105-0.0525
+        ⮐ [@BLACK 0.09]    if row > 0.04
+        [color h] = @plants u v 0.05 5
+        [color 0.1+h 0.3]
+
+    @farm5: u v r ->
+
+        ⮐ null                          if r > 0.31
+        ⮐ @dish(r/0.31 0.17 0 0.08 2)   if r > 0.285
+        [color h] = @plants u v 0.075 8
+        [color 0.13+0.12*Math.sqrt(1-(r/0.285)**2)+h*0.25 0.25 0.9]
+
+    @farm6: u v ->
+
+        d = @square u v 0.275 0.09
+        ⮐ null             if d > 0
+        ⮐ [@GLASS 0.13 0 0.4] if d > -0.014
+
+        for n in 1..30
+            turn = n*2.39996
+            far  = 0.042*Math.sqrt(n)-0.03
+            cos  = Math.cos turn
+            sin  = Math.sin turn
+            size = 0.028+0.0011*n
+            x    = (u*cos+v*sin-far)/(size*1.35)
+            y    = (v*cos-u*sin)/size
+            q    = x*x+y*y
+            continue if q > 1
+            age  = n/30
+            vein = abs(y) < 0.07 ? 0.75 : 1
+            tint = [(190-150*age)*vein (240-120*age)*vein (90-50*age)*vein]
+            ⮐ [tint 0.17-0.06*age+0.02*Math.sqrt(1-q) 0.3]
+
+        [@BLACK 0.09]
+
 #!hub
 
-    @hub: look u v r ->
+    @hub: u v r ->
 
         ⮐ @body(u v) if r > @DISH
-
-        {deep curve} = @LOOKS[look-1]
-        @mast u v r @dish(r/@DISH 0.17 deep 0.04 curve) @DISH-0.02 0.17 0.24
+        @mast u v r @dish(r/@DISH 0.17 0.1 0.04 4) @DISH-0.02 0.17 0.24
 
     @dish: q rim deep lip curve ->
 
