@@ -7,169 +7,138 @@ use ◆ sprite
     @SNOW:  [236 238 242]
     @BLACK: [10 11 14]
     @GLASS: [22 24 30]
-    @CLEAR: [[0 0 0] 0 0 0 0]
-    @WARM:  [255 132 56]
-    @RED:   [255 38 22]
     @BLUE:  [58 140 255]
     @GOLD:  [255 196 60]
 
     @LOOKS: [
-        {name:'monolith'  text:'one slab, one slot'   }
-        {name:'aries'     text:'soft pillow, bellows' }
-        {name:'clavius'   text:'terraces, red shaft'  }
-        {name:'station 5' text:'open ring, twin rails'}
-        {name:'hal'       text:'black, with an eye'   }
+        {name:'discovery' text:'soft edge, small eye'  }
+        {name:'pod'       text:'pebble, eye in glass'  }
+        {name:'tycho'     text:'eye in a shallow dish' }
+        {name:'jupiter'   text:'floating lid, dark gap'}
+        {name:'odyssey'   text:'one curve, tiny eye'   }
         ]
 
 #!shape
 
-    @slab: d h w -> h*clamp(0 1 -d/w)
+    @soft: d h w ->
+
+        q = clamp 0 1 1+d/w
+        h*Math.sqrt(1-q*q)
+
+    @ease: x ->
+
+        x = clamp 0 1 x
+        x*x*(3-2*x)
 
     @square: u v s r -> sprite.box u v s s r
 
-    @tick: x step wide -> abs((x+10)%step-step/2) < wide
+    @eye: u v s rim h ->
+
+        d = @square u v s+rim (s+rim)*0.42
+        ⮐ null                          if d > 0
+        ⮐ [@GLASS h 0 0.4]              if @square(u v s s*0.42) > 0
+
+        q = (u*u+v*v)/(s*s)
+        ⮐ [[255 226 150] h 1]           if q < 0.035
+        fall = Math.exp -q*2.4
+        [[20+235*fall 4+52*fall*fall 4+20*fall*fall] h 1]
 
 #!lines
 
     @power: d t ->
 
-        ⮐ null                                      if d > 0.05
-        ⮐ [@SNOW @slab(d-0.05 0.07 0.02)]           if t < 0.035
-        ⮐ [@GOLD 0.05 1]                            if d < 0.013
-        ⮐ [@SNOW @slab(d-0.034 0.05 0.012)]         if d < 0.034
+        ⮐ null                                   if d > 0.046
+        ⮐ [@SNOW @soft(d-0.046 0.065 0.046)]     if t < 0.035
+        ⮐ [@GOLD 0.05 1]                         if d < 0.013
+        ⮐ [@SNOW @soft(d-0.034 0.05 0.02)]       if d < 0.034
         null
 
     @water: d t ->
 
-        ⮐ null                                      if d > 0.05
-        ⮐ [@SNOW @slab(d-0.05 0.07 0.02)]           if t < 0.035
-        ⮐ [@BLUE @slab(d-0.034 0.05 0.016) 0.25]    if d < 0.034
+        ⮐ null                                   if d > 0.046
+        ⮐ [@SNOW @soft(d-0.046 0.065 0.046)]     if t < 0.035
+        ⮐ [@BLUE @soft(d-0.034 0.05 0.034) 0.25] if d < 0.034
         null
 
     @tube: look d t -> @["tube#{look}"] d t
 
     @hab: look u v -> @["hab#{look}"] u v
 
-#!monolith
+#!discovery
 
     @hab1: u v ->
 
-        d = @square u v 0.31 0.075
+        d = @square u v 0.31 0.115
         ⮐ null if d > 0
-
-        slot = sprite.box u v 0.17 0.026 0.012
-        if slot < 0
-            ⮐ [@WARM 0.12 1] if slot < -0.009 and @tick(u 0.068 0.022)
-            ⮐ [@BLACK 0.12]
-
-        [@SNOW @slab(d 0.16 0.035)]
+        @eye(u v 0.072 0.016 0.13) ? [@SNOW @soft(d 0.15 0.06)]
 
     @tube1: d t ->
 
         ⮐ null          if d > 0.1
-        ⮐ [@BLACK 0.05] if t < 0.008
-        [@SNOW @slab(d-0.1 0.09 0.03)]
+        ⮐ [@BLACK 0.05] if t < 0.007
+        [@SNOW @soft(d-0.1 0.09 0.05)]
 
-#!aries
+#!pod
 
     @hab2: u v ->
 
-        q = (u/0.32)**4+(v/0.32)**4
-        ⮐ null if q > 1
-
-        h    = 0.03+0.2*Math.sqrt(1-q)
-        d    = @square u v 0.2 0.06
-        side = abs(u) > abs(v) ? v : u
-        if abs(d) < 0.017 and abs(side) < 0.15 and @tick(side 0.06 0.018)
-            lit = sprite.hash(Math.floor((u+1)/0.06) Math.floor((v+1)/0.06) 4) > 0.45
-            ⮐ lit ? [@WARM h 1] : [@BLACK h]
-
-        [@SNOW h]
+        d = @square u v 0.31 0.16
+        ⮐ null if d > 0
+        @eye(u v 0.085 0.055 0.14) ? [@SNOW @soft(d 0.17 0.13)]
 
     @tube2: d t ->
 
-        fold = t > 0.03 and @tick(t 0.0833 0.011)
-        r    = fold ? 0.088 : 0.108
-        ⮐ null if d > r
-        h = 0.01+0.9*Math.sqrt(r*r-d*d)
-        [(fold ? @BLACK : @SNOW) h]
+        ⮐ null          if d > 0.095
+        ⮐ [@BLACK 0.05] if t < 0.007
+        [@SNOW @soft(d-0.095 0.095 0.095)]
 
-#!clavius
+#!tycho
 
     @hab3: u v ->
 
-        d = @square u v 0.33 0.08
+        d = @square u v 0.315 0.13
         ⮐ null if d > 0
 
-        well = @square u v 0.125 0.03
-        if well < 0
-            ⮐ [@SNOW 0.03 0.9] if min(abs(u) abs(v)) < 0.007 and max(abs(u) abs(v)) < 0.06
-            glow = 0.55+0.45*clamp(0 1 -well/0.09)
-            ⮐ [@RED.map((c) -> c*glow) 0.02 1]
-
-        h  = @slab d 0.06 0.018
-        h += @slab @square(u v 0.262 0.06) 0.05 0.018
-        h += @slab @square(u v 0.194 0.045) 0.05 0.018
-        [@SNOW h]
+        dish = @ease -@square(u v 0.235 0.13)/0.15
+        @eye(u v 0.078 0.012 0.11) ? [@SNOW @soft(d 0.16 0.075)-0.036*dish]
 
     @tube3: d t ->
 
-        ⮐ null          if d > 0.125
-        ⮐ [@BLACK 0.02] if t < 0.008
-        [@SNOW @slab(d-0.125 0.045 0.016)+@slab(d-0.065 0.05 0.016)]
+        ⮐ null          if d > 0.105
+        ⮐ [@BLACK 0.04] if t < 0.007
+        [@SNOW @soft(d-0.105 0.09 0.045)-0.014*@ease((0.065-d)/0.06)]
 
-#!station
+#!jupiter
 
     @hab4: u v ->
 
-        x    = abs u
-        y    = abs v
-        core = @square u v 0.085 0.025
+        d = @square u v 0.32 0.125
+        ⮐ null if d > 0
 
-        if core < 0
-            ⮐ [@WARM 0.14 1] if max(x y) < 0.022
-            ⮐ [@SNOW @slab(core 0.15 0.025)]
-
-        d = abs(@square(u v 0.265 0.07))-0.062
-        if d < 0
-            side = x > y ? v : u
-            if d < -0.05 and abs(side) < 0.2 and @tick(side 0.05 0.014)
-                ⮐ [@WARM 0.12 1]
-            ⮐ [@SNOW @slab(d 0.13 0.024)]
-
-        ⮐ [@SNOW @slab(min(x y)-0.02 0.07 0.012)] if min(x y) < 0.02 and max(x y) < 0.27
-        max(x y) < 0.27 ? @CLEAR : null
+        lid = @square u v 0.235 0.09
+        ⮐ @eye(u v 0.07 0.016 0.15) ? [@SNOW 0.08+@soft(lid 0.09 0.045)] if lid < 0
+        ⮐ [@BLACK 0.05]                                                  if lid < 0.014
+        [@SNOW @soft(d 0.11 0.045)]
 
     @tube4: d t ->
 
-        rail = abs(d-0.085)-0.022
-        ⮐ [@SNOW @slab(rail 0.09 0.012)] if rail < 0
-        ⮐ null                           if d > 0.085
-        ⮐ [@SNOW 0.05]                   if t < 0.02 or @tick(t 0.125 0.01)
-        null
+        ⮐ null          if d > 0.105
+        ⮐ [@BLACK 0.04] if t < 0.007 or abs(d-0.055) < 0.006
+        ⮐ [@SNOW 0.03+@soft(d-0.049 0.06 0.035)] if d < 0.055
+        [@SNOW @soft(d-0.105 0.065 0.035)]
 
-#!hal
+#!odyssey
 
     @hab5: u v ->
 
-        d = @square u v 0.31 0.075
-        ⮐ null                                   if d > 0
-        ⮐ [@SNOW @slab(d 0.15 0.016)]            if d > -0.03
-
-        eye = @square u v 0.12 0.045
-        ⮐ [@GLASS 0.12 0 0.4]                    if eye > 0
-        ⮐ [@SNOW 0.14]                           if eye > -0.014
-
-        r = Math.hypot u v
-        ⮐ [[255 226 150] 0.12 1]                 if r < 0.02
-        fall = Math.exp -r*r*230
-        [[20+235*fall 4+52*fall*fall 4+20*fall*fall] 0.11 1]
+        q = abs(u/0.32)**3.4+abs(v/0.32)**3.4
+        ⮐ null if q > 1
+        @eye(u v 0.045 0.014 0.18) ? [@SNOW 0.2*Math.sqrt(1-q)]
 
     @tube5: d t ->
 
-        ⮐ null                                   if d > 0.11
-        ⮐ [@SNOW @slab(d-0.11 0.09 0.012)]       if d > 0.082 or t < 0.02
-        ⮐ [@RED 0.07 1]                          if d < 0.011 and @tick(t 0.125 0.02)
-        [@GLASS 0.07 0 0.4]
+        r = 0.1-0.014*@ease(1-t/0.03)
+        ⮐ null if d > r
+        [@SNOW 1.05*Math.sqrt(r*r-d*d)]
 
 export kometlooks
