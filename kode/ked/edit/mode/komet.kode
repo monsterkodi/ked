@@ -19,11 +19,12 @@ use ..             ◆ editor mode
     @GOOD:  [250 251 255]
     @BAD:   [255 50 32]
     @HINT:  [138 144 160]
+    @DOZE:  [255 170 40]
 
     @WHITE: [225 228 236]
     @WHEEL: {up:[0 -0.25] down:[0 0.25] left:[-0.25 0] right:[0.25 0]}
     @BLOCK: [44 7]
-    @PLACE: {rock:'on the rock' space:'in space' any:'anywhere'}
+    @PLACE: {rock:'on the rock' space:'in space' any:'anywhere' built:'on the station'}
 
     @: @state ->
 
@@ -215,7 +216,9 @@ use ..             ◆ editor mode
 
     fits: card turn x y ->
 
-        ⮐ false if @tiles["#{x} #{y}"]
+        tile = @tiles["#{x} #{y}"]
+        ⮐ valid(tile) and tile.kind != 'hub' if card.kind == 'dozer'
+        ⮐ false if tile
         ⮐ false if card.where == (kometmap.isRock(@rocks x y) ? 'space' : 'rock')
 
         kometflow.fits @tiles {kind:card.kind edges:card.edges turn:turn x:x y:y}
@@ -228,6 +231,9 @@ use ..             ◆ editor mode
         null
 
     spots: card ->
+
+        if card.kind == 'dozer'
+            ⮐ Object.values(@tiles).filter((tile) -> tile.kind != 'hub').map((tile) -> [tile.x tile.y])
 
         seen = {}
         list = []
@@ -276,14 +282,27 @@ use ..             ◆ editor mode
         turn = card ? @turnAt(card x y) : null
         ⮐ false if not turn?
 
-        @tiles["#{x} #{y}"] = @tileFor card turn x y
         card.count -= 1
         @hand.splice @pick 1 if card.count < 1
-        @pick = clamp 0 max(0 @hand.length-1) @pick
         @turn = 0
+
+        if card.kind == 'dozer'
+            @reclaim x y
+        else
+            @tiles["#{x} #{y}"] = @tileFor card turn x y
+
+        @pick = clamp 0 max(0 @hand.length-1) @pick
         @save()
         @flow()
         true
+
+    reclaim: x y ->
+
+        tile = @tiles["#{x} #{y}"]
+        delete @tiles["#{x} #{y}"]
+        @pick = @hand.indexOf @take(kometcards.decode(kometcards.encode(tile)))
+        kometflow.drain @tiles
+        @count()
 
     tileFor: card turn x y -> {kind:card.kind name:card.name edges:card.edges level:card.level turn:turn x:x y:y has:{} paid:false fed:false}
 
@@ -293,6 +312,7 @@ use ..             ◆ editor mode
 
         order = [0...@hand.length].sort -> Math.random()-0.5
         for index in order
+            continue if @hand[index].kind == 'dozer'
             spots = @spots @hand[index]
             continue if empty spots
             @pick = index
@@ -344,7 +364,7 @@ use ..             ◆ editor mode
     rotate: step ->
 
         card = @card()
-        ⮐  if not card
+        ⮐  if not card or card.kind == 'dozer'
         [x y] = @hover ? [0 0]
         fixed = @hover and @turnAt(card x y)?
         @turn = @facing card
@@ -659,6 +679,7 @@ use ..             ◆ editor mode
 
         card = @card()
         ⮐  if not card
+        ⮐ @paintDozer card if card.kind == 'dozer'
 
         for [x y] in @spots card
             @put 'frame' [@size komet.HINT] @midX+x*@size @midY+y*@size -16
@@ -672,10 +693,16 @@ use ..             ◆ editor mode
         px   = @midX+x*@size
         py   = @midY+y*@size
         if turn?
-            tile     = @tileFor card turn x y
-            tile.has = kometflow.preview @tiles tile
+            tile = @tileFor card turn x y
+            kometflow.preview @tiles tile
             @paintTile tile px py -15
         @put 'frame' [@size (turn? ? komet.GOOD : komet.BAD)] px py -14
+
+    paintDozer: card ->
+
+        ⮐  if not @hover
+        [x y] = @hover
+        @put 'frame' [@size (@fits(card 0 x y) ? komet.DOZE : komet.BAD)] @midX+x*@size @midY+y*@size -14
 
     paintInfo: cells ->
 
@@ -716,7 +743,8 @@ use ..             ◆ editor mode
         room = load.supply-load.users
 
         if tile.kind != 'line' and valid kometflow.missing(tile)
-            ⮐ @text cells x 4 "the #{load.good == 'water' ? 'pipe' : 'line'} is overloaded" komet.BAD if room < 0
+            word = {water:'the pipe is overloaded' power:'the line is overloaded' food:'too many habitats'}[load.good]
+            ⮐ @text cells x 4 word komet.BAD if room < 0
             ⮐
 
         tx = 1+@text(cells x 4 "feeds #{min load.supply load.users} of #{load.supply}" komet.WHITE)

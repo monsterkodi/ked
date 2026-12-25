@@ -232,6 +232,27 @@ use ◆ sprite
         lit  = max lit 0.95*Math.exp(-off*off-(v-0.2)/0.03) if v >= 0.2
         [[16+239*lit 18+20*lit+45*lit**6 23+4*lit+20*lit**6] -0.12 lit]
 
+#!dozer
+
+    @dozer: x y ->
+
+        u = abs x
+
+        d = sprite.box u y+0.3 0.33 0.05 0.03
+        ⮐ [@AMBER 0.1+0.03*Math.cos((y+0.3)/0.05*1.5)] if d < 0
+
+        eye = @eye x y-0.06 0.072 0.014 0.17
+        ⮐ eye if eye
+
+        d = sprite.box u y-0.07 0.15 0.25 0.05
+        ⮐ [@SNOW @soft(d 0.15 0.05)] if d < 0
+
+        d = sprite.box u-0.225 y-0.05 0.07 0.29 0.05
+        ⮐ [((y+1)%0.058 < 0.018 ? @BLACK : @STEEL) @soft(d 0.08 0.03)] if d < 0
+
+        d = sprite.box u-0.12 y+0.22 0.022 0.06 0.01
+        d < 0 ? [@SNOW 0.05] : null
+
 #!tank
 
     @tank: x y ->

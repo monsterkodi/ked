@@ -46,6 +46,7 @@
             where: 'any'
             color: [120 200 90]
             cards: ['hhhw']
+            feeds: [4]
         }
         {
             kind:  'reactor'
@@ -111,6 +112,16 @@
             cards: ['hhhp']
         }
         {
+            kind:  'dozer'
+            name:  'bulldozer'
+            text:  'puts a module or line back in hand'
+            needs: []
+            gives: []
+            where: 'built'
+            color: [255 170 40]
+            cards: ['----']
+        }
+        {
             kind:  'line'
             name:  'power line'
             text:  'carries power'
@@ -162,7 +173,7 @@
         factory: ['dock' 'reactor' 'solar']
         reactor: ['mine' 'solar' 'tank']
         hab:     ['mine' 'farm' 'solar' 'tank' 'dock']
-        dock:    ['hab' 'farm' 'reactor' 'solar' 'mine' 'factory' 'tank' 'dock']
+        dock:    ['hab' 'farm' 'reactor' 'solar' 'mine' 'factory' 'tank' 'dock' 'dozer']
         }
 
     @EXTRA: 1
@@ -204,6 +215,8 @@
     @extras: card ->
 
         types = ['p' 'w' 'h'].filter (type) -> type in card.edges
+        ⮐ [] if empty types
+
         first = Math.floor Math.random()*types.length
         [0...@EXTRA].map (i) =>
             type = types[(first+i)%types.length]

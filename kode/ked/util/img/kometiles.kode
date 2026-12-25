@@ -61,6 +61,8 @@ use ◆ kometcrew kometlooks kometrock sprite
 
     @hub: u v r -> kometlooks.hub u v r
 
+    @dozer: u v r level live x y -> kometlooks.dozer x y
+
     @line: -> null
 
 #!tile

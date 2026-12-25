@@ -5,6 +5,8 @@ use ./img ◆ kometiles
 
     @EDGE: {power:'p' water:'w' crew:'h' food:'h' ore:'h' parts:'h'}
 
+    @RATIONED: ['water' 'power' 'food']
+
     @edge: tile side -> tile.edges[(side-tile.turn+4)%4]
 
     @beside: tiles tile side ->
@@ -44,7 +46,12 @@ use ./img ◆ kometiles
     @needs: tile -> tile.kind == 'line' ? [] : kometcards.module(tile.kind).needs
     @gives: tile -> tile.kind == 'line' ? [] : kometcards.module(tile.kind).gives
 
-    @missing: tile -> @needs(tile).filter (good) -> not tile.has[good]
+    @receives: tile good ->
+
+        ⮐ false if not tile.has[good]
+        tile.fed or not (good in @RATIONED) or not (good in @needs(tile))
+
+    @missing: tile -> @needs(tile).filter (good) => not @receives(tile good)
     @isAwake: tile -> empty @missing(tile)
 
     @isHome: tile -> tile?.kind == 'hab' and @isAwake(tile)
@@ -56,7 +63,7 @@ use ./img ◆ kometiles
 
     @population: tiles -> Object.values(tiles).reduce ((sum tile) => sum+@inhabitants(tiles tile)) 0
 
-    @lights: tile -> (tile.has.power ? 'p' : '')+(tile.has.water ? 'w' : '')
+    @lights: tile -> (@receives(tile 'power') ? 'p' : '')+(@receives(tile 'water') ? 'w' : '')
 
     @arriving: tiles tile ->
 
@@ -105,12 +112,14 @@ use ./img ◆ kometiles
         fed   = {}
         loads = []
 
-        for good in ['water' 'power']
+        for good in @RATIONED
             for net in @nets(tiles @EDGE[good])
+                manned = net.some (tile) -> tile.kind == 'hub'
                 supply = 0
                 for tile in net
                     continue if not (good in @gives(tile))
                     continue if valid(@needs(tile)) and not fed[@key(tile)]
+                    continue if 'crew' in @needs(tile) and not manned
                     supply += kometcards.feeds tile
 
                 users = net.filter (tile) => good in @needs(tile)
@@ -122,18 +131,25 @@ use ./img ◆ kometiles
 
         {fed:fed loads:loads}
 
-    @deny: tile has fed ->
-
-        ⮐ has if fed[@key(tile)]
-        for good in @needs(tile)
-            delete has[good] if good in ['water' 'power']
-        has
-
     @preview: tiles tile ->
 
         next = Object.assign {} tiles
         next[@key(tile)] = tile
-        @deny tile @arriving(next tile) @ration(next).fed
+        tile.has = @arriving next tile
+        tile.fed = @ration(next).fed[@key(tile)] ? false
+
+    @drain: tiles ->
+
+        bare = {}
+        for key,tile of tiles
+            bare[key] = Object.assign {} tile {has:{}}
+
+        while @step bare
+            continue
+
+        for key,tile of tiles
+            tile.has = bare[key].has
+            tile.fed = bare[key].fed
 
     @load: tiles tile ->
 
@@ -143,17 +159,22 @@ use ./img ◆ kometiles
 
     @step: tiles ->
 
-        fed  = @ration(tiles).fed
-        list = Object.values tiles
+        fed     = @ration(tiles).fed
+        list    = Object.values tiles
+        changed = false
+
+        for tile in list
+            now      = fed[@key(tile)] ? false
+            changed  = true if now != tile.fed
+            tile.fed = now
+
         next = list.map (tile) =>
-            tile.fed = fed[@key(tile)] ? false
-            has = @deny tile @arriving(tiles tile) fed
+            has = @arriving tiles tile
             if @isAwake(tile)
                 for good in @gives(tile)
                     has[good] = true
             has
 
-        changed = false
         for tile,i in list
             changed = true if Object.keys(next[i]).length > Object.keys(tile.has).length
             tile.has = next[i]

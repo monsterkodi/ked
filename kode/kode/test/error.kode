@@ -21,6 +21,8 @@ plain = c ->
         - a trailing `if` inside a list, like `[a f(b) if c]`, produces invalid JavaScript
         - `size/@wide*@size/@pix` is read as a regex and `(a+b)/2/cw` reads `/2/` as a regex
         - `'w' in edges ? 'a' : 'b'` becomes `'w' in (edges ? 'a' : 'b')`
+        - `copy[key] = …` compiled silently to `_k_.copy([key] = …)`, 
+        - `while @step copy` with an indented body doesn't compile
 ###  
   
   ▸ assignment chain
