@@ -258,11 +258,7 @@ use ◆ kometlooks sprite
 
     @sun: look -> look ? kometlooks.SUN : null
 
-    @lineAt: look type d t ->
-
-        ⮐ @[type] d t              if not look
-        ⮐ kometlooks.tube look d t if type == 'hull'
-        kometlooks[type] d t
+    @lineAt: look type d t -> look ? kometlooks[type](d t) : @[type](d t)
 
     @tile: size kind edges turn look=0 ->
 

@@ -10,12 +10,14 @@ use ◆ sprite
     @BLUE:  [58 140 255]
     @GOLD:  [255 196 60]
 
+    @TUBE:  0.1
+
     @LOOKS: [
-        {name:'discovery' text:'soft edge, small eye'  }
-        {name:'pod'       text:'pebble, eye in glass'  }
-        {name:'tycho'     text:'eye in a shallow dish' }
-        {name:'jupiter'   text:'floating lid, dark gap'}
-        {name:'odyssey'   text:'one curve, tiny eye'   }
+        {name:'62%' text:'as before'         half:0.31 }
+        {name:'69%' text:'a little wider'    half:0.345}
+        {name:'76%' text:'three quarters'    half:0.38 }
+        {name:'83%' text:'short tubes'       half:0.415}
+        {name:'90%' text:'almost touching'   half:0.45 }
         ]
 
 #!shape
@@ -24,11 +26,6 @@ use ◆ sprite
 
         q = clamp 0 1 1+d/w
         h*Math.sqrt(1-q*q)
-
-    @ease: x ->
-
-        x = clamp 0 1 x
-        x*x*(3-2*x)
 
     @square: u v s r -> sprite.box u v s s r
 
@@ -60,85 +57,19 @@ use ◆ sprite
         ⮐ [@BLUE @soft(d-0.034 0.05 0.034) 0.25] if d < 0.034
         null
 
-    @tube: look d t -> @["tube#{look}"] d t
+    @hull: d t ->
 
-    @hab: look u v -> @["hab#{look}"] u v
-
-#!discovery
-
-    @hab1: u v ->
-
-        d = @square u v 0.31 0.115
-        ⮐ null if d > 0
-        @eye(u v 0.072 0.016 0.13) ? [@SNOW @soft(d 0.15 0.06)]
-
-    @tube1: d t ->
-
-        ⮐ null          if d > 0.1
+        ⮐ null          if d > @TUBE
         ⮐ [@BLACK 0.05] if t < 0.007
-        [@SNOW @soft(d-0.1 0.09 0.05)]
+        [@SNOW @soft(d-@TUBE 0.09 0.05)]
 
-#!pod
+#!modules
 
-    @hab2: u v ->
+    @hab: look u v ->
 
-        d = @square u v 0.31 0.16
+        half = @LOOKS[look-1].half
+        d    = @square u v half half*0.37
         ⮐ null if d > 0
-        @eye(u v 0.085 0.055 0.14) ? [@SNOW @soft(d 0.17 0.13)]
-
-    @tube2: d t ->
-
-        ⮐ null          if d > 0.095
-        ⮐ [@BLACK 0.05] if t < 0.007
-        [@SNOW @soft(d-0.095 0.095 0.095)]
-
-#!tycho
-
-    @hab3: u v ->
-
-        d = @square u v 0.315 0.13
-        ⮐ null if d > 0
-
-        dish = @ease -@square(u v 0.235 0.13)/0.15
-        @eye(u v 0.078 0.012 0.11) ? [@SNOW @soft(d 0.16 0.075)-0.036*dish]
-
-    @tube3: d t ->
-
-        ⮐ null          if d > 0.105
-        ⮐ [@BLACK 0.04] if t < 0.007
-        [@SNOW @soft(d-0.105 0.09 0.045)-0.014*@ease((0.065-d)/0.06)]
-
-#!jupiter
-
-    @hab4: u v ->
-
-        d = @square u v 0.32 0.125
-        ⮐ null if d > 0
-
-        lid = @square u v 0.235 0.09
-        ⮐ @eye(u v 0.07 0.016 0.15) ? [@SNOW 0.08+@soft(lid 0.09 0.045)] if lid < 0
-        ⮐ [@BLACK 0.05]                                                  if lid < 0.014
-        [@SNOW @soft(d 0.11 0.045)]
-
-    @tube4: d t ->
-
-        ⮐ null          if d > 0.105
-        ⮐ [@BLACK 0.04] if t < 0.007 or abs(d-0.055) < 0.006
-        ⮐ [@SNOW 0.03+@soft(d-0.049 0.06 0.035)] if d < 0.055
-        [@SNOW @soft(d-0.105 0.065 0.035)]
-
-#!odyssey
-
-    @hab5: u v ->
-
-        q = abs(u/0.32)**3.4+abs(v/0.32)**3.4
-        ⮐ null if q > 1
-        @eye(u v 0.045 0.014 0.18) ? [@SNOW 0.2*Math.sqrt(1-q)]
-
-    @tube5: d t ->
-
-        r = 0.1-0.014*@ease(1-t/0.03)
-        ⮐ null if d > r
-        [@SNOW 1.05*Math.sqrt(r*r-d*d)]
+        @eye(u v @TUBE-0.016 0.016 0.13) ? [@SNOW @soft(d 0.15 0.06)]
 
 export kometlooks

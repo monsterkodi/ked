@@ -26,10 +26,10 @@ use ..             ◆ editor mode
         ['line' 'w-w-' 1  1 1]
         ['hab'  'hwhp' 2  2 1]
         ['line' 'hhh-' 0  0 2]
-        ['line' 'h-h-' 1  1 2]
+        ['hab'  'hhh-' 1  1 2]
         ['line' 'hhh-' 2  2 2]
         ['line' 'hh--' 0  0 3]
-        ['hab'  'h-h-' 1  1 3]
+        ['hab'  'hhh-' 3  1 3]
         ['line' 'hh--' 3  2 3]
         ]
 
