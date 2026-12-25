@@ -108,12 +108,12 @@ use ..             ◆ editor mode
     newGame: ->
 
         @tiles = {}
-        @hand  = []
+        @hand  = kometcards.START.map (code) -> kometcards.decode code
         @pick  = 0
         @turn  = 0
         @hover = null
         @seed  = util.randInt 1000
-        @tiles['0 0'] = {kind:'hub' name:'landing hub' edges:'hphw' turn:0 x:0 y:0 has:{}}
+        @tiles['0 0'] = @tileFor kometcards.decode('hub hhhh 1') 0 0 0
         @flow()
 
     flow: ->
@@ -134,15 +134,7 @@ use ..             ◆ editor mode
         ⮐ false if @tiles["#{x} #{y}"] or abs(x) > @spanX or abs(y) > @spanY
         ⮐ false if card.where == (@isRock(x y) ? 'space' : 'rock')
 
-        touching = false
-        for dir,side in kometiles.DIRS
-            [dx dy] = dir
-            other   =@tiles["#{x+dx} #{y+dy}"]
-            continue if not other
-            mine = card.edges[(side-turn+4)%4]
-            ⮐ false if mine != kometflow.edge(other (side+2)%4)
-            touching = true if mine != '-'
-        touching
+        kometflow.fits @tiles {edges:card.edges turn:turn x:x y:y}
 
     turnAt: card x y ->
 
@@ -434,7 +426,7 @@ use ..             ◆ editor mode
 
     paintTile: tile x y z ->
 
-        @show 'tile' [@pix tile.kind tile.edges tile.turn (tile.level ? 1) kometflow.isAwake(tile) kometflow.lights(tile)] x y z
+        @show 'tile' [@pix tile.kind tile.edges tile.turn tile.level kometflow.isAwake(tile) kometflow.lights(tile) kometflow.links(@tiles tile)] x y z
 
     paintStation: ->
 

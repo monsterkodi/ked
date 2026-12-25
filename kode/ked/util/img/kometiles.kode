@@ -6,22 +6,26 @@ use ◆ kometlooks kometrock sprite
 
 #!lines
 
-    @pathsFor: kind edges type ->
+    @pathsFor: kind edges links type ->
 
         list = [0..3].filter (i) -> edges[i] == type
+        list = list.filter((i) -> links[i] == '1') if type == 'h' and kind != 'line'
         ⮐ [] if empty list
 
         if kind == 'line' and list.length == 2 and list[1]-list[0] != 2
             [ax ay] = @DIRS[list[0]]
             [bx by] = @DIRS[list[1]]
-            ⮐ [{x:(ax+bx)/2 y:(ay+by)/2}]
+            upright = list[0]%2 == 0 ? list[0] : list[1]
+            level   = list[0]%2 == 0 ? list[1] : list[0]
+            ⮐ [{x:(ax+bx)/2 y:(ay+by)/2 upright:links[upright]=='0' level:links[level]=='0'}]
 
-        list.map (i) => {dir:@DIRS[i]}
+        list.map (i) => {dir:@DIRS[i] shut:links[i]=='0'}
 
     @nearest: paths u v ->
 
         best = 9
         at   = 0
+        ends = false
 
         for path in paths
             if path.dir
@@ -29,15 +33,18 @@ use ◆ kometlooks kometrock sprite
                 t = u*dx+v*dy
                 d = t < 0 ? Math.hypot(u v) : abs(u*dy-v*dx)
                 t = 0.5-t
+                shut = path.shut
             else
                 d = abs Math.hypot(u-path.x v-path.y)-0.5
                 t = Math.atan2(abs(v-path.y) abs(u-path.x))*0.5
+                shut = t < Math.PI/8 ? path.upright : path.level
                 t = min t Math.PI/4-t
             if d < best
                 best = d
                 at   = t
+                ends = shut
 
-        [best at]
+        [best at ends]
 
 #!modules
 
@@ -58,13 +65,15 @@ use ◆ kometlooks kometrock sprite
 
 #!tile
 
-    @tile: size kind edges turn level=1 live=true lights='pw' ->
+    @tile: size kind edges turn level=1 live=true lights='pw' links='1111' ->
 
-        pipes = @pathsFor kind edges 'w'
-        wires = @pathsFor kind edges 'p'
-        tubes = @pathsFor kind edges 'h'
+        pipes = @pathsFor kind edges links 'w'
+        wires = @pathsFor kind edges links 'p'
+        tubes = @pathsFor kind edges links 'h'
         wet   = 'w' in lights
         hot   = 'p' in lights
+        gap   = kometlooks.gap kind
+        over  = kind == 'line' and valid tubes
 
         shape = (x y) =>
 
@@ -80,8 +89,9 @@ use ◆ kometlooks kometrock sprite
 
             for [paths type lit] in [[pipes 'water' wet] [wires 'power' hot] [tubes 'hull' true]]
                 continue if empty(paths)
-                [d t] = @nearest paths u v
-                spot  = kometlooks[type] d t
+                [d t ends] = @nearest paths u v
+                spot = ends ? kometlooks.ending(type d t gap) : kometlooks[type](d t)
+                spot[1] += kometlooks.bridge t if spot and over and type != 'hull'
                 ⮐ (lit ? spot : kometlooks.asleep(spot)) if spot
             null
 

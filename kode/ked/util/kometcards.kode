@@ -22,20 +22,20 @@
             name:  'landing hub'
             text:  'every station starts here'
             needs: []
-            gives: ['power' 'water' 'crew']
+            gives: ['crew']
             where: 'rock'
             color: [226 178 86]
-            cards: ['hphw']
+            cards: ['hhhh']
         }
         {
             kind:  'hab'
             name:  'habitat'
             text:  'home of the crew'
-            needs: ['power' 'water' 'food']
+            needs: ['food']
             gives: ['crew']
             where: 'any'
             color: [235 215 180]
-            cards: ['hwhp']
+            cards: ['hhhh']
         }
         {
             kind:  'farm'
@@ -45,7 +45,7 @@
             gives: ['food']
             where: 'any'
             color: [120 200 90]
-            cards: ['h-hw']
+            cards: ['hhhw']
         }
         {
             kind:  'reactor'
@@ -55,7 +55,7 @@
             gives: ['power']
             where: 'rock'
             color: [255 170 40]
-            cards: ['pppw']
+            cards: ['hwhp']
             levels: 3
         }
         {
@@ -76,7 +76,7 @@
             gives: ['ore']
             where: 'rock'
             color: [240 180 60]
-            cards: ['h-p-']
+            cards: ['hhhp']
         }
         {
             kind:  'factory'
@@ -86,7 +86,7 @@
             gives: ['parts']
             where: 'any'
             color: [225 130 80]
-            cards: ['ph-h']
+            cards: ['hhhp']
         }
         {
             kind:  'tank'
@@ -96,7 +96,7 @@
             gives: ['water']
             where: 'any'
             color: [120 185 240]
-            cards: ['w-w-']
+            cards: ['hwhw']
         }
         {
             kind:  'dock'
@@ -106,7 +106,7 @@
             gives: ['crew']
             where: 'space'
             color: [220 110 130]
-            cards: ['h-p-']
+            cards: ['hhhp']
         }
         {
             kind:  'line'
@@ -141,14 +141,16 @@
         {
             kind:  'line'
             name:  'crossing'
-            text:  'water passes over power'
+            text:  'power or water over a tube'
             needs: []
             gives: []
             where: 'any'
             color: [150 157 172]
-            cards: ['pwpw']
+            cards: ['hphp' 'hwhw']
         }
         ]
+
+    @START: ['tank hwhw 1' 'farm hhhw 1' 'hab hhhh 1']
 
     @card: module edges -> {kind:module.kind name:module.name color:module.color where:module.where edges:edges}
 

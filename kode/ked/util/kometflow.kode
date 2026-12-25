@@ -7,6 +7,35 @@ use ./img ◆ kometiles
 
     @edge: tile side -> tile.edges[(side-tile.turn+4)%4]
 
+    @beside: tiles tile side ->
+
+        [dx dy] = kometiles.DIRS[side]
+        tiles["#{tile.x+dx} #{tile.y+dy}"]
+
+    @joined: tiles tile side ->
+
+        other = @beside tiles tile side
+        ⮐ false if not other
+        line = @edge tile side
+        line != '-' and line == @edge(other (side+2)%4)
+
+    @links: tiles tile ->
+
+        [0..3].map((i) => @joined(tiles tile (i+tile.turn)%4) ? '1' : '0').join ''
+
+    @clashes: tiles tile side ->
+
+        other = @beside tiles tile side
+        ⮐ false if not other
+        a = @edge tile side
+        b = @edge other (side+2)%4
+        a != b and (a in 'pw' or b in 'pw')
+
+    @fits: tiles tile ->
+
+        ⮐ false if [0..3].some((side) => @clashes tiles tile side)
+        [0..3].some (side) => @joined tiles tile side
+
     @needs: tile -> tile.kind == 'line' ? [] : kometcards.module(tile.kind).needs
     @gives: tile -> tile.kind == 'line' ? [] : kometcards.module(tile.kind).gives
 
@@ -22,10 +51,9 @@ use ./img ◆ kometiles
             has[good] = true
 
         for dir,side in kometiles.DIRS
-            [dx dy] = dir
-            other = tiles["#{tile.x+dx} #{tile.y+dy}"]
-            continue if not other
-            line = @edge tile side
+            continue if not @joined(tiles tile side)
+            line  = @edge tile side
+            other = @beside tiles tile side
             for good in Object.keys(other.has)
                 has[good] = true if @EDGE[good] == line
 

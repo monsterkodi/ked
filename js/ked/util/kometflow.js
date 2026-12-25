@@ -1,4 +1,4 @@
-var _k_ = {empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}, list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}}
+var _k_ = {in: function (a,l) {return (typeof l === 'string' && typeof a === 'string' && a.length ? '' : []).indexOf.call(l,a) >= 0}, empty: function (l) {if (l==='' || l===null || l===undefined || l!==l) {return true}; if (typeof(l) !== 'object') {return false}; if (Array.isArray(l) && l.length && 0 in l) {return false}; return Object.keys(l).length === 0}, list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}}
 
 var kometflow
 
@@ -16,6 +16,64 @@ kometflow = (function ()
     kometflow["edge"] = function (tile, side)
     {
         return tile.edges[(side - tile.turn + 4) % 4]
+    }
+
+    kometflow["beside"] = function (tiles, tile, side)
+    {
+        var dx, dy
+
+        ;[dx,dy] = kometiles.DIRS[side]
+        return tiles[`${tile.x + dx} ${tile.y + dy}`]
+    }
+
+    kometflow["joined"] = function (tiles, tile, side)
+    {
+        var line, other
+
+        other = this.beside(tiles,tile,side)
+        if (!other)
+        {
+            return false
+        }
+        line = this.edge(tile,side)
+        return line !== '-' && line === this.edge(other,(side + 2) % 4)
+    }
+
+    kometflow["links"] = function (tiles, tile)
+    {
+        return [0,1,2,3].map((function (i)
+        {
+            return (this.joined(tiles,tile,(i + tile.turn) % 4) ? '1' : '0')
+        }).bind(this)).join('')
+    }
+
+    kometflow["clashes"] = function (tiles, tile, side)
+    {
+        var a, b, other
+
+        other = this.beside(tiles,tile,side)
+        if (!other)
+        {
+            return false
+        }
+        a = this.edge(tile,side)
+        b = this.edge(other,(side + 2) % 4)
+        return a !== b && (_k_.in(a,'pw') || _k_.in(b,'pw'))
+    }
+
+    kometflow["fits"] = function (tiles, tile)
+    {
+        if ([0,1,2,3].some((function (side)
+            {
+                return this.clashes(tiles,tile,side)
+            }).bind(this)))
+        {
+            return false
+        }
+        return [0,1,2,3].some((function (side)
+        {
+            return this.joined(tiles,tile,side)
+        }).bind(this))
     }
 
     kometflow["needs"] = function (tile)
@@ -48,7 +106,7 @@ kometflow = (function ()
 
     kometflow["arriving"] = function (tiles, tile)
     {
-        var dir, dx, dy, good, has, line, other, side
+        var dir, good, has, line, other, side
 
         has = {}
         var list = _k_.list(Object.keys(tile.has))
@@ -61,13 +119,12 @@ kometflow = (function ()
         for (side = 0; side < list1.length; side++)
         {
             dir = list1[side]
-            ;[dx,dy] = dir
-            other = tiles[`${tile.x + dx} ${tile.y + dy}`]
-            if (!other)
+            if (!this.joined(tiles,tile,side))
             {
                 continue
             }
             line = this.edge(tile,side)
+            other = this.beside(tiles,tile,side)
             var list2 = _k_.list(Object.keys(other.has))
             for (var _c_ = 0; _c_ < list2.length; _c_++)
             {
@@ -121,4 +178,4 @@ kometflow = (function ()
 
 export default kometflow;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoia29tZXRmbG93LmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi9rb2RlL2tlZC91dGlsL2tvbWV0Zmxvdy5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQU0saUJBQUE7O09BQ00sZ0JBQU47OztBQUVMLGFBQUQ7Ozs7O0lBRUksV0FBQyxVQUFPLE1BQU0sSUFBSSxNQUFNLElBQUksS0FBSyxJQUFJLEtBQUssSUFBSSxJQUFJLElBQUksTUFBTTtJQUU1RCxXQUFDLG1CQUFNLE1BQUs7O2VBQVEsS0FBSyxPQUFPLE9BQUssS0FBSyxPQUFLLEtBQUc7OztJQUVsRCxXQUFDLG9CQUFPOztnQkFBUSxLQUFLLFNBQVEsY0FBYyxXQUFXLE9BQU8sS0FBSyxNQUFNOzs7SUFDeEUsV0FBQyxvQkFBTzs7Z0JBQVEsS0FBSyxTQUFRLGNBQWMsV0FBVyxPQUFPLEtBQUssTUFBTTs7O0lBRXhFLFdBQUMsc0JBQVM7O2VBQVEsS0FBQyxNQUFNLE1BQU0saUJBQVE7O29CQUFhLEtBQUssSUFBSTs7OztJQUM3RCxXQUFDLHNCQUFTOzt5QkFBYyxLQUFDLFFBQVE7OztJQUVqQyxXQUFDLHFCQUFROztpQkFBUyxLQUFLLElBQUksUUFBUSxNQUFNLFNBQUssS0FBSyxJQUFJLFFBQVEsTUFBTTs7O0lBRXJFLFdBQUMsdUJBQVUsT0FBTTs7OztRQUViOzRCQUNZLE9BQU8sS0FBSyxLQUFLOzs7WUFBekI7WUFDQSxJQUFJLFFBQVE7OzZCQUVBLFVBQVU7YUFBbEI7O1lBQUo7Y0FDQyxHQUFHLE1BQU07WUFDVixRQUFRLFNBQVMsS0FBSyxJQUFFLE1BQU0sS0FBSyxJQUFFO2lCQUNyQjs7Z0JBQWhCOztZQUNBLE9BQU8sS0FBQyxLQUFLLEtBQUs7aUNBQ04sT0FBTyxLQUFLLE1BQU07OztnQkFBMUI7b0JBQ29CLEtBQUMsS0FBSyxVQUFTOztvQkFBbkMsSUFBSSxRQUFROzs7O2VBRXBCOzs7SUFFSixXQUFDLG1CQUFNOzs7O1FBRUgsT0FBTyxPQUFPLE9BQU87UUFDckIsT0FBTyxLQUFLLGVBQUs7Ozs7WUFDYixNQUFNLEtBQUMsU0FBUyxNQUFNO2dCQUNuQixLQUFDLFFBQVE7O3FDQUNJLEtBQUMsTUFBTTs7O29CQUFmO29CQUNBLElBQUksUUFBUTs7O21CQUNwQjs7UUFFSixVQUFVOzZCQUNJO2FBQUw7O1lBQUw7Z0JBQ2tCLE9BQU8sS0FBSyxLQUFLLElBQUksU0FBUyxPQUFPLEtBQUssS0FBSyxLQUFLOztnQkFBdEUsVUFBVTs7WUFDVixLQUFLLE1BQU0sS0FBSzs7ZUFDcEI7OztXQTVDUDs7O2VBOENNIn0=
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoia29tZXRmbG93LmpzIiwic291cmNlcyI6WyIuLi8uLi8uLi9rb2RlL2tlZC91dGlsL2tvbWV0Zmxvdy5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQU0saUJBQUE7O09BQ00sZ0JBQU47OztBQUVMLGFBQUQ7Ozs7O0lBRUksV0FBQyxVQUFPLE1BQU0sSUFBSSxNQUFNLElBQUksS0FBSyxJQUFJLEtBQUssSUFBSSxJQUFJLElBQUksTUFBTTtJQUU1RCxXQUFDLG1CQUFNLE1BQUs7O2VBQVEsS0FBSyxPQUFPLE9BQUssS0FBSyxPQUFLLEtBQUc7OztJQUVsRCxXQUFDLHFCQUFRLE9BQU0sTUFBSzs7OztVQUVmLEdBQUcsTUFBTSxVQUFVLEtBQUs7ZUFDekIsU0FBUyxLQUFLLElBQUUsTUFBTSxLQUFLLElBQUU7OztJQUVqQyxXQUFDLHFCQUFRLE9BQU0sTUFBSzs7OztRQUVoQixRQUFRLEtBQUMsT0FBTyxNQUFNLEtBQUs7YUFDWjs7bUJBQWI7O1FBQ0YsT0FBTyxLQUFDLEtBQUssS0FBSztlQUNsQixTQUFRLE9BQVEsU0FBUSxLQUFDLEtBQUssT0FBTyxPQUFLLEtBQUc7OztJQUVqRCxXQUFDLG9CQUFPLE9BQU07O3lCQUVILGVBQUs7O29CQUFNLEtBQUMsT0FBTyxNQUFNLE1BQU0sSUFBRSxLQUFLLFFBQU0sS0FBSyxNQUFNO3VCQUFLLEtBQUs7OztJQUU1RSxXQUFDLHNCQUFTLE9BQU0sTUFBSzs7OztRQUVqQixRQUFRLEtBQUMsT0FBTyxNQUFNLEtBQUs7YUFDWjs7bUJBQWI7O1FBQ0YsSUFBSSxLQUFDLEtBQUssS0FBSztRQUNmLElBQUksS0FBQyxLQUFLLE9BQU8sT0FBSyxLQUFHO2VBQ3pCLE1BQUssYUFBTyxFQUFLLGdCQUFRLEVBQUs7OztJQUVsQyxXQUFDLG1CQUFNLE9BQU07O3NCQUVTLGdCQUFNOzt1QkFBUyxLQUFDLFFBQVEsTUFBTSxLQUFLOzs7bUJBQW5EOzt5QkFDSyxnQkFBTTs7bUJBQVMsS0FBQyxPQUFPLE1BQU0sS0FBSzs7OztJQUU3QyxXQUFDLG9CQUFPOztnQkFBUSxLQUFLLFNBQVEsY0FBYyxXQUFXLE9BQU8sS0FBSyxNQUFNOzs7SUFDeEUsV0FBQyxvQkFBTzs7Z0JBQVEsS0FBSyxTQUFRLGNBQWMsV0FBVyxPQUFPLEtBQUssTUFBTTs7O0lBRXhFLFdBQUMsc0JBQVM7O2VBQVEsS0FBQyxNQUFNLE1BQU0saUJBQVE7O29CQUFhLEtBQUssSUFBSTs7OztJQUM3RCxXQUFDLHNCQUFTOzt5QkFBYyxLQUFDLFFBQVE7OztJQUVqQyxXQUFDLHFCQUFROztpQkFBUyxLQUFLLElBQUksUUFBUSxNQUFNLFNBQUssS0FBSyxJQUFJLFFBQVEsTUFBTTs7O0lBRXJFLFdBQUMsdUJBQVUsT0FBTTs7OztRQUViOzRCQUNZLE9BQU8sS0FBSyxLQUFLOzs7WUFBekI7WUFDQSxJQUFJLFFBQVE7OzZCQUVBLFVBQVU7YUFBbEI7O1lBQUo7aUJBQ2dCLEtBQUMsT0FBTyxNQUFNLEtBQUs7O2dCQUFuQzs7WUFDQSxPQUFRLEtBQUMsS0FBSyxLQUFLO1lBQ25CLFFBQVEsS0FBQyxPQUFPLE1BQU0sS0FBSztpQ0FDZixPQUFPLEtBQUssTUFBTTs7O2dCQUExQjtvQkFDb0IsS0FBQyxLQUFLLFVBQVM7O29CQUFuQyxJQUFJLFFBQVE7Ozs7ZUFFcEI7OztJQUVKLFdBQUMsbUJBQU07Ozs7UUFFSCxPQUFPLE9BQU8sT0FBTztRQUNyQixPQUFPLEtBQUssZUFBSzs7OztZQUNiLE1BQU0sS0FBQyxTQUFTLE1BQU07Z0JBQ25CLEtBQUMsUUFBUTs7cUNBQ0ksS0FBQyxNQUFNOzs7b0JBQWY7b0JBQ0EsSUFBSSxRQUFROzs7bUJBQ3BCOztRQUVKLFVBQVU7NkJBQ0k7YUFBTDs7WUFBTDtnQkFDa0IsT0FBTyxLQUFLLEtBQUssSUFBSSxTQUFTLE9BQU8sS0FBSyxLQUFLLEtBQUs7O2dCQUF0RSxVQUFVOztZQUNWLEtBQUssTUFBTSxLQUFLOztlQUNwQjs7O1dBeEVQOzs7ZUEwRU0ifQ==
