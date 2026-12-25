@@ -19,17 +19,17 @@ use ..             ◆ editor mode
     @PLACE: {rock:'on the rock' space:'in space' any:'anywhere'}
 
     @SCENE: [
-        ['line' 'ww--' 1  0 0]
-        ['hab'  'hwhp' 2  1 0]
-        ['solar' 'pppp' 0  2 0]
-        ['line' 'www-' 0  0 1]
-        ['farm' 'h-hw' 0  1 1]
-        ['line' 'p-p-' 0  2 1]
-        ['line' 'ww--' 0  0 2]
-        ['hub'  'hphw' 0  1 2]
-        ['reactor' 'pppw' 3  2 2]
-        ['mine' 'h-p-' 0  1 3]
-        ['tank' 'w-w-' 0  2 3]
+        ['hab'     'hwhp' 1  0 0]
+        ['dock'    'h-p-' 3  1 0]
+        ['solar'   'pppp' 0  2 0]
+        ['hub'     'hphw' 1  0 1]
+        ['mine'    'h-p-' 3  1 1]
+        ['reactor' 'pppw' 3  2 1]
+        ['factory' 'ph-h' 0  0 2]
+        ['line'    'hh--' 2  1 2]
+        ['tank'    'w-w-' 0  2 2]
+        ['line'    'hh--' 0  1 3]
+        ['farm'    'h-hw' 1  2 3]
         ]
 
     @: @state ->

@@ -2,10 +2,7 @@ use ◆ kometlooks kometrock sprite
 
 ■kometiles
 
-    @DIRS:   [[0 -1] [1 0] [0 1] [-1 0]]
-    @WHITE:  [190 195 205]
-    @DARK:   [52 57 70]
-    @POWER:  [255 200 70]
+    @DIRS: [[0 -1] [1 0] [0 1] [-1 0]]
 
 #!lines
 
@@ -56,30 +53,8 @@ use ◆ kometlooks kometrock sprite
     @mine:    u v r a look x y -> kometlooks.mine x y
 
     @factory: u v r a look x y -> kometlooks.factory x y
-
-    @tank:    u v r a look x y -> kometlooks.tank look x y
-
-    @dock: u v r a ->
-
-        x = abs u
-        ⮐ [[96 180 255] 0.13 1 0]     if x < 0.03 and 0.13 < v < 0.155
-        nose = 0.05*Math.sqrt(clamp(0 1 (v+0.2)/0.13))
-        if x < nose and v < 0.13
-            ⮐ [[60 90 140] 0.15 0 1]  if -0.13 < v < -0.09
-            ⮐ [@WHITE 0.1+Math.sqrt(max(0 nose*nose-x*x)) 0 0.6]
-        ⮐ [[212 92 72] 0.1 0 0.4]     if x < (v+0.04)*0.9 and v < 0.12 and x > (v+0.0)*0.9
-        ⮐ [[204 210 220] 0.1 0 0.4]   if x < (v+0.04)*0.9 and v < 0.12
-
-        q = abs r-0.32
-        if q < 0.07
-            part = a/Math.PI*6
-            spot = abs(part-Math.floor(part)-0.5) < 0.14 and q < 0.022
-            ⮐ [(Math.floor(part)&1 ? [255 76 66] : [90 255 140]) 0.115 1 0] if spot
-            ⮐ [@WHITE 0.05+Math.sqrt(0.07**2-q*q) 0 0.5]
-
-        ⮐ null if r > 0.32
-        ⮐ [@POWER 0.032 0.7 0] if min(x abs(v)) < 0.008 and r > 0.12
-        [@DARK 0.03 0 0.4]
+    @tank:    u v r a look x y -> kometlooks.tank x y
+    @dock:    u v r a look x y -> kometlooks.dock look u v x y
 
     @hub: u v r -> kometlooks.hub u v r
 
@@ -92,7 +67,6 @@ use ◆ kometlooks kometrock sprite
         pipes = @pathsFor kind edges 'w'
         wires = @pathsFor kind edges 'p'
         tubes = @pathsFor kind edges 'h'
-        open  = kind in ['hub' 'hab' 'farm' 'reactor' 'solar' 'mine' 'factory' 'tank']
 
         shape = (x y) =>
 
@@ -105,18 +79,14 @@ use ◆ kometlooks kometrock sprite
             a = Math.atan2 v u
 
             top = @[kind] u v r a look x y
-            ⮐ top if top and (open or top[1] > 0.17)
+            ⮐ top if top
 
-            line = null
             for [paths type] in [[pipes 'water'] [wires 'power'] [tubes 'hull']]
-                continue if empty(paths) or line
+                continue if empty(paths)
                 [d t] = @nearest paths u v
                 spot  = kometlooks[type] d t
-                if spot and (not top or spot[1] > top[1])
-                    top  = spot
-                    line = spot
-
-            top
+                ⮐ spot if spot
+            null
 
         ⮐ @spread(size kind shape) if kind in kometlooks.LARGE
 
