@@ -16,6 +16,8 @@ plain = c ->
         - `for [a b],i in` compiles to `undefined = list[i]`
         - `-(x)**2` compiles to JavaScript that doesn't load, because it needs extra parentheses
         - `a in [1 2] ? 3 : 4` is read as `a in ([1 2] ? 3 : 4)`
+        - `{first:first left:x}` calls the built-in `first` with the rest of the object
+        - `f a ((u) => …) 1 @g(b)` with a multi-line func, the arguments after the func go to the result of `f a (…)` instead of to `f`.
 ###  
   
   ▸ assignment chain
