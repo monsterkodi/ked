@@ -2,7 +2,7 @@ use ◆ sprite
 
 ■kometlooks
 
-    @SUN:   {ambient:0.012 sun:1.58 dark:1 hard:200 steps:20 grid:80 drop:0.0135 flare:0.3}
+    @SUN:   {ambient:0.012 sun:1.58 dark:1 hard:200 steps:60 grid:240 drop:0.0045 flare:0.3 smooth:true}
 
     @SNOW:  [236 238 242]
     @BLACK: [10 11 14]
@@ -15,6 +15,15 @@ use ◆ sprite
     @TUBE:  0.15
     @WATER: 0.09
     @POWER: 0.05
+
+    @LOOKS: [
+        {name:'classic' text:'round dish on three legs' }
+        {name:'square'  text:'rounded square, four legs'}
+        {name:'bowl'    text:'deep, eye at the bottom'  }
+        {name:'aimed'   text:'tilted, listening'        }
+        {name:'wide'    text:'bigger than the hub'      }
+        {name:'lens'    text:'black glass, white rim'   }
+        ]
 
 #!shape
 
@@ -57,10 +66,82 @@ use ◆ sprite
 
 #!modules
 
-    @hab: u v ->
+    @body: u v ->
 
         d = @square u v @HAB @HAB*0.37
-        ⮐ null if d > 0
-        @eye(u v @TUBE-0.016 0.016 0.13) ? [@SNOW @soft(d 0.15 0.06)]
+        d > 0 ? null : [@SNOW @soft(d 0.15 0.06)]
+
+    @hab: u v -> @eye(u v @TUBE-0.016 0.016 0.13) ? @body(u v)
+
+#!hub
+
+    @hub: look u v r a -> @["hub#{look}"](u v r a) ? @body(u v)
+
+    @dish: q rim deep lip ->
+
+        ⮐ null if q > 1
+        edge = (q-1+lip/2)/(lip/2)
+        ⮐ [@SNOW rim-0.006*edge*edge] if q > 1-lip
+        [@SNOW rim-0.006-deep*(1-(q/(1-lip))**2)]
+
+    @legs: u v count turn reach low high ->
+
+        r = Math.hypot u v
+        ⮐ null if r > reach
+        for i in 0...count
+            a = turn+i*Math.PI*2/count
+            x = Math.cos a
+            y = Math.sin a
+            continue if u*x+v*y < 0
+            ⮐ [@SNOW high+(low-high)*r/reach] if abs(u*y-v*x) < 0.009
+        null
+
+    @hub1: u v r ->
+
+        @eye(u v 0.042 0.012 0.25) ? @legs(u v 3 -Math.PI/2 0.31 0.2 0.24) ? @dish(r/0.325 0.2 0.1 0.06)
+
+    @hub2: u v ->
+
+        q = (u**4+v**4)**0.25
+        @eye(u v 0.05 0.014 0.25) ? @legs(u v 4 Math.PI/4 0.35 0.2 0.24) ? @dish(q/0.315 0.2 0.1 0.06)
+
+    @hub3: u v r ->
+
+        @eye(u v 0.075 0.014 0.06) ? @dish(r/0.33 0.21 0.16 0.07)
+
+    @hub4: u v ->
+
+        p = (u-v)*0.7071
+        s = (u+v)*0.7071
+        x = 0.085
+        y = -0.085
+        spot = @eye(u-x v-y 0.036 0.011 0.27)
+        ⮐ spot if spot
+
+        for [bx by] in [[-0.2 -0.2] [0.2 0.2] [-0.17 0.17]]
+            ⮐ [@SNOW 0.24] if sprite.bar(u v [bx by x y] 0.009) < 0
+
+        spot = @dish Math.hypot(p/0.26 s/0.33) 0.2 0.11 0.06
+        ⮐ null if not spot
+        [spot[0] spot[1]-0.16*p]
+
+    @hub5: u v r a ->
+
+        spot = @eye(u v 0.045 0.013 0.24) ? @legs(u v 4 Math.PI/4 0.42 0.17 0.23)
+        ⮐ spot if spot
+        spot = @dish r/0.44 0.17 0.1 0.04
+        ⮐ null if not spot
+        seam = abs(Math.sin(a*4))*r < 0.012 or abs(r-0.24) < 0.003
+        seam and 0.09 < r < 0.42 ? [[120 122 128] spot[1]] : spot
+
+    @hub6: u v r ->
+
+        ⮐ null                          if r > 0.33
+        ⮐ @dish(r/0.33 0.2 0 0.1)       if r > 0.298
+        ⮐ [[255 226 150] 0.12 1]        if r < 0.022
+        ⮐ [@SNOW 0.13]                  if 0.13 < r < 0.138
+        fall = Math.exp -r*r*110
+        ⮐ [[20+235*fall 4+52*fall*fall 4+20*fall*fall] 0.12 1] if r < 0.13
+        [@GLASS 0.1+0.6*r*r 0 0.6]
 
 export kometlooks

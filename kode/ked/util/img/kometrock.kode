@@ -5,28 +5,16 @@ use ◆ sprite
     @GRID: 60
     @TONE: [66 65 63]
 
-    @CRATERS: {
-        more:  [[2.6 0.67 0.22 0.45] [1.1 0.55 0.18 0.42] [0.45 0.37 0.2 0.44]]
-        fewer: [[2.6 0.53 0.22 0.45] [1.1 0.4  0.18 0.42] [0.45 0.23 0.2 0.44]]
-        }
+    @DEPTH: 0.6
+    @SOFT:  2.2
 
-    @LOOKS: [
-        {name:'more'  text:'soft like shallow' craters:'more'  depth:0.55  soft:1   hard:40 dark:1  }
-        {name:'more'  text:'halfway'           craters:'more'  depth:0.575 soft:1.6 hard:20 dark:0.9}
-        {name:'more'  text:'soft like velvet'  craters:'more'  depth:0.6   soft:2.2 hard:10 dark:0.8}
-        {name:'fewer' text:'soft like shallow' craters:'fewer' depth:0.55  soft:1   hard:40 dark:1  }
-        {name:'fewer' text:'halfway'           craters:'fewer' depth:0.575 soft:1.6 hard:20 dark:0.9}
-        {name:'fewer' text:'soft like velvet'  craters:'fewer' depth:0.6   soft:2.2 hard:10 dark:0.8}
-        ]
+    @CRATERS: [[2.6 0.67 0.22 0.45] [1.1 0.55 0.18 0.42] [0.45 0.37 0.2 0.44]]
 
-    @sun: look span ->
+    @sun: span -> {ambient:0.02 sun:1.5 dark:0.8 hard:10*span steps:120 grid:@GRID*span drop:0.7/(@GRID*span) flare:0 smooth:true}
 
-        {hard dark} = @LOOKS[look-1]
-        {ambient:0.02 sun:1.5 dark:dark hard:hard*span steps:120 grid:@GRID*span drop:0.7/(@GRID*span) flare:0 smooth:true}
+    @field: span seed ->
 
-    @field: look span seed ->
-
-        @CRATERS[@LOOKS[look-1].craters].map (layer index) ->
+        @CRATERS.map (layer index) ->
 
             [cell chance low high] = layer
             count = Math.ceil(span/cell)+2
@@ -45,15 +33,15 @@ use ◆ sprite
 
             {cell:cell count:count list:list}
 
-    @crater: q soft ->
+    @crater: q ->
 
-        rim = (q-1)/(0.22+0.12*soft)
+        rim = (q-1)/(0.22+0.12*@SOFT)
         h   = 0.1*Math.exp(-rim*rim)
         ⮐ h if q >= 1
         w   = 1-q*q
-        h-0.34*(w*(1.9-0.9*w))**(1+soft)
+        h-0.34*(w*(1.9-0.9*w))**(1+@SOFT)
 
-    @height: field span soft x y ->
+    @height: field span x y ->
 
         h = 0
 
@@ -70,31 +58,30 @@ use ◆ sprite
                     dx = x-c.x
                     dy = y-c.y
                     q  = (dx*dx+dy*dy)/(c.r*c.r)
-                    h += c.r*@crater(Math.sqrt(q) soft) if q < 4.4
+                    h += c.r*@crater(Math.sqrt(q)) if q < 4.4
         h
 
-    @paint: size name look span seed shape ->
+    @paint: size name span seed shape ->
 
-        field = @field look span seed
-        {depth soft} = @LOOKS[look-1]
+        field = @field span seed
 
         spot = (u v) =>
             [dome solid] = shape u v
-            [@TONE dome+depth*@height(field span soft u*span v*span)/span 0 0 solid]
+            [@TONE dome+@DEPTH*@height(field span u*span v*span)/span 0 0 solid]
 
-        sprite.relief size name spot 1 0 @sun(look span)
+        sprite.relief size name spot 1 0 @sun(span)
 
-    @ground: size span look ->
+    @ground: size span ->
 
-        @paint size 'ground' look span 3 (u v) =>
+        @paint size 'ground' span 3 (u v) =>
 
             r = 0.28/span
             d = sprite.box u v 0.49 0.49 min(0.1 r)
             [0 clamp(0 1 0.5-d*size)]
 
-    @asteroid: size span seed look ->
+    @asteroid: size span seed ->
 
-        @paint size 'asteroid' look span seed (u v) =>
+        @paint size 'asteroid' span seed (u v) =>
 
             r    = Math.hypot u v
             cos  = u/max(r 0.0001)

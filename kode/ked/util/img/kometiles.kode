@@ -190,32 +190,19 @@ use ◆ kometlooks kometrock sprite
         ⮐ [@POWER 0.032 0.7 0] if min(x abs(v)) < 0.008 and r > 0.12
         [@DARK 0.03 0 0.4]
 
-    @hub: u v r a ->
-
-        x = abs u
-        y = abs v
-        ⮐ [[255 84 70] 0.27 1 0]    if r < 0.022
-        ⮐ [@WHITE 0.18+0.5*r 0 0.6] if r < 0.13
-        d = max x y (x+y)*0.72
-        if d < 0.25
-            foil = sprite.noise u*26 v*26 4
-            ⮐ [[226 178 86] 0.13+0.035*foil 0 0.9] if d < 0.235
-            ⮐ [@DARK 0.13 0 0.3]
-        ⮐ [@METAL 0.06 0 0.5] if Math.hypot(x-0.31 y-0.31) < 0.05
-        ⮐ [@METAL 0.08 0 0.5] if abs(x-y) < 0.018 and r < 0.43
-        null
+    @hub: u v r a look -> kometlooks.hub look u v r a
 
     @line: u v r a -> null
 
 #!tile
 
-    @tile: size kind edges turn ->
+    @tile: size kind edges turn look ->
 
         seed  = kind.length*7+edges.charCodeAt(0)
         pipes = @pathsFor kind edges 'w'
         wires = @pathsFor kind edges 'p'
         tubes = @pathsFor kind edges 'h'
-        open  = kind in ['hab' 'mine']
+        open  = kind in ['hub' 'hab' 'mine']
 
         shape = (x y) =>
 
@@ -227,7 +214,7 @@ use ◆ kometlooks kometrock sprite
             r = Math.hypot u v
             a = Math.atan2 v u
 
-            top = @[kind] u v r a
+            top = @[kind] u v r a look
             ⮐ top if top and (open or top[1] > 0.17)
 
             line = null
@@ -240,15 +227,15 @@ use ◆ kometlooks kometrock sprite
                     line = spot
 
             ⮐ top if top
-            ⮐ @pad(u v seed) if kind in ['hub' 'reactor' 'mine']
+            ⮐ @pad(u v seed) if kind in ['reactor' 'mine']
             null
 
         sprite.relief size "komet #{kind}" shape 2 0.94 kometlooks.SUN
 
 #!rock
 
-    @asteroid: size span seed look -> kometrock.asteroid size span seed look
-    @ground:   size span look      -> kometrock.ground size span look
+    @asteroid: size span seed -> kometrock.asteroid size span seed
+    @ground:   size span      -> kometrock.ground size span
 
 #!space
 
