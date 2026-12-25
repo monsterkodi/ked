@@ -19,19 +19,20 @@ use ◆ sprite
     @LAMP:  0.058
     @DISH:  0.44
     @RIM:   0.044
+    @DOME:  0.42
     @LARGE: ['hub' 'farm']
 
-    @TITLE: 'greenhouse'
-    @KIND:  'farm'
-    @EDGES: 'h-hw'
+    @TITLE: 'reactor'
+    @KIND:  'reactor'
+    @EDGES: 'pppw'
 
     @LOOKS: [
-        {name:'75%' text:'as before, like the habitat' dome:0.375}
-        {name:'78%' text:''                            dome:0.39 }
-        {name:'81%' text:''                            dome:0.405}
-        {name:'84%' text:''                            dome:0.42 }
-        {name:'88%' text:'like the hub'                dome:0.44 }
-        {name:'92%' text:'larger than the hub'         dome:0.46 }
+        {name:'core'    text:'one large light'      }
+        {name:'ring'    text:'plasma in a circle'   }
+        {name:'rods'    text:'fuel in glowing water'}
+        {name:'turbine' text:'light behind blades'  }
+        {name:'maze'    text:'nested square lines'  }
+        {name:'star'    text:'plasma under glass'   }
         ]
 
 #!shape
@@ -86,15 +87,19 @@ use ◆ sprite
 
 #!farm
 
-    @farm: look u v r ->
+    @farm: u v r ->
 
-        dome = @LOOKS[look-1].dome
+        s = 0.288/(@DOME-@RIM)
+        @glass u v r @DOME @rosette(u*s v*s)
+
+    @glass: u v r dome spot ->
+
         ⮐ null if r > dome
 
         wide = dome-@RIM
         ⮐ @dish(r/dome 0.17 0 @RIM/dome 2) if r > wide
 
-        [color h glow] = @rosette u*0.288/wide v*0.288/wide
+        [color h glow] = spot
         q   = r/wide
         a   = Math.atan2 u*0.79-v*0.61 -u*0.61-v*0.79
         arc = abs(q-0.86) < 0.06*(1-(a/0.95)**2) ? 0.85 : 0
@@ -119,6 +124,73 @@ use ◆ sprite
             ⮐ [tint 0.17-0.06*age+0.02*Math.sqrt(1-q) 0.3]
 
         [@BLACK 0.09]
+
+#!reactor
+
+    @reactor: look u v r ->
+
+        spot = @["reactor#{look}"] u v r
+        ⮐ spot if spot or look == 6
+        @body u v
+
+    @cyan: f h -> [[2+225*f**4 22+230*f 28+212*f**0.95] h 1]
+
+    @reactor1: u v r ->
+
+        ⮐ null                if r > 0.225
+        ⮐ [@GLASS 0.13 0 0.4] if r > 0.205
+        @cyan Math.exp(-1.9*(r/0.205)**2) 0.13
+
+    @reactor2: u v r ->
+
+        d = abs r-0.19
+        ⮐ null         if d > 0.066
+        ⮐ [@BLACK 0.1] if d > 0.04
+        @cyan Math.exp(-2.2*(d/0.04)**2) 0.1
+
+    @reactor3: u v ->
+
+        d = @square u v 0.275 0.09
+        ⮐ null                if d > 0
+        ⮐ [@GLASS 0.13 0 0.4] if d > -0.014
+
+        x = clamp(-1.5 1.5 Math.round(u/0.125-0.5)+0.5)*0.125
+        y = clamp(-1.5 1.5 Math.round(v/0.125-0.5)+0.5)*0.125
+        q = Math.hypot(u-x v-y)/0.044
+        ⮐ @cyan(Math.exp(-0.9*q*q) 0.12) if q < 1
+        @cyan 0.12+0.2*Math.exp(-(q-1)*2.5) 0.06
+
+    @reactor4: u v r ->
+
+        ⮐ null                if r > 0.285
+        ⮐ [@GLASS 0.13 0 0.4] if r > 0.27
+        ⮐ @cyan(Math.exp(-1.6*(r/0.07)**2) 0.13) if r < 0.07
+        ⮐ [@BLACK 0.12]       if r < 0.084
+
+        turn = Math.atan2(v u)/(2*Math.PI)*9+r*7+18
+        part = turn-Math.floor(turn)
+        ⮐ [@SNOW 0.08+0.06*part] if part < 0.68
+        @cyan 0.75*Math.exp(-3*(r/0.27)**2)+0.1 0.06
+
+    @reactor5: u v ->
+
+        d = -@square(u v 0.28 0.105)
+        ⮐ null if d < 0 or d > 0.255
+        at = d%0.088
+        ⮐ null         if at > 0.046
+        off = abs at-0.023
+        ⮐ [@BLACK 0.12] if off > 0.014
+        @cyan Math.exp(-1.2*(off/0.014)**2) 0.12
+
+    @reactor6: u v r ->
+
+        ⮐ null if r > @HAB
+        q    = r/(@HAB-@RIM)
+        cos  = u/max(r 0.0001)
+        sin  = v/max(r 0.0001)
+        wave = abs sprite.grain(cos*2.4+q*1.3+20 sin*2.4-q*1.1+20 6)-0.5
+        beam = Math.exp(-wave*q*34)*max(0 1-q**4)
+        @glass u v r @HAB @cyan(min(1 Math.exp(-14*q*q)+0.7*beam+0.04) 0.09)
 
 #!hub
 

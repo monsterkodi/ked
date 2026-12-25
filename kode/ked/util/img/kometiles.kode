@@ -71,24 +71,8 @@ use ◆ kometlooks kometrock sprite
 
     @hab: u v -> kometlooks.hab u v
 
-    @farm: u v r a look x y -> kometlooks.farm look x y r
-
-    @reactor: u v r a ->
-
-        ⮐ null if r > 0.33
-
-        if r < 0.115
-            ⮐ [[110 232 255] 0.05+0.11*Math.sqrt(1-(r/0.115)**2) 1 0.5]
-
-        ⮐ [@METAL 0.1 0 0.5] if min(abs(u) abs(v)) < 0.026 and r < 0.26
-
-        q = abs r-0.245
-        if q < 0.062
-            coil = abs(Math.sin(a*9)) < 0.45
-            ⮐ [coil ? [226 142 58] : @WHITE 0.05+1.3*Math.sqrt(0.062**2-q*q) 0 0.7]
-
-        ⮐ [[84 190 220] 0.045 0.35 0.3] if r < 0.15
-        [@DARK 0.045 0 0.3]
+    @farm:    u v r a look x y -> kometlooks.farm x y r
+    @reactor: u v r a look x y -> kometlooks.reactor look x y r
 
     @solar: u v r a ->
 
@@ -191,7 +175,7 @@ use ◆ kometlooks kometrock sprite
         pipes = @pathsFor kind edges 'w'
         wires = @pathsFor kind edges 'p'
         tubes = @pathsFor kind edges 'h'
-        open  = kind in ['hub' 'hab' 'farm' 'mine']
+        open  = kind in ['hub' 'hab' 'farm' 'reactor' 'mine']
 
         shape = (x y) =>
 
@@ -216,7 +200,7 @@ use ◆ kometlooks kometrock sprite
                     line = spot
 
             ⮐ top if top
-            ⮐ @pad(u v seed) if kind in ['reactor' 'mine']
+            ⮐ @pad(u v seed) if kind == 'mine'
             null
 
         ⮐ @spread(size kind shape) if kind in kometlooks.LARGE
