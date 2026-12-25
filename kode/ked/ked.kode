@@ -1285,8 +1285,9 @@ Object.assign nodeinfo.VIEWS label:label input:input number:number colorslider:c
             'alt+f'                         ➜ ⮐ post.emit 'fishy.sul'
             'shift+alt+f'                   ➜ ⮐ post.emit 'fishy.floss'
             'alt+cmd+g'                     ➜ ⮐ @editor.state.toggleMode 'gravity'
-            'alt+cmd+k'                     ➜ ⮐ @editor.state.toggleMode 'koalminer'
+            'alt+cmd+h'                     ➜ ⮐ @editor.state.toggleMode 'koalminer'
             'alt+cmd+j'                     ➜ ⮐ @editor.state.toggleMode 'jolt'
+            'alt+cmd+k'                     ➜ ⮐ @editor.state.toggleMode 'komet'
          
         for handler in @keyHandlers
             continue if handler.hidden() or handler.collapsed()

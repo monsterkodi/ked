@@ -13,13 +13,15 @@ use ◆ sprite
 
     @HAB:   0.375
     @TUBE:  0.15
+    @POWER: 0.05
 
     @LOOKS: [
-        {name:'core'  text:'thin, coloured core'  }
-        {name:'inlay' text:'light in a black slot'}
-        {name:'glass' text:'dark glass, no casing'}
-        {name:'beads' text:'a row of small eyes'  }
-        {name:'twin'  text:'power twin, water wide'}
+        {name:'14%' text:'black line'      water:0.07 joint:'gap'   }
+        {name:'14%' text:'bright ring'     water:0.07 joint:'ring'  }
+        {name:'14%' text:'coloured sleeve' water:0.07 joint:'sleeve'}
+        {name:'18%' text:'black line'      water:0.09 joint:'gap'   }
+        {name:'18%' text:'bright ring'     water:0.09 joint:'ring'  }
+        {name:'18%' text:'coloured sleeve' water:0.09 joint:'sleeve'}
         ]
 
 #!shape
@@ -46,55 +48,34 @@ use ◆ sprite
 
 #!lines
 
-    @power: d t look -> @["line#{look}"] d t @RED  0.06 true
+    @power: d t look -> @pipe d t @RED  @POWER                0.06 @LOOKS[look-1].joint
+    @water: d t look -> @pipe d t @BLUE @LOOKS[look-1].water  0.09 @LOOKS[look-1].joint
 
-    @water: d t look -> @["line#{look}"] d t @BLUE 0.09 false
+    @pipe: d t color r h joint ->
 
-    @line1: d t color h ->
+        ⮐ @[joint] d t color r h if t < 0.045 and @[joint](d t color r h)
+        ⮐ null                   if d > r
+        [@glow(color Math.exp(-(d*d)/(r*r*0.28))) @soft(d-r h r) 1]
 
-        ⮐ null                                  if d > 0.055
-        ⮐ [@SNOW @soft(d-0.055 h+0.015 0.04)]   if t < 0.035
-        ⮐ [color h 1]                           if d < 0.018
-        ⮐ [@SNOW @soft(d-0.04 h 0.02)]          if d < 0.04
-        null
+    @gap: d t color r h ->
 
-    @line2: d t color h ->
+        ⮐ null if t > 0.008 or d > r
+        [@BLACK h-0.04]
 
-        ⮐ null                                  if d > 0.07
-        ⮐ [@BLACK h-0.03]                       if t < 0.007
-        ⮐ [@SNOW @soft(d-0.07 h 0.025)]         if d > 0.038
-        [@glow(color Math.exp(-(d*d)/0.0004)) h-0.01 1]
+    @ring: d t color r h ->
 
-    @line3: d t color h ->
+        ⮐ null if t > 0.022 or d > r
+        [color.map((c) -> c+(255-c)*0.25) @soft(d-r h r) 1]
 
-        ⮐ null                                  if d > 0.064
-        ⮐ [@SNOW @soft(d-0.064 h+0.015 0.04)]   if t < 0.035
-        ⮐ null                                  if d > 0.05
-        [@glow(color Math.exp(-(d*d)/0.0007)) @soft(d-0.05 h 0.05) 1]
+    @sleeve: d t color r h ->
 
-    @line4: d t color h ->
-
-        ⮐ null                                  if d > 0.07
-        ⮐ [@BLACK h-0.03]                       if t < 0.007
-
-        a = t%0.125-0.0625
-        if @square(a d 0.04 0.016) < 0
-            ⮐ [@GLASS h-0.01 0 0.4]             if @square(a d 0.03 0.012) > 0
-            ⮐ [@glow(color Math.exp(-(a*a+d*d)/0.0007)) h-0.01 1]
-
-        [@SNOW @soft(d-0.07 h 0.03)]
-
-    @line5: d t color h twin ->
-
-        ⮐ null                                  if d > 0.07
-        ⮐ [@BLACK h-0.03]                       if t < 0.007
-        ⮐ [color h-0.01 1]                      if (twin ? abs(d-0.028) < 0.011 : d < 0.028)
-        [@SNOW @soft(d-0.07 h 0.025)]
+        ⮐ null            if d > r+0.012
+        [color @soft(d-r-0.012 h+0.004 0.03)]
 
     @hull: d t ->
 
-        ⮐ null                                  if d > @TUBE
-        ⮐ [@BLACK 0.05]                         if t < 0.007
+        ⮐ null            if d > @TUBE
+        ⮐ [@BLACK 0.05]   if t < 0.007
         [@SNOW @soft(d-@TUBE 0.09 0.05)]
 
 #!modules
