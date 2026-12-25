@@ -39,34 +39,32 @@ use ◆ kometlooks kometrock sprite
 
         [best at]
 
-#!ground
-
-    @box: u v w h r -> sprite.box u v w h r
-
 #!modules
 
     @hab: u v -> kometlooks.hab u v
 
-    @farm:    u v r a look x y -> kometlooks.farm x y r
-    @reactor: u v r a look x y -> kometlooks.reactor look x y r
-    @solar:   u v r a look x y -> kometlooks.solar x y
-    @mine:    u v r a look x y -> kometlooks.mine x y
+    @farm:    u v r level live x y -> kometlooks.farm x y r
+    @reactor: u v r level live x y -> kometlooks.reactor level x y r
+    @solar:   u v r level live x y -> kometlooks.solar x y
+    @mine:    u v r level live x y -> kometlooks.mine x y
 
-    @factory: u v r a look x y -> kometlooks.factory x y
-    @tank:    u v r a look x y -> kometlooks.tank x y
-    @dock:    u v r a look x y -> kometlooks.dock u v x y
+    @factory: u v r level live x y -> kometlooks.factory x y live
+    @tank:    u v r level live x y -> kometlooks.tank x y
+    @dock:    u v r level live x y -> kometlooks.dock u v x y live
 
     @hub: u v r -> kometlooks.hub u v r
 
-    @line: u v r a -> null
+    @line: -> null
 
 #!tile
 
-    @tile: size kind edges turn look ->
+    @tile: size kind edges turn level=1 live=true lights='pw' ->
 
         pipes = @pathsFor kind edges 'w'
         wires = @pathsFor kind edges 'p'
         tubes = @pathsFor kind edges 'h'
+        wet   = 'w' in lights
+        hot   = 'p' in lights
 
         shape = (x y) =>
 
@@ -76,16 +74,15 @@ use ◆ kometlooks kometrock sprite
                 [u v] = [v -u]
 
             r = Math.hypot u v
-            a = Math.atan2 v u
 
-            top = @[kind] u v r a look x y
-            ⮐ top if top
+            top = @[kind] u v r level live x y
+            ⮐ (live ? top : kometlooks.asleep(top)) if top
 
-            for [paths type] in [[pipes 'water'] [wires 'power'] [tubes 'hull']]
+            for [paths type lit] in [[pipes 'water' wet] [wires 'power' hot] [tubes 'hull' true]]
                 continue if empty(paths)
                 [d t] = @nearest paths u v
                 spot  = kometlooks[type] d t
-                ⮐ spot if spot
+                ⮐ (lit ? spot : kometlooks.asleep(spot)) if spot
             null
 
         ⮐ @spread(size kind shape) if kind in kometlooks.LARGE
@@ -115,8 +112,8 @@ use ◆ kometlooks kometrock sprite
 
 #!rock
 
-    @asteroid: size span seed look -> kometrock.asteroid size span seed look
-    @ground:   size span           -> kometrock.ground size span
+    @asteroid: size span seed -> kometrock.asteroid size span seed
+    @ground:   size span      -> kometrock.ground size span
 
 #!space
 
@@ -133,14 +130,14 @@ use ◆ kometlooks kometrock sprite
 
             u = abs (x+0.5)/size-0.5
             v = abs (y+0.5)/size-0.5
-            e = Math.hypot(@box(u v 0.42 0.42 0.15) max(0 0.23-min(u v)))-0.011
+            e = Math.hypot(sprite.box(u v 0.42 0.42 0.15) max(0 0.23-min(u v)))-0.011
             [color 1 max(sprite.cover(e*size) 0.4*Math.exp(-max(0 e)/0.02))]
 
     @card: size lit ->
 
         sprite.paint size size 'card' (x y) =>
 
-            d = @box (x+0.5)/size-0.5 (y+0.5)/size-0.5 0.46 0.46 0.12
+            d = sprite.box (x+0.5)/size-0.5 (y+0.5)/size-0.5 0.46 0.46 0.12
             e = abs(d)-0.006
             shine = max sprite.cover(e*size) (lit ? 0.4*Math.exp(-max(0 e)/0.014) : 0)
             tone  = 240*shine*(lit ? 1 : 0.42)

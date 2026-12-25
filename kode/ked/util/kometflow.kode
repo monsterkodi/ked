@@ -1,0 +1,50 @@
+use ◆ kometcards
+use ./img ◆ kometiles
+
+■kometflow
+
+    @EDGE: {power:'p' water:'w' crew:'h' food:'h' ore:'h' parts:'h'}
+
+    @edge: tile side -> tile.edges[(side-tile.turn+4)%4]
+
+    @needs: tile -> tile.kind == 'line' ? [] : kometcards.module(tile.kind).needs
+    @gives: tile -> tile.kind == 'line' ? [] : kometcards.module(tile.kind).gives
+
+    @missing: tile -> @needs(tile).filter (good) -> not tile.has[good]
+    @isAwake: tile -> empty @missing(tile)
+
+    @lights: tile -> (tile.has.power ? 'p' : '')+(tile.has.water ? 'w' : '')
+
+    @arriving: tiles tile ->
+
+        has = {}
+        for good in Object.keys(tile.has)
+            has[good] = true
+
+        for dir,side in kometiles.DIRS
+            [dx dy] = dir
+            other = tiles["#{tile.x+dx} #{tile.y+dy}"]
+            continue if not other
+            line = @edge tile side
+            for good in Object.keys(other.has)
+                has[good] = true if @EDGE[good] == line
+
+        has
+
+    @step: tiles ->
+
+        list = Object.values tiles
+        next = list.map (tile) =>
+            has = @arriving tiles tile
+            if @isAwake(tile)
+                for good in @gives(tile)
+                    has[good] = true
+            has
+
+        changed = false
+        for tile,i in list
+            changed = true if Object.keys(next[i]).length > Object.keys(tile.has).length
+            tile.has = next[i]
+        changed
+
+export kometflow

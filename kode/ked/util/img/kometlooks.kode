@@ -9,7 +9,6 @@ use ◆ sprite
     @GLASS: [22 24 30]
     @RED:   [255 38 22]
     @BLUE:  [40 120 255]
-    @GOLD:  [255 196 60]
     @AMBER: [255 160 20]
     @CELL:  [70 76 92]
     @SKY:   [150 185 235]
@@ -29,18 +28,13 @@ use ◆ sprite
 
     @LEVELS: ['star' 'nova' 'ball']
 
-    @KIND:  'asteroid'
-
-    @LOOKS: [
-        {name:'slab'    text:'flat, exact squares'    round:0.28 margin:0    rough:0    wide:0.12 tall:0.05}
-        {name:'pebble'  text:'rounder, soft edge'     round:0.5  margin:0.06 rough:0    wide:0.5  tall:0.2 }
-        {name:'dome'    text:'curved all over'        round:0.4  margin:0.06 rough:0    wide:0.5  tall:0.2  dome:0.9}
-        {name:'rough'   text:'broken edge'            round:0.3  margin:0.14 rough:0.4  wide:0.5  tall:0.25}
-        {name:'tiles'   text:'grooves show the grid'  round:0.28 margin:0    rough:0    wide:0.12 tall:0.05 groove:true}
-        {name:'plateau' text:'a level on a boulder'   round:0.3  margin:0.32 rough:0.35 wide:0.6  tall:0.4  plateau:true}
-        ]
-
 #!shape
+
+    @asleep: spot ->
+
+        [color h glow gloss solid low] = spot
+        ⮐ spot if not glow
+        [color.map((c) -> 6+c*0.16) h 0 (gloss ? 0) solid low]
 
     @soft: d h w ->
 
@@ -184,11 +178,12 @@ use ◆ sprite
 
 #!dock
 
-    @dock: u v x y ->
+    @dock: u v x y live ->
 
         d = @square x y @HAB @HAB*0.37
         ⮐ null if d > 0
-        @frame(d) ? @shuttle(abs(u) v) ? @corners(abs(u) v)
+        ship = live ? @shuttle(abs(u) v) : null
+        @frame(d) ? ship ? @corners(abs(u) v)
 
     @round: a b r -> min(-r max(a b))+Math.hypot(max(0 a+r) max(0 b+r))
 
@@ -260,11 +255,11 @@ use ◆ sprite
         ⮐ null if d > 0
         @crystal x y @frame(d) ? @spiral(x y -d-0.05)
 
-    @factory: x y ->
+    @factory: x y live ->
 
         d = @square x y @HAB @HAB*0.37
         ⮐ null if d > 0
-        @frame(d) ? @crusher(x y)
+        @frame(d) ? @crusher(x y live)
 
     @frame: d ->
 
@@ -340,7 +335,7 @@ use ◆ sprite
         ⮐ base if not dark
         [[base[0][0]*0.3 base[0][1]*0.13 base[0][2]*0.06] z]
 
-    @crusher: x y ->
+    @crusher: x y live ->
 
         R   = 0.125
         v   = abs(y)-0.137
@@ -350,8 +345,8 @@ use ◆ sprite
         tx  = x/0.085+(row%2 ? 0.5 : 0)
         tx -= Math.round tx
         h   = -0.1+Math.sqrt(R*R-v*v)
-        ⮐ [@SNOW h+0.03] if max(abs(tx) abs(at-row)) < 0.27
-        [@STEEL h]
+        ⮐ [(live ? @SNOW : @CELL) h+0.03] if max(abs(tx) abs(at-row)) < 0.27
+        [(live ? @STEEL : @GLASS) h]
 
 #!hub
 

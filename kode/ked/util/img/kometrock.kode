@@ -1,4 +1,4 @@
-use ◆ kometlooks sprite
+use ◆ sprite
 
 ■kometrock
 
@@ -85,26 +85,12 @@ use ◆ kometlooks sprite
         b = sprite.box x y 1.5 2.5 r
         max(r min(a b))-Math.hypot(max(0 r-a) max(0 r-b))
 
-    @asteroid: size span seed look ->
-
-        {round margin rough wide tall groove plateau dome} = kometlooks.LOOKS[look-1]
+    @asteroid: size span seed ->
 
         @paint size 'asteroid' span seed (u v) =>
 
-            x = u*span
-            y = v*span
-            e = @outline x y round
-            d = e-margin
-            d += rough*(sprite.noise(x*1.1+20 y*1.1+20 seed)-0.5+0.35*(sprite.noise(x*4+20 y*4+20 seed)-0.5)) if rough
-
-            t = clamp 0 1 -d/wide
-            h = tall*Math.sqrt(1-(1-t)*(1-t))
-            h -= dome*(x*x+y*y)/9                if dome
-            h += 0.07*clamp(0 1 -e/0.07) if plateau
-            if groove
-                g  = min abs(x-0.5-Math.round(x-0.5)) abs(y-0.5-Math.round(y-0.5))
-                h -= 0.035*Math.exp(-g*g/0.0008)
-
-            [h/span clamp(0 1 0.5-d*size/span)]
+            d = @outline u*span v*span 0.28
+            t = clamp 0 1 -d/0.12
+            [0.05*Math.sqrt(1-(1-t)*(1-t))/span clamp(0 1 0.5-d*size/span)]
 
 export kometrock
