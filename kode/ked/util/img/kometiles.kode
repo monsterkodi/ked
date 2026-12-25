@@ -1,4 +1,4 @@
-use ◆ kometlooks kometrock sprite
+use ◆ kometcrew kometlooks kometrock sprite
 
 ■kometiles
 
@@ -125,6 +125,10 @@ use ◆ kometlooks kometrock sprite
 
     @asteroid: size span seed -> kometrock.asteroid size span seed
     @ground:   size span      -> kometrock.ground size span
+
+#!crew
+
+    @crew: size look spin -> kometcrew.crew size look spin
 
 #!space
 
