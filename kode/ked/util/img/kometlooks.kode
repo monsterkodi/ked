@@ -29,15 +29,15 @@ use ◆ sprite
 
     @LEVELS: ['star' 'nova' 'ball']
 
-    @KIND:  'card'
+    @KIND:  'asteroid'
 
     @LOOKS: [
-        {name:'glass'    text:'black with a fine line'  back:1 line:0.006 gap:0   }
-        {name:'corners'  text:'no box, just corners'    back:0 line:0.009 gap:0.25}
-        {name:'monolith' text:'black, a light below'    back:1 line:0     bar:0.2 }
-        {name:'bay'      text:'a raised white frame'    raised:true               }
-        {name:'chip'     text:'cut out of the rock'     back:1 line:0.009 gap:0.25 chip:true}
-        {name:'shine'    text:'a soft light behind it'  back:0 line:0     fill:0.2}
+        {name:'slab'    text:'flat, exact squares'    round:0.28 margin:0    rough:0    wide:0.12 tall:0.05}
+        {name:'pebble'  text:'rounder, soft edge'     round:0.5  margin:0.06 rough:0    wide:0.5  tall:0.2 }
+        {name:'dome'    text:'curved all over'        round:0.4  margin:0.06 rough:0    wide:0.5  tall:0.2  dome:0.9}
+        {name:'rough'   text:'broken edge'            round:0.3  margin:0.14 rough:0.4  wide:0.5  tall:0.25}
+        {name:'tiles'   text:'grooves show the grid'  round:0.28 margin:0    rough:0    wide:0.12 tall:0.05 groove:true}
+        {name:'plateau' text:'a level on a boulder'   round:0.3  margin:0.32 rough:0.35 wide:0.6  tall:0.4  plateau:true}
         ]
 
 #!shape

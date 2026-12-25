@@ -115,8 +115,8 @@ use ◆ kometlooks kometrock sprite
 
 #!rock
 
-    @asteroid: size span seed -> kometrock.asteroid size span seed
-    @ground:   size span      -> kometrock.ground size span
+    @asteroid: size span seed look -> kometrock.asteroid size span seed look
+    @ground:   size span           -> kometrock.ground size span
 
 #!space
 
@@ -136,34 +136,15 @@ use ◆ kometlooks kometrock sprite
             e = Math.hypot(@box(u v 0.42 0.42 0.15) max(0 0.23-min(u v)))-0.011
             [color 1 max(sprite.cover(e*size) 0.4*Math.exp(-max(0 e)/0.02))]
 
-    @card: size lit look ->
-
-        {back line gap bar fill raised} = kometlooks.LOOKS[look-1]
-        ⮐ @tray(size lit) if raised
+    @card: size lit ->
 
         sprite.paint size size 'card' (x y) =>
 
-            u = abs (x+0.5)/size-0.5
-            v = abs (y+0.5)/size-0.5
-            d = @box u v 0.46 0.46 0.12
-            e = 9
-            e = Math.hypot(d max(0 gap-min(u v)))-line                if line
-            e = @box(u (y+0.5)/size-0.955 bar 0.009 0.009)            if bar and lit
+            d = @box (x+0.5)/size-0.5 (y+0.5)/size-0.5 0.46 0.46 0.12
+            e = abs(d)-0.006
             shine = max sprite.cover(e*size) (lit ? 0.4*Math.exp(-max(0 e)/0.014) : 0)
-            tone  = lit ? 1 : 0.42
-            cover = sprite.cover d*size
-            ⮐ [[250 251 255] 1 fill*cover*tone] if fill
-            [[10+240*shine*tone 11+240*shine*tone 14+241*shine*tone] 1 max(back*cover shine)]
-
-    @tray: size lit ->
-
-        snow = kometlooks.SNOW.map (c) -> c*(lit ? 1 : 0.4)
-        spot = (x y) =>
-            d = @box x y 0.47 0.47 0.13
-            ⮐ null if d > 0
-            edge = d/0.018+1
-            d > -0.036 ? [snow 0.06-0.014*edge*edge] : [[14 16 20] 0]
-        sprite.relief size 'komet card' spot 2 0.94 kometlooks.SUN
+            tone  = 240*shine*(lit ? 1 : 0.42)
+            [[10+tone 11+tone 14+tone] 1 max(sprite.cover(d*size) shine)]
 
 #!get
 
