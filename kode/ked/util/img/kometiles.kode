@@ -127,31 +127,43 @@ use ◆ kometlooks kometrock sprite
             r = Math.hypot((x+0.5)/size*2-1 (y+0.5)/size*2-1)
             [color 1 min(1 1.3*Math.exp(-r*r*5)*clamp(0 1 (1.2-r)*3))]
 
-    @frame: size color look ->
-
-        {line gap dots glow fill} = kometlooks.LOOKS[look-1]
+    @frame: size color ->
 
         sprite.paint size size 'frame' (x y) =>
 
             u = abs (x+0.5)/size-0.5
             v = abs (y+0.5)/size-0.5
-            d = @box u v 0.42 0.42 0.15
-            e = dots ? @box(u-0.36 v-0.36 dots dots dots*0.4) : Math.hypot(d max(0 gap-min(u v)))-line
-            [color 1 max(clamp(0 1 0.5-e*size) glow*Math.exp(-max(0 e)/0.02) fill*sprite.cover(d*size))]
+            e = Math.hypot(@box(u v 0.42 0.42 0.15) max(0 0.23-min(u v)))-0.011
+            [color 1 max(sprite.cover(e*size) 0.4*Math.exp(-max(0 e)/0.02))]
 
-    @card: size color lit ->
+    @card: size lit look ->
+
+        {back line gap bar fill raised} = kometlooks.LOOKS[look-1]
+        ⮐ @tray(size lit) if raised
 
         sprite.paint size size 'card' (x y) =>
 
-            u = (x+0.5)/size-0.5
-            v = (y+0.5)/size-0.5
-            d = @box u v 0.495 0.495 0.07
-            fill = sprite.cover d*size
-            rim  = clamp 0 1 0.5+(d+0.016)*size
-            tone = 0.9-0.5*v
-            back = [26 28 40].map (c) -> c*tone
-            edge = color.map (c) -> c*(lit ? 1 : 0.45)
-            [back.map((c i) -> c*(1-rim)+edge[i]*rim) 1 fill]
+            u = abs (x+0.5)/size-0.5
+            v = abs (y+0.5)/size-0.5
+            d = @box u v 0.46 0.46 0.12
+            e = 9
+            e = Math.hypot(d max(0 gap-min(u v)))-line                if line
+            e = @box(u (y+0.5)/size-0.955 bar 0.009 0.009)            if bar and lit
+            shine = max sprite.cover(e*size) (lit ? 0.4*Math.exp(-max(0 e)/0.014) : 0)
+            tone  = lit ? 1 : 0.42
+            cover = sprite.cover d*size
+            ⮐ [[250 251 255] 1 fill*cover*tone] if fill
+            [[10+240*shine*tone 11+240*shine*tone 14+241*shine*tone] 1 max(back*cover shine)]
+
+    @tray: size lit ->
+
+        snow = kometlooks.SNOW.map (c) -> c*(lit ? 1 : 0.4)
+        spot = (x y) =>
+            d = @box x y 0.47 0.47 0.13
+            ⮐ null if d > 0
+            edge = d/0.018+1
+            d > -0.036 ? [snow 0.06-0.014*edge*edge] : [[14 16 20] 0]
+        sprite.relief size 'komet card' spot 2 0.94 kometlooks.SUN
 
 #!get
 

@@ -32,15 +32,7 @@ use ..             ◆ editor mode
         ['farm'    'h-hw' 1  2 3]
         ]
 
-    @PLAY: [
-        ['dock' 'h-p-' 2  1 0]
-        ['tank' 'w-w-' 1  0 1]
-        ['farm' 'h-hw' 0  1 1]
-        ['hub'  'hphw' 0  1 2]
-        ['hab'  'hwhp' 0  1 3]
-        ]
-
-    @SPOTS: [['HINT' 0 2] ['HINT' 2 3] ['GOOD' 0 1] ['BAD' 2 2]]
+    @HANDS: [['mine' 'hab' 'reactor'] ['tank' 'farm' 'dock'] ['solar' 'factory' 'line']]
 
     @: @state ->
 
@@ -265,7 +257,7 @@ use ..             ◆ editor mode
         @cols  = cols
         @rows  = rows
         @size  = Math.floor rows*ch/(komet.SPAN+2)
-        @card  = @size+24
+        @card  = Math.round @size*1.2
         @table = (y+rows-Math.ceil(@card/ch)-2)*ch
         @midX  = Math.round (x+cols/2)*cw
         @midY  = Math.round (y*ch+@table)/2
@@ -361,7 +353,7 @@ use ..             ◆ editor mode
         ⮐  if not card
 
         for [x y] in @spots card
-            @put 'frame' [@size komet.HINT @lookOf('frame')] @midX+x*@size @midY+y*@size -7
+            @put 'frame' [@size komet.HINT] @midX+x*@size @midY+y*@size -7
 
         ⮐  if not @hover
 
@@ -372,7 +364,7 @@ use ..             ◆ editor mode
         px   = @midX+x*@size
         py   = @midY+y*@size
         @paintTile card turn px py -6 if turn?
-        @put 'frame' [@size (turn? ? komet.GOOD : komet.BAD) @lookOf('frame')] px py -5
+        @put 'frame' [@size (turn? ? komet.GOOD : komet.BAD)] px py -5
 
     paintHand: cells ->
 
@@ -381,15 +373,21 @@ use ..             ◆ editor mode
         for card,i in @hand
             [x y] = @cardPos i
             lit   = i == @pick
-            color = card.color
-            turn  = lit ? @turn : 0
-            @put 'card' [@card color lit] x+@card/2 y+@card/2 -6
-            @put 'ground' [@size 1] x+@card/2 y+@card/2 -5 if card.where == 'rock'
-            @paintTile card turn x+@card/2 y+@card/2 -4
+            @paintCard card (lit ? @turn : 0) lit @size x+@card/2 y+@card/2 @lookOf('card')
 
             tx = Math.round((x+@card/2)/cw-card.name.length/2)-cells.x
             ty = Math.ceil((y+@card)/ch)-cells.y
-            @text cells tx ty card.name color if lit
+            @text cells tx ty card.name komet.WHITE if lit
+
+    paintCard: card turn lit size x y look ->
+
+        wide = Math.round size*1.2
+        chip = kometlooks.LOOKS[look-1].chip
+        rock = card.where == 'rock'
+
+        @put 'ground' [(chip ? Math.round(wide*0.92) : size) 1] x y (chip ? -6 : -5) if rock
+        @put 'card'   [wide lit (chip and rock ? 2 : look)] x y (chip ? -5 : -6)
+        @put 'tile'   [size card.kind card.edges turn @lookOf(card.kind card.level)] x y -4
 
     text: cells x y text fg scale=1 ->
 
@@ -497,17 +495,25 @@ use ..             ◆ editor mode
         @text cells x+1 3 look.text komet.GRAY
 
         module = kometcards.module kometlooks.KIND
-        @put 'ground' [2*size 1] px+1.5*size (cells.y+4)*ch+size -5 if module?.where != 'space'
+        ⮐ @paintHands index size px (cells.y+4)*ch if not module
+
+        @put 'ground' [2*size 1] px+1.5*size (cells.y+4)*ch+size -5 if module.where != 'space'
+        @put 'tile'   [2*size module.kind module.cards[0] 0 index] px+1.5*size (cells.y+4)*ch+size -4
         @put 'ground' [3*size 3] px+1.5*size py+2.5*size -5
 
-        if module
-            @put 'tile' [2*size module.kind module.cards[0] 0 index] px+1.5*size (cells.y+4)*ch+size -4
-        else
-            @put 'frame' [2*size komet.GOOD index] px+1.5*size (cells.y+4)*ch+size -4
-            for [state tx ty] in komet.SPOTS
-                @put 'frame' [size komet[state] index] px+(tx+0.5)*size py+(ty+0.5)*size -2
-
-        for [kind edges turn tx ty] in (module ? komet.SCENE : komet.PLAY)
+        for [kind edges turn tx ty] in komet.SCENE
             @put 'tile' [size kind edges turn @lookOf(kind 1 index)] px+(tx+0.5)*size py+(ty+0.5)*size ((kind in kometlooks.LARGE) ? -3 : -4)
+
+    paintHands: look size px py ->
+
+        cardOf = (kind) ->
+            module = kometcards.module kind
+            {kind:kind edges:module.cards[0] where:module.where level:1}
+
+        @paintCard cardOf('mine') 0 true Math.round(1.8*size) px+1.5*size py+1.1*size look
+
+        for hand,row in komet.HANDS
+            for kind,i in hand
+                @paintCard cardOf(kind) 0 i==row Math.round(0.8*size) px+(i+0.5)*size py+(2.9+1.15*row)*size look
 
 export komet

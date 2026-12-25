@@ -29,15 +29,15 @@ use ◆ sprite
 
     @LEVELS: ['star' 'nova' 'ball']
 
-    @KIND:  'frame'
+    @KIND:  'card'
 
     @LOOKS: [
-        {name:'corners' text:'like in the dock'     line:0.011 gap:0.23 glow:0.4  fill:0   }
-        {name:'thin'    text:'finer and shorter'    line:0.006 gap:0.29 glow:0.2  fill:0   }
-        {name:'filled'  text:'corners and a shine'  line:0.011 gap:0.23 glow:0.4  fill:0.14}
-        {name:'dots'    text:'four small lights'    dots:0.02           glow:0.5  fill:0   }
-        {name:'ring'    text:'a closed line'        line:0.006 gap:0    glow:0.3  fill:0   }
-        {name:'shine'   text:'no line at all'       line:0     gap:0    glow:0    fill:0.26}
+        {name:'glass'    text:'black with a fine line'  back:1 line:0.006 gap:0   }
+        {name:'corners'  text:'no box, just corners'    back:0 line:0.009 gap:0.25}
+        {name:'monolith' text:'black, a light below'    back:1 line:0     bar:0.2 }
+        {name:'bay'      text:'a raised white frame'    raised:true               }
+        {name:'chip'     text:'cut out of the rock'     back:1 line:0.009 gap:0.25 chip:true}
+        {name:'shine'    text:'a soft light behind it'  back:0 line:0     fill:0.2}
         ]
 
 #!shape
