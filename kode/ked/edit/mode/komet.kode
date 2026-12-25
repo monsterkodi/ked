@@ -1,4 +1,5 @@
 use ../../../kxk   ▪ post util
+use ../../util     ◆ kometcards
 use ../../util/img ◆ kometiles sprite stage
 use ..             ◆ editor mode
 
@@ -13,65 +14,9 @@ use ..             ◆ editor mode
     @BAD:   [240 90 90]
     @HINT:  [110 130 190]
 
-    @COLORS: {
-        hub:     [226 178 86]
-        hab:     [235 215 180]
-        farm:    [120 200 90]
-        reactor: [110 220 245]
-        solar:   [90 130 240]
-        mine:    [240 180 60]
-        factory: [225 130 80]
-        tank:    [120 185 240]
-        dock:    [220 110 130]
-        line:    [150 157 172]
-        }
-
-    @NAMES: {
-        hub:     'landing hub'
-        hab:     'habitat'
-        farm:    'greenhouse'
-        reactor: 'reactor'
-        solar:   'solar array'
-        mine:    'mine'
-        factory: 'factory'
-        tank:    'water tank'
-        dock:    'space dock'
-        line:    'junction'
-        }
-
-    @DECK: [
-        ['hab'     'h-hp' 'any'  ]
-        ['hab'     'hwhp' 'any'  ]
-        ['hab'     'hh-p' 'any'  ]
-        ['hab'     'h-wp' 'any'  ]
-        ['farm'    'h-hw' 'any'  ]
-        ['farm'    'h--w' 'any'  ]
-        ['farm'    'hwhw' 'any'  ]
-        ['reactor' 'p-p-' 'rock' ]
-        ['reactor' 'pppw' 'rock' ]
-        ['solar'   'p-p-' 'space']
-        ['solar'   'p---' 'space']
-        ['mine'    'h-p-' 'rock' ]
-        ['mine'    'hp--' 'rock' ]
-        ['factory' 'ph-h' 'any'  ]
-        ['factory' 'p-hw' 'any'  ]
-        ['tank'    'w-w-' 'any'  ]
-        ['tank'    'ww-p' 'any'  ]
-        ['dock'    'h---' 'space']
-        ['dock'    'h-p-' 'space']
-        ['line'    'p-p-' 'any'  ]
-        ['line'    'pp--' 'any'  ]
-        ['line'    'ppp-' 'any'  ]
-        ['line'    'w-w-' 'any'  ]
-        ['line'    'ww--' 'any'  ]
-        ['line'    'www-' 'any'  ]
-        ['line'    'h-h-' 'any'  ]
-        ['line'    'hh--' 'any'  ]
-        ['line'    'hhh-' 'any'  ]
-        ['line'    'pwpw' 'any'  ]
-        ['line'    'hphp' 'any'  ]
-        ['line'    'hwhw' 'any'  ]
-        ]
+    @WHITE: [225 228 236]
+    @BLOCK: [44 7]
+    @PLACE: {rock:'on the rock' space:'in space' any:'anywhere'}
 
     @: @state ->
 
@@ -84,6 +29,9 @@ use ..             ◆ editor mode
         @stage  = new stage @term
         @active = true
         @size   = null
+        @index  = true
+        @page   = 0
+        @deck   = kometcards.deck()
         @newGame()
         post.emit 'redraw'
 
@@ -155,10 +103,7 @@ use ..             ◆ editor mode
                 list.push [x y] if @turnAt(card x y)?
         list
 
-    draw: ->
-
-        [kind edges where] = komet.DECK[util.randInt(komet.DECK.length)]
-        {kind:kind edges:edges where:where}
+    draw: -> @deck[util.randInt(@deck.length)]
 
     deal: ->
 
@@ -198,15 +143,28 @@ use ..             ◆ editor mode
     onKey: key ->
 
         ⮐ false if not @active
+        ⮐ @onIndexKey key if @index
 
         switch key
             'esc'               ➜ @quit()
+            'i'                 ➜ @index = true
             'r' 'right' 'space' ➜ @rotate 1
             'left'              ➜ @rotate 3
             '1' '2' '3'         ➜ @choose int(key)-1
             'a'                 ➜ @grow()
             'd'                 ➜ @hand = []; @deal()
             'n'                 ➜ @newGame(); @deal()
+
+        post.emit 'redraw'
+        true
+
+    onIndexKey: key ->
+
+        switch key
+            'esc'                         ➜ @quit()
+            'i' 'space' 'return'          ➜ @index = false
+            'right' 'down' 'pagedown'     ➜ @page += 1
+            'left' 'up' 'pageup'          ➜ @page -= 1
 
         post.emit 'redraw'
         true
@@ -231,6 +189,10 @@ use ..             ◆ editor mode
     onMouse: event ->
 
         ⮐  if event.handled or not @size or not @state.cells.isInsideEvent(event)
+
+        if @index
+            post.emit 'focus' @state.owner() if event.type == 'press'
+            ⮐ redraw:true
 
         [px py] = event.pixel
         x       = Math.round (px-@midX)/@size
@@ -321,6 +283,8 @@ use ..             ◆ editor mode
         @editor().cursorIds = {}
         @stage.clear()
 
+        ⮐ @paintIndex cells if @index
+
         @paintStars cells
         @put 'asteroid' [Math.round(@size*komet.ROCK) @seed] @midX @midY -9
         @paintStation()
@@ -343,12 +307,12 @@ use ..             ◆ editor mode
             y     = cells.y*ch+20+sprite.hash(i 2 @seed)*(@rows*ch-40)
             @put 'star' [size color] x y -10
 
-    paintTile: tile turn x y z space -> @put 'tile' [@size tile.kind tile.edges turn space] x y z
+    paintTile: tile turn x y z -> @put 'tile' [@size tile.kind tile.edges turn] x y z
 
     paintStation: ->
 
         for key,tile of @tiles
-            @paintTile tile tile.turn @midX+tile.x*@size @midY+tile.y*@size -8 not @isRock(tile.x tile.y)
+            @paintTile tile tile.turn @midX+tile.x*@size @midY+tile.y*@size -8
 
     paintHover: ->
 
@@ -366,7 +330,7 @@ use ..             ◆ editor mode
         turn = @turnAt card x y
         px   = @midX+x*@size
         py   = @midY+y*@size
-        @paintTile card turn px py -6 not @isRock(x y) if turn?
+        @paintTile card turn px py -6 if turn?
         @put 'frame' [@size (turn? ? komet.GOOD : komet.BAD)] px py -5
 
     paintHand: cells ->
@@ -376,15 +340,74 @@ use ..             ◆ editor mode
         for card,i in @hand
             [x y] = @cardPos i
             lit   = i == @pick
-            color = komet.COLORS[card.kind]
+            color = card.color
             turn  = lit ? @turn : 0
-            @put 'card' [@card color lit] x+@card/2 y+@card/2 -5
-            @paintTile card turn x+@card/2 y+@card/2 -4 card.where != 'rock'
+            @put 'card' [@card color lit] x+@card/2 y+@card/2 -6
+            @put 'ground' [@size] x+@card/2 y+@card/2 -5 if card.where == 'rock'
+            @paintTile card turn x+@card/2 y+@card/2 -4
 
-            text = komet.NAMES[card.kind]
-            tx   = Math.round((x+@card/2)/cw-text.length/2)-cells.x
-            ty   = Math.ceil((y+@card)/ch)-cells.y
-            for char,c in text
-                cells.add_scaled tx+c ty char (lit ? color : komet.GRAY) @sky[ty*@cols+tx+c] 1 null 'b'
+            tx = Math.round((x+@card/2)/cw-card.name.length/2)-cells.x
+            ty = Math.ceil((y+@card)/ch)-cells.y
+            @text cells tx ty card.name color if lit
+
+    text: cells x y text fg scale=1 ->
+
+        for char in text
+            ⮐ x if x+scale > @cols or y+scale > @rows
+            x += cells.add_scaled x y char fg @sky[y*@cols+x] scale null 'b'
+        x
+
+#!index
+
+    paintIndex: cells ->
+
+        [bw bh] = komet.BLOCK
+        across  = clamp 1 3 Math.floor(@cols/bw)
+        down    = max 1 Math.floor((@rows-3)/bh)
+        pages   = Math.ceil kometcards.MODULES.length/(across*down)
+        @page   = clamp 0 pages-1 @page
+        left    = Math.floor (@cols-across*bw)/2
+
+        @text cells left+1 0 'komet' komet.WHITE 2
+
+        x = left+14
+        for line in kometcards.LINES
+            x = 3+@text(cells x 1 "━ #{line[0]}" kometcards.GOODS[line[1]])
+
+        hint = pages > 1 ? "page #{@page+1}/#{pages}   space plays" : 'space plays'
+        @text cells left+across*bw-hint.length-2 1 hint komet.GRAY
+
+        first = @page*across*down
+        for module,i in kometcards.MODULES[first...first+across*down]
+            @paintModule cells module left+(i%across)*bw 3+Math.floor(i/across)*bh
+
+    paintModule: cells module x y ->
+
+        [cw ch] = @term.cellsz
+        size    = 5*ch
+        step    = Math.ceil(size/cw)+1
+
+        for edges,i in module.cards
+            px = (cells.x+x+1+i*step)*cw+size/2
+            py = (cells.y+y)*ch+size/2
+            @put 'ground' [size] px py -5 if module.where == 'rock'
+            @put 'tile' [size module.kind edges 0] px py -4
+
+        if module.cards.length > 1
+            tx = @text cells x+1 y+5 module.name module.color
+            ⮐ @text cells tx+1 y+5 module.text komet.WHITE
+
+        x += step+2
+        @text cells x y   module.name module.color
+        @text cells x y+1 module.text komet.WHITE
+
+        for [word goods] in [['needs' module.needs] ['gives' module.gives]]
+            continue if empty goods
+            tx = 1+@text(cells x y+2 word komet.GRAY)
+            for good in goods
+                tx = 1+@text(cells tx y+2 good kometcards.GOODS[good])
+            y += 1
+
+        @text cells x y+2 komet.PLACE[module.where] komet.GRAY
 
 export komet

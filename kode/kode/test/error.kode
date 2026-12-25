@@ -15,6 +15,7 @@ plain = c ->
         - `rows[i..i+4]` silently compiles to `rows.slice(i, i + 4)`, which leaves out the last row. `..` should include it
         - `for [a b],i in` compiles to `undefined = list[i]`
         - `-(x)**2` compiles to JavaScript that doesn't load, because it needs extra parentheses
+        - `a in [1 2] ? 3 : 4` is read as `a in ([1 2] ? 3 : 4)`
 ###  
   
   ▸ assignment chain

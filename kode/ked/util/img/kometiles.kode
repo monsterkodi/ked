@@ -41,6 +41,7 @@ use ◆ sprite
             else
                 d = abs Math.hypot(u-path.x v-path.y)-0.5
                 t = Math.atan2(abs(v-path.y) abs(u-path.x))*0.5
+                t = min t Math.PI/4-t
             if d < best
                 best = d
                 at   = t
@@ -99,15 +100,6 @@ use ◆ sprite
         ⮐ null if r > 0.4
         ⮐ [@METAL 0.026 0 0.3] if r > 0.375
         @panel u v seed
-
-    @truss: u v seed ->
-
-        d = @box u v 0.485 0.485 0.09
-        ⮐ null if d > 0
-        ⮐ [@METAL 0.034 0 0.4] if d > -0.035
-        ⮐ @panel u v seed       if Math.hypot(u v) < 0.36
-        ⮐ [@METAL 0.028 0 0.4] if abs(abs(u)-abs(v)) < 0.022
-        null
 
 #!modules
 
@@ -225,8 +217,7 @@ use ◆ sprite
             continue if best and best[1] > h
             band = abs(v-cy) < 0.016
             best = [band ? @WATER : [178 212 236] h (band ? 0.7 : 0) 1]
-        ⮐ best if best
-        r < 0.3 ? [@DARK 0.04 0 0.2] : null
+        best
 
     @dock: u v r a ->
 
@@ -269,7 +260,7 @@ use ◆ sprite
 
 #!tile
 
-    @tile: size kind edges turn space ->
+    @tile: size kind edges turn ->
 
         seed  = kind.length*7+edges.charCodeAt(0)
         pipes = @pathsFor kind edges 'w'
@@ -297,7 +288,8 @@ use ◆ sprite
                 top   = spot if spot and (not top or spot[1] > top[1])
 
             ⮐ top if top
-            space ? @truss(u v seed) : kind == 'line' ? null : @pad(u v seed)
+            ⮐ @pad(u v seed) if kind in ['hub' 'reactor' 'mine']
+            null
 
 #!rock
 
@@ -330,6 +322,16 @@ use ◆ sprite
                 h += c.r*0.13*Math.exp(-20*(q-1)*(q-1))
 
             [@ROCK.map((c) -> c*tone) h 0 0 clamp(0 1 (edge-r)*size+0.5)]) 1 0
+
+    @ground: size ->
+
+        sprite.relief size 'ground' ((u v) =>
+
+            d = @box u v 0.49 0.49 0.09
+            ⮐ null if d > 0.01
+            grain = sprite.grain u*2.4+20 v*2.4+20 5
+            fine  = sprite.noise u*20+60 v*20+60 5
+            [@ROCK.map((c) -> c*(0.5+0.42*grain+0.1*fine)) 0.1*grain+0.012*fine 0 0 clamp(0 1 0.5-d*size)]) 1 0
 
 #!space
 
