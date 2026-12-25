@@ -71,7 +71,7 @@ use ◆ kometlooks kometrock sprite
 
     @hab: u v -> kometlooks.hab u v
 
-    @farm: u v r a look -> kometlooks.farm look u v r a
+    @farm: u v r a look x y -> kometlooks.farm look x y r
 
     @reactor: u v r a ->
 
@@ -193,15 +193,17 @@ use ◆ kometlooks kometrock sprite
         tubes = @pathsFor kind edges 'h'
         open  = kind in ['hub' 'hab' 'farm' 'mine']
 
-        shape = (u v) =>
+        shape = (x y) =>
 
+            u = x
+            v = y
             for i in 0...turn
                 [u v] = [v -u]
 
             r = Math.hypot u v
             a = Math.atan2 v u
 
-            top = @[kind] u v r a look
+            top = @[kind] u v r a look x y
             ⮐ top if top and (open or top[1] > 0.17)
 
             line = null
