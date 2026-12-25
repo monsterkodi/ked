@@ -29,6 +29,52 @@ use ◆ koaltiles
             alpha = clamp 0 1 r-Math.hypot(dx dy)+0.5
             [color 1.15-0.6*(y+0.5)/h alpha]
 
+    @INK: [22 22 32]
+
+    @dot: u v x y r -> Math.hypot(u-x v-y)-r
+
+    @bar: u v line r ->
+
+        [x1 y1 x2 y2] = line
+        dx = x2-x1
+        dy = y2-y1
+        t  = clamp 0 1 ((u-x1)*dx+(v-y1)*dy)/(dx*dx+dy*dy)
+        Math.hypot(u-x1-t*dx v-y1-t*dy)-r
+
+    @sign: kind u v ->
+
+        side = abs u
+
+        switch kind
+
+            'multi' ➜ ⮐ min @dot(u v 0 -0.36 0.23) @dot(side v 0.38 0.27 0.23)
+            'wide'  ➜ ⮐ min @bar(side abs(v) [0 0 0.58 0] 0.09) @bar(side abs(v) [0.58 0 0.3 0.28] 0.09)
+            'net'   ➜ ⮐ min @dot(u v 0 -0.26 0.23) @bar(side v [0 0.34 0.08 0.34] 0.09) @bar(side v [0.42 0.34 0.52 0.34] 0.09)
+
+            'fire'
+                ⮐ @dot(u v 0 0.2 0.4) if v > 0.2
+                ⮐ -0.65-v if v < -0.65
+                bend = 0.2*Math.pow(0.2-v 2)
+                ⮐ abs(u-bend)-0.4*Math.sin((v+0.7)/0.9*Math.PI/2)
+
+            'glue'
+                arch = v < -0.1 ? Math.hypot(u v+0.1)-0.36 : side-0.36
+                ⮐ Math.hypot(arch max(0 v-0.42))-0.14
+
+    @badge: d kind color ->
+
+        koaltiles.paint d d kind (x y) ->
+
+            u     = (x+0.5)/d*2-1
+            v     = (y+0.5)/d*2-1
+            r     = Math.hypot u v
+            alpha = clamp 0 1 (1-r)*d/2+0.5
+            ⮐ [color 0 0] if alpha <= 0
+
+            light = 0.95-0.2*v-0.35*Math.pow(min(1 r) 6)
+            ink   = clamp 0 1 0.5-jolttiles.sign(kind u v)*d/2
+            [color.map((c i) -> c*light*(1-ink)+jolttiles.INK[i]*ink) 1 alpha]
+
     @get: t kind w h color ->
 
         if not (t.cellsz eql @cellsz)
@@ -41,5 +87,6 @@ use ◆ koaltiles
         @cache[key] ?= switch kind
             'ball'   ➜ @ball w color
             'paddle' ➜ @paddle w h color
+                     ➜ @badge w kind color
 
 export jolttiles

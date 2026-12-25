@@ -4,7 +4,6 @@ var jolt
 
 import kxk from "../../../kxk.js"
 let post = kxk.post
-let kseg = kxk.kseg
 
 import config from "../../util/config.js"
 import sound from "../../util/sound.js"
@@ -33,13 +32,14 @@ jolt = (function ()
     jolt["LONG"] = 10
     jolt["LIGHT"] = 2
     jolt["ROT"] = 10
-    jolt["SECONDS"] = {wide:15,fire:18}
-    jolt["COLORS"] = {wide:[120,220,140],multi:[120,190,255],fire:[255,150,60],net:[230,130,255]}
+    jolt["DROP"] = 1.5
+    jolt["SECONDS"] = {wide:15,fire:18,glue:18}
+    jolt["COLORS"] = {wide:[120,220,140],multi:[120,190,255],fire:[255,150,60],net:[230,130,255],glue:[250,225,90]}
+    jolt["SIGNS"] = {wide:'↔',multi:'∴',fire:'▲',net:'┄',glue:'∩'}
     jolt["GOLD"] = [255,205,90]
     jolt["GRAY"] = [130,130,145]
     jolt["BALL"] = [235,235,245]
     jolt["SAVE"] = 'editor▸jolt▸best'
-    jolt["POWERS"] = {wide:['->','=>','function','def','fn','func'],multi:['for','while','each','loop'],fire:['if','else','switch','when','case','unless','elif'],net:['⮐','return']}
     function jolt (state)
     {
         this.state = state
@@ -53,13 +53,13 @@ jolt = (function ()
 
     jolt.prototype["start"] = function ()
     {
-        var _46_27_
+        var _42_27_
 
         this.bricks = null
         this.phase = 'start'
         this.held = []
         this.push = 0
-        this.over = ((_46_27_=this.editor()) != null ? _46_27_.hover : undefined)
+        this.over = ((_42_27_=this.editor()) != null ? _42_27_.hover : undefined)
         this.veiled = false
         this.paused = false
         this.lives = jolt.LIVES
@@ -152,9 +152,7 @@ jolt = (function ()
         this.debris = []
         this.drops = []
         this.balls = []
-        this.wide = 0
-        this.fire = 0
-        this.net = false
+        this.clearPowers()
         this.width = jolt.PADDLE
         this.x = cols / 2
         this.fresh = true
@@ -345,7 +343,7 @@ jolt = (function ()
 
     jolt.prototype["build"] = function (glyphs)
     {
-        var brick, g, hits, last, starts, widest, _254_24_
+        var brick, g, hits, last, starts, widest, _248_24_
 
         this.bricks = []
         starts = {}
@@ -355,7 +353,7 @@ jolt = (function ()
         for (var _a_ = 0; _a_ < list.length; _a_++)
         {
             g = list[_a_]
-            starts[g.y] = ((_254_24_=starts[g.y]) != null ? _254_24_ : g.x / (4 * g.scale))
+            starts[g.y] = ((_248_24_=starts[g.y]) != null ? _248_24_ : g.x / (4 * g.scale))
             widest = _k_.max(widest,g.x + g.w)
             if (last && last.y === g.y && last.scale === g.scale && last.x + last.w === g.x && last.glyphs.length < jolt.LONG && last.fg.join() === g.fg.join())
             {
@@ -407,25 +405,35 @@ jolt = (function ()
         this.combo = 0
         this.idle = 0
         this.drops = []
-        this.fire = 0
-        this.balls = [{x:this.x,y:0,vx:0,vy:-1}]
+        this.balls = [{x:this.x,y:0,vx:0,vy:-1,stuck:0}]
         return this.movePaddle(0)
+    }
+
+    jolt.prototype["clearPowers"] = function ()
+    {
+        this.wide = 0
+        this.fire = 0
+        this.glue = 0
+        this.net = false
+        this.stock = {fire:0,glue:0}
+        this.bag = []
+        return this.broken = 0
     }
 
     jolt.prototype["wake"] = function ()
     {
-        var _298_15_
+        var _301_15_
 
         if (this.phase === 'done')
         {
             return
         }
-        return this.timer = ((_298_15_=this.timer) != null ? _298_15_ : setTimeout(this.tick,((this.paused ? 100 : jolt.FRAME))))
+        return this.timer = ((_301_15_=this.timer) != null ? _301_15_ : setTimeout(this.tick,((this.paused ? 100 : jolt.FRAME))))
     }
 
     jolt.prototype["tick"] = function ()
     {
-        var dt, now, _306_37_
+        var dt, now, _309_37_
 
         this.timer = null
         if (this.phase === 'done')
@@ -433,7 +441,7 @@ jolt = (function ()
             return
         }
         now = performance.now()
-        dt = _k_.min(0.05,(now - (((_306_37_=this.last) != null ? _306_37_ : now))) / 1000)
+        dt = _k_.min(0.05,(now - (((_309_37_=this.last) != null ? _309_37_ : now))) / 1000)
         this.last = now
         if (!(this.term.hasFocus && this.editor().hasFocus()))
         {
@@ -456,8 +464,12 @@ jolt = (function ()
     {
         var ball, goal
 
-        this.wide = _k_.max(0,this.wide - dt)
-        this.fire = _k_.max(0,this.fire - dt)
+        if (this.phase === 'play')
+        {
+            this.wide = _k_.max(0,this.wide - dt)
+            this.fire = _k_.max(0,this.fire - dt)
+            this.glue = _k_.max(0,this.glue - dt)
+        }
         this.slide = _k_.max(0,this.slide - dt * this.limit / 0.6)
         goal = (this.wide > 0 ? jolt.WIDE : jolt.PADDLE)
         this.width = (this.width < goal ? _k_.min(goal,this.width + 40 * dt) : _k_.max(goal,this.width - 40 * dt))
@@ -465,6 +477,7 @@ jolt = (function ()
         {
             this.pushPaddle(dt)
         }
+        this.movePaddle(0)
         this.moveDebris(dt)
         switch (this.phase)
         {
@@ -516,14 +529,21 @@ jolt = (function ()
 
     jolt.prototype["movePaddle"] = function (dx)
     {
-        var half
+        var ball, half
 
         half = this.width / 2
         this.x = _k_.clamp(half,this.court - half,this.x + dx)
-        if (this.phase === 'ready')
+        var list = _k_.list(this.balls)
+        for (var _a_ = 0; _a_ < list.length; _a_++)
         {
-            this.balls[0].x = this.x
-            return this.balls[0].y = this.deck - jolt.RADIUS / 2
+            ball = list[_a_]
+            if (!(ball.stuck != null))
+            {
+                continue
+            }
+            ball.stuck = _k_.clamp(-half,half,ball.stuck)
+            ball.x = _k_.clamp(jolt.RADIUS,this.court - jolt.RADIUS,this.x + ball.stuck)
+            ball.y = this.deck - jolt.RADIUS / 2
         }
     }
 
@@ -534,7 +554,29 @@ jolt = (function ()
             return
         }
         this.phase = 'play'
-        this.aim(this.balls[0],0.25 * ((Math.random() < 0.5 ? 1 : -1)))
+        this.balls[0].stuck = this.width / 8 * ((Math.random() < 0.5 ? 1 : -1))
+        return this.letGo()
+    }
+
+    jolt.prototype["letGo"] = function ()
+    {
+        var ball, stuck
+
+        stuck = this.balls.filter(function (ball)
+        {
+            return (ball.stuck != null)
+        })
+        if (_k_.empty(stuck))
+        {
+            return
+        }
+        var list = _k_.list(stuck)
+        for (var _a_ = 0; _a_ < list.length; _a_++)
+        {
+            ball = list[_a_]
+            this.aim(ball,ball.stuck / (this.width / 2))
+            ball.stuck = null
+        }
         return this.hear('launch',null,this.x)
     }
 
@@ -560,6 +602,10 @@ jolt = (function ()
     {
         var count, i, low, r, step, way, x, y
 
+        if ((ball.stuck != null))
+        {
+            return
+        }
         r = jolt.RADIUS
         way = this.speed() * dt
         count = Math.ceil(way / 0.4)
@@ -606,6 +652,10 @@ jolt = (function ()
                 if (y + r / 2 <= this.deck + 0.6 && low >= this.deck && Math.abs(ball.x - this.x) <= this.width / 2 + r)
                 {
                     this.bounce(ball)
+                    if ((ball.stuck != null))
+                    {
+                        return
+                    }
                 }
                 else if (this.net && low >= this.deck + 1.5)
                 {
@@ -628,6 +678,11 @@ jolt = (function ()
         ball.y = this.deck - jolt.RADIUS / 2
         this.aim(ball,_k_.clamp(-1,1,(ball.x - this.x) / (this.width / 2)))
         this.combo = 0
+        if (this.glue > 0)
+        {
+            ball.stuck = _k_.clamp(-this.width / 2,this.width / 2,ball.x - this.x)
+            return this.hear('stick',null,ball.x)
+        }
         return this.hear('paddle',null,ball.x)
     }
 
@@ -659,7 +714,7 @@ jolt = (function ()
 
     jolt.prototype["break"] = function (brick)
     {
-        var g, power
+        var g
 
         this.put(brick,null)
         this.bricks.splice(this.bricks.indexOf(brick),1)
@@ -667,53 +722,61 @@ jolt = (function ()
         this.score += brick.glyphs.length * (1 + Math.floor(this.combo / 5))
         this.best = _k_.max(this.best,this.score)
         this.hear('brick',_k_.min(this.combo,joltsounds.SCALE.length) - 1,brick.x)
-        power = this.powerOf(brick.word)
-        if (power && !this.drops.some(function (drop)
-            {
-                return drop.power === power
-            }))
+        var list = _k_.list(brick.glyphs)
+        for (var _a_ = 0; _a_ < list.length; _a_++)
         {
-            this.drops.push({power:power,word:brick.word,x:brick.x + brick.w / 2,y:brick.y})
+            g = list[_a_]
+            this.scatter(g,0.7)
         }
-        else
-        {
-            var list = _k_.list(brick.glyphs)
-            for (var _a_ = 0; _a_ < list.length; _a_++)
-            {
-                g = list[_a_]
-                this.scatter(g,0.7)
-            }
-        }
+        this.dropFrom(brick)
         if (this.bricks.length <= this.few)
         {
             return this.win()
         }
     }
 
+    jolt.prototype["dropFrom"] = function (brick)
+    {
+        var every, half, power, rest
+
+        this.broken += 1
+        every = _k_.max(1,Math.round(config.get('jolt.multiball')))
+        rest = this.broken % every
+        power = 'multi'
+        if (rest !== 0)
+        {
+            if (rest !== Math.floor(every / 2))
+            {
+                return
+            }
+            if (_k_.empty(this.bag))
+            {
+                this.bag = ['wide','net','fire','glue'].sort(function ()
+                {
+                    return Math.random() - 0.5
+                })
+            }
+            power = this.bag.pop()
+        }
+        half = this.dropWidth() / 2
+        return this.drops.push({power:power,x:_k_.clamp(half,this.court - half,brick.x + brick.w / 2),y:brick.y + brick.h / 2})
+    }
+
     jolt.prototype["rot"] = function (dt)
     {
-        this.idle += dt
+        if (this.balls.some(function (ball)
+            {
+                return !(ball.stuck != null)
+            }))
+        {
+            this.idle += dt
+        }
         if (this.idle < jolt.ROT)
         {
             return
         }
         this.idle = jolt.ROT * 0.7
         return this.break(this.bricks[Math.floor(Math.random() * this.bricks.length)])
-    }
-
-    jolt.prototype["powerOf"] = function (word)
-    {
-        var power, words
-
-        for (power in jolt.POWERS)
-        {
-            words = jolt.POWERS[power]
-            if (_k_.in(word,words))
-            {
-                return power
-            }
-        }
-        return (/^[\d.]+$/.test(word) ? 'multi' : null)
     }
 
     jolt.prototype["win"] = function ()
@@ -744,6 +807,8 @@ jolt = (function ()
     {
         this.lives -= 1
         this.wide = 0
+        this.fire = 0
+        this.glue = 0
         this.keepBest()
         if (this.lives > 0)
         {
@@ -767,7 +832,7 @@ jolt = (function ()
         this.lives = jolt.LIVES
         this.score = 0
         this.lap = 0
-        this.net = false
+        this.clearPowers()
         this.fresh = true
         if ((this.next != null))
         {
@@ -778,12 +843,12 @@ jolt = (function ()
 
     jolt.prototype["moveDrops"] = function (dt)
     {
+        var half
+
+        half = this.dropWidth() / 2
         return this.drops = this.drops.filter((function (drop)
         {
-            var half
-
             drop.y += jolt.FALL * dt
-            half = this.widthOf(drop.word) / 2 + 1
             if ((this.deck - 0.5 <= drop.y && drop.y <= this.deck + 0.8) && Math.abs(drop.x - this.x) <= this.width / 2 + half)
             {
                 this.catch(drop.power)
@@ -799,6 +864,11 @@ jolt = (function ()
 
         this.score += 25
         this.best = _k_.max(this.best,this.score)
+        if ((this.stock[power] != null))
+        {
+            this.stock[power] += 1
+            return this.hear('pick',null,this.x)
+        }
         this.hear(power,null,this.x)
         switch (power)
         {
@@ -807,9 +877,6 @@ jolt = (function ()
 
             case 'wide':
                 return this.wide = jolt.SECONDS.wide
-
-            case 'fire':
-                return this.fire = jolt.SECONDS.fire
 
             case 'multi':
                 source = this.balls[0]
@@ -823,15 +890,32 @@ jolt = (function ()
                     side = list[_a_]
                     ball = {x:source.x,y:source.y}
                     this.aim(ball,side)
-                    if (source.vy > 0 && source.y < this.limit)
-                    {
-                        ball.vy = -ball.vy
-                    }
                     this.balls.push(ball)
                 }
                 break
         }
 
+    }
+
+    jolt.prototype["activate"] = function (power)
+    {
+        if (this.phase !== 'play' || this.paused || this.stock[power] <= 0)
+        {
+            return
+        }
+        this.stock[power] -= 1
+        this[power] += jolt.SECONDS[power]
+        return this.hear(power,null,this.x)
+    }
+
+    jolt.prototype["hasImages"] = function ()
+    {
+        return this.term.textSizing && !_k_.empty(this.term.cellsz)
+    }
+
+    jolt.prototype["dropWidth"] = function ()
+    {
+        return (this.hasImages() ? jolt.DROP * this.term.cellsz[1] / this.term.cellsz[0] : 3)
     }
 
     jolt.prototype["scatter"] = function (g, life, delay = 0)
@@ -858,13 +942,13 @@ jolt = (function ()
 
     jolt.prototype["onKey"] = function (key, event)
     {
-        var dash, name, _601_26_
+        var dash, name, _651_26_
 
         if (this.phase === 'done')
         {
             return false
         }
-        name = ((_601_26_=(event != null ? event.key : undefined)) != null ? _601_26_ : key)
+        name = ((_651_26_=(event != null ? event.key : undefined)) != null ? _651_26_ : key)
         if (_k_.in(name,['left','right']) && _k_.in(key,[name,`shift+${name}`]))
         {
             if (this.paused || !this.bricks)
@@ -900,6 +984,12 @@ jolt = (function ()
             case 'p':
                 this.pause()
                 break
+            case 'a':
+                this.activate('fire')
+                break
+            case 's':
+                this.activate('glue')
+                break
             case 'space':
             case 'return':
                 this.go()
@@ -926,6 +1016,10 @@ jolt = (function ()
         else if (this.phase === 'over')
         {
             return this.restart()
+        }
+        else if (this.phase === 'play')
+        {
+            return this.letGo()
         }
         else
         {
@@ -1015,7 +1109,18 @@ jolt = (function ()
         if (event.type === 'press')
         {
             post.emit('focus',this.state.owner())
-            this.go()
+            switch (event.button)
+            {
+                case 'middle':
+                    this.activate('fire')
+                    break
+                case 'right':
+                    this.activate('glue')
+                    break
+                default:
+                    this.go()
+            }
+
         }
         return {redraw:true}
     }
@@ -1107,6 +1212,7 @@ jolt = (function ()
         this.paintCourt(cells)
         this.paintDebris(cells)
         this.paintBricks(cells)
+        this.paintAim(cells)
         this.paintDrops(cells)
         this.paintStatus(cells)
         this.paintHint(cells)
@@ -1209,30 +1315,61 @@ jolt = (function ()
 
     jolt.prototype["paintDrops"] = function (cells)
     {
-        var bg, drop, width, x, y
+        var drop
 
         var list = _k_.list(this.drops)
         for (var _a_ = 0; _a_ < list.length; _a_++)
         {
             drop = list[_a_]
-            width = this.widthOf(drop.word)
-            x = _k_.clamp(0,_k_.max(0,this.court - width - 2),Math.round(drop.x - width / 2) - 1)
-            y = Math.round(drop.y)
-            if (y >= this.floor)
-            {
-                continue
-            }
-            bg = jolt.COLORS[drop.power]
-            this.text(cells,x,y,` ${drop.word} `,[20,20,26],bg)
+            this.paintPower(cells,drop.power,drop.x,drop.y,jolt.DROP,jolt.COLORS[drop.power])
         }
     }
 
-    jolt.prototype["widthOf"] = function (text)
+    jolt.prototype["paintPower"] = function (cells, power, x, y, rows, color)
     {
-        return Array.from(text).reduce((function (sum, char)
+        var ch, cw, size
+
+        if (this.hasImages())
         {
-            return sum + _k_.max(1,kseg.segWidth(char))
-        }),0)
+            ;[cw,ch] = this.term.cellsz
+            size = Math.round(rows * ch)
+            return this.sprite(cells,jolttiles.get(this.term,power,size,size,color),x - size / cw / 2,y - size / ch / 2)
+        }
+        if (y < this.rows)
+        {
+            return cells.set(Math.floor(x),Math.floor(y),jolt.SIGNS[power],color,this.bg)
+        }
+    }
+
+    jolt.prototype["paintAim"] = function (cells)
+    {
+        var angle, ball, fg, i, x, y
+
+        if (this.phase !== 'play')
+        {
+            return
+        }
+        fg = this.mix(this.bg,jolt.COLORS.glue,0.6)
+        var list = _k_.list(this.balls)
+        for (var _a_ = 0; _a_ < list.length; _a_++)
+        {
+            ball = list[_a_]
+            if (!(ball.stuck != null))
+            {
+                continue
+            }
+            angle = ball.stuck / (this.width / 2) * Math.PI / 3
+            for (i = 1; i <= 16; i++)
+            {
+                x = Math.floor(ball.x + Math.sin(angle) * i * 2.2)
+                y = Math.floor(ball.y - Math.cos(angle) * i * 1.1)
+                if (x < 0 || x >= this.court || y < 0 || this.grid[y * this.cols + x])
+                {
+                    break
+                }
+                cells.set(x,y,'·',fg,this.bg)
+            }
+        }
     }
 
     jolt.prototype["text"] = function (cells, x, y, text, fg, bg = this.bg, scale = 1)
@@ -1250,21 +1387,35 @@ jolt = (function ()
 
     jolt.prototype["paintStatus"] = function (cells)
     {
-        var best, x
+        var best, color, count, icon, left, power, x
 
+        x = this.bar + this.text(cells,1,this.floor,`${this.score}`,jolt.GOLD,this.bg,this.bar)
+        icon = (this.hasImages() ? Math.ceil(this.bar * this.term.cellsz[1] / this.term.cellsz[0]) : 1)
+        var list = ['fire','glue']
+        for (var _a_ = 0; _a_ < list.length; _a_++)
+        {
+            power = list[_a_]
+            count = this.stock[power]
+            color = (count > 0 ? jolt.COLORS[power] : this.mix(this.bg,jolt.GRAY,0.6))
+            this.paintPower(cells,power,x + icon / 2,this.floor + this.bar / 2,this.bar * 0.85,color)
+            x = this.bar + this.text(cells,x + icon,this.floor,`${count}`,color,this.bg,this.bar)
+        }
+        x = Math.ceil(this.court / 2) + 4
+        var list1 = ['wide','fire','glue']
+        for (var _b_ = 0; _b_ < list1.length; _b_++)
+        {
+            power = list1[_b_]
+            if (this[power] <= 0)
+            {
+                continue
+            }
+            x = 1 + this.text(cells,x,this.floor,`${Math.ceil(this[power])}`,jolt.COLORS[power],this.bg,this.bar)
+        }
         best = `best ${this.best}`
-        if (this.court >= 60)
+        left = this.court - 1 - this.bar * best.length
+        if (left > x)
         {
-            this.text(cells,this.court - 1 - this.bar * best.length,this.floor,best,jolt.GRAY,this.bg,this.bar)
-        }
-        x = this.text(cells,1,this.floor,`${this.score}`,jolt.GOLD,this.bg,this.bar)
-        if (this.wide > 0)
-        {
-            x = this.text(cells,x + this.bar,this.floor,`${Math.ceil(this.wide)}`,jolt.COLORS.wide,this.bg,this.bar)
-        }
-        if (this.fire > 0)
-        {
-            return this.text(cells,x + this.bar,this.floor,`${Math.ceil(this.fire)}`,jolt.COLORS.fire,this.bg,this.bar)
+            return this.text(cells,left,this.floor,best,jolt.GRAY,this.bg,this.bar)
         }
     }
 
@@ -1303,12 +1454,12 @@ jolt = (function ()
     {
         var b, ball, ch, color, cw, gap, i, left, size, spare, width
 
-        color = (this.wide > 0 ? jolt.COLORS.wide : [150,165,200])
+        color = (this.glue > 0 ? jolt.COLORS.glue : (this.wide > 0 ? jolt.COLORS.wide : [150,165,200]))
         color = this.mix(color,[255,255,255],0.15)
         ball = (this.fire > 0 ? jolt.COLORS.fire : jolt.BALL)
         width = Math.round(this.width)
         spare = _k_.max(0,this.lives - 1)
-        if (this.term.textSizing && !_k_.empty(this.term.cellsz))
+        if (this.hasImages())
         {
             ;[cw,ch] = this.term.cellsz
             size = _k_.max(4,Math.round(ch * jolt.RADIUS))
@@ -1360,10 +1511,10 @@ jolt = (function ()
 
     jolt.prototype["onErased"] = function (rect)
     {
-        var b, id, l, pid, r, t, x1, x2, y1, y2, _876_41_
+        var b, id, l, pid, r, t, x1, x2, y1, y2, _963_41_
 
         ;[x1,y1,x2,y2] = rect
-        var list = ((_876_41_=this.sprites) != null ? _876_41_ : [])
+        var list = ((_963_41_=this.sprites) != null ? _963_41_ : [])
         for (var _a_ = 0; _a_ < list.length; _a_++)
         {
             id = list[_a_][0]
@@ -1384,4 +1535,4 @@ jolt = (function ()
 
 export default jolt;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiam9sdC5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4va29kZS9rZWQvZWRpdC9tb2RlL2pvbHQua29kZSJdLCJtYXBwaW5ncyI6Ijs7OztPQUFhLFVBQUE7SUFBUTtJQUFLOztPQUNMLGFBQVY7T0FBaUIsWUFBakI7T0FBdUIsWUFBdkI7T0FBNkIsaUJBQTdCOztPQUNVLGdCQUFBOztPQUNBLGFBQUE7T0FBTyxXQUFBOzs7QUFFM0IsUUFBRDs7SUFFSSxNQUFDLFVBQVM7SUFDVixNQUFDLFVBQVM7SUFDVixNQUFDLFVBQVM7SUFDVixNQUFDLFNBQVM7SUFDVixNQUFDLFNBQVM7SUFDVixNQUFDLFdBQVM7SUFDVixNQUFDLFdBQVM7SUFDVixNQUFDLFNBQVM7SUFDVixNQUFDLFVBQVM7SUFDVixNQUFDLFNBQVM7SUFDVixNQUFDLFdBQVM7SUFDVixNQUFDLFNBQVM7SUFDVixNQUFDLFVBQVM7SUFDVixNQUFDLFFBQVM7SUFDVixNQUFDLGFBQVUsS0FBSyxHQUFHLEtBQUs7SUFDeEIsTUFBQyxZQUFVLE1BQU0sSUFBSSxJQUFJLEtBQUssT0FBTyxJQUFJLElBQUksS0FBSyxNQUFNLElBQUksSUFBSSxJQUFJLEtBQUssSUFBSSxJQUFJO0lBQ2pGLE1BQUMsVUFBVSxJQUFJLElBQUk7SUFDbkIsTUFBQyxVQUFVLElBQUksSUFBSTtJQUNuQixNQUFDLFVBQVUsSUFBSSxJQUFJO0lBQ25CLE1BQUMsU0FBUztJQUNWLE1BQUMsWUFDRyxNQUFRLEtBQUssS0FBSyxXQUFXLE1BQU0sS0FBSyxRQUN4QyxPQUFRLE1BQU0sUUFBUSxPQUFPLFFBQzdCLE1BQVEsS0FBSyxPQUFPLFNBQVMsT0FBTyxPQUFPLFNBQVMsUUFDcEQsS0FBUSxJQUFJO2FBR2hCLE1BQUk7O1FBQUQ7Ozs7O1FBRUMsS0FBQyxPQUFRO1FBQ1QsS0FBQyxRQUFROzs7b0JBRWI7Ozs7UUFFSSxLQUFDLFNBQVM7UUFDVixLQUFDLFFBQVM7UUFDVixLQUFDO1FBQ0QsS0FBQyxPQUFTO1FBQ1YsS0FBQyxpQkFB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
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiam9sdC5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4va29kZS9rZWQvZWRpdC9tb2RlL2pvbHQua29kZSJdLCJtYXBwaW5ncyI6Ijs7OztPQUFhLFVBQUE7SUFBUTs7T0FDQSxhQUFWO09BQWlCLFlBQWpCO09BQXVCLFlBQXZCO09BQTZCLGlCQUE3Qjs7T0FDVSxnQkFBQTs7T0FDQSxhQUFBO09BQU8sV0FBQTs7O0FBRTNCLFFBQUQ7O0lBRUksTUFBQyxVQUFTO0lBQ1YsTUFBQyxVQUFTO0lBQ1YsTUFBQyxVQUFTO0lBQ1YsTUFBQyxTQUFTO0lBQ1YsTUFBQyxTQUFTO0lBQ1YsTUFBQyxXQUFTO0lBQ1YsTUFBQyxXQUFTO0lBQ1YsTUFBQyxTQUFTO0lBQ1YsTUFBQyxVQUFTO0lBQ1YsTUFBQyxTQUFTO0lBQ1YsTUFBQyxXQUFTO0lBQ1YsTUFBQyxTQUFTO0lBQ1YsTUFBQyxVQUFTO0lBQ1YsTUFBQyxRQUFTO0lBQ1YsTUFBQyxTQUFTO0lBQ1YsTUFBQyxhQUFVLEtBQUssR0FBRyxLQUFLLEdBQUcsS0FBSztJQUNoQyxNQUFDLFlBQVUsTUFBTSxJQUFJLElBQUksS0FBSyxPQUFPLElBQUksSUFBSSxLQUFLLE1BQU0sSUFBSSxJQUFJLElBQUksS0FBSyxJQUFJLElBQUksS0FBSyxNQUFNLElBQUksSUFBSTtJQUNwRyxNQUFDLFdBQVUsS0FBSyxJQUFJLE1BQU0sSUFBSSxLQUFLLElBQUksSUFBSSxJQUFJLEtBQUs7SUFDcEQsTUFBQyxVQUFVLElBQUksSUFBSTtJQUNuQixNQUFDLFVBQVUsSUFBSSxJQUFJO0lBQ25CLE1BQUMsVUFBVSxJQUFJLElBQUk7SUFDbkIsTUFBQyxTQUFTO2FBRVYsTUFBSTs7UUFBRDs7Ozs7UUFFQyxLQUFDLE9BQVE7UUFDVCxLQUFDLFFBQVE7OztvQkFFYjs7OztRQUVJLEtBQUMsU0FBUztRQUNWLEtBQUMsUUFBUztRQUNWLEtBQUM7UUFDRCxLQUFDLE9BQVM7UUFDVixLQUFDLGlCQUFTLEtBQUMsNEJBQVU7UUFDckIsS0FBQyxTQUFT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

@@ -1,4 +1,4 @@
-use ../../../kxk   ▪ post kseg
+use ../../../kxk   ▪ post
 use ../../util     ◆ config sound synth joltsounds
 use ../../util/img ◆ jolttiles
 use ..             ◆ editor mode
@@ -19,18 +19,14 @@ use ..             ◆ editor mode
     @LONG:    10
     @LIGHT:   2
     @ROT:     10
-    @SECONDS: {wide:15 fire:18}
-    @COLORS:  {wide:[120 220 140] multi:[120 190 255] fire:[255 150 60] net:[230 130 255]}
+    @DROP:    1.5
+    @SECONDS: {wide:15 fire:18 glue:18}
+    @COLORS:  {wide:[120 220 140] multi:[120 190 255] fire:[255 150 60] net:[230 130 255] glue:[250 225 90]}
+    @SIGNS:   {wide:'↔' multi:'∴' fire:'▲' net:'┄' glue:'∩'}
     @GOLD:    [255 205 90]
     @GRAY:    [130 130 145]
     @BALL:    [235 235 245]
     @SAVE:    'editor▸jolt▸best'
-    @POWERS:  {
-        wide:  ['->' '=>' 'function' 'def' 'fn' 'func']
-        multi: ['for' 'while' 'each' 'loop']
-        fire:  ['if' 'else' 'switch' 'when' 'case' 'unless' 'elif']
-        net:   ['⮐' 'return']
-        }
 
     @: @state ->
 
@@ -111,10 +107,8 @@ use ..             ◆ editor mode
         @debris = []
         @drops  = []
         @balls  = []
-        @wide   = 0
-        @fire   = 0
-        @net    = false
-        @width  = jolt.PADDLE
+        @clearPowers()
+        @width = jolt.PADDLE
         @x      = cols/2
         @fresh  = true
         @slide  = 0
@@ -286,9 +280,18 @@ use ..             ◆ editor mode
         @combo = 0
         @idle  = 0
         @drops = []
-        @fire  = 0
-        @balls = [{x:@x y:0 vx:0 vy:-1}]
+        @balls = [{x:@x y:0 vx:0 vy:-1 stuck:0}]
         @movePaddle 0
+
+    clearPowers: ->
+
+        @wide   = 0
+        @fire   = 0
+        @glue   = 0
+        @net    = false
+        @stock  = {fire:0 glue:0}
+        @bag    = []
+        @broken = 0
 
 #!time
 
@@ -318,14 +321,18 @@ use ..             ◆ editor mode
 
     update: dt ->
 
-        @wide  = max 0 @wide-dt
-        @fire  = max 0 @fire-dt
+        if @phase == 'play'
+            @wide = max 0 @wide-dt
+            @fire = max 0 @fire-dt
+            @glue = max 0 @glue-dt
+
         @slide = max 0 @slide-dt*@limit/0.6
 
         goal   = @wide > 0 ? jolt.WIDE : jolt.PADDLE
         @width = @width < goal ? min(goal @width+40*dt) : max(goal @width-40*dt)
 
         @pushPaddle dt if valid @held
+        @movePaddle 0
         @moveDebris dt
 
         switch @phase
@@ -353,16 +360,29 @@ use ..             ◆ editor mode
         half = @width/2
         @x   = clamp half @court-half @x+dx
 
-        if @phase == 'ready'
-            @balls[0].x = @x
-            @balls[0].y = @deck-jolt.RADIUS/2
+        for ball in @balls
+            continue if not ball.stuck?
+            ball.stuck = clamp -half half ball.stuck
+            ball.x     = clamp jolt.RADIUS @court-jolt.RADIUS @x+ball.stuck
+            ball.y     = @deck-jolt.RADIUS/2
 
     launch: ->
 
         ⮐  if @phase != 'ready' or @slide > 0
 
         @phase = 'play'
-        @aim @balls[0] 0.25*(Math.random() < 0.5 ? 1 : -1)
+        @balls[0].stuck = @width/8*(Math.random() < 0.5 ? 1 : -1)
+        @letGo()
+
+    letGo: ->
+
+        stuck = @balls.filter (ball) -> ball.stuck?
+        ⮐  if empty stuck
+
+        for ball in stuck
+            @aim ball ball.stuck/(@width/2)
+            ball.stuck = null
+
         @hear 'launch' null @x
 
     aim: ball side ->
@@ -380,6 +400,8 @@ use ..             ◆ editor mode
         jolt.SPEED*config.get('jolt.speed')*rush*(1+0.1*min(5 @lap))
 
     moveBall: ball dt ->
+
+        ⮐  if ball.stuck?
 
         r     = jolt.RADIUS
         way   = @speed()*dt
@@ -418,6 +440,7 @@ use ..             ◆ editor mode
                 low = ball.y+r/2
                 if y+r/2 <= @deck+0.6 and low >= @deck and abs(ball.x-@x) <= @width/2+r
                     @bounce ball
+                    ⮐  if ball.stuck?
                 else if @net and low >= @deck+1.5
                     @net    = false
                     ball.y  = @deck+1.5-r/2
@@ -432,6 +455,11 @@ use ..             ◆ editor mode
         ball.y = @deck-jolt.RADIUS/2
         @aim ball clamp(-1 1 (ball.x-@x)/(@width/2))
         @combo = 0
+
+        if @glue > 0
+            ball.stuck = clamp -@width/2 @width/2 ball.x-@x
+            ⮐ @hear 'stick' null ball.x
+
         @hear 'paddle' null ball.x
 
     strike: x y ->
@@ -463,29 +491,35 @@ use ..             ◆ editor mode
         @best   = max @best @score
         @hear 'brick' min(@combo joltsounds.SCALE.length)-1 brick.x
 
-        power = @powerOf brick.word
+        for g in brick.glyphs
+            @scatter g 0.7
 
-        if power and not @drops.some((drop) -> drop.power == power)
-            @drops.push {power:power word:brick.word x:brick.x+brick.w/2 y:brick.y}
-        else
-            for g in brick.glyphs
-                @scatter g 0.7
-
+        @dropFrom brick
         @win() if @bricks.length <= @few
+
+    dropFrom: brick ->
+
+        @broken += 1
+
+        every = max 1 Math.round(config.get('jolt.multiball'))
+        rest  = @broken%every
+        power = 'multi'
+
+        if rest != 0
+            ⮐  if rest != Math.floor(every/2)
+            @bag  = ['wide' 'net' 'fire' 'glue'].sort(-> Math.random()-0.5) if empty @bag
+            power = @bag.pop()
+
+        half = @dropWidth()/2
+        @drops.push {power:power x:clamp(half @court-half brick.x+brick.w/2) y:brick.y+brick.h/2}
 
     rot: dt ->
 
-        @idle += dt
+        @idle += dt if @balls.some((ball) -> not ball.stuck?)
         ⮐  if @idle < jolt.ROT
 
         @idle = jolt.ROT*0.7
         @break @bricks[Math.floor(Math.random()*@bricks.length)]
-
-    powerOf: word ->
-
-        for power,words of jolt.POWERS
-            ⮐ power if word in words
-        /^[\d.]+$/.test(word) ? 'multi' : null
 
     win: ->
 
@@ -505,6 +539,8 @@ use ..             ◆ editor mode
 
         @lives -= 1
         @wide   = 0
+        @fire   = 0
+        @glue   = 0
         @keepBest()
 
         if @lives > 0
@@ -521,7 +557,7 @@ use ..             ◆ editor mode
         @lives = jolt.LIVES
         @score = 0
         @lap   = 0
-        @net   = false
+        @clearPowers()
         @fresh = true
         @next  = @from if @next?
         @phase = 'load'
@@ -530,10 +566,10 @@ use ..             ◆ editor mode
 
     moveDrops: dt ->
 
+        half   = @dropWidth()/2
         @drops = @drops.filter (drop) =>
 
             drop.y += jolt.FALL*dt
-            half    = @widthOf(drop.word)/2+1
 
             if @deck-0.5 <= drop.y <= @deck+0.8 and abs(drop.x-@x) <= @width/2+half
                 @catch drop.power
@@ -545,20 +581,34 @@ use ..             ◆ editor mode
 
         @score += 25
         @best   = max @best @score
+
+        if @stock[power]?
+            @stock[power] += 1
+            ⮐ @hear 'pick' null @x
+
         @hear power null @x
 
         switch power
             'net'  ➜ @net  = true
             'wide' ➜ @wide = jolt.SECONDS.wide
-            'fire' ➜ @fire = jolt.SECONDS.fire
             'multi'
                 source = @balls[0]
                 ⮐  if not source or @balls.length > 6
                 for side in [-0.6 0.6]
                     ball = {x:source.x y:source.y}
                     @aim ball side
-                    ball.vy = -ball.vy if source.vy > 0 and source.y < @limit
                     @balls.push ball
+
+    activate: power ->
+
+        ⮐  if @phase != 'play' or @paused or @stock[power] <= 0
+
+        @stock[power] -= 1
+        @[power]      += jolt.SECONDS[power]
+        @hear power null @x
+
+    hasImages: -> @term.textSizing and valid @term.cellsz
+    dropWidth: -> @hasImages() ? jolt.DROP*@term.cellsz[1]/@term.cellsz[0] : 3
 
     scatter: g life delay=0 ->
 
@@ -618,6 +668,8 @@ use ..             ◆ editor mode
             'esc'            ➜ @quit()
             'm'              ➜ @mute()
             'p'              ➜ @pause()
+            'a'              ➜ @activate 'fire'
+            's'              ➜ @activate 'glue'
             'space' 'return' ➜ @go()
 
         true
@@ -630,6 +682,8 @@ use ..             ◆ editor mode
             @paused = false
         else if @phase == 'over'
             @restart()
+        else if @phase == 'play'
+            @letGo()
         else
             @launch()
 
@@ -680,7 +734,10 @@ use ..             ◆ editor mode
 
         if event.type == 'press'
             post.emit 'focus' @state.owner()
-            @go()
+            switch event.button
+                'middle' ➜ @activate 'fire'
+                'right'  ➜ @activate 'glue'
+                         ➜ @go()
 
         redraw:true
 
@@ -736,6 +793,7 @@ use ..             ◆ editor mode
         @paintCourt  cells
         @paintDebris cells
         @paintBricks cells
+        @paintAim    cells
         @paintDrops  cells
         @paintStatus cells
         @paintHint   cells
@@ -789,14 +847,31 @@ use ..             ◆ editor mode
     paintDrops: cells ->
 
         for drop in @drops
-            width = @widthOf drop.word
-            x     = clamp 0 max(0 @court-width-2) Math.round(drop.x-width/2)-1
-            y     = Math.round drop.y
-            continue if y >= @floor
-            bg    = jolt.COLORS[drop.power]
-            @text cells x y " #{drop.word} " [20 20 26] bg
+            @paintPower cells drop.power drop.x drop.y jolt.DROP jolt.COLORS[drop.power]
 
-    widthOf: text -> Array.from(text).reduce(((sum char) -> sum+max(1 kseg.segWidth(char))) 0)
+    paintPower: cells power x y rows color ->
+
+        if @hasImages()
+            [cw ch] = @term.cellsz
+            size    = Math.round rows*ch
+            ⮐ @sprite cells jolttiles.get(@term power size size color) x-size/cw/2 y-size/ch/2
+
+        cells.set Math.floor(x) Math.floor(y) jolt.SIGNS[power] color @bg if y < @rows
+
+    paintAim: cells ->
+
+        ⮐  if @phase != 'play'
+
+        fg = @mix @bg jolt.COLORS.glue 0.6
+
+        for ball in @balls
+            continue if not ball.stuck?
+            angle = ball.stuck/(@width/2)*Math.PI/3
+            for i in 1..16
+                x = Math.floor ball.x+Math.sin(angle)*i*2.2
+                y = Math.floor ball.y-Math.cos(angle)*i*1.1
+                break if x < 0 or x >= @court or y < 0 or @grid[y*@cols+x]
+                cells.set x y '·' fg @bg
 
     text: cells x y text fg bg=@bg scale=1 ->
 
@@ -806,12 +881,24 @@ use ..             ◆ editor mode
 
     paintStatus: cells ->
 
-        best = "best #{@best}"
-        @text cells @court-1-@bar*best.length @floor best jolt.GRAY @bg @bar if @court >= 60
+        x    = @bar+@text(cells 1 @floor "#{@score}" jolt.GOLD @bg @bar)
+        icon = @hasImages() ? Math.ceil(@bar*@term.cellsz[1]/@term.cellsz[0]) : 1
 
-        x = @text cells 1 @floor "#{@score}" jolt.GOLD @bg @bar
-        x = @text cells x+@bar @floor "#{Math.ceil @wide}" jolt.COLORS.wide @bg @bar if @wide > 0
-        @text cells x+@bar @floor "#{Math.ceil @fire}" jolt.COLORS.fire @bg @bar if @fire > 0
+        for power in ['fire' 'glue']
+            count = @stock[power]
+            color = count > 0 ? jolt.COLORS[power] : @mix(@bg jolt.GRAY 0.6)
+            @paintPower cells power x+icon/2 @floor+@bar/2 @bar*0.85 color
+            x = @bar+@text(cells x+icon @floor "#{count}" color @bg @bar)
+
+        x = Math.ceil(@court/2)+4
+
+        for power in ['wide' 'fire' 'glue']
+            continue if @[power] <= 0
+            x = 1+@text(cells x @floor "#{Math.ceil @[power]}" jolt.COLORS[power] @bg @bar)
+
+        best = "best #{@best}"
+        left = @court-1-@bar*best.length
+        @text cells left @floor best jolt.GRAY @bg @bar if left > x
 
     hint: ->
 
@@ -830,13 +917,13 @@ use ..             ◆ editor mode
 
     paintBalls: cells ->
 
-        color = @wide > 0 ? jolt.COLORS.wide : [150 165 200]
+        color = @glue > 0 ? jolt.COLORS.glue : @wide > 0 ? jolt.COLORS.wide : [150 165 200]
         color = @mix color [255 255 255] 0.15
         ball  = @fire > 0 ? jolt.COLORS.fire : jolt.BALL
         width = Math.round @width
         spare = max 0 @lives-1
 
-        if @term.textSizing and valid @term.cellsz
+        if @hasImages()
 
             [cw ch] = @term.cellsz
             size    = max 4 Math.round(ch*jolt.RADIUS)
