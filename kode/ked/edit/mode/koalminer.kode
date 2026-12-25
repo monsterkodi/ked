@@ -17,6 +17,8 @@ use ..             ◆ editor mode
     @GROWTH: 0.03
     @LIMIT:  200
     @MAGIC:  60
+    @WALK:   {loud:0.1  dark:200 bright:600  fade:0.5}
+    @DIG:    {loud:0.26 dark:300 bright:1000 fade:0.5}
     @DIRS:   [[0 -1] [1 0] [0 1] [-1 0]]
     @KEYS:   {up:0 right:1 down:2 left:3 w:0 d:1 s:2 a:3}
     @ICONS:  {me:'🐨' gem:'💎' bug:'🦋' bee:'🐝' boom:'💥'}
@@ -56,6 +58,8 @@ use ..             ◆ editor mode
         @glow    = 0
         @sprites = []
         @heard   = {}
+        @digging = {name:'dig0'  tone:koalminer.DIG  push:0 level:0}
+        @walking = {name:'step0' tone:koalminer.WALK push:0 level:0}
         sound.start @name synth.samples(koalsounds)
         @best    = ked.session.get "#{koalminer.SAVE}▸best" 0
         @phase   = 'start'
@@ -248,7 +252,25 @@ use ..             ◆ editor mode
         sound.loop 'simmer0' loud*Math.sqrt(1-0.7*size) pan 1200+1800*size
         sound.loop 'boil0'   loud*Math.sqrt(size)       pan 1500+3500*size
 
-    
+    stir: air -> air.push = 0.65+0.35*Math.random()
+
+    playAir: air quiet ->
+
+        if quiet
+            air.push  = 0
+            air.level = 0
+        else if air.steps != @steps
+            air.level = max air.push air.level*air.tone.fade
+            air.level = 0 if air.level < 0.01
+            air.push  = 0
+            air.steps = @steps
+
+        ⮐  if air.level == 0 and not air.on
+        air.on = air.level > 0
+
+        {loud dark bright} = air.tone
+        sound.loop air.name loud*air.level*@volume() @pan(@px) dark+(bright-dark)*air.level
+
     playWall: quiet ->
 
         alive = @magic > 0 and @wall.sum > 0 and not quiet and @phase in ['play' 'dead']
@@ -495,8 +517,11 @@ use ..             ◆ editor mode
                 @elapsed = 0
                 @step()
 
-        @playSlime paused or @cover > 0
-        @playWall  paused or @cover > 0
+        quiet = paused or @cover > 0
+        @playSlime quiet
+        @playWall  quiet
+        @playAir   @digging quiet
+        @playAir   @walking quiet
 
         @save() if paused and not @rested or @steps % 40 == 39
         @rested = paused
@@ -732,7 +757,7 @@ use ..             ◆ editor mode
         if k == 'gem'
             @collect()
         else
-            @hear(k == 'dirt' ? 'dig' : 'step')
+            @stir(k == 'dirt' ? @digging : @walking)
 
         ⮐ @set x y null if @grab
 

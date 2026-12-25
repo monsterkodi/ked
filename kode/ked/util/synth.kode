@@ -32,6 +32,15 @@
 
         synth.pack out gain
 
+    @stream: bright hollow ->
+
+        noise = synth.rumble (t) -> bright
+        hum   = synth.soften hollow
+
+        synth.endless 3 0.9 (t) ->
+            air = noise t
+            air - hum(air)
+
     @pack: out gain ->
 
         top = 0.0001
