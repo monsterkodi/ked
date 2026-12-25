@@ -2,7 +2,7 @@ use ./synth ▪ RATE note sine render pack rumble soften sweep bell tune
 
 ■koalsounds
 
-    @VARIANTS: {start:1 life:1 step:2 dig:6 push:2 thud:3 ting:5 gem:1 boom:2 open:1 extra:1 tick:1 count:8 simmer:1 boil:1 glitter:6 diamonds:1 rocks:1 over:1}
+    @VARIANTS: {start:1 life:1 step:2 dig:6 push:2 thud:3 ting:5 gem:1 boom:2 open:1 extra:1 tick:1 count:8 simmer:1 boil:1 shimmer:1diamonds:1 rocks:1 over:1}
     @SCALE:    [0 2 4 7 9 12 14 16 19 21 24 26 28 31]
 
     @tread: t -> Math.exp(-(((t-0.035)/0.018)**2)) + 0.75*Math.exp(-(((t-0.09)/0.024)**2))
@@ -37,6 +37,27 @@ use ./synth ▪ RATE note sine render pack rumble soften sweep bell tune
                 out[(offset+n)%out.length] += loud*tone(t)*Math.sin(Math.PI*Math.pow(t/size 0.6))
 
         pack out 0.45
+
+    @shimmer: seconds chord sparkles ->
+
+        out = new Float32Array Math.floor(seconds*RATE)
+
+        for n,i in chord
+            pitch = Math.round(note(n)*seconds)/seconds
+            for s in 0...out.length
+                t = s/RATE
+                out[s] += 0.12*sine(pitch*t)*(0.55+0.45*sine((i+1)*t/seconds+i/chord.length))
+
+        for i in 0...sparkles
+            pitch  = note 24+@SCALE[Math.floor(Math.random()*10)]
+            fade   = 0.05+0.08*Math.random()
+            loud   = 0.1+0.25*Math.random()
+            offset = Math.floor (i+Math.random())/sparkles*out.length
+            for s in 0...Math.floor(fade*6*RATE)
+                t = s/RATE
+                out[(offset+s)%out.length] += loud*sine(pitch*t)*Math.exp(-t/fade)*min(1 t/0.004)
+
+        pack out 0.3
 
     @make: name v ->
 
@@ -86,10 +107,7 @@ use ./synth ▪ RATE note sine render pack rumble soften sweep bell tune
             'simmer' ➜ ⮐ @bubbles 5 16  120 330 0.09 0.2
             'boil'   ➜ ⮐ @bubbles 7 170 200 750 0.04 0.11
 
-            'glitter'
-                low  = note 12+@SCALE[v*2]
-                high = note 19+@SCALE[v]
-                ⮐ render 0.5 0.22 (t) -> bell(t low 0.1)+0.5*bell(t-0.06 high 0.09)
+            'shimmer' ➜ ⮐ @shimmer 4 [12 19 24 28] 40
 
             'diamonds'
                 ⮐ tune [12 16 19 24 28 31 36 40 43] 0.07 0.25 0.6

@@ -16,7 +16,7 @@ use ..             ◆ editor mode
     @MOST:   9
     @GROWTH: 0.03
     @LIMIT:  200
-    @MAGIC:  170
+    @MAGIC:  60
     @DIRS:   [[0 -1] [1 0] [0 1] [-1 0]]
     @KEYS:   {up:0 right:1 down:2 left:3 w:0 d:1 s:2 a:3}
     @ICONS:  {me:'🐨' gem:'💎' bug:'🦋' bee:'🐝' boom:'💥'}
@@ -203,6 +203,13 @@ use ..             ◆ editor mode
 
     reach: x y -> 1/(1+((x-@px)**2+(y-@py)**2)/150)
 
+    sense: source x y ->
+
+        reach       = @reach x y
+        source.near = max source.near reach
+        source.sum += reach
+        source.x   += reach*x
+
     pan: x -> 0.5*(2*x/(@w-1)-1)
 
     volume: -> config.get('koalminer.sound' true) ? config.get('koalminer.volume' 0.6) : 0
@@ -226,7 +233,6 @@ use ..             ◆ editor mode
 
     surroundings: ->
 
-        @hear 'glitter' @px @py 0.7 if @magic > 0 and @steps % 2 == 0
         @hear 'tick' if @phase == 'play' and @time <= 10 and Math.ceil(@time) != Math.ceil(@time+koalminer.STEP/1000)
 
     playSlime: quiet ->
@@ -241,6 +247,21 @@ use ..             ◆ editor mode
 
         sound.loop 'simmer0' loud*Math.sqrt(1-0.7*size) pan 1200+1800*size
         sound.loop 'boil0'   loud*Math.sqrt(size)       pan 1500+3500*size
+
+    
+    playWall: quiet ->
+
+        alive = @magic > 0 and @wall.sum > 0 and not quiet and @phase in ['play' 'dead']
+        ⮐  if not alive and not @shimmering
+        @shimmering = alive
+
+        ⮐ sound.loop 'shimmer0' 0 0 2500 if not alive
+
+        left  = @magic/koalminer.MAGIC
+        loud  = (0.2+0.4*@wall.near)*@volume()*min(1 left*8)
+        loud *= 0.3 if left < 0.25 and @steps % 2
+
+        sound.loop 'shimmer0' loud @pan(@wall.x/@wall.sum) 2500+5500*left
 
 #!random
 
@@ -295,6 +316,7 @@ use ..             ◆ editor mode
         @h      = @bonus ? koalminer.SMALL[1] : koalminer.HEIGHT
         @magic  = 0
         @slimes = 0
+        @wall   = {near:0 sum:0 x:0}
         @turn   = 0
         @cover = koalminer.REVEAL
         @glow   = koalminer.GLOW
@@ -303,6 +325,7 @@ use ..             ◆ editor mode
         @theme  = koalminer.THEMES[(@cave-1+(@bonus ? 3 : 0)) % koalminer.THEMES.length]
         @time   = max (@kind ? 120 : 80) 160-@cave*10
         @needed = min 24 10+@cave*2
+        @time  *= 2 if @kind == 'magic'
         [@time @needed] = [40 8] if @bonus
         @found  = 0
         @pushed = 0
@@ -473,6 +496,7 @@ use ..             ◆ editor mode
                 @step()
 
         @playSlime paused or @cover > 0
+        @playWall  paused or @cover > 0
 
         @save() if paused and not @rested or @steps % 40 == 39
         @rested = paused
@@ -533,6 +557,7 @@ use ..             ◆ editor mode
         @turn  += 1
         @slimes = 0
         @goo    = {near:0 sum:0 x:0}
+        @wall   = {near:0 sum:0 x:0}
         @hungry = false
 
         for y in 1...@h-1
@@ -544,6 +569,7 @@ use ..             ◆ editor mode
                     'bug' 'bee'  ➜ @flutter o x y
                     'boom'       ➜ @burn o x y
                     'slime'      ➜ @ooze o x y
+                    'magic'      ➜ @sense @wall x y
                     'me'         ➜ @walk o
 
         @curdle() if @slimes and (not @hungry or @slimes >= koalminer.LIMIT)
@@ -559,11 +585,8 @@ use ..             ◆ editor mode
 
     ooze: o x y ->
 
-        reach     = @reach x y
-        @slimes  += 1
-        @goo.near = max @goo.near reach
-        @goo.sum += reach
-        @goo.x   += reach*x
+        @slimes += 1
+        @sense @goo x y
 
         free = koalminer.DIRS.filter (d) => (@kindAt(x+d[0] y+d[1]) ? 'dirt') in ['dirt' 'boom']
         ⮐  if empty free
