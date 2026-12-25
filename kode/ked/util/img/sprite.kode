@@ -83,7 +83,7 @@
 
     @relief: size name sample fine=2 ground=0.6 look=null ->
 
-        {ambient sun dark hard steps grid drop flare bands smooth} = look ? @SUN
+        {ambient sun dark hard steps grid drop flare smooth} = look ? @SUN
 
         n     = size*fine
         color = new Float32Array n*n*3
@@ -136,7 +136,6 @@
                 ny    = (high[y > 0 ? i-n : i]-high[y < n-1 ? i+n : i])*n/2
                 len   = Math.sqrt nx*nx+ny*ny+1
                 light = max(0 (-0.46*nx-0.6*ny+0.655)/len)*(1-dark*shade)
-                light = Math.round(light*bands)/bands if bands
                 shine = gloss[i]*(1-shade)*Math.pow(max(0 (-0.253*nx-0.33*ny+0.91)/len) 50)*150
                 g     = glow[i]
                 lit   = (ambient+sun*light)*(1-g)+1.15*g

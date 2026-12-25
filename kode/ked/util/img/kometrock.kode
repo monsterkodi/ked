@@ -3,66 +3,31 @@ use ◆ sprite
 ■kometrock
 
     @GRID: 60
+    @TONE: [66 65 63]
+
+    @CRATERS: {
+        some: [[2.6 0.8 0.22 0.46] [1.1 0.7  0.18 0.42] [0.45 0.5  0.18 0.42]]
+        few:  [[3.2 0.6 0.18 0.36] [1.3 0.35 0.16 0.36] [0.6  0.18 0.18 0.36]]
+        many: [[2.6 0.8 0.22 0.42] [1   0.9  0.2  0.44] [0.45 0.85 0.2  0.44] [0.22 0.6 0.2 0.42]]
+        }
 
     @LOOKS: [
-        {
-            name:    'dust'
-            text:    'few, shallow, soft'
-            tone:    150
-            light:   {ambient:0.3 sun:0.95 dark:0.5 slope:0.87 hard:12}
-            depth:   0.6
-            craters: [[2.4 0.75 0.2 0.42] [0.9 0.45 0.15 0.38]]
-        }
-        {
-            name:    'luna'
-            text:    'all sizes, medium'
-            tone:    150
-            light:   {ambient:0.12 sun:1.15 dark:0.85 slope:0.87 hard:30}
-            depth:   1
-            craters: [[2.6 0.8 0.22 0.46] [1.1 0.7 0.18 0.42] [0.45 0.6 0.18 0.42] [0.2 0.5 0.2 0.4]]
-        }
-        {
-            name:    'mare'
-            text:    'smooth plain, crisp rims'
-            tone:    165
-            light:   {ambient:0.05 sun:1.3 dark:1 slope:0.8 hard:80}
-            depth:   0.9
-            craters: [[2.8 0.8 0.2 0.4] [0.9 0.22 0.16 0.34]]
-        }
-        {
-            name:    'dawn'
-            text:    'low sun, long shadows'
-            tone:    180
-            light:   {ambient:0.01 sun:1.4 dark:1 slope:0.45 hard:80}
-            depth:   1.2
-            craters: [[2.6 0.8 0.22 0.44] [1 0.6 0.18 0.4] [0.4 0.4 0.2 0.4]]
-        }
-        {
-            name:    'coal'
-            text:    'dark rock, hard shadows'
-            tone:    66
-            light:   {ambient:0.02 sun:1.5 dark:1 slope:0.7 hard:80}
-            depth:   1.1
-            craters: [[2.6 0.8 0.22 0.46] [1.1 0.7 0.18 0.42] [0.45 0.5 0.18 0.42]]
-        }
-        {
-            name:    'ink'
-            text:    'four tones, no gradients'
-            tone:    190
-            light:   {ambient:0 sun:1.35 dark:1 slope:0.6 hard:400 bands:3}
-            depth:   1.2
-            craters: [[2.6 0.8 0.22 0.46] [1 0.55 0.18 0.4]]
-        }
+        {name:'coal'    text:'as before'              craters:'some' depth:1.1  soft:0   hard:80 dark:1  }
+        {name:'worn'    text:'same, soft rims'        craters:'some' depth:1.1  soft:1   hard:40 dark:1  }
+        {name:'shallow' text:'same, half as deep'     craters:'some' depth:0.55 soft:1   hard:40 dark:1  }
+        {name:'lonely'  text:'few craters, soft rims' craters:'few'  depth:0.9  soft:1   hard:40 dark:1  }
+        {name:'crowded' text:'many, soft rims'        craters:'many' depth:0.8  soft:1   hard:40 dark:1  }
+        {name:'velvet'  text:'few, shallow, softest'  craters:'few'  depth:0.6  soft:2.2 hard:10 dark:0.8}
         ]
 
     @sun: look span ->
 
-        {ambient sun dark slope hard bands} = @LOOKS[look-1].light
-        {ambient:ambient sun:sun dark:dark hard:hard*span steps:120 grid:@GRID*span drop:slope/(@GRID*span) flare:0 bands:bands smooth:true}
+        {hard dark} = @LOOKS[look-1]
+        {ambient:0.02 sun:1.5 dark:dark hard:hard*span steps:120 grid:@GRID*span drop:0.7/(@GRID*span) flare:0 smooth:true}
 
     @field: look span seed ->
 
-        @LOOKS[look-1].craters.map (layer index) ->
+        @CRATERS[@LOOKS[look-1].craters].map (layer index) ->
 
             [cell chance low high] = layer
             count = Math.ceil(span/cell)+2
@@ -81,7 +46,15 @@ use ◆ sprite
 
             {cell:cell count:count list:list}
 
-    @height: field span x y ->
+    @crater: q soft ->
+
+        rim = (q-1)/(0.22+0.12*soft)
+        h   = 0.1*Math.exp(-rim*rim)
+        ⮐ h if q >= 1
+        w   = 1-q*q
+        h-0.34*(w*(1.9-0.9*w))**(1+soft)
+
+    @height: field span soft x y ->
 
         h = 0
 
@@ -98,24 +71,17 @@ use ◆ sprite
                     dx = x-c.x
                     dy = y-c.y
                     q  = (dx*dx+dy*dy)/(c.r*c.r)
-                    continue if q > 3.2
-                    q  = Math.sqrt q
-                    if q < 1
-                        w  = 1-q*q
-                        h += c.r*(0.1-0.42*w*(1.9-0.9*w))
-                    else
-                        h += c.r*0.1*((1.79-q)/0.79)**2
+                    h += c.r*@crater(Math.sqrt(q) soft) if q < 4.4
         h
 
     @paint: size name look span seed shape ->
 
         field = @field look span seed
-        {tone depth} = @LOOKS[look-1]
-        color = [tone tone*0.985 tone*0.955]
+        {depth soft} = @LOOKS[look-1]
 
         spot = (u v) =>
             [dome solid] = shape u v
-            [color dome+depth*@height(field span u*span v*span)/span 0 0 solid]
+            [@TONE dome+depth*@height(field span soft u*span v*span)/span 0 0 solid]
 
         sprite.relief size name spot 1 0 @sun(look span)
 
