@@ -51,12 +51,12 @@ use ◆ kometcrew kometlooks kometrock sprite
     @hab: u v -> kometlooks.hab u v
 
     @farm:    u v r level live x y load -> kometlooks.farm x y r load
-    @reactor: u v r level live x y -> kometlooks.reactor level x y r
-    @solar:   u v r level live x y -> kometlooks.solar x y
-    @mine:    u v r level live x y -> kometlooks.mine x y
+    @reactor: u v r level live x y load -> kometlooks.reactor level x y r load
+    @solar:   u v r level live x y load -> kometlooks.solar x y load
+    @mine:    u v r level live x y load -> kometlooks.mine x y load
 
-    @factory: u v r level live x y -> kometlooks.factory x y live
-    @tank:    u v r level live x y -> kometlooks.tank x y
+    @factory: u v r level live x y load -> kometlooks.factory x y live load
+    @tank:    u v r level live x y load -> kometlooks.tank x y load
     @dock:    u v r level live x y -> kometlooks.dock u v x y live
 
     @hub: u v r -> kometlooks.hub u v r

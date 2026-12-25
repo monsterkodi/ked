@@ -108,11 +108,13 @@ use ◆ sprite
 
     @hab: u v -> @eye(u v @TUBE-0.016 0.016 0.13) ? @body(u v)
 
+    @grow: load -> 0.5+0.5*load
+
 #!farm
 
     @farm: u v r load ->
 
-        s = 0.288/((@DOME-@RIM)*(0.5+0.5*load))
+        s = 0.288/((@DOME-@RIM)*@grow(load))
         @glass u v r @DOME @rosette(u*s v*s)
 
     @glass: u v r dome spot ->
@@ -150,11 +152,11 @@ use ◆ sprite
 
 #!reactor
 
-    @reactor: level u v r ->
+    @reactor: level u v r load ->
 
         ⮐ null if r > @DOME
 
-        q     = r/(@DOME-@RIM)
+        q     = r/((@DOME-@RIM)*@grow(load))
         f     = min 1 @[@LEVELS[level-1]](q Math.atan2(v u))
         mix   = min 1 f*1.7
         color = @BLACK.map (c i) => c+(@AMBER[i]*(0.4+0.6*f)+230*f**7-c)*mix
@@ -186,10 +188,11 @@ use ◆ sprite
 
 #!solar
 
-    @solar: x y ->
+    @solar: x y load ->
 
-        u = abs(x)-0.272
-        v = abs(y)-0.272
+        s = @grow load
+        u = (abs(x)-0.272)/s
+        v = (abs(y)-0.272)/s
         d = @square u v 0.216 0.025
         ⮐ null         if d > 0
         ⮐ [@SNOW 0.08] if d > -0.012
@@ -255,11 +258,18 @@ use ◆ sprite
 
 #!tank
 
-    @tank: x y ->
+    @tank: x y load ->
 
         d = @square x y @HAB @HAB*0.37
         ⮐ null if d > 0
-        @frame(d) ? @pool(x y)
+        rim = @frame d
+        ⮐ rim if rim
+
+        s  = @grow load
+        x /= s
+        y /= s
+        ⮐ [@BLACK 0] if s < 1 and @square(x y 0.33 0.1) > 0
+        @pool x y
 
     @aqua: f h glow=0.7 gloss=0 -> [[8+150*f**3 30+165*f 95+160*f**0.8] h glow gloss]
 
@@ -294,17 +304,35 @@ use ◆ sprite
 
 #!mine
 
-    @mine: x y ->
+    @mine: x y load ->
 
         d = @square x y @HAB @HAB*0.37
         ⮐ null if d > 0
-        @crystal x y @frame(d) ? @spiral(x y -d-0.05)
 
-    @factory: x y live ->
+        [color h] = @frame(d) ? @spiral(x y -d-0.05)
+
+        s  = @grow load
+        x /= s
+        y /= s
+        h /= s
+        spot = @crystal x y [color h]
+        spot[1] *= s
+        spot[5] *= s if spot.length > 5
+        spot
+
+    @factory: x y live load ->
 
         d = @square x y @HAB @HAB*0.37
         ⮐ null if d > 0
-        @frame(d) ? @crusher(x y live)
+        rim = @frame d
+        ⮐ rim if rim
+
+        s  = @grow load
+        x /= s
+        y /= s
+        spot = @crusher x y live
+        spot[1] *= s
+        spot
 
     @frame: d ->
 

@@ -81,6 +81,7 @@
             where: 'rock'
             color: [240 180 60]
             cards: ['hhhp']
+            feeds: [1]
         }
         {
             kind:  'factory'
@@ -91,6 +92,7 @@
             where: 'any'
             color: [225 130 80]
             cards: ['hhhp']
+            feeds: [2]
         }
         {
             kind:  'tank'

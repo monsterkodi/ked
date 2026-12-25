@@ -5,7 +5,7 @@ use ./img ◆ kometiles
 
     @EDGE: {power:'p' water:'w' crew:'h' food:'h' ore:'h' parts:'h'}
 
-    @RATIONED: ['water' 'power' 'food']
+    @RATIONED: ['water' 'power' 'food' 'ore' 'parts']
 
     @edge: tile side -> tile.edges[(side-tile.turn+4)%4]
 
@@ -49,7 +49,7 @@ use ./img ◆ kometiles
     @receives: tile good ->
 
         ⮐ false if not tile.has[good]
-        tile.fed or not (good in @RATIONED) or not (good in @needs(tile))
+        tile.fed[good] or not (good in @RATIONED) or not (good in @needs(tile))
 
     @missing: tile -> @needs(tile).filter (good) => not @receives(tile good)
     @isAwake: tile -> empty @missing(tile)
@@ -113,14 +113,17 @@ use ./img ◆ kometiles
         shares = {}
         loads  = []
 
+        for key of tiles
+            fed[key] = {}
+
         for good in @RATIONED
             for net in @nets(tiles @EDGE[good])
                 manned = net.some (tile) -> tile.kind == 'hub'
                 supply = 0
                 makers = net.filter (tile) =>
                     ⮐ false if not (good in @gives(tile))
-                    ⮐ false if valid(@needs(tile)) and not fed[@key(tile)]
-                    manned or not ('crew' in @needs(tile))
+                    got = fed[@key(tile)]
+                    @needs(tile).every (need) => (need in @RATIONED) ? got[need] : manned
 
                 for tile in makers
                     twins = @twins(tiles tile).filter (twin) -> twin in makers
@@ -129,9 +132,9 @@ use ./img ◆ kometiles
                     supply += most
 
                 users = net.filter (tile) => good in @needs(tile)
-                users = users.filter((tile) -> tile.fed).concat users.filter((tile) -> not tile.fed)
+                users = users.filter((tile) -> tile.fed[good]).concat users.filter((tile) -> not tile.fed[good])
                 for tile in users.slice(0 supply)
-                    fed[@key(tile)] = true
+                    fed[@key(tile)][good] = true
 
                 used  = min supply users.length
                 past  = 0
@@ -161,15 +164,16 @@ use ./img ◆ kometiles
         good = @gives(tile)[0]
         next = Object.assign {} tiles
         next[@key(tile)] = tile
-        ⮐ {good:good count:@total(next good)-@total(tiles good)} if good in @RATIONED
-        {good:'crew' count:@population(@settled(next))-@population(tiles)}
+        gains = [{good:'crew' count:@population(@settled(next))-@population(tiles)}]
+        gains.unshift {good:good count:@total(next good)-@total(tiles good)} if good in @RATIONED
+        gains.filter (gain) -> gain.count > 0
 
     @preview: tiles tile ->
 
         next = Object.assign {} tiles
         next[@key(tile)] = tile
         tile.has = @arriving next tile
-        tile.fed = @ration(next).fed[@key(tile)] ? false
+        tile.fed = @ration(next).fed[@key(tile)]
 
     @settled: tiles ->
 
@@ -188,11 +192,26 @@ use ./img ◆ kometiles
             tile.has = bare[key].has
             tile.fed = bare[key].fed
 
-    @load: ration tile ->
+    @load: ration tile good -> ration.loads.find (load) -> load.good == good and tile in load.tiles
 
-        good = @missing(tile).concat(@gives(tile))[0]
-        good = (('w' in tile.edges) ? 'water' : 'power') if tile.kind == 'line'
-        ration.loads.find (load) -> load.good == good and tile in load.tiles
+    @overload: ration tile ->
+
+        @missing(tile).find (good) =>
+            load = @load ration tile good
+            load?.supply and load.users > load.supply
+
+    @encodeFed: tile ->
+
+        goods = Object.keys(tile.fed).filter (good) -> tile.fed[good]
+        valid(goods) ? goods.join(',') : '-'
+
+    @decodeFed: tile code ->
+
+        goods = code == '1' ? @needs(tile) : (code ? '-').split(',')
+        fed   = {}
+        for good in goods
+            fed[good] = true if good in @RATIONED
+        fed
 
     @step: tiles ->
 
@@ -201,8 +220,8 @@ use ./img ◆ kometiles
         changed = false
 
         for tile in list
-            now      = fed[@key(tile)] ? false
-            changed  = true if now != tile.fed
+            now      = fed[@key(tile)]
+            changed  = true if @RATIONED.some (good) -> now[good] != tile.fed[good]
             tile.fed = now
 
         next = list.map (tile) =>

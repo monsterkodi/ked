@@ -20,7 +20,9 @@ use ..             ◆ editor mode
     @BAD:   [255 50 32]
     @HINT:  [138 144 160]
     @DOZE:  [255 170 40]
-    @LACKS: {water:'the pipe is overloaded' power:'the line is overloaded' food:'too many habitats'}
+    @LACKS: {water:'the pipe is overloaded' power:'the line is overloaded' food:'too many habitats' ore:'too many factories' parts:'too many docks'}
+    @USERS: {food:['habitat' 'habitats'] ore:['factory' 'factories'] parts:['dock' 'docks']}
+    @PLAIN: ['module' 'modules']
 
     @WHITE: [225 228 236]
     @WHEEL: {up:[0 -0.25] down:[0 0.25] left:[-0.25 0] right:[0.25 0]}
@@ -46,6 +48,7 @@ use ..             ◆ editor mode
         @best   = ked.session.get("#{komet.SAVE}▸best") ? 0
         @pulse  = null
         @over   = false
+        @added  = {}
         @newGame() if not @resume()
         post.emit 'redraw'
 
@@ -86,7 +89,7 @@ use ..             ◆ editor mode
             rocks:  @rocks.map((rock) -> kometmap.encode rock)
             hand:  @hand.map((card) -> "#{kometcards.encode card} #{card.count}")
             offers: @offers.map((offer) -> [offer.from].concat(offer.cards.map((card) -> kometcards.encode card)))
-            tiles:  Object.values(@tiles).map((tile) -> "#{tile.x} #{tile.y} #{tile.turn} #{kometcards.encode tile} #{tile.paid ? 1 : 0} #{tile.fed ? 1 : 0}")
+            tiles:  Object.values(@tiles).map((tile) -> "#{tile.x} #{tile.y} #{tile.turn} #{kometcards.encode tile} #{tile.paid ? 1 : 0} #{kometflow.encodeFed tile}")
             }
 
     resume: ->
@@ -106,7 +109,7 @@ use ..             ◆ editor mode
             ⮐ false if not card
             tile = @tileFor card int(turn) int(x) int(y)
             tile.paid = paid == '1'
-            tile.fed  = fed == '1'
+            tile.fed  = kometflow.decodeFed tile fed
             old.push tile if not paid
             tiles["#{x} #{y}"] = tile
 
@@ -145,6 +148,7 @@ use ..             ◆ editor mode
         @tiles  = {}
         @offers = []
         @hand   = []
+        @added  = {}
         for code in kometcards.START
             @take kometcards.decode(code)
         @pick  = 0
@@ -269,7 +273,8 @@ use ..             ◆ editor mode
         @offers.shift()
         mine = @take card
         for line in kometcards.extras card
-            @take line
+            code = kometcards.encode @take(line)
+            @added[code] = (@added[code] ? 0)+1
         @pick = @hand.indexOf mine
         @turn = 0
         @save()
@@ -283,6 +288,7 @@ use ..             ◆ editor mode
         turn = card ? @turnAt(card x y) : null
         ⮐ false if not turn?
 
+        @added = {}
         card.count -= 1
         @hand.splice @pick 1 if card.count < 1
         @turn = 0
@@ -305,7 +311,7 @@ use ..             ◆ editor mode
         kometflow.drain @tiles
         @count()
 
-    tileFor: card turn x y -> {kind:card.kind name:card.name edges:card.edges level:card.level turn:turn x:x y:y has:{} paid:false fed:false}
+    tileFor: card turn x y -> {kind:card.kind name:card.name edges:card.edges level:card.level turn:turn x:x y:y has:{} paid:false fed:{}}
 
     grow: ->
 
@@ -642,7 +648,10 @@ use ..             ◆ editor mode
 
         @put 'stand' [2*ch] (cells.x+2)*cw+ch (cells.y+2)*ch -4
         tx = @text cells 3+Math.ceil(2*ch/cw) 1 "#{@crew}" komet.WHITE 2
-        @score = @text cells tx+1 2 "best #{@best}   next asteroid at #{kometmap.goal @rocks.length}" komet.GRAY
+        tx = 3+@text(cells tx+1 2 "best #{@best}" komet.GRAY)
+
+        @put 'asteroid' [2*ch komet.ROCK @seed 0] (cells.x+tx)*cw+ch (cells.y+2)*ch -4
+        @score = @text cells tx+1+Math.ceil(2*ch/cw) 1 "#{kometmap.goal @rocks.length}" komet.GRAY 2
 
     put: kind args x y z ->
 
@@ -677,7 +686,7 @@ use ..             ◆ editor mode
 
         for key,tile of @tiles
             share = shares[key]
-            load  = tile.kind == 'farm' ? (share ? Math.round(8*share.used/share.most) / 8 : 0) : 1
+            load  = share ? Math.round(8*share.used/share.most) / 8 : (kometcards.module(tile.kind).feeds ? 0 : 1)
             @paintTile tile @midX+tile.x*@size @midY+tile.y*@size ((tile.kind in kometlooks.LARGE) ? -17 : -18) load
 
     paintHover: ->
@@ -707,7 +716,11 @@ use ..             ◆ editor mode
 
         ⮐  if not @hover
         [x y] = @hover
-        @put 'frame' [@size (@fits(card 0 x y) ? komet.DOZE : komet.BAD)] @midX+x*@size @midY+y*@size -14
+        px    = @midX+x*@size
+        py    = @midY+y*@size
+        fits  = @fits card 0 x y
+        @put 'tile'  [@size 'dozer' card.edges 0] px py -15 if fits
+        @put 'frame' [@size (fits ? komet.DOZE : komet.BAD)] px py -14
 
     paintInfo: cells ->
 
@@ -721,8 +734,8 @@ use ..             ◆ editor mode
         missing = kometflow.missing tile
         ration  = kometflow.ration @tiles
         share   = ration.shares[kometflow.key(tile)]
-        load    = kometflow.load ration tile
-        words   = [[tile.name komet.WHITE]]
+        load    = kometflow.load ration tile (('w' in tile.edges) ? 'water' : 'power')
+        words  = [[tile.name komet.WHITE]]
         goods   = []
 
         if tile.kind == 'line'
@@ -745,7 +758,8 @@ use ..             ◆ editor mode
         if tile.kind == 'line' and load?.supply
             words = words.concat @loadWords(min(load.supply load.users) load.supply load.good)
         else if valid missing
-            words.push [komet.LACKS[load.good] komet.BAD] if load?.supply and load.users > load.supply
+            over = kometflow.overload ration tile
+            words.push [komet.LACKS[over] komet.BAD] if over
         else if share
             words = words.concat @loadWords(share.used share.most kometflow.gives(tile)[0])
 
@@ -753,8 +767,7 @@ use ..             ◆ editor mode
 
     loadWords: used most good ->
 
-        noun  = good == 'food' ? 'habitat' : 'module'
-        noun += 's' if most > 1
+        noun = (komet.USERS[good] ? komet.PLAIN)[most > 1 ? 1 : 0]
         [['feeds' komet.GRAY] ["#{used} of #{most}" kometcards.GOODS[good]] [noun komet.GRAY]]
 
     paintLegend: cells words ->
@@ -785,22 +798,30 @@ use ..             ◆ editor mode
         turn  = @turnAt card x y
         ⮐ false if not turn?
 
-        gain = kometflow.gain @tiles @tileFor(card turn x y)
-        ⮐ false if not (gain?.count > 0)
+        gains = kometflow.gain @tiles @tileFor(card turn x y)
+        ⮐ false if empty gains
 
         words = [[card.name komet.WHITE] ['adds' komet.GRAY]]
-        if gain.good == 'crew'
-            words.push ["#{gain.count} inhabitants" komet.WHITE]
-        else
-            words.push [gain.good kometcards.GOODS[gain.good]]
-            words.push ["for #{gain.count}" komet.WHITE]
+        for gain,i in gains
+            words.push ['and' komet.GRAY] if i > 0
+            if gain.good == 'crew'
+                words.push ["#{gain.count} inhabitants" komet.WHITE]
+            else
+                words.push [gain.good kometcards.GOODS[gain.good]]
+                words.push ["for #{gain.count}" komet.WHITE]
 
         @paintLegend cells words
         true
 
+    paintOffer: cells ->
+
+        slot = @mouse ? @slotAt(@mouse[0] @mouse[1]) : null
+        ⮐  if not slot?.offer
+        @paintLegend cells [[kometcards.label(slot.card) komet.WHITE] [kometcards.module(slot.card.kind).text komet.GRAY]]
+
     paintNews: cells ->
 
-        ⮐  if valid @offers
+        ⮐ @paintOffer cells if valid @offers
         ⮐  if @paintPlan cells
 
         if @over
@@ -818,17 +839,19 @@ use ..             ◆ editor mode
             lit = empty(offers) ? slot.index == @pick : slot.offer
             @paintCard slot (lit and not slot.offer ? @facing(slot.card) : 0) lit
             @paintName cells slot.x kometcards.label(slot.card) if lit and not slot.offer
-            continue if not (slot.card.count > 1) or slot.offer
+            continue if slot.offer
 
-            tx = Math.floor((slot.x+slot.size*0.42)/cw)-cells.x-1
-            ty = Math.floor((slot.y+slot.size*0.42)/ch)-cells.y
-            @text cells tx ty "×#{slot.card.count}" komet.WHITE
+            tx    = Math.floor((slot.x+slot.size*0.42)/cw)-cells.x-1
+            ty    = Math.floor((slot.y+slot.size*0.42)/ch)-cells.y
+            added = @added[kometcards.encode(slot.card)]
+            @text cells tx ty   "×#{slot.card.count}" komet.WHITE if slot.card.count > 1
+            @text cells tx ty+1 "+#{added}" kometcards.GOODS.food if added
 
         ⮐  if empty offers
         [a b] = offers
-        @paintName cells (a.x+b.x)/2 "#{kometcards.label a.card} or #{kometcards.label b.card}"
+        @paintName cells (a.x+b.x)/2 'choose a card'
 
-        words = [[kometcards.module(@offers[0].from).name komet.WHITE] ['is awake, choose a card' komet.GRAY]]
+        words = [[kometcards.module(@offers[0].from).name komet.WHITE] ['awoke' komet.GRAY]]
         ty    = Math.floor(@table/ch)-cells.y-1
         ⮐  if ty < 0
         @paintWords cells words Math.round(((a.x+b.x) / cw - @widthOf(words)) / 2)-cells.x ty
