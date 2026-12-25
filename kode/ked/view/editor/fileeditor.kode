@@ -167,7 +167,9 @@ use                 ◆ mapscr
             @onGotoLine li 'ind' 'force'
             
     onContext: event =>
-    
+
+        ⮐ true if mode.isCovered(@state)
+
         word = @state.textOfSelectionOrWordAtCursor()
         if valid word ➜ word = " '#{word}'"
         context.show event.cell @onContextChoice [
