@@ -1,0 +1,72 @@
+use ◆ kometflow
+use ./img ◆ kometcrew sprite
+
+■kometcrowd
+
+    @MOST:  8
+    @SHARE: 3
+    @SWAY:  0.2
+    @SPEED: 0.05
+
+    @: @settled=false ->
+
+        @floaters = []
+        @ready    = 0
+
+    squares: tiles spanX spanY ->
+
+        seen = {}
+        list = []
+        for key,tile of tiles
+            for dy in -1..1
+                for dx in -1..1
+                    x    = tile.x+dx
+                    y    = tile.y+dy
+                    name = "#{x} #{y}"
+                    continue if seen[name] or tiles[name] or abs(x) > spanX or abs(y) > spanY
+                    seen[name] = true
+                    list.push {name:name x:x y:y}
+        list
+
+    follow: tiles spanX spanY ->
+
+        free  = @squares tiles spanX spanY
+        homes = Object.values(tiles).filter (tile) -> kometflow.isHome tile
+        count = min kometcrowd.MOST free.length Math.ceil(kometflow.population(tiles)/kometcrowd.SHARE)
+
+        @floaters = @floaters.slice 0 count
+
+        for i in @floaters.length...count
+            door = homes[i%homes.length]
+            @floaters.push {id:i age:0 x:door.x y:door.y home:null}
+
+        for one in @floaters
+            one.home = null if not free.some((square) -> square.name == one.home?.name)
+
+        for one in @floaters
+            continue if one.home
+            taken    = @floaters.map (other) -> other.home?.name
+            open     = free.filter (square) -> not (square.name in taken)
+            open     = open.sort (a b) -> sprite.hash(a.x+50 a.y+50 one.id)-sprite.hash(b.x+50 b.y+50 one.id)
+            one.home = open[0]
+            [one.x one.y] = [one.home.x one.home.y] if @settled
+
+        @settled = false
+
+    step: ->
+
+        @ready = min kometcrew.FRAMES-1 @ready+1
+
+        for one in @floaters
+            one.age += 1
+            t = one.age*0.03+one.id*2
+            one.x += (one.home.x+kometcrowd.SWAY*Math.sin(t)-one.x)*kometcrowd.SPEED
+            one.y += (one.home.y+kometcrowd.SWAY*Math.sin(t*0.7+one.id)-one.y)*kometcrowd.SPEED
+
+    frame: one ->
+
+        last = kometcrew.FRAMES-1
+        at   = (one.id*17+Math.floor(one.age/2)) % (2*last)
+        min @ready (at > last ? 2*last-at : at)
+
+export kometcrowd

@@ -47,6 +47,15 @@ use ./img ◆ kometiles
     @missing: tile -> @needs(tile).filter (good) -> not tile.has[good]
     @isAwake: tile -> empty @missing(tile)
 
+    @isHome: tile -> tile?.kind == 'hab' and @isAwake(tile)
+
+    @inhabitants: tiles tile ->
+
+        ⮐ 0 if not @isHome(tile)
+        2+[0..3].filter((side) => @joined(tiles tile side) and @isHome(@beside(tiles tile side))).length
+
+    @population: tiles -> Object.values(tiles).reduce ((sum tile) => sum+@inhabitants(tiles tile)) 0
+
     @lights: tile -> (tile.has.power ? 'p' : '')+(tile.has.water ? 'w' : '')
 
     @arriving: tiles tile ->

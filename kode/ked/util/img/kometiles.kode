@@ -128,7 +128,8 @@ use ◆ kometcrew kometlooks kometrock sprite
 
 #!crew
 
-    @crew: size look spin -> kometcrew.crew size look spin
+    @stand: size       -> kometcrew.stand size
+    @float: size frame -> kometcrew.float size frame
 
 #!space
 

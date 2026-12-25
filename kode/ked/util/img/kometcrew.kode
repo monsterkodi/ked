@@ -2,183 +2,23 @@ use ◆ astronaut kometlooks sprite
 
 ■kometcrew
 
-    @WHITE:  [236 238 242]
-    @GREY:   [120 125 138]
-    @DARK:   [44 47 56]
-    @VISOR:  [12 13 17]
-    @SHINE:  [190 212 245]
-    @ORANGE: [235 66 26]
+    @SPAN:   11.2
+    @FRAMES: 60
 
-    @TIMES: [36 1 8.5 33.5 28.5 23.5 38.5]
+    @stand: size       -> @figure size astronaut.still() 0.75 -0.5
+    @float: size frame -> @figure size astronaut.float(1+frame*0.2) 2.8 0
 
-    @LOOKS: [
-        {name:'yours'   text:'your astronaut, standing' span:11.2 y:-0.5}
-        {name:'float'   text:'your floating pose'       span:10.6 pose:1}
-        {name:'orange'  text:'in the orange suit'       span:10.6 pose:4 suit:'ORANGE'}
-        {name:'tilt'    text:'seen half from above'     span:10.6 pose:3 pitch:-35 yaw:20}
-        {name:'mixed'   text:'white and orange crew'    span:10.6 pose:5 mixed:true}
-        {name:'face'    text:'only the head'            span:4.4  y:2.6 bare:true}
-        {name:'helmet' text:'only the helmet'}
-        {name:'bust'   text:'helmet and shoulders'}
-        {name:'poole'  text:'white suit, standing'}
-        {name:'bowman' text:'orange suit, standing'}
-        {name:'drift'  text:'floating in space'}
-        {name:'above'  text:'seen from above'}
-        ]
+    @figure: size pose lift rise ->
 
-    @crew: size look spin=0 ->
+        view    = astronaut.view 0 0
+        outline = astronaut.outline pose view
 
-        o    = @LOOKS[look-1]
-        cos  = Math.cos spin*Math.PI/180
-        sin  = Math.sin spin*Math.PI/180
-        draw = o.span ? @figure(o spin) : (x y) => @[o.name] x y
-
-        sprite.relief size 'komet crew' ((x y) => draw x*cos+y*sin y*cos-x*sin) 2 0.94 kometlooks.SUN
-
-    @figure: o spin ->
-
-        step = Math.round abs(spin)/5
-        pose = o.pose ? astronaut.float(@TIMES[(o.pose+step)%@TIMES.length]) : astronaut.still()
-        view = astronaut.view (o.pitch ? 0) (o.yaw ? 0)
-        suit = o.mixed and step%2 ? astronaut.ORANGE : astronaut[o.suit ? 'WHITE']
-        pose = astronaut.bare pose if o.bare
-        rise = o.y ? 0
-        lift = o.bare ? 0.1 : (o.pose ? 2.8 : 0.75)
-        line = astronaut.outline pose view
-
-        (x y) =>
-            spot = astronaut.spot x*o.span y*o.span-rise pose view line suit
+        shape = (x y) =>
+            spot = astronaut.spot x*@SPAN y*@SPAN-rise pose view outline
             ⮐ null if not spot
-            spot[1] = max(0.05 spot[1]+lift)/o.span
+            spot[1] = max(0.05 spot[1]+lift)/@SPAN
             spot
 
-#!shape
-
-    @top: parts ->
-
-        best = null
-        for part in parts
-            best = part if part and (not best or part[1] > best[1])
-        best
-
-    @bulge: d color base tall wide ->
-
-        ⮐ null if d > 0
-        q = 1-min(1 -d/wide)
-        [color base+tall*Math.sqrt(1-q*q)]
-
-    @block: x y w h r color base tall ->
-
-        @bulge sprite.box(x y w h r) color base tall r
-
-    @limb: x y ax ay bx by r color base tall ->
-
-        dx = bx-ax
-        dy = by-ay
-        t  = clamp 0 1 ((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)
-        @bulge Math.hypot(x-ax-t*dx y-ay-t*dy)-r color base tall r
-
-    @lamp: x y s h ->
-
-        ⮐ null if sprite.box(x y s s s*0.4) > 0
-        q = (x*x+y*y)/(s*s)
-        ⮐ [[255 226 150] h 1] if q < 0.06
-        [[255 60*(1-q*0.5) 30*(1-q*0.5)] h 1]
-
-    @visor: x y w h r high ->
-
-        d = sprite.box x y w h r
-        ⮐ null if d > 0
-        ⮐ [@DARK high-0.01] if d > -0.06*w
-        u   = x/w
-        v   = y/h
-        arc = Math.hypot(u*0.8+0.1 v*0.9+0.05)
-        lit = u+v < -0.25 and 0.56 < arc < 0.74 ? 0.85 : 0
-        sky = 0.22*max(0 -v)**2
-        mix = max lit sky
-        [@VISOR.map((c i) => c+(@SHINE[i]-c)*mix) high max(0.35 mix) 0.3]
-
-    @head: x y s color ->
-
-        @top [
-            @block(x y s s*0.94 s*0.62 color 0.1 0.12)
-            @block(abs(x)-s*1.02 y s*0.16 s*0.36 s*0.12 @GREY 0.08 0.03)
-            @visor(x y-s*0.06 s*0.74 s*0.52 s*0.36 0.24)
-            ]
-
-#!looks
-
-    @helmet: x y ->
-
-        @top [
-            @head(x y+0.04 0.36 @WHITE)
-            @block(x y-0.345 0.24 0.06 0.04 @GREY 0.04 0.05)
-            ]
-
-    @bust: x y ->
-
-        body = y > 0.44 ? null : @block(x y-0.36 0.38 0.22 0.17 @WHITE 0.02 0.09)
-
-        @top [
-            @head(x y+0.14 0.25 @WHITE)
-            @block(x y-0.12 0.17 0.045 0.03 @GREY 0.08 0.04)
-            @lamp(x-0.17 y-0.3 0.036 0.125)
-            body
-            ]
-
-    @suit: x y color glove ->
-
-        side = abs x
-
-        @top [
-            @head(x y+0.28 0.155 color)
-            @block(x y+0.02 0.185 0.15 0.05 @GREY 0 0.03)
-            @block(x y+0.01 0.135 0.155 0.06 color 0.03 0.07)
-            @block(x y-0.13 0.13 0.018 0.012 @DARK 0.1 0.01)
-            @block(x y+0.02 0.07 0.05 0.018 @GREY 0.1 0.02)
-            @lamp(x-0.032 y+0.02 0.017 0.13)
-            @limb(side y 0.165 -0.085 0.2 0.1 0.048 color 0.03 0.05)
-            @limb(side y 0.203 0.135 0.205 0.15 0.043 glove 0.03 0.055)
-            @limb(side y 0.07 0.18 0.08 0.36 0.058 color 0.02 0.06)
-            @block(side-0.084 y-0.42 0.068 0.045 0.034 glove 0.02 0.07)
-            ]
-
-    @poole:  x y -> @suit x y @WHITE  @GREY
-    @bowman: x y -> @suit x y @ORANGE @DARK
-
-    @drift: x y ->
-
-        u    = x*0.94+y*0.34
-        v    = y*0.94-x*0.34
-        side = abs u
-
-        @top [
-            @head(u v+0.24 0.145 @WHITE)
-            @block(u v+0.02 0.175 0.14 0.05 @GREY 0 0.03)
-            @block(u v 0.125 0.145 0.06 @WHITE 0.03 0.07)
-            @block(u v+0.02 0.065 0.045 0.018 @GREY 0.1 0.02)
-            @lamp(u-0.03 v+0.02 0.016 0.13)
-            @limb(side v 0.145 -0.08 0.27 -0.03 0.046 @WHITE 0.03 0.05)
-            @limb(side v 0.27 -0.03 0.34 -0.13 0.042 @WHITE 0.03 0.05)
-            @limb(side v 0.355 -0.155 0.365 -0.17 0.041 @GREY 0.03 0.055)
-            @limb(side v 0.07 0.15 0.14 0.26 0.055 @WHITE 0.02 0.06)
-            @limb(side v 0.14 0.26 0.12 0.37 0.05 @WHITE 0.02 0.06)
-            @block(side-0.12 v-0.405 0.055 0.04 0.03 @GREY 0.02 0.07)
-            ]
-
-    @above: x y ->
-
-        side = abs x
-        s    = 0.17
-
-        @top [
-            @block(x y+0.2 0.2 0.12 0.05 @GREY 0.05 0.07)
-            @block(side-0.1 y+0.2 0.05 0.08 0.03 @WHITE 0.1 0.04)
-            @block(x y+0.03 0.33 0.13 0.12 @WHITE 0.02 0.09)
-            @limb(side y 0.3 0 0.27 0.2 0.062 @WHITE 0 0.08)
-            @limb(side y 0.262 0.235 0.255 0.255 0.055 @GREY 0 0.085)
-            @block(x y s s s*0.75 @WHITE 0.1 0.13)
-            @visor(x y-0.115 0.12 0.05 0.04 0.235)
-            ]
+        sprite.relief size 'komet crew' shape 2 0.94 kometlooks.SUN
 
 export kometcrew
