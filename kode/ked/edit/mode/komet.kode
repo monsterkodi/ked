@@ -344,7 +344,7 @@ use ..             ◆ editor mode
     paintStation: ->
 
         for key,tile of @tiles
-            @paintTile tile tile.turn @midX+tile.x*@size @midY+tile.y*@size -8
+            @paintTile tile tile.turn @midX+tile.x*@size @midY+tile.y*@size (tile.kind == 'hub' ? -7 : -8)
 
     paintHover: ->
 
@@ -492,6 +492,6 @@ use ..             ◆ editor mode
         @put 'ground' [3*size 3] px+1.5*size py+2.5*size -5
 
         for [kind edges turn tx ty] in komet.SCENE
-            @put 'tile' [size kind edges turn (kind == 'hub' ? index : 0)] px+(tx+0.5)*size py+(ty+0.5)*size -4
+            @put 'tile' [size kind edges turn (kind == 'hub' ? index : 0)] px+(tx+0.5)*size py+(ty+0.5)*size (kind == 'hub' ? -3 : -4)
 
 export komet

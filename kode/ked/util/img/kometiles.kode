@@ -204,10 +204,8 @@ use ◆ kometlooks kometrock sprite
         tubes = @pathsFor kind edges 'h'
         open  = kind in ['hub' 'hab' 'mine']
 
-        shape = (x y) =>
+        shape = (u v) =>
 
-            u = x
-            v = y
             for i in 0...turn
                 [u v] = [v -u]
 
@@ -230,7 +228,30 @@ use ◆ kometlooks kometrock sprite
             ⮐ @pad(u v seed) if kind in ['reactor' 'mine']
             null
 
+        ⮐ @spread(size kind shape) if kind == 'hub'
+
         sprite.relief size "komet #{kind}" shape 2 0.94 kometlooks.SUN
+
+    @spread: size kind shape ->
+
+        wide = size+2*Math.round(size*0.15)
+        span = wide/size
+        sun  = kometlooks.SUN
+        look = {ambient:sun.ambient sun:sun.sun dark:sun.dark hard:sun.hard*span steps:sun.steps grid:sun.grid*span drop:sun.drop/span flare:sun.flare smooth:true}
+
+        inside = (q) -> abs(q) > 0.5 ? 0.48*Math.sign(q) : q
+
+        spot = (x y) =>
+
+            u    = x*span
+            v    = y*span
+            part = shape inside(u) inside(v)
+            ⮐ null if not part
+            [color high glow gloss solid low] = part
+            ⮐ [color high/span 0 0 0 0] if max(abs(u) abs(v)) > 0.5
+            [color high/span glow gloss 1 (low ? high)/span]
+
+        sprite.relief wide "komet #{kind}" spot 2 0.94 look
 
 #!rock
 

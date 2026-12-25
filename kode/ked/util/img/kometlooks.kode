@@ -5,7 +5,6 @@ use ◆ sprite
     @SUN:   {ambient:0.012 sun:1.58 dark:1 hard:200 steps:60 grid:240 drop:0.0045 flare:0.3 smooth:true}
 
     @SNOW:  [236 238 242]
-    @SEAM:  [120 122 128]
     @BLACK: [10 11 14]
     @GLASS: [22 24 30]
     @RED:   [255 38 22]
@@ -18,13 +17,15 @@ use ◆ sprite
     @POWER: 0.05
     @BEAM:  0.009
     @LAMP:  0.058
+    @DISH:  0.44
 
     @LOOKS: [
-        {name:'wide'    text:'as before, round light' dish:0.44 deep:0.1  seams:true }
-        {name:'larger'  text:'fills the square'       dish:0.49 deep:0.11 seams:true }
-        {name:'smaller' text:'as wide as the body'    dish:0.38 deep:0.09 seams:true }
-        {name:'plain'   text:'no crosshair, no circle' dish:0.44 deep:0.1  seams:false}
-        {name:'deeper'  text:'steep bowl'             dish:0.44 deep:0.16 seams:true }
+        {name:'plate'  text:'almost flat'        deep:0.05 curve:2  }
+        {name:'plain'  text:'as before'          deep:0.1  curve:2  }
+        {name:'bowl'   text:'half again as deep' deep:0.15 curve:2  }
+        {name:'well'   text:'twice as deep'      deep:0.2  curve:2  }
+        {name:'pan'    text:'flat floor, steep edge' deep:0.1 curve:4}
+        {name:'funnel' text:'straight slopes'    deep:0.17 curve:1.2}
         ]
 
 #!shape
@@ -81,19 +82,16 @@ use ◆ sprite
 
     @hub: look u v r ->
 
-        {dish deep seams} = @LOOKS[look-1]
-        ⮐ @body(u v) if r > dish
+        ⮐ @body(u v) if r > @DISH
 
-        spot = @dish r/dish 0.17 deep 0.04
-        line = min(abs(u) abs(v)) < 0.003 or abs(r-dish*0.55) < 0.003
-        spot = [@SEAM spot[1]] if seams and line and 0.09 < r < dish-0.02
-        @mast u v r spot dish-0.02 0.17 0.24
+        {deep curve} = @LOOKS[look-1]
+        @mast u v r @dish(r/@DISH 0.17 deep 0.04 curve) @DISH-0.02 0.17 0.24
 
-    @dish: q rim deep lip ->
+    @dish: q rim deep lip curve ->
 
         edge = (q-1+lip/2)/(lip/2)
         ⮐ [@SNOW rim-0.006*edge*edge] if q > 1-lip
-        [@SNOW rim-0.006-deep*(1-(q/(1-lip))**2)]
+        [@SNOW rim-0.006-deep*(1-(q/(1-lip))**curve)]
 
     @mast: u v r dish reach low high ->
 
