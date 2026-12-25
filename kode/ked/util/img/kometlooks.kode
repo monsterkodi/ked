@@ -2,7 +2,7 @@ use ◆ sprite
 
 ■kometlooks
 
-    @SUN:   {ambient:0.012 sun:1.58 dark:1 hard:200 steps:20 drop:0.0135 flare:0.3}
+    @SUN:   {ambient:0.012 sun:1.58 dark:1 hard:200 steps:20 grid:80 drop:0.0135 flare:0.3}
 
     @SNOW:  [236 238 242]
     @BLACK: [10 11 14]
@@ -13,16 +13,8 @@ use ◆ sprite
 
     @HAB:   0.375
     @TUBE:  0.15
+    @WATER: 0.09
     @POWER: 0.05
-
-    @LOOKS: [
-        {name:'14%' text:'black line'      water:0.07 joint:'gap'   }
-        {name:'14%' text:'bright ring'     water:0.07 joint:'ring'  }
-        {name:'14%' text:'coloured sleeve' water:0.07 joint:'sleeve'}
-        {name:'18%' text:'black line'      water:0.09 joint:'gap'   }
-        {name:'18%' text:'bright ring'     water:0.09 joint:'ring'  }
-        {name:'18%' text:'coloured sleeve' water:0.09 joint:'sleeve'}
-        ]
 
 #!shape
 
@@ -48,29 +40,14 @@ use ◆ sprite
 
 #!lines
 
-    @power: d t look -> @pipe d t @RED  @POWER                0.06 @LOOKS[look-1].joint
-    @water: d t look -> @pipe d t @BLUE @LOOKS[look-1].water  0.09 @LOOKS[look-1].joint
+    @power: d t -> @pipe d t @RED  @POWER 0.06
+    @water: d t -> @pipe d t @BLUE @WATER 0.09
 
-    @pipe: d t color r h joint ->
+    @pipe: d t color r h ->
 
-        ⮐ @[joint] d t color r h if t < 0.045 and @[joint](d t color r h)
-        ⮐ null                   if d > r
+        ⮐ null            if d > r
+        ⮐ [@BLACK h-0.04] if t < 0.008
         [@glow(color Math.exp(-(d*d)/(r*r*0.28))) @soft(d-r h r) 1]
-
-    @gap: d t color r h ->
-
-        ⮐ null if t > 0.008 or d > r
-        [@BLACK h-0.04]
-
-    @ring: d t color r h ->
-
-        ⮐ null if t > 0.022 or d > r
-        [color.map((c) -> c+(255-c)*0.25) @soft(d-r h r) 1]
-
-    @sleeve: d t color r h ->
-
-        ⮐ null            if d > r+0.012
-        [color @soft(d-r-0.012 h+0.004 0.03)]
 
     @hull: d t ->
 
@@ -80,7 +57,7 @@ use ◆ sprite
 
 #!modules
 
-    @hab: look u v ->
+    @hab: u v ->
 
         d = @square u v @HAB @HAB*0.37
         ⮐ null if d > 0

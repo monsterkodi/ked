@@ -79,11 +79,11 @@
 
 #!relief
 
-    @SUN: {ambient:0.3 sun:1 dark:0.75 hard:40 steps:12 drop:0.0107 flare:0}
+    @SUN: {ambient:0.3 sun:1 dark:0.75 hard:40 steps:12 grid:80 drop:0.0107 flare:0}
 
     @relief: size name sample fine=2 ground=0.6 look=null ->
 
-        {ambient sun dark hard steps drop flare} = look ? @SUN
+        {ambient sun dark hard steps grid drop flare bands smooth} = look ? @SUN
 
         n     = size*fine
         color = new Float32Array n*n*3
@@ -108,6 +108,7 @@
         out  = new Float32Array size*size*4
         halo = new Float32Array size*size*3
         part = 1/(fine*fine)
+        peak = high.reduce ((a b) -> max a b) 0
 
         for y in 0...n
             for x in 0...n
@@ -117,11 +118,12 @@
                 shade = 0
 
                 for s in 1..steps
-                    q  = s*n/80
+                    q  = s*n/grid
                     sx = Math.round x-0.61*q
                     sy = Math.round y-0.79*q
-                    break if sx < 0 or sy < 0
-                    rise  = high[sy*n+sx]-h-s*drop
+                    break if sx < 0 or sy < 0 or h+s*drop > peak
+                    tall  = smooth ? @between(high n x-0.61*q y-0.79*q) : high[sy*n+sx]
+                    rise  = tall-h-s*drop
                     shade = max shade min(1 rise*hard) if rise > 0
 
                 o = (Math.floor(y/fine)*size+Math.floor(x/fine))*4
@@ -134,6 +136,7 @@
                 ny    = (high[y > 0 ? i-n : i]-high[y < n-1 ? i+n : i])*n/2
                 len   = Math.sqrt nx*nx+ny*ny+1
                 light = max(0 (-0.46*nx-0.6*ny+0.655)/len)*(1-dark*shade)
+                light = Math.round(light*bands)/bands if bands
                 shine = gloss[i]*(1-shade)*Math.pow(max(0 (-0.253*nx-0.33*ny+0.91)/len) 50)*150
                 g     = glow[i]
                 lit   = (ambient+sun*light)*(1-g)+1.15*g
@@ -145,6 +148,17 @@
 
         @bloom halo size
         @develop size name out halo
+
+    @between: high n x y ->
+
+        ix = max 0 Math.floor(x)
+        iy = max 0 Math.floor(y)
+        fx = max 0 x-ix
+        fy = max 0 y-iy
+        i  = iy*n+ix
+        a  = high[i]+(high[i+1]-high[i])*fx
+        b  = high[i+n]+(high[i+n+1]-high[i+n])*fx
+        a+(b-a)*fy
 
     @bloom: halo size ->
 

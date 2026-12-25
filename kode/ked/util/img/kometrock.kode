@@ -1,0 +1,140 @@
+use ◆ sprite
+
+■kometrock
+
+    @GRID: 60
+
+    @LOOKS: [
+        {
+            name:    'dust'
+            text:    'few, shallow, soft'
+            tone:    150
+            light:   {ambient:0.3 sun:0.95 dark:0.5 slope:0.87 hard:12}
+            depth:   0.6
+            craters: [[2.4 0.75 0.2 0.42] [0.9 0.45 0.15 0.38]]
+        }
+        {
+            name:    'luna'
+            text:    'all sizes, medium'
+            tone:    150
+            light:   {ambient:0.12 sun:1.15 dark:0.85 slope:0.87 hard:30}
+            depth:   1
+            craters: [[2.6 0.8 0.22 0.46] [1.1 0.7 0.18 0.42] [0.45 0.6 0.18 0.42] [0.2 0.5 0.2 0.4]]
+        }
+        {
+            name:    'mare'
+            text:    'smooth plain, crisp rims'
+            tone:    165
+            light:   {ambient:0.05 sun:1.3 dark:1 slope:0.8 hard:80}
+            depth:   0.9
+            craters: [[2.8 0.8 0.2 0.4] [0.9 0.22 0.16 0.34]]
+        }
+        {
+            name:    'dawn'
+            text:    'low sun, long shadows'
+            tone:    180
+            light:   {ambient:0.01 sun:1.4 dark:1 slope:0.45 hard:80}
+            depth:   1.2
+            craters: [[2.6 0.8 0.22 0.44] [1 0.6 0.18 0.4] [0.4 0.4 0.2 0.4]]
+        }
+        {
+            name:    'coal'
+            text:    'dark rock, hard shadows'
+            tone:    66
+            light:   {ambient:0.02 sun:1.5 dark:1 slope:0.7 hard:80}
+            depth:   1.1
+            craters: [[2.6 0.8 0.22 0.46] [1.1 0.7 0.18 0.42] [0.45 0.5 0.18 0.42]]
+        }
+        {
+            name:    'ink'
+            text:    'four tones, no gradients'
+            tone:    190
+            light:   {ambient:0 sun:1.35 dark:1 slope:0.6 hard:400 bands:3}
+            depth:   1.2
+            craters: [[2.6 0.8 0.22 0.46] [1 0.55 0.18 0.4]]
+        }
+        ]
+
+    @sun: look span ->
+
+        {ambient sun dark slope hard bands} = @LOOKS[look-1].light
+        {ambient:ambient sun:sun dark:dark hard:hard*span steps:120 grid:@GRID*span drop:slope/(@GRID*span) flare:0 bands:bands smooth:true}
+
+    @field: look span seed ->
+
+        @LOOKS[look-1].craters.map (layer index) ->
+
+            [cell chance low high] = layer
+            count = Math.ceil(span/cell)+2
+            list  = []
+
+            for j in 0...count
+                for i in 0...count
+                    s = seed*7+index*50
+                    if sprite.hash(i j s) > chance
+                        list.push null
+                        continue
+                    x = (i-1+sprite.hash(i j s+1))*cell-span/2
+                    y = (j-1+sprite.hash(i j s+2))*cell-span/2
+                    r = cell*(low+(high-low)*sprite.hash(i j s+3)**2)
+                    list.push {x:x y:y r:r}
+
+            {cell:cell count:count list:list}
+
+    @height: field span x y ->
+
+        h = 0
+
+        for layer in field
+            {cell count list} = layer
+            gx = Math.floor((x+span/2)/cell)+1
+            gy = Math.floor((y+span/2)/cell)+1
+            for j in [gy-1 gy gy+1]
+                continue if j < 0 or j >= count
+                for i in [gx-1 gx gx+1]
+                    continue if i < 0 or i >= count
+                    c = list[j*count+i]
+                    continue if not c
+                    dx = x-c.x
+                    dy = y-c.y
+                    q  = (dx*dx+dy*dy)/(c.r*c.r)
+                    continue if q > 3.2
+                    q  = Math.sqrt q
+                    if q < 1
+                        w  = 1-q*q
+                        h += c.r*(0.1-0.42*w*(1.9-0.9*w))
+                    else
+                        h += c.r*0.1*((1.79-q)/0.79)**2
+        h
+
+    @paint: size name look span seed shape ->
+
+        field = @field look span seed
+        {tone depth} = @LOOKS[look-1]
+        color = [tone tone*0.985 tone*0.955]
+
+        spot = (u v) =>
+            [dome solid] = shape u v
+            [color dome+depth*@height(field span u*span v*span)/span 0 0 solid]
+
+        sprite.relief size name spot 1 0 @sun(look span)
+
+    @ground: size span look ->
+
+        @paint size 'ground' look span 3 (u v) =>
+
+            r = 0.28/span
+            d = sprite.box u v 0.49 0.49 min(0.1 r)
+            [0 clamp(0 1 0.5-d*size)]
+
+    @asteroid: size span seed look ->
+
+        @paint size 'asteroid' look span seed (u v) =>
+
+            r    = Math.hypot u v
+            cos  = u/max(r 0.0001)
+            sin  = v/max(r 0.0001)
+            edge = 0.445+0.07*(sprite.noise(cos*1.6+5 sin*1.6+5 seed)-0.5)+0.022*(sprite.noise(cos*6+9 sin*6+9 seed)-0.5)
+            [0.13*Math.sqrt(max(0 1-(r/edge)**6)) clamp(0 1 (edge-r)*size+0.5)]
+
+export kometrock

@@ -1,4 +1,4 @@
-use ◆ kometlooks sprite
+use ◆ kometlooks kometrock sprite
 
 ■kometiles
 
@@ -11,7 +11,6 @@ use ◆ kometlooks sprite
     @WATER:  [64 146 238]
     @LAMP:   [255 178 74]
     @EMBER:  [255 122 44]
-    @ROCK:   [134 126 118]
 
 #!lines
 
@@ -48,35 +47,6 @@ use ◆ kometlooks sprite
 
         [best at]
 
-    @water: d t ->
-
-        ⮐ null if d > 0.072
-        ring = t < 0.035 or abs((t+0.03)%0.167-0.0835) < 0.014
-        r    = ring ? 0.072 : 0.055
-        ⮐ null if d > r
-        [ring ? @METAL : @WATER 0.03+Math.sqrt(r*r-d*d) ring ? 0 : 0.12 0.9]
-
-    @power: d t ->
-
-        ⮐ null if d > 0.075
-        clip = t < 0.035 or abs((t+0.03)%0.167-0.0835) < 0.014
-        ⮐ [@POWER 0.062 1 0]                 if d < 0.018 and not clip
-        ⮐ [[196 142 62] 0.075 0 0.4]         if clip
-        ⮐ [@DARK 0.05 0 0.3]                 if d < 0.055
-        null
-
-    @hull: d t ->
-
-        ⮐ null if d > 0.15
-        off = abs (t+0.03)%0.167-0.0835
-        rib = t < 0.04 or off < 0.012
-        r   = rib ? 0.15 : 0.13
-        ⮐ null if d > r
-        h   = 0.03+0.8*Math.sqrt(r*r-d*d)
-        ⮐ [@METAL h 0 0.4]     if rib
-        ⮐ [@LAMP h 0.95 0]     if d < 0.03 and off > 0.04
-        [@WHITE h 0 0.35]
-
 #!ground
 
     @box: u v w h r -> sprite.box u v w h r
@@ -99,24 +69,7 @@ use ◆ kometlooks sprite
 
 #!modules
 
-    @hab: u v r a ->
-
-        ⮐ null if r > 0.31
-        ⮐ [@METAL 0.07 0 0.3] if r > 0.28
-
-        h    = 0.06+0.19*Math.sqrt(1-(r/0.28)**2)
-        part = a/Math.PI*8
-        slit = abs part-Math.floor(part)-0.5
-
-        for ring in [[0.2 0.235 1] [0.115 0.15 2]]
-            if ring[0] < r < ring[1] and slit < 0.33
-                lit = sprite.hash(Math.floor(part) ring[2] 5) > 0.3
-                ⮐ lit ? [@LAMP h 1 0] : [[70 84 110] h 0 1]
-
-        ⮐ [[255 84 70] h+0.02 1 0]   if r < 0.022
-        ⮐ [@METAL h+0.01 0 0.4]      if r < 0.05
-        ⮐ [[186 192 204] h 0 0.4]    if abs(Math.sin(4*a))*r < 0.012
-        [@WHITE h 0 0.5]
+    @hab: u v -> kometlooks.hab u v
 
     @farm: u v r a ->
 
@@ -256,18 +209,13 @@ use ◆ kometlooks sprite
 
 #!tile
 
-    @sun: look -> look ? kometlooks.SUN : null
-
-    @lineAt: look type d t -> look ? kometlooks[type](d t look) : @[type](d t)
-
-    @tile: size kind edges turn look=0 ->
+    @tile: size kind edges turn ->
 
         seed  = kind.length*7+edges.charCodeAt(0)
         pipes = @pathsFor kind edges 'w'
         wires = @pathsFor kind edges 'p'
         tubes = @pathsFor kind edges 'h'
-        slick = look and kind == 'hab'
-        open  = slick or kind == 'mine'
+        open  = kind in ['hab' 'mine']
 
         shape = (x y) =>
 
@@ -279,14 +227,14 @@ use ◆ kometlooks sprite
             r = Math.hypot u v
             a = Math.atan2 v u
 
-            top = slick ? kometlooks.hab(look u v) : @[kind](u v r a)
+            top = @[kind] u v r a
             ⮐ top if top and (open or top[1] > 0.17)
 
             line = null
             for [paths type] in [[pipes 'water'] [wires 'power'] [tubes 'hull']]
-                continue if empty(paths) or look and line
+                continue if empty(paths) or line
                 [d t] = @nearest paths u v
-                spot  = @lineAt look type d t
+                spot  = kometlooks[type] d t
                 if spot and (not top or spot[1] > top[1])
                     top  = spot
                     line = spot
@@ -295,53 +243,12 @@ use ◆ kometlooks sprite
             ⮐ @pad(u v seed) if kind in ['hub' 'reactor' 'mine']
             null
 
-        sprite.relief size "komet #{kind}" shape 2 (look ? 0.94 : 0.6) @sun(look)
+        sprite.relief size "komet #{kind}" shape 2 0.94 kometlooks.SUN
 
 #!rock
 
-    @asteroid: size seed look=0 ->
-
-        craters = [0...34].map (i) ->
-            a = sprite.hash(i 1 seed)*Math.PI*2
-            q = Math.sqrt(sprite.hash(i 2 seed))*0.42
-            x:Math.cos(a)*q y:Math.sin(a)*q r:0.016+0.07*Math.pow(sprite.hash(i 3 seed) 2.5)
-
-        shape = (u v) =>
-
-            r    = Math.hypot u v
-            cos  = u/max(r 0.0001)
-            sin  = v/max(r 0.0001)
-            edge = 0.445+0.07*(sprite.noise(cos*1.6+5 sin*1.6+5 seed)-0.5)+0.022*(sprite.noise(cos*6+9 sin*6+9 seed)-0.5)
-            ⮐ null if r > edge+0.002
-
-            grain = sprite.grain u*13+20 v*13+20 seed
-            fine  = sprite.noise u*110+60 v*110+60 seed
-            h     = 0.16*Math.sqrt(max(0 1-(r/edge)**3))+0.022*grain+0.0022*fine
-            tone  = 0.62+0.5*grain+0.12*fine
-
-            for c in craters
-                q = Math.hypot(u-c.x v-c.y)/c.r
-                continue if q > 1.6
-                if q < 1
-                    h    -= c.r*0.34*(1-q*q)
-                    tone *= 0.86+0.14*q
-                h += c.r*0.13*Math.exp(-20*(q-1)*(q-1))
-
-            [@ROCK.map((c) -> c*tone) h 0 0 clamp(0 1 (edge-r)*size+0.5)]
-
-        sprite.relief size 'asteroid' shape 1 0 @sun(look)
-
-    @ground: size look=0 ->
-
-        shape = (u v) =>
-
-            d = @box u v 0.49 0.49 0.09
-            ⮐ null if d > 0.01
-            grain = sprite.grain u*2.4+20 v*2.4+20 5
-            fine  = sprite.noise u*20+60 v*20+60 5
-            [@ROCK.map((c) -> c*(0.5+0.42*grain+0.1*fine)) 0.1*grain+0.012*fine 0 0 clamp(0 1 0.5-d*size)]
-
-        sprite.relief size 'ground' shape 1 0 @sun(look)
+    @asteroid: size span seed look -> kometrock.asteroid size span seed look
+    @ground:   size span look      -> kometrock.ground size span look
 
 #!space
 

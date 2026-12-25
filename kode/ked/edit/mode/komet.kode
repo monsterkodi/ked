@@ -1,6 +1,6 @@
 use ../../../kxk   ▪ post util
 use ../../util     ◆ kometcards
-use ../../util/img ◆ kometiles kometlooks sprite stage
+use ../../util/img ◆ kometiles kometlooks kometrock sprite stage
 use ..             ◆ editor mode
 
 ■komet
@@ -185,11 +185,11 @@ use ..             ◆ editor mode
             'i'                       ➜ @view = 'index'
             'l'                       ➜ @view = 'looks'
 
-        @look = int key if /^\d$/.test(key) and int(key) <= kometlooks.LOOKS.length
+        @look = int key if /^\d$/.test(key) and 1 <= int(key) <= kometrock.LOOKS.length
 
         if step
             if @view == 'looks'
-                @look = clamp 1 kometlooks.LOOKS.length @look+step
+                @look = clamp 1 kometrock.LOOKS.length @look+step
             else
                 @page += step
 
@@ -316,7 +316,7 @@ use ..             ◆ editor mode
         ⮐ @paintLooks cells if @view == 'looks'
 
         @paintStars cells
-        @put 'asteroid' [Math.round(@size*komet.ROCK) @seed min(1 @look)] @midX @midY -9
+        @put 'asteroid' [Math.round(@size*komet.ROCK) komet.ROCK @seed @look] @midX @midY -9
         @paintStation()
         @paintHover()
         @paintHand cells
@@ -337,7 +337,7 @@ use ..             ◆ editor mode
             y     = cells.y*ch+20+sprite.hash(i 2 @seed)*(@rows*ch-40)
             @put 'star' [size color] x y -10
 
-    paintTile: tile turn x y z -> @put 'tile' [@size tile.kind tile.edges turn @look] x y z
+    paintTile: tile turn x y z -> @put 'tile' [@size tile.kind tile.edges turn] x y z
 
     paintStation: ->
 
@@ -373,7 +373,7 @@ use ..             ◆ editor mode
             color = card.color
             turn  = lit ? @turn : 0
             @put 'card' [@card color lit] x+@card/2 y+@card/2 -6
-            @put 'ground' [@size @look] x+@card/2 y+@card/2 -5 if card.where == 'rock'
+            @put 'ground' [@size 1 @look] x+@card/2 y+@card/2 -5 if card.where == 'rock'
             @paintTile card turn x+@card/2 y+@card/2 -4
 
             tx = Math.round((x+@card/2)/cw-card.name.length/2)-cells.x
@@ -420,8 +420,8 @@ use ..             ◆ editor mode
         for edges,i in module.cards
             px = (cells.x+x+1+i*step)*cw+size/2
             py = (cells.y+y)*ch+size/2
-            @put 'ground' [size @look] px py -5 if module.where == 'rock'
-            @put 'tile' [size module.kind edges 0 @look] px py -4
+            @put 'ground' [size 1 @look] px py -5 if module.where == 'rock'
+            @put 'tile' [size module.kind edges 0] px py -4
 
         if module.cards.length > 1
             tx = @text cells x+1 y+5 module.name module.color
@@ -445,32 +445,32 @@ use ..             ◆ editor mode
     grid: ->
 
         [cw ch] = @term.cellsz
-        count   = kometlooks.LOOKS.length
+        count   = kometrock.LOOKS.length
 
         for tall in [6 5 4 3]
             wide = Math.ceil(3*tall*ch/cw)+1
             break if wide*count <= @cols and 5+6*tall <= @rows
 
         across = clamp 1 count Math.floor(@cols/wide)
-        skip   = Math.floor((max(1 @look)-1)/across)*across
+        skip   = Math.floor((@look-1)/across)*across
         {tall:tall wide:wide across:across skip:skip left:Math.floor((@cols-across*wide)/2)}
 
     lookAt: x ->
 
         {wide across skip left} = @grid()
         index = Math.floor (x-left)/wide
-        ⮐ null if index < 0 or index >= across or skip+index >= kometlooks.LOOKS.length
+        ⮐ null if index < 0 or index >= across or skip+index >= kometrock.LOOKS.length
         skip+index+1
 
     paintLooks: cells ->
 
         {tall wide across skip left} = @grid()
 
-        @text cells left+1 0 'power and water' komet.WHITE
-        hint = "1-#{kometlooks.LOOKS.length} choose   space plays   i index"
+        @text cells left+1 0 'surface' komet.WHITE
+        hint = "1-#{kometrock.LOOKS.length} choose   space plays   i index"
         @text cells left+across*wide-hint.length-1 0 hint komet.GRAY
 
-        for look,i in kometlooks.LOOKS[skip...skip+across]
+        for look,i in kometrock.LOOKS[skip...skip+across]
             @paintLook cells look skip+i+1 left+i*wide tall
 
     paintLook: cells look index x tall ->
@@ -485,10 +485,10 @@ use ..             ◆ editor mode
         @text cells tx  2 look.name (lit ? kometlooks.GOLD : komet.WHITE)
         @text cells x+1 3 look.text komet.GRAY
 
-        @put 'tile'   [2*size 'hab' 'hwhp' 0 index] px+1.5*size (cells.y+4)*ch+size -4
-        @put 'ground' [3*size 1] px+1.5*size py+2.5*size -5
+        @put 'asteroid' [2*size komet.ROCK @seed index] px+1.5*size (cells.y+4)*ch+size -5
+        @put 'ground'   [3*size 3 index] px+1.5*size py+2.5*size -5
 
         for [kind edges turn tx ty] in komet.SCENE
-            @put 'tile' [size kind edges turn index] px+(tx+0.5)*size py+(ty+0.5)*size -4
+            @put 'tile' [size kind edges turn] px+(tx+0.5)*size py+(ty+0.5)*size -4
 
 export komet
