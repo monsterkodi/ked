@@ -282,11 +282,14 @@ use ◆ kometlooks sprite
             top = slick ? kometlooks.hab(look u v) : @[kind](u v r a)
             ⮐ top if top and (open or top[1] > 0.17)
 
+            line = null
             for [paths type] in [[pipes 'water'] [wires 'power'] [tubes 'hull']]
-                continue if empty paths
+                continue if empty(paths) or look and line
                 [d t] = @nearest paths u v
                 spot  = @lineAt look type d t
-                top   = spot if spot and (not top or spot[1] > top[1])
+                if spot and (not top or spot[1] > top[1])
+                    top  = spot
+                    line = spot
 
             ⮐ top if top
             ⮐ @pad(u v seed) if kind in ['hub' 'reactor' 'mine']

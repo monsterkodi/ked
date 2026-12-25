@@ -19,18 +19,18 @@ use ..             ◆ editor mode
     @PLACE: {rock:'on the rock' space:'in space' any:'anywhere'}
 
     @SCENE: [
-        ['line' 'hh--' 1  0 0]
-        ['line' 'h-h-' 1  1 0]
-        ['line' 'hh--' 2  2 0]
-        ['hab'  'hwhp' 0  0 1]
+        ['line' 'ppp-' 0  0 0]
+        ['line' 'p-p-' 1  1 0]
+        ['line' 'pp--' 3  2 0]
+        ['line' 'pwpw' 0  0 1]
         ['line' 'w-w-' 1  1 1]
-        ['hab'  'hwhp' 2  2 1]
-        ['line' 'hhh-' 0  0 2]
-        ['hab'  'hhh-' 1  1 2]
-        ['line' 'hhh-' 2  2 2]
-        ['line' 'hh--' 0  0 3]
-        ['hab'  'hhh-' 3  1 3]
-        ['line' 'hh--' 3  2 3]
+        ['line' 'www-' 1  2 1]
+        ['line' 'pp--' 0  0 2]
+        ['hab'  '-whp' 0  1 2]
+        ['line' 'ww--' 3  2 2]
+        ['line' 'w-w-' 1  0 3]
+        ['hab'  'hwhp' 2  1 3]
+        ['line' 'p-p-' 1  2 3]
         ]
 
     @: @state ->
@@ -466,7 +466,7 @@ use ..             ◆ editor mode
 
         {tall wide across skip left} = @grid()
 
-        @text cells left+1 0 'habitat and tube' komet.WHITE
+        @text cells left+1 0 'power and water' komet.WHITE
         hint = "1-#{kometlooks.LOOKS.length} choose   space plays   i index"
         @text cells left+across*wide-hint.length-1 0 hint komet.GRAY
 

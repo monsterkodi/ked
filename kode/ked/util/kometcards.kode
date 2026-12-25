@@ -2,7 +2,7 @@
 ■kometcards
 
     @GOODS: {
-        power:  [255 205 80]
+        power:  [255 84 68]
         water:  [90 165 250]
         crew:   [240 215 175]
         food:   [130 215 95]
@@ -114,7 +114,7 @@
             needs: []
             gives: []
             where: 'any'
-            color: [255 205 80]
+            color: [255 84 68]
             cards: ['p-p-' 'pp--' 'ppp-']
         }
         {

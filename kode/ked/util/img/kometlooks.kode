@@ -7,18 +7,19 @@ use ◆ sprite
     @SNOW:  [236 238 242]
     @BLACK: [10 11 14]
     @GLASS: [22 24 30]
-    @BLUE:  [58 140 255]
+    @RED:   [255 38 22]
+    @BLUE:  [40 120 255]
     @GOLD:  [255 196 60]
 
     @HAB:   0.375
+    @TUBE:  0.15
 
     @LOOKS: [
-        {name:'30%' text:'tube and eye' tube:0.15 }
-        {name:'31%' text:'tube and eye' tube:0.155}
-        {name:'32%' text:'tube and eye' tube:0.16 }
-        {name:'33%' text:'tube and eye' tube:0.165}
-        {name:'34%' text:'tube and eye' tube:0.17 }
-        {name:'35%' text:'tube and eye' tube:0.175}
+        {name:'core'  text:'thin, coloured core'  }
+        {name:'inlay' text:'light in a black slot'}
+        {name:'glass' text:'dark glass, no casing'}
+        {name:'beads' text:'a row of small eyes'  }
+        {name:'twin'  text:'power twin, water wide'}
         ]
 
 #!shape
@@ -29,6 +30,8 @@ use ◆ sprite
         h*Math.sqrt(1-q*q)
 
     @square: u v s r -> sprite.box u v s s r
+
+    @glow: color fall -> color.map (c) -> 14+(c-14)*fall
 
     @eye: u v s rim h ->
 
@@ -43,35 +46,63 @@ use ◆ sprite
 
 #!lines
 
-    @power: d t ->
+    @power: d t look -> @["line#{look}"] d t @RED  0.06 true
 
-        ⮐ null                                   if d > 0.046
-        ⮐ [@SNOW @soft(d-0.046 0.065 0.046)]     if t < 0.035
-        ⮐ [@GOLD 0.05 1]                         if d < 0.013
-        ⮐ [@SNOW @soft(d-0.034 0.05 0.02)]       if d < 0.034
+    @water: d t look -> @["line#{look}"] d t @BLUE 0.09 false
+
+    @line1: d t color h ->
+
+        ⮐ null                                  if d > 0.055
+        ⮐ [@SNOW @soft(d-0.055 h+0.015 0.04)]   if t < 0.035
+        ⮐ [color h 1]                           if d < 0.018
+        ⮐ [@SNOW @soft(d-0.04 h 0.02)]          if d < 0.04
         null
 
-    @water: d t ->
+    @line2: d t color h ->
 
-        ⮐ null                                   if d > 0.046
-        ⮐ [@SNOW @soft(d-0.046 0.065 0.046)]     if t < 0.035
-        ⮐ [@BLUE @soft(d-0.034 0.05 0.034) 0.25] if d < 0.034
-        null
+        ⮐ null                                  if d > 0.07
+        ⮐ [@BLACK h-0.03]                       if t < 0.007
+        ⮐ [@SNOW @soft(d-0.07 h 0.025)]         if d > 0.038
+        [@glow(color Math.exp(-(d*d)/0.0004)) h-0.01 1]
 
-    @hull: d t look ->
+    @line3: d t color h ->
 
-        {tube} = @LOOKS[look-1]
-        ⮐ null          if d > tube
-        ⮐ [@BLACK 0.05] if t < 0.007
-        [@SNOW @soft(d-tube 0.09 0.05)]
+        ⮐ null                                  if d > 0.064
+        ⮐ [@SNOW @soft(d-0.064 h+0.015 0.04)]   if t < 0.035
+        ⮐ null                                  if d > 0.05
+        [@glow(color Math.exp(-(d*d)/0.0007)) @soft(d-0.05 h 0.05) 1]
+
+    @line4: d t color h ->
+
+        ⮐ null                                  if d > 0.07
+        ⮐ [@BLACK h-0.03]                       if t < 0.007
+
+        a = t%0.125-0.0625
+        if @square(a d 0.04 0.016) < 0
+            ⮐ [@GLASS h-0.01 0 0.4]             if @square(a d 0.03 0.012) > 0
+            ⮐ [@glow(color Math.exp(-(a*a+d*d)/0.0007)) h-0.01 1]
+
+        [@SNOW @soft(d-0.07 h 0.03)]
+
+    @line5: d t color h twin ->
+
+        ⮐ null                                  if d > 0.07
+        ⮐ [@BLACK h-0.03]                       if t < 0.007
+        ⮐ [color h-0.01 1]                      if (twin ? abs(d-0.028) < 0.011 : d < 0.028)
+        [@SNOW @soft(d-0.07 h 0.025)]
+
+    @hull: d t ->
+
+        ⮐ null                                  if d > @TUBE
+        ⮐ [@BLACK 0.05]                         if t < 0.007
+        [@SNOW @soft(d-@TUBE 0.09 0.05)]
 
 #!modules
 
     @hab: look u v ->
 
-        {tube} = @LOOKS[look-1]
         d = @square u v @HAB @HAB*0.37
         ⮐ null if d > 0
-        @eye(u v tube-0.016 0.016 0.13) ? [@SNOW @soft(d 0.15 0.06)]
+        @eye(u v @TUBE-0.016 0.016 0.13) ? [@SNOW @soft(d 0.15 0.06)]
 
 export kometlooks
