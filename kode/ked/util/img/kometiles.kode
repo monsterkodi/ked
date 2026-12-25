@@ -74,7 +74,7 @@ use ◆ kometlooks kometrock sprite
     @farm:    u v r a look x y -> kometlooks.farm x y r
     @reactor: u v r a look x y -> kometlooks.reactor look x y r
 
-    @solar:   u v r a look x y -> kometlooks.solar look u v r x y
+    @solar:   u v r a look x y -> kometlooks.solar look u v x y
 
     @mine: u v r a ->
 

@@ -28,12 +28,12 @@ use ◆ sprite
     @KIND:  'solar'
 
     @LOOKS: [
-        {name:'wings'    text:'black cells, thin frame'  }
-        {name:'monolith' text:'two seamless slabs'       }
-        {name:'gold'     text:'like the space station'   }
-        {name:'quad'     text:'four squares and an eye'  }
-        {name:'fan'      text:'round, twelve segments'   }
-        {name:'slats'    text:'tilted toward the sun'    }
+        {name:'quad'   text:'as before, no box'       edges:'p-p-' near:0.07  low:0.07  far:0.44  cells:3}
+        {name:'large'  text:'larger, gap closed'      edges:'p-p-' near:0.065 low:0.01  far:0.465 cells:3}
+        {name:'full'   text:'fills the square'        edges:'p-p-' near:0.056 low:0.008 far:0.488 cells:4}
+        {name:'cross'  text:'larger, four outlets'    edges:'pppp' near:0.065 low:0.065 far:0.465 cells:3}
+        {name:'full cross' text:'fills it, four outlets' edges:'pppp' near:0.056 low:0.056 far:0.488 cells:3}
+        {name:'black cross' text:'the same without cells' edges:'pppp' near:0.056 low:0.056 far:0.488 cells:1}
         ]
 
 #!shape
@@ -164,7 +164,16 @@ use ◆ sprite
 
 #!solar
 
-    @solar: look u v r x y -> @["solar#{look}"](u v r x*0.61+y*0.79)
+    @solar: look u v x y ->
+
+        {near low far cells edges} = @LOOKS[look-1]
+        w    = (far-near)/2
+        h    = (far-low)/2
+        line = cells == 1 ? @BLACK : [70 76 92]
+        opt  = {cols:cells rows:cells frame:0.012 color:@BLACK line:line shine:(cells == 1 ? 0.7 : 0.4)}
+        spot = @panel abs(u)-near-w abs(v)-low-h w h opt x*0.61+y*0.79
+        ⮐ spot if spot or near < 0.06 or edges == 'pppp'
+        @arm u v
 
     @sheen: color at wide power ->
 
@@ -186,55 +195,6 @@ use ◆ sprite
 
     @arm: u v -> abs(abs(v)-0.22) < 0.035 and 0.04 < abs(u) < 0.1 ? [@SNOW 0.05] : null
 
-    @solar1: u v r at ->
-
-        opt = {cols:3 rows:7 frame:0.012 color:@BLACK line:[70 76 92] shine:0.4}
-        @panel(abs(u)-0.265 v 0.19 0.44 opt at) ? @arm(u v)
-
-    @solar2: u v r at ->
-
-        opt = {cols:1 rows:1 frame:0.009 color:@BLACK line:@BLACK shine:0.75}
-        @panel(abs(u)-0.265 v 0.19 0.44 opt at) ? @arm(u v)
-
-    @solar3: u v r at ->
-
-        opt = {cols:4 rows:9 frame:0.012 color:[176 104 26] line:[46 22 4] shine:0.45}
-        @panel(abs(u)-0.265 v 0.19 0.44 opt at) ? @arm(u v)
-
-    @solar4: u v r at ->
-
-        spot = @eye u v 0.042 0.012 0.14
-        ⮐ spot if spot
-        d = @square u v 0.115 0.042
-        ⮐ [@SNOW @soft(d 0.13 0.03)] if d < 0
-        opt = {cols:3 rows:3 frame:0.012 color:@BLACK line:[70 76 92] shine:0.4}
-        @panel abs(u)-0.255 abs(v)-0.255 0.185 0.185 opt at
-
-    @solar5: u v r at ->
-
-        ⮐ null if r > 0.44
-        ⮐ @dish(r/0.44 0.1 0 0.045 2)               if r > 0.42
-        ⮐ @ember(r*r/0.0018 0.15)                   if r < 0.042
-        ⮐ [@GLASS 0.15 0 0.4]                       if r < 0.055
-        ⮐ [@SNOW 0.14]                              if r < 0.1
-        step = Math.PI/6
-        a    = Math.atan2(v u)/step
-        side = Math.floor a
-        ⮐ [[150 155 168] 0.085]                     if abs(a-Math.round(a))*step*r < 0.0045
-        turn = max 0 Math.cos((side+0.5)*step-4.05)
-        [@sheen([10 11 14] -0.1 1 0.5*turn**3) 0.075]
-
-    @solar6: u v r at ->
-
-        x = abs(u)-0.265
-        ⮐ null         if abs(x) > 0.19 or abs(v) > 0.44
-        ⮐ [@SNOW 0.09] if abs(x) > 0.178
-        pitch = 0.88/7
-        cell  = (v+0.44)/pitch
-        part  = cell-Math.floor(cell)
-        ⮐ null if part > 0.8
-        ⮐ [@SNOW 0.085] if part < 0.07
-        [@sheen(@BLACK -0.1 1 0.8*(1-part/0.8)**1.5) 0.08-0.02*part]
 
 #!hub
 

@@ -489,10 +489,11 @@ use ..             ◆ editor mode
 
         module = kometcards.module kometlooks.KIND
         @put 'ground' [2*size 1] px+1.5*size (cells.y+4)*ch+size -5 if module.where != 'space'
-        @put 'tile'   [2*size module.kind module.cards[0] 0 index] px+1.5*size (cells.y+4)*ch+size -4
+        @put 'tile'   [2*size module.kind (look.edges ? module.cards[0]) 0 index] px+1.5*size (cells.y+4)*ch+size -4
         @put 'ground' [3*size 3] px+1.5*size py+2.5*size -5
 
         for [kind edges turn tx ty] in komet.SCENE
+            edges = look.edges if look.edges and kind == kometlooks.KIND
             @put 'tile' [size kind edges turn @lookOf(kind 1 index)] px+(tx+0.5)*size py+(ty+0.5)*size ((kind in kometlooks.LARGE) ? -3 : -4)
 
 export komet
