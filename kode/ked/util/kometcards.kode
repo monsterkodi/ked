@@ -152,24 +152,55 @@
 
     @START: ['tank hwhw 1' 'farm hhhw 1' 'hab hhhh 1']
 
+    @EARNS: {
+        tank:    ['farm' 'reactor']
+        solar:   ['farm' 'reactor']
+        farm:    ['hab' 'tank']
+        reactor: ['mine' 'solar']
+        hab:     ['mine' 'farm']
+        mine:    ['factory' 'hab']
+        factory: ['dock' 'reactor']
+        dock:    ['hab' 'farm' 'reactor' 'solar' 'mine' 'factory' 'tank' 'dock']
+        }
+
+    @EXTRA: 2
+
+    @SUITED: {
+        p: ['p-p-' 'pp--' 'ppp-' 'hphp']
+        w: ['w-w-' 'ww--' 'www-' 'hwhw']
+        h: ['h-h-' 'hh--' 'hhh-']
+        }
+
     @card: module edges -> {kind:module.kind name:module.name color:module.color where:module.where edges:edges}
 
-    @deck: ->
+    @rank: card -> card.kind == 'line' ? 1+@MODULES.findIndex((module) -> module.name == card.name) : 0
 
-        cards = []
-        for module in @MODULES
-            continue if module.kind == 'hub'
-            for edges in module.cards
-                card = @card module edges
-                card.levels = module.levels ? 1
-                cards.push card
-        cards
+    @any: list -> list[Math.floor(Math.random()*list.length)]
 
-    @draw: deck ->
+    @earns: kind -> @EARNS[kind] ? []
 
-        card  = deck[Math.floor(Math.random()*deck.length)]
-        level = 1+Math.floor(Math.random()*card.levels)
-        {kind:card.kind name:card.name color:card.color where:card.where edges:card.edges level:level}
+    @offer: kind ->
+
+        list = @earns kind
+        ⮐ null if empty list
+
+        first  = list.length > 2 ? @any(list) : list[0]
+        second = @any list.filter((other) -> other != first)
+        {from:kind cards:[@fresh(first) @fresh(second)]}
+
+    @fresh: kind ->
+
+        module = @module kind
+        card   = @card module @any(module.cards)
+        card.level = 1+Math.floor(Math.random()*(module.levels ? 1))
+        card
+
+    @extras: card ->
+
+        types = ['p' 'w' 'h'].filter (type) -> type in card.edges
+        [0...@EXTRA].map (i) =>
+            type = types[i%types.length]
+            @decode "line #{@any @SUITED[type]} 1"
 
     @encode: card -> "#{card.kind} #{card.edges} #{card.level ? 1}"
 

@@ -19,6 +19,7 @@ plain = c ->
         - `{first:first left:x}` calls the built-in `first` with the rest of the object
         - `f a ((u) => …) 1 @g(b)` with a multi-line func, the arguments after the func go to the result of `f a (…)` instead of to `f`.
         - a trailing `if` inside a list, like `[a f(b) if c]`, produces invalid JavaScript
+        - `size/@wide*@size/@pix` is read as a regex
 ###  
   
   ▸ assignment chain
