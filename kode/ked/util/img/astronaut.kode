@@ -1,0 +1,284 @@
+
+■astronaut
+
+    @WHITE:  [240 242 246]
+    @ORANGE: [235 72 28]
+    @BONE:   [74 78 90]
+    @VISOR:  [8 9 13]
+
+    @FAR:  6
+    @SIZE: 5.6
+    @NEAR: 0.0015
+
+#!vector
+
+    @add:   a b f=1 -> [a[0]+b[0]*f a[1]+b[1]*f a[2]+b[2]*f]
+    @fract: v -> v-Math.floor(v)
+
+    @apply: m v -> [
+        m[0][0]*v[0]+m[1][0]*v[1]+m[2][0]*v[2]
+        m[0][1]*v[0]+m[1][1]*v[1]+m[2][1]*v[2]
+        m[0][2]*v[0]+m[1][2]*v[1]+m[2][2]*v[2]
+        ]
+
+    @times: a b -> b.map (column) => @apply a column
+
+    @euler: x y z ->
+
+        [cx sx] = [Math.cos(x*Math.PI/180) Math.sin(x*Math.PI/180)]
+        [cy sy] = [Math.cos(y*Math.PI/180) Math.sin(y*Math.PI/180)]
+        [cz sz] = [Math.cos(z*Math.PI/180) Math.sin(z*Math.PI/180)]
+
+        mx = [[1 0 0] [0 cx 0-sx] [0 sx cx]]
+        my = [[cy 0 sy] [0 1 0] [0-sy 0 cy]]
+        mz = [[cz 0-sz 0] [sz cz 0] [0 0 1]]
+
+        @times @times(my mx) mz
+
+    @joint: parent x y z -> @times parent @euler(x y z)
+
+    @hash: p ->
+
+        a = @fract p*0.1031
+        b = @fract p*0.1030
+        c = @fract p*0.0973
+        d = a*(b+33.33)+b*(c+33.33)+c*(a+33.33)
+        a += d
+        b += d
+        c += d
+        [@fract((a+b)*c) @fract((a+c)*b) @fract((b+c)*a)]
+
+#!pose
+
+    @still: ->
+
+        m = @euler 0 0 0
+        @skeleton {hip:m torso:m head:m armL:m armR:m elbowL:m elbowR:m legL:m legR:m kneeL:m kneeR:m}
+
+    @float: time ->
+
+        s0 = Math.sin time*0.125
+        s1 = Math.sin time*0.25
+        s2 = Math.sin time*0.5
+        s3 = Math.sin time
+
+        beat = Math.floor time*0.6
+        mix  = @fract time*0.6
+        mix  = mix*mix*(3-2*mix)
+        a    = @hash beat
+        b    = @hash beat+1
+        nod  = a[0]+(b[0]-a[0])*mix
+        look = a[1]+(b[1]-a[1])*mix
+
+        hip   = @euler Math.sin(time*0.1)*15 0 Math.sin(time*0.2)*25
+        torso = @joint hip s2*15 s1*35 0
+        armL  = @joint torso 0  30-s3*20 -30-s1*20
+        armR  = @joint torso 0 -30-s3*20  30-s1*20
+        legL  = @joint hip   0 s0*20 -20+s1*20
+        legR  = @joint hip   0 s2*20  20+s1*20
+
+        @skeleton {
+            hip:    hip
+            torso:  torso
+            head:   @joint(torso 10-20*nod 20-40*look 0)
+            armL:   armL
+            armR:   armR
+            elbowL: @joint(armL -60+s1*30 0 0)
+            elbowR: @joint(armR -60-s2*30 0 0)
+            legL:   legL
+            legR:   legR
+            kneeL:  @joint(legL 60-s1*30 0 0)
+            kneeR:  @joint(legR 60+s2*30 0 0)
+            }
+
+    @skeleton: m ->
+
+        hip   = @add [0 0 0] m.hip[1] -1
+        belly = @add hip m.hip[1] 1.5
+        chest = @add belly m.torso[1] 0.3
+        neck  = @add chest m.torso[1]
+        skull = @add neck m.head[1]
+        face  = @add @add(skull m.head[2] -0.5) m.head[1] 0.25
+
+        pose = {
+            hip:   hip
+            belly: belly
+            ring:  @add(belly m.torso[2] -1.27)
+            front: m.torso[2]
+            skull: skull
+            face:  face
+            limbs: []
+            hands: []
+            feet:  []
+            }
+
+        for [side arm elbow leg knee] in [[1 m.armL m.elbowL m.legL m.kneeL] [-1 m.armR m.elbowR m.legR m.kneeR]]
+
+            shoulder = @add chest m.torso[0] side*1.2
+            joint    = @add @add(shoulder arm[0] side*0.45) arm[1] -1.2
+            hand     = @add joint elbow[1] -1.75
+            grip     = @add @add(hand elbow[1] -0.2) elbow[0] side*-0.2
+
+            pose.limbs.push @limb(shoulder joint arm[0] elbow[1] side)
+            pose.hands.push {at:hand from:@add(grip elbow[2] -1) to:@add(grip elbow[2] 1)}
+
+            thigh = @add @add(hip m.hip[0] side*0.3) m.hip[1] -0.1
+            joint = @add @add(thigh leg[0] side*0.45) leg[1] -1.2
+            heel  = @add joint knee[1] -1.9
+
+            pose.limbs.push @limb(thigh joint leg[0] knee[1] side)
+            pose.feet.push {heel:heel toe:@add(heel knee[2] -0.75) sole:@add(heel knee[1] -0.3) up:knee[1]}
+
+            pose.left  = shoulder if side == 1
+            pose.right = shoulder if side == -1
+
+        pose
+
+    @limb: start joint x up side -> {a:@add(start x side*0.15) b:joint c:@add(joint up -0.2) d:@add(joint up -1)}
+
+#!distance
+
+    @sphere: x y z a r -> Math.hypot(x-a[0] y-a[1] z-a[2])-r
+
+    @capsule: x y z a b r ->
+
+        dx = b[0]-a[0]
+        dy = b[1]-a[1]
+        dz = b[2]-a[2]
+        px = x-a[0]
+        py = y-a[1]
+        pz = z-a[2]
+        t  = Math.max 0 Math.min(1 (dx*px+dy*py+dz*pz)/(dx*dx+dy*dy+dz*dz))
+        px -= t*dx
+        py -= t*dy
+        pz -= t*dz
+        Math.sqrt(px*px+py*py+pz*pz)-r
+
+    @plane: x y z a n -> n[0]*(x-a[0])+n[1]*(y-a[1])+n[2]*(z-a[2])
+
+    @torus: x y z a n wide thin ->
+
+        up  = @plane x y z a n
+        far = Math.sqrt Math.max(0 (x-a[0])**2+(y-a[1])**2+(z-a[2])**2-up*up)
+        Math.hypot(far-wide up)-thin
+
+    @join: a b k ->
+
+        h = Math.max 0 Math.min(1 0.5+0.5*(b-a)/k)
+        b+(a-b)*h-k*h*(1-h)
+
+    @carve: a b k ->
+
+        h = Math.max 0 Math.min(1 0.5-0.5*(b+a)/k)
+        a-(a+b)*h+k*h*(1-h)
+
+    @trunk: x y z pose ->
+
+        ⮐ 99 if pose.bare
+        body = @sphere x y z pose.belly 1.3
+        body = @carve body @torus(x y z pose.ring pose.front 0.45 0.07) 0.15
+        body = @join  body @sphere(x y z pose.hip 0.9) 0.15
+        @join body @capsule(x y z pose.left pose.right 0.7) 0.15
+
+    @distance: x y z pose ->
+
+        body = @trunk x y z pose
+
+        for foot in pose.feet
+            shoe = @capsule x y z foot.heel foot.toe 0.7
+            body = Math.min body @carve(shoe @plane(x y z foot.sole foot.up) 0.3)
+
+        body = Math.min body @sphere(x y z pose.skull 1.6)
+        body = @carve body @sphere(x y z pose.face 1.2) 0.5
+
+        for hand in pose.hands
+            body = Math.min body @sphere(x y z hand.at 0.65)
+        for hand in pose.hands
+            body = @carve body @capsule(x y z hand.from hand.to 0.37) 0.2
+
+        bone = 99
+        for limb in pose.limbs
+            bone = Math.min bone @join(@capsule(x y z limb.a limb.b 0.45) @capsule(x y z limb.c limb.d 0.45) 0.2)
+
+        visor = @sphere x y z pose.skull 1.3
+
+        @part = body <= bone and body <= visor ? 'body' : bone <= visor ? 'bone' : 'visor'
+        Math.min body bone visor
+
+#!sample
+
+    @view: pitch yaw ->
+
+        m = @euler pitch yaw 0
+        {right:m[0].map((v) -> 0-v) up:m[1] into:m[2]}
+
+    @bare: pose -> Object.assign {} pose {bare:true limbs:[] hands:[] feet:[]}
+
+    @outline: pose view ->
+
+        flat = (a b r) =>
+            u: @plane(a[0] a[1] a[2] [0 0 0] view.right)
+            v: 0-@plane(a[0] a[1] a[2] [0 0 0] view.up)
+            x: @plane(b[0] b[1] b[2] a view.right)
+            y: 0-@plane(b[0] b[1] b[2] a view.up)
+            r: r+0.06
+
+        list = [flat(pose.skull pose.skull 1.6)]
+        ⮐ list if pose.bare
+
+        list.push flat(pose.belly pose.belly 1.3)
+        list.push flat(pose.hip pose.hip 0.9)
+        list.push flat(pose.left pose.right 0.7)
+        for limb in pose.limbs
+            list.push flat(limb.a limb.b 0.45)
+            list.push flat(limb.c limb.d 0.45)
+        for hand in pose.hands
+            list.push flat(hand.at hand.at 0.65)
+        for foot in pose.feet
+            list.push flat(foot.heel foot.toe 0.7)
+        list
+
+    @covers: outline u v ->
+
+        for o in outline
+            du = u-o.u
+            dv = v-o.v
+            t  = Math.max 0 Math.min(1 (du*o.x+dv*o.y)/(o.x*o.x+o.y*o.y+0.000001))
+            du -= t*o.x
+            dv -= t*o.y
+            ⮐ true if du*du+dv*dv < o.r*o.r
+        false
+
+    @spot: u v pose view outline suit ->
+
+        ⮐ null if not @covers(outline u v)
+
+        {right up into} = view
+
+        x = u*right[0]-v*up[0]-@FAR*into[0]
+        y = u*right[1]-v*up[1]-@FAR*into[1]
+        z = u*right[2]-v*up[2]-@FAR*into[2]
+        q = u*u+v*v
+
+        ⮐ null if q > @SIZE*@SIZE
+        t = @FAR-Math.sqrt(@SIZE*@SIZE-q)
+
+        for i in 0...72
+            d  = @distance x+t*into[0] y+t*into[1] z+t*into[2] pose
+            break if d < @NEAR
+            t += d
+            ⮐ null if t > @FAR+@SIZE
+
+        ⮐ null if d > 0.05
+
+        part = @part
+        for i in 0...3
+            t += @distance x+t*into[0] y+t*into[1] z+t*into[2] pose
+
+        high = @FAR-t
+        switch part
+            'body' ➜ ⮐ [suit high]
+            'bone' ➜ ⮐ [@BONE high]
+        [@VISOR high 0 0.9]
+
+export astronaut

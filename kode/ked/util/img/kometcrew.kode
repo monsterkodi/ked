@@ -1,4 +1,4 @@
-use ◆ kometlooks sprite
+use ◆ astronaut kometlooks sprite
 
 ■kometcrew
 
@@ -9,7 +9,15 @@ use ◆ kometlooks sprite
     @SHINE:  [190 212 245]
     @ORANGE: [235 66 26]
 
+    @TIMES: [36 1 8.5 33.5 28.5 23.5 38.5]
+
     @LOOKS: [
+        {name:'yours'   text:'your astronaut, standing' span:11.2 y:-0.5}
+        {name:'float'   text:'your floating pose'       span:10.6 pose:1}
+        {name:'orange'  text:'in the orange suit'       span:10.6 pose:4 suit:'ORANGE'}
+        {name:'tilt'    text:'seen half from above'     span:10.6 pose:3 pitch:-35 yaw:20}
+        {name:'mixed'   text:'white and orange crew'    span:10.6 pose:5 mixed:true}
+        {name:'face'    text:'only the head'            span:4.4  y:2.6 bare:true}
         {name:'helmet' text:'only the helmet'}
         {name:'bust'   text:'helmet and shoulders'}
         {name:'poole'  text:'white suit, standing'}
@@ -20,11 +28,29 @@ use ◆ kometlooks sprite
 
     @crew: size look spin=0 ->
 
-        name = @LOOKS[look-1].name
+        o    = @LOOKS[look-1]
         cos  = Math.cos spin*Math.PI/180
         sin  = Math.sin spin*Math.PI/180
+        draw = o.span ? @figure(o spin) : (x y) => @[o.name] x y
 
-        sprite.relief size 'komet crew' ((x y) => @[name] x*cos+y*sin y*cos-x*sin) 2 0.94 kometlooks.SUN
+        sprite.relief size 'komet crew' ((x y) => draw x*cos+y*sin y*cos-x*sin) 2 0.94 kometlooks.SUN
+
+    @figure: o spin ->
+
+        step = Math.round abs(spin)/5
+        pose = o.pose ? astronaut.float(@TIMES[(o.pose+step)%@TIMES.length]) : astronaut.still()
+        view = astronaut.view (o.pitch ? 0) (o.yaw ? 0)
+        suit = o.mixed and step%2 ? astronaut.ORANGE : astronaut[o.suit ? 'WHITE']
+        pose = astronaut.bare pose if o.bare
+        rise = o.y ? 0
+        lift = o.bare ? 0.1 : (o.pose ? 2.8 : 0.75)
+        line = astronaut.outline pose view
+
+        (x y) =>
+            spot = astronaut.spot x*o.span y*o.span-rise pose view line suit
+            ⮐ null if not spot
+            spot[1] = max(0.05 spot[1]+lift)/o.span
+            spot
 
 #!shape
 
