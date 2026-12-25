@@ -54,8 +54,9 @@
             needs: ['water']
             gives: ['power']
             where: 'rock'
-            color: [110 220 245]
+            color: [255 170 40]
             cards: ['pppw']
+            levels: 3
         }
         {
             kind:  'solar'
@@ -157,7 +158,17 @@
         for module in @MODULES
             continue if module.kind == 'hub'
             for edges in module.cards
-                cards.push @card(module edges)
+                card = @card module edges
+                card.levels = module.levels ? 1
+                cards.push card
         cards
+
+    @draw: deck ->
+
+        card  = deck[Math.floor(Math.random()*deck.length)]
+        level = 1+Math.floor(Math.random()*card.levels)
+        {kind:card.kind name:card.name color:card.color where:card.where edges:card.edges level:level}
+
+    @module: kind -> @MODULES.find (m) -> m.kind == kind
 
 export kometcards

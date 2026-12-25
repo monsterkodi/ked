@@ -74,24 +74,7 @@ use ◆ kometlooks kometrock sprite
     @farm:    u v r a look x y -> kometlooks.farm x y r
     @reactor: u v r a look x y -> kometlooks.reactor look x y r
 
-    @solar: u v r a ->
-
-        x = abs u
-        y = abs v
-
-        ⮐ [@WHITE 0.13 0 0.6]           if r < 0.06
-        ⮐ [@METAL 0.1 0 0.5]            if x < 0.03 or y < 0.018 and x < 0.45
-        ⮐ null                          if x < 0.06 or x > 0.46 or y > 0.42 or y < 0.03
-
-        cx = (x-0.06)/0.1
-        cy = (y-0.03)/0.0975
-        fx = abs cx-Math.floor(cx)-0.5
-        fy = abs cy-Math.floor(cy)-0.5
-        ⮐ [[156 172 212] 0.085 0 0.6] if fx > 0.44 or fy > 0.44
-
-        tone = 0.75+0.5*sprite.hash(Math.floor(u/0.1) Math.floor(v/0.0975) 9)
-        slope = 0.03*(fx-0.25)
-        [[34*tone 66*tone 168*tone] 0.08+slope 0.08 1]
+    @solar:   u v r a look x y -> kometlooks.solar look u v r x y
 
     @mine: u v r a ->
 
@@ -175,7 +158,7 @@ use ◆ kometlooks kometrock sprite
         pipes = @pathsFor kind edges 'w'
         wires = @pathsFor kind edges 'p'
         tubes = @pathsFor kind edges 'h'
-        open  = kind in ['hub' 'hab' 'farm' 'reactor' 'mine']
+        open  = kind in ['hub' 'hab' 'farm' 'reactor' 'solar' 'mine']
 
         shape = (x y) =>
 

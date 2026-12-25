@@ -20,11 +20,11 @@ use ..             ◆ editor mode
 
     @SCENE: [
         ['line' 'h-h-' 1  0 0]
-        ['line' 'hhh-' 1  1 0]
-        ['line' 'h-h-' 1  2 0]
+        ['line' 'hh--' 2  1 0]
+        ['solar' 'p-p-' 0  2 0]
         ['line' 'ww--' 1  0 1]
         ['farm' 'h-hw' 0  1 1]
-        ['line' 'pp--' 1  2 1]
+        ['line' 'p-p-' 0  2 1]
         ['line' 'ww--' 0  0 2]
         ['hub'  'hphw' 0  1 2]
         ['reactor' 'pppw' 3  2 2]
@@ -119,7 +119,7 @@ use ..             ◆ editor mode
                 list.push [x y] if @turnAt(card x y)?
         list
 
-    draw: -> @deck[util.randInt(@deck.length)]
+    draw: -> kometcards.draw @deck
 
     deal: ->
 
@@ -136,7 +136,7 @@ use ..             ◆ editor mode
         turn = @turnAt card x y
         ⮐ false if not turn?
 
-        @tiles["#{x} #{y}"] = {kind:card.kind edges:card.edges turn:turn x:x y:y}
+        @tiles["#{x} #{y}"] = {kind:card.kind edges:card.edges level:card.level turn:turn x:x y:y}
         @hand.splice @pick 1
         @turn = 0
         @deal()
@@ -337,9 +337,9 @@ use ..             ◆ editor mode
             y     = cells.y*ch+20+sprite.hash(i 2 @seed)*(@rows*ch-40)
             @put 'star' [size color] x y -10
 
-    lookOf: kind look=@look -> kind == kometlooks.KIND ? look : 0
+    lookOf: kind level=1 look=@look -> kind == kometlooks.KIND ? look : level
 
-    paintTile: tile turn x y z -> @put 'tile' [@size tile.kind tile.edges turn @lookOf(tile.kind)] x y z
+    paintTile: tile turn x y z -> @put 'tile' [@size tile.kind tile.edges turn @lookOf(tile.kind tile.level)] x y z
 
     paintStation: ->
 
@@ -468,7 +468,7 @@ use ..             ◆ editor mode
 
         {tall wide across skip left} = @grid()
 
-        @text cells left+1 0 kometlooks.TITLE komet.WHITE
+        @text cells left+1 0 kometcards.module(kometlooks.KIND).name komet.WHITE
         hint = "←→ choose #{@look} of #{kometlooks.LOOKS.length}   space plays   i index"
         @text cells left+across*wide-hint.length-1 0 hint komet.GRAY
 
@@ -487,11 +487,12 @@ use ..             ◆ editor mode
         @text cells tx  2 look.name (lit ? kometlooks.GOLD : komet.WHITE)
         @text cells x+1 3 look.text komet.GRAY
 
-        @put 'ground' [2*size 1] px+1.5*size (cells.y+4)*ch+size -5
-        @put 'tile'   [2*size kometlooks.KIND kometlooks.EDGES 0 index] px+1.5*size (cells.y+4)*ch+size -4
+        module = kometcards.module kometlooks.KIND
+        @put 'ground' [2*size 1] px+1.5*size (cells.y+4)*ch+size -5 if module.where != 'space'
+        @put 'tile'   [2*size module.kind module.cards[0] 0 index] px+1.5*size (cells.y+4)*ch+size -4
         @put 'ground' [3*size 3] px+1.5*size py+2.5*size -5
 
         for [kind edges turn tx ty] in komet.SCENE
-            @put 'tile' [size kind edges turn @lookOf(kind index)] px+(tx+0.5)*size py+(ty+0.5)*size ((kind in kometlooks.LARGE) ? -3 : -4)
+            @put 'tile' [size kind edges turn @lookOf(kind 1 index)] px+(tx+0.5)*size py+(ty+0.5)*size ((kind in kometlooks.LARGE) ? -3 : -4)
 
 export komet

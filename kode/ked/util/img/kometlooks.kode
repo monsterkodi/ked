@@ -23,23 +23,17 @@ use ◆ sprite
     @DOME:  0.42
     @LARGE: ['hub' 'farm' 'reactor']
 
-    @TITLE: 'reactor'
-    @KIND:  'reactor'
-    @EDGES: 'pppw'
+    @LEVELS: ['star' 'nova' 'ball']
+
+    @KIND:  'solar'
 
     @LOOKS: [
-        {name:'star'    text:'as before'              plasma:'star'  }
-        {name:'swirl'   text:'rays bend like a galaxy' plasma:'swirl' }
-        {name:'corona'  text:'soft flames'            plasma:'corona'}
-        {name:'magnet'  text:'plasma on field lines'  plasma:'magnet'}
-        {name:'ball'    text:'boiling surface'        plasma:'ball'  }
-        {name:'nova'    text:'rays inside a shell'    plasma:'nova'  }
-        {name:'twelve'  text:'twelve arms'            plasma:'bolts' count:12 thin:45 wild:0.9 forks:0}
-        {name:'twenty'  text:'twenty fine arms'       plasma:'bolts' count:20 thin:70 wild:0.7 forks:0}
-        {name:'forked'  text:'nine arms that split'   plasma:'bolts' count:9  thin:50 wild:0.9 forks:2}
-        {name:'thick'   text:'nine heavy arms'        plasma:'bolts' count:9  thin:22 wild:0.9 forks:0}
-        {name:'wild'    text:'twelve, strongly bent'  plasma:'bolts' count:12 thin:50 wild:2.4 forks:0}
-        {name:'storm'   text:'fourteen, all split'    plasma:'bolts' count:14 thin:60 wild:1.1 forks:3}
+        {name:'wings'    text:'black cells, thin frame'  }
+        {name:'monolith' text:'two seamless slabs'       }
+        {name:'gold'     text:'like the space station'   }
+        {name:'quad'     text:'four squares and an eye'  }
+        {name:'fan'      text:'round, twelve segments'   }
+        {name:'slats'    text:'tilted toward the sun'    }
         ]
 
 #!shape
@@ -134,13 +128,12 @@ use ◆ sprite
 
 #!reactor
 
-    @reactor: look u v r ->
+    @reactor: level u v r ->
 
         ⮐ null if r > @DOME
 
-        opt   = @LOOKS[look-1]
         q     = r/(@DOME-@RIM)
-        f     = min 1 @[opt.plasma](q Math.atan2(v u) opt)
+        f     = min 1 @[@LEVELS[level-1]](q Math.atan2(v u))
         mix   = min 1 f*1.7
         color = @BLACK.map (c i) => c+(@AMBER[i]*(0.4+0.6*f)+230*f**7-c)*mix
         @glass u v r @DOME [color 0.09 mix]
@@ -152,26 +145,6 @@ use ◆ sprite
         max(Math.exp(-core*q*q) beam*(1-0.35*q))+0.12*Math.exp(-5*q*q)
 
     @star:  q a -> @rays q a 2.4 34 26
-    @swirl: q a -> @rays q a+q*2.6 2.4 34 26
-
-    @corona: q a ->
-
-        x    = Math.cos a
-        y    = Math.sin a
-        far  = 0.35+0.75*sprite.grain(x*3+20 y*3+20 3)
-        lick = sprite.grain x*5+q*3+30 y*5-q*3+30 8
-        fire = max(0 1-q/far)**0.8*(0.25+1.1*lick)
-        max Math.exp(-22*q*q) min(0.88 fire)
-
-    @magnet: q a ->
-
-        x    = Math.cos(a)*q
-        y    = Math.sin(a)*q
-        side = Math.sin(a-0.6)**2+0.012
-        line = Math.log(q/side+0.001)*1.7+0.5*(sprite.grain(x*4+20 y*4+20 5)-0.5)
-        off  = abs line-Math.round(line)
-        glow = 0.8*Math.exp(-off*q*24)*max(0 1-q**5)*(1-0.35*q)
-        max(Math.exp(-26*q*q) glow)+0.12*Math.exp(-5*q*q)
 
     @ball: q a ->
 
@@ -189,29 +162,79 @@ use ◆ sprite
         ring = 0.75*Math.exp(-abs(q-edge)*(q > edge ? 45 : 14))
         max ring @rays(q a 5 38 30)*(q < edge ? 1 : 0)
 
-    @bolts: q a opt ->
+#!solar
 
-        {count thin wild forks} = opt
-        step = Math.PI*2/count
-        near = 0.55*wild+5/(thin*max(q 0.02))+0.8*forks
-        fade = max 0 1-0.6*q-0.4*q**6
-        f    = Math.exp(-40*q*q)+0.1*Math.exp(-6*q*q)
+    @solar: look u v r x y -> @["solar#{look}"](u v r x*0.61+y*0.79)
 
-        for i in 0...count
-            base = (i+0.6*sprite.hash(i 1 3))*step
-            off  = @turned a-base
-            continue if abs(off) > near
-            off -= wild*(sprite.grain(q*5+i*9 i 4)-0.5)
-            f    = max f Math.exp(-abs(off)*q*thin)*fade
-            for n in 0...forks
-                from = 0.22+0.5*sprite.hash(i n 11)
-                continue if q < from
-                side = (n+i)%2 ? 1 : -1
-                away = (q-from)*(side*0.9+1.6*(sprite.grain(q*6+i*7 n*5+40 13)-0.5))
-                f    = max f 0.8*Math.exp(-abs(off-away/q)*q*thin*1.3)*fade
-        f
+    @sheen: color at wide power ->
 
-    @turned: a -> Math.atan2 Math.sin(a) Math.cos(a)
+        lit = power*Math.exp(-(((at+0.1)/wide)**2))
+        color.map (c i) => c+([150 185 235][i]-c)*lit
+
+    @panel: u v w h opt at ->
+
+        {cols rows frame color line shine} = opt
+        d = sprite.box u v w h 0.025
+        ⮐ null       if d > 0
+        ⮐ [@SNOW 0.08] if d > -frame
+        cx = (u+w)/(2*w)*cols
+        cy = (v+h)/(2*h)*rows
+        gx = abs(cx-Math.round(cx))*2*w/cols
+        gy = abs(cy-Math.round(cy))*2*h/rows
+        ⮐ [line 0.072] if min(gx gy) < 0.0035 and d < -frame-0.004
+        [@sheen(color at 0.12 shine) 0.072]
+
+    @arm: u v -> abs(abs(v)-0.22) < 0.035 and 0.04 < abs(u) < 0.1 ? [@SNOW 0.05] : null
+
+    @solar1: u v r at ->
+
+        opt = {cols:3 rows:7 frame:0.012 color:@BLACK line:[70 76 92] shine:0.4}
+        @panel(abs(u)-0.265 v 0.19 0.44 opt at) ? @arm(u v)
+
+    @solar2: u v r at ->
+
+        opt = {cols:1 rows:1 frame:0.009 color:@BLACK line:@BLACK shine:0.75}
+        @panel(abs(u)-0.265 v 0.19 0.44 opt at) ? @arm(u v)
+
+    @solar3: u v r at ->
+
+        opt = {cols:4 rows:9 frame:0.012 color:[176 104 26] line:[46 22 4] shine:0.45}
+        @panel(abs(u)-0.265 v 0.19 0.44 opt at) ? @arm(u v)
+
+    @solar4: u v r at ->
+
+        spot = @eye u v 0.042 0.012 0.14
+        ⮐ spot if spot
+        d = @square u v 0.115 0.042
+        ⮐ [@SNOW @soft(d 0.13 0.03)] if d < 0
+        opt = {cols:3 rows:3 frame:0.012 color:@BLACK line:[70 76 92] shine:0.4}
+        @panel abs(u)-0.255 abs(v)-0.255 0.185 0.185 opt at
+
+    @solar5: u v r at ->
+
+        ⮐ null if r > 0.44
+        ⮐ @dish(r/0.44 0.1 0 0.045 2)               if r > 0.42
+        ⮐ @ember(r*r/0.0018 0.15)                   if r < 0.042
+        ⮐ [@GLASS 0.15 0 0.4]                       if r < 0.055
+        ⮐ [@SNOW 0.14]                              if r < 0.1
+        step = Math.PI/6
+        a    = Math.atan2(v u)/step
+        side = Math.floor a
+        ⮐ [[150 155 168] 0.085]                     if abs(a-Math.round(a))*step*r < 0.0045
+        turn = max 0 Math.cos((side+0.5)*step-4.05)
+        [@sheen([10 11 14] -0.1 1 0.5*turn**3) 0.075]
+
+    @solar6: u v r at ->
+
+        x = abs(u)-0.265
+        ⮐ null         if abs(x) > 0.19 or abs(v) > 0.44
+        ⮐ [@SNOW 0.09] if abs(x) > 0.178
+        pitch = 0.88/7
+        cell  = (v+0.44)/pitch
+        part  = cell-Math.floor(cell)
+        ⮐ null if part > 0.8
+        ⮐ [@SNOW 0.085] if part < 0.07
+        [@sheen(@BLACK -0.1 1 0.8*(1-part/0.8)**1.5) 0.08-0.02*part]
 
 #!hub
 
