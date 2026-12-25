@@ -10,14 +10,14 @@ use ◆ sprite
     @BLUE:  [58 140 255]
     @GOLD:  [255 196 60]
 
-    @TUBE:  0.1
+    @HAB:   0.375
 
     @LOOKS: [
-        {name:'62%' text:'as before'         half:0.31 }
-        {name:'69%' text:'a little wider'    half:0.345}
-        {name:'76%' text:'three quarters'    half:0.38 }
-        {name:'83%' text:'short tubes'       half:0.415}
-        {name:'90%' text:'almost touching'   half:0.45 }
+        {name:'20%' text:'as before'        tube:0.1   }
+        {name:'28%' text:'a little wider'   tube:0.1375}
+        {name:'35%' text:'a good third'     tube:0.175 }
+        {name:'43%' text:'heavy'            tube:0.2125}
+        {name:'50%' text:'half the square'  tube:0.25  }
         ]
 
 #!shape
@@ -57,19 +57,20 @@ use ◆ sprite
         ⮐ [@BLUE @soft(d-0.034 0.05 0.034) 0.25] if d < 0.034
         null
 
-    @hull: d t ->
+    @hull: d t look ->
 
-        ⮐ null          if d > @TUBE
+        {tube} = @LOOKS[look-1]
+        ⮐ null          if d > tube
         ⮐ [@BLACK 0.05] if t < 0.007
-        [@SNOW @soft(d-@TUBE 0.09 0.05)]
+        [@SNOW @soft(d-tube 0.09 0.05)]
 
 #!modules
 
     @hab: look u v ->
 
-        half = @LOOKS[look-1].half
-        d    = @square u v half half*0.37
+        {tube} = @LOOKS[look-1]
+        d = @square u v @HAB @HAB*0.37
         ⮐ null if d > 0
-        @eye(u v @TUBE-0.016 0.016 0.13) ? [@SNOW @soft(d 0.15 0.06)]
+        @eye(u v tube-0.016 0.016 0.13) ? [@SNOW @soft(d 0.15 0.06)]
 
 export kometlooks

@@ -258,7 +258,7 @@ use ◆ kometlooks sprite
 
     @sun: look -> look ? kometlooks.SUN : null
 
-    @lineAt: look type d t -> look ? kometlooks[type](d t) : @[type](d t)
+    @lineAt: look type d t -> look ? kometlooks[type](d t look) : @[type](d t)
 
     @tile: size kind edges turn look=0 ->
 
