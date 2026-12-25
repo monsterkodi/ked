@@ -733,7 +733,31 @@ use ..             ◆ editor mode
         for good in goods
             tx = 1+@text(cells tx 4 good kometcards.GOODS[good])
 
+        made = kometflow.made @tiles tile
+        tx   = 1+@text(cells tx 4 "for #{made}" komet.GRAY) if made and word == 'gives'
+
         @paintLoad cells tile tx+1
+
+    paintPlan: cells ->
+
+        card = @card()
+        ⮐ false if not card or not @hover
+
+        [x y] = @hover
+        turn  = @turnAt card x y
+        ⮐ false if not turn?
+
+        gain = kometflow.gain @tiles @tileFor(card turn x y)
+        ⮐ false if not (gain?.count > 0)
+
+        tx = 1+@text(cells 2 4 card.name komet.WHITE)
+        tx = 1+@text(cells tx 4 'adds' komet.GRAY)
+        if gain.good == 'crew'
+            @text cells tx 4 "#{gain.count} inhabitants" komet.WHITE
+        else
+            tx = 1+@text(cells tx 4 gain.good kometcards.GOODS[gain.good])
+            @text cells tx 4 "for #{gain.count}" komet.WHITE
+        true
 
     paintLoad: cells tile x ->
 
@@ -753,6 +777,7 @@ use ..             ◆ editor mode
     paintNews: cells ->
 
         ⮐  if valid @offers
+        ⮐  if @paintPlan cells
 
         if @over
             tx = 1+@text(cells 2 4 'station complete' komet.WHITE)
@@ -864,7 +889,8 @@ use ..             ◆ editor mode
             tx = 1+@text(cells x y+2 word komet.GRAY)
             for good in goods
                 tx = 1+@text(cells tx y+2 good kometcards.GOODS[good])
-            @text cells tx y+2 "for #{module.feeds.join '/'}" komet.GRAY if word == 'gives' and module.feeds
+            twin = module.bonus ? " +#{module.bonus} per twin" : ''
+            @text cells tx y+2 "for #{module.feeds.join '/'}#{twin}" komet.GRAY if word == 'gives' and module.feeds
             y += 1
 
         earns = kometcards.earns module.kind

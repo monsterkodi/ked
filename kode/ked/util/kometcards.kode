@@ -30,7 +30,7 @@
         {
             kind:  'hab'
             name:  'habitat'
-            text:  'home of the crew'
+            text:  'crew quarters, best in groups'
             needs: ['food']
             gives: ['crew']
             where: 'any'
@@ -40,13 +40,14 @@
         {
             kind:  'farm'
             name:  'greenhouse'
-            text:  'grows food and fresh air'
+            text:  'grows food, best in groups'
             needs: ['water' 'crew']
             gives: ['food']
             where: 'any'
             color: [120 200 90]
             cards: ['hhhw']
             feeds: [4]
+            bonus: 1
         }
         {
             kind:  'reactor'
@@ -62,13 +63,14 @@
         {
             kind:  'solar'
             name:  'solar array'
-            text:  'a little power, for free'
+            text:  'free power, best in groups'
             needs: []
             gives: ['power']
             where: 'any'
             color: [90 130 240]
             cards: ['pppp']
             feeds: [1]
+            bonus: 1
         }
         {
             kind:  'mine'
@@ -209,6 +211,8 @@
         card
 
     @feeds: card -> @module(card.kind).feeds?[card.level-1] ? 0
+
+    @bonus: card -> @module(card.kind).bonus ? 0
 
     @label: card -> @module(card.kind).feeds?.length > 1 ? "#{card.name} for #{@feeds card}" : card.name
 

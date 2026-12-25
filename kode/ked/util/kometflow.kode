@@ -110,17 +110,23 @@ use ./img ◆ kometiles
     @ration: tiles ->
 
         fed   = {}
+        makes = {}
         loads = []
 
         for good in @RATIONED
             for net in @nets(tiles @EDGE[good])
                 manned = net.some (tile) -> tile.kind == 'hub'
                 supply = 0
-                for tile in net
-                    continue if not (good in @gives(tile))
-                    continue if valid(@needs(tile)) and not fed[@key(tile)]
-                    continue if 'crew' in @needs(tile) and not manned
-                    supply += kometcards.feeds tile
+                makers = net.filter (tile) =>
+                    ⮐ false if not (good in @gives(tile))
+                    ⮐ false if valid(@needs(tile)) and not fed[@key(tile)]
+                    manned or not ('crew' in @needs(tile))
+
+                for tile in makers
+                    twins = @twins(tiles tile).filter (twin) -> twin in makers
+                    made  = kometcards.feeds(tile)+twins.length*kometcards.bonus(tile)
+                    makes[@key(tile)] = made
+                    supply += made
 
                 users = net.filter (tile) => good in @needs(tile)
                 users = users.filter((tile) -> tile.fed).concat users.filter((tile) -> not tile.fed)
@@ -129,7 +135,27 @@ use ./img ◆ kometiles
 
                 loads.push {good:good tiles:net supply:supply users:users.length}
 
-        {fed:fed loads:loads}
+        {fed:fed loads:loads makes:makes}
+
+    @twins: tiles tile ->
+
+        sides = [0..3].filter (side) => @joined(tiles tile side)
+        sides.map((side) => @beside tiles tile side).filter (other) -> other.kind == tile.kind
+
+    @made: tiles tile -> @ration(tiles).makes[@key(tile)] ? 0
+
+    @total: tiles good ->
+
+        loads = @ration(tiles).loads.filter (load) -> load.good == good
+        loads.reduce ((sum load) -> sum+load.supply) 0
+
+    @gain: tiles tile ->
+
+        good = @gives(tile)[0]
+        next =Object.assign {} tiles
+        next[@key(tile)] = tile
+        ⮐ {good:good count:@total(next good)-@total(tiles good)} if good in @RATIONED
+        {good:'crew' count:@population(@settled(next))-@population(tiles)}
 
     @preview: tiles tile ->
 
@@ -138,7 +164,7 @@ use ./img ◆ kometiles
         tile.has = @arriving next tile
         tile.fed = @ration(next).fed[@key(tile)] ? false
 
-    @drain: tiles ->
+    @settled: tiles ->
 
         bare = {}
         for key,tile of tiles
@@ -146,7 +172,11 @@ use ./img ◆ kometiles
 
         while @step bare
             continue
+        bare
 
+    @drain: tiles ->
+
+        bare = @settled tiles
         for key,tile of tiles
             tile.has = bare[key].has
             tile.fed = bare[key].fed

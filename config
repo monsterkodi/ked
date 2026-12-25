@@ -41,7 +41,7 @@ scale
                 bang    7
                 obj     2
 zen
-            enable  false
+            enable  true
 fishy
             log     true
             ipc     true
