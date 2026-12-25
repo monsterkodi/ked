@@ -190,6 +190,7 @@ jolt
     sound                  . bool      . preset true                                . tings, knocks and shattering words
     volume                  . slider    . preset 0.6  . min 0    . max 1 . step 0.05 . loudness of the game
     speed                   . slider    . preset 0.4  . min 0.2  . max 2 . step 0.05 . speed of the ball
+    speedup                 . slider    . preset 2    . min 1    . max 4 . step 0.1  . how much faster the ball gets until the last word
 
 fishy
     log                     . bool      . preset true                           . log smells of kode files when they load

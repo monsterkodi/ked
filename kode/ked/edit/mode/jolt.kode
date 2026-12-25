@@ -7,7 +7,9 @@ use ..             ◆ editor mode
 
     @FRAME:   20
     @SPEED:   54
-    @FASTEST: 1.5
+    @CREEP:   12   # direction key start speed
+    @DASH:    120  # direction key final speed
+    @RAMP:    0.4  # seconds from CREEP to DASH
     @RADIUS:  0.9
     @PADDLE:  14
     @WIDE:    24
@@ -17,7 +19,7 @@ use ..             ◆ editor mode
     @LONG:    10
     @LIGHT:   2
     @ROT:     10
-    @SECONDS: {wide:15 fire:5}
+    @SECONDS: {wide:15 fire:18}
     @COLORS:  {wide:[120 220 140] multi:[120 190 255] fire:[255 150 60] net:[230 130 255]}
     @GOLD:    [255 205 90]
     @GRAY:    [130 130 145]
@@ -40,8 +42,11 @@ use ..             ◆ editor mode
         @bricks = null
         @phase  = 'start'
         @held   = []
+        @push   = 0
+        @over   = @editor()?.hover
+        @veiled = false
         @paused = false
-        @lives  = jolt.LIVES
+        @lives = jolt.LIVES
         @score  = 0
         @lap    = 0
         @best   = ked.session.get jolt.SAVE 0
@@ -264,6 +269,7 @@ use ..             ◆ editor mode
 
         @court = clamp min(60 @cols) @cols widest+8
         @few   = max 2 Math.floor(@bricks.length*0.06)
+        @total = @bricks.length
         @x     = @court/2 if @fresh
         @fresh = false
         @serve()
@@ -279,7 +285,6 @@ use ..             ◆ editor mode
         @phase = 'ready'
         @combo = 0
         @idle  = 0
-        @rush  = 1
         @drops = []
         @fire  = 0
         @balls = [{x:@x y:0 vx:0 vy:-1}]
@@ -301,8 +306,12 @@ use ..             ◆ editor mode
         dt    = min 0.05 (now-(@last ? now))/1000
         @last = now
 
-        @paused = true if @phase == 'play' and not (@term.hasFocus and @editor().hasFocus())
+        if not (@term.hasFocus and @editor().hasFocus())
+            @held   = []
+            @paused = true if @phase == 'play'
+
         @update dt if @bricks and not @paused
+        @veil()
 
         post.emit 'redraw'
         @wake()
@@ -316,11 +325,7 @@ use ..             ◆ editor mode
         goal   = @wide > 0 ? jolt.WIDE : jolt.PADDLE
         @width = @width < goal ? min(goal @width+40*dt) : max(goal @width-40*dt)
 
-        dir  = 0
-        dir -= 1 if 'left'  in @held
-        dir += 1 if 'right' in @held
-        @movePaddle dir*95*dt
-
+        @pushPaddle dt if valid @held
         @moveDebris dt
 
         switch @phase
@@ -336,6 +341,12 @@ use ..             ◆ editor mode
             'won'
                 @wait -= dt
                 @phase = 'load' if @wait <= 0
+
+    pushPaddle: dt ->
+
+        @push = min jolt.RAMP @push+dt
+        speed = jolt.CREEP+(jolt.DASH-jolt.CREEP)*Math.pow(@push/jolt.RAMP 1.5)
+        @movePaddle dt*(@held[-1] == 'left' ? -speed : speed)
 
     movePaddle: dx ->
 
@@ -362,10 +373,16 @@ use ..             ◆ editor mode
 
 #!ball
 
+    speed: ->
+
+        gone = (@total-@bricks.length)/max(1 @total-@few)
+        rush = 1+(config.get('jolt.speedup')-1)*min(1 gone)
+        jolt.SPEED*config.get('jolt.speed')*rush*(1+0.1*min(5 @lap))
+
     moveBall: ball dt ->
 
         r     = jolt.RADIUS
-        way   = jolt.SPEED*config.get('jolt.speed')*@rush*(1+0.1*min(5 @lap))*dt
+        way   = @speed()*dt
         count = Math.ceil way/0.4
         step  = way/count
 
@@ -415,7 +432,6 @@ use ..             ◆ editor mode
         ball.y = @deck-jolt.RADIUS/2
         @aim ball clamp(-1 1 (ball.x-@x)/(@width/2))
         @combo = 0
-        @rush  = min jolt.FASTEST @rush+0.012
         @hear 'paddle' null ball.x
 
     strike: x y ->
@@ -459,7 +475,7 @@ use ..             ◆ editor mode
 
     rot: dt ->
 
-        @idle += dt*min(1 config.get('jolt.speed'))
+        @idle += dt
         ⮐  if @idle < jolt.ROT
 
         @idle = jolt.ROT*0.7
@@ -585,10 +601,14 @@ use ..             ◆ editor mode
         name = event?.key ? key
 
         if name in ['left' 'right'] and key == name
-            if @releases
-                @held.push name if name not in @held
-            else if not @paused
-                @movePaddle(name == 'left' ? -5 : 5)
+            if @paused or not @bricks
+                ⮐ true
+            if not (@releases or @term.textSizing)
+                @movePaddle(name == 'left' ? -3 : 3)
+            else if name not in @held
+                @held.push name
+                @push = 0
+                @movePaddle(name == 'left' ? -1 : 1)
             ⮐ true
 
         switch key
@@ -613,13 +633,25 @@ use ..             ◆ editor mode
     onRelease: combo event =>
 
         @releases = true
-        @held     = @held.filter (name) -> name != event.key
+        ⮐  if event.key not in @held
+
+        @held = @held.filter (name) -> name != event.key
+        @push = 0
+
+    veil: again=false ->
+
+        veiled = @over and not @paused and @phase not in ['over' 'done']
+        ⮐  if veiled == @veiled and not (again and veiled)
+        @veiled = veiled if sound.pointer(not veiled)
 
     mouseItems: -> @phase == 'done' ? [] : [@]
 
     onMouse: event ->
 
-        ⮐  if event.handled or not @bricks or not @state.cells.isInsideEvent(event)
+        @over = not event.handled and @state.cells.isInsideEvent(event)
+        @veil true
+
+        ⮐  if not @over or not @bricks
 
         if event.type in ['move' 'drag'] and not @paused
             @movePaddle @mouseX(event)-@x

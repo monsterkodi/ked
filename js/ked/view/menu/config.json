@@ -460,6 +460,14 @@
       "max": 2,
       "step": 0.05,
       "speed": "of the ball"
+    },
+    "speedup": {
+      "slider": null,
+      "preset": 2,
+      "min": 1,
+      "max": 4,
+      "step": 0.1,
+      "how": "much faster the ball gets until the last word"
     }
   },
   "fishy": {

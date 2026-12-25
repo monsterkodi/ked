@@ -48,6 +48,12 @@ use ../../kxk ▪ slash
 
     @loop: name volume pan cutoff -> @proc?.stdin.write "loop #{name} #{volume.toFixed(4)} #{pan.toFixed(2)} #{Math.round(cutoff)}\n"
 
+    @pointer: visible ->
+
+        ⮐ false if not @proc
+        @proc.stdin.write "pointer #{visible ? 'show' : 'hide'}\n"
+        true
+
     @stop: owner ->
 
         ⮐  if @wanted != owner

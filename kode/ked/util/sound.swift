@@ -113,6 +113,47 @@ func loop(_ name: String, _ volume: Float, _ pan: Float, _ cutoff: Float) {
     flow.pointee.aimOpen  = 1 - exp(-2 * Float.pi * cutoff / Float(format.sampleRate))
 }
 
+let watch  = DispatchQueue(label: "pointer")
+var hidden = false
+var rest   = CGPoint.zero
+var strays = 0
+
+func allowBackgroundHiding() {
+    typealias Connection = @convention(c) () -> Int32
+    typealias SetProperty = @convention(c) (Int32, Int32, CFString, CFTypeRef) -> Int32
+    guard let connection = dlsym(dlopen(nil, RTLD_NOW), "CGSMainConnectionID"),
+          let property   = dlsym(dlopen(nil, RTLD_NOW), "CGSSetConnectionProperty") else { return }
+    let id = unsafeBitCast(connection, to: Connection.self)()
+    _ = unsafeBitCast(property, to: SetProperty.self)(id, id, "SetsCursorInBackground" as CFString, kCFBooleanTrue)
+}
+
+func pointerLocation() -> CGPoint { CGEvent(source: nil)?.location ?? rest }
+
+func showPointer() {
+    guard hidden else { return }
+    hidden = false
+    CGDisplayShowCursor(CGMainDisplayID())
+}
+
+func hidePointer() {
+    rest   = pointerLocation()
+    strays = 0
+    guard !hidden else { return }
+    hidden = true
+    allowBackgroundHiding()
+    CGDisplayHideCursor(CGMainDisplayID())
+    watchPointer()
+}
+
+func watchPointer() {
+    watch.asyncAfter(deadline: .now() + 0.1) {
+        guard hidden else { return }
+        let now = pointerLocation()
+        strays  = hypot(now.x - rest.x, now.y - rest.y) > 4 ? strays + 1 : 0
+        if strays > 2 { showPointer() } else { watchPointer() }
+    }
+}
+
 while let line = readLine() {
     let words = line.split(separator: " ")
     if words.count == 3, words[0] == "load" {
@@ -121,8 +162,13 @@ while let line = readLine() {
         play(String(words[1]), volume, pan)
     } else if words.count == 5, words[0] == "loop", let volume = Float(words[2]), let pan = Float(words[3]), let cutoff = Float(words[4]) {
         loop(String(words[1]), volume, pan, cutoff)
+    } else if words.count == 2, words[0] == "pointer" {
+        let show = words[1] == "show"
+        watch.async { show ? showPointer() : hidePointer() }
     }
 }
+
+watch.sync { showPointer() }
 
 for flow in flows.values {
     flow.pointee.aimLeft  = 0
