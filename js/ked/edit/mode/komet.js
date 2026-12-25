@@ -30,7 +30,7 @@ komet = (function ()
     komet["WHITE"] = [225,228,236]
     komet["BLOCK"] = [44,7]
     komet["PLACE"] = {rock:'on the rock',space:'in space',any:'anywhere'}
-    komet["SCENE"] = [['line','ww--',1,0,0],['hab','hwhp',2,1,0],['solar','pppp',0,2,0],['line','www-',0,0,1],['farm','h-hw',0,1,1],['line','p-p-',0,2,1],['line','ww--',0,0,2],['hub','hphw',0,1,2],['reactor','pppw',3,2,2],['mine','h-p-',0,1,3],['line','w-w-',0,2,3]]
+    komet["SCENE"] = [['line','ww--',1,0,0],['hab','hwhp',2,1,0],['solar','pppp',0,2,0],['line','www-',0,0,1],['farm','h-hw',0,1,1],['line','p-p-',0,2,1],['line','ww--',0,0,2],['hub','hphw',0,1,2],['reactor','pppw',3,2,2],['mine','h-p-',0,1,3],['tank','w-w-',0,2,3]]
     function komet (state)
     {
         this.state = state

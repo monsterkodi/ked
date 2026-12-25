@@ -6,7 +6,6 @@ use ◆ kometlooks kometrock sprite
     @WHITE:  [190 195 205]
     @DARK:   [52 57 70]
     @POWER:  [255 200 70]
-    @WATER:  [64 146 238]
 
 #!lines
 
@@ -54,21 +53,11 @@ use ◆ kometlooks kometrock sprite
     @farm:    u v r a look x y -> kometlooks.farm x y r
     @reactor: u v r a look x y -> kometlooks.reactor look x y r
     @solar:   u v r a look x y -> kometlooks.solar x y
-    @mine:    u v r a look x y -> kometlooks.mine look x y
+    @mine:    u v r a look x y -> kometlooks.mine x y
 
     @factory: u v r a look x y -> kometlooks.factory x y
 
-    @tank: u v r a ->
-
-        best = null
-        for [cx cy R] in [[-0.11 -0.09 0.19] [0.17 0.02 0.12] [-0.02 0.2 0.11]]
-            q = Math.hypot u-cx v-cy
-            continue if q > R
-            h = 0.04+1.1*Math.sqrt(R*R-q*q)
-            continue if best and best[1] > h
-            band = abs(v-cy) < 0.016
-            best = [band ? @WATER : [178 212 236] h (band ? 0.7 : 0) 1]
-        best
+    @tank:    u v r a look x y -> kometlooks.tank look u v x y
 
     @dock: u v r a ->
 
@@ -103,7 +92,7 @@ use ◆ kometlooks kometrock sprite
         pipes = @pathsFor kind edges 'w'
         wires = @pathsFor kind edges 'p'
         tubes = @pathsFor kind edges 'h'
-        open  = kind in ['hub' 'hab' 'farm' 'reactor' 'solar' 'mine' 'factory']
+        open  = kind in ['hub' 'hab' 'farm' 'reactor' 'solar' 'mine' 'factory' 'tank']
 
         shape = (x y) =>
 
