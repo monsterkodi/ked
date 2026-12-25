@@ -65,8 +65,7 @@ use ./synth ▪ RATE note sine render stream pack rumble sweep bell tune grains
 
             'push'
                 roll = @roll 0.20 30 32 65
-                low  = rumble (t) -> 130
-                ⮐ render 0.55 0.4 (t) -> Math.tanh 2.2*roll(t)+0.5*low(t)*min(1 t/0.03)*Math.exp(-t/0.25)
+                ⮐ render 0.25 0.4 (t) -> Math.tanh 2.2*roll(t)
 
             'thud'
                 low  = rumble (t) -> 500

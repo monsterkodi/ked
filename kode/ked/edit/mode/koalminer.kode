@@ -18,7 +18,7 @@ use ..             ◆ editor mode
     @LIMIT:  200
     @MAGIC:  60
     @WALK:   {loud:0.1  dark:200 bright:600  fade:0.5}
-    @DIG:    {loud:0.26 dark:300 bright:1000 fade:0.5}
+    @DIG:    {loud:0.26 dark:300 bright:1000 fade:0}
     @DIRS:   [[0 -1] [1 0] [0 1] [-1 0]]
     @KEYS:   {up:0 right:1 down:2 left:3 w:0 d:1 s:2 a:3}
     @ICONS:  {me:'🐨' gem:'💎' bug:'🦋' bee:'🐝' boom:'💥'}
@@ -756,8 +756,10 @@ use ..             ◆ editor mode
 
         if k == 'gem'
             @collect()
-        else
-            @stir(k == 'dirt' ? @digging : @walking)
+        else if k == 'dirt'
+            @stir @digging
+        else if not @grab
+            @stir @walking
 
         ⮐ @set x y null if @grab
 
