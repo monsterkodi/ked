@@ -1,4 +1,4 @@
-var _k_ = {clamp: function (l,h,v) { var ll = Math.min(l,h), hh = Math.max(l,h); if (!_k_.isNum(v)) { v = ll }; if (v < ll) { v = ll }; if (v > hh) { v = hh }; if (!_k_.isNum(v)) { v = ll }; return v }, list: function (l) {return l != null ? typeof l.length === 'number' ? l : [] : []}, isNum: function (o) {return !isNaN(o) && !isNaN(parseFloat(o)) && (isFinite(o) || o === Infinity || o === -Infinity)}}
+var _k_ = {clamp: function (l,h,v) { var ll = Math.min(l,h), hh = Math.max(l,h); if (!_k_.isNum(v)) { v = ll }; if (v < ll) { v = ll }; if (v > hh) { v = hh }; if (!_k_.isNum(v)) { v = ll }; return v }, min: function (x,y) { if (arguments.length === 2 && typeof x === 'number' && typeof y === 'number' && x === x && y === y) {return (y < x ? y : x) + 0}; var m = Infinity; for (var a of arguments) { if (Array.isArray(a)) {m = _k_.min.apply(_k_.min,[m].concat(a))} else {var n = parseFloat(a); if(!isNaN(n)){m = n < m ? n : m}}}; return m }, isNum: function (o) {return !isNaN(o) && !isNaN(parseFloat(o)) && (isFinite(o) || o === Infinity || o === -Infinity)}}
 
 var kometlooks
 
@@ -12,6 +12,7 @@ kometlooks = (function ()
 
     kometlooks["SUN"] = {ambient:0.012,sun:1.58,dark:1,hard:200,steps:60,grid:240,drop:0.0045,flare:0.3,smooth:true}
     kometlooks["SNOW"] = [236,238,242]
+    kometlooks["SEAM"] = [120,122,128]
     kometlooks["BLACK"] = [10,11,14]
     kometlooks["GLASS"] = [22,24,30]
     kometlooks["RED"] = [255,38,22]
@@ -22,7 +23,8 @@ kometlooks = (function ()
     kometlooks["WATER"] = 0.09
     kometlooks["POWER"] = 0.05
     kometlooks["BEAM"] = 0.009
-    kometlooks["LOOKS"] = [{name:'classic',text:'round dish on three legs'},{name:'square',text:'rounded square, four legs'},{name:'bowl',text:'deep, eye at the bottom'},{name:'aimed',text:'tilted, listening'},{name:'wide',text:'bigger than the hub'},{name:'lens',text:'black glass, white rim'}]
+    kometlooks["LAMP"] = 0.058
+    kometlooks["LOOKS"] = [{name:'wide',text:'as before, round light',dish:0.44,deep:0.1,seams:true},{name:'larger',text:'fills the square',dish:0.49,deep:0.11,seams:true},{name:'smaller',text:'as wide as the body',dish:0.38,deep:0.09,seams:true},{name:'plain',text:'no crosshair, no circle',dish:0.44,deep:0.1,seams:false},{name:'deeper',text:'steep bowl',dish:0.44,deep:0.16,seams:true}]
     kometlooks["soft"] = function (d, h, w)
     {
         var q
@@ -44,9 +46,21 @@ kometlooks = (function ()
         })
     }
 
+    kometlooks["ember"] = function (q, h)
+    {
+        var fall
+
+        if (q < 0.035)
+        {
+            return [[255,226,150],h,1]
+        }
+        fall = Math.exp(-q * 2.4)
+        return [[20 + 235 * fall,4 + 52 * fall * fall,4 + 20 * fall * fall],h,1]
+    }
+
     kometlooks["eye"] = function (u, v, s, rim, h)
     {
-        var d, fall, q
+        var d
 
         d = this.square(u,v,s + rim,(s + rim) * 0.42)
         if (d > 0)
@@ -57,13 +71,7 @@ kometlooks = (function ()
         {
             return [this.GLASS,h,0,0.4]
         }
-        q = (u * u + v * v) / (s * s)
-        if (q < 0.035)
-        {
-            return [[255,226,150],h,1]
-        }
-        fall = Math.exp(-q * 2.4)
-        return [[20 + 235 * fall,4 + 52 * fall * fall,4 + 20 * fall * fall],h,1]
+        return this.ember((u * u + v * v) / (s * s),h)
     }
 
     kometlooks["power"] = function (d, t)
@@ -112,26 +120,33 @@ kometlooks = (function ()
 
     kometlooks["hab"] = function (u, v)
     {
-        var _75_50_
+        var _78_50_
 
-        return ((_75_50_=this.eye(u,v,this.TUBE - 0.016,0.016,0.13)) != null ? _75_50_ : this.body(u,v))
+        return ((_78_50_=this.eye(u,v,this.TUBE - 0.016,0.016,0.13)) != null ? _78_50_ : this.body(u,v))
     }
 
-    kometlooks["hub"] = function (look, u, v, r, a)
+    kometlooks["hub"] = function (look, u, v, r)
     {
-        var _79_51_
+        var deep, dish, line, seams, spot
 
-        return ((_79_51_=this[`hub${look}`](u,v,r,a)) != null ? _79_51_ : this.body(u,v))
+        ;({dish, deep, seams} = this.LOOKS[look - 1])
+        if (r > dish)
+        {
+            return this.body(u,v)
+        }
+        spot = this.dish(r / dish,0.17,deep,0.04)
+        line = _k_.min(Math.abs(u),Math.abs(v)) < 0.003 || Math.abs(r - dish * 0.55) < 0.003
+        if (seams && line && (0.09 < r && r < dish - 0.02))
+        {
+            spot = [this.SEAM,spot[1]]
+        }
+        return this.mast(u,v,r,spot,dish - 0.02,0.17,0.24)
     }
 
     kometlooks["dish"] = function (q, rim, deep, lip)
     {
         var edge
 
-        if (q > 1)
-        {
-            return null
-        }
         edge = (q - 1 + lip / 2) / (lip / 2)
         if (q > 1 - lip)
         {
@@ -140,57 +155,37 @@ kometlooks = (function ()
         return [this.SNOW,rim - 0.006 - deep * (1 - (q / (1 - lip)) ** 2)]
     }
 
-    kometlooks["feet"] = function (count, turn, reach, h)
+    kometlooks["mast"] = function (u, v, r, dish, reach, low, high)
     {
-        return (function() { var r = []; for (var i = 0; i < count; i++){ r.push(i); } return r; }).apply(this).map(function (i)
-        {
-            var a
+        var along, at, dark, dx, dy, off, rise, s, slope, spot, t, z, _105_37_, _105_51_
 
-            a = turn + i * Math.PI * 2 / count
-            return [reach * Math.cos(a),reach * Math.sin(a),h]
-        })
-    }
-
-    kometlooks["mast"] = function (u, v, dish, feet, tip)
-    {
-        var along, at, dark, dx, dy, foot, fx, fy, fz, h, off, rim, rise, s, size, slope, spot, t, x, y, z, _101_30_, _101_44_
-
-        if (!dish)
-        {
-            return null
-        }
-        ;[x,y,s,rim,h] = tip
         z = dish[1]
-        spot = this.eye(u - x,v - y,s,rim,h)
-        if (spot)
+        if (r < this.LAMP)
         {
-            return [spot[0],h,(((_101_30_=spot[2]) != null ? _101_30_ : 0)),(((_101_44_=spot[3]) != null ? _101_44_ : 0)),1,z]
+            s = this.LAMP - 0.013
+            spot = (r > s ? [this.GLASS,high,0,0.4] : this.ember(r * r / (s * s),high))
+            return [spot[0],high,(((_105_37_=spot[2]) != null ? _105_37_ : 0)),(((_105_51_=spot[3]) != null ? _105_51_ : 0)),1,z]
         }
         slope = this.SUN.drop * this.SUN.grid
-        t = (h - z) / slope
-        dark = this.square(u - 0.61 * t - x,v - 0.79 * t - y,s + rim,(s + rim) * 0.42) < 0
-        var list = _k_.list(feet)
+        rise = (low - high + 0.01) / reach
+        t = (high - z) / slope
+        dark = Math.hypot(u - 0.61 * t,v - 0.79 * t) < this.LAMP
+        var list = [[0.7071,0.7071],[-0.7071,0.7071],[-0.7071,-0.7071],[0.7071,-0.7071]]
         for (var _a_ = 0; _a_ < list.length; _a_++)
         {
-            foot = list[_a_]
-            ;[fx,fy,fz] = foot
-            dx = x - fx
-            dy = y - fy
-            size = Math.hypot(dx,dy)
-            rise = (h - 0.01 - fz) / size
-            dx = dx / size
-            dy = dy / size
-            at = (u - fx) * dx + (v - fy) * dy
-            off = (u - fx) * dy - (v - fy) * dx
-            if ((0 < at && at < size) && Math.abs(off) < this.BEAM)
+            dx = list[_a_][0]
+            dy = list[_a_][1]
+            at = u * dx + v * dy
+            off = u * dy - v * dx
+            if ((0 < at && at < reach) && Math.abs(off) < this.BEAM)
             {
-                return [this.SNOW,fz + rise * at,0,0,1,z]
+                return [this.SNOW,high - 0.01 + rise * at,0,0,1,z]
             }
             along = 0.61 * dx + 0.79 * dy
-            t = (fz + rise * at - z) / (slope + rise * along)
+            t = (high - 0.01 + rise * at - z) / (slope + rise * along)
             at -= t * along
             off -= t * (0.61 * dy - 0.79 * dx)
-            if (t > 0 && (0 < at && at < size) && Math.abs(off) < this.BEAM)
+            if (t > 0 && (0 < at && at < reach) && Math.abs(off) < this.BEAM)
             {
                 dark = true
             }
@@ -198,90 +193,9 @@ kometlooks = (function ()
         return (dark ? [[3,3,3],z] : dish)
     }
 
-    kometlooks["hub1"] = function (u, v, r)
-    {
-        return this.mast(u,v,this.dish(r / 0.325,0.2,0.1,0.06),this.feet(3,-Math.PI / 2,0.31,0.2),[0,0,0.042,0.012,0.25])
-    }
-
-    kometlooks["hub2"] = function (u, v)
-    {
-        var q
-
-        q = (u ** 4 + v ** 4) ** 0.25
-        return this.mast(u,v,this.dish(q / 0.315,0.2,0.1,0.06),this.feet(4,Math.PI / 4,0.35,0.2),[0,0,0.05,0.014,0.25])
-    }
-
-    kometlooks["hub3"] = function (u, v, r)
-    {
-        var _138_35_
-
-        return ((_138_35_=this.eye(u,v,0.075,0.014,0.06)) != null ? _138_35_ : this.dish(r / 0.33,0.21,0.16,0.07))
-    }
-
-    kometlooks["hub4"] = function (u, v)
-    {
-        var feet, p, s, spot
-
-        p = (u - v) * 0.7071
-        s = (u + v) * 0.7071
-        spot = this.dish(Math.hypot(p / 0.26,s / 0.33),0.2,0.11,0.06)
-        if (!spot)
-        {
-            return null
-        }
-        spot = [spot[0],spot[1] - 0.16 * p]
-        feet = [[-0.2,-0.2,0.2],[0.2,0.2,0.2],[-0.17,0.17,0.238]]
-        return this.mast(u,v,spot,feet,[0.085,-0.085,0.036,0.011,0.27])
-    }
-
-    kometlooks["hub5"] = function (u, v, r, a)
-    {
-        var seam, spot
-
-        spot = this.dish(r / 0.44,0.17,0.1,0.04)
-        if (!spot)
-        {
-            return null
-        }
-        seam = Math.abs(Math.sin(a * 4)) * r < 0.012 || Math.abs(r - 0.24) < 0.003
-        if (seam && (0.09 < r && r < 0.42))
-        {
-            spot = [[120,122,128],spot[1]]
-        }
-        return this.mast(u,v,spot,this.feet(4,Math.PI / 4,0.42,0.17),[0,0,0.045,0.013,0.24])
-    }
-
-    kometlooks["hub6"] = function (u, v, r)
-    {
-        var fall
-
-        if (r > 0.33)
-        {
-            return null
-        }
-        if (r > 0.298)
-        {
-            return this.dish(r / 0.33,0.2,0,0.1)
-        }
-        if (r < 0.022)
-        {
-            return [[255,226,150],0.12,1]
-        }
-        if ((0.13 < r && r < 0.138))
-        {
-            return [this.SNOW,0.13]
-        }
-        fall = Math.exp(-r * r * 110)
-        if (r < 0.13)
-        {
-            return [[20 + 235 * fall,4 + 52 * fall * fall,4 + 20 * fall * fall],0.12,1]
-        }
-        return [this.GLASS,0.1 + 0.6 * r * r,0,0.6]
-    }
-
     return kometlooks
 })()
 
 export default kometlooks;
 
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoia29tZXRsb29rcy5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4va29kZS9rZWQvdXRpbC9pbWcva29tZXRsb29rcy5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQU0sYUFBQTs7O0FBRUwsY0FBRDs7Ozs7SUFFSSxZQUFDLFNBQVEsUUFBUSxNQUFNLElBQUksS0FBSyxLQUFLLEVBQUUsS0FBSyxJQUFJLE1BQU0sR0FBRyxLQUFLLElBQUksS0FBSyxPQUFPLE1BQU0sSUFBSSxPQUFPO0lBRS9GLFlBQUMsVUFBUSxJQUFJLElBQUk7SUFDakIsWUFBQyxXQUFRLEdBQUcsR0FBRztJQUNmLFlBQUMsV0FBUSxHQUFHLEdBQUc7SUFDZixZQUFDLFNBQVEsSUFBSSxHQUFHO0lBQ2hCLFlBQUMsVUFBUSxHQUFHLElBQUk7SUFDaEIsWUFBQyxVQUFRLElBQUksSUFBSTtJQUVqQixZQUFDLFFBQU87SUFDUixZQUFDLFNBQU87SUFDUixZQUFDLFVBQU87SUFDUixZQUFDLFVBQU87SUFDUixZQUFDLFNBQU87SUFFUixZQUFDLFlBQ0ksS0FBSyxVQUFVLEtBQUssNkJBQ3BCLEtBQUssU0FBVSxLQUFLLDhCQUNwQixLQUFLLE9BQVUsS0FBSyw0QkFDcEIsS0FBSyxRQUFVLEtBQUssc0JBQ3BCLEtBQUssT0FBVSxLQUFLLHdCQUNwQixLQUFLLE9BQVUsS0FBSztJQUt6QixZQUFDLG1CQUFNLEdBQUUsR0FBRTs7OztRQUVQLGNBQVUsRUFBRSxFQUFFLElBQUUsSUFBRTtlQUNsQixJQUFFLEtBQUssS0FBSyxJQUFFLElBQUU7OztJQUVwQixZQUFDLHFCQUFRLEdBQUUsR0FBRSxHQUFFOztlQUFLLE9BQU8sSUFBSSxFQUFFLEVBQUUsRUFBRSxFQUFFOzs7SUFFdkMsWUFBQyxtQkFBTSxPQUFNOztlQUFRLE1BQU0sY0FBSzs7bUJBQU0sTUFBSSxJQUFFLE1BQUk7Ozs7SUFFaEQsWUFBQyxrQkFBSyxHQUFFLEdBQUUsR0FBRSxLQUFJOzs7O1FBRVosSUFBSSxLQUFDLE9BQU8sRUFBRSxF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
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoia29tZXRsb29rcy5qcyIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4va29kZS9rZWQvdXRpbC9pbWcva29tZXRsb29rcy5rb2RlIl0sIm1hcHBpbmdzIjoiOzs7O09BQU0sYUFBQTs7O0FBRUwsY0FBRDs7Ozs7SUFFSSxZQUFDLFNBQVEsUUFBUSxNQUFNLElBQUksS0FBSyxLQUFLLEVBQUUsS0FBSyxJQUFJLE1BQU0sR0FBRyxLQUFLLElBQUksS0FBSyxPQUFPLE1BQU0sSUFBSSxPQUFPO0lBRS9GLFlBQUMsVUFBUSxJQUFJLElBQUk7SUFDakIsWUFBQyxVQUFRLElBQUksSUFBSTtJQUNqQixZQUFDLFdBQVEsR0FBRyxHQUFHO0lBQ2YsWUFBQyxXQUFRLEdBQUcsR0FBRztJQUNmLFlBQUMsU0FBUSxJQUFJLEdBQUc7SUFDaEIsWUFBQyxVQUFRLEdBQUcsSUFBSTtJQUNoQixZQUFDLFVBQVEsSUFBSSxJQUFJO0lBRWpCLFlBQUMsUUFBTztJQUNSLFlBQUMsU0FBTztJQUNSLFlBQUMsVUFBTztJQUNSLFlBQUMsVUFBTztJQUNSLFlBQUMsU0FBTztJQUNSLFlBQUMsU0FBTztJQUVSLFlBQUMsWUFDSSxLQUFLLE9BQVUsS0FBSyx5QkFBeUIsS0FBSyxLQUFLLEtBQUssSUFBSyxNQUFNLE9BQ3ZFLEtBQUssU0FBVSxLQUFLLG1CQUF5QixLQUFLLEtBQUssS0FBSyxLQUFLLE1BQU0sT0FDdkUsS0FBSyxVQUFVLEtBQUssc0JBQXlCLEtBQUssS0FBSyxLQUFLLEtBQUssTUFBTSxPQUN2RSxLQUFLLFFBQVUsS0FBSywwQkFBMEIsS0FBSyxLQUFLLEtBQUssSUFBSyxNQUFNLFFBQ3hFLEtBQUssU0FBVSxLQUFLLGFBQXlCLEtBQUssS0FBSyxLQUFLLEtBQUssTUFBTTtJQUs1RSxZQUFDLG1CQUFNLEdBQUUsR0FBRTs7OztRQUVQLGNBQVUsRUFBRSxFQUFFLElBQUUsSUFBRTtlQUNsQixJQUFFLEtBQUssS0FBSyxJQUFFLElBQUU7OztJQUVwQixZQUFDLHFCQUFRLEdBQUUsR0FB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

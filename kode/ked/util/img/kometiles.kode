@@ -190,7 +190,7 @@ use ◆ kometlooks kometrock sprite
         ⮐ [@POWER 0.032 0.7 0] if min(x abs(v)) < 0.008 and r > 0.12
         [@DARK 0.03 0 0.4]
 
-    @hub: u v r a look -> kometlooks.hub look u v r a
+    @hub: u v r a look -> kometlooks.hub look u v r
 
     @line: u v r a -> null
 

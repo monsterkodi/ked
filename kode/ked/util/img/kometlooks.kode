@@ -5,6 +5,7 @@ use ◆ sprite
     @SUN:   {ambient:0.012 sun:1.58 dark:1 hard:200 steps:60 grid:240 drop:0.0045 flare:0.3 smooth:true}
 
     @SNOW:  [236 238 242]
+    @SEAM:  [120 122 128]
     @BLACK: [10 11 14]
     @GLASS: [22 24 30]
     @RED:   [255 38 22]
@@ -16,14 +17,14 @@ use ◆ sprite
     @WATER: 0.09
     @POWER: 0.05
     @BEAM:  0.009
+    @LAMP:  0.058
 
     @LOOKS: [
-        {name:'classic' text:'round dish on three legs' }
-        {name:'square'  text:'rounded square, four legs'}
-        {name:'bowl'    text:'deep, eye at the bottom'  }
-        {name:'aimed'   text:'tilted, listening'        }
-        {name:'wide'    text:'bigger than the hub'      }
-        {name:'lens'    text:'black glass, white rim'   }
+        {name:'wide'    text:'as before, round light' dish:0.44 deep:0.1  seams:true }
+        {name:'larger'  text:'fills the square'       dish:0.49 deep:0.11 seams:true }
+        {name:'smaller' text:'as wide as the body'    dish:0.38 deep:0.09 seams:true }
+        {name:'plain'   text:'no crosshair, no circle' dish:0.44 deep:0.1  seams:false}
+        {name:'deeper'  text:'steep bowl'             dish:0.44 deep:0.16 seams:true }
         ]
 
 #!shape
@@ -37,16 +38,18 @@ use ◆ sprite
 
     @glow: color fall -> color.map (c) -> 14+(c-14)*fall
 
+    @ember: q h ->
+
+        ⮐ [[255 226 150] h 1] if q < 0.035
+        fall = Math.exp -q*2.4
+        [[20+235*fall 4+52*fall*fall 4+20*fall*fall] h 1]
+
     @eye: u v s rim h ->
 
         d = @square u v s+rim (s+rim)*0.42
-        ⮐ null                          if d > 0
-        ⮐ [@GLASS h 0 0.4]              if @square(u v s s*0.42) > 0
-
-        q = (u*u+v*v)/(s*s)
-        ⮐ [[255 226 150] h 1]           if q < 0.035
-        fall = Math.exp -q*2.4
-        [[20+235*fall 4+52*fall*fall 4+20*fall*fall] h 1]
+        ⮐ null             if d > 0
+        ⮐ [@GLASS h 0 0.4] if @square(u v s s*0.42) > 0
+        @ember (u*u+v*v)/(s*s) h
 
 #!lines
 
@@ -76,93 +79,47 @@ use ◆ sprite
 
 #!hub
 
-    @hub: look u v r a -> @["hub#{look}"](u v r a) ? @body(u v)
+    @hub: look u v r ->
+
+        {dish deep seams} = @LOOKS[look-1]
+        ⮐ @body(u v) if r > dish
+
+        spot = @dish r/dish 0.17 deep 0.04
+        line = min(abs(u) abs(v)) < 0.003 or abs(r-dish*0.55) < 0.003
+        spot = [@SEAM spot[1]] if seams and line and 0.09 < r < dish-0.02
+        @mast u v r spot dish-0.02 0.17 0.24
 
     @dish: q rim deep lip ->
 
-        ⮐ null if q > 1
         edge = (q-1+lip/2)/(lip/2)
         ⮐ [@SNOW rim-0.006*edge*edge] if q > 1-lip
         [@SNOW rim-0.006-deep*(1-(q/(1-lip))**2)]
 
-    @feet: count turn reach h ->
+    @mast: u v r dish reach low high ->
 
-        [0...count].map (i) ->
-            a = turn+i*Math.PI*2/count
-            [reach*Math.cos(a) reach*Math.sin(a) h]
+        z = dish[1]
 
-    @mast: u v dish feet tip ->
-
-        ⮐ null if not dish
-
-        [x y s rim h] = tip
-        z    = dish[1]
-        spot = @eye u-x v-y s rim h
-        ⮐ [spot[0] h (spot[2] ? 0) (spot[3] ? 0) 1 z] if spot
+        if r < @LAMP
+            s    = @LAMP-0.013
+            spot = r > s ? [@GLASS high 0 0.4] : @ember(r*r/(s*s) high)
+            ⮐ [spot[0] high (spot[2] ? 0) (spot[3] ? 0) 1 z]
 
         slope = @SUN.drop*@SUN.grid
-        t     = (h-z)/slope
-        dark  = @square(u-0.61*t-x v-0.79*t-y s+rim (s+rim)*0.42) < 0
+        rise  = (low-high+0.01)/reach
+        t     = (high-z)/slope
+        dark  = Math.hypot(u-0.61*t v-0.79*t) < @LAMP
 
-        for foot in feet
-            [fx fy fz] = foot
-            dx   = x-fx
-            dy   = y-fy
-            size = Math.hypot dx dy
-            rise = (h-0.01-fz)/size
-            dx   = dx/size
-            dy   = dy/size
-            at   = (u-fx)*dx+(v-fy)*dy
-            off  = (u-fx)*dy-(v-fy)*dx
-            ⮐ [@SNOW fz+rise*at 0 0 1 z] if 0 < at < size and abs(off) < @BEAM
+        for [dx dy] in [[0.7071 0.7071] [-0.7071 0.7071] [-0.7071 -0.7071] [0.7071 -0.7071]]
+            at  = u*dx+v*dy
+            off = u*dy-v*dx
+            ⮐ [@SNOW high-0.01+rise*at 0 0 1 z] if 0 < at < reach and abs(off) < @BEAM
 
             along = 0.61*dx+0.79*dy
-            t     = (fz+rise*at-z)/(slope+rise*along)
+            t     = (high-0.01+rise*at-z)/(slope+rise*along)
             at   -= t*along
             off  -= t*(0.61*dy-0.79*dx)
-            dark  = true if t > 0 and 0 < at < size and abs(off) < @BEAM
+            dark  = true if t > 0 and 0 < at < reach and abs(off) < @BEAM
 
         dark ? [[3 3 3] z] : dish
-
-    @hub1: u v r ->
-
-        @mast u v @dish(r/0.325 0.2 0.1 0.06) @feet(3 -Math.PI/2 0.31 0.2) [0 0 0.042 0.012 0.25]
-
-    @hub2: u v ->
-
-        q = (u**4+v**4)**0.25
-        @mast u v @dish(q/0.315 0.2 0.1 0.06) @feet(4 Math.PI/4 0.35 0.2) [0 0 0.05 0.014 0.25]
-
-    @hub3: u v r ->
-
-        @eye(u v 0.075 0.014 0.06) ? @dish(r/0.33 0.21 0.16 0.07)
-
-    @hub4: u v ->
-
-        p = (u-v)*0.7071
-        s = (u+v)*0.7071
-        spot = @dish Math.hypot(p/0.26 s/0.33) 0.2 0.11 0.06
-        ⮐ null if not spot
-        spot = [spot[0] spot[1]-0.16*p]
-        feet = [[-0.2 -0.2 0.2] [0.2 0.2 0.2] [-0.17 0.17 0.238]]
-        @mast u v spot feet [0.085 -0.085 0.036 0.011 0.27]
-
-    @hub5: u v r a ->
-
-        spot = @dish r/0.44 0.17 0.1 0.04
-        ⮐ null if not spot
-        seam = abs(Math.sin(a*4))*r < 0.012 or abs(r-0.24) < 0.003
-        spot = [[120 122 128] spot[1]] if seam and 0.09 < r < 0.42
-        @mast u v spot @feet(4 Math.PI/4 0.42 0.17) [0 0 0.045 0.013 0.24]
-
-    @hub6: u v r ->
-
-        ⮐ null                          if r > 0.33
-        ⮐ @dish(r/0.33 0.2 0 0.1)       if r > 0.298
-        ⮐ [[255 226 150] 0.12 1]        if r < 0.022
-        ⮐ [@SNOW 0.13]                  if 0.13 < r < 0.138
-        fall = Math.exp -r*r*110
-        ⮐ [[20+235*fall 4+52*fall*fall 4+20*fall*fall] 0.12 1] if r < 0.13
-        [@GLASS 0.1+0.6*r*r 0 0.6]
 
 export kometlooks
