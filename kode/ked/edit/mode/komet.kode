@@ -447,7 +447,7 @@ use ..             ◆ editor mode
     grid: ->
 
         [cw ch] = @term.cellsz
-        count   = kometlooks.LOOKS.length
+        count   = min 6 kometlooks.LOOKS.length
 
         for tall in [6 5 4 3]
             wide = Math.ceil(3*tall*ch/cw)+1

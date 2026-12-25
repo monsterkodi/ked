@@ -20,19 +20,22 @@ use ◆ sprite
     @DISH:  0.44
     @RIM:   0.044
     @DOME:  0.42
-    @LARGE: ['hub' 'farm']
+    @LARGE: ['hub' 'farm' 'reactor']
 
     @TITLE: 'reactor'
     @KIND:  'reactor'
     @EDGES: 'pppw'
 
     @LOOKS: [
-        {name:'core'    text:'one large light'      }
-        {name:'ring'    text:'plasma in a circle'   }
-        {name:'rods'    text:'fuel in glowing water'}
-        {name:'turbine' text:'light behind blades'  }
-        {name:'maze'    text:'nested square lines'  }
-        {name:'star'    text:'plasma under glass'   }
+        {name:'cyan'    text:'as before'               inner:[0 235 235]   outer:[0 235 235]   plasma:'star' }
+        {name:'violet'  text:''                        inner:[150 70 255]  outer:[150 70 255]  plasma:'star' }
+        {name:'magenta' text:''                        inner:[255 40 200]  outer:[255 40 200]  plasma:'star' }
+        {name:'amber'   text:'a small sun'             inner:[255 160 20]  outer:[255 160 20]  plasma:'star' }
+        {name:'white'   text:'hardly any color'        inner:[200 215 235] outer:[200 215 235] plasma:'star' }
+        {name:'aurora'  text:'cyan turns violet'       inner:[0 235 235]   outer:[170 40 255]  plasma:'star' }
+        {name:'fur'     text:'many fine rays'          inner:[0 235 235]   outer:[0 235 235]   plasma:'fur'  }
+        {name:'swirl'   text:'rays bend like a galaxy' inner:[0 235 235]   outer:[0 235 235]   plasma:'swirl'}
+        {name:'bolts'   text:'seven lightning arms'    inner:[0 235 235]   outer:[0 235 235]   plasma:'bolts'}
         ]
 
 #!shape
@@ -129,68 +132,34 @@ use ◆ sprite
 
     @reactor: look u v r ->
 
-        spot = @["reactor#{look}"] u v r
-        ⮐ spot if spot or look == 6
-        @body u v
+        ⮐ null if r > @DOME
 
-    @cyan: f h -> [[2+225*f**4 22+230*f 28+212*f**0.95] h 1]
+        {inner outer plasma} = @LOOKS[look-1]
+        q     = r/(@DOME-@RIM)
+        f     = min 1 @[plasma](q Math.atan2(v u))
+        far   = clamp 0 1 q*1.5-0.25
+        mix   = min 1 f*1.7
+        color = @BLACK.map (c i) => c+((inner[i]+(outer[i]-inner[i])*far)*(0.4+0.6*f)+230*f**7-c)*mix
+        @glass u v r @DOME [color 0.09 mix]
 
-    @reactor1: u v r ->
+    @rays: q a freq sharp core ->
 
-        ⮐ null                if r > 0.225
-        ⮐ [@GLASS 0.13 0 0.4] if r > 0.205
-        @cyan Math.exp(-1.9*(r/0.205)**2) 0.13
+        wave = abs sprite.grain(Math.cos(a)*freq+q*1.3+20 Math.sin(a)*freq-q*1.1+20 6)-0.5
+        beam = 0.75*Math.exp(-wave*q*sharp)*max(0 1-q**4)
+        max(Math.exp(-core*q*q) beam*(1-0.35*q))+0.12*Math.exp(-5*q*q)
 
-    @reactor2: u v r ->
+    @star:  q a -> @rays q a 2.4 34 26
+    @fur:   q a -> @rays q a 7 40 34
+    @swirl: q a -> @rays q a+q*2.6 2.4 34 26
 
-        d = abs r-0.19
-        ⮐ null         if d > 0.066
-        ⮐ [@BLACK 0.1] if d > 0.04
-        @cyan Math.exp(-2.2*(d/0.04)**2) 0.1
+    @bolts: q a ->
 
-    @reactor3: u v ->
-
-        d = @square u v 0.275 0.09
-        ⮐ null                if d > 0
-        ⮐ [@GLASS 0.13 0 0.4] if d > -0.014
-
-        x = clamp(-1.5 1.5 Math.round(u/0.125-0.5)+0.5)*0.125
-        y = clamp(-1.5 1.5 Math.round(v/0.125-0.5)+0.5)*0.125
-        q = Math.hypot(u-x v-y)/0.044
-        ⮐ @cyan(Math.exp(-0.9*q*q) 0.12) if q < 1
-        @cyan 0.12+0.2*Math.exp(-(q-1)*2.5) 0.06
-
-    @reactor4: u v r ->
-
-        ⮐ null                if r > 0.285
-        ⮐ [@GLASS 0.13 0 0.4] if r > 0.27
-        ⮐ @cyan(Math.exp(-1.6*(r/0.07)**2) 0.13) if r < 0.07
-        ⮐ [@BLACK 0.12]       if r < 0.084
-
-        turn = Math.atan2(v u)/(2*Math.PI)*9+r*7+18
-        part = turn-Math.floor(turn)
-        ⮐ [@SNOW 0.08+0.06*part] if part < 0.68
-        @cyan 0.75*Math.exp(-3*(r/0.27)**2)+0.1 0.06
-
-    @reactor5: u v ->
-
-        d = -@square(u v 0.28 0.105)
-        ⮐ null if d < 0 or d > 0.255
-        at = d%0.088
-        ⮐ null         if at > 0.046
-        off = abs at-0.023
-        ⮐ [@BLACK 0.12] if off > 0.014
-        @cyan Math.exp(-1.2*(off/0.014)**2) 0.12
-
-    @reactor6: u v r ->
-
-        ⮐ null if r > @HAB
-        q    = r/(@HAB-@RIM)
-        cos  = u/max(r 0.0001)
-        sin  = v/max(r 0.0001)
-        wave = abs sprite.grain(cos*2.4+q*1.3+20 sin*2.4-q*1.1+20 6)-0.5
-        beam = Math.exp(-wave*q*34)*max(0 1-q**4)
-        @glass u v r @HAB @cyan(min(1 Math.exp(-14*q*q)+0.7*beam+0.04) 0.09)
+        f = Math.exp -40*q*q
+        for i in 0...7
+            path = i*0.8976+0.5*sprite.hash(i 1 3)+1.1*(sprite.grain(q*5+i*9 i 4)-0.5)
+            off  = Math.atan2 Math.sin(a-path) Math.cos(a-path)
+            f    = max f Math.exp(-abs(off)*q*45)*max(0 1-0.6*q-0.4*q**6)
+        f
 
 #!hub
 
